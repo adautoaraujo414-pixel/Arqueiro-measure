@@ -10232,7 +10232,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["umModoDeCadaVez"] as? String, "vista: barra true · Pintar: barra false, pincel true, LED null")
         XCTAssertEqual(o["encolheEVolta"] as? String, "2 → 1 (em 10 vãos) → 2 · guardado {\"3\":\"t\",\"16\":\"mb\"}")
         XCTAssertEqual(o["vaoNovo"] as? String, "14 vãos de 28.6 · LEDs 1 · no meio true · dentro de ripa 0")
-        XCTAssertEqual(o["botaoDeTodas"] as? String, "💡 Apagar todos")
+        /* LED-ESTADO (pedido do Adauto 28/11, via Chefe): o botão mostra o estado e a ação ("● Ligados · toque para desligar todos"); antes era "💡 Apagar todos" · a função é a mesma (as asserções de baixo) */
+        XCTAssertEqual(o["botaoDeTodas"] as? String, "● Ligados · toque para desligar todos")
         XCTAssertEqual(o["todasAsLuzes"] as? String, "acesas true → apagou tudo true (000) → acendeu de novo true · fita no botão do orçamento: Pôr 9,5 m no orçamento")
         XCTAssertEqual(o["somenteLeitura"] as? String, "abre false · 🔒 Só quem criou o projeto muda o LED")
         XCTAssertEqual(o["vaoAVista"] as? String, "abriu no vão 7 · ponto tocado acima da barra true · antes estava atrás true")
@@ -12653,6 +12654,93 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["destravou3D"] as? Bool, true)
         XCTAssertEqual(o["destravadaMuda"] as? Bool, true)
         XCTAssertEqual(o["reabreTravada"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(t){window.__T=String(t)};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, via Chefe): micro-ondas com "🔓 Travar" no padrão da geladeira · mesmo campo (f.lock), mesmo efeito (não sai do lugar nem muda de medida) · o desfazer funciona · a geladeira continua igual */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2700;S.stones=[];S.rp=[];S.mods=[];S.fr=[];draw();
+        var g=apAdd('microondas',0);if(S.fr.indexOf(g)<0)S.fr.push(g);g.x=1500;draw();await W(900);/* o desfazer junta mudanças com menos de 0,7 s: espera como uma pessoa */var id=g.id,G=function(){return S.fr.filter(function(q){return q.id===id})[0]},med=function(){var f=G();return f.x+'|'+(+f.b||0)+'|'+f.w+'×'+f.h+'×'+f.d};
+        SELAP=id;LAST='ap';showBox();var bt=document.querySelector('[data-aplk]');R.botaoNoQuadro=bt?bt.textContent:'sem botão';if(bt)bt.click();await W(900);R.travou=!!G().lock+' · '+(document.querySelector('[data-aplk]')||{textContent:'sem botão'}).textContent+' · '+(window.__T||'');
+        draw();R.cadeadoNoDesenho=!!document.querySelector('#svg [data-ap="'+id+'"] [data-lockmark]');
+        var m0=med(),sv=document.getElementById('svg'),el=sv.querySelector('[data-ap="'+id+'"]'),rc=el.getBoundingClientRect(),x=rc.left+rc.width/2,y=rc.top+rc.height/2,pe=function(tg,n,X,Y,P){tg.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:P||61,clientX:X,clientY:Y,isPrimary:true,pointerType:'touch'}))};
+        window.__T='';var tg0=document.elementFromPoint(x,y)||el;pe(tg0,'pointerdown',x,y);for(var i=1;i<=8;i++){pe(sv,'pointermove',x-i*20,y);await W(15)}pe(sv,'pointerup',x-160,y);await W(50);R.arrastar2D=(med()===m0?'não saiu do lugar':'MOVEU '+m0+' → '+med())+' · aviso '+(window.__T||'(nenhum)');
+        showBox();var iw=document.querySelector('[data-apb="x"]');if(iw){iw.value='600';iw.dispatchEvent(new Event('input',{bubbles:true}));iw.dispatchEvent(new Event('change',{bubbles:true}))}await W(30);R.digitar=(iw?'':'sem campo · ')+(med()===m0?'não mudou':'MUDOU '+med());
+        /* 3D: cadeado no quadro, sem setas, arrastar com o dedo não move, 2 toques não arma mudar de lugar */
+        open3D();await W(400);var io=__itOpen({k:'fr',id:id});await W(100);R.setas3D=io.h;var q3=document.querySelector('[data-qlk]');R.botao3D=q3?q3.textContent:'sem botão';try{itClose()}catch(_){}ISX=null;re3();await W(80);
+        var b3=__boxes().filter(function(q){return q.fr===id}).sort(function(p,q){return (q.x1-q.x0)*(q.y1-q.y0)-(p.x1-p.x0)*(p.y1-p.y0)})[0],cv=document.getElementById('cv3'),cr=cv.getBoundingClientRect(),pt=b3?__p3((b3.x0+b3.x1)/2,(b3.y0+b3.y1)/2,b3.z1):null;
+        if(pt){var X=cr.left+pt[0],Y=cr.top+pt[1];pe(cv,'pointerdown',X,Y,71);for(var k=1;k<=8;k++){pe(cv,'pointermove',X+k*15,Y,71);await W(15)}pe(cv,'pointerup',X+120,Y,71);await W(80)}R.arrastar3D=pt?(med()===m0?'não saiu do lugar':'MOVEU '+m0+' → '+med()):'sem ponto';
+        R.armouMudar3D=!!(typeof FRMV!=='undefined'&&FRMV===id);
+        document.getElementById('v3x').click();await W(900);
+        /* desfazer: volta a destravado (o travar passou pelo snap) · refazer trava de novo */
+        $('und').click();await W(900);R.desfazer=G()?(G().lock?'continua travado':'destravou'):'sumiu';var rd=document.getElementById('red');if(rd){rd.click();await W(900)}R.refazer=G()?(G().lock?'travou de novo':'destravado'):'sumiu';
+        /* destrava no botão e aí muda */SELAP=id;LAST='ap';showBox();var bt2=document.querySelector('[data-aplk]');if(G().lock&&bt2)bt2.click();await W(30);R.destravou=!G().lock+' · '+(window.__T||'');showBox();var iw2=document.querySelector('[data-apb="x"]');if(iw2){iw2.value='600';iw2.dispatchEvent(new Event('input',{bubbles:true}));iw2.dispatchEvent(new Event('change',{bubbles:true}))}await W(30);R.destravadoMuda=G().x===600;
+        /* salva e reabre travado */showBox();var bt3=document.querySelector('[data-aplk]');if(bt3)bt3.click();var sv2=JSON.stringify(snapState());loadState(JSON.parse(sv2));draw();R.reabreTravado=!!(S.fr[0]&&S.fr[0].lock);
+        /* a geladeira continua com o texto dela */loadState(initLimpo());S.env='cozinha';S.fr=[];draw();var ge=apAdd('geladeira',0);if(S.fr.indexOf(ge)<0)S.fr.push(ge);draw();SELAP=ge.id;LAST='ap';showBox();var bg=document.querySelector('[data-aplk]');if(bg)bg.click();await W(50);R.geladeira=(document.querySelector('[data-aplk]')||{textContent:'sem botão'}).textContent+' · '+(window.__T||'');
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["botaoNoQuadro"] as? String, "🔓 Travar")
+        XCTAssertEqual(o["travou"] as? String, "true · 🔒 Travada · 🔒 Micro-ondas travado: não sai do lugar nem muda de medida (abre normal)")
+        XCTAssertEqual(o["cadeadoNoDesenho"] as? Bool, true)
+        XCTAssertEqual(o["arrastar2D"] as? String, "não saiu do lugar · aviso 🔒 Micro-ondas travado · toque em 🔓 pra destravar")
+        XCTAssertEqual(o["digitar"] as? String, "não mudou")
+        XCTAssertEqual(o["setas3D"] as? Int, 0)
+        XCTAssertEqual(o["botao3D"] as? String, "🔒")
+        XCTAssertEqual(o["arrastar3D"] as? String, "não saiu do lugar")
+        XCTAssertEqual(o["armouMudar3D"] as? Bool, false)
+        XCTAssertEqual(o["desfazer"] as? String, "destravou")
+        XCTAssertEqual(o["refazer"] as? String, "travou de novo")
+        XCTAssertEqual(o["destravou"] as? String, "true · 🔓 Micro-ondas destravado")
+        XCTAssertEqual(o["destravadoMuda"] as? Bool, true)
+        XCTAssertEqual(o["reabreTravado"] as? Bool, true)
+        XCTAssertEqual(o["geladeira"] as? String, "🔒 Travada · 🔒 Geladeira travada: não sai do lugar nem muda de medida (abre normal)")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testLEDESTADO_LigaDesligaMostraOEstadoEAAcaoEmTodoLugarSemMudarAFuncao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, via Chefe): "manter o estado visível, mas deixar clara a ação de ligar ou desligar" · vale em todo liga/desliga de LED (espelho, ripado, prateleira, módulo, LED livre, todos) · só o texto: a função não muda */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.stones=[];S.rp=[];S.fr=[];S.mods=[];draw();
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        newTpl(tpl('Aéreo 2 portas'));var a=S.mods[0];a.x=600;a.b=1500;a.led={k:'quente',c:'#ffd27a',pf:'alu',pos:'base',on:1};
+        a.leds=[{id:'lv1',pk:'Lateral esquerda',f:0,L:300,u:0,v:10,k:'sob',c:'3000',pf:'alu',on:1}];
+        var rp=rpNew({x:2200,b:0,w:1000,h:2600});rp.rled={c:'3000',pf:'alu',on:1,v:{3:'t'}};var pr=rpNew({x:3300,b:1500,w:800,h:50});pr.prat=true;pr.pd=250;pr.led={k:'emb',c:'3000',pf:'alu',on:1};
+        var es=espWallAdd(0);es.w=600;es.h=800;es.x=100;es.b=1000;es.led={fr:1,k:4000,int:80,on:1};S.m=a;draw();panel();
+        var vez=function(lab,on,clk){var t0=lab(),s0=on();clk();var t1=lab(),s1=on();clk();return t0+' ['+s0+'] → '+t1+' ['+s1+'] → '+lab()+' ['+on()+']'};
+        /* espelho (quadro 2D/3D) */
+        var espB=function(){var d=document.getElementById('__espT');if(d)d.remove();d=document.createElement('div');d.id='__espT';d.innerHTML=espOrgHtml(S.fr.filter(function(q){return q.id===es.id})[0]);document.body.appendChild(d);return d.querySelector('[data-qorg="on"]')},E_=function(){return S.fr.filter(function(q){return q.id===es.id})[0]};
+        R.espelho=vez(function(){var b=espB();return b?b.textContent:'(sem botão)'},function(){return E_().led.on},function(){espB().click()});var dd=document.getElementById('__espT');if(dd)dd.remove();
+        open3D();await W(400);
+        /* LED do módulo e da prateleira (quadro do LED no 3D) */
+        var q=function(){var b=document.querySelector('[data-qlk="on"]');return b?b.textContent:'(sem botão)'};
+        __itOpen({k:'led',o:{o:'m',id:0}});await W(60);R.modulo=vez(q,function(){return S.mods[0].led.on},function(){document.querySelector('[data-qlk="on"]').click()});try{itClose()}catch(_){}
+        R.moduloSemTravar=!S.mods[0].lock;var pf0=S.mods[0].led.pf;__itOpen({k:'led',o:{o:'m',id:0}});await W(60);var bp=document.querySelector('[data-qlk="pf"]:not([data-lv="'+pf0+'"])');if(bp)bp.click();await W(60);R.perfilMuda=pf0+' → '+S.mods[0].led.pf+' · módulo travou '+!!S.mods[0].lock;try{itClose()}catch(_){}
+        __itOpen({k:'led',o:{o:'r',id:pr.id}});await W(60);var P_=function(){return S.rp.filter(function(x){return x.id===pr.id})[0]};R.prateleira=vez(q,function(){return P_().led.on},function(){document.querySelector('[data-qlk="on"]').click()});try{itClose()}catch(_){}
+        /* LED livre */
+        lvlOpen(0,'lv1');await W(60);var lb=function(){var b=document.querySelector('#ledlv [data-lvl="on"]');return b?b.textContent:'(sem botão)'};R.ledLivre=vez(lb,function(){return S.mods[0].leds[0].on},function(){document.querySelector('#ledlv [data-lvl="on"]').click()});var lx=document.querySelector('#ledlv [data-lvl="x"]');if(lx)lx.click();
+        /* LED do ripado (barra): o botão continua 💡, o nome dele diz o estado e a ação */
+        rled3api.open(rp.id,3);await W(100);var rb=function(){var b=document.querySelector('#rledbar [data-rlon]');return b?b.textContent+' '+b.getAttribute('aria-label'):'(sem botão)'},RP_=function(){return S.rp.filter(function(x){return x.id===rp.id})[0]};
+        R.ripado=vez(rb,function(){return RP_().rled.on},function(){document.querySelector('#rledbar [data-rlon]').click()});var ok=document.querySelector('#rledbar [data-rlok]');if(ok)ok.click();await W(60);
+        /* todos (Criar › LED) */
+        var criar=[].filter.call(document.querySelectorAll('#v3 button'),function(x){return /Criar/.test(x.textContent)&&x.offsetParent!==null})[0];criar.click();await W(250);
+        var tb=function(){var b=document.querySelector('#v3 [data-clon]');return b?b.textContent:'(sem botão)'};R.todos=vez(tb,function(){return [S.mods[0].led.on,S.rp.map(function(x){return x.rled?x.rled.on:x.led?x.led.on:'-'}).join('')].join('|')},function(){document.querySelector('#v3 [data-clon]').click()});
+        S.mods[0].led.on=0;criar.click();await W(150);criar.click();await W(250);R.todosParcial=tb();S.mods[0].led.on=1;criar.click();await W(100);
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["espelho"] as? String, "● Ligado · toque para desligar [1] → ○ Desligado · toque para ligar [0] → ● Ligado · toque para desligar [1]")
+        XCTAssertEqual(o["modulo"] as? String, "● Ligado · toque para desligar [1] → ○ Desligado · toque para ligar [0] → ● Ligado · toque para desligar [1]")
+        XCTAssertEqual(o["prateleira"] as? String, "● Ligado · toque para desligar [1] → ○ Desligado · toque para ligar [0] → ● Ligado · toque para desligar [1]")
+        XCTAssertEqual(o["moduloSemTravar"] as? Bool, true)
+        XCTAssertEqual(o["perfilMuda"] as? String, "alu → preto · módulo travou false")
+        XCTAssertEqual(o["ledLivre"] as? String, "● Ligado · toque para desligar [1] → ○ Desligado · toque para ligar [0] → ● Ligado · toque para desligar [1]")
+        XCTAssertEqual(o["ripado"] as? String, "💡 ● Ligado · toque para desligar [1] → 💡 ○ Desligado · toque para ligar [0] → 💡 ● Ligado · toque para desligar [1]")
+        XCTAssertEqual(o["todos"] as? String, "● Ligados · toque para desligar todos [1|11] → ○ Desligados · toque para ligar todos [0|00] → ● Ligados · toque para desligar todos [1|11]")
+        XCTAssertEqual(o["todosParcial"] as? String, "● 2 de 3 ligados · toque para desligar todos")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 

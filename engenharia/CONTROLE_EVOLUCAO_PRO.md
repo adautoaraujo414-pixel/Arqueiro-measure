@@ -23,6 +23,9 @@ Entrega: `engenharia/evolucao/LEVANTAMENTO_<area>.md`. Exemplos do que já exist
 - ⧉ Copiar.
 - Engrosso/espelho de porta.
 
+## Agentes
+Code 1 (auditoria) · Code 2 (motor de medidas) · Claude 3 (seleção/edição) · Claude 4 (desempenho/experiência) · Claude 5 (visualização técnica) · **Claude 6 (alinhamento/movimentação, criado 28/11 a pedido do Adauto)** · Chefe (coordenação/integração).
+
 ## Tabela
 
 | # | Item | Responsável | Depende de | Andamento | Testes | Aprovação Code 1 |
@@ -32,17 +35,17 @@ Entrega: `engenharia/evolucao/LEVANTAMENTO_<area>.md`. Exemplos do que já exist
 | P02 | Cotas reais e editáveis no 2D (externas, internas, ambiente; prévia de qual peça move; sem sobreposição de números; filtros) | Code 2 | P01 (interface validada) | bloqueado | | |
 | P03 | Direção de crescimento (E/D/centro; cima/baixo/centro; frente/trás/centro) com prévia | Code 2 | P01 | bloqueado | | |
 | P04 | Suavidade e desempenho (zoom no ponto, câmera, arrasto, teclado, menus, troca 2D↔3D com contexto, rebuild parcial, 60 FPS); medir antes e depois em projetos P/M/G | Claude 4 | 0 | a iniciar | métricas antes/depois | |
-| P05 | Alinhamento e movimentação (guias, alinhar topo/base/centro/laterais/frente/fundo, distâncias no arrasto, distribuir, coordenadas, passo de 1 mm), sempre opcional; reaproveita o ímã B | Claude 3 | 0; coordenadas e distribuir dependem de P01 | a iniciar | | |
+| P05 | Alinhamento e movimentação (guias, alinhar topo/base/centro/laterais/frente/fundo, distâncias no arrasto, distribuir, coordenadas, passo de 1 mm), sempre opcional; reaproveita o ímã B | Claude 6 | 0; coordenadas e distribuir dependem de P01 | a iniciar | | |
 | P06 | Liberdade total e avisos (sobreposição, colisão, fora do ambiente, maior que a chapa, interferência porta/gaveta), com local, medidas, sugestão com botão e prévia | Code 2 (detecção, via P01) + Claude 3 (UI dos avisos) | P01 | bloqueado | | |
 | P07.1 | Seleção múltipla (toque e área) | Claude 3 | 0 | a iniciar | | |
 | P07.2 | Copiar, colar e duplicar com ids próprios (reaproveita ⧉) | Claude 3 | 7.1 | | | |
 | P07.3 | Espelhar peça e módulo (portas, dobradiças, puxadores, internos) | Claude 3 | 7.1 | | | |
-| P07.4 | Distribuição uniforme com prévia | Claude 3 | P01 | | | |
+| P07.4 | Distribuição uniforme com prévia | Claude 6 | P01 | | | |
 | P07.5 | Bloquear e desbloquear peça e módulo (reaproveita 🔓) | Claude 3 | 0 | | | |
 | P07.6 | Ocultar e mostrar sem mudar a fabricação | Claude 5 | 0 | | | |
 | P07.7 | Isolar módulo (reaproveita "Só o módulo") | Claude 5 | 7.6 | | | |
 | P07.8 | Medição livre 2D/3D (reaproveita Medir) | Claude 4 | 0 | | | |
-| P07.9 | Coordenadas X, Y e Z com referência explícita | Claude 3 | P01 | | | |
+| P07.9 | Coordenadas X, Y e Z com referência explícita | Claude 6 | P01 | | | |
 | P07.10 | Edição em lote com prévia | Claude 3 | 7.1 + P01 | | | |
 | P07.11 | Histórico completo (multi, lote, espelho, alinhar); rebuild nunca apaga o histórico | Claude 3 + Code 1 | 7.x | | | |
 | P08 | Vistas ortográficas (frontal, traseira, laterais, superior, inferior), sem perspectiva, com seleção e edição | Claude 5 | 0 | a iniciar | | |
@@ -57,12 +60,14 @@ Entrega: `engenharia/evolucao/LEVANTAMENTO_<area>.md`. Exemplos do que já exist
 2. Em paralelo e sem dependência:
    - Code 2: P01.
    - Claude 4: P04 e 7.8.
-   - Claude 3: 7.1, 7.5, 7.2, 7.3 e P05, sem coordenadas.
+   - Claude 3: 7.1, 7.5, 7.2 e 7.3.
+   - Claude 6: P05 (Fase 0 já).
    - Claude 5: P08, 7.6, 7.7, P10 e P09.
    - Code 1: linha de base das métricas e o cruzamento matemático atual.
 3. Depois da interface do P01 validada pelo Code 1:
    - Code 2: P02, P03 e a detecção do P06.
-   - Claude 3: 7.4, 7.9, 7.10 e a UI do P06.
+   - Claude 3: 7.10 e a UI do P06.
+   - Claude 6: 7.4 e 7.9.
 4. P11, 7.11 e a homologação completa por último.
 
 Conflitos: cada agente trabalha no seu ramo `claude/evo-<agente>`. O Chefe integra e confere o equilíbrio de `<script>` e a sintaxe. As strings `#"""` dos testes Swift precisam do recuo certo.

@@ -1,0 +1,52 @@
+# Varredura de autonomia (Code 2 · 28/11/2026)
+
+**Pedido do Adauto, via Chefe:** "o app pode alertar, mas nunca interferir sozinho".
+
+**Base:** `claude/etapa-2-integracao` 68b49b78. Ramo: `claude/autonomia-code2`.
+
+**Fora do escopo:** `rpNoOverlap`, `rpClampWall`, `rpForaDoMovel`, `rpRowRepair` e `rpMagnet` ficam com o Claude 3.
+
+## Método
+
+As sondas estão em `tools/sondas/s55_autonomia/`. Para rodar: `node rodar.cjs 1366 768 s55.js L <pasta do repo>`.
+
+- **s55 — passos sem mudar nada.** 22 projetos × 21 passos, em 1366 e em 430.
+  - Projetos: 6 demos, cozinha em L, cantos cegos e 12 projetos fora do padrão (lista abaixo).
+  - Cada projeto é aberto como projeto salvo (`arqueOpenClient`) e passa por estes passos: abrir; desenhar 3×; escolher cada módulo; abas do módulo; paredes esquerda → direita → fundo; 3D (abrir, girar, zoom, fechar); 2D (zoom, roda, centralizar); planta; lista de corte; valores; configurações; clientes; Ajustes (abrir e fechar); Ajustes (salvar sem mudar); esperar os timers 2,5 s; salvar (conferindo também o arquivo gravado); reabrir.
+  - A cada passo, o `snapState` é comparado bit a bit, sem a seleção (`m`/`mi`), que é ação da pessoa.
+  - O rastreador (`tools/sondas/rastreador.js`) diz qual função escreveu.
+- **s56 — Ajustes.** Os 126 campos, um por vez, × 3 projetos: muda o campo, salva e compara o projeto.
+- **s57–s59 — casos montados** para cada suspeita da leitura do código:
+  - os embrulhos de `draw`, `build`, `panel` e `loadState` que escrevem;
+  - os timers;
+  - os `S.x=S.x||{}` em caminho de leitura.
+
+**Projetos fora do padrão usados na s55:**
+- módulo passando da parede;
+- vizinhos sobrepostos;
+- mais alto que o pé-direito;
+- abaixo do chão;
+- parede menor que os móveis;
+- pedra maior que a parede;
+- projeto antigo sem os campos novos;
+- medidas quebradas;
+- asa passando da parede lateral;
+- asas sobrepostas;
+- canto cego com vizinho em cima.
+
+## Achados
+
+| # | O que muda sozinho | Quando | Prova | Classe | Proposta |
+|---|---|---|---|---|---|
+| A1 | `S.veioP={}` (campo vazio) é gravado no projeto | Abrir a lista de corte: a conta do corte (`cutGroups`) criava o campo só para ler | s55 (demoSala, demoLed) | **Erro comprovado** · **corrigido** | A conta só lê. Teste: `testVarreduraAutonomiaListaDeCorteSoLeOVeioNaoCriaCampoNoProjeto` (falha antes, passa depois) |
+| A2 | Chapa e serra do projeto (`S.rs.sheetW`/`sheetH`/`kerf`) são trocadas pelas do Ajustes do aparelho | Ao abrir, e em todo `draw`/`panel` (`rsSync`) | s59: projeto salvo com 1830×2440 e serra 3 mm abre como 1840×2750 e serra 4 mm. Projeto antigo ou recebido de outro aparelho muda o plano de corte e o orçamento | **Erro comprovado** | Ao abrir, o projeto fica com a chapa dele. Se for diferente do Ajustes: aviso + botão "Usar a chapa do Ajustes", com prévia (chapas antes → depois) e desfazer. Mudar o campo no Ajustes com o projeto aberto continua valendo (é a ação). **Médio: esperar o OK** |
+| A3 | Eletrodoméstico de modelo e cooktop têm a medida trocada pela do modelo; o cooktop ainda é empurrado para dentro da pedra | Ao abrir, e em todo `draw`/`build` (`eleFix`) | s57: geladeira gravada com 656×1670 abre com 616×1700. s58: cooktop 262×534 vira 302×514. Só há o aviso "Eletrodoméstico tem a medida real do modelo…", sem escolha nem desfazer. A aba já não deixa digitar essas medidas, então só arquivo antigo, importado ou mexido cai aqui | **Erro comprovado** | Não escrever no abrir nem no desenho. Aviso no item + botão "Usar a medida do modelo", com prévia e desfazer. **Médio: esperar o OK** |
+| A4 | A moldura do balcão de canto é desligada (`m.mold=false`) | Ao abrir um projeto salvo (embrulho do `loadState`) | s58: canto gravado com moldura abre sem moldura, sem aviso. O canto novo e o "virar canto" já nascem sem moldura (ação da pessoa) | **Erro comprovado** | Aviso no módulo + botão "Tirar a moldura (fica embaixo da pedra)", com desfazer. **Pequeno, mas é regra de fabricação: esperar o OK** |
+| A5 | `defs()` preenche campo ausente com o padrão: `wing` ausente → 0, `div`/`v` ausentes → [] | Ao abrir | s55: só apareceu `wing` ∅ → 0 (mesmo significado: parede do fundo). Nenhuma medida mudou em nenhum projeto | Normalização, sem efeito visto | Fica como está. Se o Chefe quiser zero byte mudado ao abrir, gravar só o que a pessoa mudou (grande, não recomendo agora) |
+| A6 | `S.Hm`/`S.Wm` (marcador "medida da obra") ligam quando o pé-direito ou a largura são diferentes do padrão | Ao abrir e no `draw` | Leitura do código | Correto: marcador dos avisos de medida, não mexe em fabricação | Nada |
+| A7 | Filho vinculado acompanha o pai: geladeira na caixa (`_gel`), lava-louças no nicho (`lvSync`), espelho no vão (`espVaoSync`), módulo empilhado em cima (`stkSync`) | Todo `draw`/`build`, inclusive ao abrir | Leitura do código; o caso desalinhado não foi montado na sonda | Correto pelo vínculo que a pessoa criou | Pergunta ao Chefe: no projeto salvo com o filho desalinhado, avisar em vez de alinhar ao abrir? |
+| A8 | Com "medidas da obra travadas", paredes, pedras e portas voltam ao travado (`obraFix`) | Todo `draw`/`build` | Leitura do código | Correto: efeito do travamento pedido pela pessoa | Nada |
+| A9 | Peça livre com dado estragado vai para `plBad` (fora do corte, guardada); id repetido ganha id novo | Ao abrir (`EM.confere`) | Leitura do código | Correto: protege dado que não dá para usar. Nada se perde e há aviso | Nada |
+| A10 | `roomClamp` escreve e desfaz a pedra (`stone.w`/`x`) dentro do mesmo passo | `draw` e 3D, com parede menor ou pedra maior | s55 (rastreador) | Correto: mudança líquida zero no projeto. É escrita passageira (dívida do item 31) | Nada agora |
+| A11 | Ajustes, 126 campos × 3 projetos | Mudar campo e salvar | s56 | Correto: nenhum módulo mudou. Só muda o dado do próprio campo (largura e pé-direito da parede, chapa, serra) | Nada |
+| A12 | Paredes, 3D, girar, zoom, abas, planta, lista de corte, valores, configurações, clientes, timers, salvar, reabrir | s55 nos 22 projetos, em 1366 e 430 | s55 | Correto: igual bit a bit em todos os passos (fora A1 e A5) | Nada |

@@ -15039,6 +15039,23 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["r"] as? String, "f balcão: criou (foi pra parede do lado) | f canto aéreo E: criou  | e balcão: criou | e canto aéreo E: criou diz onde ficou · perna nesta parede true | d balcão: pergunta com Colocar mesmo assim | d canto aéreo E: criou diz onde ficou | erros 0", "criar em cada parede: nunca bloqueia calado; sem espaço pergunta com Colocar mesmo assim; canto diz onde ficou e a perna aparece")
     }
 
+    // VARREDURA DE AUTONOMIA (Chefe 28/11, pedido do Adauto: "o app pode alertar, mas nunca interferir sozinho"): abrir a lista de corte,
+    // os valores e o plano NÃO escrevem no projeto. Antes a conta do corte criava S.veioP={} (campo vazio) no projeto salvo de quem nunca marcou veio
+    func testVarreduraAutonomiaListaDeCorteSoLeOVeioNaoCriaCampoNoProjeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,o=[];
+        loadState(initLimpo());demoSala();await W(300);delete S.veioP;draw();var st=JSON.parse(JSON.stringify(snapState()));loadState(st);draw();await W(100);
+        var J=JSON.stringify(snapState());o.push('antes sem veio '+!('veioP' in JSON.parse(J)));
+        var g=cutGroups();o.push('tem peça de madeira '+(g.ord.length>0));
+        o.push('depois da conta do corte igual '+(JSON.stringify(snapState())===J));
+        var b=document.getElementById('cutb');if(b)b.click();await W(800);var x=document.getElementById('cutx');if(x)x.click();await W(100);
+        o.push('depois de abrir e fechar a lista igual '+(JSON.stringify(snapState())===J));
+        o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "antes sem veio true | tem peça de madeira true | depois da conta do corte igual true | depois de abrir e fechar a lista igual true | erros 0", "a lista de corte só lê o veio: o projeto não muda")
+    }
+
     // AUDITORIA 3.9 · cenário exato do Claude 3 (28/11, "Não tem espaço livre" na parede esquerda): balcão e aéreo no fundo; na esquerda (2600 mm)
     // o canto em L aéreo, o balcão canto cego levado a x=900 e um Balcão 2 portas. É falta real de espaço (maior vão 665 mm), não erro de referência:
     // o app pergunta (Usar 665 mm / Colocar mesmo assim / Cancelar), sem aviso contraditório na tela; "Colocar mesmo assim" cria no tamanho dele e nada que já estava muda

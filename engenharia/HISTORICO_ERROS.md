@@ -3868,3 +3868,8 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Prova:** catálogo inteiro (12 cenas, paredes laterais e giro), 132 seleções: caminho rápido × build cheio idênticos (`JSON.stringify(__boxes())`), rápido usado nas 132. CPU 6×: destaque 280 → 2 ms; escolher peça (`__sel3` inteiro, com desenho e quadro da peça) 420 → 89 ms.
 - **Teste:** `testTOQUERAPIDO_SelecaoNoTresDeSemRefazerACenaIgualAoBuildCheio` (4 cenas, 44 comparações; depois de mudar, refaz tudo; o toque real passa pelo rápido).
 - **Achado para o próximo passo (não mexido):** um toque em porta/frente abre a porta com animação e refaz a cena a cada quadro (3 a 6 builds por toque, ~300 ms cada a 6×), e um `re3` agendado depois do `draw` (linha ~15681) refaz de novo. A geometria muda de verdade (porta abrindo), então a solução é refazer só o módulo da porta — refatoração maior, precisa de autorização.
+
+## DIV-CEGO-LIVRE × divisória de 8 cm (conflito de integração, Claude 3, 28/11)
+- **Erro comprovado (na integração):** `testDIVCEGO` — com o embrulho do Code 2 (m.cgDivP, divisória de 8 cm encostada na frente), a profundidade DIGITADA na divisória (480) voltava pra 80: o embrulho gravava `cw=D` por cima do que o editor da peça guarda (`ek/ef` sobre a medida mostrada). Fere §4 (medida é do marceneiro) e o pedido "todas as peças editáveis".
+- **Correção (as duas funções valem, §0):** a divisória continua nascendo com 80 e encostada na frente; com medida digitada, `cw = 80 + ek + ef` (480), e a prateleira de trás usa a profundidade real da divisória. Expectativa do padrão 560 → 80 atualizada no teste (pedido do Adauto, Code 2 88887e3a).
+- **Testes:** 32 de canto cego/divisória passam (os do Code 2 inclusive).

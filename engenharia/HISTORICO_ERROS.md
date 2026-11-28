@@ -3751,3 +3751,19 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - `testBaseMontagemAjustesProjetoAntigoSugestaoDoAutoCorteOrcamentoERiscoLateralNaBase`: Ajustes sem mexer no existente, módulo novo, balcão fora, (3) com sugestão/botão/↶, projeto antigo bit a bit, salvar e reabrir, copiar módulo, bases unidas, corte e orçamento voltando ao centavo, e o risco.
   - No a3dfc00 (sem a implementação) os dois falham.
 - **Achado à parte (comportamento antigo, não mexido):** abrir um projeto normaliza `wing: undefined → 0` (igual no a3dfc00).
+
+## CABEC-MEDIDA · "Editando: Base · L × A × P" ficava com a medida velha (item 24, 28/11) — Claude 4
+- **Achado:** Code 1, `claude/etapa2-code1` @b8066fc2.
+- **Como reproduzir:** balcão 900 → digitar Largura 600 no painel. O cabeçalho continua "Base · 900 × 820 × 560", agora e depois do change.
+- **Causa raiz:**
+  - o cabeçalho era escrito uma vez só, dentro do `modBar()`, quando o painel é montado;
+  - enquanto se digita o painel não remonta (para não perder o campo);
+  - depois do change ele também não remonta na aba 0.
+- **Correção:** o texto vem de uma função só (`modHdrTx`), e o `<b data-modhdr>` é relido de `S.m` a cada `draw()`. O `draw` roda em toda mudança: digitar, setas, arrastar 2D/3D, ↶/↷, abrir projeto. Nada mais muda.
+- **Família conferida** (digitar, comparar o cabeçalho com a medida):
+  - "✏️ Editando só" (barra do módulo sozinho): já atualizava;
+  - quadros do 3D (módulo, eletro): já atualizavam;
+  - edição da peça ("✏️ Editando: Base inferior"): mostra só o nome, sem medida;
+  - porta, vão e painel: não têm cabeçalho com medida;
+  - listas de corte: são montadas ao abrir.
+- **Teste:** `testCABECMEDIDA_EditandoMostraAMedidaAtualEmQualquerMudanca`. Cobre largura, altura, profundidade (digitando e depois), ↶, ↷, arrastar a alça no 2D, ＋10 no quadro 3D e reabrir projeto antigo (sem gravar). Falha no 68b49b78 e passa depois.

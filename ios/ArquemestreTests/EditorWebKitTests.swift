@@ -12800,6 +12800,36 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testCABECMEDIDA_EditandoMostraAMedidaAtualEmQualquerMudanca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Code 1 via Chefe, item 24): digitar Largura 600 no balcão e o painel continuava "Editando: Base · 900 × 820 × 560" · o cabeçalho tem que ler a medida atual em qualquer mudança (digitar, setas, arrastar 2D/3D, ↶/↷) */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));S.m=S.mods[0];S.tab=0;draw();panel();await W(900);
+        var hdr=function(){var e=document.querySelector('#bd [data-modhdr]')||[].filter.call(document.querySelectorAll('#bd .note'),function(q){return /^Editando:/.test(q.textContent.trim())})[0];var t=e?e.textContent.replace(/^Editando:\s*/,''):'(sem)';return t.split(' · toque')[0].trim()},med=function(){var m=S.mods[0];return 'Base · '+UN.len(m.w+' × '+m.h+' × '+m.d)},vez=function(){return hdr()===med()?'igual':'VELHO: '+hdr()+' (módulo '+med()+')'};
+        var digita=async function(k,v){var i=document.querySelector('#bd input[data-k="'+k+'"]');if(!i)return 'sem campo '+k;i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));await W(60);var a=vez();i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(900);return 'digitando '+a+' · depois '+vez()};
+        R.inicio=vez();R.largura=await digita('w',600);R.altura=await digita('h',700);R.profundidade=await digita('d',500);
+        $('und').click();await W(300);R.desfazer=vez()+' · '+S.mods[0].d;$('red').click();await W(300);R.refazer=vez()+' · '+S.mods[0].d;
+        /* arrastar a alça de largura no 2D */var sv=document.getElementById('svg');sv.scrollIntoView({block:'center'});draw();await W(60);var w0=S.mods[0].w,hs=[].slice.call(sv.querySelectorAll('[data-h]')),pe=function(tg,n,X,Y){tg.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:91,clientX:X,clientY:Y,isPrimary:true,pointerType:'touch'}))},feito=false;
+        for(var k=0;k<hs.length&&!feito;k++){var h=sv.querySelectorAll('[data-h]')[k];if(!h)break;var r=h.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;pe(h,'pointerdown',x,y);for(var j=1;j<=6;j++){pe(sv,'pointermove',x+j*8,y);await W(15)}pe(sv,'pointerup',x+48,y);await W(120);if(S.mods[0].w!==w0)feito=true;else{$('und').click();await W(50)}}
+        R.arrastar2D=(feito?'mudou':'não achou alça de largura')+' · '+vez();await W(800);
+        /* ＋ do quadro no 3D e voltar pro 2D */open3D();await W(400);fx3api.open({k:'mod',mi:0});var it=document.getElementById('it4'),b3=it&&it.querySelector('[data-qms="w|10"]'),w1=S.mods[0].w;if(b3)b3.click();await W(100);document.getElementById('v3x').click();await W(200);R.setas3D=(S.mods[0].w===w1+10?'mudou +10':'veio '+S.mods[0].w)+' · '+vez();
+        /* projeto antigo: abre e o cabeçalho é o do módulo, sem gravar nada */var st=snapState();st.mods[0].w=750;loadState(JSON.parse(JSON.stringify(st)));S.m=S.mods[0];S.tab=0;draw();panel();await W(100);R.reabrir=vez()+' · '+S.mods[0].w;
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["inicio"] as? String, "igual")
+        XCTAssertEqual(o["largura"] as? String, "digitando igual · depois igual")
+        XCTAssertEqual(o["altura"] as? String, "digitando igual · depois igual")
+        XCTAssertEqual(o["profundidade"] as? String, "digitando igual · depois igual")
+        XCTAssertEqual(o["desfazer"] as? String, "igual · 560")
+        XCTAssertEqual(o["refazer"] as? String, "igual · 500")
+        XCTAssertEqual(o["arrastar2D"] as? String, "mudou · igual")
+        XCTAssertEqual(o["setas3D"] as? String, "mudou +10 · igual")
+        XCTAssertEqual(o["reabrir"] as? String, "igual · 750")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testTamponamentoDaTorreNoLixoDesmarcaAMedidaSegueAPecaEProjetoAntigoSoAvisa() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

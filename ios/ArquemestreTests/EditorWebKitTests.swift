@@ -12718,6 +12718,38 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    /* TAMP3D-§12 (Chefe 28/11, achado do Claude 6 na bateria do P05): no soltar do arrasto do 3D, encostando no vizinho, o tamponamento
+       automático do VIZINHO saía sozinho ("Tamponamento automático tirado da junta…"), sem sugestão. Causa: o bloco do 3D tem um tampJunta
+       local e o soltar chamava ele, pulando o embrulho do §12 (window.tampJunta), que no 2D transforma a mudança em sugestão. Correção: o
+       soltar do 3D chama o window.tampJunta (mesmo caminho do 2D). Confere: vizinho intacto, sugestão com o que sairia, o botão aplica,
+       ↶ volta bit a bit (sugestão aplicada e arrasto), e o 2D igual. Falha antes (vizinho perde tl) e passa depois em 1366/430/375. */
+    func testTAMP3D_SoltarNo3DEncostadoNaoTiraTamponamentoDoVizinhoViraSugestaoComoNo2D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var pe=function(t,el,x,y,id){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:id||7,isPrimary:true,pointerType:'mouse',button:0}))};
+        PR.ima=1;loadState(initLimpo());S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='livre';S.room='';S.W=6000;S.H=2700;newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));S.mods[0].x=600;S.mods[1].x=3500;S.mods.forEach(function(m){m.b=0});S.m=S.mods[0];S.tab=0;draw();panel();
+        UNDOING=true;try{loadState(snapState())}finally{UNDOING=false}S.m=S.mods[0];draw();panel();await W(900);histTick();await W(900);var A=S.mods[0],B=S.mods[1];
+        var tp=function(m){return [m.tl,m.tlAuto,m.tr,m.trAuto].join()},folga=function(){return Math.round((extOf(B)[0]-extOf(A)[1])*10)/10},st0=JSON.stringify(snapState());R.antes='A '+tp(A)+' · B '+tp(B);
+        /* 3D: segura no balcão 1 e arrasta pra direita até encostar no 2 (passa do encosto; o arrasto do 3D encosta) */
+        open3D();await W(400);var cv=document.getElementById('cv3'),cr=cv.getBoundingClientRect();__build();var bb=null;__boxes().forEach(function(q){if(String(q.nm||'').indexOf('0:')!==0)return;if(!bb)bb={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1,z1:q.z1};else{bb.x0=Math.min(bb.x0,q.x0);bb.x1=Math.max(bb.x1,q.x1);bb.y0=Math.min(bb.y0,q.y0);bb.y1=Math.max(bb.y1,q.y1);bb.z1=Math.max(bb.z1,q.z1)}});
+        var pt=__p3((bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,bb.z1),X=cr.left+pt[0],Y=cr.top+pt[1];pe('pointerdown',cv,X,Y);await W(420);for(var k=1;k<=600;k++){pe('pointermove',cv,X+k*3,Y);await W(4);if(folga()<=0)break}await W(30);pe('pointerup',cv,X+k*3,Y);await W(250);
+        R.soltou3D='folga '+folga()+' · B '+tp(B);var sg=window.libSug&&libSug();R.sugestao3D=sg?sg.d.map(function(q){return (S.mods.indexOf(q[0])+1)+':'+Object.keys(q[1]).filter(function(k){return /^t[lr]$/.test(k)}).map(function(k){return k+'='+q[1][k]}).join(',')}).join(' | '):'sem sugestão';
+        try{document.getElementById('v3x').click()}catch(_){}await W(900);histTick();var st1=JSON.stringify(snapState());
+        /* o botão aplica (a pessoa decidiu) e o ↶ volta bit a bit: primeiro a sugestão aplicada, depois o arrasto */
+        var ok=document.querySelector('#libsug [data-libsug="ok"]');if(ok)ok.click();await W(100);R.aplicou=ok?'A '+tp(A)+' · B '+tp(B):'sem botão';await W(900);histTick();
+        $('und').click();await W(200);R.desfazSugestaoBit=JSON.stringify(snapState())===st1;$('und').click();await W(200);R.desfazArrastoBit=JSON.stringify(snapState())===st0;
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "A true,1,true,1 · B true,1,true,1")
+        XCTAssertEqual(o["soltou3D"] as? String, "folga 0 · B true,1,true,1")
+        XCTAssertEqual(o["sugestao3D"] as? String, "1:tr=false | 2:tl=false")
+        XCTAssertEqual(o["aplicou"] as? String, "A true,1,false, · B false,,true,1")
+        XCTAssertEqual(o["desfazSugestaoBit"] as? Bool, true)
+        XCTAssertEqual(o["desfazArrastoBit"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

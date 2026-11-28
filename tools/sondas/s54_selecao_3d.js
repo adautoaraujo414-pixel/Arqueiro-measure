@@ -16,7 +16,10 @@ var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(functi
 var ORANGE=function(b){return b.c&&b.c[0]===255&&b.c[1]===159&&b.c[2]===26};
 var OKB=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&!b.nol&&b.a>0&&!b.wl&&!b.cs};
 /* o que tapa a vista (Claude 4 28/11): caixas de módulo E de eletro (geladeira, forno, cooktop…). Onde o eletro está na frente, o ponto não é peça: fica fora da verdade */
-var OKV=function(b){return b.g!=='sh'&&!b.nol&&b.a>0&&!b.wl&&!b.cs&&!b.mv3&&!b.ledl};
+/* Claude 4 28/11: caixa nol (moldura sem contorno) é desenhada e tapa a vista · ferragem sem pk (corrediça, dobradiça…) é transparente pra verdade, igual à conta dos ids */
+var FERRV=function(b){return !b.pk&&(b.ferr||/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(String(b.nm||'')))};
+var OKP=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&b.a>0&&!b.wl&&!b.cs};/* peça do módulo, contando caixa nol */
+var OKV=function(b){return b.g!=='sh'&&b.a>0&&!b.wl&&!b.cs&&!b.mv3&&!b.ledl&&!FERRV(b)};
 var RAY=function(cx,cy,bx){var P=window.PM3;var nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),best=null,bw=1e18;
  for(var k=0;k<bx.length;k++){var b=bx[k],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A*e2-e1*C)/det;
    if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var w=P.W[0]*q[0]+P.W[1]*q[1]+P.W[2]*q[2]+P.W[3];if(w<=0)continue;if(w<bw){bw=w;best=b}}}return best};
@@ -35,9 +38,9 @@ function ids(cen){var all=__boxes();S.mods.forEach(function(m,mi){var P=partsOf(
   Object.keys(nomes).forEach(function(k){var n=Object.keys(nomes[k]);var pn=seen[k]&&seen[k].name;if(pn&&n.indexOf(pn)<0&&n.length>1){REG.ids.pkAmb++;if(REG.ids.ex.length<40)REG.ids.ex.push(cen+' · mód '+mi+' · pk '+k+' em caixas de '+n.join(' / '))}});
   P.forEach(function(p){if(!p.pk||p.noDraw||p.hide3||p.noCut&&!p.pe||!(p.w>0&&p.h>0))return;/* Claude 3 28/11: caixa marcada nol (moldura sem contorno, ex.: Frente com recorte) é caixa desenhada · conta como tendo caixa */if(!all.some(function(b){return parseInt(String(b.nm),10)===mi&&b.a>0&&b.g!=='sh'&&(b.pk===p.pk||b.ppk===p.pk)})){REG.ids.semCaixa++;if(REG.ids.ex.length<40)REG.ids.ex.push(cen+' · mód '+mi+' · peça sem caixa no 3D: '+p.pk)}})})}
 async function medir(cen,ang,zl,zt,base){var P=window.PM3,pm0=JSON.stringify(window.PM3);if(!P)return;var bx=__boxes().filter(OKV),G={},H={},st=6;
- for(var y=st/2;y<P.h;y+=st)for(var x=st/2;x<P.w;x+=st){var b=RAY(x,y,bx);if(!b)continue;if(!OKB(b)){H[x+','+y]='∅eletro';REG.eletroNaFrente=(REG.eletroNaFrente||0)+1;continue}var id=idOf(b),g=G[id.k]||(G[id.k]={id:id,pts:[],px:0});g.pts.push([x,y]);g.px+=st*st;H[x+','+y]=id.k}
+ for(var y=st/2;y<P.h;y+=st)for(var x=st/2;x<P.w;x+=st){var b=RAY(x,y,bx);if(!b)continue;if(!OKP(b)){H[x+','+y]='∅eletro';REG.eletroNaFrente=(REG.eletroNaFrente||0)+1;continue}var id=idOf(b),g=G[id.k]||(G[id.k]={id:id,pts:[],px:0});g.pts.push([x,y]);g.px+=st*st;H[x+','+y]=id.k}
  /* peça pequena com poucos pontos: amostra fina no retângulo dela na tela */
- var porId={};bx.forEach(function(b){if(!OKB(b))return;var k=idOf(b).k;(porId[k]=porId[k]||[]).push(b)});
+ var porId={};bx.forEach(function(b){if(!OKP(b))return;var k=idOf(b).k;(porId[k]=porId[k]||[]).push(b)});
  Object.keys(porId).forEach(function(k){if(G[k]&&G[k].pts.length>=4)return;var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;porId[k].forEach(function(b){[[b.x0,b.y0,b.z0],[b.x1,b.y0,b.z0],[b.x0,b.y1,b.z0],[b.x1,b.y1,b.z0],[b.x0,b.y0,b.z1],[b.x1,b.y0,b.z1],[b.x0,b.y1,b.z1],[b.x1,b.y1,b.z1]].forEach(function(c){var s=PROJ(c);if(!s)return;x0=Math.min(x0,s[0]);x1=Math.max(x1,s[0]);y0=Math.min(y0,s[1]);y1=Math.max(y1,s[1])})});
   x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(P.w-1,x1);y1=Math.min(P.h-1,y1);if(!(x1>x0&&y1>y0))return;var sx=Math.max(1,(x1-x0)/40),sy=Math.max(1,(y1-y0)/40),pts=[];for(var yy=y0+sy/2;yy<y1;yy+=sy)for(var xx=x0+sx/2;xx<x1;xx+=sx){var b2=RAY(xx,yy,bx);if(b2&&idOf(b2).k===k)pts.push([xx,yy])}
   if(pts.length){G[k]={id:idOf(porId[k][0]),pts:pts,px:pts.length*sx*sy}}});
@@ -45,7 +48,7 @@ async function medir(cen,ang,zl,zt,base){var P=window.PM3,pm0=JSON.stringify(win
  for(var i=0;i<keys.length;i++){var g=G[keys[i]],cx=0,cy=0;g.pts.forEach(function(p){cx+=p[0];cy+=p[1]});cx/=g.pts.length;cy/=g.pts.length;var bp=g.pts[0],bd=1e18;g.pts.forEach(function(p){var d=(p[0]-cx)*(p[0]-cx)+(p[1]-cy)*(p[1]-cy);if(d<bd){bd=d;bp=p}});
   limpa();if(JSON.stringify(window.PM3)!==pm0)await vista(ang,zt);var t0=performance.now();try{__sel3(bp[0],bp[1])}catch(e){}var dt=performance.now()-t0;var s=window.SEL3,id=g.id;if(window.__frmv&&__frmv()){REG.frmv=(REG.frmv||0)+1}
   var ok=!!(s&&s.mi===id.mi&&(s.pk===id.pk||s.pk===id.ppk||(s.ppk&&s.ppk===id.ppk)));/* verdade NO PONTO (Claude 4 28/11): a caixa que o raio acertou onde o dedo tocou (ex.: a régua de engrosso do tamponamento, que a regra A50 escolhe sozinha). O critério do grupo (acima) fica guardado à parte, pra comparar com o ANTES */var hb_=RAY(bp[0],bp[1],bx),hp=hb_?idOf(hb_):id,okG=ok;ok=!!(s&&s.mi===hp.mi&&(s.pk===hp.pk||s.pk===hp.ppk||(s.ppk&&s.ppk===hp.ppk)));REG.okG=(REG.okG||0)+(okG?1:0);var viz=!!(s&&s.mi!==id.mi);
-  var or=__boxes().filter(ORANGE),hl=!!s,hlOk=hl&&or.length>0&&or.every(function(b){return parseInt(String(b.nm),10)===s.mi&&(b.pk===s.pk||b.ppk===s.pk)});
+  var or=__boxes().filter(ORANGE),hl=!!s,hlOk=hl&&or.length>0&&or.every(function(b){/* caixa do destaque sem o prefixo do módulo (ex.: 'Porta' das 3 caixas da mesma porta): vale pelo pk da peça escolhida */var mi_=parseInt(String(b.nm),10);return (isNaN(mi_)||mi_===s.mi)&&(b.pk===s.pk||b.ppk===s.pk)});
   /* inequívoco: nenhum ponto da grade a até 12 px do toque é de outra peça */var inq=true;for(var gx=Math.round((bp[0]-st/2)/st)*st+st/2-2*st;gx<=bp[0]+12;gx+=st)for(var gy=Math.round((bp[1]-st/2)/st)*st+st/2-2*st;gy<=bp[1]+12;gy+=st){if(Math.hypot(gx-bp[0],gy-bp[1])>12)continue;var hk=H[gx+','+gy];if(hk&&hk!==keys[i])inq=false}
   if(inq&&okG)REG.inqOkG=(REG.inqOkG||0)+1;
   if(inq){REG.inq=(REG.inq||0)+1;if(ok)REG.inqOk=(REG.inqOk||0)+1;add(REG.inqZ=REG.inqZ||{},zl,ok);if(g.px<600){REG.inqPq=(REG.inqPq||0)+1;if(ok)REG.inqPqOk=(REG.inqPqOk||0)+1}}

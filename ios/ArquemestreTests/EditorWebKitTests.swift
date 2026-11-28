@@ -12805,6 +12805,75 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testFERRTOQUE_FerragemNaFrenteNo3DPassaPraPecaDeTras() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, via Chefe): seleção 3D com máxima precisão em qualquer ângulo · sonda s54 nas vistas extremas: de cima do gaveteiro a corrediça (ferragem, sem pk) fica na frente da lateral e o toque não escolhia nada */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();var x=0;['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=null;draw();open3D();await W(600);re3();await W(60);
+        var proj=function(){var P=window.PM3;return P},raio=function(cx,cy){var P=proj(),nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),L=[];__boxes().forEach(function(b){if(!b.nm||!/^\d+:/.test(b.nm)||b.g==='sh'||b.a===0)return;var lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1],bw=1e18;for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A*e2-e1*C)/det;if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var w=P.W[0]*q[0]+P.W[1]*q[1]+P.W[2]*q[2]+P.W[3];if(w>0&&w<bw)bw=w}if(bw<1e18)L.push({w:bw,b:b})});L.sort(function(a,b){return a.w-b.w});return L};
+        /* vista de cima (o máximo que o dedo inclina) e com zoom · acha pontos em que a 1ª coisa no raio é ferragem */
+        var res=[];for(var zi=0;zi<2;zi++){window.__cam(0,1.5,zi?2.6:1);await W(60);var P=proj(),pts=[];for(var y=4;y<P.h&&pts.length<6;y+=6)for(var xx=4;xx<P.w&&pts.length<6;xx+=6){var L=raio(xx,y);if(L.length>1&&!L[0].b.pk&&/^\d+:Corrediça/.test(L[0].b.nm)){var tras=L.filter(function(h){return h.b.pk&&!/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(h.b.nm)})[0];if(tras)pts.push({x:xx,y:y,f:L[0].b.nm,mi:+String(L[0].b.nm).split(':')[0],tras:tras.b})}}
+         pts.forEach(function(q){try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(q.x,q.y);var s=window.SEL3;res.push((s?(s.mi===q.mi?'mesmo módulo':'OUTRO módulo '+s.mi)+' · '+(s.pk===(q.tras.ppk||q.tras.pk)||s.pk===q.tras.pk?'peça de trás':'outra peça '+s.pk):'nada'))})}
+        var cnt={};res.forEach(function(r){cnt[r]=(cnt[r]||0)+1});R.pontos=res.length>=6?'ok':'poucos pontos: '+res.length;R.resultado=Object.keys(cnt).map(function(k){return k+(cnt[k]>1?' ×'+cnt[k]:'')}).join(' | ').replace(/ ×\d+/g,'');
+        /* tocar onde não tem ferragem continua igual: a porta do balcão de frente */window.__cam(0,.05,1);await W(60);P=proj();var pf=null;for(var y2=4;y2<P.h&&!pf;y2+=8)for(var x2=4;x2<P.w&&!pf;x2+=8){var L2=raio(x2,y2);if(L2.length&&/^0:Porta/.test(L2[0].b.nm))pf={x:x2,y:y2,pk:L2[0].b.pk}}try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;if(pf)__sel3(pf.x,pf.y);R.porta=pf?(window.SEL3&&SEL3.mi===0&&SEL3.pk===pf.pk?'porta escolhida':'veio '+JSON.stringify(window.SEL3)):'sem ponto';
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["pontos"] as? String, "ok")
+        XCTAssertEqual(o["resultado"] as? String, "mesmo módulo · peça de trás")
+        XCTAssertEqual(o["porta"] as? String, "porta escolhida")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testNOMEELETROTOQUE_DoisToquesNaPecaEmbaixoDoNomeDaGeladeiraAbremAPeca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, via Chefe): seleção 2D com máxima precisão (peças pequenas, zoom, vizinhos) · sonda s55: na caixa da geladeira side by side o nome "Geladeira 912 × 1780" fica em cima da prateleira e das laterais e os 2 toques ali não faziam nada */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='livre';S.room='livre';S.W=8000;S.H=3200;S.mods=[];draw();newTpl(tpl('Caixa da geladeira side by side (laterais + aéreo)'));S.m=null;draw();await W(50);var sv=document.getElementById('svg');sv.scrollIntoView({block:'center'});await W(50);
+        var P=partsOf(S.mods[0]),el=[].filter.call(document.querySelectorAll('#svg #mod[data-mi="0"] [data-p]'),function(q){return /^Prateleira fixa/.test(P[+q.dataset.p].name)})[0];
+        var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,top=document.elementFromPoint(x,y);R.nomeEmCima=!!(top&&top.tagName==='text'&&/Geladeira/.test(top.textContent))+' · nome desenhado '+[].some.call(sv.querySelectorAll('text'),function(t){return /^Geladeira \d+ × \d+/.test(t.textContent)});
+        var pe=function(n,id){var tg=document.elementFromPoint(x,y)||sv;tg.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:id,clientX:x,clientY:y,isPrimary:true,pointerType:'touch'}))};
+        window.PCED=null;pe('pointerdown',81);pe('pointerup',81);await W(60);pe('pointerdown',82);pe('pointerup',82);await W(500);R.doisToques=window.PCED?(PCED.name+' · módulo '+PCED.mi):'nada abriu';
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["nomeEmCima"] as? String, "false · nome desenhado true")
+        XCTAssertEqual(o["doisToques"] as? String, "Prateleira fixa (em cima da geladeira) · módulo 0")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testCABECMEDIDA_EditandoMostraAMedidaAtualEmQualquerMudanca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Code 1 via Chefe, item 24): digitar Largura 600 no balcão e o painel continuava "Editando: Base · 900 × 820 × 560" · o cabeçalho tem que ler a medida atual em qualquer mudança (digitar, setas, arrastar 2D/3D, ↶/↷) */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));S.m=S.mods[0];S.tab=0;draw();panel();await W(900);
+        var hdr=function(){var e=document.querySelector('#bd [data-modhdr]')||[].filter.call(document.querySelectorAll('#bd .note'),function(q){return /^Editando:/.test(q.textContent.trim())})[0];var t=e?e.textContent.replace(/^Editando:\s*/,''):'(sem)';return t.split(' · toque')[0].trim()},med=function(){var m=S.mods[0];return 'Base · '+UN.len(m.w+' × '+m.h+' × '+m.d)},vez=function(){return hdr()===med()?'igual':'VELHO: '+hdr()+' (módulo '+med()+')'};
+        var digita=async function(k,v){var i=document.querySelector('#bd input[data-k="'+k+'"]');if(!i)return 'sem campo '+k;i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));await W(60);var a=vez();i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(900);return 'digitando '+a+' · depois '+vez()};
+        R.inicio=vez();R.largura=await digita('w',600);R.altura=await digita('h',700);R.profundidade=await digita('d',500);
+        $('und').click();await W(300);R.desfazer=vez()+' · '+S.mods[0].d;$('red').click();await W(300);R.refazer=vez()+' · '+S.mods[0].d;
+        /* arrastar a alça de largura no 2D */var sv=document.getElementById('svg');sv.scrollIntoView({block:'center'});draw();await W(60);var w0=S.mods[0].w,hs=[].slice.call(sv.querySelectorAll('[data-h]')),pe=function(tg,n,X,Y){tg.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:91,clientX:X,clientY:Y,isPrimary:true,pointerType:'touch'}))},feito=false;
+        for(var k=0;k<hs.length&&!feito;k++){var h=sv.querySelectorAll('[data-h]')[k];if(!h)break;var r=h.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;pe(h,'pointerdown',x,y);for(var j=1;j<=6;j++){pe(sv,'pointermove',x+j*8,y);await W(15)}pe(sv,'pointerup',x+48,y);await W(120);if(S.mods[0].w!==w0)feito=true;else{$('und').click();await W(50)}}
+        R.arrastar2D=(feito?'mudou':'não achou alça de largura')+' · '+vez();await W(800);
+        /* ＋ do quadro no 3D e voltar pro 2D */open3D();await W(400);fx3api.open({k:'mod',mi:0});var it=document.getElementById('it4'),b3=it&&it.querySelector('[data-qms="w|10"]'),w1=S.mods[0].w;if(b3)b3.click();await W(100);document.getElementById('v3x').click();await W(200);R.setas3D=(S.mods[0].w===w1+10?'mudou +10':'veio '+S.mods[0].w)+' · '+vez();
+        /* projeto antigo: abre e o cabeçalho é o do módulo, sem gravar nada */var st=snapState();st.mods[0].w=750;loadState(JSON.parse(JSON.stringify(st)));S.m=S.mods[0];S.tab=0;draw();panel();await W(100);R.reabrir=vez()+' · '+S.mods[0].w;
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["inicio"] as? String, "igual")
+        XCTAssertEqual(o["largura"] as? String, "digitando igual · depois igual")
+        XCTAssertEqual(o["altura"] as? String, "digitando igual · depois igual")
+        XCTAssertEqual(o["profundidade"] as? String, "digitando igual · depois igual")
+        XCTAssertEqual(o["desfazer"] as? String, "igual · 560")
+        XCTAssertEqual(o["refazer"] as? String, "igual · 500")
+        XCTAssertEqual(o["arrastar2D"] as? String, "mudou · igual")
+        XCTAssertEqual(o["setas3D"] as? String, "mudou +10 · igual")
+        XCTAssertEqual(o["reabrir"] as? String, "igual · 750")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testTamponamentoDaTorreNoLixoDesmarcaAMedidaSegueAPecaEProjetoAntigoSoAvisa() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -21682,6 +21751,137 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["mudou"] as? String, "nenhuma posição mudou", "Adauto 28/11: fora do arrasto nada anda sozinho")
         XCTAssertEqual(o["sugere"] as? Bool, true, "montado o cenário, o encosto aparece como sugestão com botão (não anda)")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // BASE-MONTAGEM (Adauto 28/11, aprovado): 3 modelos de montagem da base em guarda-roupa (abrir, correr, gavetas), closet, multiuso e torres (quente, forno+micro,
+    // despensa), na parede do fundo e nas laterais E/D. (1) laterais até o chão, base e rodapé entre elas · (2) base inteira, laterais em cima · (3) = (2) com o rodapé
+    // dos Ajustes. Em todos: nenhuma lateral entra na base (sólido do 3D), lista (partsOf) = 3D na altura da lateral, troca pelo cartão do painel com ↶/↷.
+    func testBaseMontagemTresModelosEmTodaAFamiliaEDSemSobreporListaIgual3DComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;draw();var std0=JSON.stringify(PR.std||{});PR.std=PR.std||{};delete PR.std.baseMod;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+        var FAM=['Guarda-roupa 2 vãos','Guarda-roupa porta de correr','Guarda-roupa casal 3 vãos com gaveteiro (caixote)','Closet aberto · cabideiro + prateleiras (sem porta)','Armário alto 2 portas','Torre quente (forno)','Torre forno + micro-ondas (embutir)','Despenseiro'];
+        var bx=function(mi,re){__build();return __boxes().filter(function(b){var k=String(b.nm||'').split(':');return k[0]===String(mi)&&re.test(k[1]||'')&&b.a>0&&(b.z1-b.z0)>2})};
+        var confere=function(m,v){var mi=S.mods.indexOf(m),e=+m.esp||15,L=bx(mi,/^Lateral (esquerda|direita)$/),B=bx(mi,/^Base inferior$/),ruim=[];
+          L.forEach(function(l){B.forEach(function(b){var ox=Math.min(l.x1,b.x1)-Math.max(l.x0,b.x0),oy=Math.min(l.y1,b.y1)-Math.max(l.y0,b.y0),oz=Math.min(l.z1,b.z1)-Math.max(l.z0,b.z0);if(ox>0.5&&oy>0.5&&oz>0.5)ruim.push('lateral entra na base '+Math.round(ox)+'×'+Math.round(oy))})});
+          var lp=partsOf(m).filter(function(p){return p.name==='Lateral esquerda'})[0],l3=L.filter(function(b){return /esquerda/.test(b.nm)})[0];if(lp&&l3&&Math.abs(lp.cl-(l3.y1-l3.y0))>0.5)ruim.push('lista '+Math.round(lp.cl)+' × 3D '+Math.round(l3.y1-l3.y0));
+          var rh=m.rod?(+m.rodMm||0):0,y0=l3?Math.round(l3.y0-(+m.b||0)):-1,esp=v===1?0:(rh+(m.base?e:0));if(l3&&Math.abs(y0-esp)>0.5)ruim.push('lateral começa em '+y0+' (esperado '+esp+')');
+          var bp=partsOf(m).filter(function(p){return p.name==='Base inferior'})[0];if(bp&&m.base){var bw=v===1?m.w-2*e:m.w;if(Math.abs(bp.cl-bw)>0.5&&Math.abs(bp.cw-bw)>0.5)ruim.push('base '+Math.round(bp.cl)+' (esperado '+bw+')')}
+          if(v===3&&Math.abs((+m.rodMm||0)-(+STD().rodMm))>0.5)ruim.push('rodapé '+m.rodMm+' ≠ Ajustes '+STD().rodMm);return ruim};
+        var erros=[],n=0;
+        for(const nm of FAM){for(const lado of ['f','e','d']){loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();var t=T(nm);if(!t){erros.push(nm+': sem modelo');continue}newTpl(t);var m=S.mods[S.mods.length-1];/* E/D: o mesmo móvel na parede lateral esquerda/direita */if(lado!=='f')m.wing=lado;m.x=lado==='f'?600:900;draw();m=S.mods[S.mods.length-1];
+          if(!baseModVale(m)){erros.push(nm+': fora da família');continue}
+          for(const v of [1,2,3]){baseModAplica(m,v);draw();var r=confere(m,v);n++;if(r.length)erros.push(nm+' '+lado+' ('+v+'): '+r.join(', '))}}}
+        R.casos=n;R.erros=erros.join(' | ')||'nenhum';
+        /* família pelo TIPO (Chefe 28/11), não pela altura: sapateira 1200 entra; estante 2000, cômoda e balcão não; módulo antigo sem a marca: altura como reserva */
+        var tp=function(nm){loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T(nm));var q=S.mods[S.mods.length-1];return nm.split(' ')[0]+':'+(baseModVale(q)?1:0)};R.tipo=[tp('Sapateira'),tp('Guarda-roupa porta de correr'),tp('Estante aberta'),tp('Cômoda 4 gavetas'),tp('Balcão 2 portas'),tp('Estante torre aberta com gavetas embaixo')].join(' ');
+        loadState(initLimpo());newTpl(T('Estante aberta'));var ve=S.mods[0];delete ve.baseFam;R.reserva=(baseModVale(ve)?1:0)+'';
+        /* pela tela: cartão do painel, ↶ e ↷, só o módulo escolhido muda */
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var a=S.mods[0];a.x=0;newTpl(T('Torre quente (forno)'));var b=S.mods[1];b.x=2200;draw();/* projeto como fica salvo (abrir normaliza wing: 0, igual sempre) */loadState(JSON.parse(JSON.stringify(snapState())));a=S.mods[0];b=S.mods[1];S.m=a;S.tab=0;draw();panel();await W(900);draw();panel();var b0=JSON.stringify(b),a0=JSON.stringify(a);
+        R.linha=(document.querySelector('#bd .bmhd b')||{}).textContent+' · fechada '+!document.querySelector('#bd [data-bmmod]');document.querySelector('#bd [data-bmtog]').click();await W(50);document.querySelector('#bd [data-bmmod="1"]').click();await W(900);a=S.mods[0];b=S.mods[1];
+        R.troca=a.baseMod+'/'+a.latPiso+'/'+a.latFora+' · outro igual '+(JSON.stringify(b)===b0)+' · marcado '+((document.querySelector('#bd [data-bmmod].on')||{dataset:{}}).dataset.bmmod);
+        document.getElementById('und').click();await W(300);R.desfaz=(JSON.stringify(S.mods[0])===a0)+'/'+(JSON.stringify(S.mods[1])===b0);document.getElementById('red').click();await W(300);R.refaz=S.mods[0].baseMod+'/'+S.mods[0].latPiso;
+        /* modelos diferentes no mesmo projeto, cada um com o seu */baseModAplica(S.mods[1],3);draw();R.misto=S.mods.map(function(q){return baseModOf(q)}).join(',');
+        PR.std=JSON.parse(std0);R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? Int, 72, "8 modelos × fundo/E/D × 3 bases")
+        XCTAssertEqual(o["erros"] as? String, "nenhum")
+        // Expectativa mudada pela decisão do Adauto de 28/11 (substitui a regra por tipo): todo módulo com base recebe os 3 modelos, inclusive estante, cômoda e balcão
+        XCTAssertEqual(o["tipo"] as? String, "Sapateira:1 Guarda-roupa:1 Estante:1 Cômoda:1 Balcão:1 Estante:1", "todo módulo com base (Adauto 28/11)")
+        XCTAssertEqual(o["reserva"] as? String, "1", "módulo antigo sem a marca: vale por ter base")
+        XCTAssertEqual(o["linha"] as? String, "Lateral sobre base (fixo) · fechada true", "painel: linha compacta fechada, modelo deduzido")
+        XCTAssertEqual(o["troca"] as? String, "1/true/true · outro igual true · marcado 1", "o cartão troca só este módulo")
+        XCTAssertEqual(o["desfaz"] as? String, "true/true", "↶ volta bit a bit")
+        XCTAssertEqual(o["refaz"] as? String, "1/true", "↷ refaz")
+        XCTAssertEqual(o["misto"] as? String, "1,3", "modelos diferentes no mesmo projeto")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    // BASE-MONTAGEM: Ajustes = padrão do módulo NOVO (nada do projeto muda); (3) segue a altura do rodapé dos Ajustes na criação e, se o Ajuste mudar,
+    // só sugere (botão + ↶); projeto antigo abre bit a bit igual (modelo deduzido, nada gravado); salvar/reabrir; copiar módulo; bases unidas intactas;
+    // corte e orçamento: trocar e desfazer volta ao centavo. RISCO latPiso sem latFora: a lateral atravessa a base (prova) → aviso + botão, nada sozinho.
+    func testBaseMontagemAjustesProjetoAntigoSugestaoDoAutoCorteOrcamentoERiscoLateralNaBase() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var R={},e0=__errs.length;draw();var std0=JSON.stringify(PR.std||{});PR.std=PR.std||{};delete PR.std.baseMod;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var a=S.mods[0];a.x=0;draw();await W(900);var a0=JSON.stringify(a);
+        /* Ajustes: cartão (1) → módulo existente bit a bit igual, módulo novo nasce (1) */stdOpen(0);await W(400);document.querySelector('[data-bmpad="1"]').click();await W(200);try{document.getElementById('stdx').click()}catch(_){}
+        R.padrao=PR.std.baseMod+' · existente igual '+(JSON.stringify(S.mods[0])===a0);newTpl(T('Torre quente (forno)'));var t1=S.mods[S.mods.length-1];R.novo=baseModOf(t1)+'/'+t1.latPiso+'/'+t1.latFora;newTpl(T('Balcão 2 portas'));var bc=S.mods[S.mods.length-1];R.balcao=baseModOf(bc)+'';
+        /* (3) auto: nasce com o rodapé dos Ajustes; Ajuste muda depois → sugestão, nada sozinho; botão aplica; ↶ volta */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();PR.std.baseMod=3;PR.std.rodMm=120;newTpl(T('Despenseiro'));var d3=S.mods[S.mods.length-1];draw();await W(900);R.auto=d3.baseMod+'/'+d3.rodMm;
+        PR.std.rodMm=150;prSave();await W(200);var bar=document.getElementById('libsug');R.autoMuda=d3.rodMm+' · '+(bar&&!bar.hidden?(bar.textContent.match(/\(\d+ → \d+ mm\)/)||[''])[0]+' '+!!bar.querySelector('[data-libsug="ok"]'):'sem sugestão');
+        if(bar&&bar.querySelector('[data-libsug="ok"]'))bar.querySelector('[data-libsug="ok"]').click();await W(300);d3=S.mods[S.mods.length-1];R.autoBotao=d3.rodMm;await W(800);document.getElementById('und').click();await W(300);R.autoDesfaz=S.mods[S.mods.length-1].rodMm;PR.std.rodMm=100;delete PR.std.baseMod;
+        /* projeto antigo (sem baseMod, laterais até o piso): abre bit a bit igual e o cartão é deduzido */loadState(initLimpo());newTpl(T('Guarda-roupa 2 vãos'));var v=S.mods[0];delete v.baseMod;v.latPiso=true;v.latFora=true;/* projeto antigo como está salvo (já aberto antes: wing 0) */loadState(JSON.parse(JSON.stringify(snapState())));var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(1200);draw();R.antigo=(JSON.stringify(snapState())===sv)+' · deduzido '+baseModOf(S.mods[0])+' · gravou '+(S.mods[0].baseMod!==undefined);
+        /* salvar e reabrir com o modelo escolhido */baseModAplica(S.mods[0],2);var sv2=JSON.stringify(snapState());loadState(JSON.parse(sv2));draw();R.reabre=S.mods[0].baseMod+' · '+(JSON.stringify(snapState())===sv2);
+        /* copiar módulo: a cópia leva o modelo; o original não muda */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var c=S.mods[0];c.x=0;baseModAplica(c,1);S.m=c;draw();await W(900);var c0=JSON.stringify(c),bt=document.createElement('button');bt.dataset.mcopy='1';document.getElementById('bd').appendChild(bt);bt.click();await W(400);bt.remove();R.copia=S.mods.length+' · '+S.mods.map(function(q){return baseModOf(q)}).join(',')+' · original igual '+(JSON.stringify(S.mods[0])===c0);
+        /* bases unidas (marca manual): trocar o modelo de um não mexe no vizinho nem na marca */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));newTpl(T('Guarda-roupa 2 vãos'));var u1=S.mods[0],u2=S.mods[1];u1.x=0;u2.x=1800;u1.une=u2.une='u1';u1.unV=u2.unV=1;draw();var u20=JSON.stringify(u2);baseModAplica(u1,1);draw();R.unidas=(JSON.stringify(u2)===u20)+' · marca '+(u1.une==='u1');
+        /* corte e orçamento: troca muda pelas peças e ↶ volta ao centavo */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var g=S.mods[0];S.m=g;S.tab=0;draw();panel();await W(900);draw();var cc=function(){var L=cutLines(S.mods[0]);return L.filter(function(l){return /Base inferior|Lateral/.test(l.name||(l.names||[]).join(','))}).map(function(l){return Math.round(l.L||l.l||0)+'×'+Math.round(l.Wd||l.w||0)+'×'+(l.qty||l.q||1)}).sort().join(' ')};var cut0=cc(),o0=budget().tot.toFixed(2);
+        document.querySelector('#bd [data-bmtog]').click();await W(50);document.querySelector('#bd [data-bmmod="1"]').click();await W(600);var cut1=cc(),o1=budget().tot.toFixed(2);document.getElementById('und').click();await W(300);R.corte=(cut0!==cut1)+' · volta '+(cc()===cut0);R.orcamento=(o0!==o1)+' · volta '+(budget().tot.toFixed(2)===o0);
+        /* RISCO: laterais até o chão sem laterais por fora = lateral atravessa a base inteira (prova no sólido do 3D); aviso + botão; nada muda sozinho */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var k=S.mods[0];delete k.baseMod;k.latPiso=true;k.latFora=false;S.m=k;S.tab=0;draw();panel();await W(900);draw();panel();
+        var ov=function(){__build();var B=__boxes().filter(function(q){return /^0:/.test(q.nm||'')&&q.a>0&&(q.z1-q.z0)>2}),L=B.filter(function(q){return /^0:Lateral esquerda$/.test(q.nm)}),Bi=B.filter(function(q){return /^0:Base inferior$/.test(q.nm)}),r=0;L.forEach(function(l){Bi.forEach(function(q){var ox=Math.min(l.x1,q.x1)-Math.max(l.x0,q.x0),oy=Math.min(l.y1,q.y1)-Math.max(l.y0,q.y0),oz=Math.min(l.z1,q.z1)-Math.max(l.z0,q.z0);if(ox>0.5&&oy>0.5&&oz>0.5)r=Math.round(ox)+'×'+Math.round(oy)})});return r};
+        var k0=JSON.stringify(k);R.riscoSobrepoe=ov();R.riscoAviso=!!document.querySelector('#bd [data-bmfix]')+' · nada mudou '+(JSON.stringify(S.mods[0])===k0);document.querySelector('#bd [data-bmfix]').click();await W(400);R.riscoBotao=ov()+' · '+S.mods[0].latFora+'/'+baseModOf(S.mods[0]);document.getElementById('und').click();await W(300);R.riscoDesfaz=S.mods[0].latFora;
+        /* Code 1 28/11: laterais por fora sobre o rodapé → o cartão avisa antes que (2)/(3) leva as laterais pra cima da base; troca com aviso no toast; ↶ volta */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var f=S.mods[0];delete f.baseMod;f.latPiso=false;f.latFora=true;loadState(JSON.parse(JSON.stringify(snapState())));f=S.mods[0];S.m=f;S.tab=0;draw();panel();await W(900);draw();panel();var f0=JSON.stringify(f);if(!document.querySelector('#bd [data-bmmod]'))document.querySelector('#bd [data-bmtog]').click();await W(50);
+        R.foraAviso=!!document.querySelector('#bd [data-bmavisa]')+' · nada mudou '+(JSON.stringify(S.mods[0])===f0);TL=[];document.querySelector('#bd [data-bmmod="2"]').click();await W(600);R.foraTroca=S.mods[0].latFora+' · '+/estavam por fora/.test(TL.join(' '));document.getElementById('und').click();await W(300);R.foraDesfaz=(JSON.stringify(S.mods[0])===f0)+'';
+        PR.std=JSON.parse(std0);R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["padrao"] as? String, "1 · existente igual true", "Ajustes não mexem em módulo que já existe")
+        XCTAssertEqual(o["novo"] as? String, "1/true/true", "módulo novo nasce com o padrão dos Ajustes")
+        // Expectativa mudada pela decisão do Adauto de 28/11: o balcão também recebe os modelos, e o padrão escolhido nos Ajustes vale pra ele quando nasce
+        XCTAssertEqual(o["balcao"] as? String, "1", "balcão novo segue o padrão dos Ajustes (Adauto 28/11)")
+        XCTAssertEqual(o["auto"] as? String, "3/120", "(3) nasce com o rodapé dos Ajustes")
+        XCTAssertEqual(o["autoMuda"] as? String, "120 · (120 → 150 mm) true", "Ajuste mudou: só sugestão")
+        XCTAssertEqual(o["autoBotao"] as? Double, 150)
+        XCTAssertEqual(o["autoDesfaz"] as? Double, 120)
+        XCTAssertEqual(o["antigo"] as? String, "true · deduzido 1 · gravou false", "projeto antigo abre bit a bit igual")
+        XCTAssertEqual(o["reabre"] as? String, "2 · true")
+        XCTAssertEqual(o["copia"] as? String, "2 · 1,1 · original igual true")
+        XCTAssertEqual(o["unidas"] as? String, "true · marca true")
+        XCTAssertEqual(o["corte"] as? String, "true · volta true")
+        XCTAssertEqual(o["orcamento"] as? String, "true · volta true", "orçamento volta ao centavo")
+        XCTAssertEqual(o["riscoSobrepoe"] as? String, "15×15", "prova: a lateral atravessa a base")
+        XCTAssertEqual(o["riscoAviso"] as? String, "true · nada mudou true")
+        XCTAssertEqual(o["riscoBotao"] as? String, "0 · true/1", "o botão põe a base entre as laterais: sem sobreposição")
+        XCTAssertEqual(o["riscoDesfaz"] as? Bool, false)
+        XCTAssertEqual(o["foraAviso"] as? String, "true · nada mudou true", "laterais por fora: o cartão avisa antes, sem mudar nada")
+        XCTAssertEqual(o["foraTroca"] as? String, "false · true", "trocou pro (2): laterais em cima da base, com aviso no toast")
+        XCTAssertEqual(o["foraDesfaz"] as? String, "true", "↶ volta bit a bit")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    // BASE-MONTAGEM em TODO módulo com base (Adauto 28/11, substitui a regra por tipo): balcões (portas, pia, gavetas, porta-tempero), canto em L (cozinha e
+    // guarda-roupa, E/D, base atravessada A/B), canto cego, gabinete (também suspenso), rack (também suspenso), cômoda, criado-mudo, escrivaninha, penteadeira,
+    // estante, sapateira, puxador gola, tamponamentos, 2/3/4 encostados (cada um com base e rodapé próprios) e bases unidas à mão. Nos 3 modelos: NENHUMA
+    // sobreposição nova no sólido do 3D em relação a como o módulo nasce hoje; no (1) a lateral desce até o chão (lista = 3D); nada é unido.
+    func testBaseMontagemTodasAsFamiliasComBaseSemSobreporNadaEBasesIndependentes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;draw();var std0=JSON.stringify(PR.std||{});PR.std=PR.std||{};delete PR.std.baseMod;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&(n instanceof RegExp?n.test(t.n):t.n===n)&&!t.act&&!t.sup)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+        var IGN=/Puxador|LED|Dobradi|Corrediça|Pistão|Suporte|Trilho|^Pé|Cava|Gola|Perfil|Fita/;
+        var ovs=function(){__build();var B=__boxes().filter(function(b){var k=String(b.nm||'').split(':');return /^\d+$/.test(k[0])&&b.a>=0.95&&!b.nol&&!b.ferr&&!IGN.test(k[1]||'')&&(b.x1-b.x0)>1&&(b.y1-b.y0)>1&&(b.z1-b.z0)>1}),o={};for(var i=0;i<B.length;i++)for(var j=i+1;j<B.length;j++){var a=B[i],b=B[j];if(a.nm===b.nm&&(a.pk||'')===(b.pk||''))continue;var ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),oz=Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0);if(ox>0.5&&oy>0.5&&oz>0.5)o[[a.nm,b.nm].sort().join(' × ')]=Math.round(ox)+'×'+Math.round(oy)+'×'+Math.round(oz)}return o};
+        var erros=[],n=0,fora=[];
+        var caso=async function(nome,monta){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;draw();await monta();draw();var b0=ovs(),sv=JSON.stringify(snapState());S.mods.forEach(function(m,i){if(!baseModVale(m))fora.push(nome+' mód '+i)});
+          for(const v of [1,2,3]){loadState(JSON.parse(sv));draw();S.mods.forEach(function(m){if(baseModVale(m))baseModAplica(m,v)});draw();n++;var o=ovs(),nv=Object.keys(o).filter(function(k){return !(k in b0)});if(nv.length)erros.push(nome+' ('+v+'): '+nv.map(function(k){return k+' '+o[k]}).join('; '));
+            __build();S.mods.forEach(function(m,mi){if(!baseModVale(m))return;var lp=partsOf(m).filter(function(p){return /^Lateral (esquerda|direita)$/.test(p.name)})[0],l3=__boxes().filter(function(b){return b.nm===mi+':Lateral'||b.nm===mi+':'+(lp&&lp.name)}).filter(function(b){return (b.z1-b.z0)>2});if(v===1&&m.rod&&!m.wing&&l3.length&&Math.min.apply(null,l3.map(function(b){return b.y0}))>(+m.b||0)+0.5)erros.push(nome+' (1) mód '+mi+': lateral não chega no chão');
+              var bi=partsOf(m).filter(function(p){return /^Base inferior$/.test(p.name)}).length;if(bi!==1)erros.push(nome+' ('+v+') mód '+mi+': '+bi+' bases inferiores')})}};
+        var bal=function(nm){return function(){newTpl(T(nm))}};
+        for(const nm of ['Balcão 2 portas','Balcão da pia (cuba)','Balcão 2 gavetas','Balcão 2 portas + 4 gavetas','Porta-tempero','Balcão com laterais até o piso','Balcão canto cego · cego na esquerda (porta na direita)','Gabinete 2 portas','Gabinete suspenso 2 gavetas','Rack de TV','Rack suspenso','Cômoda 4 gavetas','Criado-mudo 2 gavetas','Escrivaninha do quarto com gavetas','Penteadeira com gavetas 1000mm','Estante aberta','Sapateira','Guarda-roupa 2 vãos','Torre quente (forno)'])await caso(nm,bal(nm));
+        for(const sd of ['e','d']){await caso('balcão na parede '+sd,function(){newTpl(T('Balcão 2 portas'));S.mods[0].wing=sd;S.mods[0].x=900});
+          for(const cp of ['','A','B'])await caso('canto L cozinha '+sd+(cp||''),async function(){newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.tab=0;draw();panel();await W(30);document.querySelector('#bd [data-corner="'+sd+'"]').click();await W(100);if(cp){addWing(sd);var c=S.mods[0],w=S.mods[1];c.une=w.une='u1';c.unV=w.unV=1;c.cnPassa={base:cp,rod:cp}}});
+          await caso('canto L guarda-roupa '+sd,bal(sd==='e'?/^Canto L guarda-roupa · esquerdo/:/^Canto L guarda-roupa · direito/))}
+        await caso('balcão gola + tamponamentos',function(){newTpl(T('Balcão 2 portas + 4 gavetas'));var m=S.mods[0];m.pux='g';m.tl=m.tr=true});
+        /* encostados: cada um com a sua base e o seu rodapé, nada unido sozinho */var ind=[];
+        for(const k of [2,3,4])for(const nm of ['Balcão 2 portas','Guarda-roupa 2 vãos'])for(const v of [1,2,3]){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;draw();var x=0;for(var i=0;i<k;i++){newTpl(T(nm));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w}draw();S.mods.forEach(function(q){baseModAplica(q,v)});draw();
+          var ok=S.mods.length===k&&S.mods.every(function(q){var P=partsOf(q),bi=P.filter(function(p){return /^Base inferior$/.test(p.name)}),rf=P.filter(function(p){return /^Rodapé \(pedestal\)$/.test(p.name)});return !q.une&&bi.length===1&&Math.round(bi[0].cl)===(v===1?q.w-2*(+q.esp||15):q.w)&&rf.length===1&&rf[0].cl<=q.w+0.5});if(!ok)ind.push(k+'× '+nm+' ('+v+')')}
+        R.casos=n;R.erros=erros.join(' | ')||'nenhum';R.fora=fora.join(' | ')||'nenhum';R.independentes=ind.join(' | ')||'todos';
+        PR.std=JSON.parse(std0);R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? Int, 90, "30 casos (famílias, E/D, cantos A/B, gola) × 3 modelos")
+        XCTAssertEqual(o["erros"] as? String, "nenhum", "nenhuma sobreposição nova; no (1) a lateral chega no chão; 1 base por módulo")
+        XCTAssertEqual(o["fora"] as? String, "nenhum", "todo módulo com base recebe os modelos")
+        XCTAssertEqual(o["independentes"] as? String, "todos", "2/3/4 encostados: base e rodapé próprios, nada unido")
+        XCTAssertEqual(o["errs"] as? String, "")
     }
 
     // ITEM 2 · BASE ATRAVESSADA NO CANTO CEGO (Adauto 28/11; leitura do Chefe 28/11, opção c): o cego e o 1º módulo da parede lateral (2 módulos retos) hoje não se

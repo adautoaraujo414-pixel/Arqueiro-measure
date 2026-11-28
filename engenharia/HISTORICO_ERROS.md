@@ -3639,6 +3639,38 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - **B (true, leitura do Chefe):** o ímã vale só no ARRASTO da própria pessoa. O gesto é detectado assim: o x ou a parede do módulo escolhido mudou entre encostar e soltar o dedo (`pointerdown`/`pointerup` em captura). Ele encosta e o ↶ desfaz o gesto inteiro. Criar, trocar tamponamento, mudar largura e digitar continuam só sugerindo, com o x igual bit a bit.
 - **Teste:** `testCantoImaDuasVersoesArrastoDaPessoaEncostaSoNaVersaoBORestoSoSugere` cobre as duas versões. Se o Adauto escolher B: basta pôr a chave em `true` e acrescentar ao teste do PEDIDO 52 os casos com gesto ("encostados", como era).
 
+## CANTO-NASCE · VERSÃO B autorizada pelo Adauto (28/11) — Claude 5
+- **Decisão do Adauto (28/11), com condições:**
+  - o ímã vale só no arrasto manual, no 2D e no 3D;
+  - a pessoa pode ligar e desligar o ímã;
+  - o encaixe é preciso, sem sobreposição e respeitando os tamponamentos;
+  - nenhum vizinho muda;
+  - criar módulo ou mudar medida, porta, tamponamento ou parede só sugere;
+  - todo encaixe desfaz e refaz;
+  - projeto antigo fica como foi salvo;
+  - a pessoa põe o módulo onde quiser.
+- **Implementação** (`editor.html`, bloco "canto entre paredes"):
+  - **Chave:** `CANTO_IMA_ARRASTO` passa a ser `true` por padrão. A versão A continua alcançável com `false`.
+  - **O que conta como arrasto:** o dedo encosta em `#svg`, `#plan`, `#ambplan` ou `#cv3`, anda pelo menos 4 px, e o x ou a parede de **um** módulo muda entre encostar e soltar. Botão, campo e toque parado não contam.
+  - **Liga/desliga:** usa a opção que já existia, "🧲 Ímã" dos Ajustes (`PR.ima`, guardada). A nota da opção agora explica o canto.
+  - **Desfazer/refazer:** o encaixe é um passo próprio do histórico (`histTick` + `LASTT=0` antes de mover). O 1º ↶ volta onde a pessoa soltou, o 2º desfaz o arrasto, e o ↷ refaz os dois passos.
+  - **Só o arrastado anda:** a condição `__arrasto.m===anda` garante isso.
+- **Erro achado nos testes novos, dependência B (comprovado):**
+  - **O que acontecia:** na vista da parede lateral, o `confineAll` põe o módulo escolhido que andou no começo da parede (`WV.st.ws + lt`, 630). Isso desfazia o encaixe do ímã no balcão (621, o encosto real pelo 3D, o mesmo do botão "Encostar no canto"), que ficava afastado 9 mm sem aviso.
+  - **Correção:** o redesenho logo depois do encaixe é feito com `S.m=null`, então não conta como "o escolhido andou". A trava continua igual no arrasto e em todo o resto.
+  - **Aéreo:** não era afetado.
+- **Testes:**
+  - `testCantoImaDuasVersoesArrastoDaPessoaEncostaSoNaVersaoBORestoSoSugere`, reescrito. As expectativas mudaram por este pedido; o comentário do teste diz qual pedido e a data. Cobre:
+    - versão A e B;
+    - arrasto no 2D e no 3D;
+    - vizinho igual bit a bit;
+    - ↶↶↷↷ (610/600/610/621);
+    - salvar e reabrir igual, inclusive projeto salvo afastado;
+    - tamponamento e largura (x igual, só sugere);
+    - gesto fora do 2D/3D, toque parado e ímã desligado (só sugere).
+  - `testModulosDeParedesDiferentesEncostamNoCantoSemEntrar` (PEDIDO 52): ganhou 6 casos de arrasto. Aéreos e balcões, cantos E e D, ficam "encostados · fundo igual"; o caso longe fica "afastados 489 mm · fundo igual". Os casos sem arrasto continuam "sugere encostar" e o botão encosta.
+  - **Antes da correção** (mesmo teste, 28/11): `arrastoBalcoesEsquerdo`/`Direito` = "afastados 9 mm", e `Barrasto` = "610 · x 610 → 621" com o gesto fora da superfície.
+
 ## AUDITORIA 3.9 (Adauto 28/11): trocar de parede/câmera — Code 2
 - Detalhe completo em `engenharia/AUDITORIA_3_9_TROCA_DE_PAREDE.md`. Dois defeitos corrigidos:
   - régua/peça da parede esquerda desenhada fora do espelho (`#emov`/`#emlp` por fora do `#wvmir`);
@@ -3652,3 +3684,35 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - Projeto antigo intacto.
 - Teste: `testEtapa2CantoCegoDivisoria8cmPrateleiraInteiraAtras`. Cobre catálogo inteiro E/D/inferior/superior/torre sem sobreposição no 3D, corte e fita, editar, digitar, desfazer/refazer, reabrir, duplicar, antigo e botão.
 - Prints: `diagnosticos/etapa2/code2/cego_div8_{antes,depois}.png`.
+
+## LED-QLK · botões do quadro do LED no 3D travavam o módulo (28/11) — Claude 4
+- **Módulo:** quadro do LED no 3D (`#it4`) do módulo, da prateleira e da ilha. Todo botão dele: ligar/desligar, perfil, onde fica e cor.
+- **Como reproduzir (68b49b78):** aéreo com LED → 3D → abrir o quadro do LED → tocar em "💡 Apagar" ou num perfil.
+  - O LED não muda.
+  - O módulo fica travado (🔒) sem a pessoa pedir.
+- **Causa raiz:** o cadeado do cabeçalho é `data-qlk="1"`. O tratador dele (captura em `it4Box`, `if(d.qlk)`) pegava qualquer `data-qlk`, e os botões do LED também usam `data-qlk` (`on`, `k`, `c`, `pf`, `pos`). Ele parava o evento e trocava `o.lock`.
+- **Correção:** o tratador do cadeado só age com `d.qlk==='1'`. Os botões do LED voltam para o tratador deles (o mesmo de sempre).
+- **Outros módulos conferidos:**
+  - LED livre (`data-lvl`), barra do ripado (`data-rlon`), espelho (`data-qorg`) e "todos" (`data-clon`) não usam `data-qlk`: não eram afetados.
+  - O cadeado do módulo, da peça e da geladeira continua no mesmo botão.
+- **Teste:** `testLEDESTADO_LigaDesligaMostraOEstadoEAAcaoEmTodoLugarSemMudarAFuncao` (`modulo`, `prateleira`, `moduloSemTravar` e `perfilMuda`). Falha no 68b49b78 e passa depois.
+## BASE-MONTAGEM (Adauto 28/11, aprovado) + risco latPiso sem latFora — Claude 5
+- **Pedido:** 3 modelos de montagem da base, com cartões e ilustração 3D própria:
+  - nos Ajustes (padrão do módulo novo);
+  - minimizado no painel de cada módulo, fechado por padrão;
+  - a mesma lógica em guarda-roupa, closet, multiuso e torres;
+  - nada muda sozinho, com desfazer, e projeto antigo intacto.
+- **Implementação** (`editor.html`, bloco "BASE-MONTAGEM", sem segunda lógica):
+  - os modelos só ligam `latPiso`/`latFora`/`rodMm`, que o `partsOf`, o 2D, o 3D, a lista, o corte e o orçamento já usavam;
+  - linha compacta na aba Estrutura, antes de "Regras do módulo";
+  - cartões nos Ajustes, antes de "Base dos módulos de baixo…", que fica igual;
+  - campos de altura e de recuo da frente do rodapé.
+- **RISCO comprovado (latPiso sem latFora):**
+  - **Prova:** guarda-roupa 2 vãos com `latPiso=true` e `latFora=false`. A lateral esquerda (y 0→2400) atravessa a Base inferior de 1800: o sólido do 3D se sobrepõe em 15×15 mm.
+  - **Quem cria esse estado hoje:** nenhum caminho; criar, `baseTodos` e "Aplicar em todos" ligam `latFora` junto. Só projeto antigo ou dado editado ficaria assim.
+  - **Correção:** aviso no painel + botão "Pôr a base entre as laterais" (vira o modelo 1, com ↶). Nada sozinho.
+- **Testes:**
+  - `testBaseMontagemTresModelosEmTodaAFamiliaEDSemSobreporListaIgual3DComDesfazer`: 8 modelos × fundo/E/D × 3 bases = 72 casos, sem lateral dentro da base, lista = 3D, lateral começando no lugar certo, base com a largura certa, (3) com o rodapé dos Ajustes, cartão do painel, ↶/↷ e modelos misturados.
+  - `testBaseMontagemAjustesProjetoAntigoSugestaoDoAutoCorteOrcamentoERiscoLateralNaBase`: Ajustes sem mexer no existente, módulo novo, balcão fora, (3) com sugestão/botão/↶, projeto antigo bit a bit, salvar e reabrir, copiar módulo, bases unidas, corte e orçamento voltando ao centavo, e o risco.
+  - No a3dfc00 (sem a implementação) os dois falham.
+- **Achado à parte (comportamento antigo, não mexido):** abrir um projeto normaliza `wing: undefined → 0` (igual no a3dfc00).

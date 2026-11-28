@@ -107,6 +107,8 @@ O usuário decide; o app executa corretamente. Nenhum botão vazio, nenhuma alte
 
 | 28/11/2026 | **ITEM 2 · base atravessada (Claude 5).** Contrato com o Code 2: `m.cnPassa = {base, rod}` ('A'/'B'), gravado no módulo do canto; sem o campo, fica como sempre foi. **Canto L:** A = o fundo passa inteiro (o de sempre); B = o lado passa inteiro e o fundo encurta a profundidade dele mais o fundo. **Canto cego:** vale a interpretação do Chefe da regra de 28/11, a opção (c), e só com o "Unir". No rodapé, A = o do cego passa inteiro e o da asa vai até encostar nele; B = o da asa passa inteiro até o rodapé traseiro do cego (no recuo de trás, como todo rodapé) e o do cego encurta onde ela cruza. A BASE do cego não muda: o painel cego e a porta descem na frente dela e a régua espaçadora sai 40 mm, então qualquer base da asa entraria neles. O app diz isso, e a decisão está pendente com o Adauto. O rodapé atravessado por escolha não conta no encaixe automático do canto. |
 
+| 28/11/2026 | **Montagem da base · 3 modelos (Adauto aprovou; mapeamento do Chefe).** Vale para móveis altos (h ≥ 1500, não aéreo, não canto, não caixa de geladeira): guarda-roupa, closet, multiuso e torres. Balcões de cozinha não mudam. Os modelos, guardados em `m.baseMod`:<br>• (1) Lateral alinhada com base = `latPiso + latFora`;<br>• (2) Lateral sobre base (fixo) = a construção de sempre, `rodMm` do módulo;<br>• (3) Lateral sobre base (auto) = o mesmo que o (2), com `rodMm` dos Ajustes na escolha ou na criação. Se o Ajuste mudar depois, aparece só a sugestão "Usar a altura dos Ajustes" (§12).<br>Os Ajustes (`PR.std.baseMod`) valem só para módulo novo; sem escolha, tudo fica como antes. No painel, a troca vale só para aquele módulo, com ↶/↷. Projeto antigo: o modelo é deduzido e nada é gravado ao abrir. `latPiso` sem `latFora` (lateral atravessando a base): aviso + botão, nada sozinho. | Claude 5 |
+| 28/11/2026 | **Ímã do canto = VERSÃO B (Adauto, direto):** o encosto automático no canto entre paredes acontece só no arrasto manual (2D e 3D, ≥ 4 px), com o 🧲 Ímã dos Ajustes ligado. Encaixe preciso pelo 3D, sem sobrepor, com os tamponamentos, e só o arrastado anda. O encaixe é um passo próprio de desfazer/refazer. Criar módulo e mudar medida, porta, tamponamento ou parede só sugerem ("Encostar no canto"). Projeto aberto fica como foi salvo. A pessoa põe o módulo onde quiser. | Claude 5 |
 | 28/11/2026 | **Base no canto cego (interpretação do Chefe da regra de 28/11, opção b):** a base da asa vai até a face da porta, do painel cego ou da régua espaçadora do cego (o 1º obstáculo real), sem entrar. No B ela não passa por baixo deles; fica igual ao A e o app avisa. **CANTO-NASCE (Chefe 28/11):** o módulo recém-criado não anda sozinho até encostar; o encosto vira a sugestão "Encostar no canto", com prévia e desfazer. |
 
 ## Decisões do Adauto (28/11/2026) · 5 pendências da ETAPA 2
@@ -129,3 +131,27 @@ O usuário decide; o app executa corretamente. Nenhum botão vazio, nenhuma alte
 | 28/11/2026 | **Decisão do Adauto (3) · fita na régua de engrosso de 80 do tamponamento** (Code 2). Disponível borda por borda pelo "✎ lados" da lista do plano (item 20). Padrão para quem não escolher: o que o orçamento sempre cobrou, sem fita na régua; o plano agora mostra igual (antes desenhava 4 lados). Lista, linhas verdes do plano e orçamento leem a MESMA fonte, `m.fitaMan[pk da régua]`. Metragem pelo lado marcado (comprimento ou 80), na fita da cor ou branca conforme a peça. Desfazer; projeto antigo igual. **E1:** no fim do painel, quando o conteúdo de baixo diminui, um espaço no fim segura o controle tocado no lugar (antes pulava 44 px a 430). |
 | 28/11/2026 | **Item 2 · decisão do Adauto (1), parte Code 2: seletor "Qual passa inteira no canto"** na seção "Bases unidas" do canto em L e do canto cego. Base e rodapé, A ou B: A = a da parede do fundo, ou a do cego; B = a da parede lateral. Campo `m.cnPassa`; a geometria é do Claude 5 (`cnPassa`/`cnPassaCego`/`cnPassaInfo`). Canto L: vale sempre; sem escolha = A, como era. Canto cego: o "Unir" agora vale com o 1º módulo da parede lateral que cruza na frente dele; o seletor aparece só com a junta unida; a base do cego fica como está, com o motivo na tela; o rodapé escolhe A/B. No módulo da asa o seletor mostra e muda a escolha do canto. Desfazer em tudo. |
 | 28/11/2026 | **Canto cego · divisória de 8 cm e prateleira atrás** (Adauto 28/11, com print; resposta "Prateleira atrás"; Code 2). Marca `m.cgDivP` (mm).<br>**Divisória:** fica encostada na frente (atrás da porta/régua), com essa profundidade, inteira de baixo até em cima. O "sobe até a travessa" continua valendo.<br>**Prateleira:** inteira de lateral a lateral (vão do cego + vão da porta), logo atrás da divisória até o fundo, sem recorte. Profundidade = interna − divisória, ou a digitada (`m.cgPratD`). Mudar a divisória move a prateleira junto; a digitada fica.<br>**Alcance:** inferior, superior e torre; E e D. Módulo NOVO do catálogo nasce com 80. Projeto antigo sem a marca não muda; o painel oferece "Divisória com 8 cm" e "como era", com desfazer.<br>**Corte e fita:** divisória 620 × 80 (inferior) com fita na borda da frente; prateleira com fita na frente. |
+
+## LED-ESTADO (Adauto 28/11, via Chefe) — Claude 4
+- **Pedido:** "manter o estado visível, mas deixar clara a ação de ligar ou desligar". Vale em todo liga/desliga de LED; só o texto muda, a função não.
+- **Textos:** "● Ligado · toque para desligar" / "○ Desligado · toque para ligar". Onde aparecem:
+  - quadro do espelho;
+  - quadro do LED no 3D (módulo, prateleira e ilha);
+  - LED livre.
+- **Criar › LED (todos):**
+  - "● Ligados · toque para desligar todos";
+  - "● N de M ligados · toque para desligar todos" quando só parte está ligada;
+  - "○ Desligados · toque para ligar todos".
+- **Barra do LED do ripado:** o botão continua 💡, sem mudar o layout da barra. O nome dele (title/aria-label) passa a dizer o estado e a ação, e o azul continua marcando ligado. Se o Adauto quiser o texto visível também na barra, a barra precisa crescer: fica para ele decidir.
+- **Não mudou:** a luz de dentro dos eletros ("💡 Acender a luz de dentro", coifa e TV). Não é liga/desliga de LED.
+- **Teste:** `testLEDESTADO_LigaDesligaMostraOEstadoEAAcaoEmTodoLugarSemMudarAFuncao`. O teste do ripado (`testLedNoRipadoAberto…`) teve a expectativa do texto atualizada, com o comentário do pedido.
+- **Prints:** `evidencias/etapa2/led_estado/led_quadro_375_{antes,depois}.png`.
+
+## MICRO-TRAVA (Adauto 28/11, via Chefe) — Claude 4
+- **O que mudou:** o micro-ondas ganhou "🔓 Travar" igual ao da geladeira: quadro 2D e cadeado no cabeçalho do quadro 3D.
+  - Usa o mesmo campo `f.lock` e o mesmo efeito.
+  - Travado, ele não sai do lugar no arrasto 2D nem no 3D, não muda de medida, não mostra setas e os 2 toques não armam a mudança de lugar.
+  - O desfazer e o refazer funcionam, e ele salva travado.
+- **Avisos:** dizem o nome certo ("Micro-ondas travado"). A geladeira continua com os textos dela (`apLkNm`).
+- **Outros eletros, sem trava (aguardando o Chefe):** forno, lava-louças, coifa, depurador, TV e torneira. O cooktop e a cuba são itens da pedra, com outra estrutura.
+- **Teste:** `testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava`. Falha no 68b49b78 (sem botão) e passa depois. A geladeira (`testGeladeiraTravada…`) passa igual.

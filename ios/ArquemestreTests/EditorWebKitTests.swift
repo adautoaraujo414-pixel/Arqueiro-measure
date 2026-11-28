@@ -2768,7 +2768,10 @@ final class EditorWebKitTests: XCTestCase {
           var code=await cutEncode(window.clientPayload());window.arqueCutOpen(code);await new Promise(function(r){setTimeout(r,900)});/* 16/11 (BAT-FLAKY): espera o estado chegar em vez de um tempo fixo · com o computador carregado o tempo fixo não bastava; as expectativas não mudaram */var ate_=async function(f,ms){var t0=Date.now();while(!f()&&Date.now()-t0<(ms||5000))await new Promise(function(r){setTimeout(r,50)})};await ate_(function(){return !!window.CLV&&!!window.RO});
           return JSON.stringify({ledBase:ledBase,ledSup:ledSup,w:w,nx:nx,teto:teto,ang:ang,px:px,bq:bq.t,fp:fp,clv:!!window.CLV,ro:!!window.RO,errs:__errs});
           """#)
-        XCTAssertEqual(o["ledBase"] as? Bool, false, "LED não vai no módulo de baixo")
+        // Expectativa mudada por pedido aprovado: LED-QUALQUER (Etapa 3 · 3.3, pedido do Chefe/Adauto 28/11; implementado e aprovado no commit 68af586e)
+        // — LED em QUALQUER módulo, inclusive o de baixo (no rodapé/base).
+        // Antes: false ("LED não vai no módulo de baixo").
+        XCTAssertEqual(o["ledBase"] as? Bool, true, "LED-QUALQUER 28/11: o módulo de baixo também oferece LED")
         XCTAssertEqual(o["ledSup"] as? Bool, true, "LED no aéreo")
         XCTAssertEqual(o["w"] as? Double, 910, "＋10 na largura")
         XCTAssertEqual(o["nx"] as? Double, 915, "o módulo do lado foi empurrado")
@@ -9564,6 +9567,41 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["abaPedraTemOsCampos"] as? Bool, true)
         XCTAssertEqual(o["abaPedraDeCampoPraCampo"] as? Bool, true)
         XCTAssertEqual(o["semToqueRedesenhaNaHora"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// RLED-VAZIO (Chefe 28/11, achado do Code 1): ripado SEM nenhum LED — tocar "Tirar", uma cor da luz, uma cor do perfil ou 💡 não grava nada (antes criava
+    /// S.rp[i].rled={c,pf,on:1,v:{}} vazio, com snap/desfazer e autosave, sem mudança real: "o app não mexe uma vírgula sozinho"). A cor escolhida antes fica só na
+    /// escolha da tela e vale no 1º LED. Com LED, tudo igual a antes (cor, perfil, apagar, tirar).
+    func testRLEDVAZIO_RipadoSemLedNaoGravaNadaAoTocarOsControles() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R=[],e0=__errs.length;
+        loadState(initLimpo());S.env='livre';S.room='sala';S.W=3600;S.RD=3500;S.H=2700;S.rs.w=40;S.rs.gap=15;draw();
+        var a=rpNew({x:1200,b:0,w:1200,h:2600});draw();panel();await W(80);
+        open3D();await W(500);re3();await W(120);
+        var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),pid=30;
+        var tap=function(x,y){pid++;var o={bubbles:true,cancelable:true,pointerId:pid,isPrimary:true,clientX:rc.left+x,clientY:rc.top+y,pointerType:'touch'};cv.dispatchEvent(new PointerEvent('pointerdown',o));cv.dispatchEvent(new PointerEvent('pointerup',o))};
+        var P=function(gi,f){return rled3api.pt(a.id,gi,f)},bar=function(){return document.getElementById('rledbar')},q=function(sel){return bar().querySelector(sel)};
+        var p=P(5,.5);tap(p[0],p[1]);await W(600);document.getElementById('rp3b').querySelector('[data-r3led]').click();await W(200);
+        var NS=0,s0=window.snap;window.snap=function(){NS++;return s0.apply(this,arguments)};
+        var J0=JSON.stringify(snapState()),cores=[].map.call(bar().querySelectorAll('[data-rlc]'),function(b){return b.dataset.rlc}),pfs=[].map.call(bar().querySelectorAll('[data-rlp]'),function(b){return b.dataset.rlp});
+        var toca=async function(rot){var T=[q('[data-rlk="x"]')].concat([].slice.call(bar().querySelectorAll('[data-rlc]')),[].slice.call(bar().querySelectorAll('[data-rlp]')),[q('[data-rlon]')]);for(var i=0;i<T.length;i++){var b=T[i]&&(T[i].dataset.rlk?q('[data-rlk="x"]'):T[i].dataset.rlc?q('[data-rlc="'+T[i].dataset.rlc+'"]'):T[i].dataset.rlp?q('[data-rlp="'+T[i].dataset.rlp+'"]'):q('[data-rlon]'));if(b){b.click();await W(40)}}
+         R.push(rot+': '+T.length+' controles · rled '+(a.rled?'GRAVADO '+JSON.stringify(a.rled):'não existe')+' · snap '+NS+' · projeto '+(JSON.stringify(snapState())===J0?'igual':'MUDOU'))};
+        await toca('sem vão');
+        p=P(5,.5);tap(p[0],p[1]);await W(200);await toca('vão 6 escolhido');
+        /* a última cor/perfil escolhidos valem no 1º LED */
+        var cU=cores[cores.length-1],pU=pfs[pfs.length-1];q('[data-rlc="'+cU+'"]').click();await W(40);q('[data-rlp="'+pU+'"]').click();await W(40);
+        q('[data-rlk="t"]').click();await W(120);
+        R.push('1º LED: '+(a.rled&&a.rled.v&&a.rled.v[5]==='t'?'vão 6 inteiro':'?')+' · cor '+(a.rled&&a.rled.c===cU?'a escolhida':'OUTRA '+(a.rled&&a.rled.c))+' · perfil '+(a.rled&&a.rled.pf===pU?'o escolhido':'OUTRO')+' · snap '+NS);
+        /* com LED: igual a hoje */
+        q('[data-rlc="'+cores[0]+'"]').click();await W(40);q('[data-rlp="'+pfs[0]+'"]').click();await W(40);q('[data-rlon]').click();await W(40);
+        R.push('com LED: cor '+(a.rled.c===cores[0])+' · perfil '+(a.rled.pf===pfs[0])+' · apagado '+(a.rled.on===0));
+        q('[data-rlon]').click();await W(40);q('[data-rlk="x"]').click();await W(60);R.push('tirou: v '+JSON.stringify(a.rled.v)+' · snap '+NS);
+        q('[data-rlok]').click();await W(60);document.getElementById('v3x').click();await W(100);
+        return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual(o["out"] as? String, "sem vão: 14 controles · rled não existe · snap 0 · projeto igual | vão 6 escolhido: 14 controles · rled não existe · snap 0 · projeto igual | 1º LED: vão 6 inteiro · cor a escolhida · perfil o escolhido · snap 1 | com LED: cor true · perfil true · apagado true | tirou: v {} · snap 6")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

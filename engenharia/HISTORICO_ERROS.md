@@ -3696,6 +3696,41 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - LED livre (`data-lvl`), barra do ripado (`data-rlon`), espelho (`data-qorg`) e "todos" (`data-clon`) não usam `data-qlk`: não eram afetados.
   - O cadeado do módulo, da peça e da geladeira continua no mesmo botão.
 - **Teste:** `testLEDESTADO_LigaDesligaMostraOEstadoEAAcaoEmTodoLugarSemMudarAFuncao` (`modulo`, `prateleira`, `moduloSemTravar` e `perfilMuda`). Falha no 68b49b78 e passa depois.
+
+## NOME-ELETRO-TOQUE · 2 toques na peça embaixo do nome da geladeira não faziam nada (2D, 28/11) — Claude 4
+- **Módulo:** caixa da geladeira side by side (laterais + aéreo), no desenho 2D.
+- **Como reproduzir (68b49b78):** modelo sozinho, nada escolhido → 2 toques no meio da "Prateleira fixa (em cima da geladeira)" ou das laterais, na altura do nome "Geladeira 912 × 1780". Nada abre.
+- **Causa raiz:**
+  - o nome do eletro (`tx(...)` no desenho dos eletros, "APM[t].n + medida") é desenhado por cima do módulo, sem `pointer-events="none"`;
+  - o toque caía no `<text>`, que não está dentro do `#mod`;
+  - o `pointerup` do `#svg` saía em "!g_" (nada).
+- **Correção:** só esse nome ganha `pointer-events="none"`. É só informação; o desenho não muda.
+  - O `tx()` geral não mudou, porque textos dentro de grupos com `data-*` precisam do toque.
+- **Achado pela sonda `tools/sondas/s55_selecao_2d.js`** (nova), com o catálogo inteiro e os projetos do s54, a 1366, 430 e 375, nos zooms 1×, 2,5× e 6×, sem nada escolhido e com o próprio módulo escolhido. Peça de estrutura, ponto do centro:
+
+  | Tela | Antes | Depois |
+  |---|---|---|
+  | 1366 | 99,9% | 100% |
+  | 430 | 99,8% | 100% |
+  | 375 | 99,9% | 100% (5685/5685) |
+
+  - **Frentes:** abrem o menu do vão do módulo certo em 100%.
+  - **Vizinho:** 0.
+  - **Toque mudou o projeto:** 0.
+- **Zona de controle:** ponto embaixo da alça da divisória (`data-d`) abre a divisória. É controle de arrastar a divisória, com a largura do dedo; fica registrado como zona de controle, não como erro.
+- **Teste:** `testNOMEELETROTOQUE_DoisToquesNaPecaEmbaixoDoNomeDaGeladeiraAbremAPeca`, com 2 toques de verdade (pointer events). Falha no 68b49b78 e passa depois.
+
+## FERR-TOQUE · tocar na ferragem no 3D não escolhia nada (28/11) — Claude 4
+- **Módulo:** seleção 3D (`peca3`, base de todos os toques: `sel3`, `pecaNoToque`, LED na peça).
+- **Como reproduzir (68b49b78):** fila balcão + gaveteiro + balcão → 3D de cima (pitch 1.5, o máximo do dedo) → tocar onde a corrediça aparece na frente da lateral. Nada é escolhido.
+- **Causa raiz:** `pickFace` devolve a caixa mais perto, que é a corrediça (ferragem, sem `pk`). Sem `pk`, o `peca3` devolve "sem peça".
+- **Correção:** `ferrB`/`semFerr`. Ferragem sem `pk` (b.ferr ou nome Corrediça/Dobradiça/Pistão/Puxador/Suporte/Trilho/Pé) é transparente para o toque, que fica com a peça de trás no mesmo raio (exata primeiro, igual ao `pickFace`).
+  - Peça com `pk` não muda.
+  - Puxador com `pk`/`ppk` não muda.
+- **Achado pela s54 do Claude 5 rodada em 6 vistas extremas** (de baixo, rasante, de cima, laterais) × 3 zooms nos projetos:
+  - antes: 99,7% e inequívoco 100%;
+  - as outras falhas eram da sonda (verdade sem caixa `nol`, que é desenhada), com sugestão passada ao Claude 5.
+- **Teste:** `testFERRTOQUE_FerragemNaFrenteNo3DPassaPraPecaDeTras`. Acha sozinho os pontos de corrediça na frente (de cima, 1× e 2,6×) e confere que a porta de frente continua igual. Falha no 68b49b78 e passa depois.
 ## BASE-MONTAGEM (Adauto 28/11, aprovado) + risco latPiso sem latFora — Claude 5
 - **Pedido:** 3 modelos de montagem da base, com cartões e ilustração 3D própria:
   - nos Ajustes (padrão do módulo novo);
@@ -3730,3 +3765,18 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - 30 casos × 3 modelos;
   - 2/3/4 balcões e guarda-roupas encostados, cada um com 1 base e 1 rodapé próprios, nada unido.
 - As expectativas de `tipo` e `balcao` nos outros 2 testes mudaram por esta decisão; o comentário do teste diz qual decisão e a data.
+## CABEC-MEDIDA · "Editando: Base · L × A × P" ficava com a medida velha (item 24, 28/11) — Claude 4
+- **Achado:** Code 1, `claude/etapa2-code1` @b8066fc2.
+- **Como reproduzir:** balcão 900 → digitar Largura 600 no painel. O cabeçalho continua "Base · 900 × 820 × 560", agora e depois do change.
+- **Causa raiz:**
+  - o cabeçalho era escrito uma vez só, dentro do `modBar()`, quando o painel é montado;
+  - enquanto se digita o painel não remonta (para não perder o campo);
+  - depois do change ele também não remonta na aba 0.
+- **Correção:** o texto vem de uma função só (`modHdrTx`), e o `<b data-modhdr>` é relido de `S.m` a cada `draw()`. O `draw` roda em toda mudança: digitar, setas, arrastar 2D/3D, ↶/↷, abrir projeto. Nada mais muda.
+- **Família conferida** (digitar, comparar o cabeçalho com a medida):
+  - "✏️ Editando só" (barra do módulo sozinho): já atualizava;
+  - quadros do 3D (módulo, eletro): já atualizavam;
+  - edição da peça ("✏️ Editando: Base inferior"): mostra só o nome, sem medida;
+  - porta, vão e painel: não têm cabeçalho com medida;
+  - listas de corte: são montadas ao abrir.
+- **Teste:** `testCABECMEDIDA_EditandoMostraAMedidaAtualEmQualquerMudanca`. Cobre largura, altura, profundidade (digitando e depois), ↶, ↷, arrastar a alça no 2D, ＋10 no quadro 3D e reabrir projeto antigo (sem gravar). Falha no 68b49b78 e passa depois.

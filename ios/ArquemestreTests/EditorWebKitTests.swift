@@ -6082,7 +6082,7 @@ final class EditorWebKitTests: XCTestCase {
         var a=[ix('[data-sv]'),ix('[data-intadd]'),ix('[data-ipgo]'),ix('[data-k]'),ix('[data-dtq]'),ix('[data-ipsec]'),ix('[data-mcopy]'),ix('[data-msave]'),ix('[data-eqgo]')];
         R.ordem=a.every(function(v,i){return v>=0&&(i===0||v>a[i-1])});R.primeiro=a[0]<=2;R.ultimo=a[a.length-1]===K.length-1;R.umaVez=document.querySelectorAll('#bd [data-mcopy]').length+','+document.querySelectorAll('#bd [data-ipsec]').length;
         document.querySelector('#bd [data-ipgo]').click();R.vaiPraDivisoes=S.tab;
-        S.tab=3;panel();var K2=[].slice.call(document.querySelector('#bd').children);R.outrasAbasIguais=!document.querySelector('#bd [data-ipsec]')&&K2.slice(0,3).some(function(k){return k.dataset&&k.dataset.mcopy!==undefined});
+        S.tab=3;panel();var K2=[].slice.call(document.querySelector('#bd').children);/* P13 (Adauto 28/11, mockup R-P13): na aba Portas o ⧉ Copiar este módulo foi pro rodapé (último bloco); antes ficava nos 3 primeiros. Continua: nada da aba Internos lá e o Copiar uma vez só */var ft2=document.querySelector('#bd [data-p13foot]');R.outrasAbasIguais=!document.querySelector('#bd [data-ipsec]')&&document.querySelectorAll('#bd [data-mcopy]').length===1&&!!ft2&&!!ft2.querySelector('[data-mcopy]')&&K2[K2.length-1]===ft2;
         R.errs=(window.__errs||[]).length;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["ordem"] as? Bool, true)
@@ -6090,7 +6090,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["ultimo"] as? Bool, true)
         XCTAssertEqual(o["umaVez"] as? String, "1,1")
         XCTAssertEqual(o["vaiPraDivisoes"] as? Int, 1)
-        XCTAssertEqual(o["outrasAbasIguais"] as? Bool, true)
+        XCTAssertEqual(o["outrasAbasIguais"] as? Bool, true, "P13 (28/11): na aba Portas o Copiar fica no rodapé (antes: nos 3 primeiros)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

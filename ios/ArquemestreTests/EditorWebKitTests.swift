@@ -17893,7 +17893,7 @@ final class EditorWebKitTests: XCTestCase {
         R.alturaMin=Math.min.apply(null,tx.map(function(q){return q.y1-q.y0}))>=3;
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
-        XCTAssertEqual(o["etiquetas"] as? String, "316 textos · 158 contornos") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 284 textos · 142 contornos)
+        XCTAssertEqual(o["etiquetas"] as? String, "312 textos · 156 contornos") // RODAPÉ CONTÍNUO, Adauto 28/11: na demoScene os 3 balcões novos encostados têm o rodapé da frente numa peça só (3 viram 1: −2 peças no DXF, mesma fonte da lista) · antes 316 textos · 158 contornos · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 284 textos · 142 contornos)
         XCTAssertEqual(o["textoSobreTexto"] as? Int, 0)
         XCTAssertEqual(o["textoSobreContorno"] as? Int, 0)
         XCTAssertEqual(o["exemplos"] as? String, "")

@@ -4058,3 +4058,19 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
    - No Chromium, o mesmo passo leva 0,26 s.
    - No iPhone do mesmo CI (mesmo código), o teste passa. O teste inteiro levou 48 s no iPad e 35 s no iPhone.
    - O limite não foi mexido.
+
+## RÉGUA-8 · régua em pé de 8 cm no módulo novo + régua tirada que ficava no corte (28/11) — Claude 6
+- **Pedido do Adauto (com print, via Chefe):** "olhe esse módulo ao ser criado do 0, essa régua interna de 8cm dentro do móvel…". Depois: "selecionei a peça já, a régua está dentro do móvel, não quero ela, procure e remova, nascer sem ela".
+- **Qual é a peça:** a régua em pé de 80 mm da moldura do tamponamento de 30 mm, frente e fundo (`Tamponamento … · engrosso 80#1/#2`).
+  - Ela nasce no lado exposto do módulo novo pelo `autoTamp`, com o padrão dos Ajustes `tamp=30`.
+  - No 3D fica entre a lateral e a face (x 1505–1520 com a lateral em 1490–1505 e a face em 1520–1535), ou seja, fora da caixa. Não é erro de posição.
+  - Levantamento completo (138 itens do catálogo, "montar do zero", `newMod`, sozinho e ao lado do gaveteiro) em `diagnosticos/etapa2/regua8_claude6/LEVANTAMENTO.md`. A divisória de 8 cm do canto cego segue certa e só existe nos cantos.
+- **Decisão (Adauto):** o módulo novo criado do zero nasce sem essa régua.
+- **Correção:**
+  - `newMod` (+ Inferior / + Superior): o módulo novo nasce com as réguas em pé (`#1`/`#2` de cada camada) na lista de peças tiradas (`m.xp`). É o mesmo 🗑 "só a peça" de sempre.
+  - A face de 15, as réguas de cima e de baixo (`#3`/`#4`) e a medida de fora ficam iguais.
+  - Projeto antigo e módulo do catálogo não mudam sozinhos. Na aba Tamponamentos aparece o aviso com o botão "Tirar a régua de dentro". Depois de tirar, aparece "Pôr as réguas em pé de volta", e a régua continua disponível. ↶ desfaz.
+- **Erro comprovado no mesmo mecanismo (família nº 3/4, "no 3D e fora da lista"):** peça do engrosso tirada pelo `m.xp` saía do 3D, mas continuava no corte.
+  - Causa: o `cutLines` do engrosso divide a peça depois do filtro do `m.xp`.
+  - Correção: um embrulho do `cutLines` tira do corte as peças cujos pks estão no `m.xp` e baixa a quantidade. Assim 3D, lista e corte ficam iguais.
+- **Teste:** `testREGUA8_ModuloNovoNasceSemAReguaEmPeDoTamponamentoCorteIgual3DEAntigoSoNoBotao`. Falha antes (`c637f92`) e passa depois em 1366, 430 e 375.

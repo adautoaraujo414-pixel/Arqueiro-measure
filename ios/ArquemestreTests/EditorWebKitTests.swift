@@ -12750,6 +12750,49 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["desfazArrastoBit"] as? Bool, true)
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* RÉGUA-8 (Adauto 28/11, com print, via Chefe: "a régua está dentro do móvel, não quero ela, procure e remova, nascer sem ela"; Claude 6).
+       A peça é a régua em pé de 80 mm da moldura do tamponamento de 30 (frente e fundo, entre a lateral e a face; posição conferida: fora da caixa).
+       Módulo novo do zero nasce sem ela (m.xp, o 🗑 "só a peça" de sempre); a face, as réguas de cima/baixo e a medida de fora ficam; 3D e corte
+       batem (antes a régua tirada sumia do 3D e ficava no corte). Módulo do catálogo/antigo não muda sozinho: aviso + "Tirar a régua de dentro",
+       "Pôr as réguas em pé de volta", ↶ bit a bit, salva e reabre. Falha antes (o módulo novo nasce com as 2 réguas). */
+    func testREGUA8_ModuloNovoNasceSemAReguaEmPeDoTamponamentoCorteIgual3DEAntigoSoNoBotao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var t3=function(mi){__build();return __boxes().filter(function(q){return String(q.nm||'').indexOf(mi+':Tamponamento')===0}).map(function(q){return String(q.pk).replace(/^Tamponamento (esquerdo|direito) ?/,'$1 ')}).sort().join(', ')};
+        var corte=function(m){return cutLines(m).filter(function(l){return /^Tamponamento/.test(l.name||'')}).map(function(l){return String(l.name).replace(/ · NA COR| · BRANCO/,'').replace(/^Tamponamento /,'')+' ×'+l.qty}).join(', ')};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Gaveteiro 3 gavetas'));newMod(false);draw();var m=S.mods[1];open3D();await W(300);
+        R.novo3D=t3(1);R.novoCorte=corte(m);R.medidaDeFora=(extOf(m)[1]-extOf(m)[0])+' · tamponamento '+m.trW;
+        __build();var fc=__boxes().filter(function(q){return q.pk==='Tamponamento direito#1'&&String(q.nm).indexOf('1:')===0})[0];R.faceNaBorda=!!fc&&Math.abs(fc.x1-extOf(m)[1])<0.5;
+        /* catálogo (como projeto antigo): não muda sozinho; aviso + botão */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Balcão 2 portas'));draw();UNDOING=true;try{loadState(snapState())}finally{UNDOING=false}draw();m=S.mods[0];S.m=m;await W(900);histTick();await W(900);
+        R.antigo3D=t3(0);R.antigoCorte=corte(m);var st0=JSON.stringify(snapState());
+        try{document.getElementById('v3x').click()}catch(_){}await W(100);S.tab=4;panel();await W(50);var av=document.querySelector('[data-r8]');R.aviso=av?av.textContent:'sem aviso';
+        var bt=document.querySelector('[data-r8t]');if(bt)bt.click();await W(80);open3D();await W(200);R.tirou3D=t3(0);R.tirouCorte=corte(m);R.tirouMedida=extOf(m).join('–');try{document.getElementById('v3x').click()}catch(_){}
+        S.tab=4;panel();await W(30);R.botaoVolta=(document.querySelector('[data-r8p]')||{textContent:'sem botão'}).textContent;
+        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();R.reabre=corte(S.mods[0]);
+        S.m=S.mods[0];S.tab=4;panel();await W(30);var bp=document.querySelector('[data-r8p]');if(bp)bp.click();await W(50);R.voltou=corte(S.mods[0]);
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["novo3D"] as? String, "direito #1, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["novoCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["medidaDeFora"] as? String, "930 · tamponamento 30")
+        XCTAssertEqual(o["faceNaBorda"] as? Bool, true)
+        XCTAssertEqual(o["antigo3D"] as? String, "direito #1, direito · engrosso 80#1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["antigoCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["aviso"] as? String, "ℹ Este módulo tem as réguas em pé de 80 mm da moldura do tamponamento (entre a lateral e a face, na frente e no fundo). A face e as réguas de cima e de baixo ficam. Tirar a régua de dentro")
+        XCTAssertEqual(o["tirou3D"] as? String, "direito #1, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["tirouCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["tirouMedida"] as? String, "5–935")
+        XCTAssertEqual(o["botaoVolta"] as? String, "Pôr as réguas em pé de volta")
+        XCTAssertEqual(o["desfazBit"] as? Bool, true)
+        XCTAssertEqual(o["refazBit"] as? Bool, true)
+        XCTAssertEqual(o["reabre"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["voltou"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

@@ -156,3 +156,26 @@ O usuário decide; o app executa corretamente. Nenhum botão vazio, nenhuma alte
 - **Avisos:** dizem o nome certo ("Micro-ondas travado"). A geladeira continua com os textos dela (`apLkNm`).
 - **Outros eletros, sem trava (aguardando o Chefe):** forno, lava-louças, coifa, depurador, TV e torneira. O cooktop e a cuba são itens da pedra, com outra estrutura.
 - **Teste:** `testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava`. Falha no 68b49b78 (sem botão) e passa depois. A geladeira (`testGeladeiraTravada…`) passa igual.
+
+## P04 · Desempenho e experiência, 1ª leva (Evolução profissional, Adauto 28/11) — Claude 4
+Levantamento e linha de base: `engenharia/evolucao/LEVANTAMENTO_desempenho.md`.
+
+- **CAM-CONTEXTO: a troca 2D ↔ 3D preserva a câmera.**
+  - Antes, o `window.open3D` zerava yaw, pitch, zoom e posição a cada abertura.
+  - Agora, no mesmo projeto (`CUR`) e no mesmo ambiente (tipo, cômodo, forma da pedra, paredes laterais e asas), o 3D volta onde estava.
+  - Continuam como antes:
+    - outro projeto e ambiente trocado abrem na vista inicial;
+    - "Só o módulo" usa a câmera dele;
+    - a perspectiva livre do 2D tem a dela e não vira a câmera do 3D;
+    - ⌂ e as vistas levam à vista inicial.
+  - Fica só na sessão: nada gravado no projeto.
+  - Teste: `testCAMCONTEXTO_…`.
+- **ZOOM-CONTINUO: a roda e o trackpad dão zoom na medida do quanto rolaram.**
+  - O fator é o passo de antes elevado a |deltaY|/100: 1 clique de mouse dá o mesmo passo de antes (2D ×1,15, 3D ×1,1 e ×0,9), e um toque leve do trackpad anda pouco.
+  - Centro no cursor, como antes.
+  - Limite de ±300 por evento.
+  - O zoom do plano de corte (`cutZoom`) não mudou.
+  - Teste: `testZOOMCONTINUO_…`.
+  - Atenção para sondas: evento de roda com `deltaY:-1` agora dá um zoom mínimo. Para o mesmo degrau de antes, usar `deltaY:-100`. Isso vale para a s54, que usa −1 para os seus níveis de zoom.
+- **PINCA-PV2D: a pinça da perspectiva livre do 2D dá zoom no ponto entre os dedos**, com a mesma conta da pinça do 3D. Antes o ponto olhado fugia 99 px.
+  - Teste: `testPINCAPV2D_…`.

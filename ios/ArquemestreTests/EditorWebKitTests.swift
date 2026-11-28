@@ -12830,6 +12830,86 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testCAMCONTEXTO_Troca2D3DPreservaACameraNoMesmoProjetoEOResteComoAntes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, Evolução profissional P04): "troca 2D↔3D preservando seleção, câmera e contexto" · no mesmo projeto e ambiente o 3D volta onde estava; outro projeto, ambiente trocado e "Só o módulo" abrem como antes */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());CUR='p1';S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];draw();var x=0;['Balcão 2 portas','Gaveteiro 4 gavetas','Aéreo 2 portas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=S.mods[1];draw();
+        var cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')},fecha=async function(){document.getElementById('v3x').click();await W(150)},abre=async function(){open3D();await W(350);return cam()};
+        var c0=await abre();window.__cam(1.1,.5,1.7);var cv=document.getElementById('cv3'),r=cv.getBoundingClientRect();cv.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:r.left+r.width*.7,clientY:r.top+r.height*.4,bubbles:true,cancelable:true}));await W(80);var c1=cam();
+        await fecha();R.escolhido2D=S.m===S.mods[1];var c2=await abre();R.mesmoProjeto=(c2===c1?'volta onde estava':'veio '+c2+' (era '+c1+')')+' · inicial era diferente '+(c0!==c1);R.escolhido3D=S.m===S.mods[1];
+        /* mexer no 2D (medida) no mesmo projeto: continua */await fecha();S.mods[0].w=800;draw();var c3=await abre();R.depoisDeMexer=c3===c1?'volta onde estava':'veio '+c3;
+        /* ⌂ (vista isométrica) continua indo pra vista inicial */var iso=document.querySelector('#v3 [data-v="iso"]');if(iso)iso.click();await W(80);R.vistaIso=(cam()!==c1)?'vista inicial':'ficou';
+        /* outro projeto abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();var st=snapState();loadState(JSON.parse(JSON.stringify(st)));CUR='p2';draw();var c4=await abre();R.outroProjeto=c4.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+c4;
+        /* ambiente trocado abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();S.room='sala';draw();var c5=await abre();R.outroAmbiente=c5.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+c5;
+        /* "Só o módulo" segue com a câmera dele */await fecha();S.room='cozinha';draw();await abre();window.__cam(1.1,.5,1.7);await W(50);if(window.focOn)focOn(0,'front');await W(100);R.soOModulo=(window.FOC3&&cam().split('|')[2]==='1')?'câmera do módulo':'veio '+cam();try{window.focOff&&focOff()}catch(_){}
+        /* não grava nada no projeto */R.naoGrava=JSON.stringify(snapState()).indexOf('1.7')<0||!/"cam3"|"yaw"/.test(JSON.stringify(snapState()));
+        await fecha();R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["escolhido2D"] as? Bool, true)
+        XCTAssertEqual(o["mesmoProjeto"] as? String, "volta onde estava · inicial era diferente true")
+        XCTAssertEqual(o["escolhido3D"] as? Bool, true)
+        XCTAssertEqual(o["depoisDeMexer"] as? String, "volta onde estava")
+        XCTAssertEqual(o["vistaIso"] as? String, "vista inicial")
+        XCTAssertEqual(o["outroProjeto"] as? String, "vista inicial")
+        XCTAssertEqual(o["outroAmbiente"] as? String, "vista inicial")
+        XCTAssertEqual(o["soOModulo"] as? String, "câmera do módulo")
+        XCTAssertEqual(o["naoGrava"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testZOOMCONTINUO_RodaETrackpadDaoZoomNaMedidaDoQueRolouComOMesmoPassoPorClique() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, Evolução profissional P04): "zoom contínuo e centrado no ponto dos dedos/cursor" · antes a roda dava sempre o mesmo degrau (2D 15 %, 3D 10 %), mesmo num toque leve do trackpad · 1 clique de mouse (100) continua igual */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));S.m=null;draw();var sv=document.getElementById('svg');sv.scrollIntoView({block:'center'});await W(50);
+        var r3=function(v){return Math.round(v*1000)/1000},rd=function(el,dy,x,y){el.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,clientX:x,clientY:y,bubbles:true,cancelable:true}))};
+        var B=sv.getBoundingClientRect(),X=B.left+B.width*.6,Y=B.top+B.height*.45,uAt=function(){var M_=sv.getScreenCTM(),p=sv.createSVGPoint();p.x=X;p.y=Y;var u=p.matrixTransform(M_.inverse());return [u.x,u.y]},perto=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])<.5/* menos de 1 px na tela: a conta do cursor tem arredondamento de 0,02–0,07 unidade, já de antes */};
+        var z2=function(dy){VB.x=0;VB.y=0;VB.w=900;VB.h=560;setVB();VB.w=600;VB.h=600*560/900;VB.x=150;VB.y=50;setVB();var w0=VB.w,u0=uAt();rd(sv,dy,X,Y);return r3(w0/VB.w)+' · cursor '+(perto(uAt(),u0)?'fixo':'andou')};
+        R.d2_clique_aproxima=z2(-100);R.d2_clique_afasta=z2(100);R.d2_trackpad=z2(-10);R.d2_meio=z2(-50);VB.x=0;VB.y=0;VB.w=900;VB.h=560;setVB();
+        open3D();await W(350);var cv=document.getElementById('cv3'),C=cv.getBoundingClientRect();var z3=function(dy){window.__cam(.6,.35,2);var z0=org3api.cam().zoom;rd(cv,dy,C.left+C.width*.6,C.top+C.height*.45);return r3(org3api.cam().zoom/z0)};
+        R.d3_clique_aproxima=z3(-100);R.d3_clique_afasta=z3(100);R.d3_trackpad=z3(-10);R.d3_meio=z3(-50);
+        document.getElementById('v3x').click();await W(100);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["d2_clique_aproxima"] as? String, "1.15 · cursor fixo")
+        XCTAssertEqual(o["d2_clique_afasta"] as? String, "0.87 · cursor fixo")
+        XCTAssertEqual(o["d2_trackpad"] as? String, "1.014 · cursor fixo")
+        XCTAssertEqual(o["d2_meio"] as? String, "1.072 · cursor fixo")
+        XCTAssertEqual(o["d3_clique_aproxima"] as? Double, 1.1)
+        XCTAssertEqual(o["d3_clique_afasta"] as? Double, 0.9)
+        XCTAssertEqual(o["d3_trackpad"] as? Double, 1.01)
+        XCTAssertEqual(o["d3_meio"] as? Double, 1.049)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testPINCAPV2D_PincaDaPerspectivaLivreDaZoomNoPontoEntreOsDedos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, Evolução profissional P04): "zoom contínuo e centrado no ponto dos dedos" · na perspectiva livre do 2D a pinça dava zoom no meio da tela e o ponto olhado fugia */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());CUR='pv';S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];draw();var x=0;['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=null;draw();
+        window.pv2dOn();await W(400);R.pv2d=!!window.PV2D;var cv=document.getElementById('cv3'),C=cv.getBoundingClientRect();
+        /* um ponto do móvel fora do meio da tela */var B=__boxes().filter(function(b){return /^2:Porta/.test(b.nm)})[0]||__boxes().filter(function(b){return /^\d+:/.test(b.nm)})[0],P=[(B.x0+B.x1)/2,(B.y0+B.y1)/2,B.z1],s0=__p3(P[0],P[1],P[2]);
+        var X=C.left+s0[0],Y=C.top+s0[1],pe=function(n,id,x,y){cv.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:id,clientX:x,clientY:y,isPrimary:id===61,pointerType:'touch'}))};
+        R.longeDoMeio=Math.round(Math.hypot(s0[0]-C.width/2,s0[1]-C.height/2))>60;var z0=org3api.cam().zoom;
+        pe('pointerdown',61,X-40,Y);pe('pointerdown',62,X+40,Y);for(var i=1;i<=6;i++){pe('pointermove',61,X-40-i*10,Y);pe('pointermove',62,X+40+i*10,Y);await W(16)}pe('pointerup',61,X-100,Y);pe('pointerup',62,X+100,Y);await W(80);
+        var s1=__p3(P[0],P[1],P[2]),d=Math.hypot(s1[0]-s0[0],s1[1]-s0[1]);R.zoomou=org3api.cam().zoom>z0*1.5;R.pontoEntreOsDedos=d<=4?'fica':'fugiu '+Math.round(d)+' px';
+        /* sair da perspectiva livre e abrir o 3D: vista inicial do 3D (a câmera da perspectiva livre não vira a do 3D) */window.pv2dOff();await W(200);open3D();await W(300);var c=org3api.cam();R.tresDDepois=(Math.abs(c.zoom-1)<.01||Math.abs(c.zoom-.8)<.01)&&c.px===0?'vista inicial':'veio zoom '+c.zoom+' px '+c.px;document.getElementById('v3x').click();await W(100);
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["pv2d"] as? Bool, true)
+        XCTAssertEqual(o["longeDoMeio"] as? Bool, true)
+        XCTAssertEqual(o["zoomou"] as? Bool, true)
+        XCTAssertEqual(o["pontoEntreOsDedos"] as? String, "fica")
+        XCTAssertEqual(o["tresDDepois"] as? String, "vista inicial")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testTamponamentoDaTorreNoLixoDesmarcaAMedidaSegueAPecaEProjetoAntigoSoAvisa() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

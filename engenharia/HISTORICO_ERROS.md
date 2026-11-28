@@ -4075,7 +4075,7 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - "Livre" e "Sem porta" (painel).
 - **Correção 3 (BOTAO-VAZIO-SEL):** mesma regra do BOTAO-VAZIO (ETAPA 2 item 34). Se o toque não mudou nada (projeto, painel e aba iguais, nenhum aviso), aparece "✓ Já está escolhido: … · toque em outra opção pra trocar". Depois disso a varredura dá 0 controles calados.
 - **Varredura sem achados:** abas do ambiente (7 cômodos × 5 abas) e editor por vãos (60 itens × 7 abas × 3 seleções): nenhuma seção aberta vazia.
-- **Fica pra decisão (regra que já existia):** no canto em L aéreo, a caixinha do tamponamento de baixo dá lugar ao aviso "Tamponamento de baixo: não existe no canto em L aéreo." Mantido.
+- **Canto em L aéreo (decisão do Chefe/Adauto 28/11: "todos os módulos têm que ter"; §12):** a caixinha do tamponamento de baixo e a de cima sumiam e ficava só o aviso. Agora ficam à mostra, desligadas, com o aviso "não existe no canto em L aéreo (não gera peça)" embaixo. A regra de fabricação não muda: `tbAplica` dá falso no canto em L. Marcada num projeto antigo, a caixinha continua como estava.
 - **Testes:**
   - `testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos`: catálogo inteiro no chão e suspenso, 6 abas do módulo, abas do ambiente, editor por vãos, opção de tamponamento inferior em todos e o grupo.
   - `testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa`.

@@ -24608,8 +24608,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          /* módulo por vãos (os "montar do zero"): a aba Tamponamentos de sempre abre pelo botão "Tamponamentos (todos)" da Estrutura dele (leg|4) */
          S.tab=4;panel();var lg=document.querySelector('#bd [data-rga="leg|4"]');if(!document.querySelector('#bd input[data-c="tb"]')&&window.rgDir&&rgDir(m)){RG.tab='est';panel();lg=document.querySelector('#bd [data-rga="leg|4"]');if(lg)lg.click()}
          try{secAbreTudo()}catch(_){}var c=document.querySelector('#bd input[data-c="tb"]'),nt=document.querySelector('#bd [data-tbna]');tbn++;
-         /* canto em L aéreo: regra que já existia (a caixinha dá lugar ao aviso "não existe no canto em L aéreo"); conta à parte, com o aviso à mostra */
-         var nf=c&&c.closest('.chk')&&c.closest('.chk').dataset.nofx&&c.closest('.chk').previousElementSibling;if(c&&!vis(c)&&nf&&nf.dataset.nofx&&vis(nf)){porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':''));return}
+         /* TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo também à mostra, desligada, com o aviso "não existe no canto em L aéreo" */
+         if(m.corner&&m.sup&&c&&vis(c)){var cw=c.closest('.chk'),nw=cw&&cw.nextElementSibling;porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':'')+(c.disabled?' desligada':' LIGADA')+(nw&&nw.dataset.nofx&&vis(nw)?' com aviso':' SEM aviso'));
+          var tt=document.querySelector('#bd input[data-c="tt"]');if(!tt||!vis(tt)||!tt.disabled)tbr.push(p[0]+':'+p[1].n+' tamponamento de cima '+(tt?(vis(tt)?'ligado':'escondido'):'sem a opção'));return}
          if(!c||!vis(c))tbr.push(p[0]+':'+p[1].n+(su?' (susp)':'')+' sem a opção');else if(tbAplica(m)===c.disabled&&!m.tb)tbr.push(p[0]+':'+p[1].n+' caixinha '+(c.disabled?'desligada':'ligada')+' com tbAplica '+tbAplica(m));else if(c.disabled&&!(nt&&vis(nt)))tbr.push(p[0]+':'+p[1].n+' desligada sem aviso')})});
         ['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
         var rv=0;its.filter(function(p){return /quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;var mi=S.mods.indexOf(S.m);
@@ -24624,7 +24625,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["casos"] as? Bool, true, "o catálogo inteiro, as abas do ambiente e o editor por vãos foram conferidos")
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
-        XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo · canto:Canto em L (aéreo) · esquerdo (susp) · canto:Canto em L (aéreo) · direito · canto:Canto em L (aéreo) · direito (susp)", "regra que já existia: no canto em L aéreo o tamponamento de baixo não existe; aparece o aviso no lugar da caixinha")
+        XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo desligada com aviso · canto:Canto em L (aéreo) · esquerdo (susp) desligada com aviso · canto:Canto em L (aéreo) · direito desligada com aviso · canto:Canto em L (aéreo) · direito (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso)")
         XCTAssertEqual(o["grupo"] as? String, "⌄ false · ⌄ false · ⌃ true", "o grupo fecha, continua fechado ao redesenhar e abre")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

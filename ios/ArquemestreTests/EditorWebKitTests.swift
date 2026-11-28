@@ -24703,4 +24703,47 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "modelos 138\nmódulos 162\nc1 ok 2189 dif 0 tabela 218\nc2 ok 1556 dif 0\nc3 ok 300 dif 6\nc4 ok 144 dif 0 exceção 18\nc5 ok 864 dif 0\nc6 ok 6 dif 0\nc7 ok 288 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 204 tamponamento composto (face + tiras de engrosso)\nF1: demoScene · módulo 1: mCost 4316510 mm² × medidas 4311590 mm² ; demoCores · módulo 1: mCost 4316510 mm² × medidas 4311590 mm² ; Canto em L (aéreo) · esquerdo · módulo 1: mCost 3097260 mm² × medidas 3092760 mm² ; Canto em L (aéreo) · direito · módulo 1: mCost 3097260 mm² × medidas 3092760 mm² ; Canto L guarda-roupa · esquerdo · módulo 1: mCost 14618960 mm² × medidas 14604560 mm² ; Canto L guarda-roupa · direito · módulo 1: mCost 14618960 mm² × medidas 14604560 mm²\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
     }
 
+    // BOTAO-VAZIO-SEL (Adauto 28/11: "botões vazios, tudo tem que funcionar"): todo botão e caixinha das abas do módulo muda alguma coisa, abre alguma
+    // coisa ou mostra aviso. Antes, tocar no vão já escolhido (Divisões, Internos, Portas), na espessura já escolhida (canto), em "Livre" e "Sem porta"
+    // (painel) não dava resposta nenhuma. Amostra: balcão, aéreo e guarda-roupa × as 6 abas do módulo, cada controle numa página nova.
+    func testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};var its=[];['inf','sup','quarto','painel'].forEach(function(id){var c=CATS.filter(function(x){return x.id===id})[0];var t=(c.it||[]).map(function(q){return typeof q==='number'?TPL[q]:q}).filter(function(t){return t&&!t.act&&t.w&&t.h})[0];if(t)its.push([id,t])});
+        var P0=JSON.stringify(PR);function monta(t,tab){['estprev','mysv','libsug'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});['v3m','stdm','cutm','vlm','prm','clm','phm'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});PR=JSON.parse(P0);loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(t)));S.m=S.mods[0];S.sv=0;S.tab=tab;draw();panel();TL=[];window.toast=function(t){TL.push(String(t))}}
+        function fp(){var ov=[].filter.call(document.querySelectorAll('body > *'),function(e){return e.id!=='bd'&&vis(e)&&getComputedStyle(e).position==='fixed'}).map(function(e){return e.id||e.className}).join(',');return [JSON.stringify(snapState()),JSON.stringify(PR),document.getElementById('bd').innerHTML,S.tab+'|'+(window.RG?RG.tab:''),ov,!!window.SOLO2,!!window.FOC3,typeof PLV!=='undefined'&&PLV].join('\u0001')}
+        var Q='#bd button,#bd input[type=checkbox],#bd input[type=radio]',sus=[],tot=0;
+        for(var a=0;a<its.length;a++)for(var tab=0;tab<=5;tab++){monta(its[a][1],tab);var N=document.querySelectorAll(Q).length;for(var i=0;i<N;i++){monta(its[a][1],tab);var c=document.querySelectorAll(Q)[i];if(!c||!vis(c)||c.disabled)continue;tot++;var f0=fp();c.click();await W(30);if(fp()===f0&&!TL.length)sus.push(its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName))}}
+        R.sem=sus.slice(0,10).join(' · ');R.tot=tot>400;
+        /* o vão já escolhido avisa (antes calado) */monta(its[0][1],1);var vb=document.querySelector('#bd button.sel[data-dvsv]');vb.click();await W(30);R.vao=TL.join('|');
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["sem"] as? String, "", "nenhum controle calado (antes: vão já escolhido em Divisões/Internos/Portas, Livre e Sem porta no painel)")
+        XCTAssertEqual(o["tot"] as? Bool, true)
+        XCTAssertEqual(o["vao"] as? String, "✓ Já está escolhido: Vão 1 · 870 mm · toque em outra opção pra trocar", "antes: calado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // QUADRO-3D (Chefe 28/11, print do canto cego: "Divisória 1 · 15 × 620 × 80,8 mm"): o quadro da peça no 3D mostra a medida da PEÇA (a de corte),
+    // sem décimo. Antes ele juntava a tira de 0,8 mm da fita de topo (desenho do 3D, mesmo pk) e toda peça do caixote com fita na frente aparecia +0,8.
+    // Digitar a medida no quadro também parte da medida certa: no canto cego, digitar 80 na divisória deixa a peça com 80
+    func testQuadro3DMostraAMedidaDaPecaSemAFitaDoDesenhoEmTodoOCatalogo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+        var n=0,ok=0,dec=0,ex=[];
+        for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();__build();var bx=__boxes();var comFita={};bx.forEach(function(b){if(b.ft&&b.pk&&String(b.nm).indexOf('0:')===0)comFita[b.pk]=1});
+         partsOf(S.mods[0]).forEach(function(p){if(!p.pk||!comFita[p.pk]||p.noCut||/^(Porta|Frente)/.test(p.name))return;__e3open(0,p.pk);var v=[].map.call(document.querySelectorAll('[data-e3d]'),function(e){return String(e.value)});var nums=v.map(function(x){return +String(x).replace(',','.')}).filter(function(x){return isFinite(x)&&x>0}).sort(function(a,b){return a-b});
+          var pc=[+p.cl,+p.cw,+(p.mat||S.mods[0].esp)].sort(function(a,b){return a-b});n++;if(v.some(function(x){return /[.,]\d/.test(x)}))dec++;if(JSON.stringify(nums)===JSON.stringify(pc))ok++;else if(ex.length<5)ex.push(L[i].n+' · '+p.name+' · quadro '+v.join('×')+' · peça '+pc.join('×'))});
+         try{E3.hidden=true;SEL3=null}catch(_){}}
+        var res=['peças com fita no 3D '+n+' · quadro = medida da peça '+ok+' · com décimo '+dec+(ex.length?' · ex.: '+ex.join(' ; '):'')];
+        var cg=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!cg&&t&&!t.act&&/^Balcão canto cego/.test(t.n))cg=JSON.parse(JSON.stringify(t))})});loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(cg);draw();var dv=partsOf(S.mods[0]).filter(function(p){return p.name==='Divisória 1'})[0];
+        __e3open(0,dv.pk);var mostra=[].map.call(document.querySelectorAll('[data-e3d]'),function(e){return e.value}).join(' × ');try{E3.hidden=true;SEL3=null}catch(_){}res.push('canto cego: quadro da divisória '+mostra);
+        var t3=__e3t(0,dv.pk,'d',80);var dv2=partsOf(S.mods[0]).filter(function(p){return p.name==='Divisória 1'})[0];res.push('digitar 80: peça '+dv2.cl+' × '+dv2.cw+' · corte '+cutLines(S.mods[0]).filter(function(l){return l.names.indexOf('Divisória 1')>=0}).map(function(l){return l.L+'×'+l.W}).join(''));
+        res.push('erros '+(__errs.length-e0));return res.join('\n')})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "peças com fita no 3D 709 · quadro = medida da peça 709 · com décimo 0\ncanto cego: quadro da divisória 15 × 620 × 80\ndigitar 80: peça 620 × 80 · corte 620×80\nerros 0", "quadro do 3D = medida de corte da peça, sem décimo; digitar parte da medida certa")
+    }
+
 }

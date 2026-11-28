@@ -21365,6 +21365,100 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // BASE-MONTAGEM (Adauto 28/11, aprovado): 3 modelos de montagem da base em guarda-roupa (abrir, correr, gavetas), closet, multiuso e torres (quente, forno+micro,
+    // despensa), na parede do fundo e nas laterais E/D. (1) laterais até o chão, base e rodapé entre elas · (2) base inteira, laterais em cima · (3) = (2) com o rodapé
+    // dos Ajustes. Em todos: nenhuma lateral entra na base (sólido do 3D), lista (partsOf) = 3D na altura da lateral, troca pelo cartão do painel com ↶/↷.
+    func testBaseMontagemTresModelosEmTodaAFamiliaEDSemSobreporListaIgual3DComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;draw();var std0=JSON.stringify(PR.std||{});PR.std=PR.std||{};delete PR.std.baseMod;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+        var FAM=['Guarda-roupa 2 vãos','Guarda-roupa porta de correr','Guarda-roupa casal 3 vãos com gaveteiro (caixote)','Closet aberto · cabideiro + prateleiras (sem porta)','Armário alto 2 portas','Torre quente (forno)','Torre forno + micro-ondas (embutir)','Despenseiro'];
+        var bx=function(mi,re){__build();return __boxes().filter(function(b){var k=String(b.nm||'').split(':');return k[0]===String(mi)&&re.test(k[1]||'')&&b.a>0&&(b.z1-b.z0)>2})};
+        var confere=function(m,v){var mi=S.mods.indexOf(m),e=+m.esp||15,L=bx(mi,/^Lateral (esquerda|direita)$/),B=bx(mi,/^Base inferior$/),ruim=[];
+          L.forEach(function(l){B.forEach(function(b){var ox=Math.min(l.x1,b.x1)-Math.max(l.x0,b.x0),oy=Math.min(l.y1,b.y1)-Math.max(l.y0,b.y0),oz=Math.min(l.z1,b.z1)-Math.max(l.z0,b.z0);if(ox>0.5&&oy>0.5&&oz>0.5)ruim.push('lateral entra na base '+Math.round(ox)+'×'+Math.round(oy))})});
+          var lp=partsOf(m).filter(function(p){return p.name==='Lateral esquerda'})[0],l3=L.filter(function(b){return /esquerda/.test(b.nm)})[0];if(lp&&l3&&Math.abs(lp.cl-(l3.y1-l3.y0))>0.5)ruim.push('lista '+Math.round(lp.cl)+' × 3D '+Math.round(l3.y1-l3.y0));
+          var rh=m.rod?(+m.rodMm||0):0,y0=l3?Math.round(l3.y0-(+m.b||0)):-1,esp=v===1?0:(rh+(m.base?e:0));if(l3&&Math.abs(y0-esp)>0.5)ruim.push('lateral começa em '+y0+' (esperado '+esp+')');
+          var bp=partsOf(m).filter(function(p){return p.name==='Base inferior'})[0];if(bp&&m.base){var bw=v===1?m.w-2*e:m.w;if(Math.abs(bp.cl-bw)>0.5&&Math.abs(bp.cw-bw)>0.5)ruim.push('base '+Math.round(bp.cl)+' (esperado '+bw+')')}
+          if(v===3&&Math.abs((+m.rodMm||0)-(+STD().rodMm))>0.5)ruim.push('rodapé '+m.rodMm+' ≠ Ajustes '+STD().rodMm);return ruim};
+        var erros=[],n=0;
+        for(const nm of FAM){for(const lado of ['f','e','d']){loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();var t=T(nm);if(!t){erros.push(nm+': sem modelo');continue}newTpl(t);var m=S.mods[S.mods.length-1];/* E/D: o mesmo móvel na parede lateral esquerda/direita */if(lado!=='f')m.wing=lado;m.x=lado==='f'?600:900;draw();m=S.mods[S.mods.length-1];
+          if(!baseModVale(m)){erros.push(nm+': fora da família');continue}
+          for(const v of [1,2,3]){baseModAplica(m,v);draw();var r=confere(m,v);n++;if(r.length)erros.push(nm+' '+lado+' ('+v+'): '+r.join(', '))}}}
+        R.casos=n;R.erros=erros.join(' | ')||'nenhum';
+        /* família pelo TIPO (Chefe 28/11), não pela altura: sapateira 1200 entra; estante 2000, cômoda e balcão não; módulo antigo sem a marca: altura como reserva */
+        var tp=function(nm){loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T(nm));var q=S.mods[S.mods.length-1];return nm.split(' ')[0]+':'+(baseModVale(q)?1:0)};R.tipo=[tp('Sapateira'),tp('Guarda-roupa porta de correr'),tp('Estante aberta'),tp('Cômoda 4 gavetas'),tp('Balcão 2 portas'),tp('Estante torre aberta com gavetas embaixo')].join(' ');
+        loadState(initLimpo());newTpl(T('Estante aberta'));var ve=S.mods[0];delete ve.baseFam;R.reserva=(baseModVale(ve)?1:0)+'';
+        /* pela tela: cartão do painel, ↶ e ↷, só o módulo escolhido muda */
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var a=S.mods[0];a.x=0;newTpl(T('Torre quente (forno)'));var b=S.mods[1];b.x=2200;draw();/* projeto como fica salvo (abrir normaliza wing: 0, igual sempre) */loadState(JSON.parse(JSON.stringify(snapState())));a=S.mods[0];b=S.mods[1];S.m=a;S.tab=0;draw();panel();await W(900);draw();panel();var b0=JSON.stringify(b),a0=JSON.stringify(a);
+        R.linha=(document.querySelector('#bd .bmhd b')||{}).textContent+' · fechada '+!document.querySelector('#bd [data-bmmod]');document.querySelector('#bd [data-bmtog]').click();await W(50);document.querySelector('#bd [data-bmmod="1"]').click();await W(900);a=S.mods[0];b=S.mods[1];
+        R.troca=a.baseMod+'/'+a.latPiso+'/'+a.latFora+' · outro igual '+(JSON.stringify(b)===b0)+' · marcado '+((document.querySelector('#bd [data-bmmod].on')||{dataset:{}}).dataset.bmmod);
+        document.getElementById('und').click();await W(300);R.desfaz=(JSON.stringify(S.mods[0])===a0)+'/'+(JSON.stringify(S.mods[1])===b0);document.getElementById('red').click();await W(300);R.refaz=S.mods[0].baseMod+'/'+S.mods[0].latPiso;
+        /* modelos diferentes no mesmo projeto, cada um com o seu */baseModAplica(S.mods[1],3);draw();R.misto=S.mods.map(function(q){return baseModOf(q)}).join(',');
+        PR.std=JSON.parse(std0);R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? Int, 72, "8 modelos × fundo/E/D × 3 bases")
+        XCTAssertEqual(o["erros"] as? String, "nenhum")
+        XCTAssertEqual(o["tipo"] as? String, "Sapateira:1 Guarda-roupa:1 Estante:0 Cômoda:0 Balcão:0 Estante:1", "família pelo tipo do móvel (Chefe 28/11)")
+        XCTAssertEqual(o["reserva"] as? String, "1", "módulo antigo sem a marca: altura ≥ 1500 como reserva")
+        XCTAssertEqual(o["linha"] as? String, "Lateral sobre base (fixo) · fechada true", "painel: linha compacta fechada, modelo deduzido")
+        XCTAssertEqual(o["troca"] as? String, "1/true/true · outro igual true · marcado 1", "o cartão troca só este módulo")
+        XCTAssertEqual(o["desfaz"] as? String, "true/true", "↶ volta bit a bit")
+        XCTAssertEqual(o["refaz"] as? String, "1/true", "↷ refaz")
+        XCTAssertEqual(o["misto"] as? String, "1,3", "modelos diferentes no mesmo projeto")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    // BASE-MONTAGEM: Ajustes = padrão do módulo NOVO (nada do projeto muda); (3) segue a altura do rodapé dos Ajustes na criação e, se o Ajuste mudar,
+    // só sugere (botão + ↶); projeto antigo abre bit a bit igual (modelo deduzido, nada gravado); salvar/reabrir; copiar módulo; bases unidas intactas;
+    // corte e orçamento: trocar e desfazer volta ao centavo. RISCO latPiso sem latFora: a lateral atravessa a base (prova) → aviso + botão, nada sozinho.
+    func testBaseMontagemAjustesProjetoAntigoSugestaoDoAutoCorteOrcamentoERiscoLateralNaBase() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var R={},e0=__errs.length;draw();var std0=JSON.stringify(PR.std||{});PR.std=PR.std||{};delete PR.std.baseMod;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var a=S.mods[0];a.x=0;draw();await W(900);var a0=JSON.stringify(a);
+        /* Ajustes: cartão (1) → módulo existente bit a bit igual, módulo novo nasce (1) */stdOpen(0);await W(400);document.querySelector('[data-bmpad="1"]').click();await W(200);try{document.getElementById('stdx').click()}catch(_){}
+        R.padrao=PR.std.baseMod+' · existente igual '+(JSON.stringify(S.mods[0])===a0);newTpl(T('Torre quente (forno)'));var t1=S.mods[S.mods.length-1];R.novo=baseModOf(t1)+'/'+t1.latPiso+'/'+t1.latFora;newTpl(T('Balcão 2 portas'));var bc=S.mods[S.mods.length-1];R.balcao=(bc.baseMod===undefined)+'';
+        /* (3) auto: nasce com o rodapé dos Ajustes; Ajuste muda depois → sugestão, nada sozinho; botão aplica; ↶ volta */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();PR.std.baseMod=3;PR.std.rodMm=120;newTpl(T('Despenseiro'));var d3=S.mods[S.mods.length-1];draw();await W(900);R.auto=d3.baseMod+'/'+d3.rodMm;
+        PR.std.rodMm=150;prSave();await W(200);var bar=document.getElementById('libsug');R.autoMuda=d3.rodMm+' · '+(bar&&!bar.hidden?(bar.textContent.match(/\(\d+ → \d+ mm\)/)||[''])[0]+' '+!!bar.querySelector('[data-libsug="ok"]'):'sem sugestão');
+        if(bar&&bar.querySelector('[data-libsug="ok"]'))bar.querySelector('[data-libsug="ok"]').click();await W(300);d3=S.mods[S.mods.length-1];R.autoBotao=d3.rodMm;await W(800);document.getElementById('und').click();await W(300);R.autoDesfaz=S.mods[S.mods.length-1].rodMm;PR.std.rodMm=100;delete PR.std.baseMod;
+        /* projeto antigo (sem baseMod, laterais até o piso): abre bit a bit igual e o cartão é deduzido */loadState(initLimpo());newTpl(T('Guarda-roupa 2 vãos'));var v=S.mods[0];delete v.baseMod;v.latPiso=true;v.latFora=true;/* projeto antigo como está salvo (já aberto antes: wing 0) */loadState(JSON.parse(JSON.stringify(snapState())));var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(1200);draw();R.antigo=(JSON.stringify(snapState())===sv)+' · deduzido '+baseModOf(S.mods[0])+' · gravou '+(S.mods[0].baseMod!==undefined);
+        /* salvar e reabrir com o modelo escolhido */baseModAplica(S.mods[0],2);var sv2=JSON.stringify(snapState());loadState(JSON.parse(sv2));draw();R.reabre=S.mods[0].baseMod+' · '+(JSON.stringify(snapState())===sv2);
+        /* copiar módulo: a cópia leva o modelo; o original não muda */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var c=S.mods[0];c.x=0;baseModAplica(c,1);S.m=c;draw();await W(900);var c0=JSON.stringify(c),bt=document.createElement('button');bt.dataset.mcopy='1';document.getElementById('bd').appendChild(bt);bt.click();await W(400);bt.remove();R.copia=S.mods.length+' · '+S.mods.map(function(q){return baseModOf(q)}).join(',')+' · original igual '+(JSON.stringify(S.mods[0])===c0);
+        /* bases unidas (marca manual): trocar o modelo de um não mexe no vizinho nem na marca */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));newTpl(T('Guarda-roupa 2 vãos'));var u1=S.mods[0],u2=S.mods[1];u1.x=0;u2.x=1800;u1.une=u2.une='u1';u1.unV=u2.unV=1;draw();var u20=JSON.stringify(u2);baseModAplica(u1,1);draw();R.unidas=(JSON.stringify(u2)===u20)+' · marca '+(u1.une==='u1');
+        /* corte e orçamento: troca muda pelas peças e ↶ volta ao centavo */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var g=S.mods[0];S.m=g;S.tab=0;draw();panel();await W(900);draw();var cc=function(){var L=cutLines(S.mods[0]);return L.filter(function(l){return /Base inferior|Lateral/.test(l.name||(l.names||[]).join(','))}).map(function(l){return Math.round(l.L||l.l||0)+'×'+Math.round(l.Wd||l.w||0)+'×'+(l.qty||l.q||1)}).sort().join(' ')};var cut0=cc(),o0=budget().tot.toFixed(2);
+        document.querySelector('#bd [data-bmtog]').click();await W(50);document.querySelector('#bd [data-bmmod="1"]').click();await W(600);var cut1=cc(),o1=budget().tot.toFixed(2);document.getElementById('und').click();await W(300);R.corte=(cut0!==cut1)+' · volta '+(cc()===cut0);R.orcamento=(o0!==o1)+' · volta '+(budget().tot.toFixed(2)===o0);
+        /* RISCO: laterais até o chão sem laterais por fora = lateral atravessa a base inteira (prova no sólido do 3D); aviso + botão; nada muda sozinho */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var k=S.mods[0];delete k.baseMod;k.latPiso=true;k.latFora=false;S.m=k;S.tab=0;draw();panel();await W(900);draw();panel();
+        var ov=function(){__build();var B=__boxes().filter(function(q){return /^0:/.test(q.nm||'')&&q.a>0&&(q.z1-q.z0)>2}),L=B.filter(function(q){return /^0:Lateral esquerda$/.test(q.nm)}),Bi=B.filter(function(q){return /^0:Base inferior$/.test(q.nm)}),r=0;L.forEach(function(l){Bi.forEach(function(q){var ox=Math.min(l.x1,q.x1)-Math.max(l.x0,q.x0),oy=Math.min(l.y1,q.y1)-Math.max(l.y0,q.y0),oz=Math.min(l.z1,q.z1)-Math.max(l.z0,q.z0);if(ox>0.5&&oy>0.5&&oz>0.5)r=Math.round(ox)+'×'+Math.round(oy)})});return r};
+        var k0=JSON.stringify(k);R.riscoSobrepoe=ov();R.riscoAviso=!!document.querySelector('#bd [data-bmfix]')+' · nada mudou '+(JSON.stringify(S.mods[0])===k0);document.querySelector('#bd [data-bmfix]').click();await W(400);R.riscoBotao=ov()+' · '+S.mods[0].latFora+'/'+baseModOf(S.mods[0]);document.getElementById('und').click();await W(300);R.riscoDesfaz=S.mods[0].latFora;
+        /* Code 1 28/11: laterais por fora sobre o rodapé → o cartão avisa antes que (2)/(3) leva as laterais pra cima da base; troca com aviso no toast; ↶ volta */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var f=S.mods[0];delete f.baseMod;f.latPiso=false;f.latFora=true;loadState(JSON.parse(JSON.stringify(snapState())));f=S.mods[0];S.m=f;S.tab=0;draw();panel();await W(900);draw();panel();var f0=JSON.stringify(f);if(!document.querySelector('#bd [data-bmmod]'))document.querySelector('#bd [data-bmtog]').click();await W(50);
+        R.foraAviso=!!document.querySelector('#bd [data-bmavisa]')+' · nada mudou '+(JSON.stringify(S.mods[0])===f0);TL=[];document.querySelector('#bd [data-bmmod="2"]').click();await W(600);R.foraTroca=S.mods[0].latFora+' · '+/estavam por fora/.test(TL.join(' '));document.getElementById('und').click();await W(300);R.foraDesfaz=(JSON.stringify(S.mods[0])===f0)+'';
+        PR.std=JSON.parse(std0);R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["padrao"] as? String, "1 · existente igual true", "Ajustes não mexem em módulo que já existe")
+        XCTAssertEqual(o["novo"] as? String, "1/true/true", "módulo novo nasce com o padrão dos Ajustes")
+        XCTAssertEqual(o["balcao"] as? String, "true", "balcão de cozinha não entra")
+        XCTAssertEqual(o["auto"] as? String, "3/120", "(3) nasce com o rodapé dos Ajustes")
+        XCTAssertEqual(o["autoMuda"] as? String, "120 · (120 → 150 mm) true", "Ajuste mudou: só sugestão")
+        XCTAssertEqual(o["autoBotao"] as? Double, 150)
+        XCTAssertEqual(o["autoDesfaz"] as? Double, 120)
+        XCTAssertEqual(o["antigo"] as? String, "true · deduzido 1 · gravou false", "projeto antigo abre bit a bit igual")
+        XCTAssertEqual(o["reabre"] as? String, "2 · true")
+        XCTAssertEqual(o["copia"] as? String, "2 · 1,1 · original igual true")
+        XCTAssertEqual(o["unidas"] as? String, "true · marca true")
+        XCTAssertEqual(o["corte"] as? String, "true · volta true")
+        XCTAssertEqual(o["orcamento"] as? String, "true · volta true", "orçamento volta ao centavo")
+        XCTAssertEqual(o["riscoSobrepoe"] as? String, "15×15", "prova: a lateral atravessa a base")
+        XCTAssertEqual(o["riscoAviso"] as? String, "true · nada mudou true")
+        XCTAssertEqual(o["riscoBotao"] as? String, "0 · true/1", "o botão põe a base entre as laterais: sem sobreposição")
+        XCTAssertEqual(o["riscoDesfaz"] as? Bool, false)
+        XCTAssertEqual(o["foraAviso"] as? String, "true · nada mudou true", "laterais por fora: o cartão avisa antes, sem mudar nada")
+        XCTAssertEqual(o["foraTroca"] as? String, "false · true", "trocou pro (2): laterais em cima da base, com aviso no toast")
+        XCTAssertEqual(o["foraDesfaz"] as? String, "true", "↶ volta bit a bit")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
     // ITEM 2 · BASE ATRAVESSADA NO CANTO CEGO (Adauto 28/11; leitura do Chefe 28/11, opção c): o cego e o 1º módulo da parede lateral (2 módulos retos) hoje não se
     // encostam. Com a junta unida e a escolha no cego, o RODAPÉ: A = o do cego passa inteiro e o da asa vai até ENCOSTAR · B = o da asa passa inteiro até o rodapé
     // traseiro do cego e o do cego encurta onde a asa cruza. E e D, 0 sobreposição entre TODAS as peças dos dois (portas, régua espaçadora, laterais, fundo),

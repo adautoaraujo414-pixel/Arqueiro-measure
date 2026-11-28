@@ -114,3 +114,12 @@ Imagens anexadas ao pedido "IMPLEMENTAÇÃO COMPLETA DE PORTAS PROVENÇAIS E PUX
 - **R14 (foto, outro programa, 26/11 15:29):** canto L visto de cima, sem portas: travessas DEITADAS EMBUTIDAS por dentro do armário (entre as laterais, laterais com altura inteira). Traseira esquerda passa inteira ao longo da parede; frontal direita atravessa o vão do canto até a traseira esquerda; frontal esquerda termina na frontal direita; traseira direita fecha. Topo aberto.
 - **R15 (foto, outro programa, 26/11 15:29):** módulo reto (canto cego com 2 portas) visto de cima: travessa da frente e travessa de trás deitadas EMBUTIDAS entre as laterais (laterais com altura inteira).
 - Adauto 26/11: duas opções — travessas **embutidas por dentro** (R14/R15) e travessas **apoiadas em cima da lateral**, seguindo o que o app já tem nos módulos retos.
+
+## Montagem da base (Adauto, 28/11) · 3 prints de vídeo de outro software (descrição; imagens fora do repositório)
+- Tela "Configurador de Dimensões › Dormitórios › Montagem de Caixa" de outro software, com 3 opções. Cada opção tem um desenho de módulo em U visto de frente-diagonal:
+  - "Lateral alinhada com base": as laterais descem até o chão; base e rodapé recuado ficam ENTRE as laterais;
+  - "Lateral sobre base (fixo)": a base vai de ponta a ponta; as laterais apoiam em cima; o rodapé fica embaixo;
+  - "Lateral sobre base (auto)": mesma construção, com o rodapé embaixo.
+- O que o Adauto pediu: "Quero as 3 opções de montar como o usuário quiser"; em guarda-roupa, multiuso e torres, e a mesma configuração no rodapé estrutura.
+- Implementado com desenhos e ilustrações PRÓPRIOS, gerados das regras de montagem do app. Nada do outro software foi copiado.
+- Arquivos: `engenharia/diagnosticos/etapa2/claude5/base_montagem_comparativo.png` e `bases_*.png`.

@@ -4033,3 +4033,23 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - Com a correção, a mudança vira sugestão e o balcão fica onde estava (ARRASTO-CONFINADO), igual ao 2D.
   - O teste agora arrasta o gaveteiro, que tem lugar livre. Continua conferindo mudança, desfazer e refazer bit a bit, e o comentário diz o porquê.
 - **Famílias:** 217 testes (tamp, junta, arrasto, 3D, LIB-COMP, sugestão, §12). 216 passaram; a única falha era essa, adaptada e passando em 1366, 430 e 375.
+
+## CI iOS 715 (9de2591e) · falhas só do WebKit, iPhone e iPad (28/11) — Claude 4
+1. **`testMEDOBJ_ObjetoDoCatalogoNaMedidaCadastradaNo3D`: era o teste, com uma parte do app.**
+   - A expectativa em `#"…"#` nunca rodou na bateria do Chromium: o leitor de asserts dela só confere texto entre aspas simples. É o único assert assim no arquivo.
+   - O Chromium dá exatamente o mesmo texto que o iPhone/iPad:
+     - a chave tem 24 letras ("Banqueta alta (bancada 9");
+     - a ordem é a do APM;
+     - a giratória vinha com 598 de profundidade.
+   - O 598 era do app (MEDOBJ-RODIZIO): o rodízio era um cilindro de 10 lados, que alcança o raio na largura e só 0,951 do raio na profundidade, e o pé ficava 2 mm menor que o cadastro (600).
+   - Correção: 12 lados, com vértice nos 4 eixos. Agora dá 600 × 1000 × 600, igual ao cadastro.
+   - A expectativa ficou com o texto real, comentada; a exigência de medida não mudou.
+2. **`testSCRIPTINTEIRO_NenhumBlocoDeCodigoFicaForaDeScript`: era o ambiente.**
+   - No WKWebView por `file://`, o `fetch` da própria página dá "TypeError: Load failed".
+   - O teste do iOS lê o `editor.html` do pacote do app (o mesmo arquivo carregado) e entrega em `window.__fonteHTML`. No Chromium continua o `fetch`.
+   - Conferência nova: a fonte lida é o editor inteiro (> 1 MB). As checagens são as mesmas.
+3. **`testMontaVariosArmariosSemSobreporECortePreciso`, "lento" (só iPad): tempo do simulador do CI.**
+   - Passo "quarto": o plano de corte levou 4,4–5,0 s no iPad contra o limite de 4 s; o 3D e o 2D ficaram < 0,2 s.
+   - No Chromium, o mesmo passo leva 0,26 s.
+   - No iPhone do mesmo CI (mesmo código), o teste passa. O teste inteiro levou 48 s no iPad e 35 s no iPhone.
+   - O limite não foi mexido.

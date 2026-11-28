@@ -18586,7 +18586,10 @@ final class EditorWebKitTests: XCTestCase {
           return JSON.stringify({out:'objetos '+(n>=200?'200+':n)+' · fora da medida '+ruim.length+' '+ruim.slice(0,6).join(' | ')+' · detalhe sem nota '+semNota.length+' '+semNota.slice(0,6).join(' | '),ex:JSON.stringify(ex),nota:qt,errs:__errs.length-e0});
           """#)
         XCTAssertEqual(o["out"] as? String, "objetos 200+ · fora da medida 0  · detalhe sem nota 0 ", "o 3D desenha cada objeto na medida cadastrada; o que passa está na nota")
-        XCTAssertEqual(o["ex"] as? String, #"{"Banqueta alta (bancada ":"380×650×380","Banqueta de madeira com ":"400×950×400","Roupas no cabide (cabide":"600×1000×450","Bancada com cuba":"1500×900×600 · sem: torneira","Giratória com braço · 60":"600×1000×600"}"#)
+        // MEDOBJ-CI (CI iOS 715, 28/11): esta expectativa nunca rodou na bateria do Chromium (o leitor dela não confere texto em #"…"#) e no WebKit veio diferente
+        // no texto, não na medida: a chave tem 24 letras ("Banqueta alta (bancada 9") e a ordem é a do catálogo (APM). O Chromium dá exatamente o mesmo que o iPhone/iPad.
+        // A giratória dava 598 de profundidade (rodízio com 10 lados) e agora dá 600 como o cadastro (MEDOBJ-RODIZIO): a exigência de medida ficou igual
+        XCTAssertEqual(o["ex"] as? String, #"{"Banqueta alta (bancada 9":"380×650×380","Banqueta de madeira com ":"400×950×400","Bancada com cuba":"1500×900×600 · sem: torneira","Roupas no cabide (cabide":"600×1000×450","Giratória com braço · 60":"600×1000×600"}"#)
         XCTAssertEqual(o["nota"] as? String, "A medida não inclui: cabo e canopla.")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -22506,14 +22509,19 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // solto e sem função na tela principal. Guarda: todo bloco de script está aberto e fechado e nenhum código de bloco fica fora de <script>.
     func testSCRIPTINTEIRO_NenhumBlocoDeCodigoFicaForaDeScript() async throws {
         let web = try await editor()
+        // o mesmo editor.html que o app carrega, lido do pacote (o fetch por file:// não funciona no WKWebView)
+        let fonteURL = try XCTUnwrap(Bundle.main.url(forResource: "editor", withExtension: "html"), "editor.html tem que ir dentro do app")
+        let fonte = try String(contentsOf: fonteURL, encoding: .utf8)
+        _ = try await web.callAsyncJavaScript("window.__fonteHTML = f; return 1", arguments: ["f": fonte], in: nil, contentWorld: .page)
         let o = try await run(web, #"""
-        var R={},e0=__errs.length;var html=await (await fetch(location.href.split('#')[0],{cache:'no-store'})).text();
+        var R={},e0=__errs.length;/* SCRIPTINTEIRO-CI (CI iOS 715): no WKWebView por file:// o fetch da própria página dá "Load failed"; o teste do iOS entrega o editor.html do pacote do app (o mesmo arquivo carregado) em window.__fonteHTML. No Chromium segue o fetch */var html=(typeof window.__fonteHTML==='string'&&window.__fonteHTML.length)?window.__fonteHTML:await (await fetch(location.href.split('#')[0],{cache:'no-store'})).text();R.fonte=html.length>1000000?'editor inteiro':'curto '+html.length;
         var ab=(html.match(/<script(?=[\s>])/g)||[]).length,fe=(html.match(/<\/script>/g)||[]).length;R.balanco=ab===fe?'igual':'abre '+ab+' fecha '+fe;
         var body=html.slice(html.indexOf('<body'));var fora=body.split(/<script[^>]*>[\s\S]*?<\/script>/).filter(function(p){return /\/\* =====|\(function\(\)\{|\bfunction [a-zA-Z_$][\w$]*\(/.test(p)});R.foraDeScript=fora.length?fora.length+': '+fora[0].trim().slice(0,80):'0';
         var solto=[].filter.call(document.querySelectorAll('body > button[data-pcgira], body > button[data-medopc]'),function(b){return b.getClientRects().length});R.botaoSolto=String(solto.length);
         R.funcoes=['pcEdAlvo','pcEdOpen','egGira','palmaAtiva','medOpcAberta','latMeioPrevia'].filter(function(k){return typeof window[k]!=='function'}).join(',')||'todas';
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
+        XCTAssertEqual(o["fonte"] as? String, "editor inteiro")
         XCTAssertEqual(o["balanco"] as? String, "igual")
         XCTAssertEqual(o["foraDeScript"] as? String, "0", "código de bloco fora de <script> vira texto/botão solto na página")
         XCTAssertEqual(o["botaoSolto"] as? String, "0")

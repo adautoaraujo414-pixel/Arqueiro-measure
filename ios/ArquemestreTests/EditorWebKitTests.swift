@@ -18792,6 +18792,32 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// DESTAQUE-FERR (Chefe 28/11, destaque nas vistas extremas: "destaque = exatamente as caixas da peça escolhida"): a ferragem (pistão/articulador da basculante,
+    /// corrediça da gaveta interna, dobradiça) leva o pk da peça-mãe pra ir junto no 3D, mas não é a peça: não acende. Antes, escolher a porta da basculante acendia a
+    /// "Ferragem da basculante" e a frente da gaveta interna acendia a corrediça. Cada peça escolhida acende a caixa tocada (nenhuma sem laranja).
+    func testDESTAQUEFERR_PecaEscolhidaAcendeSoElaSemFerragem() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length;
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&/basculante|Gaveta interna|gaveta interna|canto cego|Torre forno|Rack suspenso/i.test(t.n))lista.push(t)})});
+          open3D();await W(300);var OR='255,159,26',R={sel:0,nada:{},outra:{},ex:[]};
+          for(var g=0;g<lista.length;g++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(lista[g])))}catch(_){continue}if(!S.mods.length)continue;S.mods[0].x=1000;draw();window.SEL3=null;window.__HILENTO=1;__build();
+           var B0=__boxes().map(function(b){return {nm:String(b.nm||''),pk:b.pk,ppk:b.ppk,ferr:b.ferr,ledl:b.ledl,x0:b.x0,y0:b.y0,z0:b.z0}}),vis={};
+           for(var i=0;i<B0.length;i++){var b=B0[i];if(!b.pk||b.ferr||parseInt(b.nm)!==0)continue;var K=(b.ppk&&/ · engrosso \d+#\d+$|\(régua\)#\d+$/.test(String(b.pk)))?b.pk:(b.ppk||b.pk);if(vis[K])continue;vis[K]=1;
+            window.SEL3={mi:0,pk:K};__build();var BX=__boxes();R.sel++;var nm=b.nm.split(':')[1];
+            var me=BX.filter(function(q){return Math.abs(q.x0-b.x0)<.01&&Math.abs(q.y0-b.y0)<.01&&Math.abs(q.z0-b.z0)<.01&&String(q.nm)===b.nm})[0];
+            var lar=BX.filter(function(q){return q.c&&q.c.join(',')===OR&&parseInt(String(q.nm))===0});
+            if(!me||me.c.join(',')!==OR){R.nada[nm]=(R.nada[nm]||0)+1;if(R.ex.length<6)R.ex.push('NADA '+lista[g].n+' · '+K+' (tocou '+b.pk+(b.ppk?' ppk '+b.ppk:'')+') laranjas '+lar.length)}
+            var fe=lar.filter(function(q){return q.ferr});if(fe.length){var kf=nm+'→ferragem '+String(fe[0].nm).split(':')[1];R.outra[kf]=(R.outra[kf]||0)+1}var outn=lar.filter(function(q){return String(q.nm).split(':')[1]!==nm}).map(function(q){return String(q.nm).split(':')[1]});
+            if(outn.length){var k2=nm+'→'+outn[0];R.outra[k2]=(R.outra[k2]||0)+1}}
+           window.SEL3=null}
+          window.__HILENTO=0;return JSON.stringify({out:(lista.length>=5?'modelos 5+':'modelos '+lista.length)+' · escolhas '+(R.sel>=100?'100+':R.sel)+' · sem laranja '+(Object.keys(R.nada).length?JSON.stringify(R.nada):'nenhuma')+' · acende outra coisa '+(Object.keys(R.outra).length?JSON.stringify(R.outra):'nada'),errs:__errs.length-e0});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "modelos 5+ · escolhas 100+ · sem laranja nenhuma · acende outra coisa nada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// LED-TOQUE (Etapa 3 · 3.3/3.5, Chefe 28/11): o "💡 Toque na peça" usa a MESMA escolha do toque (window.pecaNoToque, do Claude 4): a superfície da frente
     /// no ponto, sem atravessar. O ponto tocado decide o trecho do LED (vão tocado da estante), o destino acende em laranja, e quando o dedo cai entre 2+ peças
     /// (ambig) aparece uma escolha simples — nada é criado até escolher. Precisa do pecaNoToque (claude/etapa2-claude4 @b3029da7) — vale na integração.

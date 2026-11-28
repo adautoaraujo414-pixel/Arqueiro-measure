@@ -17623,6 +17623,51 @@ var rq=S.rp.map(function(a){return a.id+' '+a.x+'/'+a.b+' '+a.w+'×'+a.h}).join(
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// RP-SUGESTAO (Chefe 28/11, regra §12 do Adauto: "o que hoje é automático sobre o que já existe vira sugestão com botão"): projeto antigo com painéis fora
+    /// do padrão (ripado em cima do balcão, liso sobre liso, passando da parede/teto, começando antes da parede, prateleira com LED dentro do balcão, ripado com LED,
+    /// fileira com ±junta do ímã antigo) nas 3 paredes. Abrir, olhar todas as paredes, abrir o 3D e salvar/reabrir: NADA muda (antes 7 painéis mudavam ao abrir e um
+    /// virava 2: rpForaDoMovel, rpNoOverlap, rpRowRepair, rpMagnet). Fica o aviso (o quê, onde, quanto) e o botão 🔧 Ajustar painel: a prévia mostra exatamente o
+    /// ajuste antigo (ex.: ripado 500/0 900×2200 → 570/820 830×680 + 1 placa; liso 2400 600 → 2615 385; fileira 1315 585 → 1345 570), Aplicar faz, ↶ desfaz.
+    func testRPSUGESTAO_PainelExistenteNaoMudaSozinhoAvisoEBotaoAjustar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;var MSG=[];window.toast=function(t){MSG.push(String(t))};window.ambMsg=function(t){MSG.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length,R=[];
+var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();
+var mk=function(nm,x,wing,ex){var n0=S.mods.length;newTpl(achar(nm));if(S.mods.length===n0)return null;var m=S.mods[S.mods.length-1];m.x=x;if(wing)m.wing=wing;Object.assign(m,ex||{});return m};
+mk('Balcão 2 portas',600);mk('Aéreo 2 portas',600,null,{b:1500});mk('Balcão 2 portas',1200,'e');mk('Balcão 2 portas',900,'d');draw();
+var base=JSON.parse(JSON.stringify(snapState()));
+var P=[],id=900;var pn=function(o){o.id=id++;o.jt=o.jt||{t:'seca',w:0};P.push(o);return o};
+['f','e','d'].forEach(function(w){var wl=w==='f'?{}:{wall:w},X=w==='f'?600:(w==='e'?1200:900);
+ pn(Object.assign({x:X-100,b:0,w:900,h:2200},wl));/* ripado em cima do balcão */
+ pn(Object.assign({liso:true,x:X+1300,b:0,w:700,h:2000,jt:{t:'junta',w:15}},wl));pn(Object.assign({liso:true,x:X+1800,b:0,w:600,h:2000,jt:{t:'junta',w:15}},wl));/* liso sobre liso */
+ pn(Object.assign({liso:true,x:(w==='f'?4600:2300),b:100,w:900,h:3000},wl));/* passa da parede e do teto */
+ pn(Object.assign({liso:true,x:-150,b:-50,w:400,h:800},wl));/* começa antes da parede e abaixo do chão */
+ pn(Object.assign({prat:true,x:X+50,b:900,w:700,h:25,d:250,led:1},wl));/* prateleira com LED dentro do balcão */
+ pn(Object.assign({x:X+2600,b:0,w:600,h:2400,rled:{c:'3000',pf:'alu',on:1,v:{1:'t',3:'mb'}}},wl));/* ripado com LED */
+});
+/* fileira antiga com ±junta (rpRowRepair) */[0,1,2,3].forEach(function(i){var ws=[600,615,585,600];pn({liso:true,x:100+i*615+(i>1?-15:0),b:2300,w:ws[i],h:300,jt:{t:'junta',w:15}})});
+base.rp=P;var J=JSON.stringify(base);loadState(JSON.parse(J));draw();await W(100);
+var RP=function(){return JSON.stringify(snapState().rp)};var r0=JSON.stringify(JSON.parse(J).rp);
+var dif=function(tag){var A=JSON.parse(r0),B=snapState().rp,o=[];if(A.length!==B.length)o.push('qtd '+A.length+'→'+B.length);A.forEach(function(a){var b=B.filter(function(q){return q.id===a.id})[0];if(!b){o.push(a.id+' sumiu');return}['x','b','w','h'].forEach(function(k){if(Math.abs((+a[k]||0)-(+b[k]||0))>0.01)o.push(a.id+(a.wall||'f')+(a.liso?'L':a.prat?'P':'R')+'.'+k+' '+a[k]+'→'+b[k])});if(JSON.stringify(a.rled||null)!==JSON.stringify(b.rled||null))o.push(a.id+' rled')});R.push(tag+': '+(o.length?o.join(', '):'igual'))};
+dif('abriu+draw');MSG=[];
+for(const w of ['e','d','f']){wvGo(w);draw();try{panel()}catch(_){}await W(80)}dif('olhou e/d/f');
+open3D();await W(300);for(const w of ['e','d','f']){wvGo(w);await W(60)}document.getElementById('v3x').click();await W(150);wvGo('f');draw();dif('3D');
+var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(100);dif('salvou/reabriu');
+var J1=JSON.stringify(snapState());var fot=function(){return S.rp.map(function(a){return a.id+(a.wall||'f')+' '+a.x+'/'+a.b+' '+a.w+'×'+a.h}).join(', ')};
+var Q=[];var botao=async function(id,w){wvGo(w||'f');draw();RPSEL=id;LAST='rp';try{rpBar()}catch(_){}await W(50);var el=document.getElementById('rpaj');if(!el){Q.push(id+': sem botão');return}
+ el.querySelector('[data-rpaj="ver"]').click();await W(50);var pv=[].map.call(document.querySelectorAll('#rpaj small'),function(e){return e.textContent}).join(' | ');var antes=fot();
+ document.querySelector('#rpaj [data-rpaj="ok"]').click();await W(80);var dep=fot();Q.push(id+' prévia: '+pv);
+ document.getElementById('und').click();await W(120);Q.push(id+' desfez: '+(fot()===antes?'igual':'DIFERENTE'));};
+await botao(900,'f');await botao(901,'f');await botao(922,'f');await botao(908,'e');
+R.push(Q.join('\n'));wvGo('f');draw();var AV=rpAvisos();R.push('avisos: '+AV.filter(function(c){return /se sobrepõem/.test(c.texto)}).length+' sobreposição · '+AV.filter(function(c){return /entra .* no /.test(c.texto)}).length+' no móvel · '+AV.filter(function(c){return /± a junta/.test(c.texto)}).length+' fileira');
+wvGo('f');draw();var J2=JSON.stringify(snapState());var SN=function(j){var q=JSON.parse(j);delete q.m;delete q.mi;return JSON.stringify(q)};R.push('final igual ao aberto (menos a seleção): '+(SN(J2)===SN(J1)));
+return JSON.stringify({out:R.join(' || ').replace(/ \| Depois de aplicar, ↶ desfaz\./g,''),errs:__errs.length-e0});
+"""#)
+        XCTAssertEqual(o["out"] as? String, "abriu+draw: igual || olhou e/d/f: igual || 3D: igual || salvou/reabriu: igual || 900 prévia: Painel 1: posição 500 → 570 · do chão 0 → 820 · largura 900 → 830 · altura 2200 → 680 | vira 2 placas em volta do móvel (+1)\n900 desfez: igual\n901 prévia: Painel 3: posição 2400 → 2615 · largura 600 → 385\n901 desfez: igual\n922 prévia: Painel 24: posição 1315 → 1345 · largura 585 → 570\n922 desfez: igual\n908 prévia: Painel 2: largura 700 → 100 | Painel 3: posição 3000 → 2215 · largura 600 → 385 | Painel 4: largura 900 → 300 · altura 3000 → 2600\n908 desfez: igual || avisos: 8 sobreposição · 4 no móvel · 0 fileira || final igual ao aberto (menos a seleção): true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// LED-TOQUE (Etapa 3 · 3.3/3.5, Chefe 28/11): o "💡 Toque na peça" usa a MESMA escolha do toque (window.pecaNoToque, do Claude 4): a superfície da frente
     /// no ponto, sem atravessar. O ponto tocado decide o trecho do LED (vão tocado da estante), o destino acende em laranja, e quando o dedo cai entre 2+ peças
     /// (ambig) aparece uma escolha simples — nada é criado até escolher. Precisa do pecaNoToque (claude/etapa2-claude4 @b3029da7) — vale na integração.

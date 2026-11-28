@@ -184,3 +184,16 @@ Levantamento e linha de base: `engenharia/evolucao/LEVANTAMENTO_desempenho.md`.
   - Atenção para sondas: evento de roda com `deltaY:-1` agora dá um zoom mínimo. Para o mesmo degrau de antes, usar `deltaY:-100`. Isso vale para a s54, que usa −1 para os seus níveis de zoom.
 - **PINCA-PV2D: a pinça da perspectiva livre do 2D dá zoom no ponto entre os dedos**, com a mesma conta da pinça do 3D. Antes o ponto olhado fugia 99 px.
   - Teste: `testPINCAPV2D_…`.
+
+## 7.8 Medição livre (Adauto 28/11: "medir entre quaisquer dois pontos no 2D e no 3D, mostrando a distância real" e "respeitar mm/cm") — Claude 4
+O Chefe aprovou os itens 1, 2 e 3 do `LEVANTAMENTO_medicao.md`. Os itens 4, 5 e 6 ficam como sugestão.
+- **1. MEDIR-PECAS: a trena do desenho gruda nas peças de dentro.**
+  - Além do contorno de sempre, ela usa as bordas de tudo o que está desenhado na vista: cada peça do `partsOf`, corpo do módulo, eletro, pedra, porta/janela.
+  - As bordas são lidas uma vez no toque (`med2Edges`).
+  - Duas camadas: primeiro o contorno (igual antes). Só sem contorno por perto entra a borda da peça. Assim, o toque no contorno continua dando o contorno; sem isso a porta, a 1,5 mm dele, ganhava (897 em vez de 900).
+  - Prateleira de 15 mm: antes vinha 22–36 mm (ia para o contorno); agora dá 15 exato a 1366, 430 e 375.
+- **2. Parede do lado:** conferido que JÁ funcionava. Na vista da parede lateral, módulo e eletro dela entram como os da frente: largura exata antes e depois. A minha leitura do `if(m.wing)` no levantamento estava errada. O teste agora guarda essa conta.
+- **3. MEDIR-UN: a mensagem da trena (2D e 3D) sai na unidade do app** (`UN.len`), como a linha já saía. Antes dizia sempre "mm".
+- A trena não grava nada no projeto.
+- Teste: `testMEDIR_TrenaDoDesenhoGrudaNasPecasDeDentroNaParedeDoLadoENaUnidade`. Falha antes (prateleira e cm) e passa depois a 1366, 430×3 e 375×2.
+- Família trena/medida/cota/unidade: 53/53.

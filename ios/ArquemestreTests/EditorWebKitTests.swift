@@ -12916,6 +12916,38 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testMEDIR_TrenaDoDesenhoGrudaNasPecasDeDentroNaParedeDoLadoENaUnidade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, Evolução profissional 7.8): "medir entre quaisquer dois pontos no 2D e no 3D, mostrando a distância real" e "respeitar mm/cm" · antes a trena do desenho só grudava no contorno do módulo (não na prateleira, divisória, base…), não grudava em nada na parede do lado e a mensagem dizia sempre mm */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        var sv=function(){return document.getElementById('svg')},liga=function(){if(!MED2.on)document.getElementById('med2b').click()},desliga=function(){if(MED2.on)document.getElementById('med2b').click()};
+        var arrasta=async function(x0,y0,x1,y1){var host=sv().parentNode,pe=function(n,x,y){(n==='pointerdown'?(document.elementFromPoint(x,y)||sv()):host).dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:71,clientX:x,clientY:y,isPrimary:true,pointerType:'touch'}))};pe('pointerdown',x0,y0);for(var i=1;i<=6;i++){pe('pointermove',x0+(x1-x0)*i/6,y0+(y1-y0)*i/6);await W(10)}pe('pointerup',x1,y1);await W(30);var m=MED2.L[MED2.L.length-1];return m?Math.round(Math.hypot(m.b[0]-m.a[0],m.b[1]-m.a[1])*10)/10:null};
+        /* 1. peça de dentro: a espessura da prateleira do nicho aberto (de 2 px acima da face de cima até 2 px abaixo da de baixo) */
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();newTpl(tpl('Aéreo nicho aberto'));var m=S.mods[0];S.m=null;draw();sv().scrollIntoView({block:'center'});await W(50);
+        var P=partsOf(m),pi=P.findIndex(function(p){return /^Prateleira/.test(p.name)}),el=function(){return sv().querySelector('#mod[data-mi="0"] [data-p="'+pi+'"]')};var r0=el().getBoundingClientRect(),SR=sv().getBoundingClientRect(),f0=VB.w/SR.width,cx=VB.x+(r0.left+r0.width/2-SR.left)*f0,cy=VB.y+(r0.top+r0.height/2-SR.top)*f0;VB.w=150;VB.h=150*560/900;VB.x=cx-75;VB.y=cy-VB.h/2;setVB();draw();await W(30);
+        var r=el().getBoundingClientRect();liga();/* 4 px fora de cada face (dentro do ímã de 10 px): no celular a prateleira tem ~6 px mesmo no zoom máximo e um arrasto menor que 12 px é toque (a trena descarta) */var esp=await arrasta(r.left+r.width*.4,r.top-4,r.left+r.width*.4,r.bottom+4);R.prateleira=esp===+(m.esp||15)?'espessura exata':'veio '+esp+' (espessura '+(m.esp||15)+')';
+        desliga();VB.x=0;VB.y=0;VB.w=900;VB.h=560;setVB();
+        /* 2. parede do lado: a largura do módulo, de 3 px fora de uma borda até 3 px dentro da outra */
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();try{addWing('e')}catch(_){}newTpl(tpl('Balcão 2 portas'));var b=S.mods[0];b.wing='e';b.x=500;draw();wvGo('e');S.m=null;draw();await W(60);sv().scrollIntoView({block:'center'});
+        var g=sv().querySelector('#mod rect[data-mi]');var rb=g?g.getBoundingClientRect():null;liga();var lw=rb?await arrasta(rb.left+.5,rb.top+rb.height*.5,rb.right-.5,rb.top+rb.height*.5)/* em cima da borda do corpo (3 px pra fora pega o tamponamento automático de 30 mm, que também é borda certa) */:null;R.paredeDoLado=g?(lw===+b.w?'largura exata':'veio '+lw+' (largura '+b.w+')'):'sem módulo na vista';desliga();
+        /* eletro da parede do lado (geladeira): antes o ímã pulava tudo o que era da parede lateral */try{wvGo('f')}catch(_){}var ge=apAdd('geladeira',0);if(S.fr.indexOf(ge)<0)S.fr.push(ge);ge.wall='e';ge.x=1800;draw();wvGo('e');S.m=null;draw();await W(60);sv().scrollIntoView({block:'center'});var ga=sv().querySelector('[data-ap="'+ge.id+'"]');var rg=ga?ga.getBoundingClientRect():null;liga();var gw=rg?await arrasta(rg.left-3,rg.top+rg.height*.5,rg.right+3,rg.top+rg.height*.5):null;R.eletroParedeDoLado=ga?(gw===+ge.w?'largura exata':'veio '+gw+' (largura '+ge.w+')'):'sem eletro na vista';desliga();try{wvGo('f')}catch(_){}
+        /* 3. unidade: em cm a mensagem da trena sai em cm (a linha já saía) */
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));S.m=null;draw();sv().scrollIntoView({block:'center'});await W(30);var g2=sv().querySelector('#mod rect[data-mi]').getBoundingClientRect();arqueUnidade('cm');draw();liga();TS=[];await arrasta(g2.left+.5,g2.top+g2.height*.5,g2.right-.5,g2.top+g2.height*.5);R.cm=TS.filter(function(t){return /📏/.test(t)}).pop()||'(sem mensagem)';
+        var linha=(sv().querySelector('#medg text')||{textContent:''}).textContent;R.linhaCm=linha;desliga();arqueUnidade('mm');draw();
+        /* 4. a trena não muda o projeto */R.naoMuda=JSON.stringify(snapState()).indexOf('MED2')<0;
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["prateleira"] as? String, "espessura exata")
+        XCTAssertEqual(o["paredeDoLado"] as? String, "largura exata")
+        XCTAssertEqual(o["eletroParedeDoLado"] as? String, "largura exata")
+        XCTAssertEqual(o["cm"] as? String, "📏 90 cm")
+        XCTAssertEqual(o["linhaCm"] as? String, "90 cm")
+        XCTAssertEqual(o["naoMuda"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testTamponamentoDaTorreNoLixoDesmarcaAMedidaSegueAPecaEProjetoAntigoSoAvisa() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

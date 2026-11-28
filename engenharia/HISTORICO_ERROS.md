@@ -3696,6 +3696,218 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - LED livre (`data-lvl`), barra do ripado (`data-rlon`), espelho (`data-qorg`) e "todos" (`data-clon`) não usam `data-qlk`: não eram afetados.
   - O cadeado do módulo, da peça e da geladeira continua no mesmo botão.
 - **Teste:** `testLEDESTADO_LigaDesligaMostraOEstadoEAAcaoEmTodoLugarSemMudarAFuncao` (`modulo`, `prateleira`, `moduloSemTravar` e `perfilMuda`). Falha no 68b49b78 e passa depois.
+## PISTAO · pistão/articulador da basculante fora das ferragens e do orçamento — Claude 3 (decisão do Adauto 28/11, DECISOES_TECNICAS @888603db)
+- **Pedido:** o pistão entra nas ferragens (hwOf) e no orçamento; quantidade e valor unitário editáveis; sem duplicar; desenho 3D religado, metálico, abrindo com a porta; vale no aéreo basculante e nos racks basculantes; lista = orçamento = 3D.
+- **Antes:** só o desenho existia, guardado e desligado (BAS-DOB). Ele só apareceria se o hwOf tivesse pistão, e o hwOf nunca tinha. O orçamento não cobrava. O item manual 'Pistão / articulador' de Outros materiais existia, sem quantidade automática.
+- **Uma conta só (window.pisDe):**
+  - cada 'Porta' do partsOf em vão basculante leva pisQ(vão) peças: padrão 2, um de cada lado, igual ao desenho;
+  - abre pra cima = pistão a gás, abre pra baixo = articulador;
+  - quem usa a conta: hwOf (lista), mCost.pis → budget (hw: pis × PR.pistao), prAuto (linha 'Pistão a gás / articulador (basculante)' com preço editável, em PRLIST) e o 3D (window.__BASPIS = pisQ do vão; caixas marcadas b.pist, fechada e aberta).
+- **Quantidade editável:** −/＋ "Pistões por porta" no vão, nos dois painéis.
+  - Painel antigo: m.v[i].pisQ.
+  - Editor por vãos: n.p.pisQ, levado para p.basv.
+- **Duplicidade:** a linha automática avisa quando o item manual 'Pistão / articulador' também tem quantidade no projeto (não apaga nada sozinha).
+- **Preço:** começa em R$ 0, como os preços novos (LED-LIVRE).
+- **Projeto antigo:** nada é gravado; vale o padrão 2.
+- **Testes:**
+  - testPISTAO_BasculanteListaOrcamentoE3DComQuantidadeEPrecoEditaveis: aéreo, 2 racks e editor por vãos; −, desfazer, salvar e reabrir. Falha antes (HEAD 888603db: sem linha 'pistao') e passa depois.
+  - testBASDOB: expectativa mudou pelo pedido (comentário com a data).
+- **Evidência:** tools/sondas/etapa2_c3/pistao_basculante_antes_depois.png. Render 4–5 ms.
+
+## DIV-CEGO-LIVRE · divisória do canto cego: opção "sobe até a travessa" jogava fora a altura editada; medida digitada saía 1 mm menor — Claude 3 (decisão do Adauto 28/11, DECISOES_TECNICAS @888603db)
+- **Pedido:** manter o funcionamento atual com a opção de subir até a travessa, com liberdade total de dimensão e posição, sem interferência automática.
+- **Erro 1 (comprovado):**
+  - Reproduzir: editar a altura da divisória no 3D (500) e ligar "Divisória interna sobe até a travessa". A altura voltava a 675.
+  - Causa: o wrapper cgDivTopo recalculava p.y/p.h depois do poOne, por cima das bordas do usuário (m.po).
+  - Correção: a opção sobe a medida-base (p.base) e mantém as bordas por cima. Altura 500 + 55 da subida = 555; desligar volta a 500.
+- **Erro 2 (comprovado):**
+  - Reproduzir: no editor de peça, digitar 480 na profundidade da divisória dava corte 479.
+  - Causa: e3Type partia do desenho (560,8, com décimo) e não do corte (560).
+  - Correção: quando o desenho tem décimo, a conta parte de RNDC (corte). O número digitado vira a medida de corte. Vale para qualquer peça (componente compartilhado); peças com medida inteira não mudam.
+- **Teste:** testDIVCEGO_DivisoriaDoCantoCegoLivreComOpcaoDeSubirAteATravessa, cego E e D. Cobre: campos do editor (altura, profundidade), andar 30, opção ligada/desligada, lista = 3D, salvar/reabrir e desfazer. Falha antes (prof 479; sobe 675) e passa depois.
+- **Ajuste pela decisão do Chefe/Adauto (28/11, "o número digitado é a medida"):** sem deslocamento.
+  - Ligar "sobe até a travessa" põe a altura que encosta na travessa (675) e guarda a altura digitada antes (m.cgDivMem).
+  - Desligar volta ao último valor digitado (500).
+  - Digitar a altura com a opção ligada (campo ou ajuste fino; gancho cgDivEdit em e3Type/e3Fine) vale o número exato (450) e desliga a opção. O quadro mostra "(desligada pela edição da altura)" (m.cgDivEd).
+  - testDIVCEGO ajustado: ligar 675 → desligar 500 → ligar 675 → digitar 450 = 450 com a opção desligada → reabrir 450 → desfazer.
+
+## ETAPA 3 · 3.3/3.5 (parte 1) · LED recusado no balcão; LED entrando no vizinho / atravessando peças / maior que a face; destaque errado; corrediça sem pk — Claude 3 (Chefe 28/11, sonda s54 do Claude 5)
+- **LED-QUALQUER (comprovado):** "＋ No módulo escolhido" e o "💡 Pôr LED" do quadro recusavam balcão, gaveteiro e canto.
+  - Causa: ledOk (só aéreos, cristaleira, vidro) usado como trava, contra a regra "sem limitação artificial".
+  - Correção: qualquer módulo; ledOk fica só no "todos embaixo dos aéreos", que é o menu que facilita.
+  - Teste: testLEDQUALQUER.
+- **LED-CAIXA (comprovado):** lvlAdd criava o LED na face inteira (u20, L = face − 40), sem olhar o resto.
+  - Na face encostada no vizinho, entrava na lateral dele.
+  - Na lateral de dentro de uma estante, atravessava as 5 prateleiras.
+  - Na borda de 6 mm do fundo, o perfil de 12 mm passava da face.
+  - Correção (lvlFit, na criação): o LED nasce só no trecho livre da face.
+    - Obstáculo = qualquer caixa, do módulo ou de outro, na faixa do perfil × 10 mm na frente da face.
+    - Trecho escolhido: o que contém o ponto tocado (4º parâmetro de lvlAdd, a ligar no pecaNoToque do Claude 4); sem ponto, o maior.
+    - Sem trecho de 50 mm ou face mais estreita que o perfil: aviso, e nada é criado.
+    - Depois de criado, o LED é livre (só pela mão da pessoa).
+  - Teste: testLEDCAIXA.
+- **DESTAQUE-FIM (comprovado):** tamponamento, travessa e batente não acendiam; porta e frente acendiam o módulo inteiro.
+  - Causa: o laranja era pintado no meio do build (passada única por módulo). Peças desenhadas depois não acendiam e as que copiam a cor da frente copiavam o laranja.
+  - Correção: uma passada no fim do build (último wrapper do escopo) acende as caixas com pk igual ou ppk = peça-mãe (engrossos do tamponamento).
+  - Teste: testDESTAQUE, 5 modelos com 100% (antes: balcão 11/16, gaveteiro 12/19, aéreo 5/9).
+- **IDS-CORR (comprovado):** a corrediça telescópica tinha 18 caixas sem pk e sem marca (gaveteiro de 3).
+  - Correção revista: dar pk de peça quebrou a regra "o 3D não inventa peça" (testCatalogoInteiroMesmaPeca e testToPecaQueO3DOfereceApagar). Ferragem não é peça. A corrediça fica sem pk, identificada pelo nome e marcada ferr=1, como a dobradiça.
+  - testDESTAQUE: caixa sem pk só se for ferragem marcada.
+- **Auditoria de LED do catálogo (antes × depois, normal e espelhado):** rodando. A tabela vai para o Chefe e para o Claude 5 medir.
+
+## LED-FORA · "toque fora do ripado abre o LED do vão 8" a 375 (matriz do Code 1) — Claude 3 (Chefe 28/11)
+- **Reproduzido** a 375×812: o teste toca em (20 px, 45%) achando que é parede. Nessa largura o ripado chega na borda da tela: rled3api.at(20, …) acha o vão 0 (centro em x 39), e o toque cai em cima da 1ª ripa.
+- **Comportamento do app: correto** (regra do LED no ripado: o dedo não precisa acertar os 15 mm do vão; troca para o vão tocado). O vão foi de 9 para 0. A mensagem "Vão 8" era a anterior, que continuou na tela. O LED não foi para outro lugar: foi para onde o dedo tocou.
+- **Teste:** o toque "fora" agora procura um ponto da tela sem ripado embaixo (rled3api.at nulo). A expectativa é a mesma de antes ("Toque num vão do ripado", nada criado), em qualquer largura. Comentário no teste com pedido e data.
+- **Validação:** os 3 testes LedNoRipado passam a 375 e a 1366.
+- **Mensagem desatualizada (Chefe/Adauto 28/11; comprovado):**
+  - Antes: trocar de vão pelo toque não dizia nada, e a mensagem do vão anterior ficava na tela ("Vão 8" com o vão 10 aberto, ou com o vão 1).
+  - Correção: cada troca de vão mostra "💡 Vão N" do vão atual.
+  - Teste: LedNoRipadoDoisToques confere msgOutroVao e msgVao0. Falha antes e passa depois, a 375 e a 1366.
+
+## LED-TOQUE · "💡 Toque na peça" com a escolha comum do toque, ponto tocado, destino aceso e escolha simples — Claude 3 (Etapa 3 · 3.3/3.5, Chefe 28/11)
+- **Antes:**
+  - O toque do LED usava a escolha própria do LED (lvlPickFace), diferente da seleção.
+  - O LED pegava a face inteira, sem olhar o ponto tocado.
+  - Nada mostrava o destino.
+- **Agora:**
+  - Usa window.pecaNoToque (Claude 4, claude/etapa2-claude4 @b3029da7), a mesma escolha do toque: superfície da frente, sem atravessar.
+  - O ponto tocado (ponto[x,y,z]; desgirado no móvel girado) vai para o lvlFit e decide o trecho do LED (o vão tocado).
+  - O destino acende (SEL3) e a mensagem diz a peça e a face.
+  - Com ambig (2+ peças a até 8 px), aparece uma escolha simples ("Em qual peça vai o LED?", um botão por peça; o destino acende ao passar). Nada é criado até escolher.
+  - Sem pecaNoToque (ramo sozinho), segue o lvlPickFace antigo.
+- **Teste:** testLEDTOQUE, estante aberta.
+  - Toque na quina: 4 opções, nenhum LED, destino aceso; escolher a 2ª cria o LED no fundo.
+  - Toque claro na face de dentro da lateral, no 2º vão: LED em y 436..729 (vão 434..731) e a lateral acesa.
+  - Passa no editor juntado (meu ramo + Claude 4). No meu ramo sozinho acusa "pecaNoToque FALTA (vem do Claude 4)": vale na integração.
+
+## LED-DESTINO · "＋ No módulo escolhido" mostra o destino antes de criar — Claude 3 (Etapa 3 · 3.5, decisão do Chefe 28/11)
+- **Decisão:** o botão continua sendo o LED de módulo (o que ele cria não muda, §0/§1). Antes de criar, mostra o destino e acende o lugar; só cria no "Pôr aqui".
+- **Antes:** o LED era criado na hora, sem mostrar onde.
+- **Agora:**
+  - Prévia "💡 O LED vai no rodapé do Base N" (base) ou "embaixo do Superior N (luz na bancada)" (aéreo), com a peça acesa (Rodapé do pedestal ou Base inferior). Botões [Pôr aqui] e [Cancelar].
+  - Canto em L: antes era recusado com "Toque num módulo primeiro" (motivo falso). Agora diz que o LED de módulo não vai no canto em L e aponta o "💡 Toque na peça".
+- **s54 (6):** passa a medir o "Toque na peça" (combinado com o Claude 5).
+- **Teste:** testLEDQUALQUER confere a prévia, o lugar aceso, que nada é criado antes do OK e o LED aceso depois. Comentário com pedido e data.
+
+## LED-HOST · LED na porta caía na dobradiça; frente de gaveta não criava LED nem avisava — Claude 3 (s54 do Claude 5, 28/11)
+- **Reproduzir:** Aéreo 2 portas, lvlAdd(0,'Porta#1',1).
+  - No 5067fec, o LED era criado em cima da dobradiça, calado.
+  - Depois do LED-CAIXA, era recusado com "tem 12 mm e o perfil precisa de 12 mm" (43 das 44 recusas da s54).
+  - Gaveteiro: lvlAdd na Frente de gaveta não criava nada e não avisava.
+- **Causa:** lvlHost pegava a 1ª caixa com o pk (na porta, a dobradiça: b.ferr, 12×48×38) e pulava caixas com perfil (pf/poly; frente com cava). O aviso da face estreita exigia PW+1.
+- **Correção:**
+  - lvlHost usa a CHAPA: a maior caixa com o pk que não é ferragem. Peça com perfil usa a caixa que envolve o perfil. Sem chapa, avisa.
+  - O aviso aceita face = perfil (12 mm cabe).
+  - A dobradiça da própria peça conta como obstáculo no lvlFit.
+  - Projetos antigos: o dado do LED não muda; o desenho passa a ficar na chapa da porta (onde ele está vinculado).
+- **Teste:** testLEDHOST. Porta (frente e dentro) e frente de gaveta criam na chapa sem bater em nada; borda de 6 mm recusa com o aviso certo. Falha antes e passa depois.
+
+## DESTAQUE-FIM (parte 2) · os 76 casos de destaque que sobraram na s54 (99,3%) — Claude 3 (28/11)
+- **Levantados** com uma s54 que lista só as falhas de destaque. Três padrões:
+  - **A (46):** "Tamponamento direito (régua)#1" (nichos abertos, módulo superior livre, cristaleira) acendia também a base inferior, as laterais e a base superior. Causa: o build_eng3 (réguas e engrossos do tamponamento) ainda pintava o laranja no meio do build (mk: c.c=laranja), e o caixote do nicho copiava a cor da 1ª régua.
+  - **B (27):** Porta#2 do canto em L (aéreo, guarda-roupa, P4) acendia a base e a travessa. Causa: o pós-processo do canto (po das peças do canto) também pintava no meio do build.
+  - **C (3):** "Frente com recorte" do forno e do micro (Torre por vãos) não acendia nada. Causa: as caixas dela são nol (moldura sem contorno) e a passada final pulava nol.
+- **Correção:**
+  - Tiradas as 5 pinturas de laranja do meio do build (réguas, canto em L, módulo livre, os 2 fundos); só a passada final acende.
+  - A passada final só pula o brilho do LED (ledl), não as caixas nol.
+- **Teste:** testDESTAQUE com a régua da s54 (só caixas com o pk ou ppk escolhido) e os modelos dos achados.
+  - Antes: canto em L 6/7 (Porta#2 → base); torre 21/23 (frentes com recorte → nada).
+  - Depois: 100% nos 8 modelos.
+
+## LED-AMBIG · "Toque na peça" pedia escolha em 57% dos toques — Claude 3 (decisão do Chefe/Adauto 28/11)
+- **Antes:** qualquer peça a até 8 px (pecaNoToque.ambig) abria a escolha. Prévia da s54: 176/310 toques.
+- **Regra:** a peça da frente pelo pecaNoToque vai direto. A escolha só aparece quando o ponto é de verdade de outra peça: amostras a ±1 px, a peça do centro aparece em no máximo 1 das 4 e outra domina (2 ou mais). Peça fina vista de lado (2–3 px) vai direto.
+- **Alvo:** a peça-mãe (ppk), como a seleção; o engrosso do tamponamento leva para o tamponamento. A ferragem nunca é alvo (LED-HOST).
+- **Medições** (s54 P1–P5, editor juntado com o Claude 4):
+  - ±2 px: 66/310 escolhas (21%), peça 100%;
+  - ±1 px: 37/310 (11,9%), peça 99,6%;
+  - regra do centro: medindo.
+- **Teste:** testLEDTOQUE, com 3 partes: a quina vai direto na peça da frente; o toque claro põe o LED no 2º vão; com pecaNoToque simulado, a emenda pede escolha e a peça fina não. As chamadas usam window.pecaNoToque, o contrato combinado com o Claude 4.
+
+## PAREDE-3D · ORDEM-CHAVES · RP-VISTA (auditoria 3.9 de troca de parede, parte 3D, pedido do Chefe 28/11) — Claude 3
+- **Pedido:** com o 3D aberto durante a troca de parede e girando a câmera, snapState, partsOf e caixas do 3D iguais bit a bit; paredes laterais e espelhada (esquerda), paredes criadas no 3D, L e canto cego, régua/ripado na parede certa. Base: sonda do Code 1 (`tools/sondas/troca_parede_code1.js` @a3fd122a), adaptada no scratchpad (4 cenários: cantos, demo, closet, lateral) + cenário "fora do padrão" (sobreposições, fora da parede, painel sobre painel, aéreo dentro da torre).
+- **Erro 1 — PAREDE-3D (comprovado).** Com o 3D aberto, `wvGo('e'|'d')` rodava `toView` e o 3D redesenhava só os módulos daquela parede (cozinha: 79 caixas em vez de 616; teste: 213/80). Causa: na vista lateral `S.mods` só tem os módulos da parede, e o `build` lê `S.mods`. O `open3D` já fazia `toCanon`, mas a troca com o 3D já aberto não. **Correção:** o `build` do 3D roda sempre no canônico (wrapper `build_wv`, último do escopo do 3D: `toCanon` → build → `toView` da parede, o mesmo jeito do `snapState`). A troca de parede com o 3D aberto continua funcionando (o 2D fica na parede; criar móvel na lateral com o 3D aberto segue igual — 1ª tentativa, que só guardava a escolha, quebrava os 3 testes `testParedeEsquerdaMovelNovoCatalogo*` e foi desfeita, §0). Na tela real o 3D cobre os botões de parede (conferido em 1366×900 e 390×844); a troca com o 3D aberto vem por código. **Ajuste (bateria completa):** o wrapper só age com o 3D de tela cheia visível (`#v3` sem `hidden`): as Vistas da perspectiva do 2D (`EM.mvVista`) na parede do lado usam o mesmo `build` e devem desenhar a vista da parede (`testPedraEmLApareceNaParedeDoLado2DIgualAo3D` pegou: 19 em vez de 8 com textura).
+- **Erro 2 — ORDEM-CHAVES (comprovado).** `toView` apaga `wing`/`wall` e `toCanon` põe de volta no fim do objeto: o projeto salvo depois de trocar de parede tinha os mesmos dados com o JSON em outra ordem (não era igual bit a bit). **Correção:** `toView` guarda a ordem das chaves (`st.KO`) e `toCanon` devolve a chave pro mesmo lugar (`koFix`). Valores não mudam.
+- **Erro 3 — RP-VISTA (comprovado, §12).** A regra "painel é sólido" (`rpForaDoMovel`, roda em todo `draw`) não mexe em painel de parede lateral (`a.wall!=='f'`), mas na vista lateral o painel fica sem `wall` e era recortado: SÓ DE OLHAR a parede, ripado 1500/0 100×2000 virava 1535/820 65×930; no cenário fora do padrão, 3 painéis cortados (rq1, rq3, rq4). **Correção:** na vista lateral (`body.wv`) a regra não roda — o painel da lateral fica como a pessoa fez, igual a quando a vista é o fundo. Avisos de "não cabe" continuam (sem mexer em medida).
+- **Comportamento correto / não é da troca:** `wing` undefined→0 ao reabrir acontece também salvando no fundo (normalização do `loadState`, mesmo significado). `S.mi`/`S.m` (módulo selecionado) muda com a vista: é seleção da tela, não dado do móvel. Relógio do forno/micro no 3D segue a hora do aparelho (a sonda fixa `__RELOGIO_FIXO`).
+- **Risco identificado (fora do 3.9, decisão do Chefe/Adauto):** `rpNoOverlap`/`rpClampWall`/`rpForaDoMovel` ainda mudam painel sozinhos no `draw` do fundo (painel sobre painel, passando do teto/parede, em cima de módulo). Pelo §12 isso deveria virar aviso + botão. Não mexi.
+- **Não verificado aqui:** "Canto em L (aéreo)" e "Balcão 2 portas" em x=2100 na parede esquerda não entram ("Não tem espaço livre") — fluxo de criação, lado da estrutura (Code 2).
+- **Testes:** `testPAREDE3D_TrocaDeParedeCom3DAbertoNaoMudaNadaBitABit` e `testRPVISTA_OlharParedeLateralNaoRecortaPainelNemMexeEmNada` — falham na versão anterior (3/9 iguais, JSON diferente; "e MUDOU" rq1) e passam depois. Sonda: todas as trocas "igual" nos 4 cenários + fora do padrão.
+- **Erro 4 — PIS-ESPELHO (comprovado, meu, do PISTAO a06c0316).** `testParedeEsquerdaMovelNovoCatalogoPrimeiroTerco` falhava no HEAD 5a243b37 (`cat_3d` 1: Rack suspenso basculante). O compasso (abre pra baixo, 5 mm) do lado direito usava o recuo do pistão a gás (x1−28, 8 mm): ficava 3 mm fora do espelho. **Correção:** recuo pela largura de cada um (`x1−20−wP_`); pistão a gás não muda. Só posição de desenho 3D; nenhuma medida.
+- **Bateria:** PAREDE3D, RPVISTA, ParedeEsquerdaMovelNovoCatalogo (3 terços), PISTAO, BASDOB passam; PAREDE3D/RPVISTA/PrimeiroTerco falham na versão anterior.
+- **Expectativa atualizada (§6):** `testOrganizacao3DClienteEModoPessoa` `ledBase` false → true, por pedido aprovado LED-QUALQUER (Etapa 3 · 3.3, Chefe 28/11: LED em qualquer módulo). Comentário no teste.
+
+## CUP-GRADE (desempenho do toque, pedido do Chefe 28/11, achado do Code 1 na 3.7) — Claude 3
+- **Problema:** no projeto grande o toque ficou +13 a +20% mais lento (CPU 6×). Medido aqui (39 módulos, ~3100 caixas, 999 canecos): `cupTrim` = 1/3 do `build` que roda a cada toque — compara cada caneco com TODAS as caixas. `fitaColOf` pesa pouco (1,3 ms por build a 1×, 257 chamadas).
+- **Correção:** grade na planta (x,z, 200 mm) entrega pra cada caneco só as caixas que podem encostar, **na mesma ordem** (índice crescente) e com **a mesma conta por par**; caixa grande/sem número entra sempre. Sem cache (nada pode ficar velho). `window.__CUPLENTO=1` volta pro caminho antigo (só pra teste).
+- **Prova:** catálogo inteiro em 12 cenas (paredes laterais e giro, 7518 canecos): `JSON.stringify(__boxes())` idêntico grade × antigo. A CPU 6×: build 424–502 → 326–346 ms; cupTrim 147–174 → 40–46 ms por build (sem cupTrim nenhum: 281 ms). O toque inteiro no Chromium sem GPU (SwiftShader) é dominado pelo desenho (~2,5 s a 6×) e não serve de régua; o número do Code 1 (410 ms) é de outro ambiente.
+- `fitaColOf` não mexido (custo pequeno; cache só traria risco de cor velha).
+
+## RLED-VAZIO (pedido do Chefe 28/11, achado do Code 1) — Claude 3
+- **Erro comprovado:** ripado SEM LED: tocar "Tirar", uma cor da luz, uma cor do perfil ou 💡 criava `S.rp[i].rled={c,pf,on,v:{}}` vazio, com `snap()` (13 passos de desfazer) e projeto "alterado" (autosave). Fere "o app não mexe uma vírgula sozinho".
+- **Causa:** `rledSet`/`rledClick` faziam `if(!a.rled)a.rled=rledNew()` antes de saber se havia LED.
+- **Correção:** `rledTem(a)` (tem vão com LED). Sem LED: "Tirar" não grava; cor/perfil ficam só na escolha da tela (`LK`) e valem no 1º LED; 💡 avisa que ainda não tem LED. A barra mostra a escolha (`rledVer`). Com LED: igual a antes.
+- **Teste:** `testRLEDVAZIO_RipadoSemLedNaoGravaNadaAoTocarOsControles` — antes: rled gravado, snap 13, projeto mudou; depois: 14 controles × 2 (sem vão / com vão escolhido) sem gravar, snap 0; 1º LED com a cor e o perfil escolhidos; com LED cor/perfil/apagar/tirar como hoje. Testes de LED do ripado (29) passam (LEDTOQUE só na integração com o Claude 4).
+
+## RP-SUGESTAO · RP-PAREDE (painel existente não muda sozinho; pedido do Chefe 28/11 pela regra §12 do Adauto) — Claude 3
+- **Pedido:** o draw não altera mais x/y/w/h de painel existente, em nenhuma parede; aviso técnico (o quê, onde, quanto); botão "Ajustar painel" com prévia e desfazer usando a MESMA conta; criação continua encaixando; projeto antigo reabre idêntico. Família: ripado, liso, com LED, 3 paredes.
+- **Reprodução (sonda + teste):** projeto antigo com ripado em cima do balcão, liso sobre liso, painel passando da parede/teto, começando antes da parede, prateleira com LED dentro do balcão, ripado com LED e fileira com ±junta, nas 3 paredes. Só de ABRIR, 7 painéis mudavam e um virava 2 (25→26).
+- **Causas (todas comprovadas com armadilha no setter):** `rpForaDoMovel` (recorta em volta do módulo), `rpNoOverlap` (empurra/encurta o vizinho), `rpRowRepair` chamado no `loadState` (fileira ±junta, com toast "Placas corrigidas"), `rpMagnet` dentro do `roomClamp` (gruda junta −60…+40 mm e parede 1 mm em placa parada). `rpClampWall`/`roomClamp` já respeitavam o `rpConhecido` (REG12-PAINEIS 25/11).
+- **Correção:** as 4 regras não mexem em painel conhecido (`rpConhecido`) que não está sendo arrastado; `loadState` não chama mais o `rpRowRepair` (fica atrás de `__RPROWAUTO`, desligado). Arrasto continua grudando e painel novo continua nascendo encaixado. Avisos novos (`rpAvisos`, somados ao `fgForaParede`): painel sobre painel (quanto), painel dentro do móvel (quanto, qual módulo), fileira ±junta. Botão 🔧 Ajustar painel no quadro do painel (2D): aparece quando o painel está num aviso; a prévia roda a conta de antes numa cópia e devolve os mesmos objetos; Aplicar = `snap()` + a conta (rpRowRepair da fileira, rpNoOverlap, rpClampWall, roomClamp, rpForaDoMovel) com o painel e os que encostam nele tratados como novos (`__RPAJ`); ↶ desfaz.
+- **Erro achado no caminho — RP-PAREDE (comprovado):** o `rpMagnet` juntava placas de paredes DIFERENTES com o mesmo x (placa do fundo encurtada 15 mm por uma da parede esquerda). Agora só da mesma parede (arrasto e junta).
+- **Teste:** `testRPSUGESTAO_PainelExistenteNaoMudaSozinhoAvisoEBotaoAjustar` — abrir/olhar e,d,f/3D/salvar-reabrir: igual; prévia = ajuste antigo (ripado 500/0 900×2200 → 570/820 830×680 +1 placa; liso 2400 600 → 2615 385; 1315 585 → 1345 570); aplicar e desfazer volta igual; 8 avisos de sobreposição e 4 de móvel.
+- **Mudança de comportamento (pedido aprovado):** arrastar/esticar um painel por cima de outro que já existia não empurra mais o vizinho; soltar um painel existente em cima do móvel não recorta mais. Fica aviso + botão.
+- **Não verificado:** o botão no quadro do painel do 3D (rp3b) — por enquanto só no 2D.
+
+## TOQUE-RAPIDO (desempenho do toque em projeto grande, pedido do Chefe/Adauto 28/11: "respostas imediatas aos toques") — Claude 3
+- **Problema medido (CPU 6×, 39 módulos, ~3100 caixas):** escolher uma peça no 3D (`sel3`) refazia a cena inteira (`build`, ~280 ms) só pra trocar o laranja do destaque; o toque de escolher peça levava ~420 ms.
+- **Causa:** o destaque (DESTAQUE-FIM) é pintado no fim do `build`; não havia como trocar a peça acesa sem refazer tudo.
+- **Correção:** o destaque guarda a cor de antes de cada caixa acesa (`HI_`); `__hiFast()` devolve essas cores e acende as novas com a MESMA regra, sem refazer a cena. Só quando nada mudou desde o último build: `snap` (toda mudança passa por ele), abrir/desfazer, troca de parede, mudança na assinatura da geometria (posição/medida dos módulos, quantidade de painéis/pedras/objetos/aberturas/paredes, passos do desfazer), o minuto do relógio do forno, e modos de pintura/LED/foco/só a pedra/desenho → build cheio como antes. Usado no `sel3` (escolher e soltar a peça).
+- **Dependência achada e tirada:** a régua de engrosso da peça-mãe escolhida ganhava a cor da frente no meio do build (regra `SL_`); na tela não aparecia (o destaque pinta de laranja por cima, `ppk===K`), mas deixava a cor de baixo depender da seleção. Removida: o build cheio ficou idêntico ao anterior nas 121 seleções comparáveis (a cena 3 do catálogo varia entre dois carregamentos da MESMA versão: ids do relógio).
+- **Prova:** catálogo inteiro (12 cenas, paredes laterais e giro), 132 seleções: caminho rápido × build cheio idênticos (`JSON.stringify(__boxes())`), rápido usado nas 132. CPU 6×: destaque 280 → 2 ms; escolher peça (`__sel3` inteiro, com desenho e quadro da peça) 420 → 89 ms.
+- **Teste:** `testTOQUERAPIDO_SelecaoNoTresDeSemRefazerACenaIgualAoBuildCheio` (4 cenas, 44 comparações; depois de mudar, refaz tudo; o toque real passa pelo rápido).
+- **Achado para o próximo passo (não mexido):** um toque em porta/frente abre a porta com animação e refaz a cena a cada quadro (3 a 6 builds por toque, ~300 ms cada a 6×), e um `re3` agendado depois do `draw` (linha ~15681) refaz de novo. A geometria muda de verdade (porta abrindo), então a solução é refazer só o módulo da porta — refatoração maior, precisa de autorização.
+
+## DIV-CEGO-LIVRE × divisória de 8 cm (conflito de integração, Claude 3, 28/11)
+- **Erro comprovado (na integração):** `testDIVCEGO` — com o embrulho do Code 2 (m.cgDivP, divisória de 8 cm encostada na frente), a profundidade DIGITADA na divisória (480) voltava pra 80: o embrulho gravava `cw=D` por cima do que o editor da peça guarda (`ek/ef` sobre a medida mostrada). Fere §4 (medida é do marceneiro) e o pedido "todas as peças editáveis".
+- **Correção (as duas funções valem, §0):** a divisória continua nascendo com 80 e encostada na frente; com medida digitada, `cw = 80 + ek + ef` (480), e a prateleira de trás usa a profundidade real da divisória. Expectativa do padrão 560 → 80 atualizada no teste (pedido do Adauto, Code 2 88887e3a).
+- **Testes:** 32 de canto cego/divisória passam (os do Code 2 inclusive).
+
+## NOME-ELETRO-TOQUE · 2 toques na peça embaixo do nome da geladeira não faziam nada (2D, 28/11) — Claude 4
+- **Módulo:** caixa da geladeira side by side (laterais + aéreo), no desenho 2D.
+- **Como reproduzir (68b49b78):** modelo sozinho, nada escolhido → 2 toques no meio da "Prateleira fixa (em cima da geladeira)" ou das laterais, na altura do nome "Geladeira 912 × 1780". Nada abre.
+- **Causa raiz:**
+  - o nome do eletro (`tx(...)` no desenho dos eletros, "APM[t].n + medida") é desenhado por cima do módulo, sem `pointer-events="none"`;
+  - o toque caía no `<text>`, que não está dentro do `#mod`;
+  - o `pointerup` do `#svg` saía em "!g_" (nada).
+- **Correção:** só esse nome ganha `pointer-events="none"`. É só informação; o desenho não muda.
+  - O `tx()` geral não mudou, porque textos dentro de grupos com `data-*` precisam do toque.
+- **Achado pela sonda `tools/sondas/s55_selecao_2d.js`** (nova), com o catálogo inteiro e os projetos do s54, a 1366, 430 e 375, nos zooms 1×, 2,5× e 6×, sem nada escolhido e com o próprio módulo escolhido. Peça de estrutura, ponto do centro:
+
+  | Tela | Antes | Depois |
+  |---|---|---|
+  | 1366 | 99,9% | 100% |
+  | 430 | 99,8% | 100% |
+  | 375 | 99,9% | 100% (5685/5685) |
+
+  - **Frentes:** abrem o menu do vão do módulo certo em 100%.
+  - **Vizinho:** 0.
+  - **Toque mudou o projeto:** 0.
+- **Zona de controle:** ponto embaixo da alça da divisória (`data-d`) abre a divisória. É controle de arrastar a divisória, com a largura do dedo; fica registrado como zona de controle, não como erro.
+- **Teste:** `testNOMEELETROTOQUE_DoisToquesNaPecaEmbaixoDoNomeDaGeladeiraAbremAPeca`, com 2 toques de verdade (pointer events). Falha no 68b49b78 e passa depois.
+
+## FERR-TOQUE · tocar na ferragem no 3D não escolhia nada (28/11) — Claude 4
+- **Módulo:** seleção 3D (`peca3`, base de todos os toques: `sel3`, `pecaNoToque`, LED na peça).
+- **Como reproduzir (68b49b78):** fila balcão + gaveteiro + balcão → 3D de cima (pitch 1.5, o máximo do dedo) → tocar onde a corrediça aparece na frente da lateral. Nada é escolhido.
+- **Causa raiz:** `pickFace` devolve a caixa mais perto, que é a corrediça (ferragem, sem `pk`). Sem `pk`, o `peca3` devolve "sem peça".
+- **Correção:** `ferrB`/`semFerr`. Ferragem sem `pk` (b.ferr ou nome Corrediça/Dobradiça/Pistão/Puxador/Suporte/Trilho/Pé) é transparente para o toque, que fica com a peça de trás no mesmo raio (exata primeiro, igual ao `pickFace`).
+  - Peça com `pk` não muda.
+  - Puxador com `pk`/`ppk` não muda.
+- **Achado pela s54 do Claude 5 rodada em 6 vistas extremas** (de baixo, rasante, de cima, laterais) × 3 zooms nos projetos:
+  - antes: 99,7% e inequívoco 100%;
+  - as outras falhas eram da sonda (verdade sem caixa `nol`, que é desenhada), com sugestão passada ao Claude 5.
+- **Teste:** `testFERRTOQUE_FerragemNaFrenteNo3DPassaPraPecaDeTras`. Acha sozinho os pontos de corrediça na frente (de cima, 1× e 2,6×) e confere que a porta de frente continua igual. Falha no 68b49b78 e passa depois.
 ## BASE-MONTAGEM (Adauto 28/11, aprovado) + risco latPiso sem latFora — Claude 5
 - **Pedido:** 3 modelos de montagem da base, com cartões e ilustração 3D própria:
   - nos Ajustes (padrão do módulo novo);
@@ -3716,3 +3928,57 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - `testBaseMontagemAjustesProjetoAntigoSugestaoDoAutoCorteOrcamentoERiscoLateralNaBase`: Ajustes sem mexer no existente, módulo novo, balcão fora, (3) com sugestão/botão/↶, projeto antigo bit a bit, salvar e reabrir, copiar módulo, bases unidas, corte e orçamento voltando ao centavo, e o risco.
   - No a3dfc00 (sem a implementação) os dois falham.
 - **Achado à parte (comportamento antigo, não mexido):** abrir um projeto normaliza `wing: undefined → 0` (igual no a3dfc00).
+
+## BASE-MONTAGEM em todo módulo com base (Adauto 28/11, substitui a regra por tipo) + canto em L — Claude 5
+- **Decisão do Adauto:** nada de restrição por altura ou por categoria. Os 3 modelos valem para todo módulo que pode ter base. `vale(m)` = não é aéreo, não é caixa da geladeira e tem "Base inferior" no `partsOf`. `m.baseFam` continua gravado, mas não filtra.
+- **Levantamento família × modelo** (sólido do 3D, todas as peças menos ferragens, comparado com o módulo como nasce hoje): nenhuma sobreposição nova em balcões, gabinetes (inclusive suspenso), racks (inclusive suspenso), cômoda, criado-mudo, escrivaninha, penteadeira, estante, sapateira, canto cego, torres, guarda-roupas, gola e tamponamentos.
+- **ERRO COMPROVADO, corrigido: no canto em L o modelo (1) não descia a lateral até o chão.**
+  - **Causa:** o bloco do canto no `partsOf` não usava `latPiso`.
+  - **Correção:** com `latPiso` e rodapé de MDF (sem pés), as duas laterais do fim (`Lateral direita/esquerda` e `Lateral do canto (fim do lado)`) passam a ter `Lh + rodapé` e chegam ao chão. O 3D segue a peça (`Y(p)`).
+  - O rodapé do canto já terminava 1 espessura antes do fim (entre as laterais) e a base já parava na lateral com `latFora`.
+  - Conferido em cozinha E/D, com base atravessada A e B, e no canto do guarda-roupa E/D: lista 805 = 3D 0→805, sem sobreposição.
+- **Como nasce hoje** (sem padrão nos Ajustes, nada muda na criação): todo módulo nasce (2) "lateral sobre base". Só os modelos do catálogo que já vêm com laterais até o piso nascem (1).
+- **Teste:** `testBaseMontagemTodasAsFamiliasComBaseSemSobreporNadaEBasesIndependentes`:
+  - 30 casos × 3 modelos;
+  - 2/3/4 balcões e guarda-roupas encostados, cada um com 1 base e 1 rodapé próprios, nada unido.
+- As expectativas de `tipo` e `balcao` nos outros 2 testes mudaram por esta decisão; o comentário do teste diz qual decisão e a data.
+## CABEC-MEDIDA · "Editando: Base · L × A × P" ficava com a medida velha (item 24, 28/11) — Claude 4
+- **Achado:** Code 1, `claude/etapa2-code1` @b8066fc2.
+- **Como reproduzir:** balcão 900 → digitar Largura 600 no painel. O cabeçalho continua "Base · 900 × 820 × 560", agora e depois do change.
+- **Causa raiz:**
+  - o cabeçalho era escrito uma vez só, dentro do `modBar()`, quando o painel é montado;
+  - enquanto se digita o painel não remonta (para não perder o campo);
+  - depois do change ele também não remonta na aba 0.
+- **Correção:** o texto vem de uma função só (`modHdrTx`), e o `<b data-modhdr>` é relido de `S.m` a cada `draw()`. O `draw` roda em toda mudança: digitar, setas, arrastar 2D/3D, ↶/↷, abrir projeto. Nada mais muda.
+- **Família conferida** (digitar, comparar o cabeçalho com a medida):
+  - "✏️ Editando só" (barra do módulo sozinho): já atualizava;
+  - quadros do 3D (módulo, eletro): já atualizavam;
+  - edição da peça ("✏️ Editando: Base inferior"): mostra só o nome, sem medida;
+  - porta, vão e painel: não têm cabeçalho com medida;
+  - listas de corte: são montadas ao abrir.
+- **Teste:** `testCABECMEDIDA_EditandoMostraAMedidaAtualEmQualquerMudanca`. Cobre largura, altura, profundidade (digitando e depois), ↶, ↷, arrastar a alça no 2D, ＋10 no quadro 3D e reabrir projeto antigo (sem gravar). Falha no 68b49b78 e passa depois.
+## PORTA-RAPIDA (1) (toque em porta com o 3D aberto; Chefe/Adauto 28/11, timebox 1h30) — Claude 3
+- **Medido (CPU 6×, 39 módulos):** cada toque em porta montava a cena 4 vezes (≈1,1–1,6 s de build): a animação da porta (`anim3`, build por quadro) e, depois, o B21 (re3 agendado depois do `draw`) montava mais uma vez, porque a animação chama `build()` direto e o B21 só sabia do `re3`.
+- **Correção (1):** os builds são contados (`__B3N`); o re3 agendado pelo B21 não roda se a cena já foi refeita depois do último desenho. Mudança pelo 2D com o 3D aberto continua aparecendo na hora (B21).
+- **Resultado:** 4 → 3 builds por toque em porta; build por toque ≈1,1–1,6 s → ≈0,85–1,4 s a 6×. Teste `testPORTARAPIDA_ToqueNaPortaNaoMontaACenaDeNovoDepoisDaAnimacao` (antes: re3 extra 1; depois: 0; quadro final igual ao build cheio; 2D → 3D na hora).
+- **Pendente (2):** refazer só o módulo da porta durante a animação. O build tem passadas globais (cupTrim entre vizinhos, pintura, LED, paredes/chão); não ficou provado bit a bit dentro do timebox — não entrou.
+
+## FERRTOQUE-375 · o teste do FERR-TOQUE não achava pontos em tela de celular (28/11) — Claude 4
+- **Reprovação do Code 1 (016f6d01):** `testFERRTOQUE_…` dava "poucos pontos: 0" a 375 e 430 e passava a 1366. O iPhone do CI (440×956×3) também falharia.
+- **Causa: enquadramento do teste, não o app.** No canvas de 375×489, de cima e com zoom 1×, a corrediça tem 1–2 px de largura e a grade de 6 px passava por cima. Medido a 375:
+  - zoom 1×: 0 pontos com grade de 6 px, 17 com grade de 2 px;
+  - zoom 2,6×: 30 pontos com grade de 3 px;
+  - zoom 5×: 28 pontos com grade de 6 px;
+  - em todos os pontos, o toque escolheu a peça de trás.
+- **Correção do teste, sem afrouxar:** zoom 2,6× e 5×, e a grade acompanha a tela (2 px a 375, 6 px a 1366). A exigência é a mesma: ≥ 6 pontos com ferragem na frente, todos no mesmo módulo e na peça de trás, e a porta de frente igual.
+- **Prova:**
+  - passa a 375×667×2, 430×900×3, 440×956×3 e 1366×768;
+  - sem o FERR-TOQUE (68b49b78), falha a 375 com "nada";
+  - os outros 8 testes meus (NOMEELETROTOQUE, CABECMEDIDA, LEDESTADO, MICROTRAVA, PECANOTOQUE, MOVEELETRO, TIPOSEGUE, REGUAPAREDE) passam a 375×667×2 e a 440×956×3.
+
+## BASE-MENU-GAVETA (Code 2 achou, Chefe 28/11): a linha "Montagem da base" entrava no menu rápido da Gaveta do editor por vãos — Claude 5
+- **Sintoma:** `testEditorPorVaosDoisToquesNoVaoAbreMenuRapidoComAsAbasEBotoesDoPainel` → "gav · botões 13" (esperado 12).
+- **Causa (minha):** o wrapper do `panel()` do BASE-MONTAGEM punha a linha antes de "Regras do módulo" e, quando não achava essa seção, no FIM do `#bd`. A aba Gaveta do editor por vãos não tem a seção, e o menu rápido (`rgQuickOpen`) copia todos os botões visíveis do painel. Por isso o botão da base entrava ali.
+- **Correção:** sem a seção "Regras do módulo", a linha não entra. Ela aparece só no painel Estrutura do módulo.
+- **Teste:** o próprio teste do menu rápido (falha antes, passa depois) e os 3 testes das bases continuam passando. Nenhuma expectativa mudou.
+

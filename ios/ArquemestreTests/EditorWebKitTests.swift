@@ -24786,4 +24786,29 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["vao"] as? String, "✓ Já está escolhido: Vão 1 · 870 mm · toque em outra opção pra trocar", "antes: calado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// TRAVA · 7.5 (Evolução Pro, Adauto 28/11: "bloquear contra movimentações e alterações acidentais", Claude 3): módulo travado não muda por campo digitado
+    /// (largura, posição…), nem pelo 🗑 (antes os dois furavam a trava); aparece "🔒 Módulo travado: destrave pra mudar" com 🔓 (mesmo lockToggle, com ↶).
+    /// Lote (puxador em todas, laterais até o piso, padrões) pula o travado e diz quantos ficaram de fora. Campo do ambiente continua. Abrir não muda nada.
+    func testTRAVA75_ModuloTravadoNaoMudaPorCampoLixeiraNemLote() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};window.ambMsg=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão 2 portas'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1200,2200][i]});draw();await W(50);
+          var m=S.mods[1];m.lock=true;S.m=m;draw();
+          /* projeto antigo com trava: abrir não muda nada (a 1ª abertura normaliza wing → 0, igual sem trava; a 2ª tem que ser idêntica) */loadState(JSON.parse(JSON.stringify(snapState())));draw();var J=JSON.stringify(snapState());loadState(JSON.parse(J));draw();await W(30);R.push('reabre '+(JSON.stringify(snapState())===J?'igual':'MUDOU'));m=S.mods[1];S.m=m;
+          var w0=m.w,x0=m.x,r1=setv('w',700),r2=setv('x',100),av=document.getElementById('lkav');R.push('campos no travado: w '+(m.w===w0?'ficou':'MUDOU')+' · x '+(m.x===x0?'ficou':'MUDOU')+' · aviso '+(av&&!av.hidden?av.querySelector('span').textContent:'(sem)'));
+          setv('W',5200);R.push('ambiente W: '+S.W);
+          LAST='mod';var n0=S.mods.length;document.getElementById('delMod').click();await W(30);R.push('🗑 no travado: '+(S.mods.length===n0&&S.mods.indexOf(m)>=0?'não apagou':'APAGOU'));
+          /* lote: puxador em todas, padrões, laterais até o piso */var px0=JSON.stringify(m.v.map(function(v){return v.px||''})),o0=JSON.stringify(S.mods[0].v.map(function(v){return v.px||''}));MS=[];var n=pxApplyAll('bola','#333');R.push('puxador em todas: travado '+(JSON.stringify(m.v.map(function(v){return v.px||''}))===px0?'ficou':'MUDOU')+' · outro '+(JSON.stringify(S.mods[0].v.map(function(v){return v.px||''}))!==o0?'mudou':'NÃO mudou')+' · '+MS.join('/'));
+          MS=[];var lp=m.latPiso,b=document.createElement('button');b.dataset.latall='1';document.body.appendChild(b);b.click();await W(20);b.remove();R.push('laterais em todos: travado '+(m.latPiso===lp?'ficou':'MUDOU')+' · outro '+(S.mods[0].latPiso?'mudou':'NÃO')+' · '+MS.filter(function(t){return /travad/.test(t)}).join('/'));
+          var Jm=JSON.stringify(m);MS=[];stdApplyAll(1);await W(20);R.push('padrões: travado '+(JSON.stringify(m)===Jm?'ficou':'MUDOU')+' · '+MS.filter(function(t){return /travad/.test(t)}).join('/'));
+          /* 🔓 no aviso destrava; ↶ volta a trava */setv('w',700);await W(20);document.querySelector('#lkav [data-lk="1"]').click();await W(30);var dl=!m.lock;setv('w',700);R.push('🔓 destravou '+dl+' · campo agora '+m.w);
+          document.getElementById('und').click();await W(80);document.getElementById('und').click();await W(80);var mm=S.mods[1];R.push('↶↶ volta: trava '+!!mm.lock+' · w '+mm.w);
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "reabre igual | campos no travado: w ficou · x ficou · aviso 🔒 Módulo travado: destrave pra mudar | ambiente W: 5200 | 🗑 no travado: não apagou | puxador em todas: travado ficou · outro mudou · 🔒 1 módulo travado ficou de fora (destrave pra incluir) | laterais em todos: travado ficou · outro mudou · 🔒 1 módulo travado ficou de fora (destrave pra incluir) | padrões: travado ficou · 🔒 1 módulo travado ficou de fora (destrave pra incluir) | 🔓 destravou true · campo agora 700 | ↶↶ volta: trava true · w 600")
+    }
 }

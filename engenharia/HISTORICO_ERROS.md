@@ -4115,3 +4115,9 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - `testTamponamentoInferiorEmModuloSemBase`: "escondida" → "aparece" (desligada com o aviso), pelo pedido do Adauto.
   - `testSetinhaDoTituloDaSecaoFechaEAbreEmTodasAsAbas`: o bloco do teste usa a regra de grupo do app.
 - **Prints:** `engenharia/diagnosticos/TAMPINF_430_susp_antes_depois.png` e `TAMPINF_430_chao_antes_depois.png`.
+
+## TRAVA · 7.5 bloquear (Evolução Pro, Adauto 28/11: "bloquear contra movimentações e alterações acidentais") — Claude 3
+- **Furos comprovados (Fase 0):** campo digitado (`setv`: largura, altura, profundidade, posição, externas) mudava módulo travado; o 🗑 do 2D com o módulo escolhido apagava módulo travado (o teclado e o 3D já conferiam); o lote (puxador em todas `pxApplyAll`, laterais até o piso `latall`, padrões `stdApplyAll`) passava por cima da trava.
+- **Correção:** `setv` (embrulho de fora, pega todos os caminhos) recusa as chaves do módulo travado (x, b, r, t, w, h, d, wE, hE, dE) e mostra "🔒 Módulo travado: destrave pra mudar" com 🔓 (o mesmo `lockToggle`, com ↶); campo do ambiente (W, H, pedra) continua. 🗑 não apaga módulo travado. Lote pula os travados e avisa "N módulos travados ficaram de fora". Projeto antigo: nada muda ao abrir.
+- **Teste:** `testTRAVA75_ModuloTravadoNaoMudaPorCampoLixeiraNemLote` (falha antes, passa depois); 30 testes de trava/puxador/seleção passam.
+- **Observado (não é da trava):** a 1ª abertura de um projeto normaliza `wing` → 0 (já registrado na auditoria 3.9); a 2ª é idêntica.

@@ -23816,4 +23816,37 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["e"] as? String, "")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// SELM · 7.1 seleção múltipla (Evolução Pro, Adauto 28/11, Claude 3): "☑ Vários" marca vários módulos por toque (2D e 3D) e por área (retângulo no 2D).
+    /// A lista guarda o uid (não o índice) na ordem do toque (1º = referência), dispara 'selm:change' e é só da tela: o projeto fica igual bit a bit e o
+    /// desfazer não ganha passo. Módulo apagado sai da lista; abrir outro projeto limpa. Entrada dos alinhamentos do Claude 6 (window.SELM_ids()).
+    func testSELM_SelecaoMultiplaPorToqueEAreaSemMudarOProjeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão 2 portas','Aéreo 2 portas'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1100,2000,200][i]});draw();await W(100);
+          var U=S.mods.map(function(m){return m.uid}),EV=0;document.addEventListener('selm:change',function(){EV++});var J0=JSON.stringify(snapState()),H0=(typeof HIST!=='undefined'?HIST.length:-1);
+          var pid=50,tap=function(x,y,x2,y2){pid++;var o={bubbles:true,cancelable:true,pointerId:pid,isPrimary:true,clientX:x,clientY:y,pointerType:'touch',button:0,buttons:1},el=document.elementFromPoint(x,y);el.dispatchEvent(new PointerEvent('pointerdown',o));if(x2!==undefined){o.clientX=x2;o.clientY=y2;el.dispatchEvent(new PointerEvent('pointermove',o))}o.buttons=0;el.dispatchEvent(new PointerEvent('pointerup',o))};
+          var cen=function(mi){var g=document.querySelector('#svg #mod[data-mi="'+mi+'"]');var b=g.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height*.6]};
+          SELM_modo(1);await W(30);var c=cen(2);tap(c[0],c[1]);await W(30);c=cen(0);tap(c[0],c[1]);await W(30);
+          R.push('toque 2D: '+(JSON.stringify(SELM_ids())===JSON.stringify([U[2],U[0]])?'ordem certa (ref = 1º tocado)':'ERRADO '+JSON.stringify(SELM_ids())));
+          R.push('realce: '+document.querySelectorAll('#svg [data-selmhl]').length+' (ref '+document.querySelectorAll('#svg [data-selmhl="ref"]').length+')');
+          c=cen(2);tap(c[0],c[1]);await W(30);R.push('desmarca: '+SELM_ids().length);
+          /* área: retângulo em volta dos módulos 1 e 2 */var b1=document.querySelector('#svg #mod[data-mi="1"]').getBoundingClientRect(),b2=document.querySelector('#svg #mod[data-mi="2"]').getBoundingClientRect();var sv=document.getElementById('svg').getBoundingClientRect();
+          var ax=b1.left-5,ay=Math.min(b1.top,b2.top)-5,bx=b2.right+5,by=Math.max(b1.bottom,b2.bottom)+5;var p0=document.elementFromPoint(ax,ay);
+          pid++;var o={bubbles:true,cancelable:true,pointerId:pid,isPrimary:true,clientX:ax,clientY:ay,pointerType:'touch',buttons:1};var el=document.getElementById('svg');el.dispatchEvent(new PointerEvent('pointerdown',o));o.clientX=bx;o.clientY=by;el.dispatchEvent(new PointerEvent('pointermove',o));o.buttons=0;el.dispatchEvent(new PointerEvent('pointerup',o));await W(30);
+          R.push('área: '+SELM_ids().map(function(u){return U.indexOf(u)}).join(','));
+          R.push('faixa: '+(document.querySelector('#selmbar [data-selmn]')||{}).textContent+' · ações '+!!document.getElementById('selmacts'));
+          /* 3D */open3D();await W(400);var cv=__cv3(),rc=cv.getBoundingClientRect();SELM_clear();var m3=S.mods[3],p3=__p3(m3.x+m3.w/2,(+m3.b||0)+m3.h/2,(+m3.d||350)+5);tap(rc.left+p3[0],rc.top+p3[1]);await W(60);
+          var az=__boxes().filter(function(q){return parseInt(String(q.nm))===3&&Array.isArray(q.c)}).length>0;R.push('toque 3D: '+SELM_ids().map(function(u){return U.indexOf(u)}).join(',')+' · azul no 3D '+(function(){__build();var B=__boxes().filter(function(q){return parseInt(String(q.nm))===3&&q.pk&&/Lateral/.test(String(q.nm))})[0];return B?B.c.join(','):'-'})());
+          document.getElementById('v3x').click();await W(100);
+          R.push('projeto '+(JSON.stringify(snapState())===J0?'igual':'MUDOU')+' · desfazer '+((typeof HIST!=='undefined'?HIST.length:-1)===H0?'sem passo novo':'GANHOU passo')+' · eventos '+(EV>0));
+          /* apagar módulo marcado sai da lista; outro projeto limpa */SELM_set([U[1],U[3]]);snap();S.mods.splice(3,1);draw();R.push('apagou: '+SELM_ids().map(function(u){return U.indexOf(u)}).join(','));
+          loadState(initLimpo());draw();R.push('outro projeto: '+SELM_ids().length);SELM_modo(0);
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "toque 2D: ordem certa (ref = 1º tocado) | realce: 2 (ref 1) | desmarca: 1 | área: 0,1,2 | faixa: ☑ 3 módulos marcados · ações true | toque 3D: 3 · azul no 3D 195,209,235 | projeto igual · desfazer sem passo novo · eventos true | apagou: 1 | outro projeto: 0")
+    }
 }

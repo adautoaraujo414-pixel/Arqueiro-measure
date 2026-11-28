@@ -7610,6 +7610,8 @@ function lvlFerragem(mi,L){var hb=lvlHost(mi,L);if(!hb||!/^Lateral/.test(String(
   if(/^Lateral de gaveta/.test(pk)){if(Math.min(y[1],b.y1)-Math.max(y[0],b.y0)>0)msg='corrediça da gaveta'}
   else if(/^Porta/.test(pk)&&!/correr/i.test(pk)){var lado=Math.min(Math.abs(b.x0-hb.x0),Math.abs(b.x1-hb.x1),Math.abs(b.x0-hb.x1),Math.abs(b.x1-hb.x0))<60;if(lado&&Math.min(y[1],b.y1)-Math.max(y[0],b.y0)>0&&z[1]>hb.z1-95)msg='dobradiça da porta'}});return msg}
 window.lvlFerragem=function(mi,L){try{build()}catch(_){}return lvlFerragem(mi,L)};
+/* SELM 7.1 (Evolução Pro, Claude 3, 28/11): módulos da seleção múltipla ficam com o mesmo azul suave da escolha (25%), só na cor da tela — nada do projeto muda */
+var build_selm=build;build=function(){var r=build_selm.apply(this,arguments);try{var I=window.SELM_mis?SELM_mis():[];if(I.length){var st={};I.forEach(function(i){st[i]=1});boxes.forEach(function(q){if(!q||!q.nm||q.ap||!Array.isArray(q.c))return;var mi=parseInt(String(q.nm),10);if(!st[mi]||mi===window.MZ3I)return;q.c=[Math.round(q.c[0]*.75+47*.25),Math.round(q.c[1]*.75+111*.25),Math.round(q.c[2]*.75+224*.25)]})}}catch(_){}return r};
 })();
 </script>
 
@@ -16672,6 +16674,59 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches)
  /* (3) auto: o Ajuste da altura do rodapé mudou depois · os módulos (3) que já existem NÃO mudam sozinhos: sugestão com botão (↶ desfaz) */
  var R0=null;try{R0=+STD().rodMm}catch(_){}
  var ps=window.prSave||(typeof prSave==='function'?prSave:null);if(ps){prSave=window.prSave=function(){var r=ps.apply(this,arguments);try{var r1=+STD().rodMm;if(isFinite(r1)&&r1>0&&r1!==R0){R0=r1;var D=(S.mods||[]).filter(function(m){return +m.baseMod===3&&m.rod&&+m.rodMm!==r1}).map(function(m){return [m,{rodMm:r1},null,+m.rodMm]});if(D.length&&window.libSugere)libSugere(D,'rod3')}}catch(_){}return r}}
+})();
+</script>
+<script>
+/* ===== SELM · 7.1 seleção múltipla (Evolução Pro, Adauto 28/11; Claude 3) =====
+   ☑ Vários: liga o modo de marcar vários módulos. No 2D: toque no módulo marca/desmarca; arrastar no vazio marca por área (retângulo). No 3D: toque no
+   módulo marca/desmarca (arrastar no vazio continua girando a vista). A lista guarda o uid de cada módulo (não o índice), na ordem do toque: o 1º é a
+   referência. É só seleção da tela: não entra no projeto, não grava passo de desfazer, não mexe em medida nem posição de nada.
+   Interface pros outros (Claude 6 · alinhar): window.SELM_ids() → [uid…] · document 'selm:change' {detail:{ids}} · #selmacts = lugar dos botões de ação. */
+(function(){
+ var ON=0,L=[],AR=null;
+ var mods=function(){return (S&&S.mods)||[]},uid=function(m){return m&&m.uid};
+ function limpa(){var u={};mods().forEach(function(m){if(uid(m)!=null)u[uid(m)]=1});var n=L.length;L=L.filter(function(x){return u[x]});return n!==L.length}
+ function emite(){try{document.dispatchEvent(new CustomEvent('selm:change',{detail:{ids:L.slice()}}))}catch(_){}}
+ function muda(){emite();barra();try{draw()}catch(_){}try{var v=document.getElementById('v3');if(v&&!v.hidden&&window.re3)re3()}catch(_){}}
+ window.SELM_ids=function(){limpa();return L.slice()};
+ window.SELM_mis=function(){limpa();var M=mods();return L.map(function(u){for(var i=0;i<M.length;i++)if(uid(M[i])===u)return i;return -1}).filter(function(i){return i>=0})};
+ window.SELM_set=function(ids){L=[];(ids||[]).forEach(function(x){if(L.indexOf(x)<0)L.push(x)});limpa();muda()};
+ window.SELM_clear=function(){if(!L.length)return;L=[];muda()};
+ window.SELM_toggle=function(mi){var m=mods()[mi];if(!m||uid(m)==null)return false;var u=uid(m),k=L.indexOf(u);if(k>=0)L.splice(k,1);else L.push(u);muda();return k<0};
+ window.SELM_modo=function(v){ON=v?1:0;if(!ON){AR=null;var r=document.getElementById('selmrect');if(r)r.remove()}botao();barra();try{ambMsg(ON?'☑ Vários: toque nos módulos pra marcar · no 2D, arraste no vazio pra marcar por área':'☑ Vários desligado')}catch(_){}};
+ window.SELM_ligado=function(){return !!ON};
+ /* botão ao lado do 📏 Medir */
+ function botao(){var b=document.getElementById('selmb');if(!b){var a=document.getElementById('med2b');if(!a)return;b=document.createElement('button');b.id='selmb';b.title='Marcar vários módulos (toque ou área)';a.insertAdjacentElement('afterend',b);b.addEventListener('click',function(){SELM_modo(!ON)})}b.textContent=ON?'☑ Vários ✕':'☑ Vários';b.style.background=ON?'#1f6feb':'';b.style.color=ON?'#fff':'';b.style.borderColor=ON?'#1f6feb':'';b.hidden=!!window.RO}
+ /* faixa: quantos estão marcados, Limpar, lugar das ações (#selmacts) */
+ function barra(){var cv=document.querySelector('.main .cv');if(!cv)return;var e=document.getElementById('selmbar');if(!ON&&!L.length){if(e)e.hidden=true;return}
+  if(!e){e=document.createElement('div');e.id='selmbar';e.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#e8f0fe;color:#0b3d91;border:1px solid #b6ccf5;border-radius:10px;padding:4px 8px;font-size:13px;margin:0 0 6px';cv.parentNode.insertBefore(e,cv);
+   e.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-selm]');if(!t)return;ev.stopPropagation();if(t.dataset.selm==='x')SELM_clear();else if(t.dataset.selm==='ok')SELM_modo(0)})}
+  e.hidden=false;var n=L.length;var acts=document.getElementById('selmacts');
+  e.innerHTML='<b data-selmn="1">☑ '+n+(n===1?' módulo marcado':' módulos marcados')+'</b>'+(n?'<button data-selm="x">Limpar</button>':'')+(ON?'<button data-selm="ok">Concluir</button>':'')+'<span style="flex:1"></span>';
+  if(!acts){acts=document.createElement('span');acts.id='selmacts';acts.style.cssText='display:flex;gap:6px;flex-wrap:wrap'}e.appendChild(acts)}
+ /* realce no 2D: contorno azul tracejado em volta de cada módulo marcado (o 1º, referência, mais grosso) */
+ function realce(){var sv=document.getElementById('svg');if(!sv)return;[].slice.call(sv.querySelectorAll('[data-selmhl]')).forEach(function(r){r.remove()});if(!L.length)return;var I=SELM_mis();
+  I.forEach(function(mi,j){var g=sv.querySelector('#mod[data-mi="'+mi+'"]')||sv.querySelector('[data-mi="'+mi+'"]');if(!g||!g.getBBox)return;var bb;try{bb=g.getBBox()}catch(_){return}var r=document.createElementNS('http://www.w3.org/2000/svg','rect'),p=Math.max(6,bb.width*.02);
+   r.setAttribute('x',bb.x-p);r.setAttribute('y',bb.y-p);r.setAttribute('width',bb.width+2*p);r.setAttribute('height',bb.height+2*p);r.setAttribute('fill','rgba(31,111,235,.08)');r.setAttribute('stroke','#1f6feb');r.setAttribute('stroke-width',j===0?3:2);r.setAttribute('stroke-dasharray','8 5');r.setAttribute('vector-effect','non-scaling-stroke');r.setAttribute('pointer-events','none');r.setAttribute('data-selmhl',j===0?'ref':'1');g.appendChild(r)})}
+ var d0=window.draw;if(typeof d0==='function'){window.draw=draw=function(){var r=d0.apply(this,arguments);try{if(limpa())emite();realce();botao();barra()}catch(_){}return r}}
+ /* abrir outro projeto/desfazer: fica só o que ainda existe (uid) */
+ var ls0=window.loadState;if(typeof ls0==='function'){window.loadState=loadState=function(){var r=ls0.apply(this,arguments);try{if(limpa())emite();barra()}catch(_){}return r}}
+ /* 2D: toque marca/desmarca · arrastar no vazio = área */
+ var miDe=function(t){var g=t&&t.closest&&t.closest('#mod');return g&&g.dataset.mi!==undefined?+g.dataset.mi:-1};
+ window.addEventListener('pointerdown',function(e){if(!ON||window.RO)return;var sv=document.getElementById('svg');if(!sv||!sv.contains(e.target))return;var mi=miDe(e.target);e.stopImmediatePropagation();e.preventDefault();
+  if(mi>=0){AR={pid:e.pointerId,x:e.clientX,y:e.clientY,mi:mi};return}AR={pid:e.pointerId,x:e.clientX,y:e.clientY,mi:-1,area:1}},true);
+ window.addEventListener('pointermove',function(e){if(!AR||e.pointerId!==AR.pid)return;e.stopImmediatePropagation();if(!AR.area)return;var r=document.getElementById('selmrect');if(!r){r=document.createElement('div');r.id='selmrect';r.style.cssText='position:fixed;z-index:9990;border:2px dashed #1f6feb;background:rgba(31,111,235,.1);pointer-events:none';document.body.appendChild(r)}
+  var x0=Math.min(AR.x,e.clientX),y0=Math.min(AR.y,e.clientY);r.style.left=x0+'px';r.style.top=y0+'px';r.style.width=Math.abs(e.clientX-AR.x)+'px';r.style.height=Math.abs(e.clientY-AR.y)+'px'},true);
+ ['pointerup','pointercancel'].forEach(function(n){window.addEventListener(n,function(e){if(!AR||e.pointerId!==AR.pid)return;e.stopImmediatePropagation();var a=AR;AR=null;var r=document.getElementById('selmrect');if(r)r.remove();if(n!=='pointerup')return;
+  if(!a.area){if(Math.hypot(e.clientX-a.x,e.clientY-a.y)<12)SELM_toggle(a.mi);return}
+  var X0=Math.min(a.x,e.clientX),X1=Math.max(a.x,e.clientX),Y0=Math.min(a.y,e.clientY),Y1=Math.max(a.y,e.clientY);if(X1-X0<8&&Y1-Y0<8)return;var sv=document.getElementById('svg'),add=0;
+  mods().forEach(function(m,mi){var g=sv.querySelector('#mod[data-mi="'+mi+'"]')||sv.querySelector('[data-mi="'+mi+'"]');if(!g||uid(m)==null)return;var b=g.getBoundingClientRect();if(b.right<X0||b.left>X1||b.bottom<Y0||b.top>Y1)return;if(L.indexOf(uid(m))<0){L.push(uid(m));add++}});
+  if(add)muda();try{ambMsg('☑ Área: +'+add+' · '+L.length+' marcados')}catch(_){}},true)});
+ /* 3D: toque no módulo marca/desmarca; arrastar no vazio gira a vista como sempre */
+ var T3=null;
+ window.addEventListener('pointerdown',function(e){if(!ON||window.RO)return;var cv=window.__cv3&&__cv3();if(!cv||e.target!==cv)return;var rc=cv.getBoundingClientRect(),mi=-1;try{mi=window.__modAt3?__modAt3(e.clientX-rc.left,e.clientY-rc.top):-1}catch(_){}if(!(mi>=0))return;e.stopImmediatePropagation();e.preventDefault();T3={pid:e.pointerId,x:e.clientX,y:e.clientY,mi:mi}},true);
+ ['pointermove','pointerup','pointercancel'].forEach(function(n){window.addEventListener(n,function(e){if(!T3||e.pointerId!==T3.pid)return;e.stopImmediatePropagation();if(n==='pointermove')return;var t=T3;T3=null;if(n==='pointerup'&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<12)SELM_toggle(t.mi)},true)});
+ try{botao()}catch(_){}
 })();
 </script>
 </body></html>

@@ -3780,3 +3780,10 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - porta, vão e painel: não têm cabeçalho com medida;
   - listas de corte: são montadas ao abrir.
 - **Teste:** `testCABECMEDIDA_EditandoMostraAMedidaAtualEmQualquerMudanca`. Cobre largura, altura, profundidade (digitando e depois), ↶, ↷, arrastar a alça no 2D, ＋10 no quadro 3D e reabrir projeto antigo (sem gravar). Falha no 68b49b78 e passa depois.
+
+## SELM · 7.1 seleção múltipla (Evolução Pro, Adauto 28/11) — Claude 3
+- **Pedido:** selecionar vários módulos por toque e por área, como entrada do alinhar (Claude 6) e das próximas ferramentas (7.2, 7.3, 7.5, 7.10).
+- **Feito:** botão "☑ Vários" na barra do 2D. Ligado: toque no módulo (2D e 3D) marca/desmarca; arrastar no vazio do 2D marca por área (retângulo). Lista por **uid** (não índice), na ordem do toque (1º = referência). Realce: contorno azul tracejado no 2D (referência mais grosso) e o azul suave da escolha no 3D. Faixa "☑ N módulos marcados · Limpar · Concluir" com `#selmacts` pras ações dos outros. Interface: `SELM_ids()`, `SELM_mis()`, `SELM_set()`, `SELM_clear()`, `SELM_toggle(mi)`, `SELM_modo(v)`, evento `selm:change`.
+- **Regras:** só seleção da tela — não entra no projeto, não grava desfazer, não muda medida/posição. Módulo apagado sai da lista; abrir outro projeto limpa; desfazer mantém o que ainda existe. Desligado, os toques e gestos são os de sempre.
+- **Teste:** `testSELM_SelecaoMultiplaPorToqueEAreaSemMudarOProjeto` (falha antes: SELM_modo não existe; passa depois).
+- **Pendente:** peças e painéis na seleção (hoje só módulos), seleção por área no 3D.

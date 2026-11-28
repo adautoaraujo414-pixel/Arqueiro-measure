@@ -17515,6 +17515,76 @@ return JSON.stringify({out:out.join(' | '),errs:__errs.length-e0});
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// PAREDE-3D + ORDEM-CHAVES (auditoria 3.9 de troca de parede, parte 3D, Chefe 28/11): com o 3D aberto, girando a câmera e trocando fundo/esquerda/direita,
+    /// o 3D continua mostrando o projeto inteiro (antes mostrava só os módulos da parede escolhida: 79 caixas em vez de 616) e ao fechar o 2D fica na parede
+    /// escolhida. Paredes laterais (a esquerda é a espelhada), parede criada no 3D, canto cego na lateral, móvel virado, LED, ripado/régua em cada lateral.
+    /// snapState (JSON exato, bit a bit), partsOf e caixas do 3D iguais. Antes a troca de parede mudava a ordem das chaves (wing/wall iam pro fim do objeto).
+    func testPAREDE3D_TrocaDeParedeCom3DAbertoNaoMudaNadaBitABit() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+var put=function(nm,x){var n0=S.mods.length;newTpl(achar(nm));if(S.mods.length===n0)return null;var m=S.mods[S.mods.length-1];m.x=x;draw();return m};
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();
+put('Balcão 2 portas',800);wvGo('e');var me=put('Estante aberta',400),ma=put('Aéreo 2 portas',1400),mc=put('Balcão canto cego · cego na direita (porta na esquerda)',1700);S.rp=S.rp||[];S.rp.push({id:'rpT1',liso:true,x:1500,b:0,w:100,h:2000,jt:{}});if(me)me.espE=1;
+wvGo('d');var md=put('Gaveteiro 3 gavetas',700);S.rp.push({id:'rpT2',liso:true,x:200,b:900,w:80,h:1200,jt:{}});wvGo('f');S.xw=S.xw||[];S.xw.push({id:'xwT1',a:[2500,1200],b:[4200,1200],t:150});draw();
+open3D();await W(250);lvlAdd(S.mods.indexOf(me),'Lateral esquerda#1',3);lvlAdd(S.mods.indexOf(ma),'Base inferior#1',4);document.getElementById('v3x').click();await W(200);wvGo('f');draw();
+var FX=function(v){return typeof v==='number'?Math.round(v*100)/100:v};
+var caixas=function(){__build();return __boxes().filter(function(x){return x.nm||x.pk}).map(function(x){return [String(x.nm||'').replace(/^-?\d+:/,''),x.pk,x.ppk||'',x.x0,x.x1,x.y0,x.y1,x.z0,x.z1].map(FX).join(',')}).sort().join('|')};
+/* partsOf de TODOS os módulos (canônico: na vista lateral o S.mods só tem os daquela parede) */var pks=function(){var w=__wvAt();if(w)__wvCanon();try{return JSON.stringify(S.mods.map(function(m){return partsOf(m)}))}finally{if(w)__wvTo(w)}};
+/* na vista lateral o módulo escolhido (m/mi) passa pra um daquela parede — é seleção da tela; o resto do snapState tem que ser idêntico */var SN=function(){var q=snapState();delete q.m;delete q.mi;return JSON.stringify(q)};var js0=JSON.stringify(snapState()),sn0=SN(),pk0=pks();open3D();await W(300);var b0=caixas(),nb0=b0.split('|').length;
+var cams=[[0.6,0.3,1],[2.2,0.5,1.3],[-1.1,0.2,0.8],[3.5,0.6,1.1]],ci=0,ig=0,dif=[];
+for(var i=0;i<3;i++){for(const w of ['e','d','f']){try{__cam.apply(null,cams[ci++%4])}catch(_){}wvGo(w);await W(60);var b=caixas();if(b===b0&&pks()===pk0&&SN()===sn0)ig++;else dif.push(w+i+':'+b.split('|').length+' caixas')}}
+R.push('3D aberto: '+ig+'/9 iguais'+(dif.length?' · diferente '+dif.join(','):'')+' · '+(nb0>100?'cena inteira':'poucas caixas '+nb0));
+wvGo('e');await W(60);document.getElementById('v3x').click();await W(250);R.push('fechou na '+wvCur()+' · módulos na vista '+S.mods.length);
+wvGo('d');await W(60);wvGo('f');await W(60);draw();R.push('JSON '+(JSON.stringify(snapState())===js0?'igual bit a bit':'DIFERENTE')+' · partsOf '+(pks()===pk0?'igual':'DIFERENTE'));
+open3D();await W(250);R.push('3D reaberto '+(caixas()===b0?'igual':'DIFERENTE'));document.getElementById('v3x').click();await W(150);
+return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0});
+"""#)
+        XCTAssertEqual(o["out"] as? String, "3D aberto: 9/9 iguais · cena inteira | fechou na e · módulos na vista 3 | JSON igual bit a bit · partsOf igual | 3D reaberto igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// RP-VISTA (auditoria 3.9, Chefe 28/11): OLHAR uma parede lateral não muda o projeto. Antes, a regra "painel é sólido" (rpForaDoMovel, roda a cada draw),
+    /// que não mexe em painel de parede lateral, recortava o painel quando a vista estava naquela parede (a vista tira o "wall"): ripado em cima de módulo,
+    /// passando da parede ou começando antes dela era cortado sozinho só de trocar de parede. §12: o app não altera uma vírgula sozinho — fica o aviso.
+    /// Tudo criado no canônico, fora do padrão de propósito (módulos sobrepostos, fora da parede, aéreo dentro da torre, painel sobre painel).
+    func testRPVISTA_OlharParedeLateralNaoRecortaPainelNemMexeEmNada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;var MSG=[];window.toast=function(t){MSG.push(t)};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length,R=[];
+var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+var mk=function(nm,x,wing,extra){var n0=S.mods.length;newTpl(achar(nm));if(S.mods.length===n0){R.push('não criou '+nm);return null}var m=S.mods[S.mods.length-1];m.x=x;if(wing)m.wing=wing;Object.assign(m,extra||{});return m};
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();
+/* tudo criado no fundo (canônico) e mandado pra parede pelo dado */
+mk('Balcão 2 portas',800);mk('Balcão 2 portas',1700,'e');mk('Balcão 2 portas',2000,'e');/* 2 módulos sobrepostos na esquerda */
+mk('Aéreo 2 portas',1600,'e',{b:1500});mk('Gaveteiro 3 gavetas',2400,'e');/* passa do fim da parede (2600) */
+mk('Balcão 2 portas',-300,'d');mk('Torre forno + micro-ondas (embutir)',900,'d');mk('Aéreo 2 portas',850,'d',{b:1400});/* aéreo dentro da torre */
+S.rp=S.rp||[];
+S.rp.push({id:'rq1',liso:true,x:1500,b:0,w:600,h:2200,jt:{},wall:'e'});/* painel em cima dos módulos */
+S.rp.push({id:'rq2',liso:true,x:1800,b:200,w:600,h:900,jt:{},wall:'e'});/* painel em cima de painel */
+S.rp.push({id:'rq3',liso:true,x:2300,b:0,w:900,h:3000,jt:{},wall:'e'});/* passa da parede e do teto */
+S.rp.push({id:'rq4',liso:true,x:-200,b:500,w:700,h:800,jt:{},wall:'d'});/* começa antes da parede */
+S.rp.push({id:'rq5',liso:true,x:800,b:1000,w:500,h:600,jt:{},wall:'d'});
+S.stw=S.stw||[];
+S.xw=S.xw||[];S.xw.push({id:'xq1',a:[2500,1200],b:[4200,1200],t:150});
+draw();await W(200);
+var FX=function(v){return typeof v==='number'?Math.round(v*100)/100:v};
+var cx=function(){__build();return __boxes().filter(function(x){return x.nm||x.pk}).map(function(x){return [String(x.nm||'').replace(/^-?\d+:/,''),x.pk,x.ppk||'',x.x0,x.x1,x.y0,x.y1,x.z0,x.z1].map(FX).join(',')}).sort().join('|')};
+var SN=function(){var o=snapState();delete o.m;delete o.mi;return JSON.stringify(o)};var j0=SN(),pk0=JSON.stringify(S.mods.map(function(m){return partsOf(m)}));
+var dif=function(a,b){if(a===b)return '';var i=0;while(a[i]===b[i])i++;return a.slice(Math.max(0,i-90),i+50)+' ⟂ '+b.slice(Math.max(0,i-90),i+50)};
+for(const w of ['e','f','d','f','e','d','f']){MSG=[];wvGo(w);draw();try{panel()}catch(_){}await W(120);var j=SN();var d=dif(j0,j);R.push(w+(d?' MUDOU '+d.slice(0,160):' igual'));if(d)j0=j}
+open3D();await W(300);var b0=cx();for(const w of ['e','d','f']){wvGo(w);await W(80);R.push('3D '+w+(cx()===b0?' igual':' MUDOU'))}document.getElementById('v3x').click();await W(200);wvGo('f');draw();
+R.push('partsOf '+(JSON.stringify(S.mods.map(function(m){return partsOf(m)}))===pk0?'igual':'MUDOU'));
+var rq=S.rp.map(function(a){return a.id+' '+a.x+'/'+a.b+' '+a.w+'×'+a.h}).join(', ');return JSON.stringify({out:R.join(' | ')+' || '+rq,errs:__errs.length-e0});
+
+"""#)
+        XCTAssertEqual(o["out"] as? String, "e igual | f igual | d igual | f igual | e igual | d igual | f igual | 3D e igual | 3D d igual | 3D f igual | partsOf igual || rq1 1500/0 600×2200, rq2 2100/200 300×900, rq3 2400/0 800×2700, rq4 0/500 700×800, rq5 800/1000 500×600")
+        // (rq2/rq3/rq4: o 1º draw logo depois de injetar o dado cru — antes da foto de partida — já passa por rpNoOverlap/rpClampWall; isso é de criação,
+        //  não da troca de parede. Antes desta correção, OLHAR a esquerda ainda cortava rq1 para 1670/820 430×680.)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// LED-TOQUE (Etapa 3 · 3.3/3.5, Chefe 28/11): o "💡 Toque na peça" usa a MESMA escolha do toque (window.pecaNoToque, do Claude 4): a superfície da frente
     /// no ponto, sem atravessar. O ponto tocado decide o trecho do LED (vão tocado da estante), o destino acende em laranja, e quando o dedo cai entre 2+ peças
     /// (ambig) aparece uma escolha simples — nada é criado até escolher. Precisa do pecaNoToque (claude/etapa2-claude4 @b3029da7) — vale na integração.

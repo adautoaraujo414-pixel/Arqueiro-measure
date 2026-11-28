@@ -20347,6 +20347,41 @@ document.getElementById("pv2db").click();await W(200);out.push("fechou: "+(!wind
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // ADAUTO 28/11 (reforço, via Chefe): "nunca movimentar peças automaticamente fora da ação de arrastar". Com o 🧲 Ímã LIGADO e a versão B, nenhuma posição
+    // de nenhum módulo muda ao: criar módulo, mudar medida, porta, tamponamento, parede (ângulo e largura do ambiente), Ajustes, abrir projeto e trocar de parede.
+    // Cenário com dois cantos que o ímã encostaria no arrasto: cego + 1º da parede lateral afastado 11 mm, e aéreo do fundo + aéreo da lateral ENTRANDO 376 mm.
+    func testImaLigadoNuncaMoveNadaForaDoArrastoEmNenhumaOutraAcao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;draw();var ima0=PR.ima;PR.ima=1;R.liga=window.CANTO_IMA_ARRASTO+'/'+window.imaOn();
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();await W(300);
+        newTpl(T('Balcão canto cego · cego na esquerda (porta na direita)'));S.mods[0].x=0;draw();await W(400);addWing('e');var w=S.mods[S.mods.length-1];w.x=610;draw();await W(1200);
+        newTpl(T('Aéreo 2 portas'));var af=S.mods[S.mods.length-1];af.x=0;draw();await W(400);addWing('e');var aw=S.mods[S.mods.length-1];if(!aw.sup){var ta=T('Aéreo 2 portas');Object.keys(ta).forEach(function(k){aw[k]=JSON.parse(JSON.stringify(ta[k]))});aw.wing='e'}aw.x=0;draw();await W(1500);draw();await W(400);
+        /* posição no projeto de verdade (na vista da parede lateral a lista mostra só aquela parede: lê no canônico e volta pra vista) */var pos=function(){var cv_=window.wvCur?wvCur():'f',r;if(cv_&&cv_!=='f'&&window.__wvCanon)__wvCanon();try{r=S.mods.map(function(m){return [m.wing||'f',m.x,m.b,!!m.sup].join(':')})}finally{if(cv_&&cv_!=='f'&&window.__wvTo)__wvTo(cv_)}return r};var P0=pos();R.cenario=P0.join(' | ');var b0_=document.getElementById('libsug');R.sugere=!!(b0_&&!b0_.hidden&&/Encostar no canto/.test(b0_.textContent));
+        var muda=[];var confere=async function(nome,acao,novos){var antes=pos();await acao();draw();await W(1500);draw();await W(400);var depois=pos();for(var i=0;i<antes.length;i++){if(depois[i]!==antes[i])muda.push(nome+': '+antes[i]+' → '+depois[i])}if(depois.length!==antes.length+(novos||0))muda.push(nome+': '+antes.length+' → '+depois.length+' módulos')};
+        await confere('criar módulo',function(){newTpl(T('Balcão 2 portas'))},1);
+        await confere('medida',function(){w.w=800});
+        await confere('medida (altura do aéreo)',function(){aw.h=+aw.h-50});
+        await confere('porta',function(){w.v[0].n=1});
+        await confere('tamponamento',function(){w.tl=!w.tl});
+        await confere('tamponamento do aéreo',function(){aw.tr=!aw.tr});
+        await confere('parede (ângulo)',function(){wallSet('L','a',95)});
+        await confere('ambiente (largura)',function(){S.W=4200});
+        await confere('Ajustes (rodapé 150)',function(){PR.std=PR.std||{};PR.std.rodMm=150});
+        await confere('Ajustes (ímã desliga e liga)',function(){PR.ima=0;draw();PR.ima=1});
+        var sv=JSON.stringify(snapState());await confere('abrir projeto',function(){loadState(JSON.parse(sv))});w=S.mods[1];aw=S.mods[3];
+        await confere('trocar de parede (lateral esquerda)',function(){wvGo('e')});
+        await confere('trocar de parede (fundo)',function(){wvGo('f')});
+        R.mudou=muda.join(' ; ')||'nenhuma posição mudou';
+        PR.ima=ima0;R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["liga"] as? String, "true/true", "ímã ligado (versão B)")
+        XCTAssertEqual(o["mudou"] as? String, "nenhuma posição mudou", "Adauto 28/11: fora do arrasto nada anda sozinho")
+        XCTAssertEqual(o["sugere"] as? Bool, true, "montado o cenário, o encosto aparece como sugestão com botão (não anda)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // ITEM 2 · BASE ATRAVESSADA NO CANTO CEGO (Adauto 28/11; leitura do Chefe 28/11, opção c): o cego e o 1º módulo da parede lateral (2 módulos retos) hoje não se
     // encostam. Com a junta unida e a escolha no cego, o RODAPÉ: A = o do cego passa inteiro e o da asa vai até ENCOSTAR · B = o da asa passa inteiro até o rodapé
     // traseiro do cego e o do cego encurta onde a asa cruza. E e D, 0 sobreposição entre TODAS as peças dos dois (portas, régua espaçadora, laterais, fundo),

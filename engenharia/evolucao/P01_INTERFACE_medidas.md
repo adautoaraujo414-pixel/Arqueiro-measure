@@ -116,7 +116,7 @@ Base `claude/evolucao-pro-integracao` 704c2a6b. **Cenas:** 6 demos, cozinha em L
 |---|---|---|---|---|
 | 1 | 2D ↔ 3D (largura/altura da peça × caixa 3D com o mesmo pk) | 2309 | 273 | Ver as linhas logo abaixo |
 | 2 | Linhas de cada módulo × grupos da lista | 143 | 2 | demoSala/demoLed: +16,2 m² de painéis do ambiente (`S.rp`), que não são de módulo: esperado |
-| 3 | Lista × orçamento (área) | 1 | 144 | **Achado provável: a área das tiras de engrosso do tamponamento ("· engrosso 80") está na lista de corte e não está na área do orçamento.** No Balcão 2 portas, a lista tem 3,707 m² e o orçamento 3,524; a diferença de 0,183 é exatamente essas tiras. Na demoScene, 1,8 dos 1,9 m² de diferença. Os painéis do ambiente (sala) entram pelas chapas do plano. Peço a decisão do Chefe/Adauto antes de mexer (é orçamento) |
+| 3 | Lista × orçamento (área) | 1 | 144 | **Não é falta de cobrança, conferido 28/11.** O orçamento cobra a chapa pelo plano de corte (`sheetPlan` → chapas × uso × preço), que inclui as tiras de engrosso. No Balcão 2 portas, com as tiras dá R$ 249,80 e sem elas R$ 236,89 (preços de teste): os R$ 12,91 já estão cobrados. Na demoScene são R$ 125,80. A área `aC`, sem as tiras, só divide o total entre os módulos e aparece como m². No P01, este cruzamento confere R$ (ajuste 7), não área |
 | 4 | Externa ↔ interna (Σ vãos + divisórias + laterais = largura) | 165 | 0 | — |
 | 5 | mm/cm (`arqueUnidade`): a tela é mm ÷ 10, o dado não muda | 725 | 0 | — |
 | 6 | Parede E/D: o corte de cada módulo da lateral é igual visto do fundo e da parede | 11 | 0 | — |
@@ -129,3 +129,49 @@ Base `claude/evolucao-pro-integracao` 704c2a6b. **Cenas:** 6 demos, cozinha em L
 - recortes de forno e micro-ondas e frente de gaveta interna (14).
 
 Cada caso vira achado separado no P01: ou a regra do 3D, ou o que a interface `medidas` declara como "caixa composta".
+
+
+## Ajustes do Code 1 (aprovado com 8 ajustes, 28/11)
+
+1. **Peças fora do `partsOf` do módulo.**
+   - O `Fundo#n` (e o "Fundo (lado do canto)") é montado fora do `partsOf`. Ele entra em `fab[]` com `origem:'fundo'`.
+   - Os trechos — rodapé contínuo (`rfRuns`), base unida e moldura corrida (`moldRuns`) — entram com `origem:'trecho'`. O dono é único (o 1º módulo do trecho em `S.mods`) e contam uma vez no projeto.
+   - O cruzamento 2 é **por projeto**: Σ `medidas(m).fab` de todos os módulos × `cutGroups()`.
+2. **2D↔3D por medidas ordenadas.**
+   - Compara as 3 medidas em ordem, não x/y/z: peças deitadas e travessas giram. Ex.: "Travessa deitada · frente" é 15×80×970 no 3D e 15×15×970 na peça.
+   - `pos3D` é uma **lista** de caixas, porque um pk pode ter várias.
+3. **Diferença técnica intencional = tabela explícita** (nome + motivo + regra), nunca tolerância genérica.
+   - O que entra na tabela:
+     - tamponamento 30 = face 15 + engrosso (3D 15 × peça 30);
+     - décimo da gaveta (57,8 no desenho, 57/58);
+     - ferragem desenhada: corrediça 13×44×450 × peça 13×15×44, e cabideiro 32×50 × 15×20;
+     - porta de correr com trilho (45);
+     - porta do basculante aberta no 3D;
+     - cortes de forno e micro (noCut);
+     - régua do porta-tempero;
+     - nichos;
+     - marcações noCut sem caixa: Decoração, Vão da torre, lado do canto L, "Balcão sem lateral direita".
+   - O relógio do forno, que muda as caixas a cada minuto, fica fora do `pos3D`.
+   - O que não estiver na tabela é achado, com teste que falha antes.
+4. **Externa↔interna: exceção por construção** (§11.2).
+   - Casos: `latFora`; "sem lateral direita (usa a do vizinho)"; canto L e canto cego; curvos e personalizados; tamponamento.
+   - A conta da torre não vale pro guarda-roupa sem conferir. Cada construção tem a sua regra na tabela.
+5. **Lados na parede E/D.**
+   - `esq`/`dir` e `livres.esq`/`dir` são **canônicos** (do módulo).
+   - O rótulo de quem olha vai à parte, em `rotulo` (decisão de 25/11: na parede esquerda, "Lateral esquerda#1" sai como "Lateral direita"; ver `testParedeEsquerdaNomesDosLadosSeguemQuemOlha`).
+   - `parede` = `m.wing` (`''|'e'|'d'`). `undefined` → 0 ao salvar e reabrir é normalização conhecida (A5). O `medidas` não escreve nem corrige isso.
+6. **Folgas.** `pTop`/`pGap`/`gS1`/`gGap` só existem dentro do `partsOf0`.
+   - Para expor sem segunda lógica (§4), extrair para uma função que o PRÓPRIO `partsOf` passe a usar.
+   - Teste de mesma saída: `partsOf` bit a bit antes e depois nos 138 modelos e nas demos, e o R$ ao centavo.
+   - Enquanto isso não for feito, `folgas` lê só o que já é público (`STD()`, `fTipo`, `m.corr`).
+7. **Orçamento: confere R$.**
+   - `mCost(m)` por módulo e `quoteData().total` ao centavo no projeto.
+   - A gola/perfil (`pxG`) tem custo próprio.
+   - A área é a de corte (RNDC), não a acabada.
+   - O total sai do plano (`sheetPlan`: chapas × uso × preço). A área só divide o total entre os módulos.
+8. **Sem escrita e desempenho.**
+   - `__build`/`__boxes` e os caches (`window.__furPO`, `RFC`) não mudam o `snapState` nem o histórico (`histTick`, `#und`).
+   - Medir o tempo de `medidas` no projeto inteiro (PERFORMANCE.md §9). `pos3D` sai sob demanda (`{pk}`) ou de um cache pela versão do snap; não reconstrói o 3D a cada chamada.
+   - Unidade: em cm, confere o campo VISÍVEL (há um input escondido em mm), e nenhuma medida de corte mostra décimo (§5).
+
+**Para o P02 (decisão do Adauto):** a planta desenha só o corpo, sem tamponamento (risco aberto, CRUZA-PROJETO: módulo 2 até 2705 na planta e 2735 no 3D). As cotas precisam dizer se usam `ext.caixa` ou `ext.total`.

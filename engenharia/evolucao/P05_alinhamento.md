@@ -65,6 +65,12 @@ Ramo: `claude/evo-claude6`. Levantamento: `LEVANTAMENTO_alinhamento.md`.
 - Se não cabe: aviso, sem o botão Confirmar, e nada muda.
 - As peças de corte não mudam. A "Decoração" (enfeite `noCut` do nicho) acompanha o vão, como no arrasto.
 
+### 7. Alinhar vários (seleção múltipla do Claude 3)
+- Lê `window.SELM_ids()` (uids na ordem do toque; o 1º é a referência) e o evento `selm:change`. A interface foi combinada com o Claude 3 em 28/11.
+- O bloco só aparece com 2 ou mais selecionados. Sem a seleção dele, não existe botão.
+- Topo, base, centros, laterais, frente e fundo pela referência, que fica parada.
+- A prévia lista o que cada módulo faz. Travado não anda (a prévia diz). Quem não está selecionado não muda. Um passo só de desfazer.
+
 ### Já existia e foi conferido
 - Distâncias em tempo real: `modGaps` e as cotas `ml/mr/mt/mb/mp` no 2D; `MDRG.lab` no 3D.
 
@@ -80,6 +86,7 @@ Todos falham na versão anterior e passam depois em 1366, 430 e 375.
 | `testP05_ImaDesligadoMoveLivre1mmSemGrudeNo2DE3DELigadoIgualAoDeHoje` | 4 (as chaves "…Ligado" passam também na versão anterior) |
 | `testP05_LinhasGuiaNoArrastoSoDesenhamENaoPuxamNada` | 5 |
 | `testP05_AlinharPrateleiraComADoVizinhoPreviaLimiteEDesfaz` | 6 |
+| `testP05_AlinharVariosPelaSelecaoMultiplaReferenciaParadaUmPassoDeDesfazer` | 7 (seleção simulada no formato combinado) |
 
 ## Erros meus, achados e corrigidos antes da integração
 - **Nome repetido.** No `b1c2693` o `window.pfHtml` do P05 tomava o lugar do `pfHtml` das paredes da obra (`obraHtml`).
@@ -92,15 +99,21 @@ Todos falham na versão anterior e passam depois em 1366, 430 e 375.
   - Encostar na parede tirava o tamponamento.
   - Correção: o P05 só muda a posição (§12).
 
+- **Id trocado ao abrir o quadro (achado pela bateria completa no `4287a22`).** A `testIdentidadeUnicaModuloEPeca…` falhava.
+  - Causa: ao listar os vizinhos, o quadro chamava `modUid(o,true)`, que cria um id novo quando o id está repetido. Só abrir o painel mudava o projeto.
+  - Correção: uma chave só de leitura (`chave`/`acha`: o uid, se for único, ou a posição na lista). O `modUid(…,true)` ficou só no "Aplicar mesmo assim", que é ação da pessoa, como no LIB-COMP.
+  - Teste: `abrirNaoTrocaId` no teste do alinhar com outro módulo. Falha no `4287a22` e passa depois.
+
 ## Achados (não mexidos)
-- **Risco (§12).** No soltar do arrasto do 3D com o ímã ligado, ao encostar no vizinho, o TAMP-JUNTA tira o tamponamento automático do vizinho (`tl`/`tlAuto`).
-  - No 2D, a mesma situação vira sugestão.
-  - O P05 não muda o ímã ligado. O teste do passo 4 registra o comportamento atual.
+- **Risco (§12) → corrigido à parte.** No soltar do arrasto do 3D com o ímã ligado, ao encostar no vizinho, o TAMP-JUNTA tirava o tamponamento automático do vizinho (`tl`/`tlAuto`).
+  - No 2D, a mesma situação já virava sugestão.
+  - A correção está no ramo `claude/etapa2-claude6-tamp` (pedido do Chefe, para a atualização em homologação).
+  - O P05 não muda o ímã ligado.
 - **Comportamento antigo.** O desfazer grava o projeto já passado pelo `loadState`, que normaliza `wing: undefined → 0`.
   - Os testes do P05 comparam bit a bit a partir desse formato.
 
 ## Pendente
-- Alinhar vários de uma vez com a seleção múltipla do Claude 3. A interface está combinada (`SELM_ids()`), aguardando a resposta dele.
+- Conferir o alinhar vários com a seleção de verdade do Claude 3, quando o esqueleto dele sair em `claude/evo-claude3`.
 - Alinhar prateleira no editor por vãos (`m.rg`), que tem outro modelo de dados.
 - 7.4 (distribuir com espaçamento igual) e 7.9 (coordenadas X/Y/Z): esperam o P01 validado pelo Code 1.
 - Linhas-guia no arrasto do 3D: hoje o rótulo do `mvSnap` já diz "alinhado" e "topo alinhado".

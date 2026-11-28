@@ -16508,8 +16508,11 @@ final class EditorWebKitTests: XCTestCase {
         /* trocar a referência: o balcão · tocar de novo tira */
         S.m=S.mods[0];a=S.mods[0];panel();var rb=document.querySelectorAll('[data-pfino] [data-pfr]');rb[1].click();await W(50);cl('[data-pfa="vb"]');R.previaBalcao=pv();cl('[data-pfno]');await W(50);
         rb=document.querySelectorAll('[data-pfino] [data-pfr]');rb[1].click();await W(50);R.tirouReferencia=tx('[data-pfa^="v"]')==='';
+        /* abrir o quadro (que lista os vizinhos) NÃO cria nem troca id: projeto com id repetido continua como foi aberto (a troca é só no botão do aviso de id) */
+        var o3=JSON.parse(JSON.stringify(snapState()));o3.mods[1].uid=o3.mods[0].uid;loadState(o3);draw();S.m=S.mods[0];S.tab=0;panel();await W(50);var sm_=document.querySelector('[data-pfino] summary');if(sm_&&!document.querySelector('[data-pfino]').open)sm_.click();await W(30);panel();R.abrirNaoTrocaId=S.mods[0].uid===S.mods[1].uid&&S.mods[0].uid===o3.mods[0].uid;
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
+        XCTAssertEqual(o["abrirNaoTrocaId"] as? Bool, true, "regressão achada pela bateria 28/11 (testIdentidadeUnica…): o quadro do P05 trocava o id repetido sozinho")
         XCTAssertEqual(o["referencias"] as? String, "Base 900 × 2400 · à direita | Base 900 × 820 · à direita")
         XCTAssertEqual(o["semReferenciaSemBotoes"] as? Bool, true)
         XCTAssertEqual(o["botoes"] as? String, "⤒ Topo | ⤓ Base | ↕ Centro | ⇤ Lateral esq. | Lateral dir. ⇥ | ↔ Centro | ▣ Frente | ▢ Fundo")
@@ -16642,6 +16645,46 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["naoCabeSemConfirmar"] as? Bool, true)
         XCTAssertEqual(o["travado"] as? String, "sem prévia · 🔒 Módulo travado · 4 toques em cima destrava")
         XCTAssertEqual(o["reabre"] as? String, "1492,1266,699")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+    /* P05 · ALINHAR VÁRIOS PELA SELEÇÃO MÚLTIPLA (Evolução profissional 2D/3D, pedido do Adauto 28/11; interface combinada com o Claude 3 em 28/11:
+       window.SELM_ids() = uids na ordem do toque, o 1º é a referência; evento 'selm:change'; Claude 6). Aqui a seleção é simulada nesse formato.
+       Sem 2+ selecionados o bloco não aparece (nenhum botão vazio). Prévia com a lista do que cada um faz → Confirmar alinha todos pela referência
+       (que fica parada), num passo só de desfazer; travado não anda; quem está fora da seleção não muda; ↶ bit a bit. Falha antes. */
+    func testP05_AlinharVariosPelaSelecaoMultiplaReferenciaParadaUmPassoDeDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var cl=function(sel){var b=document.querySelector('[data-pfino] '+sel);if(b)b.click();return !!b},pv=function(){return (document.querySelector('[data-pfpv]')||{textContent:'sem prévia'}).textContent};
+        loadState(initLimpo());S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='livre';S.room='';S.W=6000;S.H=2700;['Aéreo 2 portas','Aéreo 2 portas','Aéreo 2 portas','Armário alto 2 portas'].forEach(function(n){newTpl(T(n))});
+        var M=S.mods;M[0].x=300;M[0].b=1800;M[1].x=1600;M[1].b=1700;M[2].x=2900;M[2].b=1650;M[3].x=4300;S.m=M[1];S.tab=0;draw();panel();
+        UNDOING=true;try{loadState(snapState())}finally{UNDOING=false}M=S.mods;S.m=M[1];S.tab=0;draw();panel();await W(900);histTick();await W(900);
+        R.semSelecao=document.querySelector('[data-pfmsel]')?'aparece':'não aparece';
+        var SEL=[M[0].uid,M[1].uid,M[2].uid];window.SELM_ids=function(){return SEL.slice()};document.dispatchEvent(new CustomEvent('selm:change',{detail:{ids:SEL}}));await W(50);
+        R.titulo=(document.querySelector('[data-pfmsel] .lb')||{textContent:'sem bloco'}).textContent;
+        var st0=JSON.stringify(snapState()),m0=JSON.stringify(M[0]),m3=JSON.stringify(M[3]),med=M.map(function(m){return [m.w,m.h,m.d,m.tl,m.tr].join()}).join('|');
+        cl('[data-pfm="vt"]');await W(50);R.previa=pv();R.contornos=document.querySelectorAll('#svg [data-pfghost]').length;R.previaNaoMudou=JSON.stringify(snapState())===st0;
+        cl('[data-pfok]');await W(80);R.topos=M.map(function(m){return m.b+m.h}).join(',');R.referenciaIgual=JSON.stringify(M[0])===m0;R.foraDaSelecaoIgual=JSON.stringify(M[3])===m3;R.medidasIguais=M.map(function(m){return [m.w,m.h,m.d,m.tl,m.tr].join()}).join('|')===med;
+        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.umPassoDesfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        /* lateral esquerda com um travado: o travado não anda e a prévia diz */M=S.mods;M[2].lock=1;S.m=M[1];draw();panel();await W(30);cl('[data-pfm="vle"]');await W(50);R.previaTravado=pv();cl('[data-pfok]');await W(80);R.lateral=M.map(function(m){return extOf(m)[0]}).join(',');delete M[2].lock;
+        /* a seleção muda: a prévia sai; 1 selecionado = seleção comum, o bloco some */cl('[data-pfm="vb"]');await W(30);SEL=[M[0].uid];document.dispatchEvent(new CustomEvent('selm:change',{detail:{ids:SEL}}));await W(50);R.umSelecionado=(document.querySelector('[data-pfmsel]')?'aparece':'não aparece')+' · '+(document.querySelector('[data-pfpv]')?'prévia aberta':'sem prévia');
+        delete window.SELM_ids;R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["semSelecao"] as? String, "não aparece")
+        XCTAssertEqual(o["titulo"] as? String, "⇹ Alinhar os 3 selecionados (pelo 1º tocado: módulo 1 · Superior 1000 × 750, que fica parado)")
+        XCTAssertEqual(o["previa"] as? String, "Prévia · alinhar 2 pelo topo do módulo 1 · Superior 1000 × 750 (a referência fica parada)módulo 2 · Superior 1000 × 750: sobe 100 mmmódulo 3 · Superior 1000 × 750: sobe 150 mmAs medidas e os outros móveis não mudam.✓ ConfirmarCancelar")
+        XCTAssertEqual(o["contornos"] as? Int, 2)
+        XCTAssertEqual(o["previaNaoMudou"] as? Bool, true)
+        XCTAssertEqual(o["topos"] as? String, "2550,2550,2550,2400")
+        XCTAssertEqual(o["referenciaIgual"] as? Bool, true)
+        XCTAssertEqual(o["foraDaSelecaoIgual"] as? Bool, true)
+        XCTAssertEqual(o["medidasIguais"] as? Bool, true)
+        XCTAssertEqual(o["umPassoDesfazBit"] as? Bool, true)
+        XCTAssertEqual(o["refazBit"] as? Bool, true)
+        XCTAssertEqual(o["previaTravado"] as? String, "Prévia · alinhar 1 pelo lateral esquerda do módulo 1 · Superior 1000 × 750 (a referência fica parada)módulo 2 · Superior 1000 × 750: anda 1300 mm pra esquerda ⚠ fica por cima de Superior 1000 × 750🔒 Travado, não anda: Superior 1000 × 750.As medidas e os outros móveis não mudam.Aplicar mesmo assimCancelar")
+        XCTAssertEqual(o["lateral"] as? String, "270,270,2870,4270")
+        XCTAssertEqual(o["umSelecionado"] as? String, "não aparece · sem prévia")
         XCTAssertEqual(o["erros"] as? String, "")
     }
     /* FOTO-BANCO-LENTO (21/11, achado no teste de atualização por cima do iOS: CI 44910617585): o banco das fotos (IndexedDB) só é esperado

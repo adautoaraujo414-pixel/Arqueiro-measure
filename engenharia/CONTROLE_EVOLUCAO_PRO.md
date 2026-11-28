@@ -23,7 +23,7 @@ Entrega: `engenharia/evolucao/LEVANTAMENTO_<area>.md`. Exemplos do que já exist
 - Engrosso/espelho de porta.
 
 ## Agentes
-Code 1 (auditoria) · Code 2 (motor de medidas) · Claude 3 (seleção/edição) · Claude 4 (desempenho/experiência) · Claude 5 (visualização técnica) · **Claude 6 (alinhamento/movimentação, criado 28/11 a pedido do Adauto)** · Chefe (coordenação/integração).
+Code 1 (auditoria) · Code 2 (motor de medidas) · Claude 3 (seleção/edição) · Claude 4 (desempenho/experiência) · Claude 5 (visualização técnica) · **Claude 6 (alinhamento/movimentação, criado 28/11 a pedido do Adauto)** · **Claude 7 (layout e organização do painel, P13, criado 28/11)** · Chefe (coordenação/integração).
 
 ## Tabela
 
@@ -52,7 +52,7 @@ Code 1 (auditoria) · Code 2 (motor de medidas) · Claude 3 (seleção/edição)
 | P10 | Vista explodida (distância controlável, nomes e medidas reais, volta imediata); só visualização | Claude 5 | 0 | | | |
 | P11 | Raio X: **adiado pelo Adauto (28/11): "Deixa raio x pra depois"**. Não existe hoje (a contagem "25 ocorrências" era de "raio" de toque/canto). Fica fora desta etapa | — | — | adiado | — | — |
 | P12 | Auditoria por entrega e homologação iPhone/iPad/Android/Windows, atualização por cima, projetos antigos, backups, offline e desempenho | Code 1 + Chefe | cada entrega | contínuo | | |
-| P13 | Layout da aba Portas idêntico ao mockup do Adauto (28/11): cabeçalho, 1 Modelo, 2 Puxador, 3 Estilo, 4 Aplicar em, rodapé. Só layout, sem perder funções. Elementos sem função hoje vão pro Adauto antes. Depois, auditoria de todos os botões | Claude 4 | após a parte dele na atualização atual | Fase 0 | faz o anunciado + prints lado a lado | |
+| P13 | Reorganizar o layout de TODAS as abas do painel igual ao mockup do Adauto (28/11): cabeçalho com 👁/⧉/⋯, abas com ícone, seções numeradas com ícone, cartões. Tudo o que está na imagem entra, inclusive Aplicar em modelo/ambiente/projeto e Salvar nos meus modelos. Não ocultar nenhum modelo de porta, puxador nem opção; nenhuma função removida. Auditoria de todos os botões | Claude 7 | — | Fase 0 | faz o anunciado + contagem de opções + prints lado a lado | |
 
 ## Ordem e paralelismo
 

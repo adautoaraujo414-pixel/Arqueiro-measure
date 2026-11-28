@@ -123,3 +123,24 @@ Imagens anexadas ao pedido "IMPLEMENTAÇÃO COMPLETA DE PORTAS PROVENÇAIS E PUX
 - O que o Adauto pediu: "Quero as 3 opções de montar como o usuário quiser"; em guarda-roupa, multiuso e torres, e a mesma configuração no rodapé estrutura.
 - Implementado com desenhos e ilustrações PRÓPRIOS, gerados das regras de montagem do app. Nada do outro software foi copiado.
 - Arquivos: `engenharia/diagnosticos/etapa2/claude5/base_montagem_comparativo.png` e `bases_*.png`.
+
+## P02 · cotas reais no 2D (Adauto, 28/11) · ilustração conceitual (descrição só em texto; a imagem fica fora do repositório)
+- O que o Adauto disse: "Cotas reais olha como é a imagem". É a especificação de COMO as cotas aparecem. As medidas são de exemplo.
+- **Módulo de frente, 1000 × 1120:**
+  - base/rodapé de 100 embaixo;
+  - laterais, tampo e base com a espessura visível (cor de madeira);
+  - 1 divisória vertical no meio;
+  - à esquerda, 1 prateleira; à direita, 1 prateleira mais baixa.
+- **Cotas externas** (fora do móvel, linha de cota com traço oblíquo nas pontas, estilo técnico):
+  - em cima: largura total "1000", ponta a ponta;
+  - à esquerda: altura total "1120", vertical, com o texto girado 90°;
+  - à direita, embaixo: altura do rodapé "100", com a linha própria;
+  - embaixo: "950" (largura interna/livre entre as laterais), com a linha de ponta a ponta do vão interno.
+- **Cotas internas** (dentro dos vãos, linhas finas claras com traço curto encostado nas peças):
+  - largura livre de cada vão, numa linha horizontal no alto do vão: "460" no esquerdo, "465" no direito;
+  - altura livre de cada espaço, numa linha vertical perto da lateral: à esquerda "350" acima da prateleira e "595" abaixo; à direita "635" acima e "310" abaixo.
+- **Leitura:** o número fica ao lado da linha; a linha não atravessa o número; nada sobreposto; tudo legível.
+- **Pedido junto:**
+  - ao tocar num número, ele fica editável e mostra, com prévia, qual peça se move;
+  - lista do Adauto: altura, largura e profundidade total; medidas livres de todos os vãos; distância entre prateleiras e divisórias; espaços sobrando acima, abaixo e nas laterais.
+- **Uso:** é o alvo visual do P02. Na entrega, comparar com print ao lado (CLAUDE.md §2).

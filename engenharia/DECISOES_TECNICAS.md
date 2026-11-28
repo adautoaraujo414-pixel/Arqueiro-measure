@@ -169,7 +169,12 @@ Levantamento e linha de base: `engenharia/evolucao/LEVANTAMENTO_desempenho.md`.
     - a perspectiva livre do 2D tem a dela e não vira a câmera do 3D;
     - ⌂ e as vistas levam à vista inicial.
   - Fica só na sessão: nada gravado no projeto.
-  - Teste: `testCAMCONTEXTO_…`.
+  - Correção depois da medida (d01 antes × depois, máquina parada):
+    - a 1ª versão desenhava 2 vezes ao abrir (o abrir 3D do G foi de 67 para ~200 ms) e dividia a câmera entre projetos sem nome (`CUR` vazio);
+    - agora a câmera guardada só ajusta os valores (o desenho é o que o `open3D` já pede);
+    - cada `loadState` fora do ↶/↷ abre outra sessão de câmera;
+    - o abrir 3D voltou à faixa de antes (G 51 × 65 ms, pior caso 66 × 67).
+  - Teste: `testCAMCONTEXTO_…`, que também cobre desfazer, projeto novo sem nome e no máximo 2 desenhos ao abrir.
 - **ZOOM-CONTINUO: a roda e o trackpad dão zoom na medida do quanto rolaram.**
   - O fator é o passo de antes elevado a |deltaY|/100: 1 clique de mouse dá o mesmo passo de antes (2D ×1,15, 3D ×1,1 e ×0,9), e um toque leve do trackpad anda pouco.
   - Centro no cursor, como antes.

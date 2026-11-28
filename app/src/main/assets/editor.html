@@ -5917,7 +5917,7 @@ var fpPose_s=fpPose;fpPose=function(p){var f=window.FPV;if(!f)return;
  if(f.seat&&p!=='sentar'){var s=f.seat;f.seat=null;var nx=s.x+s.d[0]*650,nz=s.z+s.d[1]*650;if(!fpHit(nx,nz)){f.e[0]=nx;f.e[2]=nz}}
  return fpPose_s.apply(this,arguments)};
 window.fp3api.pose=fpPose;
-window.__cam=function(y,p,z){yaw=y;pitch=p;zoom=z;px=0;py=0;render()};window.__camSet=function(c){if(!c)return;yaw=+c.yaw;pitch=+c.pitch;zoom=+c.zoom;px=+c.px||0;py=+c.py||0;render()};
+window.__cam=function(y,p,z){yaw=y;pitch=p;zoom=z;px=0;py=0;render()};window.__camSet=function(c,semDesenhar){if(!c)return;yaw=+c.yaw;pitch=+c.pitch;zoom=+c.zoom;px=+c.px||0;py=+c.py||0;if(!semDesenhar)render()};
 /* aumentar a largura do módulo empurra os do lado (e diminuir puxa os que estavam encostados): o módulo fica no lugar */
 var mzSet_l=mzSet;mzSet=function(m,f,v){if(f!=='w'||!m)return mzSet_l(m,f,v);var r0=m.x+m.w+rt(m),w0=m.w,row=S.mods.filter(function(o){return o!==m&&!!o.sup===!!m.sup&&(o.wing||0)===(m.wing||0)&&!o.lock&&(o.x-lt(o))>=r0-1}),touch=row.filter(function(o){return Math.abs((o.x-lt(o))-r0)<=2});
  var x0=m.x,ox=S.mods.map(function(o){return o.x});S.m=m;mzSet_l(m,f,v);var dw=m.w-w0;if(!dw)return;S.mods.forEach(function(o,i){o.x=ox[i]});m.x=x0;(dw>0||touch.length?row:[]).forEach(function(o){o.x=Math.round((o.x+dw)*10)/10});try{draw();if(typeof panel==='function')panel()}catch(_){}build();render()};
@@ -16679,13 +16679,15 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches)
    (tipo, cômodo, forma da pedra e paredes laterais), o 3D volta onde estava. Outro projeto, ambiente trocado ou "Só o módulo" abrem como antes.
    Fica só na sessão (não grava nada no projeto); ⌂/vistas continuam levando à vista inicial. */
 (function(){
- var CAM3=null,M3=document.getElementById('v3');
- function chave(){try{var sw=(typeof sideWalls==='function')?sideWalls():{L:null,R:null};return JSON.stringify([typeof CUR!=='undefined'?CUR:null,S.env,S.room,(S.stones||[]).map(function(q){return q.shape||'reta'}).join(','),sw.L!==null,sw.R!==null,(S.mods||[]).some(function(m){return m.wing})])}catch(_){return null}}
+ var CAM3=null,M3=document.getElementById('v3'),GER=0;
+ /* cada projeto aberto ou novo (loadState fora do ↶/↷) é outra sessão de câmera: dois projetos sem nome (CUR vazio) não dividem a câmera; o ↶/↷ mantém */
+ var ls_=window.loadState;if(typeof ls_==='function'){window.loadState=function(){if(!window.UNDOING)GER++;return ls_.apply(this,arguments)};try{loadState=window.loadState}catch(_){}}
+ function chave(){try{var sw=(typeof sideWalls==='function')?sideWalls():{L:null,R:null};return JSON.stringify([GER,typeof CUR!=='undefined'?CUR:null,S.env,S.room,(S.stones||[]).map(function(q){return q.shape||'reta'}).join(','),sw.L!==null,sw.R!==null,(S.mods||[]).some(function(m){return m.wing})])}catch(_){return null}}
  var PVS=0;/* sessão da perspectiva livre do 2D (PV2D): tem a câmera dela; não vira a câmera do 3D */
  function guarda(){try{if(PVS||window.PV2D||window.FOC3||!window.org3api||!org3api.cam)return;var c=org3api.cam();if(c&&isFinite(c.yaw)&&isFinite(c.zoom))CAM3={k:chave(),c:{yaw:c.yaw,pitch:c.pitch,zoom:c.zoom,px:c.px,py:c.py}}}catch(_){}}
  if(M3&&window.MutationObserver){var vis=!M3.hidden;new MutationObserver(function(){var v=!M3.hidden;if(vis&&!v)guarda();vis=v}).observe(M3,{attributes:true,attributeFilter:['hidden']});
   /* o fechar (✕) guarda antes de esconder */var x3=document.getElementById('v3x');if(x3)x3.addEventListener('click',guarda,true)}
- var o3=window.open3D;if(typeof o3==='function'){window.open3D=function(){PVS=0;var r=o3.apply(this,arguments);try{if(CAM3&&!window.FOC3&&CAM3.k===chave()&&window.__camSet)window.__camSet(CAM3.c)}catch(_){}return r};try{open3D=window.open3D}catch(_){}}
+ var o3=window.open3D;if(typeof o3==='function'){window.open3D=function(){PVS=0;var r=o3.apply(this,arguments);try{if(CAM3&&!window.FOC3&&CAM3.k===chave()&&window.__camSet)window.__camSet(CAM3.c,true)/* sem desenhar aqui: o open3D já pediu o desenho (setTimeout 30 ms); antes dava 2 desenhos ao abrir */}catch(_){}return r};try{open3D=window.open3D}catch(_){}}
  var pv=window.pv2dOn;if(typeof pv==='function')window.pv2dOn=function(){var r=pv.apply(this,arguments);if(window.PV2D)PVS=1;return r};
  window.__cam3mem=function(){return CAM3};
 })();

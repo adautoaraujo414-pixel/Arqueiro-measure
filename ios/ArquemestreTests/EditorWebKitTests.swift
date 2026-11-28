@@ -12838,10 +12838,13 @@ final class EditorWebKitTests: XCTestCase {
         var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
         loadState(initLimpo());CUR='p1';S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];draw();var x=0;['Balcão 2 portas','Gaveteiro 4 gavetas','Aéreo 2 portas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=S.mods[1];draw();
         var cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')},fecha=async function(){document.getElementById('v3x').click();await W(150)},abre=async function(){open3D();await W(350);return cam()};
-        var c0=await abre();window.__cam(1.1,.5,1.7);var cv=document.getElementById('cv3'),r=cv.getBoundingClientRect();cv.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:r.left+r.width*.7,clientY:r.top+r.height*.4,bubbles:true,cancelable:true}));await W(80);var c1=cam();
+        var st0_=snapState();var c0=await abre();window.__cam(1.1,.5,1.7);var cv=document.getElementById('cv3'),r=cv.getBoundingClientRect();cv.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:r.left+r.width*.7,clientY:r.top+r.height*.4,bubbles:true,cancelable:true}));await W(80);var c1=cam();
         await fecha();R.escolhido2D=S.m===S.mods[1];var c2=await abre();R.mesmoProjeto=(c2===c1?'volta onde estava':'veio '+c2+' (era '+c1+')')+' · inicial era diferente '+(c0!==c1);R.escolhido3D=S.m===S.mods[1];
         /* mexer no 2D (medida) no mesmo projeto: continua */await fecha();S.mods[0].w=800;draw();var c3=await abre();R.depoisDeMexer=c3===c1?'volta onde estava':'veio '+c3;
+        /* ↶ desfazer (mesmo projeto) mantém a câmera */await fecha();await W(800);S.mods[0].w=700;draw();await W(800);$('und').click();await W(300);var cU=await abre();R.depoisDeDesfazer=cU===c1?'volta onde estava':'veio '+cU;
+        /* abrir o 3D desenha 1 vez só (a câmera guardada não pede outro desenho) */await fecha();var nR=0,o3=window.__camSet;var c_r=document.getElementById('cv3'),gl_=c_r.getContext('webgl')||c_r.getContext('experimental-webgl'),clr=gl_.clear;gl_.clear=function(){nR++;return clr.apply(gl_,arguments)};await abre();await W(200);gl_.clear=clr;R.desenhosAoAbrir=nR<=2?'até 2':'muitos '+nR;
         /* ⌂ (vista isométrica) continua indo pra vista inicial */var iso=document.querySelector('#v3 [data-v="iso"]');if(iso)iso.click();await W(80);R.vistaIso=(cam()!==c1)?'vista inicial':'ficou';
+        /* projeto novo sem nome (CUR vazio de novo) também abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();loadState(initLimpo());CUR=null;S.env='cozinha';S.room='cozinha';S.mods=[];newTpl(tpl('Balcão 2 portas'));draw();var cN=await abre();R.projetoNovoSemNome=cN.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+cN;await fecha();loadState(JSON.parse(JSON.stringify(st0_)));CUR='p1';draw();
         /* outro projeto abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();var st=snapState();loadState(JSON.parse(JSON.stringify(st)));CUR='p2';draw();var c4=await abre();R.outroProjeto=c4.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+c4;
         /* ambiente trocado abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();S.room='sala';draw();var c5=await abre();R.outroAmbiente=c5.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+c5;
         /* "Só o módulo" segue com a câmera dele */await fecha();S.room='cozinha';draw();await abre();window.__cam(1.1,.5,1.7);await W(50);if(window.focOn)focOn(0,'front');await W(100);R.soOModulo=(window.FOC3&&cam().split('|')[2]==='1')?'câmera do módulo':'veio '+cam();try{window.focOff&&focOff()}catch(_){}
@@ -12852,7 +12855,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["mesmoProjeto"] as? String, "volta onde estava · inicial era diferente true")
         XCTAssertEqual(o["escolhido3D"] as? Bool, true)
         XCTAssertEqual(o["depoisDeMexer"] as? String, "volta onde estava")
+        XCTAssertEqual(o["depoisDeDesfazer"] as? String, "volta onde estava")
+        XCTAssertEqual(o["desenhosAoAbrir"] as? String, "até 2")
         XCTAssertEqual(o["vistaIso"] as? String, "vista inicial")
+        XCTAssertEqual(o["projetoNovoSemNome"] as? String, "vista inicial")
         XCTAssertEqual(o["outroProjeto"] as? String, "vista inicial")
         XCTAssertEqual(o["outroAmbiente"] as? String, "vista inicial")
         XCTAssertEqual(o["soOModulo"] as? String, "câmera do módulo")

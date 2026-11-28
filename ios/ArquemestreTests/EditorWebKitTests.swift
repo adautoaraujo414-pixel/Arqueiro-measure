@@ -15258,6 +15258,94 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["r"] as? String, "f balcão: criou (foi pra parede do lado) | f canto aéreo E: criou  | e balcão: criou | e canto aéreo E: criou diz onde ficou · perna nesta parede true | d balcão: pergunta com Colocar mesmo assim | d canto aéreo E: criou diz onde ficou | erros 0", "criar em cada parede: nunca bloqueia calado; sem espaço pergunta com Colocar mesmo assim; canto diz onde ficou e a perna aparece")
     }
 
+    // RODAPÉ CONTÍNUO DA FRENTE (Adauto 28/11, via Chefe: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE ACABAMENTO"): a base estrutural
+    // continua uma por módulo (item 21); só o "Rodapé (pedestal)" da FRENTE de módulos NOVOS encostados e compatíveis vira peça contínua de até 2700,
+    // cortada na junta. 3×600 → 3 bases + rodapé 1800 · 3×900 → 2700 · 4×900 → 2700 + 900. Altura, cor, recuo ou frente diferentes, vão vazio, canto e
+    // lateral até o piso não unem. Lista, corte, 3D e orçamento iguais (nada duplicado: a área e a fita do orçamento são as mesmas do rodapé por módulo)
+    func testRodapeContinuoDaFrenteParte1ModulosNovosEncostadosEBasesSeparadas() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var R=[],e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var cut=function(){var r=[];var G=cutGroups();G.ord.forEach(function(k){var g=G.map[k];var nm=(g.names||[]).join('+');if(/^(Base inferior|Rodapé \(pedestal\)|Rodapé traseiro)/.test(nm))r.push(nm.replace('Rodapé (pedestal) contínuo · frente','contínuo').replace('Rodapé (pedestal)','frente').replace('Rodapé traseiro (pedestal)','trás').replace('Base inferior','base')+' '+g.L+'×'+g.qty)});return r.sort().join(' | ')};
+        var tres=function(){__build();return __boxes().filter(function(b){return /:Rodapé \(pedestal\)$/.test(String(b.nm))&&!b.pf}).map(function(b){return Math.round(Math.max(b.x1-b.x0,b.z1-b.z0))}).sort(function(a,b){return a-b}).join('+')};
+        var orc=function(){try{rfLimpa()}catch(_){}var b=budget();return Math.round(b.T.aC*1e6)+'/'+Math.round(b.T.aB*1e6)+'/'+Math.round(b.T.tC*1000)};
+        var cena=async function(ws,mut,wing,nome){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.RD=4000;S.mods=[];draw();ws.forEach(function(w){var t=T(nome||'Balcão 1 porta');t.w=w;newTpl(t)});var x=100;S.mods.forEach(function(m){m.x=x;x+=m.w;m.tl=m.tr=false;m.tlM=m.trM=1;if(wing)m.wing=wing});if(mut)mut(S.mods);draw();await W(150);return cut()+' · 3D '+tres()};
+        R.push('3×600: '+(await cena([600,600,600])));R.push('3×900: '+(await cena([900,900,900])));R.push('4×900: '+(await cena([900,900,900,900])));
+        R.push('600+900+450: '+(await cena([600,900,450])));
+        await cena([600,600,600]);var oc=orc();S.mods.forEach(function(m){m.rodSep=1});draw();R.push('orçamento contínuo = individual '+(oc===orc()));
+        R.push('altura: '+(await cena([600,600,600],function(M){M[2].rodMm=150})));
+        R.push('cor: '+(await cena([600,600,600],function(M){demoPaint(M[2],'duratex-freijo-puro-essencial-wood')})));
+        R.push('recuo: '+(await cena([600,600,600],function(M){M[2].rodRecF=80})));
+        R.push('frente: '+(await cena([600,600,600],function(M){M[2].d=500})));
+        R.push('vão vazio: '+(await cena([600,600,600],function(M){M[2].x+=200})));
+        R.push('esquerda: '+(await cena([600,600,600],null,'e')));R.push('direita: '+(await cena([600,600,600],null,'d')));
+        R.push('canto: '+(await (async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();var t=T('Balcão 2 portas');newTpl(t);S.m=S.mods[0];S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="e"]').click();await W(150);var c=S.mods[0];for(var i=0;i<2;i++){var q=T('Balcão 1 porta');q.w=600;newTpl(q)}var x=c.x+c.w;S.mods.slice(1).forEach(function(m){m.x=x;x+=m.w});S.mods.forEach(function(m){m.tl=m.tr=false;m.tlM=m.trM=1});draw();await W(150);var q=rfRunOf(S.mods[1]);return 'canto fora do trecho '+(!q||q.idx.indexOf(0)<0)+' · trecho '+(q?rfLen(q):0)})()));
+        for(const bm of [1,2,3])R.push('base '+bm+': '+(await cena([600,600,600],function(M){M.forEach(function(m){m.baseMod=bm;if(bm===1){m.latPiso=true;m.latFora=true}})})));
+        R.push('erros '+(__errs.length-e0));return R.join('\n');})();return JSON.stringify({r:r});
+        """#)
+        let r = o["r"] as? String ?? ""
+        let L = r.components(separatedBy: "\n")
+        XCTAssertEqual(L.first, "3×600: base 600×3 | contínuo 1800×1 | trás 600×3 · 3D 1800", r)
+        XCTAssertTrue(r.contains("3×900: base 900×3 | contínuo 2700×1 | trás 900×3 · 3D 2700"), r)
+        XCTAssertTrue(r.contains("4×900: base 900×4 | contínuo 2700×1 | frente 900×1 | trás 900×4 · 3D 900+2700"), r)
+        XCTAssertTrue(r.contains("600+900+450: base 450×1 | base 600×1 | base 900×1 | contínuo 1950×1 |"), r)
+        XCTAssertTrue(r.contains("· 3D 1950"), r)
+        XCTAssertTrue(r.contains("orçamento contínuo = individual true"), r)
+        XCTAssertTrue(r.contains("altura: base 600×3 | contínuo 1200×1 | frente 600×1 |"), r)
+        XCTAssertTrue(r.contains("cor: base 600×1 | base 600×2 | contínuo 1200×1 | frente 600×1 |"), r)  // a base do pintado também é de outra cor (bases são por módulo)
+        XCTAssertTrue(r.contains("recuo: base 600×3 | contínuo 1200×1 | frente 600×1 |"), r)
+        XCTAssertTrue(r.contains("frente: base 600×1 | base 600×2 | contínuo 1200×1 | frente 600×1 |"), r)
+        XCTAssertTrue(r.contains("vão vazio: base 600×3 | contínuo 1200×1 | frente 600×1 | trás 600×3 · 3D 600+1200"), r)
+        XCTAssertTrue(r.contains("esquerda: base 600×3 | contínuo 1800×1 | trás 600×3 · 3D 1800"), r)
+        XCTAssertTrue(r.contains("direita: base 600×3 | contínuo 1800×1 | trás 600×3 · 3D 1800"), r)
+        XCTAssertTrue(r.contains("canto: canto fora do trecho true · trecho 1200"), r)
+        XCTAssertTrue(r.contains("base 1: base 570×3 | frente 570×3 | trás 570×3"), r)
+        XCTAssertTrue(r.contains("base 2: base 600×3 | contínuo 1800×1 | trás 600×3 · 3D 1800"), r)
+        XCTAssertTrue(r.contains("base 3: base 600×3 | contínuo 1800×1 | trás 600×3 · 3D 1800"), r)
+        XCTAssertTrue(r.hasSuffix("erros 0"), r)
+    }
+
+    // RODAPÉ CONTÍNUO DA FRENTE (Adauto 28/11) · escolha da pessoa e projeto antigo: separar o módulo ou a junta e juntar de novo (↶);
+    // Ajustes desligado = módulo novo com rodapé por módulo; cópia leva o rodapé contínuo mas NUNCA a união das bases; projeto antigo abre
+    // bit a bit igual, com aviso "Fazer rodapé contínuo" (prévia das peças) e ↶
+    func testRodapeContinuoDaFrenteParte2SepararJuntarAjustesCopiaEProjetoAntigo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var R=[],e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var cut=function(){var r=[];var G=cutGroups();G.ord.forEach(function(k){var g=G.map[k];var nm=(g.names||[]).join('+');if(/^(Base inferior|Rodapé \(pedestal\)|Rodapé traseiro)/.test(nm))r.push(nm.replace('Rodapé (pedestal) contínuo · frente','contínuo').replace('Rodapé (pedestal)','frente').replace('Rodapé traseiro (pedestal)','trás').replace('Base inferior','base')+' '+g.L+'×'+g.qty)});return r.sort().join(' | ')};
+        var tres=function(){__build();return __boxes().filter(function(b){return /:Rodapé \(pedestal\)$/.test(String(b.nm))&&!b.pf}).map(function(b){return Math.round(Math.max(b.x1-b.x0,b.z1-b.z0))}).sort(function(a,b){return a-b}).join('+')};
+        var orc=function(){try{rfLimpa()}catch(_){}var b=budget();return Math.round(b.T.aC*1e6)+'/'+Math.round(b.T.aB*1e6)+'/'+Math.round(b.T.tC*1000)};
+        var cena=async function(ws,mut,wing,nome){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.RD=4000;S.mods=[];draw();ws.forEach(function(w){var t=T(nome||'Balcão 1 porta');t.w=w;newTpl(t)});var x=100;S.mods.forEach(function(m){m.x=x;x+=m.w;m.tl=m.tr=false;m.tlM=m.trM=1;if(wing)m.wing=wing});if(mut)mut(S.mods);draw();await W(150);return cut()+' · 3D '+tres()};
+        var cl=async function(mi,a_){await W(900);S.m=S.mods[mi];S.tab=0;draw();panel();await W(80);var b=document.querySelector('#bd [data-rfc="'+a_+'"]');if(!b)return 'sem botão '+a_;b.click();await W(120);return cut()};
+        await cena([600,600,600]);R.push('separar da direita: '+(await cl(0,'sepD')));await W(900);document.getElementById('und').click();await W(300);R.push('↶: '+cut());
+        R.push('separar o módulo: '+(await cl(1,'sep')));R.push('juntar de novo: '+(await cl(1,'jun')));
+        var p0=JSON.stringify(PR.std||{});PR.std=PR.std||{};PR.std.rodCont=0;R.push('Ajustes desligado: '+(await cena([600,600,600])).split(' · ')[0]);PR.std=JSON.parse(p0);
+        await cena([600,600]);S.mods[0].une='u7';S.mods[1].une='u7';var c=(window.modCopy||modCopy)(S.mods[0]);await W(100);c=S.mods[S.mods.length-1];R.push('cópia: rodapé contínuo '+c.rodCont+' · união das bases '+(c.une?'herdada':'não'));
+        await cena([600,600,600]);var st=JSON.parse(JSON.stringify(snapState()));st.mods.forEach(function(m){delete m.rodCont});var J=JSON.stringify(st);
+        var a=pLoadAll().filter(function(q){return q.id!=='rc'});a.push({id:'rc',client:{nome:'Antigo'},current:JSON.parse(J),original:JSON.parse(J),updated:1700000000000});pSaveAll(a);loadState(initLimpo());draw();await W(50);arqueOpenClient('rc');draw();await W(400);
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(o,y){o[y]=v[y];return o},{}):v})},nrm=function(x){var q=JSON.parse(can(x));delete q.m;delete q.mi;(q.mods||[]).forEach(function(m){if(m.wing===undefined)m.wing=0});return can(q)};
+        var bar=document.getElementById('gasug'),it=bar&&!bar.hidden?bar.querySelector('[data-gatag="rodcont"]'):null;R.push('antigo: '+cut()+' · arquivo igual '+(nrm(snapState())===nrm(JSON.parse(J)))+' · aviso '+(it?it.textContent:'nenhum')+' · '+((bar&&bar.textContent.match(/peças de [\d +]+ mm/))||['-'])[0]);
+        await W(900);if(it){it.click();await W(300)}R.push('botão: '+cut());await W(900);document.getElementById('und').click();await W(300);R.push('↶: '+cut()+' · igual ao arquivo '+(nrm(snapState())===nrm(JSON.parse(J))));
+        R.push('erros '+(__errs.length-e0));return R.join('\n');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, """
+        separar da direita: base 600×3 | contínuo 1200×1 | frente 600×1 | trás 600×3
+        ↶: base 600×3 | contínuo 1800×1 | trás 600×3
+        separar o módulo: base 600×3 | frente 600×3 | trás 600×3
+        juntar de novo: base 600×3 | contínuo 1800×1 | trás 600×3
+        Ajustes desligado: base 600×3 | frente 600×3 | trás 600×3
+        cópia: rodapé contínuo 1 · união das bases não
+        antigo: base 600×3 | frente 600×3 | trás 600×3 · arquivo igual true · aviso Fazer rodapé contínuo · peças de 1800 mm
+        botão: base 600×3 | contínuo 1800×1 | trás 600×3
+        ↶: base 600×3 | frente 600×3 | trás 600×3 · igual ao arquivo true
+        erros 0
+        """, "rodapé contínuo: escolha da pessoa com ↶, Ajustes, cópia e projeto antigo intacto")
+    }
+
     // UNIR-SÓ-NO-BOTÃO (Chefe/Adauto 28/11: "módulos encostados NUNCA unem base/rodapé sozinhos; 3×600 = 3 bases de 600"): a cópia de um módulo unido
     // pelo botão herdava a marca m.une e, encostada no grupo, unia a base sem a pessoa tocar em Unir. Agora a cópia nasce sem a marca, também depois de
     // salvar e reabrir. Criar 3×600 encostados = 3 bases de 600; o botão Unir continua unindo

@@ -3685,6 +3685,17 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - Teste: `testEtapa2CantoCegoDivisoria8cmPrateleiraInteiraAtras`. Cobre catálogo inteiro E/D/inferior/superior/torre sem sobreposição no 3D, corte e fita, editar, digitar, desfazer/refazer, reabrir, duplicar, antigo e botão.
 - Prints: `diagnosticos/etapa2/code2/cego_div8_{antes,depois}.png`.
 
+## LED-QLK · botões do quadro do LED no 3D travavam o módulo (28/11) — Claude 4
+- **Módulo:** quadro do LED no 3D (`#it4`) do módulo, da prateleira e da ilha. Todo botão dele: ligar/desligar, perfil, onde fica e cor.
+- **Como reproduzir (68b49b78):** aéreo com LED → 3D → abrir o quadro do LED → tocar em "💡 Apagar" ou num perfil.
+  - O LED não muda.
+  - O módulo fica travado (🔒) sem a pessoa pedir.
+- **Causa raiz:** o cadeado do cabeçalho é `data-qlk="1"`. O tratador dele (captura em `it4Box`, `if(d.qlk)`) pegava qualquer `data-qlk`, e os botões do LED também usam `data-qlk` (`on`, `k`, `c`, `pf`, `pos`). Ele parava o evento e trocava `o.lock`.
+- **Correção:** o tratador do cadeado só age com `d.qlk==='1'`. Os botões do LED voltam para o tratador deles (o mesmo de sempre).
+- **Outros módulos conferidos:**
+  - LED livre (`data-lvl`), barra do ripado (`data-rlon`), espelho (`data-qorg`) e "todos" (`data-clon`) não usam `data-qlk`: não eram afetados.
+  - O cadeado do módulo, da peça e da geladeira continua no mesmo botão.
+- **Teste:** `testLEDESTADO_LigaDesligaMostraOEstadoEAAcaoEmTodoLugarSemMudarAFuncao` (`modulo`, `prateleira`, `moduloSemTravar` e `perfilMuda`). Falha no 68b49b78 e passa depois.
 ## BASE-MONTAGEM (Adauto 28/11, aprovado) + risco latPiso sem latFora — Claude 5
 - **Pedido:** 3 modelos de montagem da base, com cartões e ilustração 3D própria:
   - nos Ajustes (padrão do módulo novo);

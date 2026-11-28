@@ -16,7 +16,7 @@ As sondas estão em `tools/sondas/s55_autonomia/`. Para rodar: `node rodar.cjs 1
   - A cada passo, o `snapState` é comparado bit a bit, sem a seleção (`m`/`mi`), que é ação da pessoa.
   - O rastreador (`tools/sondas/rastreador.js`) diz qual função escreveu.
 - **s56 — Ajustes.** Os 126 campos, um por vez, × 3 projetos: muda o campo, salva e compara o projeto.
-- **s57–s59 — casos montados** para cada suspeita da leitura do código:
+- **s57–s60 — casos montados** para cada suspeita da leitura do código:
   - os embrulhos de `draw`, `build`, `panel` e `loadState` que escrevem;
   - os timers;
   - os `S.x=S.x||{}` em caminho de leitura.
@@ -44,7 +44,7 @@ As sondas estão em `tools/sondas/s55_autonomia/`. Para rodar: `node rodar.cjs 1
 | A4 | A moldura do balcão de canto é desligada (`m.mold=false`) | Ao abrir um projeto salvo (embrulho do `loadState`) | s58: canto gravado com moldura abre sem moldura, sem aviso. O canto novo e o "virar canto" já nascem sem moldura (ação da pessoa) | **Erro comprovado** | Aviso no módulo + botão "Tirar a moldura (fica embaixo da pedra)", com desfazer. **Pequeno, mas é regra de fabricação: esperar o OK** |
 | A5 | `defs()` preenche campo ausente com o padrão: `wing` ausente → 0, `div`/`v` ausentes → [] | Ao abrir | s55: só apareceu `wing` ∅ → 0 (mesmo significado: parede do fundo). Nenhuma medida mudou em nenhum projeto | Normalização, sem efeito visto | Fica como está. Se o Chefe quiser zero byte mudado ao abrir, gravar só o que a pessoa mudou (grande, não recomendo agora) |
 | A6 | `S.Hm`/`S.Wm` (marcador "medida da obra") ligam quando o pé-direito ou a largura são diferentes do padrão | Ao abrir e no `draw` | Leitura do código | Correto: marcador dos avisos de medida, não mexe em fabricação | Nada |
-| A7 | Filho vinculado acompanha o pai: geladeira na caixa (`_gel`), lava-louças no nicho (`lvSync`), espelho no vão (`espVaoSync`), módulo empilhado em cima (`stkSync`) | Todo `draw`/`build`, inclusive ao abrir | Leitura do código; o caso desalinhado não foi montado na sonda | Correto pelo vínculo que a pessoa criou | Pergunta ao Chefe: no projeto salvo com o filho desalinhado, avisar em vez de alinhar ao abrir? |
+| A7 | Filho vinculado acompanha o pai: geladeira na caixa (`_gel`), lava-louças no nicho (`lvSync`), espelho no vão (`espVaoSync`), módulo empilhado em cima (`stkSync`) | Todo `draw`/`build`, inclusive ao abrir | s60: geladeira gravada fora do meio da caixa (x 225) abre no meio (x 105), sem aviso. Pela tela não dá para tirar do meio: só arquivo antigo ou mexido cai aqui. Lava-louças, espelho e empilhado: só leitura do código | Vínculo que a pessoa criou; na abertura, escreve sozinho | **Decisão do Chefe:** no projeto salvo com o filho desalinhado, avisar + botão "Alinhar" em vez de alinhar ao abrir? (mesma conta de hoje) |
 | A8 | Com "medidas da obra travadas", paredes, pedras e portas voltam ao travado (`obraFix`) | Todo `draw`/`build` | Leitura do código | Correto: efeito do travamento pedido pela pessoa | Nada |
 | A9 | Peça livre com dado estragado vai para `plBad` (fora do corte, guardada); id repetido ganha id novo | Ao abrir (`EM.confere`) | Leitura do código | Correto: protege dado que não dá para usar. Nada se perde e há aviso | Nada |
 | A10 | `roomClamp` escreve e desfaz a pedra (`stone.w`/`x`) dentro do mesmo passo | `draw` e 3D, com parede menor ou pedra maior | s55 (rastreador) | Correto: mudança líquida zero no projeto. É escrita passageira (dívida do item 31) | Nada agora |

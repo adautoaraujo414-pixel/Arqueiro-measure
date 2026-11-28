@@ -175,3 +175,36 @@ Cada caso vira achado separado no P01: ou a regra do 3D, ou o que a interface `m
    - Unidade: em cm, confere o campo VISÍVEL (há um input escondido em mm), e nenhuma medida de corte mostra décimo (§5).
 
 **Para o P02 (decisão do Adauto):** a planta desenha só o corpo, sem tamponamento (risco aberto, CRUZA-PROJETO: módulo 2 até 2705 na planta e 2735 no 3D). As cotas precisam dizer se usam `ext.caixa` ou `ext.total`.
+
+## P01 codado (28/11) · `window.medidas` + `medidas.confere()` · teste `testP01_MedidasSoLeituraSeteCruzamentosNoCatalogoEDemos`
+
+O teste roda o catálogo inteiro (138 modelos) e as 6 demos, 162 módulos, em 1366 e 430. Resultado:
+
+| # | Cruzamento | Bate | Não bate | Tabela/exceção |
+|---|---|---|---|---|
+| 1 | 2D↔3D: as 3 medidas ordenadas da peça (corte) × as caixas da chapa da peça no 3D | 2189 | 0 | 218 na tabela |
+| 2 | Peças ↔ lista e corte, por projeto | 1556 | 0 | — |
+| 3 | Área do `mCost` por módulo × medidas; `quoteData` × orçamento | 300 | **6 = achado F1** | — |
+| 4 | Externa ↔ interna | 144 | 0 | 18 por construção |
+| 5 | mm/cm e leitura digitada | 864 | 0 | — |
+| 6 | Parede E/D | 6 | 0 | — |
+| 7 | Sem escrita (projeto e histórico) | 288 | 0 | — |
+
+**Tempo:** cerca de 60 ms por módulo, com o `pos3D` (o 3D é refeito uma vez por chamada).
+
+**Tabela em uso (219 casos):**
+- 204 tamponamentos compostos (face + tiras de engrosso);
+- 12 portas abertas (basculante/giro) ou de correr;
+- 2 frentes com recorte de forno/micro.
+
+**Achado F1 (só a divisão por módulo, não o total):** o `mCost` conta o "Fundo (lado do canto)" com a largura do fundo (700). A lista corta 694, que é o que o plano cobra.
+- No orçamento, o canto recebe um pouco mais de área na divisão entre os módulos.
+- Casos: Canto em L aéreo E/D (4500 mm²), Canto L guarda-roupa E/D (14400 mm²) e o canto da demoScene/demoCores (4920 mm²).
+- Aguarda a decisão do Chefe/Adauto antes de mexer.
+
+**Regras de leitura confirmadas pelos cruzamentos (não são lógica nova, só como ler a fonte):**
+- Peça que a lista troca por linhas, como o tamponamento de 30 (face 15 + tiras): `trocadaPorLinhas`, e contam as linhas.
+- Peça que a lista divide por ser maior que a chapa: `divididaNaLista`, com as partes vindas do próprio `cutGroups`.
+- Peças de trecho: só as que o `cutGroups` monta por cima das linhas dos módulos. O dono é o 1º ao longo da parede, na lista canônica.
+- Peças do ambiente: grupos cuja origem não é módulo (painéis e ripado).
+- 3D da peça: as caixas cuja menor medida é a espessura da peça. Dobradiça e puxador desenhados com o pk da peça não entram.

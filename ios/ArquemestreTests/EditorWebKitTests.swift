@@ -24681,4 +24681,26 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["campos"] as? Int, 1, "o campo do desconto continua lá")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // P01 · MOTOR ÚNICO DE MEDIDAS (evolução, interface aprovada pelo Code 1 em 28/11 com 8 ajustes · engenharia/evolucao/P01_INTERFACE_medidas.md):
+    // window.medidas(m) SÓ LÊ (partsOf, cutLines, cutGroups, fitaAcab, vaoRanges, vIntH, dimExt, modGaps, __boxes) e os 7 cruzamentos de medidas.confere()
+    // rodam no catálogo inteiro e nas 6 demos. Diferença técnica só pela TABELA (nome + motivo + regra); o que não bate é achado. Achado conhecido F1:
+    // mCost conta o "Fundo (lado do canto)" com a largura do fundo (700) e o corte é 694 (só a divisão por módulo; o total sai do plano) — aguarda decisão
+    func testP01_MedidasSoLeituraSeteCruzamentosNoCatalogoEDemos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        var TOT={},MOT={},C3=[],n=0;var junta=function(nome,R){n+=R.modulos;['c1','c2','c3','c4','c5','c6','c7'].forEach(function(k){var t=TOT[k]=TOT[k]||{ok:0,dif:0,tabela:0,excecao:0};t.ok+=R[k].ok;t.dif+=R[k].dif;t.tabela+=R[k].tabela||0;t.excecao+=R[k].excecao||0});Object.keys(R.c1.porMotivo||{}).forEach(function(x){MOT[x]=(MOT[x]||0)+R.c1.porMotivo[x]});(R.c3.ex||[]).forEach(function(x){C3.push(nome+' · '+x.replace(/^.*\((módulo \d+)\)/,'$1'))})};
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(o,y){o[y]=v[y];return o},{}):v})};
+        for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);draw();var s0=can(snapState());junta(fn,medidas.confere());if(can(snapState())!==s0)TOT.escreveu=(TOT.escreveu||0)+1}
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+        for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();junta(L[i].n,medidas.confere({semParede:1}))}
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();var T0=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T0&&t&&!t.act&&t.n==='Balcão 2 portas')T0=t})});newTpl(JSON.parse(JSON.stringify(T0)));draw();var md=medidas(0);
+        var lin=['modelos '+L.length,'módulos '+n];['c1','c2','c3','c4','c5','c6','c7'].forEach(function(k){var t=TOT[k];lin.push(k+' ok '+t.ok+' dif '+t.dif+(t.tabela?' tabela '+t.tabela:'')+(t.excecao?' exceção '+t.excecao:''))});
+        lin.push('tabela: '+Object.keys(MOT).sort().map(function(x){return MOT[x]+' '+x.split(':')[0]}).join(' · '));lin.push('F1: '+C3.join(' ; '));
+        lin.push('balcão: externa '+md.ext.caixa.w+'×'+md.ext.caixa.h+'×'+md.ext.caixa.d+' (total '+md.ext.total.w+'×'+md.ext.total.d+') · vão '+md.int[0].larg+'×'+md.int[0].alt+' · livre esq '+md.livres.esq+' cima '+md.livres.cima+' · fundo '+md.fab.filter(function(f){return f.origem==='fundo'}).map(function(f){return f.corte.L+'×'+f.corte.W+'×'+f.corte.esp}).join(''));
+        lin.push('le: '+[medidas.le('60cm'),medidas.le('60,5'),medidas.le('605 mm'),medidas.le('1,2m')].join(' '));lin.push('escreveu '+(TOT.escreveu||0)+' · erros '+(__errs.length-e0));return lin.join('\n')})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "modelos 138\nmódulos 162\nc1 ok 2189 dif 0 tabela 218\nc2 ok 1556 dif 0\nc3 ok 300 dif 6\nc4 ok 144 dif 0 exceção 18\nc5 ok 864 dif 0\nc6 ok 6 dif 0\nc7 ok 288 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 204 tamponamento composto (face + tiras de engrosso)\nF1: demoScene · módulo 1: mCost 4316510 mm² × medidas 4311590 mm² ; demoCores · módulo 1: mCost 4316510 mm² × medidas 4311590 mm² ; Canto em L (aéreo) · esquerdo · módulo 1: mCost 3097260 mm² × medidas 3092760 mm² ; Canto em L (aéreo) · direito · módulo 1: mCost 3097260 mm² × medidas 3092760 mm² ; Canto L guarda-roupa · esquerdo · módulo 1: mCost 14618960 mm² × medidas 14604560 mm² ; Canto L guarda-roupa · direito · módulo 1: mCost 14618960 mm² × medidas 14604560 mm²\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
+    }
+
 }

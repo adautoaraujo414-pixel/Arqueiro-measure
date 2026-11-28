@@ -156,3 +156,41 @@ O usuário decide; o app executa corretamente. Nenhum botão vazio, nenhuma alte
 - **Avisos:** dizem o nome certo ("Micro-ondas travado"). A geladeira continua com os textos dela (`apLkNm`).
 - **Outros eletros, sem trava (aguardando o Chefe):** forno, lava-louças, coifa, depurador, TV e torneira. O cooktop e a cuba são itens da pedra, com outra estrutura.
 - **Teste:** `testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava`. Falha no 68b49b78 (sem botão) e passa depois. A geladeira (`testGeladeiraTravada…`) passa igual.
+
+## 28/11 · Rodapé contínuo da frente × base estrutural (Adauto, via Chefe · Code 2)
+
+O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE ACABAMENTO".
+
+**O que ficou separado:**
+- **Base estrutural:** é uma por módulo, mesmo com módulos encostados (item 21 e a correção da cópia unida). Não mudou.
+- **Rodapé da frente** (`Rodapé (pedestal)`, o acabamento que aparece): é o único que se une sozinho, nos módulos NOVOS.
+- **Peças que continuam por módulo:** rodapé traseiro, rodapés laterais, divisória do pedestal e travessas do pedestal.
+
+**Quando o rodapé da frente se une:**
+- Os módulos são novos, têm `m.rodCont` e estão encostados (≤ 1 mm, sem tamponamento no meio).
+- Mesma altura (`rodMm`).
+- Mesma espessura, cor e material da peça. Isso é conferido pela própria linha da lista de corte (`colId`/`colN`/`fin`).
+- Mesmo recuo da frente (`rodRF`) e mesma frente (`d + fBack`).
+- Os dois no chão, sem canto, sem lateral até o piso (modelo 1 de base) e sem pés de metal.
+- O lado da junta não embute.
+- Os módulos ficam na mesma parede: fundo, esquerda e direita contam cada uma por si.
+
+**Peças:** até 2700 mm (`RFMAX`), cortadas NA JUNTA entre módulos e nunca no meio de um módulo.
+- 3×600 dá 3 bases e 1 rodapé de 1800.
+- 3×900 dá 3 bases e 1 de 2700.
+- 4×900 dá 4 bases, 1 de 2700 e 1 de 900.
+
+**Uma fonte só:**
+- `rfRuns()` faz a conta dos trechos.
+- `rodSkip` tira a peça da frente de cada módulo do trecho.
+- A peça contínua entra em: `cutGroups` (lista e corte), `budget` (na mesma categoria, cor, e com a fita da peça) e `build` (o 1º módulo do trecho desenha a peça inteira, também nas laterais).
+- Não há segunda lógica.
+- Conferido: a área e a fita do orçamento são iguais às do rodapé por módulo, sem duplicar.
+
+**Escolha da pessoa:**
+- **Ajustes › "Rodapé contínuo entre módulos encostados (até 2700 mm)":** ligado por padrão. Vale para o módulo NOVO, que nasce com `rodCont` em `unMarcaNovos`. A cópia leva o `rodCont`, mas nunca a marca de união das bases.
+- **No módulo** (seção Rodapé): "Separar este módulo" grava `m.rodSep`. "Separar da esquerda/direita" grava `m.rodSepE`/`m.rodSepD` nos dois lados da junta. "Juntar de novo" desfaz. Tudo com ↶.
+- **Precedência:** o "Unir" manual ganha.
+  - Quem está unido pelo rodapé inteiro (`moldRuns('rod')`, frente e trás) fica de fora do contínuo.
+  - Grupo com `uneK.rod` desmarcado não se une no rodapé.
+- **Projeto antigo** (módulo sem `rodCont`): abre bit a bit igual. Aparece o aviso "Fazer rodapé contínuo", com a prévia das peças, mais o botão e ↶ (GA).

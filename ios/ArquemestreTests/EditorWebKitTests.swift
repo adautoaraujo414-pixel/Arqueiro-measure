@@ -16364,7 +16364,9 @@ final class EditorWebKitTests: XCTestCase {
         /* o desfazer de sempre grava o projeto já passado pelo loadState (wing undefined → 0): a base do "bit a bit" é esse mesmo formato */
         UNDOING=true;try{loadState(snapState())}finally{UNDOING=false}a=S.mods[0];t=S.mods[1];S.m=a;S.tab=0;draw();panel();await W(900);histTick();await W(900);
         var blk=document.querySelector('[data-pfino]'),pv=blk&&blk.previousElementSibling;R.lugar=blk?(pv&&pv.querySelector('input[data-r="b"]')?'depois de Do chão':'outro lugar'):'sem bloco';
-        R.botoes=blk?[].map.call(blk.querySelectorAll('button'),function(b){return b.textContent}).join(' '):'';
+        /* recolhido por padrão (uma linha: não empurra "Copiar este módulo" pra fora da tela); a pessoa abre pelo título e ele continua aberto */
+        R.recolhido=blk?(blk.open?'aberto':'recolhido · '+blk.querySelector('summary').textContent):'sem bloco';if(blk)blk.querySelector('summary').click();await W(50);panel();await W(30);blk=document.querySelector('[data-pfino]');R.abertoDepoisDoPainel=!!(blk&&blk.open);
+        R.botoes=blk?[].map.call(blk.querySelectorAll('[data-pf],[data-pfp],[data-pfa]'),function(b){return b.textContent}).join(' '):'';
         var st0=JSON.stringify(snapState()),t0=JSON.stringify(t),pa0=JSON.stringify(partsOf(a)),pt0=JSON.stringify(partsOf(t));
         bt('d');R.direita1=pos(a);bt('c');R.sobe1=pos(a);pp(10);bt('e');R.esquerda10=pos(a);bt('b');R.desce10=pos(a);pp(1);
         key('ArrowRight');R.setaDireita=pos(a);key('ArrowUp',true);R.shiftCima=pos(a);
@@ -16388,6 +16390,8 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         XCTAssertEqual(o["lugar"] as? String, "depois de Do chão")
+        XCTAssertEqual(o["recolhido"] as? String, "recolhido · ✥ Mover com precisão e alinhar")
+        XCTAssertEqual(o["abertoDepoisDoPainel"] as? Bool, true)
         XCTAssertEqual(o["botoes"] as? String, "◀ ▶ ▲ ▼ 1 mm 10 mm ⇤ Parede esquerda Parede direita ⇥ ⤓ Piso ⤒ Teto")
         XCTAssertEqual(o["direita1"] as? String, "301,1800")
         XCTAssertEqual(o["sobe1"] as? String, "301,1801")
@@ -16402,7 +16406,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["desfazBit"] as? Bool, true)
         XCTAssertEqual(o["refazBit"] as? Bool, true)
         XCTAssertEqual(o["travado"] as? String, "não andou · 🔒 Módulo travado · 4 toques em cima destrava")
-        XCTAssertEqual(o["colisao"] as? String, "⚠ Fica por cima de: aéreo 1000 (sobrepõe 2 mm).")
+        XCTAssertEqual(o["colisao"] as? String, "⚠ Fica por cima de: Superior 1000 × 750 (sobrepõe 2 mm).")
         XCTAssertEqual(o["colisaoNaoAplicou"] as? Bool, true)
         XCTAssertEqual(o["cancelar"] as? Bool, true)
         XCTAssertEqual(o["tampIgual"] as? Bool, true)
@@ -16465,11 +16469,69 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["tetoDesnivel"] as? String, "topo 2635 · teto em cima 2635")
         XCTAssertEqual(o["travado"] as? String, "300,1800 · sem prévia · 🔒 Módulo travado · 4 toques em cima destrava")
         XCTAssertEqual(o["balcao"] as? String, "510–1440 · aéreo 270–1330")
-        XCTAssertEqual(o["colisaoPrevia"] as? String, "⚠ Fica por cima de: módulo 900 (sobrepõe 820 mm).")
+        XCTAssertEqual(o["colisaoPrevia"] as? String, "⚠ Fica por cima de: Base 900 × 820 (sobrepõe 820 mm).")
         XCTAssertEqual(o["botaoColisao"] as? String, "Aplicar mesmo assim")
         XCTAssertEqual(o["outraPreviaTroca"] as? String, "Prévia · alinhar com a parede esquerda")
         XCTAssertEqual(o["aplicouMesmoAssim"] as? String, "300,0 · lvok true · vizinho igual true")
         XCTAssertEqual(o["reabre"] as? String, "300,0 · lvok true")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+    /* P05 · ALINHAR COM OUTRO MÓDULO (Evolução profissional 2D/3D, pedido do Adauto 28/11; aprovado pelo Chefe 28/11: "frente/fundo é a
+       profundidade; nunca mexe na profundidade (medida), só na posição"; Claude 6). A pessoa escolhe a referência (ela fica parada) e o jeito:
+       topo, base, centro (altura), laterais, centro (largura), frente e fundo (faces do sólido 3D, ajusta só o afastamento da parede zo).
+       Prévia com o contorno do escolhido e da referência; só o escolhido anda; ↶ bit a bit. Falha antes (sem [data-pfr]). */
+    func testP05_AlinharComOutroModuloTopoBaseCentroLateraisFrenteFundoSoOEscolhido() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var cl=function(sel){var b=document.querySelector('[data-pfino] '+sel);if(b)b.click();return !!b},pv=function(){return (document.querySelector('[data-pfpv]')||{textContent:'sem prévia'}).textContent},tx=function(sel){return [].map.call(document.querySelectorAll('[data-pfino] '+sel),function(b){return b.textContent}).join(' | ')};
+        var fz=function(m){var mi=S.mods.indexOf(m),r=null;__build();__boxes().forEach(function(q){if(!q.nm||String(q.nm).indexOf(mi+':')!==0)return;if(!r)r=[q.z0,q.z1];else{r[0]=Math.min(r[0],q.z0);r[1]=Math.max(r[1],q.z1)}});return r};
+        loadState(initLimpo());S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='livre';S.room='';S.W=4000;S.H=2700;
+        newTpl(T('Aéreo 2 portas'));newTpl(T('Armário alto 2 portas'));newTpl(T('Balcão 2 portas'));var a=S.mods[0],t=S.mods[1],c=S.mods[2];a.x=300;a.b=1800;t.x=1500;c.x=2700;S.m=a;S.tab=0;draw();panel();
+        UNDOING=true;try{loadState(snapState())}finally{UNDOING=false}a=S.mods[0];t=S.mods[1];c=S.mods[2];S.m=a;S.tab=0;draw();panel();await W(900);histTick();await W(900);
+        var st0=JSON.stringify(snapState()),t0=JSON.stringify(t),c0=JSON.stringify(c),med=function(m){return [m.w,m.h,m.d,m.tl,m.tr].join()},ma=med(a),pa=JSON.stringify(partsOf(a));
+        R.referencias=tx('[data-pfr]');R.semReferenciaSemBotoes=tx('[data-pfa^="v"]')==='';
+        cl('[data-pfr]');await W(50);R.botoes=tx('[data-pfa^="v"]');
+        cl('[data-pfa="vt"]');await W(50);R.previaTopo=pv();R.contornos=!!document.querySelector('#svg [data-pfghost]')+' '+!!document.querySelector('#svg [data-pfref]');R.previaNaoMudou=JSON.stringify(snapState())===st0;
+        cl('[data-pfok]');await W(50);R.topo=(a.b+a.h)+' = '+topVis(t);
+        cl('[data-pfa="vb"]');cl('[data-pfok]');await W(50);R.base=a.b+' = '+t.b;
+        cl('[data-pfa="vcv"]');cl('[data-pfok]');await W(50);R.centroAltura=(a.b+topVis(a))/2+' = '+(t.b+topVis(t))/2;
+        cl('[data-pfa="vle"]');R.previaLateral=pv();cl('[data-pfok]');await W(50);R.lateralEsq=extOf(a)[0]+' = '+extOf(t)[0];
+        cl('[data-pfa="vld"]');cl('[data-pfok]');await W(50);R.lateralDir=extOf(a)[1]+' = '+extOf(t)[1];
+        cl('[data-pfa="vch"]');cl('[data-pfok]');await W(50);R.centroLargura=(extOf(a)[0]+extOf(a)[1])/2+' = '+(extOf(t)[0]+extOf(t)[1])/2;
+        cl('[data-pfa="vfr"]');R.previaFrente=pv();cl('[data-pfok]');await W(50);R.frente=fz(a)[1]+' = '+fz(t)[1]+' · zo '+a.zo;
+        cl('[data-pfa="vfu"]');cl('[data-pfok]');await W(50);R.fundo=fz(a)[0]+' = '+fz(t)[0]+' · zo '+a.zo;
+        cl('[data-pfa="vfu"]');R.fundoParede=TL.slice(-1)[0];
+        R.soEle=JSON.stringify(t)===t0&&JSON.stringify(c)===c0&&med(a)===ma&&JSON.stringify(partsOf(a))===pa;
+        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        /* trocar a referência: o balcão · tocar de novo tira */
+        S.m=S.mods[0];a=S.mods[0];panel();var rb=document.querySelectorAll('[data-pfino] [data-pfr]');rb[1].click();await W(50);cl('[data-pfa="vb"]');R.previaBalcao=pv();cl('[data-pfno]');await W(50);
+        rb=document.querySelectorAll('[data-pfino] [data-pfr]');rb[1].click();await W(50);R.tirouReferencia=tx('[data-pfa^="v"]')==='';
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["referencias"] as? String, "Base 900 × 2400 · à direita | Base 900 × 820 · à direita")
+        XCTAssertEqual(o["semReferenciaSemBotoes"] as? Bool, true)
+        XCTAssertEqual(o["botoes"] as? String, "⤒ Topo | ⤓ Base | ↕ Centro | ⇤ Lateral esq. | Lateral dir. ⇥ | ↔ Centro | ▣ Frente | ▢ Fundo")
+        XCTAssertEqual(o["previaTopo"] as? String, "Prévia · alinhar com o topo de Base 900 × 2400Só este módulo: desce 150 mm. A medida dele e os outros móveis não mudam.✓ ConfirmarCancelar")
+        XCTAssertEqual(o["contornos"] as? String, "true true")
+        XCTAssertEqual(o["previaNaoMudou"] as? Bool, true)
+        XCTAssertEqual(o["topo"] as? String, "2400 = 2400")
+        XCTAssertEqual(o["base"] as? String, "0 = 0")
+        XCTAssertEqual(o["centroAltura"] as? String, "1200 = 1200")
+        XCTAssertEqual(o["previaLateral"] as? String, "Prévia · alinhar com a lateral esquerda de Base 900 × 2400Só este módulo: anda 1200 mm pra direita. A medida dele e os outros móveis não mudam.⚠ Fica por cima de: Base 900 × 2400 (sobrepõe 960 mm).Aplicar mesmo assimCancelar")
+        XCTAssertEqual(o["lateralEsq"] as? String, "1470 = 1470")
+        XCTAssertEqual(o["lateralDir"] as? String, "2430 = 2430")
+        XCTAssertEqual(o["centroLargura"] as? String, "1950 = 1950")
+        XCTAssertEqual(o["previaFrente"] as? String, "Prévia · alinhar com a frente de Base 900 × 2400Só este módulo: afasta da parede 200 mm (fica a 200 mm da parede). A medida dele e os outros móveis não mudam.✓ ConfirmarCancelar")
+        XCTAssertEqual(o["frente"] as? String, "581 = 581 · zo 200")
+        XCTAssertEqual(o["fundo"] as? String, "0 = 0 · zo 0")
+        XCTAssertEqual(o["fundoParede"] as? String, "✓ Já está alinhado com o fundo de Base 900 × 2400")
+        XCTAssertEqual(o["soEle"] as? Bool, true)
+        XCTAssertEqual(o["desfazBit"] as? Bool, true)
+        XCTAssertEqual(o["refazBit"] as? Bool, true)
+        XCTAssertEqual(o["previaBalcao"] as? String, "Prévia · alinhar com a base de Base 900 × 820Só este módulo: desce 825 mm. A medida dele e os outros móveis não mudam.✓ ConfirmarCancelar")
+        XCTAssertEqual(o["tirouReferencia"] as? Bool, true)
         XCTAssertEqual(o["erros"] as? String, "")
     }
     /* FOTO-BANCO-LENTO (21/11, achado no teste de atualização por cima do iOS: CI 44910617585): o banco das fotos (IndexedDB) só é esperado

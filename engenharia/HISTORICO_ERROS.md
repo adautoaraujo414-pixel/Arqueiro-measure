@@ -4033,4 +4033,3 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Reproduzido com a MESMA sonda e semente:** 016f6d01 → destaque 77,6% (1488/1918). No integrado 169691cd → **100% (1918/1918)**. O 016f6d01 ainda não tinha o DESTAQUE-FIM (68af586e, orange numa passada só no fim do build), que é a correção desses casos. Evidência: engenharia/evidencias/etapa3/s54_vistas_extremas_169691cd.txt.
 - **Erro achado na varredura do catálogo (4323 escolhas pela caixa tocada):** a ferragem com o pk da peça-mãe acendia junto — porta da basculante acendia a "Ferragem da basculante" (pistão/articulador) e as dobradiças; frente da gaveta interna acendia a corrediça. **Correção:** o destaque pula caixas `ferr`. Mesma regra no build cheio e no caminho rápido.
 - **Teste:** `testDESTAQUEFERR_PecaEscolhidaAcendeSoElaSemFerragem` — antes: "Porta→ferragem" 17 casos; depois: nada; nenhuma escolha sem laranja.
->>>>>>> claude/etapa2-claude3

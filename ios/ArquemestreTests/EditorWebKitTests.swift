@@ -17668,6 +17668,32 @@ return JSON.stringify({out:R.join(' || ').replace(/ \| Depois de aplicar, ↶ de
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// TOQUE-RAPIDO (Chefe/Adauto 28/11: "respostas imediatas aos toques, inclusive em projetos grandes"): escolher outra peça no 3D não refaz a cena — devolve a
+    /// cor das que estavam acesas e acende as novas com a mesma regra do destaque. Resultado IDÊNTICO ao build cheio (caixas, cores, tudo) em cenas do catálogo
+    /// (paredes laterais, giro), e só quando nada mudou: depois de uma mudança (snap) o toque refaz tudo. A 6× de CPU, 39 módulos: 280 → 2 ms por toque de seleção.
+    func testTOQUERAPIDO_SelecaoNoTresDeSemRefazerACenaIgualAoBuildCheio() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length;
+var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n)lista.push(t)})});
+var R={cenas:0,cmp:0,dif:0,rapido:0,ex:[]};open3D();await W(300);
+var J=function(){return JSON.stringify(__boxes())};
+for(var g=0;g<Math.ceil(lista.length/12);g+=3){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=14000;S.H=2700;S.mods=[];draw();
+ for(var j=0;j<12;j++){var t=lista[g*12+j];if(!t)break;var n0=S.mods.length;try{newTpl(JSON.parse(JSON.stringify(t)))}catch(_){}if(S.mods.length>n0){var m=S.mods[S.mods.length-1];if(j%4===1)m.wing='e';if(j%4===2)m.wing='d';if(j%5===3)m.rot=90}}
+ draw();window.SEL3=null;__build();R.cenas++;
+ var ks=[];__boxes().forEach(function(b){var mi=parseInt(String(b.nm||''),10);if(b.pk&&!b.ferr&&mi>=0)ks.push({mi:mi,pk:b.ppk||b.pk})});var pick=[];for(var i=0;i<ks.length&&pick.length<10;i+=Math.max(1,Math.floor(ks.length/10)))pick.push(ks[i]);pick.push(null);
+ var prev=null;for(var p=0;p<pick.length;p++){var K=pick[p];
+  /* caminho rápido: parte de um build cheio com a seleção anterior */window.SEL3=prev;__build();window.SEL3=K?{mi:K.mi,pk:K.pk}:null;var ok=__hiFast();if(ok)R.rapido++;var B=J();
+  window.SEL3=K?{mi:K.mi,pk:K.pk}:null;__build();var A=J();R.cmp++;if(A!==B){R.dif++;if(R.ex.length<3)R.ex.push(g+':'+JSON.stringify(K))}prev=K?{mi:K.mi,pk:K.pk}:null}}
+/* depois de uma mudança (snap), o próximo toque refaz a cena inteira */var m0=S.mods[0];window.SEL3=null;__build();snap();m0.x+=10;window.SEL3=ks[0]?{mi:ks[0].mi,pk:ks[0].pk}:null;var sujo=!__hiFast();__build();
+/* sel3 de verdade (o toque na peça): passa pelo rápido */var NF=0,h0=window.__hiFast;window.__hiFast=function(){var r=h0.apply(this,arguments);if(r)NF++;return r};var bx=__boxes().filter(function(b){return b.pk&&/^0:(Lateral|Base)/.test(String(b.nm))})[0];var tq='sem peça';if(bx){var p=__p3((bx.x0+bx.x1)/2,(bx.y0+bx.y1)/2,bx.z1+1);if(p){__sel3(p[0],p[1]);tq=(window.SEL3?'peça escolhida':'nada')+' · rápido '+NF}}window.__hiFast=h0;
+return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · diferentes '+R.dif+' · pelo rápido '+(R.rapido===R.cmp?'todas':R.rapido)+' · depois de mudar: '+(sujo?'refaz tudo':'RÁPIDO (errado)')+' · toque: '+tq,errs:__errs.length-e0});
+
+"""#)
+        XCTAssertEqual(o["out"] as? String, "cenas 4 · comparações 44 · diferentes 0 · pelo rápido todas · depois de mudar: refaz tudo · toque: peça escolhida · rápido 1")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// LED-TOQUE (Etapa 3 · 3.3/3.5, Chefe 28/11): o "💡 Toque na peça" usa a MESMA escolha do toque (window.pecaNoToque, do Claude 4): a superfície da frente
     /// no ponto, sem atravessar. O ponto tocado decide o trecho do LED (vão tocado da estante), o destino acende em laranja, e quando o dedo cai entre 2+ peças
     /// (ambig) aparece uma escolha simples — nada é criado até escolher. Precisa do pecaNoToque (claude/etapa2-claude4 @b3029da7) — vale na integração.

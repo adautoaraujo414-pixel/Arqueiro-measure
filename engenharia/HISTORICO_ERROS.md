@@ -3957,3 +3957,8 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - porta, vão e painel: não têm cabeçalho com medida;
   - listas de corte: são montadas ao abrir.
 - **Teste:** `testCABECMEDIDA_EditandoMostraAMedidaAtualEmQualquerMudanca`. Cobre largura, altura, profundidade (digitando e depois), ↶, ↷, arrastar a alça no 2D, ＋10 no quadro 3D e reabrir projeto antigo (sem gravar). Falha no 68b49b78 e passa depois.
+## PORTA-RAPIDA (1) (toque em porta com o 3D aberto; Chefe/Adauto 28/11, timebox 1h30) — Claude 3
+- **Medido (CPU 6×, 39 módulos):** cada toque em porta montava a cena 4 vezes (≈1,1–1,6 s de build): a animação da porta (`anim3`, build por quadro) e, depois, o B21 (re3 agendado depois do `draw`) montava mais uma vez, porque a animação chama `build()` direto e o B21 só sabia do `re3`.
+- **Correção (1):** os builds são contados (`__B3N`); o re3 agendado pelo B21 não roda se a cena já foi refeita depois do último desenho. Mudança pelo 2D com o 3D aberto continua aparecendo na hora (B21).
+- **Resultado:** 4 → 3 builds por toque em porta; build por toque ≈1,1–1,6 s → ≈0,85–1,4 s a 6×. Teste `testPORTARAPIDA_ToqueNaPortaNaoMontaACenaDeNovoDepoisDaAnimacao` (antes: re3 extra 1; depois: 0; quadro final igual ao build cheio; 2D → 3D na hora).
+- **Pendente (2):** refazer só o módulo da porta durante a animação. O build tem passadas globais (cupTrim entre vizinhos, pintura, LED, paredes/chão); não ficou provado bit a bit dentro do timebox — não entrou.

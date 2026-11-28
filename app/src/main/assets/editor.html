@@ -7669,7 +7669,7 @@ window.lvlFerragem=function(mi,L){try{build()}catch(_){}return lvlFerragem(mi,L)
    (HI_), e trocar só a peça escolhida não refaz a cena: devolve a cor das que estavam acesas e acende as novas com a MESMA regra. Só quando nada mudou desde o
    último build (B3SUJO: draw, snap, abrir/desfazer, troca de parede ou o minuto do relógio do forno ligam); senão, build cheio como antes. */
 var HI_=[],B3SUJO=1,B3MIN_=-1,B3SIG_='';function b3Sig(){try{return (S.mods||[]).map(function(m){return [m.x,m.b,m.w,m.h,m.d,m.wing||0,m.rot||0].join(',')}).join(';')+'|'+(S.rp||[]).length+'|'+(S.stones||[]).length+'|'+(S.fr||[]).length+'|'+(S.ops||[]).length+'|'+(S.xw||[]).length+'|'+(typeof HIST!=='undefined'&&HIST?HIST.length:0)+'|'+(window.ST3ONLY?1:0)}catch(_){return Math.random()+''}}function hiPinta(){HI_=[];var S3=window.SEL3;if(!(S3&&S3.pk!=null))return;var K=String(S3.pk),OR=hex('#ff9f1a');boxes.forEach(function(b){if(!b||b.ledl||parseInt(String(b.nm||''),10)!==S3.mi)return;/* nol = desenhada sem contorno (moldura da frente com recorte): é chapa e acende */if(b.pk===K||(b.ppk&&b.ppk===K)){HI_.push([b,b.c,b.a]);b.c=OR.slice();b.a=1}})}
-var build_hi=build;build=function(){var r=build_hi.apply(this,arguments);try{hiPinta()}catch(_){HI_=[]}B3SUJO=0;B3MIN_=Math.floor(Date.now()/60000);B3SIG_=b3Sig();return r};
+var build_hi=build;build=function(){var r=build_hi.apply(this,arguments);try{hiPinta()}catch(_){HI_=[]}window.__B3N=(window.__B3N||0)+1;B3SUJO=0;B3MIN_=Math.floor(Date.now()/60000);B3SIG_=b3Sig();return r};
 window.__b3Sujo=function(){B3SUJO=1};
 window.__hiFast=function(){if(window.__HILENTO||B3SUJO||M.hidden||!boxes.length)return false;/* pintura, LED, foco, prévia: o build cheio de sempre */if(PTPV||window.PT3||window.RLED||window.FOC3||window.ST3ONLY||window.LVLPICK||IDRAW)return false;if(window.__relUsado&&Math.floor(Date.now()/60000)!==B3MIN_)return false;if(b3Sig()!==B3SIG_)return false;try{HI_.forEach(function(q){q[0].c=q[1];q[0].a=q[2]});hiPinta();return true}catch(_){return false}};
 /* PAREDE-3D (auditoria 3.9, 28/11): o 3D sempre desenha o projeto de verdade, com todas as paredes. Antes, trocando a parede do 2D com o 3D aberto, o build lia o
@@ -15760,8 +15760,10 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches)
    se o próprio comando já montou depois da mudança, não monta de novo. Com o 3D fechado, nada muda. */
 (function(){if(typeof draw!=='function'||typeof window.re3!=='function')return;var DV=0,BV=-1,dentro=0,ag=0;
  var r0=window.re3;window.re3=function(){dentro++;BV=DV;try{return r0.apply(this,arguments)}finally{dentro--}};
- var vai=function(){ag=0;if(BV===DV)return;try{var v=document.getElementById('v3');if(!v||v.hidden)return;window.re3()}catch(_){}};
- var d0=draw;draw=window.draw=function(){var r=d0.apply(this,arguments);if(!dentro){DV++;if(!ag){ag=1;setTimeout(vai,16)}}return r};})();
+ /* PORTA-RAPIDA (1) (Chefe/Adauto 28/11, "respostas imediatas aos toques"): se a cena já foi refeita DEPOIS do último desenho (ex.: a animação da porta
+    chama o build direto, sem re3), não refaz de novo — antes cada toque em porta montava a cena mais uma vez à toa */
+ var BN=0,vai=function(){ag=0;if(BV===DV)return;if((window.__B3N||0)>BN)return;try{var v=document.getElementById('v3');if(!v||v.hidden)return;window.re3()}catch(_){}};
+ var d0=draw;draw=window.draw=function(){var r=d0.apply(this,arguments);if(!dentro){DV++;BN=window.__B3N||0;if(!ag){ag=1;setTimeout(vai,16)}}return r};})();
 </script>
 <script>
 /* ===== VIS-MAT (Adauto 24/11: "revisão visual completa da biblioteca 3D… máximo de realismo… sem aumentar o peso"). Só material e luz no 3D de sempre:

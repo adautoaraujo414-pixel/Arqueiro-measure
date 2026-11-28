@@ -107,6 +107,7 @@ jobs:
           Copy-Item $msi.FullName rel/Arquemestre-Windows.msi
           Compress-Archive -Path windows/build/compose/binaries/main/app/Arquemestre -DestinationPath rel/Arquemestre-Windows-portatil.zip
           # novidades desta versão (o app mostra no aviso de atualização): commits desde o win-N anterior
+          $env:PYTHONIOENCODING = "utf-8"; $env:PYTHONUTF8 = "1"  # a lista tem "•" e acentos: sem isso o Python do Windows (cp1252) falha e o aviso sai genérico (win-193, 28/11)
           python .github/scripts/novidades.py win- "win-$n" | Out-File -Encoding utf8NoBOM rel/novidades.txt
           if (-not (Test-Path rel/novidades.txt) -or (Get-Item rel/novidades.txt).Length -lt 5) { "Novidades desta versão:`nMelhorias e correções." | Out-File -Encoding utf8NoBOM rel/novidades.txt }
           Get-Content rel/novidades.txt

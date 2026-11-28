@@ -6665,7 +6665,7 @@ final class EditorWebKitTests: XCTestCase {
         var selD=function(path,i){RG.sel=null;RG.dsel={mi:0,path:path,i:i};RG.tab='div';draw();panel()},selV=function(path){RG.dsel=null;RG.sel={mi:0,path:path};draw();panel()};
         var qs=function(){return [].map.call(document.querySelectorAll('#svg text[data-q^="rgv|"]'),function(e){return e.dataset.q.split('|')[1].split(';')[3]+'='+e.textContent}).join(' ')};
         var inp=function(){return document.getElementById('qein')};
-        var tap=async function(w){var e=[].filter.call(document.querySelectorAll('#svg rect[data-q^="rgv|"]'),function(q){return q.dataset.q.split(';')[3]===w})[0];if(!e)return 'sem medida '+w;var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,isPrimary:true,pointerType:'touch'};var t=document.elementFromPoint(x,y);if(!t||!t.closest('[data-q]')){return 'medida '+w+' tapada por '+(t?(t.id||t.tagName)+' '+(t.className&&t.className.baseVal!==undefined?'':t.className):'nada')+' em '+Math.round(x)+','+Math.round(y)+' tela '+innerWidth+'×'+innerHeight}t.dispatchEvent(new PointerEvent('pointerdown',o));t.dispatchEvent(new PointerEvent('pointerup',o));await W(60);return document.getElementById('qelab').textContent+' = '+inp().value};
+        var tap=async function(w){var e=[].filter.call(document.querySelectorAll('#svg rect[data-q^="rgv|"]'),function(q){return q.dataset.q.split(';')[3]===w})[0];if(!e)return 'sem medida '+w;/* ALTURA-667 (Chefe 28/11: "confira se no iPhone SE o controle fica fora de alcance… só ajuste o teste se o app estiver certo, com prova"): a 375×667 a medida fica abaixo da dobra (y 722 numa tela de 667), a página rola (1638 px) e, rolada, o toque pega a própria medida (prova no HISTORICO_ERROS, ALTURA-667). O teste rola até ela como a pessoa faria */try{e.scrollIntoView({block:'center'})}catch(_){}var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,isPrimary:true,pointerType:'touch'};var t=document.elementFromPoint(x,y);if(!t||!t.closest('[data-q]')){return 'medida '+w+' tapada por '+(t?(t.id||t.tagName)+' '+(t.className&&t.className.baseVal!==undefined?'':t.className):'nada')+' em '+Math.round(x)+','+Math.round(y)+' tela '+innerWidth+'×'+innerHeight}t.dispatchEvent(new PointerEvent('pointerdown',o));t.dispatchEvent(new PointerEvent('pointerup',o));await W(60);return document.getElementById('qelab').textContent+' = '+inp().value};
         var key=function(c){var b=document.querySelector('#calcbar button[data-c="'+c+'"]');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:9,isPrimary:true}))};
         var typ=async function(v){if(document.getElementById('calcbar').hidden)return 'teclado fechado';String(v).split('').forEach(key);await W(40);key('ok');await W(80);return document.getElementById('calcbar').hidden&&document.getElementById('qebox').hidden};
         R.antes=szs();
@@ -8785,9 +8785,14 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
-    func testNadaDeEnfeite3DEValoresParteBTodoControleFazAlgumaCoisa() async throws {
+    // NADA-DIVIDIDO (Chefe 28/11): com a exploração completa (ORC=Infinity) o teste inteiro passava de 120 s a 430 ("não terminou"). Dividido em partes
+    // abaixo de 90 s a 430, sem aumentar limite: cada parte testa uma faixa dos controles de partida da tela (window.PARTE: [raiz_de, raiz_ate, sub_de, sub_ate];
+    // sub = controles do 1º nível que aparecem a partir daquela raiz, os de baixo vão junto do pai) e juntas cobrem a lista do teste inteiro (prova no HISTORICO_ERROS).
+    // testouBastante: mínimo de cada parte (a soma é maior que os 30 do teste inteiro).
+    func testNadaDeEnfeite3DEValoresParteB1_3DSemPintar() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.PARTE={"3D": {"setas": 1, "r": [[0, 7], [8, 1000000000.0]]}};window.__TST=[];
         window.MINI3OFF=1;PR.setupDone=1;var TN=0;var toast0=window.toast;window.toast=function(){TN++};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         var EXT=0;try{window.print=function(){EXT++};window.open=function(){EXT++;return null};var ic0=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){EXT++;return}return ic0.apply(this,arguments)};if(window.ArqueApp)Object.keys(window.ArqueApp).forEach(function(k){var f=window.ArqueApp[k];if(typeof f==='function')window.ArqueApp[k]=function(){EXT++;try{return f.apply(window.ArqueApp,arguments)}catch(_){}}});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText=function(){EXT++;return Promise.resolve()}}}catch(_){}
@@ -8821,12 +8826,12 @@ final class EditorWebKitTests: XCTestCase {
             var ks=[];NAV.forEach(function(q){q.ks.forEach(function(x){if(ks.indexOf(x)<0)ks.push(x)})});var cand=pares(lista().filter(function(o){var c=chaves(o);return c.length&&c.every(function(x){return ks.indexOf(x)>=0})}));
             for(var q2=0;q2<cand.length&&q2<8;q2++){var e3=acha(lista(),cand[q2][0],cand[q2][1]);if(!e3)continue;try{await age(e3)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}
             return null};
-          await volta(aba);var fila=pares(lista()).map(function(q){return {k:q[0],idx:q[1],vias:[]}}),visto={},pend={},nb=fila.length,tv0=0;fila.forEach(function(q){visto[q.k+'#'+q.idx]=1});
+          await volta(aba);var fila=pares(lista()).map(function(q){return {k:q[0],idx:q[1],vias:[]}}),visto={},pend={},nb=fila.length,tv0=0;fila.forEach(function(q){visto[q.k+'#'+q.idx]=1});var P_=window.PARTE&&PARTE[nome];fila.forEach(function(q,i){q.r=i});if(P_){fila=fila.filter(function(q){return P_.r.some(function(g){return q.r>=g[0]&&q.r<g[1]})});nb=fila.length}var CNT_={};var pp_=function(n,it){n.r=it.r;if(!it.vias.length){CNT_[it.r]=CNT_[it.r]||0;n.o=CNT_[it.r]++}else n.o=it.o;if(!P_)return n;var ok=P_.r.some(function(g){return n.r>=g[0]&&n.r<g[1]&&n.o>=(g[2]||0)&&n.o<(g[3]===undefined?1e9:g[3])});return ok?n:null};
           for(var i=0;i<fila.length;i++){var it=fila[i],k=it.k,idx=it.idx;if(i>=nb){if(!tv0)tv0=Date.now();if(Date.now()-tv0>ORC)break}
             var el=await pega(it);if(!el){/* estava numa vista de dentro (sub-aba) que mudou: fica esperando ser achado de novo pelo caminho certo */if(!it.vias.length)pend[k+'#'+idx]=1;else (window.__na=window.__na||[]).push(nome+' › '+k.slice(0,60));continue}
-            var c0=cena(),obs='';try{obs=await age(el)}catch(e){exc.push(k+': '+String(e).slice(0,80));continue}await W(90);var c1=cena();n++;
+            var c0=cena(),obs='';try{obs=await age(el)}catch(e){exc.push(k+': '+String(e).slice(0,80));continue}await W(90);var c1=cena();n++;(window.__TST=window.__TST||[]).push(nome+' › '+(it.vias||[]).map(function(v){return v.k+'#'+v.idx}).concat([k+'#'+idx]).join(' » '));
             if(c0===c1){await W(400);c1=cena()}
-            if(c0!==c1&&it.vias.length<2){/* só trocou o que aparece (projeto igual, nenhuma janela nova)? os controles novos entram na fila */var A0=c0.split('|'),A1=c1.split('|');if(A0[0]===A1[0]&&A0[3]===A1[3]&&A0[6]===A1[6]&&A0[12]===A1[12]){var nv=pares(lista()).filter(function(q){return !visto[q[0]+'#'+q[1]]||pend[q[0]+'#'+q[1]]}).slice(0,SUBCAP);if(nv.length){NAV.push({k:k,idx:idx,ks:chaves(el)});nv.forEach(function(q){visto[q[0]+'#'+q[1]]=1;delete pend[q[0]+'#'+q[1]];fila.push({k:q[0],idx:q[1],vias:it.vias.concat([{k:k,idx:idx}])})})}}}
+            if(c0!==c1&&it.vias.length<2){/* só trocou o que aparece (projeto igual, nenhuma janela nova)? os controles novos entram na fila */var A0=c0.split('|'),A1=c1.split('|');if(A0[0]===A1[0]&&A0[3]===A1[3]&&A0[6]===A1[6]&&A0[12]===A1[12]){var nv=pares(lista()).filter(function(q){return !visto[q[0]+'#'+q[1]]||pend[q[0]+'#'+q[1]]}).slice(0,SUBCAP);if(nv.length){NAV.push({k:k,idx:idx,ks:chaves(el)});nv.forEach(function(q){visto[q[0]+'#'+q[1]]=1;delete pend[q[0]+'#'+q[1]];(function(n_){if(n_)fila.push(n_)})(pp_({k:q[0],idx:q[1],vias:it.vias.concat([{k:k,idx:idx}])},it))})}}}
             if(c0===c1&&el.dataset){var ks0=chaves(el),irm=null;if(ks0.length){var L3=lista();for(var q=0;q<L3.length&&!irm;q++){var o=L3[q];if(o!==el&&o.tagName===el.tagName&&o.dataset&&ks0.every(function(kk){return o.dataset[kk]!==undefined})&&ks0.some(function(kk){return o.dataset[kk]!==el.dataset[kk]}))irm=o}}
               if(irm){try{await age(irm)}catch(_){}await W(120);var L4=lista(),el2=null;for(var j2=0;j2<L4.length;j2++){if(L4[j2].dataset&&L4[j2].tagName===el.tagName&&ks0.every(function(kk){return L4[j2].dataset[kk]===el.dataset[kk]})){el2=L4[j2];break}}if(el2){var c4=cena();try{await age(el2)}catch(_){}await W(120);if(cena()!==c4)c1='mudou'}else c1='mudou(sumiu)'}
               else if(/\b(sel|on|ativo)\b/.test(el.className||''))c1='já é a escolhida (única)'}
@@ -8849,17 +8854,278 @@ final class EditorWebKitTests: XCTestCase {
         var olha=async function(nome,aba,roots){RAIZ=roots;await volta(aba);var L=setas(roots()),n=L.length;tot+=n;for(var i=0;i<n;i++){await volta(aba);var e=setas(roots())[i];if(!e)continue;var alvo=clicavel(e),c0=cena();try{(alvo||e).click()}catch(_){}await W(120);var c1=cena();if(c0===c1){await W(400);c1=cena()}if(c0===c1){var ctx=((e.parentNode||e).textContent||'').replace(/\s+/g,' ').trim().slice(0,46);enf.push(nome+' › «'+e.textContent.trim()+'» em "'+ctx+'"'+(alvo?' (dentro de '+alvo.tagName.toLowerCase()+')':' (sem nada clicável em volta)'))}}};
         
         var totc=0,M=[],EX=[],porTela=[];
-        var tela=async function(nome,abre,raiz,fora,cap){window.ABRE=abre;RAIZ=raiz;FORA=fora||null;CAP=cap||1e9;var r=await varre(nome,0);totc+=r.n;M=M.concat(r.mortos);EX=EX.concat(r.exc);porTela.push(nome+' '+r.n);CAP=1e9;await olha(nome,0,raiz)};
+        var tela=async function(nome,abre,raiz,fora,cap){if(window.PARTE&&!PARTE[nome])return;window.ABRE=abre;RAIZ=raiz;FORA=fora||null;CAP=cap||1e9;var r=await varre(nome,0);totc+=r.n;M=M.concat(r.mortos);EX=EX.concat(r.exc);porTela.push(nome+' '+r.n);CAP=1e9;if(!window.PARTE||PARTE[nome].setas)await olha(nome,0,raiz)};
         var el=function(id){return function(){return [document.getElementById(id)]}};
-        var MINC=30;
+        var MINC=40;
         /* tela principal (barra de cima, botões do 2D, abas), 3D, Clientes e Valores: todo controle faz alguma coisa e nenhuma seta é só desenho */
         await tela('3D',async function(){draw();open3D();await W(380)},el('v3'),'canvas');
         await tela('Valores',async function(){document.getElementById('vlb').click();await W(350)},el('vlm'));
         
         window.ABRE=null;FORA=null;RAIZ=function(){return [document.getElementById('bd')]};await volta(0);
-        R.telas=porTela.length;R.porTela=porTela.join(' · ');R.testouBastante=totc>=MINC;R.semFuncao=M.length+(M.length?': '+M.slice(0,8).join(' || '):'');R.setasSoDeEnfeite=enf.length+(enf.length?': '+enf.slice(0,8).join(' || '):'');R.quebrou=EX.length+(EX.length?': '+EX.slice(0,3).join(' || '):'');R.errs=__errs.length-e0;window.__n23=porTela.join(' | ')+' · setas '+tot;return JSON.stringify(R);
+        R.telas=porTela.length;R.porTela=porTela.join(' · ');R.testouBastante=totc>=MINC;R.semFuncao=M.length+(M.length?': '+M.slice(0,8).join(' || '):'');R.setasSoDeEnfeite=enf.length+(enf.length?': '+enf.slice(0,8).join(' || '):'');R.quebrou=EX.length+(EX.length?': '+EX.slice(0,3).join(' || '):'');R.errs=__errs.length-e0;window.__n23=porTela.join(' | ')+' · setas '+tot;R.testados=(window.__TST||[]).join('\n');window.PARTE=null;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["telas"] as? Int, 2)
+        XCTAssertEqual(o["telas"] as? Int, 1)
+        XCTAssertEqual(o["testouBastante"] as? Bool, true)
+        XCTAssertEqual(o["semFuncao"] as? String, "0")
+        XCTAssertEqual(o["setasSoDeEnfeite"] as? String, "0")
+        XCTAssertEqual(o["quebrou"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // NADA-DIVIDIDO (Chefe 28/11): com a exploração completa (ORC=Infinity) o teste inteiro passava de 120 s a 430 ("não terminou"). Dividido em partes
+    // abaixo de 90 s a 430, sem aumentar limite: cada parte testa uma faixa dos controles de partida da tela (window.PARTE: [raiz_de, raiz_ate, sub_de, sub_ate];
+    // sub = controles do 1º nível que aparecem a partir daquela raiz, os de baixo vão junto do pai) e juntas cobrem a lista do teste inteiro (prova no HISTORICO_ERROS).
+    // testouBastante: mínimo de cada parte (a soma é maior que os 30 do teste inteiro).
+    func testNadaDeEnfeite3DEValoresParteB2_3DPintarComeco() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.PARTE={"3D": {"setas": 0, "r": [[7, 8, 0, 4]]}};window.__TST=[];
+        window.MINI3OFF=1;PR.setupDone=1;var TN=0;var toast0=window.toast;window.toast=function(){TN++};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var EXT=0;try{window.print=function(){EXT++};window.open=function(){EXT++;return null};var ic0=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){EXT++;return}return ic0.apply(this,arguments)};if(window.ArqueApp)Object.keys(window.ArqueApp).forEach(function(k){var f=window.ArqueApp[k];if(typeof f==='function')window.ArqueApp[k]=function(){EXT++;try{return f.apply(window.ArqueApp,arguments)}catch(_){}}});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText=function(){EXT++;return Promise.resolve()}}}catch(_){}
+        try{var sf0=window.svFechar;window.svFechar=function(){EXT++;try{return sf0&&sf0.apply(this,arguments)}catch(_){}}}catch(_){}try{window.confirm=function(){EXT++;return false};window.alert=function(){EXT++};window.prompt=function(){EXT++;return null};if(navigator.share)navigator.share=function(){EXT++;return Promise.resolve()}}catch(_){}var hs=function(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return h+':'+s.length},vis=function(e){return e.getClientRects().length>0};
+        /* cena: balcão com porta e gavetas, aéreo, pedra com cuba, geladeira e painel */
+        S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;draw();
+        newTpl(T('Balcão porta + gavetas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Balcão da pia (cuba)'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Aéreo 2 portas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(80);try{apAdd('geladeira',0)}catch(_){}S.mods[0].tl=S.mods[0].tr=true;S.m=S.mods[0];draw();await W(900);
+        var Z0=JSON.stringify(snapState());
+        var MI=+(window.C30MI||0),volta=async function(t){try{[].forEach.call(document.body.children,function(e){if(!e.dataset||e.tagName==='SCRIPT'||e.tagName==='STYLE')return;if(!e.dataset.c30)e.dataset.c30='1';/* janela criada depois: fecha */if(e.dataset.c30==='1'){if(!e.hidden)e.hidden=true}else if(e.hidden)e.hidden=false})}catch(_){}/* a troca de parede agora fica sempre no cabeçalho (15/11): volta pra parede do fundo antes de restaurar, senão o teste seguinte fica na parede do lado */try{if(window.wvGo)wvGo('f')}catch(_){}UNDOING=true;try{loadState(JSON.parse(Z0))}finally{UNDOING=false}try{if(window.SOLO2)soloOff()}catch(_){}try{var v3=document.getElementById('v3');if(v3&&!v3.hidden)document.getElementById('v3x').click()}catch(_){}try{if(window.secAbreTudo)secAbreTudo()}catch(_){}S.m=S.mods[MI];S.sv=0;S.tab=t;LAST='mod';draw();panel();await W(25);if(window.ABRE)await window.ABRE()};
+        [].forEach.call(document.body.children,function(e){e.dataset.c30=e.hidden?'1':'0'});
+        var foto=function(){var z=snapState();delete z.trena;return hs(JSON.stringify(z))};
+        var X3=function(){try{var v3=document.getElementById('v3');if(!v3||v3.hidden)return '';var s=0,B=__boxes();for(var i=0;i<B.length;i++){s+=B[i].x0+B[i].y0*3+B[i].z1*7+(B[i].a||0)*11}return JSON.stringify(org3api.cam())+'/'+B.length+'/'+Math.round(s)}catch(_){return 'x'}};var cena=function(){var b=[].map.call(document.body.children,function(e){return (e.id||e.tagName)+(vis(e)?'+':'-')}).join(',');var a=document.activeElement;return [foto(),hs(document.getElementById('bd').innerHTML),hs(document.getElementById('svg').innerHTML),hs(b),TN,EXT,S.tab,S.sv,(a&&a!==document.body?(a.tagName+(a.id||'')+(a.dataset?JSON.stringify(a.dataset):'')):''),(document.getElementById('tabs')||{}).innerHTML?hs(document.getElementById('tabs').innerHTML):'',window.scrollY,RAIZ().map(function(r){return r?hs(r.innerHTML):''}).join(','),X3()].join('|')};
+        var rot=function(e){var d=e.dataset?Object.keys(e.dataset).filter(function(k){return k!=='c30'&&k!=='secf'}).map(function(k){return k+'='+String(e.dataset[k]).slice(0,18)}).join(','):'';var tx=(e.tagName==='INPUT'||e.tagName==='SELECT')?((e.closest('.g,.chk,label')||e.parentNode).textContent||'').trim():(e.textContent||'').trim();var an=e;while(an&&an!==document.body&&!an.id)an=an.parentNode;return e.tagName.toLowerCase()+(e.type?':'+e.type:'')+(e.id?'#'+e.id:(an&&an.id?'@'+an.id:''))+'['+d+'] «'+tx.replace(/\s+/g,' ').slice(0,34)+'»'};
+        var RAIZ=function(){return [document.getElementById('bd')]},FORA=null;var lista=function(){var o=[],seen=new Set();RAIZ().forEach(function(bd){if(!bd)return;[].forEach.call(bd.querySelectorAll('button,input,select,textarea'),function(e){if(vis(e)&&!e.disabled&&!e.readOnly&&!(FORA&&e.closest(FORA))){o.push(e);seen.add(e)}});
+          [].forEach.call(bd.querySelectorAll('*'),function(e){if(seen.has(e)||!vis(e)||e.closest('button,select,label input')||(FORA&&e.closest(FORA))||e.closest('svg'))return;var cs=getComputedStyle(e);if(cs.cursor!=='pointer')return;if(e.querySelector('button,input,select,textarea'))return;var p=e.parentNode;if(p&&p!==bd&&getComputedStyle(p).cursor==='pointer'&&!p.querySelector('button,input,select,textarea'))return;o.push(e)})});return o};
+        var age=async function(e){var tg=e.tagName,ty=e.type;if(tg==='SELECT'){var i=e.selectedIndex,n=e.options.length;if(n<2)return 'select com 1 opção';e.selectedIndex=(i+1)%n;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&(ty==='checkbox'||ty==='radio'))e.click();
+          else if(tg==='INPUT'&&ty==='range'){var v=+e.value,mx=+e.max||100,mn=+e.min||0;e.value=String(v+(+e.step||1)<=mx?v+(+e.step||1):Math.max(mn,v-(+e.step||1)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&ty==='color'){e.value=e.value==='#123456'?'#654321':'#123456';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'||tg==='TEXTAREA'){e.focus();try{e.click()}catch(_){}var nv=parseFloat(String(e.value).replace(',','.'));e.value=isFinite(nv)?String(Math.round(nv)+(nv>=60?-20:20)):(e.value+'x');e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));try{e.blur()}catch(_){}}
+          else e.click();return ''};
+        
+        var SUBCAP=20,ORC=Infinity/* ESTAVEL (Chefe 28/11, homologação precisa de bateria determinística): antes ORC=8000 ms — quantos controles das vistas extras eram testados dependia da velocidade da rodada (botão com problema real às vezes entrava, às vezes não). Agora testa TODOS (a fila é finita: cada controle entra uma vez); mais rígido, nunca mais frouxo */;/* controles por vista extra e tempo (ms) que uma tela pode gastar com vistas extras */
+        /* varre uma tela: testa cada controle. Se um toque só troca o que aparece (sub-aba, "ver mais"…), os controles novos entram na fila e são testados também (chegando neles pelo mesmo toque) */
+        var varre=async function(nome,aba){var n=0,mortos=[],exc=[],NAV=[],acha=function(L,k,idx){var c=0;for(var j=0;j<L.length;j++){if(rot(L[j])===k){if(c===idx)return L[j];c++}}return null};
+          var chaves=function(e){return e&&e.dataset?Object.keys(e.dataset).filter(function(q){return q!=='c30'&&q!=='secf'}):[]};
+          var pares=function(L){var c={},o=[];L.forEach(function(e){var k=rot(e);c[k]=c[k]||0;o.push([k,c[k]++])});return o};
+          var pega=async function(it){await volta(aba);var el=acha(lista(),it.k,it.idx);if(el)return el;/* refaz o caminho; botão de abrir/fechar pode já estar aberto: confere a cada passo e, se fechou, toca de novo */for(var s=0;s<(it.vias||[]).length;s++){var e=acha(lista(),it.vias[s].k,it.vias[s].idx);if(e){try{await age(e)}catch(_){}await W(120)}el=acha(lista(),it.k,it.idx);if(el)return el}for(var s2=(it.vias||[]).length-1;s2>=0;s2--){var e9=acha(lista(),it.vias[s2].k,it.vias[s2].idx);if(e9){try{await age(e9)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}}if((it.vias||[]).length)return null;
+            /* a tela ficou em outra vista (sub-aba que não volta sozinha): tenta os botões de troca conhecidos e os irmãos deles */
+            var ks=[];NAV.forEach(function(q){q.ks.forEach(function(x){if(ks.indexOf(x)<0)ks.push(x)})});var cand=pares(lista().filter(function(o){var c=chaves(o);return c.length&&c.every(function(x){return ks.indexOf(x)>=0})}));
+            for(var q2=0;q2<cand.length&&q2<8;q2++){var e3=acha(lista(),cand[q2][0],cand[q2][1]);if(!e3)continue;try{await age(e3)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}
+            return null};
+          await volta(aba);var fila=pares(lista()).map(function(q){return {k:q[0],idx:q[1],vias:[]}}),visto={},pend={},nb=fila.length,tv0=0;fila.forEach(function(q){visto[q.k+'#'+q.idx]=1});var P_=window.PARTE&&PARTE[nome];fila.forEach(function(q,i){q.r=i});if(P_){fila=fila.filter(function(q){return P_.r.some(function(g){return q.r>=g[0]&&q.r<g[1]})});nb=fila.length}var CNT_={};var pp_=function(n,it){n.r=it.r;if(!it.vias.length){CNT_[it.r]=CNT_[it.r]||0;n.o=CNT_[it.r]++}else n.o=it.o;if(!P_)return n;var ok=P_.r.some(function(g){return n.r>=g[0]&&n.r<g[1]&&n.o>=(g[2]||0)&&n.o<(g[3]===undefined?1e9:g[3])});return ok?n:null};
+          for(var i=0;i<fila.length;i++){var it=fila[i],k=it.k,idx=it.idx;if(i>=nb){if(!tv0)tv0=Date.now();if(Date.now()-tv0>ORC)break}
+            var el=await pega(it);if(!el){/* estava numa vista de dentro (sub-aba) que mudou: fica esperando ser achado de novo pelo caminho certo */if(!it.vias.length)pend[k+'#'+idx]=1;else (window.__na=window.__na||[]).push(nome+' › '+k.slice(0,60));continue}
+            var c0=cena(),obs='';try{obs=await age(el)}catch(e){exc.push(k+': '+String(e).slice(0,80));continue}await W(90);var c1=cena();n++;(window.__TST=window.__TST||[]).push(nome+' › '+(it.vias||[]).map(function(v){return v.k+'#'+v.idx}).concat([k+'#'+idx]).join(' » '));
+            if(c0===c1){await W(400);c1=cena()}
+            if(c0!==c1&&it.vias.length<2){/* só trocou o que aparece (projeto igual, nenhuma janela nova)? os controles novos entram na fila */var A0=c0.split('|'),A1=c1.split('|');if(A0[0]===A1[0]&&A0[3]===A1[3]&&A0[6]===A1[6]&&A0[12]===A1[12]){var nv=pares(lista()).filter(function(q){return !visto[q[0]+'#'+q[1]]||pend[q[0]+'#'+q[1]]}).slice(0,SUBCAP);if(nv.length){NAV.push({k:k,idx:idx,ks:chaves(el)});nv.forEach(function(q){visto[q[0]+'#'+q[1]]=1;delete pend[q[0]+'#'+q[1]];(function(n_){if(n_)fila.push(n_)})(pp_({k:q[0],idx:q[1],vias:it.vias.concat([{k:k,idx:idx}])},it))})}}}
+            if(c0===c1&&el.dataset){var ks0=chaves(el),irm=null;if(ks0.length){var L3=lista();for(var q=0;q<L3.length&&!irm;q++){var o=L3[q];if(o!==el&&o.tagName===el.tagName&&o.dataset&&ks0.every(function(kk){return o.dataset[kk]!==undefined})&&ks0.some(function(kk){return o.dataset[kk]!==el.dataset[kk]}))irm=o}}
+              if(irm){try{await age(irm)}catch(_){}await W(120);var L4=lista(),el2=null;for(var j2=0;j2<L4.length;j2++){if(L4[j2].dataset&&L4[j2].tagName===el.tagName&&ks0.every(function(kk){return L4[j2].dataset[kk]===el.dataset[kk]})){el2=L4[j2];break}}if(el2){var c4=cena();try{await age(el2)}catch(_){}await W(120);if(cena()!==c4)c1='mudou'}else c1='mudou(sumiu)'}
+              else if(/\b(sel|on|ativo)\b/.test(el.className||''))c1='já é a escolhida (única)'}
+            if(c0===c1&&el.tagName==='BUTTON'){/* pode depender do estado (ex.: diminuir o zoom sem ter aumentado): aperta antes cada vizinho e tenta de novo */var viz=[].filter.call((el.parentNode||{}).children||[],function(s){return s!==el&&vis(s)&&(s.tagName==='BUTTON'||getComputedStyle(s).cursor==='pointer')}).slice(0,6).map(rot);
+              for(var v=0;v<viz.length&&c0===c1;v++){var e5=await pega(it);if(!e5)break;var sv=null;lista().forEach(function(o){if(!sv&&rot(o)===viz[v])sv=o});if(!sv)continue;try{await age(sv)}catch(_){}await W(150);if(!document.body.contains(e5)||!vis(e5)){e5=acha(lista(),k,idx);if(!e5)continue}var c6=cena();try{await age(e5)}catch(_){}await W(150);if(cena()!==c6)c1='mudou depois de '+viz[v]}}
+            if(c0===c1&&el.tagName==='BUTTON'){/* botão de ajustar/voltar a vista: só faz diferença se a vista estiver mexida → aumenta o zoom antes */var ez=await pega(it);if(ez){var zm=[].filter.call(document.querySelectorAll('button'),function(b){return vis(b)&&/^[＋+]$/.test((b.textContent||'').trim())})[0];if(zm){try{zm.click();zm.click()}catch(_){}await W(150);if(document.body.contains(ez)&&vis(ez)){var cz=cena();try{await age(ez)}catch(_){}await W(200);if(cena()!==cz)c1='mudou depois do zoom'}}}}
+            if(c0===c1&&el.tagName==='BUTTON'&&/Desfazer|Refazer|[↶↷]/.test((el.title||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.textContent||''))){/* desfazer/refazer só faz diferença se tiver o que desfazer/refazer: faz uma mexida antes */var eu=await pega(it);if(eu){var refaz=/Refazer|↷/.test((eu.title||'')+(eu.textContent||''));try{snap();S.mods[0].x=S.mods[0].x+10;draw();await W(950);if(refaz){document.getElementById('und').click();await W(150)}}catch(_){}if(document.body.contains(eu)){var cu=cena();try{await age(eu)}catch(_){}await W(200);if(cena()!==cu)c1='mudou com história pra desfazer/refazer'}}}
+            if(c0===c1){/* pode ser botão que só rola a tela até um lugar */var e7=await pega(it);if(e7){var rsig=function(){var o=[];RAIZ().forEach(function(r){if(!r)return;var all=r.querySelectorAll('*');for(var z=0;z<all.length&&o.length<80;z+=Math.max(1,Math.floor(all.length/80))){var b=all[z].getBoundingClientRect();o.push(Math.round(b.top)+','+Math.round(b.left))}});return o.join(';')},q0=rsig();await W(350);if(rsig()===q0){try{await age(e7)}catch(_){}await W(800);if(rsig()!==q0)c1='rolou'}}}
+            if(c0===c1&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&el.id&&!/^(checkbox|radio|range|color)$/.test(el.type||'')){if(!window.__SRC){var sx='';[].forEach.call(document.scripts,function(sc){sx+=sc.textContent||''});window.__SRC=sx}var idq=el.id.replace(/[^A-Za-z0-9_-]/g,'');if(new RegExp("\\$\\('"+idq+"'\\)|getElementById\\('"+idq+"'\\)|#"+idq+"\\b|\\.id===?'"+idq+"'").test(window.__SRC))c1='campo de formulário lido pelo código'}
+            if(c0===c1)mortos.push(nome+' › '+k+(obs?' ('+obs+')':''))}
+          /* controle de sub-aba de dentro que o teste não conseguiu abrir de novo sozinho: fica anotado como não testado (não é defeito do app) */Object.keys(pend).forEach(function(q){(window.__na=window.__na||[]).push(nome+' › '+q.slice(0,60))});
+          return {n:n,mortos:mortos,exc:exc,extras:fila.length-nb}};
+        
+        var CAP=1e9,_l0=lista;lista=function(){return _l0().slice(0,CAP)};
+        /* setas e sinais que parecem de tocar (⌃ ⌄ › ‹ ▸ ▾ ▼ ▲ ► ◀ ⋯ ⋮ ☰ ✕) e não estão dentro de botão nem de coisa clicável: fazem alguma coisa? */
+        var GL=/^[⌃⌄›‹»«▸▾▼▲►◀⋯⋮☰≡✕✖>]$/;
+        var setas=function(roots){var o=[];roots.forEach(function(r){if(!r)return;var tw=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,null),n;while((n=tw.nextNode())){var tx=(n.nodeValue||'').trim();if(!GL.test(tx))continue;var e=n.parentNode;if(!e||!vis(e)||e.closest('svg,canvas,script,style'))continue;if((e.textContent||'').trim()!==tx)continue;o.push(e)}});return o};
+        var clicavel=function(e){for(var k=0,p=e;p&&p!==document.body&&k<4;k++,p=p.parentNode){if(/^(BUTTON|A|LABEL|SELECT|INPUT|SUMMARY)$/.test(p.tagName)||getComputedStyle(p).cursor==='pointer')return p}return null};
+        var out=[],tot=0,enf=[];
+        var olha=async function(nome,aba,roots){RAIZ=roots;await volta(aba);var L=setas(roots()),n=L.length;tot+=n;for(var i=0;i<n;i++){await volta(aba);var e=setas(roots())[i];if(!e)continue;var alvo=clicavel(e),c0=cena();try{(alvo||e).click()}catch(_){}await W(120);var c1=cena();if(c0===c1){await W(400);c1=cena()}if(c0===c1){var ctx=((e.parentNode||e).textContent||'').replace(/\s+/g,' ').trim().slice(0,46);enf.push(nome+' › «'+e.textContent.trim()+'» em "'+ctx+'"'+(alvo?' (dentro de '+alvo.tagName.toLowerCase()+')':' (sem nada clicável em volta)'))}}};
+        
+        var totc=0,M=[],EX=[],porTela=[];
+        var tela=async function(nome,abre,raiz,fora,cap){if(window.PARTE&&!PARTE[nome])return;window.ABRE=abre;RAIZ=raiz;FORA=fora||null;CAP=cap||1e9;var r=await varre(nome,0);totc+=r.n;M=M.concat(r.mortos);EX=EX.concat(r.exc);porTela.push(nome+' '+r.n);CAP=1e9;if(!window.PARTE||PARTE[nome].setas)await olha(nome,0,raiz)};
+        var el=function(id){return function(){return [document.getElementById(id)]}};
+        var MINC=4;
+        /* tela principal (barra de cima, botões do 2D, abas), 3D, Clientes e Valores: todo controle faz alguma coisa e nenhuma seta é só desenho */
+        await tela('3D',async function(){draw();open3D();await W(380)},el('v3'),'canvas');
+        await tela('Valores',async function(){document.getElementById('vlb').click();await W(350)},el('vlm'));
+        
+        window.ABRE=null;FORA=null;RAIZ=function(){return [document.getElementById('bd')]};await volta(0);
+        R.telas=porTela.length;R.porTela=porTela.join(' · ');R.testouBastante=totc>=MINC;R.semFuncao=M.length+(M.length?': '+M.slice(0,8).join(' || '):'');R.setasSoDeEnfeite=enf.length+(enf.length?': '+enf.slice(0,8).join(' || '):'');R.quebrou=EX.length+(EX.length?': '+EX.slice(0,3).join(' || '):'');R.errs=__errs.length-e0;window.__n23=porTela.join(' | ')+' · setas '+tot;R.testados=(window.__TST||[]).join('\n');window.PARTE=null;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["telas"] as? Int, 1)
+        XCTAssertEqual(o["testouBastante"] as? Bool, true)
+        XCTAssertEqual(o["semFuncao"] as? String, "0")
+        XCTAssertEqual(o["setasSoDeEnfeite"] as? String, "0")
+        XCTAssertEqual(o["quebrou"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // NADA-DIVIDIDO (Chefe 28/11): com a exploração completa (ORC=Infinity) o teste inteiro passava de 120 s a 430 ("não terminou"). Dividido em partes
+    // abaixo de 90 s a 430, sem aumentar limite: cada parte testa uma faixa dos controles de partida da tela (window.PARTE: [raiz_de, raiz_ate, sub_de, sub_ate];
+    // sub = controles do 1º nível que aparecem a partir daquela raiz, os de baixo vão junto do pai) e juntas cobrem a lista do teste inteiro (prova no HISTORICO_ERROS).
+    // testouBastante: mínimo de cada parte (a soma é maior que os 30 do teste inteiro).
+    func testNadaDeEnfeite3DEValoresParteB3_3DPintarResto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.PARTE={"3D": {"setas": 0, "r": [[7, 8, 4]]}};window.__TST=[];
+        window.MINI3OFF=1;PR.setupDone=1;var TN=0;var toast0=window.toast;window.toast=function(){TN++};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var EXT=0;try{window.print=function(){EXT++};window.open=function(){EXT++;return null};var ic0=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){EXT++;return}return ic0.apply(this,arguments)};if(window.ArqueApp)Object.keys(window.ArqueApp).forEach(function(k){var f=window.ArqueApp[k];if(typeof f==='function')window.ArqueApp[k]=function(){EXT++;try{return f.apply(window.ArqueApp,arguments)}catch(_){}}});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText=function(){EXT++;return Promise.resolve()}}}catch(_){}
+        try{var sf0=window.svFechar;window.svFechar=function(){EXT++;try{return sf0&&sf0.apply(this,arguments)}catch(_){}}}catch(_){}try{window.confirm=function(){EXT++;return false};window.alert=function(){EXT++};window.prompt=function(){EXT++;return null};if(navigator.share)navigator.share=function(){EXT++;return Promise.resolve()}}catch(_){}var hs=function(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return h+':'+s.length},vis=function(e){return e.getClientRects().length>0};
+        /* cena: balcão com porta e gavetas, aéreo, pedra com cuba, geladeira e painel */
+        S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;draw();
+        newTpl(T('Balcão porta + gavetas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Balcão da pia (cuba)'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Aéreo 2 portas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(80);try{apAdd('geladeira',0)}catch(_){}S.mods[0].tl=S.mods[0].tr=true;S.m=S.mods[0];draw();await W(900);
+        var Z0=JSON.stringify(snapState());
+        var MI=+(window.C30MI||0),volta=async function(t){try{[].forEach.call(document.body.children,function(e){if(!e.dataset||e.tagName==='SCRIPT'||e.tagName==='STYLE')return;if(!e.dataset.c30)e.dataset.c30='1';/* janela criada depois: fecha */if(e.dataset.c30==='1'){if(!e.hidden)e.hidden=true}else if(e.hidden)e.hidden=false})}catch(_){}/* a troca de parede agora fica sempre no cabeçalho (15/11): volta pra parede do fundo antes de restaurar, senão o teste seguinte fica na parede do lado */try{if(window.wvGo)wvGo('f')}catch(_){}UNDOING=true;try{loadState(JSON.parse(Z0))}finally{UNDOING=false}try{if(window.SOLO2)soloOff()}catch(_){}try{var v3=document.getElementById('v3');if(v3&&!v3.hidden)document.getElementById('v3x').click()}catch(_){}try{if(window.secAbreTudo)secAbreTudo()}catch(_){}S.m=S.mods[MI];S.sv=0;S.tab=t;LAST='mod';draw();panel();await W(25);if(window.ABRE)await window.ABRE()};
+        [].forEach.call(document.body.children,function(e){e.dataset.c30=e.hidden?'1':'0'});
+        var foto=function(){var z=snapState();delete z.trena;return hs(JSON.stringify(z))};
+        var X3=function(){try{var v3=document.getElementById('v3');if(!v3||v3.hidden)return '';var s=0,B=__boxes();for(var i=0;i<B.length;i++){s+=B[i].x0+B[i].y0*3+B[i].z1*7+(B[i].a||0)*11}return JSON.stringify(org3api.cam())+'/'+B.length+'/'+Math.round(s)}catch(_){return 'x'}};var cena=function(){var b=[].map.call(document.body.children,function(e){return (e.id||e.tagName)+(vis(e)?'+':'-')}).join(',');var a=document.activeElement;return [foto(),hs(document.getElementById('bd').innerHTML),hs(document.getElementById('svg').innerHTML),hs(b),TN,EXT,S.tab,S.sv,(a&&a!==document.body?(a.tagName+(a.id||'')+(a.dataset?JSON.stringify(a.dataset):'')):''),(document.getElementById('tabs')||{}).innerHTML?hs(document.getElementById('tabs').innerHTML):'',window.scrollY,RAIZ().map(function(r){return r?hs(r.innerHTML):''}).join(','),X3()].join('|')};
+        var rot=function(e){var d=e.dataset?Object.keys(e.dataset).filter(function(k){return k!=='c30'&&k!=='secf'}).map(function(k){return k+'='+String(e.dataset[k]).slice(0,18)}).join(','):'';var tx=(e.tagName==='INPUT'||e.tagName==='SELECT')?((e.closest('.g,.chk,label')||e.parentNode).textContent||'').trim():(e.textContent||'').trim();var an=e;while(an&&an!==document.body&&!an.id)an=an.parentNode;return e.tagName.toLowerCase()+(e.type?':'+e.type:'')+(e.id?'#'+e.id:(an&&an.id?'@'+an.id:''))+'['+d+'] «'+tx.replace(/\s+/g,' ').slice(0,34)+'»'};
+        var RAIZ=function(){return [document.getElementById('bd')]},FORA=null;var lista=function(){var o=[],seen=new Set();RAIZ().forEach(function(bd){if(!bd)return;[].forEach.call(bd.querySelectorAll('button,input,select,textarea'),function(e){if(vis(e)&&!e.disabled&&!e.readOnly&&!(FORA&&e.closest(FORA))){o.push(e);seen.add(e)}});
+          [].forEach.call(bd.querySelectorAll('*'),function(e){if(seen.has(e)||!vis(e)||e.closest('button,select,label input')||(FORA&&e.closest(FORA))||e.closest('svg'))return;var cs=getComputedStyle(e);if(cs.cursor!=='pointer')return;if(e.querySelector('button,input,select,textarea'))return;var p=e.parentNode;if(p&&p!==bd&&getComputedStyle(p).cursor==='pointer'&&!p.querySelector('button,input,select,textarea'))return;o.push(e)})});return o};
+        var age=async function(e){var tg=e.tagName,ty=e.type;if(tg==='SELECT'){var i=e.selectedIndex,n=e.options.length;if(n<2)return 'select com 1 opção';e.selectedIndex=(i+1)%n;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&(ty==='checkbox'||ty==='radio'))e.click();
+          else if(tg==='INPUT'&&ty==='range'){var v=+e.value,mx=+e.max||100,mn=+e.min||0;e.value=String(v+(+e.step||1)<=mx?v+(+e.step||1):Math.max(mn,v-(+e.step||1)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&ty==='color'){e.value=e.value==='#123456'?'#654321':'#123456';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'||tg==='TEXTAREA'){e.focus();try{e.click()}catch(_){}var nv=parseFloat(String(e.value).replace(',','.'));e.value=isFinite(nv)?String(Math.round(nv)+(nv>=60?-20:20)):(e.value+'x');e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));try{e.blur()}catch(_){}}
+          else e.click();return ''};
+        
+        var SUBCAP=20,ORC=Infinity/* ESTAVEL (Chefe 28/11, homologação precisa de bateria determinística): antes ORC=8000 ms — quantos controles das vistas extras eram testados dependia da velocidade da rodada (botão com problema real às vezes entrava, às vezes não). Agora testa TODOS (a fila é finita: cada controle entra uma vez); mais rígido, nunca mais frouxo */;/* controles por vista extra e tempo (ms) que uma tela pode gastar com vistas extras */
+        /* varre uma tela: testa cada controle. Se um toque só troca o que aparece (sub-aba, "ver mais"…), os controles novos entram na fila e são testados também (chegando neles pelo mesmo toque) */
+        var varre=async function(nome,aba){var n=0,mortos=[],exc=[],NAV=[],acha=function(L,k,idx){var c=0;for(var j=0;j<L.length;j++){if(rot(L[j])===k){if(c===idx)return L[j];c++}}return null};
+          var chaves=function(e){return e&&e.dataset?Object.keys(e.dataset).filter(function(q){return q!=='c30'&&q!=='secf'}):[]};
+          var pares=function(L){var c={},o=[];L.forEach(function(e){var k=rot(e);c[k]=c[k]||0;o.push([k,c[k]++])});return o};
+          var pega=async function(it){await volta(aba);var el=acha(lista(),it.k,it.idx);if(el)return el;/* refaz o caminho; botão de abrir/fechar pode já estar aberto: confere a cada passo e, se fechou, toca de novo */for(var s=0;s<(it.vias||[]).length;s++){var e=acha(lista(),it.vias[s].k,it.vias[s].idx);if(e){try{await age(e)}catch(_){}await W(120)}el=acha(lista(),it.k,it.idx);if(el)return el}for(var s2=(it.vias||[]).length-1;s2>=0;s2--){var e9=acha(lista(),it.vias[s2].k,it.vias[s2].idx);if(e9){try{await age(e9)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}}if((it.vias||[]).length)return null;
+            /* a tela ficou em outra vista (sub-aba que não volta sozinha): tenta os botões de troca conhecidos e os irmãos deles */
+            var ks=[];NAV.forEach(function(q){q.ks.forEach(function(x){if(ks.indexOf(x)<0)ks.push(x)})});var cand=pares(lista().filter(function(o){var c=chaves(o);return c.length&&c.every(function(x){return ks.indexOf(x)>=0})}));
+            for(var q2=0;q2<cand.length&&q2<8;q2++){var e3=acha(lista(),cand[q2][0],cand[q2][1]);if(!e3)continue;try{await age(e3)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}
+            return null};
+          await volta(aba);var fila=pares(lista()).map(function(q){return {k:q[0],idx:q[1],vias:[]}}),visto={},pend={},nb=fila.length,tv0=0;fila.forEach(function(q){visto[q.k+'#'+q.idx]=1});var P_=window.PARTE&&PARTE[nome];fila.forEach(function(q,i){q.r=i});if(P_){fila=fila.filter(function(q){return P_.r.some(function(g){return q.r>=g[0]&&q.r<g[1]})});nb=fila.length}var CNT_={};var pp_=function(n,it){n.r=it.r;if(!it.vias.length){CNT_[it.r]=CNT_[it.r]||0;n.o=CNT_[it.r]++}else n.o=it.o;if(!P_)return n;var ok=P_.r.some(function(g){return n.r>=g[0]&&n.r<g[1]&&n.o>=(g[2]||0)&&n.o<(g[3]===undefined?1e9:g[3])});return ok?n:null};
+          for(var i=0;i<fila.length;i++){var it=fila[i],k=it.k,idx=it.idx;if(i>=nb){if(!tv0)tv0=Date.now();if(Date.now()-tv0>ORC)break}
+            var el=await pega(it);if(!el){/* estava numa vista de dentro (sub-aba) que mudou: fica esperando ser achado de novo pelo caminho certo */if(!it.vias.length)pend[k+'#'+idx]=1;else (window.__na=window.__na||[]).push(nome+' › '+k.slice(0,60));continue}
+            var c0=cena(),obs='';try{obs=await age(el)}catch(e){exc.push(k+': '+String(e).slice(0,80));continue}await W(90);var c1=cena();n++;(window.__TST=window.__TST||[]).push(nome+' › '+(it.vias||[]).map(function(v){return v.k+'#'+v.idx}).concat([k+'#'+idx]).join(' » '));
+            if(c0===c1){await W(400);c1=cena()}
+            if(c0!==c1&&it.vias.length<2){/* só trocou o que aparece (projeto igual, nenhuma janela nova)? os controles novos entram na fila */var A0=c0.split('|'),A1=c1.split('|');if(A0[0]===A1[0]&&A0[3]===A1[3]&&A0[6]===A1[6]&&A0[12]===A1[12]){var nv=pares(lista()).filter(function(q){return !visto[q[0]+'#'+q[1]]||pend[q[0]+'#'+q[1]]}).slice(0,SUBCAP);if(nv.length){NAV.push({k:k,idx:idx,ks:chaves(el)});nv.forEach(function(q){visto[q[0]+'#'+q[1]]=1;delete pend[q[0]+'#'+q[1]];(function(n_){if(n_)fila.push(n_)})(pp_({k:q[0],idx:q[1],vias:it.vias.concat([{k:k,idx:idx}])},it))})}}}
+            if(c0===c1&&el.dataset){var ks0=chaves(el),irm=null;if(ks0.length){var L3=lista();for(var q=0;q<L3.length&&!irm;q++){var o=L3[q];if(o!==el&&o.tagName===el.tagName&&o.dataset&&ks0.every(function(kk){return o.dataset[kk]!==undefined})&&ks0.some(function(kk){return o.dataset[kk]!==el.dataset[kk]}))irm=o}}
+              if(irm){try{await age(irm)}catch(_){}await W(120);var L4=lista(),el2=null;for(var j2=0;j2<L4.length;j2++){if(L4[j2].dataset&&L4[j2].tagName===el.tagName&&ks0.every(function(kk){return L4[j2].dataset[kk]===el.dataset[kk]})){el2=L4[j2];break}}if(el2){var c4=cena();try{await age(el2)}catch(_){}await W(120);if(cena()!==c4)c1='mudou'}else c1='mudou(sumiu)'}
+              else if(/\b(sel|on|ativo)\b/.test(el.className||''))c1='já é a escolhida (única)'}
+            if(c0===c1&&el.tagName==='BUTTON'){/* pode depender do estado (ex.: diminuir o zoom sem ter aumentado): aperta antes cada vizinho e tenta de novo */var viz=[].filter.call((el.parentNode||{}).children||[],function(s){return s!==el&&vis(s)&&(s.tagName==='BUTTON'||getComputedStyle(s).cursor==='pointer')}).slice(0,6).map(rot);
+              for(var v=0;v<viz.length&&c0===c1;v++){var e5=await pega(it);if(!e5)break;var sv=null;lista().forEach(function(o){if(!sv&&rot(o)===viz[v])sv=o});if(!sv)continue;try{await age(sv)}catch(_){}await W(150);if(!document.body.contains(e5)||!vis(e5)){e5=acha(lista(),k,idx);if(!e5)continue}var c6=cena();try{await age(e5)}catch(_){}await W(150);if(cena()!==c6)c1='mudou depois de '+viz[v]}}
+            if(c0===c1&&el.tagName==='BUTTON'){/* botão de ajustar/voltar a vista: só faz diferença se a vista estiver mexida → aumenta o zoom antes */var ez=await pega(it);if(ez){var zm=[].filter.call(document.querySelectorAll('button'),function(b){return vis(b)&&/^[＋+]$/.test((b.textContent||'').trim())})[0];if(zm){try{zm.click();zm.click()}catch(_){}await W(150);if(document.body.contains(ez)&&vis(ez)){var cz=cena();try{await age(ez)}catch(_){}await W(200);if(cena()!==cz)c1='mudou depois do zoom'}}}}
+            if(c0===c1&&el.tagName==='BUTTON'&&/Desfazer|Refazer|[↶↷]/.test((el.title||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.textContent||''))){/* desfazer/refazer só faz diferença se tiver o que desfazer/refazer: faz uma mexida antes */var eu=await pega(it);if(eu){var refaz=/Refazer|↷/.test((eu.title||'')+(eu.textContent||''));try{snap();S.mods[0].x=S.mods[0].x+10;draw();await W(950);if(refaz){document.getElementById('und').click();await W(150)}}catch(_){}if(document.body.contains(eu)){var cu=cena();try{await age(eu)}catch(_){}await W(200);if(cena()!==cu)c1='mudou com história pra desfazer/refazer'}}}
+            if(c0===c1){/* pode ser botão que só rola a tela até um lugar */var e7=await pega(it);if(e7){var rsig=function(){var o=[];RAIZ().forEach(function(r){if(!r)return;var all=r.querySelectorAll('*');for(var z=0;z<all.length&&o.length<80;z+=Math.max(1,Math.floor(all.length/80))){var b=all[z].getBoundingClientRect();o.push(Math.round(b.top)+','+Math.round(b.left))}});return o.join(';')},q0=rsig();await W(350);if(rsig()===q0){try{await age(e7)}catch(_){}await W(800);if(rsig()!==q0)c1='rolou'}}}
+            if(c0===c1&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&el.id&&!/^(checkbox|radio|range|color)$/.test(el.type||'')){if(!window.__SRC){var sx='';[].forEach.call(document.scripts,function(sc){sx+=sc.textContent||''});window.__SRC=sx}var idq=el.id.replace(/[^A-Za-z0-9_-]/g,'');if(new RegExp("\\$\\('"+idq+"'\\)|getElementById\\('"+idq+"'\\)|#"+idq+"\\b|\\.id===?'"+idq+"'").test(window.__SRC))c1='campo de formulário lido pelo código'}
+            if(c0===c1)mortos.push(nome+' › '+k+(obs?' ('+obs+')':''))}
+          /* controle de sub-aba de dentro que o teste não conseguiu abrir de novo sozinho: fica anotado como não testado (não é defeito do app) */Object.keys(pend).forEach(function(q){(window.__na=window.__na||[]).push(nome+' › '+q.slice(0,60))});
+          return {n:n,mortos:mortos,exc:exc,extras:fila.length-nb}};
+        
+        var CAP=1e9,_l0=lista;lista=function(){return _l0().slice(0,CAP)};
+        /* setas e sinais que parecem de tocar (⌃ ⌄ › ‹ ▸ ▾ ▼ ▲ ► ◀ ⋯ ⋮ ☰ ✕) e não estão dentro de botão nem de coisa clicável: fazem alguma coisa? */
+        var GL=/^[⌃⌄›‹»«▸▾▼▲►◀⋯⋮☰≡✕✖>]$/;
+        var setas=function(roots){var o=[];roots.forEach(function(r){if(!r)return;var tw=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,null),n;while((n=tw.nextNode())){var tx=(n.nodeValue||'').trim();if(!GL.test(tx))continue;var e=n.parentNode;if(!e||!vis(e)||e.closest('svg,canvas,script,style'))continue;if((e.textContent||'').trim()!==tx)continue;o.push(e)}});return o};
+        var clicavel=function(e){for(var k=0,p=e;p&&p!==document.body&&k<4;k++,p=p.parentNode){if(/^(BUTTON|A|LABEL|SELECT|INPUT|SUMMARY)$/.test(p.tagName)||getComputedStyle(p).cursor==='pointer')return p}return null};
+        var out=[],tot=0,enf=[];
+        var olha=async function(nome,aba,roots){RAIZ=roots;await volta(aba);var L=setas(roots()),n=L.length;tot+=n;for(var i=0;i<n;i++){await volta(aba);var e=setas(roots())[i];if(!e)continue;var alvo=clicavel(e),c0=cena();try{(alvo||e).click()}catch(_){}await W(120);var c1=cena();if(c0===c1){await W(400);c1=cena()}if(c0===c1){var ctx=((e.parentNode||e).textContent||'').replace(/\s+/g,' ').trim().slice(0,46);enf.push(nome+' › «'+e.textContent.trim()+'» em "'+ctx+'"'+(alvo?' (dentro de '+alvo.tagName.toLowerCase()+')':' (sem nada clicável em volta)'))}}};
+        
+        var totc=0,M=[],EX=[],porTela=[];
+        var tela=async function(nome,abre,raiz,fora,cap){if(window.PARTE&&!PARTE[nome])return;window.ABRE=abre;RAIZ=raiz;FORA=fora||null;CAP=cap||1e9;var r=await varre(nome,0);totc+=r.n;M=M.concat(r.mortos);EX=EX.concat(r.exc);porTela.push(nome+' '+r.n);CAP=1e9;if(!window.PARTE||PARTE[nome].setas)await olha(nome,0,raiz)};
+        var el=function(id){return function(){return [document.getElementById(id)]}};
+        var MINC=4;
+        /* tela principal (barra de cima, botões do 2D, abas), 3D, Clientes e Valores: todo controle faz alguma coisa e nenhuma seta é só desenho */
+        await tela('3D',async function(){draw();open3D();await W(380)},el('v3'),'canvas');
+        await tela('Valores',async function(){document.getElementById('vlb').click();await W(350)},el('vlm'));
+        
+        window.ABRE=null;FORA=null;RAIZ=function(){return [document.getElementById('bd')]};await volta(0);
+        R.telas=porTela.length;R.porTela=porTela.join(' · ');R.testouBastante=totc>=MINC;R.semFuncao=M.length+(M.length?': '+M.slice(0,8).join(' || '):'');R.setasSoDeEnfeite=enf.length+(enf.length?': '+enf.slice(0,8).join(' || '):'');R.quebrou=EX.length+(EX.length?': '+EX.slice(0,3).join(' || '):'');R.errs=__errs.length-e0;window.__n23=porTela.join(' | ')+' · setas '+tot;R.testados=(window.__TST||[]).join('\n');window.PARTE=null;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["telas"] as? Int, 1)
+        XCTAssertEqual(o["testouBastante"] as? Bool, true)
+        XCTAssertEqual(o["semFuncao"] as? String, "0")
+        XCTAssertEqual(o["setasSoDeEnfeite"] as? String, "0")
+        XCTAssertEqual(o["quebrou"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // NADA-DIVIDIDO (Chefe 28/11): com a exploração completa (ORC=Infinity) o teste inteiro passava de 120 s a 430 ("não terminou"). Dividido em partes
+    // abaixo de 90 s a 430, sem aumentar limite: cada parte testa uma faixa dos controles de partida da tela (window.PARTE: [raiz_de, raiz_ate, sub_de, sub_ate];
+    // sub = controles do 1º nível que aparecem a partir daquela raiz, os de baixo vão junto do pai) e juntas cobrem a lista do teste inteiro (prova no HISTORICO_ERROS).
+    // testouBastante: mínimo de cada parte (a soma é maior que os 30 do teste inteiro).
+    func testNadaDeEnfeite3DEValoresParteB4_Valores() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.PARTE={"Valores": {"setas": 1, "r": [[0, 1000000000.0]]}};window.__TST=[];
+        window.MINI3OFF=1;PR.setupDone=1;var TN=0;var toast0=window.toast;window.toast=function(){TN++};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var EXT=0;try{window.print=function(){EXT++};window.open=function(){EXT++;return null};var ic0=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){EXT++;return}return ic0.apply(this,arguments)};if(window.ArqueApp)Object.keys(window.ArqueApp).forEach(function(k){var f=window.ArqueApp[k];if(typeof f==='function')window.ArqueApp[k]=function(){EXT++;try{return f.apply(window.ArqueApp,arguments)}catch(_){}}});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText=function(){EXT++;return Promise.resolve()}}}catch(_){}
+        try{var sf0=window.svFechar;window.svFechar=function(){EXT++;try{return sf0&&sf0.apply(this,arguments)}catch(_){}}}catch(_){}try{window.confirm=function(){EXT++;return false};window.alert=function(){EXT++};window.prompt=function(){EXT++;return null};if(navigator.share)navigator.share=function(){EXT++;return Promise.resolve()}}catch(_){}var hs=function(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return h+':'+s.length},vis=function(e){return e.getClientRects().length>0};
+        /* cena: balcão com porta e gavetas, aéreo, pedra com cuba, geladeira e painel */
+        S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;draw();
+        newTpl(T('Balcão porta + gavetas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Balcão da pia (cuba)'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Aéreo 2 portas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(80);try{apAdd('geladeira',0)}catch(_){}S.mods[0].tl=S.mods[0].tr=true;S.m=S.mods[0];draw();await W(900);
+        var Z0=JSON.stringify(snapState());
+        var MI=+(window.C30MI||0),volta=async function(t){try{[].forEach.call(document.body.children,function(e){if(!e.dataset||e.tagName==='SCRIPT'||e.tagName==='STYLE')return;if(!e.dataset.c30)e.dataset.c30='1';/* janela criada depois: fecha */if(e.dataset.c30==='1'){if(!e.hidden)e.hidden=true}else if(e.hidden)e.hidden=false})}catch(_){}/* a troca de parede agora fica sempre no cabeçalho (15/11): volta pra parede do fundo antes de restaurar, senão o teste seguinte fica na parede do lado */try{if(window.wvGo)wvGo('f')}catch(_){}UNDOING=true;try{loadState(JSON.parse(Z0))}finally{UNDOING=false}try{if(window.SOLO2)soloOff()}catch(_){}try{var v3=document.getElementById('v3');if(v3&&!v3.hidden)document.getElementById('v3x').click()}catch(_){}try{if(window.secAbreTudo)secAbreTudo()}catch(_){}S.m=S.mods[MI];S.sv=0;S.tab=t;LAST='mod';draw();panel();await W(25);if(window.ABRE)await window.ABRE()};
+        [].forEach.call(document.body.children,function(e){e.dataset.c30=e.hidden?'1':'0'});
+        var foto=function(){var z=snapState();delete z.trena;return hs(JSON.stringify(z))};
+        var X3=function(){try{var v3=document.getElementById('v3');if(!v3||v3.hidden)return '';var s=0,B=__boxes();for(var i=0;i<B.length;i++){s+=B[i].x0+B[i].y0*3+B[i].z1*7+(B[i].a||0)*11}return JSON.stringify(org3api.cam())+'/'+B.length+'/'+Math.round(s)}catch(_){return 'x'}};var cena=function(){var b=[].map.call(document.body.children,function(e){return (e.id||e.tagName)+(vis(e)?'+':'-')}).join(',');var a=document.activeElement;return [foto(),hs(document.getElementById('bd').innerHTML),hs(document.getElementById('svg').innerHTML),hs(b),TN,EXT,S.tab,S.sv,(a&&a!==document.body?(a.tagName+(a.id||'')+(a.dataset?JSON.stringify(a.dataset):'')):''),(document.getElementById('tabs')||{}).innerHTML?hs(document.getElementById('tabs').innerHTML):'',window.scrollY,RAIZ().map(function(r){return r?hs(r.innerHTML):''}).join(','),X3()].join('|')};
+        var rot=function(e){var d=e.dataset?Object.keys(e.dataset).filter(function(k){return k!=='c30'&&k!=='secf'}).map(function(k){return k+'='+String(e.dataset[k]).slice(0,18)}).join(','):'';var tx=(e.tagName==='INPUT'||e.tagName==='SELECT')?((e.closest('.g,.chk,label')||e.parentNode).textContent||'').trim():(e.textContent||'').trim();var an=e;while(an&&an!==document.body&&!an.id)an=an.parentNode;return e.tagName.toLowerCase()+(e.type?':'+e.type:'')+(e.id?'#'+e.id:(an&&an.id?'@'+an.id:''))+'['+d+'] «'+tx.replace(/\s+/g,' ').slice(0,34)+'»'};
+        var RAIZ=function(){return [document.getElementById('bd')]},FORA=null;var lista=function(){var o=[],seen=new Set();RAIZ().forEach(function(bd){if(!bd)return;[].forEach.call(bd.querySelectorAll('button,input,select,textarea'),function(e){if(vis(e)&&!e.disabled&&!e.readOnly&&!(FORA&&e.closest(FORA))){o.push(e);seen.add(e)}});
+          [].forEach.call(bd.querySelectorAll('*'),function(e){if(seen.has(e)||!vis(e)||e.closest('button,select,label input')||(FORA&&e.closest(FORA))||e.closest('svg'))return;var cs=getComputedStyle(e);if(cs.cursor!=='pointer')return;if(e.querySelector('button,input,select,textarea'))return;var p=e.parentNode;if(p&&p!==bd&&getComputedStyle(p).cursor==='pointer'&&!p.querySelector('button,input,select,textarea'))return;o.push(e)})});return o};
+        var age=async function(e){var tg=e.tagName,ty=e.type;if(tg==='SELECT'){var i=e.selectedIndex,n=e.options.length;if(n<2)return 'select com 1 opção';e.selectedIndex=(i+1)%n;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&(ty==='checkbox'||ty==='radio'))e.click();
+          else if(tg==='INPUT'&&ty==='range'){var v=+e.value,mx=+e.max||100,mn=+e.min||0;e.value=String(v+(+e.step||1)<=mx?v+(+e.step||1):Math.max(mn,v-(+e.step||1)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&ty==='color'){e.value=e.value==='#123456'?'#654321':'#123456';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'||tg==='TEXTAREA'){e.focus();try{e.click()}catch(_){}var nv=parseFloat(String(e.value).replace(',','.'));e.value=isFinite(nv)?String(Math.round(nv)+(nv>=60?-20:20)):(e.value+'x');e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));try{e.blur()}catch(_){}}
+          else e.click();return ''};
+        
+        var SUBCAP=20,ORC=Infinity/* ESTAVEL (Chefe 28/11, homologação precisa de bateria determinística): antes ORC=8000 ms — quantos controles das vistas extras eram testados dependia da velocidade da rodada (botão com problema real às vezes entrava, às vezes não). Agora testa TODOS (a fila é finita: cada controle entra uma vez); mais rígido, nunca mais frouxo */;/* controles por vista extra e tempo (ms) que uma tela pode gastar com vistas extras */
+        /* varre uma tela: testa cada controle. Se um toque só troca o que aparece (sub-aba, "ver mais"…), os controles novos entram na fila e são testados também (chegando neles pelo mesmo toque) */
+        var varre=async function(nome,aba){var n=0,mortos=[],exc=[],NAV=[],acha=function(L,k,idx){var c=0;for(var j=0;j<L.length;j++){if(rot(L[j])===k){if(c===idx)return L[j];c++}}return null};
+          var chaves=function(e){return e&&e.dataset?Object.keys(e.dataset).filter(function(q){return q!=='c30'&&q!=='secf'}):[]};
+          var pares=function(L){var c={},o=[];L.forEach(function(e){var k=rot(e);c[k]=c[k]||0;o.push([k,c[k]++])});return o};
+          var pega=async function(it){await volta(aba);var el=acha(lista(),it.k,it.idx);if(el)return el;/* refaz o caminho; botão de abrir/fechar pode já estar aberto: confere a cada passo e, se fechou, toca de novo */for(var s=0;s<(it.vias||[]).length;s++){var e=acha(lista(),it.vias[s].k,it.vias[s].idx);if(e){try{await age(e)}catch(_){}await W(120)}el=acha(lista(),it.k,it.idx);if(el)return el}for(var s2=(it.vias||[]).length-1;s2>=0;s2--){var e9=acha(lista(),it.vias[s2].k,it.vias[s2].idx);if(e9){try{await age(e9)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}}if((it.vias||[]).length)return null;
+            /* a tela ficou em outra vista (sub-aba que não volta sozinha): tenta os botões de troca conhecidos e os irmãos deles */
+            var ks=[];NAV.forEach(function(q){q.ks.forEach(function(x){if(ks.indexOf(x)<0)ks.push(x)})});var cand=pares(lista().filter(function(o){var c=chaves(o);return c.length&&c.every(function(x){return ks.indexOf(x)>=0})}));
+            for(var q2=0;q2<cand.length&&q2<8;q2++){var e3=acha(lista(),cand[q2][0],cand[q2][1]);if(!e3)continue;try{await age(e3)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}
+            return null};
+          await volta(aba);var fila=pares(lista()).map(function(q){return {k:q[0],idx:q[1],vias:[]}}),visto={},pend={},nb=fila.length,tv0=0;fila.forEach(function(q){visto[q.k+'#'+q.idx]=1});var P_=window.PARTE&&PARTE[nome];fila.forEach(function(q,i){q.r=i});if(P_){fila=fila.filter(function(q){return P_.r.some(function(g){return q.r>=g[0]&&q.r<g[1]})});nb=fila.length}var CNT_={};var pp_=function(n,it){n.r=it.r;if(!it.vias.length){CNT_[it.r]=CNT_[it.r]||0;n.o=CNT_[it.r]++}else n.o=it.o;if(!P_)return n;var ok=P_.r.some(function(g){return n.r>=g[0]&&n.r<g[1]&&n.o>=(g[2]||0)&&n.o<(g[3]===undefined?1e9:g[3])});return ok?n:null};
+          for(var i=0;i<fila.length;i++){var it=fila[i],k=it.k,idx=it.idx;if(i>=nb){if(!tv0)tv0=Date.now();if(Date.now()-tv0>ORC)break}
+            var el=await pega(it);if(!el){/* estava numa vista de dentro (sub-aba) que mudou: fica esperando ser achado de novo pelo caminho certo */if(!it.vias.length)pend[k+'#'+idx]=1;else (window.__na=window.__na||[]).push(nome+' › '+k.slice(0,60));continue}
+            var c0=cena(),obs='';try{obs=await age(el)}catch(e){exc.push(k+': '+String(e).slice(0,80));continue}await W(90);var c1=cena();n++;(window.__TST=window.__TST||[]).push(nome+' › '+(it.vias||[]).map(function(v){return v.k+'#'+v.idx}).concat([k+'#'+idx]).join(' » '));
+            if(c0===c1){await W(400);c1=cena()}
+            if(c0!==c1&&it.vias.length<2){/* só trocou o que aparece (projeto igual, nenhuma janela nova)? os controles novos entram na fila */var A0=c0.split('|'),A1=c1.split('|');if(A0[0]===A1[0]&&A0[3]===A1[3]&&A0[6]===A1[6]&&A0[12]===A1[12]){var nv=pares(lista()).filter(function(q){return !visto[q[0]+'#'+q[1]]||pend[q[0]+'#'+q[1]]}).slice(0,SUBCAP);if(nv.length){NAV.push({k:k,idx:idx,ks:chaves(el)});nv.forEach(function(q){visto[q[0]+'#'+q[1]]=1;delete pend[q[0]+'#'+q[1]];(function(n_){if(n_)fila.push(n_)})(pp_({k:q[0],idx:q[1],vias:it.vias.concat([{k:k,idx:idx}])},it))})}}}
+            if(c0===c1&&el.dataset){var ks0=chaves(el),irm=null;if(ks0.length){var L3=lista();for(var q=0;q<L3.length&&!irm;q++){var o=L3[q];if(o!==el&&o.tagName===el.tagName&&o.dataset&&ks0.every(function(kk){return o.dataset[kk]!==undefined})&&ks0.some(function(kk){return o.dataset[kk]!==el.dataset[kk]}))irm=o}}
+              if(irm){try{await age(irm)}catch(_){}await W(120);var L4=lista(),el2=null;for(var j2=0;j2<L4.length;j2++){if(L4[j2].dataset&&L4[j2].tagName===el.tagName&&ks0.every(function(kk){return L4[j2].dataset[kk]===el.dataset[kk]})){el2=L4[j2];break}}if(el2){var c4=cena();try{await age(el2)}catch(_){}await W(120);if(cena()!==c4)c1='mudou'}else c1='mudou(sumiu)'}
+              else if(/\b(sel|on|ativo)\b/.test(el.className||''))c1='já é a escolhida (única)'}
+            if(c0===c1&&el.tagName==='BUTTON'){/* pode depender do estado (ex.: diminuir o zoom sem ter aumentado): aperta antes cada vizinho e tenta de novo */var viz=[].filter.call((el.parentNode||{}).children||[],function(s){return s!==el&&vis(s)&&(s.tagName==='BUTTON'||getComputedStyle(s).cursor==='pointer')}).slice(0,6).map(rot);
+              for(var v=0;v<viz.length&&c0===c1;v++){var e5=await pega(it);if(!e5)break;var sv=null;lista().forEach(function(o){if(!sv&&rot(o)===viz[v])sv=o});if(!sv)continue;try{await age(sv)}catch(_){}await W(150);if(!document.body.contains(e5)||!vis(e5)){e5=acha(lista(),k,idx);if(!e5)continue}var c6=cena();try{await age(e5)}catch(_){}await W(150);if(cena()!==c6)c1='mudou depois de '+viz[v]}}
+            if(c0===c1&&el.tagName==='BUTTON'){/* botão de ajustar/voltar a vista: só faz diferença se a vista estiver mexida → aumenta o zoom antes */var ez=await pega(it);if(ez){var zm=[].filter.call(document.querySelectorAll('button'),function(b){return vis(b)&&/^[＋+]$/.test((b.textContent||'').trim())})[0];if(zm){try{zm.click();zm.click()}catch(_){}await W(150);if(document.body.contains(ez)&&vis(ez)){var cz=cena();try{await age(ez)}catch(_){}await W(200);if(cena()!==cz)c1='mudou depois do zoom'}}}}
+            if(c0===c1&&el.tagName==='BUTTON'&&/Desfazer|Refazer|[↶↷]/.test((el.title||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.textContent||''))){/* desfazer/refazer só faz diferença se tiver o que desfazer/refazer: faz uma mexida antes */var eu=await pega(it);if(eu){var refaz=/Refazer|↷/.test((eu.title||'')+(eu.textContent||''));try{snap();S.mods[0].x=S.mods[0].x+10;draw();await W(950);if(refaz){document.getElementById('und').click();await W(150)}}catch(_){}if(document.body.contains(eu)){var cu=cena();try{await age(eu)}catch(_){}await W(200);if(cena()!==cu)c1='mudou com história pra desfazer/refazer'}}}
+            if(c0===c1){/* pode ser botão que só rola a tela até um lugar */var e7=await pega(it);if(e7){var rsig=function(){var o=[];RAIZ().forEach(function(r){if(!r)return;var all=r.querySelectorAll('*');for(var z=0;z<all.length&&o.length<80;z+=Math.max(1,Math.floor(all.length/80))){var b=all[z].getBoundingClientRect();o.push(Math.round(b.top)+','+Math.round(b.left))}});return o.join(';')},q0=rsig();await W(350);if(rsig()===q0){try{await age(e7)}catch(_){}await W(800);if(rsig()!==q0)c1='rolou'}}}
+            if(c0===c1&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&el.id&&!/^(checkbox|radio|range|color)$/.test(el.type||'')){if(!window.__SRC){var sx='';[].forEach.call(document.scripts,function(sc){sx+=sc.textContent||''});window.__SRC=sx}var idq=el.id.replace(/[^A-Za-z0-9_-]/g,'');if(new RegExp("\\$\\('"+idq+"'\\)|getElementById\\('"+idq+"'\\)|#"+idq+"\\b|\\.id===?'"+idq+"'").test(window.__SRC))c1='campo de formulário lido pelo código'}
+            if(c0===c1)mortos.push(nome+' › '+k+(obs?' ('+obs+')':''))}
+          /* controle de sub-aba de dentro que o teste não conseguiu abrir de novo sozinho: fica anotado como não testado (não é defeito do app) */Object.keys(pend).forEach(function(q){(window.__na=window.__na||[]).push(nome+' › '+q.slice(0,60))});
+          return {n:n,mortos:mortos,exc:exc,extras:fila.length-nb}};
+        
+        var CAP=1e9,_l0=lista;lista=function(){return _l0().slice(0,CAP)};
+        /* setas e sinais que parecem de tocar (⌃ ⌄ › ‹ ▸ ▾ ▼ ▲ ► ◀ ⋯ ⋮ ☰ ✕) e não estão dentro de botão nem de coisa clicável: fazem alguma coisa? */
+        var GL=/^[⌃⌄›‹»«▸▾▼▲►◀⋯⋮☰≡✕✖>]$/;
+        var setas=function(roots){var o=[];roots.forEach(function(r){if(!r)return;var tw=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,null),n;while((n=tw.nextNode())){var tx=(n.nodeValue||'').trim();if(!GL.test(tx))continue;var e=n.parentNode;if(!e||!vis(e)||e.closest('svg,canvas,script,style'))continue;if((e.textContent||'').trim()!==tx)continue;o.push(e)}});return o};
+        var clicavel=function(e){for(var k=0,p=e;p&&p!==document.body&&k<4;k++,p=p.parentNode){if(/^(BUTTON|A|LABEL|SELECT|INPUT|SUMMARY)$/.test(p.tagName)||getComputedStyle(p).cursor==='pointer')return p}return null};
+        var out=[],tot=0,enf=[];
+        var olha=async function(nome,aba,roots){RAIZ=roots;await volta(aba);var L=setas(roots()),n=L.length;tot+=n;for(var i=0;i<n;i++){await volta(aba);var e=setas(roots())[i];if(!e)continue;var alvo=clicavel(e),c0=cena();try{(alvo||e).click()}catch(_){}await W(120);var c1=cena();if(c0===c1){await W(400);c1=cena()}if(c0===c1){var ctx=((e.parentNode||e).textContent||'').replace(/\s+/g,' ').trim().slice(0,46);enf.push(nome+' › «'+e.textContent.trim()+'» em "'+ctx+'"'+(alvo?' (dentro de '+alvo.tagName.toLowerCase()+')':' (sem nada clicável em volta)'))}}};
+        
+        var totc=0,M=[],EX=[],porTela=[];
+        var tela=async function(nome,abre,raiz,fora,cap){if(window.PARTE&&!PARTE[nome])return;window.ABRE=abre;RAIZ=raiz;FORA=fora||null;CAP=cap||1e9;var r=await varre(nome,0);totc+=r.n;M=M.concat(r.mortos);EX=EX.concat(r.exc);porTela.push(nome+' '+r.n);CAP=1e9;if(!window.PARTE||PARTE[nome].setas)await olha(nome,0,raiz)};
+        var el=function(id){return function(){return [document.getElementById(id)]}};
+        var MINC=45;
+        /* tela principal (barra de cima, botões do 2D, abas), 3D, Clientes e Valores: todo controle faz alguma coisa e nenhuma seta é só desenho */
+        await tela('3D',async function(){draw();open3D();await W(380)},el('v3'),'canvas');
+        await tela('Valores',async function(){document.getElementById('vlb').click();await W(350)},el('vlm'));
+        
+        window.ABRE=null;FORA=null;RAIZ=function(){return [document.getElementById('bd')]};await volta(0);
+        R.telas=porTela.length;R.porTela=porTela.join(' · ');R.testouBastante=totc>=MINC;R.semFuncao=M.length+(M.length?': '+M.slice(0,8).join(' || '):'');R.setasSoDeEnfeite=enf.length+(enf.length?': '+enf.slice(0,8).join(' || '):'');R.quebrou=EX.length+(EX.length?': '+EX.slice(0,3).join(' || '):'');R.errs=__errs.length-e0;window.__n23=porTela.join(' | ')+' · setas '+tot;R.testados=(window.__TST||[]).join('\n');window.PARTE=null;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["telas"] as? Int, 1)
         XCTAssertEqual(o["testouBastante"] as? Bool, true)
         XCTAssertEqual(o["semFuncao"] as? String, "0")
         XCTAssertEqual(o["setasSoDeEnfeite"] as? String, "0")
@@ -8948,9 +9214,14 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
-    func testNadaDeEnfeiteAjustes() async throws {
+    // NADA-DIVIDIDO (Chefe 28/11): com a exploração completa (ORC=Infinity) o teste inteiro passava de 120 s a 430 ("não terminou"). Dividido em partes
+    // abaixo de 90 s a 430, sem aumentar limite: cada parte testa uma faixa dos controles de partida da tela (window.PARTE: [raiz_de, raiz_ate, sub_de, sub_ate];
+    // sub = controles do 1º nível que aparecem a partir daquela raiz, os de baixo vão junto do pai) e juntas cobrem a lista do teste inteiro (prova no HISTORICO_ERROS).
+    // testouBastante: mínimo de cada parte (a soma é maior que os 30 do teste inteiro).
+    func testNadaDeEnfeiteAjustesParte1() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.PARTE={"Ajustes": {"setas": 0, "r": [[0, 1], [1, 2, 0, 2], [2, 14]]}};window.__TST=[];
         window.MINI3OFF=1;PR.setupDone=1;var TN=0;var toast0=window.toast;window.toast=function(){TN++};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         var EXT=0;try{window.print=function(){EXT++};window.open=function(){EXT++;return null};var ic0=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){EXT++;return}return ic0.apply(this,arguments)};if(window.ArqueApp)Object.keys(window.ArqueApp).forEach(function(k){var f=window.ArqueApp[k];if(typeof f==='function')window.ArqueApp[k]=function(){EXT++;try{return f.apply(window.ArqueApp,arguments)}catch(_){}}});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText=function(){EXT++;return Promise.resolve()}}}catch(_){}
@@ -8984,12 +9255,12 @@ final class EditorWebKitTests: XCTestCase {
             var ks=[];NAV.forEach(function(q){q.ks.forEach(function(x){if(ks.indexOf(x)<0)ks.push(x)})});var cand=pares(lista().filter(function(o){var c=chaves(o);return c.length&&c.every(function(x){return ks.indexOf(x)>=0})}));
             for(var q2=0;q2<cand.length&&q2<8;q2++){var e3=acha(lista(),cand[q2][0],cand[q2][1]);if(!e3)continue;try{await age(e3)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}
             return null};
-          await volta(aba);var fila=pares(lista()).map(function(q){return {k:q[0],idx:q[1],vias:[]}}),visto={},pend={},nb=fila.length,tv0=0;fila.forEach(function(q){visto[q.k+'#'+q.idx]=1});
+          await volta(aba);var fila=pares(lista()).map(function(q){return {k:q[0],idx:q[1],vias:[]}}),visto={},pend={},nb=fila.length,tv0=0;fila.forEach(function(q){visto[q.k+'#'+q.idx]=1});var P_=window.PARTE&&PARTE[nome];fila.forEach(function(q,i){q.r=i});if(P_){fila=fila.filter(function(q){return P_.r.some(function(g){return q.r>=g[0]&&q.r<g[1]})});nb=fila.length}var CNT_={};var pp_=function(n,it){n.r=it.r;if(!it.vias.length){CNT_[it.r]=CNT_[it.r]||0;n.o=CNT_[it.r]++}else n.o=it.o;if(!P_)return n;var ok=P_.r.some(function(g){return n.r>=g[0]&&n.r<g[1]&&n.o>=(g[2]||0)&&n.o<(g[3]===undefined?1e9:g[3])});return ok?n:null};
           for(var i=0;i<fila.length;i++){var it=fila[i],k=it.k,idx=it.idx;if(i>=nb){if(!tv0)tv0=Date.now();if(Date.now()-tv0>ORC)break}
             var el=await pega(it);if(!el){/* estava numa vista de dentro (sub-aba) que mudou: fica esperando ser achado de novo pelo caminho certo */if(!it.vias.length)pend[k+'#'+idx]=1;else (window.__na=window.__na||[]).push(nome+' › '+k.slice(0,60));continue}
-            var c0=cena(),obs='';try{obs=await age(el)}catch(e){exc.push(k+': '+String(e).slice(0,80));continue}await W(90);var c1=cena();n++;
+            var c0=cena(),obs='';try{obs=await age(el)}catch(e){exc.push(k+': '+String(e).slice(0,80));continue}await W(90);var c1=cena();n++;(window.__TST=window.__TST||[]).push(nome+' › '+(it.vias||[]).map(function(v){return v.k+'#'+v.idx}).concat([k+'#'+idx]).join(' » '));
             if(c0===c1){await W(400);c1=cena()}
-            if(c0!==c1&&it.vias.length<2){/* só trocou o que aparece (projeto igual, nenhuma janela nova)? os controles novos entram na fila */var A0=c0.split('|'),A1=c1.split('|');if(A0[0]===A1[0]&&A0[3]===A1[3]&&A0[6]===A1[6]&&A0[12]===A1[12]){var nv=pares(lista()).filter(function(q){return !visto[q[0]+'#'+q[1]]||pend[q[0]+'#'+q[1]]}).slice(0,SUBCAP);if(nv.length){NAV.push({k:k,idx:idx,ks:chaves(el)});nv.forEach(function(q){visto[q[0]+'#'+q[1]]=1;delete pend[q[0]+'#'+q[1]];fila.push({k:q[0],idx:q[1],vias:it.vias.concat([{k:k,idx:idx}])})})}}}
+            if(c0!==c1&&it.vias.length<2){/* só trocou o que aparece (projeto igual, nenhuma janela nova)? os controles novos entram na fila */var A0=c0.split('|'),A1=c1.split('|');if(A0[0]===A1[0]&&A0[3]===A1[3]&&A0[6]===A1[6]&&A0[12]===A1[12]){var nv=pares(lista()).filter(function(q){return !visto[q[0]+'#'+q[1]]||pend[q[0]+'#'+q[1]]}).slice(0,SUBCAP);if(nv.length){NAV.push({k:k,idx:idx,ks:chaves(el)});nv.forEach(function(q){visto[q[0]+'#'+q[1]]=1;delete pend[q[0]+'#'+q[1]];(function(n_){if(n_)fila.push(n_)})(pp_({k:q[0],idx:q[1],vias:it.vias.concat([{k:k,idx:idx}])},it))})}}}
             if(c0===c1&&el.dataset){var ks0=chaves(el),irm=null;if(ks0.length){var L3=lista();for(var q=0;q<L3.length&&!irm;q++){var o=L3[q];if(o!==el&&o.tagName===el.tagName&&o.dataset&&ks0.every(function(kk){return o.dataset[kk]!==undefined})&&ks0.some(function(kk){return o.dataset[kk]!==el.dataset[kk]}))irm=o}}
               if(irm){try{await age(irm)}catch(_){}await W(120);var L4=lista(),el2=null;for(var j2=0;j2<L4.length;j2++){if(L4[j2].dataset&&L4[j2].tagName===el.tagName&&ks0.every(function(kk){return L4[j2].dataset[kk]===el.dataset[kk]})){el2=L4[j2];break}}if(el2){var c4=cena();try{await age(el2)}catch(_){}await W(120);if(cena()!==c4)c1='mudou'}else c1='mudou(sumiu)'}
               else if(/\b(sel|on|ativo)\b/.test(el.className||''))c1='já é a escolhida (única)'}
@@ -9012,14 +9283,186 @@ final class EditorWebKitTests: XCTestCase {
         var olha=async function(nome,aba,roots){RAIZ=roots;await volta(aba);var L=setas(roots()),n=L.length;tot+=n;for(var i=0;i<n;i++){await volta(aba);var e=setas(roots())[i];if(!e)continue;var alvo=clicavel(e),c0=cena();try{(alvo||e).click()}catch(_){}await W(120);var c1=cena();if(c0===c1){await W(400);c1=cena()}if(c0===c1){var ctx=((e.parentNode||e).textContent||'').replace(/\s+/g,' ').trim().slice(0,46);enf.push(nome+' › «'+e.textContent.trim()+'» em "'+ctx+'"'+(alvo?' (dentro de '+alvo.tagName.toLowerCase()+')':' (sem nada clicável em volta)'))}}};
         
         var totc=0,M=[],EX=[],porTela=[];
-        var tela=async function(nome,abre,raiz,fora,cap){window.ABRE=abre;RAIZ=raiz;FORA=fora||null;CAP=cap||1e9;var r=await varre(nome,0);totc+=r.n;M=M.concat(r.mortos);EX=EX.concat(r.exc);porTela.push(nome+' '+r.n);CAP=1e9;await olha(nome,0,raiz)};
+        var tela=async function(nome,abre,raiz,fora,cap){if(window.PARTE&&!PARTE[nome])return;window.ABRE=abre;RAIZ=raiz;FORA=fora||null;CAP=cap||1e9;var r=await varre(nome,0);totc+=r.n;M=M.concat(r.mortos);EX=EX.concat(r.exc);porTela.push(nome+' '+r.n);CAP=1e9;if(!window.PARTE||PARTE[nome].setas)await olha(nome,0,raiz)};
+        var el=function(id){return function(){return [document.getElementById(id)]}};
+        var MINC=25;
+        /* ⚙ Ajustes: todo controle faz alguma coisa e nenhuma seta é só desenho */
+        await tela('Ajustes',async function(){stdOpen(0);await W(200)},el('stdm'),null,50);
+        
+        window.ABRE=null;FORA=null;RAIZ=function(){return [document.getElementById('bd')]};await volta(0);
+        R.telas=porTela.length;R.testouBastante=totc>=MINC;R.semFuncao=M.length+(M.length?': '+M.slice(0,8).join(' || '):'');R.setasSoDeEnfeite=enf.length+(enf.length?': '+enf.slice(0,8).join(' || '):'');R.quebrou=EX.length+(EX.length?': '+EX.slice(0,3).join(' || '):'');R.errs=__errs.length-e0;window.__n23=porTela.join(' | ')+' · setas '+tot;R.testados=(window.__TST||[]).join('\n');window.PARTE=null;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["telas"] as? Int, 1)
+        XCTAssertEqual(o["testouBastante"] as? Bool, true)
+        XCTAssertEqual(o["semFuncao"] as? String, "0")
+        XCTAssertEqual(o["setasSoDeEnfeite"] as? String, "0")
+        XCTAssertEqual(o["quebrou"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // NADA-DIVIDIDO (Chefe 28/11): com a exploração completa (ORC=Infinity) o teste inteiro passava de 120 s a 430 ("não terminou"). Dividido em partes
+    // abaixo de 90 s a 430, sem aumentar limite: cada parte testa uma faixa dos controles de partida da tela (window.PARTE: [raiz_de, raiz_ate, sub_de, sub_ate];
+    // sub = controles do 1º nível que aparecem a partir daquela raiz, os de baixo vão junto do pai) e juntas cobrem a lista do teste inteiro (prova no HISTORICO_ERROS).
+    // testouBastante: mínimo de cada parte (a soma é maior que os 30 do teste inteiro).
+    func testNadaDeEnfeiteAjustesParte2_Comecar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.PARTE={"Ajustes": {"setas": 0, "r": [[1, 2, 2]]}};window.__TST=[];
+        window.MINI3OFF=1;PR.setupDone=1;var TN=0;var toast0=window.toast;window.toast=function(){TN++};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var EXT=0;try{window.print=function(){EXT++};window.open=function(){EXT++;return null};var ic0=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){EXT++;return}return ic0.apply(this,arguments)};if(window.ArqueApp)Object.keys(window.ArqueApp).forEach(function(k){var f=window.ArqueApp[k];if(typeof f==='function')window.ArqueApp[k]=function(){EXT++;try{return f.apply(window.ArqueApp,arguments)}catch(_){}}});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText=function(){EXT++;return Promise.resolve()}}}catch(_){}
+        try{var sf0=window.svFechar;window.svFechar=function(){EXT++;try{return sf0&&sf0.apply(this,arguments)}catch(_){}}}catch(_){}try{window.confirm=function(){EXT++;return false};window.alert=function(){EXT++};window.prompt=function(){EXT++;return null};if(navigator.share)navigator.share=function(){EXT++;return Promise.resolve()}}catch(_){}var hs=function(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return h+':'+s.length},vis=function(e){return e.getClientRects().length>0};
+        /* cena: balcão com porta e gavetas, aéreo, pedra com cuba, geladeira e painel */
+        S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;draw();
+        newTpl(T('Balcão porta + gavetas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Balcão da pia (cuba)'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Aéreo 2 portas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(80);try{apAdd('geladeira',0)}catch(_){}S.mods[0].tl=S.mods[0].tr=true;S.m=S.mods[0];draw();await W(900);
+        var Z0=JSON.stringify(snapState());
+        var MI=+(window.C30MI||0),volta=async function(t){try{[].forEach.call(document.body.children,function(e){if(!e.dataset||e.tagName==='SCRIPT'||e.tagName==='STYLE')return;if(!e.dataset.c30)e.dataset.c30='1';/* janela criada depois: fecha */if(e.dataset.c30==='1'){if(!e.hidden)e.hidden=true}else if(e.hidden)e.hidden=false})}catch(_){}/* a troca de parede agora fica sempre no cabeçalho (15/11): volta pra parede do fundo antes de restaurar, senão o teste seguinte fica na parede do lado */try{if(window.wvGo)wvGo('f')}catch(_){}UNDOING=true;try{loadState(JSON.parse(Z0))}finally{UNDOING=false}try{if(window.SOLO2)soloOff()}catch(_){}try{var v3=document.getElementById('v3');if(v3&&!v3.hidden)document.getElementById('v3x').click()}catch(_){}try{if(window.secAbreTudo)secAbreTudo()}catch(_){}S.m=S.mods[MI];S.sv=0;S.tab=t;LAST='mod';draw();panel();await W(25);if(window.ABRE)await window.ABRE()};
+        [].forEach.call(document.body.children,function(e){e.dataset.c30=e.hidden?'1':'0'});
+        var foto=function(){var z=snapState();delete z.trena;return hs(JSON.stringify(z))};
+        var X3=function(){try{var v3=document.getElementById('v3');if(!v3||v3.hidden)return '';var s=0,B=__boxes();for(var i=0;i<B.length;i++){s+=B[i].x0+B[i].y0*3+B[i].z1*7+(B[i].a||0)*11}return JSON.stringify(org3api.cam())+'/'+B.length+'/'+Math.round(s)}catch(_){return 'x'}};var cena=function(){var b=[].map.call(document.body.children,function(e){return (e.id||e.tagName)+(vis(e)?'+':'-')}).join(',');var a=document.activeElement;return [foto(),hs(document.getElementById('bd').innerHTML),hs(document.getElementById('svg').innerHTML),hs(b),TN,EXT,S.tab,S.sv,(a&&a!==document.body?(a.tagName+(a.id||'')+(a.dataset?JSON.stringify(a.dataset):'')):''),(document.getElementById('tabs')||{}).innerHTML?hs(document.getElementById('tabs').innerHTML):'',window.scrollY,RAIZ().map(function(r){return r?hs(r.innerHTML):''}).join(','),X3()].join('|')};
+        var rot=function(e){var d=e.dataset?Object.keys(e.dataset).filter(function(k){return k!=='c30'&&k!=='secf'}).map(function(k){return k+'='+String(e.dataset[k]).slice(0,18)}).join(','):'';var tx=(e.tagName==='INPUT'||e.tagName==='SELECT')?((e.closest('.g,.chk,label')||e.parentNode).textContent||'').trim():(e.textContent||'').trim();var an=e;while(an&&an!==document.body&&!an.id)an=an.parentNode;return e.tagName.toLowerCase()+(e.type?':'+e.type:'')+(e.id?'#'+e.id:(an&&an.id?'@'+an.id:''))+'['+d+'] «'+tx.replace(/\s+/g,' ').slice(0,34)+'»'};
+        var RAIZ=function(){return [document.getElementById('bd')]},FORA=null;var lista=function(){var o=[],seen=new Set();RAIZ().forEach(function(bd){if(!bd)return;[].forEach.call(bd.querySelectorAll('button,input,select,textarea'),function(e){if(vis(e)&&!e.disabled&&!e.readOnly&&!(FORA&&e.closest(FORA))){o.push(e);seen.add(e)}});
+          [].forEach.call(bd.querySelectorAll('*'),function(e){if(seen.has(e)||!vis(e)||e.closest('button,select,label input')||(FORA&&e.closest(FORA))||e.closest('svg'))return;var cs=getComputedStyle(e);if(cs.cursor!=='pointer')return;if(e.querySelector('button,input,select,textarea'))return;var p=e.parentNode;if(p&&p!==bd&&getComputedStyle(p).cursor==='pointer'&&!p.querySelector('button,input,select,textarea'))return;o.push(e)})});return o};
+        var age=async function(e){var tg=e.tagName,ty=e.type;if(tg==='SELECT'){var i=e.selectedIndex,n=e.options.length;if(n<2)return 'select com 1 opção';e.selectedIndex=(i+1)%n;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&(ty==='checkbox'||ty==='radio'))e.click();
+          else if(tg==='INPUT'&&ty==='range'){var v=+e.value,mx=+e.max||100,mn=+e.min||0;e.value=String(v+(+e.step||1)<=mx?v+(+e.step||1):Math.max(mn,v-(+e.step||1)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&ty==='color'){e.value=e.value==='#123456'?'#654321':'#123456';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'||tg==='TEXTAREA'){e.focus();try{e.click()}catch(_){}var nv=parseFloat(String(e.value).replace(',','.'));e.value=isFinite(nv)?String(Math.round(nv)+(nv>=60?-20:20)):(e.value+'x');e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));try{e.blur()}catch(_){}}
+          else e.click();return ''};
+        
+        var SUBCAP=20,ORC=Infinity/* ESTAVEL (Chefe 28/11, homologação precisa de bateria determinística): antes ORC=8000 ms — quantos controles das vistas extras eram testados dependia da velocidade da rodada (botão com problema real às vezes entrava, às vezes não). Agora testa TODOS (a fila é finita: cada controle entra uma vez); mais rígido, nunca mais frouxo */;/* controles por vista extra e tempo (ms) que uma tela pode gastar com vistas extras */
+        /* varre uma tela: testa cada controle. Se um toque só troca o que aparece (sub-aba, "ver mais"…), os controles novos entram na fila e são testados também (chegando neles pelo mesmo toque) */
+        var varre=async function(nome,aba){var n=0,mortos=[],exc=[],NAV=[],acha=function(L,k,idx){var c=0;for(var j=0;j<L.length;j++){if(rot(L[j])===k){if(c===idx)return L[j];c++}}return null};
+          var chaves=function(e){return e&&e.dataset?Object.keys(e.dataset).filter(function(q){return q!=='c30'&&q!=='secf'}):[]};
+          var pares=function(L){var c={},o=[];L.forEach(function(e){var k=rot(e);c[k]=c[k]||0;o.push([k,c[k]++])});return o};
+          var pega=async function(it){await volta(aba);var el=acha(lista(),it.k,it.idx);if(el)return el;/* refaz o caminho; botão de abrir/fechar pode já estar aberto: confere a cada passo e, se fechou, toca de novo */for(var s=0;s<(it.vias||[]).length;s++){var e=acha(lista(),it.vias[s].k,it.vias[s].idx);if(e){try{await age(e)}catch(_){}await W(120)}el=acha(lista(),it.k,it.idx);if(el)return el}for(var s2=(it.vias||[]).length-1;s2>=0;s2--){var e9=acha(lista(),it.vias[s2].k,it.vias[s2].idx);if(e9){try{await age(e9)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}}if((it.vias||[]).length)return null;
+            /* a tela ficou em outra vista (sub-aba que não volta sozinha): tenta os botões de troca conhecidos e os irmãos deles */
+            var ks=[];NAV.forEach(function(q){q.ks.forEach(function(x){if(ks.indexOf(x)<0)ks.push(x)})});var cand=pares(lista().filter(function(o){var c=chaves(o);return c.length&&c.every(function(x){return ks.indexOf(x)>=0})}));
+            for(var q2=0;q2<cand.length&&q2<8;q2++){var e3=acha(lista(),cand[q2][0],cand[q2][1]);if(!e3)continue;try{await age(e3)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}
+            return null};
+          await volta(aba);var fila=pares(lista()).map(function(q){return {k:q[0],idx:q[1],vias:[]}}),visto={},pend={},nb=fila.length,tv0=0;fila.forEach(function(q){visto[q.k+'#'+q.idx]=1});var P_=window.PARTE&&PARTE[nome];fila.forEach(function(q,i){q.r=i});if(P_){fila=fila.filter(function(q){return P_.r.some(function(g){return q.r>=g[0]&&q.r<g[1]})});nb=fila.length}var CNT_={};var pp_=function(n,it){n.r=it.r;if(!it.vias.length){CNT_[it.r]=CNT_[it.r]||0;n.o=CNT_[it.r]++}else n.o=it.o;if(!P_)return n;var ok=P_.r.some(function(g){return n.r>=g[0]&&n.r<g[1]&&n.o>=(g[2]||0)&&n.o<(g[3]===undefined?1e9:g[3])});return ok?n:null};
+          for(var i=0;i<fila.length;i++){var it=fila[i],k=it.k,idx=it.idx;if(i>=nb){if(!tv0)tv0=Date.now();if(Date.now()-tv0>ORC)break}
+            var el=await pega(it);if(!el){/* estava numa vista de dentro (sub-aba) que mudou: fica esperando ser achado de novo pelo caminho certo */if(!it.vias.length)pend[k+'#'+idx]=1;else (window.__na=window.__na||[]).push(nome+' › '+k.slice(0,60));continue}
+            var c0=cena(),obs='';try{obs=await age(el)}catch(e){exc.push(k+': '+String(e).slice(0,80));continue}await W(90);var c1=cena();n++;(window.__TST=window.__TST||[]).push(nome+' › '+(it.vias||[]).map(function(v){return v.k+'#'+v.idx}).concat([k+'#'+idx]).join(' » '));
+            if(c0===c1){await W(400);c1=cena()}
+            if(c0!==c1&&it.vias.length<2){/* só trocou o que aparece (projeto igual, nenhuma janela nova)? os controles novos entram na fila */var A0=c0.split('|'),A1=c1.split('|');if(A0[0]===A1[0]&&A0[3]===A1[3]&&A0[6]===A1[6]&&A0[12]===A1[12]){var nv=pares(lista()).filter(function(q){return !visto[q[0]+'#'+q[1]]||pend[q[0]+'#'+q[1]]}).slice(0,SUBCAP);if(nv.length){NAV.push({k:k,idx:idx,ks:chaves(el)});nv.forEach(function(q){visto[q[0]+'#'+q[1]]=1;delete pend[q[0]+'#'+q[1]];(function(n_){if(n_)fila.push(n_)})(pp_({k:q[0],idx:q[1],vias:it.vias.concat([{k:k,idx:idx}])},it))})}}}
+            if(c0===c1&&el.dataset){var ks0=chaves(el),irm=null;if(ks0.length){var L3=lista();for(var q=0;q<L3.length&&!irm;q++){var o=L3[q];if(o!==el&&o.tagName===el.tagName&&o.dataset&&ks0.every(function(kk){return o.dataset[kk]!==undefined})&&ks0.some(function(kk){return o.dataset[kk]!==el.dataset[kk]}))irm=o}}
+              if(irm){try{await age(irm)}catch(_){}await W(120);var L4=lista(),el2=null;for(var j2=0;j2<L4.length;j2++){if(L4[j2].dataset&&L4[j2].tagName===el.tagName&&ks0.every(function(kk){return L4[j2].dataset[kk]===el.dataset[kk]})){el2=L4[j2];break}}if(el2){var c4=cena();try{await age(el2)}catch(_){}await W(120);if(cena()!==c4)c1='mudou'}else c1='mudou(sumiu)'}
+              else if(/\b(sel|on|ativo)\b/.test(el.className||''))c1='já é a escolhida (única)'}
+            if(c0===c1&&el.tagName==='BUTTON'){/* pode depender do estado (ex.: diminuir o zoom sem ter aumentado): aperta antes cada vizinho e tenta de novo */var viz=[].filter.call((el.parentNode||{}).children||[],function(s){return s!==el&&vis(s)&&(s.tagName==='BUTTON'||getComputedStyle(s).cursor==='pointer')}).slice(0,6).map(rot);
+              for(var v=0;v<viz.length&&c0===c1;v++){var e5=await pega(it);if(!e5)break;var sv=null;lista().forEach(function(o){if(!sv&&rot(o)===viz[v])sv=o});if(!sv)continue;try{await age(sv)}catch(_){}await W(150);if(!document.body.contains(e5)||!vis(e5)){e5=acha(lista(),k,idx);if(!e5)continue}var c6=cena();try{await age(e5)}catch(_){}await W(150);if(cena()!==c6)c1='mudou depois de '+viz[v]}}
+            if(c0===c1&&el.tagName==='BUTTON'){/* botão de ajustar/voltar a vista: só faz diferença se a vista estiver mexida → aumenta o zoom antes */var ez=await pega(it);if(ez){var zm=[].filter.call(document.querySelectorAll('button'),function(b){return vis(b)&&/^[＋+]$/.test((b.textContent||'').trim())})[0];if(zm){try{zm.click();zm.click()}catch(_){}await W(150);if(document.body.contains(ez)&&vis(ez)){var cz=cena();try{await age(ez)}catch(_){}await W(200);if(cena()!==cz)c1='mudou depois do zoom'}}}}
+            if(c0===c1&&el.tagName==='BUTTON'&&/Desfazer|Refazer|[↶↷]/.test((el.title||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.textContent||''))){/* desfazer/refazer só faz diferença se tiver o que desfazer/refazer: faz uma mexida antes */var eu=await pega(it);if(eu){var refaz=/Refazer|↷/.test((eu.title||'')+(eu.textContent||''));try{snap();S.mods[0].x=S.mods[0].x+10;draw();await W(950);if(refaz){document.getElementById('und').click();await W(150)}}catch(_){}if(document.body.contains(eu)){var cu=cena();try{await age(eu)}catch(_){}await W(200);if(cena()!==cu)c1='mudou com história pra desfazer/refazer'}}}
+            if(c0===c1){/* pode ser botão que só rola a tela até um lugar */var e7=await pega(it);if(e7){var rsig=function(){var o=[];RAIZ().forEach(function(r){if(!r)return;var all=r.querySelectorAll('*');for(var z=0;z<all.length&&o.length<80;z+=Math.max(1,Math.floor(all.length/80))){var b=all[z].getBoundingClientRect();o.push(Math.round(b.top)+','+Math.round(b.left))}});return o.join(';')},q0=rsig();await W(350);if(rsig()===q0){try{await age(e7)}catch(_){}await W(800);if(rsig()!==q0)c1='rolou'}}}
+            if(c0===c1&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&el.id&&!/^(checkbox|radio|range|color)$/.test(el.type||'')){if(!window.__SRC){var sx='';[].forEach.call(document.scripts,function(sc){sx+=sc.textContent||''});window.__SRC=sx}var idq=el.id.replace(/[^A-Za-z0-9_-]/g,'');if(new RegExp("\\$\\('"+idq+"'\\)|getElementById\\('"+idq+"'\\)|#"+idq+"\\b|\\.id===?'"+idq+"'").test(window.__SRC))c1='campo de formulário lido pelo código'}
+            if(c0===c1)mortos.push(nome+' › '+k+(obs?' ('+obs+')':''))}
+          /* controle de sub-aba de dentro que o teste não conseguiu abrir de novo sozinho: fica anotado como não testado (não é defeito do app) */Object.keys(pend).forEach(function(q){(window.__na=window.__na||[]).push(nome+' › '+q.slice(0,60))});
+          return {n:n,mortos:mortos,exc:exc,extras:fila.length-nb}};
+        
+        var CAP=1e9,_l0=lista;lista=function(){return _l0().slice(0,CAP)};
+        /* setas e sinais que parecem de tocar (⌃ ⌄ › ‹ ▸ ▾ ▼ ▲ ► ◀ ⋯ ⋮ ☰ ✕) e não estão dentro de botão nem de coisa clicável: fazem alguma coisa? */
+        var GL=/^[⌃⌄›‹»«▸▾▼▲►◀⋯⋮☰≡✕✖>]$/;
+        var setas=function(roots){var o=[];roots.forEach(function(r){if(!r)return;var tw=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,null),n;while((n=tw.nextNode())){var tx=(n.nodeValue||'').trim();if(!GL.test(tx))continue;var e=n.parentNode;if(!e||!vis(e)||e.closest('svg,canvas,script,style'))continue;if((e.textContent||'').trim()!==tx)continue;o.push(e)}});return o};
+        var clicavel=function(e){for(var k=0,p=e;p&&p!==document.body&&k<4;k++,p=p.parentNode){if(/^(BUTTON|A|LABEL|SELECT|INPUT|SUMMARY)$/.test(p.tagName)||getComputedStyle(p).cursor==='pointer')return p}return null};
+        var out=[],tot=0,enf=[];
+        var olha=async function(nome,aba,roots){RAIZ=roots;await volta(aba);var L=setas(roots()),n=L.length;tot+=n;for(var i=0;i<n;i++){await volta(aba);var e=setas(roots())[i];if(!e)continue;var alvo=clicavel(e),c0=cena();try{(alvo||e).click()}catch(_){}await W(120);var c1=cena();if(c0===c1){await W(400);c1=cena()}if(c0===c1){var ctx=((e.parentNode||e).textContent||'').replace(/\s+/g,' ').trim().slice(0,46);enf.push(nome+' › «'+e.textContent.trim()+'» em "'+ctx+'"'+(alvo?' (dentro de '+alvo.tagName.toLowerCase()+')':' (sem nada clicável em volta)'))}}};
+        
+        var totc=0,M=[],EX=[],porTela=[];
+        var tela=async function(nome,abre,raiz,fora,cap){if(window.PARTE&&!PARTE[nome])return;window.ABRE=abre;RAIZ=raiz;FORA=fora||null;CAP=cap||1e9;var r=await varre(nome,0);totc+=r.n;M=M.concat(r.mortos);EX=EX.concat(r.exc);porTela.push(nome+' '+r.n);CAP=1e9;if(!window.PARTE||PARTE[nome].setas)await olha(nome,0,raiz)};
         var el=function(id){return function(){return [document.getElementById(id)]}};
         var MINC=40;
         /* ⚙ Ajustes: todo controle faz alguma coisa e nenhuma seta é só desenho */
         await tela('Ajustes',async function(){stdOpen(0);await W(200)},el('stdm'),null,50);
         
         window.ABRE=null;FORA=null;RAIZ=function(){return [document.getElementById('bd')]};await volta(0);
-        R.telas=porTela.length;R.testouBastante=totc>=MINC;R.semFuncao=M.length+(M.length?': '+M.slice(0,8).join(' || '):'');R.setasSoDeEnfeite=enf.length+(enf.length?': '+enf.slice(0,8).join(' || '):'');R.quebrou=EX.length+(EX.length?': '+EX.slice(0,3).join(' || '):'');R.errs=__errs.length-e0;window.__n23=porTela.join(' | ')+' · setas '+tot;return JSON.stringify(R);
+        R.telas=porTela.length;R.testouBastante=totc>=MINC;R.semFuncao=M.length+(M.length?': '+M.slice(0,8).join(' || '):'');R.setasSoDeEnfeite=enf.length+(enf.length?': '+enf.slice(0,8).join(' || '):'');R.quebrou=EX.length+(EX.length?': '+EX.slice(0,3).join(' || '):'');R.errs=__errs.length-e0;window.__n23=porTela.join(' | ')+' · setas '+tot;R.testados=(window.__TST||[]).join('\n');window.PARTE=null;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["telas"] as? Int, 1)
+        XCTAssertEqual(o["testouBastante"] as? Bool, true)
+        XCTAssertEqual(o["semFuncao"] as? String, "0")
+        XCTAssertEqual(o["setasSoDeEnfeite"] as? String, "0")
+        XCTAssertEqual(o["quebrou"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // NADA-DIVIDIDO (Chefe 28/11): com a exploração completa (ORC=Infinity) o teste inteiro passava de 120 s a 430 ("não terminou"). Dividido em partes
+    // abaixo de 90 s a 430, sem aumentar limite: cada parte testa uma faixa dos controles de partida da tela (window.PARTE: [raiz_de, raiz_ate, sub_de, sub_ate];
+    // sub = controles do 1º nível que aparecem a partir daquela raiz, os de baixo vão junto do pai) e juntas cobrem a lista do teste inteiro (prova no HISTORICO_ERROS).
+    // testouBastante: mínimo de cada parte (a soma é maior que os 30 do teste inteiro).
+    func testNadaDeEnfeiteAjustesParte3() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.PARTE={"Ajustes": {"setas": 1, "r": [[14, 1000000000.0]]}};window.__TST=[];
+        window.MINI3OFF=1;PR.setupDone=1;var TN=0;var toast0=window.toast;window.toast=function(){TN++};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var EXT=0;try{window.print=function(){EXT++};window.open=function(){EXT++;return null};var ic0=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){EXT++;return}return ic0.apply(this,arguments)};if(window.ArqueApp)Object.keys(window.ArqueApp).forEach(function(k){var f=window.ArqueApp[k];if(typeof f==='function')window.ArqueApp[k]=function(){EXT++;try{return f.apply(window.ArqueApp,arguments)}catch(_){}}});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText=function(){EXT++;return Promise.resolve()}}}catch(_){}
+        try{var sf0=window.svFechar;window.svFechar=function(){EXT++;try{return sf0&&sf0.apply(this,arguments)}catch(_){}}}catch(_){}try{window.confirm=function(){EXT++;return false};window.alert=function(){EXT++};window.prompt=function(){EXT++;return null};if(navigator.share)navigator.share=function(){EXT++;return Promise.resolve()}}catch(_){}var hs=function(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return h+':'+s.length},vis=function(e){return e.getClientRects().length>0};
+        /* cena: balcão com porta e gavetas, aéreo, pedra com cuba, geladeira e painel */
+        S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;draw();
+        newTpl(T('Balcão porta + gavetas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Balcão da pia (cuba)'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Aéreo 2 portas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(80);try{apAdd('geladeira',0)}catch(_){}S.mods[0].tl=S.mods[0].tr=true;S.m=S.mods[0];draw();await W(900);
+        var Z0=JSON.stringify(snapState());
+        var MI=+(window.C30MI||0),volta=async function(t){try{[].forEach.call(document.body.children,function(e){if(!e.dataset||e.tagName==='SCRIPT'||e.tagName==='STYLE')return;if(!e.dataset.c30)e.dataset.c30='1';/* janela criada depois: fecha */if(e.dataset.c30==='1'){if(!e.hidden)e.hidden=true}else if(e.hidden)e.hidden=false})}catch(_){}/* a troca de parede agora fica sempre no cabeçalho (15/11): volta pra parede do fundo antes de restaurar, senão o teste seguinte fica na parede do lado */try{if(window.wvGo)wvGo('f')}catch(_){}UNDOING=true;try{loadState(JSON.parse(Z0))}finally{UNDOING=false}try{if(window.SOLO2)soloOff()}catch(_){}try{var v3=document.getElementById('v3');if(v3&&!v3.hidden)document.getElementById('v3x').click()}catch(_){}try{if(window.secAbreTudo)secAbreTudo()}catch(_){}S.m=S.mods[MI];S.sv=0;S.tab=t;LAST='mod';draw();panel();await W(25);if(window.ABRE)await window.ABRE()};
+        [].forEach.call(document.body.children,function(e){e.dataset.c30=e.hidden?'1':'0'});
+        var foto=function(){var z=snapState();delete z.trena;return hs(JSON.stringify(z))};
+        var X3=function(){try{var v3=document.getElementById('v3');if(!v3||v3.hidden)return '';var s=0,B=__boxes();for(var i=0;i<B.length;i++){s+=B[i].x0+B[i].y0*3+B[i].z1*7+(B[i].a||0)*11}return JSON.stringify(org3api.cam())+'/'+B.length+'/'+Math.round(s)}catch(_){return 'x'}};var cena=function(){var b=[].map.call(document.body.children,function(e){return (e.id||e.tagName)+(vis(e)?'+':'-')}).join(',');var a=document.activeElement;return [foto(),hs(document.getElementById('bd').innerHTML),hs(document.getElementById('svg').innerHTML),hs(b),TN,EXT,S.tab,S.sv,(a&&a!==document.body?(a.tagName+(a.id||'')+(a.dataset?JSON.stringify(a.dataset):'')):''),(document.getElementById('tabs')||{}).innerHTML?hs(document.getElementById('tabs').innerHTML):'',window.scrollY,RAIZ().map(function(r){return r?hs(r.innerHTML):''}).join(','),X3()].join('|')};
+        var rot=function(e){var d=e.dataset?Object.keys(e.dataset).filter(function(k){return k!=='c30'&&k!=='secf'}).map(function(k){return k+'='+String(e.dataset[k]).slice(0,18)}).join(','):'';var tx=(e.tagName==='INPUT'||e.tagName==='SELECT')?((e.closest('.g,.chk,label')||e.parentNode).textContent||'').trim():(e.textContent||'').trim();var an=e;while(an&&an!==document.body&&!an.id)an=an.parentNode;return e.tagName.toLowerCase()+(e.type?':'+e.type:'')+(e.id?'#'+e.id:(an&&an.id?'@'+an.id:''))+'['+d+'] «'+tx.replace(/\s+/g,' ').slice(0,34)+'»'};
+        var RAIZ=function(){return [document.getElementById('bd')]},FORA=null;var lista=function(){var o=[],seen=new Set();RAIZ().forEach(function(bd){if(!bd)return;[].forEach.call(bd.querySelectorAll('button,input,select,textarea'),function(e){if(vis(e)&&!e.disabled&&!e.readOnly&&!(FORA&&e.closest(FORA))){o.push(e);seen.add(e)}});
+          [].forEach.call(bd.querySelectorAll('*'),function(e){if(seen.has(e)||!vis(e)||e.closest('button,select,label input')||(FORA&&e.closest(FORA))||e.closest('svg'))return;var cs=getComputedStyle(e);if(cs.cursor!=='pointer')return;if(e.querySelector('button,input,select,textarea'))return;var p=e.parentNode;if(p&&p!==bd&&getComputedStyle(p).cursor==='pointer'&&!p.querySelector('button,input,select,textarea'))return;o.push(e)})});return o};
+        var age=async function(e){var tg=e.tagName,ty=e.type;if(tg==='SELECT'){var i=e.selectedIndex,n=e.options.length;if(n<2)return 'select com 1 opção';e.selectedIndex=(i+1)%n;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&(ty==='checkbox'||ty==='radio'))e.click();
+          else if(tg==='INPUT'&&ty==='range'){var v=+e.value,mx=+e.max||100,mn=+e.min||0;e.value=String(v+(+e.step||1)<=mx?v+(+e.step||1):Math.max(mn,v-(+e.step||1)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'&&ty==='color'){e.value=e.value==='#123456'?'#654321':'#123456';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+          else if(tg==='INPUT'||tg==='TEXTAREA'){e.focus();try{e.click()}catch(_){}var nv=parseFloat(String(e.value).replace(',','.'));e.value=isFinite(nv)?String(Math.round(nv)+(nv>=60?-20:20)):(e.value+'x');e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));try{e.blur()}catch(_){}}
+          else e.click();return ''};
+        
+        var SUBCAP=20,ORC=Infinity/* ESTAVEL (Chefe 28/11, homologação precisa de bateria determinística): antes ORC=8000 ms — quantos controles das vistas extras eram testados dependia da velocidade da rodada (botão com problema real às vezes entrava, às vezes não). Agora testa TODOS (a fila é finita: cada controle entra uma vez); mais rígido, nunca mais frouxo */;/* controles por vista extra e tempo (ms) que uma tela pode gastar com vistas extras */
+        /* varre uma tela: testa cada controle. Se um toque só troca o que aparece (sub-aba, "ver mais"…), os controles novos entram na fila e são testados também (chegando neles pelo mesmo toque) */
+        var varre=async function(nome,aba){var n=0,mortos=[],exc=[],NAV=[],acha=function(L,k,idx){var c=0;for(var j=0;j<L.length;j++){if(rot(L[j])===k){if(c===idx)return L[j];c++}}return null};
+          var chaves=function(e){return e&&e.dataset?Object.keys(e.dataset).filter(function(q){return q!=='c30'&&q!=='secf'}):[]};
+          var pares=function(L){var c={},o=[];L.forEach(function(e){var k=rot(e);c[k]=c[k]||0;o.push([k,c[k]++])});return o};
+          var pega=async function(it){await volta(aba);var el=acha(lista(),it.k,it.idx);if(el)return el;/* refaz o caminho; botão de abrir/fechar pode já estar aberto: confere a cada passo e, se fechou, toca de novo */for(var s=0;s<(it.vias||[]).length;s++){var e=acha(lista(),it.vias[s].k,it.vias[s].idx);if(e){try{await age(e)}catch(_){}await W(120)}el=acha(lista(),it.k,it.idx);if(el)return el}for(var s2=(it.vias||[]).length-1;s2>=0;s2--){var e9=acha(lista(),it.vias[s2].k,it.vias[s2].idx);if(e9){try{await age(e9)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}}if((it.vias||[]).length)return null;
+            /* a tela ficou em outra vista (sub-aba que não volta sozinha): tenta os botões de troca conhecidos e os irmãos deles */
+            var ks=[];NAV.forEach(function(q){q.ks.forEach(function(x){if(ks.indexOf(x)<0)ks.push(x)})});var cand=pares(lista().filter(function(o){var c=chaves(o);return c.length&&c.every(function(x){return ks.indexOf(x)>=0})}));
+            for(var q2=0;q2<cand.length&&q2<8;q2++){var e3=acha(lista(),cand[q2][0],cand[q2][1]);if(!e3)continue;try{await age(e3)}catch(_){}await W(120);el=acha(lista(),it.k,it.idx);if(el)return el}
+            return null};
+          await volta(aba);var fila=pares(lista()).map(function(q){return {k:q[0],idx:q[1],vias:[]}}),visto={},pend={},nb=fila.length,tv0=0;fila.forEach(function(q){visto[q.k+'#'+q.idx]=1});var P_=window.PARTE&&PARTE[nome];fila.forEach(function(q,i){q.r=i});if(P_){fila=fila.filter(function(q){return P_.r.some(function(g){return q.r>=g[0]&&q.r<g[1]})});nb=fila.length}var CNT_={};var pp_=function(n,it){n.r=it.r;if(!it.vias.length){CNT_[it.r]=CNT_[it.r]||0;n.o=CNT_[it.r]++}else n.o=it.o;if(!P_)return n;var ok=P_.r.some(function(g){return n.r>=g[0]&&n.r<g[1]&&n.o>=(g[2]||0)&&n.o<(g[3]===undefined?1e9:g[3])});return ok?n:null};
+          for(var i=0;i<fila.length;i++){var it=fila[i],k=it.k,idx=it.idx;if(i>=nb){if(!tv0)tv0=Date.now();if(Date.now()-tv0>ORC)break}
+            var el=await pega(it);if(!el){/* estava numa vista de dentro (sub-aba) que mudou: fica esperando ser achado de novo pelo caminho certo */if(!it.vias.length)pend[k+'#'+idx]=1;else (window.__na=window.__na||[]).push(nome+' › '+k.slice(0,60));continue}
+            var c0=cena(),obs='';try{obs=await age(el)}catch(e){exc.push(k+': '+String(e).slice(0,80));continue}await W(90);var c1=cena();n++;(window.__TST=window.__TST||[]).push(nome+' › '+(it.vias||[]).map(function(v){return v.k+'#'+v.idx}).concat([k+'#'+idx]).join(' » '));
+            if(c0===c1){await W(400);c1=cena()}
+            if(c0!==c1&&it.vias.length<2){/* só trocou o que aparece (projeto igual, nenhuma janela nova)? os controles novos entram na fila */var A0=c0.split('|'),A1=c1.split('|');if(A0[0]===A1[0]&&A0[3]===A1[3]&&A0[6]===A1[6]&&A0[12]===A1[12]){var nv=pares(lista()).filter(function(q){return !visto[q[0]+'#'+q[1]]||pend[q[0]+'#'+q[1]]}).slice(0,SUBCAP);if(nv.length){NAV.push({k:k,idx:idx,ks:chaves(el)});nv.forEach(function(q){visto[q[0]+'#'+q[1]]=1;delete pend[q[0]+'#'+q[1]];(function(n_){if(n_)fila.push(n_)})(pp_({k:q[0],idx:q[1],vias:it.vias.concat([{k:k,idx:idx}])},it))})}}}
+            if(c0===c1&&el.dataset){var ks0=chaves(el),irm=null;if(ks0.length){var L3=lista();for(var q=0;q<L3.length&&!irm;q++){var o=L3[q];if(o!==el&&o.tagName===el.tagName&&o.dataset&&ks0.every(function(kk){return o.dataset[kk]!==undefined})&&ks0.some(function(kk){return o.dataset[kk]!==el.dataset[kk]}))irm=o}}
+              if(irm){try{await age(irm)}catch(_){}await W(120);var L4=lista(),el2=null;for(var j2=0;j2<L4.length;j2++){if(L4[j2].dataset&&L4[j2].tagName===el.tagName&&ks0.every(function(kk){return L4[j2].dataset[kk]===el.dataset[kk]})){el2=L4[j2];break}}if(el2){var c4=cena();try{await age(el2)}catch(_){}await W(120);if(cena()!==c4)c1='mudou'}else c1='mudou(sumiu)'}
+              else if(/\b(sel|on|ativo)\b/.test(el.className||''))c1='já é a escolhida (única)'}
+            if(c0===c1&&el.tagName==='BUTTON'){/* pode depender do estado (ex.: diminuir o zoom sem ter aumentado): aperta antes cada vizinho e tenta de novo */var viz=[].filter.call((el.parentNode||{}).children||[],function(s){return s!==el&&vis(s)&&(s.tagName==='BUTTON'||getComputedStyle(s).cursor==='pointer')}).slice(0,6).map(rot);
+              for(var v=0;v<viz.length&&c0===c1;v++){var e5=await pega(it);if(!e5)break;var sv=null;lista().forEach(function(o){if(!sv&&rot(o)===viz[v])sv=o});if(!sv)continue;try{await age(sv)}catch(_){}await W(150);if(!document.body.contains(e5)||!vis(e5)){e5=acha(lista(),k,idx);if(!e5)continue}var c6=cena();try{await age(e5)}catch(_){}await W(150);if(cena()!==c6)c1='mudou depois de '+viz[v]}}
+            if(c0===c1&&el.tagName==='BUTTON'){/* botão de ajustar/voltar a vista: só faz diferença se a vista estiver mexida → aumenta o zoom antes */var ez=await pega(it);if(ez){var zm=[].filter.call(document.querySelectorAll('button'),function(b){return vis(b)&&/^[＋+]$/.test((b.textContent||'').trim())})[0];if(zm){try{zm.click();zm.click()}catch(_){}await W(150);if(document.body.contains(ez)&&vis(ez)){var cz=cena();try{await age(ez)}catch(_){}await W(200);if(cena()!==cz)c1='mudou depois do zoom'}}}}
+            if(c0===c1&&el.tagName==='BUTTON'&&/Desfazer|Refazer|[↶↷]/.test((el.title||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.textContent||''))){/* desfazer/refazer só faz diferença se tiver o que desfazer/refazer: faz uma mexida antes */var eu=await pega(it);if(eu){var refaz=/Refazer|↷/.test((eu.title||'')+(eu.textContent||''));try{snap();S.mods[0].x=S.mods[0].x+10;draw();await W(950);if(refaz){document.getElementById('und').click();await W(150)}}catch(_){}if(document.body.contains(eu)){var cu=cena();try{await age(eu)}catch(_){}await W(200);if(cena()!==cu)c1='mudou com história pra desfazer/refazer'}}}
+            if(c0===c1){/* pode ser botão que só rola a tela até um lugar */var e7=await pega(it);if(e7){var rsig=function(){var o=[];RAIZ().forEach(function(r){if(!r)return;var all=r.querySelectorAll('*');for(var z=0;z<all.length&&o.length<80;z+=Math.max(1,Math.floor(all.length/80))){var b=all[z].getBoundingClientRect();o.push(Math.round(b.top)+','+Math.round(b.left))}});return o.join(';')},q0=rsig();await W(350);if(rsig()===q0){try{await age(e7)}catch(_){}await W(800);if(rsig()!==q0)c1='rolou'}}}
+            if(c0===c1&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&el.id&&!/^(checkbox|radio|range|color)$/.test(el.type||'')){if(!window.__SRC){var sx='';[].forEach.call(document.scripts,function(sc){sx+=sc.textContent||''});window.__SRC=sx}var idq=el.id.replace(/[^A-Za-z0-9_-]/g,'');if(new RegExp("\\$\\('"+idq+"'\\)|getElementById\\('"+idq+"'\\)|#"+idq+"\\b|\\.id===?'"+idq+"'").test(window.__SRC))c1='campo de formulário lido pelo código'}
+            if(c0===c1)mortos.push(nome+' › '+k+(obs?' ('+obs+')':''))}
+          /* controle de sub-aba de dentro que o teste não conseguiu abrir de novo sozinho: fica anotado como não testado (não é defeito do app) */Object.keys(pend).forEach(function(q){(window.__na=window.__na||[]).push(nome+' › '+q.slice(0,60))});
+          return {n:n,mortos:mortos,exc:exc,extras:fila.length-nb}};
+        
+        var CAP=1e9,_l0=lista;lista=function(){return _l0().slice(0,CAP)};
+        /* setas e sinais que parecem de tocar (⌃ ⌄ › ‹ ▸ ▾ ▼ ▲ ► ◀ ⋯ ⋮ ☰ ✕) e não estão dentro de botão nem de coisa clicável: fazem alguma coisa? */
+        var GL=/^[⌃⌄›‹»«▸▾▼▲►◀⋯⋮☰≡✕✖>]$/;
+        var setas=function(roots){var o=[];roots.forEach(function(r){if(!r)return;var tw=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,null),n;while((n=tw.nextNode())){var tx=(n.nodeValue||'').trim();if(!GL.test(tx))continue;var e=n.parentNode;if(!e||!vis(e)||e.closest('svg,canvas,script,style'))continue;if((e.textContent||'').trim()!==tx)continue;o.push(e)}});return o};
+        var clicavel=function(e){for(var k=0,p=e;p&&p!==document.body&&k<4;k++,p=p.parentNode){if(/^(BUTTON|A|LABEL|SELECT|INPUT|SUMMARY)$/.test(p.tagName)||getComputedStyle(p).cursor==='pointer')return p}return null};
+        var out=[],tot=0,enf=[];
+        var olha=async function(nome,aba,roots){RAIZ=roots;await volta(aba);var L=setas(roots()),n=L.length;tot+=n;for(var i=0;i<n;i++){await volta(aba);var e=setas(roots())[i];if(!e)continue;var alvo=clicavel(e),c0=cena();try{(alvo||e).click()}catch(_){}await W(120);var c1=cena();if(c0===c1){await W(400);c1=cena()}if(c0===c1){var ctx=((e.parentNode||e).textContent||'').replace(/\s+/g,' ').trim().slice(0,46);enf.push(nome+' › «'+e.textContent.trim()+'» em "'+ctx+'"'+(alvo?' (dentro de '+alvo.tagName.toLowerCase()+')':' (sem nada clicável em volta)'))}}};
+        
+        var totc=0,M=[],EX=[],porTela=[];
+        var tela=async function(nome,abre,raiz,fora,cap){if(window.PARTE&&!PARTE[nome])return;window.ABRE=abre;RAIZ=raiz;FORA=fora||null;CAP=cap||1e9;var r=await varre(nome,0);totc+=r.n;M=M.concat(r.mortos);EX=EX.concat(r.exc);porTela.push(nome+' '+r.n);CAP=1e9;if(!window.PARTE||PARTE[nome].setas)await olha(nome,0,raiz)};
+        var el=function(id){return function(){return [document.getElementById(id)]}};
+        var MINC=28;
+        /* ⚙ Ajustes: todo controle faz alguma coisa e nenhuma seta é só desenho */
+        await tela('Ajustes',async function(){stdOpen(0);await W(200)},el('stdm'),null,50);
+        
+        window.ABRE=null;FORA=null;RAIZ=function(){return [document.getElementById('bd')]};await volta(0);
+        R.telas=porTela.length;R.testouBastante=totc>=MINC;R.semFuncao=M.length+(M.length?': '+M.slice(0,8).join(' || '):'');R.setasSoDeEnfeite=enf.length+(enf.length?': '+enf.slice(0,8).join(' || '):'');R.quebrou=EX.length+(EX.length?': '+EX.slice(0,3).join(' || '):'');R.errs=__errs.length-e0;window.__n23=porTela.join(' | ')+' · setas '+tot;R.testados=(window.__TST||[]).join('\n');window.PARTE=null;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["telas"] as? Int, 1)
         XCTAssertEqual(o["testouBastante"] as? Bool, true)
@@ -10052,7 +10495,7 @@ final class EditorWebKitTests: XCTestCase {
         R.falhas=falhas.length+(falhas.length?': '+falhas.join(' | '):'');
         /* Android/computador: o click que chega depois do toque não escolhe de novo nem desfaz */
         loadState(initLimpo());S.env='quarto';S.room='quarto';draw();var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
-        newTpl(T('Armário alto livre · montar do zero'));await W(600);RG.sel=null;draw();var el=document.querySelector('#svg [data-rgr]');var r=el.getBoundingClientRect();var c0=window.__tapClick||0;await tap(el);var s1=JSON.stringify(RG.sel);
+        newTpl(T('Armário alto livre · montar do zero'));await W(600);RG.sel=null;draw();var el=document.querySelector('#svg [data-rgr]');/* ALTURA-667 (Chefe 28/11, ver testTocarEmQualquerMedidaDoVaoEDigitar): a 375×667 o alvo fica abaixo da dobra e a página rola até ele; o teste rola como a pessoa faria */try{el.scrollIntoView({block:'center'})}catch(_){}await W(20);var r=el.getBoundingClientRect();var c0=window.__tapClick||0;await tap(el);var s1=JSON.stringify(RG.sel);
         var el3=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);el3.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));await W(100);
         R.cliqueDepoisDoToque='depois do toque '+s1+' · depois do click '+JSON.stringify(RG.sel)+' · click mandado pelo app quando o iPhone não manda: '+((window.__tapClick||0)>c0?'sim':'não');
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
@@ -10269,7 +10712,9 @@ final class EditorWebKitTests: XCTestCase {
         var cli=function(xm,ym){var sv=document.getElementById('svg'),g=document.getElementById('wvmir')||sv,pt=sv.createSVGPoint();pt.x=OX+xm*K;pt.y=OY+S.H*K-ym*K;var q=pt.matrixTransform(g.getScreenCTM());return [q.x,q.y]};
         var tap=function(c){var el=document.elementFromPoint(c[0],c[1])||document.getElementById('svg');['pointerdown','pointerup'].forEach(function(t){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:c[0],clientY:c[1],pointerId:7,isPrimary:true,pointerType:'touch'}))})};
         var menu=function(){var d=document.getElementById('vmenu');return d&&d.dataset.topgap!==undefined?d:null};
-        var dois=async function(m){if(window.SOLO2)soloOff();draw();var top=m.b+m.h,c=cli(m.x+m.w/2,(top+S.H)/2);tap(c);await W(120);tap(c);await W(450);return menu()};
+        /* VAO-LIVRE (Chefe 28/11, decisão B): a 375 o meio da faixa do aéreo encostado na direita fica embaixo do 🔓; a faixa continua alcançável fora dele. O ponto é o 1º livre (o desenho, não um botão) a partir do meio; onde o meio está livre, é o meio como antes */
+        var livre=function(m,y){for(var k=0;k<=20;k++){var f=0.5+(k%2?-1:1)*Math.ceil(k/2)*0.025;if(f<0.03||f>0.97)continue;var q=cli(m.x+m.w*f,y),el=document.elementFromPoint(q[0],q[1]);if(el&&el.closest&&el.closest('#svg'))return q}return cli(m.x+m.w/2,y)};
+        var dois=async function(m){if(window.SOLO2)soloOff();draw();var top=m.b+m.h,c=livre(m,(top+S.H)/2);tap(c);await W(120);tap(c);await W(450);return menu()};
         var bt=function(k){var b=menu()&&menu().querySelector('[data-tg="'+k+'"]');if(b)b.click();return !!b};
         var pn=function(){var a=S.rp[S.rp.length-1];return a?(a.liso?'liso':'ripado')+' '+a.x+'..'+(a.x+a.w)+' de '+a.b+' até '+(a.b+a.h)+' · afastado da parede '+(+a.af||0):'nenhum'};
         /* 1. aéreo: o menu tem as 3 opções */
@@ -10303,6 +10748,10 @@ final class EditorWebKitTests: XCTestCase {
         /* 7c. PEDIDO 56b: atrás nada; lado aberto vira L até a parede · encostado na parede ou em módulo alto, sem L */
         novo();newTpl(T('Aéreo 2 portas'));draw();if(window.SOLO2)soloOff();m=S.mods[0];m.x=1000;draw();await dois(m);bt('rip');bt('rip|f');draw();R.noMeioDaParede=cx();open3D();await W(200);var bb=__boxes().filter(function(b){return b.rpid===S.rp[0].id});R.ladoRipado3D=bb.filter(function(b){return b.z1<=S.rp[0].af+0.5&&Math.round(b.x1-b.x0)===22}).length+' ripas nas laterais · nada encostado na parede atrás do painel: '+(bb.some(function(b){return b.z0<1&&b.x1-b.x0>100})?'tem':'nada');
         novo();newTpl(T('Aéreo 2 portas'));draw();m=S.mods[0];m.x=S.W-m.w;draw();await dois(m);bt('rip');bt('rip|f');draw();R.encostadoNaDireita=cx();
+        /* VAO-LIVRE: o toque no 🔓 não abre o vão de cima e os 2 toques na faixa livre não mexem no 🔓 */
+        novo();newTpl(T('Aéreo 2 portas'));draw();m=S.mods[0];m.x=S.W-m.w;draw();var lk=function(){return S.mods.map(function(q){return q.lock?1:0}).join('')},L0=lk(),lb=document.getElementById('lockAll'),lr=lb.getBoundingClientRect(),lc=[lr.left+lr.width/2,lr.top+lr.height/2];
+        var elc=document.elementFromPoint(lc[0],lc[1]);if(elc&&elc.closest&&elc.closest('#lockAll'))lb.click();await W(300);var noCadeado=(menu()?'abriu o vão (ERRADO)':'não abre o vão')+' · cadeado '+(lk()!==L0?'mudou':'igual');if(lk()!==L0){lb.click();await W(200)}try{vmenuClose()}catch(_){}
+        var L1=lk();var dm=await dois(m);R.cadeadoXvao='toque no 🔓: '+noCadeado+' · 2 toques na faixa: '+(dm?'abre o vão':'NÃO ABRE')+' · cadeado '+(lk()===L1?'igual':'MUDOU');try{vmenuClose()}catch(_){}
         novo();newTpl(T('Aéreo 2 portas'));draw();m=S.mods[0];m.x=1000;draw();newTpl(T('Aéreo 2 portas'));draw();var m2=S.mods[1];m2.x=m.x+m.w;m2.b=0;m2.h=S.H;draw();await dois(m);bt('rip');bt('rip|f');draw();R.coladoEmModuloAlto=cx();
         /* 8. na parede da esquerda também */
         novo();wvGo('e');draw();newTpl(T('Aéreo 2 portas'));draw();m=S.mods[S.mods.length-1];await dois(m);bt('rip');bt('rip|c');R.paredeEsquerda=pn();wvGo('f');draw();R.guardadoNaEsquerda=snapState().rp.map(function(a){return (a.wall||'f')}).join(',');
@@ -10334,6 +10783,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["noMeioDaParede"] as? String, "corte 2 Base da lateral do L ripada (do painel até a parede) 100x322,8 Ripa da lateral do L 100x40 · L lateral esquerda,lateral direita · peças 3D começam em z Infinity")
         XCTAssertEqual(o["ladoRipado3D"] as? String, "8 ripas nas laterais · nada encostado na parede atrás do painel: nada")
         XCTAssertEqual(o["encostadoNaDireita"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x322,4 Ripa da lateral do L 100x40 · L lateral esquerda · peças 3D começam em z Infinity")
+        XCTAssertEqual(o["cadeadoXvao"] as? String, "toque no 🔓: não abre o vão · cadeado mudou · 2 toques na faixa: abre o vão · cadeado igual", "VAO-LIVRE (Chefe 28/11): o 🔓 faz só o dele e a faixa livre abre o vão sem mexer no 🔓")
         XCTAssertEqual(o["coladoEmModuloAlto"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x322,4 Ripa da lateral do L 100x40 · L lateral esquerda · peças 3D começam em z Infinity")
         XCTAssertEqual(o["paredeEsquerda"] as? String, "ripado 35..1035 de 2500 até 2600 · afastado da parede 0")
         XCTAssertEqual(o["guardadoNaEsquerda"] as? String, "e")
@@ -14454,7 +14904,7 @@ final class EditorWebKitTests: XCTestCase {
         open3D();await W(900);__cam(0,0.25,1);await W(200);__build();var cv=document.querySelector('#v3 canvas'),M_=document.getElementById('v3');
         var ev=function(tp,x,y,el){(el||cv).dispatchEvent(new PointerEvent(tp,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:9,pointerType:'touch',button:0,buttons:tp==='pointerup'?0:1,isPrimary:true}))};
         var ctr=function(i,fx){var bb=null;__boxes().forEach(function(q){if(String(q.nm||'').indexOf(i+':')!==0||/Rodapé|Base inferior/.test(q.nm))return;if(!bb)bb={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1,z0:q.z0,z1:q.z1};else{bb.x0=Math.min(bb.x0,q.x0);bb.x1=Math.max(bb.x1,q.x1);bb.y0=Math.min(bb.y0,q.y0);bb.y1=Math.max(bb.y1,q.y1);bb.z1=Math.max(bb.z1,q.z1)}});/* perto do topo do móvel (no celular a barra do 3D cobre a parte de baixo da tela) */var p=__p3(fx?bb.x0+(bb.x1-bb.x0)*fx:(bb.x0+bb.x1)/2,bb.y1-120,bb.z1),rc=cv.getBoundingClientRect();return [rc.left+p[0],rc.top+p[1]]};
-        var dlg=0,drag=async function(i,dx,n,fx){n=n||10;__build();var c=ctr(i,fx);ev('pointerdown',c[0],c[1]);await W(420);for(var s=1;s<=n;s++){ev('pointermove',c[0]+dx*s/n,c[1],s>1?M_:cv);if(aberto())dlg++}ev('pointerup',c[0]+dx,c[1],M_);await W(250)};
+        var dlg=0,drag=async function(i,dx,n,fx){n=n||10;__build();var c=ctr(i,fx);ev('pointerdown',c[0],c[1]);await W(420);/* MATRIZ 375 (Code 1/Chefe 28/11): no toque de verdade todo movimento vai pro elemento onde o dedo encostou (o canvas). Antes o teste mandava só o 1º pro canvas e o resto pro #v3: a 375 o 1º passo (9 px) não passava da zona morta de 10 px e o arraste nunca começava (a 430 o passo é 10,4 px). O app é o mesmo */for(var s=1;s<=n;s++){ev('pointermove',c[0]+dx*s/n,c[1],cv);if(aberto())dlg++}ev('pointerup',c[0]+dx,c[1],M_);await W(250)};
         var px=function(mm){var a=__p3(0,700,600),b=__p3(mm,700,600);return b[0]-a[0]},sob=function(i,j){return libColide(S.mods[i]).indexOf(S.mods[j])>=0};
         var J0=JSON.stringify(S.mods[0]);dlg=0;await drag(1,px(-1400));R.atravessa='durante '+dlg+' · ao soltar '+(aberto()?'pergunta':'sem pergunta')+' · esperando a resposta por cima '+sob(1,0);bt('0');await W(100);R.cancelar=Math.round(S.mods[1].x)+' · vizinho igual '+(JSON.stringify(S.mods[0])===J0);
         await W(800);await drag(1,px(-1400));bt('1');await W(100);var X1=S.mods[1].x;R.colocar='por cima '+sob(1,0)+' · '+(S.mods[1].lvok||[]).length+' par';
@@ -14507,6 +14957,411 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["toque"] as? String, "0/900/1000/1600", "o toque dá o valor de antes")
         XCTAssertEqual(o["desfaz"] as? String, "0/900/1000/1800", "um desfazer volta")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    // Decisão do Adauto 28/11 (3): fita na régua de engrosso de 80 do tamponamento — disponível, borda por borda pelo "✎ lados" (item 20);
+    // padrão = o que o orçamento sempre cobrou (sem fita na régua) e o plano mostra igual; lista, plano (linhas verdes) e orçamento leem a
+    // MESMA escolha; metragem certa; desfazer; projeto antigo igual.
+    func testEtapa2FitaNaReguaDeEngrosso80BordaPorBordaListaPlanoEOrcamentoIguais() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));var m=S.mods[0];m.tr=true;m.trM=1;m.trW=30;draw();await W(900);
+        var c0=mCost(m);var lista=function(){openCut();return [].map.call(document.querySelectorAll('#cutm [data-fted]'),function(b){return b}).filter(function(b){return /ngrosso/.test(b.dataset.ftl)})};
+        var plano=function(){var r=[];sheetPlan(true).groups.forEach(function(g){g.sheets.forEach(function(s){s.used.forEach(function(u){if(/ngrosso/.test(u.p.lab)){var f=null;try{f=fitaSrc(u.p.src)}catch(_){}r.push(f!==null?f:edgeSides(u.p.lab))}})})});return r.sort().join(',')||'-'};
+        var txt=function(b){return (b.closest('td')||b.parentElement).textContent.replace(/\s+/g,' ').replace('✎ lados','').replace('− tirar','').trim()};
+        var L0=lista();R.padrao='lista '+L0.map(txt).join(' / ')+' · plano ['+plano()+'] · orçamento fita na cor '+c0.tC.toFixed(3)+' larga '+c0.tT.toFixed(3);
+        /* ✎ lados na régua do comprimento: frente (B), só na 1ª das duas */
+        L0[0].click();await W(200);var M=document.getElementById('ftedm');M.querySelector('[data-ftk="B"]').click();await W(50);var p1=M.querySelector('[data-ftp="1"]');if(p1&&p1.checked)p1.click();await W(50);M.querySelector('[data-fta="ok"]').click();await W(300);
+        var c1=mCost(S.mods[0]),L1=lista();R.marcou='lista '+L1.map(txt).join(' / ')+' · plano ['+plano()+'] · fita na cor +'+(c1.tC-c0.tC).toFixed(3)+' m';
+        var b=budget();R.orcamento=(Math.abs(b.T.tC-c1.tC)<0.0005)+'';
+        await W(900);document.getElementById('und').click();await W(300);var c2=mCost(S.mods[0]);R.desfez='plano ['+plano()+'] · fita na cor '+c2.tC.toFixed(3);
+        /* projeto antigo (sem a marca): fita no orçamento igual */var st=JSON.parse(JSON.stringify(snapState()));loadState(st);draw();R.antigo=mCost(S.mods[0]).tC.toFixed(3)+' '+mCost(S.mods[0]).tT.toFixed(3);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+        XCTAssertEqual(o["padrao"] as? String, "lista sem fita / sem fita · plano [,,,] · orçamento fita na cor 8.800 larga 2.610", "padrão = o que o orçamento sempre cobrou (sem fita na régua) e o plano mostra igual (antes: 4 lados no plano e 0 no orçamento)")
+        XCTAssertEqual(o["marcou"] as? String, "lista sem fita · automático ×1 1 lado (frente) · manual ×1 / sem fita · plano [,,,B] · fita na cor +0.720 m", "frente de UMA régua de 720: lista, plano e orçamento iguais")
+        XCTAssertEqual(o["orcamento"] as? String, "true", "o orçamento soma a mesma fita do módulo")
+        XCTAssertEqual(o["desfez"] as? String, "plano [,,,] · fita na cor 8.800")
+        XCTAssertEqual(o["antigo"] as? String, "8.800 2.610", "projeto antigo: fita igual")
+    }
+
+    // CANTO CEGO · divisória de 8 cm e prateleira atrás (Adauto 28/11, com print; resposta "Prateleira atrás"): módulo NOVO nasce com a divisória
+    // de 80 mm encostada na frente e a prateleira inteira de lateral a lateral atrás dela até o fundo (interna − 80), sem recorte; inferior,
+    // superior e torre, E e D; editar a divisória (a prateleira acompanha); prateleira digitada fica; projeto antigo intacto com botão
+    // "Divisória com 8 cm" e desfazer/refazer; salvar e reabrir; duplicar; 3D sem sobreposição; corte e fita certos
+    func testEtapa2CantoCegoDivisoria8cmPrateleiraInteiraAtras() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&/cego/i.test(t.n)&&L.indexOf(t)<0)L.push(t)})});
+        var pc=function(m){return partsOf(m).filter(function(p){return /^(Divisória \d|Prateleira)/.test(p.name)}).map(function(p){return p.name.replace(/ \d+$/,'')+' '+Math.round(p.cl)+'x'+Math.round(p.cw)}).join(', ')};
+        var ov=function(a,b){var dx=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),dy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),dz=Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0);return dx>.5&&dy>.5&&dz>.5};
+        var novo=function(t){loadState(initLimpo());S.env='cozinha';S.W=5000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(t)));var m=S.mods[0];m.shv=[.5];S.m=m;S.tab=0;draw();panel();return m};
+        open3D();await W(300);
+        /* catálogo inteiro: nasce com 80, prateleira inteira atrás, 3D sem sobrepor */var cat=[];L.forEach(function(t){var m=novo(t);__build();var B=__boxes().filter(function(b){return /^0:(Divisória \d|Prateleira)/.test(String(b.nm))&&(b.z1-b.z0)>2}),bad=0;B.forEach(function(a,i){B.forEach(function(b,j){if(i<j&&ov(a,b))bad++})});cat.push((t.sup?'sup':+t.h>=1500?'torre':'inf')+(/cego na esquerda|esquerdo/.test(t.n)?'E':'D')+' '+m.cgDivP+' '+pc(m)+' sobrepõe '+bad)});R.catalogo=cat.join(' | ');
+        var t0=L.filter(function(t){return /^Balcão canto cego · cego na direita/.test(t.n)})[0];
+        /* corte e fita: a divisória 620 × 80 com fita na frente (borda comprida); a prateleira com fita na frente */var m=novo(t0);var cl=cutLines(m).filter(function(l){return /^(Divisória|Prateleira)/.test(l.name||'')}).map(function(l){return l.qty+'× '+l.L+'x'+l.W+' fita '+edgeSidesOf(m,{name:(l.names||[])[0],pk:(l.pks||[])[0]})});R.corte=cl.join(', ');await W(900);
+        /* editar a divisória: a prateleira acompanha · digitar a prateleira: vale o digitado */var f=document.querySelector('#bd [data-cgdivd]');f.value='100';f.dispatchEvent(new Event('change',{bubbles:true}));R.divisoria100=pc(S.mods[0]);await W(900);
+        var g=document.querySelector('#bd [data-cgpratd]');g.value='400';g.dispatchEvent(new Event('change',{bubbles:true}));R.prateleira400=pc(S.mods[0]);
+        await W(900);document.getElementById('und').click();await W(250);R.desfaz=pc(S.mods[0]);document.getElementById('red').click();await W(250);R.refaz=pc(S.mods[0]);
+        var st=JSON.parse(JSON.stringify(snapState()));loadState(st);draw();R.reabre=pc(S.mods[0]);
+        S.m=S.mods[0];S.tab=0;draw();panel();await W(100);var cp=document.querySelector('#bd [data-mcopy]');if(cp){cp.click();await W(200)}R.duplicar=S.mods.length+' módulos · cópia '+(S.mods[1]?pc(S.mods[1])+' cgDivP '+S.mods[1].cgDivP:'-');
+        /* projeto antigo (sem a marca): igual; o botão aplica e desfaz */var old=JSON.parse(JSON.stringify(novo(t0)));delete old.cgDivP;var st2=JSON.parse(JSON.stringify(initLimpo()));st2.mods=[old];loadState(st2);draw();var mo=S.mods[0];R.antigo=pc(mo)+' cgDivP '+mo.cgDivP;S.m=mo;S.tab=0;draw();panel();await W(900);
+        document.querySelector('#bd [data-cgdivp="80"]').click();await W(150);R.botao=pc(S.mods[0]);await W(900);document.getElementById('und').click();await W(250);R.botaoDesfaz=pc(S.mods[0]);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "infD 80 Divisória 620x80, Prateleira solta 970x480 sobrepõe 0 | infE 80 Divisória 620x80, Prateleira solta 970x480 sobrepõe 0 | supD 80 Divisória 720x80, Prateleira solta 870x270 sobrepõe 0 | supE 80 Divisória 720x80, Prateleira solta 870x270 sobrepõe 0 | torreE 80 Divisória 2270x80, Prateleira solta 970x470, Prateleira interna 970x470 sobrepõe 0 | torreD 80 Divisória 2270x80, Prateleira solta 970x470, Prateleira interna 970x470 sobrepõe 0 | torreE 80 Divisória 2270x80, Prateleira solta 1386x470, Prateleira interna 1386x470 sobrepõe 0 | torreD 80 Divisória 2270x80, Prateleira solta 1386x470, Prateleira interna 1386x470 sobrepõe 0", "módulo novo: divisória de 80, prateleira inteira atrás (interna − 80), 3D sem sobrepor, E/D, inferior/superior/torre")
+        XCTAssertEqual(o["corte"] as? String, "1× 620x80 fita B, 1× 970x480 fita B", "corte com 80 de largura; fita na borda da frente")
+        XCTAssertEqual(o["divisoria100"] as? String, "Divisória 620x100, Prateleira solta 970x460", "a prateleira acompanha a divisória")
+        XCTAssertEqual(o["prateleira400"] as? String, "Divisória 620x100, Prateleira solta 970x400", "prateleira digitada: vale o digitado")
+        XCTAssertEqual(o["desfaz"] as? String, "Divisória 620x100, Prateleira solta 970x460")
+        XCTAssertEqual(o["refaz"] as? String, "Divisória 620x100, Prateleira solta 970x400")
+        XCTAssertEqual(o["reabre"] as? String, "Divisória 620x100, Prateleira solta 970x400")
+        XCTAssertEqual(o["duplicar"] as? String, "2 módulos · cópia Divisória 620x100, Prateleira solta 970x400 cgDivP 100")
+        XCTAssertEqual(o["antigo"] as? String, "Divisória 620x560, Prateleira solta 429x530, Prateleira solta 526x530 cgDivP undefined", "projeto antigo intacto")
+        XCTAssertEqual(o["botao"] as? String, "Divisória 620x80, Prateleira solta 970x480", "botão \"Divisória com 8 cm\" no projeto antigo")
+        XCTAssertEqual(o["botaoDesfaz"] as? String, "Divisória 620x560, Prateleira solta 429x530, Prateleira solta 526x530")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    // AUDITORIA 3.9 (achado do Claude 3, Chefe 28/11): criar móvel com cada parede na tela. Sem espaço: nunca bloqueia calado — pergunta e oferece
+    // "Colocar mesmo assim" (§12). Canto em L criado com a parede lateral na tela: antes nada acontecia na tela (ele vai pro canto da parede do fundo);
+    // agora o app diz onde ele ficou e a perna aparece na parede lateral do lado dele
+    func testETAPA3_CriarComCadaParedeNaTelaNuncaBloqueiaCaladoECantoDizOndeFicou() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        /* constrói o ambiente como um projeto salvo (cada módulo nasce sozinho, depois parede/posição) */
+        window.__mkCena=async function(A){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&(t.n===n||(n instanceof RegExp&&n.test(t.n))))r=t})});if(!r)throw new Error('sem modelo '+n);return JSON.parse(JSON.stringify(r))};
+        var um=async function(nome,o,corner){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T(nome));var m=S.mods[0];if(corner){S.m=m;S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="'+corner+'"]').click();await W(150);m=S.mods[0]}var j=JSON.parse(JSON.stringify(m));Object.assign(j,o||{});return j};
+        var mods=[];
+        if(A==='L'){mods.push(await um('Balcão 2 portas',{x:5},'e'));mods.push(await um('Balcão 2 portas',{x:905}));mods.push(await um('Balcão porta + gavetas',{x:1805}));
+        var cd=await um('Balcão 2 portas',{},'d');cd.x=4195-cd.w;mods.push(cd);mods.push(await um('Aéreo 2 portas',{x:1200}));mods.push(await um('Aéreo 2 portas',{x:2300}));
+        mods.push(await um('Balcão 2 portas',{wing:'e',x:905,espE:1}));mods.push(await um('Balcão 1 porta',{wing:'e',x:1805,espE:1}));mods.push(await um('Aéreo 2 portas',{wing:'e',x:1000,espE:1}));
+        mods.push(await um('Balcão porta + gavetas',{wing:'d',x:905}));mods.push(await um('Armário alto 2 portas',{wing:'d',x:2000}))}
+        else{var c1=await um(/^Balcão canto cego · cego na esquerda/,{x:5});var c2=await um(/^Balcão canto cego · cego na direita/,{});c2.x=4195-c2.w;mods.push(c1,c2);mods.push(await um('Balcão 2 portas',{x:5+c1.w}));
+        mods.push(await um('Balcão 2 portas',{wing:'e',x:566,espE:1}));mods.push(await um('Balcão porta + gavetas',{wing:'d',x:566}));mods.push(await um('Aéreo 2 portas',{wing:'d',x:600}))}
+        var st=JSON.parse(JSON.stringify(initLimpo()));st.env='cozinha';st.room='cozinha';st.W=4200;st.H=2700;st.RD=3200;st.wl={L:'p',R:'p'};st.mods=mods;st.mi=-1;loadState(st);draw();await W(400);return S.mods.length};
+        var r=await (async function(){window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length;
+        var pick=function(re){var t=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var q=typeof it==='number'?TPL[it]:it;if(!t&&q&&!q.act&&re.test(q.n))t=q})});return JSON.parse(JSON.stringify(t))};
+        var dlg=function(){return [].slice.call(document.querySelectorAll('body > div')).filter(function(d){return !d.hidden&&getComputedStyle(d).display!=='none'&&getComputedStyle(d).position==='fixed'&&/mesmo assim|Não tem espaço|entra dentro/.test(d.textContent)})[0]||null},fq=function(){var q=dlg();return q?(/Colocar mesmo assim/.test(q.textContent)?'pergunta com Colocar mesmo assim':'pergunta sem Colocar mesmo assim'):''},fecha=function(){var q=dlg();if(q)q.hidden=true;var f=document.getElementById('fitq');if(f)f.hidden=true},o=[];
+        for(const w of ['f','e','d']){await __mkCena('L');wvGo(w);await W(100);var st=__wvSt(),tot0=st?st.mods.length:S.mods.length;TL=[];newTpl(pick(/^Balcão 2 portas$/));await W(150);var tot1=__wvSt()?__wvSt().mods.length+S.mods.filter(function(m){return __wvSt().mods.indexOf(m)<0}).length:S.mods.length;o.push(w+' balcão: '+(fq()||(tot1>tot0?'criou':'nada'))+(TL.some(function(t){return /foi pra parede/.test(t)})?' (foi pra parede do lado)':''));fecha();
+        await __mkCena('L');wvGo(w);await W(100);var tot=function(){var st=__wvSt();return st?st.mods.length+S.mods.filter(function(m){return st.mods.indexOf(m)<0}).length:S.mods.length},c0=tot(),leg0=document.querySelectorAll('#svg #cnleg rect').length;TL=[];newTpl(pick(/^Canto em L \(aéreo\) · esquerdo/));await W(250);var leg1=document.querySelectorAll('#svg #cnleg rect').length;
+        o.push(w+' canto aéreo E: '+(fq()||(tot()>c0?'criou ':'nada '))+(TL.some(function(t){return /Canto em L aéreo criado no canto esquerdo/.test(t)})?'diz onde ficou':'')+(w==='e'?' · perna nesta parede '+(leg1>leg0):''));fecha()}
+        o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "f balcão: criou (foi pra parede do lado) | f canto aéreo E: criou  | e balcão: criou | e canto aéreo E: criou diz onde ficou · perna nesta parede true | d balcão: pergunta com Colocar mesmo assim | d canto aéreo E: criou diz onde ficou | erros 0", "criar em cada parede: nunca bloqueia calado; sem espaço pergunta com Colocar mesmo assim; canto diz onde ficou e a perna aparece")
+    }
+
+    // AUDITORIA 3.9 · cenário exato do Claude 3 (28/11, "Não tem espaço livre" na parede esquerda): balcão e aéreo no fundo; na esquerda (2600 mm)
+    // o canto em L aéreo, o balcão canto cego levado a x=900 e um Balcão 2 portas. É falta real de espaço (maior vão 665 mm), não erro de referência:
+    // o app pergunta (Usar 665 mm / Colocar mesmo assim / Cancelar), sem aviso contraditório na tela; "Colocar mesmo assim" cria no tamanho dele e nada que já estava muda
+    func testETAPA3_CenarioDoClaude3ParedeEsquerdaSemEspacoPerguntaEColocaMesmoAssim() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){window.MINI3OFF=1;PR.setupDone=1;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,o=[];
+        var pick=function(re){var t=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var q=typeof it==='number'?TPL[it]:it;if(!t&&q&&!q.act&&re.test(q.n))t=q})});return JSON.parse(JSON.stringify(t))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(pick(/^Balcão 2 portas$/));newTpl(pick(/^Aéreo 2 portas$/));await W(100);
+        wvGo('e');await W(150);newTpl(pick(/^Canto em L \(aéreo\) · esquerdo/));await W(200);newTpl(pick(/^Balcão canto cego · cego na direita/));S.m.x=900;draw();await W(200);
+        var antes=JSON.stringify(S.mods.map(function(m){return [m.x,m.w,m.b,m.d]})),n0=S.mods.length;
+        newTpl(pick(/^Balcão 2 portas$/));await W(300);var q=document.getElementById('fitq'),tx=q&&!q.hidden?q.textContent:'',el=document.getElementById('toast'),ts=el&&!el.hidden?el.textContent:'';
+        o.push('pergunta '+/maior espaço livre aqui tem 665 mm/.test(tx)+' · '+['Usar 665 mm','Colocar mesmo assim','Cancelar'].map(function(b){return b+' '+(tx.indexOf(b)>=0)}).join(' · '));
+        o.push('aviso contraditório '+/ajustado pra caber|está encostando/.test(ts)+' · criou antes de escolher '+(S.mods.length>n0));
+        [].slice.call(q.querySelectorAll('button')).filter(function(b){return /mesmo assim/.test(b.textContent)})[0].click();await W(300);
+        var nv=S.mods[S.mods.length-1];o.push('mesmo assim: criou '+(S.mods.length===n0+1)+' · tamanho '+nv.w+' · na parede '+(wvCur()||'f')+' · os outros iguais '+(JSON.stringify(S.mods.slice(0,n0).map(function(m){return [m.x,m.w,m.b,m.d]}))===antes));
+        o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "pergunta true · Usar 665 mm true · Colocar mesmo assim true · Cancelar true | aviso contraditório false · criou antes de escolher false | mesmo assim: criou true · tamanho 900 · na parede e · os outros iguais true | erros 0", "cenário do Claude 3: sem espaço pergunta, Colocar mesmo assim cria no tamanho dele, nada muda")
+    }
+
+    // AUDITORIA 3.9 · item 4 aprovado pelo Chefe 28/11 ("a vista representa fielmente o projeto"; "L representado errado"): nas paredes laterais
+    // a perna do canto em L aparece, das mesmas caixas do 3D do módulo do canto (partsOf), no começo da parede (direita na esquerda espelhada,
+    // esquerda na direita). Só desenho: o projeto não muda. O toque nela escolhe o canto (o mesmo móvel, na parede do fundo). No fundo não desenha
+    func testETAPA3_PernaDoCantoLNaVistaLateralFielEToqueEscolheOCanto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        /* constrói o ambiente como um projeto salvo (cada módulo nasce sozinho, depois parede/posição) */
+        window.__mkCena=async function(A){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&(t.n===n||(n instanceof RegExp&&n.test(t.n))))r=t})});if(!r)throw new Error('sem modelo '+n);return JSON.parse(JSON.stringify(r))};
+        var um=async function(nome,o,corner){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T(nome));var m=S.mods[0];if(corner){S.m=m;S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="'+corner+'"]').click();await W(150);m=S.mods[0]}var j=JSON.parse(JSON.stringify(m));Object.assign(j,o||{});return j};
+        var mods=[];
+        if(A==='L'){mods.push(await um('Balcão 2 portas',{x:5},'e'));mods.push(await um('Balcão 2 portas',{x:905}));mods.push(await um('Balcão porta + gavetas',{x:1805}));
+        var cd=await um('Balcão 2 portas',{},'d');cd.x=4195-cd.w;mods.push(cd);mods.push(await um('Aéreo 2 portas',{x:1200}));mods.push(await um('Aéreo 2 portas',{x:2300}));
+        mods.push(await um('Balcão 2 portas',{wing:'e',x:905,espE:1}));mods.push(await um('Balcão 1 porta',{wing:'e',x:1805,espE:1}));mods.push(await um('Aéreo 2 portas',{wing:'e',x:1000,espE:1}));
+        mods.push(await um('Balcão porta + gavetas',{wing:'d',x:905}));mods.push(await um('Armário alto 2 portas',{wing:'d',x:2000}))}
+        else{var c1=await um(/^Balcão canto cego · cego na esquerda/,{x:5});var c2=await um(/^Balcão canto cego · cego na direita/,{});c2.x=4195-c2.w;mods.push(c1,c2);mods.push(await um('Balcão 2 portas',{x:5+c1.w}));
+        mods.push(await um('Balcão 2 portas',{wing:'e',x:566,espE:1}));mods.push(await um('Balcão porta + gavetas',{wing:'d',x:566}));mods.push(await um('Aéreo 2 portas',{wing:'d',x:600}))}
+        var st=JSON.parse(JSON.stringify(initLimpo()));st.env='cozinha';st.room='cozinha';st.W=4200;st.H=2700;st.RD=3200;st.wl={L:'p',R:'p'};st.mods=mods;st.mi=-1;loadState(st);draw();await W(400);return S.mods.length};
+        var r=await (async function(){window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};await __mkCena('L');var o=[],e0=__errs.length;
+        var sig=function(){var w=wvCur();if(w)__wvCanon();try{/* chaves em ordem: a troca de parede tira e devolve o "wing" (a ordem das chaves muda, o conteúdo não) */var can=function(o){return JSON.stringify(o,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};return can(snapState().mods)+S.mods.map(function(m){return partsOf(m).length}).join(',')+JSON.stringify(cutGroups().ord.length)}finally{if(w)__wvTo(w)}},s0=sig();
+        for(const w of ['e','d']){wvGo(w);await W(150);var g=document.querySelector('#svg #cnleg'),sv=document.getElementById('svg'),R=g?g.getBoundingClientRect():null,P=sv.querySelector('rect').getBoundingClientRect(),wl=[].slice.call(sv.querySelectorAll('rect')).map(function(r){return r.getBoundingClientRect()}).sort(function(a,b){return (b.width*b.height)-(a.width*a.height)})[0];
+        var lado=R?((R.left+R.width/2)>(wl.left+wl.width/2)?'direita':'esquerda'):'-',caixas=g?g.querySelectorAll('rect').length:0,dentroDoEspelho=!!(g&&g.closest('#wvmir'));
+        o.push(w+': perna '+(!!g)+' · '+(caixas>5?'caixas do canto':'poucas caixas '+caixas)+' · do lado '+lado+(w==='e'?' · no espelho '+dentroDoEspelho:''))}
+        o.push('projeto igual '+(sig()===s0));
+        wvGo('e');await W(100);document.querySelector('#svg #cnleg rect').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(150);o.push('toque na perna: parede '+(wvCur()||'f')+' · escolhido é o canto '+(S.m&&S.m.corner==='e'));
+        wvGo('f');o.push('na parede do fundo não desenha perna '+!document.querySelector('#svg #cnleg'));o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "e: perna true · caixas do canto · do lado direita · no espelho true | d: perna true · caixas do canto · do lado esquerda | projeto igual true | toque na perna: parede f · escolhido é o canto true | na parede do fundo não desenha perna true | erros 0", "perna do canto nas duas laterais, fiel, toque escolhe o canto")
+    }
+
+    // AUDITORIA 3.9 (achado do Code 1, Chefe 28/11): trocar de parede não troca o módulo escolhido. Dar a volta nas paredes volta ao mesmo (antes
+    // S.mi 1→8); o escolhido numa parede lateral volta quando a pessoa retorna a ela; o fundo guarda o dele; reabrir guarda o mesmo
+    func testETAPA3_TrocarParedeNaoTrocaOModuloEscolhido() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        /* constrói o ambiente como um projeto salvo (cada módulo nasce sozinho, depois parede/posição) */
+        window.__mkCena=async function(A){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&(t.n===n||(n instanceof RegExp&&n.test(t.n))))r=t})});if(!r)throw new Error('sem modelo '+n);return JSON.parse(JSON.stringify(r))};
+        var um=async function(nome,o,corner){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T(nome));var m=S.mods[0];if(corner){S.m=m;S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="'+corner+'"]').click();await W(150);m=S.mods[0]}var j=JSON.parse(JSON.stringify(m));Object.assign(j,o||{});return j};
+        var mods=[];
+        if(A==='L'){mods.push(await um('Balcão 2 portas',{x:5},'e'));mods.push(await um('Balcão 2 portas',{x:905}));mods.push(await um('Balcão porta + gavetas',{x:1805}));
+        var cd=await um('Balcão 2 portas',{},'d');cd.x=4195-cd.w;mods.push(cd);mods.push(await um('Aéreo 2 portas',{x:1200}));mods.push(await um('Aéreo 2 portas',{x:2300}));
+        mods.push(await um('Balcão 2 portas',{wing:'e',x:905,espE:1}));mods.push(await um('Balcão 1 porta',{wing:'e',x:1805,espE:1}));mods.push(await um('Aéreo 2 portas',{wing:'e',x:1000,espE:1}));
+        mods.push(await um('Balcão porta + gavetas',{wing:'d',x:905}));mods.push(await um('Armário alto 2 portas',{wing:'d',x:2000}))}
+        else{var c1=await um(/^Balcão canto cego · cego na esquerda/,{x:5});var c2=await um(/^Balcão canto cego · cego na direita/,{});c2.x=4195-c2.w;mods.push(c1,c2);mods.push(await um('Balcão 2 portas',{x:5+c1.w}));
+        mods.push(await um('Balcão 2 portas',{wing:'e',x:566,espE:1}));mods.push(await um('Balcão porta + gavetas',{wing:'d',x:566}));mods.push(await um('Aéreo 2 portas',{wing:'d',x:600}))}
+        var st=JSON.parse(JSON.stringify(initLimpo()));st.env='cozinha';st.room='cozinha';st.W=4200;st.H=2700;st.RD=3200;st.wl={L:'p',R:'p'};st.mods=mods;st.mi=-1;loadState(st);draw();await W(400);return S.mods.length};
+        var r=await (async function(){window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};await __mkCena('L');var o=[],e0=__errs.length;
+        S.m=S.mods[1];draw();panel();var m0=S.m;o.push('antes mi '+snapState().mi);
+        for(const w of ['e','f','d','f','e','d','f']){wvGo(w);await W(60)}o.push('volta inteira: mi '+snapState().mi+' · mesmo módulo '+(S.m===m0));
+        wvGo('e');var esc=S.mods[0];S.m=esc;draw();wvGo('f');o.push('escolheu um da esquerda e foi pro fundo: fundo com o de antes '+(S.m===m0));
+        wvGo('d');wvGo('e');o.push('voltou à esquerda: o que escolheu lá '+(S.m===esc));wvGo('f');o.push('fundo ainda com o de antes '+(S.m===m0));
+        var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();o.push('reabriu: mi '+snapState().mi);o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "antes mi 1 | volta inteira: mi 1 · mesmo módulo true | escolheu um da esquerda e foi pro fundo: fundo com o de antes true | voltou à esquerda: o que escolheu lá true | fundo ainda com o de antes true | reabriu: mi 1 | erros 0", "o escolhido não muda ao trocar de parede")
+    }
+
+    // AUDITORIA 3.9 (Adauto 28/11, liderada pelo Code 2): trocar a parede vista ou a câmera NUNCA altera o projeto. Ambiente completo com
+    // canto em L esquerdo e direito, módulos no fundo, aéreos, asa esquerda (espelhada) e direita, torre: 11 trocas f/e/d nos dois sentidos,
+    // as 4 câmeras do 3D (2 voltas), salvar/fechar/reabrir e trocar de novo — estado, peças de cada módulo, corte e orçamento iguais bit a bit
+    func testETAPA3_TrocarParedeECameraNaoMudaOProjetoCantoLEDComAsas() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        /* constrói o ambiente como um projeto salvo (cada módulo nasce sozinho, depois parede/posição) */
+        window.__mkCena=async function(A){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&(t.n===n||(n instanceof RegExp&&n.test(t.n))))r=t})});if(!r)throw new Error('sem modelo '+n);return JSON.parse(JSON.stringify(r))};
+        var um=async function(nome,o,corner){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T(nome));var m=S.mods[0];if(corner){S.m=m;S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="'+corner+'"]').click();await W(150);m=S.mods[0]}var j=JSON.parse(JSON.stringify(m));Object.assign(j,o||{});return j};
+        var mods=[];
+        if(A==='L'){mods.push(await um('Balcão 2 portas',{x:5},'e'));mods.push(await um('Balcão 2 portas',{x:905}));mods.push(await um('Balcão porta + gavetas',{x:1805}));
+         var cd=await um('Balcão 2 portas',{},'d');cd.x=4195-cd.w;mods.push(cd);mods.push(await um('Aéreo 2 portas',{x:1200}));mods.push(await um('Aéreo 2 portas',{x:2300}));
+         mods.push(await um('Balcão 2 portas',{wing:'e',x:905,espE:1}));mods.push(await um('Balcão 1 porta',{wing:'e',x:1805,espE:1}));mods.push(await um('Aéreo 2 portas',{wing:'e',x:1000,espE:1}));
+         mods.push(await um('Balcão porta + gavetas',{wing:'d',x:905}));mods.push(await um('Armário alto 2 portas',{wing:'d',x:2000}))}
+        else{var c1=await um(/^Balcão canto cego · cego na esquerda/,{x:5});var c2=await um(/^Balcão canto cego · cego na direita/,{});c2.x=4195-c2.w;mods.push(c1,c2);mods.push(await um('Balcão 2 portas',{x:5+c1.w}));
+         mods.push(await um('Balcão 2 portas',{wing:'e',x:566,espE:1}));mods.push(await um('Balcão porta + gavetas',{wing:'d',x:566}));mods.push(await um('Aéreo 2 portas',{wing:'d',x:600}))}
+        var st=JSON.parse(JSON.stringify(initLimpo()));st.env='cozinha';st.room='cozinha';st.W=4200;st.H=2700;st.RD=3200;st.wl={L:'p',R:'p'};st.mods=mods;st.mi=-1;loadState(st);draw();await W(400);return S.mods.length};
+        var r=await (async function(){window.__CENA='L';window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});if(!r)throw new Error('sem modelo '+n);return JSON.parse(JSON.stringify(r))};
+        var can=function(o){return JSON.stringify(o,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};
+        var sug=async function(){for(var i=0;i<3;i++){var b=document.querySelector('#libsug:not([hidden]) [data-libsug="ok"]');if(!b)break;b.click();await W(120)}};
+        var mk=async function(nome,wing,x,extra){atArm();newTpl(T(nome));var m=S.m;draw();await W(80);await sug();if(wing){S.m=m;S.tab=0;draw();panel();await W(60);var b=document.querySelector('#bd [data-wing="'+wing+'"]');if(b){b.click();await W(150)}await sug()}if(x!==undefined)m.x=x;if(extra)Object.assign(m,extra);draw();await W(80);return m};
+        var corner=async function(lado){var m=await mk('Balcão 2 portas');S.m=m;S.tab=0;draw();panel();await W(60);document.querySelector('#bd [data-corner="'+lado+'"]').click();await W(200);await sug();return S.m};
+        var A=window.__CENA||'L';await __mkCena(A);draw();await W(900);
+        /* assinatura canônica: estado + peças de cada módulo + corte + orçamento */
+        var sig=function(){var st=JSON.parse(JSON.stringify(snapState()));var mods=st.mods.map(can);var P=[];var real=S.mods;
+        /* peças sempre do estado canônico (fora da vista) */var wv=window.wvCur&&wvCur();if(wv)__wvCanon();try{S.mods.forEach(function(m,i){P.push(i+':'+partsOf(m).map(function(p){return p.pk+' '+Math.round(p.x)+','+Math.round(p.y)+' '+Math.round(p.w)+'x'+Math.round(p.h)+' c'+Math.round(p.cl)+'x'+Math.round(p.cw)}).sort().join(';'))});var G=cutGroups(),cg=G.ord.map(function(k){var g=G.map[k];return (g.names||[]).join('+')+' '+g.L+'x'+g.W+'x'+g.qty}).sort().join('|');var b=budget();var bud=Math.round(b.tot*100)}finally{if(wv)__wvTo(wv)}
+        return {mods:mods,P:P,cut:cg,bud:bud,ord:st.mods.map(function(m){return (m.wing||'f')+(m.corner?'C'+m.corner:'')+':'+m.x}).join(' ')}};
+        var dif=function(a,b){var r=[];if(a.mods.length!==b.mods.length)r.push('nº módulos '+a.mods.length+'→'+b.mods.length);a.mods.forEach(function(x,i){if(x!==b.mods[i]){var A_=JSON.parse(x),B_=JSON.parse(b.mods[i]||'{}');r.push('mod '+i+' ('+(A_.wing||'f')+(A_.corner?' canto':'')+'): '+Object.keys(Object.assign({},A_,B_)).filter(function(k){return JSON.stringify(A_[k])!==JSON.stringify(B_[k])}).map(function(k){return k+' '+String(JSON.stringify(A_[k])).slice(0,30)+'→'+String(JSON.stringify(B_[k])).slice(0,30)}).join(', '))}});a.P.forEach(function(x,i){if(x!==b.P[i]){var a1=x.split(';'),b1=(b.P[i]||'').split(';');r.push('peças '+i+': −['+a1.filter(function(q){return b1.indexOf(q)<0}).slice(0,3).join(' | ')+'] +['+b1.filter(function(q){return a1.indexOf(q)<0}).slice(0,3).join(' | ')+']')}});if(a.cut!==b.cut)r.push('corte mudou');if(a.bud!==b.bud)r.push('orçamento '+a.bud+'→'+b.bud);return r};
+        var s0=sig();var out=['cena '+A+': '+S.mods.length+' módulos · '+s0.ord+' · erros '+__errs.length];
+        /* na vista: cada módulo da parede tem as mesmas peças que no canônico? */
+        var vista=function(w){var r=[];var vis=S.mods.slice();var base={};__wvCanon();S.mods.forEach(function(m,i){base[i]=m});var P0=new Map();S.mods.forEach(function(m){P0.set(m,partsOf(m).map(function(p){return p.pk+' '+Math.round(p.w)+'x'+Math.round(p.h)+' c'+Math.round(p.cl)+'x'+Math.round(p.cw)}).sort().join(';'))});__wvTo(w);S.mods.forEach(function(m){var pv=partsOf(m).map(function(p){return p.pk+' '+Math.round(p.w)+'x'+Math.round(p.h)+' c'+Math.round(p.cl)+'x'+Math.round(p.cw)}).sort().join(';'),p0=P0.get(m);if(p0!==undefined&&pv!==p0){var a1=p0.split(';'),b1=pv.split(';');r.push('na vista '+w+' o módulo '+(m.n||m.myN||'')+' x'+m.x+': só no canônico ['+a1.filter(function(q){return b1.indexOf(q)<0}).slice(0,4).join(' | ')+'] só na vista ['+b1.filter(function(q){return a1.indexOf(q)<0}).slice(0,4).join(' | ')+']')}});return r};
+
+        /* câmera do 3D: todas as vistas prontas, ida e volta */
+        open3D();await W(400);var vb=[].slice.call(document.querySelectorAll('#v3row2 [data-v],[data-v3v],[data-cam]'));out.push('botões de câmera '+vb.map(function(b){return b.dataset.v||b.dataset.v3v||b.dataset.cam}).join(','));for(var r_=0;r_<2;r_++)for(const b of vb){b.click();await W(120);var d=dif(s0,sig());if(d.length)out.push('câmera '+(b.dataset.v||b.dataset.v3v||b.dataset.cam)+': '+d.slice(0,4).join(' ; '))}try{close3D()}catch(_){document.getElementById('v3x').click()}await W(200);
+        /* vistas do 2D (Frente/Esquerda/Direita/Superior/Posterior) com cada módulo escolhido */
+        var vbt=[].slice.call(document.querySelectorAll('[data-vw],[data-vista],#vbar button')).filter(function(b){return b.offsetParent});out.push('botões de vista 2D '+vbt.map(function(b){return (b.textContent||'').trim()}).join(','));for(var mi_=0;mi_<S.mods.length;mi_++){S.m=S.mods[mi_];draw();panel();for(const b of vbt){b.click();await W(60)}}var dv=dif(s0,sig());if(dv.length)out.push('vistas 2D: '+dv.slice(0,4).join(' ; '));
+        var seq=['e','f','d','f','e','d','e','f','d','e','f'];var prev=s0;
+        for(var k=0;k<seq.length;k++){var w=seq[k];wvGo(w);await W(150);var d=dif(s0,sig());if(d.length)out.push('troca '+k+' → '+w+': '+d.slice(0,6).join(' ; '));if(w!=='f'){var v=vista(w);if(v.length)out.push(v.slice(0,4).join(' ; '))}}
+        /* salvar, fechar, reabrir e trocar de novo */
+        wvGo('f');var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);var d2=dif(s0,sig());if(d2.length)out.push('reabriu: '+d2.slice(0,6).join(' ; '));
+        for(var k=0;k<seq.length;k++){wvGo(seq[k]);await W(120);var d=dif(s0,sig());if(d.length)out.push('reaberto troca '+k+' → '+seq[k]+': '+d.slice(0,6).join(' ; '))}
+        wvGo('f');out.push('fim · erros '+__errs.length+(__errs.length?' '+__errs.slice(0,3).join(' | '):''));return out.join('\n')})();return JSON.stringify({r:r});
+        """#)
+        let r = o["r"] as? String ?? ""
+        XCTAssertTrue(r.hasPrefix("cena L: 11 módulos"), r)
+        XCTAssertFalse(r.contains("troca"), "trocar de parede mudou o projeto: \(r)")
+        XCTAssertFalse(r.contains("reabriu"), "reabrir mudou o projeto: \(r)")
+        XCTAssertFalse(r.contains("câmera iso:") || r.contains("câmera front:") || r.contains("câmera top:") || r.contains("câmera left:"), "câmera mudou o projeto: \(r)")
+        XCTAssertFalse(r.contains("na vista"), "módulo com peças diferentes na vista da parede: \(r)")
+        XCTAssertTrue(r.contains("botões de câmera iso,front,top,left"), r)
+        XCTAssertTrue(r.hasSuffix("fim · erros 0"), r)
+    }
+
+    // AUDITORIA 3.9: o mesmo, com os cantos CEGOS esquerdo e direito e os módulos da parede lateral que cruzam na frente deles
+    func testETAPA3_TrocarParedeECameraNaoMudaOProjetoCantosCegos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        /* constrói o ambiente como um projeto salvo (cada módulo nasce sozinho, depois parede/posição) */
+        window.__mkCena=async function(A){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&(t.n===n||(n instanceof RegExp&&n.test(t.n))))r=t})});if(!r)throw new Error('sem modelo '+n);return JSON.parse(JSON.stringify(r))};
+        var um=async function(nome,o,corner){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T(nome));var m=S.mods[0];if(corner){S.m=m;S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="'+corner+'"]').click();await W(150);m=S.mods[0]}var j=JSON.parse(JSON.stringify(m));Object.assign(j,o||{});return j};
+        var mods=[];
+        if(A==='L'){mods.push(await um('Balcão 2 portas',{x:5},'e'));mods.push(await um('Balcão 2 portas',{x:905}));mods.push(await um('Balcão porta + gavetas',{x:1805}));
+         var cd=await um('Balcão 2 portas',{},'d');cd.x=4195-cd.w;mods.push(cd);mods.push(await um('Aéreo 2 portas',{x:1200}));mods.push(await um('Aéreo 2 portas',{x:2300}));
+         mods.push(await um('Balcão 2 portas',{wing:'e',x:905,espE:1}));mods.push(await um('Balcão 1 porta',{wing:'e',x:1805,espE:1}));mods.push(await um('Aéreo 2 portas',{wing:'e',x:1000,espE:1}));
+         mods.push(await um('Balcão porta + gavetas',{wing:'d',x:905}));mods.push(await um('Armário alto 2 portas',{wing:'d',x:2000}))}
+        else{var c1=await um(/^Balcão canto cego · cego na esquerda/,{x:5});var c2=await um(/^Balcão canto cego · cego na direita/,{});c2.x=4195-c2.w;mods.push(c1,c2);mods.push(await um('Balcão 2 portas',{x:5+c1.w}));
+         mods.push(await um('Balcão 2 portas',{wing:'e',x:566,espE:1}));mods.push(await um('Balcão porta + gavetas',{wing:'d',x:566}));mods.push(await um('Aéreo 2 portas',{wing:'d',x:600}))}
+        var st=JSON.parse(JSON.stringify(initLimpo()));st.env='cozinha';st.room='cozinha';st.W=4200;st.H=2700;st.RD=3200;st.wl={L:'p',R:'p'};st.mods=mods;st.mi=-1;loadState(st);draw();await W(400);return S.mods.length};
+        var r=await (async function(){window.__CENA='C';window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});if(!r)throw new Error('sem modelo '+n);return JSON.parse(JSON.stringify(r))};
+        var can=function(o){return JSON.stringify(o,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};
+        var sug=async function(){for(var i=0;i<3;i++){var b=document.querySelector('#libsug:not([hidden]) [data-libsug="ok"]');if(!b)break;b.click();await W(120)}};
+        var mk=async function(nome,wing,x,extra){atArm();newTpl(T(nome));var m=S.m;draw();await W(80);await sug();if(wing){S.m=m;S.tab=0;draw();panel();await W(60);var b=document.querySelector('#bd [data-wing="'+wing+'"]');if(b){b.click();await W(150)}await sug()}if(x!==undefined)m.x=x;if(extra)Object.assign(m,extra);draw();await W(80);return m};
+        var corner=async function(lado){var m=await mk('Balcão 2 portas');S.m=m;S.tab=0;draw();panel();await W(60);document.querySelector('#bd [data-corner="'+lado+'"]').click();await W(200);await sug();return S.m};
+        var A=window.__CENA||'L';await __mkCena(A);draw();await W(900);
+        /* assinatura canônica: estado + peças de cada módulo + corte + orçamento */
+        var sig=function(){var st=JSON.parse(JSON.stringify(snapState()));var mods=st.mods.map(can);var P=[];var real=S.mods;
+        /* peças sempre do estado canônico (fora da vista) */var wv=window.wvCur&&wvCur();if(wv)__wvCanon();try{S.mods.forEach(function(m,i){P.push(i+':'+partsOf(m).map(function(p){return p.pk+' '+Math.round(p.x)+','+Math.round(p.y)+' '+Math.round(p.w)+'x'+Math.round(p.h)+' c'+Math.round(p.cl)+'x'+Math.round(p.cw)}).sort().join(';'))});var G=cutGroups(),cg=G.ord.map(function(k){var g=G.map[k];return (g.names||[]).join('+')+' '+g.L+'x'+g.W+'x'+g.qty}).sort().join('|');var b=budget();var bud=Math.round(b.tot*100)}finally{if(wv)__wvTo(wv)}
+        return {mods:mods,P:P,cut:cg,bud:bud,ord:st.mods.map(function(m){return (m.wing||'f')+(m.corner?'C'+m.corner:'')+':'+m.x}).join(' ')}};
+        var dif=function(a,b){var r=[];if(a.mods.length!==b.mods.length)r.push('nº módulos '+a.mods.length+'→'+b.mods.length);a.mods.forEach(function(x,i){if(x!==b.mods[i]){var A_=JSON.parse(x),B_=JSON.parse(b.mods[i]||'{}');r.push('mod '+i+' ('+(A_.wing||'f')+(A_.corner?' canto':'')+'): '+Object.keys(Object.assign({},A_,B_)).filter(function(k){return JSON.stringify(A_[k])!==JSON.stringify(B_[k])}).map(function(k){return k+' '+String(JSON.stringify(A_[k])).slice(0,30)+'→'+String(JSON.stringify(B_[k])).slice(0,30)}).join(', '))}});a.P.forEach(function(x,i){if(x!==b.P[i]){var a1=x.split(';'),b1=(b.P[i]||'').split(';');r.push('peças '+i+': −['+a1.filter(function(q){return b1.indexOf(q)<0}).slice(0,3).join(' | ')+'] +['+b1.filter(function(q){return a1.indexOf(q)<0}).slice(0,3).join(' | ')+']')}});if(a.cut!==b.cut)r.push('corte mudou');if(a.bud!==b.bud)r.push('orçamento '+a.bud+'→'+b.bud);return r};
+        var s0=sig();var out=['cena '+A+': '+S.mods.length+' módulos · '+s0.ord+' · erros '+__errs.length];
+        /* na vista: cada módulo da parede tem as mesmas peças que no canônico? */
+        var vista=function(w){var r=[];var vis=S.mods.slice();var base={};__wvCanon();S.mods.forEach(function(m,i){base[i]=m});var P0=new Map();S.mods.forEach(function(m){P0.set(m,partsOf(m).map(function(p){return p.pk+' '+Math.round(p.w)+'x'+Math.round(p.h)+' c'+Math.round(p.cl)+'x'+Math.round(p.cw)}).sort().join(';'))});__wvTo(w);S.mods.forEach(function(m){var pv=partsOf(m).map(function(p){return p.pk+' '+Math.round(p.w)+'x'+Math.round(p.h)+' c'+Math.round(p.cl)+'x'+Math.round(p.cw)}).sort().join(';'),p0=P0.get(m);if(p0!==undefined&&pv!==p0){var a1=p0.split(';'),b1=pv.split(';');r.push('na vista '+w+' o módulo '+(m.n||m.myN||'')+' x'+m.x+': só no canônico ['+a1.filter(function(q){return b1.indexOf(q)<0}).slice(0,4).join(' | ')+'] só na vista ['+b1.filter(function(q){return a1.indexOf(q)<0}).slice(0,4).join(' | ')+']')}});return r};
+
+        /* câmera do 3D: todas as vistas prontas, ida e volta */
+        open3D();await W(400);var vb=[].slice.call(document.querySelectorAll('#v3row2 [data-v],[data-v3v],[data-cam]'));out.push('botões de câmera '+vb.map(function(b){return b.dataset.v||b.dataset.v3v||b.dataset.cam}).join(','));for(var r_=0;r_<2;r_++)for(const b of vb){b.click();await W(120);var d=dif(s0,sig());if(d.length)out.push('câmera '+(b.dataset.v||b.dataset.v3v||b.dataset.cam)+': '+d.slice(0,4).join(' ; '))}try{close3D()}catch(_){document.getElementById('v3x').click()}await W(200);
+        /* vistas do 2D (Frente/Esquerda/Direita/Superior/Posterior) com cada módulo escolhido */
+        var vbt=[].slice.call(document.querySelectorAll('[data-vw],[data-vista],#vbar button')).filter(function(b){return b.offsetParent});out.push('botões de vista 2D '+vbt.map(function(b){return (b.textContent||'').trim()}).join(','));for(var mi_=0;mi_<S.mods.length;mi_++){S.m=S.mods[mi_];draw();panel();for(const b of vbt){b.click();await W(60)}}var dv=dif(s0,sig());if(dv.length)out.push('vistas 2D: '+dv.slice(0,4).join(' ; '));
+        var seq=['e','f','d','f','e','d','e','f','d','e','f'];var prev=s0;
+        for(var k=0;k<seq.length;k++){var w=seq[k];wvGo(w);await W(150);var d=dif(s0,sig());if(d.length)out.push('troca '+k+' → '+w+': '+d.slice(0,6).join(' ; '));if(w!=='f'){var v=vista(w);if(v.length)out.push(v.slice(0,4).join(' ; '))}}
+        /* salvar, fechar, reabrir e trocar de novo */
+        wvGo('f');var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);var d2=dif(s0,sig());if(d2.length)out.push('reabriu: '+d2.slice(0,6).join(' ; '));
+        for(var k=0;k<seq.length;k++){wvGo(seq[k]);await W(120);var d=dif(s0,sig());if(d.length)out.push('reaberto troca '+k+' → '+seq[k]+': '+d.slice(0,6).join(' ; '))}
+        wvGo('f');out.push('fim · erros '+__errs.length+(__errs.length?' '+__errs.slice(0,3).join(' | '):''));return out.join('\n')})();return JSON.stringify({r:r});
+        """#)
+        let r = o["r"] as? String ?? ""
+        XCTAssertTrue(r.hasPrefix("cena C: 6 módulos"), r)
+        XCTAssertFalse(r.contains("troca"), "trocar de parede mudou o projeto: \(r)")
+        XCTAssertFalse(r.contains("reabriu"), "reabrir mudou o projeto: \(r)")
+        XCTAssertFalse(r.contains("na vista"), "módulo com peças diferentes na vista da parede: \(r)")
+        XCTAssertTrue(r.hasSuffix("fim · erros 0"), r)
+    }
+
+    // AUDITORIA 3.9 · "régua na parede errada" (decisão 5 do Adauto): criar a régua segurando 2 s no desenho de CADA parede. A peça nasce
+    // onde o dedo tocou (na esquerda, espelhada: 25% da tela = 75% do módulo), a capa/alça dela aparece no mesmo lugar do toque (antes, na
+    // parede esquerda, ia por fora do espelho e ficava fora do módulo: −55%), continua lá depois de trocar de parede, e no 3D fica no módulo certo
+    func testETAPA3_ReguaCriadaEmCadaParedeNasceEFicaOndeTocou() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        /* constrói o ambiente como um projeto salvo (cada módulo nasce sozinho, depois parede/posição) */
+        window.__mkCena=async function(A){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&(t.n===n||(n instanceof RegExp&&n.test(t.n))))r=t})});if(!r)throw new Error('sem modelo '+n);return JSON.parse(JSON.stringify(r))};
+        var um=async function(nome,o,corner){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T(nome));var m=S.mods[0];if(corner){S.m=m;S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="'+corner+'"]').click();await W(150);m=S.mods[0]}var j=JSON.parse(JSON.stringify(m));Object.assign(j,o||{});return j};
+        var mods=[];
+        if(A==='L'){mods.push(await um('Balcão 2 portas',{x:5},'e'));mods.push(await um('Balcão 2 portas',{x:905}));mods.push(await um('Balcão porta + gavetas',{x:1805}));
+         var cd=await um('Balcão 2 portas',{},'d');cd.x=4195-cd.w;mods.push(cd);mods.push(await um('Aéreo 2 portas',{x:1200}));mods.push(await um('Aéreo 2 portas',{x:2300}));
+         mods.push(await um('Balcão 2 portas',{wing:'e',x:905,espE:1}));mods.push(await um('Balcão 1 porta',{wing:'e',x:1805,espE:1}));mods.push(await um('Aéreo 2 portas',{wing:'e',x:1000,espE:1}));
+         mods.push(await um('Balcão porta + gavetas',{wing:'d',x:905}));mods.push(await um('Armário alto 2 portas',{wing:'d',x:2000}))}
+        else{var c1=await um(/^Balcão canto cego · cego na esquerda/,{x:5});var c2=await um(/^Balcão canto cego · cego na direita/,{});c2.x=4195-c2.w;mods.push(c1,c2);mods.push(await um('Balcão 2 portas',{x:5+c1.w}));
+         mods.push(await um('Balcão 2 portas',{wing:'e',x:566,espE:1}));mods.push(await um('Balcão porta + gavetas',{wing:'d',x:566}));mods.push(await um('Aéreo 2 portas',{wing:'d',x:600}))}
+        var st=JSON.parse(JSON.stringify(initLimpo()));st.env='cozinha';st.room='cozinha';st.W=4200;st.H=2700;st.RD=3200;st.wl={L:'p',R:'p'};st.mods=mods;st.mi=-1;loadState(st);draw();await W(400);return S.mods.length};
+        var r=await (async function(){window.__CENA='C';window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        await __mkCena(window.__CENA||'L');var o=[];
+        var pe=function(t,el,x,y){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:3,isPrimary:true,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        var alvo={f:function(m){return !m.wing&&!m.corner&&!m.sup},e:function(m){return m.wing==='e'&&!m.sup},d:function(m){return m.wing==='d'&&!m.sup}};
+        for(const w of ['f','e','d']){wvGo('f');var real=S.mods.filter(alvo[w])[0];if(!real){o.push(w+': sem módulo');continue}var npl0=(real.pl||[]).length;wvGo(w);S.m=real;S.tab=0;draw();panel();await W(200);
+        var mi=S.mods.indexOf(real),rc=document.querySelector('#mod[data-mi="'+mi+'"] rect[data-mi]');if(!rc){o.push(w+': sem desenho do módulo');continue}var R=rc.getBoundingClientRect(),X=R.left+R.width*.25,Y=R.top+R.height*.5;
+        EM.st.modo='rv';EM.st.rg=1;var sv_=document.getElementById('svg'),el=null;[.5,.35,.65,.25,.75,.15,.85].some(function(f){var y_=R.top+R.height*f,e_=document.elementFromPoint(X,y_);if(e_&&sv_.contains(e_)){el=e_;Y=y_;return true}return false});if(!el){o.push(w+': ponto coberto');continue}pe('pointerdown',el,X,Y);await W(2200);pe('pointerup',el,X,Y);await W(300);
+        var q=(real.pl||[])[npl0];if(!q){o.push(w+': nada criado · toasts '+TL.slice(-3).join(' | ')+' · alvo '+(el.tagName+'#'+el.id)+' · modo '+EM.st.modo+' · S.m é o módulo '+(S.m===real)+' · mv '+(EM.mv&&EM.mv.v)+' · solo '+window.SOLO2D+' · pl '+JSON.stringify(real.pl||null).slice(0,80));continue}var fr=(q.x+q.w/2)/real.w;
+        draw();await W(100);var pr=document.querySelector('[data-empl="'+q.id+'"]');var px_=pr?pr.getBoundingClientRect():null;var tela=px_?Math.round((px_.left+px_.width/2-R.left)/R.width*100):null;
+        wvGo('f');wvGo(w);draw();await W(100);var pr2=document.querySelector('[data-empl="'+q.id+'"]'),R2=document.querySelector('#mod[data-mi="'+S.mods.indexOf(real)+'"] rect[data-mi]').getBoundingClientRect(),tela2=pr2?Math.round((pr2.getBoundingClientRect().left+pr2.getBoundingClientRect().width/2-R2.left)/R2.width*100):null;
+        wvGo('f');__build();var bx=__boxes(),mI=S.mods.indexOf(real),mb=null,qb=null;bx.forEach(function(b){if(parseInt(String(b.nm),10)!==mI||!(b.a>=.95))return;if(b.pk===EM.pkDe(q))qb=b;else if(String(b.pk||'').indexOf(' · livre#')<0)mb=mb?{x0:Math.min(mb.x0,b.x0),x1:Math.max(mb.x1,b.x1),z0:Math.min(mb.z0,b.z0),z1:Math.max(mb.z1,b.z1)}:{x0:b.x0,x1:b.x1,z0:b.z0,z1:b.z1}});
+        var ao=w==='f'?'x':'z',lo=mb[ao+'0'],hi=mb[ao+'1'],c=qb?((qb[ao+'0']+qb[ao+'1'])/2-lo)/(hi-lo):null;
+        o.push('parede '+w+': tocou a 25% da esquerda da tela · peça local '+Math.round(fr*100)+'% do módulo · na tela '+tela+'% → depois de trocar de parede '+tela2+'% · 3D na parede do módulo '+(qb?(qb[ao+'0']>=lo-1&&qb[ao+'1']<=hi+1):'sem caixa')+' ('+(c===null?'-':Math.round(c*100)+'% ao longo')+')')}
+        return o.join('\n')+'\nerros '+__errs.length})();return JSON.stringify({r:r});
+        """#)
+        let r = o["r"] as? String ?? ""
+        XCTAssertTrue(r.contains("parede f: tocou a 25% da esquerda da tela · peça local 25% do módulo · na tela 25% → depois de trocar de parede 25% · 3D na parede do módulo true"), r)
+        XCTAssertTrue(r.contains("parede e: tocou a 25% da esquerda da tela · peça local 75% do módulo · na tela 25% → depois de trocar de parede 25% · 3D na parede do módulo true"), r)
+        XCTAssertTrue(r.contains("parede d: tocou a 25% da esquerda da tela · peça local 25% do módulo · na tela 25%"), r)
+        XCTAssertTrue(r.contains("3D na parede do módulo true (24% ao longo)") && r.contains("(73% ao longo)"), r)
+        XCTAssertTrue(r.hasSuffix("erros 0"), r)
+    }
+
+    // AUDITORIA 3.9: virar canto pelo botão da Estrutura aplica a regra do balcão de canto (sem moldura deitada) já na hora, igual ao mkCorner e
+    // à abertura do projeto. Antes o canto saía com 2 molduras que sumiam ao reabrir (abrir mudava o projeto)
+    func testETAPA3_VirarCantoNaoDeixaMolduraQueSomeAoReabrir() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        /* constrói o ambiente como um projeto salvo (cada módulo nasce sozinho, depois parede/posição) */
+        window.__mkCena=async function(A){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&(t.n===n||(n instanceof RegExp&&n.test(t.n))))r=t})});if(!r)throw new Error('sem modelo '+n);return JSON.parse(JSON.stringify(r))};
+        var um=async function(nome,o,corner){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T(nome));var m=S.mods[0];if(corner){S.m=m;S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="'+corner+'"]').click();await W(150);m=S.mods[0]}var j=JSON.parse(JSON.stringify(m));Object.assign(j,o||{});return j};
+        var mods=[];
+        if(A==='L'){mods.push(await um('Balcão 2 portas',{x:5},'e'));mods.push(await um('Balcão 2 portas',{x:905}));mods.push(await um('Balcão porta + gavetas',{x:1805}));
+         var cd=await um('Balcão 2 portas',{},'d');cd.x=4195-cd.w;mods.push(cd);mods.push(await um('Aéreo 2 portas',{x:1200}));mods.push(await um('Aéreo 2 portas',{x:2300}));
+         mods.push(await um('Balcão 2 portas',{wing:'e',x:905,espE:1}));mods.push(await um('Balcão 1 porta',{wing:'e',x:1805,espE:1}));mods.push(await um('Aéreo 2 portas',{wing:'e',x:1000,espE:1}));
+         mods.push(await um('Balcão porta + gavetas',{wing:'d',x:905}));mods.push(await um('Armário alto 2 portas',{wing:'d',x:2000}))}
+        else{var c1=await um(/^Balcão canto cego · cego na esquerda/,{x:5});var c2=await um(/^Balcão canto cego · cego na direita/,{});c2.x=4195-c2.w;mods.push(c1,c2);mods.push(await um('Balcão 2 portas',{x:5+c1.w}));
+         mods.push(await um('Balcão 2 portas',{wing:'e',x:566,espE:1}));mods.push(await um('Balcão porta + gavetas',{wing:'d',x:566}));mods.push(await um('Aéreo 2 portas',{wing:'d',x:600}))}
+        var st=JSON.parse(JSON.stringify(initLimpo()));st.env='cozinha';st.room='cozinha';st.W=4200;st.H=2700;st.RD=3200;st.wl={L:'p',R:'p'};st.mods=mods;st.mi=-1;loadState(st);draw();await W(400);return S.mods.length};
+        var r=await (async function(){window.__CENA='L';window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));var m=S.mods[0];S.m=m;S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="e"]').click();await W(200);m=S.mods[0];
+        var o=['depois do botão canto: mold '+m.mold+' moldOn '+m.moldOn+' moldEff '+moldEff(m)+' peças moldura '+partsOf(m).filter(function(p){return /Moldura/.test(p.name)}).length];
+        var st=JSON.parse(JSON.stringify(snapState()));o.push('no arquivo: mold '+st.mods[0].mold);
+        var setter=[];var c=JSON.parse(JSON.stringify(st));var _m=c.mods[0];var v=_m.mold;Object.defineProperty(_m,'mold',{get:function(){return v},set:function(x){if(x!==v)setter.push(x+' '+new Error().stack.split('\n').slice(2,5).join(' / ').replace(/file:[^)]*editor.html\?lang=pt:/g,'L').slice(0,250));v=x},configurable:true,enumerable:true});
+        loadState(c);draw();await W(100);o.push('reabriu: mold '+S.mods[0].mold+' · quem mudou: '+setter.join(' || '));return o.join('\n')})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "depois do botão canto: mold false moldOn undefined moldEff false peças moldura 0\nno arquivo: mold false\nreabriu: mold false · quem mudou: ")
+    }
+
+    // Chefe 28/11 (matriz do Code 1): abrir e fechar painéis não muda o projeto. Antes, só trocar de aba no 🧱 Ambiente gravava S.teto={} no
+    // projeto (snapState mudava). Agora o S.teto só nasce quando um valor do teto é escolhido. Confere o 🧱 Ambiente e as abas, as abas do
+    // módulo, Ajustes, Valores, Plano de corte, Preços e todos os botões do cabeçalho: snapState igual.
+    func testEtapa2AbrirEFecharPaineisNaoMudaOProjetoNemCriaTeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+var dk=function(a,b){a=JSON.parse(a);b=JSON.parse(b);return Object.keys(Object.assign({},a,b)).filter(function(k){return JSON.stringify(a[k])!==JSON.stringify(b[k])}).map(function(k){return k+':'+String(JSON.stringify(a[k])).slice(0,40)+'→'+String(JSON.stringify(b[k])).slice(0,60)}).join(', ')||'igual'};
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));S.m=null;draw();await W(900);var o=[];
+var chk=async function(nome,fn){var s0=JSON.stringify(snapState());try{await fn()}catch(e){o.push(nome+': ERRO '+e.message);return}await W(150);var d=dk(s0,JSON.stringify(snapState()));if(d!=='igual')o.push(nome+': '+d)};
+var clk=function(sel){var b=document.querySelector(sel);if(b)b.click();return !!b};
+await chk('3D abrir/fechar',async function(){open3D();await W(300);try{close3D()}catch(_){}});
+await chk('Ambiente e abas',async function(){open3D();await W(300);clk('#v3wal');await W(200);for(const t of [].slice.call(document.querySelectorAll('[data-qwtab]'))){t.click();await W(100)}clk('#v3wal');await W(100);try{close3D()}catch(_){}});
+await chk('abas do módulo',async function(){S.m=S.mods[0];for(var t=0;t<12;t++){S.tab=t;draw();panel();await W(30)}S.m=null;draw()});
+await chk('Ajustes',async function(){try{stdOpen()}catch(_){}await W(200);var tb=[].slice.call(document.querySelectorAll('#stdm [data-std],#stdm [data-stdt]'));for(const b of tb.slice(0,20)){b.click();await W(50)}try{document.getElementById('stdm').hidden=true}catch(_){}});
+await chk('Valores',async function(){clk('#vlb');await W(300);try{document.getElementById('vlm').hidden=true}catch(_){}});
+await chk('Plano de corte',async function(){openCut();await W(300);try{document.getElementById('cutm').hidden=true}catch(_){}});
+await chk('Preços',async function(){try{prRender();document.getElementById('prm').hidden=false;await W(200);document.getElementById('prm').hidden=true}catch(_){}});
+for(const id of ['clb','lzb','prb','b3d','cutb','mcb','vlb','shb','ntb','gdb','pv2db','med2b','plv','zi','zo','zr']){await chk('cabeçalho '+id,async function(){var b=document.getElementById(id);if(!b||!b.offsetParent)return;b.click();await W(300);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(100);[].forEach.call(document.querySelectorAll('[id$="m"]:not([hidden])'),function(x){if(x.style&&getComputedStyle(x).position==='fixed')x.hidden=true});try{close3D()}catch(_){}try{if(window.mcOff)mcOff()}catch(_){}})}
+var r=o.join(' | ')||'nada mudou';open3D();await W(300);document.getElementById('v3wal').click();await W(200);document.querySelector('[data-qwtab="T"]').click();await W(150);var sim=document.querySelector('[data-qtt="1"]');if(sim){sim.click();await W(150)}var criou=!!(S.teto&&S.teto.on);document.getElementById('v3wal').click();try{close3D()}catch(_){}
+        return JSON.stringify({r:r,teto:'escolher o teto cria '+criou,errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+        XCTAssertEqual(o["r"] as? String, "nada mudou", "abrir/fechar painel e trocar de aba não grava nada no projeto")
+        XCTAssertEqual(o["teto"] as? String, "escolher o teto cria true", "escolher um valor do teto continua criando e gravando")
+    }
+
+    // ETAPA 2 · item 2 · decisão do Adauto 28/11 (1): no canto em L e no canto cego a pessoa escolhe qual base passa inteira (A ou B), em base e
+    // rodapé; a outra encurta até encostar. Botões do Code 2 na seção "Bases unidas"; geometria do Claude 5 (cnPassa). Canto cego: só com a junta
+    // unida; a base do cego fica como está (motivo na tela), o rodapé escolhe. Desfazer.
+    func testEtapa2BaseQuePassaInteiraNoCantoLENoCantoCegoAouBComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(t)};window.FITENCOLHE=1;var W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+var o=[];var pc=function(m,re){return partsOf(m).filter(function(p){return re.test(p.name)}).map(function(p){return p.name.replace('(pedestal)','').trim()+' '+Math.round(p.cl)+'×'+Math.round(p.cw)}).join(', ')};
+/* canto L */
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-corner="e"]').click();await W(200);var c=S.mods[0];await W(900);
+S.m=c;draw();panel();await W(100);var bs=[].map.call(document.querySelectorAll('#bd [data-cnp]'),function(b){return b.dataset.cnp+(b.classList.contains('sel')?'*':'')+(b.disabled?'(x)':'')}).join(',');o.push('canto L botões '+bs);
+var a0=pc(c,/^(Base inferior|Rodapé \(pedestal\))/);document.querySelector('#bd [data-cnp="base|B"]').click();await W(200);o.push('B base: '+JSON.stringify(c.cnPassa)+' · '+a0+' → '+pc(c,/^(Base inferior|Rodapé \(pedestal\))/));
+await W(900);document.getElementById('und').click();await W(300);c=S.mods[0];o.push('desfaz: '+JSON.stringify(c.cnPassa||null)+' · '+pc(c,/^(Base inferior|Rodapé \(pedestal\))/));
+/* canto cego */
+var cg=null;CATS.forEach(function(k){(k.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!cg&&t&&!t.act&&/canto cego/i.test(t.n)&&!t.sup&&!/aéreo/i.test(t.n))cg=t})});o.push('modelo cego: '+(cg&&cg.n));
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(cg)));var C=S.mods[0];C.x=0;draw();newTpl(T('Balcão 2 portas'));var A=S.m;S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-wing="e"]').click();await W(200);/* Claude 5 b7ebfc3: o 1º da asa não encosta sozinho ao nascer; a pessoa toca em "Encostar no canto" */if(window.libSug&&libSug()&&libSug().tipo==='encosta'){document.querySelector('#libsug [data-libsug="ok"]').click();await W(150)}A.x=C.d+fBack(C)+lt(A);draw();await W(900);
+o.push('par '+(cnPassaCego(C)===A)+'/'+(cnPassaCego(A)===C));S.m=C;draw();panel();await W(100);o.push('cego antes de unir: '+(document.querySelector('#bd [data-cnp]')?'tem seletor':'sem seletor')+' · botão '+!!document.querySelector('#bd [data-une="w"]'));
+document.querySelector('#bd [data-une="w"]').click();await W(200);S.m=C;draw();panel();await W(100);bs=[].map.call(document.querySelectorAll('#bd [data-cnp]'),function(b){return b.dataset.cnp+(b.classList.contains('sel')?'*':'')+(b.disabled?'(x)':'')}).join(',');o.push('cego unido: '+(C.une===A.une)+' botões '+bs+'');
+var r0=pc(C,/^Rodapé \(pedestal\)$/)+' | asa '+pc(A,/^Rodapé \(pedestal\)$/);document.querySelector('#bd [data-cnp="rod|B"]').click();await W(200);o.push('rod B: '+r0+' → '+pc(C,/^Rodapé \(pedestal\)$/)+' | asa '+pc(A,/^Rodapé \(pedestal\)$/));
+S.m=C;draw();panel();await W(100);var b0_=pc(C,/^Base inferior$/)+' | asa '+pc(A,/^Base inferior$/);document.querySelector('#bd [data-cnp="base|B"]').click();await W(200);o.push('base B no cego: '+b0_+' → '+pc(C,/^Base inferior$/)+' | asa '+pc(A,/^Base inferior$/)+' · nota '+/Base: no canto cego/.test(document.getElementById('bd').textContent));S.m=A;draw();panel();await W(100);o.push('na asa: '+[].map.call(document.querySelectorAll('#bd [data-cnp]'),function(b){return b.dataset.cnp+(b.classList.contains('sel')?'*':'')}).join(',')+' · '+(document.querySelector('#bd .note') ? [].map.call(document.querySelectorAll('#bd .note'),function(n){return n.textContent}).filter(function(t){return /A escolha fica/.test(t)}).join(''):''));
+return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+        XCTAssertEqual(o["r"] as? String, "canto L botões base|A*,base|B,rod|A*,rod|B | B base: {\"base\":\"B\"} · Base inferior 894×560, Base inferior (lado do canto) 334×560, Rodapé 364×100, Rodapé  do lado 349×100 → Base inferior 334×560, Base inferior (lado do canto) 894×560, Rodapé 364×100, Rodapé  do lado 349×100 | desfaz: null · Base inferior 894×560, Base inferior (lado do canto) 334×560, Rodapé 364×100, Rodapé  do lado 349×100 | modelo cego: Balcão canto cego · cego na direita (porta na esquerda) | par true/true | cego antes de unir: sem seletor · botão true | cego unido: true botões base|A,base|B,rod|A,rod|B | rod B: Rodapé 1000×100 | asa Rodapé 900×100 → Rodapé 489×100 | asa Rodapé 1430×100 | base B no cego: Base inferior 1000×560 | asa Base inferior 900×560 → Base inferior 1000×560 | asa Base inferior 845×560 · nota true | na asa: base|A,base|B*,rod|A,rod|B* · A escolha fica no canto cego (módulo 1).", "canto L: B troca qual base passa inteira, desfazer volta; cego (Claude 5 b7ebfc3): seletor só depois de unir, base B = a da asa até a face da porta/painel com a nota, rodapé B = a da asa passa inteira")
     }
 
     // ETAPA 2 · item 2, canto L (Chefe 28/11; parte do Code 2, a geometria da base atravessada é do Claude 5): o "Unir" vale no canto — com o
@@ -14612,7 +15467,7 @@ return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
         var c=await cena(),j0=can(c.b);atArm();newTpl(T('Balcão 1 porta'));S.m.x=c.b.x+c.b.w;draw();await W(300);ok('criar',c.b,j0,'novo em x '+S.mods[2].x+', fora do tamponamento do vizinho');
         c=await cena();j0=can(c.b);S.m=c.b;S.tab=0;draw();panel();await W(60);document.querySelector('#bd [data-mcopy]').click();await W(300);ok('copiar',c.b,j0,S.mods.length+' módulos');
         c=await cena();j0=can(c.b);S.m=c.a;draw();panel();setv('x',c.b.x+c.b.w);await W(300);ok('digitar',c.b,j0,'encostou '+(c.a.x===c.b.x+c.b.w));
-        c=await cena();j0=can(c.b);S.m=c.a;draw();panel();await W(60);var svg=document.getElementById('svg'),rc=document.querySelector('#mod[data-mi="1"] rect[data-mi]').getBoundingClientRect(),cpm=rc.height/c.a.h,x=rc.left+rc.width*.5,y=rc.top+rc.height*.5,el=document.elementFromPoint(x,y)||svg,tx=-(c.a.x-(c.b.x+c.b.w))*cpm-12;pe('pointerdown',el,x,y);await W(30);for(var i=1;i<=6;i++){pe('pointermove',svg,x+tx*i/6,y);await W(20)}pe('pointerup',svg,x+tx,y);await W(400);ok('arrastar',c.b,j0,'encostou '+(Math.abs(c.a.x-(c.b.x+c.b.w))<=31));
+        c=await cena();j0=can(c.b);S.m=c.a;draw();panel();await W(60);/* ALTURA-667 (Chefe 28/11, ver testTocarEmQualquerMedidaDoVaoEDigitar): a 375×667 o alvo fica abaixo da dobra e a página rola até ele; o teste rola como a pessoa faria */try{document.querySelector('#mod[data-mi="1"] rect[data-mi]').scrollIntoView({block:'center'})}catch(_){}await W(20);var svg=document.getElementById('svg'),rc=document.querySelector('#mod[data-mi="1"] rect[data-mi]').getBoundingClientRect(),cpm=rc.height/c.a.h,x=rc.left+rc.width*.5,y=rc.top+rc.height*.5,el=document.elementFromPoint(x,y)||svg,tx=-(c.a.x-(c.b.x+c.b.w))*cpm-12;pe('pointerdown',el,x,y);await W(30);for(var i=1;i<=6;i++){pe('pointermove',svg,x+tx*i/6,y);await W(20)}pe('pointerup',svg,x+tx,y);await W(400);ok('arrastar',c.b,j0,'encostou '+(Math.abs(c.a.x-(c.b.x+c.b.w))<=31));
         c=await cena();open3D();await W(200);lvSolta(c.a);c.a.rot=0;c.a.lx=c.b.x+c.b.w+1;c.a.lz=200;draw();await W(300);c.a.lz=+c.a.lz+(10-so(c.a).z0);draw();await W(300);j0=can(c.b);var r5=__mv3.encaixa(c.a,__mv3.alvo(c.a));await W(300);ok('encaixar3D',c.b,j0,/entraria em/.test(r5)?'recusou e diz em quem':String(r5).slice(0,40));
         c=await cena();lvSolta(c.a);c.a.rot=0;c.a.lx=2500;c.a.lz=600;draw();await W(300);j0=can(c.b);mv3On(1);await W(300);var ix=document.querySelector('#mv3bar [data-mv3="x"]');ix.value=String(c.b.x+c.b.w);ix.dispatchEvent(new Event('change',{bubbles:true}));await W(300);ok('digitar3D',c.b,j0,'x '+Math.round(+c.a.lx));try{mv3Off()}catch(_){}
         c=await cena();c.a.x=c.b.x+c.b.w;draw();await W(300);j0=can(c.b);EM.afastar(c.a,100);draw();await W(300);ok('afastar',c.b,j0);
@@ -14650,7 +15505,7 @@ return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
         await W(900);document.getElementById('und').click();await W(200);R.aereoDesfaz=pc(S.mods[0],/^Travessa frontal$/)+' · '+(dif(s0,sig(S.mods[0])).length===0);
         m=novo('Armário alto 2 portas');await W(900);cb('trav').click();await W(100);m=S.mods[0];R.alto=pc(m,/^Travessa frontal$/)+' · teto '+pc(m,/^Base superior$/)+' · 3D sobrepõe '+conf();
         /* balcão antigo (travessa no lugar do teto): desligar a travessa não mexe em lateral nem porta; ligar o teto põe só o teto, atrás da travessa */
-        m=novo('Balcão 2 portas');await W(900);var lat=pc(m,/^Lateral esquerda$/),por=pc(m,/^Porta$/);cb('trav').click();await W(100);m=S.mods[0];R.balcaoSemTravessa=pc(m,/^Travessa frontal$/)+' · lateral '+(pc(m,/^Lateral esquerda$/)===lat)+' · portas '+(pc(m,/^Porta$/)===por);
+        m=novo('Balcão 2 portas');await W(900);var lat=pc(m,/^Lateral esquerda$/),por=pc(m,/^Porta$/);/* E1 (430): no fim do painel, o conteúdo de baixo diminui ao tirar a travessa — a tela não pode pular */var bd_=document.getElementById('bd');bd_.scrollTop=1e6;await W(50);var yF=cb('trav').getBoundingClientRect().top;cb('trav').click();await W(100);m=S.mods[0];R.balcaoSemTravessa=pc(m,/^Travessa frontal$/)+' · lateral '+(pc(m,/^Lateral esquerda$/)===lat)+' · portas '+(pc(m,/^Porta$/)===por);R.telaNoFim=Math.abs(cb('trav').getBoundingClientRect().top-yF)<3;
         cb('trav').click();await W(100);cb('teto').click();await W(100);m=S.mods[0];R.balcaoComTeto=pc(m,/^Travessa frontal$/)+' · teto '+pc(m,/^Base superior$/)+' · lateral '+(pc(m,/^Lateral esquerda$/)===lat)+' · portas '+(pc(m,/^Porta$/)===por)+' · 3D sobrepõe '+conf()+' · corte '+nCut(m,'Base superior');
         /* salvar e reabrir */var sv=JSON.stringify(S.mods);loadState(initLimpo());S.mods=JSON.parse(sv);S.m=S.mods[0];draw();R.reabre=pc(S.mods[0],/^Travessa frontal$/)+' · teto '+pc(S.mods[0],/^Base superior$/);
         /* gaveta em cima: a travessa não entra e o motivo aparece */m=novo('Gabinete com gavetas');await W(900);s0=sig(m);TL=[];cb('trav').click();await W(100);R.gaveta=(dif(s0,sig(S.mods[0])).length===0)+' · caixa '+cb('trav').checked+' · '+(TL.slice(-1)[0]||'').slice(0,44);
@@ -14664,6 +15519,7 @@ return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
         XCTAssertEqual(o["aereoDesfaz"] as? String, "- · true")
         XCTAssertEqual(o["alto"] as? String, "870×70 y15 · teto 900×550 y0 · 3D sobrepõe 0")
         XCTAssertEqual(o["balcaoSemTravessa"] as? String, "- · lateral true · portas true")
+        XCTAssertEqual(o["telaNoFim"] as? Bool, true, "E1 (Chefe 28/11): no fim do painel a tela também não pula (antes 44 px a 430)")
         XCTAssertEqual(o["balcaoComTeto"] as? String, "900×70 y15 · teto 870×545 y15 · lateral true · portas true · 3D sobrepõe 0 · corte 1")
         XCTAssertEqual(o["reabre"] as? String, "900×70 y15 · teto 870×545 y15")
         XCTAssertEqual(o["gaveta"] as? String, "true · caixa false · ⚠ A travessa não cabe: a gaveta de cima ocup")
@@ -21085,6 +21941,133 @@ document.getElementById("pv2db").click();await W(200);out.push("fechou: "+(!wind
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // MOVE-ELETRO (família do MOVE-750, 28/11, achado pela s54): no 3D, escolher a geladeira e tocar de novo nela levava a geladeira sozinha pra cima
+    // da caixa (altura 2500): o "mudar de lugar" pendente lançava o raio ignorando o próprio eletro. E a pecaNoToque não devolve a peça escondida atrás do eletro.
+    func testMOVEELETRO_TocarDeNovoNoEletroNaoMudaDeLugarEPecaAtrasNaoE() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&/side by side/.test(t.n))it=t})});
+        loadState(initLimpo());S.env='livre';S.room='livre';S.W=8000;S.H=3200;draw();newTpl(JSON.parse(JSON.stringify(it)));S.m=null;window.SEL3=null;draw();open3D();await W(600);var bi=document.querySelector('#v3 [data-v="iso"]');if(bi)bi.click();await W(60);try{re3()}catch(_){}
+        var f=S.fr[0],pos=function(){var g=S.fr.filter(function(q){return q.id===f.id})[0];return g?[Math.round(g.x),Math.round(g.y),Math.round(+g.b||0)].join(','):'sumiu'},p0=pos();
+        var PROJ=function(c){var P=window.PM3,d=function(r){return r[0]*c[0]+r[1]*c[1]+r[2]*c[2]+r[3]},w=d(P.W);return [(d(P.X)/w+1)/2*P.w,(1-d(P.Y)/w)/2*P.h]};
+        var fb=__boxes().filter(function(b){return b.fr===f.id}),bb={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z1:-1e9};fb.forEach(function(b){bb.x0=Math.min(bb.x0,b.x0);bb.x1=Math.max(bb.x1,b.x1);bb.y0=Math.min(bb.y0,b.y0);bb.y1=Math.max(bb.y1,b.y1);bb.z1=Math.max(bb.z1,b.z1)});
+        var c=PROJ([(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,bb.z1]),am=function(){var e=document.getElementById('amsg');return e?e.textContent:''};__sel3(c[0],c[1]);__sel3(c[0],c[1]);await W(50);R.deNovo=(pos()===p0?'parada':'MUDOU '+p0+'→'+pos())+' · '+(/já está escolhid/.test(am())?'avisa que já está escolhida':/mudou de lugar/.test(am())?'DIZ QUE MUDOU DE LUGAR':'aviso: '+am().slice(0,40));
+        R.pecaAtras=window.pecaNoToque(c[0],c[1])===null?'null (eletro na frente)':'devolveu peça escondida';
+        window.__sel3(-99999,-99999);window.SEL3=null;document.getElementById('v3x').click();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["deNovo"] as? String, "parada · avisa que já está escolhida", "tocar de novo na geladeira escolhida não muda ela de lugar nem diz que mudou")
+        XCTAssertEqual(o["pecaAtras"] as? String, "null (eletro na frente)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // PECA-NO-TOQUE (Chefe 28/11): window.pecaNoToque(x,y) é a escolha do toque do 3D (a mesma do sel3, sem copiar), pro LED e o destaque do Claude 3:
+    // devolve {mi, pk, face, ponto, via, ambig} igual ao que o toque escolheria e não seleciona nem muda nada.
+    func testPECANOTOQUE_MesmaEscolhaDoToqueSemMudarNada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas + 4 gavetas'));S.mods[0].x=600;newTpl(T('Aéreo 2 portas'));S.mods[1].x=600;draw();S.m=null;window.SEL3=null;open3D();await W(600);
+        var igual=0,dif=[],n=0,forma=true,falhaForma='',sem=0,J0=JSON.stringify(snapState().mods);
+        for(const v of ['iso','front','left']){var b_=document.querySelector('#v3 [data-v="'+v+'"]');if(b_)b_.click();await W(60);try{re3()}catch(_){}await W(30);var P=window.PM3;
+          var sy=Math.max(8,P.h/22),sx=Math.max(8,P.w/30);for(var y=sy/2;y<P.h;y+=sy)for(var x=sx/2;x<P.w;x+=sx){var r=window.pecaNoToque(x,y);if(!r){sem++;continue}n++;
+            if(!(typeof r.mi==='number'&&r.pk&&r.ponto&&r.ponto.length===3&&r.face&&Array.isArray(r.ambig))){forma=false;falhaForma=r.mi+':'+r.pk+' via '+r.via+' ponto '+JSON.stringify(r.ponto)}
+            window.__sel3(-99999,-99999);window.SEL3=null;window.__sel3(x,y);var s=window.SEL3;if(s&&s.mi===r.mi&&s.pk===r.pk)igual++;else if(dif.length<4)dif.push(v+' '+x+','+y+' '+r.mi+':'+r.pk+' × '+(s?s.mi+':'+s.pk:'nada'));/* limpa a escolha e o "mudar de lugar" pendente (igual à s54) */window.__sel3(-99999,-99999);window.SEL3=null;S.m=null}}
+        R.mesma=(n>=80?'pontos ≥80':'POUCOS '+n)+(forma?'':' ('+falhaForma+')')+' · iguais ao toque '+(igual===n?'todos':igual+'/'+n+' '+dif.join('; '))+' · formato '+(forma?'ok':'ERRADO');
+        window.SEL3=null;S.m=null;var J1=JSON.stringify(snapState().mods);var r2=window.pecaNoToque(PM3.w/2,PM3.h/2);R.naoMuda=(JSON.stringify(snapState().mods)===J1?'projeto igual':'MUDOU')+' · nada escolhido '+(!window.SEL3&&!S.m);
+        document.getElementById('v3x').click();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["mesma"] as? String, "pontos ≥80 · iguais ao toque todos · formato ok")
+        XCTAssertEqual(o["naoMuda"] as? String, "projeto igual · nada escolhido true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // TIPO-SEGUE (item 24, Chefe 28/11, matriz do Code 1 a 375 e 430): com o balcão escolhido no 3D, o título "Tipo:" e o painel continuavam no aéreo
+    // (informação contraditória). Ao fechar o 3D os dois seguem o módulo escolhido; nos caminhos de sempre (catálogo, toque no 2D) nada muda.
+    func testTIPOSEGUE_TituloEPainelSeguemOModuloEscolhidoNo3D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var PROJ=function(c){var P=window.PM3,d=function(r){return r[0]*c[0]+r[1]*c[1]+r[2]*c[2]+r[3]},w=d(P.W);return [(d(P.X)/w+1)/2*P.w,(1-d(P.Y)/w)/2*P.h]};
+        var st=function(){var e=(document.getElementById('bd')||{}).textContent||'';var m=/Editando:\s*(Base|Superior)/.exec(e);return 'título '+document.getElementById('tipo').textContent+' · escolhido '+(S.m?(S.m.sup?'aéreo':'balcão'):'nada')+' · painel '+(m?m[1]:'?')};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.mods[0].x=1000;newTpl(T('Aéreo 2 portas'));S.mods[1].x=1000;draw();panel();R.catalogo=st();
+        open3D();await W(600);var b=__boxes().filter(function(q){return /^0:Porta/.test(q.nm)})[0],c=PROJ([(b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1]);__sel3(c[0],c[1]);await W(150);document.getElementById('v3x').click();await W(150);R.depoisDo3D=st();
+        open3D();await W(400);b=__boxes().filter(function(q){return /^1:Porta/.test(q.nm)})[0];c=PROJ([(b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1]);__sel3(c[0],c[1]);await W(150);document.getElementById('v3x').click();await W(150);R.volta=st();
+        window.SEL3=null;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "título Superior · escolhido aéreo · painel Superior")
+        XCTAssertEqual(o["depoisDo3D"] as? String, "título Base · escolhido balcão · painel Base", "balcão escolhido no 3D: título e painel do balcão")
+        XCTAssertEqual(o["volta"] as? String, "título Superior · escolhido aéreo · painel Superior")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // ETAPA 3.1 (Chefe 28/11, sonda s54 do Claude 5): (1) MOVE-750: no 3D, escolher o tamponamento e tocar de novo nele levava o módulo pra outro
+    // lugar (x 5 → 800): o "mudar de lugar" pendente lançava o raio ignorando o próprio módulo e batia no chão/parede de trás. (2) TAMP-NEAR: tocando a
+    // lateral, a porta, o rodapé ou a frente perto do tamponamento, o tamponamento "roubava" o toque (seleciona peça que não é a da frente).
+    func testETAPA3_ToqueNoMesmoModuloNaoMoveEPecaDaFrenteGanhaDoTamponamento() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var amb0=window.ambMsg;window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        /* verdade = a caixa mais perto do olho no ponto (igual à s54) */
+        var RAY=function(cx,cy,bx){var P=window.PM3;var nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),best=null,bw=1e18;
+          for(var k=0;k<bx.length;k++){var b=bx[k],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A*D-B_*C;if(Math.abs(det)<1e-12)continue;
+            var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A*e2-e1*C)/det;if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var w=P.W[0]*q[0]+P.W[1]*q[1]+P.W[2]*q[2]+P.W[3];if(w<=0)continue;if(w<bw){bw=w;best=b}}}return best};
+        var OKB=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&!b.nol&&b.a>0&&!b.wl&&!b.cs};var PROJ=function(c){var P=window.PM3,d=function(r){return r[0]*c[0]+r[1]*c[1]+r[2]*c[2]+r[3]},w=d(P.W);if(!(w>0))return null;return [(d(P.X)/w+1)/2*P.w,(1-d(P.Y)/w)/2*P.h]};
+        var monta=async function(env){loadState(initLimpo());S.env=env;S.room=env==='livre'?'':'cozinha';S.W=4200;S.H=2700;S.mods=[];S.fr=[];S.rp=[];S.stones=[];draw();newTpl(T('Balcão 2 portas'));S.m=null;window.SEL3=null;draw();open3D();await W(600);var b=document.querySelector('#v3 [data-v="iso"]');if(b)b.click();await W(60);try{re3()}catch(_){}await W(40)};
+        /* 1. 2 toques no tamponamento e de novo nele: nada sai do lugar; o "mudar de lugar" pelo chão continua */
+        var mv=[];for(const env of ['livre','cozinha']){await monta(env);var m=S.mods[0],x0=m.x;var t=__boxes().filter(function(b){return /^0:Tamponamento direito$/.test(b.nm)&&b.pk})[0];var c=PROJ([(t.x0+t.x1)/2,(t.y0+t.y1)/2,t.z1]);
+          __sel3(c[0],c[1]);var s1=window.SEL3?window.SEL3.pk:'nada';__sel3(c[0],c[1]);var s2=window.SEL3?window.SEL3.pk:'nada';var dep=m.x;mv.push(env+': '+s1+' · de novo '+s2+' · x '+(dep===x0?'parado':'MUDOU '+x0+'→'+dep));
+          /* escolhido, 2 toques no chão longe: o gesto de mudar de lugar continua */var chao=PROJ([m.x+m.w+900,0,700]);__sel3(chao[0],chao[1]);mv.push(env+' gesto de mudar de lugar pelo chão: '+(m.x!==dep?'move':'NÃO MOVE'))}
+        R.mover=mv.join(' · ');
+        /* 2. em cada vista (iso, frente, lado) e zoom: o ponto visível de cada peça mais perto do tamponamento escolhe a própria peça */
+        await monta('livre');var falhas=[],n=0;for(const v of ['iso','front','left']){var b_=document.querySelector('#v3 [data-v="'+v+'"]');if(b_)b_.click();await W(40);try{re3()}catch(_){}await W(30);
+          var P=window.PM3,bx=__boxes().filter(OKB),tp=bx.filter(function(b){return /:Tamponamento direito/.test(b.nm)}),G={};
+          var tb=null;tp.forEach(function(b){[[b.x0,b.y0,b.z0],[b.x1,b.y1,b.z1],[b.x0,b.y1,b.z1],[b.x1,b.y0,b.z0]].forEach(function(q){var s=PROJ(q);if(!s)return;tb=tb||{x0:1e9,x1:-1e9,y0:1e9,y1:-1e9};tb.x0=Math.min(tb.x0,s[0]);tb.x1=Math.max(tb.x1,s[0]);tb.y0=Math.min(tb.y0,s[1]);tb.y1=Math.max(tb.y1,s[1])})});if(!tb)continue;
+          for(var y=Math.max(2,tb.y0-12);y<Math.min(P.h,tb.y1+12);y+=4)for(var x=Math.max(2,tb.x0-12);x<Math.min(P.w,tb.x1+12);x+=4){var h=RAY(x,y,bx);if(!h||!h.pk||/:Tamponamento/.test(h.nm))continue;
+            /* inequívoco: os vizinhos a 8 px são da mesma peça */var ok=true;for(var dx=-8;dx<=8&&ok;dx+=4)for(var dy=-8;dy<=8&&ok;dy+=4){var h2=RAY(x+dx,y+dy,bx);if(!h2||(h2.ppk||h2.pk)!==(h.ppk||h.pk))ok=false}if(!ok)continue;var k=v+'|'+(h.ppk||h.pk);G[k]=(G[k]||0)+1;if(G[k]>8||n>=40*(['iso','front','left'].indexOf(v)+1))continue;
+            window.SEL3=null;__sel3(x,y);n++;var s=window.SEL3;if(!s||s.mi!==parseInt(h.nm,10)||(s.pk!==h.pk&&s.pk!==h.ppk&&s.ppk!==h.ppk))falhas.push(v+' '+h.nm+' → '+(s?s.pk:'nada'))}}
+        R.pertoDoTamp=(n>=15?'pontos testados ≥15':'POUCOS '+n)+' · erradas '+falhas.length+(falhas.length?' ('+falhas.slice(0,4).join('; ')+')':'');
+        window.SEL3=null;window.ambMsg=amb0;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["mover"] as? String, "livre: Tamponamento direito#1 · de novo Tamponamento direito#1 · x parado · livre gesto de mudar de lugar pelo chão: move · cozinha: Tamponamento direito#1 · de novo Tamponamento direito#1 · x parado · cozinha gesto de mudar de lugar pelo chão: move", "tocar de novo no próprio módulo não muda ele de lugar; 2 toques no chão longe continua mudando")
+        XCTAssertEqual(o["pertoDoTamp"] as? String, "pontos testados ≥15 · erradas 0", "perto do tamponamento, a peça da frente no ponto é a escolhida")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // REGUA-PAREDE (item 39, Adauto 28/11: "reproduza a criação de réguas em todas as paredes… corrija a causa"): com o 2D na parede do lado aberta,
+    // o que era mandado pra outra parede (catálogo "Módulo na lateral direita/esquerda", botões Fundo/Esquerda/Direita/Livre do módulo) ficava na parede
+    // da vista (o botão não fazia nada). Olhar as paredes e salvar/reabrir com a vista do lado não mudam o projeto.
+    func testREGUAPAREDE_ParedeEscolhidaNaVistaDoLadoEOlharAsParedesNaoMuda() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var novo=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3600;S.H=2700;S.mods=[];S.fr=[];S.rp=[];S.ops=[];S.stones=[];draw()};
+        /* 2. olhar as paredes não muda o projeto (tamponamento, réguas, posição) */
+        novo();mkCorner('e');newTpl(T('Balcão 2 portas + 4 gavetas'));wvGo('e');newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));wvGo('d');newTpl(T('Gaveteiro 3 gavetas'));newTpl(T('Balcão canto cego · cego na direita (porta na esquerda)'));wvGo('f');draw();
+        var J0=JSON.stringify(snapState().mods);for(const v of ['e','d','f','d','e','f'])wvGo(v);R.olharAsParedes=JSON.stringify(snapState().mods)===J0?'projeto igual':'PROJETO MUDOU';
+        /* 3. botões da parede do módulo com o 2D na parede do lado */
+        var bt=[];for(const v of ['e','d']){for(const to of ['0','e','d','L']){if(to===v)continue;novo();newTpl(T('Balcão 2 portas'));S.mods[0].x=1500;wvGo(v);newTpl(T('Balcão 2 portas'));var mm=S.mods[S.mods.length-1];mm.__t=1;S.m=mm;S.tab=0;draw();panel();await W(20);
+          var b_=document.querySelector('#bd [data-wing="'+to+'"]');if(b_)b_.click();await W(20);var fica=S.mods.indexOf(mm)>=0?'fica na vista':'sai da vista';wvGo('f');var x=S.mods.filter(function(q){return q.__t})[0];bt.push(v+'→'+to+': '+(x?(x.wing||'f'):'sumiu')+' '+fica)}}
+        R.botoes=bt.join(' · ');
+        /* 4. catálogo "Módulo na lateral …" com o 2D na outra lateral */
+        var ct=[];for(const v of ['e','d']){novo();wvGo(v);var it=null,cid='';CATS.forEach(function(c){(c.it||[]).forEach(function(q,i){var t=typeof q==='number'?TPL[q]:q;if(t&&t.act===(v==='e'?'wd':'we')){it=t;cid=c.id+'|'+i}})});catOpen();var bb=document.createElement('button');bb.dataset.cati=cid;$('catm').appendChild(bb);bb.click();bb.remove();$('catm').hidden=true;await W(20);wvGo('f');ct.push('vista '+v+' → '+S.mods.map(function(q){return q.wing||'f'}).join(','))}
+        R.catalogo=ct.join(' · ');
+        /* 5. salvar e reabrir com a vista do lado aberta */
+        /* (wing vazio, undefined ou 0 = parede do fundo: o loadState grava 0) */var J=function(L){return JSON.stringify(L,function(k,v){return k==='wing'&&!v?undefined:v})};
+        novo();newTpl(T('Balcão 2 portas'));wvGo('d');newTpl(T('Balcão 2 portas'));var s1=J(snapState().mods);var re_=JSON.parse(JSON.stringify(snapState()));wvGo('f');loadState(re_);draw();R.reabrir=J(snapState().mods)===s1?'igual':'MUDOU';
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["olharAsParedes"] as? String, "projeto igual", "trocar a parede do 2D não muda nada no projeto")
+        XCTAssertEqual(o["botoes"] as? String, "e→0: f sai da vista · e→d: d sai da vista · e→L: L sai da vista · d→0: f sai da vista · d→e: e sai da vista · d→L: L sai da vista")
+        XCTAssertEqual(o["catalogo"] as? String, "vista e → d · vista d → e", "o módulo da outra lateral vai pra ela")
+        XCTAssertEqual(o["reabrir"] as? String, "igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // ITEM 41 (Chefe 28/11, achados da auditoria de toques): (1) a dica do 3D dizia "arraste pra mover", mas arrastar gira a vista (move segurando o dedo
     // ou com 2 toques no lugar novo); (2) 2 toques num ponto sem chão/parede levavam o módulo pra "a NaN mm" (depois 0); (3) a bolinha da alça da geladeira
     // tinha raio 7 do desenho (6 px na tela); (4) a alça de medida do escolhido fica em cima da lateral do vizinho encostado: toque parado nela escolhe o
@@ -21678,9 +22661,9 @@ document.getElementById("pv2db").click();await W(200);out.push("fechou: "+(!wind
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["normal"] as? String, "2 projetos · 305 peças · com nome 289", "métrica normal (Chromium, Android, Windows): igual ao 71915d90") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 peças · com nome 257)
-        XCTAssertEqual(o["ipad"] as? String, "2 projetos · 305 peças · com nome 294", "métrica do iPad: antes (955db9b0) 246, perdia o nome de Lateral de gaveta, Porta…") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 peças · com nome 271)
+        XCTAssertEqual(o["ipad"] as? String, "2 projetos · 305 peças · com nome 305", "métrica do iPad: antes (955db9b0) 246, perdia o nome de Lateral de gaveta, Porta…") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 peças · com nome 271) · Fita na régua de engrosso 80 (decisão do Adauto 28/11, 3): a régua sem fita por padrão não tem mais a linha verde, e o nome cabe nela (antes 294)
         XCTAssertEqual(o["perdeu"] as? String, "")
-        XCTAssertEqual(o["ipad113"] as? String, "2 projetos · 305 peças · com nome 294", "subida medida no iPad real (1,13)") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 · 271)
+        XCTAssertEqual(o["ipad113"] as? String, "2 projetos · 305 peças · com nome 305", "subida medida no iPad real (1,13)") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 · 271) · Fita na régua de engrosso 80 (decisão do Adauto 28/11, 3): a régua sem fita por padrão não tem mais a linha verde, e o nome cabe nela (antes 294)
         XCTAssertEqual(o["perdeu113"] as? String, "")
         XCTAssertEqual(o["ipad116"] as? String, "2 projetos · 305 peças · com nome 294", "métrica alta sem medida (1,16/0,30, marcada ip): antes perdia 37 nomes") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 · 271)
         XCTAssertEqual(o["perdeu116"] as? String, "")

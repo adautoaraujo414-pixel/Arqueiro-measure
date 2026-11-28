@@ -12744,6 +12744,45 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testFERRTOQUE_FerragemNaFrenteNo3DPassaPraPecaDeTras() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, via Chefe): seleção 3D com máxima precisão em qualquer ângulo · sonda s54 nas vistas extremas: de cima do gaveteiro a corrediça (ferragem, sem pk) fica na frente da lateral e o toque não escolhia nada */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();var x=0;['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=null;draw();open3D();await W(600);re3();await W(60);
+        var proj=function(){var P=window.PM3;return P},raio=function(cx,cy){var P=proj(),nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),L=[];__boxes().forEach(function(b){if(!b.nm||!/^\d+:/.test(b.nm)||b.g==='sh'||b.a===0)return;var lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1],bw=1e18;for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A*e2-e1*C)/det;if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var w=P.W[0]*q[0]+P.W[1]*q[1]+P.W[2]*q[2]+P.W[3];if(w>0&&w<bw)bw=w}if(bw<1e18)L.push({w:bw,b:b})});L.sort(function(a,b){return a.w-b.w});return L};
+        /* vista de cima (o máximo que o dedo inclina) e com zoom · acha pontos em que a 1ª coisa no raio é ferragem */
+        var res=[];for(var zi=0;zi<2;zi++){window.__cam(0,1.5,zi?2.6:1);await W(60);var P=proj(),pts=[];for(var y=4;y<P.h&&pts.length<6;y+=6)for(var xx=4;xx<P.w&&pts.length<6;xx+=6){var L=raio(xx,y);if(L.length>1&&!L[0].b.pk&&/^\d+:Corrediça/.test(L[0].b.nm)){var tras=L.filter(function(h){return h.b.pk&&!/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(h.b.nm)})[0];if(tras)pts.push({x:xx,y:y,f:L[0].b.nm,mi:+String(L[0].b.nm).split(':')[0],tras:tras.b})}}
+         pts.forEach(function(q){try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(q.x,q.y);var s=window.SEL3;res.push((s?(s.mi===q.mi?'mesmo módulo':'OUTRO módulo '+s.mi)+' · '+(s.pk===(q.tras.ppk||q.tras.pk)||s.pk===q.tras.pk?'peça de trás':'outra peça '+s.pk):'nada'))})}
+        var cnt={};res.forEach(function(r){cnt[r]=(cnt[r]||0)+1});R.pontos=res.length>=6?'ok':'poucos pontos: '+res.length;R.resultado=Object.keys(cnt).map(function(k){return k+(cnt[k]>1?' ×'+cnt[k]:'')}).join(' | ').replace(/ ×\d+/g,'');
+        /* tocar onde não tem ferragem continua igual: a porta do balcão de frente */window.__cam(0,.05,1);await W(60);P=proj();var pf=null;for(var y2=4;y2<P.h&&!pf;y2+=8)for(var x2=4;x2<P.w&&!pf;x2+=8){var L2=raio(x2,y2);if(L2.length&&/^0:Porta/.test(L2[0].b.nm))pf={x:x2,y:y2,pk:L2[0].b.pk}}try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;if(pf)__sel3(pf.x,pf.y);R.porta=pf?(window.SEL3&&SEL3.mi===0&&SEL3.pk===pf.pk?'porta escolhida':'veio '+JSON.stringify(window.SEL3)):'sem ponto';
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["pontos"] as? String, "ok")
+        XCTAssertEqual(o["resultado"] as? String, "mesmo módulo · peça de trás")
+        XCTAssertEqual(o["porta"] as? String, "porta escolhida")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testNOMEELETROTOQUE_DoisToquesNaPecaEmbaixoDoNomeDaGeladeiraAbremAPeca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, via Chefe): seleção 2D com máxima precisão (peças pequenas, zoom, vizinhos) · sonda s55: na caixa da geladeira side by side o nome "Geladeira 912 × 1780" fica em cima da prateleira e das laterais e os 2 toques ali não faziam nada */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='livre';S.room='livre';S.W=8000;S.H=3200;S.mods=[];draw();newTpl(tpl('Caixa da geladeira side by side (laterais + aéreo)'));S.m=null;draw();await W(50);var sv=document.getElementById('svg');sv.scrollIntoView({block:'center'});await W(50);
+        var P=partsOf(S.mods[0]),el=[].filter.call(document.querySelectorAll('#svg #mod[data-mi="0"] [data-p]'),function(q){return /^Prateleira fixa/.test(P[+q.dataset.p].name)})[0];
+        var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,top=document.elementFromPoint(x,y);R.nomeEmCima=!!(top&&top.tagName==='text'&&/Geladeira/.test(top.textContent))+' · nome desenhado '+[].some.call(sv.querySelectorAll('text'),function(t){return /^Geladeira \d+ × \d+/.test(t.textContent)});
+        var pe=function(n,id){var tg=document.elementFromPoint(x,y)||sv;tg.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:id,clientX:x,clientY:y,isPrimary:true,pointerType:'touch'}))};
+        window.PCED=null;pe('pointerdown',81);pe('pointerup',81);await W(60);pe('pointerdown',82);pe('pointerup',82);await W(500);R.doisToques=window.PCED?(PCED.name+' · módulo '+PCED.mi):'nada abriu';
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["nomeEmCima"] as? String, "false · nome desenhado true")
+        XCTAssertEqual(o["doisToques"] as? String, "Prateleira fixa (em cima da geladeira) · módulo 0")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testTamponamentoDaTorreNoLixoDesmarcaAMedidaSegueAPecaEProjetoAntigoSoAvisa() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

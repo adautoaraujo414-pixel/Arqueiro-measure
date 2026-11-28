@@ -3664,3 +3664,38 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - LED livre (`data-lvl`), barra do ripado (`data-rlon`), espelho (`data-qorg`) e "todos" (`data-clon`) não usam `data-qlk`: não eram afetados.
   - O cadeado do módulo, da peça e da geladeira continua no mesmo botão.
 - **Teste:** `testLEDESTADO_LigaDesligaMostraOEstadoEAAcaoEmTodoLugarSemMudarAFuncao` (`modulo`, `prateleira`, `moduloSemTravar` e `perfilMuda`). Falha no 68b49b78 e passa depois.
+
+## NOME-ELETRO-TOQUE · 2 toques na peça embaixo do nome da geladeira não faziam nada (2D, 28/11) — Claude 4
+- **Módulo:** caixa da geladeira side by side (laterais + aéreo), no desenho 2D.
+- **Como reproduzir (68b49b78):** modelo sozinho, nada escolhido → 2 toques no meio da "Prateleira fixa (em cima da geladeira)" ou das laterais, na altura do nome "Geladeira 912 × 1780". Nada abre.
+- **Causa raiz:**
+  - o nome do eletro (`tx(...)` no desenho dos eletros, "APM[t].n + medida") é desenhado por cima do módulo, sem `pointer-events="none"`;
+  - o toque caía no `<text>`, que não está dentro do `#mod`;
+  - o `pointerup` do `#svg` saía em "!g_" (nada).
+- **Correção:** só esse nome ganha `pointer-events="none"`. É só informação; o desenho não muda.
+  - O `tx()` geral não mudou, porque textos dentro de grupos com `data-*` precisam do toque.
+- **Achado pela sonda `tools/sondas/s55_selecao_2d.js`** (nova), com o catálogo inteiro e os projetos do s54, a 1366, 430 e 375, nos zooms 1×, 2,5× e 6×, sem nada escolhido e com o próprio módulo escolhido. Peça de estrutura, ponto do centro:
+
+  | Tela | Antes | Depois |
+  |---|---|---|
+  | 1366 | 99,9% | 100% |
+  | 430 | 99,8% | 100% |
+  | 375 | 99,9% | 100% (5685/5685) |
+
+  - **Frentes:** abrem o menu do vão do módulo certo em 100%.
+  - **Vizinho:** 0.
+  - **Toque mudou o projeto:** 0.
+- **Zona de controle:** ponto embaixo da alça da divisória (`data-d`) abre a divisória. É controle de arrastar a divisória, com a largura do dedo; fica registrado como zona de controle, não como erro.
+- **Teste:** `testNOMEELETROTOQUE_DoisToquesNaPecaEmbaixoDoNomeDaGeladeiraAbremAPeca`, com 2 toques de verdade (pointer events). Falha no 68b49b78 e passa depois.
+
+## FERR-TOQUE · tocar na ferragem no 3D não escolhia nada (28/11) — Claude 4
+- **Módulo:** seleção 3D (`peca3`, base de todos os toques: `sel3`, `pecaNoToque`, LED na peça).
+- **Como reproduzir (68b49b78):** fila balcão + gaveteiro + balcão → 3D de cima (pitch 1.5, o máximo do dedo) → tocar onde a corrediça aparece na frente da lateral. Nada é escolhido.
+- **Causa raiz:** `pickFace` devolve a caixa mais perto, que é a corrediça (ferragem, sem `pk`). Sem `pk`, o `peca3` devolve "sem peça".
+- **Correção:** `ferrB`/`semFerr`. Ferragem sem `pk` (b.ferr ou nome Corrediça/Dobradiça/Pistão/Puxador/Suporte/Trilho/Pé) é transparente para o toque, que fica com a peça de trás no mesmo raio (exata primeiro, igual ao `pickFace`).
+  - Peça com `pk` não muda.
+  - Puxador com `pk`/`ppk` não muda.
+- **Achado pela s54 do Claude 5 rodada em 6 vistas extremas** (de baixo, rasante, de cima, laterais) × 3 zooms nos projetos:
+  - antes: 99,7% e inequívoco 100%;
+  - as outras falhas eram da sonda (verdade sem caixa `nol`, que é desenhada), com sugestão passada ao Claude 5.
+- **Teste:** `testFERRTOQUE_FerragemNaFrenteNo3DPassaPraPecaDeTras`. Acha sozinho os pontos de corrediça na frente (de cima, 1× e 2,6×) e confere que a porta de frente continua igual. Falha no 68b49b78 e passa depois.

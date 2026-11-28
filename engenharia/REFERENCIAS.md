@@ -123,3 +123,17 @@ Imagens anexadas ao pedido "IMPLEMENTAÇÃO COMPLETA DE PORTAS PROVENÇAIS E PUX
 - O que o Adauto pediu: "Quero as 3 opções de montar como o usuário quiser"; em guarda-roupa, multiuso e torres, e a mesma configuração no rodapé estrutura.
 - Implementado com desenhos e ilustrações PRÓPRIOS, gerados das regras de montagem do app. Nada do outro software foi copiado.
 - Arquivos: `engenharia/diagnosticos/etapa2/claude5/base_montagem_comparativo.png` e `bases_*.png`.
+
+## R-P13 · Mockup da aba Portas (Adauto, 28/11) · layout do painel do módulo (descrição; a imagem não vai pro repositório público)
+Pedido: "alterar o layout de portas deixando idêntico a imagem da organização, sem perder funcionalidades, sem implementar coisas que não foi pedida"; "cabeçalho dos outros adicionar ícones igual está na imagem, seguindo a risca"; "não desativar nenhuma função ou ocultar nenhum módulo, porta ou puxador, mas reorganizar tudo".
+1. Cabeçalho azul-marinho: ‹ voltar · miniatura do módulo · "Módulo" / "Configurações do Módulo" · à direita 3 botões quadrados arredondados 👁 ⧉ ⋯.
+2. Linha de 3 botões largos: "✏️ Só ele no 2D" (ativo, azul claro) · "🎯 Só o módulo" · "▦ Planta".
+3. Botões quadrados + − ⌂ e, ao lado, caixa ⓘ: "O cenário (parede, pedra, chão) fica parado. Um dedo no módulo move só o módulo · 2 toques num vão escolhe porta, gaveta, prateleira · dois dedos dão zoom · com zoom, um dedo no fundo move a vista."
+4. Abas com ícone em cima do texto: Ambiente (cubo), Cores (paleta), Estrutura (camadas), Divisões (divisória), Portas (porta); ativa com fundo azul e texto branco.
+5. "▢ 1. Modelo da Porta" ⌃ em faixa azul bem clara; cartões brancos (miniatura, nome em negrito, legenda cinza; escolhido com ✓ azul e borda azul): Lisa (porta inteira) · Ripado vertical (recorte + ripas por dentro) · Ripado horizontal (idem) · Usinada vertical (rasgos fresados na peça) · Usinada horizontal (idem) · Palha (moldura + tela de palhinha).
+6. "⊔ 2. Puxador da Porta", cartões em 2 linhas: Cava usinada 30° (✓) · Facetado (perfil no topo) · Concha (no meio) · Gola horizontal (no topo da porta · no aéreo embaixo) · Gola vertical (na lateral da porta) / Cava de perfil (alumínio) · Puxador (barra) · Bola (1 furo) · Passante (a porta passa do módulo) · Fecho toque · Sem puxador (porta quadrada).
+7. "▥ 3. Estilo da Porta", pílulas: Lisa (ativo) · Provençal simples · Provençal detalhada · Provençal dupla.
+8. "👥 4. Aplicar este estilo em", rádios: Somente a porta 1 (marcado) · Todas deste móvel · Todas do mesmo modelo · Todas do ambiente · Todas do projeto; caixa ⓘ: "Mostra a prévia e quantas mudam antes de confirmar. Medidas, dobradiças, sentido, folgas, gavetas e o resto do móvel ficam iguais; porta de vidro e de correr não mudam."
+9. Rodapé, 3 blocos: "📏 Cada folha 707,5 × 730 mm" ✏️ · "⧉ Copiar este módulo (sai outro igual, do lado)" · "💾 Salvar nos meus modelos".
+Visual: cartões brancos, borda cinza clara, cantos arredondados, títulos em faixa azul bem clara, escolhido com borda azul e ✓.
+Levantamento e mapa: `engenharia/evolucao/LEVANTAMENTO_layout.md`.

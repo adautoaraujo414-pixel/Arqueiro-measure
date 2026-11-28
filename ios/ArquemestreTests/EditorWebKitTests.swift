@@ -15166,6 +15166,25 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["r"] as? String, "3×600 encostados: 600×3 | Unir pelo botão true: 1800×1 | cópia encostada no grupo: marca nenhuma · 1800×1 900×1 | salvar e reabrir: 1800×1 900×1 | erros 0", "só o botão Unir une; a cópia não herda a união")
     }
 
+    // VARREDURA DE AUTONOMIA · A2 (Chefe 28/11, opção 1): a chapa é a do Ajustes em todo o app (o plano de corte já lia PR). Antes, abrir um projeto
+    // gravado em outro aparelho trocava a chapa e a serra DENTRO do arquivo (S.rs) e só o ripado usava essa cópia. Agora abrir não muda o arquivo e o
+    // ripado conta com a mesma chapa do plano (lida do Ajustes na hora)
+    func testVarreduraAutonomiaA2AbrirNaoMudaAChapaDoArquivoERipadoUsaAMesmaChapaDoPlano() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length,o=[];
+        loadState(initLimpo());demoSala();await W(500);draw();var st=JSON.parse(JSON.stringify(snapState()));st.rs.sheetW=1830;st.rs.sheetH=2440;st.rs.kerf=3;
+        var a=pLoadAll().filter(function(q){return q.id!=='a2'});a.push({id:'a2',client:{nome:'Outro aparelho'},current:JSON.parse(JSON.stringify(st)),original:JSON.parse(JSON.stringify(st)),updated:1700000000000});pSaveAll(a);
+        loadState(initLimpo());draw();await W(50);arqueOpenClient('a2');draw();await W(300);
+        o.push('abrir: chapa no arquivo '+[S.rs.sheetW,S.rs.sheetH,S.rs.kerf].join('/')+' (gravada 1830/2440/3)');
+        var b=document.getElementById('cutb');if(b){b.click();await W(1200)}var cm=document.getElementById('cutm'),txt=cm?cm.textContent:'';var x=document.getElementById('cutx');if(x)x.click();await W(2700);
+        var p=pLoadAll().filter(function(q){return q.id==='a2'})[0];o.push('depois da lista e do autosave: arquivo '+[p.current.rs.sheetW,p.current.rs.sheetH,p.current.rs.kerf].join('/')+' · data igual '+(p.updated===1700000000000));
+        var u=rpUse(),rf=2*(+PR.refilo||0);o.push('ripado usa a chapa do plano '+(u.w===Math.min(+PR.sheetW,+PR.sheetH)-rf&&u.h===Math.max(+PR.sheetW,+PR.sheetH)-rf));
+        o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "abrir: chapa no arquivo 1830/2440/3 (gravada 1830/2440/3) | depois da lista e do autosave: arquivo 1830/2440/3 · data igual true | ripado usa a chapa do plano true | erros 0", "A2: abrir não muda a chapa do arquivo; o ripado usa a chapa do Ajustes, como o plano")
+    }
+
     // VARREDURA DE AUTONOMIA · A3 (aprovado pelo Chefe 28/11, regra §12): eletrodoméstico de modelo e cooktop que vieram do arquivo com outra medida
     // NÃO mudam ao abrir (antes: geladeira 656×1670 → 616×1700 e cooktop 262×534 → 302×514, empurrado na pedra). Aviso + "Usar a medida do modelo"
     // (a mesma conta de hoje, com desfazer). Trocar o modelo continua trazendo a medida dele (ação da pessoa).
@@ -15497,7 +15516,7 @@ final class EditorWebKitTests: XCTestCase {
         var alvo={f:function(m){return !m.wing&&!m.corner&&!m.sup},e:function(m){return m.wing==='e'&&!m.sup},d:function(m){return m.wing==='d'&&!m.sup}};
         for(const w of ['f','e','d']){wvGo('f');var real=S.mods.filter(alvo[w])[0];if(!real){o.push(w+': sem módulo');continue}var npl0=(real.pl||[]).length;wvGo(w);S.m=real;S.tab=0;draw();panel();await W(200);
         var mi=S.mods.indexOf(real),rc=document.querySelector('#mod[data-mi="'+mi+'"] rect[data-mi]');if(!rc){o.push(w+': sem desenho do módulo');continue}var R=rc.getBoundingClientRect(),X=R.left+R.width*.25,Y=R.top+R.height*.5;
-        EM.st.modo='rv';EM.st.rg=1;var sv_=document.getElementById('svg'),el=null;[.5,.35,.65,.25,.75,.15,.85].some(function(f){var y_=R.top+R.height*f,e_=document.elementFromPoint(X,y_);if(e_&&sv_.contains(e_)){el=e_;Y=y_;return true}return false});if(!el){o.push(w+': ponto coberto');continue}pe('pointerdown',el,X,Y);await W(2200);pe('pointerup',el,X,Y);await W(300);
+        EM.st.modo='rv';EM.st.rg=1;var sv_=document.getElementById('svg'),el=null;[.5,.35,.65,.25,.75,.15,.85].some(function(f){var y_=R.top+R.height*f,e_=document.elementFromPoint(X,y_);if(e_&&sv_.contains(e_)){el=e_;Y=y_;return true}return false});if(!el){o.push(w+': ponto coberto');continue}pe('pointerdown',el,X,Y);await W(2200);pe('pointerup',el,X,Y);await W(300);/* RÉGUA-SEGURA (Chefe 28/11, achado a 430): segurar com a ferramenta armada cria a peça e NÃO abre o menu do vão junto */var vm_=document.getElementById('vmenu');o.push(w+': menu do vão abriu junto '+!!(vm_&&!vm_.hidden&&getComputedStyle(vm_).display!=='none'&&vm_.getClientRects().length));
         var q=(real.pl||[])[npl0];if(!q){o.push(w+': nada criado · toasts '+TL.slice(-3).join(' | ')+' · alvo '+(el.tagName+'#'+el.id)+' · modo '+EM.st.modo+' · S.m é o módulo '+(S.m===real)+' · mv '+(EM.mv&&EM.mv.v)+' · solo '+window.SOLO2D+' · pl '+JSON.stringify(real.pl||null).slice(0,80));continue}var fr=(q.x+q.w/2)/real.w;
         draw();await W(100);var pr=document.querySelector('[data-empl="'+q.id+'"]');var px_=pr?pr.getBoundingClientRect():null;var tela=px_?Math.round((px_.left+px_.width/2-R.left)/R.width*100):null;
         wvGo('f');wvGo(w);draw();await W(100);var pr2=document.querySelector('[data-empl="'+q.id+'"]'),R2=document.querySelector('#mod[data-mi="'+S.mods.indexOf(real)+'"] rect[data-mi]').getBoundingClientRect(),tela2=pr2?Math.round((pr2.getBoundingClientRect().left+pr2.getBoundingClientRect().width/2-R2.left)/R2.width*100):null;
@@ -15511,6 +15530,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertTrue(r.contains("parede e: tocou a 25% da esquerda da tela · peça local 75% do módulo · na tela 25% → depois de trocar de parede 25% · 3D na parede do módulo true"), r)
         XCTAssertTrue(r.contains("parede d: tocou a 25% da esquerda da tela · peça local 25% do módulo · na tela 25%"), r)
         XCTAssertTrue(r.contains("3D na parede do módulo true (24% ao longo)") && r.contains("(73% ao longo)"), r)
+        // RÉGUA-SEGURA (Chefe 28/11): criar a régua segurando não abre o menu do vão (a 430 ele cobria o desenho da parede seguinte)
+        XCTAssertTrue(r.contains("f: menu do vão abriu junto false") && r.contains("e: menu do vão abriu junto false") && r.contains("d: menu do vão abriu junto false"), r)
         XCTAssertTrue(r.hasSuffix("erros 0"), r)
     }
 

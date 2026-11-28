@@ -3684,3 +3684,24 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - Projeto antigo intacto.
 - Teste: `testEtapa2CantoCegoDivisoria8cmPrateleiraInteiraAtras`. Cobre catálogo inteiro E/D/inferior/superior/torre sem sobreposição no 3D, corte e fita, editar, digitar, desfazer/refazer, reabrir, duplicar, antigo e botão.
 - Prints: `diagnosticos/etapa2/code2/cego_div8_{antes,depois}.png`.
+
+## BASE-MONTAGEM (Adauto 28/11, aprovado) + risco latPiso sem latFora — Claude 5
+- **Pedido:** 3 modelos de montagem da base, com cartões e ilustração 3D própria:
+  - nos Ajustes (padrão do módulo novo);
+  - minimizado no painel de cada módulo, fechado por padrão;
+  - a mesma lógica em guarda-roupa, closet, multiuso e torres;
+  - nada muda sozinho, com desfazer, e projeto antigo intacto.
+- **Implementação** (`editor.html`, bloco "BASE-MONTAGEM", sem segunda lógica):
+  - os modelos só ligam `latPiso`/`latFora`/`rodMm`, que o `partsOf`, o 2D, o 3D, a lista, o corte e o orçamento já usavam;
+  - linha compacta na aba Estrutura, antes de "Regras do módulo";
+  - cartões nos Ajustes, antes de "Base dos módulos de baixo…", que fica igual;
+  - campos de altura e de recuo da frente do rodapé.
+- **RISCO comprovado (latPiso sem latFora):**
+  - **Prova:** guarda-roupa 2 vãos com `latPiso=true` e `latFora=false`. A lateral esquerda (y 0→2400) atravessa a Base inferior de 1800: o sólido do 3D se sobrepõe em 15×15 mm.
+  - **Quem cria esse estado hoje:** nenhum caminho; criar, `baseTodos` e "Aplicar em todos" ligam `latFora` junto. Só projeto antigo ou dado editado ficaria assim.
+  - **Correção:** aviso no painel + botão "Pôr a base entre as laterais" (vira o modelo 1, com ↶). Nada sozinho.
+- **Testes:**
+  - `testBaseMontagemTresModelosEmTodaAFamiliaEDSemSobreporListaIgual3DComDesfazer`: 8 modelos × fundo/E/D × 3 bases = 72 casos, sem lateral dentro da base, lista = 3D, lateral começando no lugar certo, base com a largura certa, (3) com o rodapé dos Ajustes, cartão do painel, ↶/↷ e modelos misturados.
+  - `testBaseMontagemAjustesProjetoAntigoSugestaoDoAutoCorteOrcamentoERiscoLateralNaBase`: Ajustes sem mexer no existente, módulo novo, balcão fora, (3) com sugestão/botão/↶, projeto antigo bit a bit, salvar e reabrir, copiar módulo, bases unidas, corte e orçamento voltando ao centavo, e o risco.
+  - No a3dfc00 (sem a implementação) os dois falham.
+- **Achado à parte (comportamento antigo, não mexido):** abrir um projeto normaliza `wing: undefined → 0` (igual no a3dfc00).

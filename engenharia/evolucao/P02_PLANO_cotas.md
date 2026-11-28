@@ -58,3 +58,14 @@ Os testes atuais dessas cotas não mudam.
 - **Sem escrita:** ligar, desligar e tocar sem confirmar não mudam o `snapState` nem o histórico.
 - **Edição:** digitar pela cota com prévia, confirmar e ↶ voltar bit a bit. A peça que se move é a da prévia.
 - **Comparação visual:** print lado a lado com a referência (CLAUDE.md §2).
+
+## Decisões do Chefe (28/11, depois do plano)
+- **A camada nasce LIGADA.** O Adauto pediu: "mostrar todas as medidas reais" e "permitir ocultar temporariamente".
+- **Botão 📐:** oculta e mostra a camada.
+- **Filtros:** Todas / Externas / Internas / Só a seleção / Ambiente.
+- **Onde a escolha fica guardada:** é preferência do APARELHO (PR), não do projeto. Abrir ou mudar não altera o arquivo.
+- **Pra não poluir:**
+  - com o módulo pequeno na tela (zoom longe), só as externas aparecem;
+  - as internas entram quando há espaço legível, sem sobrepor.
+  - A regra é por tamanho na tela, em px de cada vão, com a métrica do `cpMet`.
+- As cotas de hoje ficam iguais.

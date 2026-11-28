@@ -7766,13 +7766,14 @@ function mv3pp(m,pk){var o=(m.po&&m.po[pk])||{};return {x:+o.mx||0,y:+o.my||0,z:
 function mv3pos(m,a){if(a.pk)return mv3pp(m,a.pk);return {x:+m.x||0,y:+m.b||0,z:zoOf(m)}}
 function mv3putP(m,pk,p){if(!m.po)m.po={};var o=m.po[pk];o=o?poEdges(o):{v2:1};['mx','my','mz'].forEach(function(k,i){var v=mv3r([p.x,p.y,p.z][i]);if(v)o[k]=v;else delete o[k]});m.po[pk]=o;if(!['el','er','eb','et','ek','ef','mx','my','mz'].some(function(k){return o[k]}))delete m.po[pk]}
 function mv3putM(m,p){m.x=mv3r(p.x);if(mv3r(p.y)!==mv3r(m.b))m.mv3Conj=1;m.b=mv3r(p.y);var z=mv3r(p.z);if(Math.abs(z-zoOf(m))>.05||(m.zo!==undefined&&m.zo!==null&&m.zo!==''))m.zo=z}
-function mv3aviso(m,a){var t=[];try{if(!a.pk){var L=window.libNovos?libNovos(m):S.mods.filter(function(o){return o!==m&&modOv(m,o)});L.forEach(function(o){t.push('encosta/entra em '+(o.n||(o.sup?'Superior':'Base'))+' '+Math.round(o.w)+' × '+Math.round(o.h))})}else{var G=a.g||[a.pk],b=mv3caixa(a),mi=+a.mi;if(b)boxes.forEach(function(q){if(!q.nm||String(q.nm).indexOf(mi+':')!==0||!q.pk||G.indexOf(q.pk)>=0||G.indexOf(q.ppk)>=0)return;var ox=Math.min(b.x1,q.x1)-Math.max(b.x0,q.x0),oy=Math.min(b.y1,q.y1)-Math.max(b.y0,q.y0),oz=Math.min(b.z1,q.z1)-Math.max(b.z0,q.z0);if(ox>.5&&oy>.5&&oz>.5){var n=String(q.ppk||q.pk).replace(/#\d+$/,'');if(t.indexOf(n)<0)t.push(n)}});if(t.length)t=['entra em '+t.slice(0,3).join(', ')+(t.length>3?' e mais '+(t.length-3):'')]}}catch(_){}return t.length?'⚠ '+t.join(' · ')+' · nada foi mudado sozinho':''}
+function mv3sob(a){var t=[],G=a.g||[a.pk],b=mv3caixa(a),mi=+a.mi;if(b)boxes.forEach(function(q){if(!q.nm||String(q.nm).indexOf(mi+':')!==0||!q.pk||G.indexOf(q.pk)>=0||G.indexOf(q.ppk)>=0)return;var ox=Math.min(b.x1,q.x1)-Math.max(b.x0,q.x0),oy=Math.min(b.y1,q.y1)-Math.max(b.y0,q.y0),oz=Math.min(b.z1,q.z1)-Math.max(b.z0,q.z0);if(ox>.5&&oy>.5&&oz>.5){var n=String(q.ppk||q.pk);if(t.indexOf(n)<0)t.push(n)}});return t}
+function mv3aviso(m,a){var t=[];try{if(!a.pk){var L=window.libNovos?libNovos(m):S.mods.filter(function(o){return o!==m&&modOv(m,o)});L.forEach(function(o){t.push('encosta/entra em '+(o.n||(o.sup?'Superior':'Base'))+' '+Math.round(o.w)+' × '+Math.round(o.h))})}else{var pre=a.pre||[];mv3sob(a).forEach(function(k){if(pre.indexOf(k)>=0)return;var n=k.replace(/#\d+$/,'');if(t.indexOf(n)<0)t.push(n)});if(t.length)t=['entra em '+t.slice(0,3).join(', ')+(t.length>3?' e mais '+(t.length-3):'')]}}catch(_){}return t.length?'⚠ '+t.join(' · ')+' · nada foi mudado sozinho':''}
 function mv3guard(){return S.mods.map(function(o){return [o,JSON.stringify(o)]})}
 function mv3volta(K,m){K.forEach(function(q){if(q[0]===m||S.mods.indexOf(q[0])<0||JSON.stringify(q[0])===q[1])return;var o=JSON.parse(q[1]);Object.keys(q[0]).forEach(function(k){delete q[0][k]});Object.keys(o).forEach(function(k){q[0][k]=o[k]})})}
 function mv3num(v){v=String(v==null?'':v).trim().replace(',','.');var cm=/cm$/i.test(v);v=parseFloat(v);if(!isFinite(v))return 0;return cm?v*10:v}
 function mv3(a,dx,dy,dz,op){op=op||{};if(window.RO)return {ok:false,aviso:'Só visualização'};return mv3wv(function(){
  var m=mv3mod(a);if(!m)return {ok:false,aviso:'Nada escolhido'};if(m.lock){try{toast('🔒 Módulo travado · 4 toques em cima destrava')}catch(_){}return {ok:false,aviso:'🔒 Módulo travado'}}
- var G=null;if(a.pk){G=mv3grupo(m,a.pk);if(!G.length)return {ok:false,aviso:'Peça não encontrada'}}
+ var G=null,pre=[];if(a.pk){G=mv3grupo(m,a.pk);if(!G.length)return {ok:false,aviso:'Peça não encontrada'};if(!op.semSnap)try{pre=mv3sob({mi:S.mods.indexOf(m),pk:a.pk,g:G})}catch(_){}}
  dx=mv3num(dx);dy=mv3num(dy);dz=mv3num(dz);
  var g=(op.absoluto&&MV3G&&MV3G.m===m&&MV3G.pk===(a.pk||null))?MV3G:null,L=mv3loc(m,dx,dz),aviso='',nv;
  var K=mv3guard();if(!op.semSnap&&!g)try{snap()}catch(_){}
@@ -7780,15 +7781,52 @@ function mv3(a,dx,dy,dz,op){op=op||{};if(window.RO)return {ok:false,aviso:'Só v
  else{G.forEach(function(pk){var p0=(g&&g.pp&&g.pp[pk])||mv3pp(m,pk),q={x:mv3r(p0.x+L.lx),y:mv3r(p0.y+dy),z:mv3r(p0.z+L.lz)};if(pk===a.pk)nv=q;mv3putP(m,pk,q)})}
  mv3volta(K,m);if(op.semSnap)return {ok:true,x:nv.x,y:nv.y,z:nv.z,aviso:aviso};
  try{draw()}catch(_){}mv3volta(K,m);try{panel()}catch(_){}try{if(!M.hidden){build();render();try{if(window.SEL3&&E3&&!E3.hidden)e3Render()}catch(_){}}}catch(_){}
- var mi=S.mods.indexOf(m),av=mv3aviso(m,{mi:mi,pk:a.pk,g:G});return {ok:true,x:nv.x,y:nv.y,z:nv.z,grupo:G?G.length:0,aviso:[aviso,av].filter(Boolean).join(' · ')}})}
+ var mi=S.mods.indexOf(m),av=mv3aviso(m,{mi:mi,pk:a.pk,g:G,pre:pre});return {ok:true,x:nv.x,y:nv.y,z:nv.z,grupo:G?G.length:0,aviso:[aviso,av].filter(Boolean).join(' · ')}})}
 window.mov3d=mv3;
 /* gesto das setas: Ini tira o snap uma vez e guarda a origem; durante, mov3d(...,{semSnap:1,absoluto:1}) com o delta TOTAL; Fim redesenha o 2D e devolve o aviso */
-window.mov3dIni=function(a){if(window.RO)return false;return mv3wv(function(){var m=mv3mod(a);if(!m||m.lock)return false;try{snap()}catch(_){}var G=a.pk?mv3grupo(m,a.pk):null,pp={};(G||[]).forEach(function(pk){pp[pk]=mv3pp(m,pk)});MV3G={m:m,pk:a.pk||null,a:a,p0:mv3pos(m,a),pp:pp,G:G};return true})};
-window.mov3dFim=function(){var g=MV3G;MV3G=null;if(!g)return {ok:false};return mv3wv(function(){var K=mv3guard();try{draw()}catch(_){}mv3volta(K,g.m);try{panel()}catch(_){}try{if(!M.hidden){build();render()}}catch(_){}var mi=S.mods.indexOf(g.m);return {ok:true,aviso:mi>=0?mv3aviso(g.m,{mi:mi,pk:g.pk,g:g.G}):''}})};
-window.mov3dAlvo=function(){var s=window.SEL3;if(s&&s.mi>=0&&S.mods[s.mi])return s.pk?{mi:s.mi,pk:(typeof e3K==='function'?e3K():s.pk)}:{mi:s.mi};return null};
+window.mov3dIni=function(a){if(window.RO)return false;return mv3wv(function(){var m=mv3mod(a);if(!m||m.lock)return false;try{snap()}catch(_){}var G=a.pk?mv3grupo(m,a.pk):null,pp={};(G||[]).forEach(function(pk){pp[pk]=mv3pp(m,pk)});var pre=[];if(G)try{pre=mv3sob({mi:S.mods.indexOf(m),pk:a.pk,g:G})}catch(_){}MV3G={m:m,pk:a.pk||null,a:a,p0:mv3pos(m,a),pp:pp,G:G,pre:pre};return true})};
+window.mov3dFim=function(){var g=MV3G;MV3G=null;if(!g)return {ok:false};return mv3wv(function(){var K=mv3guard();try{draw()}catch(_){}mv3volta(K,g.m);try{panel()}catch(_){}try{if(!M.hidden){build();render()}}catch(_){}var mi=S.mods.indexOf(g.m);return {ok:true,aviso:mi>=0?mv3aviso(g.m,{mi:mi,pk:g.pk,g:g.G,pre:g.pre}):''}})};
+window.mov3dAlvo=function(){var s=window.SEL3;if(s&&s.mi>=0&&S.mods[s.mi])return (s.pk&&!(window.MV3MOD))?{mi:s.mi,pk:(typeof e3K==='function'?e3K():s.pk)}:{mi:s.mi};if(window.MZ3I>=0&&S.mods[window.MZ3I])return {mi:window.MZ3I};return null};
 window.mov3dEixos=function(a){if(!a)return null;var b=mv3caixa(a);if(!b)return null;return {c:[(b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2],s:Math.max(b.x1-b.x0,b.y1-b.y0,b.z1-b.z0),b:b}};
 window.mov3dPos=function(a){var m=mv3mod(a);return m?mv3pos(m,a):null};
 window.mov3dGrupo=function(a){var m=mv3mod(a);return m&&a.pk?mv3grupo(m,a.pk):[]};
+/* MOV3D · botão "Movimentar" + 6 campos (Subir, Descer, Esquerda, Direita, Frente, Trás) nos quadros do 3D da peça (#e3) e do módulo (#mz3).
+   O valor é RELATIVO à posição de agora, aceita decimal com vírgula ou ponto e vale na unidade dos Ajustes (mm ou cm; "5mm"/"0,5cm" escritos valem como escritos).
+   window.MOV3D_ON liga as setas do Claude 4 (window.gizmo3d(true|false), se existir). Minimizar não perde a escolha; só o ✕ desliga. */
+window.MOV3D_ON=false;window.MV3MOD=false;var MV3UI={min:false,aviso:'',v:{}};
+function mv3uni(){try{return (window.UN&&UN.u&&UN.u())==='cm'?'cm':'mm'}catch(_){return 'mm'}}
+function mv3campo(v){v=String(v==null?'':v).trim().toLowerCase().replace(/\s+/g,'');if(!v)return 0;var u=/cm$/.test(v)?'cm':/mm$/.test(v)?'mm':mv3uni();v=parseFloat(v.replace(/(cm|mm)$/,'').replace(',','.'));if(!isFinite(v))return 0;return u==='cm'?v*10:v}
+function mv3gizmo(){try{if(typeof window.gizmo3d==='function')window.gizmo3d(!!window.MOV3D_ON)}catch(_){}}
+function mv3f(v){v=mv3r(v);var u=mv3uni();return (u==='cm'?String(mv3r(v/10*100)/100):String(v)).replace('.',',')+' '+u}
+var MV3C=[['su','Subir','#1f6feb',0,1,0],['de','Descer','#1f6feb',0,-1,0],['es','Esquerda','#d1242f',-1,0,0],['di','Direita','#d1242f',1,0,0],['fr','Frente','#1a7f37',0,0,1],['tr','Trás','#1a7f37',0,0,-1]];
+function mv3Html(a,pc){if(window.RO||!a)return '';var on=window.MOV3D_ON,bs='padding:6px 10px;min-height:36px';
+ if(!on)return '<div data-mv3="1" style="margin-top:6px;border-top:1px solid #e5e7eb;padding-top:6px"><button data-mv3on="1" style="'+bs+';font-weight:600">✥ Movimentar</button><span style="font-size:11px;color:#666;margin-left:6px">'+(a.pk?'só esta peça':'o módulo inteiro')+': setas no 3D ou medida digitada</span></div>';
+ var m=mv3mod(a),p=m?mv3pos(m,a):null,G=a.pk&&m?mv3grupo(m,a.pk):[];
+ var h='<div data-mv3="1" style="margin-top:6px;border-top:1px solid #e5e7eb;padding-top:6px"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">✥ Movimentar '+(a.pk?'a peça':'o módulo')+'</b><button data-mv3min="1" title="'+(MV3UI.min?'Abrir':'Minimizar')+'" style="padding:3px 9px">'+(MV3UI.min?'▢':'–')+'</button><button data-mv3off="1" title="Fechar" style="padding:3px 9px">✕</button></div>';
+ if(MV3UI.min)return h+'</div>';
+ if(pc)h+='<div style="display:flex;gap:5px;margin:4px 0"><button data-mv3alvo="p" class="'+(window.MV3MOD?'':'sel')+'" style="padding:4px 9px">Esta peça</button><button data-mv3alvo="m" class="'+(window.MV3MOD?'sel':'')+'" style="padding:4px 9px">Módulo inteiro</button></div>';
+ h+='<div style="font-size:11px;color:#555;margin:3px 0 5px">Setas: <b style="color:#d1242f">vermelho</b> esquerda/direita · <b style="color:#1a7f37">verde</b> frente/trás · <b style="color:#1f6feb">azul</b> sobe/desce. Sem ímã: anda exatamente o que pediu'+(G.length>1?' · anda junto: '+(G.length-1)+' peça(s) da gaveta':'')+'.</div>';
+ h+='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px">'+MV3C.map(function(c){return '<label style="display:flex;align-items:center;gap:4px;font-size:12px"><span style="width:62px;color:'+c[2]+';font-weight:600">'+c[1]+' (mm)</span><input data-mv3c="'+c[0]+'" type="text" inputmode="decimal" placeholder="0" value="'+(MV3UI.v[c[0]]||'')+'" style="width:86px;min-width:0;text-align:center"></label>'}).join('')+'</div>';
+ h+='<div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><button data-mv3go="1" style="'+bs+';background:#1f6feb;color:#fff;border-color:#1f6feb">Mover</button><button data-mv3clr="1" style="'+bs+'">Limpar</button>'+(p?'<span style="font-size:11px;color:#666">'+(a.pk?'deslocada (no módulo)':'posição')+': lado '+mv3f(p.x)+' · altura '+mv3f(p.y)+' · '+(a.pk?'prof. ':'da parede ')+mv3f(p.z)+'</span>':'')+'</div>';
+ if(MV3UI.aviso)h+='<div data-mv3av="1" style="margin-top:5px;font-size:12px;color:#9a6700">'+MV3UI.aviso.replace(/</g,'&lt;')+'</div>';
+ return h+'</div>'}
+function mv3Pinta(){try{var a=null;if(E3&&!E3.hidden&&window.SEL3){a=window.mov3dAlvo();var o=E3.querySelector('[data-mv3]');if(o)o.remove();if(a){var h0=E3.firstElementChild;if(h0)h0.insertAdjacentHTML('afterend',mv3Html(a,1));else E3.insertAdjacentHTML('beforeend',mv3Html(a,1))}}if(MZB&&!MZB.hidden&&window.MZ3I>=0){var o2=MZB.querySelector('[data-mv3]');if(o2)o2.remove();MZB.insertAdjacentHTML('beforeend',mv3Html({mi:window.MZ3I}))}}catch(_){}}
+var e3Render_mv3=e3Render;e3Render=function(){var r=e3Render_mv3.apply(this,arguments);mv3Pinta();return r};
+var mz3Render_mv3=mz3Render;mz3Render=function(){var r=mz3Render_mv3.apply(this,arguments);mv3Pinta();return r};
+function mv3AlvoUI(t){if(t.closest('#mz3'))return window.MZ3I>=0?{mi:window.MZ3I}:null;return window.mov3dAlvo()}
+var MV3RAW=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+function mv3le(i){var raw=String(MV3RAW.get.call(i)||'').trim();if(!raw)return 0;if(/(cm|mm)\s*$/i.test(raw))return mv3campo(raw);var v=parseFloat(String(i.value).replace(',','.'));if(!isFinite(v))return 0;return (i.__un||mv3uni()!=='cm')?v:v*10}
+function mv3Go(a,box){var d=[0,0,0];MV3C.forEach(function(c){var i=box.querySelector('[data-mv3c="'+c[0]+'"]'),v=i?mv3le(i):0;if(i)MV3UI.v[c[0]]=v?String(mv3r(v)):'';if(!v)return;d[0]+=c[3]*v;d[1]+=c[4]*v;d[2]+=c[5]*v});if(!d[0]&&!d[1]&&!d[2]){MV3UI.aviso='Digite quanto quer mover em pelo menos um campo.';mv3Pinta();return}var r=mv3(a,d[0],d[1],d[2]);MV3UI.aviso=r.aviso||(r.ok?'':'Não moveu');mv3Pinta()}
+M.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-mv3] button');if(!t)return;var d=t.dataset,a=mv3AlvoUI(t);e.stopPropagation();
+ if(d.mv3on){window.MOV3D_ON=true;MV3UI.min=false;MV3UI.aviso='';mv3gizmo();mv3Pinta();try{render()}catch(_){}return}
+ if(d.mv3off){window.MOV3D_ON=false;MV3UI.aviso='';MV3UI.v={};mv3gizmo();mv3Pinta();try{render()}catch(_){}return}
+ if(d.mv3min){MV3UI.min=!MV3UI.min;mv3Pinta();return}
+ if(d.mv3alvo){window.MV3MOD=d.mv3alvo==='m';MV3UI.aviso='';mv3gizmo();mv3Pinta();try{render()}catch(_){}return}
+ if(d.mv3clr){MV3UI.v={};MV3UI.aviso='';mv3Pinta();return}
+ if(d.mv3go&&a){mv3Go(a,t.closest('[data-mv3]'))}},true);
+M.addEventListener('keydown',function(e){var t=e.target;if(!t||!t.dataset||t.dataset.mv3c===undefined||e.key!=='Enter')return;e.preventDefault();var a=mv3AlvoUI(t);if(a)mv3Go(a,t.closest('[data-mv3]'))},true);
+M.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.mv3c!==undefined){var v=mv3le(t);MV3UI.v[t.dataset.mv3c]=v?String(mv3r(v)):''}},true);
+window.mov3dUI=function(on){window.MOV3D_ON=!!on;mv3gizmo();mv3Pinta()};
 })();
 </script>
 

@@ -3982,3 +3982,18 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Correção:** sem a seção "Regras do módulo", a linha não entra. Ela aparece só no painel Estrutura do módulo.
 - **Teste:** o próprio teste do menu rápido (falha antes, passa depois) e os 3 testes das bases continuam passando. Nenhuma expectativa mudou.
 
+
+## PX-ROTULO (Code 1 achou, Chefe 28/11): o quadro do puxador dizia "Cava de perfil · no topo" e "0 mm mais baixa" pra quase todo puxador — Claude 7
+- **Sintoma:** aba Portas, balcão novo: o cartão marcado é "Cava usinada 30°" (certo: `STD().pux='cava'`, porta +30 em `partsOf`), mas o quadro embaixo dizia "Cava de perfil · no topo" e "A peça fica 0 mm mais baixa e o perfil completa a altura".
+- **Reproduzir:** Balcão 2 portas › aba Portas; escolher cava usinada, gola vertical, barra, bola, passante, fecho toque ou sem puxador.
+- **Causa raiz:**
+  - `pxCard` só tinha título próprio pra concha, `g` e facetado; o resto caía em "Cava de perfil";
+  - `pxInfo` montava a frase do desconto com `pxDsc`, que só conhece `g`, `perfil` e facetado (o resto dá 0).
+  - Estado, peças e 3D estavam certos: era só o texto.
+- **Correção (`editor.html`: `pxCard` e `pxInfo`, só texto):**
+  - título = o mesmo nome do cartão (`PXT`) de cada tipo;
+  - a frase e as contas por peça só aparecem em `g`, `perfil` e facetado, com o número do `pxDsc`;
+  - o campo `data-pxd` continua (nos tipos sem perfil próprio ele muda o `cvDesc`, desconto da cava de perfil), com o nome dizendo isso: "Desconto na altura da cava de perfil (mm) · não muda este puxador".
+  - `pxDsc`, `partsOf` e 3D não mudaram.
+- **Família conferida:** os 11 puxadores com foto (`PXF`): cava, facetado, concha, g, gv, perfil, externo, bola, passante, toque, nenhum.
+- **Teste:** `testPXROTULO_QuadroDoPuxadorComONomeDoCartaoESemFraseContraditoria`. Falha antes (8 títulos errados e a frase em 10 tipos); passa depois. Os 34 testes de puxador, gola, concha, facetado e cava continuam passando.

@@ -2768,7 +2768,10 @@ final class EditorWebKitTests: XCTestCase {
           var code=await cutEncode(window.clientPayload());window.arqueCutOpen(code);await new Promise(function(r){setTimeout(r,900)});/* 16/11 (BAT-FLAKY): espera o estado chegar em vez de um tempo fixo · com o computador carregado o tempo fixo não bastava; as expectativas não mudaram */var ate_=async function(f,ms){var t0=Date.now();while(!f()&&Date.now()-t0<(ms||5000))await new Promise(function(r){setTimeout(r,50)})};await ate_(function(){return !!window.CLV&&!!window.RO});
           return JSON.stringify({ledBase:ledBase,ledSup:ledSup,w:w,nx:nx,teto:teto,ang:ang,px:px,bq:bq.t,fp:fp,clv:!!window.CLV,ro:!!window.RO,errs:__errs});
           """#)
-        XCTAssertEqual(o["ledBase"] as? Bool, false, "LED não vai no módulo de baixo")
+        // Expectativa mudada por pedido aprovado: LED-QUALQUER (Etapa 3 · 3.3, pedido do Chefe/Adauto 28/11; implementado e aprovado no commit 68af586e)
+        // — LED em QUALQUER módulo, inclusive o de baixo (no rodapé/base).
+        // Antes: false ("LED não vai no módulo de baixo").
+        XCTAssertEqual(o["ledBase"] as? Bool, true, "LED-QUALQUER 28/11: o módulo de baixo também oferece LED")
         XCTAssertEqual(o["ledSup"] as? Bool, true, "LED no aéreo")
         XCTAssertEqual(o["w"] as? Double, 910, "＋10 na largura")
         XCTAssertEqual(o["nx"] as? Double, 915, "o módulo do lado foi empurrado")
@@ -10011,6 +10014,41 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// RLED-VAZIO (Chefe 28/11, achado do Code 1): ripado SEM nenhum LED — tocar "Tirar", uma cor da luz, uma cor do perfil ou 💡 não grava nada (antes criava
+    /// S.rp[i].rled={c,pf,on:1,v:{}} vazio, com snap/desfazer e autosave, sem mudança real: "o app não mexe uma vírgula sozinho"). A cor escolhida antes fica só na
+    /// escolha da tela e vale no 1º LED. Com LED, tudo igual a antes (cor, perfil, apagar, tirar).
+    func testRLEDVAZIO_RipadoSemLedNaoGravaNadaAoTocarOsControles() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R=[],e0=__errs.length;
+        loadState(initLimpo());S.env='livre';S.room='sala';S.W=3600;S.RD=3500;S.H=2700;S.rs.w=40;S.rs.gap=15;draw();
+        var a=rpNew({x:1200,b:0,w:1200,h:2600});draw();panel();await W(80);
+        open3D();await W(500);re3();await W(120);
+        var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),pid=30;
+        var tap=function(x,y){pid++;var o={bubbles:true,cancelable:true,pointerId:pid,isPrimary:true,clientX:rc.left+x,clientY:rc.top+y,pointerType:'touch'};cv.dispatchEvent(new PointerEvent('pointerdown',o));cv.dispatchEvent(new PointerEvent('pointerup',o))};
+        var P=function(gi,f){return rled3api.pt(a.id,gi,f)},bar=function(){return document.getElementById('rledbar')},q=function(sel){return bar().querySelector(sel)};
+        var p=P(5,.5);tap(p[0],p[1]);await W(600);document.getElementById('rp3b').querySelector('[data-r3led]').click();await W(200);
+        var NS=0,s0=window.snap;window.snap=function(){NS++;return s0.apply(this,arguments)};
+        var J0=JSON.stringify(snapState()),cores=[].map.call(bar().querySelectorAll('[data-rlc]'),function(b){return b.dataset.rlc}),pfs=[].map.call(bar().querySelectorAll('[data-rlp]'),function(b){return b.dataset.rlp});
+        var toca=async function(rot){var T=[q('[data-rlk="x"]')].concat([].slice.call(bar().querySelectorAll('[data-rlc]')),[].slice.call(bar().querySelectorAll('[data-rlp]')),[q('[data-rlon]')]);for(var i=0;i<T.length;i++){var b=T[i]&&(T[i].dataset.rlk?q('[data-rlk="x"]'):T[i].dataset.rlc?q('[data-rlc="'+T[i].dataset.rlc+'"]'):T[i].dataset.rlp?q('[data-rlp="'+T[i].dataset.rlp+'"]'):q('[data-rlon]'));if(b){b.click();await W(40)}}
+         R.push(rot+': '+T.length+' controles · rled '+(a.rled?'GRAVADO '+JSON.stringify(a.rled):'não existe')+' · snap '+NS+' · projeto '+(JSON.stringify(snapState())===J0?'igual':'MUDOU'))};
+        await toca('sem vão');
+        p=P(5,.5);tap(p[0],p[1]);await W(200);await toca('vão 6 escolhido');
+        /* a última cor/perfil escolhidos valem no 1º LED */
+        var cU=cores[cores.length-1],pU=pfs[pfs.length-1];q('[data-rlc="'+cU+'"]').click();await W(40);q('[data-rlp="'+pU+'"]').click();await W(40);
+        q('[data-rlk="t"]').click();await W(120);
+        R.push('1º LED: '+(a.rled&&a.rled.v&&a.rled.v[5]==='t'?'vão 6 inteiro':'?')+' · cor '+(a.rled&&a.rled.c===cU?'a escolhida':'OUTRA '+(a.rled&&a.rled.c))+' · perfil '+(a.rled&&a.rled.pf===pU?'o escolhido':'OUTRO')+' · snap '+NS);
+        /* com LED: igual a hoje */
+        q('[data-rlc="'+cores[0]+'"]').click();await W(40);q('[data-rlp="'+pfs[0]+'"]').click();await W(40);q('[data-rlon]').click();await W(40);
+        R.push('com LED: cor '+(a.rled.c===cores[0])+' · perfil '+(a.rled.pf===pfs[0])+' · apagado '+(a.rled.on===0));
+        q('[data-rlon]').click();await W(40);q('[data-rlk="x"]').click();await W(60);R.push('tirou: v '+JSON.stringify(a.rled.v)+' · snap '+NS);
+        q('[data-rlok]').click();await W(60);document.getElementById('v3x').click();await W(100);
+        return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual(o["out"] as? String, "sem vão: 14 controles · rled não existe · snap 0 · projeto igual | vão 6 escolhido: 14 controles · rled não existe · snap 0 · projeto igual | 1º LED: vão 6 inteiro · cor a escolhida · perfil o escolhido · snap 1 | com LED: cor true · perfil true · apagado true | tirou: v {} · snap 6")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     func testLedNoRipadoEmPeNoMeioDoVaoEscolhidoPorDesenhoTamanhosCascataCorEListas() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -10121,7 +10159,11 @@ final class EditorWebKitTests: XCTestCase {
         var p=rled3api.pt(a.id,9,.5);tap(p[0],p[1]);await W(110);tap(p[0],p[1]);await W(650);var bx=document.getElementById('rp3b');
         R.abertoOutroVao=JSON.stringify(rled3api.st().g)+' · quadro do painel '+(bx&&!bx.hidden?'ABERTO':'fechado')+' · peça em edição '+(window.SEL3?'SIM':'não')+' · quadro de item '+(fx3api.isx()?'ABERTO':'fechado');
         /* toque fora do ripado (parede): continua no LED, avisa, não cria nada */
-        var n0=S.rp.length+S.mods.length+S.fr.length;tap(20,rc.height*.45);await W(200);R.toqueFora=aberta()+' · '+amsg().slice(0,44)+' · criou '+(S.rp.length+S.mods.length+S.fr.length-n0);
+        /* LED-FORA (Chefe 28/11, matriz do Code 1 a 375): a 375 o x=20 fica em cima da 1ª ripa (o ripado chega na borda da tela) e o app troca pro vão tocado, que é o certo.
+           O toque "fora" agora procura um ponto da tela sem ripado embaixo (rled3api.at nulo), a mesma regra de antes em qualquer largura. */
+        var fx_=20,fy_=rc.height*.45;(function(){for(var yy=.45;yy<=.95;yy+=.05)for(var xx=4;xx<rc.width;xx+=6){if(rled3api.at(xx,rc.height*yy,a.id)===null){fx_=xx;fy_=rc.height*yy;return}}})();
+        /* LED-FORA (Chefe/Adauto 28/11): depois de cada toque a mensagem diz o vão aberto agora (nada de informação desatualizada) */var msgV_=function(){var g_=rled3api.st().g;return amsg().indexOf('Vão '+(g_+1)+':')>=0?'mensagem do vão atual':'DESATUALIZADA ('+amsg().slice(0,24)+' com o vão '+(g_+1)+' aberto)'};R.msgOutroVao=msgV_();var p0_=rled3api.pt(a.id,0,.5);tap(p0_[0],p0_[1]);await W(650);R.msgVao0=rled3api.st().g+' · '+msgV_();
+        var n0=S.rp.length+S.mods.length+S.fr.length;tap(fx_,fy_);await W(200);R.toqueFora=aberta()+' · '+amsg().slice(0,44)+' · criou '+(S.rp.length+S.mods.length+S.fr.length-n0);
         /* os botões da barra não ficam um em cima do outro nem em cima dos botões de cima do 3D, e cabem na tela */
         var bs=[].slice.call(bar().querySelectorAll('button')).map(function(b){return b.getBoundingClientRect()}),sob=0;for(var i=0;i<bs.length;i++)for(var j=i+1;j<bs.length;j++){var A=bs[i],B=bs[j];if(A.left<B.right-1&&A.right>B.left+1&&A.top<B.bottom-1&&A.bottom>B.top+1)sob++}
         var br=bar().getBoundingClientRect(),tops=[].slice.call(document.querySelectorAll('#v3 button')).filter(function(b){return !bar().contains(b)&&b.offsetParent!==null}).map(function(b){return b.getBoundingClientRect()}).filter(function(q){return q.width>0&&q.left<br.right&&q.right>br.left&&q.top<br.bottom&&q.bottom>br.top}).length;
@@ -10168,6 +10210,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["salaLonge"] as? String, "false → não abriu")
         XCTAssertEqual(o["salaPerto"] as? String, "true → vão 7 · Vão 8")
         XCTAssertEqual(o["abertoOutroVao"] as? String, "9 · quadro do painel fechado · peça em edição não · quadro de item fechado")
+        XCTAssertEqual(o["msgOutroVao"] as? String, "mensagem do vão atual", "trocou de vão: a mensagem diz o vão novo")
+        XCTAssertEqual(o["msgVao0"] as? String, "0 · mensagem do vão atual", "toque no vão 0: a mensagem diz Vão 1")
         XCTAssertEqual(o["toqueFora"] as? String, "true · Toque num vão do ripado · OK fecha o LED · criou 0")
         XCTAssertEqual(o["barraLayout"] as? String, "23 botões · sobrepostos 0 · em cima de outros botões do 3D 0 · dentro da tela true · menor botão 32 px")
         XCTAssertEqual(o["minimizar"] as? String, "▁ · vira faixa true · botões ▢ OK · toque com ela minimizada: Vão 12, 0 desenhos · aberta de novo: 7 desenhos ▁")
@@ -18408,12 +18452,13 @@ final class EditorWebKitTests: XCTestCase {
           var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
           for(const n of ['Aéreo basculante','Rack com portas basculantes','Rack suspenso basculante']){loadState(initLimpo());S.mods=[];newTpl(achar(n));var m=S.mods[0];draw();open3D();await W(200);
             var conta=function(){var A=__ang();Object.keys(A.t).forEach(function(k){A.g[k]=A.t[k]});__build();var B=__boxes().filter(function(b){return /^0:Ferragem da basculante$/.test(String(b.nm))});
-              var calco=B.filter(function(b){return Math.round(b.x1-b.x0)===48&&b.ferr}).length,pis=B.filter(function(b){return !b.pf&&Math.round(b.x1-b.x0)===9}).length;return calco+' dobradiça(s)'+(pis?' + pistão':'')+(B.every(function(b){return b.ferr})?' metálicas':' COR DA PORTA')};
-            var hw=(hwOf(m)['Dobradiça 35 mm (caneco)']||{}).n||0,fe=conta();m.v.forEach(function(v){v.open=true});draw();re3();await W(50);var ab=conta();
+              var calco=B.filter(function(b){return Math.round(b.x1-b.x0)===48&&b.ferr}).length,pis=B.filter(function(b){return b.pist}).length/2;return calco+' dobradiça(s)'+(pis?' + '+pis+' pistão/articulador':'')+(B.every(function(b){return b.ferr})?' metálicas':' COR DA PORTA')};
+            var hO_=hwOf(m),hw=((hO_['Dobradiça 35 mm (caneco)']||{}).n||0)+' + '+Object.keys(hO_).filter(function(k){return /pist|articul/i.test(k)}).reduce(function(s,k){return s+hO_[k].n},0)+' pistão/articulador',fe=conta();m.v.forEach(function(v){v.open=true});draw();re3();await W(50);var ab=conta();
             out.push(n+': orçamento '+hw+' · fechada '+fe+' · aberta '+ab);document.getElementById('v3x').click()}
           return JSON.stringify({out:out.join(' | '),errs:__errs.length-e0});
           """#)
-        XCTAssertEqual(o["out"] as? String, "Aéreo basculante: orçamento 2 · fechada 2 dobradiça(s) metálicas · aberta 2 dobradiça(s) metálicas | Rack com portas basculantes: orçamento 4 · fechada 4 dobradiça(s) metálicas · aberta 4 dobradiça(s) metálicas | Rack suspenso basculante: orçamento 4 · fechada 4 dobradiça(s) metálicas · aberta 4 dobradiça(s) metálicas", "o 3D desenha as dobradiças que o orçamento cobra, sem pistão que não está nas ferragens")
+        /* PISTAO (decisão do Adauto 28/11, DECISOES_TECNICAS @888603db): o pistão/articulador agora ENTRA nas ferragens e no orçamento, e o 3D desenha a mesma quantidade (antes: "sem pistão que não está nas ferragens") */
+        XCTAssertEqual(o["out"] as? String, "Aéreo basculante: orçamento 2 + 2 pistão/articulador · fechada 2 dobradiça(s) + 2 pistão/articulador metálicas · aberta 2 dobradiça(s) + 2 pistão/articulador metálicas | Rack com portas basculantes: orçamento 4 + 4 pistão/articulador · fechada 4 dobradiça(s) + 4 pistão/articulador metálicas · aberta 4 dobradiça(s) + 4 pistão/articulador metálicas | Rack suspenso basculante: orçamento 4 + 4 pistão/articulador · fechada 4 dobradiça(s) + 4 pistão/articulador metálicas · aberta 4 dobradiça(s) + 4 pistão/articulador metálicas", "o 3D desenha as dobradiças e os pistões que o orçamento cobra")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -18459,6 +18504,317 @@ final class EditorWebKitTests: XCTestCase {
           return JSON.stringify({out:nomes.length+' com correr · cruzando: '+(ruins.join(' | ')||'nenhum')+' · peças mudaram: '+(med.join(' | ')||'nenhuma'),errs:__errs.length-e0});
           """#)
         XCTAssertEqual(o["out"] as? String, "8 com correr · cruzando: nenhum · peças mudaram: nenhuma", "folha de correr aberta não entra em outra do mesmo trilho")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// LED-HOST (s54 do Claude 5, 28/11): a peça que recebe o LED é a CHAPA da peça. Antes o lvlHost pegava a 1ª caixa com o pk — na porta era a
+    /// dobradiça (12 mm, b.ferr) e o LED era recusado com "tem 12 mm e precisa de 12 mm" (aviso contraditório) — e a frente de gaveta com perfil não
+    /// achava caixa e não criava nada, calada. A dobradiça da própria peça conta como obstáculo.
+    func testLEDHOST_LedNaChapaDaPortaEDaFrenteDeGavetaNaoNaDobradica() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(t)};window.ambMsg=function(t){MS.push(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          open3D();await W(200);
+          var caso=async function(nm,pk,fi,rot){loadState(initLimpo());S.env='livre';S.W=4000;S.mods=[];newTpl(achar(nm));var m=S.mods[0];m.x=1500;draw();re3();__build();MS=[];var L=lvlAdd(0,pk,fi);__build();
+           if(!L){out.push(rot+': não criou · '+MS.join('/'));return}var BX=__boxes(),lb=BX.filter(function(b){return b.ledl&&b.ledl.id===L.id&&!b.nol}),chapa=BX.filter(function(b){return b.pk===pk&&/^0:/.test(String(b.nm))&&!b.ferr&&!b.ledl}).sort(function(a,b){return (b.x1-b.x0)*(b.y1-b.y0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.y1-a.y0)*(a.z1-a.z0)})[0];
+           var naChapa=lb.every(function(b){return b.x0>=chapa.x0-1&&b.x1<=chapa.x1+1&&b.y0>=chapa.y0-1&&b.y1<=chapa.y1+1}),bate={};lb.forEach(function(b){BX.forEach(function(o){if(o.ledl||o.nol||!o.nm||o.a===0||o.gp)return;if(o.pk===pk&&!o.ferr)return;if(Math.min(b.x1,o.x1)-Math.max(b.x0,o.x0)>1&&Math.min(b.y1,o.y1)-Math.max(b.y0,o.y0)>1&&Math.min(b.z1,o.z1)-Math.max(b.z0,o.z0)>1)bate[String(o.nm)+(o.ferr?'(ferragem)':'')]=1})});
+           out.push(rot+': criou L'+L.L+' · '+(naChapa?'na chapa da peça':'FORA da chapa')+' · bate em: '+(Object.keys(bate).join(',')||'nada'))};
+          await caso('Aéreo 2 portas','Porta#1',1,'porta · face da frente');await caso('Aéreo 2 portas','Porta#1',0,'porta · face de dentro');await caso('Gaveteiro 3 gavetas','Frente de gaveta#1',1,'frente de gaveta · frente');await caso('Aéreo 2 portas','Fundo#1',4,'fundo · borda 6 mm');
+          return JSON.stringify({out:out.join(' | '),errs:__errs.length-e0});
+
+          """#)
+        XCTAssertEqual(o["out"] as? String, "porta · face da frente: criou L710 · na chapa da peça · bate em: nada | porta · face de dentro: criou L710 · na chapa da peça · bate em: nada | frente de gaveta · frente: criou L545 · na chapa da peça · bate em: nada | fundo · borda 6 mm: não criou · ⚠ O LED não cabe nesta face: ela tem 6 mm e o perfil precisa de 12 mm (nada foi criado).")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// PAREDE-3D + ORDEM-CHAVES (auditoria 3.9 de troca de parede, parte 3D, Chefe 28/11): com o 3D aberto, girando a câmera e trocando fundo/esquerda/direita,
+    /// o 3D continua mostrando o projeto inteiro (antes mostrava só os módulos da parede escolhida: 79 caixas em vez de 616) e ao fechar o 2D fica na parede
+    /// escolhida. Paredes laterais (a esquerda é a espelhada), parede criada no 3D, canto cego na lateral, móvel virado, LED, ripado/régua em cada lateral.
+    /// snapState (JSON exato, bit a bit), partsOf e caixas do 3D iguais. Antes a troca de parede mudava a ordem das chaves (wing/wall iam pro fim do objeto).
+    func testPAREDE3D_TrocaDeParedeCom3DAbertoNaoMudaNadaBitABit() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+var put=function(nm,x){var n0=S.mods.length;newTpl(achar(nm));if(S.mods.length===n0)return null;var m=S.mods[S.mods.length-1];m.x=x;draw();return m};
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();
+put('Balcão 2 portas',800);wvGo('e');var me=put('Estante aberta',400),ma=put('Aéreo 2 portas',1400),mc=put('Balcão canto cego · cego na direita (porta na esquerda)',1700);S.rp=S.rp||[];S.rp.push({id:'rpT1',liso:true,x:1500,b:0,w:100,h:2000,jt:{}});if(me)me.espE=1;
+wvGo('d');var md=put('Gaveteiro 3 gavetas',700);S.rp.push({id:'rpT2',liso:true,x:200,b:900,w:80,h:1200,jt:{}});wvGo('f');S.xw=S.xw||[];S.xw.push({id:'xwT1',a:[2500,1200],b:[4200,1200],t:150});draw();
+open3D();await W(250);lvlAdd(S.mods.indexOf(me),'Lateral esquerda#1',3);lvlAdd(S.mods.indexOf(ma),'Base inferior#1',4);document.getElementById('v3x').click();await W(200);wvGo('f');draw();
+var FX=function(v){return typeof v==='number'?Math.round(v*100)/100:v};
+var caixas=function(){__build();return __boxes().filter(function(x){return x.nm||x.pk}).map(function(x){return [String(x.nm||'').replace(/^-?\d+:/,''),x.pk,x.ppk||'',x.x0,x.x1,x.y0,x.y1,x.z0,x.z1].map(FX).join(',')}).sort().join('|')};
+/* partsOf de TODOS os módulos (canônico: na vista lateral o S.mods só tem os daquela parede) */var pks=function(){var w=__wvAt();if(w)__wvCanon();try{return JSON.stringify(S.mods.map(function(m){return partsOf(m)}))}finally{if(w)__wvTo(w)}};
+/* na vista lateral o módulo escolhido (m/mi) passa pra um daquela parede — é seleção da tela; o resto do snapState tem que ser idêntico */var SN=function(){var q=snapState();delete q.m;delete q.mi;return JSON.stringify(q)};var js0=JSON.stringify(snapState()),sn0=SN(),pk0=pks();open3D();await W(300);var b0=caixas(),nb0=b0.split('|').length;
+var cams=[[0.6,0.3,1],[2.2,0.5,1.3],[-1.1,0.2,0.8],[3.5,0.6,1.1]],ci=0,ig=0,dif=[];
+for(var i=0;i<3;i++){for(const w of ['e','d','f']){try{__cam.apply(null,cams[ci++%4])}catch(_){}wvGo(w);await W(60);var b=caixas();if(b===b0&&pks()===pk0&&SN()===sn0)ig++;else dif.push(w+i+':'+b.split('|').length+' caixas')}}
+R.push('3D aberto: '+ig+'/9 iguais'+(dif.length?' · diferente '+dif.join(','):'')+' · '+(nb0>100?'cena inteira':'poucas caixas '+nb0));
+wvGo('e');await W(60);document.getElementById('v3x').click();await W(250);R.push('fechou na '+wvCur()+' · módulos na vista '+S.mods.length);
+wvGo('d');await W(60);wvGo('f');await W(60);draw();R.push('JSON '+(JSON.stringify(snapState())===js0?'igual bit a bit':'DIFERENTE')+' · partsOf '+(pks()===pk0?'igual':'DIFERENTE'));
+open3D();await W(250);R.push('3D reaberto '+(caixas()===b0?'igual':'DIFERENTE'));document.getElementById('v3x').click();await W(150);
+return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0});
+"""#)
+        XCTAssertEqual(o["out"] as? String, "3D aberto: 9/9 iguais · cena inteira | fechou na e · módulos na vista 3 | JSON igual bit a bit · partsOf igual | 3D reaberto igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// RP-VISTA (auditoria 3.9, Chefe 28/11): OLHAR uma parede lateral não muda o projeto. Antes, a regra "painel é sólido" (rpForaDoMovel, roda a cada draw),
+    /// que não mexe em painel de parede lateral, recortava o painel quando a vista estava naquela parede (a vista tira o "wall"): ripado em cima de módulo,
+    /// passando da parede ou começando antes dela era cortado sozinho só de trocar de parede. §12: o app não altera uma vírgula sozinho — fica o aviso.
+    /// Tudo criado no canônico, fora do padrão de propósito (módulos sobrepostos, fora da parede, aéreo dentro da torre, painel sobre painel).
+    func testRPVISTA_OlharParedeLateralNaoRecortaPainelNemMexeEmNada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;var MSG=[];window.toast=function(t){MSG.push(t)};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length,R=[];
+var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+var mk=function(nm,x,wing,extra){var n0=S.mods.length;newTpl(achar(nm));if(S.mods.length===n0){R.push('não criou '+nm);return null}var m=S.mods[S.mods.length-1];m.x=x;if(wing)m.wing=wing;Object.assign(m,extra||{});return m};
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();
+/* tudo criado no fundo (canônico) e mandado pra parede pelo dado */
+mk('Balcão 2 portas',800);mk('Balcão 2 portas',1700,'e');mk('Balcão 2 portas',2000,'e');/* 2 módulos sobrepostos na esquerda */
+mk('Aéreo 2 portas',1600,'e',{b:1500});mk('Gaveteiro 3 gavetas',2400,'e');/* passa do fim da parede (2600) */
+mk('Balcão 2 portas',-300,'d');mk('Torre forno + micro-ondas (embutir)',900,'d');mk('Aéreo 2 portas',850,'d',{b:1400});/* aéreo dentro da torre */
+S.rp=S.rp||[];
+S.rp.push({id:'rq1',liso:true,x:1500,b:0,w:600,h:2200,jt:{},wall:'e'});/* painel em cima dos módulos */
+S.rp.push({id:'rq2',liso:true,x:1800,b:200,w:600,h:900,jt:{},wall:'e'});/* painel em cima de painel */
+S.rp.push({id:'rq3',liso:true,x:2300,b:0,w:900,h:3000,jt:{},wall:'e'});/* passa da parede e do teto */
+S.rp.push({id:'rq4',liso:true,x:-200,b:500,w:700,h:800,jt:{},wall:'d'});/* começa antes da parede */
+S.rp.push({id:'rq5',liso:true,x:800,b:1000,w:500,h:600,jt:{},wall:'d'});
+S.stw=S.stw||[];
+S.xw=S.xw||[];S.xw.push({id:'xq1',a:[2500,1200],b:[4200,1200],t:150});
+draw();await W(200);
+var FX=function(v){return typeof v==='number'?Math.round(v*100)/100:v};
+var cx=function(){__build();return __boxes().filter(function(x){return x.nm||x.pk}).map(function(x){return [String(x.nm||'').replace(/^-?\d+:/,''),x.pk,x.ppk||'',x.x0,x.x1,x.y0,x.y1,x.z0,x.z1].map(FX).join(',')}).sort().join('|')};
+var SN=function(){var o=snapState();delete o.m;delete o.mi;return JSON.stringify(o)};var j0=SN(),pk0=JSON.stringify(S.mods.map(function(m){return partsOf(m)}));
+var dif=function(a,b){if(a===b)return '';var i=0;while(a[i]===b[i])i++;return a.slice(Math.max(0,i-90),i+50)+' ⟂ '+b.slice(Math.max(0,i-90),i+50)};
+for(const w of ['e','f','d','f','e','d','f']){MSG=[];wvGo(w);draw();try{panel()}catch(_){}await W(120);var j=SN();var d=dif(j0,j);R.push(w+(d?' MUDOU '+d.slice(0,160):' igual'));if(d)j0=j}
+open3D();await W(300);var b0=cx();for(const w of ['e','d','f']){wvGo(w);await W(80);R.push('3D '+w+(cx()===b0?' igual':' MUDOU'))}document.getElementById('v3x').click();await W(200);wvGo('f');draw();
+R.push('partsOf '+(JSON.stringify(S.mods.map(function(m){return partsOf(m)}))===pk0?'igual':'MUDOU'));
+var rq=S.rp.map(function(a){return a.id+' '+a.x+'/'+a.b+' '+a.w+'×'+a.h}).join(', ');return JSON.stringify({out:R.join(' | ')+' || '+rq,errs:__errs.length-e0});
+
+"""#)
+        XCTAssertEqual(o["out"] as? String, "e igual | f igual | d igual | f igual | e igual | d igual | f igual | 3D e igual | 3D d igual | 3D f igual | partsOf igual || rq1 1500/0 600×2200, rq2 2100/200 300×900, rq3 2400/0 800×2700, rq4 0/500 700×800, rq5 800/1000 500×600")
+        // (rq2/rq3/rq4: o 1º draw logo depois de injetar o dado cru — antes da foto de partida — já passa por rpNoOverlap/rpClampWall; isso é de criação,
+        //  não da troca de parede. Antes desta correção, OLHAR a esquerda ainda cortava rq1 para 1670/820 430×680.)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// RP-SUGESTAO (Chefe 28/11, regra §12 do Adauto: "o que hoje é automático sobre o que já existe vira sugestão com botão"): projeto antigo com painéis fora
+    /// do padrão (ripado em cima do balcão, liso sobre liso, passando da parede/teto, começando antes da parede, prateleira com LED dentro do balcão, ripado com LED,
+    /// fileira com ±junta do ímã antigo) nas 3 paredes. Abrir, olhar todas as paredes, abrir o 3D e salvar/reabrir: NADA muda (antes 7 painéis mudavam ao abrir e um
+    /// virava 2: rpForaDoMovel, rpNoOverlap, rpRowRepair, rpMagnet). Fica o aviso (o quê, onde, quanto) e o botão 🔧 Ajustar painel: a prévia mostra exatamente o
+    /// ajuste antigo (ex.: ripado 500/0 900×2200 → 570/820 830×680 + 1 placa; liso 2400 600 → 2615 385; fileira 1315 585 → 1345 570), Aplicar faz, ↶ desfaz.
+    func testRPSUGESTAO_PainelExistenteNaoMudaSozinhoAvisoEBotaoAjustar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;var MSG=[];window.toast=function(t){MSG.push(String(t))};window.ambMsg=function(t){MSG.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length,R=[];
+var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();
+var mk=function(nm,x,wing,ex){var n0=S.mods.length;newTpl(achar(nm));if(S.mods.length===n0)return null;var m=S.mods[S.mods.length-1];m.x=x;if(wing)m.wing=wing;Object.assign(m,ex||{});return m};
+mk('Balcão 2 portas',600);mk('Aéreo 2 portas',600,null,{b:1500});mk('Balcão 2 portas',1200,'e');mk('Balcão 2 portas',900,'d');draw();
+var base=JSON.parse(JSON.stringify(snapState()));
+var P=[],id=900;var pn=function(o){o.id=id++;o.jt=o.jt||{t:'seca',w:0};P.push(o);return o};
+['f','e','d'].forEach(function(w){var wl=w==='f'?{}:{wall:w},X=w==='f'?600:(w==='e'?1200:900);
+ pn(Object.assign({x:X-100,b:0,w:900,h:2200},wl));/* ripado em cima do balcão */
+ pn(Object.assign({liso:true,x:X+1300,b:0,w:700,h:2000,jt:{t:'junta',w:15}},wl));pn(Object.assign({liso:true,x:X+1800,b:0,w:600,h:2000,jt:{t:'junta',w:15}},wl));/* liso sobre liso */
+ pn(Object.assign({liso:true,x:(w==='f'?4600:2300),b:100,w:900,h:3000},wl));/* passa da parede e do teto */
+ pn(Object.assign({liso:true,x:-150,b:-50,w:400,h:800},wl));/* começa antes da parede e abaixo do chão */
+ pn(Object.assign({prat:true,x:X+50,b:900,w:700,h:25,d:250,led:1},wl));/* prateleira com LED dentro do balcão */
+ pn(Object.assign({x:X+2600,b:0,w:600,h:2400,rled:{c:'3000',pf:'alu',on:1,v:{1:'t',3:'mb'}}},wl));/* ripado com LED */
+});
+/* fileira antiga com ±junta (rpRowRepair) */[0,1,2,3].forEach(function(i){var ws=[600,615,585,600];pn({liso:true,x:100+i*615+(i>1?-15:0),b:2300,w:ws[i],h:300,jt:{t:'junta',w:15}})});
+base.rp=P;var J=JSON.stringify(base);loadState(JSON.parse(J));draw();await W(100);
+var RP=function(){return JSON.stringify(snapState().rp)};var r0=JSON.stringify(JSON.parse(J).rp);
+var dif=function(tag){var A=JSON.parse(r0),B=snapState().rp,o=[];if(A.length!==B.length)o.push('qtd '+A.length+'→'+B.length);A.forEach(function(a){var b=B.filter(function(q){return q.id===a.id})[0];if(!b){o.push(a.id+' sumiu');return}['x','b','w','h'].forEach(function(k){if(Math.abs((+a[k]||0)-(+b[k]||0))>0.01)o.push(a.id+(a.wall||'f')+(a.liso?'L':a.prat?'P':'R')+'.'+k+' '+a[k]+'→'+b[k])});if(JSON.stringify(a.rled||null)!==JSON.stringify(b.rled||null))o.push(a.id+' rled')});R.push(tag+': '+(o.length?o.join(', '):'igual'))};
+dif('abriu+draw');MSG=[];
+for(const w of ['e','d','f']){wvGo(w);draw();try{panel()}catch(_){}await W(80)}dif('olhou e/d/f');
+open3D();await W(300);for(const w of ['e','d','f']){wvGo(w);await W(60)}document.getElementById('v3x').click();await W(150);wvGo('f');draw();dif('3D');
+var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(100);dif('salvou/reabriu');
+var J1=JSON.stringify(snapState());var fot=function(){return S.rp.map(function(a){return a.id+(a.wall||'f')+' '+a.x+'/'+a.b+' '+a.w+'×'+a.h}).join(', ')};
+var Q=[];var botao=async function(id,w){wvGo(w||'f');draw();RPSEL=id;LAST='rp';try{rpBar()}catch(_){}await W(50);var el=document.getElementById('rpaj');if(!el){Q.push(id+': sem botão');return}
+ el.querySelector('[data-rpaj="ver"]').click();await W(50);var pv=[].map.call(document.querySelectorAll('#rpaj small'),function(e){return e.textContent}).join(' | ');var antes=fot();
+ document.querySelector('#rpaj [data-rpaj="ok"]').click();await W(80);var dep=fot();Q.push(id+' prévia: '+pv);
+ document.getElementById('und').click();await W(120);Q.push(id+' desfez: '+(fot()===antes?'igual':'DIFERENTE'));};
+await botao(900,'f');await botao(901,'f');await botao(922,'f');await botao(908,'e');
+R.push(Q.join('\n'));wvGo('f');draw();var AV=rpAvisos();R.push('avisos: '+AV.filter(function(c){return /se sobrepõem/.test(c.texto)}).length+' sobreposição · '+AV.filter(function(c){return /entra .* no /.test(c.texto)}).length+' no móvel · '+AV.filter(function(c){return /± a junta/.test(c.texto)}).length+' fileira');
+wvGo('f');draw();var J2=JSON.stringify(snapState());var SN=function(j){var q=JSON.parse(j);delete q.m;delete q.mi;return JSON.stringify(q)};R.push('final igual ao aberto (menos a seleção): '+(SN(J2)===SN(J1)));
+return JSON.stringify({out:R.join(' || ').replace(/ \| Depois de aplicar, ↶ desfaz\./g,''),errs:__errs.length-e0});
+"""#)
+        XCTAssertEqual(o["out"] as? String, "abriu+draw: igual || olhou e/d/f: igual || 3D: igual || salvou/reabriu: igual || 900 prévia: Painel 1: posição 500 → 570 · do chão 0 → 820 · largura 900 → 830 · altura 2200 → 680 | vira 2 placas em volta do móvel (+1)\n900 desfez: igual\n901 prévia: Painel 3: posição 2400 → 2615 · largura 600 → 385\n901 desfez: igual\n922 prévia: Painel 24: posição 1315 → 1345 · largura 585 → 570\n922 desfez: igual\n908 prévia: Painel 2: largura 700 → 100 | Painel 3: posição 3000 → 2215 · largura 600 → 385 | Painel 4: largura 900 → 300 · altura 3000 → 2600\n908 desfez: igual || avisos: 8 sobreposição · 4 no móvel · 0 fileira || final igual ao aberto (menos a seleção): true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// TOQUE-RAPIDO (Chefe/Adauto 28/11: "respostas imediatas aos toques, inclusive em projetos grandes"): escolher outra peça no 3D não refaz a cena — devolve a
+    /// cor das que estavam acesas e acende as novas com a mesma regra do destaque. Resultado IDÊNTICO ao build cheio (caixas, cores, tudo) em cenas do catálogo
+    /// (paredes laterais, giro), e só quando nada mudou: depois de uma mudança (snap) o toque refaz tudo. A 6× de CPU, 39 módulos: 280 → 2 ms por toque de seleção.
+    func testTOQUERAPIDO_SelecaoNoTresDeSemRefazerACenaIgualAoBuildCheio() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length;
+var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n)lista.push(t)})});
+var R={cenas:0,cmp:0,dif:0,rapido:0,ex:[]};open3D();await W(300);
+var J=function(){return JSON.stringify(__boxes())};
+for(var g=0;g<Math.ceil(lista.length/12);g+=3){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=14000;S.H=2700;S.mods=[];draw();
+ for(var j=0;j<12;j++){var t=lista[g*12+j];if(!t)break;var n0=S.mods.length;try{newTpl(JSON.parse(JSON.stringify(t)))}catch(_){}if(S.mods.length>n0){var m=S.mods[S.mods.length-1];if(j%4===1)m.wing='e';if(j%4===2)m.wing='d';if(j%5===3)m.rot=90}}
+ draw();window.SEL3=null;__build();R.cenas++;
+ var ks=[];__boxes().forEach(function(b){var mi=parseInt(String(b.nm||''),10);if(b.pk&&!b.ferr&&mi>=0)ks.push({mi:mi,pk:b.ppk||b.pk})});var pick=[];for(var i=0;i<ks.length&&pick.length<10;i+=Math.max(1,Math.floor(ks.length/10)))pick.push(ks[i]);pick.push(null);
+ var prev=null;for(var p=0;p<pick.length;p++){var K=pick[p];
+  /* caminho rápido: parte de um build cheio com a seleção anterior */window.SEL3=prev;__build();window.SEL3=K?{mi:K.mi,pk:K.pk}:null;var ok=__hiFast();if(ok)R.rapido++;var B=J();
+  window.SEL3=K?{mi:K.mi,pk:K.pk}:null;__build();var A=J();R.cmp++;if(A!==B){R.dif++;if(R.ex.length<3)R.ex.push(g+':'+JSON.stringify(K))}prev=K?{mi:K.mi,pk:K.pk}:null}}
+/* depois de uma mudança (snap), o próximo toque refaz a cena inteira */var m0=S.mods[0];window.SEL3=null;__build();snap();m0.x+=10;window.SEL3=ks[0]?{mi:ks[0].mi,pk:ks[0].pk}:null;var sujo=!__hiFast();__build();
+/* sel3 de verdade (o toque na peça): passa pelo rápido */var NF=0,h0=window.__hiFast;window.__hiFast=function(){var r=h0.apply(this,arguments);if(r)NF++;return r};var bx=__boxes().filter(function(b){return b.pk&&/^0:(Lateral|Base)/.test(String(b.nm))})[0];var tq='sem peça';if(bx){var p=__p3((bx.x0+bx.x1)/2,(bx.y0+bx.y1)/2,bx.z1+1);if(p){__sel3(p[0],p[1]);tq=(window.SEL3?'peça escolhida':'nada')+' · rápido '+NF}}window.__hiFast=h0;
+return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · diferentes '+R.dif+' · pelo rápido '+(R.rapido===R.cmp?'todas':R.rapido)+' · depois de mudar: '+(sujo?'refaz tudo':'RÁPIDO (errado)')+' · toque: '+tq,errs:__errs.length-e0});
+
+"""#)
+        XCTAssertEqual(o["out"] as? String, "cenas 4 · comparações 44 · diferentes 0 · pelo rápido todas · depois de mudar: refaz tudo · toque: peça escolhida · rápido 1")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// LED-TOQUE (Etapa 3 · 3.3/3.5, Chefe 28/11): o "💡 Toque na peça" usa a MESMA escolha do toque (window.pecaNoToque, do Claude 4): a superfície da frente
+    /// no ponto, sem atravessar. O ponto tocado decide o trecho do LED (vão tocado da estante), o destino acende em laranja, e quando o dedo cai entre 2+ peças
+    /// (ambig) aparece uma escolha simples — nada é criado até escolher. Precisa do pecaNoToque (claude/etapa2-claude4 @b3029da7) — vale na integração.
+    func testLEDTOQUE_LedNaPecaENoVaoTocadosComEscolhaSimplesNaAmbiguidade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(t)};window.ambMsg=function(t){MS.push(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='livre';S.W=4000;S.mods=[];newTpl(achar('Estante aberta'));var m=S.mods[0];m.x=1500;draw();open3D();await W(400);out.push('pecaNoToque '+(typeof window.pecaNoToque==='function'?'ok':'FALTA (vem do Claude 4)'));
+          var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect();__build();var Lb=__boxes().filter(function(b){return b.pk==='Lateral esquerda#1'&&/^0:/.test(String(b.nm))})[0],prs=__boxes().filter(function(b){return /^0:Prateleira/.test(String(b.nm))}).map(function(b){return Math.round(b.y0)}).filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,b){return a-b});
+          var yv=(prs[0]+prs[1])/2,zc=(Lb.z0+Lb.z1)/2,tap=function(x,y){var o={bubbles:true,cancelable:true,pointerId:7,isPrimary:true,clientX:rc.left+x,clientY:rc.top+y,pointerType:'touch',button:0};cv.dispatchEvent(new PointerEvent('pointerdown',Object.assign({buttons:1},o)));cv.dispatchEvent(new PointerEvent('pointerup',Object.assign({buttons:0},o)))};
+          /* 1) toque na quina (peças vizinhas a poucos px, mas a da frente é inequívoca): o LED vai direto na peça da frente (peça-mãe), sem escolha — decisão do Chefe/Adauto 28/11 */
+          var sp=__p3(Lb.x1+0.5,yv,zc),pq=pecaNoToque(sp[0],sp[1]);window.LEDPICK=1;MS=[];tap(sp[0],sp[1]);await W(250);var E=document.getElementById('ledesc'),L0=(m.leds||[])[0];
+          out.push('quina: frente '+(pq.ppk||pq.pk)+' · escolha '+(E?'APARECEU':'não')+' · LED '+(L0?L0.pk:'nenhum')+' · aceso '+(window.SEL3?SEL3.pk:'-'));m.leds=[];
+          /* 2) toque claro na face de dentro da lateral, no 2º vão: o LED nasce nesse vão e a lateral acende */
+          try{__cam(-0.55,0.12,0.9)}catch(_){}await W(200);rc=cv.getBoundingClientRect();__build();sp=__p3(Lb.x1+0.5,yv,zc);pq=pecaNoToque(sp[0],sp[1]);window.LEDPICK=1;MS=[];tap(sp[0],sp[1]);await W(250);var L=(m.leds||[])[0];
+          out.push('claro: '+pq.pk+' '+pq.face+' · LED '+(L?L.pk+' y '+Math.round(Lb.y0+L.u)+'..'+Math.round(Lb.y0+L.u+L.L):'nenhum')+' (2º vão '+(prs[0]+15)+'..'+prs[1]+') · aceso '+(window.SEL3?SEL3.pk:'-'));m.leds=[];
+          /* 3) a regra da escolha, com o pecaNoToque simulado no ponto e a ±1 px: emenda de verdade (o centro quase some, outra peça domina) pede escolha; peça fina de lado (2–3 px) vai direto */
+          var pnt0=window.pecaNoToque,fake=function(cen,viz){var n=0;window.pecaNoToque=function(x,y){var q=n===0?cen:viz[(n-1)%4];n++;return {mi:0,pk:q,ppk:null,face:'frente',ponto:[Lb.x0,yv,zc]}}};
+          fake('Lateral esquerda#1',['Fundo#1','Fundo#1','Lateral esquerda#1','Fundo#1']);window.LEDPICK=1;tap(sp[0],sp[1]);await W(200);E=document.getElementById('ledesc');var r1=E?E.querySelectorAll('[data-ledesc]:not([data-ledesc="x"])').length+' opções':'direto';if(E)E.querySelector('[data-ledesc="x"]').click();m.leds=[];
+          fake('Lateral esquerda#1',['Tamponamento esquerdo#1','Prateleira#1','Lateral esquerda#1','Lateral esquerda#1']);window.LEDPICK=1;tap(sp[0],sp[1]);await W(200);E=document.getElementById('ledesc');var r2=E?'ESCOLHA':'direto';if(E)E.querySelector('[data-ledesc="x"]').click();window.pecaNoToque=pnt0;m.leds=[];window.LEDPICK=0;
+          out.push('emenda de verdade: '+r1+' · peça fina de lado: '+r2);
+          document.getElementById('v3x').click();return JSON.stringify({out:out.join(' | '),errs:__errs.length-e0});
+          """#)
+        /* LED-AMBIG (Chefe/Adauto 28/11): escolha só na emenda de verdade; a peça da frente inequívoca vai direto (antes qualquer peça a 8 px pedia escolha) */
+        XCTAssertEqual(o["out"] as? String, "pecaNoToque ok | quina: frente Tamponamento esquerdo#1 · escolha não · LED Tamponamento esquerdo#1 · aceso Tamponamento esquerdo#1 | claro: Lateral esquerda#1 dir · LED Lateral esquerda#1 y 436..729 (2º vão 434..731) · aceso Lateral esquerda#1 | emenda de verdade: 2 opções · peça fina de lado: direto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// LED-CAIXA (Etapa 3 · 3.3, Adauto 28/11): o LED nasce só no trecho livre da face escolhida — não entra no módulo vizinho, não atravessa outra peça do
+    /// próprio módulo e não fica maior que a face; o trecho é o do ponto tocado (intenção da pessoa). Antes: na face encostada entrava na lateral do vizinho,
+    /// na lateral de dentro atravessava as 5 prateleiras e na borda de 6 mm do fundo o perfil de 12 mm passava da face.
+    func testLEDCAIXA_LedNasceNoTrechoLivreSemEntrarNoVizinhoNemAtravessarPeca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(t)};window.ambMsg=function(t){MS.push(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          open3D();await W(200);loadState(initLimpo());S.env='livre';S.W=6000;S.mods=[];for(var i=0;i<3;i++)newTpl(achar('Estante aberta'));var A=S.mods;A.forEach(function(m,i){m.x=1000+i*A[0].w});draw();re3();__build();
+          var ov=function(a,b){return Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>1&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>1&&Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>1};
+          var tenta=function(pk,fi,nome,pt){MS=[];var L=lvlAdd(1,pk,fi,pt);if(!L){out.push(nome+': não criou · '+MS.join('/').replace('⚠ ',''));return}__build();var BX=__boxes(),lb=BX.filter(function(b){return b.ledl&&b.ledl.id===L.id&&!b.nol}),bate=[];lb.forEach(function(b){BX.forEach(function(o){if(o.ledl||o.nol||!o.nm||o.a===0||o.gp)return;if(parseInt(String(o.nm),10)===1&&o.pk===pk)return;if(ov(b,o))bate[String(o.nm)]=1})});out.push(nome+': criou u'+L.u+' L'+L.L+' · bate em: '+(Object.keys(bate).join(',')||'nada'))};
+          tenta('Lateral direita#1',3,'lateral dir · face de fora (encostada no vizinho)');tenta('Lateral esquerda#1',3,'lateral esq · face de dentro');var hb_=__boxes().filter(function(b){return b.pk==='Lateral esquerda#1'&&/^1:/.test(String(b.nm))})[0];out.push('lateral y '+Math.round(hb_.y0)+'..'+Math.round(hb_.y1)+' · prateleira y '+__boxes().filter(function(b){return /^1:Prateleira/.test(String(b.nm))}).map(function(b){return Math.round(b.y0)+'..'+Math.round(b.y1)}).join(','));var prs=__boxes().filter(function(b){return /^1:Prateleira/.test(String(b.nm))}).map(function(b){return Math.round(b.y0)}).filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,b){return a-b});tenta('Lateral esquerda#1',3,'lateral esq · dentro, tocando no 2º vão',(prs[0]+prs[1])/2);tenta('Lateral esquerda#1',3,'lateral esq · dentro, tocando no último vão',hb_.y1-60);tenta('Fundo#1',4,'fundo · borda de baixo');
+          return JSON.stringify({out:out.join(' | '),errs:__errs.length-e0});
+
+          """#)
+        XCTAssertEqual(o["out"] as? String, "lateral dir · face de fora (encostada no vizinho): não criou · Esta face está encostada em outro módulo: o LED entraria nele (nada foi criado). | lateral esq · face de dentro: criou u633 L293 · bate em: nada | lateral y 115..1985 · prateleira y 1666..1681,1354..1369,1043..1058,731..746,419..434,1666..1681,1354..1369,1043..1058,731..746,419..434 | lateral esq · dentro, tocando no 2º vão: criou u321 L293 · bate em: nada | lateral esq · dentro, tocando no último vão: criou u1568 L282 · bate em: nada | fundo · borda de baixo: não criou · O LED não cabe nesta face: ela tem 6 mm e o perfil precisa de 12 mm (nada foi criado).")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// LED-QUALQUER (Etapa 3 · 3.3, sonda s54 do Claude 5; Adauto: "não quero limitações artificiais"): "＋ No módulo escolhido" e o "💡 Pôr LED" do quadro
+    /// aceitam qualquer módulo — balcão, gaveteiro, canto — e não só os de cima e a cristaleira. O "todos embaixo dos aéreos" continua só nos de cima.
+    func testLEDQUALQUER_LedNoModuloEscolhidoEmBalcaoGaveteiroECanto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(t)};window.ambMsg=function(t){MS.push(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          open3D();await W(200);
+          for(const n of ['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão canto cego · cego na direita (porta na esquerda)','Aéreo 2 portas']){loadState(initLimpo());S.env='cozinha';S.mods=[];newTpl(achar(n));var m=S.mods[0];draw();re3();__build();var e1=__boxes().filter(function(b){return b.em}).length;MS=[];S.m=m;
+           var b_=document.createElement('button');b_.dataset.cled='mod';document.getElementById('crp3').appendChild(b_);b_.click();b_.remove();
+           /* LED-DESTINO (Chefe 28/11, 3.5): antes de criar mostra o destino e acende o lugar; só cria no "Pôr aqui" */var pv=document.getElementById('ledprev'),txt=pv?pv.querySelector('[data-ledprevtx]').textContent:'(sem prévia)',antes=!!m.led,lugar=window.SEL3?SEL3.pk:'-';if(pv)pv.querySelector('[data-ledprev="ok"]').click();re3();__build();var e2=__boxes().filter(function(b){return b.em}).length;
+           out.push(n+': prévia "'+txt.replace(' (aceso em laranja).','')+'" · acende '+lugar+' · criou antes do OK '+antes+' · '+(m.led?'LED '+m.led.pos:'RECUSOU')+(e2>e1?' aceso no 3D':' APAGADO'))}
+          loadState(initLimpo());S.env='cozinha';S.mods=[];newTpl(achar('Balcão 2 portas'));S.m=S.mods[0];draw();var dica=document.body.innerHTML.indexOf('LED vai só nos módulos de cima')<0;
+          return JSON.stringify({out:out.join(' | '),dica:dica,errs:__errs.length-e0});
+          """#)
+        /* LED-DESTINO (Chefe 28/11, 3.5): o botão mostra o destino e acende o lugar antes de criar; só cria no "Pôr aqui" */
+        XCTAssertEqual(o["out"] as? String, "Balcão 2 portas: prévia \"💡 O LED vai no rodapé do Base 1\" · acende Rodapé (pedestal)#1 · criou antes do OK false · LED rodape aceso no 3D | Gaveteiro 3 gavetas: prévia \"💡 O LED vai no rodapé do Base 1\" · acende Rodapé (pedestal)#1 · criou antes do OK false · LED rodape aceso no 3D | Balcão canto cego · cego na direita (porta na esquerda): prévia \"💡 O LED vai no rodapé do Base 1\" · acende Rodapé (pedestal)#1 · criou antes do OK false · LED rodape aceso no 3D | Aéreo 2 portas: prévia \"💡 O LED vai embaixo do Superior 1 (luz na bancada)\" · acende Base inferior#1 · criou antes do OK false · LED base aceso no 3D")
+        XCTAssertEqual(o["dica"] as? Bool, true, "sem a dica de que o LED só vai em cima")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// DESTAQUE-FIM (Etapa 3 · 3.5, sonda s54 do Claude 5): a peça escolhida acende sozinha e inteira — antes o tamponamento, a travessa e o batente não
+    /// acendiam e a porta/frente acendia o módulo inteiro (o laranja era pintado no meio do desenho e copiado pelas peças desenhadas depois).
+    /// IDS-CORR: caixa sem pk só se for ferragem marcada (ferr), como a corrediça — peça não fica sem pk e ferragem não ganha pk de peça (o 3D não inventa peça).
+    func testDESTAQUE_PecaEscolhidaAcendeSozinhaEInteiraECorredicaComId() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          open3D();await W(200);var OR='255,159,26',semPk=0;
+          for(const n of ['Balcão 2 portas','Gaveteiro 3 gavetas','Aéreo 2 portas','Balcão canto cego · cego na direita (porta na esquerda)','Estante aberta','Nicho aéreo','Canto em L (aéreo) · esquerdo','Torre por vãos · forno + micro com porta de recorte']){loadState(initLimpo());S.env='cozinha';S.mods=[];newTpl(achar(n));var m=S.mods[0];m.tl=1;m.tr=1;m.tt=1;draw();re3();window.SEL3=null;__build();
+           semPk+=__boxes().filter(function(b){return /^0:/.test(String(b.nm))&&!b.pk&&!b.nol&&!b.ferr}).length;
+           /* régua igual à s54: acende só caixas com o pk escolhido (ou ppk = peça-mãe); conta as peças que têm caixa no 3D */var B0=__boxes(),P=partsOf(m).filter(function(p){return p.pk&&!p.noDraw&&B0.some(function(b){return b.pk===p.pk&&/^0:/.test(String(b.nm))})}),ok=0,ruim=[],K=P.map(function(p){return p.pk});['Tamponamento direito (régua)#1','Porta#2'].forEach(function(x){if(K.indexOf(x)<0&&B0.some(function(b){return b.pk===x&&/^0:/.test(String(b.nm))}))K.push(x)});
+           K.forEach(function(pk){window.SEL3={mi:0,pk:pk};__build();var L=__boxes().filter(function(b){return String(b.c)===OR}),fora=L.filter(function(b){return !(parseInt(String(b.nm),10)===0&&(b.pk===pk||b.ppk===pk))}).map(function(b){return b.pk});if(L.length&&!fora.length)ok++;else ruim.push(pk+'→'+(L.length?fora.slice(0,3).join('+'):'nada'))});window.SEL3=null;
+           out.push(n+' '+ok+'/'+K.length+(ruim.length?' '+ruim.slice(0,3).join(','):''))}
+          return JSON.stringify({out:out.join(' | '),semPk:semPk,errs:__errs.length-e0});
+          """#)
+        /* s54 28/11 (76 casos restantes): régua igual à da s54 (pk/ppk) e os modelos dos achados — canto em L (Porta#2 acendia base), torre com frente de recorte (caixas nol não acendiam) */
+        XCTAssertEqual(o["out"] as? String, "Balcão 2 portas 16/16 | Gaveteiro 3 gavetas 19/19 | Aéreo 2 portas 8/8 | Balcão canto cego · cego na direita (porta na esquerda) 18/18 | Estante aberta 19/19 | Nicho aéreo 7/7 | Canto em L (aéreo) · esquerdo 7/7 | Torre por vãos · forno + micro com porta de recorte 23/23")
+        XCTAssertEqual(o["semPk"] as? Int, 0, "toda caixa desenhada do módulo tem pk ou é ferragem marcada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// DIV-CEGO-LIVRE (decisão do Adauto 28/11, DECISOES_TECNICAS @888603db): a divisória do canto cego mantém o funcionamento atual e a opção de subir até
+    /// a travessa, com liberdade total de altura, profundidade e posição, sem nada reposicionar sozinho. Antes, ligar "sobe até a travessa" jogava fora a altura
+    /// que o usuário tinha mexido. Confere: campos do editor de peça (3D), mover, opção ligada/desligada, lista = 3D, salvar/reabrir e desfazer, nos dois lados.
+    func testDIVCEGO_DivisoriaDoCantoCegoLivreComOpcaoDeSubirAteATravessa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          for(const n of ['Balcão canto cego · cego na direita (porta na esquerda)','Balcão canto cego · cego na esquerda (porta na direita)']){var k=/esquerda \(porta/.test(n)?'E':'D';loadState(initLimpo());S.mods=[];newTpl(achar(n));var m=S.mods[0];m.x=500;draw();
+           var D=function(){return partsOf(m).filter(function(p){return /^Divisória \d+$/.test(p.name)})[0]},pk=D().pk,x0=D().x;
+           var lin=function(){var p=D();__build();var b=__boxes().filter(function(q){return q.pk===pk&&/^0:/.test(String(q.nm))})[0],ok3=b&&Math.abs((b.y1-b.y0)-p.h)<1&&Math.abs((b.x0-m.x)-p.x)<1;return 'x'+Math.round(p.x-x0)+' alt '+p.cl+' prof '+p.cw+(ok3?' (3D igual)':' (3D DIFERENTE)')};
+           var r=[k+' padrão '+lin()];open3D();await W(250);window.SEL3={mi:0,pk:pk};re3();await W(60);
+           var campo=function(a,v){var i=document.querySelector('#e3 [data-e3d="'+a+'"]');i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}))};
+           campo(1,500);await W(30);r.push('alt 500 '+lin());campo(2,480);await W(30);r.push('prof 480 '+lin());
+           snap();var o_=poEdges(m.po[pk]);o_.el=(o_.el||0)+30;o_.er=(o_.er||0)+30;m.po[pk]=o_;draw();r.push('anda 30 '+lin());
+           var cb=document.createElement('input');cb.type='checkbox';cb.dataset.cgdiv='1';document.body.appendChild(cb);S.m=m;cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}));r.push('sobe '+lin());cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}));r.push('desce '+lin());
+           cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}));cb.remove();r.push('sobe '+lin());window.SEL3={mi:0,pk:pk};re3();await W(60);campo(1,450);await W(30);r.push('digita 450 '+lin()+' opção '+(m.cgDivTopo?'ligada':'desligada')+(/data-cgdived/.test(cegoTravHtml(m))?' (desligada pela edição)':''));
+           var js=JSON.stringify(snapState());loadState(JSON.parse(js));draw();m=S.mods[0];r.push('reaberto '+lin());
+           await W(800);window.SEL3={mi:0,pk:pk};re3();await W(60);campo(1,300);await W(800);document.getElementById('und').click();await W(100);m=S.mods[0];r.push('300 e desfaz '+lin());document.getElementById('v3x').click();out.push(r.join(' · '))}
+          return JSON.stringify({out:out.join(' | '),errs:__errs.length-e0});
+          """#)
+        /* Decisão do Chefe/Adauto 28/11 (o número digitado é a medida): ligar "sobe" põe a altura que encosta na travessa (675); desligar volta ao último
+           valor digitado (500); digitar com a opção ligada vale o número exato (450) e desliga a opção ("desligada pela edição"). Antes, desligar perdia o 500
+           e digitar com a opção ligada era jogado fora. "prof 480": o número digitado é a medida de corte (antes 479, a conta partia do desenho 560,8) */
+        XCTAssertEqual(o["out"] as? String, "D padrão x0 alt 620 prof 560 (3D igual) · alt 500 x0 alt 500 prof 560 (3D igual) · prof 480 x0 alt 500 prof 480 (3D igual) · anda 30 x30 alt 500 prof 480 (3D igual) · sobe x30 alt 675 prof 480 (3D igual) · desce x30 alt 500 prof 480 (3D igual) · sobe x30 alt 675 prof 480 (3D igual) · digita 450 x30 alt 450 prof 480 (3D igual) opção desligada (desligada pela edição) · reaberto x30 alt 450 prof 480 (3D igual) · 300 e desfaz x30 alt 450 prof 480 (3D igual) | E padrão x0 alt 620 prof 560 (3D igual) · alt 500 x0 alt 500 prof 560 (3D igual) · prof 480 x0 alt 500 prof 480 (3D igual) · anda 30 x30 alt 500 prof 480 (3D igual) · sobe x30 alt 675 prof 480 (3D igual) · desce x30 alt 500 prof 480 (3D igual) · sobe x30 alt 675 prof 480 (3D igual) · digita 450 x30 alt 450 prof 480 (3D igual) opção desligada (desligada pela edição) · reaberto x30 alt 450 prof 480 (3D igual) · 300 e desfaz x30 alt 450 prof 480 (3D igual)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// PISTAO (decisão do Adauto 28/11, DECISOES_TECNICAS @888603db): o pistão a gás (abre pra cima) / articulador (abre pra baixo) da basculante entra nas
+    /// ferragens (hwOf) e no orçamento, com quantidade por porta editável no vão e preço unitário nos valores (PR.pistao), sem duplicar; o 3D desenha a mesma
+    /// quantidade, fechada e aberta. Salvar/reabrir mantém; desfazer volta.
+    func testPISTAO_BasculanteListaOrcamentoE3DComQuantidadeEPrecoEditaveis() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length,pp=PR.pistao;
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var tresD=function(){var A=__ang();Object.keys(A.t).forEach(function(k){A.g[k]=A.t[k]});__build();return __boxes().filter(function(b){return b.pist}).length/2};
+          var lista=function(m){var h=hwOf(m);return Object.keys(h).filter(function(k){return /pist|articul/i.test(k)}).map(function(k){return k+' '+h[k].n}).join(', ')};
+          for(const n of ['Aéreo basculante','Rack com portas basculantes','Rack suspenso basculante']){loadState(initLimpo());S.mods=[];newTpl(achar(n));var m=S.mods[0];draw();open3D();await W(200);
+           PR.pistao=0;var c0=budget().tot;PR.pistao=30;var b=budget(),R=prAuto(b).filter(function(r){return r[0]==='pistao'})[0],fe=tresD();m.v.forEach(function(v){v.open=true});draw();re3();await W(50);
+           out.push(n+': lista '+lista(m)+' · orçamento '+(R?R[3]:'?')+' un, custo +R$ '+Math.round(b.tot-c0)+' · 3D fechada '+fe+' aberta '+tresD());document.getElementById('v3x').click()}
+          /* quantidade por porta no vão: −, salvar/reabrir, desfazer */
+          loadState(initLimpo());S.mods=[];newTpl(achar('Aéreo basculante'));draw();await W(800);S.m=S.mods[0];S.tab=3;S.sv=0;panel();var bt=document.querySelector('[data-pisq="-1"]');if(bt)bt.click();await W(50);
+          var m=S.mods[0],tela=(document.querySelector('[data-pisqv]')||{}).textContent;out.push('menos 1: tela '+tela+' · lista '+lista(m)+' · orçamento '+prAuto(budget()).filter(function(r){return r[0]==='pistao'})[0][3]);
+          await W(800);document.getElementById('und').click();await W(100);out.push('desfazer: '+lista(S.mods[0]));
+          await W(800);S.m=S.mods[0];S.tab=3;S.sv=0;panel();document.querySelector('[data-pisq="-1"]').click();await W(50);var js=JSON.stringify(snapState());loadState(JSON.parse(js));draw();out.push('salvo e reaberto: '+lista(S.mods[0]));
+          /* editor por vãos (nó do vão): ⬆ basculante + quantidade por porta */
+          S.mods=[];S.stones=[];S.fr=[];S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();var cq=CATS.filter(function(x){return x.id==='quarto'})[0],fo=JSON.parse(JSON.stringify(cq.it.filter(function(q){return /Armário livre/.test(q.n)})[0]));newTpl(fo);var mv=S.m;soloOn(mv);
+          var C=function(q){var e=document.querySelector(q);if(e)e.click();return !!e};RG.sel={mi:0,path:'r'};RG.tab='div';panel();C('[data-rga="sp|h|2"]');RG.sel={mi:0,path:'r.0'};RG.tab='por';panel();var ok1=C('[data-rga="dbas|up"]');var ok2=C('[data-rga="pisq|1"]');
+          var telaV=(document.querySelector('[data-pisqv]')||{}).textContent,bxV=0;open3D();await W(300);bxV=tresD();document.getElementById('v3x').click();out.push('por vãos: basculante '+ok1+' · mais 1 '+ok2+' · lista '+lista(mv)+' · tela '+telaV+' · 3D '+bxV);
+          var temPreco=PRLIST.some(function(x){return x[0]==='pistao'});PR.pistao=pp;
+          return JSON.stringify({out:out.join(' | '),preco:temPreco,errs:__errs.length-e0});
+          """#)
+        XCTAssertEqual(o["out"] as? String, "Aéreo basculante: lista Pistão a gás (basculante · abre pra cima) 2 · orçamento 2 un, custo +R$ 60 · 3D fechada 2 aberta 2 | Rack com portas basculantes: lista Articulador (basculante · abre pra baixo) 4 · orçamento 4 un, custo +R$ 120 · 3D fechada 4 aberta 4 | Rack suspenso basculante: lista Articulador (basculante · abre pra baixo) 4 · orçamento 4 un, custo +R$ 120 · 3D fechada 4 aberta 4 | menos 1: tela 1 · lista Pistão a gás (basculante · abre pra cima) 1 · orçamento 1 | desfazer: Pistão a gás (basculante · abre pra cima) 2 | salvo e reaberto: Pistão a gás (basculante · abre pra cima) 1 | por vãos: basculante true · mais 1 true · lista Pistão a gás (basculante · abre pra cima) 3 · tela 3 · 3D 3")
+        XCTAssertEqual(o["preco"] as? Bool, true, "preço unitário do pistão nos valores")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

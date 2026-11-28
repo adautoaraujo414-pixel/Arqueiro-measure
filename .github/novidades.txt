@@ -15,6 +15,11 @@
 • Abas mais na ordem do trabalho: em Divisões, as divisões primeiro e o "Dividir por igual" no fim; em Tamponamentos, esquerdo, direito, engrosso da cava, inferior, superior e depois as peças.
 • Toque no desenho: janela, porta e abertura da parede são selecionadas com 1 toque e abrem a configuração com 2; arrastar só depois de selecionar. Tremer o dedo ou fazer pinça não muda mais a medida nem a posição do módulo, do eletro, do painel ripado ou do recorte do forno.
 • Telas de valores, preços, plano de corte e clientes: tocar numa opção que já está escolhida avisa que já está; trocar o jeito de cortar no ArqueCut não tira a tela do lugar; cancelar o "Colar o link" não fecha mais a tela de clientes; a busca de clientes não esconde o campo atrás do teclado.
+• Toque no 3D mais preciso: escolhe a peça que você está vendo, também as pequenas, de lado e com zoom; peça escondida atrás de outra não é escolhida e a borda da porta não "rouba" o toque da lateral ou da travessa. A peça escolhida fica destacada na hora.
+• LED: tocando numa peça, o LED vai nela sem perguntar quando não há dúvida.
+• Trocar a parede vista ou girar a câmera não muda nada no projeto: a régua criada fica na parede onde você tocou, a moldura do canto não some ao reabrir, o móvel escolhido continua escolhido e o 3D mostra o ambiente inteiro.
+• Canto em L: a perna do canto aparece também nas vistas das paredes do lado (só desenho; a lista e o plano de corte não mudam). Criar um canto com a parede do lado na tela mostra onde ele ficou.
+• Canto cego: a divisória de dentro vem com 8 cm de profundidade, encostada na frente, e a prateleira vai inteira de lateral a lateral atrás dela. Tudo editável. Vale para módulo novo; no projeto que você já tem nada muda, e o botão "Divisória com 8 cm" faz a troca (com desfazer).
 
 # Versão anterior (já publicada):
 # • Unidade de medida: em Ajustes, escolha milímetros (mm) ou centímetros (cm). Vale no editor (cotas, campos, Medir), na lista de peças, no plano de corte e na nota nova. Em cm aparece o valor exato (695 mm = 69,5 cm) e dá pra digitar com vírgula ou ponto. As medidas continuam guardadas em mm: trocar não muda nenhum projeto. As notas que você já tem ficam como estão.

@@ -21360,8 +21360,9 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["casos"] as? Int, 72, "8 modelos × fundo/E/D × 3 bases")
         XCTAssertEqual(o["erros"] as? String, "nenhum")
-        XCTAssertEqual(o["tipo"] as? String, "Sapateira:1 Guarda-roupa:1 Estante:0 Cômoda:0 Balcão:0 Estante:1", "família pelo tipo do móvel (Chefe 28/11)")
-        XCTAssertEqual(o["reserva"] as? String, "1", "módulo antigo sem a marca: altura ≥ 1500 como reserva")
+        // Expectativa mudada pela decisão do Adauto de 28/11 (substitui a regra por tipo): todo módulo com base recebe os 3 modelos, inclusive estante, cômoda e balcão
+        XCTAssertEqual(o["tipo"] as? String, "Sapateira:1 Guarda-roupa:1 Estante:1 Cômoda:1 Balcão:1 Estante:1", "todo módulo com base (Adauto 28/11)")
+        XCTAssertEqual(o["reserva"] as? String, "1", "módulo antigo sem a marca: vale por ter base")
         XCTAssertEqual(o["linha"] as? String, "Lateral sobre base (fixo) · fechada true", "painel: linha compacta fechada, modelo deduzido")
         XCTAssertEqual(o["troca"] as? String, "1/true/true · outro igual true · marcado 1", "o cartão troca só este módulo")
         XCTAssertEqual(o["desfaz"] as? String, "true/true", "↶ volta bit a bit")
@@ -21380,7 +21381,7 @@ final class EditorWebKitTests: XCTestCase {
         var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
         loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var a=S.mods[0];a.x=0;draw();await W(900);var a0=JSON.stringify(a);
         /* Ajustes: cartão (1) → módulo existente bit a bit igual, módulo novo nasce (1) */stdOpen(0);await W(400);document.querySelector('[data-bmpad="1"]').click();await W(200);try{document.getElementById('stdx').click()}catch(_){}
-        R.padrao=PR.std.baseMod+' · existente igual '+(JSON.stringify(S.mods[0])===a0);newTpl(T('Torre quente (forno)'));var t1=S.mods[S.mods.length-1];R.novo=baseModOf(t1)+'/'+t1.latPiso+'/'+t1.latFora;newTpl(T('Balcão 2 portas'));var bc=S.mods[S.mods.length-1];R.balcao=(bc.baseMod===undefined)+'';
+        R.padrao=PR.std.baseMod+' · existente igual '+(JSON.stringify(S.mods[0])===a0);newTpl(T('Torre quente (forno)'));var t1=S.mods[S.mods.length-1];R.novo=baseModOf(t1)+'/'+t1.latPiso+'/'+t1.latFora;newTpl(T('Balcão 2 portas'));var bc=S.mods[S.mods.length-1];R.balcao=baseModOf(bc)+'';
         /* (3) auto: nasce com o rodapé dos Ajustes; Ajuste muda depois → sugestão, nada sozinho; botão aplica; ↶ volta */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();PR.std.baseMod=3;PR.std.rodMm=120;newTpl(T('Despenseiro'));var d3=S.mods[S.mods.length-1];draw();await W(900);R.auto=d3.baseMod+'/'+d3.rodMm;
         PR.std.rodMm=150;prSave();await W(200);var bar=document.getElementById('libsug');R.autoMuda=d3.rodMm+' · '+(bar&&!bar.hidden?(bar.textContent.match(/\(\d+ → \d+ mm\)/)||[''])[0]+' '+!!bar.querySelector('[data-libsug="ok"]'):'sem sugestão');
         if(bar&&bar.querySelector('[data-libsug="ok"]'))bar.querySelector('[data-libsug="ok"]').click();await W(300);d3=S.mods[S.mods.length-1];R.autoBotao=d3.rodMm;await W(800);document.getElementById('und').click();await W(300);R.autoDesfaz=S.mods[S.mods.length-1].rodMm;PR.std.rodMm=100;delete PR.std.baseMod;
@@ -21399,7 +21400,8 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["padrao"] as? String, "1 · existente igual true", "Ajustes não mexem em módulo que já existe")
         XCTAssertEqual(o["novo"] as? String, "1/true/true", "módulo novo nasce com o padrão dos Ajustes")
-        XCTAssertEqual(o["balcao"] as? String, "true", "balcão de cozinha não entra")
+        // Expectativa mudada pela decisão do Adauto de 28/11: o balcão também recebe os modelos, e o padrão escolhido nos Ajustes vale pra ele quando nasce
+        XCTAssertEqual(o["balcao"] as? String, "1", "balcão novo segue o padrão dos Ajustes (Adauto 28/11)")
         XCTAssertEqual(o["auto"] as? String, "3/120", "(3) nasce com o rodapé dos Ajustes")
         XCTAssertEqual(o["autoMuda"] as? String, "120 · (120 → 150 mm) true", "Ajuste mudou: só sugestão")
         XCTAssertEqual(o["autoBotao"] as? Double, 150)
@@ -21417,6 +21419,41 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["foraAviso"] as? String, "true · nada mudou true", "laterais por fora: o cartão avisa antes, sem mudar nada")
         XCTAssertEqual(o["foraTroca"] as? String, "false · true", "trocou pro (2): laterais em cima da base, com aviso no toast")
         XCTAssertEqual(o["foraDesfaz"] as? String, "true", "↶ volta bit a bit")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    // BASE-MONTAGEM em TODO módulo com base (Adauto 28/11, substitui a regra por tipo): balcões (portas, pia, gavetas, porta-tempero), canto em L (cozinha e
+    // guarda-roupa, E/D, base atravessada A/B), canto cego, gabinete (também suspenso), rack (também suspenso), cômoda, criado-mudo, escrivaninha, penteadeira,
+    // estante, sapateira, puxador gola, tamponamentos, 2/3/4 encostados (cada um com base e rodapé próprios) e bases unidas à mão. Nos 3 modelos: NENHUMA
+    // sobreposição nova no sólido do 3D em relação a como o módulo nasce hoje; no (1) a lateral desce até o chão (lista = 3D); nada é unido.
+    func testBaseMontagemTodasAsFamiliasComBaseSemSobreporNadaEBasesIndependentes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;draw();var std0=JSON.stringify(PR.std||{});PR.std=PR.std||{};delete PR.std.baseMod;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&(n instanceof RegExp?n.test(t.n):t.n===n)&&!t.act&&!t.sup)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+        var IGN=/Puxador|LED|Dobradi|Corrediça|Pistão|Suporte|Trilho|^Pé|Cava|Gola|Perfil|Fita/;
+        var ovs=function(){__build();var B=__boxes().filter(function(b){var k=String(b.nm||'').split(':');return /^\d+$/.test(k[0])&&b.a>=0.95&&!b.nol&&!b.ferr&&!IGN.test(k[1]||'')&&(b.x1-b.x0)>1&&(b.y1-b.y0)>1&&(b.z1-b.z0)>1}),o={};for(var i=0;i<B.length;i++)for(var j=i+1;j<B.length;j++){var a=B[i],b=B[j];if(a.nm===b.nm&&(a.pk||'')===(b.pk||''))continue;var ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),oz=Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0);if(ox>0.5&&oy>0.5&&oz>0.5)o[[a.nm,b.nm].sort().join(' × ')]=Math.round(ox)+'×'+Math.round(oy)+'×'+Math.round(oz)}return o};
+        var erros=[],n=0,fora=[];
+        var caso=async function(nome,monta){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;draw();await monta();draw();var b0=ovs(),sv=JSON.stringify(snapState());S.mods.forEach(function(m,i){if(!baseModVale(m))fora.push(nome+' mód '+i)});
+          for(const v of [1,2,3]){loadState(JSON.parse(sv));draw();S.mods.forEach(function(m){if(baseModVale(m))baseModAplica(m,v)});draw();n++;var o=ovs(),nv=Object.keys(o).filter(function(k){return !(k in b0)});if(nv.length)erros.push(nome+' ('+v+'): '+nv.map(function(k){return k+' '+o[k]}).join('; '));
+            __build();S.mods.forEach(function(m,mi){if(!baseModVale(m))return;var lp=partsOf(m).filter(function(p){return /^Lateral (esquerda|direita)$/.test(p.name)})[0],l3=__boxes().filter(function(b){return b.nm===mi+':Lateral'||b.nm===mi+':'+(lp&&lp.name)}).filter(function(b){return (b.z1-b.z0)>2});if(v===1&&m.rod&&!m.wing&&l3.length&&Math.min.apply(null,l3.map(function(b){return b.y0}))>(+m.b||0)+0.5)erros.push(nome+' (1) mód '+mi+': lateral não chega no chão');
+              var bi=partsOf(m).filter(function(p){return /^Base inferior$/.test(p.name)}).length;if(bi!==1)erros.push(nome+' ('+v+') mód '+mi+': '+bi+' bases inferiores')})}};
+        var bal=function(nm){return function(){newTpl(T(nm))}};
+        for(const nm of ['Balcão 2 portas','Balcão da pia (cuba)','Balcão 2 gavetas','Balcão 2 portas + 4 gavetas','Porta-tempero','Balcão com laterais até o piso','Balcão canto cego · cego na esquerda (porta na direita)','Gabinete 2 portas','Gabinete suspenso 2 gavetas','Rack de TV','Rack suspenso','Cômoda 4 gavetas','Criado-mudo 2 gavetas','Escrivaninha do quarto com gavetas','Penteadeira com gavetas 1000mm','Estante aberta','Sapateira','Guarda-roupa 2 vãos','Torre quente (forno)'])await caso(nm,bal(nm));
+        for(const sd of ['e','d']){await caso('balcão na parede '+sd,function(){newTpl(T('Balcão 2 portas'));S.mods[0].wing=sd;S.mods[0].x=900});
+          for(const cp of ['','A','B'])await caso('canto L cozinha '+sd+(cp||''),async function(){newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.tab=0;draw();panel();await W(30);document.querySelector('#bd [data-corner="'+sd+'"]').click();await W(100);if(cp){addWing(sd);var c=S.mods[0],w=S.mods[1];c.une=w.une='u1';c.unV=w.unV=1;c.cnPassa={base:cp,rod:cp}}});
+          await caso('canto L guarda-roupa '+sd,bal(sd==='e'?/^Canto L guarda-roupa · esquerdo/:/^Canto L guarda-roupa · direito/))}
+        await caso('balcão gola + tamponamentos',function(){newTpl(T('Balcão 2 portas + 4 gavetas'));var m=S.mods[0];m.pux='g';m.tl=m.tr=true});
+        /* encostados: cada um com a sua base e o seu rodapé, nada unido sozinho */var ind=[];
+        for(const k of [2,3,4])for(const nm of ['Balcão 2 portas','Guarda-roupa 2 vãos'])for(const v of [1,2,3]){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;draw();var x=0;for(var i=0;i<k;i++){newTpl(T(nm));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w}draw();S.mods.forEach(function(q){baseModAplica(q,v)});draw();
+          var ok=S.mods.length===k&&S.mods.every(function(q){var P=partsOf(q),bi=P.filter(function(p){return /^Base inferior$/.test(p.name)}),rf=P.filter(function(p){return /^Rodapé \(pedestal\)$/.test(p.name)});return !q.une&&bi.length===1&&Math.round(bi[0].cl)===(v===1?q.w-2*(+q.esp||15):q.w)&&rf.length===1&&rf[0].cl<=q.w+0.5});if(!ok)ind.push(k+'× '+nm+' ('+v+')')}
+        R.casos=n;R.erros=erros.join(' | ')||'nenhum';R.fora=fora.join(' | ')||'nenhum';R.independentes=ind.join(' | ')||'todos';
+        PR.std=JSON.parse(std0);R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? Int, 90, "30 casos (famílias, E/D, cantos A/B, gola) × 3 modelos")
+        XCTAssertEqual(o["erros"] as? String, "nenhum", "nenhuma sobreposição nova; no (1) a lateral chega no chão; 1 base por módulo")
+        XCTAssertEqual(o["fora"] as? String, "nenhum", "todo módulo com base recebe os modelos")
+        XCTAssertEqual(o["independentes"] as? String, "todos", "2/3/4 encostados: base e rodapé próprios, nada unido")
         XCTAssertEqual(o["errs"] as? String, "")
     }
 

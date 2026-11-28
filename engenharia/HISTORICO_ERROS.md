@@ -3716,3 +3716,17 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - `testBaseMontagemAjustesProjetoAntigoSugestaoDoAutoCorteOrcamentoERiscoLateralNaBase`: Ajustes sem mexer no existente, módulo novo, balcão fora, (3) com sugestão/botão/↶, projeto antigo bit a bit, salvar e reabrir, copiar módulo, bases unidas, corte e orçamento voltando ao centavo, e o risco.
   - No a3dfc00 (sem a implementação) os dois falham.
 - **Achado à parte (comportamento antigo, não mexido):** abrir um projeto normaliza `wing: undefined → 0` (igual no a3dfc00).
+
+## BASE-MONTAGEM em todo módulo com base (Adauto 28/11, substitui a regra por tipo) + canto em L — Claude 5
+- **Decisão do Adauto:** nada de restrição por altura ou por categoria. Os 3 modelos valem para todo módulo que pode ter base. `vale(m)` = não é aéreo, não é caixa da geladeira e tem "Base inferior" no `partsOf`. `m.baseFam` continua gravado, mas não filtra.
+- **Levantamento família × modelo** (sólido do 3D, todas as peças menos ferragens, comparado com o módulo como nasce hoje): nenhuma sobreposição nova em balcões, gabinetes (inclusive suspenso), racks (inclusive suspenso), cômoda, criado-mudo, escrivaninha, penteadeira, estante, sapateira, canto cego, torres, guarda-roupas, gola e tamponamentos.
+- **ERRO COMPROVADO, corrigido: no canto em L o modelo (1) não descia a lateral até o chão.**
+  - **Causa:** o bloco do canto no `partsOf` não usava `latPiso`.
+  - **Correção:** com `latPiso` e rodapé de MDF (sem pés), as duas laterais do fim (`Lateral direita/esquerda` e `Lateral do canto (fim do lado)`) passam a ter `Lh + rodapé` e chegam ao chão. O 3D segue a peça (`Y(p)`).
+  - O rodapé do canto já terminava 1 espessura antes do fim (entre as laterais) e a base já parava na lateral com `latFora`.
+  - Conferido em cozinha E/D, com base atravessada A e B, e no canto do guarda-roupa E/D: lista 805 = 3D 0→805, sem sobreposição.
+- **Como nasce hoje** (sem padrão nos Ajustes, nada muda na criação): todo módulo nasce (2) "lateral sobre base". Só os modelos do catálogo que já vêm com laterais até o piso nascem (1).
+- **Teste:** `testBaseMontagemTodasAsFamiliasComBaseSemSobreporNadaEBasesIndependentes`:
+  - 30 casos × 3 modelos;
+  - 2/3/4 balcões e guarda-roupas encostados, cada um com 1 base e 1 rodapé próprios, nada unido.
+- As expectativas de `tipo` e `balcao` nos outros 2 testes mudaram por esta decisão; o comentário do teste diz qual decisão e a data.

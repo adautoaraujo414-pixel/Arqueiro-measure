@@ -16347,6 +16347,65 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["tipos"] as? String, "ok | ok | ok | ok | ok | canto: não encaixa arrastando")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    /* P05 · PASSO FINO (Evolução profissional 2D/3D, pedido do Adauto 28/11; aprovado pelo Chefe 28/11; Claude 6): ◀ ▶ ▲ ▼ movem SÓ o módulo
+       escolhido 1 mm (ou 10 mm) pela mesma porta da posição digitada (setv). Confere: lugar do bloco, passos, teclado (Shift = 10), campo em foco
+       não mexe, travado não anda, vizinho e peças (partsOf) iguais, colisão = a pergunta de sempre (Cancelar não muda nada), parede esquerda
+       espelhada (◀ = esquerda da tela) e ↶ volta bit a bit (↷ refaz). Falha antes (não existe [data-pfino]) e passa depois. */
+    func testP05_PassoFinoMoveSoOEscolhido1mmTecladoTravaColisaoEDesfazBitABit() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var pos=function(m){return m.x+','+m.b},bt=function(k){var b=document.querySelector('[data-pfino] [data-pf="'+k+'"]');if(b)b.click();return !!b},pp=function(n){var b=document.querySelector('[data-pfino] [data-pfp="'+n+'"]');if(b)b.click()},key=function(k,sh){document.dispatchEvent(new KeyboardEvent('keydown',{key:k,shiftKey:!!sh,bubbles:true,cancelable:true}))};
+        /* 1. ambiente livre: o bloco fica logo depois de "Do chão" (Posição do módulo) */
+        loadState(initLimpo());S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='livre';S.room='';S.W=4000;S.H=2700;
+        newTpl(T('Aéreo 2 portas'));newTpl(T('Armário alto 2 portas'));var a=S.mods[0],t=S.mods[1];a.x=300;a.b=1800;t.x=1500;S.m=a;S.tab=0;draw();panel();
+        /* o desfazer de sempre grava o projeto já passado pelo loadState (wing undefined → 0): a base do "bit a bit" é esse mesmo formato */
+        UNDOING=true;try{loadState(snapState())}finally{UNDOING=false}a=S.mods[0];t=S.mods[1];S.m=a;S.tab=0;draw();panel();await W(900);histTick();await W(900);
+        var blk=document.querySelector('[data-pfino]'),pv=blk&&blk.previousElementSibling;R.lugar=blk?(pv&&pv.querySelector('input[data-r="b"]')?'depois de Do chão':'outro lugar'):'sem bloco';
+        R.botoes=blk?[].map.call(blk.querySelectorAll('button'),function(b){return b.textContent}).join(' '):'';
+        var st0=JSON.stringify(snapState()),t0=JSON.stringify(t),pa0=JSON.stringify(partsOf(a)),pt0=JSON.stringify(partsOf(t));
+        bt('d');R.direita1=pos(a);bt('c');R.sobe1=pos(a);pp(10);bt('e');R.esquerda10=pos(a);bt('b');R.desce10=pos(a);pp(1);
+        key('ArrowRight');R.setaDireita=pos(a);key('ArrowUp',true);R.shiftCima=pos(a);
+        var inp=document.querySelector('#bd input[data-k="w"]');if(inp){inp.focus();key('ArrowLeft');inp.blur()}R.campoEmFoco=pos(a);
+        R.vizinhoIgual=JSON.stringify(t)===t0;R.pecasIguais=JSON.stringify(partsOf(a))===pa0&&JSON.stringify(partsOf(t))===pt0;R.medidaIgual=a.w+'×'+a.h+'×'+a.d;
+        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        /* 2. travado não anda (nem botão nem seta) */
+        S.m=S.mods[0];a=S.mods[0];a.lock=1;draw();panel();var p0=pos(a);bt('d');key('ArrowLeft');R.travado=(pos(a)===p0?'não andou':'ANDOU')+' · '+TL.slice(-1)[0];delete a.lock;draw();
+        /* 3. colisão: encostado no vizinho, o mm que entraria nele abre a pergunta de sempre; Cancelar não muda nada */
+        loadState(initLimpo());S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='livre';S.room='';S.W=4000;S.H=2700;newTpl(T('Aéreo 2 portas'));newTpl(T('Aéreo 2 portas'));a=S.mods[0];var b=S.mods[1];a.x=300;a.b=1800;b.x=1800;b.b=1800;draw();a.x=a.x+(extOf(b)[0]-extOf(a)[1]);draw();S.m=a;S.tab=0;panel();await W(300);
+        var q=null,n=0;for(;n<4;n++){var ax=a.x,b0=JSON.stringify(b);bt('d');await W(50);q=document.getElementById('fitq');if(q&&!q.hidden)break}
+        R.colisao=q&&!q.hidden?q.querySelector('b').textContent:'sem pergunta';R.colisaoNaoAplicou=a.x===ax&&JSON.stringify(b)===b0;var c=q&&q.querySelector('[data-fitq="nao"]');if(c)c.click();await W(50);R.cancelar=a.x===ax&&JSON.stringify(b)===b0&&(!q||q.hidden);
+        /* 4. cozinha: sem "Posição do módulo", o bloco fica depois do Centralizar · parede esquerda espelhada: ◀ anda pra esquerda da tela */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Aéreo 2 portas'));a=S.mods[S.mods.length-1];a.x=600;a.b=1800;S.m=a;S.tab=0;draw();panel();await W(100);
+        blk=document.querySelector('[data-pfino]');R.lugarCozinha=blk&&blk.previousElementSibling&&blk.previousElementSibling.dataset.centro?'depois do Centralizar':'outro lugar';
+        wvGo('e');await W(300);newTpl(T('Aéreo 2 portas'));var e=S.mods[S.mods.length-1];e.x=800;e.b=1800;S.m=e;S.tab=0;draw();panel();await W(200);
+        var lf=function(){var g=document.querySelector('#mod[data-mi="'+S.mods.indexOf(e)+'"]');return g?g.getBoundingClientRect().left:NaN},l0=lf(),x0=e.x;pp(10);bt('e');await W(80);
+        R.paredeEsquerda=(document.getElementById('wvmir')?'espelhada':'sem espelho')+' · '+(lf()<l0?'esquerda da tela':'DIREITA da tela')+' · x '+x0+'→'+e.x;
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["lugar"] as? String, "depois de Do chão")
+        XCTAssertEqual(o["botoes"] as? String, "◀ ▶ ▲ ▼ 1 mm 10 mm")
+        XCTAssertEqual(o["direita1"] as? String, "301,1800")
+        XCTAssertEqual(o["sobe1"] as? String, "301,1801")
+        XCTAssertEqual(o["esquerda10"] as? String, "291,1801")
+        XCTAssertEqual(o["desce10"] as? String, "291,1791")
+        XCTAssertEqual(o["setaDireita"] as? String, "292,1791")
+        XCTAssertEqual(o["shiftCima"] as? String, "292,1801")
+        XCTAssertEqual(o["campoEmFoco"] as? String, "292,1801")
+        XCTAssertEqual(o["vizinhoIgual"] as? Bool, true)
+        XCTAssertEqual(o["pecasIguais"] as? Bool, true)
+        XCTAssertEqual(o["medidaIgual"] as? String, "1000×750×350")
+        XCTAssertEqual(o["desfazBit"] as? Bool, true)
+        XCTAssertEqual(o["refazBit"] as? Bool, true)
+        XCTAssertEqual(o["travado"] as? String, "não andou · 🔒 Módulo travado · 4 toques em cima destrava")
+        XCTAssertEqual(o["colisao"] as? String, "⚠ Assim o módulo entra dentro do vizinho")
+        XCTAssertEqual(o["colisaoNaoAplicou"] as? Bool, true)
+        XCTAssertEqual(o["cancelar"] as? Bool, true)
+        XCTAssertEqual(o["lugarCozinha"] as? String, "depois do Centralizar")
+        XCTAssertEqual(o["paredeEsquerda"] as? String, "espelhada · esquerda da tela · x 800→810")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     /* FOTO-BANCO-LENTO (21/11, achado no teste de atualização por cima do iOS: CI 44910617585): o banco das fotos (IndexedDB) só é esperado
        1,5 s; no iOS ele abriu depois disso, a foto devolvida do backup (photo_*.json) ficou só na memória (PHMEM) e, quando o banco abriu,
        a lista passou a ler só dele: a foto não aparecia (arquivo intacto). Confere com o banco abrindo em 2,2 s: foto guardada nesse meio

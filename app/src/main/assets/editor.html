@@ -14007,6 +14007,38 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
 
 
 })();
+/* ===== P05 · PASSO FINO (Claude 6, Evolução profissional 28/11, aprovado pelo Chefe): ◀ ▶ ▲ ▼ movem SÓ o módulo escolhido 1 mm (ou 10 mm),
+   pela mesma porta da posição digitada (setv 'x'/'b': travado, colisão com "Aplicar mesmo assim", §12 da junção e desfazer de sempre).
+   Setas do teclado no 2D (Shift = 10 mm). Nada mais anda; o ímã não age aqui. Na vista espelhada (parede esquerda) ◀ continua sendo a esquerda da tela. ===== */
+(function(){
+ var PF={p:1};window.PFINO=PF;
+ function esp(){try{return window.WVMIRX!==null&&window.WVMIRX!==undefined&&!!document.getElementById('wvmir')}catch(_){return false}}
+ /* anda dx (tela: + = direita) e dy (+ = sobe) em mm · devolve true se mudou */
+ function anda(dx,dy){var m=S.m;if(!m||S.mods.indexOf(m)<0||window.RO)return false;if(m.lock){try{toast('🔒 Módulo travado · 4 toques em cima destrava')}catch(_){}return false}
+  var x0=+m.x||0,b0=+m.b||0;
+  if(dx){var nx=Math.round((x0+(esp()?-dx:dx))*10)/10;setv('x',nx)}
+  if(dy&&S.m===m){var nb=Math.round((b0+dy)*10)/10;if(nb<0){try{toast('⚠ Já está no chão')}catch(_){}}else setv('b',nb)}
+  try{panel()}catch(_){}
+  return (+m.x||0)!==x0||(+m.b||0)!==b0}
+ window.pfAnda=anda;
+ function html(){var p=PF.p,b=function(a,t,on,ti){return '<button '+a+(ti?' title="'+ti+'"':'')+' style="min-width:44px;min-height:40px;padding:6px 10px;font-weight:700'+(on?';background:#1f6feb;color:#fff;border-color:#1f6feb':'')+'">'+t+'</button>'};
+  return '<div data-pfino="1" style="margin:4px 0 8px"><div class="lb" style="font-weight:700">✥ Mover com precisão</div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'
+   +b('data-pf="e"','◀',false,'Esquerda '+p+' mm')+b('data-pf="d"','▶',false,'Direita '+p+' mm')+b('data-pf="c"','▲',false,'Sobe '+p+' mm')+b('data-pf="b"','▼',false,'Desce '+p+' mm')
+   +'<span style="font-size:12px;color:#5b616b;margin-left:4px">passo</span>'+b('data-pfp="1"','1 mm',p===1)+b('data-pfp="10"','10 mm',p===10)
+   +'</div><div class="note">Só este módulo anda. No computador, as setas do teclado também movem (Shift = 10 mm). ↶ desfaz.</div></div>'}
+ window.pfHtml=html;
+ var p0=panel;panel=function(){var r=p0.apply(this,arguments);try{if(window.RO||S.tab!==0||!S.m||S.mods.indexOf(S.m)<0)return r;var bd=document.getElementById('bd');if(!bd||bd.querySelector('[data-pfino]'))return r;
+   /* lugar: logo depois de "Do chão" da seção Posição do módulo; sem ela (cozinha), depois do Centralizar ou das medidas */
+   var ib=bd.querySelector('input[data-r="b"]'),a=ib&&(ib.closest('.g')||ib.parentNode);if(!a)a=bd.querySelector('[data-centro]');if(!a){var d=bd.querySelector('[data-k="d"],[data-k="dE"]');a=d&&d.closest('.g')}if(a)a.insertAdjacentHTML('afterend',html())}catch(_){}return r};
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-pf],[data-pfp]');if(!t||!t.closest('[data-pfino]'))return;e.stopPropagation();
+  if(t.dataset.pfp){PF.p=+t.dataset.pfp===10?10:1;try{panel()}catch(_){}return}
+  var p=PF.p,k=t.dataset.pf;anda(k==='e'?-p:k==='d'?p:0,k==='c'?p:k==='b'?-p:0)},true);
+ /* teclado: só no 2D (3D fechado), sem campo de texto em foco e sem quadro de pergunta aberto */
+ document.addEventListener('keydown',function(e){var k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!k||e.ctrlKey||e.metaKey||e.altKey)return;
+  var a=document.activeElement,tg=a&&a.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(a&&a.isContentEditable))return;
+  try{var M3=document.getElementById('v3');if(M3&&!M3.hidden)return}catch(_){}var q=document.getElementById('fitq');if(q&&!q.hidden)return;
+  if(!S.m||S.mods.indexOf(S.m)<0||window.RO)return;var p=e.shiftKey?10:1;e.preventDefault();anda(k[0]*p,k[1]*p)});
+})();
 </script>
 <script>
 /* ===== PORTAS DO CANTO · marca única m.cnP e botão único "Atualizar portas do canto" (acordo Code 1 + Code 2, 22/11; Adauto 22/11: "projetos antigos

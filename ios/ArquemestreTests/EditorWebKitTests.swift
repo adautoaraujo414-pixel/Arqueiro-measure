@@ -15888,8 +15888,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["combos"] as? String, "44/44", "as 44 combinações de móvel × aba")
         XCTAssertEqual((o["conf"] as? NSNumber)?.intValue, 1938, "assinaturas conferidas")
         XCTAssertEqual(o["falta"] as? String, "nenhum", "nenhum controle sumiu")
+        // BASE-MONTAGEM (Adauto 28/11, 3 modelos de base em todo módulo com base; ok do Chefe 28/11): entra 1 controle novo, a linha "Montagem da base" (bmtog) na aba Estrutura do Balcão 2 portas, Guarda-roupa 2 vãos e Despenseiro. Nenhum saiu (falta = nenhum).
         // FRENTE-COMP (Adauto 26/11, ETAPA 2 item 19): a seção nova "Composição da frente" (aba Estrutura, só nos de baixo) traz os 5 botões das composições
-        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Despenseiro#0 input:checkbox[tt=teto]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
+        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#0 button:button[bmtog=1] ; Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#0 button:button[bmtog=1] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Despenseiro#0 button:button[bmtog=1] ; Despenseiro#0 input:checkbox[tt=teto]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
@@ -18586,7 +18587,10 @@ final class EditorWebKitTests: XCTestCase {
           return JSON.stringify({out:'objetos '+(n>=200?'200+':n)+' · fora da medida '+ruim.length+' '+ruim.slice(0,6).join(' | ')+' · detalhe sem nota '+semNota.length+' '+semNota.slice(0,6).join(' | '),ex:JSON.stringify(ex),nota:qt,errs:__errs.length-e0});
           """#)
         XCTAssertEqual(o["out"] as? String, "objetos 200+ · fora da medida 0  · detalhe sem nota 0 ", "o 3D desenha cada objeto na medida cadastrada; o que passa está na nota")
-        XCTAssertEqual(o["ex"] as? String, #"{"Banqueta alta (bancada ":"380×650×380","Banqueta de madeira com ":"400×950×400","Roupas no cabide (cabide":"600×1000×450","Bancada com cuba":"1500×900×600 · sem: torneira","Giratória com braço · 60":"600×1000×600"}"#)
+        // MEDOBJ-CI (CI iOS 715, 28/11): esta expectativa nunca rodou na bateria do Chromium (o leitor dela não confere texto em #"…"#) e no WebKit veio diferente
+        // no texto, não na medida: a chave tem 24 letras ("Banqueta alta (bancada 9") e a ordem é a do catálogo (APM). O Chromium dá exatamente o mesmo que o iPhone/iPad.
+        // A giratória dava 598 de profundidade (rodízio com 10 lados) e agora dá 600 como o cadastro (MEDOBJ-RODIZIO): a exigência de medida ficou igual
+        XCTAssertEqual(o["ex"] as? String, #"{"Banqueta alta (bancada 9":"380×650×380","Banqueta de madeira com ":"400×950×400","Bancada com cuba":"1500×900×600 · sem: torneira","Roupas no cabide (cabide":"600×1000×450","Giratória com braço · 60":"600×1000×600"}"#)
         XCTAssertEqual(o["nota"] as? String, "A medida não inclui: cabo e canopla.")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -18789,6 +18793,32 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0});
           """#)
         XCTAssertEqual(o["out"] as? String, "animou sim · re3 extra 0 · quadro final igual ao build cheio | 2D → 3D na hora: sim")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// DESTAQUE-FERR (Chefe 28/11, destaque nas vistas extremas: "destaque = exatamente as caixas da peça escolhida"): a ferragem (pistão/articulador da basculante,
+    /// corrediça da gaveta interna, dobradiça) leva o pk da peça-mãe pra ir junto no 3D, mas não é a peça: não acende. Antes, escolher a porta da basculante acendia a
+    /// "Ferragem da basculante" e a frente da gaveta interna acendia a corrediça. Cada peça escolhida acende a caixa tocada (nenhuma sem laranja).
+    func testDESTAQUEFERR_PecaEscolhidaAcendeSoElaSemFerragem() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length;
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&/basculante|Gaveta interna|gaveta interna|canto cego|Torre forno|Rack suspenso/i.test(t.n))lista.push(t)})});
+          open3D();await W(300);var OR='255,159,26',R={sel:0,nada:{},outra:{},ex:[]};
+          for(var g=0;g<lista.length;g++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(lista[g])))}catch(_){continue}if(!S.mods.length)continue;S.mods[0].x=1000;draw();window.SEL3=null;window.__HILENTO=1;__build();
+           var B0=__boxes().map(function(b){return {nm:String(b.nm||''),pk:b.pk,ppk:b.ppk,ferr:b.ferr,ledl:b.ledl,x0:b.x0,y0:b.y0,z0:b.z0}}),vis={};
+           for(var i=0;i<B0.length;i++){var b=B0[i];if(!b.pk||b.ferr||parseInt(b.nm)!==0)continue;var K=(b.ppk&&/ · engrosso \d+#\d+$|\(régua\)#\d+$/.test(String(b.pk)))?b.pk:(b.ppk||b.pk);if(vis[K])continue;vis[K]=1;
+            window.SEL3={mi:0,pk:K};__build();var BX=__boxes();R.sel++;var nm=b.nm.split(':')[1];
+            var me=BX.filter(function(q){return Math.abs(q.x0-b.x0)<.01&&Math.abs(q.y0-b.y0)<.01&&Math.abs(q.z0-b.z0)<.01&&String(q.nm)===b.nm})[0];
+            var lar=BX.filter(function(q){return q.c&&q.c.join(',')===OR&&parseInt(String(q.nm))===0});
+            if(!me||me.c.join(',')!==OR){R.nada[nm]=(R.nada[nm]||0)+1;if(R.ex.length<6)R.ex.push('NADA '+lista[g].n+' · '+K+' (tocou '+b.pk+(b.ppk?' ppk '+b.ppk:'')+') laranjas '+lar.length)}
+            var fe=lar.filter(function(q){return q.ferr});if(fe.length){var kf=nm+'→ferragem '+String(fe[0].nm).split(':')[1];R.outra[kf]=(R.outra[kf]||0)+1}var outn=lar.filter(function(q){return String(q.nm).split(':')[1]!==nm}).map(function(q){return String(q.nm).split(':')[1]});
+            if(outn.length){var k2=nm+'→'+outn[0];R.outra[k2]=(R.outra[k2]||0)+1}}
+           window.SEL3=null}
+          window.__HILENTO=0;return JSON.stringify({out:(lista.length>=5?'modelos 5+':'modelos '+lista.length)+' · escolhas '+(R.sel>=100?'100+':R.sel)+' · sem laranja '+(Object.keys(R.nada).length?JSON.stringify(R.nada):'nenhuma')+' · acende outra coisa '+(Object.keys(R.outra).length?JSON.stringify(R.outra):'nada'),errs:__errs.length-e0});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "modelos 5+ · escolhas 100+ · sem laranja nenhuma · acende outra coisa nada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -22506,14 +22536,19 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // solto e sem função na tela principal. Guarda: todo bloco de script está aberto e fechado e nenhum código de bloco fica fora de <script>.
     func testSCRIPTINTEIRO_NenhumBlocoDeCodigoFicaForaDeScript() async throws {
         let web = try await editor()
+        // o mesmo editor.html que o app carrega, lido do pacote (o fetch por file:// não funciona no WKWebView)
+        let fonteURL = try XCTUnwrap(Bundle.main.url(forResource: "editor", withExtension: "html"), "editor.html tem que ir dentro do app")
+        let fonte = try String(contentsOf: fonteURL, encoding: .utf8)
+        _ = try await web.callAsyncJavaScript("window.__fonteHTML = f; return 1", arguments: ["f": fonte], in: nil, contentWorld: .page)
         let o = try await run(web, #"""
-        var R={},e0=__errs.length;var html=await (await fetch(location.href.split('#')[0],{cache:'no-store'})).text();
+        var R={},e0=__errs.length;/* SCRIPTINTEIRO-CI (CI iOS 715): no WKWebView por file:// o fetch da própria página dá "Load failed"; o teste do iOS entrega o editor.html do pacote do app (o mesmo arquivo carregado) em window.__fonteHTML. No Chromium segue o fetch */var html=(typeof window.__fonteHTML==='string'&&window.__fonteHTML.length)?window.__fonteHTML:await (await fetch(location.href.split('#')[0],{cache:'no-store'})).text();R.fonte=html.length>1000000?'editor inteiro':'curto '+html.length;
         var ab=(html.match(/<script(?=[\s>])/g)||[]).length,fe=(html.match(/<\/script>/g)||[]).length;R.balanco=ab===fe?'igual':'abre '+ab+' fecha '+fe;
         var body=html.slice(html.indexOf('<body'));var fora=body.split(/<script[^>]*>[\s\S]*?<\/script>/).filter(function(p){return /\/\* =====|\(function\(\)\{|\bfunction [a-zA-Z_$][\w$]*\(/.test(p)});R.foraDeScript=fora.length?fora.length+': '+fora[0].trim().slice(0,80):'0';
         var solto=[].filter.call(document.querySelectorAll('body > button[data-pcgira], body > button[data-medopc]'),function(b){return b.getClientRects().length});R.botaoSolto=String(solto.length);
         R.funcoes=['pcEdAlvo','pcEdOpen','egGira','palmaAtiva','medOpcAberta','latMeioPrevia'].filter(function(k){return typeof window[k]!=='function'}).join(',')||'todas';
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
+        XCTAssertEqual(o["fonte"] as? String, "editor inteiro")
         XCTAssertEqual(o["balanco"] as? String, "igual")
         XCTAssertEqual(o["foraDeScript"] as? String, "0", "código de bloco fora de <script> vira texto/botão solto na página")
         XCTAssertEqual(o["botaoSolto"] as? String, "0")

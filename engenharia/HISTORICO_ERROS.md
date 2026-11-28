@@ -3982,3 +3982,25 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Correção:** sem a seção "Regras do módulo", a linha não entra. Ela aparece só no painel Estrutura do módulo.
 - **Teste:** o próprio teste do menu rápido (falha antes, passa depois) e os 3 testes das bases continuam passando. Nenhuma expectativa mudou.
 
+
+## TAMP3D-§12 · no soltar do arrasto 3D o tamponamento do vizinho saía sozinho (28/11) — Claude 6
+- **Achado:** bateria do P05 (Claude 6), passado pelo Chefe para esta atualização. Fere o §12: o app mudava um módulo que já existia.
+- **Como reproduzir:**
+  1. Dois balcões com tamponamento automático, separados.
+  2. No 3D, segurar o balcão 1 e arrastar até encostar no 2.
+  3. Ao soltar, o balcão 2 perdia o `tl` (aviso "Tamponamento automático tirado da junta…"), sem sugestão.
+  4. No 2D a mesma coisa vira sugestão.
+  5. Depende do caminho do arrasto: só acontece quando o soltar encosta de verdade.
+- **Causa raiz comprovada:**
+  - O bloco do 3D (`<script>` que começa com `(function(){` perto da linha 4026) tem um `function tampJunta` local. A versão global, `window.tampJunta`, é exportada dele.
+  - O §12 embrulhou só a `window.tampJunta`: o que mudaria nos outros módulos vira sugestão.
+  - O soltar do arrasto 3D (`MDRG`, `pointerup`) chamava o nome solto `tampJunta`, ou seja, a cópia local sem o embrulho.
+  - Prova: um espião na `window.tampJunta` não é chamado no soltar, e a pilha do `tl=false` vai direto do listener do 3D para a função original.
+- **Correção (mínima, sem segunda lógica):** o soltar do 3D chama `window.tampJunta`, o mesmo caminho do 2D.
+- **Outros pontos conferidos:** dentro do bloco do 3D não há outra chamada ao `tampJunta` local. O encaixe do "Mover no 3D" (fora do bloco) já usa a versão global.
+- **Teste:** `testTAMP3D_SoltarNo3DEncostadoNaoTiraTamponamentoDoVizinhoViraSugestaoComoNo2D`. Confere:
+  - o vizinho fica intacto;
+  - a sugestão mostra o que sairia (1: `tr`, 2: `tl`);
+  - o botão aplica;
+  - ↶ volta bit a bit, primeiro a sugestão e depois o arrasto.
+  - Falha antes nos três tamanhos (1366, 430 e 375) e passa depois.

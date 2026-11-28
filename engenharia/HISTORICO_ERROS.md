@@ -3528,3 +3528,9 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Prova:** catálogo inteiro (12 cenas, paredes laterais e giro), 132 seleções: caminho rápido × build cheio idênticos (`JSON.stringify(__boxes())`), rápido usado nas 132. CPU 6×: destaque 280 → 2 ms; escolher peça (`__sel3` inteiro, com desenho e quadro da peça) 420 → 89 ms.
 - **Teste:** `testTOQUERAPIDO_SelecaoNoTresDeSemRefazerACenaIgualAoBuildCheio` (4 cenas, 44 comparações; depois de mudar, refaz tudo; o toque real passa pelo rápido).
 - **Achado para o próximo passo (não mexido):** um toque em porta/frente abre a porta com animação e refaz a cena a cada quadro (3 a 6 builds por toque, ~300 ms cada a 6×), e um `re3` agendado depois do `draw` (linha ~15681) refaz de novo. A geometria muda de verdade (porta abrindo), então a solução é refazer só o módulo da porta — refatoração maior, precisa de autorização.
+
+## PORTA-RAPIDA (1) (toque em porta com o 3D aberto; Chefe/Adauto 28/11, timebox 1h30) — Claude 3
+- **Medido (CPU 6×, 39 módulos):** cada toque em porta montava a cena 4 vezes (≈1,1–1,6 s de build): a animação da porta (`anim3`, build por quadro) e, depois, o B21 (re3 agendado depois do `draw`) montava mais uma vez, porque a animação chama `build()` direto e o B21 só sabia do `re3`.
+- **Correção (1):** os builds são contados (`__B3N`); o re3 agendado pelo B21 não roda se a cena já foi refeita depois do último desenho. Mudança pelo 2D com o 3D aberto continua aparecendo na hora (B21).
+- **Resultado:** 4 → 3 builds por toque em porta; build por toque ≈1,1–1,6 s → ≈0,85–1,4 s a 6×. Teste `testPORTARAPIDA_ToqueNaPortaNaoMontaACenaDeNovoDepoisDaAnimacao` (antes: re3 extra 1; depois: 0; quadro final igual ao build cheio; 2D → 3D na hora).
+- **Pendente (2):** refazer só o módulo da porta durante a animação. O build tem passadas globais (cupTrim entre vizinhos, pintura, LED, paredes/chão); não ficou provado bit a bit dentro do timebox — não entrou.

@@ -17694,6 +17694,27 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// PORTA-RAPIDA (1) (Chefe/Adauto 28/11, "respostas imediatas aos toques"): tocar na porta com o 3D aberto anima a porta (a cena é refeita pela animação) e o
+    /// B21 não monta a cena de novo depois — antes cada toque em porta fazia um re3 a mais (~300 ms a 6× de CPU num projeto de 39 módulos). O quadro final é
+    /// idêntico a um build cheio; mudança feita pelo 2D com o 3D aberto continua aparecendo na hora (B21).
+    func testPORTARAPIDA_ToqueNaPortaNaoMontaACenaDeNovoDepoisDaAnimacao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];newTpl(achar('Balcão 2 portas'));S.mods[0].x=1000;newTpl(achar('Aéreo 2 portas'));S.mods[1].x=1000;draw();
+          open3D();await W(400);var cv=__cv3(),rc=cv.getBoundingClientRect();var NR=0,r0=window.re3;window.re3=function(){NR++;return r0.apply(this,arguments)};
+          var b=__boxes().filter(function(q){return /^0:Porta$/.test(String(q.nm))&&(q.x1-q.x0)>200})[0];var p=__p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1+2);
+          var n0=window.__B3N;var ev={bubbles:true,cancelable:true,clientX:rc.left+p[0],clientY:rc.top+p[1],pointerId:41,pointerType:'touch',isPrimary:true,button:0,buttons:1};cv.dispatchEvent(new PointerEvent('pointerdown',ev));ev.buttons=0;cv.dispatchEvent(new PointerEvent('pointerup',ev));cv.dispatchEvent(new MouseEvent('click',ev));
+          await W(2500);/* campos com _ são marcas do desenho (render), não da cena */var SJ=function(){return JSON.stringify(__boxes(),function(k,v){return k.charAt(0)==='_'?undefined:v})};var nb=window.__B3N-n0,fim=SJ();__build();R.push('animou '+(nb>=1?'sim':'não')+' · re3 extra '+NR+' · quadro final '+(SJ()===fim?'igual ao build cheio':'DIFERENTE'));
+          /* B21 continua: mudança pelo 2D aparece no 3D na hora */var x0=__boxes().filter(function(q){return /^0:/.test(String(q.nm))}).map(function(q){return q.x0}).sort(function(a,c){return a-c})[0];snap();S.mods[0].x+=300;draw();await W(150);var x1=__boxes().filter(function(q){return /^0:/.test(String(q.nm))}).map(function(q){return q.x0}).sort(function(a,c){return a-c})[0];R.push('2D → 3D na hora: '+(Math.round(x1-x0)===300?'sim':'NÃO '+Math.round(x1-x0)));
+          window.re3=r0;document.getElementById('v3x').click();await W(100);
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0});
+          """#)
+        XCTAssertEqual(o["out"] as? String, "animou sim · re3 extra 0 · quadro final igual ao build cheio | 2D → 3D na hora: sim")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// LED-TOQUE (Etapa 3 · 3.3/3.5, Chefe 28/11): o "💡 Toque na peça" usa a MESMA escolha do toque (window.pecaNoToque, do Claude 4): a superfície da frente
     /// no ponto, sem atravessar. O ponto tocado decide o trecho do LED (vão tocado da estante), o destino acende em laranja, e quando o dedo cai entre 2+ peças
     /// (ambig) aparece uma escolha simples — nada é criado até escolher. Precisa do pecaNoToque (claude/etapa2-claude4 @b3029da7) — vale na integração.

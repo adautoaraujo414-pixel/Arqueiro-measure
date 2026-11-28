@@ -23871,4 +23871,32 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["rodape"] as? String, "📏 Cada folha · copiar · salvar (no fim)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // P13-ABAS (Adauto 28/11: "Autorizo os ícones acima dos nomes das abas, conforme a imagem"; "não modificar as demais abas nem o editor por vãos"):
+    // a barra de abas ganha um ícone desenhado em cima do nome e a escolhida fica azul. O texto de cada aba é o mesmo de antes (o ícone não tem texto),
+    // o toque é o mesmo e o editor por vãos (abas data-rgt) não muda nada.
+    func testP13_AbasComIconeEmCimaTextoIgualEEditorPorVaosIntacto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;draw();newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.sv=0;S.tab=3;draw();panel();
+        var tb=function(){return document.getElementById('tabs')},ab=function(){return [].slice.call(tb().querySelectorAll('[data-t]'))};
+        R.textos=ab().map(function(d){return d.textContent}).join('|');
+        R.icones=ab().filter(function(d){var i=d.querySelector('.p13i svg');return i&&!i.textContent}).length+'/'+ab().length;
+        var on=tb().querySelector('[data-t].on');R.ativa=on?on.dataset.t+' '+getComputedStyle(on).backgroundColor+' '+getComputedStyle(on).color:'';
+        /* o toque troca a aba como antes (Estrutura) */var es=ab().filter(function(d){return d.textContent==='Estrutura'})[0];/* o toque cai na aba mesmo em cima do ícone ou do nome (o clique de sempre lê o data-t da aba) */var bx=es.querySelector('.p13i').getBoundingClientRect(),hit=document.elementFromPoint(bx.left+bx.width/2,bx.top+bx.height/2);R.alvo=hit===es;es.click();R.toque=S.tab;
+        /* editor por vãos: abas data-rgt sem ícone e sem a classe nova */
+        S.mods=[];S.env='quarto';S.room='quarto';S.W=3200;S.H=2700;draw();var c=CATS.filter(function(x){return x.id==='quarto'})[0];newTpl(JSON.parse(JSON.stringify(c.it.filter(function(q){return /Armário livre/.test(q.n)})[0])));soloOn(S.m);RG.tab='por';draw();panel();
+        R.porVaos=tb().querySelectorAll('[data-rgt]').length+' abas · ícones '+tb().querySelectorAll('.p13i').length+' · classe '+tb().classList.contains('p13t')+' · '+[].map.call(tb().querySelectorAll('[data-rgt]'),function(d){return d.textContent}).join('|');
+        soloOff();loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["textos"] as? String, "Ambiente|🎨 Cores|Estrutura|Divisões|Portas|Internos|Tamponamentos|Fundos|Pedra|Eletrodomésticos|Ripado", "o mesmo texto de antes (o 🎨 continua no texto)")
+        XCTAssertEqual(o["icones"] as? String, "11/11", "toda aba com o ícone desenhado em cima")
+        XCTAssertEqual(o["ativa"] as? String, "3 rgb(31, 111, 235) rgb(255, 255, 255)", "a escolhida azul com texto branco")
+        XCTAssertEqual(o["toque"] as? Int, 0, "tocar no ícone abre a aba, como tocar no nome")
+        XCTAssertEqual(o["alvo"] as? Bool, true, "tocar em cima do ícone acerta a aba")
+        XCTAssertEqual(o["porVaos"] as? String, "7 abas · ícones 0 · classe false · 🎨 Cores|Estrutura|Divisões|Gavetas|Portas|Internos|Eletros", "editor por vãos igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

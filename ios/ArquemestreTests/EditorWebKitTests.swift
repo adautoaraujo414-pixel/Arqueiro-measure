@@ -17145,6 +17145,42 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["faixaAplicou"] as? String, "1800,1800,1800,0")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* P05 · ALINHAR PRATELEIRA NO EDITOR POR VÃOS (Evolução profissional 2D/3D, pedido do Adauto 28/11 "Alinhamento de prateleiras"; Claude 6).
+       Módulo do editor por vãos (m.rt): a prateleira da divisão horizontal fica na altura da do vizinho pela MESMA regra do arrasto dela (rgDivPut:
+       a região de cima e a de baixo trocam a medida, mínimo 40 mm). Por vãos com por vãos e clássico com por vãos; o bloco do P05 aparece na
+       Estrutura do editor por vãos; peças de corte e vizinhos iguais; não cabe = aviso sem Confirmar; ↶ bit a bit. Falha antes. */
+    func testP05_AlinharPrateleiraNoEditorPorVaosERegraDoArrastoDele() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var cl=function(sel,i){var b=document.querySelectorAll('[data-pfino] '+sel)[i||0];if(b)b.click();return !!b},pv=function(){return (document.querySelector('[data-pfpv]')||{textContent:'sem prévia'}).textContent};
+        var est=function(){var te=[].filter.call(document.querySelectorAll('#tabs *'),function(e){return e.children.length===0&&/Estrutura/.test(e.textContent)})[0];if(te)te.click()};
+        var tops=function(m){return (window.p05Prats?p05Prats(m):[]).map(function(p){return p.top}).join(',')},corte=function(m){return JSON.stringify(partsOf(m).filter(function(p){return !p.noCut}).map(function(p){return [p.name,p.w,p.h,p.d]}))};
+        loadState(initLimpo());S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='livre';S.room='';S.W=6000;S.H=2700;['Armário alto 2 portas','Armário alto 2 portas','Armário alto 2 portas'].forEach(function(n){newTpl(T(n))});
+        var M=S.mods;M[0].x=300;M[1].x=1600;M[2].x=2900;setShelves(M[0],0,3);setShelves(M[1],0,4);setShelves(M[2],0,2);rgConvert(M[0]);rgConvert(M[1]);draw();
+        UNDOING=true;try{loadState(snapState())}finally{UNDOING=false}M=S.mods;S.m=M[0];S.tab=0;draw();panel();est();await W(80);await W(900);histTick();await W(900);
+        R.bloco=document.querySelector('[data-pfino]')?'aparece na Estrutura do editor por vãos':'não aparece';var sm=document.querySelector('[data-pfino] summary');if(sm)sm.click();await W(30);
+        R.prateleiras=tops(M[0])+' | '+tops(M[1])+' | '+tops(M[2]);var st0=JSON.stringify(snapState()),c0=corte(M[0]),o1=JSON.stringify(M[1]),o2=JSON.stringify(M[2]);
+        cl('[data-pfpr]');await W(30);cl('[data-pfpa]',1);await W(30);R.previa=pv();R.previaNaoMudou=JSON.stringify(snapState())===st0;cl('[data-pfok]');await W(60);
+        R.porVaos=tops(M[0])+' · vizinhos iguais '+(JSON.stringify(M[1])===o1&&JSON.stringify(M[2])===o2)+' · corte igual '+(corte(M[0])===c0);
+        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        /* clássico (M2) com o por vãos (M0) */M=S.mods;S.m=M[2];S.tab=0;panel();await W(40);cl('[data-pfpr]');await W(30);var ia=[].findIndex.call(document.querySelectorAll('[data-pfino] [data-pfpa]'),function(b){return /· 1266 mm/.test(b.textContent)});cl('[data-pfpa]',ia);await W(30);cl('[data-pfok]');await W(60);R.classicoComPorVaos=tops(M[2]);
+        /* não cabe no por vãos (mínimo 40) */S.m=M[0];panel();est();await W(60);var sm2=document.querySelector('[data-pfino] summary');if(sm2&&!document.querySelector('[data-pfino]').open)sm2.click();await W(30);var pr0=document.querySelector('[data-pfino] [data-pfpr^="g:"]');if(pr0&&!pr0.style.background)pr0.click();await W(30);var ib=[].findIndex.call(document.querySelectorAll('[data-pfino] [data-pfpa]'),function(b){return /prateleira 4 · 584 mm/.test(b.textContent)});cl('[data-pfpa]',ib);await W(30);R.naoCabe=pv();R.semConfirmar=!document.querySelector('[data-pfino] [data-pfok]');
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["bloco"] as? String, "aparece na Estrutura do editor por vãos")
+        XCTAssertEqual(o["prateleiras"] as? String, "1833,1266,699 | 1946,1492,1038,584 | 1644,888")
+        XCTAssertEqual(o["previa"] as? String, "Prévia · alinhar com a prateleira de Base 900 × 2400Só esta prateleira desce 341 mm (fica a 1492 mm do chão): vão de cima 552 mm → 893 mm, vão de baixo 552 mm → 211 mm. As peças e os outros móveis não mudam.✓ ConfirmarCancelar")
+        XCTAssertEqual(o["previaNaoMudou"] as? Bool, true)
+        XCTAssertEqual(o["porVaos"] as? String, "1492,1266,699 · vizinhos iguais true · corte igual true")
+        XCTAssertEqual(o["desfazBit"] as? Bool, true)
+        XCTAssertEqual(o["refazBit"] as? Bool, true)
+        XCTAssertEqual(o["classicoComPorVaos"] as? String, "1266,888")
+        XCTAssertEqual(o["naoCabe"] as? String, "Prévia · alinhar com a prateleira de Base 900 × 2400⚠ Não cabe neste vão: pra ficar a 584 mm do chão a prateleira desceria 908 mm e o vão de baixo ficaria com menos de 40 mm (hoje: em cima 893 mm, embaixo 211 mm). Nada foi alterado.Cancelar")
+        XCTAssertEqual(o["semConfirmar"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     /* FOTO-BANCO-LENTO (21/11, achado no teste de atualização por cima do iOS: CI 44910617585): o banco das fotos (IndexedDB) só é esperado
        1,5 s; no iOS ele abriu depois disso, a foto devolvida do backup (photo_*.json) ficou só na memória (PHMEM) e, quando o banco abriu,
        a lista passou a ler só dele: a foto não aparecia (arquivo intacto). Confere com o banco abrindo em 2,2 s: foto guardada nesse meio

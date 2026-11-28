@@ -58,7 +58,9 @@ Ramo: `claude/evo-claude6`. Levantamento: `LEVANTAMENTO_alinhamento.md`.
 - Só desenha: não puxa nada, com ou sem ímã. Some ao soltar.
 
 ### 6. Alinhar prateleira com a do vizinho
-- Vale para a prateleira interna do vão, no módulo clássico. No editor por vãos ainda não aparece.
+- Vale para a prateleira interna do vão no módulo clássico (`v.int`, mínimo 120 mm) e para a prateleira da divisão horizontal no editor por vãos (`m.rt`).
+- No editor por vãos usa a mesma regra do arrasto dele (`rgDivPut`, mínimo 40 mm). Dá pra alinhar entre os dois modelos (clássico com por vãos).
+- No editor por vãos, o bloco do P05 aparece na aba Estrutura, no fim da seção Medidas. Antes ele não aparecia nesses módulos.
 - A pessoa escolhe a prateleira deste módulo e depois a prateleira do vizinho. A deste módulo fica na mesma altura (face de cima, do chão, lida no `partsOf`).
 - Usa a regra do arrasto da prateleira que já existe (`data-ish`): o vão de cima e o de baixo trocam a medida, a soma fica igual, e cada um tem no mínimo 120 mm.
 - Prévia: linha azul tracejada na altura do alvo e o texto "desce N mm: vão de cima A → B, vão de baixo C → D". Só muda no Confirmar.
@@ -88,7 +90,8 @@ Todos falham na versão anterior e passam depois em 1366, 430 e 375.
 | `testP05_ImaDesligadoMoveLivre1mmSemGrudeNo2DE3DELigadoIgualAoDeHoje` | 4 (as chaves "…Ligado" passam também na versão anterior) |
 | `testP05_LinhasGuiaNoArrastoSoDesenhamENaoPuxamNada` | 5 |
 | `testP05_AlinharPrateleiraComADoVizinhoPreviaLimiteEDesfaz` | 6 |
-| `testP05_AlinharVariosPelaSelecaoMultiplaReferenciaParadaUmPassoDeDesfazer` | 7 (seleção simulada no formato combinado) |
+| `testP05_AlinharVariosPelaSelecaoMultiplaReferenciaParadaUmPassoDeDesfazer` | 7 (seleção simulada no formato combinado; faixa `#selmacts`) |
+| `testP05_AlinharPrateleiraNoEditorPorVaosERegraDoArrastoDele` | 6 (editor por vãos) |
 
 ## Erros meus, achados e corrigidos antes da integração
 - **Nome repetido.** No `b1c2693` o `window.pfHtml` do P05 tomava o lugar do `pfHtml` das paredes da obra (`obraHtml`).
@@ -115,6 +118,5 @@ Todos falham na versão anterior e passam depois em 1366, 430 e 375.
   - Os testes do P05 comparam bit a bit a partir desse formato.
 
 ## Pendente
-- Alinhar prateleira no editor por vãos (`m.rg`), que tem outro modelo de dados.
 - 7.4 (distribuir com espaçamento igual) e 7.9 (coordenadas X/Y/Z): esperam o P01 validado pelo Code 1.
 - Linhas-guia no arrasto do 3D: hoje o rótulo do `mvSnap` já diz "alinhado" e "topo alinhado".

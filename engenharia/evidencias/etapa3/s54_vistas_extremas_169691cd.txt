@@ -1,0 +1,128 @@
+{
+ "codigo": "",
+ "seg": 1130,
+ "1_acerto": "100% (1918/1918)",
+ "1b_acerto_inequivoco": "100% (514/514)",
+ "1g_acerto_criterioGrupo": "99.1% (1901/1918)",
+ "1h_inequivoco_criterioGrupo": "100% (514/514)",
+ "1c_inequivoco_porZoom": {
+  "z1": "100% (159/159)",
+  "z2": "100% (223/223)",
+  "z3": "100% (132/132)"
+ },
+ "2_vizinho": 0,
+ "2b_nada": 0,
+ "3_porZoom": {
+  "z1": "100% (981/981)",
+  "z2": "100% (679/679)",
+  "z3": "100% (258/258)"
+ },
+ "3b_porAngulo": {
+  "cam:0:-0.2": "100% (351/351)",
+  "cam:0.6:-0.2": "100% (304/304)",
+  "cam:0:0": "100% (317/317)",
+  "cam:0:1.5": "100% (328/328)",
+  "cam:1.5:0.3": "100% (285/285)",
+  "cam:-1.5:0.3": "100% (333/333)"
+ },
+ "4_pequenas": "100% (759/759)",
+ "4b_pequenas_inequivocas": "100% (3/3)",
+ "eletroNaFrente_pontos": 0,
+ "toqueArmouMudarEletro": 0,
+ "5_ms": {
+  "p50": 2.8,
+  "p95": 7,
+  "max": 97.5
+ },
+ "6_led": {
+  "tot": 18,
+  "selecionou": 18,
+  "erro": "",
+  "recusadoPelaRegra": "0 (app: \"LED vai só nos módulos de cima e na cristaleira\")",
+  "aceitos": 18,
+  "previaConfirmada": 18,
+  "destino": {
+   "rodape": 13,
+   "base": 5
+  },
+  "modulo": "100% (18/18)",
+  "superficie": "100% (5/5)",
+  "noRodape": "13 (Chefe 28/11: o LED de módulo vai no rodapé do módulo de baixo, fora da conta de encostar na peça tocada)",
+  "ex": []
+ },
+ "6p_led_peca": {
+  "caminho": "pecaNoToque (Claude 4)",
+  "erro": "",
+  "toques": 307,
+  "criaramOuDeviamCriar": 271,
+  "recusadoComAviso": 36,
+  "recusas": {
+   "⚠ Não achei a chapa desta peça no 3D pra pôr o LED (nada foi criado).": 12,
+   "⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).": 18,
+   "⚠ O LED passaria na corrediça da gaveta. Escolha outra peça ou outro lado (nada foi criado).": 3,
+   "⚠ O LED não cabe nesta face: ela tem N mm e o perfil precisa de N mm (nada foi criado).": 3
+  },
+  "recusaEx": [
+   "P1 fila encostada + aéreos · iso · tocou 5:Tamponamento direito (Tamponamento direito#1) → \"⚠ Não achei a chapa desta peça no 3D pra pôr o LED (nada foi criado).\"",
+   "P1 fila encostada + aéreos · iso · tocou 4:Lateral esquerda (Lateral esquerda#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\"",
+   "P1 fila encostada + aéreos · iso · tocou 5:Lateral esquerda (Lateral esquerda#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\"",
+   "P1 fila encostada + aéreos · iso · tocou 1:Lateral direita (Lateral direita#1) → \"⚠ O LED passaria na corrediça da gaveta. Escolha outra peça ou outro lado (nada foi criado).\"",
+   "P1 fila encostada + aéreos · front · tocou 3:Lateral direita (Lateral direita#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\"",
+   "P1 fila encostada + aéreos · front · tocou 4:Lateral direita (Lateral direita#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\"",
+   "P1 fila encostada + aéreos · front · tocou 5:Tamponamento direito (Tamponamento direito#1) → \"⚠ Não achei a chapa desta peça no 3D pra pôr o LED (nada foi criado).\"",
+   "P1 fila encostada + aéreos · front · tocou 0:Lateral esquerda (Lateral esquerda#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\"",
+   "P1 fila encostada + aéreos · front · tocou 2:Lateral esquerda (Lateral esquerda#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\"",
+   "P1 fila encostada + aéreos · left · tocou 5:Tamponamento direito (Tamponamento direito#1) → \"⚠ Não achei a chapa desta peça no 3D pra pôr o LED (nada foi criado).\"",
+   "P1 fila encostada + aéreos · left · tocou 5:Fundo (Fundo#1) → \"⚠ O LED não cabe nesta face: ela tem 6 mm e o perfil precisa de 12 mm (nada foi criado).\"",
+   "P1 fila encostada + aéreos · left · tocou 1:Lateral esquerda (Lateral esquerda#1) → \"⚠ O LED passaria na corrediça da gaveta. Escolha outra peça ou outro lado (nada foi criado).\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 4:Lateral esquerda (Lateral esquerda#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 5:Lateral esquerda (Lateral esquerda#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 5:Tamponamento direito (Tamponamento direito#1) → \"⚠ Não achei a chapa desta peça no 3D pra pôr o LED (nada foi criado).\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 3:Lateral direita (Lateral direita#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 1:Lateral direita (Lateral direita#1) → \"⚠ O LED passaria na corrediça da gaveta. Escolha outra peça ou outro lado (nada foi criado).\"",
+   "P2 aéreo sobre balcão · iso · tocou 1:Tamponamento esquerdo (Tamponamento esquerdo#1) → \"⚠ Não achei a chapa desta peça no 3D pra pôr o LED (nada foi criado).\"",
+   "P2 aéreo sobre balcão · front · tocou 1:Tamponamento esquerdo (Tamponamento esquerdo#1) → \"⚠ Não achei a chapa desta peça no 3D pra pôr o LED (nada foi criado).\"",
+   "P2 aéreo sobre balcão · front · tocou 1:Lateral direita (Lateral direita#1) → \"⚠ Não sobra trecho livre de 5 cm nesta face (outras peças na frente) (nada foi criado).\""
+  ],
+  "pediuEscolha": "0 (com a peça tocada entre as opções: 0)",
+  "nenhumLEDsemAviso": 0,
+  "modulo": "100% (271/271)",
+  "peca": "100% (271/271)",
+  "superficie": "100% (271/271)",
+  "porVista": {
+   "iso": "100% (79/79)",
+   "front": "100% (66/66)",
+   "left": "100% (67/67)",
+   "iso z2": "100% (59/59)"
+  },
+  "ms": {
+   "p50": 16.7,
+   "p95": 44.1,
+   "max": 79.8
+  },
+  "ex": []
+ },
+ "destaque": "100% (1918/1918)",
+ "destaqueComCaixaSemPkDaPeca": 0,
+ "toqueMudouProjeto": {
+  "n": 0,
+  "ex": []
+ },
+ "ids": {
+  "semPk": 0,
+  "ferr": 24,
+  "ferrNome": 0,
+  "pkRep": 0,
+  "pkAmb": 0,
+  "semCaixa": 0,
+  "ex": []
+ },
+ "porCenario": {
+  "P1 fila encostada + aéreos": "100% (587/587)",
+  "P2 aéreo sobre balcão": "100% (231/231)",
+  "P3 nichos": "100% (417/417)",
+  "P4 canto L + parede lateral": "100% (377/377)",
+  "P5 canto cego + parede lateral": "100% (306/306)"
+ },
+ "falhas": []
+}

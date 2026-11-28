@@ -13,7 +13,6 @@ Regras: CLAUDE.md §0, §3, §4, §11 e §12, mais as 12 regras inegociáveis do
 
 Cada agente levanta o que já existe na sua área, com nome de função e linha no `editor.html`. Também indica o que reaproveitar e o que falta.
 Entrega: `engenharia/evolucao/LEVANTAMENTO_<area>.md`. Exemplos do que já existe:
-- Raio X: 25 ocorrências.
 - Vistas Isométrica/Cima/Lado.
 - Medir.
 - Cotas.
@@ -51,7 +50,7 @@ Code 1 (auditoria) · Code 2 (motor de medidas) · Claude 3 (seleção/edição)
 | P08 | Vistas ortográficas (frontal, traseira, laterais, superior, inferior), sem perspectiva, com seleção e edição | Claude 5 | 0 | a iniciar | | |
 | P09 | Corte transversal (horizontal/vertical/longitudinal, plano móvel por dedo ou medida, cotas reveladas, seleção); só visualização | Claude 5 | P08 | | | |
 | P10 | Vista explodida (distância controlável, nomes e medidas reais, volta imediata); só visualização | Claude 5 | 0 | | | |
-| P11 | Raio X preservado e compatível com 7.6, P08 e P09 (sem duplicar) | Claude 5 + Code 1 | P08, P09 | | | |
+| P11 | Raio X: **adiado pelo Adauto (28/11): "Deixa raio x pra depois"**. Não existe hoje (a contagem "25 ocorrências" era de "raio" de toque/canto). Fica fora desta etapa | — | — | adiado | — | — |
 | P12 | Auditoria por entrega e homologação iPhone/iPad/Android/Windows, atualização por cima, projetos antigos, backups, offline e desempenho | Code 1 + Chefe | cada entrega | contínuo | | |
 
 ## Ordem e paralelismo
@@ -68,6 +67,6 @@ Code 1 (auditoria) · Code 2 (motor de medidas) · Claude 3 (seleção/edição)
    - Code 2: P02, P03 e a detecção do P06.
    - Claude 3: 7.10 e a UI do P06.
    - Claude 6: 7.4 e 7.9.
-4. P11, 7.11 e a homologação completa por último.
+4. 7.11 e a homologação completa por último. O P11 (Raio X) foi adiado pelo Adauto.
 
 Conflitos: cada agente trabalha no seu ramo `claude/evo-<agente>`. O Chefe integra e confere o equilíbrio de `<script>` e a sintaxe. As strings `#"""` dos testes Swift precisam do recuo certo.

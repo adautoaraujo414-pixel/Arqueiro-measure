@@ -4062,15 +4062,20 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 ## RÉGUA-8 · régua em pé de 8 cm no módulo novo + régua tirada que ficava no corte (28/11) — Claude 6
 - **Pedido do Adauto (com print, via Chefe):** "olhe esse módulo ao ser criado do 0, essa régua interna de 8cm dentro do móvel…". Depois: "selecionei a peça já, a régua está dentro do móvel, não quero ela, procure e remova, nascer sem ela".
 - **Qual é a peça:** a régua em pé de 80 mm da moldura do tamponamento de 30 mm, frente e fundo (`Tamponamento … · engrosso 80#1/#2`).
-  - Ela nasce no lado exposto do módulo novo pelo `autoTamp`, com o padrão dos Ajustes `tamp=30`.
+  - Ela nasce pelo `autoTamp`, com o padrão dos Ajustes `tamp=30`.
   - No 3D fica entre a lateral e a face (x 1505–1520 com a lateral em 1490–1505 e a face em 1520–1535), ou seja, fora da caixa. Não é erro de posição.
-  - Levantamento completo (138 itens do catálogo, "montar do zero", `newMod`, sozinho e ao lado do gaveteiro) em `diagnosticos/etapa2/regua8_claude6/LEVANTAMENTO.md`. A divisória de 8 cm do canto cego segue certa e só existe nos cantos.
-- **Decisão (Adauto):** o módulo novo criado do zero nasce sem essa régua. O Chefe esclareceu que "montar do zero" é do catálogo, então vale pra **todo módulo novo**: `newMod` e `newTpl`. Antes, 112 dos 138 itens do catálogo nasciam com a régua; agora nenhum.
+  - Levantamento em `diagnosticos/etapa2/regua8_claude6/LEVANTAMENTO.md`. A divisória de 8 cm do canto cego segue certa e só existe nos cantos.
+- **Decisão (Adauto + Chefe):** todo módulo novo nasce sem essa régua: `newMod` (+ Inferior / + Superior) e `newTpl` (catálogo, inclusive "montar do zero"). Antes, 112 dos 138 itens do catálogo nasciam com ela.
 - **Correção:**
-  - `newMod` (+ Inferior / + Superior) e `newTpl` (catálogo): o módulo novo nasce com as réguas em pé (`#1`/`#2` de cada camada) na lista de peças tiradas (`m.xp`). É o mesmo 🗑 "só a peça" de sempre.
-  - A face de 15, as réguas de cima e de baixo (`#3`/`#4`) e a medida de fora ficam iguais.
-  - Projeto antigo e módulo do catálogo não mudam sozinhos. Na aba Tamponamentos aparece o aviso com o botão "Tirar a régua de dentro". Depois de tirar, aparece "Pôr as réguas em pé de volta", e a régua continua disponível. ↶ desfaz.
-- **Erro comprovado no mesmo mecanismo (família nº 3/4, "no 3D e fora da lista"):** peça do engrosso tirada pelo `m.xp` saía do 3D, mas continuava no corte.
+  - O módulo novo nasce com a marca `m.tpSemPe=1`.
+  - O build do engrosso no 3D pula a régua em pé (no mesmo ponto onde pula a peça tirada pelo 🗑) e o corte tira a linha "· engrosso 80".
+  - A face de 15, as réguas de cima e de baixo (pontas) e a medida de fora ficam iguais.
+  - Projeto antigo (sem a marca) não muda sozinho. No fim da aba Tamponamentos aparece o aviso com "Tirar a régua de dentro". Depois de tirar, aparece "Pôr as réguas em pé de volta", e a régua continua disponível. ↶ desfaz.
+  - 1ª versão (descartada antes de integrar): usava o `m.xp` (lista do 🗑). Ela poluía o "peças tiradas" do módulo novo e o espelhamento trocava o lado das entradas.
+- **Erro comprovado no mesmo mecanismo (família nº 3/4, "no 3D e fora da lista"):** régua do engrosso tirada pelo 🗑 (`m.xp`) saía do 3D, mas continuava no corte.
   - Causa: o `cutLines` do engrosso divide a peça depois do filtro do `m.xp`.
-  - Correção: um embrulho do `cutLines` tira do corte as peças cujos pks estão no `m.xp` e baixa a quantidade. Assim 3D, lista e corte ficam iguais.
-- **Teste:** `testREGUA8_ModuloNovoNasceSemAReguaEmPeDoTamponamentoCorteIgual3DEAntigoSoNoBotao`. Falha antes (`c637f92`) e passa depois em 1366, 430 e 375.
+  - Correção: o corte tira as peças cujos pks estão no `m.xp` e baixa a quantidade. Assim 3D e corte ficam iguais.
+- **Teste:** `testREGUA8_ModuloNovoNasceSemAReguaEmPeDoTamponamentoCorteIgual3DEAntigoSoNoBotao` (inclui o caso do 🗑). Falha antes (`c637f92`) e passa depois em 1366, 430 e 375.
+- **Testes antigos afetados (consequência direta do pedido):**
+  - 24 testes conferem outras coisas com a moldura completa no módulo novo (contagens de peças, preços, DXF, réguas no 3D). Eles ganham `window.REGUA8_NASCE=0` no começo, com o comentário do pedido e da data; as expectativas não mudaram.
+  - `testTAMPORDEM_…`: +1 controle no fim da aba (o botão novo), com comentário.

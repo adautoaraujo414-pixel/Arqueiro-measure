@@ -4038,3 +4038,23 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Reproduzido com a MESMA sonda e semente:** 016f6d01 → destaque 77,6% (1488/1918). No integrado 169691cd → **100% (1918/1918)**. O 016f6d01 ainda não tinha o DESTAQUE-FIM (68af586e, orange numa passada só no fim do build), que é a correção desses casos. Evidência: engenharia/evidencias/etapa3/s54_vistas_extremas_169691cd.txt.
 - **Erro achado na varredura do catálogo (4323 escolhas pela caixa tocada):** a ferragem com o pk da peça-mãe acendia junto — porta da basculante acendia a "Ferragem da basculante" (pistão/articulador) e as dobradiças; frente da gaveta interna acendia a corrediça. **Correção:** o destaque pula caixas `ferr`. Mesma regra no build cheio e no caminho rápido.
 - **Teste:** `testDESTAQUEFERR_PecaEscolhidaAcendeSoElaSemFerragem` — antes: "Porta→ferragem" 17 casos; depois: nada; nenhuma escolha sem laranja.
+
+## CI iOS 715 (9de2591e) · falhas só do WebKit, iPhone e iPad (28/11) — Claude 4
+1. **`testMEDOBJ_ObjetoDoCatalogoNaMedidaCadastradaNo3D`: era o teste, com uma parte do app.**
+   - A expectativa em `#"…"#` nunca rodou na bateria do Chromium: o leitor de asserts dela só confere texto entre aspas simples. É o único assert assim no arquivo.
+   - O Chromium dá exatamente o mesmo texto que o iPhone/iPad:
+     - a chave tem 24 letras ("Banqueta alta (bancada 9");
+     - a ordem é a do APM;
+     - a giratória vinha com 598 de profundidade.
+   - O 598 era do app (MEDOBJ-RODIZIO): o rodízio era um cilindro de 10 lados, que alcança o raio na largura e só 0,951 do raio na profundidade, e o pé ficava 2 mm menor que o cadastro (600).
+   - Correção: 12 lados, com vértice nos 4 eixos. Agora dá 600 × 1000 × 600, igual ao cadastro.
+   - A expectativa ficou com o texto real, comentada; a exigência de medida não mudou.
+2. **`testSCRIPTINTEIRO_NenhumBlocoDeCodigoFicaForaDeScript`: era o ambiente.**
+   - No WKWebView por `file://`, o `fetch` da própria página dá "TypeError: Load failed".
+   - O teste do iOS lê o `editor.html` do pacote do app (o mesmo arquivo carregado) e entrega em `window.__fonteHTML`. No Chromium continua o `fetch`.
+   - Conferência nova: a fonte lida é o editor inteiro (> 1 MB). As checagens são as mesmas.
+3. **`testMontaVariosArmariosSemSobreporECortePreciso`, "lento" (só iPad): tempo do simulador do CI.**
+   - Passo "quarto": o plano de corte levou 4,4–5,0 s no iPad contra o limite de 4 s; o 3D e o 2D ficaram < 0,2 s.
+   - No Chromium, o mesmo passo leva 0,26 s.
+   - No iPhone do mesmo CI (mesmo código), o teste passa. O teste inteiro levou 48 s no iPad e 35 s no iPhone.
+   - O limite não foi mexido.

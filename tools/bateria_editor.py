@@ -74,6 +74,11 @@ def testes(swift):
         if m:
             out.append((nome, m.group(1), corpo))
             continue
+        # Self.base + #"""..."""# (ex.: paredeEsqBase): antes esse teste ficava fora da bateria (contagem 673 × 674 func test, Chefe 28/11)
+        m = re.search(r'run\(web, Self\.(\w+)\s*\+\s*#"""\n(.*?)\n\s*"""#\)', corpo, re.S)
+        if m and m.group(1) in est:
+            out.append((nome, est[m.group(1)] + '\n' + m.group(2), corpo))
+            continue
         # JS montado com o que está em static let (ex.: os 3 terços do catálogo na parede esquerda): antes esses ficavam fora da bateria
         m = re.search(r'try await run\(web, ((?:Self\.\w+|"(?:[^"\\]|\\.)*")(?:\s*\+\s*(?:Self\.\w+|"(?:[^"\\]|\\.)*"))*)\)', corpo)
         if m:

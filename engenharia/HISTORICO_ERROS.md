@@ -4018,3 +4018,13 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - o botão aplica;
   - ↶ volta bit a bit, primeiro a sugestão e depois o arrasto.
   - Falha antes nos três tamanhos (1366, 430 e 375) e passa depois.
+## BASE-PRSAVE (bateria do 332dea8, 28/11): instalação nova com furação 100 em vez de 120 — Claude 5
+- **Sintoma:** `testFuracaoPadrao120NoCentroDoCanecoAjustavelEInstalacaoAntigaFicaCom100` → instalacaoNova 100 (esperado 120). Passa no 6743ae6a, antes das bases.
+- **Causa (minha):** o wrapper do `prSave()` do BASE-MONTAGEM chamava `STD()` para ver se a altura do rodapé dos Ajustes mudou. O próprio `STD()` chama `prSave()` lá dentro (migração das folgas), então virava `STD()` dentro de `STD()`. A chamada de dentro rodava a migração da furação com o `std` já preenchido e gravava 100 ("já usava"). Na carga, o `STD()` também era chamado para ler o valor inicial.
+- **Correção:**
+  - a conferência roda depois do `prSave` (`setTimeout 0`, uma por vez);
+  - o valor inicial é lido direto de `PR.std.rodMm`/`STDD`, sem `STD()`.
+  - A sugestão do (3) continua na 1ª gravação da sessão (100 → 140 conferido).
+- **Testes:** furação, os 3 das bases e o menu rápido passam. Nenhuma expectativa mudou.
+- **À parte:** `testETAPA3_ReguaCriadaEmCadaParedeNasceEFicaOndeTocou` falha a 430 também no 6743ae6a (antes das bases): não é das bases.
+

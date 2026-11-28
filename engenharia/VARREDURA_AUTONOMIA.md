@@ -16,7 +16,7 @@ As sondas estão em `tools/sondas/s55_autonomia/`. Para rodar: `node rodar.cjs 1
   - A cada passo, o `snapState` é comparado bit a bit, sem a seleção (`m`/`mi`), que é ação da pessoa.
   - O rastreador (`tools/sondas/rastreador.js`) diz qual função escreveu.
 - **s56 — Ajustes.** Os 126 campos, um por vez, × 3 projetos: muda o campo, salva e compara o projeto.
-- **s57–s60 — casos montados** para cada suspeita da leitura do código:
+- **s57–s62 — casos montados** (s61: backups; s62: travessa do aéreo) para cada suspeita da leitura do código:
   - os embrulhos de `draw`, `build`, `panel` e `loadState` que escrevem;
   - os timers;
   - os `S.x=S.x||{}` em caminho de leitura.
@@ -50,3 +50,5 @@ As sondas estão em `tools/sondas/s55_autonomia/`. Para rodar: `node rodar.cjs 1
 | A10 | `roomClamp` escreve e desfaz a pedra (`stone.w`/`x`) dentro do mesmo passo | `draw` e 3D, com parede menor ou pedra maior | s55 (rastreador) | Correto: mudança líquida zero no projeto. É escrita passageira (dívida do item 31) | Nada agora |
 | A11 | Ajustes, 126 campos × 3 projetos | Mudar campo e salvar | s56 | Correto: nenhum módulo mudou. Só muda o dado do próprio campo (largura e pé-direito da parede, chapa, serra) | Nada |
 | A12 | Paredes, 3D, girar, zoom, abas, planta, lista de corte, valores, configurações, clientes, timers, salvar, reabrir | s55 nos 22 projetos, em 1366 e 430 | s55 | Correto: igual bit a bit em todos os passos (fora A1 e A5) | Nada |
+| A13 | Backups (pedido do Chefe 28/11: "abrir um backup antigo não muda nada nele nem no projeto") | Ler o backup (ZIP/JSON), recuperar e abrir a cópia | s61: ler o backup não muda o app nem o arquivo; o original no app fica igual; as 2 cópias recuperadas são iguais bit a bit ao backup. Ao abrir a cópia, só muda `wing` ∅ → 0 (A5). Um projeto do backup que tenha os casos A2/A3/A4/A7 cai neles, porque o caminho de abrir é o mesmo | Correto no backup e na recuperação. A abertura herda A2, A3, A4, A5 e A7 | Corrigir A2, A3, A4 e A7 resolve também os backups. A5: decisão do Chefe (não recomendo mexer: só o significado "parede do fundo", sem efeito na fabricação) |
+| A14 | Aéreo: `defs` desliga `trav` ao abrir | Ao abrir | s62: no aéreo, o controle "Travessa frontal (régua)" grava `travT` (fica ligado ao reabrir); `trav` não é usado no aéreo | Correto | Nada |

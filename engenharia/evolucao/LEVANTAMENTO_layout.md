@@ -9,6 +9,8 @@ Referência: mockup da aba Portas (imagem do Adauto, não versionada; descriçã
 Base: `origin/claude/evolucao-pro-integracao` @ `966ea96`. Linhas abaixo são desse commit.
 **Nada de código foi mexido nesta fase.**
 
+> **Escopo reduzido pelo Adauto (via Chefe, 28/11):** "foque do cabeçalho pra baixo", "só alterar layout de portas", "manter as regras atuais, só organizar, não mexer em medidas, não alterar formato". Ficam de fora: cabeçalho escuro, linhas Só ele no 2D / Só o módulo / Planta e + − ⌂ + dica (P1, P2, P3, P9 sem efeito); "Aplicar em" continua só pro estilo (P5); "Cada folha" só leitura (P6); nada novo no editor por vãos (P8); as outras abas só ganham o ícone na barra (P4, P7). As perguntas da seção 5 ficam como registro.
+
 ## 1. Como o painel é montado hoje
 
 - `panel()` (l. 2037) monta `#tabs` e `#bd` a partir de `TABS` (l. 360) na ordem `TABORD` = Ambiente · 🎨 Cores · Estrutura · Divisões · Portas · Internos · Tamponamentos · Fundos · Pedra · Eletrodomésticos · Ripado (Painéis na sala/quarto/escritório). São **11 abas**, não 5.

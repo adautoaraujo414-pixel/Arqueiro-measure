@@ -137,3 +137,12 @@ Pedido: "alterar o layout de portas deixando idêntico a imagem da organização
 9. Rodapé, 3 blocos: "📏 Cada folha 707,5 × 730 mm" ✏️ · "⧉ Copiar este módulo (sai outro igual, do lado)" · "💾 Salvar nos meus modelos".
 Visual: cartões brancos, borda cinza clara, cantos arredondados, títulos em faixa azul bem clara, escolhido com borda azul e ✓.
 Levantamento e mapa: `engenharia/evolucao/LEVANTAMENTO_layout.md`.
+Comparação com o app (Claude 7, 28/11, commit da aba Portas; prints lado a lado em `engenharia/diagnosticos/evolucao/claude7/`, 375, 430, iPad 1024×1366 e 1366):
+- Escopo do Chefe/Adauto (28/11): "foque do cabeçalho pra baixo", "só organização". Itens 1–3 (cabeçalho escuro, Só ele no 2D/Só o módulo/Planta, + − ⌂ + dica) **não mudam**.
+- 5 Modelo: igual (cartões, ✓ e borda azul no escolhido); os 3 Provençal que já existiam continuam na mesma grade.
+- 6 Puxador: igual (os 11, na ordem do mockup, cartões com ✓).
+- 7 Estilo: igual (pílulas, Lisa ativa em azul); Porta 1/Porta 2 e os campos do quadro continuam.
+- 8 Aplicar em: as 5 opções em rádio + caixa ⓘ com o mesmo texto. **Diferença**: nenhuma vem marcada, porque no app cada opção abre a prévia ao tocar (é assim hoje e o Adauto pediu manter as regras).
+- 9 Rodapé: Cada folha (só leitura, **sem ✏️**: hoje não existe ação de editar a folha; o ✏️ seria botão vazio), Copiar este módulo, Salvar nos meus modelos. Em painel estreito (celular, iPad e computador, onde o painel tem 330 px) os 3 blocos ficam um embaixo do outro.
+- Fora do mockup, numerados depois e à mostra: 5 Quantas portas, 6 Mais opções da porta (antes ficava fechada), 7 Puxadores alça e ponto.
+- 4 Abas: prévia em `abas_previa_430.png`, aguardando o ok do Chefe.

@@ -5860,7 +5860,7 @@ final class EditorWebKitTests: XCTestCase {
     }
 
     /// Módulo de chão sem base: a opção de tamponamento inferior aparece e a peça fecha embaixo
-    /// (no chão entra entre as laterais; suspenso passa por baixo, rente na frente). Com base, segue escondida.
+    /// (no chão entra entre as laterais; suspenso passa por baixo, rente na frente). Com base, aparece desligada com o aviso (TAMP-INF-VAZIO, 28/11).
     func testTamponamentoInferiorEmModuloSemBase() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -5876,12 +5876,14 @@ final class EditorWebKitTests: XCTestCase {
         m.tpass=false;m.b=0;m.base=true;draw();R.voltouBase=opt()+' · '+tb();
         return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["comBase"] as? String, "escondida · sem peça")
+        // TAMP-INF-VAZIO (Adauto 28/11, print do iPhone: "Tamponamento inferior do módulo" abria vazio; "todos os módulos tem que ter"): a opção aparece
+        // em todo módulo. Com base no chão ela fica desligada, com o aviso "Não se aplica…" (regra TB-BASE, sem peça). Antes: "escondida · sem peça".
+        XCTAssertEqual(o["comBase"] as? String, "aparece · sem peça")
         XCTAssertEqual(o["semBase"] as? String, "aparece · sem peça")
         XCTAssertEqual(o["chao"] as? String, "x15 y690 870×30 corte 870×560")
         XCTAssertEqual(o["suspenso"] as? String, "x0 y820 900×30 corte 900×560")
         XCTAssertEqual(o["passaReto"] as? String, "x-30 y820 960×30 corte 960×560")
-        XCTAssertEqual(o["voltouBase"] as? String, "escondida · sem peça")
+        XCTAssertEqual(o["voltouBase"] as? String, "aparece · sem peça", "TAMP-INF-VAZIO (28/11): aparece desligada com o aviso (antes: escondida)")
     }
 
     /// Prateleira com engrosso puxada pra frente no 3D: a régua da frente do engrosso vai junto (mesma medida)
@@ -8132,7 +8134,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["pecasConferidas"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
         /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): 2 travessas deitadas no lugar da frontal em pé nos cantos cegos do catálogo · 13076 → 13092; sem a marca cgTrav ao nascer volta a 13076 (provado 28/11) */
-        XCTAssertEqual(o["numeros"] as? String, "176 planos · 13092 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
+        XCTAssertEqual(o["numeros"] as? String, "176 planos · 13060 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8418,7 +8420,8 @@ final class EditorWebKitTests: XCTestCase {
         newTpl(T('Balcão porta + gavetas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Aéreo 2 portas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}
         S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(80);try{apAdd('geladeira',0)}catch(_){}S.mods[0].tl=S.mods[0].tr=S.mods[0].tt=true;draw();
         var seta=function(h){var sp=h.lastElementChild;return sp&&sp.tagName==='SPAN'&&/^[⌃⌄]$/.test(sp.textContent.trim())?sp:null},vis=function(e){return e.getClientRects().length>0};
-        var bloco=function(h){var o=[],n=h.nextElementSibling;while(n&&!n.classList.contains('sec')&&!n.hasAttribute('data-secfim')){o.push(n);n=n.nextElementSibling}return o};
+        /* SEC-GRUPO (Adauto 28/11): o título de grupo (data-secgrp) recolhe as subseções dele (data-secsub); é a mesma regra do app */
+        var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!n.hasAttribute('data-secfim')){o.push(n);n=n.nextElementSibling}return o};
         var abas=[].map.call(document.querySelectorAll('#tabs [data-t]'),function(x){return [+x.dataset.t,x.textContent.trim()]}),tot=0,semSeta=[],ruins=[],lista=[],nasc=[];
         var foto=function(){var z=snapState();delete z.mi;delete z.m;delete z.sti;delete z.trena;return JSON.stringify(z)};S.m=S.mods[0];draw();var z0=foto();
         for(var a=0;a<abas.length;a++){S.m=S.mods[0];S.tab=abas[a][0];draw();panel();await W(60);
@@ -12594,6 +12597,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoDoAereoEsticaPelaSetaDo3DMesmoTocandoNaReguaListaCorteE3DReabre() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         /* VÍDEO 16/11 08:30: no aéreo, 2 toques no tamponamento (régua de 80) mostravam as setas, o rótulo subia (95, 310, 675 "tampou até o fundo") e a peça não mudava.
            Causa: o toque escolhe só a régua (PEDIDO 37, pra apagar só ela) e a seta gravava o ajuste na régua, que não é peça da lista. Agora a seta estica o tamponamento de verdade */
@@ -12628,6 +12632,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoDoAereoAfastadoDaParedeEsticaAteOFundoPelaSeta() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         /* (aéreo afastado 300 mm da parede: o tamponamento vai até o fundo) VÍDEO 16/11 08:30: no aéreo, 2 toques no tamponamento (régua de 80) mostravam as setas, o rótulo subia (95, 310, 675 "tampou até o fundo") e a peça não mudava.
            Causa: o toque escolhe só a régua (PEDIDO 37, pra apagar só ela) e a seta gravava o ajuste na régua, que não é peça da lista. Agora a seta estica o tamponamento de verdade */
@@ -14141,6 +14146,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoEsquerdoLigadoNoModuloEncostadoNaParedeSegueARegra() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         var tab=async function(){[].filter.call(document.querySelectorAll('#tabs [data-t]'),function(x){return /Tamponamento/.test(x.textContent)})[0].click();await W(60)};
@@ -14168,6 +14174,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoDireitoLigadoNoModuloEncostadoNaParedeSegueARegra() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         var tab=async function(){[].filter.call(document.querySelectorAll('#tabs [data-t]'),function(x){return /Tamponamento/.test(x.textContent)})[0].click();await W(60)};
@@ -14896,6 +14903,7 @@ final class EditorWebKitTests: XCTestCase {
     func testMovelLivreNoMeioDaSalaGiraArrastaSalvaENaoMexeEmNinguem() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         var pecas=function(m){SPC={};return partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw}).sort().join(',')+'#'+cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')};
@@ -17190,6 +17198,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoDe25No3DIgualAoCorteSemEntrarNoModulo() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;window.toast=function(){};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
         var um=function(w){window.ATGO=0;S.stones=[];S.mods=[];S.env='cozinha';S.room='cozinha';S.W=4200;S.m=null;draw();newTpl(T('Balcão 2 portas'));window.ATGO=0;var m=S.mods[0];m.x=1000;delete m.trAuto;m.tl=true;m.tlM=1;m.tlW=w;m.tr=false;draw();__build();
@@ -23782,12 +23791,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.normal=n.r;R.ipad=ip.r;var pd=function(q){return q.sem.filter(function(x){return n.sem.indexOf(x)<0}).slice(0,6).join(' ; ')};R.perdeu=pd(ip);R.ipad113=ip2.r;R.perdeu113=pd(ip2);R.ipad116=ip3.r;R.perdeu116=pd(ip3);
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
-        XCTAssertEqual(o["normal"] as? String, "2 projetos · 305 peças · com nome 289", "métrica normal (Chromium, Android, Windows): igual ao 71915d90") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 peças · com nome 257)
-        XCTAssertEqual(o["ipad"] as? String, "2 projetos · 305 peças · com nome 305", "métrica do iPad: antes (955db9b0) 246, perdia o nome de Lateral de gaveta, Porta…") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 peças · com nome 271) · Fita na régua de engrosso 80 (decisão do Adauto 28/11, 3): a régua sem fita por padrão não tem mais a linha verde, e o nome cabe nela (antes 294)
+        XCTAssertEqual(o["normal"] as? String, "2 projetos · 301 peças · com nome 288", "métrica normal (Chromium, Android, Windows): igual ao 71915d90") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 305 · 289) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 peças · com nome 257)
+        XCTAssertEqual(o["ipad"] as? String, "2 projetos · 301 peças · com nome 301", "métrica do iPad: antes (955db9b0) 246, perdia o nome de Lateral de gaveta, Porta…") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 305 · 305) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 peças · com nome 271) · Fita na régua de engrosso 80 (decisão do Adauto 28/11, 3): a régua sem fita por padrão não tem mais a linha verde, e o nome cabe nela (antes 294)
         XCTAssertEqual(o["perdeu"] as? String, "")
-        XCTAssertEqual(o["ipad113"] as? String, "2 projetos · 305 peças · com nome 305", "subida medida no iPad real (1,13)") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 · 271) · Fita na régua de engrosso 80 (decisão do Adauto 28/11, 3): a régua sem fita por padrão não tem mais a linha verde, e o nome cabe nela (antes 294)
+        XCTAssertEqual(o["ipad113"] as? String, "2 projetos · 301 peças · com nome 301", "subida medida no iPad real (1,13)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 305 · 305) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 · 271) · Fita na régua de engrosso 80 (decisão do Adauto 28/11, 3): a régua sem fita por padrão não tem mais a linha verde, e o nome cabe nela (antes 294)
         XCTAssertEqual(o["perdeu113"] as? String, "")
-        XCTAssertEqual(o["ipad116"] as? String, "2 projetos · 305 peças · com nome 294", "métrica alta sem medida (1,16/0,30, marcada ip): antes perdia 37 nomes") // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 · 271)
+        XCTAssertEqual(o["ipad116"] as? String, "2 projetos · 301 peças · com nome 293", "métrica alta sem medida (1,16/0,30, marcada ip): antes perdia 37 nomes") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 305 · 294) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 · 271)
         XCTAssertEqual(o["perdeu116"] as? String, "")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -24771,5 +24780,68 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["reabre"] as? Bool, true)
         XCTAssertEqual(o["dadosFim"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    // TAMP-INF-VAZIO + SEC-GRUPO (Adauto 28/11, print do iPhone: balcão, aba Tamponamentos, "Tamponamento inferior do módulo" com ⌃ e vazio;
+    // "verificar se tem mais funções desse jeito, que está marcando ali na tela mas não abre"). Em todo item do catálogo (no chão e suspenso sem rodapé),
+    // em todas as abas do módulo, nas abas do ambiente (7 cômodos) e no editor por vãos: toda seção com ⌃ aberta mostra alguma coisa.
+    // E todo módulo tem a opção de tamponamento inferior à mostra: ligada onde vira peça (tbAplica), desligada com o aviso onde não se aplica.
+    // O título de grupo "Posição e tipo do módulo" recolhe e abre as subseções (antes não recolhia nada).
+    func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};
+        var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
+        var V={},casos=0,tbr=[],tbn=0,porRegra=[];function chk(tag){try{secAbreTudo()}catch(_){}casos++;[].forEach.call(document.querySelectorAll('#bd .sec'),function(h){if(!vis(h))return;if(!bloco(h).filter(vis).length){var k=tag+' › '+h.textContent.replace(/[⌃⌄]\s*$/,'').trim();V[k]=(V[k]||0)+1}})}
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h)its.push([c.id,t])})});
+        its.forEach(function(p){[0,1].forEach(function(su){loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])))}catch(e){return}var m=S.mods[0];if(!m)return;if(su&&!m.sup){m.rod=false;m.b=200}S.m=m;S.sv=0;
+         [0,1,2,3,4,5].forEach(function(tab){S.tab=tab;draw();panel();chk(TABS[tab])});
+         /* tamponamento inferior: a caixinha à mostra em todo módulo; ligada onde vira peça, desligada com aviso onde não se aplica */
+         /* módulo por vãos (os "montar do zero"): a aba Tamponamentos de sempre abre pelo botão "Tamponamentos (todos)" da Estrutura dele (leg|4) */
+         S.tab=4;panel();var lg=document.querySelector('#bd [data-rga="leg|4"]');if(!document.querySelector('#bd input[data-c="tb"]')&&window.rgDir&&rgDir(m)){RG.tab='est';panel();lg=document.querySelector('#bd [data-rga="leg|4"]');if(lg)lg.click()}
+         try{secAbreTudo()}catch(_){}var c=document.querySelector('#bd input[data-c="tb"]'),nt=document.querySelector('#bd [data-tbna]');tbn++;
+         /* TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo também à mostra, desligada, com o aviso "não existe no canto em L aéreo" */
+         if(m.corner&&m.sup&&c&&vis(c)){var cw=c.closest('.chk'),nw=cw&&cw.nextElementSibling;porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':'')+(c.disabled?' desligada':' LIGADA')+(nw&&nw.dataset.nofx&&vis(nw)?' com aviso':' SEM aviso'));
+          var tt=document.querySelector('#bd input[data-c="tt"]');if(!tt||!vis(tt)||!tt.disabled)tbr.push(p[0]+':'+p[1].n+' tamponamento de cima '+(tt?(vis(tt)?'ligado':'escondido'):'sem a opção'));return}
+         if(!c||!vis(c))tbr.push(p[0]+':'+p[1].n+(su?' (susp)':'')+' sem a opção');else if(tbAplica(m)===c.disabled&&!m.tb)tbr.push(p[0]+':'+p[1].n+' caixinha '+(c.disabled?'desligada':'ligada')+' com tbAplica '+tbAplica(m));else if(c.disabled&&!(nt&&vis(nt)))tbr.push(p[0]+':'+p[1].n+' desligada sem aviso')})});
+        ['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
+        var rv=0;its.filter(function(p){return /quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;var mi=S.mods.indexOf(S.m);
+         ['cor','est','div','gav','por','int','ele'].forEach(function(tb){[null,'r','r.0'].forEach(function(pa){RG.tab=tb;RG.sel=pa?{mi:mi,path:pa}:null;draw();panel();chk('por vãos '+tb)})});try{soloOff()}catch(_){}});
+        R.vazias=Object.keys(V).map(function(k){return k+' ('+V[k]+'×)'}).join(' · ');R.casos=casos>1700&&rv>20;R.porRegra=porRegra.join(' · ');R.tb=tbr.slice(0,6).join(' · ');R.tbn=tbn>250;
+        /* o grupo "Posição e tipo do módulo" recolhe e abre de verdade */
+        loadState(initLimpo());S.W=5000;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(its[0][1])));S.m=S.mods[0];S.tab=0;draw();panel();try{secAbreTudo()}catch(_){}
+        var g=function(){return document.querySelector('#bd [data-secgrp]')||[].filter.call(document.querySelectorAll('#bd .sec'),function(h){return /^Posição e tipo do módulo/.test(h.textContent)})[0]},cv=function(){return vis(document.querySelector('#bd [data-corner]'))};g().click();var a=g().lastElementChild.textContent+' '+cv();panel();var b=g().lastElementChild.textContent+' '+cv();g().click();R.grupo=a+' · '+b+' · '+g().lastElementChild.textContent+' '+cv();
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["vazias"] as? String, "", "antes: Tamponamentos › Tamponamento inferior do módulo (111×, módulo de baixo suspenso) e Estrutura › Posição e tipo do módulo (262×)")
+        XCTAssertEqual(o["casos"] as? Bool, true, "o catálogo inteiro, as abas do ambiente e o editor por vãos foram conferidos")
+        XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
+        XCTAssertEqual(o["tbn"] as? Bool, true)
+        XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo desligada com aviso · canto:Canto em L (aéreo) · esquerdo (susp) desligada com aviso · canto:Canto em L (aéreo) · direito desligada com aviso · canto:Canto em L (aéreo) · direito (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso)")
+        XCTAssertEqual(o["grupo"] as? String, "⌄ false · ⌄ false · ⌃ true", "o grupo fecha, continua fechado ao redesenhar e abre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // BOTAO-VAZIO-SEL (Adauto 28/11: "botões vazios, tudo tem que funcionar"): todo botão e caixinha das abas do módulo muda alguma coisa, abre alguma
+    // coisa ou mostra aviso. Antes, tocar no vão já escolhido (Divisões, Internos, Portas), na espessura já escolhida (canto), em "Livre" e "Sem porta"
+    // (painel) não dava resposta nenhuma. Amostra: balcão, aéreo e guarda-roupa × as 6 abas do módulo, cada controle numa página nova.
+    func testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};var its=[];['inf','sup','quarto','painel'].forEach(function(id){var c=CATS.filter(function(x){return x.id===id})[0];var t=(c.it||[]).map(function(q){return typeof q==='number'?TPL[q]:q}).filter(function(t){return t&&!t.act&&t.w&&t.h})[0];if(t)its.push([id,t])});
+        var P0=JSON.stringify(PR);function monta(t,tab){['estprev','mysv','libsug'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});['v3m','stdm','cutm','vlm','prm','clm','phm'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});PR=JSON.parse(P0);loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(t)));S.m=S.mods[0];S.sv=0;S.tab=tab;draw();panel();TL=[];window.toast=function(t){TL.push(String(t))}}
+        function fp(){var ov=[].filter.call(document.querySelectorAll('body > *'),function(e){return e.id!=='bd'&&vis(e)&&getComputedStyle(e).position==='fixed'}).map(function(e){return e.id||e.className}).join(',');return [JSON.stringify(snapState()),JSON.stringify(PR),document.getElementById('bd').innerHTML,S.tab+'|'+(window.RG?RG.tab:''),ov,!!window.SOLO2,!!window.FOC3,typeof PLV!=='undefined'&&PLV].join('\u0001')}
+        var Q='#bd button,#bd input[type=checkbox],#bd input[type=radio]',sus=[],tot=0;
+        for(var a=0;a<its.length;a++)for(var tab=0;tab<=5;tab++){monta(its[a][1],tab);var N=document.querySelectorAll(Q).length;for(var i=0;i<N;i++){monta(its[a][1],tab);var c=document.querySelectorAll(Q)[i];if(!c||!vis(c)||c.disabled)continue;tot++;var f0=fp();c.click();await W(30);if(fp()===f0&&!TL.length)sus.push(its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName))}}
+        R.sem=sus.slice(0,10).join(' · ');R.tot=tot>400;
+        /* o vão já escolhido avisa (antes calado) */monta(its[0][1],1);var vb=document.querySelector('#bd button.sel[data-dvsv]');vb.click();await W(30);R.vao=TL.join('|');
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["sem"] as? String, "", "nenhum controle calado (antes: vão já escolhido em Divisões/Internos/Portas, Livre e Sem porta no painel)")
+        XCTAssertEqual(o["tot"] as? Bool, true)
+        XCTAssertEqual(o["vao"] as? String, "✓ Já está escolhido: Vão 1 · 870 mm · toque em outra opção pra trocar", "antes: calado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

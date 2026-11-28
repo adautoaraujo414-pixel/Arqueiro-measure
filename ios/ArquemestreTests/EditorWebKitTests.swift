@@ -12597,6 +12597,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoDoAereoEsticaPelaSetaDo3DMesmoTocandoNaReguaListaCorteE3DReabre() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         /* VÍDEO 16/11 08:30: no aéreo, 2 toques no tamponamento (régua de 80) mostravam as setas, o rótulo subia (95, 310, 675 "tampou até o fundo") e a peça não mudava.
            Causa: o toque escolhe só a régua (PEDIDO 37, pra apagar só ela) e a seta gravava o ajuste na régua, que não é peça da lista. Agora a seta estica o tamponamento de verdade */
@@ -12631,6 +12632,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoDoAereoAfastadoDaParedeEsticaAteOFundoPelaSeta() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         /* (aéreo afastado 300 mm da parede: o tamponamento vai até o fundo) VÍDEO 16/11 08:30: no aéreo, 2 toques no tamponamento (régua de 80) mostravam as setas, o rótulo subia (95, 310, 675 "tampou até o fundo") e a peça não mudava.
            Causa: o toque escolhe só a régua (PEDIDO 37, pra apagar só ela) e a seta gravava o ajuste na régua, que não é peça da lista. Agora a seta estica o tamponamento de verdade */
@@ -14144,6 +14146,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoEsquerdoLigadoNoModuloEncostadoNaParedeSegueARegra() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         var tab=async function(){[].filter.call(document.querySelectorAll('#tabs [data-t]'),function(x){return /Tamponamento/.test(x.textContent)})[0].click();await W(60)};
@@ -14171,6 +14174,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoDireitoLigadoNoModuloEncostadoNaParedeSegueARegra() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         var tab=async function(){[].filter.call(document.querySelectorAll('#tabs [data-t]'),function(x){return /Tamponamento/.test(x.textContent)})[0].click();await W(60)};
@@ -14899,6 +14903,7 @@ final class EditorWebKitTests: XCTestCase {
     func testMovelLivreNoMeioDaSalaGiraArrastaSalvaENaoMexeEmNinguem() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         var pecas=function(m){SPC={};return partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw}).sort().join(',')+'#'+cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')};
@@ -17193,6 +17198,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoDe25No3DIgualAoCorteSemEntrarNoModulo() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;window.toast=function(){};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
         var um=function(w){window.ATGO=0;S.stones=[];S.mods=[];S.env='cozinha';S.room='cozinha';S.W=4200;S.m=null;draw();newTpl(T('Balcão 2 portas'));window.ATGO=0;var m=S.mods[0];m.x=1000;delete m.trAuto;m.tl=true;m.tlM=1;m.tlW=w;m.tr=false;draw();__build();

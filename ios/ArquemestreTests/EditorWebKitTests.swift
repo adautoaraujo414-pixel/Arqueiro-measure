@@ -16534,6 +16534,74 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["tirouReferencia"] as? Bool, true)
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* P05 · 🧲 DESLIGADO = MOVIMENTAÇÃO LIVRE (pedido do Adauto 28/11 "Movimentação livre com o ímã desativado"; Chefe 28/11: "Com o 🧲
+       desligado, o 2D e o 3D de parede andam livres, com passo de 1 mm. Com o ímã ligado, nada muda. O texto dos Ajustes passa a dizer a verdade";
+       Claude 6). Arrasto real no 2D e no 3D: desligado anda 1 mm (Math.round do valor bruto), não gruda no vizinho nem na parede e o soltar não
+       fecha a folga; ligado fica a regra de hoje (10 mm, encosta). As chaves "…Ligado" passam também na versão anterior (prova de que nada mudou). */
+    func testP05_ImaDesligadoMoveLivre1mmSemGrudeNo2DE3DELigadoIgualAoDeHoje() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var svg=document.getElementById('svg'),pe=function(t,el,x,y,id){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:id||1,isPrimary:true,pointerType:'mouse',button:0}))};
+        var cena=async function(ima){try{if(!document.getElementById('v3').hidden)document.getElementById('v3x').click()}catch(_){}PR.ima=ima?1:0;loadState(initLimpo());S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='livre';S.room='';S.W=6000;S.H=2700;newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));S.mods[0].x=600;S.mods[1].x=3500;S.mods.forEach(function(m){m.b=0});S.m=S.mods[0];S.tab=0;draw();panel();await W(120)};
+        /* arrasto real do módulo 0 no 2D, dx em mm (+ = direita); devolve o valor bruto que o app calcula (antes de arredondar) */
+        var arr2=async function(dxmm){var m=S.mods[0];S.m=m;draw();await W(40);var rc=document.querySelector('#mod[data-mi="0"] rect[data-mi]').getBoundingClientRect(),x=rc.left+rc.width*.5,y=rc.top+rc.height*.6,el=document.elementFromPoint(x,y)||document.querySelector('#mod[data-mi="0"] rect[data-mi]');
+          var sr=svg.getBoundingClientRect(),f=VB.w/sr.width,dz=SEL.mov*f,sg=dxmm>0?1:-1,tx=(dxmm*K+sg*dz)/f+sg*.5,x0=m.x,p0=px({clientX:x,clientY:y});pe('pointerdown',el,x,y);await W(20);for(var i=1;i<=4;i++){pe('pointermove',svg,x+tx*i/4,y);await W(12)}var p1=px({clientX:x+tx,clientY:y}),bruto=x0+((p1.x-p0.x)-(tx>0?1:-1)*dz)/K;await W(20);pe('pointerup',svg,x+tx,y);await W(80);return bruto};
+        var folga=function(){return Math.round((extOf(S.mods[1])[0]-extOf(S.mods[0])[1])*10)/10};
+        for(const ima of [1,0]){var nm=ima?'Ligado':'Desligado';
+          /* 1. longe de tudo: a resolução do arrasto */await cena(ima);var b1=JSON.stringify(S.mods[1]),br=await arr2(137);var x=S.mods[0].x;R['resolucao'+nm]=x===(ima?Math.round(br/10)*10:Math.round(br))?(ima?'10 mm (regra de hoje)':'1 mm'):'x '+x+' · bruto '+br;
+          /* 2. chega a 20 mm do vizinho: ligado encosta; desligado fica onde soltou (o soltar não fecha a folga) */await cena(ima);b1=JSON.stringify(S.mods[1]);await arr2(folga()-30);var fg=folga();R['vizinho'+nm]=(fg===0?'encostou':fg>=15&&fg<=45?'ficou com folga':'folga '+fg)+' · vizinho '+(JSON.stringify(S.mods[1])===b1?'igual':'MUDOU');
+          /* 3. chega a 20 mm da parede esquerda */await cena(ima);var lim=limX(S.mods[0])[0];await arr2(-(extOf(S.mods[0])[0]-lim-30));var gp=Math.round((extOf(S.mods[0])[0]-lim)*10)/10;R['parede'+nm]=gp<=0.5?'encostou':gp>=15&&gp<=45?'ficou com folga':'folga '+gp;
+          /* 4. 3D, módulo de parede: segura e arrasta até perto do vizinho */await cena(ima);b1=JSON.stringify(S.mods[1]);open3D();await W(400);var cv=document.getElementById('cv3'),cr=cv.getBoundingClientRect();__build();var bb=null;__boxes().forEach(function(q){if(String(q.nm||'').indexOf('0:')!==0)return;if(!bb)bb={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1,z1:q.z1};else{bb.x0=Math.min(bb.x0,q.x0);bb.x1=Math.max(bb.x1,q.x1);bb.y0=Math.min(bb.y0,q.y0);bb.y1=Math.max(bb.y1,q.y1);bb.z1=Math.max(bb.z1,q.z1)}});
+          var pt=bb?__p3((bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,bb.z1):null,viu0=false,inteiro=true;if(pt){var X=cr.left+pt[0],Y=cr.top+pt[1];pe('pointerdown',cv,X,Y,7);await W(420);/* passo de 1 px (o desligado não pode passar do alvo e bater no vizinho: aí quem encosta é a colisão, não o ímã) */for(var k=1;k<=1500;k++){pe('pointermove',cv,X+k,Y,7);if(k%4===0)await W(2);if(!Number.isInteger(+S.mods[0].x))inteiro=false;if(folga()===0)viu0=true;if(folga()<=40)break}await W(30);pe('pointerup',cv,X+k,Y,7);await W(150)}
+          R['3d'+nm]=pt?((folga()===0?'encostou':folga()>0&&folga()<=45?'ficou com folga':'folga '+folga())+' · '+(inteiro?'mm inteiros':'fração')+' · vizinho '+(function(){var a=JSON.parse(b1),q=S.mods[1],d=Object.keys(Object.assign({},a,q)).filter(function(k){return JSON.stringify(a[k])!==JSON.stringify(q[k])});R['tamp3d'+nm]=d.sort().join(',');if(ima)d=d.filter(function(k){return !/^(tl|tr)(Auto)?$/.test(k)});return d.length?'mudou '+d.sort().join(','):'igual'})()):'sem ponto';
+          try{document.getElementById('v3x').click()}catch(_){}await W(100)}
+        PR.ima=1;try{stdOpen()}catch(_){}await W(200);var ci=document.getElementById('cfg-ima');R.ajustes=ci?ci.textContent+' · '+((ci.nextElementSibling&&ci.nextElementSibling.nextElementSibling)||{textContent:''}).textContent.split('. ')[0]:'sem ímã nos Ajustes';try{stdClose()}catch(_){}
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["resolucaoLigado"] as? String, "10 mm (regra de hoje)")
+        XCTAssertEqual(o["vizinhoLigado"] as? String, "encostou · vizinho igual")
+        XCTAssertEqual(o["paredeLigado"] as? String, "encostou")
+        /* ligado = como é hoje (igual na versão anterior, em cada tamanho): posição e medidas do vizinho não mudam. O tamponamento automático
+           do vizinho na junta pode sair no soltar do 3D (TAMP-JUNTA; depende do caminho do arrasto: sai a 1366, fica a 430/375, igual na versão
+           anterior) e fica só registrado em "tamp3dLigado". Achado reportado ao Chefe 28/11 (risco §12); o P05 não muda o ímã ligado. */
+        XCTAssertEqual(o["3dLigado"] as? String, "encostou · mm inteiros · vizinho igual")
+        XCTAssertEqual(o["resolucaoDesligado"] as? String, "1 mm")
+        XCTAssertEqual(o["vizinhoDesligado"] as? String, "ficou com folga · vizinho igual")
+        XCTAssertEqual(o["paredeDesligado"] as? String, "ficou com folga")
+        XCTAssertEqual(o["3dDesligado"] as? String, "ficou com folga · mm inteiros · vizinho igual")
+        XCTAssertEqual(o["tamp3dDesligado"] as? String, "")
+        XCTAssertEqual(o["ajustes"] as? String, "🧲 Ímã (encaixe automático no 2D, no 3D e na Planta) · Desligado: o móvel anda livre, de 1 em 1 mm, sem grudar nas paredes, no piso, no teto nem nos outros móveis (2D, 3D e Planta)")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+    /* P05 · LINHAS-GUIA NO ARRASTO 2D (Evolução profissional 2D/3D, pedido do Adauto 28/11 "Linhas-guia durante a movimentação"; aprovado pelo
+       Chefe 28/11; Claude 6). Só desenho: durante o arrasto aparece a linha roxa com o nome quando topo, base, centro ou lateral coincide com a de
+       um vizinho; não aparece quando não coincide; some ao soltar; com o ímã desligado também aparece e não puxa nada; ninguém mais muda.
+       Falha antes (não existe [data-p05guia]). */
+    func testP05_LinhasGuiaNoArrastoSoDesenhamENaoPuxamNada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var svg=document.getElementById('svg'),pe=function(t,el,x,y){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,isPrimary:true,pointerType:'mouse',button:0}))};
+        var cena=async function(ima,bB){PR.ima=ima;loadState(initLimpo());S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='livre';S.room='';S.W=6000;S.H=2700;newTpl(T('Aéreo 2 portas'));newTpl(T('Aéreo 2 portas'));S.mods[0].x=300;S.mods[0].b=1800;S.mods[1].x=3000;S.mods[1].b=bB;S.m=S.mods[0];S.tab=0;draw();panel();await W(120)};
+        /* arrasta o módulo 0 de lado (só no eixo x) e lê as guias no meio do arrasto, antes de soltar */
+        var meio=async function(){var rc=document.querySelector('#mod[data-mi="0"] rect[data-mi]').getBoundingClientRect(),x=rc.left+rc.width*.5,y=rc.top+rc.height*.6,el=document.elementFromPoint(x,y)||document.querySelector('#mod[data-mi="0"] rect[data-mi]'),b1=JSON.stringify(S.mods[1]),y0=S.mods[0].b;
+          /* 600 mm pra direita (em px da tela de cada tamanho), longe do vizinho */var dpx=(SEL.mov||10)+2+600*rc.width/S.mods[0].w;pe('pointerdown',el,x,y);await W(20);for(var i=1;i<=4;i++){pe('pointermove',svg,x+dpx*i/4,y);await W(15)}/* o redesenho do arrasto vem no próximo quadro (requestAnimationFrame): espera ele chegar */var fr=S.mods[0].x;for(var w=0;w<20;w++){await W(50);if(document.querySelectorAll('#svg [data-p05guia]').length&&w>=2)break}var G=[].map.call(document.querySelectorAll('#svg [data-p05guia]'),function(l){return l.getAttribute('data-p05guia')}).sort().join(', ');
+          pe('pointerup',svg,x+dpx,y);await W(120);return G+' · depois de soltar '+document.querySelectorAll('#svg [data-p05guia]').length+' · vizinho '+(JSON.stringify(S.mods[1])===b1?'igual':'MUDOU')+' · altura '+(S.mods[0].b===y0?'igual':'mudou')};
+        await cena(1,1800);R.mesmaAltura=await meio();
+        await cena(1,1700);R.alturaDiferente=await meio();
+        await cena(0,1800);R.imaDesligado=await meio();
+        R.semArrasto=(function(){draw();return document.querySelectorAll('#svg [data-p05guia]').length})();
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["mesmaAltura"] as? String, "base, centro, topo · depois de soltar 0 · vizinho igual · altura igual")
+        XCTAssertEqual(o["alturaDiferente"] as? String, " · depois de soltar 0 · vizinho igual · altura igual")
+        XCTAssertEqual(o["imaDesligado"] as? String, "base, centro, topo · depois de soltar 0 · vizinho igual · altura igual")
+        XCTAssertEqual(o["semArrasto"] as? Int, 0)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     /* FOTO-BANCO-LENTO (21/11, achado no teste de atualização por cima do iOS: CI 44910617585): o banco das fotos (IndexedDB) só é esperado
        1,5 s; no iOS ele abriu depois disso, a foto devolvida do backup (photo_*.json) ficou só na memória (PHMEM) e, quando o banco abriu,
        a lista passou a ler só dele: a foto não aparecia (arquivo intacto). Confere com o banco abrindo em 2,2 s: foto guardada nesse meio

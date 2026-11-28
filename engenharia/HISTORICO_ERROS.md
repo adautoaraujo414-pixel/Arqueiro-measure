@@ -3780,3 +3780,16 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - porta, vão e painel: não têm cabeçalho com medida;
   - listas de corte: são montadas ao abrir.
 - **Teste:** `testCABECMEDIDA_EditandoMostraAMedidaAtualEmQualquerMudanca`. Cobre largura, altura, profundidade (digitando e depois), ↶, ↷, arrastar a alça no 2D, ＋10 no quadro 3D e reabrir projeto antigo (sem gravar). Falha no 68b49b78 e passa depois.
+
+## FERRTOQUE-375 · o teste do FERR-TOQUE não achava pontos em tela de celular (28/11) — Claude 4
+- **Reprovação do Code 1 (016f6d01):** `testFERRTOQUE_…` dava "poucos pontos: 0" a 375 e 430 e passava a 1366. O iPhone do CI (440×956×3) também falharia.
+- **Causa: enquadramento do teste, não o app.** No canvas de 375×489, de cima e com zoom 1×, a corrediça tem 1–2 px de largura e a grade de 6 px passava por cima. Medido a 375:
+  - zoom 1×: 0 pontos com grade de 6 px, 17 com grade de 2 px;
+  - zoom 2,6×: 30 pontos com grade de 3 px;
+  - zoom 5×: 28 pontos com grade de 6 px;
+  - em todos os pontos, o toque escolheu a peça de trás.
+- **Correção do teste, sem afrouxar:** zoom 2,6× e 5×, e a grade acompanha a tela (2 px a 375, 6 px a 1366). A exigência é a mesma: ≥ 6 pontos com ferragem na frente, todos no mesmo módulo e na peça de trás, e a porta de frente igual.
+- **Prova:**
+  - passa a 375×667×2, 430×900×3, 440×956×3 e 1366×768;
+  - sem o FERR-TOQUE (68b49b78), falha a 375 com "nada";
+  - os outros 8 testes meus (NOMEELETROTOQUE, CABECMEDIDA, LEDESTADO, MICROTRAVA, PECANOTOQUE, MOVEELETRO, TIPOSEGUE, REGUAPAREDE) passam a 375×667×2 e a 440×956×3.

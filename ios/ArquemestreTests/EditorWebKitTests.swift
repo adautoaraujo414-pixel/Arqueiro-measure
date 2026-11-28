@@ -17120,6 +17120,10 @@ final class EditorWebKitTests: XCTestCase {
         await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.umPassoDesfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
         /* lateral esquerda com um travado: o travado não anda e a prévia diz */M=S.mods;M[2].lock=1;S.m=M[1];draw();panel();await W(30);cl('[data-pfm="vle"]');await W(50);R.previaTravado=pv();cl('[data-pfok]');await W(80);R.lateral=M.map(function(m){return extOf(m)[0]}).join(',');delete M[2].lock;
         /* a seleção muda: a prévia sai; 1 selecionado = seleção comum, o bloco some */cl('[data-pfm="vb"]');await W(30);SEL=[M[0].uid];document.dispatchEvent(new CustomEvent('selm:change',{detail:{ids:SEL}}));await W(50);R.umSelecionado=(document.querySelector('[data-pfmsel]')?'aparece':'não aparece')+' · '+(document.querySelector('[data-pfpv]')?'prévia aberta':'sem prévia');
+        /* faixa da seleção múltipla do Claude 3 (#selmacts): os mesmos botões, prévia curta, Confirmar (sem o código dele, o teste cria o #selmacts no mesmo formato) */
+        M=S.mods;SEL=[M[0].uid,M[1].uid,M[2].uid];document.dispatchEvent(new CustomEvent('selm:change',{detail:{ids:SEL}}));if(!document.getElementById('selmacts')){var fx=document.createElement('span');fx.id='selmacts';document.body.appendChild(fx)}draw();await W(80);
+        var fa=document.querySelector('#selmacts [data-p05selm]');R.faixa=fa?[].map.call(fa.querySelectorAll('button'),function(b){return b.textContent}).join(' | '):'sem botões';var bf=document.querySelector('#selmacts [data-pfm="vb"]');if(bf)bf.click();await W(80);
+        R.faixaPrevia=(document.querySelector('#selmacts [data-p05selmpv]')||{textContent:'-'}).textContent;var okf=document.querySelector('#selmacts [data-pfok]');if(okf)okf.click();await W(80);R.faixaAplicou=M.map(function(m){return m.b}).join(',');
         delete window.SELM_ids;R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         XCTAssertEqual(o["semSelecao"] as? String, "não aparece")
@@ -17136,6 +17140,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["previaTravado"] as? String, "Prévia · alinhar 1 pelo lateral esquerda do módulo 1 · Superior 1000 × 750 (a referência fica parada)módulo 2 · Superior 1000 × 750: anda 1300 mm pra esquerda ⚠ fica por cima de Superior 1000 × 750🔒 Travado, não anda: Superior 1000 × 750.As medidas e os outros móveis não mudam.Aplicar mesmo assimCancelar")
         XCTAssertEqual(o["lateral"] as? String, "270,270,2870,4270")
         XCTAssertEqual(o["umSelecionado"] as? String, "não aparece · sem prévia")
+        XCTAssertEqual(o["faixa"] as? String, "⤒ Topo | ⤓ Base | ↕ Centro | ⇤ Esq. | Dir. ⇥ | ↔ Centro | ▣ Frente | ▢ Fundo")
+        XCTAssertEqual(o["faixaPrevia"] as? String, "Prévia: 2 andam")
+        XCTAssertEqual(o["faixaAplicou"] as? String, "1800,1800,1800,0")
         XCTAssertEqual(o["erros"] as? String, "")
     }
     /* FOTO-BANCO-LENTO (21/11, achado no teste de atualização por cima do iOS: CI 44910617585): o banco das fotos (IndexedDB) só é esperado

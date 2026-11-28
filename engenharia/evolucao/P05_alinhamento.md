@@ -70,6 +70,8 @@ Ramo: `claude/evo-claude6`. Levantamento: `LEVANTAMENTO_alinhamento.md`.
 - O bloco só aparece com 2 ou mais selecionados. Sem a seleção dele, não existe botão.
 - Topo, base, centros, laterais, frente e fundo pela referência, que fica parada.
 - A prévia lista o que cada módulo faz. Travado não anda (a prévia diz). Quem não está selecionado não muda. Um passo só de desfazer.
+- Os mesmos botões aparecem também na faixa da seleção do Claude 3 (`#selmacts`), com uma prévia curta e Confirmar/Cancelar; o detalhe fica no quadro do P05.
+- Conferido numa cópia local juntando o `claude/evo-claude3` (9b4ecd4) com este ramo: o `testSELM_…` dele e os 7 testes P05 passam.
 
 ### Já existia e foi conferido
 - Distâncias em tempo real: `modGaps` e as cotas `ml/mr/mt/mb/mp` no 2D; `MDRG.lab` no 3D.
@@ -113,7 +115,6 @@ Todos falham na versão anterior e passam depois em 1366, 430 e 375.
   - Os testes do P05 comparam bit a bit a partir desse formato.
 
 ## Pendente
-- Conferir o alinhar vários com a seleção de verdade do Claude 3, quando o esqueleto dele sair em `claude/evo-claude3`.
 - Alinhar prateleira no editor por vãos (`m.rg`), que tem outro modelo de dados.
 - 7.4 (distribuir com espaçamento igual) e 7.9 (coordenadas X/Y/Z): esperam o P01 validado pelo Code 1.
 - Linhas-guia no arrasto do 3D: hoje o rótulo do `mvSnap` já diz "alinhado" e "topo alinhado".

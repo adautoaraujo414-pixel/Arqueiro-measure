@@ -15339,6 +15339,43 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertTrue(r.hasSuffix("erros 0"), r)
     }
 
+    // RODAPÉ COM FOLGA (Adauto 28/11, via Chefe: "Se estiverem muito próximo tipo 2 - 3 cm unir, deixar opção de unir rodapé, em próprio rodapé mesmo"):
+    // no fluxo real do catálogo o balcão nasce com tamponamento (30 mm entre as caixas). Folga até rfFolga() (Ajustes, padrão 30) une; a peça cobre a folga
+    // e passa embaixo do tamponamento sem sobrepor (o tamponamento começa em cima do rodapé e nada nele muda). 2 balcões de 900 → 1830; 3 → 1830 + 900
+    // (2760 passa de 2700: corta na junta). Folga 40 → separado; unir pelo próprio rodapé (barra do rodapé escolhido), com o aviso da medida e ↶
+    func testRodapeContinuoComFolgaDoTamponamentoCatalogoEUnirPeloProprioRodape() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var R=[],e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var cut=function(){var r=[];var G=cutGroups();G.ord.forEach(function(k){var g=G.map[k];var nm=(g.names||[]).join('+');if(/^(Base inferior|Rodapé \(pedestal\)|Rodapé traseiro)/.test(nm))r.push(nm.replace('Rodapé (pedestal) contínuo · frente','contínuo').replace('Rodapé (pedestal)','frente').replace('Rodapé traseiro (pedestal)','trás').replace('Base inferior','base')+' '+g.L+'×'+g.qty)});return r.sort().join(' | ')};
+        var sobre=function(){__build();var bx=__boxes(),Rr=bx.filter(function(b){return /:Rodapé \(pedestal\)$/.test(String(b.nm))&&!b.pf}),Tp=bx.filter(function(b){return /:Tamponamento/.test(String(b.nm))}),n=0;Rr.forEach(function(a){Tp.forEach(function(b){if(Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>0.5&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>0.5&&Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>0.5)n++})});return '3D '+Rr.map(function(b){return Math.round(Math.max(b.x1-b.x0,b.z1-b.z0))}).sort(function(a,b){return a-b}).join('+')+' · sobrepõe tamponamento '+n};
+        var cat=async function(n,mut){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();for(var i=0;i<n;i++){newTpl(T('Balcão 2 portas'));await W(40)}if(mut)mut(S.mods);draw();await W(150);return cut()+' · '+sobre()};
+        R.push('3 do catálogo: '+(await cat(3)));R.push('2 do catálogo: '+(await cat(2)));
+        R.push('tamponamentos iguais '+S.mods.map(function(m){return (m.tl?1:0)+''+(m.tr?1:0)+'/'+lt(m)+'/'+rt(m)}).join(' '));
+        rfLimpa();var b1=budget();S.mods.forEach(function(m){m.rodSep=1});rfLimpa();var b2=budget();R.push('orçamento: a peça cobre a folga de 30 → +'+Math.round((b1.T.aC-b2.T.aC)*1e6)+' mm² · fita igual '+(Math.round(b1.T.tC*1000)===Math.round(b2.T.tC*1000)));
+        R.push('folga 40: '+(await cat(2,function(M){M[1].x+=10})));
+        await W(900);S.m=S.mods[0];pcSel(0,'Rodapé (pedestal)#1');await W(100);var bb=document.getElementById('rfbar'),bt=bb&&!bb.hidden&&bb.querySelector('[data-rfc="junD"]');R.push('barra do rodapé: '+(bt?bt.textContent:'sem botão'));if(bt){bt.click();await W(150)}R.push('unir pelo rodapé: '+cut()+' · '+TL.slice(-1)[0]);
+        await W(900);document.getElementById('und').click();await W(300);R.push('↶: '+cut());
+        var p0=JSON.stringify(PR.std||{});PR.std=PR.std||{};PR.std.rodFolga=50;R.push('Ajustes folga 50: '+(await cat(2,function(M){M[1].x+=10})).split(' · ')[0]);PR.std=JSON.parse(p0);
+        await cat(2);var st=JSON.parse(JSON.stringify(snapState()));st.mods.forEach(function(m){delete m.rodCont});var J=JSON.stringify(st);loadState(JSON.parse(J));draw();await W(300);var g=document.getElementById('gasug');R.push('antigo: '+cut()+' · aviso '+((g&&!g.hidden&&g.textContent.match(/peças de [\d +]+ mm/))||['nenhum'])[0]);
+        R.push('erros '+(__errs.length-e0));return R.join('\n');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, """
+        3 do catálogo: base 900×3 | contínuo 1830×1 | frente 900×1 | trás 900×3 · 3D 900+1830 · sobrepõe tamponamento 0
+        2 do catálogo: base 900×2 | contínuo 1830×1 | trás 900×2 · 3D 1830 · sobrepõe tamponamento 0
+        tamponamentos iguais 01/0/30 01/0/30
+        orçamento: a peça cobre a folga de 30 → +3000 mm² · fita igual true
+        folga 40: base 900×2 | frente 900×2 | trás 900×2 · 3D 900+900 · sobrepõe tamponamento 0
+        barra do rodapé: Unir rodapé com o da direita (folga 40 mm)
+        unir pelo rodapé: base 900×2 | contínuo 1840×1 | trás 900×2 · Rodapé unido com o da direita · a peça cobre a folga de 40 mm · peça de 1840 mm · ↶ desfaz
+        ↶: base 900×2 | frente 900×2 | trás 900×2
+        Ajustes folga 50: base 900×2 | contínuo 1840×1 | trás 900×2
+        antigo: base 900×2 | frente 900×2 | trás 900×2 · aviso peças de 1830 mm
+        erros 0
+        """, "rodapé com folga: catálogo une cobrindo a folga, sem mexer no tamponamento; folga maior só pela escolha no próprio rodapé, com ↶")
+    }
+
     // RODAPÉ CONTÍNUO DA FRENTE (Adauto 28/11) · escolha da pessoa e projeto antigo: separar o módulo ou a junta e juntar de novo (↶);
     // Ajustes desligado = módulo novo com rodapé por módulo; cópia leva o rodapé contínuo mas NUNCA a união das bases; projeto antigo abre
     // bit a bit igual, com aviso "Fazer rodapé contínuo" (prévia das peças) e ↶

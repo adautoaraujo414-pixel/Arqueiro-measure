@@ -1,0 +1,13 @@
+(async function(){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var o={},e0=__errs.length;
+var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+var cut=function(){var r=[];var G=cutGroups();G.ord.forEach(function(k){var g=G.map[k];var nm=(g.names||[]).join('+');if(/^(Base inferior|Rodapé \(pedestal\)|Rodapé traseiro)/.test(nm))r.push(nm.replace('Rodapé (pedestal) contínuo · frente','contínuo').replace('Rodapé (pedestal)','frente').replace('Rodapé traseiro (pedestal)','trás').replace('Base inferior','base')+' '+g.L+'×'+g.qty)});return r.sort().join(' | ')};
+var sobre=function(){__build();var bx=__boxes(),R=bx.filter(function(b){return /:Rodapé \(pedestal\)$/.test(String(b.nm))&&!b.pf}),Tp=bx.filter(function(b){return /:Tamponamento/.test(String(b.nm))}),n=0;R.forEach(function(a){Tp.forEach(function(b){var ov=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),oz=Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0);if(ov>0.5&&oy>0.5&&oz>0.5)n++})});return 'rodapés 3D '+R.map(function(b){return Math.round(Math.max(b.x1-b.x0,b.z1-b.z0))}).sort(function(a,b){return a-b}).join('+')+' · sobreposições com tamponamento '+n};
+var cat=async function(n,mut){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();for(var i=0;i<n;i++){newTpl(T('Balcão 2 portas'));await W(40)}if(mut)mut(S.mods);draw();await W(150);return S.mods.map(function(m){return m.x}).join(',')+' · '+cut()+' · '+sobre()};
+o.tres=await cat(3);o.dois=await cat(2);
+o.folga40=await cat(2,function(M){M[1].x+=10});
+/* barra do rodapé: escolher o rodapé do 1º e unir com a folga de 40 */
+await W(900);var m0=S.mods[0];S.m=m0;pcSel(0,'Rodapé (pedestal)#1');await W(100);var bb=document.getElementById('rfbar');o.barra=bb&&!bb.hidden?bb.textContent.slice(0,200):'sem barra';var bt=bb&&bb.querySelector('[data-rfc="junD"]');if(bt){bt.click();await W(150)}o.unir40=cut()+' · '+TL.slice(-1)[0];
+await W(900);document.getElementById('und').click();await W(300);o.desfaz=cut();
+/* orçamento contínuo × individual no catálogo */
+await cat(2);rfLimpa();var b1=budget();S.mods.forEach(function(m){m.rodSep=1});rfLimpa();var b2=budget();o.orc='aC '+Math.round(b1.T.aC*1e6)+'/'+Math.round(b2.T.aC*1e6)+' · tC '+Math.round(b1.T.tC*1000)+'/'+Math.round(b2.T.tC*1000);
+o.erros=__errs.slice(e0).map(function(e){return String(e.m||e.msg||e).slice(0,140)});return JSON.stringify(o,null,1)})()

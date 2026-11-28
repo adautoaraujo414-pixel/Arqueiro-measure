@@ -1,0 +1,66 @@
+{
+ "cenas": 145,
+ "modulos": 173,
+ "pecas": 2666,
+ "c1_2D3D": {
+  "ok": 2309,
+  "dif": 273,
+  "ex": [
+   "Tamponamento direito ×126",
+   "Tamponamento esquerdo ×79",
+   "Cabideiro (tubo oblongo) ×28",
+   "Porta ×20",
+   "Tamponamento de baixo ×6",
+   "Corte do forno ×5",
+   "Gaveta interna · frente ×5",
+   "Nicho do micro-ondas (aberto) ×2",
+   "Corte do micro-ondas ×2"
+  ]
+ },
+ "c2_lista": {
+  "ok": 143,
+  "dif": 2,
+  "ex": [
+   "demoSala: grupos−linhas = 16.2 m² (trechos contínuos/peças do ambiente)",
+   "demoLed: grupos−linhas = 16.2 m² (trechos contínuos/peças do ambiente)"
+  ]
+ },
+ "c3_orc": {
+  "ok": 1,
+  "dif": 144,
+  "ex": [
+   "demoScene: orçamento 37.2 × lista 39.1 m² · Δ -1.9 · tiras de engrosso na lista 1.8",
+   "demoSala: orçamento 4.5 × lista 20.4 m² · Δ -15.9 · tiras de engrosso na lista 0.2",
+   "demoCloset: orçamento 38.1 × lista 39 m² · Δ -0.9 · tiras de engrosso na lista 0.9",
+   "demoLed: orçamento 4.5 × lista 20.4 m² · Δ -15.9 · tiras de engrosso na lista 0.2",
+   "demoCores: orçamento 37.2 × lista 39.1 m² · Δ -1.9 · tiras de engrosso na lista 1.8",
+   "cozinha em L: orçamento 47.1 × lista 49.1 m² · Δ -2 · tiras de engrosso na lista 1.8",
+   "catálogo · Balcão 2 portas: orçamento 3.5 × lista 3.7 m² · Δ -0.2 · tiras de engrosso na lista 0.2",
+   "catálogo · Balcão 1 porta: orçamento 2.5 × lista 2.7 m² · Δ -0.2 · tiras de engrosso na lista 0.2"
+  ]
+ },
+ "c4_extInt": {
+  "ok": 165,
+  "dif": 0,
+  "ex": []
+ },
+ "c5_unidade": {
+  "ok": 725,
+  "dif": 0,
+  "ex": []
+ },
+ "c6_parede": {
+  "ok": 11,
+  "dif": 0,
+  "ex": []
+ },
+ "c7_semEscrita": {
+  "ok": 143,
+  "dif": 2,
+  "ex": [
+   "demoSala",
+   "demoLed"
+  ]
+ },
+ "erros_js": []
+}

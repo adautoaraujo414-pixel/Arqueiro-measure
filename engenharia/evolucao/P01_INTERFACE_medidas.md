@@ -107,3 +107,25 @@ Sem DXF novo, sem motor 3D novo e sem mudar regra de fabricação. Se o cruzamen
 
 ## Pergunta ao Code 1
 Interface e cruzamentos 1–7 aprovados? Algum campo faltando para o P02/P03/P06 antes de eu codar?
+
+## Linha de base de hoje (sonda `tools/sondas/s79_cruzamentos_medidas.js`, só leitura, 28/11)
+
+Base `claude/evolucao-pro-integracao` 704c2a6b. **Cenas:** 6 demos, cozinha em L e cada modelo do catálogo sozinho (145 cenas, 173 módulos, 2666 peças). Resultado igual em 1366 e 430, sem erro de JS. Os números completos estão em `linha_base/s79_*.json`.
+
+| # | Cruzamento | Bate | Não bate | O que é (a confirmar no P01) |
+|---|---|---|---|---|
+| 1 | 2D ↔ 3D (largura/altura da peça × caixa 3D com o mesmo pk) | 2309 | 273 | Ver as linhas logo abaixo |
+| 2 | Linhas de cada módulo × grupos da lista | 143 | 2 | demoSala/demoLed: +16,2 m² de painéis do ambiente (`S.rp`), que não são de módulo: esperado |
+| 3 | Lista × orçamento (área) | 1 | 144 | **Achado provável: a área das tiras de engrosso do tamponamento ("· engrosso 80") está na lista de corte e não está na área do orçamento.** No Balcão 2 portas, a lista tem 3,707 m² e o orçamento 3,524; a diferença de 0,183 é exatamente essas tiras. Na demoScene, 1,8 dos 1,9 m² de diferença. Os painéis do ambiente (sala) entram pelas chapas do plano. Peço a decisão do Chefe/Adauto antes de mexer (é orçamento) |
+| 4 | Externa ↔ interna (Σ vãos + divisórias + laterais = largura) | 165 | 0 | — |
+| 5 | mm/cm (`arqueUnidade`): a tela é mm ÷ 10, o dado não muda | 725 | 0 | — |
+| 6 | Parede E/D: o corte de cada módulo da lateral é igual visto do fundo e da parede | 11 | 0 | — |
+| 7 | Ler não escreve (`snapState` bit a bit) | 143 | 2 | demoSala/demoLed gravam `veioP={}`. É o A1 da varredura, já corrigido na homologação; chega aqui quando a evolução receber a versão homologada |
+
+**Cruzamento 1, o que não bate:**
+- tamponamento (205 casos): no 3D a caixa do tamponamento é composta (face + tiras de engrosso);
+- cabideiro (28): tubo, cilindro no 3D;
+- porta (20): porta aberta ou com sobreposição;
+- recortes de forno e micro-ondas e frente de gaveta interna (14).
+
+Cada caso vira achado separado no P01: ou a regra do 3D, ou o que a interface `medidas` declara como "caixa composta".

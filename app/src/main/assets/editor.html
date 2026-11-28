@@ -16691,7 +16691,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches)
  function emPe(pk){var q=/^(Tamponamento (?:esquerdo|direito|do lado do canto)) · engrosso 80#(\d+)$/.exec(String(pk||''));return !!q&&((+q[2]-1)%4)<2}
  window.regua8={tem:tem,tiradas:tiradas,tira:function(m){var a=!m.tpSemPe;m.tpSemPe=1;return a?1:0},poe:function(m){var a=!!m.tpSemPe;delete m.tpSemPe;return a?1:0},emPe:emPe};
  /* módulo novo: nasce sem a régua em pé (criação, não alteração) */
- var novos=function(f){return function(){var antes=S.mods.slice(),r=f.apply(this,arguments);/* REGUA8_NASCE=0: só pros testes antigos que conferem a moldura completa no módulo novo */if(window.REGUA8_NASCE===0)return r;try{var nv=S.mods.filter(function(m){return antes.indexOf(m)<0}),n=0;nv.forEach(function(m){if(!m.tpSemPe){m.tpSemPe=1;n++}});if(n){try{draw();panel()}catch(_){}}}catch(_){}return r}};
+ var novos=function(f){return function(){var antes=S.mods.slice(),r=f.apply(this,arguments);/* REGUA8_NASCE: chave SÓ dos testes antigos que conferem outra coisa com a moldura completa no módulo novo (Chefe 28/11). Nenhum código do app grava ela; sem valor (produção), o padrão é nascer SEM a régua em pé. */if(window.REGUA8_NASCE===0)return r;try{var nv=S.mods.filter(function(m){return antes.indexOf(m)<0}),n=0;nv.forEach(function(m){if(!m.tpSemPe){m.tpSemPe=1;n++}});if(n){try{draw();panel()}catch(_){}}}catch(_){}return r}};
  var nm1=window.newMod;if(typeof nm1==='function'){window.newMod=newMod=novos(nm1)}
  var nt1=window.newTpl;if(typeof nt1==='function'){window.newTpl=newTpl=novos(nt1)}
  /* 3D: o build do engrosso do tamponamento pula a régua em pé no mesmo ponto onde pula a peça tirada pelo 🗑 (XP_) */

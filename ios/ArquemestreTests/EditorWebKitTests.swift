@@ -12771,6 +12771,17 @@ final class EditorWebKitTests: XCTestCase {
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Gaveteiro 3 gavetas'));newMod(false);draw();var m=S.mods[1];open3D();await W(300);
         R.novo3D=t3(1);R.novoCorte=corte(m);R.medidaDeFora=(extOf(m)[1]-extOf(m)[0])+' · tamponamento '+m.trW;
         __build();var fc=__boxes().filter(function(q){return q.pk==='Tamponamento direito#1'&&String(q.nm).indexOf('1:')===0})[0];R.faceNaBorda=!!fc&&Math.abs(fc.x1-extOf(m)[1])<0.5;
+        /* Chefe 28/11 (cobertura do padrão novo): módulo NOVO no padrão · lista (grupos do plano) = 3D = corte; orçamento ao centavo igual ao mesmo
+           módulo com as 2 réguas em pé apagadas pelo 🗑 (caminho independente) e menor que com elas; salvar e reabrir; duplicar; ↶ */
+        var r2=function(v){return Math.round(v*100)/100},emPe3D=function(mi){__build();return __boxes().filter(function(q){return String(q.nm||'').indexOf(mi+':')===0&&/ · engrosso 80#(1|2)$/.test(String(q.pk||''))}).length};
+        var lista=function(){var G=cutGroups(),n=0;G.ord.forEach(function(k){var g=G.map[k];if(/^Tamponamento (esquerdo|direito)/.test(g.names[0]||'')&&/ · engrosso 80$/.test(String(g.names[0]).replace(/ · NA COR| · BRANCO/,'')))n+=g.qty});return n};
+        PR.mdfB=300;PR.mdfC=430;PR.mdfM=430;PR.fundo=200;PR.fitaB=1.5;PR.fitaC=1.5;PR.dob=8;PR.cor=18;PR.mult=2.5;/* preços do teste do orçamento (testMaoDeObra…) */
+        var novoMod=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Gaveteiro 3 gavetas'));newMod(false);draw();return S.mods[1]};
+        m=novoMod();var bNovo=r2(budget().tot);R.padraoNovo='lista '+lista()+' · 3D '+emPe3D(1)+' · corte '+corte(m)+' · marca '+m.tpSemPe;
+        window.regua8.poe(m);draw();var bCom=r2(budget().tot);m.xp=[{pk:'Tamponamento direito · engrosso 80#1',vi:-1,n:'Tamponamento direito'},{pk:'Tamponamento direito · engrosso 80#2',vi:-1,n:'Tamponamento direito'}];draw();var bLixo=r2(budget().tot);
+        R.orcamento=(bNovo===bLixo?'igual ao das réguas apagadas pelo 🗑':'DIFERENTE '+bNovo+' x '+bLixo)+' · '+(bNovo<bCom?'mais barato que com as réguas':'NÃO ficou mais barato '+bNovo+' x '+bCom);R.orcamentoValores=bNovo.toFixed(2)+' sem · '+bCom.toFixed(2)+' com';
+        m=novoMod();open3D();await W(150);UNDOING=true;try{loadState(JSON.parse(JSON.stringify(snapState())))}finally{UNDOING=false}draw();m=S.mods[1];R.reabreNovo='marca '+m.tpSemPe+' · 3D '+emPe3D(1)+' · corte '+corte(m);try{document.getElementById('v3x').click()}catch(_){}
+        S.m=m;draw();await W(900);histTick();var stD=JSON.stringify(snapState());modCopy(m);draw();var cp=S.mods[S.mods.length-1];R.duplicar=(cp!==m?'cópia marca '+cp.tpSemPe+' · corte '+corte(cp):'sem cópia');await W(900);histTick();$('und').click();await W(200);R.desfazDuplicar=JSON.stringify(snapState())===stD;
         /* catálogo novo (Chefe 28/11: "montar do zero" é do catálogo; todo módulo novo): também nasce sem a régua em pé */
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Balcão 2 portas'));draw();R.catalogoNovoCorte=corte(S.mods[0]);
         /* projeto antigo (salvo antes: o módulo tem as réguas em pé, sem a marca nova tpSemPe): abre igual; aviso + botão */
@@ -12791,6 +12802,12 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["novoCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["medidaDeFora"] as? String, "930 · tamponamento 30")
         XCTAssertEqual(o["faceNaBorda"] as? Bool, true)
+        XCTAssertEqual(o["padraoNovo"] as? String, "lista 0 · 3D 0 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2 · marca 1")
+        XCTAssertEqual(o["orcamento"] as? String, "igual ao das réguas apagadas pelo 🗑 · mais barato que com as réguas")
+        XCTAssertEqual(o["orcamentoValores"] as? String, "492.94 sem · 502.91 com", "ao centavo: sem a régua em pé não cobra por ela")
+        XCTAssertEqual(o["reabreNovo"] as? String, "marca 1 · 3D 0 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["duplicar"] as? String, "cópia marca 1 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["desfazDuplicar"] as? Bool, true)
         XCTAssertEqual(o["catalogoNovoCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["antigo3D"] as? String, "direito #1, direito · engrosso 80#1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
         XCTAssertEqual(o["antigoCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")

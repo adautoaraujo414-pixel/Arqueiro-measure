@@ -4079,3 +4079,8 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Testes antigos afetados (consequência direta do pedido):**
   - 24 testes conferem outras coisas com a moldura completa no módulo novo (contagens de peças, preços, DXF, réguas no 3D). Eles ganham `window.REGUA8_NASCE=0` no começo, com o comentário do pedido e da data; as expectativas não mudaram.
   - `testTAMPORDEM_…`: +1 controle no fim da aba (o botão novo), com comentário.
+- **Cobertura do padrão novo (Chefe 28/11):** o `testREGUA8_` confere o módulo novo no padrão.
+  - Lista (grupos do plano) = 3D = corte, sem a régua em pé.
+  - Orçamento ao centavo: 492,94 sem a régua contra 502,91 com ela; o valor sem é igual ao do mesmo módulo com as 2 réguas apagadas pelo 🗑.
+  - Também cobre salvar e reabrir, duplicar (a cópia leva a marca) e ↶.
+  - A chave `REGUA8_NASCE` só é lida quando vale 0; nenhum código do app grava ela, e sem valor o padrão é nascer sem a régua.

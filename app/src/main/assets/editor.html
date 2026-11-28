@@ -7751,6 +7751,23 @@ window.__hiFast=function(){if(window.__HILENTO||B3SUJO||M.hidden||!boxes.length)
    volta pro canônico só durante o build e devolve a vista. Nada do projeto muda; a vista do 2D continua na parede escolhida. Só com o 3D de tela cheia na
    tela (M visível): as Vistas da perspectiva do 2D na parede do lado (testPedraEmLApareceNaParedeDoLado2DIgualAo3D) seguem desenhando a vista. */
 var build_wv=build;build=function(){var w=window.__wvAt&&__wvAt();/* só o 3D de tela cheia: as Vistas da perspectiva no 2D (EM.mvVista) desenham a parede da vista, como sempre */if(!w||M.hidden)return build_wv.apply(this,arguments);__wvCanon();try{return build_wv.apply(this,arguments)}finally{__wvTo(w)}};
+/* EVO 7.6 · OCULTAR E MOSTRAR (Claude 5, 28/11): esconde uma peça ou um módulo SÓ NA VISTA do 3D, para enxergar o que está atrás.
+   Último embrulho do build: tira caixas de "boxes" e mais nada (S.mods, partsOf, lista, corte, orçamento e projeto salvo não mudam).
+   Vale só com o 3D aberto (as Vistas e a planta do 2D usam o mesmo __build e ficam como sempre). Não é salvo; fechar o 3D mostra tudo.
+   A peça é guardada pelo objeto do módulo + pk da peça (os índices mudam ao criar/apagar; desfazer/abrir outro projeto = nada oculto). */
+window.OCU3={mods:[],pcs:[]};
+var ocuVivo=function(){var O=window.OCU3;O.mods=O.mods.filter(function(m){return S.mods.indexOf(m)>=0});O.pcs=O.pcs.filter(function(q){return S.mods.indexOf(q[0])>=0});return O.mods.length+O.pcs.length};
+window.ocu3N=ocuVivo;
+var OCUB=null;function ocuBar(){var n=ocuVivo();if(!OCUB){OCUB=document.createElement('div');OCUB.id='ocu3';OCUB.style.cssText='position:absolute;left:8px;bottom:8px;z-index:5;display:flex;gap:6px;align-items:center';OCUB.innerHTML='<button data-ocu3all="1" style="padding:6px 10px;border-radius:10px;font-weight:700"></button>';M.appendChild(OCUB)}OCUB.hidden=!n||M.hidden;OCUB.firstChild.textContent='👁 Mostrar tudo ('+n+' oculto'+(n>1?'s':'')+')'}
+window.ocu3Bar=ocuBar;
+var build_ocu=build;build=function(){var r=build_ocu.apply(this,arguments);try{if(!M.hidden&&ocuVivo()){var O=window.OCU3,MI={},PC={};O.mods.forEach(function(m){MI[S.mods.indexOf(m)]=1});O.pcs.forEach(function(q){PC[S.mods.indexOf(q[0])+'|'+q[1]]=1});boxes=boxes.filter(function(b){var mi=parseInt(String(b.nm||''),10);if(isNaN(mi))return true;if(MI[mi])return false;var k=b.ppk||b.pk;return !(k&&PC[mi+'|'+k])});gDirty=true}}catch(_){}try{ocuBar()}catch(_){}return r};
+var ocuSolta=function(){if(SEL3){SEL3=null;e3Box().hidden=true;H3.innerHTML=''}};
+window.ocu3Peca=function(mi,pk){var m=S.mods[mi];if(!m||!pk)return false;var O=window.OCU3;if(!O.pcs.some(function(q){return q[0]===m&&q[1]===pk}))O.pcs.push([m,pk]);ocuSolta();build();render();try{ambMsg('🙈 Peça oculta só na vista · nada mudou no projeto · 👁 Mostrar tudo traz de volta')}catch(_){}return true};
+window.ocu3Modulo=function(mi){var m=S.mods[mi];if(!m)return false;var O=window.OCU3;if(O.mods.indexOf(m)<0)O.mods.push(m);ocuSolta();build();render();try{ambMsg('🙈 Módulo oculto só na vista · nada mudou no projeto · 👁 Mostrar tudo traz de volta')}catch(_){}return true};
+window.ocu3Tudo=function(){window.OCU3={mods:[],pcs:[]};build();render();try{ambMsg('👁 Tudo de volta na vista')}catch(_){}};
+var e3R_ocu=e3Render;e3Render=function(){var r=e3R_ocu.apply(this,arguments);try{var E_=e3Box();if(SEL3&&!E_.hidden&&!E_.querySelector('[data-ocu3p]')){var k=SEL3.ppk||SEL3.pk,d=document.createElement('div');d.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';d.innerHTML=(k?'<button data-ocu3p="1" style="padding:3px 8px">🙈 Ocultar peça</button>':'')+'<button data-ocu3m="1" style="padding:3px 8px">🙈 Ocultar módulo</button>';E_.appendChild(d)}}catch(_){}return r};
+M.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-ocu3p],[data-ocu3m],[data-ocu3all]');if(!t)return;e.stopPropagation();if(t.dataset.ocu3all){window.ocu3Tudo();return}if(!SEL3)return;if(t.dataset.ocu3p)window.ocu3Peca(SEL3.mi,SEL3.ppk||SEL3.pk);else window.ocu3Modulo(SEL3.mi)},true);
+try{document.getElementById('v3x').addEventListener('click',function(){window.OCU3={mods:[],pcs:[]};try{ocuBar()}catch(_){}})}catch(_){}
 })();
 </script>
 

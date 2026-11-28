@@ -17028,7 +17028,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   var G7=[];G.mais.forEach(function(d){if(d.tagName!=='DETAILS')return;var fs=[].filter.call(d.children,function(x){return x.classList.contains('sec')&&/^Furo da dobradiça/.test(tx(x))})[0];if(!fs)return;
    var fc=fs.nextElementSibling,fn=fc&&fc.nextElementSibling;if(!fc||!fc.querySelector('[data-fur]'))return;var blk=[fs,fc];if(fn&&fn.classList.contains('note'))blk.push(fn);
    var bs=d.querySelector(':scope>.chk [data-bas]');bs=bs&&bs.closest('.chk');if(bs&&bs.parentNode===d){var bd2=bs.nextElementSibling;d.insertBefore(bs,fs);if(bd2&&bd2.querySelector&&bd2.querySelector('[data-basd]'))d.insertBefore(bd2,fs)}
-   nome(fs,'🔩 7. Furo da dobradiça (plano de corte)');blk.forEach(function(x){G7.push(x)})});if(G.mais.length){var h6=document.createElement('div');h6.className='sec';h6.innerHTML='⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante · furo da dobradiça)<span>⌃</span>';G.mais.unshift(h6)}
+   nome(fs,'🔩 7. Furo da dobradiça (plano de corte)');blk.forEach(function(x){G7.push(x)})});if(G.mais.length){var h6=document.createElement('div');h6.className='sec';h6.innerHTML='⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante)<span>⌃</span>';G.mais.unshift(h6)}
   /* títulos */
   [].forEach.call(mod.querySelectorAll('.sec'),function(h){if(/^Modelo da porta$/.test(tx(h)))nome(h,'▢ 1. Modelo da Porta')});
   G.px.forEach(function(h){if(h.classList.contains('sec')&&/Puxador da porta$/.test(tx(h)))nome(h,'⊔ 2. Puxador da Porta')});

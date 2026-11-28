@@ -21259,6 +21259,9 @@ document.getElementById("pv2db").click();await W(200);out.push("fechou: "+(!wind
           if(!baseModVale(m)){erros.push(nm+': fora da família');continue}
           for(const v of [1,2,3]){baseModAplica(m,v);draw();var r=confere(m,v);n++;if(r.length)erros.push(nm+' '+lado+' ('+v+'): '+r.join(', '))}}}
         R.casos=n;R.erros=erros.join(' | ')||'nenhum';
+        /* família pelo TIPO (Chefe 28/11), não pela altura: sapateira 1200 entra; estante 2000, cômoda e balcão não; módulo antigo sem a marca: altura como reserva */
+        var tp=function(nm){loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T(nm));var q=S.mods[S.mods.length-1];return nm.split(' ')[0]+':'+(baseModVale(q)?1:0)};R.tipo=[tp('Sapateira'),tp('Guarda-roupa porta de correr'),tp('Estante aberta'),tp('Cômoda 4 gavetas'),tp('Balcão 2 portas'),tp('Estante torre aberta com gavetas embaixo')].join(' ');
+        loadState(initLimpo());newTpl(T('Estante aberta'));var ve=S.mods[0];delete ve.baseFam;R.reserva=(baseModVale(ve)?1:0)+'';
         /* pela tela: cartão do painel, ↶ e ↷, só o módulo escolhido muda */
         loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var a=S.mods[0];a.x=0;newTpl(T('Torre quente (forno)'));var b=S.mods[1];b.x=2200;draw();/* projeto como fica salvo (abrir normaliza wing: 0, igual sempre) */loadState(JSON.parse(JSON.stringify(snapState())));a=S.mods[0];b=S.mods[1];S.m=a;S.tab=0;draw();panel();await W(900);draw();panel();var b0=JSON.stringify(b),a0=JSON.stringify(a);
         R.linha=(document.querySelector('#bd .bmhd b')||{}).textContent+' · fechada '+!document.querySelector('#bd [data-bmmod]');document.querySelector('#bd [data-bmtog]').click();await W(50);document.querySelector('#bd [data-bmmod="1"]').click();await W(900);a=S.mods[0];b=S.mods[1];
@@ -21269,6 +21272,8 @@ document.getElementById("pv2db").click();await W(200);out.push("fechou: "+(!wind
         """#)
         XCTAssertEqual(o["casos"] as? Int, 72, "8 modelos × fundo/E/D × 3 bases")
         XCTAssertEqual(o["erros"] as? String, "nenhum")
+        XCTAssertEqual(o["tipo"] as? String, "Sapateira:1 Guarda-roupa:1 Estante:0 Cômoda:0 Balcão:0 Estante:1", "família pelo tipo do móvel (Chefe 28/11)")
+        XCTAssertEqual(o["reserva"] as? String, "1", "módulo antigo sem a marca: altura ≥ 1500 como reserva")
         XCTAssertEqual(o["linha"] as? String, "Lateral sobre base (fixo) · fechada true", "painel: linha compacta fechada, modelo deduzido")
         XCTAssertEqual(o["troca"] as? String, "1/true/true · outro igual true · marcado 1", "o cartão troca só este módulo")
         XCTAssertEqual(o["desfaz"] as? String, "true/true", "↶ volta bit a bit")

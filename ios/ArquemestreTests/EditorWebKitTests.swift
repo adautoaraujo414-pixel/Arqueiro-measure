@@ -24672,7 +24672,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          for(var k=0;k<bx.length;k++){var b=bx[k],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A_=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A_*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A_*e2-e1*C)/det;
           if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var V=P.D||P.W,dep=V[0]*q[0]+V[1]*q[1]+V[2]*q[2]+V[3];/* profundidade ao longo da vista (na vista sem perspectiva o W é constante) */if(dep<bw){bw=dep;best=b}}}return best};
         var vis=[];
-        for(const k of ['F','B','L','R','T','D']){document.querySelector('#v3ov [data-ov="'+k+'"]').click();await W(120);__build();var bx=__boxes().filter(OKB),P=PM3,H={},tot=0,ok=0,st=12;
+        for(const k of ['F','B','L','R','T','D']){document.querySelector('#v3ov [data-ov="'+k+'"]').click();await W(120);__build();var bx=__boxes().filter(OKB),P=PM3,H={},tot=0,ok=0,st=P.w<700?6:12;/* tela estreita: grade mais fina para ter pontos suficientes */
           for(var y=st/2;y<P.h;y+=st)for(var x=st/2;x<P.w;x+=st){var b=RAY(x,y,bx);H[x+','+y]=b?(b.nm+'|'+(b.ppk||b.pk)):''}
           for(var y=st*1.5;y<P.h-st;y+=st)for(var x=st*1.5;x<P.w-st;x+=st){var h=H[x+','+y];if(!h)continue;var inq=[[st,0],[-st,0],[0,st],[0,-st]].every(function(d){var o2=H[(x+d[0])+','+(y+d[1])];return !o2||o2===h});if(!inq)continue;tot++;try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(x,y);var s=window.SEL3,mi=parseInt(h,10),pk=h.split('|')[1];if(s&&s.mi===mi&&(s.pk===pk||s.ppk===pk))ok++}
           vis.push(k+' '+ok+'/'+tot+(tot>20?'':' (poucos)'))}

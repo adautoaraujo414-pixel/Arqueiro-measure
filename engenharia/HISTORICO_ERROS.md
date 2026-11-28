@@ -4058,3 +4058,29 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
    - No Chromium, o mesmo passo leva 0,26 s.
    - No iPhone do mesmo CI (mesmo código), o teste passa. O teste inteiro levou 48 s no iPad e 35 s no iPhone.
    - O limite não foi mexido.
+
+## RÉGUA-8 · régua em pé de 8 cm no módulo novo + régua tirada que ficava no corte (28/11) — Claude 6
+- **Pedido do Adauto (com print, via Chefe):** "olhe esse módulo ao ser criado do 0, essa régua interna de 8cm dentro do móvel…". Depois: "selecionei a peça já, a régua está dentro do móvel, não quero ela, procure e remova, nascer sem ela".
+- **Qual é a peça:** a régua em pé de 80 mm da moldura do tamponamento de 30 mm, frente e fundo (`Tamponamento … · engrosso 80#1/#2`).
+  - Ela nasce pelo `autoTamp`, com o padrão dos Ajustes `tamp=30`.
+  - No 3D fica entre a lateral e a face (x 1505–1520 com a lateral em 1490–1505 e a face em 1520–1535), ou seja, fora da caixa. Não é erro de posição.
+  - Levantamento em `diagnosticos/etapa2/regua8_claude6/LEVANTAMENTO.md`. A divisória de 8 cm do canto cego segue certa e só existe nos cantos.
+- **Decisão (Adauto + Chefe):** todo módulo novo nasce sem essa régua: `newMod` (+ Inferior / + Superior) e `newTpl` (catálogo, inclusive "montar do zero"). Antes, 112 dos 138 itens do catálogo nasciam com ela.
+- **Correção:**
+  - O módulo novo nasce com a marca `m.tpSemPe=1`.
+  - O build do engrosso no 3D pula a régua em pé (no mesmo ponto onde pula a peça tirada pelo 🗑) e o corte tira a linha "· engrosso 80".
+  - A face de 15, as réguas de cima e de baixo (pontas) e a medida de fora ficam iguais.
+  - Projeto antigo (sem a marca) não muda sozinho. No fim da aba Tamponamentos aparece o aviso com "Tirar a régua de dentro". Depois de tirar, aparece "Pôr as réguas em pé de volta", e a régua continua disponível. ↶ desfaz.
+  - 1ª versão (descartada antes de integrar): usava o `m.xp` (lista do 🗑). Ela poluía o "peças tiradas" do módulo novo e o espelhamento trocava o lado das entradas.
+- **Erro comprovado no mesmo mecanismo (família nº 3/4, "no 3D e fora da lista"):** régua do engrosso tirada pelo 🗑 (`m.xp`) saía do 3D, mas continuava no corte.
+  - Causa: o `cutLines` do engrosso divide a peça depois do filtro do `m.xp`.
+  - Correção: o corte tira as peças cujos pks estão no `m.xp` e baixa a quantidade. Assim 3D e corte ficam iguais.
+- **Teste:** `testREGUA8_ModuloNovoNasceSemAReguaEmPeDoTamponamentoCorteIgual3DEAntigoSoNoBotao` (inclui o caso do 🗑). Falha antes (`c637f92`) e passa depois em 1366, 430 e 375.
+- **Testes antigos afetados (consequência direta do pedido):**
+  - 24 testes conferem outras coisas com a moldura completa no módulo novo (contagens de peças, preços, DXF, réguas no 3D). Eles ganham `window.REGUA8_NASCE=0` no começo, com o comentário do pedido e da data; as expectativas não mudaram.
+  - `testTAMPORDEM_…`: +1 controle no fim da aba (o botão novo), com comentário.
+- **Cobertura do padrão novo (Chefe 28/11):** o `testREGUA8_` confere o módulo novo no padrão.
+  - Lista (grupos do plano) = 3D = corte, sem a régua em pé.
+  - Orçamento ao centavo: 492,94 sem a régua contra 502,91 com ela; o valor sem é igual ao do mesmo módulo com as 2 réguas apagadas pelo 🗑.
+  - Também cobre salvar e reabrir, duplicar (a cópia leva a marca) e ↶.
+  - A chave `REGUA8_NASCE` só é lida quando vale 0; nenhum código do app grava ela, e sem valor o padrão é nascer sem a régua.

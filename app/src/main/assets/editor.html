@@ -6402,7 +6402,7 @@ var rp3_wall=rp3;rp3=function(a){var n0=boxes.length;rp3_wall(a);if(!a||!a.wall)
 
 /* ===== Tamponamento de 30 no 3D = face de 15 pra fora + 2 tiras de 80 coladas por dentro (ou 2 camadas inteiras até 160): cada peça com o próprio nome, pra localizar certinho ===== */
 var build_eng3=build;build=function(){build_eng3();try{var outB=[],rm={};boxes.forEach(function(b,bi){var nm=String(b.nm||''),mm=/^(\d+):(Tamponamento (esquerdo|direito|de cima|de baixo|do lado do canto))$/.exec(nm);if(!mm||b.pf||b.poly||!b.pk)return;var m=S.mods[+mm[1]];if(!m)return;/* ETAPA B: móvel livre divide no referencial dele (a face de fora e as réguas giram junto) */var LV_=m.wing==='L'&&window.lvLoc;if(LV_)b=window.lvLoc(m,b,-1);var dx=b.x1-b.x0,dy=b.y1-b.y0,dz=b.z1-b.z0,th=Math.min(dx,dy,dz);if(th<25||th>45)return;var n=Math.round(th/15);if(n<2)return;/* TAMP-25-3D (22/11): só divide quando é múltiplo de 15, igual ao corte (30 = duas de 15). 25 é chapa única: antes o 25 virava 15+15 = 30 e as réguas entravam 5 mm na lateral do módulo */if(Math.abs(th-15*n)>0.6)return;
-  var side=dx===th?'x':dy===th?'y':'z',W=side==='z'?dx:dz,base=String(b.pk).replace(/#\d+$/,''),XP_={},MI_=+mm[1],SL_=(window.SEL3&&SEL3.mi===MI_)?SEL3.pk:null;(m.xp||[]).forEach(function(q){if(q&&q.pk)XP_[q.pk]=1});var mk=function(x0,x1,y0,y1,z0,z1,pk){if(pk!==b.pk&&XP_[pk])return;/* régua apagada sozinha */var c=Object.assign({},b);if(pk!==b.pk&&SL_){if(SL_===pk){/* DESTAQUE-FIM: o laranja só no fim do build (aqui ele era copiado pelas peças desenhadas depois) */}/* TOQUE-RAPIDO 28/11: aqui a régua da peça-mãe escolhida ganhava a cor da frente — sem efeito na tela (o destaque pinta de laranja por cima, ppk===K) e deixava a cor de baixo depender da seleção */}c.x0=x0;c.x1=x1;c.y0=y0;c.y1=y1;c.z0=z0;c.z1=z1;c.pk=pk;if(pk!==b.pk)c.ppk=b.ppk||b.pk;outB.push(LV_?window.lvLoc(m,c,1):c)};
+  var side=dx===th?'x':dy===th?'y':'z',W=side==='z'?dx:dz,base=String(b.pk).replace(/#\d+$/,''),XP_={},MI_=+mm[1],SL_=(window.SEL3&&SEL3.mi===MI_)?SEL3.pk:null;(m.xp||[]).forEach(function(q){if(q&&q.pk)XP_[q.pk]=1});var mk=function(x0,x1,y0,y1,z0,z1,pk){if(pk!==b.pk&&(XP_[pk]||(m.tpSemPe&&window.regua8&&regua8.emPe(pk))))return;/* régua apagada sozinha · RÉGUA-8 (Adauto 28/11): módulo novo sem as réguas em pé */var c=Object.assign({},b);if(pk!==b.pk&&SL_){if(SL_===pk){/* DESTAQUE-FIM: o laranja só no fim do build (aqui ele era copiado pelas peças desenhadas depois) */}/* TOQUE-RAPIDO 28/11: aqui a régua da peça-mãe escolhida ganhava a cor da frente — sem efeito na tela (o destaque pinta de laranja por cima, ppk===K) e deixava a cor de baixo depender da seleção */}c.x0=x0;c.x1=x1;c.y0=y0;c.y1=y1;c.z0=z0;c.z1=z1;c.pk=pk;if(pk!==b.pk)c.ppk=b.ppk||b.pk;outB.push(LV_?window.lvLoc(m,c,1):c)};
   var outer=/esquerdo/.test(nm)?'lo':/direito/.test(nm)?'hi':/de cima/.test(nm)?'hi':/lado do canto/.test(nm)?'hi':'lo';/* invertido: a parte lisa vai pro outro lado (pra dentro) e a moldura de réguas fica pra fora */if(tpInv(m,mm[3])&&W>160)outer=outer==='lo'?'hi':'lo';var L15=15;
   if(W<=160){for(var k=0;k<n;k++){var pk='Tamponamento '+mm[3]+' (régua)#'+(k+1);if(side==='x'){var xa=outer==='lo'?b.x0+k*L15:b.x1-(k+1)*L15;mk(xa,xa+L15,b.y0,b.y1,b.z0,b.z1,pk)}else if(side==='y'){var ya=outer==='lo'?b.y0+k*L15:b.y1-(k+1)*L15;mk(b.x0,b.x1,ya,ya+L15,b.z0,b.z1,pk)}else{var za=outer==='lo'?b.z0+k*L15:b.z1-(k+1)*L15;mk(b.x0,b.x1,b.y0,b.y1,za,za+L15,pk)}}}
   else{/* tamponamento total: moldura de 4 réguas de 80 por dentro da face, em cada camada: frente (#1), trás (#2) e as duas pontas fechando (#3 e #4) */var E=80,pkE=function(k,j){return base+' · engrosso 80#'+(4*k-4+j)};
@@ -16758,6 +16758,37 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches)
 <script>
 /* LATMEIO-PAREDE (Chefe 28/11): módulo criado pelo botão Inferior/Superior também nasce com latMeioW=1 (igual em qualquer parede); abrir projeto não grava nada */
 (function(){var nm0=window.newMod;if(typeof nm0!=='function')return;window.newMod=newMod=function(){var n0=S.mods.length,r=nm0.apply(this,arguments);try{S.mods.slice(n0).forEach(function(m){if(window.latMeioFam0&&latMeioFam0(m)&&m.latMeioW===undefined)m.latMeioW=1})}catch(_){}return r}})();
+/* ===== RÉGUA-8 (Adauto 28/11, com print, via Chefe: "a régua está dentro do móvel, não quero ela, procure e remova, nascer sem ela") — Claude 6
+   A peça é a régua em pé de 80 mm da moldura do tamponamento de 30 (frente e fundo, entre a lateral e a face). A posição está certa (fora da caixa).
+   • Módulo NOVO (+ Inferior / + Superior e catálogo, Chefe 28/11) nasce com a marca m.tpSemPe=1: o tamponamento lateral (esquerdo, direito, do lado
+     do canto) sai sem as réguas em pé, no 3D e no corte. A face de 15, as réguas de cima e de baixo (pontas) e a medida de fora ficam iguais.
+   • Projeto antigo (sem a marca) não muda sozinho: na aba Tamponamentos, aviso com "Tirar a régua de dentro"; tirada, "Pôr as réguas em pé de volta"
+     (a régua continua disponível). ↶ desfaz.
+   • Corte: peça do engrosso tirada pelo 🗑 (m.xp) sai também do corte, como já saía do 3D (antes ficava no corte). ===== */
+(function(){
+ var LAT=/^Tamponamento (esquerdo|direito|do lado do canto)/;
+ function cam(m,k){var w=+m[k+'W']||30;return Math.max(1,Math.round(w/15))}
+ function temMoldura(m){return !!m&&['tl','tr'].some(function(k){return m[k]&&cam(m,k)>=2})}
+ function tem(m){return temMoldura(m)&&!m.tpSemPe}
+ function tiradas(m){return temMoldura(m)&&!!m.tpSemPe}
+ function emPe(pk){var q=/^(Tamponamento (?:esquerdo|direito|do lado do canto)) · engrosso 80#(\d+)$/.exec(String(pk||''));return !!q&&((+q[2]-1)%4)<2}
+ window.regua8={tem:tem,tiradas:tiradas,tira:function(m){var a=!m.tpSemPe;m.tpSemPe=1;return a?1:0},poe:function(m){var a=!!m.tpSemPe;delete m.tpSemPe;return a?1:0},emPe:emPe};
+ /* módulo novo: nasce sem a régua em pé (criação, não alteração) */
+ var novos=function(f){return function(){var antes=S.mods.slice(),r=f.apply(this,arguments);/* REGUA8_NASCE: chave SÓ dos testes antigos que conferem outra coisa com a moldura completa no módulo novo (Chefe 28/11). Nenhum código do app grava ela; sem valor (produção), o padrão é nascer SEM a régua em pé. */if(window.REGUA8_NASCE===0)return r;try{var nv=S.mods.filter(function(m){return antes.indexOf(m)<0}),n=0;nv.forEach(function(m){if(!m.tpSemPe){m.tpSemPe=1;n++}});if(n){try{draw();panel()}catch(_){}}}catch(_){}return r}};
+ var nm1=window.newMod;if(typeof nm1==='function'){window.newMod=newMod=novos(nm1)}
+ var nt1=window.newTpl;if(typeof nt1==='function'){window.newTpl=newTpl=novos(nt1)}
+ /* 3D: o build do engrosso do tamponamento pula a régua em pé no mesmo ponto onde pula a peça tirada pelo 🗑 (XP_) */
+ /* corte: sem a linha das réguas em pé (as pontas ficam) · e peça do engrosso tirada (m.xp) sai do corte como sai do 3D */
+ var cl0=window.cutLines||cutLines;cutLines=window.cutLines=function(m){var L=cl0.apply(this,arguments);try{if(!m)return L;var X={};(Array.isArray(m.xp)?m.xp:[]).forEach(function(q){if(q&&q.pk)X[q.pk]=1});
+   return L.filter(function(l){var nm=(l.names&&l.names[0])||'';if(m.tpSemPe&&LAT.test(nm)&&/ · engrosso 80$/.test(nm))return false;if(!Array.isArray(l.pks)||!l.pks.length)return true;var fica=l.pks.filter(function(pk){return !(pk&&X[pk])}),sai=l.pks.length-fica.length;if(!sai)return true;if(!fica.length)return false;l.pks=fica;l.qty=Math.max(0,(+l.qty||0)-sai);return l.qty>0})}catch(_){return L}};
+ /* aviso e botão no fim da aba Tamponamentos (não muda a ordem dos controles de cima) */
+ var p0=panel;panel=function(){var r=p0.apply(this,arguments);try{var m=S.m;if(window.RO||S.tab!==4||!m||S.mods.indexOf(m)<0)return r;var bd=document.getElementById('bd');if(!bd||bd.querySelector('[data-r8]'))return r;var h='';
+   if(tem(m))h='<div data-r8="1" class="note" style="border:1px solid #f0b46a;background:#fff8ef;border-radius:9px;padding:8px;margin:8px 0 4px">ℹ Este módulo tem as réguas em pé de 80 mm da moldura do tamponamento (entre a lateral e a face, na frente e no fundo). A face e as réguas de cima e de baixo ficam. <button data-r8t="1" style="margin-top:6px">Tirar a régua de dentro</button></div>';
+   else if(tiradas(m))h='<div data-r8="1" class="note" style="margin:8px 0 4px">Réguas em pé da moldura do tamponamento: tiradas (a face e as réguas de cima e de baixo ficam). <button data-r8p="1">Pôr as réguas em pé de volta</button></div>';
+   if(h)bd.insertAdjacentHTML('beforeend',h)}catch(_){}return r};
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-r8t],[data-r8p]');if(!b||window.RO||!S.m)return;e.stopPropagation();var m=S.m;if(m.lock){try{toast('🔒 Módulo travado · 4 toques em cima destrava')}catch(_){}return}try{snap()}catch(_){}
+  if(b.dataset.r8t)m.tpSemPe=1;else delete m.tpSemPe;try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}try{toast(b.dataset.r8t?'✓ Régua de dentro tirada · ↶ desfaz':'✓ Réguas em pé de volta · ↶ desfaz')}catch(_){}},true);
+})();
 </script>
 <script>
 /* MEDIDA-EM-CIMA (ETAPA 2 itens 26/37, 28/11): as medidas pequenas (largura, altura, vão, até a parede: [data-q]) ficam por cima das alças de medida

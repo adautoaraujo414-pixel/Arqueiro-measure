@@ -518,6 +518,7 @@ final class EditorWebKitTests: XCTestCase {
     func testMolduraDoTamponamentoVeioDaMadeiraPincelEAutoTamponamento() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+          window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
           window.MINI3OFF=1;PR.setupDone=1;STD().latPiso='sim';/* confere o jeito "até o piso" (o padrão agora é em cima do rodapé) */S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='cozinha';S.W=2400;S.H=2600;S.Hm=1;S.Wm=1;newTpl(3);var m=S.mods[0];m.w=1400;m.x=500;m.tl=m.tr=true;m.tlW=30;m.trW=30;m.tlM=m.trM=1;m.corF='#b98d5b';m.corFN='Carvalho Hanover';S.m=m;draw();open3D();
           var B=__boxes(),eng=B.filter(function(b){return /Tamponamento esquerdo · engrosso 80#/.test(String(b.pk||''))}).map(function(b){return String(b.pk).replace(/^.*#/,'')+':'+[b.x1-b.x0,b.y1-b.y0,b.z1-b.z0].map(Math.round).join('x')}).sort().join(',');
           var cl=cutLines(m).filter(function(l){return /engrosso/.test(l.name||'')}).map(function(l){return l.L+'x'+l.W+'x'+l.qty}).join(',');
@@ -7172,6 +7173,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoInvertidoAPecaEAMesmaSoViraNaAbaENos3Toques() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+                  window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
                   window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={};
                   var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
                   S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2700;newTpl(T('Aéreo 2 portas'));var m=S.mods[0];m.x=1000;m.tl=true;m.tr=true;m.tlA='full';m.trA='full';m.tlM=m.trM=1;m.tb=true;m.tt=true;S.m=m;S.tab=4;draw();panel();
@@ -8099,6 +8101,7 @@ final class EditorWebKitTests: XCTestCase {
     func testPlanoDeCorteTodaPecaEntraUmaVezDentroDaChapaSemUmaEmCimaDaOutra() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+                  window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
                   window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={};
                   var seed=777,rnd=function(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff},ri=function(a,b){return Math.round(a+rnd()*(b-a))};
                   var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!it.act&&it.w&&it.h)its.push(it)})});
@@ -9506,6 +9509,7 @@ final class EditorWebKitTests: XCTestCase {
     func testValoresCobraAChapaPeloQueFoiUsadoNaoAChapaInteira() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.isl=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;S.preco=0;draw();
@@ -9550,6 +9554,7 @@ final class EditorWebKitTests: XCTestCase {
     func testMaoDeObraCustoFixoEDespesasExtrasSomamNoValorDoProjeto() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         var pk0=localStorage.getItem(PRK),KS=['moR','cfR','dxR'];KS.forEach(function(k){delete PR[k]});
@@ -10968,6 +10973,7 @@ final class EditorWebKitTests: XCTestCase {
     func testReguaDoTamponamentoEscolheEApagaSoElaNo3D() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var TT=[];window.toast=function(t){TT.push(t)};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         /* PEDIDO 37: tocar na régua de 80 do tamponamento escolhe SÓ a régua (antes pulava pro tamponamento inteiro) e 🗑 apaga só ela · lista de corte e 3D acompanham · ↺ devolve */
@@ -12750,6 +12756,72 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["desfazArrastoBit"] as? Bool, true)
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* RÉGUA-8 (Adauto 28/11, com print, via Chefe: "a régua está dentro do móvel, não quero ela, procure e remova, nascer sem ela"; Claude 6).
+       A peça é a régua em pé de 80 mm da moldura do tamponamento de 30 (frente e fundo, entre a lateral e a face; posição conferida: fora da caixa).
+       Módulo novo (+ Inferior/+ Superior e catálogo, Chefe 28/11) nasce sem ela (marca m.tpSemPe, lida pelo 3D e pelo corte); a face, as réguas de cima/baixo e a medida de fora ficam; 3D e corte
+       batem (antes a régua tirada sumia do 3D e ficava no corte). Projeto antigo não muda sozinho: aviso + "Tirar a régua de dentro",
+       "Pôr as réguas em pé de volta", ↶ bit a bit, salva e reabre. Falha antes (o módulo novo nasce com as 2 réguas). */
+    func testREGUA8_ModuloNovoNasceSemAReguaEmPeDoTamponamentoCorteIgual3DEAntigoSoNoBotao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var t3=function(mi){__build();return __boxes().filter(function(q){return String(q.nm||'').indexOf(mi+':Tamponamento')===0}).map(function(q){return String(q.pk).replace(/^Tamponamento (esquerdo|direito) ?/,'$1 ')}).sort().join(', ')};
+        var corte=function(m){return cutLines(m).filter(function(l){return /^Tamponamento/.test(l.name||'')}).map(function(l){return String(l.name).replace(/ · NA COR| · BRANCO/,'').replace(/^Tamponamento /,'')+' ×'+l.qty}).join(', ')};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Gaveteiro 3 gavetas'));newMod(false);draw();var m=S.mods[1];open3D();await W(300);
+        R.novo3D=t3(1);R.novoCorte=corte(m);R.medidaDeFora=(extOf(m)[1]-extOf(m)[0])+' · tamponamento '+m.trW;
+        __build();var fc=__boxes().filter(function(q){return q.pk==='Tamponamento direito#1'&&String(q.nm).indexOf('1:')===0})[0];R.faceNaBorda=!!fc&&Math.abs(fc.x1-extOf(m)[1])<0.5;
+        /* Chefe 28/11 (cobertura do padrão novo): módulo NOVO no padrão · lista (grupos do plano) = 3D = corte; orçamento ao centavo igual ao mesmo
+           módulo com as 2 réguas em pé apagadas pelo 🗑 (caminho independente) e menor que com elas; salvar e reabrir; duplicar; ↶ */
+        var r2=function(v){return Math.round(v*100)/100},emPe3D=function(mi){__build();return __boxes().filter(function(q){return String(q.nm||'').indexOf(mi+':')===0&&/ · engrosso 80#(1|2)$/.test(String(q.pk||''))}).length};
+        var lista=function(){var G=cutGroups(),n=0;G.ord.forEach(function(k){var g=G.map[k];if(/^Tamponamento (esquerdo|direito)/.test(g.names[0]||'')&&/ · engrosso 80$/.test(String(g.names[0]).replace(/ · NA COR| · BRANCO/,'')))n+=g.qty});return n};
+        PR.mdfB=300;PR.mdfC=430;PR.mdfM=430;PR.fundo=200;PR.fitaB=1.5;PR.fitaC=1.5;PR.dob=8;PR.cor=18;PR.mult=2.5;/* preços do teste do orçamento (testMaoDeObra…) */
+        var novoMod=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Gaveteiro 3 gavetas'));newMod(false);draw();return S.mods[1]};
+        m=novoMod();var bNovo=r2(budget().tot);R.padraoNovo='lista '+lista()+' · 3D '+emPe3D(1)+' · corte '+corte(m)+' · marca '+m.tpSemPe;
+        window.regua8.poe(m);draw();var bCom=r2(budget().tot);m.xp=[{pk:'Tamponamento direito · engrosso 80#1',vi:-1,n:'Tamponamento direito'},{pk:'Tamponamento direito · engrosso 80#2',vi:-1,n:'Tamponamento direito'}];draw();var bLixo=r2(budget().tot);
+        R.orcamento=(bNovo===bLixo?'igual ao das réguas apagadas pelo 🗑':'DIFERENTE '+bNovo+' x '+bLixo)+' · '+(bNovo<bCom?'mais barato que com as réguas':'NÃO ficou mais barato '+bNovo+' x '+bCom);R.orcamentoValores=bNovo.toFixed(2)+' sem · '+bCom.toFixed(2)+' com';
+        m=novoMod();open3D();await W(150);UNDOING=true;try{loadState(JSON.parse(JSON.stringify(snapState())))}finally{UNDOING=false}draw();m=S.mods[1];R.reabreNovo='marca '+m.tpSemPe+' · 3D '+emPe3D(1)+' · corte '+corte(m);try{document.getElementById('v3x').click()}catch(_){}
+        S.m=m;draw();await W(900);histTick();var stD=JSON.stringify(snapState());modCopy(m);draw();var cp=S.mods[S.mods.length-1];R.duplicar=(cp!==m?'cópia marca '+cp.tpSemPe+' · corte '+corte(cp):'sem cópia');await W(900);histTick();$('und').click();await W(200);R.desfazDuplicar=JSON.stringify(snapState())===stD;
+        /* catálogo novo (Chefe 28/11: "montar do zero" é do catálogo; todo módulo novo): também nasce sem a régua em pé */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Balcão 2 portas'));draw();R.catalogoNovoCorte=corte(S.mods[0]);
+        /* projeto antigo (salvo antes: o módulo tem as réguas em pé, sem a marca nova tpSemPe): abre igual; aviso + botão */
+        var velho=JSON.parse(JSON.stringify(snapState()));velho.mods.forEach(function(q){delete q.tpSemPe});UNDOING=true;try{loadState(velho)}finally{UNDOING=false}draw();m=S.mods[0];S.m=m;await W(900);histTick();await W(900);
+        R.antigo3D=t3(0);R.antigoCorte=corte(m);var st0=JSON.stringify(snapState());
+        try{document.getElementById('v3x').click()}catch(_){}await W(100);S.tab=4;panel();await W(50);var av=document.querySelector('[data-r8]');R.aviso=av?av.textContent:'sem aviso';
+        var bt=document.querySelector('[data-r8t]');if(bt)bt.click();await W(80);open3D();await W(200);R.tirou3D=t3(0);R.tirouCorte=corte(m);R.tirouMedida=extOf(m).join('–');try{document.getElementById('v3x').click()}catch(_){}
+        S.tab=4;panel();await W(30);R.botaoVolta=(document.querySelector('[data-r8p]')||{textContent:'sem botão'}).textContent;
+        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();R.reabre=corte(S.mods[0]);
+        S.m=S.mods[0];S.tab=4;panel();await W(30);var bp=document.querySelector('[data-r8p]');if(bp)bp.click();await W(50);R.voltou=corte(S.mods[0]);
+        /* erro do mesmo mecanismo: régua do engrosso tirada pelo 🗑 (m.xp) saía do 3D e ficava no corte */
+        var mx=S.mods[0];mx.xp=[{pk:'Tamponamento direito · engrosso 80#1',vi:-1,n:'Tamponamento direito'}];draw();open3D();await W(150);R.lixoRegua=corte(mx)+' · 3D '+t3(0);try{document.getElementById('v3x').click()}catch(_){}
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["lixoRegua"] as? String, "direito · face ×1, direito · engrosso 80 ×1, direito · engrosso 80 (pontas) ×2 · 3D direito #1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["novo3D"] as? String, "direito #1, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["novoCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["medidaDeFora"] as? String, "930 · tamponamento 30")
+        XCTAssertEqual(o["faceNaBorda"] as? Bool, true)
+        XCTAssertEqual(o["padraoNovo"] as? String, "lista 0 · 3D 0 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2 · marca 1")
+        XCTAssertEqual(o["orcamento"] as? String, "igual ao das réguas apagadas pelo 🗑 · mais barato que com as réguas")
+        XCTAssertEqual(o["orcamentoValores"] as? String, "492.94 sem · 502.91 com", "ao centavo: sem a régua em pé não cobra por ela")
+        XCTAssertEqual(o["reabreNovo"] as? String, "marca 1 · 3D 0 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["duplicar"] as? String, "cópia marca 1 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["desfazDuplicar"] as? Bool, true)
+        XCTAssertEqual(o["catalogoNovoCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["antigo3D"] as? String, "direito #1, direito · engrosso 80#1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["antigoCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["aviso"] as? String, "ℹ Este módulo tem as réguas em pé de 80 mm da moldura do tamponamento (entre a lateral e a face, na frente e no fundo). A face e as réguas de cima e de baixo ficam. Tirar a régua de dentro")
+        XCTAssertEqual(o["tirou3D"] as? String, "direito #1, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["tirouCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["tirouMedida"] as? String, "5–935")
+        XCTAssertEqual(o["botaoVolta"] as? String, "Pôr as réguas em pé de volta")
+        XCTAssertEqual(o["desfazBit"] as? Bool, true)
+        XCTAssertEqual(o["refazBit"] as? Bool, true)
+        XCTAssertEqual(o["reabre"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["voltou"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -12910,6 +12982,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoDaTorreNoLixoDesmarcaAMedidaSegueAPecaEProjetoAntigoSoAvisa() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         /* PEDIDO 16/11 09:15 e 09:32 (print da torre: "Usar (já existe)" marcado, medida 890 com tamponamento e sem "Peça:" no quadro).
            Causa (TAMP-XP): o 🗑 "apaga só a peça" mandava o tamponamento pra lista de peças tiradas (m.xp) e deixava a marcação ligada:
@@ -13714,6 +13787,7 @@ final class EditorWebKitTests: XCTestCase {
     func testFitaDoRebaixoNaoFicaDentroDaTravessaNo3DEPecasECorteNaoMudam() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var ov=function(a,b){return Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>.05&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>.05&&Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>.05};
@@ -13748,6 +13822,7 @@ final class EditorWebKitTests: XCTestCase {
     func testFitaNaoFicaDentroDaPortaOuFrenteFechadaNo3D() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var AX=[['x0','x1'],['y0','y1'],['z0','z1']],ex=function(o,a){return o[AX[a][1]]-o[AX[a][0]]};
@@ -15199,6 +15274,7 @@ final class EditorWebKitTests: XCTestCase {
     func testEtapa2FitaNaReguaDeEngrosso80BordaPorBordaListaPlanoEOrcamentoIguais() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));var m=S.mods[0];m.tr=true;m.trM=1;m.trW=30;draw();await W(900);
@@ -15948,6 +16024,7 @@ final class EditorWebKitTests: XCTestCase {
     func testEtapa2MovidoMantemTamponamentoDaJuntaSugestaoTirarComPreviaEDesfazer() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.FITENCOLHE=1;var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
         var can=function(m){/* wing ausente = 0 (parede do fundo): o loadState grava 0, é o mesmo lugar */return JSON.stringify(m,function(k,v){if(k==='wing'&&!v)return undefined;return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};
@@ -16748,6 +16825,7 @@ final class EditorWebKitTests: XCTestCase {
     func testPlanoDeCorteToqueLongoTiraSoAquelaPecaPelaIdentidade() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};window.confirm=function(){return true};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){if(q&&q.n===n&&!r)r=q})});return JSON.parse(JSON.stringify(r))};
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));var A=S.mods[0],B=S.mods[1];B.x=A.x+A.w+300;A.rod=false;B.rod=false;draw();
@@ -16826,6 +16904,7 @@ final class EditorWebKitTests: XCTestCase {
     func testPlanoDeCortePecaBrancaDeQualquerBrancoVaiProMesmoGrupoDaCaixaBranca() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){if(q&&q.n===n&&!r)r=q})});return JSON.parse(JSON.stringify(r))};
 
@@ -16848,6 +16927,7 @@ final class EditorWebKitTests: XCTestCase {
     func testPlanoDeCorteParedeEsquerdaNomeDeQuemOlhaEPecaTiradaSegueAoDesespelhar() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.confirm=function(){return true};var R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
         var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.RD=5000;S.wl={L:'p',R:'p'};S.stones=[];S.cutOff={}};
@@ -17024,6 +17104,7 @@ final class EditorWebKitTests: XCTestCase {
     func testTamponamentoAutomaticoSaiDaJuntaQuandoOModuloEncostaNoOutroEOManualFica() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
         var clr=function(){S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;draw()};
@@ -17782,6 +17863,7 @@ final class EditorWebKitTests: XCTestCase {
     func testFASE5_DxfParaCncContornosFurosERasgosSemInventar() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         /* FASE5 (23/11, Adauto): DXF para CNC — mesmas peças e medidas do plano de corte; furos/rasgos nas posições do projeto; uma camada por operação;
            parâmetro que o projeto não tem é obrigatório (não exporta sem); arquivo DXF R12 válido (contornos fechados, EOF) */
@@ -17881,6 +17963,7 @@ final class EditorWebKitTests: XCTestCase {
     func testFASE5_EtiquetaDoDxfNaoSobrepoePecaVizinha() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         /* FASE5 · ETIQUETA (23/11, auditoria do Chefe): no DXF do projeto o texto de uma peça não cai em cima do texto nem do contorno de outra (peças estreitas vizinhas) */
         loadState(initLimpo());S.env='cozinha';S.W=4000;draw();demoScene();draw();PR.dxf={dobP:'13',uniao:'cavilha',cavD:'8',cavPF:'12',cavPT:'25',cavOff:'32',cavEsp:'128',pxOutros:'montagem'};var r=dxfPecas(),t=dxfTexto(r.pecas,'etq'),L=t.split('\r\n'),W=window.__dxfEtqW||0.62;
@@ -17906,6 +17989,7 @@ final class EditorWebKitTests: XCTestCase {
     func testFASE3_MovelLivreGira45EAnguloExatoSemBaterNemMexerNosOutros() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
         S.stones=[];S.mods=[];S.isl=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));await W(40);var a=S.mods[1];lvSolta(a);draw();
@@ -19123,6 +19207,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testLEDTOQUE_LedNaPecaENoVaoTocadosComEscolhaSimplesNaAmbiguidade() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+          window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
           window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(t)};window.ambMsg=function(t){MS.push(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
           var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
           loadState(initLimpo());S.env='livre';S.W=4000;S.mods=[];newTpl(achar('Estante aberta'));var m=S.mods[0];m.x=1500;draw();open3D();await W(400);out.push('pecaNoToque '+(typeof window.pecaNoToque==='function'?'ok':'FALTA (vem do Claude 4)'));
@@ -21610,6 +21695,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testCustosFixosSemDuplicidadeComCamposAntigosProjetoAntigoMesmoValorEBibliotecaNaoMudaProjeto() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var R={},e0=__errs.length,r2=function(v){return Math.round(v*100)/100};
         var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
         var proj=function(){loadState(initLimpo());S.W=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));draw();Object.keys(PRAVG).forEach(function(k){PR[k]=PRAVG[k]});PR.mult=2;PR.moR=0;PR.cfR=0;PR.dxR=0;delete PR.cfxLib;S.preco=0};
@@ -22512,6 +22598,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testFundo15OrcamentoChapaMDF15CorteMesmaChapaSemChapaAMaisDXFE3e6Iguais() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,r2=function(v){return Math.round(v*100)/100},r1=function(v){return Math.round(v*1000)/1000};
         var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
         var proj=function(mm){loadState(initLimpo());S.env='cozinha';S.W=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));newTpl(T('Torre quente (forno)'));S.mods.forEach(function(m){m.fundo=true;m.fundoMan=1;m.fundoMm=mm});draw();Object.keys(PRAVG).forEach(function(k){PR[k]=PRAVG[k]});PR.mult=2;PR.moR=0;PR.cfR=0;PR.dxR=0;delete PR.cfxLib;S.preco=0;SPC={}};
@@ -22807,6 +22894,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testCORTEPRIORIDADE_PecaSempreIdentificadaEtiquetaDaSobraCedeLugarComMetricaDoIPad() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var bb=function(e){var b=e.getBBox();return {x0:b.x,y0:b.y,x1:b.x+b.width,y1:b.y+b.height}},ov=function(a,b){return Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>0&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>0};
@@ -23572,6 +23660,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testTAMPORDEM_EsquerdoDireitoCavaInferiorDepoisODemais() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var olha=function(n){loadState(initLimpo());S.env='cozinha';S.W=5000;S.mods=[];draw();newTpl(T(n));S.m=S.mods[0];S.m.tl=true;S.m.tr=true;draw();S.tab=4;panel();var bd=document.getElementById('bd');
@@ -23581,8 +23670,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.aereo=olha('Aéreo 2 portas');R.balcao=olha('Balcão 2 portas');R.posCava=/ós cava/i.test(document.getElementById('bd').innerHTML)?'tem':'não tem';
         S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
-        XCTAssertEqual(o["aereo"] as? String, "Tamponamento esquerdo → Tamponamento direito → Engrosso cava (réguas de baixo) → Tamponamento inferior do módulo → Tamponamento superior do módulo → Peças de tamponamento · controles 18 #cc3cx8", "antes (bd2de0db): esquerdo, direito, superior, inferior, engrosso cava, peças; controles iguais")
-        XCTAssertEqual(o["balcao"] as? String, "Tamponamento esquerdo → Tamponamento direito → Tamponamento inferior do módulo → Tamponamento superior do módulo → Peças de tamponamento · controles 13 #1ob8toq", "balcão não tem engrosso cava; controles iguais")
+        /* RÉGUA-8 (Adauto 28/11): +1 controle no fim da aba (o aviso/botão das réguas em pé do tamponamento, "Tirar a régua de dentro"); a ordem das seções não muda */
+        XCTAssertEqual(o["aereo"] as? String, "Tamponamento esquerdo → Tamponamento direito → Engrosso cava (réguas de baixo) → Tamponamento inferior do módulo → Tamponamento superior do módulo → Peças de tamponamento · controles 19 #v0w6au", "antes (bd2de0db): esquerdo, direito, superior, inferior, engrosso cava, peças; controles iguais")
+        XCTAssertEqual(o["balcao"] as? String, "Tamponamento esquerdo → Tamponamento direito → Tamponamento inferior do módulo → Tamponamento superior do módulo → Peças de tamponamento · controles 14 #rulhj8", "balcão não tem engrosso cava; controles iguais")
         XCTAssertEqual(o["posCava"] as? String, "não tem")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -23678,6 +23768,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testNOMEIPAD_ComAMetricaDoIPadOsNomesDasPecasNaoSomem() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
         var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var nomes=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&nomes.indexOf(t.n)<0)nomes.push(t.n)})});

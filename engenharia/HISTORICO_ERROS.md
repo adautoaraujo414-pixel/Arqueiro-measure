@@ -4028,3 +4028,8 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Testes:** furação, os 3 das bases e o menu rápido passam. Nenhuma expectativa mudou.
 - **À parte:** `testETAPA3_ReguaCriadaEmCadaParedeNasceEFicaOndeTocou` falha a 430 também no 6743ae6a (antes das bases): não é das bases.
 
+- **Efeito comprovado em outro teste.** `testDESFAZERTODOS_EspelhoEMoverNo3D` arrastava o balcão pra cima do gaveteiro encostado.
+  - Antes da correção, o soltar "mudava" o projeto só porque o tamponamento do vizinho saía sozinho e o balcão pulava pro outro lado do vizinho (`placeFree`).
+  - Com a correção, a mudança vira sugestão e o balcão fica onde estava (ARRASTO-CONFINADO), igual ao 2D.
+  - O teste agora arrasta o gaveteiro, que tem lugar livre. Continua conferindo mudança, desfazer e refazer bit a bit, e o comentário diz o porquê.
+- **Famílias:** 217 testes (tamp, junta, arrasto, 3D, LIB-COMP, sugestão, §12). 216 passaram; a única falha era essa, adaptada e passando em 1366, 430 e 375.

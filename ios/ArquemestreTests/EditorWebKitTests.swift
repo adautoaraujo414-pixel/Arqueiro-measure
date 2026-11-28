@@ -24168,7 +24168,10 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         ['espelho · editar',function(){var f=(S.fr||[]).filter(function(q){return q.t==='espelho'})[0];if(!f){apAdd('espelho',0);return}snap();f.w=+f.w+100}],
         ['espelho · girar',function(){var f=(S.fr||[]).filter(function(q){return q.t==='espelho'})[0];snap();f.rot=((+f.rot||0)+90)%360}],
         ['mover no 3D (gesto)',async function(){open3D();await W(300);__cam(0.25,0.3,1);__build();var cv=document.querySelector('#v3 canvas'),M_=document.getElementById('v3');var ev=function(t,x,y,el){(el||cv).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:9,pointerType:'touch',button:0,buttons:t==='pointerup'?0:1,isPrimary:true}))};
-        var bb=null;__boxes().forEach(function(q){if(String(q.nm||'').indexOf('0:')!==0||/Rodapé|Base inferior/.test(q.nm))return;if(!bb)bb={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1,z1:q.z1};else{bb.x0=Math.min(bb.x0,q.x0);bb.x1=Math.max(bb.x1,q.x1);bb.y0=Math.min(bb.y0,q.y0);bb.y1=Math.max(bb.y1,q.y1);bb.z1=Math.max(bb.z1,q.z1)}});var p=__p3((bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,bb.z1),rc=cv.getBoundingClientRect(),c=[rc.left+p[0],rc.top+p[1]];
+        /* TAMP3D-§12 (Chefe 28/11): arrasta o gaveteiro (módulo 1, com lugar livre do lado). Antes arrastava o balcão pra cima do gaveteiro encostado: o soltar
+           só "mudava" porque o tamponamento do vizinho saía sozinho e o balcão pulava o vizinho; com a correção isso vira sugestão e o balcão fica onde estava
+           (ARRASTO-CONFINADO), sem mudança a desfazer. O que o teste confere (mudou, desfazer e refazer bit a bit) não mudou. */
+        var bb=null;__boxes().forEach(function(q){if(String(q.nm||'').indexOf('1:')!==0||/Rodapé|Base inferior/.test(q.nm))return;if(!bb)bb={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1,z1:q.z1};else{bb.x0=Math.min(bb.x0,q.x0);bb.x1=Math.max(bb.x1,q.x1);bb.y0=Math.min(bb.y0,q.y0);bb.y1=Math.max(bb.y1,q.y1);bb.z1=Math.max(bb.z1,q.z1)}});var p=__p3((bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,bb.z1),rc=cv.getBoundingClientRect(),c=[rc.left+p[0],rc.top+p[1]];
         ev('pointerdown',c[0],c[1]);await W(420);ev('pointermove',c[0]+14,c[1],cv);for(var s_=1;s_<=10;s_++)ev('pointermove',c[0]+80*s_/10,c[1],M_);ev('pointerup',c[0]+80,c[1],M_);await W(100)}]
         ];
         var out=[];

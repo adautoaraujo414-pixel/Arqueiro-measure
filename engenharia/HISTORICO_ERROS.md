@@ -4065,9 +4065,9 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - Ela nasce no lado exposto do módulo novo pelo `autoTamp`, com o padrão dos Ajustes `tamp=30`.
   - No 3D fica entre a lateral e a face (x 1505–1520 com a lateral em 1490–1505 e a face em 1520–1535), ou seja, fora da caixa. Não é erro de posição.
   - Levantamento completo (138 itens do catálogo, "montar do zero", `newMod`, sozinho e ao lado do gaveteiro) em `diagnosticos/etapa2/regua8_claude6/LEVANTAMENTO.md`. A divisória de 8 cm do canto cego segue certa e só existe nos cantos.
-- **Decisão (Adauto):** o módulo novo criado do zero nasce sem essa régua.
+- **Decisão (Adauto):** o módulo novo criado do zero nasce sem essa régua. O Chefe esclareceu que "montar do zero" é do catálogo, então vale pra **todo módulo novo**: `newMod` e `newTpl`. Antes, 112 dos 138 itens do catálogo nasciam com a régua; agora nenhum.
 - **Correção:**
-  - `newMod` (+ Inferior / + Superior): o módulo novo nasce com as réguas em pé (`#1`/`#2` de cada camada) na lista de peças tiradas (`m.xp`). É o mesmo 🗑 "só a peça" de sempre.
+  - `newMod` (+ Inferior / + Superior) e `newTpl` (catálogo): o módulo novo nasce com as réguas em pé (`#1`/`#2` de cada camada) na lista de peças tiradas (`m.xp`). É o mesmo 🗑 "só a peça" de sempre.
   - A face de 15, as réguas de cima e de baixo (`#3`/`#4`) e a medida de fora ficam iguais.
   - Projeto antigo e módulo do catálogo não mudam sozinhos. Na aba Tamponamentos aparece o aviso com o botão "Tirar a régua de dentro". Depois de tirar, aparece "Pôr as réguas em pé de volta", e a régua continua disponível. ↶ desfaz.
 - **Erro comprovado no mesmo mecanismo (família nº 3/4, "no 3D e fora da lista"):** peça do engrosso tirada pelo `m.xp` saía do 3D, mas continuava no corte.

@@ -4627,7 +4627,7 @@ final class EditorWebKitTests: XCTestCase {
           var ix=function(re){for(var i=0;i<K.length;i++)if(re.test(K[i].textContent.trim()))return i;return -1};
           /* P13 (Adauto 28/11, mockup R-P13): a aba segue a numeração do mockup: 2 Puxador, 5 Quantas portas, 6 Mais opções (seção aberta) */
           R.ordem=[ix(/^Toque no vão que vai ganhar porta/),ix(/^⊔ 2\. Puxador da Porta/),ix(/^🚪 5\. Quantas portas neste vão/),ix(/^1 porta/),ix(/^⚙ 6\. Mais opções da porta/),K.indexOf(bd.querySelector('[data-pmais]'))].join('<');
-          var d=bd.querySelector('[data-pmais]');R.fechado=!d.open;R.dentro=[/Abrir a porta/,/Porta de vidro/,/Furo da dobradiça/,/Porta basculante/].every(function(re){return re.test(d.textContent)});
+          var d=bd.querySelector('[data-pmais]');R.fechado=!d.open;/* P13 (Chefe/Adauto 28/11, "confira furo"): abrir, vidro e basculante juntos na 6; o furo da dobradiça vira a seção 7, logo depois */var s7=d.nextElementSibling;R.dentro=[/Abrir a porta/,/Porta de vidro/,/Porta basculante/].every(function(re){return re.test(d.textContent)})&&!/Furo da dobradiça/.test(d.textContent)&&!!s7&&/^🔩 7\. Furo da dobradiça/.test(s7.textContent.trim())&&!!(s7.nextElementSibling&&s7.nextElementSibling.querySelector('[data-fur]'));
           /* continua funcionando: 1 porta, e abrir a porta lá de dentro */
           var b1=[].filter.call(bd.querySelectorAll('button'),function(b){return b.textContent.trim()==='1 porta'})[0];b1.click();R.umaPorta=partsOf(m).filter(function(p){return p.name==='Porta'&&p.vi===0}).length;
           bd=document.getElementById('bd');d=bd.querySelector('[data-pmais]');var c=[].filter.call(d.querySelectorAll('input[type=checkbox]'),function(i){return /Abrir a porta/.test(i.closest('.chk').textContent)})[0];R.chk=!!c;if(c){c.click();R.abriu=!!m.v[0].open}
@@ -4641,7 +4641,7 @@ final class EditorWebKitTests: XCTestCase {
         // Antes: "4<6<7<8<12" (vão, quantas portas, mais opções, estilos e folha, puxador) e fechado = true.
         XCTAssertEqual(o["ordem"] as? String, "1<4<13<14<15<16", "vão, 2 puxador, 5 quantas portas, 1 porta, 6 mais opções, o quadro das opções (aberto)")
         XCTAssertEqual(o["fechado"] as? Bool, false, "P13: nada oculto, a seção 6 vem aberta")
-        XCTAssertEqual(o["dentro"] as? Bool, true, "abrir, vidro, furo e basculante guardados")
+        XCTAssertEqual(o["dentro"] as? Bool, true, "P13 (28/11): abrir, vidro e basculante na 6; furo na 7 logo depois (antes: os 4 guardados no Mais opções)")
         XCTAssertEqual(o["umaPorta"] as? Int, 1)
         XCTAssertEqual(o["abriu"] as? Bool, true, "as opções guardadas continuam funcionando")
         XCTAssertEqual(o["abertoComVidro"] as? Bool, true)
@@ -8448,9 +8448,9 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["abas"] as? Int, 11)
         // PAREDES C (23/11, ab9d030): + seção "Paredes do ambiente" (remover/restaurar) na aba Ambiente · JUNÇÃO 5 (23/11, a849a43): + seção "Travessão" na aba Estrutura
-        XCTAssertEqual(o["secoesComSetinha"] as? Int, 53, "BASES UNIDAS (Code 2, ETAPA 2, integração 28/11): +1 na Estrutura · FRENTE-COMP (ETAPA 2 item 19, Adauto 26/11): +1 na Estrutura (Composição da frente) · ESTILOS DE PORTA (23/11): +1 na aba Portas · PAREDES C + JUNÇÃO 5 (23/11): +2 · ESTRUTURA-AFASTA 22/11: +1 (Estrutura do Módulo) · Paredes do ambiente saiu da aba Ambiente (troca de parede só no cabeçalho, 15/11)")
+        XCTAssertEqual(o["secoesComSetinha"] as? Int, 55, "P13 (Adauto 28/11, mockup R-P13): +2 na aba Portas (4. Aplicar este estilo em; 6. Mais opções, que era um quadro fechado sem setinha) · BASES UNIDAS (Code 2, ETAPA 2, integração 28/11): +1 na Estrutura · FRENTE-COMP (ETAPA 2 item 19, Adauto 26/11): +1 na Estrutura (Composição da frente) · ESTILOS DE PORTA (23/11): +1 na aba Portas · PAREDES C + JUNÇÃO 5 (23/11): +2 · ESTRUTURA-AFASTA 22/11: +1 (Estrutura do Módulo) · Paredes do ambiente saiu da aba Ambiente (troca de parede só no cabeçalho, 15/11)")
         // ESTRUTURA-AFASTA (pedido do Adauto 22/11): + a seção "Estrutura do Módulo" (com setinha) na aba Estrutura
-        XCTAssertEqual(o["porAba"] as? String, /* FRENTE-COMP (item 19, 26/11): Estrutura 9→10 · BASES UNIDAS (Code 2, integração 28/11): 10→11 */ "Ambiente 5 | 🎨 Cores 1 | Estrutura 11 | Divisões 4 | Portas 7 | Internos 2 | Tamponamentos 5 | Fundos 1 | Pedra 14 | Eletrodomésticos 1 | Ripado 2")
+        XCTAssertEqual(o["porAba"] as? String, /* FRENTE-COMP (item 19, 26/11): Estrutura 9→10 · BASES UNIDAS (Code 2, integração 28/11): 10→11 · P13 (Adauto 28/11): Portas 7→9 */ "Ambiente 5 | 🎨 Cores 1 | Estrutura 11 | Divisões 4 | Portas 9 | Internos 2 | Tamponamentos 5 | Fundos 1 | Pedra 14 | Eletrodomésticos 1 | Ripado 2")
         XCTAssertEqual(o["ruins"] as? String, "0")
         XCTAssertEqual(o["tituloSemSetinha"] as? String, "0")
         XCTAssertEqual(o["nascemFechadas"] as? String, "Estrutura › Rodapé")
@@ -22882,7 +22882,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["modelos"] as? String, "▣Lisa, ▣Ripada vertical, ▣Ripada horizontal, ▣Usinada vertical, ▣Usinada horizontal, ▣Palha, ▣Provençal simples, ▣Provençal detalhada, ▣Provençal dupla", "antes (3174dbd8): só os 6 primeiros; os Provençal só no quadro de estilos, sem miniatura")
         // P13 (Adauto 28/11, mockup R-P13): seções numeradas e na ordem do mockup; as que não estão no mockup vêm depois (5, 6, 7), abertas.
         // Antes (ETAPA 2 item 11): "Modelo da porta | Quantas portas neste vão | Furo da dobradiça (plano de corte) | Estilos de porta | Puxador da porta | 🔧 Puxadores (alça e ponto)"
-        XCTAssertEqual(o["ordem"] as? String, "▢ 1. Modelo da Porta | ⊔ 2. Puxador da Porta | ▥ 3. Estilo da Porta | 👥 4. Aplicar este estilo em | 🚪 5. Quantas portas neste vão | ⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante · furo da dobradiça) | Furo da dobradiça (plano de corte) | 🔧 7. Puxadores (alça e ponto)")
+        XCTAssertEqual(o["ordem"] as? String, "▢ 1. Modelo da Porta | ⊔ 2. Puxador da Porta | ▥ 3. Estilo da Porta | 👥 4. Aplicar este estilo em | 🚪 5. Quantas portas neste vão | ⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante · furo da dobradiça) | 🔩 7. Furo da dobradiça (plano de corte) | 🔧 8. Puxadores (alça e ponto)")
         XCTAssertEqual(o["botoes"] as? String, "vzm 6 · est 7 · estap 5 · pxt 11 · pxmd 6 · pxall 1 · mcopy 1 · pmais 1", "antes: est 4 (os 3 Provençal da grade são os mesmos botões do quadro); o resto igual")
         XCTAssertEqual(o["puxEmbaixo"] as? Bool, true, "P13: 1 Modelo › 2 Puxador › 3 Estilo › … › 7 alça/ponto › rodapé com a folha (antes: puxador depois de tudo da porta)")
         XCTAssertEqual(o["recAntes"] as? String, "não tem", "sem uso, sem a linha")
@@ -23826,7 +23826,7 @@ final class EditorWebKitTests: XCTestCase {
     }
 
     // P13 (Adauto 28/11, mockup R-P13 · escopo do Chefe 28/11: "só organização"): a aba Portas fica organizada como o mockup
-    // (1 Modelo da Porta, 2 Puxador da Porta, 3 Estilo da Porta, 4 Aplicar este estilo em, 5 Quantas portas, 6 Mais opções, 7 alça/ponto, rodapé).
+    // (1 Modelo da Porta, 2 Puxador da Porta, 3 Estilo da Porta, 4 Aplicar este estilo em, 5 Quantas portas, 6 Mais opções, 7 Furo da dobradiça, 8 alça/ponto, rodapé).
     // Nada some e nada se esconde: os mesmos controles (a mesma lista de antes, 58 no balcão 2 portas) em todo tipo de vão, e o que ficava
     // em "⚙ Mais opções" fechado aparece. Faz o anunciado: cada controle numa página nova muda o mesmo campo de antes (conferido contra a
     // versão 966ea96, igual linha por linha), só no alvo (o puxador vale pro projeto todo, como já era) e ↶ volta o projeto igual, bit a bit.
@@ -23864,7 +23864,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["casos"] as? String, "Balcão 2 portas 0: 58 / ocultos 0 · Aéreo 2 portas 0: 58 / ocultos 0 · Gaveteiro 3 gavetas 0: 25 / ocultos 0 · Balcão 2 portas * 0: 46 / ocultos 0 · Balcão 2 portas * 0: 80 / ocultos input:checkbox[bas=] · Balcão porta + gavetas 0: 59 / ocultos 0 · Balcão porta + gavetas 1: 59 / ocultos 0 · Balcão da pia (cuba) 0: 58 / ocultos 0 · Aéreo basculante 0: 58 / ocultos 0", "antes (966ea96): open, vidro, fur e bas (e hg na porta + gavetas) ficavam escondidos no \"⚙ Mais opções\" fechado; o basculante com vidro é a regra de antes (aviso no lugar)")
         XCTAssertEqual(o["lista"] as? String, "button[cfg=portas] button[door=0] button[door=1] button[door=2] button[door=3] button[door=4] button[est=t|det] button[est=t|det] button[est=t|dupla] button[est=t|dupla] button[est=t|lisa] button[est=t|simples] button[est=t|simples] button[estap=amb] button[estap=igual] button[estap=movel] button[estap=porta] button[estap=proj] button[estdq=0] button[estdq=1] button[mcopy=1] button[msave=1] button[pxall=1] button[pxkd=cog] button[pxkd=gazza] button[pxmd=bono] button[pxmd=casuale] button[pxmd=libero] button[pxmd=luce] button[pxmd=mano] button[pxmd=stivo] button[pxsave=1] button[pxt=bola] button[pxt=cava] button[pxt=concha] button[pxt=externo] button[pxt=facetado] button[pxt=g] button[pxt=gv] button[pxt=nenhum] button[pxt=passante] button[pxt=perfil] button[pxt=toque] button[slide=2] button[slide=3] button[sv=0] button[vzm=0] button[vzm=pal|v] button[vzm=rip|h] button[vzm=rip|v] button[vzm=usi|h] button[vzm=usi|v] input:checkbox[bas=] input:checkbox[fur=] input:checkbox[open=] input:checkbox[vidro=] input:text[calc=1 pxd=cvDesc] summary[]", "a mesma lista de 966ea96: nenhum controle a menos nem a mais")
         XCTAssertEqual(o["anuncia"] as? String, "button[cfg=portas] nada | button[door=0] 0:k ↶ok | button[door=1] 0:n ↶ok | button[door=2] nada | button[door=3] 0:n ↶ok | button[door=4] 0:n ↶ok | button[eqgo=1] nada | button[eqm=0] nada | button[eqm=1] nada | button[est=t|det] nada | button[est=t|det] nada | button[est=t|dupla] nada | button[est=t|dupla] nada | button[est=t|lisa] nada | button[est=t|simples] nada | button[est=t|simples] nada | button[estap=amb] nada prévia | button[estap=igual] nada prévia | button[estap=movel] nada prévia | button[estap=porta] nada prévia | button[estap=proj] nada prévia | button[estdq=0] nada | button[estdq=1] nada | button[mcopy=1] +mód,1:tr,1:trAuto ↶ok | button[msave=1] nada janela | button[pxall=1] 0:px,0:pxc,1:px,1:pxc,pxDef ↶ok | button[pxkd=cog] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxkd=gazza] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=bono] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=casuale] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=libero] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=luce] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=mano] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=stivo] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxsave=1] nada | button[pxt=bola] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=cava] 0:px,0:pxc,1:px,1:pxc,pxDef ↶ok | button[pxt=concha] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=externo] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=facetado] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=g] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=gv] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=nenhum] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=passante] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=perfil] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=toque] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[slide=2] 0:cava,0:k ↶ok | button[slide=3] 0:cava,0:k,0:n ↶ok | button[sv=0] nada | button[vzm=0] nada | button[vzm=pal|v] 0:vidro,0:vz ↶ok | button[vzm=rip|h] 0:vidro,0:vz ↶ok | button[vzm=rip|v] 0:vidro,0:vz ↶ok | button[vzm=usi|h] 0:vidro,0:vz ↶ok | button[vzm=usi|v] 0:vidro,0:vz ↶ok | input:checkbox[bas=] 0:bas ↶ok | input:checkbox[fur=] 0:fur ↶ok | input:checkbox[open=] 0:open ↶ok | input:checkbox[vidro=] 0:vidro ↶ok | input:text[calc=1 pxd=cvDesc] campo | summary[] campo", "igual linha por linha a 966ea96: o mesmo campo muda, a prévia e a janela abrem igual, ↶ volta igual")
-        XCTAssertEqual(o["secs"] as? String, "▢ 1. Modelo da Porta | ⊔ 2. Puxador da Porta | ▥ 3. Estilo da Porta | 👥 4. Aplicar este estilo em | 🚪 5. Quantas portas neste vão | ⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante · furo da dobradiça) | Furo da dobradiça (plano de corte) | 🔧 7. Puxadores (alça e ponto)")
+        XCTAssertEqual(o["secs"] as? String, "▢ 1. Modelo da Porta | ⊔ 2. Puxador da Porta | ▥ 3. Estilo da Porta | 👥 4. Aplicar este estilo em | 🚪 5. Quantas portas neste vão | ⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante · furo da dobradiça) | 🔩 7. Furo da dobradiça (plano de corte) | 🔧 8. Puxadores (alça e ponto)")
         XCTAssertEqual(o["pxt"] as? String, "cava,facetado,concha,g,gv,perfil,externo,bola,passante,toque,nenhum", "os 11 do mockup, na ordem do mockup")
         XCTAssertEqual(o["check"] as? String, "vzm=0 \"✓\", pxt=cava \"✓\"", "o escolhido com ✓ azul (Lisa e Cava usinada 30°, os padrões)")
         XCTAssertEqual(o["aplicar"] as? String, "5 true true", "as 5 opções em rádios e a caixa ⓘ embaixo")
@@ -23925,6 +23925,43 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["tela"] as? String, "Cava usinada 30°")
         XCTAssertEqual(o["pecas"] as? Bool, true, "só texto: as peças não mudam")
         XCTAssertEqual(o["campos"] as? Int, 1, "o campo do desconto continua lá")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // P13-SETINHAS (Chefe/Adauto 28/11: "tem a setinha para ocultar, veja se estão todos funcionando de forma correta"): na aba Portas, cada seção
+    // com ⌃ (1 a 8, mais as de dentro como "Perfil de alumínio" quando aparecem) recolhe e abre de verdade (tudo até a próxima seção some e volta),
+    // a seta vira ⌄ e volta ⌃, o projeto não muda, os outros controles continuam funcionando com uma seção fechada, e o que a pessoa fechou
+    // continua fechado ao redesenhar, ao trocar de vão e ao trocar de módulo (e abre de novo quando ela toca).
+    func testP13_SetinhasDaAbaPortasRecolhemEAbremCertoECoerentes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;draw();newTpl(T('Balcão porta + gavetas'));newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.sv=0;S.tab=3;draw();panel();await W(30);
+        var bd=function(){return document.getElementById('bd')},tit=function(h){return h.textContent.replace(/[⌃⌄]\s*$/,'').trim()},seta=function(h){var s=h.lastElementChild;return s?s.textContent.trim():''};
+        var bloco=function(h){var o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec'))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)},secs=function(){return [].slice.call(bd().querySelectorAll('.sec'))},acha=function(t){return secs().filter(function(h){return tit(h)===t})[0]};
+        var P0=JSON.stringify(S.mods),ruins=[],nomes=secs().map(tit);R.secoes=nomes.join(' | ');
+        for(var i=0;i<nomes.length;i++){var t=nomes[i],h=acha(t);if(!h){ruins.push(t+': sumiu');continue}var B=bloco(h);if(!B.length){ruins.push(t+': nada embaixo');continue}
+         h.click();await W(20);h=acha(t);B=bloco(h);if(seta(h)!=='⌄')ruins.push(t+': seta '+seta(h)+' fechada');var v=B.filter(vis).length;if(v)ruins.push(t+': fechou e ainda aparecem '+v+' de '+B.length);
+         panel();await W(20);h=acha(t);if(seta(h)!=='⌄'||bloco(h).filter(vis).length)ruins.push(t+': abriu sozinha ao redesenhar');
+         h.click();await W(20);h=acha(t);B=bloco(h);if(seta(h)!=='⌃')ruins.push(t+': seta '+seta(h)+' aberta');var hid=B.filter(function(e){return !vis(e)&&!e.matches('details,summary')}).length;if(hid)ruins.push(t+': abriu e '+hid+' ficaram escondidos')}
+        R.ruins=ruins.join(' · ');R.projeto=JSON.stringify(S.mods)===P0;
+        /* com a 2 (puxador) fechada, os outros controles continuam fazendo o deles */
+        var h2=acha('⊔ 2. Puxador da Porta');h2.click();await W(20);bd().querySelector('[data-vzm="rip|v"]').click();await W(20);R.comFechada=(S.m.v[0].vz?S.m.v[0].vz.t+'|'+S.m.v[0].vz.d:'lisa')+' · '+(acha('⊔ 2. Puxador da Porta')?seta(acha('⊔ 2. Puxador da Porta')):'?');
+        /* troca de vão e de módulo: a 2 continua fechada, as outras abertas; tocar abre */
+        var vb=bd().querySelector('[data-sv="1"]');if(vb){vb.click();await W(30)}S.tab=3;panel();R.outroVao=S.sv+' · fechadas: '+(secs().filter(function(h){return seta(h)==='⌄'}).map(tit).join(', ')||'nenhuma')+' · '+secs().length+' seções';
+        S.m=S.mods[1];S.sv=0;S.tab=3;draw();panel();await W(30);h2=acha('⊔ 2. Puxador da Porta');R.outroModulo=seta(h2)+' · '+bloco(h2).filter(vis).length+' à mostra · '+seta(acha('🚪 5. Quantas portas neste vão'));
+        h2.click();await W(20);h2=acha('⊔ 2. Puxador da Porta');R.reabre=seta(h2)+' · '+(bloco(h2).filter(vis).length===bloco(h2).length);
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["secoes"] as? String, "▢ 1. Modelo da Porta | ⊔ 2. Puxador da Porta | ▥ 3. Estilo da Porta | 👥 4. Aplicar este estilo em | 🚪 5. Quantas portas neste vão | ⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante · furo da dobradiça) | Dobradiça (lado que abre) | 🔩 7. Furo da dobradiça (plano de corte) | 🔧 8. Puxadores (alça e ponto)", "todas as seções do vão de porta, cada uma testada")
+        XCTAssertEqual(o["ruins"] as? String, "", "toda seção recolhe e abre, seta certa, não reabre sozinha (antes do conserto: 1, 2 e 4 não recolhiam a grade e os rádios)")
+        XCTAssertEqual(o["projeto"] as? Bool, true, "recolher não muda o projeto")
+        XCTAssertEqual(o["comFechada"] as? String, "rip|v · ⌄", "com a 2 fechada, o modelo continua funcionando e a 2 continua fechada")
+        XCTAssertEqual(o["outroVao"] as? String, "1 · fechadas: nenhuma · 3 seções", "vão de gavetas: não tem Puxador da Porta; nada aparece fechado sem a pessoa ter fechado")
+        XCTAssertEqual(o["outroModulo"] as? String, "⌄ · 0 à mostra · ⌃", "outro módulo: o que a pessoa fechou continua fechado")
+        XCTAssertEqual(o["reabre"] as? String, "⌃ · true")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

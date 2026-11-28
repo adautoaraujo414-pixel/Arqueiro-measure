@@ -4084,3 +4084,11 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - Orçamento ao centavo: 492,94 sem a régua contra 502,91 com ela; o valor sem é igual ao do mesmo módulo com as 2 réguas apagadas pelo 🗑.
   - Também cobre salvar e reabrir, duplicar (a cópia leva a marca) e ↶.
   - A chave `REGUA8_NASCE` só é lida quando vale 0; nenhum código do app grava ela, e sem valor o padrão é nascer sem a régua.
+
+## PAINEL-LEVE · a rolagem do painel numa microtarefa quebrou a edição da peça (evolução, 28/11) — Claude 4
+- **Erro meu, achado pela bateria completa do ramo da evolução** (77349da4): `testTOQUEPECA_DoisToquesNoMeioAcessoRapidoNaPecaEdicaoDela` falhou a 1366 e 430. Os 2 toques na base e na divisória não mostravam mais "✏️ Editando: …".
+- **Prova:** passa no bf157487 (sem o PAINEL-LEVE) e falha no 77349da4.
+- **Causa:** o foco da edição da peça lê e ajusta a rolagem do painel na mesma volta. Com a rolagem devolvida depois, numa microtarefa, ela desfazia o foco.
+- **Correção:** a rolagem volta na hora, como antes. Do PAINEL-LEVE fica só a vista de cima sem a chamada síncrona do `plDeclutter`; o observador arruma no próximo quadro.
+- **Teste:** TOQUEPECA e os testes da vista de cima/planta passam, 15/15 a 1366 e 430.
+- **Ganho:** o ~2 ms do panel() vinha da parte desfeita, então não conta mais. A medida de antes × agora ficou sem comparação justa, porque a junção c4dc1dad trouxe conteúdo novo no painel (bases).

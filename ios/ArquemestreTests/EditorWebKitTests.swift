@@ -15144,6 +15144,28 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["r"] as? String, "f balcão: criou (foi pra parede do lado) | f canto aéreo E: criou  | e balcão: criou | e canto aéreo E: criou diz onde ficou · perna nesta parede true | d balcão: pergunta com Colocar mesmo assim | d canto aéreo E: criou diz onde ficou | erros 0", "criar em cada parede: nunca bloqueia calado; sem espaço pergunta com Colocar mesmo assim; canto diz onde ficou e a perna aparece")
     }
 
+    // UNIR-SÓ-NO-BOTÃO (Chefe/Adauto 28/11: "módulos encostados NUNCA unem base/rodapé sozinhos; 3×600 = 3 bases de 600"): a cópia de um módulo unido
+    // pelo botão herdava a marca m.une e, encostada no grupo, unia a base sem a pessoa tocar em Unir. Agora a cópia nasce sem a marca, também depois de
+    // salvar e reabrir. Criar 3×600 encostados = 3 bases de 600; o botão Unir continua unindo
+    func testUnirSoNoBotaoCopiaDeModuloUnidoNaoUneSozinhaEncostadaNemAoReabrir() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R=[],e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var bases=function(){var r=[];var G=cutGroups();G.ord.forEach(function(k){var g=G.map[k];var nm=(g.names||[]).join('+');if(/^Base inferior/.test(nm))r.push(g.L+'×'+g.qty)});return r.sort().join(' ')};
+        var cl=async function(mi,sel){await W(300);S.m=S.mods[mi];S.tab=0;draw();panel();await W(80);var b=document.querySelector('#bd '+sel);if(!b)return false;b.click();await W(120);return true};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();for(var i=0;i<3;i++){var t=T('Balcão 1 porta');t.w=600;newTpl(t)}S.mods.forEach(function(m,i){m.x=100+i*600;m.tl=m.tr=false;m.tlM=m.trM=1});draw();await W(300);
+        R.push('3×600 encostados: '+bases());
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();for(var i=0;i<2;i++)newTpl(T('Balcão 2 portas'));S.mods.forEach(function(m,i){m.x=100+i*900;m.tl=m.tr=false;m.tlM=m.trM=1});draw();await W(300);
+        R.push('Unir pelo botão '+(await cl(0,'[data-une="1"]'))+': '+bases());
+        var c=(window.modCopy||modCopy)(S.mods[1]);await W(150);c=S.mods[S.mods.length-1];c.tl=c.tr=false;c.tlM=c.trM=1;c.x=S.mods[1].x+S.mods[1].w;draw();await W(150);
+        R.push('cópia encostada no grupo: marca '+(c.une?'herdada':'nenhuma')+' · '+bases());
+        var st=JSON.parse(JSON.stringify(snapState()));loadState(st);draw();await W(150);R.push('salvar e reabrir: '+bases());
+        R.push('erros '+(__errs.length-e0));return JSON.stringify({r:R.join(' | ')});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "3×600 encostados: 600×3 | Unir pelo botão true: 1800×1 | cópia encostada no grupo: marca nenhuma · 1800×1 900×1 | salvar e reabrir: 1800×1 900×1 | erros 0", "só o botão Unir une; a cópia não herda a união")
+    }
+
     // VARREDURA DE AUTONOMIA · A3 (aprovado pelo Chefe 28/11, regra §12): eletrodoméstico de modelo e cooktop que vieram do arquivo com outra medida
     // NÃO mudam ao abrir (antes: geladeira 656×1670 → 616×1700 e cooktop 262×534 → 302×514, empurrado na pedra). Aviso + "Usar a medida do modelo"
     // (a mesma conta de hoje, com desfazer). Trocar o modelo continua trazendo a medida dele (ação da pessoa).

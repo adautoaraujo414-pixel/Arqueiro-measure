@@ -52,3 +52,32 @@ As sondas estão em `tools/sondas/s55_autonomia/`. Para rodar: `node rodar.cjs 1
 | A12 | Paredes, 3D, girar, zoom, abas, planta, lista de corte, valores, configurações, clientes, timers, salvar, reabrir | s55 nos 22 projetos, em 1366 e 430 | s55 | Correto: igual bit a bit em todos os passos (fora A1 e A5) | Nada |
 | A13 | Backups (pedido do Chefe 28/11: "abrir um backup antigo não muda nada nele nem no projeto") | Ler o backup (ZIP/JSON), recuperar e abrir a cópia | s61: ler o backup não muda o app nem o arquivo; o original no app fica igual; as 2 cópias recuperadas são iguais bit a bit ao backup. Ao abrir a cópia, só muda `wing` ∅ → 0 (A5). Um projeto do backup que tenha os casos A2/A3/A4/A7 cai neles, porque o caminho de abrir é o mesmo | Correto no backup e na recuperação. A abertura herda A2, A3, A4, A5 e A7 | Corrigir A2, A3, A4 e A7 resolve também os backups. A5: decisão do Chefe (não recomendo mexer: só o significado "parede do fundo", sem efeito na fabricação) |
 | A14 | Aéreo: `defs` desliga `trav` ao abrir | Ao abrir | s62: no aéreo, o controle "Travessa frontal (régua)" grava `travT` (fica ligado ao reabrir); `trav` não é usado no aéreo | Correto | Nada |
+
+## Correções (aprovadas pelo Chefe em 28/11, regra §12)
+
+O mecanismo comum é a **GA (guarda de abertura)**:
+- Ao abrir (`loadState`, por fora de todos os embrulhos), as contas só anotam como cada objeto veio do arquivo e não escrevem.
+- Depois de aberto, a conta volta a valer como hoje assim que a pessoa mexe no objeto ou no móvel a que ele está preso (a "ref" muda).
+- O que ficou de fora vira aviso, na caixa "🔧 Ao abrir, nada foi mudado sozinho", com um botão por item. O botão roda a mesma conta de hoje, com desfazer (`snap` antes).
+
+| # | O que mudou | Teste (falha no dec4c20e, passa aqui, em 1366 e 430) |
+|---|---|---|
+| A1 | A conta do corte só lê o veio | `testVarreduraAutonomiaListaDeCorteSoLeOVeioNaoCriaCampoNoProjeto` |
+| A3 | Eletro de modelo e cooktop com outra medida no arquivo ficam como estão, com aviso + "Usar a medida do modelo". Trocar o modelo continua trazendo a medida dele | `testVarreduraAutonomiaA3EletroECooktopDoArquivoNaoMudamAoAbrirAvisoComBotaoEDesfazer` |
+| A4 | A moldura do balcão de canto fica, com aviso + "Tirar a moldura (fica embaixo da pedra)" | `testVarreduraAutonomiaA4MolduraDoCantoFicaAoAbrirAvisoComBotaoEDesfazer` |
+| A7 | Geladeira na caixa, lava-louças no nicho, espelho no vão e módulo empilhado não são alinhados ao abrir: aviso + "Alinhar à caixa / ao nicho / ao vão / ao de baixo". Mover o pai continua levando o filho | `testVarreduraAutonomiaA7FilhoPresoNaoAlinhaAoAbrirAvisoComBotaoEMoverOPaiLevaJunto` (geladeira; os outros três pela mesma guarda) |
+| A15 | **Novo** (achado no teste do A3, mesma regra do A7): a geladeira que veio dentro da pedra não é empurrada ao abrir (`frStPush`), com aviso + "Tirar da pedra". Mover a geladeira continua empurrando | no teste do A3 |
+| A5 | **Novo:** trocar de parede tira o `wing` e o devolve no fim do objeto. O autosave achava que o projeto tinha mudado: gravava o arquivo e trocava a data. A assinatura do autosave agora não depende da ordem das chaves. O `wing` ∅ → 0 fica, pela decisão do Chefe | `testVarreduraAutonomiaA5SoAbrirNaoMarcaAlteradoNemGravaNemMudaAData` |
+| U1 | **Novo** (pedido do Chefe: "nenhum caminho marca união sem o botão Unir"). A cópia de um módulo unido pelo botão herdava `m.une`; encostada no grupo, unia a base sozinha (1800 + 900 virava uma de 2700, também ao reabrir). Agora a cópia nasce sem a marca (`modCopy` e a cópia forçada, os dois lugares que copiam módulo). Uma primeira versão, "marca só vale se veio do arquivo ou do botão", quebrou 10 testes que marcam `une` direto: era larga demais e foi trocada por esta | `testUnirSoNoBotaoCopiaDeModuloUnidoNaoUneSozinhaEncostadaNemAoReabrir` |
+| A2 | **Em espera.** Corrigi o meu A2: o plano de corte e o orçamento sempre usaram a chapa do Ajustes (`PR`); o `S.rs` é só a cópia que o ripado lê. Mandei ao Chefe duas opções e espero a decisão | — |
+
+### Caminhos de `m.une`/`unV`/`uneK` conferidos
+
+Só o botão "Unir/Separar" (e a escolha das peças do grupo) escreve `une` e `uneK`. O `unV` ("módulo novo, não une sozinho") é posto em todo módulo que não veio do arquivo.
+
+| Caminho | Resultado |
+|---|---|
+| Criar 3×600 encostados | 3 bases de 600 |
+| Salvar, desfazer e reabrir antes de qualquer conta | Continuam separados |
+| Copiar ou duplicar | Corrigido (U1) |
+| Projeto antigo (módulos sem `unV`, vindos do arquivo) encostados | Ficam unidos como eram fabricados: regra do item 21, "projeto antigo fica como estava até a pessoa escolher separar". Há a sugestão "Separar as peças" |

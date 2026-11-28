@@ -3534,3 +3534,9 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Correção (1):** os builds são contados (`__B3N`); o re3 agendado pelo B21 não roda se a cena já foi refeita depois do último desenho. Mudança pelo 2D com o 3D aberto continua aparecendo na hora (B21).
 - **Resultado:** 4 → 3 builds por toque em porta; build por toque ≈1,1–1,6 s → ≈0,85–1,4 s a 6×. Teste `testPORTARAPIDA_ToqueNaPortaNaoMontaACenaDeNovoDepoisDaAnimacao` (antes: re3 extra 1; depois: 0; quadro final igual ao build cheio; 2D → 3D na hora).
 - **Pendente (2):** refazer só o módulo da porta durante a animação. O build tem passadas globais (cupTrim entre vizinhos, pintura, LED, paredes/chão); não ficou provado bit a bit dentro do timebox — não entrou.
+
+## DESTAQUE nas vistas extremas (s54 do Claude 4, 016f6d01) · DESTAQUE-FERR — Claude 3 (Chefe 28/11)
+- **Relato:** 94 casos de Travessa frontal/tamponamento pequeno sem laranja e porta acendendo a travessa, a 1366, com câmeras extremas (cam:0:-0.2, 0.6:-0.2, 0:0, 0:1.5, ±1.5:0.3).
+- **Reproduzido com a MESMA sonda e semente:** 016f6d01 → destaque 77,6% (1488/1918). No integrado 169691cd → **100% (1918/1918)**. O 016f6d01 ainda não tinha o DESTAQUE-FIM (68af586e, orange numa passada só no fim do build), que é a correção desses casos. Evidência: engenharia/evidencias/etapa3/s54_vistas_extremas_169691cd.txt.
+- **Erro achado na varredura do catálogo (4323 escolhas pela caixa tocada):** a ferragem com o pk da peça-mãe acendia junto — porta da basculante acendia a "Ferragem da basculante" (pistão/articulador) e as dobradiças; frente da gaveta interna acendia a corrediça. **Correção:** o destaque pula caixas `ferr`. Mesma regra no build cheio e no caminho rápido.
+- **Teste:** `testDESTAQUEFERR_PecaEscolhidaAcendeSoElaSemFerragem` — antes: "Porta→ferragem" 17 casos; depois: nada; nenhuma escolha sem laranja.

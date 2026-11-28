@@ -57,6 +57,14 @@ Ramo: `claude/evo-claude6`. Levantamento: `LEVANTAMENTO_alinhamento.md`.
 - Linha tracejada roxa, com o nome: topo, base, centro, lateral ou "encostado". Aparece quando o alinhamento com um vizinho bate em até 0,5 mm.
 - Só desenha: não puxa nada, com ou sem ímã. Some ao soltar.
 
+### 6. Alinhar prateleira com a do vizinho
+- Vale para a prateleira interna do vão, no módulo clássico. No editor por vãos ainda não aparece.
+- A pessoa escolhe a prateleira deste módulo e depois a prateleira do vizinho. A deste módulo fica na mesma altura (face de cima, do chão, lida no `partsOf`).
+- Usa a regra do arrasto da prateleira que já existe (`data-ish`): o vão de cima e o de baixo trocam a medida, a soma fica igual, e cada um tem no mínimo 120 mm.
+- Prévia: linha azul tracejada na altura do alvo e o texto "desce N mm: vão de cima A → B, vão de baixo C → D". Só muda no Confirmar.
+- Se não cabe: aviso, sem o botão Confirmar, e nada muda.
+- As peças de corte não mudam. A "Decoração" (enfeite `noCut` do nicho) acompanha o vão, como no arrasto.
+
 ### Já existia e foi conferido
 - Distâncias em tempo real: `modGaps` e as cotas `ml/mr/mt/mb/mp` no 2D; `MDRG.lab` no 3D.
 
@@ -71,6 +79,7 @@ Todos falham na versão anterior e passam depois em 1366, 430 e 375.
 | `testP05_AlinharComOutroModuloTopoBaseCentroLateraisFrenteFundoSoOEscolhido` | 3 |
 | `testP05_ImaDesligadoMoveLivre1mmSemGrudeNo2DE3DELigadoIgualAoDeHoje` | 4 (as chaves "…Ligado" passam também na versão anterior) |
 | `testP05_LinhasGuiaNoArrastoSoDesenhamENaoPuxamNada` | 5 |
+| `testP05_AlinharPrateleiraComADoVizinhoPreviaLimiteEDesfaz` | 6 |
 
 ## Erros meus, achados e corrigidos antes da integração
 - **Nome repetido.** No `b1c2693` o `window.pfHtml` do P05 tomava o lugar do `pfHtml` das paredes da obra (`obraHtml`).
@@ -92,6 +101,6 @@ Todos falham na versão anterior e passam depois em 1366, 430 e 375.
 
 ## Pendente
 - Alinhar vários de uma vez com a seleção múltipla do Claude 3. A interface está combinada (`SELM_ids()`), aguardando a resposta dele.
-- Alinhamento de prateleiras.
+- Alinhar prateleira no editor por vãos (`m.rg`), que tem outro modelo de dados.
 - 7.4 (distribuir com espaçamento igual) e 7.9 (coordenadas X/Y/Z): esperam o P01 validado pelo Code 1.
 - Linhas-guia no arrasto do 3D: hoje o rótulo do `mvSnap` já diz "alinhado" e "topo alinhado".

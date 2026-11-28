@@ -16602,6 +16602,48 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["semArrasto"] as? Int, 0)
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* P05 · ALINHAR PRATELEIRA COM A DO VIZINHO (Evolução profissional 2D/3D, pedido do Adauto 28/11 "Alinhamento de prateleiras"; aprovado pelo
+       Chefe 28/11; Claude 6). A prateleira interna escolhida fica na altura (face de cima, do chão, pelo partsOf) da prateleira escolhida do vizinho,
+       pela regra do arrasto da prateleira: o vão de cima e o de baixo trocam a medida, a soma fica, mínimo 120 mm. Prévia (linha da altura) →
+       Confirmar; não cabe = aviso sem Confirmar; travado não arma; peças de corte e vizinho iguais; ↶ bit a bit; salva e reabre. Falha antes. */
+    func testP05_AlinharPrateleiraComADoVizinhoPreviaLimiteEDesfaz() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var cl=function(sel,i){var b=document.querySelectorAll('[data-pfino] '+sel)[i||0];if(b)b.click();return !!b},tx=function(sel){return [].map.call(document.querySelectorAll('[data-pfino] '+sel),function(b){return b.textContent}).join(' | ')},pv=function(){return (document.querySelector('[data-pfpv]')||{textContent:'sem prévia'}).textContent};
+        var corte=function(m){return JSON.stringify(partsOf(m).filter(function(p){return !p.noCut}).map(function(p){return [p.name,p.w,p.h,p.d]}))},tops=function(m){var r=[];partsOf(m).forEach(function(p){if(p.name==='Prateleira interna')r.push(Math.round(((+m.b||0)+(+m.h||0)-p.y)*10)/10)});return r.join(',')};
+        loadState(initLimpo());S.mods=[];S.stones=[];S.fr=[];S.rp=[];S.env='livre';S.room='';S.W=6000;S.H=2700;newTpl(T('Armário alto 2 portas'));newTpl(T('Armário alto 2 portas'));S.mods[0].x=300;S.mods[1].x=1600;setShelves(S.mods[0],0,3);setShelves(S.mods[1],0,4);S.m=S.mods[0];S.tab=0;draw();panel();
+        UNDOING=true;try{loadState(snapState())}finally{UNDOING=false}S.m=S.mods[0];S.tab=0;draw();panel();await W(900);histTick();await W(900);var a=S.mods[0],b=S.mods[1];
+        var sm=document.querySelector('[data-pfino] summary');if(sm)sm.click();await W(50);
+        var st0=JSON.stringify(snapState()),b0=JSON.stringify(b),c0=corte(a),soma=function(){var v=a.v[0].int;return v.reduce(function(s,o){return s+(+o.h||0)},0)},s0=soma();
+        R.prateleiras=tx('[data-pfpr]');cl('[data-pfpr]');await W(30);R.alvos=tx('[data-pfpa]');
+        cl('[data-pfpa]',1);await W(50);R.previa=pv();R.linha=!!document.querySelector('#svg [data-pfghost]');R.previaNaoMudou=JSON.stringify(snapState())===st0;
+        cl('[data-pfok]');await W(50);R.depois=tops(a)+' · vizinho '+tops(b);R.soVizinhoIgual=JSON.stringify(b)===b0;R.corteIgual=corte(a)===c0;R.somaIgual=soma()===s0;
+        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        a=S.mods[0];b=S.mods[1];S.m=a;panel();await W(30);
+        /* não cabe: aviso, sem Confirmar, nada muda */var st2=JSON.stringify(snapState());cl('[data-pfpr]');await W(30);if(!document.querySelector('[data-pfino] [data-pfpa]')){cl('[data-pfpr]');await W(30)}cl('[data-pfpa]',3);await W(50);R.naoCabe=pv();R.naoCabeSemConfirmar=!document.querySelector('[data-pfino] [data-pfok]')&&JSON.stringify(snapState())===st2;cl('[data-pfno]');await W(30);
+        /* travado: não arma */a.lock=1;draw();panel();await W(30);if(!document.querySelector('[data-pfino] [data-pfpa]')){cl('[data-pfpr]');await W(30)}cl('[data-pfpa]',2);await W(50);R.travado=(document.querySelector('[data-pfpv]')?'abriu prévia':'sem prévia')+' · '+TL.slice(-1)[0];delete a.lock;draw();
+        /* salva e reabre */var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();R.reabre=tops(S.mods[0]);
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["prateleiras"] as? String, "Prateleira 1 · 1833 mm do chão | Prateleira 2 · 1266 mm do chão | Prateleira 3 · 699 mm do chão")
+        XCTAssertEqual(o["alvos"] as? String, "Base 900 × 2400 · prateleira 1 · 1946 mm | Base 900 × 2400 · prateleira 2 · 1492 mm | Base 900 × 2400 · prateleira 3 · 1038 mm | Base 900 × 2400 · prateleira 4 · 584 mm")
+        XCTAssertEqual(o["previa"] as? String, "Prévia · alinhar com a prateleira de Base 900 × 2400Só esta prateleira desce 341 mm (fica a 1492 mm do chão): vão de cima 567 mm → 908 mm, vão de baixo 567 mm → 226 mm. As peças e os outros móveis não mudam.✓ ConfirmarCancelar")
+        XCTAssertEqual(o["linha"] as? Bool, true)
+        XCTAssertEqual(o["previaNaoMudou"] as? Bool, true)
+        XCTAssertEqual(o["depois"] as? String, "1492,1266,699 · vizinho 1946,1492,1038,584")
+        XCTAssertEqual(o["soVizinhoIgual"] as? Bool, true)
+        XCTAssertEqual(o["corteIgual"] as? Bool, true)
+        XCTAssertEqual(o["somaIgual"] as? Bool, true)
+        XCTAssertEqual(o["desfazBit"] as? Bool, true)
+        XCTAssertEqual(o["refazBit"] as? Bool, true)
+        XCTAssertEqual(o["naoCabe"] as? String, "Prévia · alinhar com a prateleira de Base 900 × 2400⚠ Não cabe neste vão: pra ficar a 584 mm do chão a prateleira desceria 908 mm e o vão de baixo ficaria com menos de 120 mm (hoje: em cima 908 mm, embaixo 226 mm). Nada foi alterado.Cancelar")
+        XCTAssertEqual(o["naoCabeSemConfirmar"] as? Bool, true)
+        XCTAssertEqual(o["travado"] as? String, "sem prévia · 🔒 Módulo travado · 4 toques em cima destrava")
+        XCTAssertEqual(o["reabre"] as? String, "1492,1266,699")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     /* FOTO-BANCO-LENTO (21/11, achado no teste de atualização por cima do iOS: CI 44910617585): o banco das fotos (IndexedDB) só é esperado
        1,5 s; no iOS ele abriu depois disso, a foto devolvida do backup (photo_*.json) ficou só na memória (PHMEM) e, quando o banco abriu,
        a lista passou a ler só dele: a foto não aparecia (arquivo intacto). Confere com o banco abrindo em 2,2 s: foto guardada nesse meio

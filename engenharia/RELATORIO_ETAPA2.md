@@ -26,7 +26,7 @@ Rascunho do Claude 5, 28/11/2026, para o Chefe revisar. Fontes: `CONTROLE_ETAPA2
 | # | Pedido (resumo) | Resp. | Implementado | Integrado | Bateria (teste) | Code 1 | Pendente / observações |
 |---|---|---|---|---|---|---|---|
 | 1 | Espelhos: Equilibrado na config, Jateado com LED, botão do LED, vidro | Claude 3 | 5b6a06d, 4152c81, c1a8e78 | sim | `testE2ITEM1_EspelhoQualidadeNaConfig…`, `testE2ITEM1_EspelhoVidroBisote…` | sem evidência | HISTORICO ESP-VIDRO |
-| 2 | Juntar bases lado a lado (≤2700), L com base atravessada, unir/separar | Code 2 | parcial: "Unir/Separar manual" em a74b638 (com o 21) | sim (parte) | `testEtapa2BasesNaoSeUnemSozinhas…` | sem evidência | Falta a base atravessada no canto L. Travessa/moldura no "Unir": Code 2 (Chefe 28/11). |
+| 2 | Juntar bases lado a lado (≤2700), L com base atravessada, unir/separar | Code 2 + Claude 5 | "Unir/Separar manual" a74b638 (Code 2); base atravessada A/B no canto L e no canto cego (Claude 5, contrato `m.cnPassa`) | sim | `testEtapa2BasesNaoSeUnemSozinhas…`, `testCantoLBaseAtravessadaLadoAouB…`, `testCantoCegoRodapeAtravessado…` | sem evidência | Travessa/moldura no "Unir": Code 2 (Chefe 28/11). |
 | 3 | Dobradiças metálicas, caneco/braço/calço | Claude 3 | 2f1734f | sim | `testE2ITEM3_DobradicaMetalica…` | sem evidência | HISTORICO DOB-METAL |
 | 4 | Porta do forno sem atravessar; relógio = hora do aparelho; texturas | Claude 3 | c362bd8, c7e085a; porta: 6386f93 (não reproduzido) | sim | `testE2ITEM4_Relogio…`, `testE2ITEM4_Ferragens…`, `testE2V1_PortaDoForno…` | sem evidência | V1-FORNO: **não reproduzido** (20 cenas). Precisa do vídeo/aparelho. |
 | 5 | Portas do canto abrindo 165° | Claude 3 | 4957eea | sim | `testE2ITEM5_PortasDoCantoAbrem165…` | sem evidência | HISTORICO CANTO-165 |
@@ -105,6 +105,33 @@ Rascunho do Claude 5, 28/11/2026, para o Chefe revisar. Fontes: `CONTROLE_ETAPA2
 **Não verificado:**
 - telas de exportar/restaurar backup do app nativo: foi conferido só o conteúdo dos arquivos;
 - puxadores no 3D × orçamento.
+
+## Bases · 3 modelos de montagem (pedido do Adauto, 28/11) — Claude 5
+
+**O que é:**
+- **Modelos:**
+  - (1) "Lateral alinhada com base": laterais até o chão; base e rodapé entre as laterais.
+  - (2) "Lateral sobre base (fixo)": base inteira, laterais em cima, rodapé embaixo com a altura do módulo.
+  - (3) "Lateral sobre base (auto)": igual ao (2), com o rodapé dos Ajustes.
+- **Onde aparece:** cartões com ilustração 3D própria nos Ajustes › Montagem da caixa (padrão do módulo novo) e linha compacta, fechada por padrão, no painel de cada módulo (aba Estrutura).
+- **O que o módulo guarda:** `m.baseMod`. Os modelos só ligam `latPiso`/`latFora`/`rodMm`, que já existiam. Não há segunda lógica: `partsOf` → 2D → 3D → lista → corte → fita → orçamento.
+
+| Ponto | Estado | Evidência |
+|---|---|---|
+| Desenhos antes de implementar | feito, aprovado pelo Adauto | `diagnosticos/etapa2/claude5/base_montagem_comparativo.png` (177a6ec) |
+| Seletor nos Ajustes e no módulo, desfazer/refazer | feito | fb1c1a0; prints `bases_ajustes_*`, `bases_modulo_{fechado,aberto}_*` em 375/430/1366 |
+| Todas as famílias com base (decisão do Adauto 28/11: sem restrição por altura ou tipo) | feito | 332dea8 · `vale(m)` = não aéreo, não caixa da geladeira, com Base inferior |
+| Canto em L: (1) desce as laterais do fim até o chão (E/D, base atravessada A/B, canto do guarda-roupa) | feito (erro comprovado e corrigido) | 332dea8 · lista 805 = 3D 0→805, sem sobreposição |
+| Sem sobreposição nova em nenhuma família × modelo | feito | `testBaseMontagemTodasAsFamiliasComBase…`: 90 casos |
+| Bases independentes: 2/3/4 encostados, nada unido sozinho | feito | mesmo teste; auditoria do Code 1: 106 casos (informado pelo Chefe) |
+| Ajustes valem só para módulo novo; sem padrão, nada muda na criação ("como hoje") | feito | `testBaseMontagemAjustes…` |
+| (3) auto: Ajuste mudou depois → só sugestão com botão e ↶ | feito | idem |
+| Projeto antigo abre bit a bit igual (modelo deduzido, nada gravado) | feito | idem |
+| Corte e orçamento: a troca muda pelas peças e o ↶ volta ao centavo | feito | idem |
+| Risco `latPiso` sem `latFora` (lateral atravessando a base, 15×15) | comprovado; aviso + botão, nada sozinho | idem |
+| Laterais por fora → (2)/(3): aviso antes, só texto (Code 1) | feito | dec4c20 |
+| Bateria completa | rodando no 332dea8 (1366/430) | — |
+| Aparelho real | não verificado | — |
 
 ## Resumo
 

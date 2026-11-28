@@ -21393,6 +21393,8 @@ final class EditorWebKitTests: XCTestCase {
         /* RISCO: laterais até o chão sem laterais por fora = lateral atravessa a base inteira (prova no sólido do 3D); aviso + botão; nada muda sozinho */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var k=S.mods[0];delete k.baseMod;k.latPiso=true;k.latFora=false;S.m=k;S.tab=0;draw();panel();await W(900);draw();panel();
         var ov=function(){__build();var B=__boxes().filter(function(q){return /^0:/.test(q.nm||'')&&q.a>0&&(q.z1-q.z0)>2}),L=B.filter(function(q){return /^0:Lateral esquerda$/.test(q.nm)}),Bi=B.filter(function(q){return /^0:Base inferior$/.test(q.nm)}),r=0;L.forEach(function(l){Bi.forEach(function(q){var ox=Math.min(l.x1,q.x1)-Math.max(l.x0,q.x0),oy=Math.min(l.y1,q.y1)-Math.max(l.y0,q.y0),oz=Math.min(l.z1,q.z1)-Math.max(l.z0,q.z0);if(ox>0.5&&oy>0.5&&oz>0.5)r=Math.round(ox)+'×'+Math.round(oy)})});return r};
         var k0=JSON.stringify(k);R.riscoSobrepoe=ov();R.riscoAviso=!!document.querySelector('#bd [data-bmfix]')+' · nada mudou '+(JSON.stringify(S.mods[0])===k0);document.querySelector('#bd [data-bmfix]').click();await W(400);R.riscoBotao=ov()+' · '+S.mods[0].latFora+'/'+baseModOf(S.mods[0]);document.getElementById('und').click();await W(300);R.riscoDesfaz=S.mods[0].latFora;
+        /* Code 1 28/11: laterais por fora sobre o rodapé → o cartão avisa antes que (2)/(3) leva as laterais pra cima da base; troca com aviso no toast; ↶ volta */loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));var f=S.mods[0];delete f.baseMod;f.latPiso=false;f.latFora=true;loadState(JSON.parse(JSON.stringify(snapState())));f=S.mods[0];S.m=f;S.tab=0;draw();panel();await W(900);draw();panel();var f0=JSON.stringify(f);if(!document.querySelector('#bd [data-bmmod]'))document.querySelector('#bd [data-bmtog]').click();await W(50);
+        R.foraAviso=!!document.querySelector('#bd [data-bmavisa]')+' · nada mudou '+(JSON.stringify(S.mods[0])===f0);TL=[];document.querySelector('#bd [data-bmmod="2"]').click();await W(600);R.foraTroca=S.mods[0].latFora+' · '+/estavam por fora/.test(TL.join(' '));document.getElementById('und').click();await W(300);R.foraDesfaz=(JSON.stringify(S.mods[0])===f0)+'';
         PR.std=JSON.parse(std0);R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["padrao"] as? String, "1 · existente igual true", "Ajustes não mexem em módulo que já existe")
@@ -21412,6 +21414,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["riscoAviso"] as? String, "true · nada mudou true")
         XCTAssertEqual(o["riscoBotao"] as? String, "0 · true/1", "o botão põe a base entre as laterais: sem sobreposição")
         XCTAssertEqual(o["riscoDesfaz"] as? Bool, false)
+        XCTAssertEqual(o["foraAviso"] as? String, "true · nada mudou true", "laterais por fora: o cartão avisa antes, sem mudar nada")
+        XCTAssertEqual(o["foraTroca"] as? String, "false · true", "trocou pro (2): laterais em cima da base, com aviso no toast")
+        XCTAssertEqual(o["foraDesfaz"] as? String, "true", "↶ volta bit a bit")
         XCTAssertEqual(o["errs"] as? String, "")
     }
 

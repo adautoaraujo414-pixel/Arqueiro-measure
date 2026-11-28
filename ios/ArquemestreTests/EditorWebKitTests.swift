@@ -5860,7 +5860,7 @@ final class EditorWebKitTests: XCTestCase {
     }
 
     /// Módulo de chão sem base: a opção de tamponamento inferior aparece e a peça fecha embaixo
-    /// (no chão entra entre as laterais; suspenso passa por baixo, rente na frente). Com base, segue escondida.
+    /// (no chão entra entre as laterais; suspenso passa por baixo, rente na frente). Com base, aparece desligada com o aviso (TAMP-INF-VAZIO, 28/11).
     func testTamponamentoInferiorEmModuloSemBase() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -5876,12 +5876,14 @@ final class EditorWebKitTests: XCTestCase {
         m.tpass=false;m.b=0;m.base=true;draw();R.voltouBase=opt()+' · '+tb();
         return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["comBase"] as? String, "escondida · sem peça")
+        // TAMP-INF-VAZIO (Adauto 28/11, print do iPhone: "Tamponamento inferior do módulo" abria vazio; "todos os módulos tem que ter"): a opção aparece
+        // em todo módulo. Com base no chão ela fica desligada, com o aviso "Não se aplica…" (regra TB-BASE, sem peça). Antes: "escondida · sem peça".
+        XCTAssertEqual(o["comBase"] as? String, "aparece · sem peça")
         XCTAssertEqual(o["semBase"] as? String, "aparece · sem peça")
         XCTAssertEqual(o["chao"] as? String, "x15 y690 870×30 corte 870×560")
         XCTAssertEqual(o["suspenso"] as? String, "x0 y820 900×30 corte 900×560")
         XCTAssertEqual(o["passaReto"] as? String, "x-30 y820 960×30 corte 960×560")
-        XCTAssertEqual(o["voltouBase"] as? String, "escondida · sem peça")
+        XCTAssertEqual(o["voltouBase"] as? String, "aparece · sem peça", "TAMP-INF-VAZIO (28/11): aparece desligada com o aviso (antes: escondida)")
     }
 
     /// Prateleira com engrosso puxada pra frente no 3D: a régua da frente do engrosso vai junto (mesma medida)
@@ -8418,7 +8420,8 @@ final class EditorWebKitTests: XCTestCase {
         newTpl(T('Balcão porta + gavetas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}newTpl(T('Aéreo 2 portas'));draw();await W(30);if(window.SOLO2){soloOff();await W(30)}
         S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(80);try{apAdd('geladeira',0)}catch(_){}S.mods[0].tl=S.mods[0].tr=S.mods[0].tt=true;draw();
         var seta=function(h){var sp=h.lastElementChild;return sp&&sp.tagName==='SPAN'&&/^[⌃⌄]$/.test(sp.textContent.trim())?sp:null},vis=function(e){return e.getClientRects().length>0};
-        var bloco=function(h){var o=[],n=h.nextElementSibling;while(n&&!n.classList.contains('sec')&&!n.hasAttribute('data-secfim')){o.push(n);n=n.nextElementSibling}return o};
+        /* SEC-GRUPO (Adauto 28/11): o título de grupo (data-secgrp) recolhe as subseções dele (data-secsub); é a mesma regra do app */
+        var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!n.hasAttribute('data-secfim')){o.push(n);n=n.nextElementSibling}return o};
         var abas=[].map.call(document.querySelectorAll('#tabs [data-t]'),function(x){return [+x.dataset.t,x.textContent.trim()]}),tot=0,semSeta=[],ruins=[],lista=[],nasc=[];
         var foto=function(){var z=snapState();delete z.mi;delete z.m;delete z.sti;delete z.trena;return JSON.stringify(z)};S.m=S.mods[0];draw();var z0=foto();
         for(var a=0;a<abas.length;a++){S.m=S.mods[0];S.tab=abas[a][0];draw();panel();await W(60);
@@ -24679,6 +24682,69 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tela"] as? String, "Cava usinada 30°")
         XCTAssertEqual(o["pecas"] as? Bool, true, "só texto: as peças não mudam")
         XCTAssertEqual(o["campos"] as? Int, 1, "o campo do desconto continua lá")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // TAMP-INF-VAZIO + SEC-GRUPO (Adauto 28/11, print do iPhone: balcão, aba Tamponamentos, "Tamponamento inferior do módulo" com ⌃ e vazio;
+    // "verificar se tem mais funções desse jeito, que está marcando ali na tela mas não abre"). Em todo item do catálogo (no chão e suspenso sem rodapé),
+    // em todas as abas do módulo, nas abas do ambiente (7 cômodos) e no editor por vãos: toda seção com ⌃ aberta mostra alguma coisa.
+    // E todo módulo tem a opção de tamponamento inferior à mostra: ligada onde vira peça (tbAplica), desligada com o aviso onde não se aplica.
+    // O título de grupo "Posição e tipo do módulo" recolhe e abre as subseções (antes não recolhia nada).
+    func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};
+        var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
+        var V={},casos=0,tbr=[],tbn=0,porRegra=[];function chk(tag){try{secAbreTudo()}catch(_){}casos++;[].forEach.call(document.querySelectorAll('#bd .sec'),function(h){if(!vis(h))return;if(!bloco(h).filter(vis).length){var k=tag+' › '+h.textContent.replace(/[⌃⌄]\s*$/,'').trim();V[k]=(V[k]||0)+1}})}
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h)its.push([c.id,t])})});
+        its.forEach(function(p){[0,1].forEach(function(su){loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])))}catch(e){return}var m=S.mods[0];if(!m)return;if(su&&!m.sup){m.rod=false;m.b=200}S.m=m;S.sv=0;
+         [0,1,2,3,4,5].forEach(function(tab){S.tab=tab;draw();panel();chk(TABS[tab])});
+         /* tamponamento inferior: a caixinha à mostra em todo módulo; ligada onde vira peça, desligada com aviso onde não se aplica */
+         /* módulo por vãos (os "montar do zero"): a aba Tamponamentos de sempre abre pelo botão "Tamponamentos (todos)" da Estrutura dele (leg|4) */
+         S.tab=4;panel();var lg=document.querySelector('#bd [data-rga="leg|4"]');if(!document.querySelector('#bd input[data-c="tb"]')&&window.rgDir&&rgDir(m)){RG.tab='est';panel();lg=document.querySelector('#bd [data-rga="leg|4"]');if(lg)lg.click()}
+         try{secAbreTudo()}catch(_){}var c=document.querySelector('#bd input[data-c="tb"]'),nt=document.querySelector('#bd [data-tbna]');tbn++;
+         /* TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo também à mostra, desligada, com o aviso "não existe no canto em L aéreo" */
+         if(m.corner&&m.sup&&c&&vis(c)){var cw=c.closest('.chk'),nw=cw&&cw.nextElementSibling;porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':'')+(c.disabled?' desligada':' LIGADA')+(nw&&nw.dataset.nofx&&vis(nw)?' com aviso':' SEM aviso'));
+          var tt=document.querySelector('#bd input[data-c="tt"]');if(!tt||!vis(tt)||!tt.disabled)tbr.push(p[0]+':'+p[1].n+' tamponamento de cima '+(tt?(vis(tt)?'ligado':'escondido'):'sem a opção'));return}
+         if(!c||!vis(c))tbr.push(p[0]+':'+p[1].n+(su?' (susp)':'')+' sem a opção');else if(tbAplica(m)===c.disabled&&!m.tb)tbr.push(p[0]+':'+p[1].n+' caixinha '+(c.disabled?'desligada':'ligada')+' com tbAplica '+tbAplica(m));else if(c.disabled&&!(nt&&vis(nt)))tbr.push(p[0]+':'+p[1].n+' desligada sem aviso')})});
+        ['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
+        var rv=0;its.filter(function(p){return /quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;var mi=S.mods.indexOf(S.m);
+         ['cor','est','div','gav','por','int','ele'].forEach(function(tb){[null,'r','r.0'].forEach(function(pa){RG.tab=tb;RG.sel=pa?{mi:mi,path:pa}:null;draw();panel();chk('por vãos '+tb)})});try{soloOff()}catch(_){}});
+        R.vazias=Object.keys(V).map(function(k){return k+' ('+V[k]+'×)'}).join(' · ');R.casos=casos>1700&&rv>20;R.porRegra=porRegra.join(' · ');R.tb=tbr.slice(0,6).join(' · ');R.tbn=tbn>250;
+        /* o grupo "Posição e tipo do módulo" recolhe e abre de verdade */
+        loadState(initLimpo());S.W=5000;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(its[0][1])));S.m=S.mods[0];S.tab=0;draw();panel();try{secAbreTudo()}catch(_){}
+        var g=function(){return document.querySelector('#bd [data-secgrp]')||[].filter.call(document.querySelectorAll('#bd .sec'),function(h){return /^Posição e tipo do módulo/.test(h.textContent)})[0]},cv=function(){return vis(document.querySelector('#bd [data-corner]'))};g().click();var a=g().lastElementChild.textContent+' '+cv();panel();var b=g().lastElementChild.textContent+' '+cv();g().click();R.grupo=a+' · '+b+' · '+g().lastElementChild.textContent+' '+cv();
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["vazias"] as? String, "", "antes: Tamponamentos › Tamponamento inferior do módulo (111×, módulo de baixo suspenso) e Estrutura › Posição e tipo do módulo (262×)")
+        XCTAssertEqual(o["casos"] as? Bool, true, "o catálogo inteiro, as abas do ambiente e o editor por vãos foram conferidos")
+        XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
+        XCTAssertEqual(o["tbn"] as? Bool, true)
+        XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo desligada com aviso · canto:Canto em L (aéreo) · esquerdo (susp) desligada com aviso · canto:Canto em L (aéreo) · direito desligada com aviso · canto:Canto em L (aéreo) · direito (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso)")
+        XCTAssertEqual(o["grupo"] as? String, "⌄ false · ⌄ false · ⌃ true", "o grupo fecha, continua fechado ao redesenhar e abre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // BOTAO-VAZIO-SEL (Adauto 28/11: "botões vazios, tudo tem que funcionar"): todo botão e caixinha das abas do módulo muda alguma coisa, abre alguma
+    // coisa ou mostra aviso. Antes, tocar no vão já escolhido (Divisões, Internos, Portas), na espessura já escolhida (canto), em "Livre" e "Sem porta"
+    // (painel) não dava resposta nenhuma. Amostra: balcão, aéreo e guarda-roupa × as 6 abas do módulo, cada controle numa página nova.
+    func testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};var its=[];['inf','sup','quarto','painel'].forEach(function(id){var c=CATS.filter(function(x){return x.id===id})[0];var t=(c.it||[]).map(function(q){return typeof q==='number'?TPL[q]:q}).filter(function(t){return t&&!t.act&&t.w&&t.h})[0];if(t)its.push([id,t])});
+        var P0=JSON.stringify(PR);function monta(t,tab){['estprev','mysv','libsug'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});['v3m','stdm','cutm','vlm','prm','clm','phm'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});PR=JSON.parse(P0);loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(t)));S.m=S.mods[0];S.sv=0;S.tab=tab;draw();panel();TL=[];window.toast=function(t){TL.push(String(t))}}
+        function fp(){var ov=[].filter.call(document.querySelectorAll('body > *'),function(e){return e.id!=='bd'&&vis(e)&&getComputedStyle(e).position==='fixed'}).map(function(e){return e.id||e.className}).join(',');return [JSON.stringify(snapState()),JSON.stringify(PR),document.getElementById('bd').innerHTML,S.tab+'|'+(window.RG?RG.tab:''),ov,!!window.SOLO2,!!window.FOC3,typeof PLV!=='undefined'&&PLV].join('\u0001')}
+        var Q='#bd button,#bd input[type=checkbox],#bd input[type=radio]',sus=[],tot=0;
+        for(var a=0;a<its.length;a++)for(var tab=0;tab<=5;tab++){monta(its[a][1],tab);var N=document.querySelectorAll(Q).length;for(var i=0;i<N;i++){monta(its[a][1],tab);var c=document.querySelectorAll(Q)[i];if(!c||!vis(c)||c.disabled)continue;tot++;var f0=fp();c.click();await W(30);if(fp()===f0&&!TL.length)sus.push(its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName))}}
+        R.sem=sus.slice(0,10).join(' · ');R.tot=tot>400;
+        /* o vão já escolhido avisa (antes calado) */monta(its[0][1],1);var vb=document.querySelector('#bd button.sel[data-dvsv]');vb.click();await W(30);R.vao=TL.join('|');
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["sem"] as? String, "", "nenhum controle calado (antes: vão já escolhido em Divisões/Internos/Portas, Livre e Sem porta no painel)")
+        XCTAssertEqual(o["tot"] as? Bool, true)
+        XCTAssertEqual(o["vao"] as? String, "✓ Já está escolhido: Vão 1 · 870 mm · toque em outra opção pra trocar", "antes: calado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

@@ -3730,3 +3730,10 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - 30 casos × 3 modelos;
   - 2/3/4 balcões e guarda-roupas encostados, cada um com 1 base e 1 rodapé próprios, nada unido.
 - As expectativas de `tipo` e `balcao` nos outros 2 testes mudaram por esta decisão; o comentário do teste diz qual decisão e a data.
+
+## BASE-MENU-GAVETA (Code 2 achou, Chefe 28/11): a linha "Montagem da base" entrava no menu rápido da Gaveta do editor por vãos — Claude 5
+- **Sintoma:** `testEditorPorVaosDoisToquesNoVaoAbreMenuRapidoComAsAbasEBotoesDoPainel` → "gav · botões 13" (esperado 12).
+- **Causa (minha):** o wrapper do `panel()` do BASE-MONTAGEM punha a linha antes de "Regras do módulo" e, quando não achava essa seção, no FIM do `#bd`. A aba Gaveta do editor por vãos não tem a seção, e o menu rápido (`rgQuickOpen`) copia todos os botões visíveis do painel. Por isso o botão da base entrava ali.
+- **Correção:** sem a seção "Regras do módulo", a linha não entra. Ela aparece só no painel Estrutura do módulo.
+- **Teste:** o próprio teste do menu rápido (falha antes, passa depois) e os 3 testes das bases continuam passando. Nenhuma expectativa mudou.
+

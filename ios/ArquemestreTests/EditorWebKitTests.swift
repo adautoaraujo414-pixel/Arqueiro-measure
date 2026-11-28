@@ -11066,8 +11066,12 @@ final class EditorWebKitTests: XCTestCase {
         var novo=function(){try{if(!document.getElementById('v3').hidden)document.getElementById('v3x').click()}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2600;S.RD=3000;draw()};
         var caixa=function(i){var bb=null;__boxes().forEach(function(q){var k=String(q.nm||'').split(':');if(k[0]!==String(i))return;if(/Puxador|LED|Dobradi/.test(k[1]||''))return;bb=bb||[1e9,-1e9,1e9,-1e9,1e9,-1e9];bb[0]=Math.min(bb[0],q.x0);bb[1]=Math.max(bb[1],q.x1);bb[2]=Math.min(bb[2],q.z0);bb[3]=Math.max(bb[3],q.z1);bb[4]=Math.min(bb[4],q.y0);bb[5]=Math.max(bb[5],q.y1)});return bb};
         var rel=async function(){open3D();await W(250);__build();var a=caixa(0),b=caixa(1);if(!a||!b)return 'faltou módulo no 3D';var ox=Math.min(a[1],b[1])-Math.max(a[0],b[0]),oz=Math.min(a[3],b[3])-Math.max(a[2],b[2]),oy=Math.min(a[5],b[5])-Math.max(a[4],b[4]);var dentro=ox>0.5&&oz>0.5&&oy>0.5;var gap=Math.max(-ox,-oz);document.getElementById('v3x').click();return dentro?'ENTROU um no outro ('+Math.round(Math.min(ox,oz))+' mm)':(gap<=1.5?'encostados':'afastados '+Math.round(gap)+' mm')};
-        var caso=async function(nome,canto,item,ladoX,fundoX,quemMexe){novo();newTpl(T(item));draw();if(window.SOLO2)soloOff();var F=S.mods[0];F.x=canto==='e'?fundoX:S.W-F.w-fundoX;draw();
-         wvGo(canto);draw();newTpl(T(item));draw();if(window.SOLO2)soloOff();var Wm=S.mods[S.mods.length-1];Wm.x=ladoX;S.m=Wm;draw();await W(600);wvGo('f');draw();await W(400);
+        var pe=function(el,tp,x,y){el.dispatchEvent(new PointerEvent(tp,{bubbles:true,cancelable:true,pointerId:7,isPrimary:true,pointerType:'touch',clientX:x,clientY:y}))};
+        var caso=async function(nome,canto,item,ladoX,fundoX,quemMexe,arr){novo();newTpl(T(item));draw();if(window.SOLO2)soloOff();var F=S.mods[0];F.x=canto==='e'?fundoX:S.W-F.w-fundoX;draw();
+         wvGo(canto);draw();newTpl(T(item));draw();if(window.SOLO2)soloOff();var Wm=S.mods[S.mods.length-1];
+         /* Adauto 28/11 (VERSÃO B): arrastado com o dedo no 2D e solto perto do canto, o ímã encosta (PEDIDO 52 no arrasto) · o do fundo não muda nem um bit */
+         if(arr){Wm.x=900;S.m=Wm;draw();await W(1500);try{libSugLimpa()}catch(_){}var fun=function(){var r=S.mods.filter(function(o){return !o.wing})[0];var c=JSON.parse(JSON.stringify(r));delete c.uid;return JSON.stringify(c)};wvGo('f');draw();var f0=fun();wvGo(canto);draw();S.m=Wm;var sv=document.getElementById('svg'),r=sv.getBoundingClientRect();pe(sv,'pointerdown',r.left+5,r.top+5);pe(sv,'pointermove',r.left+40,r.top+5);Wm.x=ladoX;draw();pe(sv,'pointerup',r.left+40,r.top+5);await W(1500);draw();await W(400);wvGo('f');draw();await W(400);var bar_=document.getElementById('libsug');R[nome]=(await rel())+(bar_&&!bar_.hidden&&/Encostar no canto/.test(bar_.textContent)?' · sugere encostar':'')+(fun()===f0?' · fundo igual':' · FUNDO MUDOU');return}
+         Wm.x=ladoX;S.m=Wm;draw();await W(600);wvGo('f');draw();await W(400);
          if(quemMexe==='fundo'){S.m=S.mods[0];S.mods[0].x=canto==='e'?0:S.W-S.mods[0].w;draw();await W(600)}
          /* ERRO CANTO-NASCE (Chefe 28/11, regra do Adauto 27/11 "o app não altera uma vírgula sozinho", que vem depois do PEDIDO 52): ninguém anda sozinho até encostar;
             fica onde a pessoa deixou (entrando ou afastado) e aparece "Encostar no canto"; tocando no botão, encostam certinho como no PEDIDO 52 */
@@ -11080,6 +11084,12 @@ final class EditorWebKitTests: XCTestCase {
         await caso('direitaLadoNoCanto','d','Aéreo 2 portas',0,0,'lado');
         await caso('balcoesNoCantoEsquerdo','e','Balcão 2 portas',0,0,'lado');
         await caso('balcoesNoCantoDireito','d','Balcão 2 portas',100,0,'lado');
+        await caso('arrastoEsquerdaAereoNoCanto','e','Aéreo 2 portas',0,0,'lado',1);
+        await caso('arrastoEsquerdaAereoPerto','e','Aéreo 2 portas',420,0,'lado',1);
+        await caso('arrastoDireitaAereoNoCanto','d','Aéreo 2 portas',0,0,'lado',1);
+        await caso('arrastoBalcoesEsquerdo','e','Balcão 2 portas',0,0,'lado',1);
+        await caso('arrastoBalcoesDireito','d','Balcão 2 portas',100,0,'lado',1);
+        await caso('arrastoLonge','e','Aéreo 2 portas',900,0,'lado',1);
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         // Expectativa mudada pelo pedido do Chefe de 28/11 (CANTO-NASCE): antes do botão fica onde a pessoa deixou e sugere; com o botão, encostados (PEDIDO 52)
@@ -11096,6 +11106,13 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["balcoesNoCantoEsquerdoBotao"] as? String, "encostados", "o botão encosta certinho")
         XCTAssertEqual(o["balcoesNoCantoDireito"] as? String, "afastados 9 mm · sugere encostar")
         XCTAssertEqual(o["balcoesNoCantoDireitoBotao"] as? String, "encostados", "o botão encosta certinho")
+        // Adauto 28/11 (VERSÃO B): no arrasto manual o ímã encosta sem entrar, sem sugestão, e o módulo do fundo fica igual bit a bit; longe (> 80 mm) não gruda
+        XCTAssertEqual(o["arrastoEsquerdaAereoNoCanto"] as? String, "encostados · fundo igual")
+        XCTAssertEqual(o["arrastoEsquerdaAereoPerto"] as? String, "encostados · fundo igual")
+        XCTAssertEqual(o["arrastoDireitaAereoNoCanto"] as? String, "encostados · fundo igual")
+        XCTAssertEqual(o["arrastoBalcoesEsquerdo"] as? String, "encostados · fundo igual")
+        XCTAssertEqual(o["arrastoBalcoesDireito"] as? String, "encostados · fundo igual")
+        XCTAssertEqual(o["arrastoLonge"] as? String, "afastados 489 mm · fundo igual")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
@@ -15427,19 +15444,19 @@ final class EditorWebKitTests: XCTestCase {
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
-var dk=function(a,b){a=JSON.parse(a);b=JSON.parse(b);return Object.keys(Object.assign({},a,b)).filter(function(k){return JSON.stringify(a[k])!==JSON.stringify(b[k])}).map(function(k){return k+':'+String(JSON.stringify(a[k])).slice(0,40)+'→'+String(JSON.stringify(b[k])).slice(0,60)}).join(', ')||'igual'};
-loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));S.m=null;draw();await W(900);var o=[];
-var chk=async function(nome,fn){var s0=JSON.stringify(snapState());try{await fn()}catch(e){o.push(nome+': ERRO '+e.message);return}await W(150);var d=dk(s0,JSON.stringify(snapState()));if(d!=='igual')o.push(nome+': '+d)};
-var clk=function(sel){var b=document.querySelector(sel);if(b)b.click();return !!b};
-await chk('3D abrir/fechar',async function(){open3D();await W(300);try{close3D()}catch(_){}});
-await chk('Ambiente e abas',async function(){open3D();await W(300);clk('#v3wal');await W(200);for(const t of [].slice.call(document.querySelectorAll('[data-qwtab]'))){t.click();await W(100)}clk('#v3wal');await W(100);try{close3D()}catch(_){}});
-await chk('abas do módulo',async function(){S.m=S.mods[0];for(var t=0;t<12;t++){S.tab=t;draw();panel();await W(30)}S.m=null;draw()});
-await chk('Ajustes',async function(){try{stdOpen()}catch(_){}await W(200);var tb=[].slice.call(document.querySelectorAll('#stdm [data-std],#stdm [data-stdt]'));for(const b of tb.slice(0,20)){b.click();await W(50)}try{document.getElementById('stdm').hidden=true}catch(_){}});
-await chk('Valores',async function(){clk('#vlb');await W(300);try{document.getElementById('vlm').hidden=true}catch(_){}});
-await chk('Plano de corte',async function(){openCut();await W(300);try{document.getElementById('cutm').hidden=true}catch(_){}});
-await chk('Preços',async function(){try{prRender();document.getElementById('prm').hidden=false;await W(200);document.getElementById('prm').hidden=true}catch(_){}});
-for(const id of ['clb','lzb','prb','b3d','cutb','mcb','vlb','shb','ntb','gdb','pv2db','med2b','plv','zi','zo','zr']){await chk('cabeçalho '+id,async function(){var b=document.getElementById(id);if(!b||!b.offsetParent)return;b.click();await W(300);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(100);[].forEach.call(document.querySelectorAll('[id$="m"]:not([hidden])'),function(x){if(x.style&&getComputedStyle(x).position==='fixed')x.hidden=true});try{close3D()}catch(_){}try{if(window.mcOff)mcOff()}catch(_){}})}
-var r=o.join(' | ')||'nada mudou';open3D();await W(300);document.getElementById('v3wal').click();await W(200);document.querySelector('[data-qwtab="T"]').click();await W(150);var sim=document.querySelector('[data-qtt="1"]');if(sim){sim.click();await W(150)}var criou=!!(S.teto&&S.teto.on);document.getElementById('v3wal').click();try{close3D()}catch(_){}
+        var dk=function(a,b){a=JSON.parse(a);b=JSON.parse(b);return Object.keys(Object.assign({},a,b)).filter(function(k){return JSON.stringify(a[k])!==JSON.stringify(b[k])}).map(function(k){return k+':'+String(JSON.stringify(a[k])).slice(0,40)+'→'+String(JSON.stringify(b[k])).slice(0,60)}).join(', ')||'igual'};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));S.m=null;draw();await W(900);var o=[];
+        var chk=async function(nome,fn){var s0=JSON.stringify(snapState());try{await fn()}catch(e){o.push(nome+': ERRO '+e.message);return}await W(150);var d=dk(s0,JSON.stringify(snapState()));if(d!=='igual')o.push(nome+': '+d)};
+        var clk=function(sel){var b=document.querySelector(sel);if(b)b.click();return !!b};
+        await chk('3D abrir/fechar',async function(){open3D();await W(300);try{close3D()}catch(_){}});
+        await chk('Ambiente e abas',async function(){open3D();await W(300);clk('#v3wal');await W(200);for(const t of [].slice.call(document.querySelectorAll('[data-qwtab]'))){t.click();await W(100)}clk('#v3wal');await W(100);try{close3D()}catch(_){}});
+        await chk('abas do módulo',async function(){S.m=S.mods[0];for(var t=0;t<12;t++){S.tab=t;draw();panel();await W(30)}S.m=null;draw()});
+        await chk('Ajustes',async function(){try{stdOpen()}catch(_){}await W(200);var tb=[].slice.call(document.querySelectorAll('#stdm [data-std],#stdm [data-stdt]'));for(const b of tb.slice(0,20)){b.click();await W(50)}try{document.getElementById('stdm').hidden=true}catch(_){}});
+        await chk('Valores',async function(){clk('#vlb');await W(300);try{document.getElementById('vlm').hidden=true}catch(_){}});
+        await chk('Plano de corte',async function(){openCut();await W(300);try{document.getElementById('cutm').hidden=true}catch(_){}});
+        await chk('Preços',async function(){try{prRender();document.getElementById('prm').hidden=false;await W(200);document.getElementById('prm').hidden=true}catch(_){}});
+        for(const id of ['clb','lzb','prb','b3d','cutb','mcb','vlb','shb','ntb','gdb','pv2db','med2b','plv','zi','zo','zr']){await chk('cabeçalho '+id,async function(){var b=document.getElementById(id);if(!b||!b.offsetParent)return;b.click();await W(300);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W(100);[].forEach.call(document.querySelectorAll('[id$="m"]:not([hidden])'),function(x){if(x.style&&getComputedStyle(x).position==='fixed')x.hidden=true});try{close3D()}catch(_){}try{if(window.mcOff)mcOff()}catch(_){}})}
+        var r=o.join(' | ')||'nada mudou';open3D();await W(300);document.getElementById('v3wal').click();await W(200);document.querySelector('[data-qwtab="T"]').click();await W(150);var sim=document.querySelector('[data-qtt="1"]');if(sim){sim.click();await W(150)}var criou=!!(S.teto&&S.teto.on);document.getElementById('v3wal').click();try{close3D()}catch(_){}
         return JSON.stringify({r:r,teto:'escolher o teto cria '+criou,errs:__errs.length-e0});
         """#)
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
@@ -15455,20 +15472,20 @@ var r=o.join(' | ')||'nada mudou';open3D();await W(300);document.getElementById(
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(t)};window.FITENCOLHE=1;var W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
-var o=[];var pc=function(m,re){return partsOf(m).filter(function(p){return re.test(p.name)}).map(function(p){return p.name.replace('(pedestal)','').trim()+' '+Math.round(p.cl)+'×'+Math.round(p.cw)}).join(', ')};
-/* canto L */
-loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-corner="e"]').click();await W(200);var c=S.mods[0];await W(900);
-S.m=c;draw();panel();await W(100);var bs=[].map.call(document.querySelectorAll('#bd [data-cnp]'),function(b){return b.dataset.cnp+(b.classList.contains('sel')?'*':'')+(b.disabled?'(x)':'')}).join(',');o.push('canto L botões '+bs);
-var a0=pc(c,/^(Base inferior|Rodapé \(pedestal\))/);document.querySelector('#bd [data-cnp="base|B"]').click();await W(200);o.push('B base: '+JSON.stringify(c.cnPassa)+' · '+a0+' → '+pc(c,/^(Base inferior|Rodapé \(pedestal\))/));
-await W(900);document.getElementById('und').click();await W(300);c=S.mods[0];o.push('desfaz: '+JSON.stringify(c.cnPassa||null)+' · '+pc(c,/^(Base inferior|Rodapé \(pedestal\))/));
-/* canto cego */
-var cg=null;CATS.forEach(function(k){(k.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!cg&&t&&!t.act&&/canto cego/i.test(t.n)&&!t.sup&&!/aéreo/i.test(t.n))cg=t})});o.push('modelo cego: '+(cg&&cg.n));
-loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(cg)));var C=S.mods[0];C.x=0;draw();newTpl(T('Balcão 2 portas'));var A=S.m;S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-wing="e"]').click();await W(200);/* Claude 5 b7ebfc3: o 1º da asa não encosta sozinho ao nascer; a pessoa toca em "Encostar no canto" */if(window.libSug&&libSug()&&libSug().tipo==='encosta'){document.querySelector('#libsug [data-libsug="ok"]').click();await W(150)}A.x=C.d+fBack(C)+lt(A);draw();await W(900);
-o.push('par '+(cnPassaCego(C)===A)+'/'+(cnPassaCego(A)===C));S.m=C;draw();panel();await W(100);o.push('cego antes de unir: '+(document.querySelector('#bd [data-cnp]')?'tem seletor':'sem seletor')+' · botão '+!!document.querySelector('#bd [data-une="w"]'));
-document.querySelector('#bd [data-une="w"]').click();await W(200);S.m=C;draw();panel();await W(100);bs=[].map.call(document.querySelectorAll('#bd [data-cnp]'),function(b){return b.dataset.cnp+(b.classList.contains('sel')?'*':'')+(b.disabled?'(x)':'')}).join(',');o.push('cego unido: '+(C.une===A.une)+' botões '+bs+'');
-var r0=pc(C,/^Rodapé \(pedestal\)$/)+' | asa '+pc(A,/^Rodapé \(pedestal\)$/);document.querySelector('#bd [data-cnp="rod|B"]').click();await W(200);o.push('rod B: '+r0+' → '+pc(C,/^Rodapé \(pedestal\)$/)+' | asa '+pc(A,/^Rodapé \(pedestal\)$/));
-S.m=C;draw();panel();await W(100);var b0_=pc(C,/^Base inferior$/)+' | asa '+pc(A,/^Base inferior$/);document.querySelector('#bd [data-cnp="base|B"]').click();await W(200);o.push('base B no cego: '+b0_+' → '+pc(C,/^Base inferior$/)+' | asa '+pc(A,/^Base inferior$/)+' · nota '+/Base: no canto cego/.test(document.getElementById('bd').textContent));S.m=A;draw();panel();await W(100);o.push('na asa: '+[].map.call(document.querySelectorAll('#bd [data-cnp]'),function(b){return b.dataset.cnp+(b.classList.contains('sel')?'*':'')}).join(',')+' · '+(document.querySelector('#bd .note') ? [].map.call(document.querySelectorAll('#bd .note'),function(n){return n.textContent}).filter(function(t){return /A escolha fica/.test(t)}).join(''):''));
-return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
+        var o=[];var pc=function(m,re){return partsOf(m).filter(function(p){return re.test(p.name)}).map(function(p){return p.name.replace('(pedestal)','').trim()+' '+Math.round(p.cl)+'×'+Math.round(p.cw)}).join(', ')};
+        /* canto L */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-corner="e"]').click();await W(200);var c=S.mods[0];await W(900);
+        S.m=c;draw();panel();await W(100);var bs=[].map.call(document.querySelectorAll('#bd [data-cnp]'),function(b){return b.dataset.cnp+(b.classList.contains('sel')?'*':'')+(b.disabled?'(x)':'')}).join(',');o.push('canto L botões '+bs);
+        var a0=pc(c,/^(Base inferior|Rodapé \(pedestal\))/);document.querySelector('#bd [data-cnp="base|B"]').click();await W(200);o.push('B base: '+JSON.stringify(c.cnPassa)+' · '+a0+' → '+pc(c,/^(Base inferior|Rodapé \(pedestal\))/));
+        await W(900);document.getElementById('und').click();await W(300);c=S.mods[0];o.push('desfaz: '+JSON.stringify(c.cnPassa||null)+' · '+pc(c,/^(Base inferior|Rodapé \(pedestal\))/));
+        /* canto cego */
+        var cg=null;CATS.forEach(function(k){(k.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!cg&&t&&!t.act&&/canto cego/i.test(t.n)&&!t.sup&&!/aéreo/i.test(t.n))cg=t})});o.push('modelo cego: '+(cg&&cg.n));
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(cg)));var C=S.mods[0];C.x=0;draw();newTpl(T('Balcão 2 portas'));var A=S.m;S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-wing="e"]').click();await W(200);/* Claude 5 b7ebfc3: o 1º da asa não encosta sozinho ao nascer; a pessoa toca em "Encostar no canto" */if(window.libSug&&libSug()&&libSug().tipo==='encosta'){document.querySelector('#libsug [data-libsug="ok"]').click();await W(150)}A.x=C.d+fBack(C)+lt(A);draw();await W(900);
+        o.push('par '+(cnPassaCego(C)===A)+'/'+(cnPassaCego(A)===C));S.m=C;draw();panel();await W(100);o.push('cego antes de unir: '+(document.querySelector('#bd [data-cnp]')?'tem seletor':'sem seletor')+' · botão '+!!document.querySelector('#bd [data-une="w"]'));
+        document.querySelector('#bd [data-une="w"]').click();await W(200);S.m=C;draw();panel();await W(100);bs=[].map.call(document.querySelectorAll('#bd [data-cnp]'),function(b){return b.dataset.cnp+(b.classList.contains('sel')?'*':'')+(b.disabled?'(x)':'')}).join(',');o.push('cego unido: '+(C.une===A.une)+' botões '+bs+'');
+        var r0=pc(C,/^Rodapé \(pedestal\)$/)+' | asa '+pc(A,/^Rodapé \(pedestal\)$/);document.querySelector('#bd [data-cnp="rod|B"]').click();await W(200);o.push('rod B: '+r0+' → '+pc(C,/^Rodapé \(pedestal\)$/)+' | asa '+pc(A,/^Rodapé \(pedestal\)$/));
+        S.m=C;draw();panel();await W(100);var b0_=pc(C,/^Base inferior$/)+' | asa '+pc(A,/^Base inferior$/);document.querySelector('#bd [data-cnp="base|B"]').click();await W(200);o.push('base B no cego: '+b0_+' → '+pc(C,/^Base inferior$/)+' | asa '+pc(A,/^Base inferior$/)+' · nota '+/Base: no canto cego/.test(document.getElementById('bd').textContent));S.m=A;draw();panel();await W(100);o.push('na asa: '+[].map.call(document.querySelectorAll('#bd [data-cnp]'),function(b){return b.dataset.cnp+(b.classList.contains('sel')?'*':'')}).join(',')+' · '+(document.querySelector('#bd .note') ? [].map.call(document.querySelectorAll('#bd .note'),function(n){return n.textContent}).filter(function(t){return /A escolha fica/.test(t)}).join(''):''));
+        return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
         """#)
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
         XCTAssertEqual(o["r"] as? String, "canto L botões base|A*,base|B,rod|A*,rod|B | B base: {\"base\":\"B\"} · Base inferior 894×560, Base inferior (lado do canto) 334×560, Rodapé 364×100, Rodapé  do lado 349×100 → Base inferior 334×560, Base inferior (lado do canto) 894×560, Rodapé 364×100, Rodapé  do lado 349×100 | desfaz: null · Base inferior 894×560, Base inferior (lado do canto) 334×560, Rodapé 364×100, Rodapé  do lado 349×100 | modelo cego: Balcão canto cego · cego na direita (porta na esquerda) | par true/true | cego antes de unir: sem seletor · botão true | cego unido: true botões base|A,base|B,rod|A,rod|B | rod B: Rodapé 1000×100 | asa Rodapé 900×100 → Rodapé 489×100 | asa Rodapé 1430×100 | base B no cego: Base inferior 1000×560 | asa Base inferior 900×560 → Base inferior 1000×560 | asa Base inferior 845×560 · nota true | na asa: base|A,base|B*,rod|A,rod|B* · A escolha fica no canto cego (módulo 1).", "canto L: B troca qual base passa inteira, desfazer volta; cego (Claude 5 b7ebfc3): seletor só depois de unir, base B = a da asa até a face da porta/painel com a nota, rodapé B = a da asa passa inteira")
@@ -15481,19 +15498,19 @@ return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(t)};window.FITENCOLHE=1;var W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
-loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3000;S.mods=[];draw();
-newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-corner="e"]').click();await W(200);var c=S.mods[0];
-newTpl(T('Balcão 2 portas'));var b=S.m;b.x=c.x+c.w;b.tl=b.tr=false;b.tlM=b.trM=1;draw();await W(100);
-newTpl(T('Balcão 2 portas'));var a=S.m;S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-wing="e"]').click();await W(200);a.x=wingStart('e');a.tl=a.tr=false;a.tlM=a.trM=1;draw();await W(900);
-var o=['canto x'+c.x+' w'+c.w+' d'+c.d+' · fundo x'+b.x+' · asa x'+a.x+' ws '+wingStart('e')+' · lt/rt c '+lt(c)+'/'+rt(c)];
-var bt=async function(mod){S.m=mod;S.tab=0;draw();panel();await W(100);return [].map.call(document.querySelectorAll('#bd [data-une],#bd [data-unsep]'),function(x){return (x.dataset.une!==undefined?'une':'sep')+'='+(x.dataset.une||x.dataset.unsep)}).join(',')};
-o.push('botões canto: '+await bt(c)+' · fundo: '+await bt(b)+' · asa: '+await bt(a));
-S.m=c;draw();panel();await W(100);document.querySelector('#bd [data-une="w"]').click();await W(200);o.push('unir canto×asa: '+(c.une&&c.une===a.une)+' fundo '+!!b.une+' · unPode base '+unPode(c,a,'base')+' rod '+unPode(c,a,'rod'));
-await W(900);S.m=c;draw();panel();await W(100);document.querySelector('#bd [data-une="1"]').click();await W(200);o.push('unir canto×fundo: '+[c.une===b.une,c.une===a.une].join('/')+' · botões '+await bt(c));
-await W(900);S.m=c;draw();panel();await W(100);document.querySelector('#bd [data-unsep="w"]').click();await W(200);o.push('separar asa: canto=fundo '+(c.une===b.une)+' canto=asa '+(c.une===a.une));
-await W(900);document.getElementById('und').click();await W(300);c=S.mods[0];b=S.mods[1];a=S.mods[2];o.push('desfaz: canto=asa '+(c.une===a.une)+' canto=fundo '+(c.une===b.une));
-await W(900);S.m=b;draw();panel();await W(100);document.querySelector('#bd [data-unsep="-1"]').click();await W(200);o.push('separar canto×fundo pelo fundo: canto=fundo '+(c.une===b.une)+' canto=asa '+(c.une===a.une));
-return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3000;S.mods=[];draw();
+        newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-corner="e"]').click();await W(200);var c=S.mods[0];
+        newTpl(T('Balcão 2 portas'));var b=S.m;b.x=c.x+c.w;b.tl=b.tr=false;b.tlM=b.trM=1;draw();await W(100);
+        newTpl(T('Balcão 2 portas'));var a=S.m;S.tab=0;draw();panel();await W(100);document.querySelector('#bd [data-wing="e"]').click();await W(200);a.x=wingStart('e');a.tl=a.tr=false;a.tlM=a.trM=1;draw();await W(900);
+        var o=['canto x'+c.x+' w'+c.w+' d'+c.d+' · fundo x'+b.x+' · asa x'+a.x+' ws '+wingStart('e')+' · lt/rt c '+lt(c)+'/'+rt(c)];
+        var bt=async function(mod){S.m=mod;S.tab=0;draw();panel();await W(100);return [].map.call(document.querySelectorAll('#bd [data-une],#bd [data-unsep]'),function(x){return (x.dataset.une!==undefined?'une':'sep')+'='+(x.dataset.une||x.dataset.unsep)}).join(',')};
+        o.push('botões canto: '+await bt(c)+' · fundo: '+await bt(b)+' · asa: '+await bt(a));
+        S.m=c;draw();panel();await W(100);document.querySelector('#bd [data-une="w"]').click();await W(200);o.push('unir canto×asa: '+(c.une&&c.une===a.une)+' fundo '+!!b.une+' · unPode base '+unPode(c,a,'base')+' rod '+unPode(c,a,'rod'));
+        await W(900);S.m=c;draw();panel();await W(100);document.querySelector('#bd [data-une="1"]').click();await W(200);o.push('unir canto×fundo: '+[c.une===b.une,c.une===a.une].join('/')+' · botões '+await bt(c));
+        await W(900);S.m=c;draw();panel();await W(100);document.querySelector('#bd [data-unsep="w"]').click();await W(200);o.push('separar asa: canto=fundo '+(c.une===b.une)+' canto=asa '+(c.une===a.une));
+        await W(900);document.getElementById('und').click();await W(300);c=S.mods[0];b=S.mods[1];a=S.mods[2];o.push('desfaz: canto=asa '+(c.une===a.une)+' canto=fundo '+(c.une===b.une));
+        await W(900);S.m=b;draw();panel();await W(100);document.querySelector('#bd [data-unsep="-1"]').click();await W(200);o.push('separar canto×fundo pelo fundo: canto=fundo '+(c.une===b.une)+' canto=asa '+(c.une===a.une));
+        return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
         """#)
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
         XCTAssertEqual(o["r"] as? String, "canto x5 w900 d560 · fundo x905 · asa x900 ws 900 · lt/rt c 0/0 | botões canto: une=1,une=w · fundo: une=-1 · asa: une=w | unir canto×asa: true fundo false · unPode base true rod true | unir canto×fundo: true/true · botões sep=1,sep=w | separar asa: canto=fundo true canto=asa false | desfaz: canto=asa true canto=fundo true | separar canto×fundo pelo fundo: canto=fundo false canto=asa true", "canto: Unir com o fundo e com a asa, separar cada junta só ela, desfazer")
@@ -18403,15 +18420,15 @@ return JSON.stringify({r:o.join(' | '),errs:__errs.length-e0});
     func testE2ITEM9_PerspectivaCotaAlcasEModuloAoLadoSemMexerNoVizinho() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var AM=[];window.ambMsg=function(t){AM.push(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
-var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
-loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3600;S.H=2700;newTpl(achar('Balcão 2 portas'));var A=S.m;A.x=1200;newTpl(achar('Balcão 2 portas'));var Bm=S.m;Bm.x=2400;draw();out.push('larguras '+A.w+' '+Bm.w);
-document.getElementById('pv2db').click();await W(1500);var cv=document.getElementById('cv3'),cen=function(mi){var B=__boxes().filter(function(b){return String(b.nm).indexOf(mi+':')===0&&!b.nol});return __p3((Math.min.apply(null,B.map(function(b){return b.x0}))+Math.max.apply(null,B.map(function(b){return b.x1})))/2,(Math.min.apply(null,B.map(function(b){return b.y0}))+Math.max.apply(null,B.map(function(b){return b.y1})))/2,(Math.min.apply(null,B.map(function(b){return b.z0}))+Math.max.apply(null,B.map(function(b){return b.z1})))/2)};
-var ia=S.mods.indexOf(A),sp=cen(ia);org3api.one(sp[0],sp[1]);await W(100);out.push('cota: '+document.querySelector('#pv2dbar [data-pvcota]').textContent);
-document.querySelector('#pv2dbar [data-pvt]').click();sp=cen(ia);var rc=cv.getBoundingClientRect(),tx=rc.left+sp[0],ty=rc.top+sp[1],pe=function(n){cv.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:tx,clientY:ty,pointerId:5,pointerType:'touch',isPrimary:true,button:0,buttons:n==='pointerup'?0:1}))};pe('pointerdown');await W(40);pe('pointerup');await W(250);out.push('tamanho: modo '+window.T3MODE+' · alças no módulo '+window.MZ3I);document.querySelector('#pv2dbar [data-pvt]').click();if(window.mz3Close)try{mz3Close()}catch(_){}
-/* ao lado: à direita de A tem 300 até B (não cabe 900); à esquerda cabe */S.m=A;var xs0=JSON.stringify(S.mods.map(function(m){return m.x}));document.querySelector('#pv2dbar [data-pvl]').click();newTpl(achar('Gaveteiro 3 gavetas'));var N=S.mods[S.mods.length-1];await W(50);out.push('ao lado: novo x '+N.x+' w '+N.w+' (A em '+A.x+') · vizinhos '+(JSON.stringify(S.mods.slice(0,2).map(function(m){return m.x}))===JSON.stringify(JSON.parse(xs0))?'iguais':'MUDARAM')+' · '+AM.slice(-1)[0]);
-/* não cabe dos dois lados */S.m=Bm;var C=S.mods.length;document.querySelector('#pv2dbar [data-pvl]').click();var x0s=JSON.stringify(S.mods.map(function(m){return m.x}));newTpl(achar('Balcão 2 portas'));out.push('sem espaço: '+AM.slice(-1)[0]+' · os de antes '+(JSON.stringify(S.mods.slice(0,C).map(function(m){return m.x}))===x0s?'iguais':'MUDARAM'));
-document.getElementById('pv2db').click();out.push('errs '+(__errs.length-e0));return JSON.stringify({cota:out[1],tam:out[2],lado:out[3],sem:out[4].replace(/^sem espaço: .* · os de antes /,'os de antes '),errs:out[5]});
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var AM=[];window.ambMsg=function(t){AM.push(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3600;S.H=2700;newTpl(achar('Balcão 2 portas'));var A=S.m;A.x=1200;newTpl(achar('Balcão 2 portas'));var Bm=S.m;Bm.x=2400;draw();out.push('larguras '+A.w+' '+Bm.w);
+          document.getElementById('pv2db').click();await W(1500);var cv=document.getElementById('cv3'),cen=function(mi){var B=__boxes().filter(function(b){return String(b.nm).indexOf(mi+':')===0&&!b.nol});return __p3((Math.min.apply(null,B.map(function(b){return b.x0}))+Math.max.apply(null,B.map(function(b){return b.x1})))/2,(Math.min.apply(null,B.map(function(b){return b.y0}))+Math.max.apply(null,B.map(function(b){return b.y1})))/2,(Math.min.apply(null,B.map(function(b){return b.z0}))+Math.max.apply(null,B.map(function(b){return b.z1})))/2)};
+          var ia=S.mods.indexOf(A),sp=cen(ia);org3api.one(sp[0],sp[1]);await W(100);out.push('cota: '+document.querySelector('#pv2dbar [data-pvcota]').textContent);
+          document.querySelector('#pv2dbar [data-pvt]').click();sp=cen(ia);var rc=cv.getBoundingClientRect(),tx=rc.left+sp[0],ty=rc.top+sp[1],pe=function(n){cv.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:tx,clientY:ty,pointerId:5,pointerType:'touch',isPrimary:true,button:0,buttons:n==='pointerup'?0:1}))};pe('pointerdown');await W(40);pe('pointerup');await W(250);out.push('tamanho: modo '+window.T3MODE+' · alças no módulo '+window.MZ3I);document.querySelector('#pv2dbar [data-pvt]').click();if(window.mz3Close)try{mz3Close()}catch(_){}
+          /* ao lado: à direita de A tem 300 até B (não cabe 900); à esquerda cabe */S.m=A;var xs0=JSON.stringify(S.mods.map(function(m){return m.x}));document.querySelector('#pv2dbar [data-pvl]').click();newTpl(achar('Gaveteiro 3 gavetas'));var N=S.mods[S.mods.length-1];await W(50);out.push('ao lado: novo x '+N.x+' w '+N.w+' (A em '+A.x+') · vizinhos '+(JSON.stringify(S.mods.slice(0,2).map(function(m){return m.x}))===JSON.stringify(JSON.parse(xs0))?'iguais':'MUDARAM')+' · '+AM.slice(-1)[0]);
+          /* não cabe dos dois lados */S.m=Bm;var C=S.mods.length;document.querySelector('#pv2dbar [data-pvl]').click();var x0s=JSON.stringify(S.mods.map(function(m){return m.x}));newTpl(achar('Balcão 2 portas'));out.push('sem espaço: '+AM.slice(-1)[0]+' · os de antes '+(JSON.stringify(S.mods.slice(0,C).map(function(m){return m.x}))===x0s?'iguais':'MUDARAM'));
+          document.getElementById('pv2db').click();out.push('errs '+(__errs.length-e0));return JSON.stringify({cota:out[1],tam:out[2],lado:out[3],sem:out[4].replace(/^sem espaço: .* · os de antes /,'os de antes '),errs:out[5]});
 
           """#)
         XCTAssertEqual(o["cota"] as? String, "cota: ◀ 1200 mm até a parede · 300 mm até o vizinho ▶")
@@ -18446,19 +18463,19 @@ document.getElementById('pv2db').click();out.push('errs '+(__errs.length-e0));re
     func testMEDOBJ_ObjetoDoCatalogoNaMedidaCadastradaNo3D() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,n=0,ruim=[],semNota=[],ex={};
-open3D();await W(300);
-var mede=function(f,t){__build();var A=__boxes().filter(function(b){return b.fr===f.id&&!b.nol&&b.a>.3});if(!A.length)return null;var zmn=Math.min.apply(null,A.map(function(b){return b.z0})),fr0=zmn+(+f.d),dt={};
-  var B=A.filter(function(b){if(b.det){dt[b.det]=1;return false}if(b.z0>=fr0-1&&b.z1-fr0<=45){dt['puxador']=1;return false}return true});
-  return {bx:[Math.max.apply(null,B.map(function(b){return b.x1}))-Math.min.apply(null,B.map(function(b){return b.x0})),Math.max.apply(null,B.map(function(b){return b.y1}))-Math.min.apply(null,B.map(function(b){return b.y0})),Math.max.apply(null,B.map(function(b){return b.z1}))-Math.min.apply(null,B.map(function(b){return b.z0}))].map(Math.round),det:Object.keys(dt)}};
-for(const t of Object.keys(APM)){var L=(apModels(t)||[]);for(var j=0;j<L.length;j++){loadState(initLimpo());S.env='livre';S.W=6000;S.H=3000;S.mods=[];S.fr=[];draw();var f=null;try{f=apAdd(t,j)}catch(e){continue}if(!f)continue;f.x=2000;f.y=500;f.rot=0;draw();re3();
-  var r=mede(f,t);if(!r)continue;n++;var tl=function(v){return Math.max(12,v*.04)},w=+f.w,h=+f.h,d=+f.d;
-  if(Math.abs(r.bx[0]-w)>tl(w)||Math.abs(r.bx[1]-h)>tl(h)||Math.abs(r.bx[2]-d)>tl(d))ruim.push(t+'#'+j+' '+w+'×'+h+'×'+d+' → '+r.bx.join('×'));
-  var nota=(window.apDetNota?apDetNota(f):[]).join(', ');r.det.forEach(function(k){if(nota.indexOf(k)<0)semNota.push(t+'#'+j+' '+k)});
-  var nm=String(f.nome||'');if(/Banqueta de madeira com encosto|^Banqueta alta \(bancada|Bancada com cuba|Roupas no cabide|Giratória com braço/.test(nm))ex[nm.slice(0,24)]=r.bx.join('×')+(nota?' · sem: '+nota:'')}}
-/* a nota aparece no quadro do objeto */
-loadState(initLimpo());S.env='livre';S.W=6000;S.H=3000;S.mods=[];S.fr=[];var fp=apAdd('luminaria',0);draw();re3();fx3api.open({k:'fr',id:fp.id});await W(100);var q=document.querySelector('#it4 [data-detnota]'),qt=q?q.textContent:'(sem nota)';document.getElementById('v3x').click();
-return JSON.stringify({out:'objetos '+(n>=200?'200+':n)+' · fora da medida '+ruim.length+' '+ruim.slice(0,6).join(' | ')+' · detalhe sem nota '+semNota.length+' '+semNota.slice(0,6).join(' | '),ex:JSON.stringify(ex),nota:qt,errs:__errs.length-e0});
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,n=0,ruim=[],semNota=[],ex={};
+          open3D();await W(300);
+          var mede=function(f,t){__build();var A=__boxes().filter(function(b){return b.fr===f.id&&!b.nol&&b.a>.3});if(!A.length)return null;var zmn=Math.min.apply(null,A.map(function(b){return b.z0})),fr0=zmn+(+f.d),dt={};
+          var B=A.filter(function(b){if(b.det){dt[b.det]=1;return false}if(b.z0>=fr0-1&&b.z1-fr0<=45){dt['puxador']=1;return false}return true});
+          return {bx:[Math.max.apply(null,B.map(function(b){return b.x1}))-Math.min.apply(null,B.map(function(b){return b.x0})),Math.max.apply(null,B.map(function(b){return b.y1}))-Math.min.apply(null,B.map(function(b){return b.y0})),Math.max.apply(null,B.map(function(b){return b.z1}))-Math.min.apply(null,B.map(function(b){return b.z0}))].map(Math.round),det:Object.keys(dt)}};
+          for(const t of Object.keys(APM)){var L=(apModels(t)||[]);for(var j=0;j<L.length;j++){loadState(initLimpo());S.env='livre';S.W=6000;S.H=3000;S.mods=[];S.fr=[];draw();var f=null;try{f=apAdd(t,j)}catch(e){continue}if(!f)continue;f.x=2000;f.y=500;f.rot=0;draw();re3();
+          var r=mede(f,t);if(!r)continue;n++;var tl=function(v){return Math.max(12,v*.04)},w=+f.w,h=+f.h,d=+f.d;
+          if(Math.abs(r.bx[0]-w)>tl(w)||Math.abs(r.bx[1]-h)>tl(h)||Math.abs(r.bx[2]-d)>tl(d))ruim.push(t+'#'+j+' '+w+'×'+h+'×'+d+' → '+r.bx.join('×'));
+          var nota=(window.apDetNota?apDetNota(f):[]).join(', ');r.det.forEach(function(k){if(nota.indexOf(k)<0)semNota.push(t+'#'+j+' '+k)});
+          var nm=String(f.nome||'');if(/Banqueta de madeira com encosto|^Banqueta alta \(bancada|Bancada com cuba|Roupas no cabide|Giratória com braço/.test(nm))ex[nm.slice(0,24)]=r.bx.join('×')+(nota?' · sem: '+nota:'')}}
+          /* a nota aparece no quadro do objeto */
+          loadState(initLimpo());S.env='livre';S.W=6000;S.H=3000;S.mods=[];S.fr=[];var fp=apAdd('luminaria',0);draw();re3();fx3api.open({k:'fr',id:fp.id});await W(100);var q=document.querySelector('#it4 [data-detnota]'),qt=q?q.textContent:'(sem nota)';document.getElementById('v3x').click();
+          return JSON.stringify({out:'objetos '+(n>=200?'200+':n)+' · fora da medida '+ruim.length+' '+ruim.slice(0,6).join(' | ')+' · detalhe sem nota '+semNota.length+' '+semNota.slice(0,6).join(' | '),ex:JSON.stringify(ex),nota:qt,errs:__errs.length-e0});
           """#)
         XCTAssertEqual(o["out"] as? String, "objetos 200+ · fora da medida 0  · detalhe sem nota 0 ", "o 3D desenha cada objeto na medida cadastrada; o que passa está na nota")
         XCTAssertEqual(o["ex"] as? String, #"{"Banqueta alta (bancada ":"380×650×380","Banqueta de madeira com ":"400×950×400","Roupas no cabide (cabide":"600×1000×450","Bancada com cuba":"1500×900×600 · sem: torneira","Giratória com braço · 60":"600×1000×600"}"#)
@@ -18471,14 +18488,14 @@ return JSON.stringify({out:'objetos '+(n>=200?'200+':n)+' · fora da medida '+ru
     func testCORRERTRILHO_FolhasAbertasNaoEntramUmaNaOutraNoMesmoTrilho() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,nomes=[],ruins=[],med=[];
-var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
-CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&nomes.indexOf(t.n)<0){try{loadState(initLimpo());S.env='livre';S.W=6000;S.mods=[];newTpl(JSON.parse(JSON.stringify(t)));if(partsOf(S.mods[0]).filter(function(p){return p.name==='Porta de correr'}).length>=2)nomes.push(t.n)}catch(_){}}})});
-for(const n of nomes){loadState(initLimpo());S.env='livre';S.W=6000;S.mods=[];newTpl(achar(n));var m=S.mods[0],p0=JSON.stringify(partsOf(m).map(function(p){return [p.name,p.w,p.h]}));(m.v||[]).forEach(function(v){v.open=true});draw();open3D();await W(150);var A=__ang();Object.keys(A.t).forEach(function(k){A.g[k]=A.t[k]});__build();
- var F=__boxes().filter(function(b){return /:Porta de correr$/.test(String(b.nm))&&(b.x1-b.x0)>100}),k=0;
- for(var i=0;i<F.length;i++)for(var j=i+1;j<F.length;j++){var a=F[i],b=F[j];if(a.pk===b.pk)continue;if(Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>1&&Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>0.5&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>1)k++}
- if(k)ruins.push(n+' '+k);if(JSON.stringify(partsOf(m).map(function(p){return [p.name,p.w,p.h]}))!==p0)med.push(n);document.getElementById('v3x').click()}
-return JSON.stringify({out:nomes.length+' com correr · cruzando: '+(ruins.join(' | ')||'nenhum')+' · peças mudaram: '+(med.join(' | ')||'nenhuma'),errs:__errs.length-e0});
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,nomes=[],ruins=[],med=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&nomes.indexOf(t.n)<0){try{loadState(initLimpo());S.env='livre';S.W=6000;S.mods=[];newTpl(JSON.parse(JSON.stringify(t)));if(partsOf(S.mods[0]).filter(function(p){return p.name==='Porta de correr'}).length>=2)nomes.push(t.n)}catch(_){}}})});
+          for(const n of nomes){loadState(initLimpo());S.env='livre';S.W=6000;S.mods=[];newTpl(achar(n));var m=S.mods[0],p0=JSON.stringify(partsOf(m).map(function(p){return [p.name,p.w,p.h]}));(m.v||[]).forEach(function(v){v.open=true});draw();open3D();await W(150);var A=__ang();Object.keys(A.t).forEach(function(k){A.g[k]=A.t[k]});__build();
+          var F=__boxes().filter(function(b){return /:Porta de correr$/.test(String(b.nm))&&(b.x1-b.x0)>100}),k=0;
+          for(var i=0;i<F.length;i++)for(var j=i+1;j<F.length;j++){var a=F[i],b=F[j];if(a.pk===b.pk)continue;if(Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>1&&Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>0.5&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>1)k++}
+          if(k)ruins.push(n+' '+k);if(JSON.stringify(partsOf(m).map(function(p){return [p.name,p.w,p.h]}))!==p0)med.push(n);document.getElementById('v3x').click()}
+          return JSON.stringify({out:nomes.length+' com correr · cruzando: '+(ruins.join(' | ')||'nenhum')+' · peças mudaram: '+(med.join(' | ')||'nenhuma'),errs:__errs.length-e0});
           """#)
         XCTAssertEqual(o["out"] as? String, "8 com correr · cruzando: nenhum · peças mudaram: nenhuma", "folha de correr aberta não entra em outra do mesmo trilho")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -18489,15 +18506,15 @@ return JSON.stringify({out:nomes.length+' com correr · cruzando: '+(ruins.join(
     func testE2ITEM9_TremidaEPincaNaoMovemOMovelNaPerspectiva() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
-var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
-loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3600;S.H=2700;newTpl(achar('Balcão 2 portas'));S.m.x=1200;draw();document.getElementById('pv2db').click();await W(1500);
-var cv=document.getElementById('cv3'),pe=function(n,x,y,id){cv.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:id,pointerType:'touch',isPrimary:id===1,button:0,buttons:n==='pointerup'?0:1}))};
-var B=__boxes().filter(function(b){return /^0:/.test(String(b.nm))&&!b.nol}),c=[(Math.min.apply(null,B.map(function(b){return b.x0}))+Math.max.apply(null,B.map(function(b){return b.x1})))/2,(Math.min.apply(null,B.map(function(b){return b.y0}))+Math.max.apply(null,B.map(function(b){return b.y1})))/2,(Math.min.apply(null,B.map(function(b){return b.z0}))+Math.max.apply(null,B.map(function(b){return b.z1})))/2],sp=__p3(c[0],c[1],c[2]),r=cv.getBoundingClientRect(),X=r.left+sp[0],Y=r.top+sp[1],m=S.mods[0],h0=hs.length;
-/* tremida de 5 px */pe('pointerdown',X,Y,1);for(var k=1;k<=6;k++){pe('pointermove',X+(k%2?5:-5),Y+(k%2?3:-2),1);await W(25)}pe('pointerup',X,Y,1);await W(100);out.push('tremida 5px: x '+m.x+(m.x===1200?' (parado)':' (MEXEU)'));
-/* pinça começando em cima do móvel: o 1º dedo anda 20 px antes do 2º cair */pe('pointerdown',X,Y,1);for(var k=1;k<=4;k++){pe('pointermove',X+k*6,Y,1);await W(25)}var xm=m.x;pe('pointerdown',X+200,Y,2);await W(30);for(var k=1;k<=5;k++){pe('pointermove',X+24-k*10,Y,1);pe('pointermove',X+200+k*10,Y,2);await W(25)}pe('pointerup',X-26,Y,1);pe('pointerup',X+250,Y,2);await W(150);
-out.push('pinça: andou '+(xm!==1200?'sim':'não')+' antes do 2º dedo · no fim x '+m.x+(m.x===1200?' (voltou)':' (FICOU FORA)')+' · desfazer extra '+(hs.length-h0));
-out.push('errs '+(__errs.length-e0)+' '+__errs.slice(e0).join('|').slice(0,200));var R={tremida:out[0],pinca:out[1],errs:__errs.length-e0};document.getElementById('pv2db').click();return JSON.stringify(R);
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[],e0=__errs.length;
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3600;S.H=2700;newTpl(achar('Balcão 2 portas'));S.m.x=1200;draw();document.getElementById('pv2db').click();await W(1500);
+          var cv=document.getElementById('cv3'),pe=function(n,x,y,id){cv.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:id,pointerType:'touch',isPrimary:id===1,button:0,buttons:n==='pointerup'?0:1}))};
+          var B=__boxes().filter(function(b){return /^0:/.test(String(b.nm))&&!b.nol}),c=[(Math.min.apply(null,B.map(function(b){return b.x0}))+Math.max.apply(null,B.map(function(b){return b.x1})))/2,(Math.min.apply(null,B.map(function(b){return b.y0}))+Math.max.apply(null,B.map(function(b){return b.y1})))/2,(Math.min.apply(null,B.map(function(b){return b.z0}))+Math.max.apply(null,B.map(function(b){return b.z1})))/2],sp=__p3(c[0],c[1],c[2]),r=cv.getBoundingClientRect(),X=r.left+sp[0],Y=r.top+sp[1],m=S.mods[0],h0=hs.length;
+          /* tremida de 5 px */pe('pointerdown',X,Y,1);for(var k=1;k<=6;k++){pe('pointermove',X+(k%2?5:-5),Y+(k%2?3:-2),1);await W(25)}pe('pointerup',X,Y,1);await W(100);out.push('tremida 5px: x '+m.x+(m.x===1200?' (parado)':' (MEXEU)'));
+          /* pinça começando em cima do móvel: o 1º dedo anda 20 px antes do 2º cair */pe('pointerdown',X,Y,1);for(var k=1;k<=4;k++){pe('pointermove',X+k*6,Y,1);await W(25)}var xm=m.x;pe('pointerdown',X+200,Y,2);await W(30);for(var k=1;k<=5;k++){pe('pointermove',X+24-k*10,Y,1);pe('pointermove',X+200+k*10,Y,2);await W(25)}pe('pointerup',X-26,Y,1);pe('pointerup',X+250,Y,2);await W(150);
+          out.push('pinça: andou '+(xm!==1200?'sim':'não')+' antes do 2º dedo · no fim x '+m.x+(m.x===1200?' (voltou)':' (FICOU FORA)')+' · desfazer extra '+(hs.length-h0));
+          out.push('errs '+(__errs.length-e0)+' '+__errs.slice(e0).join('|').slice(0,200));var R={tremida:out[0],pinca:out[1],errs:__errs.length-e0};document.getElementById('pv2db').click();return JSON.stringify(R);
 
           """#)
         XCTAssertEqual(o["tremida"] as? String, "tremida 5px: x 1200 (parado)")
@@ -18511,18 +18528,18 @@ out.push('errs '+(__errs.length-e0)+' '+__errs.slice(e0).join('|').slice(0,200))
     func testE2ITEM9_PerspectivaLivreNo2DGestosSemACameraMoverPeca() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var AM=[];window.ambMsg=function(t){AM.push(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[];
-var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
-loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3600;S.H=2700;newTpl(achar('Balcão 2 portas'));S.m.x=600;newTpl(achar('Gaveteiro 3 gavetas'));S.m.x=1600;newTpl(achar('Aéreo 2 portas'));S.m.x=600;draw();var sv0=JSON.stringify(snapState());
-out.push('botão: '+!!document.getElementById('pv2db'));document.getElementById('pv2db').click();await W(1500);
-var v=document.getElementById('v3'),r=v.getBoundingClientRect(),c=document.getElementById('svg').parentElement.getBoundingClientRect();out.push('quadro do 2D '+Math.round(c.left)+','+Math.round(c.top)+' '+Math.round(c.width)+'×'+Math.round(c.height)+' · vista '+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'×'+Math.round(r.height)+' · painel visível '+(function(){var q=document.getElementById('bd').getBoundingClientRect();/* a 1366 o painel fica ao lado; no celular, embaixo: o que vale é a vista não cobrir o painel */return !(q.left<r.right-1&&q.right>r.left+1&&q.top<r.bottom-1&&q.bottom>r.top+1)})()+' · ocupa o quadro '+(Math.abs(r.left-c.left)<1&&Math.abs(r.top-c.top)<1&&Math.abs(r.width-c.width)<1&&Math.abs(r.height-c.height)<1));
-var cen=function(mi){var B=__boxes().filter(function(b){return String(b.nm).indexOf(mi+':')===0&&!b.nol});return [(Math.min.apply(null,B.map(function(b){return b.x0}))+Math.max.apply(null,B.map(function(b){return b.x1})))/2,(Math.min.apply(null,B.map(function(b){return b.y0}))+Math.max.apply(null,B.map(function(b){return b.y1})))/2,(Math.min.apply(null,B.map(function(b){return b.z0}))+Math.max.apply(null,B.map(function(b){return b.z1})))/2]};
-var cv=document.getElementById('cv3'),ref=function(){return __p3(0,0,0)},pe=function(n,x,y,id,ty,bt){cv.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:id||1,pointerType:ty||'touch',isPrimary:(id||1)===1,button:bt||0,buttons:n==='pointerup'?0:(bt===2?2:1)}))};
-/* 1 dedo no vazio: a câmera não mexe */var a0=ref();pe('pointerdown',r.left+40,r.bottom-40);for(var k=1;k<=5;k++){pe('pointermove',r.left+40+k*20,r.bottom-40);await W(20)}pe('pointerup',r.left+140,r.bottom-40);await W(100);var a1=ref();out.push('1 dedo no vazio: câmera '+(Math.hypot(a1[0]-a0[0],a1[1]-a0[1])<1?'parada':'MEXEU'));
-/* 2 dedos: giram */__build();var a2=ref();pe('pointerdown',r.left+300,r.top+300,1);pe('pointerdown',r.left+500,r.top+300,2);for(var k=1;k<=5;k++){pe('pointermove',r.left+300+k*15,r.top+300,1);pe('pointermove',r.left+500+k*15,r.top+300,2);await W(20)}pe('pointerup',r.left+375,r.top+300,1);pe('pointerup',r.left+575,r.top+300,2);await W(150);var a3=ref();out.push('2 dedos: câmera '+(Math.hypot(a3[0]-a2[0],a3[1]-a2[1])>3?'girou':'parada')+' · móveis '+(JSON.stringify(snapState())===sv0?'iguais':'MUDARAM'));
-/* 1 dedo no móvel: arrasta na hora */var m0=S.mods[0],x0=m0.x;__build();var cr=cv.getBoundingClientRect(),cc=cen(0),sp0=__p3(cc[0],cc[1],cc[2]),sp=[cr.left+sp0[0],cr.top+sp0[1]];pe('pointerdown',sp[0],sp[1]);await W(30);for(var k=1;k<=6;k++){pe('pointermove',sp[0]+k*12,sp[1]);await W(30)}pe('pointerup',sp[0]+72,sp[1]);await W(150);out.push('1 dedo no balcão: x '+x0+'→'+m0.x);
-/* toque e 2 toques */S.m=null;var cc2=cen(1),sp2=__p3(cc2[0],cc2[1],cc2[2]);org3api.one(sp2[0],sp2[1]);await W(100);out.push('1 toque: escolhido '+(S.m===S.mods[1])+' · contorno '+(window.LP3MI===1));org3api.one(sp2[0],sp2[1]);await W(150);out.push('2 toques: '+AM.slice(-1)[0]+' · aba '+S.tab);
-document.getElementById("pv2db").click();await W(200);out.push("fechou: "+(!window.PV2D)+" · 2D de volta "+!!document.querySelector("#svg #mod"));out.push("errs "+__errs.length);var tem=function(f){return out.some(f)?1:0};var R={res:[tem(function(x){return x==="botão: true"}),tem(function(x){return /painel visível true · ocupa o quadro true$/.test(x)}),tem(function(x){return x==="1 dedo no vazio: câmera parada"}),tem(function(x){return x==="2 dedos: câmera girou · móveis iguais"}),tem(function(x){return /^1 dedo no balcão: x 600→/.test(x)&&!/→600$/.test(x)}),tem(function(x){return x==="1 toque: escolhido true · contorno true"}),tem(function(x){return /^2 toques: ⚙ Configurações/.test(x)}),tem(function(x){return x==="fechou: true · 2D de volta true"}),tem(function(x){return x==="errs 0"})].join(""),out:out.join(" ‖ ")};return JSON.stringify(R);
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var AM=[];window.ambMsg=function(t){AM.push(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var out=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3600;S.H=2700;newTpl(achar('Balcão 2 portas'));S.m.x=600;newTpl(achar('Gaveteiro 3 gavetas'));S.m.x=1600;newTpl(achar('Aéreo 2 portas'));S.m.x=600;draw();var sv0=JSON.stringify(snapState());
+          out.push('botão: '+!!document.getElementById('pv2db'));document.getElementById('pv2db').click();await W(1500);
+          var v=document.getElementById('v3'),r=v.getBoundingClientRect(),c=document.getElementById('svg').parentElement.getBoundingClientRect();out.push('quadro do 2D '+Math.round(c.left)+','+Math.round(c.top)+' '+Math.round(c.width)+'×'+Math.round(c.height)+' · vista '+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'×'+Math.round(r.height)+' · painel visível '+(function(){var q=document.getElementById('bd').getBoundingClientRect();/* a 1366 o painel fica ao lado; no celular, embaixo: o que vale é a vista não cobrir o painel */return !(q.left<r.right-1&&q.right>r.left+1&&q.top<r.bottom-1&&q.bottom>r.top+1)})()+' · ocupa o quadro '+(Math.abs(r.left-c.left)<1&&Math.abs(r.top-c.top)<1&&Math.abs(r.width-c.width)<1&&Math.abs(r.height-c.height)<1));
+          var cen=function(mi){var B=__boxes().filter(function(b){return String(b.nm).indexOf(mi+':')===0&&!b.nol});return [(Math.min.apply(null,B.map(function(b){return b.x0}))+Math.max.apply(null,B.map(function(b){return b.x1})))/2,(Math.min.apply(null,B.map(function(b){return b.y0}))+Math.max.apply(null,B.map(function(b){return b.y1})))/2,(Math.min.apply(null,B.map(function(b){return b.z0}))+Math.max.apply(null,B.map(function(b){return b.z1})))/2]};
+          var cv=document.getElementById('cv3'),ref=function(){return __p3(0,0,0)},pe=function(n,x,y,id,ty,bt){cv.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:id||1,pointerType:ty||'touch',isPrimary:(id||1)===1,button:bt||0,buttons:n==='pointerup'?0:(bt===2?2:1)}))};
+          /* 1 dedo no vazio: a câmera não mexe */var a0=ref();pe('pointerdown',r.left+40,r.bottom-40);for(var k=1;k<=5;k++){pe('pointermove',r.left+40+k*20,r.bottom-40);await W(20)}pe('pointerup',r.left+140,r.bottom-40);await W(100);var a1=ref();out.push('1 dedo no vazio: câmera '+(Math.hypot(a1[0]-a0[0],a1[1]-a0[1])<1?'parada':'MEXEU'));
+          /* 2 dedos: giram */__build();var a2=ref();pe('pointerdown',r.left+300,r.top+300,1);pe('pointerdown',r.left+500,r.top+300,2);for(var k=1;k<=5;k++){pe('pointermove',r.left+300+k*15,r.top+300,1);pe('pointermove',r.left+500+k*15,r.top+300,2);await W(20)}pe('pointerup',r.left+375,r.top+300,1);pe('pointerup',r.left+575,r.top+300,2);await W(150);var a3=ref();out.push('2 dedos: câmera '+(Math.hypot(a3[0]-a2[0],a3[1]-a2[1])>3?'girou':'parada')+' · móveis '+(JSON.stringify(snapState())===sv0?'iguais':'MUDARAM'));
+          /* 1 dedo no móvel: arrasta na hora */var m0=S.mods[0],x0=m0.x;__build();var cr=cv.getBoundingClientRect(),cc=cen(0),sp0=__p3(cc[0],cc[1],cc[2]),sp=[cr.left+sp0[0],cr.top+sp0[1]];pe('pointerdown',sp[0],sp[1]);await W(30);for(var k=1;k<=6;k++){pe('pointermove',sp[0]+k*12,sp[1]);await W(30)}pe('pointerup',sp[0]+72,sp[1]);await W(150);out.push('1 dedo no balcão: x '+x0+'→'+m0.x);
+          /* toque e 2 toques */S.m=null;var cc2=cen(1),sp2=__p3(cc2[0],cc2[1],cc2[2]);org3api.one(sp2[0],sp2[1]);await W(100);out.push('1 toque: escolhido '+(S.m===S.mods[1])+' · contorno '+(window.LP3MI===1));org3api.one(sp2[0],sp2[1]);await W(150);out.push('2 toques: '+AM.slice(-1)[0]+' · aba '+S.tab);
+          document.getElementById("pv2db").click();await W(200);out.push("fechou: "+(!window.PV2D)+" · 2D de volta "+!!document.querySelector("#svg #mod"));out.push("errs "+__errs.length);var tem=function(f){return out.some(f)?1:0};var R={res:[tem(function(x){return x==="botão: true"}),tem(function(x){return /painel visível true · ocupa o quadro true$/.test(x)}),tem(function(x){return x==="1 dedo no vazio: câmera parada"}),tem(function(x){return x==="2 dedos: câmera girou · móveis iguais"}),tem(function(x){return /^1 dedo no balcão: x 600→/.test(x)&&!/→600$/.test(x)}),tem(function(x){return x==="1 toque: escolhido true · contorno true"}),tem(function(x){return /^2 toques: ⚙ Configurações/.test(x)}),tem(function(x){return x==="fechou: true · 2D de volta true"}),tem(function(x){return x==="errs 0"})].join(""),out:out.join(" ‖ ")};return JSON.stringify(R);
 
           """#)
         /* botão · no quadro do 2D com o painel · 1 dedo no vazio parado · 2 dedos giram sem mudar · 1 dedo arrasta · 1 toque escolhe · 2 toques configura · fecha · sem erro */
@@ -21261,28 +21278,90 @@ document.getElementById("pv2db").click();await W(200);out.push("fechou: "+(!wind
 
     // CANTO-NASCE · AS DUAS VERSÕES (Chefe 28/11, aguardando o Adauto): A (padrão, CANTO_IMA_ARRASTO=false) nada encosta sozinho, nem no arrasto · B (=true) o ímã do PEDIDO 52
     // vale só no ARRASTO da própria pessoa (soltou perto do canto → encosta, ↶ volta); criar, tamponamento e largura continuam só sugerindo, x igual bit a bit
+    // CANTO-NASCE · VERSÃO B (ADAUTO 28/11, autorizada com condições; expectativas mudadas por esse pedido, antes "padrão = versão A" e ↶ desfazia o gesto inteiro):
+    // o ímã do canto vale SÓ no arrasto manual (2D #svg e 3D #cv3, dedo andou ≥ 4 px); liga/desliga = 🧲 Ímã dos Ajustes (PR.ima); só o arrastado anda (vizinho igual,
+    // bit a bit); encaixe = passo próprio do histórico (↶ volta onde a pessoa soltou, ↷ encaixa de novo); criar, largura, tamponamento, gesto fora do 2D/3D,
+    // ímã desligado = só sugestão com botão; projeto salvo reabre exatamente igual (nada anda ao abrir). Versão A continua alcançável (CANTO_IMA_ARRASTO=false).
     func testCantoImaDuasVersoesArrastoDaPessoaEncostaSoNaVersaoBORestoSoSugere() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;draw();
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;draw();R.padrao=window.CANTO_IMA_ARRASTO;var ima0=PR.ima;
         var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
-        var pe=function(tp){window.dispatchEvent(new PointerEvent(tp,{bubbles:true,cancelable:true,pointerId:7,isPrimary:true,clientX:5,clientY:5}))};
+        var pe=function(el,tp,x,y){el.dispatchEvent(new PointerEvent(tp,{bubbles:true,cancelable:true,pointerId:7,isPrimary:true,pointerType:'touch',clientX:x,clientY:y}))};
         var mk=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();await W(400);newTpl(T('Balcão canto cego · cego na esquerda (porta na direita)'));S.mods[0].x=0;draw();await W(500);addWing('e');var w=S.mods[S.mods.length-1];draw();await W(1500);draw();await W(300);try{libSugLimpa()}catch(_){}return w};
         var sug=function(){var b=document.getElementById('libsug');return b&&!b.hidden&&/Encostar no canto/.test(b.textContent)?(b.textContent.match(/x [0-9.]+ → [0-9.]+/)||[''])[0]:'sem sugestão'};
-        for(const ver of ['A','B']){window.CANTO_IMA_ARRASTO=ver==='B';var w=await mk();await W(800);
-          /* arrasto da pessoa: encosta o dedo com o módulo escolhido, ele anda até 610 e solta */S.m=w;pe('pointerdown');w.x=610;draw();pe('pointerup');await W(1500);draw();await W(400);R[ver+'arrasto']=w.x+' · '+sug();
-          if(ver==='B'){await W(800);document.getElementById('und').click();await W(200);R.Bdesfaz=S.mods[S.mods.length-1].x;w=S.mods[S.mods.length-1];w.x=610;draw();await W(1500);draw();await W(400)}
+        /* arrasto: encosta o dedo na superfície, anda 30 px (o módulo vai pra x), solta */
+        var arrasta=async function(el,w,x){var r=el.getBoundingClientRect(),cx=r.left+5,cy=r.top+5;S.m=w;pe(el,'pointerdown',cx,cy);pe(el,'pointermove',cx+30,cy);w.x=x;draw();pe(el,'pointerup',cx+30,cy);await W(1500);draw();await W(400)};
+        var viz=function(){return JSON.stringify(S.mods[0])};
+        for(const ver of ['A','B']){window.CANTO_IMA_ARRASTO=ver==='B';var w=await mk();await W(800);var v0=viz();
+          await arrasta(document.getElementById('svg'),w,610);R[ver+'arrasto']=w.x+' · '+sug();R[ver+'vizinho']=viz()===v0;
+          if(ver==='B'){await W(800);document.getElementById('und').click();await W(300);R.Bdesfaz=S.mods[S.mods.length-1].x;document.getElementById('und').click();await W(300);R.Bdesfaz2=S.mods[S.mods.length-1].x;
+            document.getElementById('red').click();await W(300);R.Brefaz=S.mods[S.mods.length-1].x;document.getElementById('red').click();await W(300);R.Brefaz2=S.mods[S.mods.length-1].x;w=S.mods[S.mods.length-1];
+            /* salvar, fechar e reabrir: exatamente como foi salvo, nada anda ao abrir */var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(1500);draw();await W(400);R.Breabre=(JSON.stringify(snapState())===sv)+' · '+S.mods[S.mods.length-1].x+' · '+sug();
+            /* projeto salvo com o módulo afastado (610): reabre igual e só sugere */w=S.mods[S.mods.length-1];w.x=610;var sv2=JSON.stringify(snapState());loadState(JSON.parse(sv2));draw();await W(1500);draw();await W(400);R.BreabreAfastado=(JSON.stringify(snapState())===sv2)+' · '+S.mods[S.mods.length-1].x;w=S.mods[S.mods.length-1];w.x=610;draw();await W(1500);draw();await W(400)}
           /* outras ações, sem arrasto: o x não muda nem um bit */var x0=w.x;w.tl=!w.tl;draw();await W(1500);draw();await W(400);R[ver+'tamp']=Object.is(w.x,x0)+' · '+sug();w.w=800;draw();await W(1500);draw();await W(400);R[ver+'largura']=Object.is(w.x,x0)+' · '+sug()}
-        window.CANTO_IMA_ARRASTO=false;R.padrao=window.CANTO_IMA_ARRASTO;R.errs=__errs.length-e0;return JSON.stringify(R);
+        window.CANTO_IMA_ARRASTO=true;
+        /* 3D: o mesmo arrasto no #cv3 */var w=await mk();open3D();await W(400);var v0=viz();await arrasta(document.getElementById('cv3'),w,610);R.B3d=w.x+' · '+sug();R.B3dVizinho=viz()===v0;try{document.getElementById('v3x').click()}catch(_){}
+        /* gesto fora do 2D/3D (botão, painel): não é arrasto */w=await mk();var bt=document.createElement('button');document.body.appendChild(bt);S.m=w;pe(bt,'pointerdown',5,5);pe(bt,'pointermove',60,5);w.x=610;draw();pe(bt,'pointerup',60,5);await W(1500);draw();await W(400);R.Bbotao=w.x+' · '+sug();bt.remove();
+        /* toque parado (sem andar 4 px) não é arrasto */w=await mk();var sv_=document.getElementById('svg'),r_=sv_.getBoundingClientRect();S.m=w;pe(sv_,'pointerdown',r_.left+5,r_.top+5);w.x=610;draw();pe(sv_,'pointerup',r_.left+6,r_.top+5);await W(1500);draw();await W(400);R.Btoque=w.x+' · '+sug();
+        /* 🧲 Ímã desligado nos Ajustes: o arrasto não encosta, só sugere */PR.ima=0;w=await mk();await arrasta(document.getElementById('svg'),w,610);R.BimaDesligado=w.x+' · '+sug();PR.ima=ima0;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["Aarrasto"] as? String, "610 · x 610 → 621", "versão A: o arrasto também só sugere")
-        XCTAssertEqual(o["Barrasto"] as? String, "621 · sem sugestão", "versão B: soltou perto do canto, o ímã encosta (PEDIDO 52)")
-        XCTAssertEqual(o["Bdesfaz"] as? Double, 600, "versão B: ↶ desfaz o gesto inteiro (arrasto + ímã, 1 passo do histórico), como era no PEDIDO 52")
+        XCTAssertEqual(o["padrao"] as? Bool, true, "Adauto 28/11: versão B é a padrão")
+        XCTAssertEqual(o["Aarrasto"] as? String, "610 · x 610 → 621", "versão A (CANTO_IMA_ARRASTO=false): o arrasto também só sugere")
+        XCTAssertEqual(o["Avizinho"] as? Bool, true)
+        XCTAssertEqual(o["Barrasto"] as? String, "621 · sem sugestão", "versão B: arrastou no 2D e soltou perto do canto, o ímã encosta (PEDIDO 52)")
+        XCTAssertEqual(o["Bvizinho"] as? Bool, true, "o módulo do canto não muda nem um bit")
+        XCTAssertEqual(o["Bdesfaz"] as? Double, 610, "↶ desfaz só o encaixe: volta onde a pessoa soltou")
+        XCTAssertEqual(o["Bdesfaz2"] as? Double, 600, "2º ↶ desfaz o arrasto")
+        XCTAssertEqual(o["Brefaz"] as? Double, 610, "↷ refaz o arrasto")
+        XCTAssertEqual(o["Brefaz2"] as? Double, 621, "↷ refaz o encaixe")
+        XCTAssertEqual(o["Breabre"] as? String, "true · 621 · sem sugestão", "salvar e reabrir: igual")
+        XCTAssertEqual(o["BreabreAfastado"] as? String, "true · 610", "projeto salvo afastado reabre exatamente como foi salvo")
         XCTAssertEqual(o["Atamp"] as? String, "true · x 610 → 651", "A: tamponamento não mexe no x")
         XCTAssertEqual(o["Alargura"] as? String, "true · x 610 → 651", "A: largura não mexe no x")
         XCTAssertEqual(o["Btamp"] as? String, "true · x 610 → 651", "B: tamponamento não mexe no x (não é arrasto)")
         XCTAssertEqual(o["Blargura"] as? String, "true · x 610 → 651", "B: largura não mexe no x")
-        XCTAssertEqual(o["padrao"] as? Bool, false, "padrão = versão A até o Adauto responder")
+        XCTAssertEqual(o["B3d"] as? String, "621 · sem sugestão", "arrasto no 3D: o ímã encosta igual")
+        XCTAssertEqual(o["B3dVizinho"] as? Bool, true)
+        XCTAssertEqual(o["Bbotao"] as? String, "610 · x 610 → 621", "gesto fora do 2D/3D não é arrasto: só sugere")
+        XCTAssertEqual(o["Btoque"] as? String, "610 · x 610 → 621", "toque parado não é arrasto: só sugere")
+        XCTAssertEqual(o["BimaDesligado"] as? String, "610 · x 610 → 621", "🧲 Ímã desligado: o arrasto não encosta, só sugere")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // ADAUTO 28/11 (reforço, via Chefe): "nunca movimentar peças automaticamente fora da ação de arrastar". Com o 🧲 Ímã LIGADO e a versão B, nenhuma posição
+    // de nenhum módulo muda ao: criar módulo, mudar medida, porta, tamponamento, parede (ângulo e largura do ambiente), Ajustes, abrir projeto e trocar de parede.
+    // Cenário com dois cantos que o ímã encostaria no arrasto: cego + 1º da parede lateral afastado 11 mm, e aéreo do fundo + aéreo da lateral ENTRANDO 376 mm.
+    func testImaLigadoNuncaMoveNadaForaDoArrastoEmNenhumaOutraAcao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;draw();var ima0=PR.ima;PR.ima=1;R.liga=window.CANTO_IMA_ARRASTO+'/'+window.imaOn();
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();await W(300);
+        newTpl(T('Balcão canto cego · cego na esquerda (porta na direita)'));S.mods[0].x=0;draw();await W(400);addWing('e');var w=S.mods[S.mods.length-1];w.x=610;draw();await W(1200);
+        newTpl(T('Aéreo 2 portas'));var af=S.mods[S.mods.length-1];af.x=0;draw();await W(400);addWing('e');var aw=S.mods[S.mods.length-1];if(!aw.sup){var ta=T('Aéreo 2 portas');Object.keys(ta).forEach(function(k){aw[k]=JSON.parse(JSON.stringify(ta[k]))});aw.wing='e'}aw.x=0;draw();await W(1500);draw();await W(400);
+        /* posição no projeto de verdade (na vista da parede lateral a lista mostra só aquela parede: lê no canônico e volta pra vista) */var pos=function(){var cv_=window.wvCur?wvCur():'f',r;if(cv_&&cv_!=='f'&&window.__wvCanon)__wvCanon();try{r=S.mods.map(function(m){return [m.wing||'f',m.x,m.b,!!m.sup].join(':')})}finally{if(cv_&&cv_!=='f'&&window.__wvTo)__wvTo(cv_)}return r};var P0=pos();R.cenario=P0.join(' | ');var b0_=document.getElementById('libsug');R.sugere=!!(b0_&&!b0_.hidden&&/Encostar no canto/.test(b0_.textContent));
+        var muda=[];var confere=async function(nome,acao,novos){var antes=pos();await acao();draw();await W(1500);draw();await W(400);var depois=pos();for(var i=0;i<antes.length;i++){if(depois[i]!==antes[i])muda.push(nome+': '+antes[i]+' → '+depois[i])}if(depois.length!==antes.length+(novos||0))muda.push(nome+': '+antes.length+' → '+depois.length+' módulos')};
+        await confere('criar módulo',function(){newTpl(T('Balcão 2 portas'))},1);
+        await confere('medida',function(){w.w=800});
+        await confere('medida (altura do aéreo)',function(){aw.h=+aw.h-50});
+        await confere('porta',function(){w.v[0].n=1});
+        await confere('tamponamento',function(){w.tl=!w.tl});
+        await confere('tamponamento do aéreo',function(){aw.tr=!aw.tr});
+        await confere('parede (ângulo)',function(){wallSet('L','a',95)});
+        await confere('ambiente (largura)',function(){S.W=4200});
+        await confere('Ajustes (rodapé 150)',function(){PR.std=PR.std||{};PR.std.rodMm=150});
+        await confere('Ajustes (ímã desliga e liga)',function(){PR.ima=0;draw();PR.ima=1});
+        var sv=JSON.stringify(snapState());await confere('abrir projeto',function(){loadState(JSON.parse(sv))});w=S.mods[1];aw=S.mods[3];
+        await confere('trocar de parede (lateral esquerda)',function(){wvGo('e')});
+        await confere('trocar de parede (fundo)',function(){wvGo('f')});
+        R.mudou=muda.join(' ; ')||'nenhuma posição mudou';
+        PR.ima=ima0;R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["liga"] as? String, "true/true", "ímã ligado (versão B)")
+        XCTAssertEqual(o["mudou"] as? String, "nenhuma posição mudou", "Adauto 28/11: fora do arrasto nada anda sozinho")
+        XCTAssertEqual(o["sugere"] as? Bool, true, "montado o cenário, o encosto aparece como sugestão com botão (não anda)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

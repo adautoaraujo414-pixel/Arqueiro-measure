@@ -4058,3 +4058,28 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
    - No Chromium, o mesmo passo leva 0,26 s.
    - No iPhone do mesmo CI (mesmo código), o teste passa. O teste inteiro levou 48 s no iPad e 35 s no iPhone.
    - O limite não foi mexido.
+
+## TAMP-INF-VAZIO + SEC-GRUPO + BOTAO-VAZIO-SEL (Adauto 28/11, print do iPhone; Chefe: prioridade máxima) — Claude 7
+- **Sintoma (print):** balcão "Tipo: Base", 1465 × 570, aba Tamponamentos, 30 mm, tamponamento direito ligado: "Tamponamento inferior do módulo" com ⌃ e vazio. Pedido: "todos os módulos tem que ter… verificar se tem mais funções desse jeito, que está marcando ali na tela mas não abre, ou botões vazios, tudo tem que funcionar".
+- **Reproduzir:** Balcão 2 portas, suspenso sem rodapé (b = 200, rodapé desligado) › aba Tamponamentos.
+- **Causa 1 (comprovada):** dois mecanismos brigando.
+  - O embrulho antigo `panel_ntb` (l. ~8302: "módulo de baixo não tem tamponamento embaixo: esconde a opção") escondia a caixinha "Usar" e o "aumentar comprimento" em todo módulo de baixo com base.
+  - Depois veio a regra TB-BASE (`tbAplica`, 16/11): no chão com base, caixinha desligada + aviso "Não se aplica…"; suspenso sem rodapé, a caixinha vale.
+  - No módulo de baixo suspenso, o `tbAplica` não punha aviso e o embrulho antigo escondia a caixinha: seção vazia. Varredura: 111 casos no catálogo.
+- **Correção 1:** o `panel_ntb` não esconde mais a caixinha nem os campos (só a faixa antiga "Embaixo (azul)", se existir). Quem decide é o `tbAplica`: ligada onde vira peça, desligada com o aviso onde não se aplica. Fabricação, peças e projeto antigo não mudam.
+- **Causa 2 (comprovada pela varredura):** Estrutura › "Posição e tipo do módulo" (262 casos) é título de grupo, e as subseções vêm logo embaixo. A setinha recolhia "até a próxima seção", ou seja, nada: mostrava ⌃/⌄ e não abria nem fechava.
+- **Correção 2:** o título vira grupo (`data-secgrp`) e as subseções dele ganham `data-secsub` (Módulo de canto, Em qual parede, Posição do módulo, Tipo do módulo). A setinha do grupo recolhe e abre as subseções; o que a pessoa fechou numa subseção continua fechado quando o grupo abre de novo.
+- **Causa 3 (varredura de ~2.340 controles, 15 tipos × 6 abas):** tocar na opção que já está escolhida não dava resposta nenhuma:
+  - Vão (Divisões, Internos, Portas);
+  - espessura do tamponamento (canto);
+  - "Livre" e "Sem porta" (painel).
+- **Correção 3 (BOTAO-VAZIO-SEL):** mesma regra do BOTAO-VAZIO (ETAPA 2 item 34). Se o toque não mudou nada (projeto, painel e aba iguais, nenhum aviso), aparece "✓ Já está escolhido: … · toque em outra opção pra trocar". Depois disso a varredura dá 0 controles calados.
+- **Varredura sem achados:** abas do ambiente (7 cômodos × 5 abas) e editor por vãos (60 itens × 7 abas × 3 seleções): nenhuma seção aberta vazia.
+- **Fica pra decisão (regra que já existia):** no canto em L aéreo, a caixinha do tamponamento de baixo dá lugar ao aviso "Tamponamento de baixo: não existe no canto em L aéreo." Mantido.
+- **Testes:**
+  - `testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos`: catálogo inteiro no chão e suspenso, 6 abas do módulo, abas do ambiente, editor por vãos, opção de tamponamento inferior em todos e o grupo.
+  - `testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa`.
+  - Os dois falham em 5e2bf68 e passam depois.
+  - `testTamponamentoInferiorEmModuloSemBase`: "escondida" → "aparece" (desligada com o aviso), pelo pedido do Adauto.
+  - `testSetinhaDoTituloDaSecaoFechaEAbreEmTodasAsAbas`: o bloco do teste usa a regra de grupo do app.
+- **Prints:** `engenharia/diagnosticos/TAMPINF_430_susp_antes_depois.png` e `TAMPINF_430_chao_antes_depois.png`.

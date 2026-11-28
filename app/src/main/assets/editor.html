@@ -14230,7 +14230,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
  window.p05Selm=selm;
  var NOMEV={vt:'topo',vb:'base',vcv:'centro (altura)',vch:'centro (largura)',vle:'lateral esquerda',vld:'lateral direita',vfr:'frente',vfu:'fundo'};
  function multiArma(k){var L=selm();if(!L.length||window.RO)return;var ref=L[0],I=[],col=[],trav=[];L.slice(1).forEach(function(m){if(m.lock){trav.push(m);return}if((m.wing||0)!==(ref.wing||0))return;var a=alvosViz(m,ref)[k];if(!a)return;var c=novosEm(m,a.x,a.b).filter(function(o){return L.indexOf(o)<0||o===ref});c.forEach(function(o){if(col.indexOf(o)<0)col.push(o)});I.push({m:m,x:a.x,b:a.b,zo:a.zo,col:c,dx:a.x-m.x,db:a.b-m.b,dz:a.zo!==undefined?a.zo-zoOf(m):0})});
-  PV={multi:1,m:S.m,x:S.m&&S.m.x,b:S.m&&S.m.b,x0:S.m&&S.m.x,b0:S.m&&S.m.b,itens:I,trav:trav,ref:ref,k:k,col:col,pre:1};try{draw();panel()}catch(_){}}
+  PV={multi:1,m:S.m,x:S.m&&S.m.x,b:S.m&&S.m.b,x0:S.m&&S.m.x,b0:S.m&&S.m.b,itens:I,trav:trav,ref:ref,k:k,col:col,pre:1};PF.open=true;try{draw();panel()}catch(_){}try{faixa()}catch(_){}}
  window.p05MultiPrevia=multiArma;
  /* ALINHAR PRATELEIRA (prateleira interna do vão, módulo clássico): a prateleira escolhida deste módulo fica na mesma altura (face de cima,
     do chão) que a prateleira escolhida do vizinho. Mesma regra do arrasto da prateleira (data-ish): o vão de cima e o de baixo trocam a
@@ -14304,6 +14304,14 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
  var gjA=gapJoin;gapJoin=window.gapJoin=function(m){if(semIma()&&soltando(m))return;return gjA.apply(this,arguments)};
  var gdA=gapJoinDir;gapJoinDir=window.gapJoinDir=function(m){if(semIma()&&soltando(m))return;return gdA.apply(this,arguments)};
  document.addEventListener('selm:change',function(){try{if(PV&&PV.multi)PV=null;if(S.tab===0)panel();draw()}catch(_){}});
+ /* faixa da seleção múltipla do Claude 3 (#selmacts, recriada no draw): os mesmos botões de alinhar + prévia curta; o detalhe fica no quadro do P05 */
+ function faixa(){try{var a=document.getElementById('selmacts');if(!a)return;var L=selm(),old=a.querySelector('[data-p05selm]');if(!L.length){if(old)old.remove();return}
+   var bb=function(at,t,on){return '<button '+at+' style="padding:3px 8px;min-height:30px'+(on?';background:#1f6feb;color:#fff;border-color:#1f6feb':'')+'">'+t+'</button>'},A=alvosViz(L[1],L[0]),h='<span style="font-weight:700">⇹ Alinhar pelo 1º:</span>'
+    +bb('data-pfm="vt"','⤒ Topo')+bb('data-pfm="vb"','⤓ Base')+bb('data-pfm="vcv"','↕ Centro')+bb('data-pfm="vle"','⇤ Esq.')+bb('data-pfm="vld"','Dir. ⇥')+bb('data-pfm="vch"','↔ Centro')+(A.vfr?bb('data-pfm="vfr"','▣ Frente')+bb('data-pfm="vfu"','▢ Fundo'):'');
+   if(PV&&PV.multi)h+='<span data-p05selmpv="1" style="margin-left:6px;color:'+(PV.col.length?'#b42318':'#1b3a73')+'">Prévia: '+PV.itens.length+' anda'+(PV.itens.length>1?'m':'')+(PV.col.length?' · ⚠ fica por cima':'')+'</span>'+(PV.itens.length?bb('data-pfok="1"',PV.col.length?'Aplicar mesmo assim':'✓ Confirmar',true):'')+bb('data-pfno="1"','Cancelar');
+   var c=old||document.createElement('span');c.setAttribute('data-p05selm','1');c.style.cssText='display:flex;gap:4px;flex-wrap:wrap;align-items:center';c.innerHTML=h;if(!old)a.appendChild(c)}catch(_){}}
+ window.p05Faixa=faixa;
+ var dF=draw;draw=function(){var r=dF.apply(this,arguments);try{setTimeout(faixa,0)}catch(_){}return r};
  document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.matches&&d.matches('details[data-pfino]'))PF.open=d.open},true);
  var p0=panel;panel=function(){var r=p0.apply(this,arguments);try{if(window.RO||S.tab!==0||!S.m||S.mods.indexOf(S.m)<0)return r;var bd=document.getElementById('bd');if(!bd||bd.querySelector('[data-pfino]'))return r;
    /* lugar: logo depois de "Do chão" da seção Posição do módulo; sem ela (cozinha), depois do Centralizar ou das medidas */
@@ -14315,7 +14323,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
    else if(PV){var sv=document.getElementById('svg'),g=document.getElementById('wvmir')||sv,m=PV.m,e=extOf(m),x0=PV.x-(m.x-e[0]),w=e[1]-e[0],NS='http://www.w3.org/2000/svg',rc=document.createElementNS(NS,'rect'),cor=(PV.col&&PV.col.length)?'#d92d20':'#1f6feb';
     var o_=refDe(m);if(o_&&PV.pre){var eo=extOf(o_),ro=document.createElementNS(NS,'rect');ro.setAttribute('x',OX+eo[0]*K);ro.setAttribute('y',OY+S.H*K-((window.topVis?topVis(o_):o_.b+o_.h))*K);ro.setAttribute('width',Math.max(1,(eo[1]-eo[0])*K));ro.setAttribute('height',Math.max(1,((window.topVis?topVis(o_):o_.b+o_.h)-(+o_.b||0))*K));ro.setAttribute('fill','none');ro.setAttribute('stroke','#e8590c');ro.setAttribute('stroke-width','2.5');ro.setAttribute('stroke-dasharray','3 4');ro.setAttribute('data-pfref','1');ro.setAttribute('pointer-events','none');g.appendChild(ro)}
     rc.setAttribute('x',OX+x0*K);rc.setAttribute('y',OY+S.H*K-(PV.b+m.h)*K);rc.setAttribute('width',Math.max(1,w*K));rc.setAttribute('height',Math.max(1,m.h*K));rc.setAttribute('fill',cor==='#d92d20'?'rgba(217,45,32,.10)':'rgba(31,111,235,.12)');rc.setAttribute('stroke',cor);rc.setAttribute('stroke-width','2');rc.setAttribute('stroke-dasharray','8 5');rc.setAttribute('data-pfghost','1');rc.setAttribute('pointer-events','none');g.appendChild(rc)}}catch(_){}return r};
- document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-pf],[data-pfp],[data-pfa],[data-pfr],[data-pfpr],[data-pfpa],[data-pfm],[data-pfok],[data-pfno]');if(!t||!t.closest('[data-pfino]'))return;e.stopPropagation();
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-pf],[data-pfp],[data-pfa],[data-pfr],[data-pfpr],[data-pfpa],[data-pfm],[data-pfok],[data-pfno]');if(!t||!t.closest('[data-pfino],[data-p05selm]'))return;e.stopPropagation();
   if(t.dataset.pfp){PF.p=+t.dataset.pfp===10?10:1;try{panel()}catch(_){}return}
   if(t.dataset.pfm){multiArma(t.dataset.pfm);return}
   if(t.dataset.pfpr!==undefined){PF.pr=PF.pr===t.dataset.pfpr?null:t.dataset.pfpr;PV=null;try{draw();panel()}catch(_){}return}

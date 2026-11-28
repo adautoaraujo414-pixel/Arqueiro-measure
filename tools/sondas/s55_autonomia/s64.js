@@ -1,0 +1,8 @@
+(async function(){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+loadState(initLimpo());demoScene();await W(500);draw();var st=JSON.parse(JSON.stringify(snapState()));var id='xx';var a=pLoadAll().filter(function(q){return q.id!==id});a.push({id:id,client:{nome:'A'},current:JSON.parse(JSON.stringify(st)),original:JSON.parse(JSON.stringify(st)),updated:1700000000000});pSaveAll(a);loadState(initLimpo());draw();await W(50);
+arqueOpenClient(id);draw();await W(300);var L=[];var ps=window.pSaveAll;var stk=function(){return (new Error().stack||'').split('\n').slice(2,9).map(function(l){var m=l.trim().match(/at ([\w$.<>\s]+?) \(.*?:(\d+):\d+\)/);return m?m[1]+':'+m[2]:l.trim().slice(0,40)}).join(' < ')};
+window.pSaveAll=pSaveAll=function(){L.push('pSaveAll '+stk()+' | edited='+window.__edited);return ps.apply(this,arguments)};
+var sl=window.svLeve;if(sl)window.svLeve=function(id,st){var a=SVSIG,b=svSig(st),i=0;while(i<a.length&&a[i]===b[i])i++;L.push('svLeve '+stk()+' | difere em: ANTES '+a.slice(Math.max(0,i-80),i+60)+' || DEPOIS '+b.slice(Math.max(0,i-80),i+60));return sl.apply(this,arguments)};var sn=window.snap;window.snap=snap=function(){L.push('snap '+stk());return sn.apply(this,arguments)};
+var e0=window.__edited;L.push('edited antes '+e0+' SVSIG='+(typeof SVSIG));
+var k0=Object.keys(S.mods[0]).join(',');for(const w of ['e','d','f']){wvGo(w);await W(80)}L.push('ordem das chaves do mods[0] igual '+(Object.keys(S.mods[0]).join(',')===k0));L.push('edited depois das paredes '+window.__edited);await W(2600);
+return JSON.stringify(L,null,1)})()

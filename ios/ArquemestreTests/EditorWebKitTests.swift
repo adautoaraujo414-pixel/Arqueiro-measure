@@ -15144,6 +15144,112 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["r"] as? String, "f balcão: criou (foi pra parede do lado) | f canto aéreo E: criou  | e balcão: criou | e canto aéreo E: criou diz onde ficou · perna nesta parede true | d balcão: pergunta com Colocar mesmo assim | d canto aéreo E: criou diz onde ficou | erros 0", "criar em cada parede: nunca bloqueia calado; sem espaço pergunta com Colocar mesmo assim; canto diz onde ficou e a perna aparece")
     }
 
+    // VARREDURA DE AUTONOMIA · A3 (aprovado pelo Chefe 28/11, regra §12): eletrodoméstico de modelo e cooktop que vieram do arquivo com outra medida
+    // NÃO mudam ao abrir (antes: geladeira 656×1670 → 616×1700 e cooktop 262×534 → 302×514, empurrado na pedra). Aviso + "Usar a medida do modelo"
+    // (a mesma conta de hoje, com desfazer). Trocar o modelo continua trazendo a medida dele (ação da pessoa).
+    // A15 (mesma regra, achado na hora do teste): geladeira que veio dentro da pedra não é empurrada ao abrir (aviso + "Tirar da pedra"); mover a geladeira continua empurrando
+    func testVarreduraAutonomiaA3EletroECooktopDoArquivoNaoMudamAoAbrirAvisoComBotaoEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,y){a[y]=v[y];return a},{}):v})};
+        /* A5 (Chefe 28/11): wing ausente = 0 (mesmo significado, registrado como correto); fora isso, bit a bit */var nrm=function(x){var o=JSON.parse(can(x));delete o.m;delete o.mi;(o.mods||[]).forEach(function(m){if(m.wing===undefined)m.wing=0});return can(o)},proj=function(){return nrm(snapState())},arq=function(st){return nrm(st)};
+        var abre=async function(st,id){var a=pLoadAll().filter(function(q){return q.id!==id});a.push({id:id,client:{nome:'Antigo'},current:JSON.parse(JSON.stringify(st)),original:JSON.parse(JSON.stringify(st)),updated:1700000000000});pSaveAll(a);loadState(initLimpo());draw();await W(50);arqueOpenClient(id);draw();await W(300)};
+        var bar=function(){var b=document.getElementById('gasug');return b&&!b.hidden?b:null},itens=function(){var b=bar();return b?[].slice.call(b.querySelectorAll('[data-gatag]')).map(function(x){return x.dataset.gatag+':'+x.textContent}):[]};
+        var toca=async function(tag){var b=bar(),x=b&&b.querySelector('[data-gatag="'+tag+'"]');if(!x)return false;x.click();await W(250);return true};
+        var desfaz=async function(){document.getElementById('und').click();await W(300)};
+        var e0=__errs.length,o=[];loadState(initLimpo());demoScene();await W(500);draw();
+        var M=APM.geladeira.m[0],M2=APM.geladeira.m[1],cm=COOKM[0];S.fr=(S.fr||[]).filter(function(f){return f.t!=='geladeira'});S.fr.push({id:9101,t:'geladeira',nome:M[0],w:M[1]+40,h:M[2]-30,d:M[3],x:2400,b:0,y:0,c:'#ccc'});
+        S.stones[0].items=(S.stones[0].items||[]).filter(function(i){return i.k!=='cook'});S.stones[0].items.push({k:'cook',cm:cm.id,w:cm.w-40,d:cm.d+20,x:50,y:10});var st=JSON.parse(JSON.stringify(snapState()));
+        await abre(st,'a3');var J=proj();var gel=function(){return S.fr.filter(function(f){return f.id===9101})[0]},ck=function(){return S.stones[0].items.filter(function(i){return i.k==='cook'})[0]};
+        o.push('abrir: geladeira '+[gel().w,gel().h].join('×')+' · cooktop '+[ck().w,ck().d,ck().x,ck().y].join('/')+' · igual ao arquivo '+(J===arq(st)));
+        __build();draw();o.push('3D e desenho não mudam '+(proj()===J));
+        o.push('aviso: '+itens().map(function(t){return t.split(':')[0]+(/Usar a medida do modelo|Tirar da pedra/.test(t)?' com botão':'')}).join(', '));
+        await toca('ele');o.push('botão da geladeira: '+[gel().w,gel().h,gel().d].join('×')+' (modelo '+[M[1],M[2],M[3]].join('×')+') · cooktop ainda '+[ck().w,ck().d].join('×'));
+        await toca('cook');o.push('botão do cooktop: '+[ck().w,ck().d].join('×')+' (modelo '+[cm.w,cm.d].join('×')+')');
+        await desfaz();await desfaz();o.push('desfazer 2×: igual ao arquivo '+(proj()===J));
+        gel().x=2450;draw();o.push('mover a geladeira pra dentro da pedra (ação): sai da pedra '+(gel().x!==2450));
+        gel().nome=M2[0];draw();o.push('trocar o modelo: medida do modelo novo '+([gel().w,gel().h,gel().d].join('×')===[M2[1],M2[2],M2[3]].join('×'))+' · era outra '+([M[1],M[2],M[3]].join('×')!==[M2[1],M2[2],M2[3]].join('×')));
+        o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "abrir: geladeira 656×1670 · cooktop 262/534/50/10 · igual ao arquivo true | 3D e desenho não mudam true | aviso: ele com botão, cook com botão, frst com botão | botão da geladeira: 616×1700×691 (modelo 616×1700×691) · cooktop ainda 262×534 | botão do cooktop: 302×514 (modelo 302×514) | desfazer 2×: igual ao arquivo true | mover a geladeira pra dentro da pedra (ação): sai da pedra true | trocar o modelo: medida do modelo novo true · era outra true | erros 0", "A3: nada muda ao abrir; o botão aplica a conta do modelo; desfaz; trocar o modelo traz a medida")
+    }
+
+    // VARREDURA DE AUTONOMIA · A4 (aprovado pelo Chefe 28/11): balcão de canto salvo com moldura abre COM a moldura (antes saía sozinha);
+    // aviso + "Tirar a moldura (fica embaixo da pedra)" com desfazer
+    func testVarreduraAutonomiaA4MolduraDoCantoFicaAoAbrirAvisoComBotaoEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,y){a[y]=v[y];return a},{}):v})};
+        /* A5 (Chefe 28/11): wing ausente = 0 (mesmo significado, registrado como correto); fora isso, bit a bit */var nrm=function(x){var o=JSON.parse(can(x));delete o.m;delete o.mi;(o.mods||[]).forEach(function(m){if(m.wing===undefined)m.wing=0});return can(o)},proj=function(){return nrm(snapState())},arq=function(st){return nrm(st)};
+        var abre=async function(st,id){var a=pLoadAll().filter(function(q){return q.id!==id});a.push({id:id,client:{nome:'Antigo'},current:JSON.parse(JSON.stringify(st)),original:JSON.parse(JSON.stringify(st)),updated:1700000000000});pSaveAll(a);loadState(initLimpo());draw();await W(50);arqueOpenClient(id);draw();await W(300)};
+        var bar=function(){var b=document.getElementById('gasug');return b&&!b.hidden?b:null},itens=function(){var b=bar();return b?[].slice.call(b.querySelectorAll('[data-gatag]')).map(function(x){return x.dataset.gatag+':'+x.textContent}):[]};
+        var toca=async function(tag){var b=bar(),x=b&&b.querySelector('[data-gatag="'+tag+'"]');if(!x)return false;x.click();await W(250);return true};
+        var desfaz=async function(){document.getElementById('und').click();await W(300)};
+        var e0=__errs.length,o=[];loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var q=typeof it==='number'?TPL[it]:it;if(!T&&q&&!q.act&&q.n==='Balcão 2 portas')T=q})});newTpl(JSON.parse(JSON.stringify(T)));var m=S.mods[0];S.m=m;S.tab=0;draw();panel();await W(50);document.querySelector('#bd [data-corner="e"]').click();await W(150);
+        var st=JSON.parse(JSON.stringify(snapState()));st.mods[0].mold=true;await abre(st,'a4');var J=proj();var c=S.mods[0];
+        o.push('abrir: canto '+!!c.corner+' · moldura '+c.mold+' · igual ao arquivo '+(J===arq(st)));
+        o.push('aviso: '+itens().map(function(t){return t.split(':')[0]+(/Tirar a moldura/.test(t)?' com botão':'')}).join(', '));
+        await toca('moldcanto');o.push('botão: moldura '+S.mods[0].mold+' · aviso sumiu '+!itens().length);
+        await desfaz();o.push('desfazer: moldura '+S.mods[0].mold+' · igual ao arquivo '+(proj()===J));
+        o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "abrir: canto true · moldura true · igual ao arquivo true | aviso: moldcanto com botão | botão: moldura false · aviso sumiu true | desfazer: moldura true · igual ao arquivo true | erros 0", "A4: moldura do canto fica; botão tira com desfazer")
+    }
+
+    // VARREDURA DE AUTONOMIA · A7 (aprovado pelo Chefe 28/11): geladeira presa na caixa que veio do arquivo fora do meio NÃO é alinhada ao abrir
+    // (antes x 225 → 105 sozinho); aviso + "Alinhar à caixa" com desfazer. O vínculo continua nas ações: mover a caixa leva a geladeira
+    func testVarreduraAutonomiaA7FilhoPresoNaoAlinhaAoAbrirAvisoComBotaoEMoverOPaiLevaJunto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,y){a[y]=v[y];return a},{}):v})};
+        /* A5 (Chefe 28/11): wing ausente = 0 (mesmo significado, registrado como correto); fora isso, bit a bit */var nrm=function(x){var o=JSON.parse(can(x));delete o.m;delete o.mi;(o.mods||[]).forEach(function(m){if(m.wing===undefined)m.wing=0});return can(o)},proj=function(){return nrm(snapState())},arq=function(st){return nrm(st)};
+        var abre=async function(st,id){var a=pLoadAll().filter(function(q){return q.id!==id});a.push({id:id,client:{nome:'Antigo'},current:JSON.parse(JSON.stringify(st)),original:JSON.parse(JSON.stringify(st)),updated:1700000000000});pSaveAll(a);loadState(initLimpo());draw();await W(50);arqueOpenClient(id);draw();await W(300)};
+        var bar=function(){var b=document.getElementById('gasug');return b&&!b.hidden?b:null},itens=function(){var b=bar();return b?[].slice.call(b.querySelectorAll('[data-gatag]')).map(function(x){return x.dataset.gatag+':'+x.textContent}):[]};
+        var toca=async function(tag){var b=bar(),x=b&&b.querySelector('[data-gatag="'+tag+'"]');if(!x)return false;x.click();await W(250);return true};
+        var desfaz=async function(){document.getElementById('und').click();await W(300)};
+        var e0=__errs.length,o=[];loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3600;S.H=2700;S.mods=[];draw();
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var q=typeof it==='number'?TPL[it]:it;if(!T&&q&&!q.act&&/^Caixa da geladeira duplex/.test(q.n))T=q})});newTpl(JSON.parse(JSON.stringify(T)));await W(150);draw();
+        var gi=S.mods.findIndex(function(m){return m._gel});var st=JSON.parse(JSON.stringify(snapState()));var f0=st.fr.filter(function(q){return q.id===st.mods[gi]._gel})[0];var xc=f0.x;f0.x=xc+120;
+        await abre(st,'a7');var J=proj();var cx=S.mods[gi],gel=function(){return S.fr.filter(function(q){return q.id===cx._gel})[0]};
+        o.push('abrir: geladeira x '+gel().x+' (meio '+xc+') · igual ao arquivo '+(J===arq(st)));
+        for(const w of ['e','d','f']){wvGo(w);await W(80)}__build();draw();o.push('paredes, 3D e desenho não alinham '+(proj()===J));
+        o.push('aviso: '+itens().map(function(t){return t.split(':')[0]+(/Alinhar à caixa/.test(t)?' com botão':'')}).join(', '));
+        await toca('gel');o.push('botão: x '+gel().x);await desfaz();o.push('desfazer: x '+gel().x+' · igual ao arquivo '+(proj()===J));
+        cx=S.mods[gi];S.m=cx;cx.x+=100;draw();o.push('mover a caixa 100: geladeira x '+gel().x+' (meio novo '+Math.round(cx.x+(cx.w-gel().w)/2)+')');
+        o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "abrir: geladeira x 225 (meio 105) · igual ao arquivo true | paredes, 3D e desenho não alinham true | aviso: gel com botão | botão: x 105 | desfazer: x 225 · igual ao arquivo true | mover a caixa 100: geladeira x 205 (meio novo 205) | erros 0", "A7: não alinha ao abrir; botão alinha com desfazer; mover a caixa leva junto")
+    }
+
+    // VARREDURA DE AUTONOMIA · A5 (Chefe 28/11): só abrir NÃO deixa o projeto "alterado": a data de alteração, o arquivo salvo e o autosave não mudam
+    func testVarreduraAutonomiaA5SoAbrirNaoMarcaAlteradoNemGravaNemMudaAData() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,y){a[y]=v[y];return a},{}):v})};
+        /* A5 (Chefe 28/11): wing ausente = 0 (mesmo significado, registrado como correto); fora isso, bit a bit */var nrm=function(x){var o=JSON.parse(can(x));delete o.m;delete o.mi;(o.mods||[]).forEach(function(m){if(m.wing===undefined)m.wing=0});return can(o)},proj=function(){return nrm(snapState())},arq=function(st){return nrm(st)};
+        var abre=async function(st,id){var a=pLoadAll().filter(function(q){return q.id!==id});a.push({id:id,client:{nome:'Antigo'},current:JSON.parse(JSON.stringify(st)),original:JSON.parse(JSON.stringify(st)),updated:1700000000000});pSaveAll(a);loadState(initLimpo());draw();await W(50);arqueOpenClient(id);draw();await W(300)};
+        var bar=function(){var b=document.getElementById('gasug');return b&&!b.hidden?b:null},itens=function(){var b=bar();return b?[].slice.call(b.querySelectorAll('[data-gatag]')).map(function(x){return x.dataset.gatag+':'+x.textContent}):[]};
+        var toca=async function(tag){var b=bar(),x=b&&b.querySelector('[data-gatag="'+tag+'"]');if(!x)return false;x.click();await W(250);return true};
+        var desfaz=async function(){document.getElementById('und').click();await W(300)};
+        var e0=__errs.length,o=[];var res=[];
+        for(const cena of ['demoScene','demoSala','demoCloset']){loadState(initLimpo());window[cena]();await W(500);draw();var st=JSON.parse(JSON.stringify(snapState()));var id='a5'+cena;
+         await abre(st,id);var p0=JSON.stringify(pLoadAll().filter(function(q){return q.id===id})[0]);
+         for(const w of ['e','d','f']){wvGo(w);await W(80)}__build();draw();var b=document.getElementById('cutb');if(b){b.click();await W(600);var x=document.getElementById('cutx');if(x)x.click()}await W(2600);
+         var p1=pLoadAll().filter(function(q){return q.id===id})[0];res.push(cena+': data '+(p1.updated===1700000000000)+' · arquivo igual '+(JSON.stringify(p1)===p0)+' · alterado '+(!!window.__edited))}
+        o.push(res.join(' ; '));o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "demoScene: data true · arquivo igual true · alterado false ; demoSala: data true · arquivo igual true · alterado false ; demoCloset: data true · arquivo igual true · alterado false | erros 0", "A5: só abrir e olhar não altera o projeto, a data nem o arquivo")
+    }
+
     // VARREDURA DE AUTONOMIA (Chefe 28/11, pedido do Adauto: "o app pode alertar, mas nunca interferir sozinho"): abrir a lista de corte,
     // os valores e o plano NÃO escrevem no projeto. Antes a conta do corte criava S.veioP={} (campo vazio) no projeto salvo de quem nunca marcou veio
     func testVarreduraAutonomiaListaDeCorteSoLeOVeioNaoCriaCampoNoProjeto() async throws {

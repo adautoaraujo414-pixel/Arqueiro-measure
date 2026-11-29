@@ -4415,3 +4415,19 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Confere partsOf igual a aplicar um a um, e ↶ bit a bit.
   - Mesmo resultado em 1366, 430 e 375. Os 17 testes de fundo de antes passam.
 - **§11, outros "a todos":** todo botão "todos/todas" das 7 abas, em 430 (puxador em todas, estilo deste móvel / modelo / ambiente / projeto, fundo). Todos aplicam. **Não verifiquei** se o puxador e o estilo respeitam a trava.
+
+## F15-RASGO + F15-MARQUE + EST-TRAVA ("abriu e não mudou", Adauto 29/11 · Chefe: §11 da trava) — Claude 7
+- **O cliente:** a prévia abriu e os móveis não mudaram.
+- **Casos testados (482bad08 + e48008d, Chromium, 1366/430/375):**
+  - (a) tudo já com 6 mm: coberto pelo F15-JA;
+  - (b) **projeto antigo com fundo no rasgo:** todo módulo de rasgo ficava de fora, e a prévia não deixava fazer nada. Agora cada um aparece com o motivo e o mesmo "Passar pra sobreposto" da aba do módulo (`data-fti="sobre"`: snap, `fundoTipo='sobre'`, um toque, ↶). Só o tocado passa, e entra na prévia. Nada se converte sozinho;
+  - (d) **só nicho pra mudar** (entra desmarcado): o Aplicar ficava ligado e o toque só dizia "Nenhum móvel pra mudar". Agora fica desligado com "Marque pelo menos um móvel pra aplicar"; marcar liga;
+  - (e) outro cômodo: linha na prévia (F15-FORA).
+- **Varredura:** 140 modelos do catálogo com fundo. O `fundoTodos(3)` muda a linha do fundo na `cutLines` em todos. Nenhum tipo em que ele marque e não mude.
+- **Ajuste:** o "✓ Todos os móveis com fundo já estão com N mm" só aparece quando não há rasgo nem travado de fora (senão seria mentira).
+- **EST-TRAVA (erro comprovado, §11):** o estilo da porta "Todas do mesmo modelo / do ambiente / do projeto" mudava o módulo 🔒 travado.
+  - Causa: `alvos()` (editor.html ~16345) percorria `S.mods` sem olhar `m.lock`.
+  - Correção: o travado fica de fora (como no `pxApplyAll`, 7.5 TRAVA), e a prévia diz "🔒 N móvel travado não muda".
+  - Também conferidos: puxador "em todas" e cor/modelo da concha em "Todos do projeto/modelo" já deixavam o travado de fora (`lkFora`). **Não verificado:** "Pôr o mesmo em todos os superiores" (`rptall`), que não aparece no aéreo comum.
+- **Correção do teste F15JA:** o "igual a um a um" comparava o `partsOf`, que não tem a peça Fundo. Agora compara a `cutLines`.
+- **Testes:** `testF15JA_…` (casos b e d juntos) e `testESTTRAVA_EstiloDaPortaEmTodasDeixaOTravadoDeFora`. Os dois falham no 482bad08 e passam depois. Mais 36 testes de fundo, estilo e trava: 38/38.

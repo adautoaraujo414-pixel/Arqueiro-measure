@@ -24848,8 +24848,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
 
     /// ESPELHAR · 7.3 (Evolução Pro, Adauto 28/11, Claude 3): ↔ Espelhar módulo com a mesma conta da parede esquerda (espVira): tamponamentos, ordem dos vãos,
     /// dobradiças, divisórias, árvore, ajustes por peça. Espelho geométrico exato no 3D, corte igual, 2× = bit a bit (ordem das chaves preservada). Pela faixa
-    /// da seleção: travado fica de fora, ↶ volta, e o módulo com porta de correr/porta-tempero avisa que a folha da frente e o trilho não trocam de lado.
-    /// Catálogo inteiro (sonda): 138 modelos, corte igual em todos, 2× bit a bit em todos, espelho exato em 129 (os 9 de correr/porta-tempero avisam).
+    /// da seleção: travado fica de fora, ↶ volta.
+    /// Pedido do Chefe/Adauto 29/11 ("considerando portas, dobradiças, puxadores... componentes internos"): a porta de correr (folha da frente, trilho,
+    /// para onde corre) e a corrediça do porta-tempero também viram (espLado = espE xor espM, a mesma regra do automático da parede esquerda). Expectativa
+    /// mudada nessa data: antes o correr avisava "continua do mesmo lado"; agora espelha exato. Canto fica de fora com aviso (pendência).
+    /// Catálogo inteiro (sonda): 138 modelos, corte igual em todos, 2× bit a bit em todos, espelho exato em 138 (antes 129).
     func testESPELHAR73_ModuloEspelhadoExatoCorteIgualEDuasVezesVolta() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -24860,10 +24863,15 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           var cx=function(m,mi){__build();return __boxes().filter(function(b){var nm=String(b.nm||'');return nm.indexOf(mi+':')===0&&!IGN.test(nm.split(':')[1]||'')&&b.a!==0}).map(function(b){return [b.x0-m.x,b.x1-m.x,b.y0,b.y1,b.z0,b.z1]})};
           var perto=function(A,B){if(A.length!==B.length)return false;var u={};return A.every(function(a){for(var i=0;i<B.length;i++){if(u[i])continue;var b=B[i],g=true;for(var k=0;k<6;k++)if(Math.abs(a[k]-b[k])>1.01){g=false;break}if(g){u[i]=1;return true}}return false})};
           var corte=function(m){return JSON.stringify((cutLines(m)||[]).map(function(l){return l.qty+'×'+l.L+'x'+l.W}).sort())};
-          var nomes=['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão sem lateral direita (usa a do vizinho)','Guarda-roupa 2 vãos','Torre forno + micro-ondas (embutir)'],ok=0,cor=0,ida=0;
+          var nomes=['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão sem lateral direita (usa a do vizinho)','Guarda-roupa 2 vãos','Torre forno + micro-ondas (embutir)','Porta de correr 2F 1800mm','Guarda-roupa correr 3 folhas','Porta-tempero'],ok=0,cor=0,ida=0;
           for(const n of nomes){loadState(initLimpo());S.env='livre';S.W=6000;S.H=3000;S.mods=[];newTpl(achar(n));var m=S.mods[0];m.x=1500;draw();var A=cx(m,0),J0=JSON.stringify(m),c0=corte(m);
            modEspelhar(m);draw();var B=cx(m,0).map(function(q){return [m.w-q[1],m.w-q[0],q[2],q[3],q[4],q[5]]});if(perto(A,B))ok++;if(corte(m)===c0)cor++;modEspelhar(m);draw();if(JSON.stringify(m)===J0)ida++}
           R.push('modelos '+nomes.length+' · espelho exato '+ok+' · corte igual '+cor+' · 2× volta bit a bit '+ida);
+          /* correr: folha da frente (trk), nota do trilho e folha aberta correndo pro lado espelhado */
+          loadState(initLimpo());S.env='livre';S.W=6000;S.H=3000;S.mods=[];newTpl(achar('Porta de correr 2F 1800mm'));var mc=S.mods[0];mc.x=1500;draw();
+          var tk=function(){return partsOf(mc).filter(function(p){return p.name==='Porta de correr'}).map(function(p){return p.dq+':'+p.trk+':'+(/trilho da frente/.test(p.note)?'F':'T')}).join(',')};var t0=tk();modEspelhar(mc);draw();var t1=tk();
+          modEspelhar(mc);mc.v[0].od=[1,0];draw();await W(1500);var A2=cx(mc,0);modEspelhar(mc);draw();await W(1500);var B2=cx(mc,0).map(function(q){return [mc.w-q[1],mc.w-q[0],q[2],q[3],q[4],q[5]]});
+          R.push('correr: '+t0+' → '+t1+' · aberta espelhada '+perto(A2,B2));
           /* pela faixa da seleção: ↶ volta, travado fica de fora, correr avisa */
           loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Porta de correr 2F 1800mm'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1100,2200][i]});S.mods[1].lock=true;draw();/* a 1ª abertura normaliza wing → 0 (igual sem espelhar); o ↶ abre o passo salvo */loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(800);
           var J=JSON.stringify(snapState());SELM_set(S.mods.map(function(m){return m.uid}));await W(30);MS=[];document.querySelector('#selmbar [data-selm="esp"]').click();await W(60);
@@ -24873,6 +24881,6 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
           
           """#)
-        XCTAssertEqual(o["out"] as? String, "modelos 5 · espelho exato 5 · corte igual 5 · 2× volta bit a bit 5 | faixa: ↔ 2 módulos espelhados · medidas iguais · ↶ desfaz · 1 travado(s) de fora · atenção: em 1 com porta de correr/porta-tempero a folha da frente e o trilho continuam do mesmo lado | travado igual true | ↶ volta igual true")
+        XCTAssertEqual(o["out"] as? String, "modelos 8 · espelho exato 8 · corte igual 8 · 2× volta bit a bit 8 | correr: 0:0:T,1:1:F → 0:1:F,1:0:T · aberta espelhada true | faixa: ↔ 2 módulos espelhados · medidas iguais · ↶ desfaz · 1 travado(s) de fora | travado igual true | ↶ volta igual true")
     }
 }

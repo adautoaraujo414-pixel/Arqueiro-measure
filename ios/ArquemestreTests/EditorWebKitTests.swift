@@ -8517,6 +8517,9 @@ final class EditorWebKitTests: XCTestCase {
     }
     /// Parte 1a (22/11, homologação do 7b7ed12): a parte 1 varria as 6 primeiras abas num teste só e passou do limite de 120 s por teste no iPhone da CI iOS 657 (134 s; nas anteriores 108–131 s), o que derruba o app de teste. Dividida em 1a (abas 1–3) e 1b (abas 4–6) com as mesmas conferências e os mesmos mínimos (100 controles e 10 setas em cada parte), como no N07.
     func testNadaDeEnfeiteAbasDoModuloParte1aTodoControleFazAlgumaCoisa() async throws {
+        // TEMPO (Chefe 29/11, CI iOS 722): percorre o catálogo inteiro e no simulador passou de 120 s (passou). Só o tempo deste teste sobe
+        // para o máximo do CI (240 s); nenhuma conferência muda.
+        executionTimeAllowance = 240
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var TN=0;var toast0=window.toast;window.toast=function(){TN++};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
@@ -8849,6 +8852,9 @@ final class EditorWebKitTests: XCTestCase {
     // sub = controles do 1º nível que aparecem a partir daquela raiz, os de baixo vão junto do pai) e juntas cobrem a lista do teste inteiro (prova no HISTORICO_ERROS).
     // testouBastante: mínimo de cada parte (a soma é maior que os 30 do teste inteiro).
     func testNadaDeEnfeite3DEValoresParteB1_3DSemPintar() async throws {
+        // TEMPO (Chefe 29/11, CI iOS 722): percorre o catálogo inteiro e no simulador passou de 120 s (passou). Só o tempo deste teste sobe
+        // para o máximo do CI (240 s); nenhuma conferência muda.
+        executionTimeAllowance = 240
         let web = try await editor()
         let o = try await run(web, #"""
         window.PARTE={"3D": {"setas": 1, "r": [[0, 7], [8, 1000000000.0]]}};window.__TST=[];
@@ -10579,6 +10585,9 @@ final class EditorWebKitTests: XCTestCase {
     }
 
     func testToqueNoVaoComoNoIPhoneSemClickEscolheOVaoEmTodosOsModelosDoCatalogo() async throws {
+        // TEMPO (Chefe 29/11, CI iOS 722): percorre o catálogo inteiro e no simulador passou de 120 s (passou). Só o tempo deste teste sobe
+        // para o máximo do CI (240 s); nenhuma conferência muda.
+        executionTimeAllowance = 240
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
@@ -13643,6 +13652,9 @@ final class EditorWebKitTests: XCTestCase {
     }
 
     func testMedidaComTamponamentoEhAPontaDasPecasEmTodoOCatalogo() async throws {
+        // TEMPO (Chefe 29/11, CI iOS 722): percorre o catálogo inteiro e no simulador passou de 120 s (passou). Só o tempo deste teste sobe
+        // para o máximo do CI (240 s); nenhuma conferência muda.
+        executionTimeAllowance = 240
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;

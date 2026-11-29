@@ -158,6 +158,9 @@ final class EditorAppPathTests: XCTestCase {
     /// 3D com setinhas, paredes, caixa e LED, ilha, dormitório, sala, banho, escritório, guia, salvar e abrir.
     @MainActor
     func testTudoNoEditorSemErro() async throws {
+        // TEMPO (Chefe 29/11, CI iOS 722): percorre o catálogo inteiro e no simulador passou de 120 s (passou). Só o tempo deste teste sobe
+        // para o máximo do CI (240 s); nenhuma conferência muda.
+        executionTimeAllowance = 240
         let (w, _) = try await openLikeTheApp(lang: "pt")
         let o = try await run(w, #"""
           var R={};var step=function(n,f){try{f()}catch(e){__errs.push(n+': '+(e&&e.message||e))}};var cat=function(id){return CATS.filter(function(x){return x.id===id})[0]||{it:[]}};

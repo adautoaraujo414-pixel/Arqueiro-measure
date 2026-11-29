@@ -4206,3 +4206,18 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - Antes: falha 2/2 a 430 e a 375 ("seta tapada").
   - Depois: 8/8 a 430×900 e 8/8 a 375; GIZMO/MOV3D/MOV3DTIPOS/EXPLODIDA/TOQUERAPIDO 8/8 testes em 1366, 430 e 375.
 - **Efeito conhecido:** onde a seta cruza um botão do quadro (ex.: Ajuste fino), o toque no traço da seta vai pra seta; fora do traço, o botão funciona.
+
+## P01-C3 · auditoria do medidas ainda repartia a área do jeito antigo depois do ORC-CORTE — Claude 5 (29/11)
+- **Erro:** a bateria completa (1366 e 430) deu `testP01_Medidas` com c3 "ok 152 dif 154" (era "ok 300 dif 6").
+- **Causa raiz:** o ORC-CORTE aprovado passou a área de cada módulo no orçamento para a do plano de corte (tiras de engrosso e tamponamento peça única no módulo dono, fundo do canto 694). O `medidas.confere` (c3), que é só leitura, ainda somava as peças do `fab` sem as tiras. O orçamento estava certo; a régua do diagnóstico ficou velha. Total igual ao centavo.
+- **Correção (opção A, Chefe 29/11):**
+  - `areaCorte(m)` em editor.html: a conta que já estava dentro do `mCost` foi tirada para uma função, sem mudar a conta;
+  - `mCost` e o c3 do `medidas.confere` leem dela.
+- **Teste:** testP01 com comentário ORC-CORTE 29/11.
+  - Expectativa: c3 "ok 306 dif 0", e F1 resolvido.
+  - Conferência por fora: o mCost de cada módulo é igual à soma direta das linhas do `cutLines`, em 162 de 162 módulos.
+  - Antes (8ffbc9a) falha; depois passa em 1366 e 430.
+- **Junto:** testPECANOTOQUE. A isométrica técnica (ISO 29/11) enquadra 31 pontos em vez de 38, então o total caiu de 85 para 78.
+  - O teste agora conta as duas isos e chega a 116 pontos; o limite ≥80 fica igual.
+  - Commit 8ffbc9a.
+- **Família:** o orçamento (testORCCORTE, testFundo15, testCustosFixos, testTamponamentoAutomatico) passa sem mudança.

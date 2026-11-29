@@ -14714,7 +14714,10 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
  window.p05Html=html;
  /* ===== 7.4 DISTRIBUIR e 7.9 COORDENADAS (Claude 6, depois do P01 aprovado · Chefe 29/11) =====
     Medida de fora (com tamponamento) e posição vêm do window.medidas(m) do P01 (ext.total, ext.pos): a mesma fonte das cotas, da lista e do 3D. */
- function ext01(m){var q=null;try{q=window.medidas?medidas(m):null}catch(_){}if(q&&q.ext&&q.ext.total){var t=q.ext.total;return {e0:r1((+m.x||0)-(+t.esq||0)),w:r1(+t.w||0),h:r1(+t.h||0),b:r1(+((q.ext.pos||{}).b)||0)}}var e=extOf(m);return {e0:e[0],w:r1(e[1]-e[0]),h:r1(+m.h||0),b:r1(+m.b||0)}}
+ /* TRAVA-P07 (Code 1, 29/11): o painel chamava medidas(m) a cada abrir (2 cutGroups do projeto inteiro cada). Agora guarda o resultado enquanto o projeto e os Ajustes não mudam: mesma conta, mesmo valor */
+ var EXTC={k:null,v:{}};function extKey(){try{return JSON.stringify([S.mods,S.rp,S.stones,S.isl,S.fr,S.W,S.H,S.env,S.room,PR])}catch(_){return null}}
+ function ext01(m){var k=extKey(),i=S.mods.indexOf(m);if(k!==null&&i>=0){if(EXTC.k!==k)EXTC={k:k,v:{}};if(EXTC.v[i])return JSON.parse(EXTC.v[i]);var r_=ext01_(m);EXTC.v[i]=JSON.stringify(r_);return r_}return ext01_(m)}
+ function ext01_(m){var q=null;try{q=window.medidas?medidas(m):null}catch(_){}if(q&&q.ext&&q.ext.total){var t=q.ext.total;return {e0:r1((+m.x||0)-(+t.esq||0)),w:r1(+t.w||0),h:r1(+t.h||0),b:r1(+((q.ext.pos||{}).b)||0)}}var e=extOf(m);return {e0:e[0],w:r1(e[1]-e[0]),h:r1(+m.h||0),b:r1(+m.b||0)}}
  window.p05Ext=ext01;
  /* 7.4 · DISTRIBUIR com espaço igual (seleção múltipla, 3 ou mais na mesma parede): os das pontas ficam parados; travado também fica parado
     e vira ponta do seu trecho (cada trecho entre pontas fica com espaço igual). Só a posição muda (x na largura, b na altura). Prévia antes, 1 passo de ↶. */

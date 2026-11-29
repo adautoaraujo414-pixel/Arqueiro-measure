@@ -4139,3 +4139,28 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - A projeção na tela (divisão por w) continua com o W.
 - **Testes:** `testMOVEELETRO_…` (agora na isométrica técnica), `testISOTECNICA_…` (toque 100% contra o raio na isométrica, 1366/430), `testEVO_P08_…` (6 vistas).
 - **Família:** todos os usos de `W[0]*` do editor revistos. Ficam com o W, por serem só projeção: `proj3`, `floorAt` (raio contra o piso, conta linear certa nas duas câmeras) e o w das projeções.
+
+## ORC-CORTE (Adauto 29/11, via Chefe): no orçamento, o valor de cada módulo bate com o plano de corte — Claude 5
+- **Pedido:** a divisão do orçamento por módulo igual ao corte, com o TOTAL sem mudar. Orçamento salvo (cópia) não muda sozinho.
+- **Como era:**
+  - o total sempre foi certo: as chapas cobradas são as do plano (`sheetPlan`);
+  - mas a divisão por módulo usava a área de `mCost`, que somava as peças do `partsOf` com regras próprias.
+- **Diferenças comprovadas (sonda no catálogo inteiro):**
+  - **142 de 142 modelos divergiam do corte.**
+  - (a) Réguas de engrosso de 80 do tamponamento de 30 mm: existem só no corte. Faltavam de 0,032 a 0,18 m² na cor por módulo.
+  - (b) Fundo do lado do canto L: `mCost` usava (d+200 ou 900) × altura sem descontar o fundo. O corte corta 694. Diferença de 0,0045 m².
+  - (c) Fundo de 6 mm da gaveta do caixote: o corte põe na chapa de fundo, `mCost` punha no MDF da caixa (13 modelos).
+  - (d) Base do aéreo na cor (demos): o corte é na cor, `mCost` era no branco.
+- **Correção (uma fonte só):**
+  - a área de cada módulo em `mCost` passa a ser a das linhas do `cutLines` dele, com a mesma regra do plano (até 9 mm = chapa de fundo; acabamento da linha; 30 mm = 2 camadas de 15);
+  - contagens e fita continuam como estavam;
+  - medida do fundo do canto num helper único (`fundoCantoDims`), usado pelo corte.
+- **Prova:**
+  - área de cada módulo = corte em 142/142 modelos e em 43 módulos de 6 demos + uma cozinha de 14 módulos;
+  - TOTAL e venda iguais ao centavo em 146 casos, versão 1f88707 × nova;
+  - `testORCCORTE_…` falha no 1f88707 (catálogo, demos, canto L) e passa agora, a 1366 e 430.
+- **Testes com a divisão fixada** (expectativa mudada pelo pedido, comentário no teste; totais iguais):
+  - `testTamponamentoAutomaticoSaiDaJunta…`: área −0,962 → −1,329 m²;
+  - `testCustosFixosSemDuplicidade…`: 640,70/504,43 → 647,63/497,50;
+  - `testFundo15Orcamento…`: 255,25/200,19/628,81 → 251,57/193,25/639,43.
+- **Orçamento salvo:** é a cópia JSON entregue ao app no "Salvar" (`makeQuote`); o editor não refaz nem reenvia.

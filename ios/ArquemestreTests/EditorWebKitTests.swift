@@ -17188,7 +17188,8 @@ final class EditorWebKitTests: XCTestCase {
         // pedido aprovado 22/11 ~21:10 (Adauto, "siga o que o supervisor disse"): ao separar, o automático VOLTA no lado que ficou exposto (antes, às 21:05, "não volta")
         XCTAssertEqual(o["separar"] as? String, "separou: forno Eauto30/- · aberto -/Dauto30 · afastou ≥ 350 mm true · peças 1+1 · lista 10 · plano 10 · 3D 10", "separar: o lado que ficou exposto volta a ter o automático (regra da criação), nos dois")
         XCTAssertEqual(o["encaixe3D"] as? String, "✓ Na parede do fundo · mesmas medidas · forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0", "encaixe do 3D encostando: sai o automático dos dois lados e ele encosta")
-        XCTAssertEqual(o["orcamento"] as? String, "só os dois tamponamentos true · chapa na cor -0.962 m² · fita -5.22 m", "orçamento: saem exatamente os dois tamponamentos da junta (2,61 m de fita cada)")
+        // ORC-CORTE (Adauto 29/11, via Chefe: divisão do orçamento por módulo igual ao plano de corte): a área do tamponamento agora é a do corte (face + réguas de engrosso de 80), então sai 1,329 m² e não 0,962; a fita não muda
+        XCTAssertEqual(o["orcamento"] as? String, "só os dois tamponamentos true · chapa na cor -1.329 m² · fita -5.22 m", "orçamento: saem exatamente os dois tamponamentos da junta (2,61 m de fita cada)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -21724,7 +21725,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         document.getElementById('vlx').click();R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         /* mesmos números da versão de antes (ponta de claude/fechamento-code1), ao centavo e até o float sem arredondar: margem 2, campos antigos, desconto 7%, valor fechado */
-        XCTAssertEqual(o["mesmoValor"] as? String, "[889.6282213822807,1145.1282213822806,1064.97,1064.97,\"640.7/504.43\",3000,3000]", "projeto sem custos novos: o mesmo valor de antes")
+        // ORC-CORTE (Adauto 29/11, via Chefe: divisão do orçamento por módulo igual ao plano de corte): muda só a divisão entre os 2 módulos (640,70/504,43 → 647,63/497,50); os totais 1064,97 e 3000 ficam iguais
+        XCTAssertEqual(o["mesmoValor"] as? String, "[889.6282213822807,1145.1282213822806,1064.97,1064.97,\"647.63/497.5\",3000,3000]", "projeto sem custos novos: o mesmo valor de antes")
         XCTAssertEqual(o["precosIguais"] as? Bool, true, "sem biblioteca, os preços guardados não ganham campo novo")
         XCTAssertEqual(o["bloqueiaNome"] as? String, "true · true", "o mesmo custo não entra duas vezes (campo antigo + lista)")
         XCTAssertEqual(o["migra"] as? String, "mesmo valor", "passar pra lista não muda o valor")
@@ -22637,7 +22639,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.fita=edgeTxt('Fundo')+' · '+edgeMm({name:'Fundo',cl:900,cw:820});
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        let ref = "1084.25 · 2168.49 · 2/2/1 · 62.17 · 255.25/200.19/628.81 · mdfB 1.344;mdfC 1.291;fundo 0.565;fitaB 1.254;fitaC 34.357;fitaT 16.511;dob 12;pux 2"
+        // ORC-CORTE (Adauto 29/11, via Chefe: divisão do orçamento por módulo igual ao plano de corte): muda só a divisão por módulo (255,25/200,19/628,81 → 251,57/193,25/639,43); totais, chapas, fita e ferragens iguais
+        let ref = "1084.25 · 2168.49 · 2/2/1 · 62.17 · 251.57/193.25/639.43 · mdfB 1.344;mdfC 1.291;fundo 0.565;fitaB 1.254;fitaC 34.357;fitaT 16.511;dob 12;pux 2"
         XCTAssertEqual(o["f3"] as? String, ref, "3 mm igual à versão de antes (553745a1), ao centavo")
         XCTAssertEqual(o["f6"] as? String, ref, "6 mm igual à versão de antes (553745a1), ao centavo")
         XCTAssertEqual(o["lista6"] as? String, "900x820 m6")
@@ -24930,6 +24933,32 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["reinicio"] as? String, "perspectiva 34.377° 20.054° · true", "Vista reiniciada: a vista inicial de sempre")
         XCTAssertEqual(o["toque"] as? String, "100% contra o raio", "o toque escolhe a peça da frente na isométrica técnica (verdade = raio nas caixas do 3D)")
         XCTAssertEqual(o["dados"] as? Bool, true, "só câmera: nada da fabricação muda")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    // ORC-CORTE (Adauto 29/11, via Chefe): no orçamento, o valor de cada módulo bate com o plano de corte. A área de cada módulo é a das linhas do corte
+    // dele, na mesma chapa do plano (até 9 mm = chapa de fundo; acabamento da linha; 30 mm = 2 camadas). Entram as réguas de engrosso do tamponamento,
+    // o fundo do canto L com 694 e a base do aéreo na cor. O TOTAL NÃO MUDA: os totais das demos abaixo são os da versão de antes (1f88707), ao centavo;
+    // nos 142 modelos do catálogo + 6 demos + uma cozinha de 14 módulos o total ficou igual (sonda do Claude 5, 29/11). Orçamento salvo é uma cópia: não muda.
+    func testORCCORTE_ValorDeCadaModuloBateComOCorteETotalNaoMuda() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;PR.mdfB=300;PR.mdfC=430;PR.mdfM=430;PR.fundo=200;PR.fitaB=1.5;PR.fitaC=1.5;PR.fitaT=3;PR.dob=8;PR.cor=18;PR.coro=25;PR.pux=12;PR.concha=9;PR.perfil=40;PR.perfilG=45;PR.facetado=30;PR.toque=7;PR.pesQ=10;PR.pesR=14;PR.pistao=20;PR.mult=2.5;
+        window.toast=function(){};window.ambMsg=function(){};var R={},e0=__errs.length,TT=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&TT.indexOf(t)<0)TT.push(t)})});
+        var cmp=function(){var d=0;S.mods.forEach(function(m){var mc=mCost(m),c={b:0,c:0,f:0};cutLines(m).forEach(function(l){var mt=+l.mat||15,a=(+l.qty||1)*(+l.L||0)*(+l.W||0)/1e6*((mt>18&&mt%15===0)?mt/15:1),k=mt<=9?'f':(l.fin==='c'?'c':'b');c[k]+=a});if(Math.abs(c.b-mc.aB)>1e-6||Math.abs(c.c-mc.aC)>1e-6||Math.abs(c.f-mc.aF)>1e-6)d++});return d};
+        var n=0,dif=0;TT.forEach(function(t){loadState(initLimpo());S.env='cozinha';S.W=6000;S.H=2700;draw();newTpl(JSON.parse(JSON.stringify(t)));n+=S.mods.length;dif+=cmp()});R.catalogo=dif+' diferenças em '+(n>=138?'todos os '+'modelos':n);
+        var tot={};['demoScene','demoSala','demoCloset','demoCorte'].forEach(function(f){loadState(initLimpo());window[f]?window[f]():eval(f)();draw();dif=cmp();var b=budget();tot[f]=(Math.round(b.tot*100)/100).toFixed(2)+(dif?' · '+dif+' módulos ≠ corte':'')});R.demos=Object.keys(tot).map(function(k){return k+' '+tot[k]}).join(' | ');
+        var T=function(nm){return JSON.parse(JSON.stringify(TT.filter(function(t){return t.n===nm})[0]))};
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Canto em L (aéreo) · esquerdo'));var mc=S.mods[0];R.cantoL='fundo '+cutLines(mc).filter(function(l){return l.names[0]==='Fundo (lado do canto)'})[0].L+' · área de fundo '+(Math.round(mCost(mc).aF*1e4)/1e4);
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var mb=S.mods[0],eng=cutLines(mb).filter(function(l){return / · engrosso /.test(l.names[0])}).reduce(function(a,l){return a+l.qty*l.L*l.W/1e6},0);R.engrosso='réguas '+(Math.round(eng*1e4)/1e4)+' m² na área cor do módulo '+(mCost(mb).aC>=eng);
+        /* orçamento salvo é a cópia guardada no app: salvar de novo depois não é automático e a cópia não é refeita sozinha */var env=[];window.ArqueApp=window.ArqueApp||{};var mq0=window.ArqueApp.makeQuote;window.ArqueApp.makeQuote=function(j){env.push(j)};var nv=env.length;budget();draw();R.copia=(env.length===nv)?'nada reenviado sozinho':'reenviou';window.ArqueApp.makeQuote=mq0;
+        R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "0 diferenças em todos os modelos", "área de cada módulo = linhas do corte dele, no catálogo inteiro")
+        XCTAssertEqual(o["demos"] as? String, "demoScene 3109.95 | demoSala 1880.65 | demoCloset 2849.79 | demoCorte 2922.88", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte")
+        XCTAssertEqual(o["cantoL"] as? String, "fundo 694 · área de fundo 1.0455", "fundo do canto L com 694, como o corte")
+        XCTAssertEqual(o["engrosso"] as? String, "réguas 0.068 m² na área cor do módulo true", "as réguas de engrosso entram no módulo dono")
+        XCTAssertEqual(o["copia"] as? String, "nada reenviado sozinho", "orçamento salvo não muda sozinho")
         XCTAssertEqual(o["errs"] as? String, "")
     }
 }

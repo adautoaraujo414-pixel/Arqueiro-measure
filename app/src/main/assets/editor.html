@@ -14427,7 +14427,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
  function aceita(m,L){var a=(m.lvok||[]).slice();L.forEach(function(o){var u=null;try{u=modUid(o,true)}catch(_){u=o.uid}if(u&&a.indexOf(u)<0)a.push(u)});m.lvok=a;m.lvx=1}
  /* aplica de verdade (só x/b do escolhido); os outros voltam idênticos se algo no caminho tentar mexer neles */
  function aplica(m,x,b,forca,zo){var K=S.mods.filter(function(o){return o!==m}).map(function(o){return [o,JSON.stringify(o)]});try{snap()}catch(_){}
-  m.x=r1(x);m.b=r1(b);if(zo!==undefined&&Math.abs(zo-zoOf(m))>.05)m.zo=r1(zo);if(forca&&forca.length)aceita(m,forca);try{draw()}catch(_){}
+  /* Chefe 29/11: as ferramentas de mover do P05 (passo fino, coordenadas, alinhar, distribuir) movem o CONJUNTO, como o Movimentar (m.mv3Conj): subir não tira rodapé, travessa e moldura; de volta ao piso a marca sai · o arrasto 2D antigo fica como está */if(r1(b)!==r1(+m.b||0))m.mv3Conj=1;m.x=r1(x);m.b=r1(b);if(!(m.b>0)&&!m._noChao)delete m.mv3Conj;if(zo!==undefined&&Math.abs(zo-zoOf(m))>.05){if(zo<0)m.mv3Livre=1;m.zo=r1(zo)}try{if(window.mov3dMarca)mov3dMarca(m)}catch(_){}if(forca&&forca.length)aceita(m,forca);try{draw()}catch(_){}
   K.forEach(function(q){if(S.mods.indexOf(q[0])<0||JSON.stringify(q[0])===q[1])return;var o=JSON.parse(q[1]);Object.keys(q[0]).forEach(function(k){delete q[0][k]});Object.keys(o).forEach(function(k){q[0][k]=o[k]})});
   try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}return true}
  /* pede pra mover: trava, chão, colisão (pergunta no quadro) · origem = texto da prévia ou null (passo direto) */
@@ -14551,7 +14551,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
    +f('y','Y · piso → base do módulo',v.y)+f('z','Z · parede → costas do módulo',v.z)+'</div>'}
  function coordAplica(k,val){var m=S.m;if(!m||window.RO)return;var v=parseFloat(String(val).replace(',','.'));if(!isFinite(v)){try{panel()}catch(_){}return}v=r1(v);var c=coordVal(m);if(Math.abs(v-c[k])<.05)return;
   if(m.lock){try{toast('🔒 Módulo travado · 4 toques em cima destrava')}catch(_){}try{panel()}catch(_){}return}
-  if(k==='z'){if(v<0){try{toast('⚠ Z negativo entra na parede: '+mmT(v)+' · nada foi alterado')}catch(_){}try{panel()}catch(_){}return}aplica(m,m.x,m.b,null,v);return}
+  if(k==='z'){/* Chefe 29/11 (regra do Adauto: nunca impedir por interferência, só aviso): Z negativo APLICA e avisa */aplica(m,m.x,m.b,null,v);if(v<0){try{toast('⚠ Entra '+mmT(-v)+' na parede · nada foi mudado sozinho')}catch(_){}}return}
   if(k==='y'){mover(m,m.x,v,'Y '+mmT(v)+' do piso');try{panel()}catch(_){}return}
   var d=v-c.x,fundo=!(m.wing==='e'||m.wing==='d');if(PF.xr==='d'&&fundo)d=-d;mover(m,r1(m.x+d),m.b,'X '+mmT(v));try{panel()}catch(_){}}
  window.p05Coord=coordAplica;window.p05CoordVal=coordVal;

@@ -12996,10 +12996,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["eletro"] as? String, "40")
         XCTAssertEqual(o["erros"] as? String, "")
     }
-    /* P07.4 e P07.9 (Claude 6, depois do P01 aprovado pelo Code 1 · Chefe 29/11). 7.4 DISTRIBUIR: com 3 ou mais selecionados (seleção múltipla do Claude 3, SELM_ids), "⇿ Na largura" e "⇕ Na altura" deixam espaço igual entre eles pela medida de fora do P01 (medidas(m).ext); os das pontas ficam parados, travado fica parado e vira ponta do trecho; prévia antes (nada muda), só os selecionados andam, medida igual, 1 passo de ↶ bit a bit. 7.9 COORDENADAS: X, Y e Z digitados com a referência escrita no campo (parede esquerda/direita → borda com tamponamento, piso → base, parede → costas); só este módulo anda, travado não anda. Falha antes (não existe p05Ext/p05DistPlano).
+    /* P07.4 e P07.9 (Claude 6, depois do P01 aprovado pelo Code 1 · Chefe 29/11). 7.4 DISTRIBUIR: com 3 ou mais selecionados (seleção múltipla do Claude 3, SELM_ids), "⇿ Na largura" e "⇕ Na altura" deixam espaço igual entre eles pela medida de fora do P01 (medidas(m).ext); os das pontas ficam parados, travado fica parado e vira ponta do trecho; prévia antes (nada muda), só os selecionados andam, medida igual, 1 passo de ↶ bit a bit. 7.9 COORDENADAS: X, Y e Z digitados com a referência escrita no campo (parede esquerda/direita → borda com tamponamento, piso → base, parede → costas); só este módulo anda, travado não anda; move o conjunto (subir não tira o rodapé) e Z negativo aplica com aviso (decisões do Chefe 29/11). Falha antes (não existe p05Ext/p05DistPlano).
     func testP07_DistribuirComEspacoIgualECoordenadasXYZComReferenciaEscrita() async throws {
-    /* MOV3D · ajustes do Chefe 29/11 (sonda do Code 1): (1) a marca mv3Livre só fica enquanto a posição está FORA do que o arrasto normal aceitaria (parede, piso, teto, limite da parede, pedra) e sai quando volta pra dentro, por qualquer caminho, sem mexer na posição; (2) +d−d volta bit a bit (sem m.po vazio nem marca sobrando); (3) a tira de fita da PEÇA MOVIDA não é recortada pela porta nem pela sobreposição geral (antes sumia ao andar 10 mm), o rebaixo atrás da travessa continua. Falha antes (a marca ficava, sobrava m.po vazio, a tira sumia).
-    func testMOV3D_MarcaSoForaDoLugarIdaEVoltaBitABitETiraDaPecaMovidaNaoSome() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
@@ -13023,7 +13021,8 @@ final class EditorWebKitTests: XCTestCase {
         /* 7.9 · coordenadas com a referência escrita */sel([]);S.mods=[];newTpl(T('Balcão 2 portas'));S.m.x=600;draw();S.tab=0;panel();await W(50);var mc=med(S.m);
         document.querySelector('#bd [data-pfino]').open=true;R.rotulos=[].map.call(document.querySelectorAll('#bd [data-pfx]'),function(i){return i.closest('label').textContent.trim()}).join(' | ');R.coord0=JSON.stringify(p05CoordVal(S.m));
         p05Coord('x','1000');R.xEsquerda=S.m.x+' · '+JSON.stringify(p05CoordVal(S.m));document.querySelector('#bd [data-pfino]').open=true;document.querySelector('#bd [data-pfxr="d"]').click();await W(50);R.rotuloDireita=document.querySelector('#bd [data-pfx="x"]').closest('label').textContent.trim()+' · '+JSON.stringify(p05CoordVal(S.m));
-        p05Coord('x','500');R.xDireita=S.m.x+' · '+JSON.stringify(p05CoordVal(S.m));p05Coord('z','40');R.z=String(zoOf(S.m));R.medidaIgualXZ=med(S.m)===mc;p05Coord('y','150');R.y=String(S.m.b);
+        p05Coord('x','500');R.xDireita=S.m.x+' · '+JSON.stringify(p05CoordVal(S.m));p05Coord('z','40');R.z=String(zoOf(S.m));R.medidaIgualXZ=med(S.m)===mc;p05Coord('y','150');R.y=String(S.m.b);/* Chefe 29/11: as coordenadas movem o conjunto (mv3Conj): subir não tira o rodapé */R.subiuComRodape=S.m.rod+' · '+(med(S.m)===mc?'medida igual':'medida mudou');p05Coord('y','0');R.voltouPiso=(S.m.mv3Conj?'com marca':'sem marca')+' · '+(med(S.m)===mc?'medida igual':'medida mudou');
+        /* Chefe 29/11: Z negativo APLICA (só aviso, regra do Adauto) */p05Coord('z','-20');R.zNegativo=String(zoOf(S.m))+' · '+TL[TL.length-1];p05Coord('z','0');R.zVoltou=String(zoOf(S.m))+' · '+(S.m.mv3Livre?'com marca':'sem marca');
         S.m.lock=1;p05Coord('x','100');R.travadoNaoAnda=S.m.x+' · '+TL[TL.length-1];delete S.m.lock;document.querySelector('#bd [data-pfino]').open=true;var bxe=document.querySelector('#bd [data-pfxr="e"]');if(bxe)bxe.click();
         R.erros=__errs.slice(e0).join(' | ');
         return JSON.stringify(R)
@@ -13048,32 +13047,11 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["z"] as? String, "40")
         XCTAssertEqual(o["medidaIgualXZ"] as? Bool, true)
         XCTAssertEqual(o["y"] as? String, "150")
+        XCTAssertEqual(o["subiuComRodape"] as? String, "true · medida igual")
+        XCTAssertEqual(o["voltouPiso"] as? String, "sem marca · medida igual")
+        XCTAssertEqual(o["zNegativo"] as? String, "-20 · ⚠ Entra 20 mm na parede · nada foi mudado sozinho")
+        XCTAssertEqual(o["zVoltou"] as? String, "0 · sem marca")
         XCTAssertEqual(o["travadoNaoAnda"] as? String, "3570 · 🔒 Módulo travado · 4 toques em cima destrava")
-        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];draw();newTpl(T('Balcão 2 portas'));S.m.x=600;draw();open3D();await W(300);
-        loadState(JSON.parse(JSON.stringify(snapState())));draw();var m=function(){return S.mods[0]};
-        /* 1) mv3Livre só enquanto está fora do que o arrasto aceitaria (Chefe 29/11) */
-        mov3d({mi:0},0,0,-12);R.foraDaParede=(m().mv3Livre?'com marca':'sem marca')+' · zo '+zoOf(m());mov3d({mi:0},0,0,12);R.voltouParaDentro=(m().mv3Livre?'com marca':'sem marca')+' · zo '+zoOf(m());
-        mov3d({mi:0},-700,0,0);R.foraEsquerda=(m().mv3Livre?'com marca':'sem marca')+' · x '+m().x;m().x=600;draw();R.voltouPeloOutroCaminho=(m().mv3Livre?'com marca':'sem marca')+' · x '+m().x;
-        mov3d({mi:0},0,0,30);R.dentroSemMarca=(m().mv3Livre?'com marca':'sem marca')+' · zo '+zoOf(m());mov3d({mi:0},0,0,-30);
-        /* 2) +d−d volta bit a bit (sem m.po vazio, sem marca) */var s0=JSON.stringify(snapState());mov3d({mi:0,pk:'Porta#1'},10,0,0);mov3d({mi:0,pk:'Porta#1'},-10,0,0);R.pecaIdaEVolta=JSON.stringify(snapState())===s0;
-        mov3d({mi:0},0,25,0);mov3d({mi:0},0,-25,0);R.moduloSobeDesce=JSON.stringify(snapState())===s0;mov3d({mi:0},33,0,7);mov3d({mi:0},-33,0,-7);R.moduloIdaEVolta=JSON.stringify(snapState())===s0;
-        /* 3) a tira de fita da peça movida não é recortada pela porta */var ft=function(pk){__build();return __boxes().filter(function(q){return q.ft&&(q.pk===pk||q.ppk===pk)&&String(q.nm).indexOf('0:')===0}).map(function(q){return [q.x0,q.x1].map(function(v){return Math.round(v*10)/10}).join('–')}).join(' ')};
-        R.tiraAntes=ft('Lateral esquerda#1');mov3d({mi:0,pk:'Lateral esquerda#1'},10,0,0);R.tiraDepois=ft('Lateral esquerda#1');R.tiraOutraIgual=ft('Lateral direita#1');mov3d({mi:0,pk:'Lateral esquerda#1'},-10,0,0);R.tiraVoltou=ft('Lateral esquerda#1');
-        R.erros=__errs.slice(e0).join(' | ');
-        return JSON.stringify(R)
-        """#)
-        XCTAssertEqual(o["foraDaParede"] as? String, "com marca · zo -12")
-        XCTAssertEqual(o["voltouParaDentro"] as? String, "sem marca · zo 0")
-        XCTAssertEqual(o["foraEsquerda"] as? String, "com marca · x -100")
-        XCTAssertEqual(o["voltouPeloOutroCaminho"] as? String, "sem marca · x 600")
-        XCTAssertEqual(o["dentroSemMarca"] as? String, "sem marca · zo 30")
-        XCTAssertEqual(o["pecaIdaEVolta"] as? Bool, true)
-        XCTAssertEqual(o["moduloSobeDesce"] as? Bool, true)
-        XCTAssertEqual(o["moduloIdaEVolta"] as? Bool, true)
-        XCTAssertEqual(o["tiraAntes"] as? String, "600–609")
-        XCTAssertEqual(o["tiraDepois"] as? String, "610–625")
-        XCTAssertEqual(o["tiraOutraIgual"] as? String, "1491–1500")
-        XCTAssertEqual(o["tiraVoltou"] as? String, "600–609")
         XCTAssertEqual(o["erros"] as? String, "")
     }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {

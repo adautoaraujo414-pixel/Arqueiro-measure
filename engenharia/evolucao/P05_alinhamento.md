@@ -87,8 +87,8 @@ Ramo: `claude/evo-claude6`. Levantamento: `LEVANTAMENTO_alinhamento.md`.
   - "X · parede esquerda → borda esquerda (com tamponamento)" ou "X · parede direita → borda direita", escolhido por botão (na parede do lado: "começo da parede → borda do módulo");
   - "Y · piso → base do módulo";
   - "Z · parede → costas do módulo".
-- Digitar move só este módulo, pelo mesmo caminho do passo fino: trava, piso, colisão com prévia. Z negativo (dentro da parede) não aplica e avisa.
-- Achado (comportamento antigo): no balcão, Y > 0 pelas coordenadas tira o rodapé, como no passo fino e no arrasto 2D (regra do `sanM`). Só o Movimentar 3D tem a marca `mv3Conj`.
+- Digitar move só este módulo, pelo mesmo caminho do passo fino: trava, piso, colisão com prévia. Z negativo APLICA e avisa "Entra N mm na parede" (Chefe 29/11, regra do Adauto: nunca impedir, só avisar).
+- As ferramentas de mover do P05 (passo fino, coordenadas, alinhar, distribuir) movem o CONJUNTO, como o Movimentar 3D (marca `mv3Conj`, Chefe 29/11): subir o balcão não tira o rodapé, a travessa nem a moldura; de volta ao piso a marca sai. O arrasto 2D antigo fica como era.
 
 Teste: `testP07_DistribuirComEspacoIgualECoordenadasXYZComReferenciaEscrita`. Falha em 14aabda e passa em 1366, 430 e 375.
 

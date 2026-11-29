@@ -17966,7 +17966,8 @@ final class EditorWebKitTests: XCTestCase {
         // pedido aprovado 22/11 ~21:10 (Adauto, "siga o que o supervisor disse"): ao separar, o automático VOLTA no lado que ficou exposto (antes, às 21:05, "não volta")
         XCTAssertEqual(o["separar"] as? String, "separou: forno Eauto30/- · aberto -/Dauto30 · afastou ≥ 350 mm true · peças 1+1 · lista 10 · plano 10 · 3D 10", "separar: o lado que ficou exposto volta a ter o automático (regra da criação), nos dois")
         XCTAssertEqual(o["encaixe3D"] as? String, "✓ Na parede do fundo · mesmas medidas · forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0", "encaixe do 3D encostando: sai o automático dos dois lados e ele encosta")
-        XCTAssertEqual(o["orcamento"] as? String, "só os dois tamponamentos true · chapa na cor -0.962 m² · fita -5.22 m", "orçamento: saem exatamente os dois tamponamentos da junta (2,61 m de fita cada)")
+        // ORC-CORTE (Adauto 29/11, via Chefe: divisão do orçamento por módulo igual ao plano de corte): a área do tamponamento agora é a do corte (face + réguas de engrosso de 80), então sai 1,329 m² e não 0,962; a fita não muda
+        XCTAssertEqual(o["orcamento"] as? String, "só os dois tamponamentos true · chapa na cor -1.329 m² · fita -5.22 m", "orçamento: saem exatamente os dois tamponamentos da junta (2,61 m de fita cada)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -22502,7 +22503,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         document.getElementById('vlx').click();R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         /* mesmos números da versão de antes (ponta de claude/fechamento-code1), ao centavo e até o float sem arredondar: margem 2, campos antigos, desconto 7%, valor fechado */
-        XCTAssertEqual(o["mesmoValor"] as? String, "[889.6282213822807,1145.1282213822806,1064.97,1064.97,\"640.7/504.43\",3000,3000]", "projeto sem custos novos: o mesmo valor de antes")
+        // ORC-CORTE (Adauto 29/11, via Chefe: divisão do orçamento por módulo igual ao plano de corte): muda só a divisão entre os 2 módulos (640,70/504,43 → 647,63/497,50); os totais 1064,97 e 3000 ficam iguais
+        XCTAssertEqual(o["mesmoValor"] as? String, "[889.6282213822807,1145.1282213822806,1064.97,1064.97,\"647.63/497.5\",3000,3000]", "projeto sem custos novos: o mesmo valor de antes")
         XCTAssertEqual(o["precosIguais"] as? Bool, true, "sem biblioteca, os preços guardados não ganham campo novo")
         XCTAssertEqual(o["bloqueiaNome"] as? String, "true · true", "o mesmo custo não entra duas vezes (campo antigo + lista)")
         XCTAssertEqual(o["migra"] as? String, "mesmo valor", "passar pra lista não muda o valor")
@@ -23415,7 +23417,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.fita=edgeTxt('Fundo')+' · '+edgeMm({name:'Fundo',cl:900,cw:820});
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        let ref = "1084.25 · 2168.49 · 2/2/1 · 62.17 · 255.25/200.19/628.81 · mdfB 1.344;mdfC 1.291;fundo 0.565;fitaB 1.254;fitaC 34.357;fitaT 16.511;dob 12;pux 2"
+        // ORC-CORTE (Adauto 29/11, via Chefe: divisão do orçamento por módulo igual ao plano de corte): muda só a divisão por módulo (255,25/200,19/628,81 → 251,57/193,25/639,43); totais, chapas, fita e ferragens iguais
+        let ref = "1084.25 · 2168.49 · 2/2/1 · 62.17 · 251.57/193.25/639.43 · mdfB 1.344;mdfC 1.291;fundo 0.565;fitaB 1.254;fitaC 34.357;fitaT 16.511;dob 12;pux 2"
         XCTAssertEqual(o["f3"] as? String, ref, "3 mm igual à versão de antes (553745a1), ao centavo")
         XCTAssertEqual(o["f6"] as? String, ref, "6 mm igual à versão de antes (553745a1), ao centavo")
         XCTAssertEqual(o["lista6"] as? String, "900x820 m6")
@@ -25453,6 +25456,47 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // EVOLUÇÃO PRO · P08 (Adauto 28/11, Claude 5): vistas ortográficas no 3D. "📐 Sem perspectiva" troca só a câmera (w constante = geometria real em escala);
+    // Frente, Trás, Esquerda, Direita, Cima e Baixo exatas; o toque escolhe a mesma peça que na perspectiva; a peça escolhida fica ao trocar de vista;
+    // partsOf, lista de corte, orçamento e projeto (fora a seleção) iguais bit a bit com a vista ligada e desligada; desligando, a perspectiva e os limites voltam.
+    func testEVO_P08_VistasOrtograficasNo3DSoCameraSelecaoFicaENadaMudaNaFabricacao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));draw();open3D();await W(600);
+        var dados=function(){var z=snapState();delete z.m;delete z.mi;return JSON.stringify([S.mods.map(function(m){return partsOf(m)}),S.mods.map(function(m){return cutLines(m)}),budget().tot,z])};var d0=dados();
+        var toque=function(re){__build();var P=PM3,b=__boxes().filter(function(q){return re.test(q.nm||'')&&(q.z1-q.z0)>2})[0];if(!b)return 'sem caixa';var c=[(b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2],d=function(r){return r[0]*c[0]+r[1]*c[1]+r[2]*c[2]+r[3]},w=d(P.W),sx=(d(P.X)/w+1)/2*P.w,sy=(1-d(P.Y)/w)/2*P.h;try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(sx,sy);var s=window.SEL3;return s?s.mi+':'+String(s.pk).replace(/#\d+$/,''):'nada'};
+        R.antes=window.ORTO3===true?'ligado':'desligado';document.getElementById('v3orto').click();await W(150);R.liga=window.ORTO3+' · W '+PM3.W.slice(0,3).every(function(v){return v===0})+' · 6 vistas '+document.querySelectorAll('#v3ov:not([hidden]) [data-ov]').length;
+        /* verdade = a peça da frente no ponto (raio contra as caixas do 3D, igual à sonda s54); toque em grade nos pontos sem outra peça a 12 px */
+        var OKB=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&b.a>0&&!b.wl&&!b.cs&&!b.mv3&&!b.ledl&&!(!b.pk&&(b.ferr||/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(b.nm)))};
+        var RAY=function(cx,cy,bx){var P=window.PM3;var nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),best=null,bw=1e18;
+         for(var k=0;k<bx.length;k++){var b=bx[k],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A_=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A_*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A_*e2-e1*C)/det;
+          if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var V=P.D||P.W,dep=V[0]*q[0]+V[1]*q[1]+V[2]*q[2]+V[3];/* profundidade ao longo da vista (na vista sem perspectiva o W é constante) */if(dep<bw){bw=dep;best=b}}}return best};
+        var vis=[];
+        for(const k of ['F','B','L','R','T','D']){document.querySelector('#v3ov [data-ov="'+k+'"]').click();await W(120);__build();var bx=__boxes().filter(OKB),P=PM3,H={},tot=0,ok=0,st=P.w<700?6:12;/* tela estreita: grade mais fina para ter pontos suficientes */
+          for(var y=st/2;y<P.h;y+=st)for(var x=st/2;x<P.w;x+=st){var b=RAY(x,y,bx);H[x+','+y]=b?(b.nm+'|'+(b.ppk||b.pk)):''}
+          for(var y=st*1.5;y<P.h-st;y+=st)for(var x=st*1.5;x<P.w-st;x+=st){var h=H[x+','+y];if(!h)continue;var inq=[[st,0],[-st,0],[0,st],[0,-st]].every(function(d){var o2=H[(x+d[0])+','+(y+d[1])];return !o2||o2===h});if(!inq)continue;tot++;try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(x,y);var s=window.SEL3,mi=parseInt(h,10),pk=h.split('|')[1];if(s&&s.mi===mi&&(s.pk===pk||s.ppk===pk))ok++}
+          vis.push(k+' '+ok+'/'+tot+(tot>20?'':' (poucos)'))}
+        R.toques=vis.map(function(v){var m=v.match(/(\d+)\/(\d+)/);return v.split(' ')[0]+':'+(m&&m[1]===m[2]&&+m[2]>20?'100%':v)}).join(' ');
+        /* vista de baixo: o piso sai da vista (só ali) para mostrar os móveis por baixo */var pis=[];for(const k of ['D','F','T']){document.querySelector('#v3ov [data-ov="'+k+'"]').click();await W(80);pis.push(k+' '+(window.FLH3?'sem piso':'com piso'))}R.piso=pis.join(' · ');
+        document.querySelector('#v3ov [data-ov="F"]').click();await W(80);var t0=toque(/^0:Porta$/),s0=JSON.stringify(window.SEL3);for(const k of ['B','T','D','L','R','F']){document.querySelector('#v3ov [data-ov="'+k+'"]').click();await W(60)}R.selecaoFica=t0+' · '+(JSON.stringify(window.SEL3)===s0);
+        R.dados=dados()===d0;document.getElementById('v3orto').click();await W(120);R.desliga=window.ORTO3+(window.FLH3?' · sem piso':'')+' · perspectiva '+!PM3.W.slice(0,3).every(function(v){return v===0})+' · botões escondidos '+document.getElementById('v3ov').hidden;
+        document.querySelector('#v3row2 [data-v="front"]').click();await W(80);R.isoIgual=!PM3.W.slice(0,3).every(function(v){return v===0});/* ISO-TECNICA (Adauto 29/11): a Isométrica virou a isométrica técnica sem perspectiva; o "volta pra perspectiva" agora é conferido pela Frente (testISOTECNICA confere a Isométrica) */R.dadosFim=dados()===d0;
+        document.getElementById('v3x').click();R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "desligado", "abre como sempre (perspectiva)")
+        XCTAssertEqual(o["liga"] as? String, "true · W true · 6 vistas 6")
+        XCTAssertEqual(o["toques"] as? String, "F:100% B:100% L:100% R:100% T:100% D:100%", "o toque escolhe a peça da frente em cada vista sem perspectiva")
+        XCTAssertEqual(o["piso"] as? String, "D sem piso · F com piso · T com piso", "o piso some só na vista de baixo (só vista)")
+        XCTAssertEqual(o["selecaoFica"] as? String, "0:Porta · true", "trocar de vista não perde a peça escolhida")
+        XCTAssertEqual(o["dados"] as? Bool, true, "só a câmera: nada da fabricação muda")
+        XCTAssertEqual(o["desliga"] as? String, "false · perspectiva true · botões escondidos true")
+        XCTAssertEqual(o["isoIgual"] as? Bool, true)
+        XCTAssertEqual(o["dadosFim"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
     // PX-ROTULO (Code 1 via Chefe 28/11, erro comprovado de rótulo): o quadro do puxador escolhido (embaixo dos cartões, aba Portas) dizia
     // "Cava de perfil · no topo" e "A peça fica 0 mm mais baixa e o perfil completa a altura" pra cava usinada 30°, gola vertical, barra, bola,
     // passante, toque e sem puxador (a porta da cava usinada tem +30). Agora o título é o mesmo nome do cartão e a conta do desconto só aparece
@@ -25479,6 +25523,56 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["pecas"] as? Bool, true, "só texto: as peças não mudam")
         XCTAssertEqual(o["campos"] as? Int, 1, "o campo do desconto continua lá")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // EVOLUÇÃO PRO · 7.6 (Adauto 28/11, Claude 5): ocultar e mostrar SÓ NA VISTA do 3D. "🙈 Ocultar peça" / "🙈 Ocultar módulo" no quadro da
+    // peça escolhida e "👁 Mostrar tudo (n)". Só tira caixas do desenho: partsOf, corte, orçamento e projeto iguais bit a bit; as Vistas do 2D
+    // não mudam; o toque passa a escolher a peça de trás; fechar o 3D mostra tudo; nada é salvo.
+    func testEVO_76_OcultarPecaEModuloSoNaVistaToqueAtrasMostrarTudoENadaMudaNaFabricacao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));draw();open3D();await W(600);
+        var dados=function(){var z=snapState();delete z.m;delete z.mi;return JSON.stringify([S.mods.map(function(m){return partsOf(m)}),S.mods.map(function(m){return cutLines(m)}),budget().tot,z])};var d0=dados();
+        var chave=function(){__build();return __boxes().map(function(b){return b.nm+'|'+(b.ppk||b.pk||'')})};
+        var noPonto=function(b){var P=PM3,c=[(b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2],d=function(r){return r[0]*c[0]+r[1]*c[1]+r[2]*c[2]+r[3]},w=d(P.W);return [(d(P.X)/w+1)/2*P.w,(1-d(P.Y)/w)/2*P.h]};
+        var toca=function(x,y){try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(x,y);var s=window.SEL3;return s?s.mi+':'+String(s.ppk||s.pk).replace(/#\d+$/,''):'nada'};
+        document.querySelector('#v3row2 [data-v="front"]').click();await W(150);__build();
+        var porta=__boxes().filter(function(b){return /^0:Porta$/.test(b.nm)&&(b.z1-b.z0)>2})[0],pt=noPonto(porta),pk0=porta.ppk||porta.pk;
+        R.antes=toca(pt[0],pt[1]);var q=document.querySelector('[data-ocu3p]'),qm=document.querySelector('[data-ocu3m]');R.botoes=(!!q)+' '+(!!qm);
+        var k0=JSON.stringify(chave());
+        q.click();await W(120);var k1=chave();R.pecaOculta=k1.filter(function(k){return k==='0:Porta|'+pk0}).length+' caixas da '+pk0+' · outra porta '+(k1.filter(function(k){return /^0:Porta\|/.test(k)&&k!=='0:Porta|'+pk0}).length>0)+' · aéreo '+(k1.filter(function(k){return /^1:/.test(k)}).length>0)+' · seleção '+(window.SEL3?'ficou':'solta');
+        var OKB=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&b.a>0&&!b.wl&&!b.cs&&!b.mv3&&!b.ledl&&!(!b.pk&&(b.ferr||/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(b.nm)))};
+        var RAY=function(cx,cy,bx){var P=window.PM3;var nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),best=null,bw=1e18;
+         for(var k=0;k<bx.length;k++){var b=bx[k],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A_=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A_*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A_*e2-e1*C)/det;
+          if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var V=P.D||P.W,dep=V[0]*q[0]+V[1]*q[1]+V[2]*q[2]+V[3];/* profundidade ao longo da vista (na vista sem perspectiva o W é constante) */if(dep<bw){bw=dep;best=b}}}return best};
+        __build();var vb=RAY(pt[0],pt[1],__boxes().filter(OKB)),vt=vb?(parseInt(vb.nm,10)+':'+String(vb.ppk||vb.pk).replace(/#\d+$/,'')):'nada',tq=toca(pt[0],pt[1]);R.atras=(tq===vt?'a peça de trás pelo raio':'toque '+tq+' ≠ raio '+vt)+' · '+(tq!=='0:Porta'?'não é a porta oculta':'PEGOU A OCULTA');
+
+        var bar=document.getElementById('ocu3');R.barra=(bar&&!bar.hidden?bar.textContent:'sem barra');R.dados1=dados()===d0;
+        toca(pt[0],pt[1]);document.querySelector('[data-ocu3m]').click();await W(120);var k2=chave();R.moduloOculto='balcão '+k2.filter(function(k){return /^0:/.test(k)}).length+' · aéreo '+(k2.filter(function(k){return /^1:/.test(k)}).length>0)+' · '+(bar.hidden?'sem barra':bar.textContent);
+        R.dados2=dados()===d0;R.salvo=JSON.stringify(snapState()).indexOf('OCU3')<0&&JSON.stringify(snapState()).indexOf('ocu')<0;
+        document.querySelector('[data-ocu3all]').click();await W(120);var k3=chave();R.mostrarTudo=JSON.stringify(k3)===k0;R.depois=toca(pt[0],pt[1])+' · barra '+(bar.hidden?'escondida':'visível');
+        /* fechar o 3D mostra tudo; com o 3D fechado o __build (Vistas do 2D, planta) não esconde nada */
+        toca(pt[0],pt[1]);document.querySelector('[data-ocu3m]').click();await W(80);var nAb=chave().length;document.getElementById('v3x').click();await W(150);var nFe=chave().length;R.fechar='oculto com 3D aberto '+(nAb<k3.length)+' · fechado '+(nFe===k3.length)+' · contador '+window.ocu3N();
+        open3D();await W(300);R.reabre=JSON.stringify(chave())===k0;R.dadosFim=dados()===d0;
+        document.getElementById('v3x').click();R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "0:Porta", "na frente, o toque no meio da porta escolhe a porta")
+        XCTAssertEqual(o["botoes"] as? String, "true true", "ocultar peça e ocultar módulo no quadro da peça")
+        XCTAssertEqual(o["pecaOculta"] as? String, "0 caixas da Porta#1 · outra porta true · aéreo true · seleção solta", "só aquela porta sai da vista")
+        XCTAssertEqual(o["atras"] as? String, "a peça de trás pelo raio · não é a porta oculta", "o toque no mesmo ponto pega a peça de trás (verdade = raio nas caixas que ficaram)")
+        XCTAssertEqual(o["barra"] as? String, "👁 Mostrar tudo (1 oculto)")
+        XCTAssertEqual(o["dados1"] as? Bool, true, "só vista: nada da fabricação muda")
+        XCTAssertEqual(o["moduloOculto"] as? String, "balcão 0 · aéreo true · 👁 Mostrar tudo (2 ocultos)", "o módulo todo sai da vista, o vizinho fica")
+        XCTAssertEqual(o["dados2"] as? Bool, true)
+        XCTAssertEqual(o["salvo"] as? Bool, true, "não vai para o projeto salvo")
+        XCTAssertEqual(o["mostrarTudo"] as? Bool, true, "volta exatamente as mesmas caixas de antes de ocultar")
+        XCTAssertEqual(o["depois"] as? String, "0:Porta · barra escondida", "mostrar tudo traz a porta de volta")
+        XCTAssertEqual(o["fechar"] as? String, "oculto com 3D aberto true · fechado true · contador 0", "fechar o 3D mostra tudo; o 2D nunca esconde")
+        XCTAssertEqual(o["reabre"] as? Bool, true)
+        XCTAssertEqual(o["dadosFim"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? String, "")
     }
 
     // TAMP-INF-VAZIO + SEC-GRUPO (Adauto 28/11, print do iPhone: balcão, aba Tamponamentos, "Tamponamento inferior do módulo" com ⌃ e vazio;
@@ -25564,6 +25658,112 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tot"] as? Bool, true)
         XCTAssertEqual(o["vao"] as? String, "✓ Já está escolhido: Vão 1 · 870 mm · toque em outra opção pra trocar", "antes: calado")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // EVOLUÇÃO PRO · 7.7 (Chefe 28/11, A+B+C aprovados): isolar o módulo vale no 2D e no 3D e "↩" volta ao contexto.
+    // (A) isolado no 2D (SOLO2) e abriu o 3D → o 3D já abre só nele (FOC3); não vale para "Só a pedra".
+    // (B) fechar o 3D isolado não liga o SOLO2 sozinho (o soloOn pode converter o módulo pro editor por vãos).
+    // (C) "↩" do 3D devolve a câmera de antes de isolar e o "↩" do 2D devolve o zoom/posição de antes (antes: sempre o padrão).
+    // Só vista: partsOf, corte, orçamento e projeto iguais bit a bit em cada passo.
+    func testEVO_77_IsolarValeNo2DENo3DEVoltaAoContexto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));draw();await W(100);
+        var dados=function(){var z=snapState();delete z.m;delete z.mi;return JSON.stringify([S.mods.map(function(m){return partsOf(m)}),S.mods.map(function(m){return cutLines(m)}),budget().tot,z])};
+        var m0=S.mods[0],cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].join(',')},vb=function(){return [VB.x,VB.y,VB.w,VB.h].map(function(v){return Math.round(v*100)/100}).join(',')};
+        /* (C) 2D: zoom/posição de antes voltam */
+        VB={x:120,y:40,w:520,h:330};setVB();draw();var vb0=vb();soloOn(m0);await W(80);var d1=dados(),vbS=vb();soloOff();await W(80);R.volta2D=(vbS!==vb0?'isolado mudou o zoom':'isolado igual')+' · ↩ '+(vb()===vb0?'voltou ao zoom de antes':'ficou '+vb()+' (antes '+vb0+')')+' · dados '+(dados()===d1);
+        /* (A) isolado no 2D e abriu o 3D → já abre só nele */
+        soloOn(m0);await W(80);var d2=dados();open3D();await W(400);R.abre3D=(window.FOC3?'só o módulo '+(FOC3.mi===S.mods.indexOf(m0)):'projeto todo')+' · dados '+(dados()===d2);
+        /* (B) fechar o 3D: o 2D continua isolado no mesmo módulo (não liga nem desliga nada) */
+        document.getElementById('v3x').click();await W(150);R.fecha=(window.SOLO2===m0?'2D ainda isolado':'2D mudou')+' · dados '+(dados()===d2);soloOff();await W(50);
+        /* (B) isolado só no 3D e fechou: o 2D não isola sozinho */
+        open3D();await W(300);R.semSolo=window.FOC3?'abriu isolado sem pedir':'projeto todo';focOn(1);await W(100);document.getElementById('v3x').click();await W(150);R.fecha3D=window.SOLO2?'ligou o SOLO2 sozinho':'2D sem isolar';
+        /* (C) 3D: câmera de antes volta */
+        open3D();await W(300);__cam(0.9,0.5,1.7);await W(80);var c0=cam(),d3=dados();focOn(0);await W(120);var cF=cam();document.querySelector('#foc3 [data-fcx]').click();await W(120);R.volta3D=(cF!==c0?'isolado mudou a câmera':'isolado igual')+' · ↩ '+(cam()===c0?'voltou à câmera de antes':'ficou '+cam()+' (antes '+c0+')')+' · dados '+(dados()===d3);
+        document.getElementById('v3x').click();await W(100);
+        /* "Só a pedra" com o 2D isolado: não isola o módulo no 3D */
+        soloOn(m0);await W(50);window.ST3ONLY=1;open3D();await W(300);R.pedra=window.FOC3?'isolou o módulo':'só a pedra, sem isolar';document.getElementById('v3x').click();await W(100);soloOff();
+        R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["volta2D"] as? String, "isolado mudou o zoom · ↩ voltou ao zoom de antes · dados true", "(C) 2D")
+        XCTAssertEqual(o["abre3D"] as? String, "só o módulo true · dados true", "(A) isolado no 2D abre o 3D só nele")
+        XCTAssertEqual(o["fecha"] as? String, "2D ainda isolado · dados true", "(B) fechar o 3D não mexe no 2D")
+        XCTAssertEqual(o["semSolo"] as? String, "projeto todo", "sem isolar no 2D, o 3D abre como sempre")
+        XCTAssertEqual(o["fecha3D"] as? String, "2D sem isolar", "(B) isolado só no 3D: o 2D não isola sozinho")
+        XCTAssertEqual(o["volta3D"] as? String, "isolado mudou a câmera · ↩ voltou à câmera de antes · dados true", "(C) 3D")
+        XCTAssertEqual(o["pedra"] as? String, "só a pedra, sem isolar", "Só a pedra não vira Só o módulo")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    // ISO-TECNICA (Adauto 29/11, via Chefe): o botão "Isométrica" do 3D mostra a isométrica técnica, sem perspectiva (câmera orto do P08,
+    // giro 45° e inclinação 35,264°). Os outros botões ficam iguais (voltam pra perspectiva se a orto veio da Isométrica; com o 📐 ligado pela
+    // pessoa, continua). "Vista reiniciada" (toque no vazio) continua na vista inicial de sempre. Só câmera: nada da fabricação muda.
+    // Junto: o toque escolhe certo na câmera sem perspectiva também nos pickers que mediam profundidade pelo W (eletro, painel ripado, abertura, LED).
+    func testISOTECNICA_IsometricaSemPerspectivaOutrasVistasIguaisEReinicioDeSempre() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,am=function(){var e=document.getElementById('amsg');return e?e.textContent:''};
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));draw();open3D();await W(500);
+        var dados=function(){var z=snapState();delete z.m;delete z.mi;return JSON.stringify([S.mods.map(function(m){return partsOf(m)}),S.mods.map(function(m){return cutLines(m)}),budget().tot,z])};var d0=dados();
+        var cam=function(){var c=org3api.cam();return (window.ORTO3?'orto':'perspectiva')+' '+Math.round(c.yaw*180/Math.PI*1000)/1000+'° '+Math.round(c.pitch*180/Math.PI*1000)/1000+'°'};
+        var B=function(v){document.querySelector('#v3row2 [data-v="'+v+'"]').click()};
+        B('iso');await W(80);var ci=org3api.cam();R.iso=(window.ORTO3?'orto':'perspectiva')+' · giro 45° '+(Math.abs(ci.yaw-Math.PI/4)<1e-4)+' · inclinação 35,264° '+(Math.abs(ci.pitch-Math.atan(Math.SQRT1_2))<1e-4)+' · W constante '+PM3.W.slice(0,3).every(function(v){return v===0});/* o cam() arredonda a 4 casas: tolerância de 1e-4 rad */
+        B('iso');await W(50);R.deNovo=/Já está na vista/.test(am());
+        B('front');await W(80);R.frente=cam();B('top');await W(80);R.cima=cam();B('left');await W(80);R.lado=cam();
+        /* 📐 ligado pela pessoa: Frente continua sem perspectiva */
+        document.getElementById('v3orto').click();await W(50);B('front');await W(80);R.manual=cam();document.getElementById('v3orto').click();await W(50);
+        /* toque no vazio: "Vista reiniciada" na vista inicial de sempre */
+        B('iso');await W(80);__sel3(3,3);await W(80);R.reinicio=cam()+' · '+/Vista reiniciada/.test(am());
+        /* o toque escolhe a peça da frente na isométrica técnica (raio nas caixas do 3D) */
+        var OKB=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&b.a>0&&!b.wl&&!b.cs&&!b.mv3&&!b.ledl&&!(!b.pk&&(b.ferr||/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(b.nm)))};
+        var RAY=function(cx,cy,bx){var P=window.PM3;var nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),best=null,bw=1e18;
+         for(var k=0;k<bx.length;k++){var b=bx[k],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A_=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A_*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A_*e2-e1*C)/det;
+          if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var V=P.D||P.W,dep=V[0]*q[0]+V[1]*q[1]+V[2]*q[2]+V[3];/* profundidade ao longo da vista (na vista sem perspectiva o W é constante) */if(dep<bw){bw=dep;best=b}}}return best};
+        B('iso');await W(80);__build();var P=PM3,bx=__boxes().filter(OKB),tot=0,ok=0,st=P.w<700?6:12;
+        for(var y=st*1.5;y<P.h-st;y+=st*2)for(var x=st*1.5;x<P.w-st;x+=st*2){var vb=RAY(x,y,bx);if(!vb)continue;var h=vb.nm+'|'+(vb.ppk||vb.pk),inq=[[st,0],[-st,0],[0,st],[0,-st]].every(function(q){var o2=RAY(x+q[0],y+q[1],bx);return !o2||(o2.nm+'|'+(o2.ppk||o2.pk))===h});if(!inq)continue;tot++;try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(x,y);var s3=window.SEL3;if(s3&&s3.mi===parseInt(vb.nm,10)&&(s3.pk===(vb.ppk||vb.pk)||s3.ppk===(vb.ppk||vb.pk)))ok++}
+        R.toque=(ok===tot&&tot>20?'100%':ok+'/'+tot)+' contra o raio';
+        R.dados=dados()===d0;document.getElementById('v3x').click();R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["iso"] as? String, "orto · giro 45° true · inclinação 35,264° true · W constante true", "isométrica técnica: sem perspectiva, 45° e 35,264°")
+        XCTAssertEqual(o["deNovo"] as? Bool, true, "tocar de novo avisa que já está")
+        XCTAssertEqual(o["frente"] as? String, "perspectiva 0° 0°", "Frente como sempre")
+        XCTAssertEqual(o["cima"] as? String, "perspectiva 0° 85.944°", "Cima como sempre")
+        XCTAssertEqual(o["lado"] as? String, "perspectiva -71.62° 5.73°", "Lado como sempre")
+        XCTAssertEqual(o["manual"] as? String, "orto 0° 0°", "com o 📐 ligado pela pessoa, a Frente continua sem perspectiva")
+        XCTAssertEqual(o["reinicio"] as? String, "perspectiva 34.377° 20.054° · true", "Vista reiniciada: a vista inicial de sempre")
+        XCTAssertEqual(o["toque"] as? String, "100% contra o raio", "o toque escolhe a peça da frente na isométrica técnica (verdade = raio nas caixas do 3D)")
+        XCTAssertEqual(o["dados"] as? Bool, true, "só câmera: nada da fabricação muda")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    // ORC-CORTE (Adauto 29/11, via Chefe): no orçamento, o valor de cada módulo bate com o plano de corte. A área de cada módulo é a das linhas do corte
+    // dele, na mesma chapa do plano (até 9 mm = chapa de fundo; acabamento da linha; 30 mm = 2 camadas). Entram as réguas de engrosso do tamponamento,
+    // o fundo do canto L com 694 e a base do aéreo na cor. O TOTAL NÃO MUDA: os totais das demos abaixo são os da versão de antes (1f88707), ao centavo;
+    // nos 142 modelos do catálogo + 6 demos + uma cozinha de 14 módulos o total ficou igual (sonda do Claude 5, 29/11). Orçamento salvo é uma cópia: não muda.
+    func testORCCORTE_ValorDeCadaModuloBateComOCorteETotalNaoMuda() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;PR.mdfB=300;PR.mdfC=430;PR.mdfM=430;PR.fundo=200;PR.fitaB=1.5;PR.fitaC=1.5;PR.fitaT=3;PR.dob=8;PR.cor=18;PR.coro=25;PR.pux=12;PR.concha=9;PR.perfil=40;PR.perfilG=45;PR.facetado=30;PR.toque=7;PR.pesQ=10;PR.pesR=14;PR.pistao=20;PR.mult=2.5;
+        window.toast=function(){};window.ambMsg=function(){};var R={},e0=__errs.length,TT=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&TT.indexOf(t)<0)TT.push(t)})});
+        var cmp=function(){var d=0;S.mods.forEach(function(m){var mc=mCost(m),c={b:0,c:0,f:0};cutLines(m).forEach(function(l){var mt=+l.mat||15,a=(+l.qty||1)*(+l.L||0)*(+l.W||0)/1e6*((mt>18&&mt%15===0)?mt/15:1),k=mt<=9?'f':(l.fin==='c'?'c':'b');c[k]+=a});if(Math.abs(c.b-mc.aB)>1e-6||Math.abs(c.c-mc.aC)>1e-6||Math.abs(c.f-mc.aF)>1e-6)d++});return d};
+        var n=0,dif=0;TT.forEach(function(t){loadState(initLimpo());S.env='cozinha';S.W=6000;S.H=2700;draw();newTpl(JSON.parse(JSON.stringify(t)));n+=S.mods.length;dif+=cmp()});R.catalogo=dif+' diferenças em '+(n>=138?'todos os '+'modelos':n);
+        var tot={};['demoScene','demoSala','demoCloset','demoCorte'].forEach(function(f){loadState(initLimpo());window[f]?window[f]():eval(f)();draw();dif=cmp();var b=budget();tot[f]=(Math.round(b.tot*100)/100).toFixed(2)+(dif?' · '+dif+' módulos ≠ corte':'')});R.demos=Object.keys(tot).map(function(k){return k+' '+tot[k]}).join(' | ');
+        var T=function(nm){return JSON.parse(JSON.stringify(TT.filter(function(t){return t.n===nm})[0]))};
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Canto em L (aéreo) · esquerdo'));var mc=S.mods[0];R.cantoL='fundo '+cutLines(mc).filter(function(l){return l.names[0]==='Fundo (lado do canto)'})[0].L+' · área de fundo '+(Math.round(mCost(mc).aF*1e4)/1e4);
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var mb=S.mods[0],eng=cutLines(mb).filter(function(l){return / · engrosso /.test(l.names[0])}).reduce(function(a,l){return a+l.qty*l.L*l.W/1e6},0);R.engrosso='réguas '+(Math.round(eng*1e4)/1e4)+' m² na área cor do módulo '+(mCost(mb).aC>=eng);
+        /* orçamento salvo é a cópia guardada no app: salvar de novo depois não é automático e a cópia não é refeita sozinha */var env=[];window.ArqueApp=window.ArqueApp||{};var mq0=window.ArqueApp.makeQuote;window.ArqueApp.makeQuote=function(j){env.push(j)};var nv=env.length;budget();draw();R.copia=(env.length===nv)?'nada reenviado sozinho':'reenviou';window.ArqueApp.makeQuote=mq0;
+        R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "0 diferenças em todos os modelos", "área de cada módulo = linhas do corte dele, no catálogo inteiro")
+        XCTAssertEqual(o["demos"] as? String, "demoScene 3109.95 | demoSala 1880.65 | demoCloset 2849.79 | demoCorte 2922.88", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte")
+        XCTAssertEqual(o["cantoL"] as? String, "fundo 694 · área de fundo 1.0455", "fundo do canto L com 694, como o corte")
+        XCTAssertEqual(o["engrosso"] as? String, "réguas 0.068 m² na área cor do módulo true", "as réguas de engrosso entram no módulo dono")
+        XCTAssertEqual(o["copia"] as? String, "nada reenviado sozinho", "orçamento salvo não muda sozinho")
+        XCTAssertEqual(o["errs"] as? String, "")
     }
 
     // MOV3D-TIPOS (Adauto 28/11, pelo Chefe: Movimentar universal; Claude 7 faz eletro, espelho, objeto/enfeite e LED, o Claude 6 o núcleo e os outros tipos):
@@ -25743,4 +25943,53 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "peças com fita no 3D 709 · quadro = medida da peça 709 · com décimo 0\ncanto cego: quadro da divisória 15 × 620 × 80\ndigitar 80: peça 620 × 80 · corte 620×80\nerros 0", "quadro do 3D = medida de corte da peça, sem décimo; digitar parte da medida certa")
     }
 
+    // EVOLUÇÃO PRO · P09 (Chefe 28/11, Claude 5): corte transversal SÓ NA VISTA do 3D. "✂ Corte" em ⋯ Mais: plano em Profundidade, Largura ou Altura,
+    // barra pra andar com o plano, ⇄ outro lado. As caixas do lado escondido saem e as que atravessam são recortadas no plano (nm/pk ficam), com a
+    // lista das peças cortadas e a medida do partsOf. Toque na peça que ficou (raio), 🙈 continua valendo, desligar e fechar o 3D voltam tudo,
+    // as Vistas do 2D não mudam. partsOf, corte, orçamento e projeto iguais bit a bit.
+    func testEVO_P09_CorteTransversalSoNaVistaRecortaNoPlanoListaToqueENadaMuda() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;draw();newTpl(T('Balcão porta + gavetas'));newTpl(T('Aéreo 2 portas'));draw();open3D();await W(500);
+        var dados=function(){var z=snapState();delete z.m;delete z.mi;return JSON.stringify([S.mods.map(function(m){return partsOf(m)}),S.mods.map(function(m){return cutLines(m)}),budget().tot,z])};var d0=dados();
+        var chave=function(){__build();return JSON.stringify(__boxes().map(function(b){return [b.nm,b.pk,b.x0,b.x1,b.y0,b.y1,b.z0,b.z1]}))},k0=chave();
+        document.getElementById('v3cut').click();await W(200);var C=window.CUT3;__build();var bx=__boxes(),p=C.pos,mods=bx.filter(function(b){return /^\d+:/.test(String(b.nm||''))&&!(b.poly||b.pf||b.gp||b.gq)});
+        R.liga=C.ax+' · barra '+!document.getElementById('cut3').hidden+' · nada passa do plano '+mods.every(function(b){return b.z1<=p+1e-6})+' · recortadas '+(bx.filter(function(b){return b.cut3}).length>0)+' · nm e pk '+(function(){var orig={};JSON.parse(k0).forEach(function(q){orig[q[0]+'|'+q[1]]=1});return bx.filter(function(b){return b.cut3}).every(function(b){return !!orig[b.nm+'|'+b.pk]})})();/* a caixa recortada guarda o mesmo nome e pk da original */
+        var L=cut3Lista();R.lista=(L.length>0)+' · medidas do partsOf '+L.every(function(q){var m=S.mods[q.mi],pp=partsOf(m).filter(function(x){return x.name===q.nome})[0];return !!pp&&q.med===Math.round(pp.cl)+' × '+Math.round(pp.cw)+' × '+(+pp.mat||+m.esp||15)});
+        /* o toque escolhe a peça da frente entre as que ficaram (verdade = raio nas caixas do 3D) */
+        var OKB=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&b.a>0&&!b.wl&&!b.cs&&!b.mv3&&!b.ledl&&!(!b.pk&&(b.ferr||/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(b.nm)))};
+        var RAY=function(cx,cy,bx){var P=window.PM3;var nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),best=null,bw=1e18;
+         for(var k=0;k<bx.length;k++){var b=bx[k],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A_=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A_*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A_*e2-e1*C)/det;
+          if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var V=P.D||P.W,dep=V[0]*q[0]+V[1]*q[1]+V[2]*q[2]+V[3];/* profundidade ao longo da vista (na vista sem perspectiva o W é constante) */if(dep<bw){bw=dep;best=b}}}return best};
+        var P=PM3,bo=__boxes().filter(OKB),tot=0,ok=0,st=P.w<700?8:14;for(var y=st*1.5;y<P.h-st;y+=st*2)for(var x=st*1.5;x<P.w-st;x+=st*2){var vb=RAY(x,y,bo);if(!vb)continue;var h=vb.nm+'|'+(vb.ppk||vb.pk),inq=[[st,0],[-st,0],[0,st],[0,-st]].every(function(q){var o2=RAY(x+q[0],y+q[1],bo);return !o2||(o2.nm+'|'+(o2.ppk||o2.pk))===h});if(!inq)continue;tot++;try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(x,y);var s3=window.SEL3;if(s3&&s3.mi===parseInt(vb.nm,10)&&(s3.pk===(vb.ppk||vb.pk)||s3.ppk===(vb.ppk||vb.pk)))ok++}
+        R.toque=(ok===tot&&tot>20?'100%':ok+'/'+tot)+' contra o raio';try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;
+        /* outros planos e o outro lado */
+        document.querySelector('#cut3 [data-c3ax="x"]').click();await W(120);var Cx=window.CUT3;__build();var mx=__boxes().filter(function(b){return /^\d+:/.test(String(b.nm||''))&&!(b.poly||b.pf||b.gp||b.gq)});R.largura=Cx.ax+' '+mx.every(function(b){return b.x1<=Cx.pos+1e-6});
+        document.querySelector('#cut3 [data-c3lado]').click();await W(120);__build();mx=__boxes().filter(function(b){return /^\d+:/.test(String(b.nm||''))&&!(b.poly||b.pf||b.gp||b.gq)});R.outroLado=mx.every(function(b){return b.x0>=Cx.pos-1e-6});
+        var sl=document.querySelector('#cut3 [data-c3pos]');sl.value=String(Cx.f[0]+50);sl.dispatchEvent(new Event('input',{bubbles:true}));await W(150);R.barra=window.CUT3.pos===Cx.f[0]+50;
+        /* 🙈 continua valendo com o corte */
+        document.querySelector('#cut3 [data-c3ax="z"]').click();await W(100);ocu3Modulo(1);await W(80);__build();R.oculto=__boxes().filter(function(b){return /^1:/.test(String(b.nm||''))}).length===0;ocu3Tudo();await W(80);
+        /* a peça escolhida, mesmo recortada, fica com a cor do destaque (o hiFast não pula o build com o corte ligado) */
+        var latE=function(){__build();return __boxes().filter(function(b){return /^0:Lateral esquerda$/.test(b.nm)})[0]};document.querySelector('#cut3 [data-c3x]').click();await W(80);window.SEL3={mi:0,pk:'Lateral esquerda#1'};var cH=JSON.stringify(latE().c);window.SEL3=null;cut3(true,'z');await W(80);window.SEL3={mi:0,pk:'Lateral esquerda#1'};var lc=latE();R.destaque=(lc.cut3?'recortada':'inteira')+' · '+(JSON.stringify(lc.c)===cH?'cor do destaque':'perdeu o destaque');window.SEL3=null;
+        R.dados=dados()===d0;
+        document.querySelector('#cut3 [data-c3x]').click();await W(120);R.desliga=(window.CUT3===null)+' · caixas iguais às de antes '+(chave()===k0)+' · barra escondida '+document.getElementById('cut3').hidden;
+        cut3(true);await W(100);document.getElementById('v3x').click();await W(120);R.fechar=(window.CUT3===null)+' · 2D sem corte '+(chave()===k0);
+        R.dadosFim=dados()===d0;R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["liga"] as? String, "z · barra true · nada passa do plano true · recortadas true · nm e pk true", "corte em profundidade: nada do lado escondido, peças recortadas no plano")
+        XCTAssertEqual(o["lista"] as? String, "true · medidas do partsOf true", "lista das peças cortadas com a medida do partsOf")
+        XCTAssertEqual(o["toque"] as? String, "100% contra o raio", "o toque pega a peça da frente entre as que ficaram")
+        XCTAssertEqual(o["largura"] as? String, "x true")
+        XCTAssertEqual(o["outroLado"] as? Bool, true, "⇄ mostra o outro lado")
+        XCTAssertEqual(o["barra"] as? Bool, true, "a barra anda com o plano")
+        XCTAssertEqual(o["oculto"] as? Bool, true, "🙈 continua valendo junto com o corte")
+        XCTAssertEqual(o["destaque"] as? String, "recortada · cor do destaque", "a peça escolhida recortada continua acesa")
+        XCTAssertEqual(o["dados"] as? Bool, true, "só vista: nada da fabricação muda")
+        XCTAssertEqual(o["desliga"] as? String, "true · caixas iguais às de antes true · barra escondida true", "desligar volta tudo")
+        XCTAssertEqual(o["fechar"] as? String, "true · 2D sem corte true", "fechar o 3D tira o corte; as Vistas do 2D nunca cortam")
+        XCTAssertEqual(o["dadosFim"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
 }

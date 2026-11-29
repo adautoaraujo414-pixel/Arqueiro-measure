@@ -12996,7 +12996,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["eletro"] as? String, "40")
         XCTAssertEqual(o["erros"] as? String, "")
     }
-    /* P07.4 e P07.9 (Claude 6, depois do P01 aprovado pelo Code 1 · Chefe 29/11). 7.4 DISTRIBUIR: com 3 ou mais selecionados (seleção múltipla do Claude 3, SELM_ids), "⇿ Na largura" e "⇕ Na altura" deixam espaço igual entre eles pela medida de fora do P01 (medidas(m).ext); os das pontas ficam parados, travado fica parado e vira ponta do trecho; prévia antes (nada muda), só os selecionados andam, medida igual, 1 passo de ↶ bit a bit. 7.9 COORDENADAS: X, Y e Z digitados com a referência escrita no campo (parede esquerda/direita → borda com tamponamento, piso → base, parede → costas); só este módulo anda, travado não anda; move o conjunto (subir não tira o rodapé) e Z negativo aplica com aviso (decisões do Chefe 29/11). Falha antes (não existe p05Ext/p05DistPlano).
+    /* P07.4 e P07.9 (Claude 6, depois do P01 aprovado pelo Code 1 · Chefe 29/11). 7.4 DISTRIBUIR: com 3 ou mais selecionados (seleção múltipla do Claude 3, SELM_ids), "⇿ Na largura" e "⇕ Na altura" deixam espaço igual entre eles pela medida de fora do P01 (medidas(m).ext); os das pontas ficam parados, travado fica parado e vira ponta do trecho; prévia antes (nada muda), só os selecionados andam, medida igual, 1 passo de ↶ bit a bit. 7.9 COORDENADAS: X, Y e Z digitados com a referência escrita no campo (parede esquerda/direita → borda com tamponamento, piso → base, parede → costas); só este módulo anda, travado não anda; move o conjunto (subir não tira o rodapé) e Z negativo aplica com aviso (decisões do Chefe 29/11). Falha antes (não existe p05Ext/p05DistPlano). */
     func testP07_DistribuirComEspacoIgualECoordenadasXYZComReferenciaEscrita() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -13054,7 +13054,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["travadoNaoAnda"] as? String, "3570 · 🔒 Módulo travado · 4 toques em cima destrava")
         XCTAssertEqual(o["erros"] as? String, "")
     }
-    /* MOV3D §12 (pedido do Code 1, 29/11, depois do ajuste da marca mv3Livre): sobreposição de propósito pelo Movimentar dentro da sala não muda sozinha. (1) módulo entra 130 mm no vizinho; (2) a lateral com mx entra na base; (3) o módulo vai pra baixo da pedra de outro trecho. Em cada um, o projeto fica bit a bit igual depois de draw(), confineAll() (item 31), arrasto de outro módulo, troca de parede (wvGo e → f) e abrir/fechar o 3D: nem posição nem largura mudam.
+    /* MOV3D §12 (pedido do Code 1, 29/11, depois do ajuste da marca mv3Livre): sobreposição de propósito pelo Movimentar dentro da sala não muda sozinha. (1) módulo entra 130 mm no vizinho; (2) a lateral com mx entra na base; (3) o módulo vai pra baixo da pedra de outro trecho. Em cada um, o projeto fica bit a bit igual depois de draw(), confineAll() (item 31), arrasto de outro módulo, troca de parede (wvGo e → f) e abrir/fechar o 3D: nem posição nem largura mudam. */
     func testMOV3D_SobreposicaoDePropositoNaoMudaSozinhaNoDrawConfineArrastoParedeE3D() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -13089,7 +13089,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["pedra"] as? String, "igual em tudo · x 2100 h 820")
         XCTAssertEqual(o["erros"] as? String, "")
     }
-    /* 7.11 no P05/P07 (achado do Claude 3, Chefe 29/11): a coordenada digitada (7.9) e o ✓ Confirmar do distribuir (7.4) logo depois de outra ação (menos de 700 ms) saíam no mesmo ↶ que ela. Agora cada um é passo próprio (window.histCorta do Claude 3, protegido com window.histCorta&&). Falha em 1f58038.
+    /* 7.11 no P05/P07 (achado do Claude 3, Chefe 29/11): a coordenada digitada (7.9) e o ✓ Confirmar do distribuir (7.4) logo depois de outra ação (menos de 700 ms) saíam no mesmo ↶ que ela. Agora cada um é passo próprio (window.histCorta do Claude 3, protegido com window.histCorta&&). Falha em 1f58038. */
     func testP07_CoordenadaEDistribuirSaoPassoProprioDoDesfazer() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -13110,7 +13110,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["distribuirPassoProprio"] as? Bool, true)
         XCTAssertEqual(o["erros"] as? String, "")
     }
-    /* MOV3D/P07 (sonda do Code 1, Chefe 29/11): mover em Z e voltar exato trocava o recuo automático (zo ausente) por um fixo (zo 0): a posição igual, mas o módulo deixava de seguir o automático (mudança calada). Agora, Z de volta exatamente no automático apaga o zo: ida e volta (botão, gesto das setas, coordenada Z do P05) fica bit a bit igual; zo fixo continua fixo; o "alinhar frente/fundo" do P05 continua gravando o recuo pedido. Falha em 687cbe4.
+    /* MOV3D/P07 (sonda do Code 1, Chefe 29/11): mover em Z e voltar exato trocava o recuo automático (zo ausente) por um fixo (zo 0): a posição igual, mas o módulo deixava de seguir o automático (mudança calada). Agora, Z de volta exatamente no automático apaga o zo: ida e volta (botão, gesto das setas, coordenada Z do P05) fica bit a bit igual; zo fixo continua fixo; o "alinhar frente/fundo" do P05 continua gravando o recuo pedido. Falha em 687cbe4. */
     func testMOV3D_ZDeVoltaAoAutomaticoNaoViraRecuoFixo() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -13696,6 +13696,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["travDetector"] as? String, "fantasma de teste achado 1")
         /* CANTO-PORTA-L (23/11/2026, pedido do Adauto): no canto a folha fechada agora encosta na caixa e ganha a linha fina do cava como a porta reta (+2 caixas), e a fita da frente da base que fica atrás da folha é desenhada em 2 pedaços (+1); a conferência é a mesma: a base do lado sai do 3D e nenhuma fica pra trás *//* 3D-ACABAMENTO (23/11/2026, pedido do Adauto): a fita que ficava inteira dentro de outra peça não é mais desenhada (24 → 23, depois 19 → 18); mesma conferência */XCTAssertEqual(o["canto"] as? String, "caixas 23 → 18 · base do lado no 3D 0 · base do fundo 0 (antes 3)")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // LARGURA-ESQ (Adauto 29/11, via Chefe: "largura na parede esquerda igual à do fundo"): ao aumentar a largura no campo, fica parada a borda
     // ESQUERDA DE QUEM OLHA nas 3 paredes. Antes, na esquerda (2D espelhado, canto à direita), ficava parada a borda do canto e o móvel crescia pra
     // esquerda da tela. Só o efeito do campo de largura: ↶ volta tudo bit a bit, e abrir o projeto e trocar de parede não mudam posição nenhuma
@@ -13720,7 +13722,6 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
-    }
     func testQuadroDaPecaNoModuloDaParedeLateralMostraAsMedidasDaPeca() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -25845,6 +25846,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo desligada com aviso · canto:Canto em L (aéreo) · esquerdo (susp) desligada com aviso · canto:Canto em L (aéreo) · direito desligada com aviso · canto:Canto em L (aéreo) · direito (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso)")
         XCTAssertEqual(o["grupo"] as? String, "⌄ false · ⌄ false · ⌃ true", "o grupo fecha, continua fechado ao redesenhar e abre")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // P01 · MOTOR ÚNICO DE MEDIDAS (evolução, interface aprovada pelo Code 1 em 28/11 com 8 ajustes · engenharia/evolucao/P01_INTERFACE_medidas.md):
     // window.medidas(m) SÓ LÊ (partsOf, cutLines, cutGroups, fitaAcab, vaoRanges, vIntH, dimExt, modGaps, __boxes) e os 7 cruzamentos de medidas.confere()
     // rodam no catálogo inteiro e nas 6 demos. Diferença técnica só pela TABELA (nome + motivo + regra); o que não bate é achado. ACHADO ABERTO F1

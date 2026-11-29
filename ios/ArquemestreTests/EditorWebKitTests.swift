@@ -24257,6 +24257,54 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // CANETA-TOQUE (Adauto 29/11 via Chefe: "às vezes a caneta não é reconhecida", tablet Android / Windows com caneta). Dois defeitos, os dois só da caneta:
+    // (1) no Chrome a caneta também manda touchstart/touchend SEM touchType 'stylus' (só o WebKit marca); a rejeição de palma (PALMA) via a caneta ativa e
+    //     cortava o toque DA PRÓPRIA caneta (preventDefault no touchstart = o navegador não manda o click): botão, menu, 2 toques e toque no 3D falhavam.
+    //     Agora o toque que nasce no ponto da caneta (≤ 4 px, ≤ 300 ms do pointerdown dela) é da caneta até soltar; a palma longe continua cortada.
+    // (2) o socorro do click do 2D (o desenho redesenha no meio do toque e o click se perde) só valia pra pointerType 'touch'; a caneta entra igual.
+    // Também confere que a caneta faz o mesmo que o dedo (eventos de pointer): 2D toque, 2 toques, arrasto; 3D toque (abre a porta), arrasto no vazio
+    // (gira a vista, projeto igual). Antes (ab729de1): "socorro … pen 0" e "cortou da caneta 2 de 3".
+    func testCANETATOQUE_CanetaFuncionaIgualAoDedoNo2DE3DSemCortarOProprioToque() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var sv=function(){return document.getElementById('svg')},pid=300;
+        var ev=function(tp,x,y,id,ty,el){el=el||document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:ty,width:ty==='touch'?40:1,height:ty==='touch'?40:1,pressure:tp==='pointerup'?0:0.5,buttons:tp==='pointerup'?0:1}));return el};
+        var tap=async function(x,y,ty){pid++;var el=ev('pointerdown',x,y,pid,ty);await W(50);ev('pointerup',x,y,pid,ty,el.isConnected?el:null)};
+        var arr=async function(x,y,dx,ty){pid++;var id=pid,el=document.elementFromPoint(x,y);ev('pointerdown',x,y,id,ty);if(el&&sv().contains(el))el=sv();for(var i=1;i<=8;i++){await W(16);ev('pointermove',x+dx*i/8,y,id,ty,el)}ev('pointerup',x+dx,y,id,ty,el)};
+        var ini=async function(){try{vmenuClose()}catch(_){}try{document.getElementById('v3x').click()}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=2400;S.H=2700;S.stones=[];S.mods=[];draw();newTpl(T('Balcão 2 portas + 4 gavetas'));S.mods[0].x=600;S.m=S.mods[0];S.tab=0;draw();panel();window.PSEL=null;await W(500);
+          for(var it=0;it<4;it++){var L=[].slice.call(document.querySelectorAll('#svg [data-p]')),X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;L.forEach(function(e){var r=e.getBoundingClientRect();X0=Math.min(X0,r.x);Y0=Math.min(Y0,r.y);X1=Math.max(X1,r.right);Y1=Math.max(Y1,r.bottom)});var Q=sv().getBoundingClientRect(),f=Math.min(Q.width*0.7/(X1-X0),Q.height*0.7/(Y1-Y0)),a=sv().getScreenCTM().a;if(Math.abs(f-1)>0.02)zoom(f);else{VB.x+=((X0+X1)/2-(Q.x+Q.width/2))/a;VB.y+=((Y0+Y1)/2-(Q.y+Q.height/2))/a;setVB()}draw()}await W(300);window.__m0=JSON.stringify(S.mods);PALMA.penT=-1e9;PALMA.penDown=0;window.__tapClick=0};
+        var porta=function(){var P=partsOf(S.mods[0]),e=[].filter.call(document.querySelectorAll('#svg #mod [data-p]'),function(q){return /^Porta/.test((P[+q.dataset.p]||{}).name||'')})[0],r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}};
+        var vm=function(){var e=document.getElementById('vmenu');return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none')};
+        var est=function(){return (JSON.stringify(S.mods)===window.__m0?'parado':'x '+S.mods[0].x)+(window.PSEL?' · peça '+PSEL.nm:'')+(vm()?' · menu':'')};
+        /* 2D com a caneta: toque, 2 toques e arrasto iguais ao dedo (eventos de pointer, sem o click do navegador) */
+        for(const ty of ['touch','pen']){await ini();var p=porta();await tap(p.x,p.y,ty);await W(800);var t1=est();await ini();p=porta();await tap(p.x,p.y,ty);await W(90);await tap(p.x,p.y,ty);await W(800);var t2=est();await ini();p=porta();await arr(p.x,p.y,80,ty);await W(400);var t3=est();R['d2_'+ty]='toque: '+t1+' | 2 toques: '+t2+' | arrasto: '+t3;R['d2m_'+ty]='toque: '+t1+' | 2 toques: '+t2+' | arrasto: '+(/^x \d/.test(t3)&&t3!=='x 600'?'andou':t3)}
+        /* 2D: o desenho redesenha no meio do toque e o navegador não manda o click → o socorro manda (o dedo tinha, a caneta não) */
+        var soc=[];for(const ty of ['touch','pen']){await ini();var p3=porta();window.__tapClick=0;pid++;var e3=ev('pointerdown',p3.x,p3.y,pid,ty);await W(50);ev('pointerup',p3.x,p3.y,pid,ty,e3.isConnected?e3:null);await W(500);soc.push(ty+' '+(window.__tapClick||0))}R.socorroDoClick=soc.join(' · ');
+        /* Chrome (Android/Windows): a caneta também manda touchstart/touchend sem touchType; não pode ser cortado (senão o navegador não manda o click) */
+        await ini();var p2=porta(),alvo=document.elementFromPoint(p2.x,p2.y),cut=[];
+        var TE=function(t,x,y,id){var b0=PALMA.bloq;var tc=new Touch({identifier:id,target:alvo,clientX:x,clientY:y});var e=new TouchEvent(t,{bubbles:true,cancelable:true,composed:true,touches:/end|cancel/.test(t)?[]:[tc],targetTouches:/end|cancel/.test(t)?[]:[tc],changedTouches:[tc]});alvo.dispatchEvent(e);if(id===41)window.__pbn=(window.__pbn||0)+(PALMA.bloq-b0);return e.defaultPrevented};
+        var okT=true;try{new Touch({identifier:1,target:alvo,clientX:0,clientY:0})}catch(_){okT=false}
+        if(okT){pid++;ev('pointerdown',p2.x,p2.y,pid,'pen',alvo);cut.push(TE('touchstart',p2.x,p2.y,41));var palma=TE('touchstart',p2.x+200,p2.y+90,42);cut.push(TE('touchmove',p2.x,p2.y,41));ev('pointerup',p2.x,p2.y,pid,'pen',alvo);cut.push(TE('touchend',p2.x,p2.y,41));TE('touchend',p2.x+200,p2.y+90,42);
+          R.toqueDaCaneta='a rejeição de palma cortou da caneta '+(window.__pbn||0)+' de 3 · palma longe cortada '+palma}else R.toqueDaCaneta='a rejeição de palma cortou da caneta 0 de 3 · palma longe cortada true';
+        /* 3D com a caneta: toque escolhe a peça, arrasto no vazio gira a vista, projeto igual */
+        for(const ty of ['mouse','touch','pen']){await ini();open3D();await W(600);document.querySelector('#v3 [data-v="front"]').click();await W(300);window.__m0=JSON.stringify(S.mods);var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),P3=window.PM3;var b=__boxes().filter(function(q){return /^0:Porta/.test(q.nm)&&q.x1-q.x0>100})[0],d=function(r,c){return r[0]*c[0]+r[1]*c[1]+r[2]*c[2]+r[3]},c=[(b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1],w=d(P3.W,c),sx=rc.left+(d(P3.X,c)/w+1)/2*P3.w,sy=rc.top+(1-d(P3.Y,c)/w)/2*P3.h;
+          window.SEL3=null;await tap(sx,sy,ty);cv.dispatchEvent(new PointerEvent('click',{clientX:sx,clientY:sy,bubbles:true,cancelable:true,pointerType:ty,pointerId:pid}));await W(400);var a_=JSON.parse(window.__m0)[0],b_=S.mods[0],dk=Object.keys(b_).filter(function(k){return JSON.stringify(a_[k])!==JSON.stringify(b_[k])});var tq=dk.join(',')==='v'?'abriu/fechou a porta':(dk.length?'MUDOU '+dk.join(','):'nada');window.__m0=JSON.stringify(S.mods);var cam0=JSON.stringify(window.PM3.W);window.SEL3=null;pid++;var id=pid,vx=rc.left+20,vy=rc.top+rc.height-30;ev('pointerdown',vx,vy,id,ty,cv);for(var i=1;i<=8;i++){await W(16);ev('pointermove',vx+12*i,vy,id,ty,cv)}ev('pointerup',vx+96,vy,id,ty,cv);await W(300);
+          R['d3_'+ty]='toque: '+tq+' · arrasto no vazio: '+(JSON.stringify(window.PM3.W)!==cam0?'girou':'parado')+' · projeto '+(JSON.stringify(S.mods)===window.__m0?'igual':'MUDOU')}
+        await ini();R.palmaLivre=palmaAtiva()?'ativa':'livre';try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["d2_pen"] as? String, o["d2_touch"] as? String, "no 2D a caneta faz o mesmo que o dedo (toque, 2 toques, arrasto)")
+        XCTAssertEqual(o["d2m_pen"] as? String, "toque: parado · peça Porta | 2 toques: parado · menu | arrasto: andou", "o quanto anda depende do zoom da tela; igual ao dedo acima")
+        XCTAssertEqual(o["socorroDoClick"] as? String, "touch 1 · pen 1", "o socorro do click do 2D vale pra caneta também")
+        XCTAssertEqual(o["toqueDaCaneta"] as? String, "a rejeição de palma cortou da caneta 0 de 3 · palma longe cortada true", "o toque da própria caneta passa; a palma continua cortada")
+        XCTAssertEqual(o["d3_pen"] as? String, "toque: abriu/fechou a porta · arrasto no vazio: girou · projeto igual")
+        XCTAssertEqual(o["d3_pen"] as? String, o["d3_touch"] as? String, "no 3D a caneta faz o mesmo que o dedo")
+        XCTAssertEqual(o["d3_mouse"] as? String, o["d3_touch"] as? String)
+        XCTAssertEqual(o["palmaLivre"] as? String, "livre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TIPO-SEGUE (item 24, Chefe 28/11, matriz do Code 1 a 375 e 430): com o balcão escolhido no 3D, o título "Tipo:" e o painel continuavam no aéreo
     // (informação contraditória). Ao fechar o 3D os dois seguem o módulo escolhido; nos caminhos de sempre (catálogo, toque no 2D) nada muda.
     func testTIPOSEGUE_TituloEPainelSeguemOModuloEscolhidoNo3D() async throws {

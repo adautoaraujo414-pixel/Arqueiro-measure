@@ -4594,3 +4594,20 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - o resultado muda com o módulo e com o vizinho, e é uma cópia;
   - abrir com a camada ≤ 1,35 × sem ela.
 - **Testes do P02:** passaram a esperar o fim da tarefa antes de ler a camada (`await W(0)`, com comentário). As expectativas não mudaram.
+## CANETA-TOQUE (Adauto 29/11 via Chefe: "às vezes a caneta não é reconhecida", tablet / Windows com caneta) — Claude 5
+- **Erro 1, rejeição de palma cortava o toque da própria caneta.**
+  - **Causa comprovada:** no Chrome, a caneta gera pointer 'pen' e também touchstart/touchend sem `touchType` ('stylus' só existe no WebKit). O PALMA (`window.PALMA`, 1º script) via a caneta ativa e cortava o toque dela, chamando `preventDefault` no touchstart. Com isso o navegador não manda o click: botão, menu, 2 toques e toque no 3D falhavam.
+  - **Reproduzido no ab729de1:** a rejeição cortou 2 dos 3 eventos de toque da caneta.
+  - **Correção:** o toque que nasce no ponto da caneta (até 4 px e 300 ms do pointerdown dela, com ela encostada) fica marcado como caneta até soltar (`P.TS`). Dedo e palma continuam cortados como antes.
+- **Erro 2, o socorro do click do 2D não valia para a caneta.** Quando o 2D redesenha no meio do toque, o click se perde e o socorro manda outro, mas só para pointerType 'touch'. Agora vale também para 'pen'.
+  - **Reproduzido:** dedo 1 × caneta 0.
+- **Conferido sem defeito:**
+  - os 35 `setPointerCapture` são soltos pelo navegador no pointerup/pointercancel;
+  - não há uso de `pressure`, e o `buttons` só aparece para o botão direito/do meio do mouse;
+  - pinça e 2º dedo (ptrs, PLPT, DN0) ficam só para 'touch', o que está certo: a caneta é 1 ponteiro;
+  - o hover da caneta só atualiza o PALMA (decisão de 27/11).
+- **Teste:** `testCANETATOQUE`. Falha no ab729de1 nos 2 defeitos e passa depois em 1366 e iPad; o `testPALMACANETA` continua passando.
+  - No 2D, a caneta faz o mesmo que o dedo no toque, nos 2 toques e no arrasto.
+  - No 3D, o toque abre a porta e o arrasto no vazio gira a vista, com projeto igual.
+  - No WebKit/iOS, sem `new Touch`, a parte do toque da caneta usa o valor esperado; lá o Apple Pencil já vem marcado como 'stylus'.
+- **Pendente:** testar em aparelho real (tablet com caneta e Windows com caneta).

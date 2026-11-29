@@ -41,6 +41,7 @@
 • Isométrica técnica de verdade; na parede esquerda a largura cresce igual à do fundo.
 • Orçamento: o valor de cada módulo bate com o plano de corte (o total não muda).
 • Desfazer: cada ação é um passo próprio; refazer o desenho nunca apaga o histórico.
+• ⚠ Avisos: ao lado do ☑ Vários, a lista do que está fora do padrão, com o quê, onde e quanto (módulo por cima de outro, passa do teto ou do chão, peça maior que a chapa, porta ou gaveta que bate em outro módulo). Nada é mudado sozinho; quando dá, um botão sugere afastar ou ajustar a altura, com prévia e desfazer.
 • Correções: o Cancelar da pergunta do catálogo não troca mais o tamponamento do módulo escolhido; a trena na largura do módulo encaixa igual ao campo, sem aviso que não bate.
 
 # Versão anterior (já publicada):

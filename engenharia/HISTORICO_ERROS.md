@@ -4108,3 +4108,18 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - `testTamponamentoInferiorEmModuloSemBase`: "escondida" → "aparece" (desligada com o aviso), pelo pedido do Adauto.
   - `testSetinhaDoTituloDaSecaoFechaEAbreEmTodasAsAbas`: o bloco do teste usa a regra de grupo do app.
 - **Prints:** `engenharia/diagnosticos/TAMPINF_430_susp_antes_depois.png` e `TAMPINF_430_chao_antes_depois.png`.
+
+## CLIP-WEBKIT (Chefe 29/11, CI iOS 719 no d0a26119): testItem34ColarLinkCancelado… estourava os 2 min no iPhone — Claude 5
+- **Reproduzir:** CI iOS 719, job iphone: o teste "exceeded execution time allowance of 2 minutes" (log-iphone-final.txt, L3448). No Chromium, passa.
+- **Causa (provável, pelo código; não comprovada em WebKit aqui, só há Chromium neste ambiente):**
+  - "📥 Colar o link e abrir" chama `arquePasteAsk`, que usa `navigator.clipboard.readText()` quando existe.
+  - No WKWebView, ler a área de transferência sem um toque de verdade pede a permissão de colar (o balão "Colar" do iOS). A página fica esperando a pessoa tocar.
+  - No XCTest o clique é sintético e ninguém toca, então o teste trava.
+  - No Chromium headless o readText é recusado, o app cai no `prompt` e o teste passa.
+- **App:** no aparelho, o toque da pessoa é um toque de verdade: o balão aparece, ela toca "Colar" (ou fora dele) e a promessa resolve. Não foi mudado (§1).
+  - **Risco** para o Code 1 conferir num iPhone real: o balão "Colar" aparece ao tocar no botão.
+- **Correção (só no teste):** o teste controla a área de transferência (`navigator.clipboard` próprio, restaurado no fim) e confere as duas respostas do app:
+  - recusada → `prompt` (as conferências de antes, sem mudança);
+  - com um link → "Abrir o link copiado?" → abre, sem o `prompt` (conferência nova).
+- **Família:** nenhum outro teste usa `data-cpaste` ou `readText`; o app tem um único `clipboard.readText`.
+- **Validação:** os 4 testItem34 a 1366 e 430 no Chromium. iPhone: espera o CI.

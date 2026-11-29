@@ -21988,12 +21988,19 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         let o = try await run(web, #"""
         var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var R={},e0=__errs.length;
         var pr0=window.prompt,cf0=window.confirm,pedidos=0,abriu=[],pl0=window.arquePasteLink;window.confirm=function(){return false};window.arquePasteLink=function(v){abriu.push(v)};
+        /* CI iOS 719 (Chefe 29/11): no WKWebView o navigator.clipboard.readText() sem toque de verdade pede a permissão de colar (o balão "Colar" do iOS) e a página espera
+           a pessoa tocar: no XCTest ninguém toca e o teste estourava os 2 min. O teste agora controla a área de transferência (as duas respostas do app ficam conferidas):
+           recusada → pergunta com o prompt (o caso de sempre); com um link → confirma e abre. Nada foi afrouxado: as conferências de antes continuam iguais. */
+        var CLIP={modo:'nega',txt:''},cbD=Object.getOwnPropertyDescriptor(navigator,'clipboard');Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:function(){return CLIP.modo==='nega'?Promise.reject(new Error('NotAllowedError')):Promise.resolve(CLIP.txt)}}});
         newProjFor({nome:'Cliente Link',end:'',cidade:'',tel:''});draw();
         try{window.prompt=function(){pedidos++;return null};document.getElementById('clb').click();await W(150);document.querySelector('#clm [data-cpaste]').click();await W(150);
          R.cancelar=pedidos+' · '+(!document.getElementById('clm').hidden)+' · '+abriu.length;
          window.prompt=function(){pedidos++;return 'https://exemplo/p.html#x'};document.querySelector('#clm [data-cpaste]').click();await W(150);
-         R.colar=pedidos+' · '+document.getElementById('clm').hidden+' · '+abriu.length}
-        finally{window.prompt=pr0;window.confirm=cf0;window.arquePasteLink=pl0}
+         R.colar=pedidos+' · '+document.getElementById('clm').hidden+' · '+abriu.length;
+         /* link já copiado: o app pergunta "Abrir o link copiado?" e, com o sim, abre sem o prompt */
+         var conf=0;window.confirm=function(){conf++;return true};CLIP.modo='ok';CLIP.txt='https://exemplo/p.html#d=abcdefgh1234';document.getElementById('clb').click();await W(150);document.querySelector('#clm [data-cpaste]').click();await W(150);
+         R.copiado='confirmou '+conf+' · prompt '+(pedidos-2)+' · fechou '+document.getElementById('clm').hidden+' · abriu '+(abriu[abriu.length-1]===CLIP.txt)}
+        finally{window.prompt=pr0;window.confirm=cf0;window.arquePasteLink=pl0;try{delete navigator.clipboard;if(cbD)Object.defineProperty(navigator,'clipboard',cbD)}catch(_){}}
         document.getElementById('clm').hidden=true;
         document.getElementById('prb').click();await W(200);var B=function(k){return document.querySelector('#stdm [data-pfo="'+k+'"]')};B('u').click();await W(80);var st=JSON.stringify(snapState()),n0=TS.length;B('u').click();await W(80);
         R.formato=/^Já está escolhido: /.test(TS.slice(n0).join())+' · '+(JSON.stringify(snapState())===st);B('reta').click();await W(80);R.trocou=!(S.wl&&S.wl.L===undefined&&S.wl.R===undefined)?'reta':'?';
@@ -22001,6 +22008,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["cancelar"] as? String, "1 · true · 0", "cancelar o link não fecha a tela de Clientes")
         XCTAssertEqual(o["colar"] as? String, "2 · true · 1", "colando o link, fecha e abre o projeto")
+        XCTAssertEqual(o["copiado"] as? String, "confirmou 1 · prompt 0 · fechou true · abriu true", "link já copiado: confirma e abre, sem o prompt")
         XCTAssertEqual(o["formato"] as? String, "true · true", "formato já escolhido: avisa e não muda nada")
         XCTAssertEqual(o["trocou"] as? String, "reta", "o outro formato continua mudando")
         XCTAssertEqual(o["errs"] as? Int, 0)

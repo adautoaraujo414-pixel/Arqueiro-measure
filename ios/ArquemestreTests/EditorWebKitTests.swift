@@ -25723,5 +25723,71 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["r"] as? String, "peças com fita no 3D 709 · quadro = medida da peça 709 · com décimo 0\ncanto cego: quadro da divisória 15 × 620 × 80\ndigitar 80: peça 620 × 80 · corte 620×80\nerros 0", "quadro do 3D = medida de corte da peça, sem décimo; digitar parte da medida certa")
     }
+    // P02 · CAMADA 📐 COTAS REAIS NO 2D (plano aprovado pelo Chefe 28/11 · engenharia/evolucao/P02_PLANO_cotas.md): em todo o catálogo e nas 6 demos,
+    // cada número da camada sai do medidas(m) (externas, internas, ambiente), nenhum número fica em cima de outro texto nem de linha de outra cota,
+    // e todo número tem tamanho legível na tela (≥ 10 px). As cotas de hoje do 2D ficam iguais com a camada ligada ou desligada
+    func testP02_CamadaDeCotasMostraOsNumerosDoMedidasSemSobreporNoCatalogoEDemos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;delete PR.cotas;
+        var rc=function(e){return e.getBoundingClientRect()},ov=function(a,b){return a.left<b.right-0.5&&b.left<a.right-0.5&&a.top<b.bottom-0.5&&b.top<a.bottom-0.5};
+        var N={cenas:0,cotas:0,fora:0,sobre:0,pequeno:0,hojeMudou:0,ex:[]};
+        var semCamada=function(){var c=document.getElementById('svg').cloneNode(true),g=c.querySelector('#cotas2');if(g)g.remove();return c.innerHTML};
+        var confere=function(nome){N.cenas++;var G=document.querySelector('#cotas2');var T=G?[].slice.call(G.querySelectorAll('[data-cota]')):[];/* a largura de cada módulo da parede aparece na tela: pela camada ou pela cota de hoje (o módulo escolhido já tem as azuis; a camada não repete em cima delas) */var txt_=[].map.call(document.querySelectorAll('#svg text'),function(t){return t.getClientRects().length?t.textContent:''}).join('|');S.mods.forEach(function(m){if(m.wing)return;N.modulos=(N.modulos||0)+1;if(new RegExp('(^|[^\\d.])'+String(m.w).replace('.','\\.')+'($|[^\\d.])').test(txt_))N.comLargura=(N.comLargura||0)+1;else N.semCotas=(N.semCotas?N.semCotas+', ':'')+nome});N.cotas+=T.length;
+         var ok={};S.mods.forEach(function(m){if(m.wing)return;var md=medidas(m,{leve:true});[md.ext.caixa.w,md.ext.caixa.h,md.ext.total.w,md.ext.rodape.h,md.livres.cima].forEach(function(v){if(v!=null)ok[String(v)]=1});if(md.int.length)ok[String(Math.round((md.int[md.int.length-1].x1-md.int[0].x0)*10)/10)]=1;md.int.forEach(function(v){ok[String(v.larg)]=1;v.espacos.forEach(function(e){ok[String(e.alt)]=1})});
+          S.mods.forEach(function(q){if(q!==m&&!q.wing&&(+q.b||0)>=(+m.b||0)+(+m.h||0)-1&&+q.x<+m.x+(+m.w)-1&&+m.x<+q.x+(+q.w)-1)ok[String(Math.round(((+q.b||0)-(+m.b||0)-(+m.h||0))*10)/10)]=1})});
+         T.forEach(function(g){if(!ok[g.getAttribute('data-val')]){N.fora++;if(N.ex.length<6)N.ex.push(nome+' · '+g.getAttribute('data-cota')+' '+g.getAttribute('data-val'))}});
+         var fora_=[].filter.call(document.querySelectorAll('#svg text'),function(t){return !(G&&G.contains(t))&&t.getClientRects().length}).map(rc);
+         T.forEach(function(g,i){var a=rc(g.querySelector('text'));if(Math.min(a.width,a.height)<10)N.pequeno++;var bate=fora_.some(function(b){return ov(a,b)})||T.some(function(h,j){if(j===i)return false;if(ov(a,rc(h.querySelector('text'))))return true;return [].some.call(h.querySelectorAll('line'),function(l){var b=rc(l);return ov(a,{left:b.left-0.5,right:b.right+0.5,top:b.top-0.5,bottom:b.bottom+0.5})})});if(bate){N.sobre++;if(N.ex.length<6)N.ex.push(nome+' · em cima: '+g.getAttribute('data-cota')+' '+g.getAttribute('data-val'))}});
+         /* as cotas de hoje: o 2D sem a camada é o mesmo com ela ligada ou desligada */var com=semCamada();PR.cotas={on:0};draw();var sem=semCamada();PR.cotas={on:1,f:'todas'};draw();if(com!==sem){N.hojeMudou++;if(N.ex.length<6)N.ex.push(nome+' · 2D de hoje mudou')}};
+        for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);/* a demo do closet abre no 3D de tela cheia no celular: fecha pra olhar o 2D */var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();confere(fn)}
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+        for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();confere(L[i].n)}
+        delete PR.cotas;return 'cenas '+N.cenas+' · módulos '+N.modulos+' · com a largura na tela '+N.comLargura+(N.semCotas?' (sem: '+N.semCotas+')':'')+' · cotas '+(N.cotas>400?'mais de 400':N.cotas)+' · fora do medidas '+N.fora+' · em cima de texto/linha '+N.sobre+' · menores que 10 px '+N.pequeno+' · 2D de hoje mudou '+N.hojeMudou+(N.ex.length?' · '+N.ex.join(' ; '):'')+' · erros '+(__errs.length-e0)})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "cenas 144 · módulos 156 · com a largura na tela 156 · cotas mais de 400 · fora do medidas 0 · em cima de texto/linha 0 · menores que 10 px 0 · 2D de hoje mudou 0 · erros 0", "toda cota da camada sai do medidas, legível e sem sobrepor; o 2D de hoje não muda")
+    }
+    // P02 · referência do Adauto (REFERENCIAS.md: módulo 1000 × 1120, rodapé 100, 1 divisória, prateleiras), filtros, preferência do aparelho e sem escrita.
+    // O app reparte as prateleiras por igual no vão (472,5 em cima e embaixo nos dois vãos; a ilustração do Adauto tem 350/595 e 635/310 de exemplo)
+    // e a divisória no meio dá 462,5 + 25 + 462,5 = 950 (a ilustração: 460/465). As externas são as mesmas: 1000 / 1120 / 100 / 950
+    func testP02_ReferenciaDoAdautoFiltrosPreferenciaDoAparelhoESemEscrita() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;delete PR.cotas;
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(o,y){o[y]=v[y];return o},{}):v})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var lista=function(tp){return [].map.call(document.querySelectorAll('#cotas2 [data-cota]'),function(g){return g.getAttribute('data-cota')+' '+g.getAttribute('data-val')}).filter(function(x){return !tp||tp.test(x)}).sort().join(' · ')};
+        var tipos=function(){var o={};[].forEach.call(document.querySelectorAll('#cotas2 [data-cota]'),function(g){o[g.getAttribute('data-cota')]=1});return Object.keys(o).sort().join(',')};
+        loadState(initLimpo());S.env='cozinha';S.W=2400;S.H=2700;S.mods=[];draw();newTpl(T('Armário alto 2 portas'));var m=S.mods[0];m.w=1000;m.h=1120;m.esp=25;m.rodMm=100;m.x=400;m.div=[0.5];m.v=[{k:'shelves',n:1},{k:'shelves',n:1}];m.shv=[];S.m=null;draw();await W(100);
+        R.ligadaPorPadrao=!!document.querySelector('#cotas2');R.externas=lista(/^(ext|tamp|amb) /);
+        /* internas: só quando o vão tem espaço legível na tela · aproxima até o módulo ficar grande */var mw=function(){return document.querySelector('#mod[data-mi="0"] rect[data-mi]').getBoundingClientRect().width};/* aproxima enquanto o módulo inteiro continua na tela (no 430 o 2D é baixo) */var sr=document.getElementById('svg').getBoundingClientRect(),mr=function(){return document.querySelector('#mod[data-mi="0"] rect[data-mi]').getBoundingClientRect()},k=0;while(mw()<420&&mr().width*1.4<sr.width*0.9&&mr().height*1.4<sr.height*0.85&&k<12){document.getElementById('zi').click();await W(30);var bb=document.querySelector('#mod[data-mi="0"] rect[data-mi]').getBBox();VB.x=bb.x+bb.width/2-VB.w/2;VB.y=bb.y+bb.height/2-VB.h/2;setVB();await W(60);k++}
+        R.internas=lista(/^int /);document.getElementById('zr').click();await W(60);
+        var md=medidas(m);R.medidas=[md.ext.caixa.w,md.ext.caixa.h,md.ext.rodape.h,md.int.map(function(v){return v.larg+':'+v.espacos.map(function(e){return e.alt}).join('/')}).join(' '),md.livres.cima].join(' · ');
+        /* filtros pelo botão 📐 e preferência do aparelho; o projeto e o histórico não mudam */S.m=null;draw();var s0=can(snapState()),h0=(typeof HIST!=='undefined'&&HIST)?HIST.length:-1,F={};
+        var abre=function(){document.getElementById('cotb').click()};
+        for(const f of ['ext','int','amb','todas']){abre();await W(30);document.querySelector('#cotm [data-cotf="'+f+'"]').click();await W(60);F[f]=tipos()+(PR.cotas.f===f?'':' (não guardou)')}
+        abre();await W(30);R.botaoOcultar=document.querySelector('#cotm [data-cotk]').textContent;document.querySelector('#cotm [data-cotk]').click();await W(60);R.oculta=!document.querySelector('#cotas2')&&PR.cotas.on===0;
+        abre();await W(30);document.querySelector('#cotm [data-cotk]').click();await W(60);R.volta=!!document.querySelector('#cotas2');R.filtros=JSON.stringify(F);
+        R.semEscrita=can(snapState())===s0&&((typeof HIST!=='undefined'&&HIST)?HIST.length:-1)===h0;R.foraDoArquivo=JSON.stringify(snapState()).indexOf('"cotas"')<0;
+        /* preferência do aparelho: abrir outro projeto não muda a escolha */PR.cotas={on:1,f:'ext'};loadState(initLimpo());demoScene();await W(300);S.m=null;draw();R.outroProjeto=PR.cotas.f+' '+tipos();
+        /* só a seleção: as cotas são só do módulo escolhido */PR.cotas={on:1,f:'sel'};S.m=S.mods[0];draw();var mis={};[].forEach.call(document.querySelectorAll('#cotas2 [data-cota]'),function(g){mis[g.getAttribute('data-mi')]=1});R.soSelecao=Object.keys(mis).join(',');
+        /* aéreo da demo: livre até o teto (1560 + 750 → 390) e a pedra embaixo dele (700) */PR.cotas={on:1,f:'todas'};var a=S.mods.filter(function(q){return q.sup&&!q.wing})[0],ma=medidas(a);R.aereo='cima '+ma.livres.cima+' · pedra '+ma.livres.pedra;
+        delete PR.cotas;S.m=null;draw();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["ligadaPorPadrao"] as? Bool, true, "a camada nasce ligada (Chefe 28/11)")
+        XCTAssertEqual(o["externas"] as? String, "amb 1580 · ext 100 · ext 1000 · ext 1120 · ext 950 · tamp 1060", "referência: 1000 / 1120 / 100 / 950, 1060 com tamponamento e 1580 até o teto")
+        XCTAssertEqual(o["internas"] as? String, "int 462.5 · int 462.5 · int 472.5 · int 472.5 · int 472.5 · int 472.5", "largura livre de cada vão e altura de cada espaço")
+        XCTAssertEqual(o["medidas"] as? String, "1000 · 1120 · 100 · 462.5:472.5/472.5 462.5:472.5/472.5 · 1580", "os mesmos números do medidas")
+        XCTAssertEqual(o["filtros"] as? String, #"{"ext":"ext,tamp","int":"int","amb":"amb","todas":"amb,ext,int,tamp"}"#)
+        XCTAssertEqual(o["botaoOcultar"] as? String, "Ocultar as cotas")
+        XCTAssertEqual(o["oculta"] as? Bool, true)
+        XCTAssertEqual(o["volta"] as? Bool, true)
+        XCTAssertEqual(o["semEscrita"] as? Bool, true, "ligar, desligar e filtrar não mudam o projeto nem o histórico")
+        XCTAssertEqual(o["foraDoArquivo"] as? Bool, true, "a escolha é do aparelho, não vai no arquivo")
+        XCTAssertEqual(o["outroProjeto"] as? String, "ext ext,tamp", "abrir outro projeto mantém a escolha do aparelho")
+        XCTAssertEqual(o["soSelecao"] as? String, "0")
+        XCTAssertEqual(o["aereo"] as? String, "cima 390 · pedra 700", "antes o medidas dava cima 700 (a folga até a pedra, que fica embaixo do aéreo)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 
 }

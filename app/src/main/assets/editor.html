@@ -17912,7 +17912,10 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  window.cotasPref=pref;
  function ppu(sv){/* px de tela por unidade do desenho */try{var r=sv.getBoundingClientRect(),vb=sv.viewBox&&sv.viewBox.baseVal;if(vb&&vb.width)return r.width/vb.width}catch(_){}return 1}
  function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
- function num(v){try{return medidas.fmt(v).replace(/\s*mm$/,'')}catch(_){return String(v)}}
+ /* UNIDADE (testUNIDADE, 29/11): o número sai como as cotas de hoje (UN.num: "900" em mm, "90" em cm, sem a unidade). A arrumação (o que cabe, o que
+    sobrepõe) é feita com o texto em mm, pra camada ter os MESMOS números nas duas unidades; no fim, o texto vira o da unidade da tela */
+ function num(v){var r=Math.round((+v)*10)/10;return String(r)}
+ function numTela(v){try{return String(UN.num(Math.round((+v)*10)/10))}catch(_){return num(v)}}
  function draw2(){var sv=document.getElementById('svg');if(!sv)return;var old=sv.querySelector('#cotas2');if(old)old.remove();var P_=pref();if(!P_.on||window.PLV||!window.medidas)return;
   var host=sv.querySelector('#wvmir')||sv,mir=!!sv.querySelector('#wvmir'),u=ppu(sv),fs=FS/u,tk=4/u,G=el('g',{id:'cotas2','pointer-events':'none'});host.appendChild(G);
   var L_=[],MI_=-1,CT_=0,sel=S.m,f=P_.f,ext=f==='todas'||f==='ext'||f==='sel',int=f==='todas'||f==='int'||f==='sel',amb=f==='todas'||f==='amb';
@@ -17953,6 +17956,9 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    /* bateu: a externa tenta 1 ou 2 passos pra fora; a deitada ainda tenta o número a ¼ ou ¾ da própria linha (ex.: embaixo dos botões 🔓 🗑 🧮) */var pa=0;while(bate()&&c.mv&&pa<2){pa++;var st_=(fs+6/u)*pa;c.g.setAttribute('transform','translate('+(c.mv[0]*st_)+','+(c.mv[1]*st_)+')');r=rect(c.t);Ls=linhas(c)}
    if(bate()&&c.mv&&c.mv[1]&&!c.t.getAttribute('transform')){var l0=c.g.querySelector('line'),xa=+l0.getAttribute('x1'),xb=+l0.getAttribute('x2'),x0_=c.t.getAttribute('x');c.g.removeAttribute('transform');[0.25,0.75,0.15,0.85].some(function(f_){c.t.setAttribute('x',xa+(xb-xa)*f_);r=rect(c.t);Ls=linhas(c);return !bate()})||c.t.setAttribute('x',x0_)}
    if(bate()){c.g.remove();return}ok.push(r);lin.push.apply(lin,Ls)});
+  /* número editável em cima de algo que já se toca hoje (bolinha do puxador, alças, trena, cota azul): fica visível, mas o toque vai pra coisa de baixo
+     (testPuxadorBola, 29/11: o 2º toque no puxador abria a medida em vez do menu do vão) */try{[].forEach.call(G.querySelectorAll('text[data-cmi]'),function(t){if(!t.parentNode||!t.parentNode.parentNode)return;var r=t.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,emb=document.elementsFromPoint(cx,cy).filter(function(e){return !G.contains(e)})[0];if(emb&&emb.closest&&emb.closest('[data-pxg],[data-h],[data-trh],[data-q]')){t.setAttribute('pointer-events','none');t.style.cursor=''}})}catch(_){}
+  /* texto na unidade da tela (o número em mm vira o de UN.num; o resto do texto fica igual) */try{if(window.ARQ_UN&&window.ARQ_UN!=='mm')L_.forEach(function(c){if(!c.g.parentNode)return;var v=+c.g.getAttribute('data-val'),t=c.t.textContent,a=num(v);if(t.indexOf(a)===0)c.t.textContent=numTela(v)+t.slice(a.length)})}catch(_){}
   window.__cotas2={n:ok.length,tiradas:L_.length-ok.length}}
  window.cotasDesenha=draw2;
  /* ===== P02b · tocar no número da camada → edição pelo caminho de hoje (openQ: Largura/Altura do módulo, Vão, Até o teto) com PRÉVIA de qual peça
@@ -17979,7 +17985,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    var dl=0;if(q==='mw'){if(espelho())c.x=Math.round(((+c.x)+(+c.w)-v)*10)/10;dl=v-c.w;c.w=v}
    else if(q==='mh'){dl=v-c.h;c.h=v}else if(q==='md'){dl=v-c.d;c.d=v}else if(q==='mt'){var G=modGaps(c);if(G&&G.teto!==null)c.b=Math.round(c.b+(G.teto-v))}else if(q==='vao')window.setVao(j,v);
    desloca(c,q,dir,dl,espelho());r={c:c,md:medidas(c,{leve:true}),nao:naoCabe(c)}}catch(_){r=null}finally{S.mods[i]=m;S.m=sm;window.draw=d0;try{draw=d0}catch(_){}}return r}
- function f1(v){return num(Math.round(v*10)/10)}
+ function f1(v){return numTela(v)}
  function prevTxt(m,q,j,v,s){var md=medidas(m,{leve:true}),c=s.c,mir=window.WVMIRX!==null&&window.WVMIRX!==undefined&&!!document.getElementById('wvmir'),L=[];
   var dir=(PV&&PV.dir)||'hoje',sg=function(x){return (x>=0?'+':'−')+f1(Math.abs(x))};
   if(q==='mw'){var dw=c.w-m.w,gE=mir?md.livres.dir:md.livres.esq,gD=mir?md.livres.esq:md.livres.dir,aE=dir==='hoje'?0:dir==='centro'?dw/2:dw,aD=dw-aE;

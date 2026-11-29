@@ -4326,3 +4326,21 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - Interferência só pra porta de abrir e gaveta; porta de correr e basculante não varrem a frente.
   - Móvel livre (girado) e canto não entram na conta da porta.
   - "Afastar" só oferece pra módulo da parede do fundo; nas laterais avisa sem botão.
+
+## COTAS-UNIDADE e COTAS-PUXADOR · 2 falhas da bateria completa do 8a4f3eaa (29/11) — Code 2
+Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 430 → 733 ok e 1 falha. As duas falhas são minhas, da camada 📐 (P02).
+
+**1. `testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm`** (1366 e 430)
+- **O que deu:** "palavras 5460 (900 → 90 cm…)" e "naoMedida 108".
+- **Causa:** a camada escrevia "900" em mm e "90 cm" em cm, com a unidade. As cotas de hoje escrevem só o número (`UN.num`). Além disso, o texto em cm é mais estreito, então a arrumação tirava outros números. A lista de textos do desenho mudava de tamanho e desalinhava a comparação mm × cm.
+- **Correção:**
+  - o número sai como nas cotas de hoje (`UN.num`, sem unidade);
+  - a arrumação é feita com o texto em mm, então são os mesmos números nas duas unidades, e só no fim o texto vira o da tela;
+  - a prévia do P02b/P03 também usa a unidade da tela.
+
+**2. `testPuxadorBolaNaoEngoleOToqueNemOsDoisToquesDoMovel`** (só 1366)
+- **O que deu:** "1 sem menu (não escolhido)". Passa no ecea8b92 e falha desde o 322804a6.
+- **Causa:** depois do 1º toque, o módulo fica escolhido e a camada redesenha. Um número editável dela ficava em cima da bolinha do puxador, e o 2º toque abria a medida em vez do menu do vão.
+- **Correção:** número editável da camada em cima de algo que já se toca hoje (bolinha do puxador, alça, trena ou cota azul) continua visível, mas o toque vai pra coisa de baixo.
+
+**Testes:** os 2 testes passam em 1366 e 430. Também passam os 4 do P02/P03 e o `testCAMPONUM_MedidaEmbaixoDaAlca`.

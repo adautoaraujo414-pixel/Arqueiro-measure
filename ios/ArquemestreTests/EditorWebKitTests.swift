@@ -13110,6 +13110,34 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["distribuirPassoProprio"] as? Bool, true)
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* MOV3D/P07 (sonda do Code 1, Chefe 29/11): mover em Z e voltar exato trocava o recuo automático (zo ausente) por um fixo (zo 0): a posição igual, mas o módulo deixava de seguir o automático (mudança calada). Agora, Z de volta exatamente no automático apaga o zo: ida e volta (botão, gesto das setas, coordenada Z do P05) fica bit a bit igual; zo fixo continua fixo; o "alinhar frente/fundo" do P05 continua gravando o recuo pedido. Falha em 687cbe4.
+    func testMOV3D_ZDeVoltaAoAutomaticoNaoViraRecuoFixo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];draw();newTpl(T('Balcão 2 portas'));S.m.x=600;newTpl(T('Balcão 2 portas'));S.m.x=1800;S.mods[1].zo=50;draw();open3D();await W(300);
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var zoTxt=function(m){return m.zo===undefined?'ausente (automático)':'fixo '+m.zo};
+        /* Code 1/Chefe 29/11: ir e voltar em Z não troca o recuo automático por um fixo */
+        R.antes=zoTxt(S.mods[0])+' · '+zoTxt(S.mods[1]);var s0=JSON.stringify(snapState());
+        mov3d({mi:0},0,0,30);R.foi=zoTxt(S.mods[0]);mov3d({mi:0},0,0,-30);R.voltou=zoTxt(S.mods[0]);R.idaEVoltaBitABit=JSON.stringify(snapState())===s0;
+        /* gesto das setas: Ini, quadros, volta ao zero, Fim */mov3dIni({mi:0});mov3d({mi:0},0,0,40,{semSnap:1,absoluto:1});mov3d({mi:0},0,0,0,{semSnap:1,absoluto:1});mov3dFim();R.gestoBitABit=JSON.stringify(snapState())===s0;
+        /* zo fixo (50) continua fixo depois de ir e voltar */mov3d({mi:1},0,0,15);mov3d({mi:1},0,0,-15);R.fixoContinua=zoTxt(S.mods[1]);
+        /* coordenada Z do P05 (7.9): digita 30 e volta pro automático */S.m=S.mods[0];S.tab=0;panel();var za=p05CoordVal(S.m).z;p05Coord('z','30');R.coordFoi=zoTxt(S.mods[0]);p05Coord('z',String(za));R.coordVoltou=zoTxt(S.mods[0]);/* (o quadro do P05 escolhe o módulo, S.m; compara os módulos) */R.coordBitABit=JSON.stringify(snapState().mods)===JSON.stringify(JSON.parse(s0).mods);
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "ausente (automático) · fixo 50")
+        XCTAssertEqual(o["foi"] as? String, "fixo 30")
+        XCTAssertEqual(o["voltou"] as? String, "ausente (automático)")
+        XCTAssertEqual(o["idaEVoltaBitABit"] as? Bool, true)
+        XCTAssertEqual(o["gestoBitABit"] as? Bool, true)
+        XCTAssertEqual(o["fixoContinua"] as? String, "fixo 50")
+        XCTAssertEqual(o["coordFoi"] as? String, "fixo 30")
+        XCTAssertEqual(o["coordVoltou"] as? String, "ausente (automático)")
+        XCTAssertEqual(o["coordBitABit"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

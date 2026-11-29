@@ -7914,9 +7914,12 @@ function mv3Fora(m){if(!m)return false;try{var zr=+m.zo;if(m.zo!==undefined&&m.z
  if(!m.corner&&typeof limX==='function'){var lim=limX(m),L=lt(m),R=rt(m);if(lim&&lim[1]-lim[0]-L-R>=50&&((+m.x||0)-L<lim[0]-0.05||(+m.x||0)+(+m.w||0)+R>lim[1]+0.05))return true}
  if(!m.sup&&!m.corner&&typeof stPush==='function'){var nx=stPush(m,m.x);if(Math.abs(nx-m.x)>0.05)return true}}catch(_){}return false}
 window.mv3Fora=mv3Fora;
+/* MOV3D (Code 1/Chefe 29/11): Z de volta exatamente no recuo automático → o zo sai (o módulo volta a seguir o automático, como antes de mover) · nada de mudança calada de automático pra fixo */
+function mv3ZoAuto(m){try{if(m.zo===undefined||m.zo===null||m.zo==='')return;/* o automático = a mesma conta do zoOf sem zo (sem tocar no objeto: a ordem das chaves fica) */var d=0;try{d=+STD().zoDef||0}catch(_){}var a=Math.max(d,zoAuto(m));if(Math.abs(+m.zo-a)<.05)delete m.zo}catch(_){}}
+window.mov3dZoAuto=mv3ZoAuto;
 function mv3Marca(m){if(mv3Fora(m))m.mv3Livre=1;else delete m.mv3Livre}
 window.mov3dMarca=mv3Marca;
-function mv3putM(m,p){if(window.lvIs&&lvIs(m)){m.lx=mv3r(p.x);m.lz=mv3r(p.z);if(mv3r(p.y)!==mv3r(m.b))m.mv3Conj=1;m.b=mv3r(p.y);mv3Marca(m);return}m.x=mv3r(p.x);if(mv3r(p.y)!==mv3r(m.b))m.mv3Conj=1;m.b=mv3r(p.y);if(!(m.b>0)&&!m._noChao)delete m.mv3Conj/* de volta ao piso: sem marca (+d−d volta igual) */;var z=mv3r(p.z);m.mv3Livre=1;if(Math.abs(z-zoOf(m))>.05||(m.zo!==undefined&&m.zo!==null&&m.zo!==''))m.zo=z;mv3Marca(m)}
+function mv3putM(m,p){if(window.lvIs&&lvIs(m)){m.lx=mv3r(p.x);m.lz=mv3r(p.z);if(mv3r(p.y)!==mv3r(m.b))m.mv3Conj=1;m.b=mv3r(p.y);mv3Marca(m);return}m.x=mv3r(p.x);if(mv3r(p.y)!==mv3r(m.b))m.mv3Conj=1;m.b=mv3r(p.y);if(!(m.b>0)&&!m._noChao)delete m.mv3Conj/* de volta ao piso: sem marca (+d−d volta igual) */;var z=mv3r(p.z);m.mv3Livre=1;if(Math.abs(z-zoOf(m))>.05||(m.zo!==undefined&&m.zo!==null&&m.zo!==''))m.zo=z;mv3ZoAuto(m);mv3Marca(m)}
 function mv3mm(v){return String(mv3r(v)).replace('.',',')+' mm'}
 function mv3sala(m){var t=[];try{var z=zoOf(m),b=+m.b||0,top=(+S.H||0)-(typeof fgh==='function'?fgh():0);if(z<-0.05)t.push('entra '+mv3mm(-z)+' na parede');if(b<-0.05)t.push('fica '+mv3mm(-b)+' abaixo do piso');if(top>0&&b+(+m.h||0)>top+0.05)t.push('passa '+mv3mm(b+(+m.h||0)-top)+' do teto');if(!m.wing){var e=extOf(m);if(e[0]<-0.05)t.push('entra '+mv3mm(-e[0])+' na parede da esquerda');if(+S.W>0&&e[1]>+S.W+0.05)t.push('entra '+mv3mm(e[1]-S.W)+' na parede da direita')}}catch(_){}return t}
 function mv3quanto(b,q){var ox=Math.min(b.x1,q.x1)-Math.max(b.x0,q.x0),oy=Math.min(b.y1,q.y1)-Math.max(b.y0,q.y0),oz=Math.min(b.z1,q.z1)-Math.max(b.z0,q.z0);return (ox>.5&&oy>.5&&oz>.5)?[ox,oy,oz]:0}
@@ -14669,7 +14672,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
    +f('y','Y · piso → base do módulo',v.y)+f('z','Z · parede → costas do módulo',v.z)+'</div>'}
  function coordAplica(k,val){var m=S.m;if(!m||window.RO)return;/* 7.11: a coordenada digitada é passo próprio do ↶ */try{if(window.histCorta)histCorta()}catch(_){}var v=parseFloat(String(val).replace(',','.'));if(!isFinite(v)){try{panel()}catch(_){}return}v=r1(v);var c=coordVal(m);if(Math.abs(v-c[k])<.05)return;
   if(m.lock){try{toast('🔒 Módulo travado · 4 toques em cima destrava')}catch(_){}try{panel()}catch(_){}return}
-  if(k==='z'){/* Chefe 29/11 (regra do Adauto: nunca impedir por interferência, só aviso): Z negativo APLICA e avisa */aplica(m,m.x,m.b,null,v);if(v<0){try{toast('⚠ Entra '+mmT(-v)+' na parede · nada foi mudado sozinho')}catch(_){}}return}
+  if(k==='z'){/* Chefe 29/11 (regra do Adauto: nunca impedir por interferência, só aviso): Z negativo APLICA e avisa */aplica(m,m.x,m.b,null,v);/* Z digitado de volta no recuo automático: o zo sai (continua automático, Code 1/Chefe 29/11) */try{if(window.mov3dZoAuto&&m.zo!==undefined){var z0_=m.zo;mov3dZoAuto(m);if(m.zo!==z0_){draw();panel()}}}catch(_){}if(v<0){try{toast('⚠ Entra '+mmT(-v)+' na parede · nada foi mudado sozinho')}catch(_){}}return}
   if(k==='y'){mover(m,m.x,v,'Y '+mmT(v)+' do piso');try{panel()}catch(_){}return}
   var d=v-c.x,fundo=!(m.wing==='e'||m.wing==='d');if(PF.xr==='d'&&fundo)d=-d;mover(m,r1(m.x+d),m.b,'X '+mmT(v));try{panel()}catch(_){}}
  window.p05Coord=coordAplica;window.p05CoordVal=coordVal;

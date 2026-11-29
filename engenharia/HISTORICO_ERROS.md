@@ -4545,3 +4545,17 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Correção: no mesmo laço, `poly` e `pf` x também recebem +f.y no z.
   - Só muda o desenho: a churrasqueira é eletro, não entra em lista, corte nem R$.
 - **Teste:** `testCHURRCOIFA_CoifaAndaComAChurrasqueiraAfastadaDaParede`. Falha antes ("y300 poly Δ300 | y900 poly Δ900") e passa em 1366, 430 e 375. O testPUXPONTOS continua passando.
+
+## P04-COORD (travamento no iPad: panel 148 → 577 ms · Chefe 29/11) — Claude 4
+- **Causa (comprovada):** `coordVal` (quadro de coordenadas do P07.9, ~14732) chamava `ext01(m)` → `medidas(m)` a cada `panel()`. Só precisava da borda esquerda (e da largura total quando o X é contado da direita). Um `medidas(m)` custa ~14–17 ms no Chromium do computador (no iPad, várias vezes isso). Numa cozinha de 11 módulos, o panel ia de 12 ms (sem medidas) pra 30 ms.
+- **Correção:**
+  - borda esquerda = `r1(extOf(m)[0])`, o mesmo número em 1136 casos (catálogo × tamponamentos, engrosso, paredes, x quebrado);
+  - a largura total **não** bate no canto em L (o medidas soma o lado do canto, +30 mm), então com "X da parede direita" o quadro continua usando o `medidas`. O número mostrado fica igual nos dois modos;
+  - `ext01`/`p05Ext` (alinhar/distribuir) não mudaram.
+- **Números (Chromium 1366, cozinha de 11 módulos):** panel de 30 → 17 ms, com 0 chamadas ao `medidas`.
+- **Teste:** `testP04COORD_QuadroDeCoordenadasMesmoNumeroSemMedidasACadaPanel`. Compara o X mostrado com a conta de antes (X da esquerda e da direita) no catálogo × 5 variações, e exige 0 `medidas` no panel com X da esquerda. Antes: "medidasNoPanel 315", falha. Depois passa em 1366, 430 e 375.
+- **3D no iPad (420 → 740–840 ms): não reproduzido no Chromium.** A 1024×1366 com pixelRatio 2, ee6c0903 contra ab729de1:
+  - contexto igual (`antialias:true`, pixelRatio limitado a 2, canvas 2048×2544);
+  - por render, 6 draw calls nos dois e ~50 mil vértices (+4,6%); nenhuma textura a mais;
+  - JS da abertura ~150–170 ms nos dois.
+  O resto é rasterização (SwiftShader, sem GPU), que não dá pra comparar com o iPad. **Não verificado** em iPad real ou simulador.

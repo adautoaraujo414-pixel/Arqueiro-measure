@@ -27123,4 +27123,26 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fora"] as? String, "0")
         XCTAssertEqual(o["errs"] as? String, "0")
     }
+
+    /// P04-COORD (Chefe 29/11, travamento no iPad): o quadro de coordenadas mostra o mesmo X sem calcular medidas(m) a cada panel
+    func testP04COORD_QuadroDeCoordenadasMesmoNumeroSemMedidasACadaPanel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,T=function(){return performance.now()};
+        /* P04-COORD (Chefe 29/11, travamento no iPad): o quadro de coordenadas chamava medidas(m) a cada panel só pela borda esquerda · número mostrado igual, sem medidas com X da esquerda */
+        var r1=function(v){return Math.round(v*10)/10},its=[];CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.w&&!t.act)its.push(q)})});
+        var vars=[{},{tl:true,tr:true,tlW:45,trW:60},{wing:'e'},{wing:'d',tl:true},{x:1234.56}],dif=[],n=0,nMed=0,m0=window.medidas,tp=[];
+        var conta=function(on){window.medidas=on?function(){nMed++;return m0.apply(this,arguments)}:m0;Object.keys(m0).forEach(function(k){window.medidas[k]=m0[k]});try{medidas=window.medidas}catch(_){}};
+        its.forEach(function(q,i){if(i%2)return;vars.forEach(function(v){loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(typeof q==='number'?TPL[q]:q)))}catch(e){return}var m=S.mods[S.mods.length-1];if(!m)return;Object.assign(m,v);draw();
+         ['e','d'].forEach(function(xr){S.m=m;S.tab=0;panel();var bx=document.querySelector('#bd [data-pfxr="'+xr+'"]');if(bx)bx.click();/* o botão do próprio quadro: X da parede esquerda / direita */var E=p05Ext(m),fundo=!(m.wing==='e'||m.wing==='d'),esp=String(xr==='d'&&fundo?r1(S.W-(E.e0+E.w)):E.e0).replace('.',',');conta(xr==='e');var t=T();panel();tp.push(T()-t);conta(false);if(!document.querySelector('#bd [data-pfino]'))return;/* módulo sem o quadro de posição: nada a conferir */var el=document.querySelector('#bd [data-pfx="x"]');n++;
+          if(!el||el.value!==esp){if(dif.length<5)dif.push((typeof q==='number'?TPL[q]:q).n+' '+JSON.stringify(v)+' xr='+xr+' mostra '+(el&&el.value)+' esperado '+esp)}})})});
+        try{S.m=S.mods[0];panel();var b0=document.querySelector('#bd [data-pfxr="e"]');if(b0)b0.click()}catch(_){}tp.sort(function(a,b){return a-b});
+        R.casos=n>300?'muitos':'poucos '+n;R.igual=dif.length?dif.join(' | '):'todos';R.medidasNoPanel=String(nMed);R.panelMs='mediana '+Math.round(tp[tp.length>>1])+' ms';R.errs=String(__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? String, "muitos")
+        XCTAssertEqual(o["igual"] as? String, "todos")
+        XCTAssertEqual(o["medidasNoPanel"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? String, "0")
+        print("P04-COORD panel: \(o["panelMs"] ?? "")")
+    }
 }

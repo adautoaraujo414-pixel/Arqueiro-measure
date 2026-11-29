@@ -4172,3 +4172,23 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Correção:** a rolagem volta na hora, como antes. Do PAINEL-LEVE fica só a vista de cima sem a chamada síncrona do `plDeclutter`; o observador arruma no próximo quadro.
 - **Teste:** TOQUEPECA e os testes da vista de cima/planta passam, 15/15 a 1366 e 430.
 - **Ganho:** o ~2 ms do panel() vinha da parte desfeita, então não conta mais. A medida de antes × agora ficou sem comparação justa, porque a junção c4dc1dad trouxe conteúdo novo no painel (bases).
+
+## P09 · CORTE TRANSVERSAL (Chefe 28/11, evolução) — Claude 5
+- **O que é:** "✂ Corte" em ⋯ Mais do 3D.
+  - Plano em Profundidade, Largura ou Altura; barra pra andar com o plano; ⇄ outro lado; ✕ desliga.
+  - Lista das peças cortadas com a medida do `partsOf`.
+- **Como:** `build_cut3`, penúltimo embrulho do build (ordem combinada com o Claude 4: wv → explodida → corte → oculto).
+  - Tira as caixas do lado escondido e recorta no plano as que atravessam, com o mesmo nm/pk (o toque e o 🙈 continuam certos).
+  - Peça cortada avermelhada.
+  - Só com o 3D aberto; não é salvo; fechar o 3D tira o corte.
+- **Limite assumido:** caixas de contorno (perfil/polígono: `pf`, `poly`, `gp`, `gq`) não são recortadas, pra não inventar geometria. Ficam inteiras se o centro está do lado que aparece; senão saem.
+- **Teste:** `testEVO_P09_…` a 1366 e 430. Confere:
+  - nada passa do plano;
+  - nm/pk iguais aos da caixa original;
+  - medidas da lista = partsOf;
+  - toque 100% contra o raio;
+  - largura e outro lado;
+  - barra;
+  - 🙈 junto;
+  - desligar e fechar devolvem as caixas iguais;
+  - dados bit a bit.

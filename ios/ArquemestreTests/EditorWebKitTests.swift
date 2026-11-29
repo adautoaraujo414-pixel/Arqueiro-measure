@@ -25900,4 +25900,50 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "peças com fita no 3D 709 · quadro = medida da peça 709 · com décimo 0\ncanto cego: quadro da divisória 15 × 620 × 80\ndigitar 80: peça 620 × 80 · corte 620×80\nerros 0", "quadro do 3D = medida de corte da peça, sem décimo; digitar parte da medida certa")
     }
 
+    // EVOLUÇÃO PRO · P09 (Chefe 28/11, Claude 5): corte transversal SÓ NA VISTA do 3D. "✂ Corte" em ⋯ Mais: plano em Profundidade, Largura ou Altura,
+    // barra pra andar com o plano, ⇄ outro lado. As caixas do lado escondido saem e as que atravessam são recortadas no plano (nm/pk ficam), com a
+    // lista das peças cortadas e a medida do partsOf. Toque na peça que ficou (raio), 🙈 continua valendo, desligar e fechar o 3D voltam tudo,
+    // as Vistas do 2D não mudam. partsOf, corte, orçamento e projeto iguais bit a bit.
+    func testEVO_P09_CorteTransversalSoNaVistaRecortaNoPlanoListaToqueENadaMuda() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;draw();newTpl(T('Balcão porta + gavetas'));newTpl(T('Aéreo 2 portas'));draw();open3D();await W(500);
+        var dados=function(){var z=snapState();delete z.m;delete z.mi;return JSON.stringify([S.mods.map(function(m){return partsOf(m)}),S.mods.map(function(m){return cutLines(m)}),budget().tot,z])};var d0=dados();
+        var chave=function(){__build();return JSON.stringify(__boxes().map(function(b){return [b.nm,b.pk,b.x0,b.x1,b.y0,b.y1,b.z0,b.z1]}))},k0=chave();
+        document.getElementById('v3cut').click();await W(200);var C=window.CUT3;__build();var bx=__boxes(),p=C.pos,mods=bx.filter(function(b){return /^\d+:/.test(String(b.nm||''))&&!(b.poly||b.pf||b.gp||b.gq)});
+        R.liga=C.ax+' · barra '+!document.getElementById('cut3').hidden+' · nada passa do plano '+mods.every(function(b){return b.z1<=p+1e-6})+' · recortadas '+(bx.filter(function(b){return b.cut3}).length>0)+' · nm e pk '+(function(){var orig={};JSON.parse(k0).forEach(function(q){orig[q[0]+'|'+q[1]]=1});return bx.filter(function(b){return b.cut3}).every(function(b){return !!orig[b.nm+'|'+b.pk]})})();/* a caixa recortada guarda o mesmo nome e pk da original */
+        var L=cut3Lista();R.lista=(L.length>0)+' · medidas do partsOf '+L.every(function(q){var m=S.mods[q.mi],pp=partsOf(m).filter(function(x){return x.name===q.nome})[0];return !!pp&&q.med===Math.round(pp.cl)+' × '+Math.round(pp.cw)+' × '+(+pp.mat||+m.esp||15)});
+        /* o toque escolhe a peça da frente entre as que ficaram (verdade = raio nas caixas do 3D) */
+        var OKB=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&b.a>0&&!b.wl&&!b.cs&&!b.mv3&&!b.ledl&&!(!b.pk&&(b.ferr||/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(b.nm)))};
+        var RAY=function(cx,cy,bx){var P=window.PM3;var nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),best=null,bw=1e18;
+         for(var k=0;k<bx.length;k++){var b=bx[k],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A_=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A_*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A_*e2-e1*C)/det;
+          if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var V=P.D||P.W,dep=V[0]*q[0]+V[1]*q[1]+V[2]*q[2]+V[3];/* profundidade ao longo da vista (na vista sem perspectiva o W é constante) */if(dep<bw){bw=dep;best=b}}}return best};
+        var P=PM3,bo=__boxes().filter(OKB),tot=0,ok=0,st=P.w<700?8:14;for(var y=st*1.5;y<P.h-st;y+=st*2)for(var x=st*1.5;x<P.w-st;x+=st*2){var vb=RAY(x,y,bo);if(!vb)continue;var h=vb.nm+'|'+(vb.ppk||vb.pk),inq=[[st,0],[-st,0],[0,st],[0,-st]].every(function(q){var o2=RAY(x+q[0],y+q[1],bo);return !o2||(o2.nm+'|'+(o2.ppk||o2.pk))===h});if(!inq)continue;tot++;try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(x,y);var s3=window.SEL3;if(s3&&s3.mi===parseInt(vb.nm,10)&&(s3.pk===(vb.ppk||vb.pk)||s3.ppk===(vb.ppk||vb.pk)))ok++}
+        R.toque=(ok===tot&&tot>20?'100%':ok+'/'+tot)+' contra o raio';try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;
+        /* outros planos e o outro lado */
+        document.querySelector('#cut3 [data-c3ax="x"]').click();await W(120);var Cx=window.CUT3;__build();var mx=__boxes().filter(function(b){return /^\d+:/.test(String(b.nm||''))&&!(b.poly||b.pf||b.gp||b.gq)});R.largura=Cx.ax+' '+mx.every(function(b){return b.x1<=Cx.pos+1e-6});
+        document.querySelector('#cut3 [data-c3lado]').click();await W(120);__build();mx=__boxes().filter(function(b){return /^\d+:/.test(String(b.nm||''))&&!(b.poly||b.pf||b.gp||b.gq)});R.outroLado=mx.every(function(b){return b.x0>=Cx.pos-1e-6});
+        var sl=document.querySelector('#cut3 [data-c3pos]');sl.value=String(Cx.f[0]+50);sl.dispatchEvent(new Event('input',{bubbles:true}));await W(150);R.barra=window.CUT3.pos===Cx.f[0]+50;
+        /* 🙈 continua valendo com o corte */
+        document.querySelector('#cut3 [data-c3ax="z"]').click();await W(100);ocu3Modulo(1);await W(80);__build();R.oculto=__boxes().filter(function(b){return /^1:/.test(String(b.nm||''))}).length===0;ocu3Tudo();await W(80);
+        R.dados=dados()===d0;
+        document.querySelector('#cut3 [data-c3x]').click();await W(120);R.desliga=(window.CUT3===null)+' · caixas iguais às de antes '+(chave()===k0)+' · barra escondida '+document.getElementById('cut3').hidden;
+        cut3(true);await W(100);document.getElementById('v3x').click();await W(120);R.fechar=(window.CUT3===null)+' · 2D sem corte '+(chave()===k0);
+        R.dadosFim=dados()===d0;R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["liga"] as? String, "z · barra true · nada passa do plano true · recortadas true · nm e pk true", "corte em profundidade: nada do lado escondido, peças recortadas no plano")
+        XCTAssertEqual(o["lista"] as? String, "true · medidas do partsOf true", "lista das peças cortadas com a medida do partsOf")
+        XCTAssertEqual(o["toque"] as? String, "100% contra o raio", "o toque pega a peça da frente entre as que ficaram")
+        XCTAssertEqual(o["largura"] as? String, "x true")
+        XCTAssertEqual(o["outroLado"] as? Bool, true, "⇄ mostra o outro lado")
+        XCTAssertEqual(o["barra"] as? Bool, true, "a barra anda com o plano")
+        XCTAssertEqual(o["oculto"] as? Bool, true, "🙈 continua valendo junto com o corte")
+        XCTAssertEqual(o["dados"] as? Bool, true, "só vista: nada da fabricação muda")
+        XCTAssertEqual(o["desliga"] as? String, "true · caixas iguais às de antes true · barra escondida true", "desligar volta tudo")
+        XCTAssertEqual(o["fechar"] as? String, "true · 2D sem corte true", "fechar o 3D tira o corte; as Vistas do 2D nunca cortam")
+        XCTAssertEqual(o["dadosFim"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
 }

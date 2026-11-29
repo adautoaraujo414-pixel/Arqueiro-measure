@@ -4192,3 +4192,17 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - 🙈 junto;
   - desligar e fechar devolvem as caixas iguais;
   - dados bit a bit.
+
+## GIZMO-ACIMA · setas do Movimentar tapadas pelo quadro no celular (Code 1, 29/11)
+- **Erro:** a 430×900 e 375, o quadro da peça (#e3, z 4) e o do módulo (#mz3, z 5) ficavam por cima das setas, que estavam na camada das bolinhas (H3, z 3). O toque caía no quadro e a seta não andava.
+- **Teste frouxo:** o testGIZMO minimizava o quadro (▁) antes de tocar, e o hasPrefix("só no eixo, ") aceitava "null mm". Falhava 6/8 no a1668500.
+- **Causa:** camada das setas abaixo dos quadros.
+- **Correção:**
+  - as setas ganharam camada própria `#gz3` (z 6, acima dos quadros), com `pointer-events` só no traço da seta;
+  - o quadro e os 6 campos continuam iguais e visíveis.
+- **Teste:**
+  - o testGIZMO não minimiza mais o quadro;
+  - exige toque na seta ("seta") e deslocamento ≠ null e ≠ 0 nos 3 eixos.
+  - Antes: falha 2/2 a 430 e a 375 ("seta tapada").
+  - Depois: 8/8 a 430×900 e 8/8 a 375; GIZMO/MOV3D/MOV3DTIPOS/EXPLODIDA/TOQUERAPIDO 8/8 testes em 1366, 430 e 375.
+- **Efeito conhecido:** onde a seta cruza um botão do quadro (ex.: Ajuste fino), o toque no traço da seta vai pra seta; fora do traço, o botão funciona.

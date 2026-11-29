@@ -258,3 +258,21 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
   - ficam escondidas (`visibility:hidden` e sem toque), mas continuam na página, porque o Ajuste fino lê os lados delas;
   - desligou, voltam;
   - decisão a confirmar com o Adauto (Chefe avisado em 28/11).
+
+## EXPLODIDA-3D · P10 vista explodida (Adauto 29/11, via Chefe · Claude 4)
+- **Só desenho:**
+  - embrulho no fim da cadeia do `build` do 3D, depois do build_hi;
+  - mexe só nas caixas com nome de módulo (`n:…`) e só com o 3D aberto;
+  - não toca em `S`, `partsOf`, lista, corte, orçamento nem no projeto salvo (o teste compara bit a bit com e sem).
+- **Como afasta:**
+  - cada peça (todas as caixas com o mesmo `pk`/`ppk`, então dobradiça e puxador vão com a porta) anda a distância do centro dela ao centro do seu módulo × o controle (0–100 %);
+  - ferragem sem pk anda sozinha.
+- **Parede do fundo, chão e teto:**
+  - no lado em que o módulo montado encosta no limite do ambiente (até 30 mm), as peças afastadas não passam da face montada, e o módulo todo anda pro outro lado (frente/cima/baixo);
+  - em x (de lado) não empurra, porque o módulo ia entrar no vizinho; assim, peça de módulo encostado na parede lateral pode ficar dentro dela.
+- **Controle:**
+  - "💥 Vista explodida" no "⋯ Mais" do 3D;
+  - barra embaixo com régua 0–100 % e "↺ Montar";
+  - fechar o 3D volta montado.
+- **Edição na explodida:** as bolinhas de esticar e o ✥ somem, porque iam grudar nas peças afastadas, que não são a posição real. O toque escolhe a peça e o quadro mostra nome e medida de corte, como sempre.
+- **Evidência:** `engenharia/evidencias/evolucao/p10/`.

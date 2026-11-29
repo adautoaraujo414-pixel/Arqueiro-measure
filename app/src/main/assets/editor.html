@@ -4078,7 +4078,7 @@ function openQ(kind,idx){/* teto sem pé-direito medido: pede a altura da parede
  inp.dataset.lab=lab;$('qelab').textContent=lab;
  inp.value=String(Math.round(val));box.hidden=false;inp.focus();
 }
-window.openQ=openQ;
+window.openQ=openQ;window.setVao=setVao;/* P02b: a prévia da camada 📐 simula o vão por este mesmo caminho, num clone */
 var tapR=null;
 document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('[data-q]');/* CAMPO-NUM (ETAPA 2 item 37, 28/11): a bolinha da alça de medida (data-h, raio grande pro dedo) fica em cima das medidas pequenas (largura, altura, até a parede) e o toque não chegava nelas. Toque parado na alça abre a medida que está embaixo; arrastar a alça continua igual */if(!el&&e.target&&e.target.dataset&&e.target.dataset.h!==undefined&&!box.contains(e.target)){var q_=null;try{q_=document.elementsFromPoint(e.clientX,e.clientY).filter(function(x){return x.closest&&x.closest('[data-q]')})[0]}catch(_){}if(q_){tapR={el:q_.closest('[data-q]'),x:e.clientX,y:e.clientY,id:e.pointerId,alca:1};return}}if(!el||box.contains(e.target)){tapR=null;return}tapR={el:el,x:e.clientX,y:e.clientY,id:e.pointerId};e.stopPropagation();e.preventDefault()},true);
 document.addEventListener('pointerup',function(e){if(!tapR||e.pointerId!==tapR.id)return;var r=tapR;tapR=null;if(Math.hypot(e.clientX-r.x,e.clientY-r.y)>(r.alca?SEL.mov:12))return;if(r.alca&&window.PZG)return;var a=r.el.dataset.q.split('|');/* pela alça: abre depois do click que vem em cima da bolinha (senão ele tira o foco do campo e o teclado fecha) */if(r.alca){setTimeout(function(){openQ(a[0],a[1])},80);return}openQ(a[0],a[1])},true);
@@ -17588,29 +17588,31 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   var host=sv.querySelector('#wvmir')||sv,mir=!!sv.querySelector('#wvmir'),u=ppu(sv),fs=FS/u,tk=4/u,G=el('g',{id:'cotas2','pointer-events':'none'});host.appendChild(G);
   var L_=[],MI_=-1,CT_=0,sel=S.m,f=P_.f,ext=f==='todas'||f==='ext'||f==='sel',int=f==='todas'||f==='int'||f==='sel',amb=f==='todas'||f==='amb';
   /* uma cota: linha com traço oblíquo nas pontas (externa) ou traço curto (interna) e o número ao lado, sem a linha atravessar */
-  function cota(x1,y1,x2,y2,val,tipo,pri,lado){var vert=Math.abs(x2-x1)<0.01,col=tipo==='int'?CORI:tipo==='tamp'?CORT:COR,w=(tipo==='int'?0.8:1.1)/u,g=el('g',{'data-cota':tipo,'data-val':String(val),'data-mi':String(MI_)});
+  function cota(x1,y1,x2,y2,val,tipo,pri,lado,q){var vert=Math.abs(x2-x1)<0.01,col=tipo==='int'?CORI:tipo==='tamp'?CORT:COR,w=(tipo==='int'?0.8:1.1)/u,g=el('g',{'data-cota':tipo,'data-val':String(val),'data-mi':String(MI_)});
    g.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,'stroke-width':w}));
    var tick=function(x,y){/* interna: traço curto encostado na peça · externa: traço oblíquo (estilo técnico) */g.appendChild(tipo==='int'?el('line',vert?{x1:x-tk,y1:y,x2:x+tk,y2:y}:{x1:x,y1:y-tk,x2:x,y2:y+tk}):el('line',{x1:x-tk,y1:y+tk,x2:x+tk,y2:y-tk}))};
    tick(x1,y1);tick(x2,y2);[].forEach.call(g.querySelectorAll('line'),function(l){l.setAttribute('stroke',col);l.setAttribute('stroke-width',w)});
    /* vertical: texto girado ao lado da linha (à direita, o corpo da letra fica do lado de fora: +fs) · linha curta demais pro número: texto deitado ao lado */
    var tx_=num(val),cur=vert&&Math.abs(y2-y1)*u<tx_.length*FS*0.62+6,xt=lado==='d'?x1+(cur?tk+3/u:3/u+fs*0.8):x1-(cur?tk+3/u:3/u);
    var t=vert?(cur?el('text',{x:xt,y:(y1+y2)/2+fs*0.35,'font-size':fs,fill:col,'text-anchor':lado==='d'?'start':'end'},tx_):el('text',{x:xt,y:(y1+y2)/2,'font-size':fs,fill:col,'text-anchor':'middle',transform:'rotate(-90 '+xt+' '+((y1+y2)/2)+')','data-v':'1'},tx_)):el('text',{x:(x1+x2)/2,y:y1-3/u,'font-size':fs,fill:col,'text-anchor':'middle'},num(val)+(tipo==='tamp'?' com tamponamento':''));
+   /* P02b: número que dá pra editar (mesmo caminho das cotas de hoje: data-q → openQ) */if(q){t.setAttribute('data-q',q);t.setAttribute('data-cmi',String(MI_));t.setAttribute('pointer-events','all');t.setAttribute('stroke','transparent');t.setAttribute('stroke-width',String(14/u));t.style.cursor='pointer'}
    g.appendChild(t);G.appendChild(g);/* pra onde a cota externa pode se afastar se o número bater em outro: pra fora do módulo */L_.push({g:g,t:t,pri:pri,mv:tipo==='int'?null:vert?[lado==='d'?1:-1,0]:[0,y1<=CT_+0.01?-1:1]})}
   S.mods.forEach(function(m,mi){if(f==='sel'&&m!==sel)return;/* módulo de outra parede (na vista do fundo aparece de lado, com a profundidade): as cotas dele ficam na vista da parede dele */if(m.wing)return;MI_=mi;var rc=sv.querySelector('#mod[data-mi="'+mi+'"] rect[data-mi]');if(!rc)return;var bb;try{bb=rc.getBBox()}catch(_){return}if(!(m.w>0))return;
    var k=bb.width/m.w,x0=bb.x,y1=bb.y,ww=bb.width,hh=bb.height,md=null;try{md=medidas(m,{leve:true})}catch(_){}if(!md)return;var act=m===sel,pxW=ww*u;CT_=y1;
-   if(ext){/* externas */var off=act?44/u:16/u;cota(x0,y1-off,x0+ww,y1-off,md.ext.caixa.w,'ext',3);
+   if(ext){/* externas */var off=act?44/u:16/u;cota(x0,y1-off,x0+ww,y1-off,md.ext.caixa.w,'ext',3,null,'mw');
     if(md.ext.total.w>md.ext.caixa.w+0.05)cota(x0-md.ext.total.esq*k,y1-off-16/u,x0+ww+md.ext.total.dir*k,y1-off-16/u,md.ext.total.w,'tamp',3);
-    var viz=md.livres.vizinhos||{};if(act||viz.esq===null||viz.esq===undefined)cota(x0-(md.ext.total.esq||0)*k-12/u,y1,x0-(md.ext.total.esq||0)*k-12/u,y1+hh,md.ext.caixa.h,'ext',3,'e');
+    var viz=md.livres.vizinhos||{};if(act||viz.esq===null||viz.esq===undefined)cota(x0-(md.ext.total.esq||0)*k-12/u,y1,x0-(md.ext.total.esq||0)*k-12/u,y1+hh,md.ext.caixa.h,'ext',3,'e','mh');
     var rh=md.ext.rodape.h;if(rh>0&&(act||viz.dir===null||viz.dir===undefined))cota(x0+ww+(md.ext.total.dir||0)*k+10/u,y1+hh-rh*k,x0+ww+(md.ext.total.dir||0)*k+10/u,y1+hh,rh,'ext',2,'d');
     if(md.int.length){var ix0=md.int[0].x0,ix1=md.int[md.int.length-1].x1;cota(x0+ix0*k,y1+hh+14/u,x0+ix1*k,y1+hh+14/u,Math.round((ix1-ix0)*10)/10,'ext',2)}}
-   if(int&&pxW>=60){/* internas: só quando o vão tem espaço legível na tela */md.int.forEach(function(v){var vw=(v.x1-v.x0)*k;if(vw*u<44)return;cota(x0+v.x0*k,y1+v.espacos.reduce(function(a,e){return Math.min(a,e.y0)},1e9)*k+fs*1.6,x0+v.x1*k,y1+v.espacos.reduce(function(a,e){return Math.min(a,e.y0)},1e9)*k+fs*1.6,v.larg,'int',1);
+   if(int&&pxW>=60){/* internas: só quando o vão tem espaço legível na tela */md.int.forEach(function(v){var vw=(v.x1-v.x0)*k;if(vw*u<44)return;cota(x0+v.x0*k,y1+v.espacos.reduce(function(a,e){return Math.min(a,e.y0)},1e9)*k+fs*1.6,x0+v.x1*k,y1+v.espacos.reduce(function(a,e){return Math.min(a,e.y0)},1e9)*k+fs*1.6,v.larg,'int',1,null,(Array.isArray(m.div)&&m.div.length)?'vao|'+v.vi:null);
      v.espacos.forEach(function(e){var eh=(e.y1-e.y0)*k;if(eh*u<28)return;var xl=x0+v.x0*k+fs*1.1;cota(xl,y1+e.y0*k,xl,y1+e.y1*k,e.alt,'int',1,'d')})})}
-   if(amb){/* ambiente: o que sobra em cima até o teto/pedra, ou até o móvel que está em cima (a linha não atravessa outro móvel) */var c=md.livres.cima,top_=(+m.b||0)+(+m.h||0),cx0=+m.x,cx1=+m.x+(+m.w);S.mods.forEach(function(o){if(o===m||(o.wing||'')!==(m.wing||'')||(+o.b||0)<top_-1)return;if(+o.x<cx1-1&&cx0<+o.x+(+o.w)-1){var g_=(+o.b||0)-top_;if(c==null||g_<c)c=g_}});if(c>0&&hh*u>30&&c*k*u>24){/* perto da lateral direita, longe dos números de cima (que ficam no meio) */var xc=x0+ww-12/u;cota(xc,y1-c*k,xc,y1,Math.round(c*10)/10,'amb',0,'d')}}
+   if(amb){/* ambiente: o que sobra em cima até o teto/pedra, ou até o móvel que está em cima (a linha não atravessa outro móvel) */var c=md.livres.cima,top_=(+m.b||0)+(+m.h||0),cx0=+m.x,cx1=+m.x+(+m.w);S.mods.forEach(function(o){if(o===m||(o.wing||'')!==(m.wing||'')||(+o.b||0)<top_-1)return;if(+o.x<cx1-1&&cx0<+o.x+(+o.w)-1){var g_=(+o.b||0)-top_;if(c==null||g_<c)c=g_}});if(c>0&&hh*u>30&&c*k*u>24){/* perto da lateral direita, longe dos números de cima (que ficam no meio) */var xc=x0+ww-12/u;cota(xc,y1-c*k,xc,y1,Math.round(c*10)/10,'amb',0,'d',(c===md.livres.cima&&m.sup)?'mt':null/* até o teto só se edita no aéreo (o balcão fica no chão) */)}}
   });
   /* espelho da parede esquerda: o texto volta a ficar legível no lugar (como o desvira do 2D) */if(mir)[].forEach.call(G.querySelectorAll('text'),function(t){try{var bb=t.getBBox(),c=bb.x+bb.width/2,old=t.getAttribute('transform')||'';t.setAttribute('transform','translate('+(2*c)+',0) scale(-1,1)'+(old?' '+old:''))}catch(_){}});
   /* nada em cima de nada: entra da maior prioridade pra menor; o que encosta em número já posto (ou no texto do 2D de hoje) sai */
   var rect=function(e){try{var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}}catch(_){return null}},ov=function(a,b){return a&&b&&a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
   var base=[].slice.call(sv.querySelectorAll('text')).filter(function(t){return !G.contains(t)&&t.getClientRects().length}).map(rect),ok=[],lin=[];
+  /* a trena (fita amarela e alças) também: número da camada não fica em cima dela */try{[].forEach.call(sv.querySelectorAll('rect[fill="#f5c400"],circle[data-trh]'),function(e){if(!G.contains(e)&&e.getClientRects().length)base.push(rect(e))})}catch(_){}
   /* o que fica por cima do desenho (selo "Cotas em mm", 🔓 🗑 🧮) e a borda visível do 2D: número escondido ou cortado não entra */
   try{[].forEach.call(sv.parentElement.children,function(e){if(e===sv||!e.getClientRects().length)return;var st_=getComputedStyle(e);if(st_.position!=='absolute'&&st_.position!=='fixed')return;base.push(rect(e))})}catch(_){}
   var vis=rect(sv);try{var pr_=sv.parentElement.getBoundingClientRect();vis={x0:Math.max(vis.x0,pr_.left),x1:Math.min(vis.x1,pr_.right),y0:Math.max(vis.y0,pr_.top),y1:Math.min(vis.y1,pr_.bottom)}}catch(_){}
@@ -17624,6 +17626,45 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    if(bate()){c.g.remove();return}ok.push(r);lin.push.apply(lin,Ls)});
   window.__cotas2={n:ok.length,tiradas:L_.length-ok.length}}
  window.cotasDesenha=draw2;
+ /* ===== P02b · tocar no número da camada → edição pelo caminho de hoje (openQ: Largura/Altura do módulo, Vão, Até o teto) com PRÉVIA de qual peça
+    se move e para onde, antes de confirmar. A prévia é feita num CLONE do módulo (medidas do clone; nada é gravado, o projeto e o histórico não mudam);
+    o ✓ do teclado aplica pelo mesmo caminho de sempre (setv / setVao / modGapSet), com ↶. Cancelar ou fechar sem digitar não muda nada. ===== */
+ var PV=null;
+ window.addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest&&e.target.closest('#cotas2 [data-cmi]');if(!t)return;var mi=+t.getAttribute('data-cmi'),m=S.mods[mi];if(!m)return;
+  /* o número é de outro módulo: escolhe ele (como tocar no módulo), pro openQ abrir a medida dele */if(S.m!==m){S.m=m;try{panel()}catch(_){}}PV={mi:mi,m:m,t0:Date.now()};setTimeout(prevLoop,0)},true);
+ function lerV(inp){var v=String(inp.value||'').replace(/,/g,'.').replace(/[−–—]/g,'-').replace(/\s/g,'');if(!/^(\d*\.?\d+)([+\-]\d*\.?\d+)*$/.test(v))return NaN;var t=0;v.match(/[+\-]?\d*\.?\d+/g).forEach(function(x){t+=parseFloat(x)});return Math.round(t*100)/100}
+ /* até o teto (mq) já tem a escolha "como aplicar?" (Mover o módulo / Redimensionar, com Cancelar) depois do ✓: a prévia é ela, aqui não entra outra */function tipoQ(d){return d.k==='w'?'mw':d.k==='h'?'mh':d.vao!==undefined?'vao':null}
+ /* o que acontece com o módulo se o valor for confirmado: aplica no clone, com o mesmo caminho de hoje, e lê as medidas dele */
+ function simula(m,q,j,v){var i=S.mods.indexOf(m);if(i<0)return null;var c=JSON.parse(JSON.stringify(m)),d0=window.draw,sm=S.m,r=null;
+  try{S.mods[i]=c;S.m=c;window.draw=function(){};try{draw=window.draw}catch(_){}
+   if(q==='mw'){if(window.WVMIRX!==null&&window.WVMIRX!==undefined&&document.getElementById('wvmir'))c.x=Math.round(((+c.x)+(+c.w)-v)*10)/10;c.w=v}
+   else if(q==='mh')c.h=v;else if(q==='mt'){var G=modGaps(c);if(G&&G.teto!==null)c.b=Math.round(c.b+(G.teto-v))}else if(q==='vao')window.setVao(j,v);
+   r={c:c,md:medidas(c,{leve:true})}}catch(_){r=null}finally{S.mods[i]=m;S.m=sm;window.draw=d0;try{draw=d0}catch(_){}}return r}
+ function f1(v){return num(Math.round(v*10)/10)}
+ function prevTxt(m,q,j,v,s){var md=medidas(m,{leve:true}),c=s.c,mir=window.WVMIRX!==null&&window.WVMIRX!==undefined&&!!document.getElementById('wvmir'),L=[];
+  if(q==='mw'){var dw=c.w-m.w,gap=mir?md.livres.esq:md.livres.dir;L.push('Largura '+f1(m.w)+' → '+f1(c.w)+': anda a lateral DIREITA (de quem olha) '+(dw>=0?'+':'')+f1(dw)+'; a esquerda fica parada.');if(gap!=null){var g2=gap-dw;L.push((g2<0?'⚠ passa ':'Folga à direita: '+f1(gap)+' → ')+f1(Math.abs(g2))+(g2<0?' do vizinho/parede: assim o app não aplica (diminua ou mova o vizinho)':''))}
+   if(s.md.int.length)L.push('Vãos: '+s.md.int.map(function(x){return f1(x.larg)}).join(' · '))}
+  else if(q==='mh'){var dh=c.h-m.h;L.push('Altura '+f1(m.h)+' → '+f1(c.h)+': o TOPO '+(dh>=0?'sobe ':'desce ')+f1(Math.abs(dh))+'; a base fica no lugar.');if(md.livres.cima!=null)L.push((md.livres.cima-dh<0?'⚠ passa do teto em ':'Até o teto: '+f1(md.livres.cima)+' → ')+f1(Math.abs(md.livres.cima-dh)))}
+  else if(q==='mt'){var db=c.b-m.b;L.push('Até o teto '+f1(md.livres.cima)+' → '+f1(v)+': o módulo inteiro '+(db>=0?'sobe ':'desce ')+f1(Math.abs(db))+'; as medidas dele não mudam.')}
+  else if(q==='vao'){var a=md.int,b=s.md.int,mv=[];for(var x=0;x+1<a.length&&x+1<b.length;x++){var d_=b[x].x1-a[x].x1;if(Math.abs(d_)>0.05)mv.push('anda a divisória entre o vão '+(x+1)+' e o vão '+(x+2)+' ('+(d_>=0?'+':'')+f1(d_)+')')}
+   L.push('Vão '+(j+1)+' '+f1(a[j]?a[j].larg:0)+' → '+f1(b[j]?b[j].larg:0)+(mv.length?': '+mv.join(', '):': nada se move (limite das peças)')+'.');L.push('Vãos: '+b.map(function(y){return f1(y.larg)}).join(' · ')+' · largura do módulo igual')}
+  return L}
+ function fantasma(m,q,s){var sv=document.getElementById('svg');if(!sv)return;var o=sv.querySelector('#cotprevg');if(o)o.remove();var mi=S.mods.indexOf(m),rc=sv.querySelector('#mod[data-mi="'+mi+'"] rect[data-mi]');if(!rc)return;var bb;try{bb=rc.getBBox()}catch(_){return}
+  var k=bb.width/m.w,u=ppu(sv),host=sv.querySelector('#wvmir')||sv,g=el('g',{id:'cotprevg','pointer-events':'none'}),c=s.c,OR='#e8590c';
+  var x0=bb.x+(c.x-m.x)*k,w=c.w*k,top=bb.y-((c.b+c.h)-(m.b+m.h))*k,h=c.h*k;
+  g.appendChild(el('rect',{x:x0,y:top,width:Math.max(0,w),height:Math.max(0,h),fill:'none',stroke:OR,'stroke-width':2/u,'stroke-dasharray':(6/u)+' '+(4/u),'data-x':String(c.x),'data-w':String(c.w),'data-b':String(c.b),'data-h':String(c.h)}));
+  /* a peça que se move, realçada */var pz=function(x,y,ww,hh,nm){g.appendChild(el('rect',{x:x,y:y,width:Math.max(1/u,ww),height:Math.max(1/u,hh),fill:OR,'fill-opacity':0.45,stroke:OR,'stroke-width':1/u,'data-peca':nm}))},e=(+m.esp||15)*k;
+  if(q==='mw')pz(x0+w-e,top,e,h,'lateral direita');else if(q==='mh')pz(x0,top,w,e,'topo');else if(q==='mt')pz(x0,top,w,h,'módulo inteiro');
+  else if(q==='vao'){var a=medidas(m,{leve:true}).int,b=s.md.int;for(var x=0;x+1<b.length&&x+1<a.length;x++)if(Math.abs(b[x].x1-a[x].x1)>0.05)pz(bb.x+b[x].x1*k,bb.y,(b[x+1].x0-b[x].x1)*k,bb.height,'divisória '+(x+1))}
+  host.appendChild(g)}
+ function limpa(){var b=document.getElementById('cotprev');if(b)b.remove();var g=document.querySelector('#cotprevg');if(g)g.remove();PV=null}
+ function prevLoop(){var box=document.getElementById('qebox'),inp=document.getElementById('qein');if(!PV||!box||box.hidden||!inp){if(PV&&Date.now()-PV.t0<400){setTimeout(prevLoop,60);return}limpa();return}
+  var d=inp.dataset,q=tipoQ(d),m=S.m,v=lerV(inp),j=d.vao!==undefined?+d.vao:-1,key=q+'|'+inp.value;
+  if(q&&m&&isFinite(v)&&v>0&&key===PV.key&&PV.s&&!document.querySelector('#cotprevg'))fantasma(m,q,PV.s);/* o draw refaz o 2D: o realce volta */
+  if(q&&m&&isFinite(v)&&v>0&&key!==PV.key){PV.key=key;var s=simula(m,q,j,v);PV.s=s;var bx=document.getElementById('cotprev');if(!bx){bx=document.createElement('div');bx.id='cotprev';bx.style.cssText='position:fixed;z-index:99998;left:50%;transform:translateX(-50%);max-width:min(560px,94vw);background:#fff8f1;color:#1b1f27;border:2px solid #e8590c;border-radius:12px;padding:6px 10px;font:600 13px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)';document.body.appendChild(bx)}
+   var L=s?prevTxt(m,q,j,v,s):['(sem prévia)'];bx.innerHTML='<div style="font-weight:800;color:#e8590c">Prévia · nada muda até o ✓</div>'+L.map(function(x){return '<div>'+String(x).replace(/</g,'&lt;')+'</div>'}).join('');var r=box.getBoundingClientRect();bx.style.bottom=(innerHeight-r.top+6)+'px';if(s)fantasma(m,q,s)}
+  else if(!q){limpa();return}setTimeout(prevLoop,90)}
+ window.cotasPrevia={simula:simula,texto:prevTxt};
  /* zoom e arrasto do 2D só mudam o viewBox (setVB, sem draw): a camada refaz no próximo quadro, com o tamanho do número e a regra das internas na escala nova */
  var vb0=window.setVB,rq=0;if(typeof vb0==='function'){var vw=function(){var r=vb0.apply(this,arguments);if(!rq){rq=1;(window.requestAnimationFrame||setTimeout)(function(){rq=0;try{draw2()}catch(_){}})}return r};window.setVB=vw;try{setVB=vw}catch(_){}}
  var d0=window.draw;if(typeof d0==='function'){var w=function(){var r=d0.apply(this,arguments);try{draw2()}catch(e){try{console.warn('cotas2',e)}catch(_){}}return r};window.draw=w;try{draw=w}catch(_){}}

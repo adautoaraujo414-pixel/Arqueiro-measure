@@ -111,3 +111,28 @@ Os testes atuais dessas cotas não mudam.
     - a largura de todo módulo aparece na tela;
     - o 2D de hoje fica igual.
   - `testP02_ReferenciaDoAdautoFiltrosPreferenciaDoAparelhoESemEscrita`: referência, filtros, ocultar e mostrar, sem escrita no projeto ou histórico, preferência fora do arquivo, "só a seleção" e aéreo 390/700.
+
+## Entrega P02b · tocar no número, com prévia (Code 2, 29/11)
+- Os números da camada que dá pra editar têm `data-q`, o mesmo caminho das cotas de hoje, e abrem o `openQ` de sempre:
+  - largura da caixa (`mw`);
+  - altura (`mh`);
+  - largura do vão (`vao|i`), só com divisória: no vão único, a largura vem do módulo;
+  - "até o teto" (`mt`), só no aéreo: o balcão fica no chão.
+- Tocar no número de outro módulo escolhe esse módulo (como tocar nele).
+- **Prévia** (Largura, Altura, Vão), acima do campo, a cada tecla. Diz o que anda e quanto, a folga que sobra e os vãos novos. No 2D aparecem o contorno novo tracejado e a peça que se move em laranja:
+  - lateral direita de quem olha (também na parede esquerda espelhada);
+  - topo;
+  - divisória.
+  
+  É calculada num CLONE do módulo pelo mesmo caminho (`setVao` exposto como `window.setVao`; largura e altura iguais ao `setv`). Nada é gravado: o projeto e o histórico não mudam até o ✓.
+- **"Até o teto"** já tem, depois do ✓, a escolha de hoje "como aplicar?" (Mover o módulo / Redimensionar / Cancelar), e ela é a prévia desse caso.
+- **✓** aplica pelo caminho de sempre, com ↶. **Cancelar** não muda nada.
+- **Trena:** o número da camada também não fica em cima da trena (fita amarela e alças). O `testDesenhoSemTextoEmCimaDeTexto` pegou isso na sala, com "1770 X trena", no 322804a6.
+- **Teste** `testP02b_TocarNaCotaEditaComPreviaDaPecaQueMoveConfirmaEDesfaz`, em 1366 e 430. Confere:
+  - a prévia é igual ao resultado (x/w/b/h);
+  - nada muda antes do ✓;
+  - a prévia sai depois;
+  - ↶ volta bit a bit;
+  - Cancelar não muda nada.
+
+  Casos: largura, altura, vão (462,5 → 500: a divisória 1 anda +37,5, vãos 500 · 425), até o teto no aéreo (Mover → 300) e largura na parede esquerda.

@@ -93,12 +93,16 @@ window.GA=(function(){var A=0,POS=0,H=new WeakMap(),P=[],BAR=null,FECHOU=0,T=0;
  /* caneta encostou com dedo/palma já no vidro: o gesto do dedo para e o que ele mexeu volta (o mesmo jeito da pinça) */
  function paraDedos(){if(!Object.keys(P.TA).length)return;P.TA={};try{if(typeof drag!=='undefined'&&drag){if(drag.m&&S&&S.m&&/^(m|h|tp)$/.test(drag.t))Object.assign(S.m,drag.m);if(drag.t==='pan'&&drag.vb&&typeof VB!=='undefined'){VB=Object.assign({},drag.vb);setVB()}drag=null}}catch(_){}try{if(typeof ptrs!=='undefined')ptrs={};if(typeof pinch0!=='undefined')pinch0=null}catch(_){}try{if(typeof TQK!=='undefined'){TQK.k=null;clearTimeout(TQK.tm)}}catch(_){}try{draw()}catch(_){}}
  ['pointerdown','pointermove','pointerup','pointercancel','pointerover','pointerenter','pointerout','pointerleave','gotpointercapture','lostpointercapture'].forEach(function(t){window.addEventListener(t,function(e){
-  if(e.pointerType==='pen'){P.penT=Date.now();if(t==='pointerdown'){P.penDown++;paraDedos()}else if(t==='pointerup'||t==='pointercancel'){P.penDown=Math.max(0,P.penDown-1)}return}
+  if(e.pointerType==='pen'){P.penT=Date.now();P.pp={x:e.clientX,y:e.clientY,t:P.penT};if(t==='pointerdown'){P.penDown++;paraDedos()}else if(t==='pointerup'||t==='pointercancel'){P.penDown=Math.max(0,P.penDown-1)}return}
   if(e.pointerType!=='touch')return;
   if(t==='pointerdown'&&!ativa()){P.TA[e.pointerId]=1;return}
   if((t==='pointerup'||t==='pointercancel')&&P.TA[e.pointerId]&&!ativa()){delete P.TA[e.pointerId];return}
   if(ativa()){delete P.TA[e.pointerId];corta(e)}},{capture:true,passive:false})});
- ['touchstart','touchmove','touchend','touchcancel'].forEach(function(t){window.addEventListener(t,function(e){var L=e.changedTouches||[],cane=false;for(var i=0;i<L.length;i++)if(L[i].touchType==='stylus')cane=true;if(cane){P.penT=Date.now();return}if(ativa())corta(e)},{capture:true,passive:false})});
+ /* CANETA-TOQUE (Adauto 29/11: "às vezes a caneta não é reconhecida", tablet Android / Windows): no Chrome a caneta também gera touchstart/touchend, mas SEM
+    touchType 'stylus' (só o WebKit marca). Como a caneta acabou de encostar, ativa() era verdade e o toque DA PRÓPRIA caneta era cortado (preventDefault no
+    touchend = o navegador não manda o click): botão, menu e 2 toques não respondiam. Agora o toque que nasce no ponto da caneta (até 4 px, até 300 ms do
+    pointerdown dela) é da caneta e passa, até soltar; dedo e palma continuam cortados como antes. */
+ P.TS={};['touchstart','touchmove','touchend','touchcancel'].forEach(function(t){window.addEventListener(t,function(e){var L=e.changedTouches||[],cane=false,dedo=false,now=Date.now(),pp=P.pp;for(var i=0;i<L.length;i++){var q=L[i],id=q.identifier;if(q.touchType==='stylus'||P.TS[id]){cane=true}else if(t==='touchstart'&&pp&&P.penDown>0&&now-pp.t<300&&Math.abs(q.clientX-pp.x)<=4&&Math.abs(q.clientY-pp.y)<=4){P.TS[id]=1;cane=true}else dedo=true;if((t==='touchend'||t==='touchcancel')&&P.TS[id])delete P.TS[id]}if(cane&&!dedo){P.penT=now;return}if(ativa())corta(e)},{capture:true,passive:false})});
  ['click','dblclick','contextmenu','gesturestart','gesturechange','gestureend'].forEach(function(t){window.addEventListener(t,function(e){if(!ativa())return;if(t==='click'||t==='dblclick'||t==='contextmenu'){var pt=e.pointerType||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents?'touch':'');if(pt!=='touch')return}corta(e)},{capture:true,passive:false})});
 })();
 </script>
@@ -113,8 +117,8 @@ window.GA=(function(){var A=0,POS=0,H=new WeakMap(),P=[],BAR=null,FECHOU=0,T=0;
 <script>
 /* iPhone: toque no desenho 2D que não virou "click" (o iOS não manda quando o desenho muda no meio do toque) → manda o click no mesmo ponto, igual ao Android. Primeiro script da página: vê todo click antes dos outros. */
 (function(){var CK=0,TP=null,O={capture:true,passive:true};window.addEventListener('click',function(){CK=Date.now()},true);
- /* pointer de toque: chega no window ANTES do 2D ser redesenhado (o touchend fica preso na peça que saiu do desenho) */
- window.addEventListener('pointerdown',function(e){var el=e.target;TP=(e.pointerType==='touch'&&e.isPrimary&&el&&el.closest&&el.closest('#svg'))?{x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}:null},O);
+ /* pointer de toque: chega no window ANTES do 2D ser redesenhado (o touchend fica preso na peça que saiu do desenho) · CANETA-TOQUE (29/11): a caneta (pointerType 'pen') entra igual ao dedo */
+ window.addEventListener('pointerdown',function(e){var el=e.target;TP=((e.pointerType==='touch'||e.pointerType==='pen')&&e.isPrimary&&el&&el.closest&&el.closest('#svg'))?{x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}:null},O);
  window.addEventListener('pointermove',function(e){if(TP&&e.pointerId===TP.id&&Math.hypot(e.clientX-TP.x,e.clientY-TP.y)>12)TP=null},O);
  window.addEventListener('pointercancel',function(e){if(TP&&e.pointerId===TP.id)TP=null},O);
  window.addEventListener('pointerdown',function(e){if(TP&&!e.isPrimary)TP=null},O);

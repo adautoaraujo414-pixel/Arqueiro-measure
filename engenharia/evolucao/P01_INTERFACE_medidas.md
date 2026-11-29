@@ -43,7 +43,8 @@ window.medidas(m, {pk?, vi?})   // m = módulo de S.mods; pk/vi filtram uma peç
   ],
   livres: {                    // LIVRES em volta (modGaps / EM.vaos): o que sobra
     esq, dir,                  // até o vizinho ou a parede (ex.: 5 · 2665)
-    cima,                      // até o teto ou a pedra (ex.: 1880)
+    cima,                      // até o teto (ex.: 1880 · aéreo 1560+750 → 390)
+    pedra,                     // aéreo: da pedra até a base dele (ex.: 700) · null sem pedra embaixo (P02, 29/11)
     baixo: m.b,                // até o chão
     vizinhos: {esq: mi|null, dir: mi|null}
   },
@@ -208,3 +209,11 @@ O teste roda o catálogo inteiro (138 modelos) e as 6 demos, 162 módulos, em 13
 - Peças de trecho: só as que o `cutGroups` monta por cima das linhas dos módulos. O dono é o 1º ao longo da parede, na lista canônica.
 - Peças do ambiente: grupos cuja origem não é módulo (painéis e ripado).
 - 3D da peça: as caixas cuja menor medida é a espessura da peça. Dobradiça e puxador desenhados com o pk da peça não entram.
+
+## c8 · livres valor por valor (pedido do Code 1, 29/11)
+Depois do erro do `livres.cima` do aéreo (corrigido no 322804a6), o `medidas.confere()` ganhou o cruzamento 8. Ele roda em todo módulo da parede do fundo e, em cada parede lateral, na vista dela. Confere:
+- `cima` = teto da parede no meio do módulo (pé-direito com desnível, `wallCfg('F')`) − (b + h) − forro.
+- `pedra` = só no aéreo com pedra embaixo: b − topo da pedra (t + e). Fora isso, null.
+- `esq`/`dir` = os mesmos do `modGaps`.
+
+Resultado, no testP01 (catálogo e 6 demos): `c8 ok 486 dif 0`. Com o `livres.cima` antigo dá `c8 ok 480 dif 6` (os 3 aéreos da demoScene e da demoCores: cima 700 × 390). Na demoScene são 27 conferências: 6 módulos no fundo, 2 na esquerda e 1 na direita, × 3.

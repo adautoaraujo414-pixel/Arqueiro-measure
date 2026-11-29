@@ -4427,3 +4427,71 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Pendências pro Adauto:**
   1. A placa do ripado vai hoje na chapa BRANCA (`fin 'b'`), e o Adauto disse "placa da mesma cor". Não mudei, porque mudaria o plano de projetos que já existem. Se for pra ir na cor do painel, é uma troca de regra que precisa do "sim" dele.
   2. Não existe cadastro de "chapa de 6 mm nessa cor", então o aviso "sem chapa cadastrada" não tem com o que comparar. O plano cria o grupo da espessura na cor, como já faz com o fundo 15. Se ele quiser cadastro de espessura por cor, é função nova.
+
+## CANTO-SOMBRA (Adauto 29/11, foto do iPad): tira escura na borda das portas do canto em L — Claude 5
+- **Erro:** no 3D, as portas do canto em L mostravam uma tira fina escura ao longo da borda da cava (em cima no balcão, embaixo no aéreo) que "parece detalhe que não é do armário". As portas retas não mostram.
+- **Módulo:** 3D (desenho), `cnFolha` (CANTO-PORTA-L 22–23/11).
+- **Como reproduzir:**
+  - canto em L (balcão da demoScene, aéreo E/D) e Visão 3D;
+  - existem 12 caixas `cvl` nos cantos;
+  - a da Porta 1 fica em z 581–581,6, com a face em 581.
+- **Causa raiz:**
+  - o `cnFolha` desenhava a linha do cava NA FACE da folha (3 mm, 0,6 pra fora, cor × 0,55);
+  - na porta reta da parede, o `build_cava` calcula a mesma linha pelo poly antes do recuo do fundo sobreposto (`fBack`), e ela fica 6 mm dentro da porta, sem aparecer;
+  - por isso só o canto mostrava a linha.
+- **Correção:**
+  - o `cnFolha` não desenha mais a linha na face; o chanfro da cava (perfil) fica;
+  - o `cavaLin` do móvel livre e o `build_cava` das retas não mudaram.
+- **Outros módulos conferidos:**
+  - canto cego balcão/aéreo E/D, CR E/D 1 e 2 portas e canto L guarda-roupa E/D: nenhuma linha na face;
+  - a "Régua espaçadora do canto" (15 × altura × 40, sai 40 mm à frente das portas) é peça do partsOf e não mudou;
+  - no canto em L, a faixa ao lado da porta é a frente da lateral, que é peça real.
+- **Risco registrado:** com fundo encaixado (`fBack` = 0), a linha da porta reta fica na face e aparece. É o mesmo desenho de antes; não mexi.
+- **Teste:** `testCANTOSOMBRA`. As linhas dos cantos são 0 e as 81 das retas continuam.
+  - Os hashes saem iguais aos do 482bad08:
+    - partsOf + cutLines + cutGroups + budget, sem o uid;
+    - venda com preço, ao centavo, em 12 cenas;
+    - desenho das outras peças;
+    - resto do canto.
+  - Antes, falha com "canto 12".
+- **Prints:** `engenharia/evidencias/canto_sombra/`.
+- **Mesmo defeito nas retas (Chefe 29/11, §11), corrigido junto:**
+  - **Causa:** com fundo encaixado (`rasgoL`) ou sem fundo, `fBack` = 0 e a porta reta não recua (sem `fs`). Por isso a linha que o `build_cava` tira do perfil caía NA FACE: 17 linhas no projeto de teste.
+  - **Correção:** em `build_cava`, quando a porta não tem `fs`, a linha recua `fundoMm` (6) para dentro da porta, como já acontece no sobreposto. Isso vale para a caixa (`z0`/`z1`) E para o perfil desenhado (`pf.pts`).
+    - Na 1ª tentativa só a caixa recuou, e o print do iPad saiu igual. O teste agora confere também o perfil.
+    - O chanfro não muda, e o `cavaLin` (móvel livre) não mudou.
+  - **Teste:** caso novo no `testCANTOSOMBRA`, com projeto antigo de fundo encaixado salvo e reaberto (antes 17 na face, agora 0). As linhas do sobreposto ficam iguais (hash), e dados e venda também ficam iguais.
+  - **Conferido no print:** fundo sobreposto, com e sem a linha, dá 0 pixel de diferença (não aparece). Fundo encaixado: antes, tira escura na borda; depois, 0 pixel de diferença com ou sem a linha.
+  - **Print:** `ipad_porta_reta_fundo_encaixado_antes_depois.png`.
+## F15-JA + F15-FORA + F15-TRAVA (Adauto 29/11, print do iPhone; cliente: "Não está funcionando a opção de aplicar em todos") — Claude 7
+- **Onde:** aba Fundos, Superior 1500 × 380 × 400, Fundo ☑, 6 mm, botão "Aplicar 6 mm a todos os móveis do ambiente…" (FUNDO-15).
+- **Reprodução (Chromium, 482bad08, 1366 clique / 430 e 375 toque real):** o botão funciona. Escolher 3 mm e aplicar a todos muda todos os de fundo sobreposto, com prévia e ↶. Nada cobre a prévia (nem com o teclado de calculadora aberto). Nenhuma guarda engole o toque. **O erro do jeito relatado não foi reproduzido.** Falta o print do depois e a versão do cliente.
+- **O que parece quebrado (comprovado):** com tudo já em 6 mm (o padrão), o botão dizia "Aplicar 6 mm a todos…" e a prévia "Nenhum móvel com fundo pra mudar", com o Aplicar cinza.
+- **Erro comprovado (F15-TRAVA):** o `alvo()` não olhava a trava. O "Aplicar a todos" mudava o fundo de módulo 🔒 travado, e o resto do app não deixa mudar módulo travado.
+- **Correção (sugestão aprovada pelo Chefe 29/11):**
+  - `alvo()`: módulo com fundo e `m.lock` fica de fora (lista `trav`);
+  - `fundoPrevia`: devolve os nomes de quem fica de fora;
+  - `modal()`: "✓ Todos os móveis com fundo já estão com N mm · escolha outra espessura acima para aplicar em todos" quando não há o que mudar. Quem fica de fora aparece com o motivo, uma linha cada (sem fundo, rasgo do tipo antigo, 🔒 travado, outro cômodo);
+  - o rótulo do botão diz a mesma frase quando não há o que mudar; o toque faz o mesmo de antes, abre a prévia;
+  - fundoEsp, fundoTodos, fundoDesfaz e avisos: sem mudança.
+- **Teste:** `testF15JA_AplicarFundoATodosDizQuandoJaEstaTudoIgualEQuemFicaDeFora`.
+  - Falha no 482bad08 (o botão e a prévia antigos; o travado mudava: "3,6,3,3🔒,6,3"). Passa depois.
+  - Confere partsOf igual a aplicar um a um, e ↶ bit a bit.
+  - Mesmo resultado em 1366, 430 e 375. Os 17 testes de fundo de antes passam.
+- **§11, outros "a todos":** todo botão "todos/todas" das 7 abas, em 430 (puxador em todas, estilo deste móvel / modelo / ambiente / projeto, fundo). Todos aplicam. **Não verifiquei** se o puxador e o estilo respeitam a trava.
+
+## F15-RASGO + F15-MARQUE + EST-TRAVA ("abriu e não mudou", Adauto 29/11 · Chefe: §11 da trava) — Claude 7
+- **O cliente:** a prévia abriu e os móveis não mudaram.
+- **Casos testados (482bad08 + e48008d, Chromium, 1366/430/375):**
+  - (a) tudo já com 6 mm: coberto pelo F15-JA;
+  - (b) **projeto antigo com fundo no rasgo:** todo módulo de rasgo ficava de fora, e a prévia não deixava fazer nada. Agora cada um aparece com o motivo e o mesmo "Passar pra sobreposto" da aba do módulo (`data-fti="sobre"`: snap, `fundoTipo='sobre'`, um toque, ↶). Só o tocado passa, e entra na prévia. Nada se converte sozinho;
+  - (d) **só nicho pra mudar** (entra desmarcado): o Aplicar ficava ligado e o toque só dizia "Nenhum móvel pra mudar". Agora fica desligado com "Marque pelo menos um móvel pra aplicar"; marcar liga;
+  - (e) outro cômodo: linha na prévia (F15-FORA).
+- **Varredura:** 140 modelos do catálogo com fundo. O `fundoTodos(3)` muda a linha do fundo na `cutLines` em todos. Nenhum tipo em que ele marque e não mude.
+- **Ajuste:** o "✓ Todos os móveis com fundo já estão com N mm" só aparece quando não há rasgo nem travado de fora (senão seria mentira).
+- **EST-TRAVA (erro comprovado, §11):** o estilo da porta "Todas do mesmo modelo / do ambiente / do projeto" mudava o módulo 🔒 travado.
+  - Causa: `alvos()` (editor.html ~16345) percorria `S.mods` sem olhar `m.lock`.
+  - Correção: o travado fica de fora (como no `pxApplyAll`, 7.5 TRAVA), e a prévia diz "🔒 N móvel travado não muda".
+  - Também conferidos: puxador "em todas" e cor/modelo da concha em "Todos do projeto/modelo" já deixavam o travado de fora (`lkFora`). **Não verificado:** "Pôr o mesmo em todos os superiores" (`rptall`), que não aparece no aéreo comum.
+- **Correção do teste F15JA:** o "igual a um a um" comparava o `partsOf`, que não tem a peça Fundo. Agora compara a `cutLines`.
+- **Testes:** `testF15JA_…` (casos b e d juntos) e `testESTTRAVA_EstiloDaPortaEmTodasDeixaOTravadoDeFora`. Os dois falham no 482bad08 e passam depois. Mais 36 testes de fundo, estilo e trava: 38/38.

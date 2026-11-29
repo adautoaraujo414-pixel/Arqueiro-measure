@@ -1,5 +1,9 @@
 # Texto do aviso "Atualização disponível" desta publicação. Atualize este arquivo a cada publicação:
 # se ele não mudar, o aviso volta a sair das mensagens dos commits. Linhas com # não aparecem.
+• Fundo: agora dá pra escolher 3, 6, 15 ou 18 mm em cada móvel, e a placa de trás do painel ripado em 6, 15 ou 18 mm. Tocar 3 vezes na linha do Fundo na lista ou na peça no plano de corte abre a escolha da espessura. O plano e o orçamento se refazem na hora, e dá pra desfazer.
+• Placa de trás do ripado: escolha por painel entre "Na cor do painel" e "Branca". O painel novo já vem na cor; os que você já tem continuam brancos. Na cor, a placa vai pra chapa da cor do painel.
+• Preços: campo novo "Chapa de fundo 3 mm". Ele começa com o valor da chapa de fundo de hoje, então nenhum orçamento muda sozinho. No plano de corte, o fundo de 3 mm fica numa chapa só dele.
+• Fundo encaixado no rasgo (projeto antigo): os botões de espessura agora dizem por que não mudam e levam até o "Passar pra sobreposto".
 • Projeto antigo com fundo encaixado no rasgo: no "Aplicar a todos" do fundo, cada móvel aparece com o botão "Passar pra sobreposto" (o mesmo da aba do módulo), e aí entra na lista. Se só sobrar nicho pra mudar, o Aplicar pede pra marcar. Estilo da porta em "todas do modelo/ambiente/projeto" não muda mais o móvel travado.
 • Fundo "Aplicar a todos os móveis": quando todos já estão com a espessura escolhida, o botão avisa "✓ Todos os móveis com fundo já estão com 6 mm · escolha outra espessura acima para aplicar em todos". Na prévia aparece quem fica de fora e por quê (sem fundo, fundo no rasgo, travado). Móvel travado não muda mais por esse botão.
 • Planta: agora mostra todas as peças vistas de cima, inclusive os tamponamentos de cima, de baixo e do canto, laterais, base, prateleiras, fundo, frentes e divisórias. É só desenho: o projeto, o plano de corte e o orçamento não mudam.

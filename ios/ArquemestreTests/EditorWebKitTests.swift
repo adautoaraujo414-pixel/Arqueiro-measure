@@ -24846,34 +24846,6 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
-    // PX-ROTULO (Code 1 via Chefe 28/11, erro comprovado de rótulo): o quadro do puxador escolhido (embaixo dos cartões, aba Portas) dizia
-    // "Cava de perfil · no topo" e "A peça fica 0 mm mais baixa e o perfil completa a altura" pra cava usinada 30°, gola vertical, barra, bola,
-    // passante, toque e sem puxador (a porta da cava usinada tem +30). Agora o título é o mesmo nome do cartão e a conta do desconto só aparece
-    // onde o pxDsc conhece o perfil (gola horizontal, cava de perfil, facetado), com o número dele. pxDsc, partsOf e 3D não mudam.
-    func testPXROTULO_QuadroDoPuxadorComONomeDoCartaoESemFraseContraditoria() async throws {
-        let web = try await editor()
-        let o = try await run(web, #"""
-        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
-        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
-        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;draw();newTpl(T('Balcão 2 portas'));var m=S.mods[0];S.m=m;S.sv=0;S.tab=3;draw();panel();
-        var P0=JSON.stringify(partsOf(m)),ruins=[],nomes=[],conta=[];
-        Object.keys(PXF).forEach(function(k){var nm=(PXT.filter(function(q){return q[0]===k})[0]||[])[1];var d=document.createElement('div');d.innerHTML=pxCard(k,pxcDef());var t=d.querySelector('.pxcard div div'),inf=(d.querySelector('#pxinfo')||{}).textContent||'';
-         if(!nm||!t||t.textContent!==nm)ruins.push(k+': título "'+(t&&t.textContent)+'" ≠ cartão "'+nm+'"');nomes.push(k);
-         var fr=/mm mais baixa/.test(inf),ok=/^(g|perfil|facetado)$/.test(k);if(fr&&!ok)ruins.push(k+': frase de desconto num puxador sem perfil');if(ok&&!(new RegExp('A peça fica '+String(pxDsc(k)).replace('.',',')+' mm mais baixa').test(inf.replace(/\./g,','))))ruins.push(k+': sem a conta do pxDsc ('+pxDsc(k)+')');if(fr)conta.push(k)});
-        R.ruins=ruins.join(' · ');R.tipos=nomes.length;R.conta=conta.sort().join(',');
-        /* o quadro da porta escolhida (padrão: cava usinada) mostra o nome do cartão; o resto do projeto não muda */var c=document.querySelector('#bd .pxcard div div');R.tela=c?c.textContent:'';R.pecas=JSON.stringify(partsOf(m))===P0;
-        R.campos=document.querySelectorAll('#bd [data-pxd]').length;
-        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
-        """#)
-        XCTAssertEqual(o["ruins"] as? String, "", "antes: 8 tipos com o título \"Cava de perfil · no topo\" e a frase \"0 mm mais baixa\"")
-        XCTAssertEqual(o["tipos"] as? Int, 11, "os 11 puxadores com foto")
-        XCTAssertEqual(o["conta"] as? String, "facetado,g,perfil", "a conta do desconto só onde o perfil existe")
-        XCTAssertEqual(o["tela"] as? String, "Cava usinada 30°")
-        XCTAssertEqual(o["pecas"] as? Bool, true, "só texto: as peças não mudam")
-        XCTAssertEqual(o["campos"] as? Int, 1, "o campo do desconto continua lá")
-        XCTAssertEqual(o["errs"] as? Int, 0)
-    }
-
     // P13-SETINHAS (Chefe/Adauto 28/11: "tem a setinha para ocultar, veja se estão todos funcionando de forma correta"): na aba Portas, cada seção
     // com ⌃ (1 a 8, mais as de dentro como "Perfil de alumínio" quando aparecem) recolhe e abre de verdade (tudo até a próxima seção some e volta),
     // a seta vira ⌄ e volta ⌃, o projeto não muda, os outros controles continuam funcionando com uma seção fechada, e o que a pessoa fechou

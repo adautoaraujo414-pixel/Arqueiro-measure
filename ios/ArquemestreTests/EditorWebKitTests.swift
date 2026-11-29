@@ -12976,7 +12976,7 @@ final class EditorWebKitTests: XCTestCase {
          R['toque_'+k]=tg?'seta':'seta tapada';if(!tg)return null;pe(tg,'pointerdown',gx,gy);for(var i=1;i<=8;i++){pe(M3,'pointermove',gx+ux*px*i/8,gy+uy*px*i/8);await W(25)}pe(M3,'pointerup',gx+ux*px,gy+uy*px);await W(150);return esp};
         var eixos=['x','y','z'],nomes={x:'0',y:'1',z:'2'};
         for(const alvo of ['peca','mod']){
-         var bq=__boxes().filter(function(b){return b.pk&&/^0:Porta/.test(b.nm)})[0];window.SEL3={mi:0,pk:bq.pk};re3();await W(80);var sel0=SEL3.pk;gizmo3d(true,alvo);await W(60);/* minimiza o quadro da peça (▁): no 375 ele cobre o móvel */var mn=[].filter.call(document.querySelectorAll('#e3 button'),function(q){return q.textContent.trim()==='▁'})[0];if(mn){mn.click();await W(80)}re3();await W(60);
+         var bq=__boxes().filter(function(b){return b.pk&&/^0:Porta/.test(b.nm)})[0];window.SEL3={mi:0,pk:bq.pk};re3();await W(80);var sel0=SEL3.pk;/* liga pelo botão de verdade do quadro da peça (✥ Movimentar, Claude 6) e escolhe Esta peça / Módulo inteiro */var bt=function(q){return document.querySelector('#e3 '+q)};if(!__gz3().on){var on_=bt('[data-mv3on]');R['botao_'+alvo]=on_?'tem':'sem botão';if(on_){on_.click();await W(80)}}var ch=bt('[data-mv3alvo="'+(alvo==='mod'?'m':'p')+'"]');if(ch){ch.click();await W(80)}R['alvo_'+alvo]=JSON.stringify(mov3dAlvo());/* minimiza o quadro da peça (▁): no 375 ele cobre o móvel */var mn=[].filter.call(document.querySelectorAll('#e3 button'),function(q){return q.textContent.trim()==='▁'})[0];if(mn){mn.click();await W(80)}re3();await W(60);
          /* a peça em si (a chapa da porta); dobradiça/ferragem que liga a porta à lateral é refeita pelo 3D entre as duas e é conferida à parte */var chapa=function(b){var d=[b.x1-b.x0,b.y1-b.y0,b.z1-b.z0].sort(function(p,q){return p-q});return d[1]>=100};
          var filtro=alvo==='mod'?function(b){return /^0:/.test(String(b.nm))}:function(b){return /^0:/.test(String(b.nm))&&(b.pk===sel0||b.ppk===sel0)&&chapa(b)};
          for(const k of eixos){var m=S.mods[0],pq=function(){var q=partsOf(S.mods[0]).filter(function(p){return p.pk===sel0})[0];return q?[q.x,q.y]:null},q0=pq();var A=caixas(filtro),x0=m.x,b0=m.b||0,resto=function(b){return /^0:/.test(String(b.nm))&&b.pk!==sel0&&b.ppk!==sel0},todas0=caixas(resto);var esp=await arrasta(k,48);
@@ -12985,11 +12985,15 @@ final class EditorWebKitTests: XCTestCase {
           if(alvo==='peca')R[alvo+'_'+k]+=' · resto do módulo '+(cont(todas0)===cont(caixas(resto))?'parado':'mexeu');
           /* no partsOf o y da peça conta de cima pra baixo: subir no 3D = y menor */if(alvo==='peca'&&k!=='z'){var q1=pq(),i_=k==='x'?0:1;R['peca2D_'+k]=q0&&q1&&Math.round((q1[i_]-q0[i_])*10)/10===(k==='y'?-esp:esp)?'partsOf = 3D':'partsOf andou '+(q0&&q1?q1[i_]-q0[i_]:'?')+' e o 3D '+esp}if(alvo==='mod'&&k==='x')R.mod2D=(Math.round((S.mods[0].x-x0)*10)/10===esp?'2D = 3D':'2D andou '+(m.x-x0)+' e o 3D '+esp);
           if(esp!==null&&esp!==0){$('und').click();await W(300)}re3();await W(80);R[alvo+'_'+k+'_desfaz']=delta(A,caixas(filtro))==='0,0,0'?'voltou':'não voltou';window.SEL3={mi:0,pk:sel0};re3();await W(60)}
-         gizmo3d(false);await W(30)}
+         }var off_=document.querySelector('#e3 [data-mv3off]');R.botaoDesliga=off_?'tem':'sem';if(off_){off_.click();await W(80)}else gizmo3d(false);await W(30);
         R.dif=DIF.slice(0,6);R.desligado=(document.querySelectorAll('[data-gz]').length===0)+'';
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         XCTAssertEqual(o["api"] as? String, "function · function")
+        XCTAssertEqual(o["botao_peca"] as? String, "tem", "botão ✥ Movimentar no quadro da peça")
+        XCTAssertEqual(o["alvo_peca"] as? String, #"{"mi":0,"pk":"Porta#1"}"#)
+        XCTAssertEqual(o["alvo_mod"] as? String, #"{"mi":0}"#)
+        XCTAssertEqual(o["botaoDesliga"] as? String, "tem")
         for alvo in ["peca", "mod"] {
             for k in ["x", "y", "z"] {
                 let v = o["\(alvo)_\(k)"] as? String ?? "(sem)"

@@ -4294,3 +4294,35 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Teste:** `testLOTE710_EdicaoEmLoteComPreviaIgualAUmPorUm`: prévia não muda o projeto nem o histórico; prévia = resultado; não marcado e travado bit a bit; partsOf/corte (cutLines, cutGroups)/orçamento iguais a editar um por um pelo `setv`; ↶ bit a bit; "± mm"; vizinho: aviso com quanto, sem ✓, "Aplicar mesmo assim" põe por cima e o vizinho fica igual; ↶. Passa em 1366 e 430; falha na versão anterior (não existia). Prints: `engenharia/diagnosticos/LOTE710_previa_1366.png` e `_430.png` (375 conferido).
 - **Teste do P05 ajustado (consequência do 7.11 aceito pelo Chefe 29/11):** `testP05_AlinharComOutroModulo…` e `testP05_AlinharComParedePiso…` faziam 8 e 4 alinhamentos confirmados seguidos e esperavam UM ↶ voltando todos. Com o `histCorta` no ✓ Confirmar, cada um é um passo: o teste agora dá ↶ um por um (no máximo 8 / 4) até o estado de antes, bit a bit, e ↷ o mesmo número até o final, bit a bit. Não afrouxa: confere o mesmo estado, com passos separados. Comentário no teste com o pedido e a data. P05: 8/8.
 - **Observação:** o nome do módulo na prévia sai como "módulo N" (o app não tem nome por módulo além do tipo); dá pra trocar pelo nome do catálogo se o Adauto quiser.
+
+## P06 · avisos: sobreposição, fora do ambiente, maior que a chapa, porta/gaveta que bate (Evolução Pro; Chefe 29/11) — Claude 3
+- **Fase 0 (o que já existia):**
+  - `fgConflitos`/`fgFalta` (l.~14028, CF do confineAll/roomClamp): "não cabe onde está, precisaria andar N mm", em toast depois do `draw`.
+  - `fgForaParede` (l.~14022): pedra, objetos e painéis além da parede.
+  - "Colocar/Aplicar mesmo assim" + pares aceitos `lvok` (`libColide`, `libPar`, `libCol3`): pergunta 1× ao soltar/confirmar e marca a sobreposição.
+  - `medLim`/`medRecusa`: limite de medida.
+  - Lote 7.10: avisos na prévia.
+  - mov3d: "parou antes".
+  - Painel liso maior que a chapa: emendas em placas.
+  - "A gaveta bate na porta fechada" (l.~4580): só animação interna.
+  - **Faltava:** um lugar que liste tudo com o quê, onde e quanto; sobreposição de módulos como lista; módulo passando do teto/chão; peça de módulo maior que a chapa; porta/gaveta que bate em OUTRO módulo ao abrir; sugestão com prévia e ↶ pra esses casos.
+- **Feito (só o que faltava, no fim do editor):**
+  - `window.p06Avisos()` só lê. Usa as mesmas fontes do `window.medidas` (P01): `libCol3`/`fp3` (colisão e pegada 3D), `extOf` (externas), `cutLines` (o mesmo corte do `medidas().fab[].corte` e do plano), `partsOf` (portas e gavetas; o curso da gaveta é o comprimento da "Lateral de gaveta").
+  - Chip "⚠ N avisos" ao lado do ☑ Vários. Atualiza depois do desenho, nunca no meio do arrasto. Não abre nada sozinho e não pergunta nada.
+  - Painel `#p06p`: cada aviso com o quê, onde e quanto.
+  - Sugestão com botão só quando dá pra resolver mudando a POSIÇÃO do próprio módulo, sem mexer em outro: "Afastar" (anda o mínimo pra não ficar por cima, sem passar da parede, sem a porta bater) ou "Ajustar a altura" (teto/chão). 👁 prévia em texto → ✓ Aplicar pelo mesmo `setv` do campo (travado recusa) → um passo de ↶ (`histCorta`).
+  - Peça maior que a chapa: só informa, com o botão "📋 Ver no plano de corte" (nunca muda a peça).
+  - Sobreposição confirmada (par aceito): listada à parte ("não pergunta de novo") e não entra na contagem.
+- **Teste:** `testP06_AvisosOQueOndeQuantoSoLeitura`. Confere:
+  - projeto "antigo" montado à mão abre igual; nada abre sozinho;
+  - textos com quanto: 200 × 820 × 566 mm, 150 mm do teto, gaveta "abre só 59 mm de 460 mm", peça 2800 × 585 passa 50 mm da chapa;
+  - detectar, abrir o painel e ver a prévia não mudam projeto, partsOf, corte nem orçamento;
+  - "Afastar" aplica, os outros ficam bit a bit, +1 passo, ↶ bit a bit;
+  - par confirmado fica `conf` e fora do chip.
+
+  Falha na 36b4b7f0 (não existia); passa em 1366 e 430. Prints: `engenharia/diagnosticos/P06_avisos_{1366,430,375}.png`.
+- **Custo:** 29 ms por conta com 40 módulos (draw 79 ms), uma vez 250 ms depois do último desenho, nunca no arrasto.
+- **Limites (conferidos, não são erro):**
+  - Interferência só pra porta de abrir e gaveta; porta de correr e basculante não varrem a frente.
+  - Móvel livre (girado) e canto não entram na conta da porta.
+  - "Afastar" só oferece pra módulo da parede do fundo; nas laterais avisa sem botão.

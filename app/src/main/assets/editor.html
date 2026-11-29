@@ -18048,5 +18048,76 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var sv0=window.setv;if(typeof sv0==='function'){window.setv=setv=function(k,v,quiet){var m=S&&S.m;if(m&&m.lock&&MK.test(String(k))){if(!quiet)lkAviso(m);try{panel()}catch(_){}return false}return sv0.apply(this,arguments)}}
 })();
 </script>
+<script>
+/* ===== P06 · AVISOS (Evolução Pro, Adauto 28/11; Chefe 29/11) — Claude 3
+   Lista o que está "fora do normal" no projeto: sobreposição/colisão entre módulos, fora do ambiente (parede, teto, chão), peça maior que a chapa e
+   porta/gaveta que bate em outro módulo ao abrir. Cada aviso diz o quê, onde e quanto. Onde dá pra resolver só mudando a posição, tem sugestão com
+   botão, prévia e ↶ (pelo mesmo setv do campo). Só lê: não muda nada sozinho, não bloqueia gesto e não pergunta nada (o chip "⚠ N avisos" só conta).
+   Sobreposição já confirmada (par aceito, §12) fica listada à parte e não conta como aviso novo.
+   Fonte: as mesmas do window.medidas (P01): partsOf/cutLines (corte), extOf/lt/rt (externas), fp3 (pegada no ambiente), libCol3 (colisão 3D). ===== */
+(function(){
+ var r=function(v){return Math.round(v)},TOL=1;
+ var walls=function(){var L=0,R=+S.W||0;try{var sw=sideWalls();if(sw.L!=null)L=sw.L;if(sw.R!=null)R=sw.R}catch(_){}return [L,R]};
+ var nm=function(m){var i=S.mods.indexOf(m);return (m.corner?'Canto ':m.sup?'Aéreo ':(+m.h||0)>=1500?'Torre ':'Módulo ')+(i+1)};
+ var parede=function(m){return m.wing==='e'?'parede esquerda':m.wing==='d'?'parede direita':'parede do fundo'};
+ var ok3=function(m){return m&&!m.corner&&m.wing!=='L'};
+ /* faixa (ao longo da parede a0..a1, profundidade d0..d1) no ambiente, igual ao fp3 */
+ var mapa=function(m,a0,a1,d0,d1){var w=walls();if(m.wing==='e')return {x0:w[0]+d0,x1:w[0]+d1,z0:a0,z1:a1};if(m.wing==='d')return {x0:w[1]-d1,x1:w[1]-d0,z0:a0,z1:a1};return {x0:a0,x1:a1,z0:d0,z1:d1}};
+ var perto=function(m,f){var w=walls();return m.wing==='e'?f.x0-w[0]:m.wing==='d'?w[1]-f.x1:f.z0};/* lado do obstáculo virado pro m (profundidade) */
+ var aRange=function(m,f){return m.wing==='e'||m.wing==='d'?[f.z0,f.z1]:[f.x0,f.x1]};
+ var ov=function(a0,a1,b0,b1){return Math.min(a1,b1)-Math.max(a0,b0)};
+ var frenteD=function(m){var zo=0,fb=0;try{zo=zoOf(m)||0}catch(_){}try{fb=fBack(m)||0}catch(_){}var ex=0;try{ex=(dimExt(m)||{}).d||0}catch(_){}return zo+fb+(+m.d||0)+ex};
+ /* posição livre ao longo da parede: anda o mínimo pra não ficar por cima de ninguém e não passar da parede (só testa, devolve como estava) */
+ var afasta=function(m,alvos){if(!m||m.lock||!ok3(m)||m.wing)return null;var x0=+m.x||0,e=extOf(m),cand=[];alvos.forEach(function(o){var A=o.a||extOf(o.m);cand.push(A[0]-e[1],A[1]-e[0])});
+  cand=cand.filter(function(d){return Math.abs(d)>0.5}).sort(function(a,b){return Math.abs(a)-Math.abs(b)});
+  for(var i=0;i<cand.length;i++){var nx=Math.round((x0+cand[i])*10)/10;m.x=nx;var ok=false;try{var e2=extOf(m);ok=e2[0]>=-0.5&&e2[1]<=(+S.W||0)+0.5&&!(window.libColide?libColide(m):[]).filter(function(o){return !(window.libPar&&libPar(m,o))}).length&&!abreHits(m).length}catch(_){ok=false}m.x=x0;if(ok)return {k:'x',de:x0,para:nx,txt:nm(m)+' anda '+r(Math.abs(nx-x0))+' mm pra '+(nx<x0?'esquerda':'direita')+' (da esquerda '+r(x0)+' → '+r(nx)+' mm)'}}
+  m.x=x0;return null};
+ /* portas (de abrir) e gavetas: a faixa que elas varrem na frente do módulo */
+ var abreFaixas=function(m){var L=[];if(!ok3(m))return L;var P=[];try{P=partsOf(m)}catch(_){return L}var d1=frenteD(m),top=(+m.b||0)+(+m.h||0),lat=P.filter(function(p){return /^Lateral de gaveta/.test(p.name)});
+  P.forEach(function(p){var n=String(p.name||''),D=0,tipo='';if(/^Porta(?! de correr)/.test(n)&&!/bascul/i.test(n+' '+(p.note||''))&&!p.noDraw){D=+p.w||0;tipo='porta'}else if(/^Frente de gaveta/.test(n)){var ls=lat.filter(function(q){return q.y>=p.y-1&&q.y<=p.y+p.h+1});D=Math.max.apply(null,(ls.length?ls:lat).map(function(q){return Math.max(+q.w||0,+q.h||0)}).concat([0]));tipo='gaveta'}
+   if(!(D>0))return;var a0=(+m.x||0)+(+p.x||0),a1=a0+(+p.w||0),y1=top-(+p.y||0),y0=y1-(+p.h||0);L.push({tipo:tipo,D:D,a0:a0,a1:a1,y0:y0,y1:y1,f:mapa(m,a0,a1,d1,d1+D),d1:d1})});return L};
+ var abreHits=function(m){var H=[];abreFaixas(m).forEach(function(F){(S.mods||[]).forEach(function(o){if(o===m||!ok3(o))return;var g;try{g=fp3(o)}catch(_){return}if(ov(F.f.x0,F.f.x1,g.x0,g.x1)<=TOL||ov(F.f.z0,F.f.z1,g.z0,g.z1)<=TOL||ov(F.y0,F.y1,g.y0,g.y1)<=TOL)return;try{if(window.libCol3&&libCol3(m,o))return}catch(_){}
+   var livre=Math.max(0,perto(m,g)-F.d1);H.push({F:F,o:o,livre:livre,ar:aRange(m,g)})})});return H};
+ window.p06Avisos=function(){var A=[],M=S.mods||[];if(window.CUTMODE)return A;var sw=+PR.sheetW||2750,sh=+PR.sheetH||1840,H=+S.H||0,W=+S.W||0;
+  /* 1. sobreposição / colisão */
+  for(var i=0;i<M.length;i++)for(var j=i+1;j<M.length;j++){var a=M[i],b=M[j],c=false;try{c=window.libCol3?libCol3(a,b):false}catch(_){}if(!c)continue;var fa,fb;try{fa=fp3(a);fb=fp3(b)}catch(_){continue}
+   var q=[ov(fa.x0,fa.x1,fb.x0,fb.x1),ov(fa.y0,fa.y1,fb.y0,fb.y1),ov(fa.z0,fa.z1,fb.z0,fb.z1)].map(function(v){return r(Math.max(0,v))}),conf=!!(window.libPar&&libPar(a,b)),mv=(b.lvx||!a.lvx)?b:a,ot=mv===b?a:b;
+   A.push({tipo:'sobre',conf:conf,mods:[a,b],oque:nm(a)+' e '+nm(b)+' estão um dentro do outro'+(conf?' (sobreposição confirmada)':''),onde:parede(a)+(a.wing!==b.wing?' e '+parede(b):''),quanto:q[0]+' × '+q[1]+' × '+q[2]+' mm (largura × altura × profundidade)',sug:afasta(mv,[{m:ot}]),alvo:mv})}
+  /* 2. fora do ambiente */
+  M.forEach(function(m){if(!ok3(m))return;try{if(!m.wing){var e=extOf(m),fe=Math.max(0,-e[0]),fd=Math.max(0,e[1]-W);if(fe>0.5||fd>0.5){var sug=null,x0=+m.x||0;if(e[1]-e[0]<=W+0.5){var nx=Math.round((x0+(fe>0.5?fe:-fd))*10)/10;sug={k:'x',de:x0,para:nx,txt:nm(m)+' anda '+r(Math.abs(nx-x0))+' mm pra '+(nx<x0?'esquerda':'direita')+' e fica dentro da parede (da esquerda '+r(x0)+' → '+r(nx)+' mm)'}}
+     A.push({tipo:'fora',mods:[m],oque:nm(m)+' passa da parede',onde:fe>0.5?'começo da parede do fundo':'fim da parede do fundo ('+r(W)+' mm)',quanto:r(fe>0.5?fe:fd)+' mm',sug:sug,alvo:m})}}
+    var b=+m.b||0,t=b+(+m.h||0);if(H>0&&t>H+0.5){var nb=Math.round((H-(+m.h||0))*10)/10;A.push({tipo:'fora',mods:[m],oque:nm(m)+' passa do teto',onde:parede(m)+' · pé-direito '+r(H)+' mm',quanto:r(t-H)+' mm',sug:nb>=0?{k:'b',de:b,para:nb,txt:nm(m)+' desce '+r(b-nb)+' mm (do chão '+r(b)+' → '+r(nb)+' mm)'}:null,alvo:m})}
+    if(b<-0.5)A.push({tipo:'fora',mods:[m],oque:nm(m)+' fica abaixo do chão',onde:parede(m),quanto:r(-b)+' mm',sug:{k:'b',de:b,para:0,txt:nm(m)+' sobe '+r(-b)+' mm (do chão '+r(b)+' → 0 mm)'},alvo:m})}catch(_){}});
+  /* 3. peça maior que a chapa (o mesmo corte do plano de corte e do medidas().fab[].corte) */
+  M.forEach(function(m){var big=[];try{big=(cutLines(m)||[]).filter(function(l){var L=Math.max(+l.L||0,+l.W||0),w=Math.min(+l.L||0,+l.W||0);return L>Math.max(sw,sh)+0.5||w>Math.min(sw,sh)+0.5})}catch(_){}
+   big.forEach(function(l){A.push({tipo:'chapa',mods:[m],oque:(l.name||l.n||'Peça')+' de '+nm(m)+' é maior que a chapa',onde:parede(m)+' · chapa '+r(sw)+' × '+r(sh)+' mm',quanto:r(l.L)+' × '+r(l.W)+' mm (passa '+r(Math.max(0,Math.max(l.L,l.W)-Math.max(sw,sh)))+' mm)',sug:null,ver:'corte',alvo:m})})});
+  /* 4. porta / gaveta que bate em outro módulo ao abrir */
+  M.forEach(function(m){var G={};abreHits(m).forEach(function(h){var k=S.mods.indexOf(h.o)+'|'+h.F.tipo;if(!G[k]){G[k]=h;h.n=1}else{G[k].n++;if(h.livre<G[k].livre){h.n=G[k].n;G[k]=h}}});Object.keys(G).map(function(k){return G[k]}).forEach(function(h){A.push({tipo:'abre',mods:[m,h.o],oque:(h.n>1?'As '+h.n+' '+h.F.tipo+'s de '+nm(m)+' batem':'A '+h.F.tipo+' de '+nm(m)+' bate')+' em '+nm(h.o)+' ao abrir',onde:parede(m)+' · '+r(h.F.a0)+' a '+r(h.F.a1)+' mm da esquerda',quanto:'abre só '+r(h.livre)+' mm de '+r(h.F.D)+' mm',sug:(function(){var e=extOf(m);/* a faixa da porta (a0..a1) tem que sair da frente do obstáculo (ar): anda o que falta pra um lado ou pro outro */return afasta(m,[{m:h.o,a:[h.ar[0]-h.F.a1+e[1],h.ar[1]-h.F.a0+e[0]]}])})(),alvo:m})})});
+  return A};
+ /* chip "⚠ N avisos" (só conta; não abre nada sozinho) */
+ var chip=function(){var b=document.getElementById('p06b');if(!b){var a=document.getElementById('selmb')||document.getElementById('med2b');if(!a)return;b=document.createElement('button');b.id='p06b';b.title='Avisos do projeto (o quê, onde, quanto)';a.insertAdjacentElement('afterend',b);b.addEventListener('click',function(){window.P06_abre()})}
+  var A=[];try{A=window.p06Avisos()}catch(_){}var n=A.filter(function(a){return !a.conf}).length,c=A.length-n;window.__p06n=n;b.hidden=!A.length||!!window.RO;b.textContent=n?'⚠ '+n+(n===1?' aviso':' avisos'):'ℹ '+c+(c===1?' confirmada':' confirmadas');b.style.color=n?'#b42318':'';b.style.borderColor=n?'#e3a29b':'';var p=document.getElementById('p06p');if(p&&!p.hidden)mostra()};
+ var T=0,ag=function(){if(T)return;T=setTimeout(function(){T=0;var arr=false;try{arr=!!((typeof drag!=='undefined'&&drag)||window.PLD||window.__ARR)}catch(_){}if(arr){ag();return}chip()},250)};
+ var dr0=window.draw;if(typeof dr0==='function'){window.draw=draw=function(){var x=dr0.apply(this,arguments);ag();return x}}
+ /* painel */
+ var PV=null,bt=function(at,t,pri){return '<button '+at+' style="padding:6px 10px;border-radius:9px;border:1px solid '+(pri?'#1f6feb':'#c9d1db')+';background:'+(pri?'#1f6feb':'#fff')+';color:'+(pri?'#fff':'#1b1f24')+';font-weight:700;margin:4px 4px 0 0">'+t+'</button>'};
+ var IC={sobre:'⧉',fora:'↔',chapa:'▭',abre:'🚪'},TIT={sobre:'Sobreposição',fora:'Fora do ambiente',chapa:'Maior que a chapa',abre:'Porta/gaveta bate'};
+ var mostra=function(){var p=document.getElementById('p06p');if(!p)return;var A=window.p06Avisos(),nv=A.filter(function(a){return !a.conf}),cf=A.filter(function(a){return a.conf});window.__p06L=A;
+  var it=function(a,i){var s='<div style="border-top:1px solid #eef0f3;padding:6px 0"><div><b>'+IC[a.tipo]+' '+TIT[a.tipo]+':</b> '+a.oque+'</div><div style="font-size:13px;color:#5b6573">Onde: '+a.onde+' · Quanto: '+a.quanto+'</div>';
+   if(a.sug){if(PV===i)s+='<div data-p06pv style="font-size:13px;color:#1b3a73;margin-top:4px">Prévia: '+a.sug.txt+'. Os outros não mudam.</div>'+bt('data-p06ok="'+i+'"','✓ Aplicar',true)+bt('data-p06no="1"','Cancelar');else s+=bt('data-p06pre="'+i+'"','👁 '+(a.sug.k==='b'?'Ajustar a altura':'Afastar'))}
+   else if(a.ver==='corte')s+=bt('data-p06cut="1"','📋 Ver no plano de corte');else if(a.alvo&&a.alvo.lock&&a.tipo!=='chapa')s+='<div style="font-size:12px;color:#5b6573">🔒 travado: destrave pra ajustar</div>';else if(a.tipo!=='chapa')s+='<div style="font-size:12px;color:#5b6573">Sem ajuste só de posição que resolva sem mexer em outro móvel.</div>';return s+'</div>'};
+  p.innerHTML='<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">⚠ Avisos do projeto</b><button data-p06x="1" style="padding:4px 10px">✕</button></div><div class="note" style="font-size:12px;color:#5b6573;margin:2px 0 4px">Nada muda sozinho: cada ajuste só com o botão, com prévia e ↶.</div>'
+   +(nv.length?nv.map(function(a){return it(a,A.indexOf(a))}).join(''):'<div style="padding:6px 0">Nenhum aviso.</div>')
+   +(cf.length?'<details style="margin-top:6px"><summary style="font-size:13px">Sobreposições confirmadas ('+cf.length+') · não pergunta de novo</summary>'+cf.map(function(a){return it(a,A.indexOf(a))}).join('')+'</details>':'')};
+ window.P06_abre=function(){var p=document.getElementById('p06p');if(!p){p=document.createElement('div');p.id='p06p';p.style.cssText='position:fixed;z-index:96;left:50%;top:10%;transform:translateX(-50%);background:#fff;color:#1b1f24;border:1px solid #d6dbe3;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px;width:min(94vw,460px);max-height:80vh;overflow:auto;font:14px system-ui,sans-serif';document.body.appendChild(p);
+   p.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('button');if(!t)return;e.stopPropagation();var d=t.dataset,A=window.__p06L||[];
+    if(d.p06x){p.hidden=true;PV=null;return}if(d.p06no){PV=null;mostra();return}if(d.p06pre!==undefined){PV=+d.p06pre;mostra();return}if(d.p06cut){try{openCut()}catch(_){}return}
+    if(d.p06ok!==undefined){var a=A[+d.p06ok];PV=null;if(!a||!a.sug||!a.alvo||S.mods.indexOf(a.alvo)<0){mostra();return}var m=a.alvo,mS=S.m;try{histCorta()}catch(_){}S.m=m;var ok=window.setv(a.sug.k,a.sug.para);S.m=mS;try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}
+     try{toast(ok===false?'Não aplicado ('+(m.lock?'módulo travado':'a medida não entra')+')':'Ajustado: '+a.sug.txt+' · ↶ desfaz')}catch(_){}mostra();chip()}})}
+  PV=null;mostra();p.hidden=false;return true};
+ window.P06_chip=chip;
+ setTimeout(chip,0);
+})();
+</script>
 </body></html>
 

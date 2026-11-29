@@ -26655,4 +26655,36 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           """#)
         XCTAssertEqual(o["out"] as? String, "painel true | prévia: true · travado true · aplicar true · nada mudou true | aplicou: prévia = resultado true · 800/500 800/500 · travado igual true · não marcado igual true · passos +1 | ↶ bit a bit true | igual a um por um: true | ± mm: true | ↶ true | vizinho: aviso true · sem ✓ true · mesmo assim true · nada mudou true | mesmo assim: 1600 · por cima true · vizinho igual true | ↶ true")
     }
+
+    /// P06 · AVISOS (Evolução Pro, Adauto 28/11; Chefe 29/11, Claude 3): o chip "⚠ N avisos" e o painel listam sobreposição, fora do ambiente, peça maior
+    /// que a chapa e porta/gaveta que bate ao abrir, cada um com o quê, onde e quanto. Só lê: detectar, abrir o painel e ver a prévia não mudam o projeto
+    /// (partsOf, corte, orçamento); não abre nada sozinho. Ajuste só pelo botão (mesmo setv), um passo de ↶, bit a bit. Sobreposição confirmada não conta
+    /// como aviso novo. Projeto antigo abre e fica igual.
+    func testP06_AvisosOQueOndeQuantoSoLeitura() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          /* projeto "antigo" montado à mão (como veio de outra versão): ninguém foi encaixado */
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2600;S.mods=[];['Balcão 2 portas','Balcão 2 portas','Aéreo 2 portas','Gaveteiro 3 gavetas'].forEach(function(n){newTpl(achar(n))});
+          var M=S.mods;M[0].x=100;M[1].x=800;M[2].x=200;M[2].b=2000;M[3].x=3000;var J=snapState();J.mods.push(JSON.parse(JSON.stringify(J.mods[1])));J.mods[4].wing='d';J.mods[4].x=650;delete J.mods[4].uid;
+          var JS=JSON.stringify(J);loadState(JSON.parse(JS));draw();await W(50);var k0=histKey(snapState());await W(700);
+          var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget()])},c0=calc(),K=function(){return histKey(snapState())};
+          R.push('abriu igual '+(K()===k0)+' · nada aberto sozinho '+(!document.getElementById('p06p')||document.getElementById('p06p').hidden));
+          var A=p06Avisos(),tx=function(t){return A.filter(function(a){return a.tipo===t}).map(function(a){return a.oque+' | '+a.onde+' | '+a.quanto}).join(' ; ')};
+          R.push('chip '+document.getElementById('p06b').textContent);R.push('sobre: '+tx('sobre'));R.push('fora: '+tx('fora'));R.push('abre: '+tx('abre'));
+          document.getElementById('p06b').click();await W(30);var p=document.getElementById('p06p'),i=A.map(function(a){return a.tipo}).indexOf('sobre');p.querySelector('[data-p06pre="'+i+'"]').click();await W(30);
+          R.push('prévia: '+((p.querySelector('[data-p06pv]')||{}).textContent||'')+' · nada mudou '+(K()===k0&&calc()===c0));
+          var h0=HIST.length,j0=JSON.stringify(S.mods[0]),j2=JSON.stringify(S.mods[2]);p.querySelector('[data-p06ok="'+i+'"]').click();await W(100);
+          R.push('aplicou: x '+S.mods[1].x+' · sem sobreposição '+!window.libColide(S.mods[1]).length+' · outros iguais '+(JSON.stringify(S.mods[0])===j0&&JSON.stringify(S.mods[2])===j2)+' · passos +'+(HIST.length-h0)+' · chip '+document.getElementById('p06b').textContent);
+          await W(800);document.getElementById('und').click();await W(150);R.push('↶ bit a bit '+(K()===k0));
+          /* sobreposição confirmada (par aceito): fica listada à parte e não conta */S.mods[1].lvok=[modUid(S.mods[0],true)];S.mods[1].lvx=1;draw();await W(400);var B=p06Avisos().filter(function(a){return a.tipo==='sobre'});
+          R.push('confirmada: '+B.map(function(a){return a.conf}).join(',')+' · chip '+document.getElementById('p06b').textContent);
+          /* peça maior que a chapa */loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=3200;S.mods=[];newTpl(achar('Balcão 2 portas'));S.mods[0].h=2900;draw();await W(50);
+          R.push('chapa: '+p06Avisos().filter(function(a){return a.tipo==='chapa'}).map(function(a){return a.oque+' | '+a.quanto}).slice(0,1).join(''));
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "abriu igual true · nada aberto sozinho true | chip ⚠ 3 avisos | sobre: Módulo 1 e Módulo 2 estão um dentro do outro | parede do fundo | 200 × 820 × 566 mm (largura × altura × profundidade) | fora: Aéreo 3 passa do teto | parede do fundo · pé-direito 2600 mm | 150 mm | abre: As 3 gavetas de Módulo 4 batem em Módulo 5 ao abrir | parede do fundo · 3008 a 3593 mm da esquerda | abre só 59 mm de 460 mm | prévia: Prévia: Módulo 2 anda 200 mm pra direita (da esquerda 800 → 1000 mm). Os outros não mudam. · nada mudou true | aplicou: x 1000 · sem sobreposição true · outros iguais true · passos +1 · chip ⚠ 2 avisos | ↶ bit a bit true | confirmada: true · chip ⚠ 2 avisos | chapa: Tamponamento direito · face · NA COR de Torre 1 é maior que a chapa | 2800 × 585 mm (passa 50 mm)")
+    }
 }

@@ -7234,7 +7234,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["tocou"] as? String, "0,2570 3200x415 ripado · marcando ainda: false · escolhido: true · bolinhas: 8 · ▥ Ripado criado: 3200 × 415 · encostado na parede")
         XCTAssertEqual(o["arrastou"] as? String, "true · altura 415 · começa em 0")
         XCTAssertEqual(o["desfez"] as? String, "1 criado → nenhum · armários 4 · pé-direito 2985")
-        XCTAssertEqual(o["naFrente"] as? String, "0,2570 3200x415 ripado af272 · na frente, 5 cm atrás da frente do armário")
+        // RIPA-3D opção A (Chefe 29/11/2026): o painel novo nasce rente com a ripa do corte (15) e não mais com 22 fixo. Afastamento e "Base da lateral do L" +7 mm, e cabe mais 1 ripa em cada lateral (4 → 5). A posição "rente" não muda.
+        XCTAssertEqual(o["naFrente"] as? String, "0,2570 3200x415 ripado af279 · na frente, 5 cm atrás da frente do armário")
         XCTAssertEqual(o["frente3D"] as? String, "frente das ripas a 300 da parede · de 2570 a 2985 · corte: 48 ripas + 6 peças de estrutura")
         XCTAssertEqual(o["dentroDeMovel"] as? Int, 0)
         XCTAssertEqual(o["lisoSemArmario"] as? String, "1805,0 1395x2985 liso · aí não tem armário embaixo: ficou encostado na parede")
@@ -10881,7 +10882,7 @@ final class EditorWebKitTests: XCTestCase {
         /* 7b. guarda-roupa (a foto): ripado na frente em cima não monta caixote */
         novo();S.env='quarto';S.room='quarto';S.H=2700;draw();newTpl(T('Guarda-roupa 2 vãos'));draw();if(window.SOLO2)soloOff();topGapMenu(0,200,300);bt('rip');bt('rip|f');draw();open3D();await W(200);R.guardaRoupaSemCaixote=cx();
         /* 7c. PEDIDO 56b: atrás nada; lado aberto vira L até a parede · encostado na parede ou em módulo alto, sem L */
-        novo();newTpl(T('Aéreo 2 portas'));draw();if(window.SOLO2)soloOff();m=S.mods[0];m.x=1000;draw();await dois(m);bt('rip');bt('rip|f');draw();R.noMeioDaParede=cx();open3D();await W(200);var bb=__boxes().filter(function(b){return b.rpid===S.rp[0].id});R.ladoRipado3D=bb.filter(function(b){return b.z1<=S.rp[0].af+0.5&&Math.round(b.x1-b.x0)===22}).length+' ripas nas laterais · nada encostado na parede atrás do painel: '+(bb.some(function(b){return b.z0<1&&b.x1-b.x0>100})?'tem':'nada');
+        novo();newTpl(T('Aéreo 2 portas'));draw();if(window.SOLO2)soloOff();m=S.mods[0];m.x=1000;draw();await dois(m);bt('rip');bt('rip|f');draw();R.noMeioDaParede=cx();open3D();await W(200);var bb=__boxes().filter(function(b){return b.rpid===S.rp[0].id});R.ladoRipado3D=bb.filter(function(b){return b.z1<=S.rp[0].af+0.5&&Math.round(b.x1-b.x0)===rpRt()&&String(b.c)==='185,141,91'}).length+' ripas nas laterais · nada encostado na parede atrás do painel: '+(bb.some(function(b){return b.z0<1&&b.x1-b.x0>100})?'tem':'nada');
         novo();newTpl(T('Aéreo 2 portas'));draw();m=S.mods[0];m.x=S.W-m.w;draw();await dois(m);bt('rip');bt('rip|f');draw();R.encostadoNaDireita=cx();
         /* VAO-LIVRE: o toque no 🔓 não abre o vão de cima e os 2 toques na faixa livre não mexem no 🔓 */
         novo();newTpl(T('Aéreo 2 portas'));draw();m=S.mods[0];m.x=S.W-m.w;draw();var lk=function(){return S.mods.map(function(q){return q.lock?1:0}).join('')},L0=lk(),lb=document.getElementById('lockAll'),lr=lb.getBoundingClientRect(),lc=[lr.left+lr.width/2,lr.top+lr.height/2];
@@ -10896,11 +10897,13 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["menu"] as? String, "Vão de cima até o teto (L × A mm)▥ Ripado▭ Painel liso⬒ Fechamento até o tetoFechar")
         XCTAssertEqual(o["ripadoPergunta"] as? String, "Vão de cima até o teto Ripado: onde fica?⬆ Na frente (alinhado com a frente do módulo)⬇ Nas costas (encostado na parede)◀ Voltar")
         XCTAssertEqual(o["ripadoCostas"] as? String, "ripado 5..1005 de 2500 até 2600 · afastado da parede 0 · menu fechado")
-        XCTAssertEqual(o["ripadoCostas3D"] as? String, "z 0..28")
-        XCTAssertEqual(o["ripadoFrente"] as? String, "ripado 5..1005 de 2500 até 2600 · afastado da parede 322")
+        // RIPA-3D (Chefe 29/11/2026, §12 3D = corte): o 3D desenhava a ripa com 22 fixo; agora é a do corte (15). Ripado encostado = placa 6 + ripa 15 = 21 (era 28). E a ripa da lateral tem 15 de largura (era 22).
+        XCTAssertEqual(o["ripadoCostas3D"] as? String, "z 0..21")
+        // RIPA-3D opção A (Chefe 29/11/2026): o painel novo nasce rente com a ripa do corte (15) e não mais com 22 fixo. Afastamento e "Base da lateral do L" +7 mm, e cabe mais 1 ripa em cada lateral (4 → 5). A posição "rente" não muda.
+        XCTAssertEqual(o["ripadoFrente"] as? String, "ripado 5..1005 de 2500 até 2600 · afastado da parede 329")
         XCTAssertEqual(o["ripadoFrente3D"] as? String, "frente em z 350 · caixa do módulo até z 350")
-        XCTAssertEqual(o["ripadoFrenteSemCaixote"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x322,4 Ripa da lateral do L 100x40 · L lateral direita · peças 3D começam em z 0")
-        XCTAssertEqual(o["semCaixoteDepoisDeAbrir"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x322,4 Ripa da lateral do L 100x40 · L lateral direita · peças 3D começam em z 0")
+        XCTAssertEqual(o["ripadoFrenteSemCaixote"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x329,5 Ripa da lateral do L 100x40 · L lateral direita · peças 3D começam em z 0")
+        XCTAssertEqual(o["semCaixoteDepoisDeAbrir"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x329,5 Ripa da lateral do L 100x40 · L lateral direita · peças 3D começam em z 0")
         XCTAssertEqual(o["lisoCostas"] as? String, "liso 5..1005 de 2500 até 2600 · afastado da parede 0")
         XCTAssertEqual(o["lisoFrente"] as? String, "liso 5..1005 de 2500 até 2600 · afastado da parede 332")
         XCTAssertEqual(o["lisoFrente3D"] as? String, "frente em z 350 · caixa até z 350")
@@ -10914,12 +10917,13 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["vaosDeCima"] as? String, "aéreo 100")
         XCTAssertEqual(o["umToqueNaoAbre"] as? String, "não abre")
         XCTAssertEqual(o["emCimaDoModulo"] as? String, "menu do vão do módulo")
-        XCTAssertEqual(o["guardaRoupaSemCaixote"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 300x522,8 Ripa da lateral do L 300x40 · L lateral direita · peças 3D começam em z 0")
-        XCTAssertEqual(o["noMeioDaParede"] as? String, "corte 2 Base da lateral do L ripada (do painel até a parede) 100x322,8 Ripa da lateral do L 100x40 · L lateral esquerda,lateral direita · peças 3D começam em z Infinity")
-        XCTAssertEqual(o["ladoRipado3D"] as? String, "8 ripas nas laterais · nada encostado na parede atrás do painel: nada")
-        XCTAssertEqual(o["encostadoNaDireita"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x322,4 Ripa da lateral do L 100x40 · L lateral esquerda · peças 3D começam em z Infinity")
+        // RIPA-3D opção A (Chefe 29/11/2026): o painel novo nasce rente com a ripa do corte (15) e não mais com 22 fixo. Afastamento e "Base da lateral do L" +7 mm, e cabe mais 1 ripa em cada lateral (4 → 5). A posição "rente" não muda.
+        XCTAssertEqual(o["guardaRoupaSemCaixote"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 300x529,8 Ripa da lateral do L 300x40 · L lateral direita · peças 3D começam em z 0")
+        XCTAssertEqual(o["noMeioDaParede"] as? String, "corte 2 Base da lateral do L ripada (do painel até a parede) 100x329,10 Ripa da lateral do L 100x40 · L lateral esquerda,lateral direita · peças 3D começam em z Infinity")
+        XCTAssertEqual(o["ladoRipado3D"] as? String, "10 ripas nas laterais · nada encostado na parede atrás do painel: nada")
+        XCTAssertEqual(o["encostadoNaDireita"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x329,5 Ripa da lateral do L 100x40 · L lateral esquerda · peças 3D começam em z Infinity")
         XCTAssertEqual(o["cadeadoXvao"] as? String, "toque no 🔓: não abre o vão · cadeado mudou · 2 toques na faixa: abre o vão · cadeado igual", "VAO-LIVRE (Chefe 28/11): o 🔓 faz só o dele e a faixa livre abre o vão sem mexer no 🔓")
-        XCTAssertEqual(o["coladoEmModuloAlto"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x322,4 Ripa da lateral do L 100x40 · L lateral esquerda · peças 3D começam em z Infinity")
+        XCTAssertEqual(o["coladoEmModuloAlto"] as? String, "corte 1 Base da lateral do L ripada (do painel até a parede) 100x329,5 Ripa da lateral do L 100x40 · L lateral esquerda · peças 3D começam em z Infinity")
         XCTAssertEqual(o["paredeEsquerda"] as? String, "ripado 35..1035 de 2500 até 2600 · afastado da parede 0")
         XCTAssertEqual(o["guardadoNaEsquerda"] as? String, "e")
         XCTAssertEqual(o["erros"] as? String, "")

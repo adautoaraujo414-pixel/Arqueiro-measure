@@ -13029,6 +13029,41 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["tiraVoltou"] as? String, "600–609")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* MOV3D §12 (pedido do Code 1, 29/11, depois do ajuste da marca mv3Livre): sobreposição de propósito pelo Movimentar dentro da sala não muda sozinha. (1) módulo entra 130 mm no vizinho; (2) a lateral com mx entra na base; (3) o módulo vai pra baixo da pedra de outro trecho. Em cada um, o projeto fica bit a bit igual depois de draw(), confineAll() (item 31), arrasto de outro módulo, troca de parede (wvGo e → f) e abrir/fechar o 3D: nem posição nem largura mudam.
+    func testMOV3D_SobreposicaoDePropositoNaoMudaSozinhaNoDrawConfineArrastoParedeE3D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var e0=__errs.length;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        /* §12 (Code 1, 29/11): posição escolhida no Movimentar dentro da sala, com sobreposição de propósito (vizinho, peça dentro de peça, módulo embaixo da pedra de outro trecho), não muda sozinha: projeto bit a bit igual depois de draw, confineAll (item 31), arrasto de OUTRO módulo, troca de parede e abrir/fechar o 3D */
+        var R={};var proj=function(){return JSON.stringify(snapState())};
+        var mexe=async function(nome,chk){var s0=proj(),out=[];var t=function(k){if(proj()!==s0)out.push(k)};
+         draw();t('draw');try{confineAll();draw()}catch(e){out.push('confineAll erro '+e.message)}t('confineAll');
+         var o=S.mods[S.mods.length-1],x0=o.x;S.m=o;window.__ARR=o;o.x=x0+40;draw();window.__ARR=null;o.x=x0;S.m=o;draw();s0=s0;/* arrasto de outro módulo (vai e volta) */t('arrasto de outro');
+         try{wvGo('e');wvGo('f');draw()}catch(e){out.push('parede erro '+e.message)}t('troca de parede');
+         open3D();await W(200);__build();var fx=[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0];if(fx)fx.click();await W(150);draw();t('abre e fecha o 3D');
+         R[nome]=(out.length?'MUDOU em: '+out.join(', '):'igual em tudo')+(chk?' · '+chk():'')};
+        /* 1) módulo entra 100 mm no vizinho, dentro da sala */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];draw();newTpl(T('Balcão 2 portas'));S.m.x=600;newTpl(T('Balcão 2 portas'));S.m.x=1600;newTpl(T('Aéreo 2 portas'));S.m.x=2800;draw();open3D();await W(300);
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var r=mov3d({mi:0},130,0,0);R.vizAviso=r.aviso;R.vizMarca=(S.mods[0].mv3Livre?'com marca':'sem marca')+' · x '+S.mods[0].x;
+        await mexe('vizinho',function(){return 'x '+S.mods[0].x+' w '+S.mods[0].w});
+        /* 2) peça com mx dentro de outra peça */
+        mov3d({mi:1,pk:'Lateral esquerda#1'},40,0,0);await mexe('peca',function(){return JSON.stringify(S.mods[1].po)});
+        /* 3) módulo levado pra baixo da pedra de outro trecho */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));S.m.x=300;newTpl(T('Balcão 2 portas'));S.m.x=2400;S.stones=[{id:1,x:250,w:1000,d:600,t:820,e:30,items:[]},{id:2,x:2350,w:1000,d:600,t:820,e:30,items:[]}];S.st=S.stones[0];draw();R.pedras=(S.stones||[]).map(function(s){return s.x+'+'+s.w+' t'+s.t}).join(' | ');open3D();await W(300);
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();R.stPushAntes=String(stPush(S.mods[0],2100));var r4=mov3d({mi:0},1800,0,0);R.pedraMov=(S.mods[0].mv3Livre?'com marca':'sem marca')+' · x '+S.mods[0].x+' · '+r4.aviso;await mexe('pedra',function(){return 'x '+S.mods[0].x+' h '+S.mods[0].h});
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["vizAviso"] as? String, "⚠ entra em Base 900 × 820 (sobreposição 130 × 820 × 591 mm) · nada foi mudado sozinho")
+        XCTAssertEqual(o["vizMarca"] as? String, "sem marca · x 730")
+        XCTAssertEqual(o["vizinho"] as? String, "igual em tudo · x 730 w 900")
+        XCTAssertEqual(o["peca"] as? String, "igual em tudo · {\"Lateral esquerda#1\":{\"v2\":1,\"mx\":40}}")
+        XCTAssertEqual(o["pedras"] as? String, "250+1000 t820 | 2350+1000 t820")
+        XCTAssertEqual(o["stPushAntes"] as? String, "2100")
+        XCTAssertEqual(o["pedraMov"] as? String, "com marca · x 2100 · ⚠ entra em Base 900 × 820 (sobreposição 660 × 820 × 591 mm) · nada foi mudado sozinho")
+        XCTAssertEqual(o["pedra"] as? String, "igual em tudo · x 2100 h 820")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

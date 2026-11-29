@@ -3421,6 +3421,29 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 
+    // RIPA-3D · pedido do Chefe (29/11/2026, §12: 3D = corte): o 3D desenhava a ripa do painel ripado com 22 mm fixos, e o corte tira a ripa de S.rs.t (ou da espessura dos Ajustes, 15).
+    // Agora o 3D lê a MESMA fonte do corte (rpRt). Percorre todos os ripados do catálogo (painel, com porta de abrir/correr, home theater), com a ripa padrão e com S.rs.t = 20:
+    // a ripa no 3D tem a espessura da linha de corte, e a folha da porta embutida = placa de fundo + ripa. Projeto antigo: corte igual e nada muda no projeto ao abrir.
+    // Falha em ff198651: "3D 22 × corte 15" e "folha 28 ≠ placa 6 + ripa 15".
+    func testRIPA3D_EspessuraDaRipaNo3DIgualAoCorteEmTodoRipadoDoCatalogo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R=[],e0=__errs.length,nP=0;
+          var tipos=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q2,ix){var t=typeof q2==='number'?TPL[q2]:q2;if(t&&/^(rp|rpd|rpc|home)$/.test(t.act||'')&&!tipos.some(function(o){return o.n===t.n}))tipos.push({cat:c.id,ix:ix,act:t.act,n:t.n})})});
+          var confere=function(rot){open3D();__build();var B=__boxes(),cut=rpCutPieces(),ruim=[];S.rp.forEach(function(a,i){if(a.liso||a.prat)return;nP++;var mats={};cut.forEach(function(p){if(p.src&&p.src.pk===a.id&&p.src.part==='ripa')mats[p.mat]=1});var mc=Object.keys(mats).join('/');var dz={};B.forEach(function(q){var rip=(q.rpid===a.id&&q.rpart==='ripa')||(q.rpd===a.id&&q.c&&q.c.join&&q.c.join()==='185,141,91');if(rip&&!q.gp&&(q.x1-q.x0)<=(+S.rs.w||40)+1)dz[Math.round((q.z1-q.z0)*10)/10]=1});var d=Object.keys(dz).join('/');if(d!==mc)ruim.push(rot+' painel '+(i+1)+': 3D '+d+' × corte '+mc)});return ruim};var folha=function(rot){var ruim=[],cut=rpCutPieces();S.rp.forEach(function(a){var mr=0;cut.forEach(function(p){if(p.src&&p.src.pk===a.id&&p.src.part==='ripa')mr=+p.mat});if(a.liso||!a.pt||a.pt.tipo==='correr')return;var lt={};__boxes().forEach(function(q){if(q.rpd===a.id&&!q.gp&&q.c&&q.c.join&&q.c.join()==='185,141,91'&&(q.x1-q.x0)>(+S.rs.w||40)+1)lt[Math.round(q.z1-q.z0)]=1});var k=Object.keys(lt).join('/');if(k&&k!==String(rpBt(a)+mr))ruim.push(rot+': folha '+k+' ≠ placa '+rpBt(a)+' + ripa '+mr)});return ruim};
+          var cenas=[['padrão',function(){}],['ripa 20 (S.rs.t)',function(){S.rs.t=20}]];
+          for(const cn of cenas)for(const tp of tipos){loadState(initLimpo());S.env='sala';S.room='sala';S.W=4000;S.H=2700;S.rp=[];S.mods=[];cn[1]();draw();catOpen();await W(30);var cb=document.querySelector('[data-catt="'+tp.cat+'"]');if(cb)cb.click();await W(30);var ib=document.querySelector('[data-cati="'+tp.cat+'|'+tp.ix+'"]');if(!ib){R.push(tp.n+' sem botão');continue}ib.click();await W(80);try{document.getElementById('cat').hidden=true}catch(_){}
+          R=R.concat(confere(cn[0]+' · '+tp.n)).concat(folha(cn[0]+' · '+tp.n))}
+          loadState(initLimpo());S.env='sala';S.W=3000;S.H=2600;S.rp=[];S.mods=[];var a0=rpNew({x:200,b:0,w:1340,h:1000});draw();var st0=JSON.parse(JSON.stringify(snapState()));loadState(st0);draw();var antigo=rpCutPieces().map(function(p){return p.qty+'×'+p.L+'×'+p.W+' '+p.mat}).join(',')+' | '+confere('antigo').length+' | '+(JSON.stringify(snapState().rp)===JSON.stringify(st0.rp));
+          return JSON.stringify({antigo:antigo,tipos:tipos.map(function(t){return t.n}),paineis:nP,ruim:R,errs:__errs.slice(e0)});
+          """#)
+        XCTAssertEqual((o["tipos"] as? [String])?.count, 6, "ripados do catálogo")
+        XCTAssertEqual((o["paineis"] as? NSNumber)?.intValue, 13, "painéis ripados conferidos")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "3D = corte")
+        XCTAssertEqual(o["antigo"] as? String, "21×1000×40 15,1×1340×1000 6 | 0 | true", "projeto antigo: corte igual, 3D = corte e nada muda ao abrir")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
     /// Desconto (%) no valor do projeto: recalcula na hora (chips e digitando), vai pro orçamento (itens no valor cheio + desconto) e fica salvo no projeto.
     func testDescontoNoValorDoProjeto() async throws {
         let web = try await editor()

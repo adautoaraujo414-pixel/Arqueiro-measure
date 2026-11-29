@@ -13482,6 +13482,30 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["travDetector"] as? String, "fantasma de teste achado 1")
         /* CANTO-PORTA-L (23/11/2026, pedido do Adauto): no canto a folha fechada agora encosta na caixa e ganha a linha fina do cava como a porta reta (+2 caixas), e a fita da frente da base que fica atrás da folha é desenhada em 2 pedaços (+1); a conferência é a mesma: a base do lado sai do 3D e nenhuma fica pra trás *//* 3D-ACABAMENTO (23/11/2026, pedido do Adauto): a fita que ficava inteira dentro de outra peça não é mais desenhada (24 → 23, depois 19 → 18); mesma conferência */XCTAssertEqual(o["canto"] as? String, "caixas 23 → 18 · base do lado no 3D 0 · base do fundo 0 (antes 3)")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    // LARGURA-ESQ (Adauto 29/11, via Chefe: "largura na parede esquerda igual à do fundo"): ao aumentar a largura no campo, fica parada a borda
+    // ESQUERDA DE QUEM OLHA nas 3 paredes. Antes, na esquerda (2D espelhado, canto à direita), ficava parada a borda do canto e o móvel crescia pra
+    // esquerda da tela. Só o efeito do campo de largura: ↶ volta tudo bit a bit, e abrir o projeto e trocar de parede não mudam posição nenhuma
+    func testLARGURAESQ_LarguraCresceProLadoDireitoDeQuemOlhaNasTresParedesComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        /* posição e medida de cada módulo no projeto (canônico, como vai no arquivo); "wing":0 que o loadState escreve e o módulo escolhido não contam */var can=function(st){return JSON.stringify((st.mods||[]).map(function(m){return [m.x,m.w,m.b,m.h,m.d,m.wing||'']}))};
+        var cena=async function(){loadState(initLimpo());demoScene();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(150)}
+         /* um módulo livre dos dois lados em cada parede (na demo os da esquerda encostam no canto e um no outro; no fundo, o último aéreo tem a parede livre à direita; o balcão fica preso no fim da pedra) */S.mods=S.mods.filter(function(m,j){return j!==4});S.mods.forEach(function(m){if(m.wing==='e')m.x=1500;if(m.wing==='d')m.x=1200});S.m=null;draw();await W(100)};
+        var lin=[];
+        for(const w of ['f','e','d']){await cena();var abrir=can(snapState());wvGo(w);await W(150);var i=S.mods.findIndex(function(m){return w==='f'?(m.sup&&+m.x===2035):!m.sup});S.m=S.mods[i];S.tab=0;draw();panel();await W(100);/* o ↶ começa daqui (a montagem da cena não entra) */HIST=[];FUT=[];LASTS=null;histTick();await W(800);
+         var rc=function(){var q=document.querySelector('#mod[data-mi="'+i+'"] rect[data-mi]');if(!q)throw new Error(w+': módulo '+i+' fora do desenho ('+S.mods.length+' módulos, '+document.querySelectorAll('#mod').length+' no 2D)');var r=q.getBoundingClientRect();return [r.left,r.right]},s0=can(snapState()),a=rc(),w0=S.m.w;
+         var inp=document.querySelector('#bd input[data-k="w"]');inp.value=String(w0+100);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));await W(200);var b=rc();
+         var cresceu=Math.round((b[1]-b[0])-(a[1]-a[0]))>5,esq=Math.abs(b[0]-a[0])<=1,dir=b[1]>a[1]+5;
+         $('und').click();await W(200);var c=rc(),volta=can(snapState())===s0&&Math.abs(c[0]-a[0])<=0.5&&Math.abs(c[1]-a[1])<=0.5&&S.mods[i].w===w0;
+         wvGo('f');await W(100);lin.push(w+': largura +100 '+(cresceu?'cresce':'NÃO cresce')+' · borda esquerda da tela '+(esq?'parada':'ANDOU')+' · direita '+(dir?'anda':'PARADA')+' · ↶ '+(volta?'volta igual':'NÃO volta')+' · trocar de parede '+(can(snapState())===abrir?'não muda nada':'MUDOU'))}
+        /* projeto antigo: abrir e passar pelas 3 paredes não mexe em posição nem largura */await cena();var js=JSON.stringify(snapState());loadState(JSON.parse(js));draw();wvGo('e');await W(100);wvGo('d');await W(100);wvGo('f');await W(100);lin.push('abrir e passar pelas paredes: '+(can(snapState())===can(JSON.parse(js))?'igual':'MUDOU'));
+        R.r=lin.join('\n');R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["r"] as? String, "f: largura +100 cresce · borda esquerda da tela parada · direita anda · ↶ volta igual · trocar de parede não muda nada\ne: largura +100 cresce · borda esquerda da tela parada · direita anda · ↶ volta igual · trocar de parede não muda nada\nd: largura +100 cresce · borda esquerda da tela parada · direita anda · ↶ volta igual · trocar de parede não muda nada\nabrir e passar pelas paredes: igual", "antes, na esquerda: borda esquerda da tela ANDOU · direita PARADA")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     }
     func testQuadroDaPecaNoModuloDaParedeLateralMostraAsMedidasDaPeca() async throws {
         let web = try await editor()

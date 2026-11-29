@@ -13619,20 +13619,21 @@ window.hgInfo=function(m,p){try{if(!m||!p||(p.hinge!=='l'&&p.hinge!=='r'))return
  function aplica(root){if(AP)return;AP=1;try{var gF=false;[].forEach.call((root||document).querySelectorAll('.sec'),function(h){if(h.hasAttribute('data-secgrp')){gF=est(h);poe(h,gF);return}if(h.hasAttribute('data-secsub')){if(gF)return}else gF=false;poe(h,est(h))})}catch(_){}AP=0}
  /* SEC-FICA (Adauto/Chefe 29/11, medido pelo Code 1: com o painel rolado, recolher/abrir a seção fazia o conteúdo pular 150–180 px e o título saía de baixo do dedo):
     o título tocado fica no MESMO lugar da tela, como o "controle tocado fica no mesmo lugar" do painel (ETAPA 2 itens 32–34). Fechar perto do fim encolhe o
-    conteúdo e a rolagem batia no fim (puxava tudo pra baixo): um espaço no fim da área que rola segura o título (o mesmo [data-pnesp] de lá, some no próximo redesenho).
-    Abrir de novo devolve o espaço. Só rolagem da tela: nada no projeto muda. */
+    conteúdo e a rolagem batia no fim (puxava tudo pra baixo): uma folga embaixo da área que rola (padding, sem elemento novo no painel) segura o título.
+    Abrir de novo devolve a folga; trocar de módulo ou de aba tira. Só rolagem da tela: nada no projeto muda. */
  function rolaDe(el){for(var n=el&&el.parentElement;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){var o=getComputedStyle(n).overflowY;if(o==='auto'||o==='scroll')return n}return document.scrollingElement||document.documentElement}
- function fica(h,y0){var sc=rolaDe(h),d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return;var doc=sc===document.scrollingElement||sc===document.documentElement;
-  /* espaço que um fechar anterior pôs: tira o que sobrar antes de corrigir (não deixa o painel crescer a cada toque) */
-  [].slice.call((doc?document.body:sc).querySelectorAll(':scope > [data-pnesp]')).forEach(function(x){x.parentNode.removeChild(x)});d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return;
-  sc.scrollTop+=d;var d2=h.getBoundingClientRect().top-y0;if(d2>1){var sp=document.createElement('div');sp.setAttribute('data-pnesp','1');sp.style.height=Math.ceil(d2)+'px';(doc?document.body:sc).appendChild(sp);sc.scrollTop+=d2}}
+ function solta(sc){if(sc&&sc.dataset&&sc.dataset.secpad!==undefined){sc.style.paddingBottom=sc.dataset.secpad0||'';delete sc.dataset.secpad;delete sc.dataset.secpad0}}
+ function fica(h,y0){var sc=rolaDe(h),d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return;var el=(sc===document.scrollingElement||sc===document.documentElement)?document.body:sc;
+  /* folga que um fechar anterior pôs no fim: sai antes de corrigir (não deixa o painel crescer a cada toque) */
+  if(el.dataset.secpad!==undefined){solta(el);d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return}
+  sc.scrollTop+=d;var d2=h.getBoundingClientRect().top-y0;if(d2>1){/* a rolagem bateu no fim: folga embaixo (padding, sem pôr elemento no painel) segura o título; sai ao trocar de módulo ou de aba */var p0=el.style.paddingBottom||'';el.dataset.secpad0=p0;el.dataset.secpad=String(Math.ceil(d2));el.style.paddingBottom='calc('+(p0||getComputedStyle(el).paddingBottom||'0px')+' + '+Math.ceil(d2)+'px)';sc.scrollTop+=d2}}
  window.secFica=fica;
  function vigia(c){try{if(!c||!VIG||VIG.has(c)||typeof MutationObserver!=='function')return;var t=0,mo=new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;aplica(c)},0)});mo.observe(c,{childList:true,subtree:true});VIG.set(c,mo)}catch(_){}}
  window.secFech=function(){return Object.keys(FECH).filter(function(k){return !!FECH[k]})};window.secAplica=aplica;window.secAbreTudo=function(){FECH={};try{[].forEach.call(document.querySelectorAll('.sec[data-secdef="f"]'),function(h){FECH[chave(h)]=0})}catch(_){}ABRE=1;aplica(document)};
  document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var h=t.closest('.sec');if(!h)return;var sp=seta(h);
   var ctl=t.closest('button,input,select,textarea,a');if(ctl&&h.contains(ctl))return;/* botão dentro do título faz o que é dele */
   /* vale o que está na tela: fechada abre, aberta fecha */var y0=h.getBoundingClientRect().top;var k=chave(h),f=h.getAttribute('data-secf')!=='1';ABRE=0;if(f)FECH[k]=1;else if(nasceF(h))FECH[k]=0;else delete FECH[k];poe(h,f);if(!f&&h.hasAttribute('data-secgrp')){try{aplica(h.parentNode)}catch(_){}}try{fica(h,y0)}catch(_){}/* janela que se redesenha (Clientes, Ajustes…): continua fechada */var rz=h.parentNode;while(rz&&rz!==document.body&&!rz.id)rz=rz.parentNode;vigia(rz&&rz!==document.body?rz:h.parentNode)});
- if(typeof panel==='function'){var pn=panel;panel=window.panel=function(){var r=pn.apply(this,arguments);try{aplica(document.getElementById('bd'))}catch(_){}return r}}
+ if(typeof panel==='function'){var pn=panel,pk_=null;panel=window.panel=function(){var r=pn.apply(this,arguments);try{aplica(document.getElementById('bd'))}catch(_){}/* SEC-FICA: a folga do fim só vale no mesmo módulo e na mesma aba */try{var k_=(S.mods||[]).indexOf(S.m)+'|'+S.tab;if(pk_!==null&&k_!==pk_){solta(document.getElementById('bd'));solta(document.body)}pk_=k_}catch(_){}return r}}
  try{aplica(document)}catch(_){}
 })();
 </script>

@@ -26336,16 +26336,16 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var rc=function(e){return e.getBoundingClientRect()},ov=function(a,b){return a.left<b.right-0.5&&b.left<a.right-0.5&&a.top<b.bottom-0.5&&b.top<a.bottom-0.5};
         var N={cenas:0,cotas:0,fora:0,sobre:0,pequeno:0,hojeMudou:0,ex:[]};
         var semCamada=function(){var c=document.getElementById('svg').cloneNode(true),g=c.querySelector('#cotas2');if(g)g.remove();return c.innerHTML};
-        var confere=function(nome){N.cenas++;var G=document.querySelector('#cotas2');var T=G?[].slice.call(G.querySelectorAll('[data-cota]')):[];/* a largura de cada módulo da parede aparece na tela: pela camada ou pela cota de hoje (o módulo escolhido já tem as azuis; a camada não repete em cima delas) */var txt_=[].map.call(document.querySelectorAll('#svg text'),function(t){return t.getClientRects().length?t.textContent:''}).join('|');S.mods.forEach(function(m){if(m.wing)return;N.modulos=(N.modulos||0)+1;if(new RegExp('(^|[^\\d.])'+String(m.w).replace('.','\\.')+'($|[^\\d.])').test(txt_))N.comLargura=(N.comLargura||0)+1;else N.semCotas=(N.semCotas?N.semCotas+', ':'')+nome});N.cotas+=T.length;
+        /* MEDIDAS-CACHE (29/11): cada conferência começa com um desenho próprio (o 1º da tarefa desenha a camada na hora); assim o 2D com e sem a camada saem de dois desenhos seguidos, sem um temporizador do app (tamanho da alça) no meio */var confere=function(nome){draw();N.cenas++;var G=document.querySelector('#cotas2');var T=G?[].slice.call(G.querySelectorAll('[data-cota]')):[];/* a largura de cada módulo da parede aparece na tela: pela camada ou pela cota de hoje (o módulo escolhido já tem as azuis; a camada não repete em cima delas) */var txt_=[].map.call(document.querySelectorAll('#svg text'),function(t){return t.getClientRects().length?t.textContent:''}).join('|');S.mods.forEach(function(m){if(m.wing)return;N.modulos=(N.modulos||0)+1;if(new RegExp('(^|[^\\d.])'+String(m.w).replace('.','\\.')+'($|[^\\d.])').test(txt_))N.comLargura=(N.comLargura||0)+1;else N.semCotas=(N.semCotas?N.semCotas+', ':'')+nome});N.cotas+=T.length;
          var ok={};S.mods.forEach(function(m){if(m.wing)return;var md=medidas(m,{leve:true});[md.ext.caixa.w,md.ext.caixa.h,md.ext.total.w,md.ext.rodape.h,md.livres.cima].forEach(function(v){if(v!=null)ok[String(v)]=1});if(md.int.length)ok[String(Math.round((md.int[md.int.length-1].x1-md.int[0].x0)*10)/10)]=1;md.int.forEach(function(v){ok[String(v.larg)]=1;v.espacos.forEach(function(e){ok[String(e.alt)]=1})});
           S.mods.forEach(function(q){if(q!==m&&!q.wing&&(+q.b||0)>=(+m.b||0)+(+m.h||0)-1&&+q.x<+m.x+(+m.w)-1&&+m.x<+q.x+(+q.w)-1)ok[String(Math.round(((+q.b||0)-(+m.b||0)-(+m.h||0))*10)/10)]=1})});
          T.forEach(function(g){if(!ok[g.getAttribute('data-val')]){N.fora++;if(N.ex.length<6)N.ex.push(nome+' · '+g.getAttribute('data-cota')+' '+g.getAttribute('data-val'))}});
          var fora_=[].filter.call(document.querySelectorAll('#svg text'),function(t){return !(G&&G.contains(t))&&t.getClientRects().length}).map(rc);
          T.forEach(function(g,i){var a=rc(g.querySelector('text'));if(Math.min(a.width,a.height)<10)N.pequeno++;var bate=fora_.some(function(b){return ov(a,b)})||T.some(function(h,j){if(j===i)return false;if(ov(a,rc(h.querySelector('text'))))return true;return [].some.call(h.querySelectorAll('line'),function(l){var b=rc(l);return ov(a,{left:b.left-0.5,right:b.right+0.5,top:b.top-0.5,bottom:b.bottom+0.5})})});if(bate){N.sobre++;if(N.ex.length<6)N.ex.push(nome+' · em cima: '+g.getAttribute('data-cota')+' '+g.getAttribute('data-val'))}});
          /* as cotas de hoje: o 2D sem a camada é o mesmo com ela ligada ou desligada */var com=semCamada();PR.cotas={on:0};draw();var sem=semCamada();PR.cotas={on:1,f:'todas'};draw();if(com!==sem){N.hojeMudou++;if(N.ex.length<6)N.ex.push(nome+' · 2D de hoje mudou')}};
-        for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);/* a demo do closet abre no 3D de tela cheia no celular: fecha pra olhar o 2D */var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();confere(fn)}
+        for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);/* a demo do closet abre no 3D de tela cheia no celular: fecha pra olhar o 2D */var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();/* MEDIDAS-CACHE (29/11): a camada de vários desenhos seguidos sai no fim da tarefa */await W(0);confere(fn)}
         var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
-        for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();confere(L[i].n)}
+        for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();await W(0);confere(L[i].n)}
         delete PR.cotas;return 'cenas '+N.cenas+' · módulos '+N.modulos+' · com a largura na tela '+N.comLargura+(N.semCotas?' (sem: '+N.semCotas+')':'')+/* P03 (29/11): no módulo escolhido a camada não repete as cotas azuis de hoje, então são menos números (no 430: 242); o resto da conferência não muda */' · cotas '+(N.cotas>200?'mais de 200':N.cotas)+' · fora do medidas '+N.fora+' · em cima de texto/linha '+N.sobre+' · menores que 10 px '+N.pequeno+' · 2D de hoje mudou '+N.hojeMudou+(N.ex.length?' · '+N.ex.join(' ; '):'')+' · erros '+(__errs.length-e0)})();return JSON.stringify({r:r});
         """#)
         XCTAssertEqual(o["r"] as? String, "cenas 144 · módulos 156 · com a largura na tela 156 · cotas mais de 200 · fora do medidas 0 · em cima de texto/linha 0 · menores que 10 px 0 · 2D de hoje mudou 0 · erros 0", "toda cota da camada sai do medidas, legível e sem sobrepor; o 2D de hoje não muda")
@@ -26472,7 +26472,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         abre();await W(30);document.querySelector('#cotm [data-cotk]').click();await W(60);R.volta=!!document.querySelector('#cotas2');R.filtros=JSON.stringify(F);/* volta o zoom de abrir pro resto do teste, como antes */document.getElementById('zr').click();await W(60);
         R.semEscrita=can(snapState())===s0&&((typeof HIST!=='undefined'&&HIST)?HIST.length:-1)===h0;R.foraDoArquivo=JSON.stringify(snapState()).indexOf('"cotas"')<0;
         /* preferência do aparelho: abrir outro projeto não muda a escolha */PR.cotas={on:1,f:'ext'};loadState(initLimpo());demoScene();await W(300);S.m=null;draw();R.outroProjeto=PR.cotas.f+' '+tipos();
-        /* só a seleção: as cotas são só do módulo escolhido */PR.cotas={on:1,f:'sel'};S.m=S.mods[0];draw();var mis={};[].forEach.call(document.querySelectorAll('#cotas2 [data-cota]'),function(g){mis[g.getAttribute('data-mi')]=1});R.soSelecao=Object.keys(mis).join(',');
+        /* só a seleção: as cotas são só do módulo escolhido */PR.cotas={on:1,f:'sel'};S.m=S.mods[0];draw();/* MEDIDAS-CACHE (29/11): a camada de vários desenhos seguidos sai no fim da tarefa */await W(0);var mis={};[].forEach.call(document.querySelectorAll('#cotas2 [data-cota]'),function(g){mis[g.getAttribute('data-mi')]=1});R.soSelecao=Object.keys(mis).join(',');
         /* aéreo da demo: livre até o teto (1560 + 750 → 390) e a pedra embaixo dele (700) */PR.cotas={on:1,f:'todas'};var a=S.mods.filter(function(q){return q.sup&&!q.wing})[0],ma=medidas(a);R.aereo='cima '+ma.livres.cima+' · pedra '+ma.livres.pedra;
         delete PR.cotas;S.m=null;draw();R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
@@ -27123,4 +27123,33 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fora"] as? String, "0")
         XCTAssertEqual(o["errs"] as? String, "0")
     }
+    // MEDIDAS-CACHE (Code 1, 29/11: travamento relatado pelo Adauto no app publicado 482bad08; a camada 📐 chamava medidas() em todo módulo a cada desenho e cada
+    // chamada completa refazia o cutGroups 2×: abrir a demo 466 → 1451 ms). Agora: resultado guardado pela versão do estado, cutGroups uma vez por estado, camada
+    // só nos módulos visíveis e uma vez por tarefa. Conferido aqui: abrir a demo com a camada ligada quase não chama nada a mais que com ela desligada, a 2ª
+    // chamada igual não refaz nada, o resultado muda quando o projeto muda e é uma cópia, e abrir com a camada custa no máximo 1,35× sem ela
+    func testMEDIDASCACHE_CamadaNaoMultiplicaAsContasEAbrirNaoFicaLento() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        var C={},wrap=function(n){var f=window[n];var g=function(){C[n]=(C[n]||0)+1;return f.apply(this,arguments)};for(var k in f)g[k]=f[k];window[n]=g;try{eval(n+'=g')}catch(_){}return f},orig={};['partsOf','cutGroups'].forEach(function(n){orig[n]=wrap(n)});
+        var abre=async function(on){PR.cotas={on:on,f:'todas'};loadState(initLimpo());draw();await W(150);C={};var t0=performance.now();loadState(initLimpo());demoScene();draw();var t=performance.now()-t0;await W(30);return {t:t,p:C.partsOf||0,g:C.cutGroups||0}};
+        var lig=[],des=[];for(var k=0;k<3;k++){lig.push(await abre(1));des.push(await abre(0))}var med=function(a,f){var v=a.map(f).sort(function(x,y){return x-y});return v[1]};
+        R.cutGroupsAMais=med(lig,function(x){return x.g})-med(des,function(x){return x.g});R.partsOfAMais=med(lig,function(x){return x.p})-med(des,function(x){return x.p})<=20;R.partsOfAMaisN=med(lig,function(x){return x.p})-med(des,function(x){return x.p});
+        R.tempo=med(lig,function(x){return x.t})<=med(des,function(x){return x.t})*1.35+30;R.tempoTxt='abrir a demo: com a camada '+Math.round(med(lig,function(x){return x.t}))+' ms · sem '+Math.round(med(des,function(x){return x.t}))+' ms';
+        /* a mesma chamada de novo não refaz nada; muda quando o projeto muda; quem lê recebe uma cópia */PR.cotas={on:1,f:'todas'};var m=S.mods[1];C={};var a=medidas(m);var c1=C.partsOf||0;C={};var b=medidas(m);R.segundaChamada=(C.partsOf||0)+' partsOf · '+(C.cutGroups||0)+' cutGroups · igual '+(JSON.stringify(a)===JSON.stringify(b))+' · 1ª chamada fez conta '+(c1>0);
+        b.ext.caixa.w=1;R.copia=medidas(m).ext.caixa.w===m.w;var w0=m.w;m.w=w0+100;R.mudaComOModulo=medidas(m).ext.caixa.w===w0+100;m.w=w0;var viz=S.mods[0],x0=viz.x,e1=medidas(m,{leve:true}).livres.esq;viz.x=x0-50;R.mudaComOVizinho=medidas(m,{leve:true}).livres.esq!==e1;viz.x=x0;R.voltou=medidas(m,{leve:true}).livres.esq===e1;
+        Object.keys(orig).forEach(function(n){window[n]=orig[n];try{eval(n+'=orig[n]')}catch(_){}});delete PR.cotas;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["cutGroupsAMais"] as? Int, 0, "a camada não monta a lista de corte (antes: 56 cutGroups ao abrir a demo)")
+        XCTAssertEqual(o["partsOfAMais"] as? Bool, true, "a camada quase não chama partsOf a mais: \(o["partsOfAMaisN"] ?? "")")
+        XCTAssertEqual(o["tempo"] as? Bool, true, "\(o["tempoTxt"] ?? "")")
+        XCTAssertEqual(o["segundaChamada"] as? String, "0 partsOf · 0 cutGroups · igual true · 1ª chamada fez conta true")
+        XCTAssertEqual(o["copia"] as? Bool, true)
+        XCTAssertEqual(o["mudaComOModulo"] as? Bool, true)
+        XCTAssertEqual(o["mudaComOVizinho"] as? Bool, true)
+        XCTAssertEqual(o["voltou"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
 }

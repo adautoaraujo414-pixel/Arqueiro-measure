@@ -61,35 +61,37 @@ Aparelho físico = **NÃO** em todas as linhas. CI = ver "Resultado do CI".
 
 ## B. Métricas
 
-### s54 · toque e destaque no 3D (Chromium headless, SwiftShader)
+### s54 · toque e destaque no 3D (Chromium headless, SwiftShader) · rodada OFICIAL
 
-Catálogo inteiro + 5 projetos (fila com aéreos, aéreo sobre balcão, nichos, canto L, canto cego), em 3 ângulos × 3 zooms. Verdade: a caixa do 3D mais perto do olho no ponto tocado. Detalhes do método em `evidencias/etapa3/s54_ANTES_5067fec.md`.
+**ANTES = 5067fec (publicado) × DEPOIS = 084fcf75 (esta versão)**, a mesma sonda (7f63674) nas duas.
+- Cenas: catálogo inteiro + 5 projetos (fila com aéreos, aéreo sobre balcão, nichos, canto L, canto cego).
+- Câmera: 3 ângulos × 3 zooms.
+- Verdade: a caixa do 3D mais perto do olho no ponto tocado.
+- Tabelas completas: `evidencias/etapa3/s54_OFICIAL_ANTESxDEPOIS_1366.md` e `_430.md`; dados brutos em `s54_OFICIAL_*.json`.
 
-| Medida | ANTES 5067fec · 1366 | ANTES 5067fec · 430 | DEPOIS · 430 (prévia¹) | Vistas extremas · 1366 (169691cd) |
+| Medida | ANTES · 1366 | **DEPOIS · 1366** | ANTES · 430 | **DEPOIS · 430** |
 |---|---|---|---|---|
-| Acerto geral | 59,3% (6238/10513) | 50,5% (3867/7650) | 99,4% (7667/7716) | 100% (1918/1918) |
-| **Acerto inequívoco** | 79,1% (1867/2359) | 85,9% (741/863) | **100% (848/848)** | **100% (514/514)** |
-| Inequívoco por zoom (1× / ~2,6× / ~6,7×) | 85,2 / 82 / 68% | 79,3 / 86,6 / 90% | 100 / 100 / 100% | 100 / 100 / 100% |
-| Pegou o vizinho | 45 | 52 | 0 | 0 |
-| Peças pequenas | 45,7% | 41,5% | 99,1% (5656/5705) | 100% (759/759) |
-| **Destaque certo** | 46,9% | 41,8% | **100% (7699/7699)** | — |
-| Toque mudou o projeto | 0 | 0 | 0 | — |
-| LED de módulo no módulo certo | 5/5 aceitos (13 recusados pela regra antiga) | idem | 100% (18/18), prévia confirmada nas 18 | — |
-| LED na peça (6p): peça, módulo e superfície certos | — | — | 100% (252/252); 24 recusas com aviso (§12), nenhum LED sem aviso | — |
+| Acerto geral | 61,2% (6407/10472) | **100% (10779/10781)** | 53,6% (4083/7619) | **100% (7880/7881)** |
+| Acerto inequívoco | 79,6% (1865/2344) | **100% (2337/2337)** | 86,4% (736/852) | **100% (848/848)** |
+| Pegou o vizinho | 45 | **0** | 52 | **0** |
+| Peças pequenas | 47,2% | **100% (5667/5669)** | 45,3% | **100% (5864/5865)** |
+| Destaque: acende só a peça escolhida | 46,9% | **100% (10781/10781)** | 41,8% | **100% (7881/7881)** |
+| Toque mudou o projeto | 0 | 0 | 0 | 0 |
 
-¹ A prévia é um merge local de Claude 3 + Claude 4 (28/11), feito para validar a sonda. **Rodada oficial ANTES 5067fec × DEPOIS 084fcf75 a 1366 e 430: rodando (Claude 5).** A tabela entra em `evidencias/etapa3/` quando acabar.
+Nas vistas extremas (169691cd, 1366) também deu 100% (1918/1918; inequívocos 514/514), com pitch de −0,2 a 1,5 e yaw ±1,5. Arquivo: `evidencias/etapa3/s54_vistas_extremas_169691cd.txt`.
 
-Vistas extremas (169691cd): ângulos de −0,2 a 1,5 de pitch e ±1,5 de yaw, todos 100% (`evidencias/etapa3/s54_vistas_extremas_169691cd.txt`).
+LED na peça (6p, prévia C3+C4 a 430): peça, módulo e superfície certos em 100% (252/252). Teve 24 recusas com aviso (§12) e nenhum LED sem aviso. LED de módulo: 100% (18/18), com a prévia confirmada.
 
 ### Tempo do toque
 
 | Medida | ANTES | DEPOIS | Fonte |
 |---|---|---|---|
-| Toque no 3D, p50 / p95 (s54, 430, Chromium) | 4,6 / 11,2 ms | 5,9 / 17,8 ms (prévia) | s54 (5_ms). O DEPOIS faz a escolha exata (`pecaNoToque`), por isso custa ~1 ms a mais no p50. |
+| Toque no 3D, p50 / p95 · 1366 | 4,0 / 10,1 ms | **2,4 / 4,6 ms** | s54 oficial (5) |
+| Toque no 3D, p50 / p95 · 430 | 4,2 / 10,9 ms | **2,5 / 5,6 ms** | s54 oficial (5) |
+| Toque no 3D, máximo · 1366 / 430 | 40 / 49 ms | 51,5 / 23,5 ms | s54 oficial (5) |
 | Destaque da peça escolhida (CPU 6× mais lenta) | 280 ms | 2 ms | 97b47eb (TOQUE-RAPIDO) |
 | Toque que escolhe peça (CPU 6×) | 420 ms | 89 ms | 97b47eb |
 | Toque em porta com o 3D aberto | 4 builds | 3 builds | 3d07cc3 (PORTA-RAPIDA 1) |
-| LED na peça, p50 / p95 | — | 22 / 45,5 ms | s54 (6p), prévia |
 
 Aparelho físico: **NÃO** medido.
 

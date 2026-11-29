@@ -24844,4 +24844,42 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["vao"] as? String, "✓ Já está escolhido: Vão 1 · 870 mm · toque em outra opção pra trocar", "antes: calado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // EVOLUÇÃO PRO · 7.7 (Chefe 28/11, A+B+C aprovados): isolar o módulo vale no 2D e no 3D e "↩" volta ao contexto.
+    // (A) isolado no 2D (SOLO2) e abriu o 3D → o 3D já abre só nele (FOC3); não vale para "Só a pedra".
+    // (B) fechar o 3D isolado não liga o SOLO2 sozinho (o soloOn pode converter o módulo pro editor por vãos).
+    // (C) "↩" do 3D devolve a câmera de antes de isolar e o "↩" do 2D devolve o zoom/posição de antes (antes: sempre o padrão).
+    // Só vista: partsOf, corte, orçamento e projeto iguais bit a bit em cada passo.
+    func testEVO_77_IsolarValeNo2DENo3DEVoltaAoContexto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));draw();await W(100);
+        var dados=function(){var z=snapState();delete z.m;delete z.mi;return JSON.stringify([S.mods.map(function(m){return partsOf(m)}),S.mods.map(function(m){return cutLines(m)}),budget().tot,z])};
+        var m0=S.mods[0],cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].join(',')},vb=function(){return [VB.x,VB.y,VB.w,VB.h].map(function(v){return Math.round(v*100)/100}).join(',')};
+        /* (C) 2D: zoom/posição de antes voltam */
+        VB={x:120,y:40,w:520,h:330};setVB();draw();var vb0=vb();soloOn(m0);await W(80);var d1=dados(),vbS=vb();soloOff();await W(80);R.volta2D=(vbS!==vb0?'isolado mudou o zoom':'isolado igual')+' · ↩ '+(vb()===vb0?'voltou ao zoom de antes':'ficou '+vb()+' (antes '+vb0+')')+' · dados '+(dados()===d1);
+        /* (A) isolado no 2D e abriu o 3D → já abre só nele */
+        soloOn(m0);await W(80);var d2=dados();open3D();await W(400);R.abre3D=(window.FOC3?'só o módulo '+(FOC3.mi===S.mods.indexOf(m0)):'projeto todo')+' · dados '+(dados()===d2);
+        /* (B) fechar o 3D: o 2D continua isolado no mesmo módulo (não liga nem desliga nada) */
+        document.getElementById('v3x').click();await W(150);R.fecha=(window.SOLO2===m0?'2D ainda isolado':'2D mudou')+' · dados '+(dados()===d2);soloOff();await W(50);
+        /* (B) isolado só no 3D e fechou: o 2D não isola sozinho */
+        open3D();await W(300);R.semSolo=window.FOC3?'abriu isolado sem pedir':'projeto todo';focOn(1);await W(100);document.getElementById('v3x').click();await W(150);R.fecha3D=window.SOLO2?'ligou o SOLO2 sozinho':'2D sem isolar';
+        /* (C) 3D: câmera de antes volta */
+        open3D();await W(300);__cam(0.9,0.5,1.7);await W(80);var c0=cam(),d3=dados();focOn(0);await W(120);var cF=cam();document.querySelector('#foc3 [data-fcx]').click();await W(120);R.volta3D=(cF!==c0?'isolado mudou a câmera':'isolado igual')+' · ↩ '+(cam()===c0?'voltou à câmera de antes':'ficou '+cam()+' (antes '+c0+')')+' · dados '+(dados()===d3);
+        document.getElementById('v3x').click();await W(100);
+        /* "Só a pedra" com o 2D isolado: não isola o módulo no 3D */
+        soloOn(m0);await W(50);window.ST3ONLY=1;open3D();await W(300);R.pedra=window.FOC3?'isolou o módulo':'só a pedra, sem isolar';document.getElementById('v3x').click();await W(100);soloOff();
+        R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["volta2D"] as? String, "isolado mudou o zoom · ↩ voltou ao zoom de antes · dados true", "(C) 2D")
+        XCTAssertEqual(o["abre3D"] as? String, "só o módulo true · dados true", "(A) isolado no 2D abre o 3D só nele")
+        XCTAssertEqual(o["fecha"] as? String, "2D ainda isolado · dados true", "(B) fechar o 3D não mexe no 2D")
+        XCTAssertEqual(o["semSolo"] as? String, "projeto todo", "sem isolar no 2D, o 3D abre como sempre")
+        XCTAssertEqual(o["fecha3D"] as? String, "2D sem isolar", "(B) isolado só no 3D: o 2D não isola sozinho")
+        XCTAssertEqual(o["volta3D"] as? String, "isolado mudou a câmera · ↩ voltou à câmera de antes · dados true", "(C) 3D")
+        XCTAssertEqual(o["pedra"] as? String, "só a pedra, sem isolar", "Só a pedra não vira Só o módulo")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
 }

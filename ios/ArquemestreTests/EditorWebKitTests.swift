@@ -27072,4 +27072,52 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["est"] as? String, "igual: travado intacto · 3 móveis com Provençal · 🔒 1 móvel travado não muda · destrave pra incluir. · ↶ igual | amb: travado intacto · 3 móveis com Provençal · 🔒 1 móvel travado não muda · destrave pra incluir. · ↶ igual | proj: travado intacto · 3 móveis com Provençal · 🔒 1 móvel travado não muda · destrave pra incluir. · ↶ igual | movel: travado intacto · 1 móveis com Provençal · sem nota · ↶ igual", "antes: modelo/ambiente/projeto mudavam o travado (\"Provençal simples em 10 portas\")")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// PUX-PONTOS (erro relatado pelo Adauto 29/11, print do iPhone): pontos pretos soltos no 3D ao pôr puxador · nenhuma peça desenhada fora do móvel, no catálogo inteiro × paredes × modelos de puxador
+    func testPUXPONTOS_PeDoPuxadorNaoFicaSoltoNo3DEmNenhumaParede() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,t0=Date.now();
+        /* ERRO 29/11 (Adauto, print do iPhone · PUX-PONTOS): "ao adicionar puxadores aparecem no 3D esses pontos flutuantes" · alça barra preta deitada num balcão 2 portas:
+           4 pontinhos soltos (pés da alça) na parede/chão longe do móvel. Causa: na parede lateral o 3D girava a caixa da peça mas não o contorno pf de eixo z (pé da barra, bola) */
+        var geo=function(b){var P=[];if(b.pf){var ax=b.pf.ax;b.pf.pts.forEach(function(p){if(ax==='y'){P.push([p[0],b.y0,p[1]]);P.push([p[0],b.y1,p[1]])}else if(ax==='x'){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])}else{P.push([p[0],p[1],b.z0]);P.push([p[0],p[1],b.z1])}})}
+         else if(b.poly){b.poly.forEach(function(p){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])})}else if(b.gp&&b.gp.a){P=b.gp.a}else if(b.gq&&b.gq.p){P=b.gq.p}else P=[[b.x0,b.y0,b.z0],[b.x1,b.y1,b.z1]];
+         var o=[1e9,-1e9,1e9,-1e9,1e9,-1e9];P.forEach(function(p){for(var i=0;i<3;i++){o[2*i]=Math.min(o[2*i],p[i]);o[2*i+1]=Math.max(o[2*i+1],p[i])}});return o};
+        var its=[];CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.w&&!t.act&&!t.corner)its.push(q)})});
+        var TT=PXT.map(function(o){return o[0]}),bad=[],nCasos=0,nPux=0,G=80;open3D();await W(300);
+        var caso=function(q,wing,tp,ori){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(typeof q==='number'?TPL[q]:q)))}catch(e){return}var m=S.mods[0];if(!m)return;if(wing)m.wing=wing;S.pxo=ori;
+         (m.v||[]).forEach(function(v){if(v&&/^(door|drawers|tempero|free)$/.test(v.k)){v.px=tp;v.pxc='preto'}});S.m=null;draw();re3();nCasos++;
+         var B=__boxes().filter(function(b){return String(b.nm).indexOf('0:')===0});if(!B.length)return;
+         /* caixa do móvel pelas caixas (x0..z1) · cada peça é desenhada pelo contorno: tem que ficar dentro dela + folga */
+         var M=[1e9,-1e9,1e9,-1e9,1e9,-1e9];B.forEach(function(b){M[0]=Math.min(M[0],b.x0);M[1]=Math.max(M[1],b.x1);M[2]=Math.min(M[2],b.y0);M[3]=Math.max(M[3],b.y1);M[4]=Math.min(M[4],b.z0);M[5]=Math.max(M[5],b.z1)});
+         B.forEach(function(b){if(b.pf&&b.pf.ax==='z')nPux++;var g=geo(b),f=g[0]<M[0]-G||g[1]>M[1]+G||g[2]<M[2]-G||g[3]>M[3]+G||g[4]<M[4]-G||g[5]>M[5]+G,d=Math.max(Math.abs(g[0]-b.x0),Math.abs(g[1]-b.x1),Math.abs(g[2]-b.y0),Math.abs(g[3]-b.y1),Math.abs(g[4]-b.z0),Math.abs(g[5]-b.z1));
+          if(f||d>G)bad.push(((typeof q==='number'?TPL[q]:q).n)+' · '+(wing||'fundo')+' · '+tp+(ori?' deitada':'')+' · '+b.nm+' desenhada ['+g.map(Math.round)+'] caixa ['+[b.x0,b.x1,b.y0,b.y1,b.z0,b.z1].map(Math.round)+']')})};
+        /* catálogo inteiro × parede (fundo, esquerda, direita) × modelo de puxador (alternando, e todos no balcão 2 portas) × em pé/deitada */
+        its.forEach(function(q,i){['', 'e','d'].forEach(function(w,j){caso(q,w,TT[(i+j)%TT.length],(i+j)%2?'h':undefined)})});
+        var b2=its.filter(function(q){return (typeof q==='number'?TPL[q]:q).n==='Balcão 2 portas'})[0];TT.forEach(function(tp){['','e','d'].forEach(function(w){[undefined,'h'].forEach(function(o){caso(b2,w,tp,o)})})});
+        R.casos=nCasos>300?'muitos':'poucos '+nCasos;R.pesComContornoZ=nPux>0?'tem':'nenhum';R.fora=bad.length?bad.length+': '+bad.slice(0,4).join(' || '):'0';
+        R.errs=__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length+'';R.ms=Date.now()-t0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? String, "muitos")
+        XCTAssertEqual(o["pesComContornoZ"] as? String, "tem")
+        XCTAssertEqual(o["fora"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? String, "0")
+    }
+
+    /// CHURR-COIFA (29/11, §11 do PUX-PONTOS): churrasqueira afastada da parede leva a coifa junto no 3D
+    func testCHURRCOIFA_CoifaAndaComAChurrasqueiraAfastadaDaParede() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* CHURR-COIFA (29/11, §11 do PUX-PONTOS, pedido do Chefe): churrasqueira afastada da parede (f.y) deixava a coifa (contorno poly [z,y]) desenhada na parede */
+        var geo=function(b){var P=[];if(b.pf){var ax=b.pf.ax;b.pf.pts.forEach(function(p){if(ax==='y'){P.push([p[0],b.y0,p[1]]);P.push([p[0],b.y1,p[1]])}else if(ax==='x'){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])}else{P.push([p[0],p[1],b.z0]);P.push([p[0],p[1],b.z1])}})}else if(b.poly){b.poly.forEach(function(p){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])})}else if(b.gp&&b.gp.a){P=b.gp.a}else return null;var o=[1e9,-1e9,1e9,-1e9,1e9,-1e9];P.forEach(function(p){for(var i=0;i<3;i++){o[2*i]=Math.min(o[2*i],p[i]);o[2*i+1]=Math.max(o[2*i+1],p[i])}});return o};
+        open3D();await W(300);var out=[],npoly=0;
+        [0,300,900].forEach(function(y){loadState(initLimpo());S.W=4200;S.H=2700;S.mods=[];draw();apAdd('churrasqueira',0);var f=(S.fr||[]).filter(function(q){return q.t==='churrasqueira'})[0];if(!f){out.push('sem churrasqueira');return}f.y=y;draw();re3();
+         __boxes().forEach(function(b){if(b.poly)npoly++;var g=geo(b);if(!g)return;var d=Math.max(Math.abs(g[4]-b.z0),Math.abs(g[5]-b.z1));if(d>30)out.push('y'+y+' '+(b.poly?'poly':b.pf?'pf'+b.pf.ax:'gp')+' Δ'+Math.round(d))})});
+        R.coifa=npoly>0?'tem':'sem coifa';R.fora=out.length?out.join(' | '):'0';R.errs=String(__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["coifa"] as? String, "tem")
+        XCTAssertEqual(o["fora"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? String, "0")
+    }
 }

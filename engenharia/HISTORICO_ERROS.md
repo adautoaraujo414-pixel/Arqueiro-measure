@@ -4522,3 +4522,25 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Teste:** `testFUNDOTOQUE3_TerceiroToqueNaoAbre3DNemMexeNaMarcaNemEmOutroMovel` cobre o plano sem marca e com marca (troca + ↶), a linha com 3 toques, 1 toque na linha de Fundo (3D em 460 ms) e outra linha (3D na hora).
   - Falha no ff198651 e passa em 1366/430/375.
   - Também com toque real (CDP) em 1366/430/375: escolha aberta, 3D fechado, marca igual, nenhum outro móvel mudou, HIST +0 nos toques e +1 na troca.
+
+## PUX-PONTOS ("ao adicionar puxadores aparecem no 3D esses pontos flutuantes", Adauto 29/11, print do iPhone, app da App Store) — Claude 4
+- **O que o Adauto viu:** balcão de 2 portas com alça barra preta deitada, 3D em toque Normal. Apareciam 4 pontinhos pretos soltos: 2 na parede e 2 no chão, longe do móvel.
+- **Como reproduzir (Chromium, 1366/430/375; ee6c0903 publicado e 5f995f92):** balcão 2 portas na **parede direita ou esquerda** (`m.wing='d'|'e'`), puxador `externo` (barra) ou `bola`, em pé ou deitado. Os pés da alça aparecem perto da parede do fundo, no x onde estariam se o móvel estivesse na parede do fundo. Na parede do fundo não acontece.
+- **Causa raiz (comprovada):** `build` da parede lateral (editor.html ~4186, loop `for(var i=n0;i<boxes.length;i++)` que gira x↔z). Ele converte `poly`, `pf` de eixo x, `pf` de eixo y e `gp`, mas **não tinha o caso `pf` de eixo z** (contorno em x,y estendido em z). Essa é a geometria dos pés da barra e das peças da bola. A caixa x0..z1 girava e o contorno ficava no referencial da parede do fundo. O 3D desenha pelo contorno, então a peça ia parar solta no ambiente. Lista, corte e R$ não usam isso, por isso só o desenho errava.
+- **Correção:** no mesmo loop, `pf` eixo z vira `pf` eixo x com contorno [z,y] = [x antigo, y]. É o mesmo mapeamento dos outros casos (X = wx±z, Z = x). Só muda o desenho.
+- **Prova de dados iguais:** 414 casos (catálogo × 3 paredes × modelos de puxador, em pé/deitado). O hash de partsOf + cutLines + budget + sheetPlan é igual antes e depois (973841988).
+- **§11, família:**
+  - Inferiores, superiores, torres, gaveteiros e frentes de gaveta: o teste roda o catálogo inteiro (o gaveteiro também errava nas frentes de gaveta). 270 peças fora antes, 0 depois.
+  - Outros transformadores de caixa: `shiftZ` (~4698) não precisa do caso z; `rotY` (~5406) e o deslocamento da explodida (~8094) tratam os 3 eixos.
+  - **Risco identificado, não corrigido (fora do pedido, não acontece com puxador de módulo):** ~4700 (algo das paredes e/d), ~5490 (aberturas giradas) e ~6239 (churrasqueira com altura) só tratam `pf` eixo y. Se um dia uma peça com `poly`, `pf` x ou z passar por eles, o mesmo erro volta.
+- **Teste:** `testPUXPONTOS_PeDoPuxadorNaoFicaSoltoNo3DEmNenhumaParede`. Catálogo inteiro × fundo/esquerda/direita × modelos de puxador (todos no balcão 2 portas), em pé e deitado. Cada peça desenhada pelo contorno fica dentro do móvel + 80 mm e perto da própria caixa. Falha no ee6c0903 ("270: Gaveteiro 4 gavetas · d · externo…") e passa depois, em 1366, 430 e 375.
+- **Evidência:** `engenharia/evidencias/pux_pontos/pux_antes_depois_430.png` (antes: 4 pontos soltos perto da parede do fundo; depois: some, e os pés ficam na porta).
+- **Não verificado:** aparelho real (iPhone).
+
+## CHURR-COIFA (§11 do PUX-PONTOS, verificação dos 3 riscos pedida pelo Chefe 29/11) — Claude 4
+- **Risco ~4700 (`opWall3`, aberturas nas paredes laterais):** é **comportamento correto** hoje. Janela, porta, porta de vidro, blindex, vão e abertura, nas paredes e/d, só geram caixa e `pf` y, que já são convertidos. 0 peça fora do lugar.
+- **Risco ~5490 (`xopDraw`, aberturas na parede extra):** é **comportamento correto** hoje, com os mesmos 6 tipos. 0 peça fora do lugar. Continua sendo risco se um dia uma abertura usar `poly`, `pf` x ou z.
+- **Risco ~6239 (`frWall3`, churrasqueira afastada da parede, `f.y>0`): erro comprovado.** A coifa é `poly` [z,y] e não andava com o deslocamento. Ficava desenhada na parede, 300/900 mm atrás da churrasqueira.
+  - Correção: no mesmo laço, `poly` e `pf` x também recebem +f.y no z.
+  - Só muda o desenho: a churrasqueira é eletro, não entra em lista, corte nem R$.
+- **Teste:** `testCHURRCOIFA_CoifaAndaComAChurrasqueiraAfastadaDaParede`. Falha antes ("y300 poly Δ300 | y900 poly Δ900") e passa em 1366, 430 e 375. O testPUXPONTOS continua passando.

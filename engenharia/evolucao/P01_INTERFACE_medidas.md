@@ -43,7 +43,8 @@ window.medidas(m, {pk?, vi?})   // m = módulo de S.mods; pk/vi filtram uma peç
   ],
   livres: {                    // LIVRES em volta (modGaps / EM.vaos): o que sobra
     esq, dir,                  // até o vizinho ou a parede (ex.: 5 · 2665)
-    cima,                      // até o teto ou a pedra (ex.: 1880)
+    cima,                      // até o teto (ex.: 1880 · aéreo 1560+750 → 390)
+    pedra,                     // aéreo: da pedra até a base dele (ex.: 700) · null sem pedra embaixo (P02, 29/11)
     baixo: m.b,                // até o chão
     vizinhos: {esq: mi|null, dir: mi|null}
   },

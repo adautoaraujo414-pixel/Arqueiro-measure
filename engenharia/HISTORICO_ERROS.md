@@ -4658,3 +4658,13 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
     - `testCANETATOQUE` (palma longe cortada: true → false).
   - O "MUDOU x N" do `palmaAntesDepoisCaneta` virou "MUDOU": o quanto anda depende do zoom da tela.
 - **Decisão:** `engenharia/DECISOES_TECNICAS.md` (PALMA-NOTAS).
+
+## ELETRO-LATERAL ("criei uma geladeira numa parede, mudei para outra e ficou com erro de textura e bugs", Adauto 29/11) — Claude 4
+- **Sonda (30137a9e/abfdc203, Chromium):**
+  - **Eletros/objetos:** 46 modelos × fundo→esq→dir→fundo. Mesmas peças, mesma textura (`mid`), contorno batendo com a caixa, volta ao fundo bit a bit igual. No 2D a geladeira aparece na vista da parede dela.
+  - **Módulos:** catálogo, pelo botão "Em qual parede", com pausas como no uso real. partsOf igual na ida e na volta. Um achado do tamponamento automático foi artefato de sonda síncrona (ATGO da criação armado), retirado.
+- **Erro comprovado:** `frWall3` (~6253) girava **toda** peça do eletro na parede lateral com `rotY`, que transforma caixa reta em `gp` (polígono girado). O `gp` é desenhado **sem a linha de contorno** e por outro caminho de textura (projeção pelo eixo da normal). Resultado: na lateral a geladeira perdia os traços das quinas e da porta, e o inox ficava diferente do fundo.
+- **Correção:** caixa reta girada 90° continua caixa reta (x↔z trocados, mesma conta do rotY com cos=0/sen=±1). Peça com contorno próprio (pf/poly/gp/gq) segue no rotY. Só o desenho muda: as posições são iguais às de antes em 92 casos (46 modelos × 2 paredes, até 0,001 mm), e as peças gp caem de 1524 para 300 (só as de contorno).
+- **Teste:** `testELETROLATERAL_EletroNaParedeLateralDesenhaIgualAoFundo`. Falha antes ("176: geladeira0 e: 28 caixa(s) reta(s) viraram gp…") e passa em 1366, 430 e 375.
+- **Evidência:** `engenharia/evidencias/eletro_lateral/eletro_lateral_antes_depois.png`.
+- **Não verificado:** aparelho real; o x 5 → 600 do módulo ao trocar de parede (wingStart) fica como está, por decisão do Chefe.

@@ -25928,6 +25928,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var sl=document.querySelector('#cut3 [data-c3pos]');sl.value=String(Cx.f[0]+50);sl.dispatchEvent(new Event('input',{bubbles:true}));await W(150);R.barra=window.CUT3.pos===Cx.f[0]+50;
         /* 🙈 continua valendo com o corte */
         document.querySelector('#cut3 [data-c3ax="z"]').click();await W(100);ocu3Modulo(1);await W(80);__build();R.oculto=__boxes().filter(function(b){return /^1:/.test(String(b.nm||''))}).length===0;ocu3Tudo();await W(80);
+        /* a peça escolhida, mesmo recortada, fica com a cor do destaque (o hiFast não pula o build com o corte ligado) */
+        var latE=function(){__build();return __boxes().filter(function(b){return /^0:Lateral esquerda$/.test(b.nm)})[0]};document.querySelector('#cut3 [data-c3x]').click();await W(80);window.SEL3={mi:0,pk:'Lateral esquerda#1'};var cH=JSON.stringify(latE().c);window.SEL3=null;cut3(true,'z');await W(80);window.SEL3={mi:0,pk:'Lateral esquerda#1'};var lc=latE();R.destaque=(lc.cut3?'recortada':'inteira')+' · '+(JSON.stringify(lc.c)===cH?'cor do destaque':'perdeu o destaque');window.SEL3=null;
         R.dados=dados()===d0;
         document.querySelector('#cut3 [data-c3x]').click();await W(120);R.desliga=(window.CUT3===null)+' · caixas iguais às de antes '+(chave()===k0)+' · barra escondida '+document.getElementById('cut3').hidden;
         cut3(true);await W(100);document.getElementById('v3x').click();await W(120);R.fechar=(window.CUT3===null)+' · 2D sem corte '+(chave()===k0);
@@ -25940,6 +25942,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["outroLado"] as? Bool, true, "⇄ mostra o outro lado")
         XCTAssertEqual(o["barra"] as? Bool, true, "a barra anda com o plano")
         XCTAssertEqual(o["oculto"] as? Bool, true, "🙈 continua valendo junto com o corte")
+        XCTAssertEqual(o["destaque"] as? String, "recortada · cor do destaque", "a peça escolhida recortada continua acesa")
         XCTAssertEqual(o["dados"] as? Bool, true, "só vista: nada da fabricação muda")
         XCTAssertEqual(o["desliga"] as? String, "true · caixas iguais às de antes true · barra escondida true", "desligar volta tudo")
         XCTAssertEqual(o["fechar"] as? String, "true · 2D sem corte true", "fechar o 3D tira o corte; as Vistas do 2D nunca cortam")

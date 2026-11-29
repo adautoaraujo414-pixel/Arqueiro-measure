@@ -12827,7 +12827,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["voltou"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["erros"] as? String, "")
     }
-    /* MOV3D (Adauto 28/11, pelo Chefe: "Movimentar" com setas e 6 campos em qualquer peça ou módulo no 3D). Módulo e peça andam exatamente 0,1 e 0,5 mm nos 6 sentidos (mundo: x direita, y sobe, z frente), 100 × 0,1 sem resíduo, o 3D anda o mesmo que o dado (2D = 3D), o corte fica igual e sem décimo (a posição tem décimo, a medida não: §5), o vizinho fica bit a bit igual. Tamponamento anda (o tampLock não zera a posição), a frente da gaveta leva a caixa, parede do lado converte o eixo, parede e piso só avisam (decisão do Chefe 28/11), ↶/↷ bit a bit (botão e gesto das setas = 1 passo), salvar e reabrir, projeto antigo com balcão erguido igual, travado não anda. Falha antes (não existe window.mov3d). */
+    /* MOV3D (Adauto 28/11, pelo Chefe: "Movimentar" com setas e 6 campos em qualquer peça ou módulo no 3D). Módulo e peça andam exatamente 0,1 e 0,5 mm nos 6 sentidos (mundo: x direita, y sobe, z frente), 100 × 0,1 sem resíduo, o 3D anda o mesmo que o dado (2D = 3D), o corte fica igual e sem décimo (a posição tem décimo, a medida não: §5), o vizinho fica bit a bit igual. Tamponamento anda (o tampLock não zera a posição), gaveta: Só esta peça anda só aquela parte da caixa e Conjunto anda a gaveta inteira (Adauto 28/11), corte igual nos dois, parede do lado converte o eixo, parede e piso só avisam (decisão do Chefe 28/11), ↶/↷ bit a bit (botão e gesto das setas = 1 passo), salvar e reabrir, projeto antigo com balcão erguido igual, travado não anda. Falha antes (não existe window.mov3d). */
     func testMOV3D_ModuloEPecaAndamExatoNos6Sentidos01e05SemResiduoCorteIgualVizinhoBitABitDesfazReabre() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -12853,8 +12853,11 @@ final class EditorWebKitTests: XCTestCase {
         /* ↶/↷ bit a bit: um Mover (botão) e um gesto inteiro das setas (Ini + 30 quadros + Fim) = 1 passo cada */await W(900);histTick();var st0=JSON.stringify(snapState());mov3d({mi:0,pk:'Porta#2'},'0,5','125,7','-3,3');await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(300);R.desfaz=JSON.stringify(snapState())===st0;$('red').click();await W(300);R.refaz=JSON.stringify(snapState())===st1;
         mov3dIni({mi:0});for(var q=1;q<=30;q++)mov3d({mi:0},q*0.7,0,0,{semSnap:1,absoluto:1});mov3dFim();m=S.mods[0];R.gesto=String(m.x);await W(900);histTick();$('und').click();await W(300);R.desfazGesto=JSON.stringify(snapState())===st1;
         var j=JSON.stringify(snapState());loadState(JSON.parse(j));draw();m=S.mods[0];R.reabre=[m.x,m.b,zoOf(m)].join(',')+' · '+JSON.stringify(m.po['Porta#1'])+' · '+(corte(m)===c0?'corte igual':'corte mudou');
-        /* gaveta */
-        S.mods=[];newTpl(T('Gaveteiro 3 gavetas'));S.m.x=600;draw();var g=S.mods[0],gc=corte(g);var gb=cx(0,'Lateral de gaveta#1'),fb=cx(0,'Frente de gaveta#1');var rg=mov3d({mi:0,pk:'Frente de gaveta#1'},0,0,40);R.gaveta='grupo '+rg.grupo+' · frente '+anda(cx(0,'Frente de gaveta#1'),fb)+' · caixa '+anda(cx(0,'Lateral de gaveta#1'),gb)+' · '+(corte(g)===gc?'corte igual':'corte mudou');
+        /* gaveta (Adauto 28/11: "permitir modo seleção"): Só esta peça = só aquela parte da caixa; Conjunto = a gaveta inteira · corte igual nos dois */
+        S.mods=[];newTpl(T('Gaveteiro 3 gavetas'));S.m.x=600;draw();var g=S.mods[0],gc=corte(g),GP=['Frente de gaveta#1','Lateral de gaveta#1','Lateral de gaveta#2','Frente/costa de gaveta (contra-frente e traseira)#1','Frente/costa de gaveta (contra-frente e traseira)#2','Fundo de gaveta (6 mm)#1'];
+        var gav=function(){var o={};GP.forEach(function(k){o[k]=cx(0,k)});return o},gq=function(A,B){return GP.map(function(k){return anda(B[k],A[k])}).join(' | ')};
+        var GA=gav();mov3d({mi:0,pk:'Lateral de gaveta#2'},10,0,0);R.gavetaSoLateral=gq(GA,gav());GA=gav();mov3d({mi:0,pk:'Fundo de gaveta (6 mm)#1'},0,0,7);R.gavetaSoFundo=gq(GA,gav());
+        GA=gav();var rg=mov3d({mi:0,pk:'Lateral de gaveta#1',conj:1},0,0,40);R.gavetaConjunto='grupo '+rg.grupo+' · '+gq(GA,gav());R.gavetaCorte=corte(g)===gc;
         /* parede do lado: o mundo vira o eixo do módulo */
         S.mods=[];newTpl(T('Balcão 2 portas'));var e=S.mods[0];e.wing='e';e.x=600;e.zo=50;draw();var eb=cx(0);mov3d({mi:0},10,0,20);R.paredeEsq=[e.x,zoOf(e)].join(',')+' · 3D '+anda(cx(0),eb);
         e.wing='d';e.x=600;e.zo=50;draw();eb=cx(0);mov3d({mi:0},10,0,20);R.paredeDir=[e.x,zoOf(e)].join(',')+' · 3D '+anda(cx(0),eb);
@@ -12882,7 +12885,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["gesto"] as? String, "631.1")
         XCTAssertEqual(o["desfazGesto"] as? Bool, true)
         XCTAssertEqual(o["reabre"] as? String, "610.1,0.5,0.1 · {\"v2\":1,\"mx\":1.4,\"my\":0.4,\"mz\":0.4} · corte igual")
-        XCTAssertEqual(o["gaveta"] as? String, "grupo 6 · frente 0,0,40 · caixa 0,0,40 · corte igual")
+        XCTAssertEqual(o["gavetaSoLateral"] as? String, "0,0,0 | 0,0,0 | 10,0,0 | 0,0,0 | 0,0,0 | 0,0,0")
+        XCTAssertEqual(o["gavetaSoFundo"] as? String, "0,0,0 | 0,0,0 | 0,0,0 | 0,0,0 | 0,0,0 | 0,0,7")
+        XCTAssertEqual(o["gavetaConjunto"] as? String, "grupo 6 · 0,0,40 | 0,0,40 | 0,0,40 | 0,0,40 | 0,0,40 | 0,0,40")
+        XCTAssertEqual(o["gavetaCorte"] as? Bool, true)
         XCTAssertEqual(o["paredeEsq"] as? String, "620,60 · 3D 10,0,20")
         XCTAssertEqual(o["paredeDir"] as? String, "620,40 · 3D 10,0,20")
         XCTAssertEqual(o["parede"] as? String, "⚠ entra 12 mm na parede · nada foi mudado sozinho")
@@ -12939,8 +12945,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["pecaLivre"] as? String, "15,25,35 · corte igual")
         XCTAssertEqual(o["erros"] as? String, "")
     }
-    /* MOV3D (Adauto 28/11): botão "✥ Movimentar" logo abaixo do cabeçalho do quadro da peça, do módulo (Tamanho) e dos itens (eletro); 6 campos relativos (Subir, Descer, Esquerda, Direita, Frente, Trás) com vírgula ou ponto, na unidade dos Ajustes (cm: 1,5 = 15 mm; "4mm" escrito vale mm); "Módulo inteiro" no quadro da peça; minimizar não perde a escolha, ✕ desliga; aviso só da sobreposição nova. Falha antes (não tem o botão). */
-    func testMOV3D_BotaoMovimentarSeisCamposMmCmModuloInteiroMinimizarFecharQuadros() async throws {
+    /* MOV3D (Adauto 28/11): botão "✥ Movimentar" logo abaixo do cabeçalho do quadro da peça, do módulo (Tamanho) e dos itens (eletro); 6 campos relativos (Subir, Descer, Esquerda, Direita, Frente, Trás) com vírgula ou ponto, na unidade dos Ajustes (cm: 1,5 = 15 mm; "4mm" escrito vale mm); seletor "Mover: Só esta peça · Conjunto" (Adauto 28/11: "permitir modo seleção"; padrão Só esta peça; Conjunto = a porta, a gaveta inteira ou o módulo inteiro); minimizar não perde a escolha, ✕ desliga; aviso só da sobreposição nova. Falha antes (não tem o botão). */
+    func testMOV3D_BotaoMovimentarSeisCamposMmCmSoEstaPecaOuConjuntoMinimizarFecharQuadros() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
@@ -12951,9 +12957,10 @@ final class EditorWebKitTests: XCTestCase {
         __e3open(0,'Porta#1');await W(100);var E=document.getElementById('e3');R.botao=E.querySelector('[data-mv3on]')?E.querySelector('[data-mv3on]').textContent:'sem';R.logoNoTopo=E.children[1]&&E.children[1].hasAttribute('data-mv3');
         E.querySelector('[data-mv3on]').click();await W(80);E=document.getElementById('e3');R.ligado=window.MOV3D_ON+' · '+[].map.call(E.querySelectorAll('[data-mv3c]'),function(i){return i.closest('label').textContent.trim()}).join(' | ');
         dig(E,'di','12,5');dig(E,'su','0.5');dig(E,'tr','3mm');E.querySelector('[data-mv3go]').click();await W(150);R.mm=JSON.stringify(m.po['Porta#1']);E=document.getElementById('e3');R.aviso=(E.querySelector('[data-mv3av]')||{}).textContent||'';
-        /* Módulo inteiro no mesmo quadro */
-        E.querySelector('[data-mv3clr]').click();E.querySelector('[data-mv3alvo="m"]').click();await W(80);R.alvoModulo=JSON.stringify(mov3dAlvo());E=document.getElementById('e3');dig(E,'es','1cm');E.querySelector('[data-mv3go]').click();await W(150);R.modulo=String(m.x);
-        E=document.getElementById('e3');E.querySelector('[data-mv3alvo="p"]').click();await W(80);
+        /* seletor "Mover: Só esta peça · Conjunto" (Adauto 28/11): na porta, Conjunto = a porta; em peça do módulo, Conjunto = o módulo inteiro; trocar de peça volta pra "Só esta peça" */
+        E.querySelector('[data-mv3clr]').click();E=document.getElementById('e3');R.seletor=[].map.call(E.querySelectorAll('[data-mv3alvo]'),function(b){return b.textContent.trim()}).join(' · ')+' · '+JSON.stringify(mov3dAlvo());E.querySelector('[data-mv3alvo="m"]').click();await W(80);R.conjuntoPorta=JSON.stringify(mov3dAlvo());
+        __e3open(0,'Lateral esquerda#1');await W(100);E=document.getElementById('e3');R.trocouVoltaSoPeca=JSON.stringify(mov3dAlvo());E.querySelector('[data-mv3alvo="m"]').click();await W(80);R.conjuntoLateral=JSON.stringify(mov3dAlvo());E=document.getElementById('e3');dig(E,'es','1cm');E.querySelector('[data-mv3go]').click();await W(150);R.modulo=String(m.x);
+        E=document.getElementById('e3');E.querySelector('[data-mv3alvo="p"]').click();await W(80);__e3open(0,'Porta#1');await W(100);
         /* minimizar não perde nada; ✕ desliga */
         E=document.getElementById('e3');E.querySelector('[data-mv3min]').click();await W(50);E=document.getElementById('e3');R.minimizado=E.querySelector('[data-mv3]').textContent.replace(/\s+/g,' ').trim()+' · '+window.MOV3D_ON+' · '+JSON.stringify(mov3dAlvo());E.querySelector('[data-mv3min]').click();await W(50);
         /* em cm: o número vale em cm; "mm" escrito vale em mm */
@@ -12971,9 +12978,12 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["ligado"] as? String, "true · Subir (mm) | Descer (mm) | Esquerda (mm) | Direita (mm) | Frente (mm) | Trás (mm)")
         XCTAssertEqual(o["mm"] as? String, "{\"v2\":1,\"mx\":12.5,\"my\":0.5,\"mz\":-3}")
         XCTAssertEqual(o["aviso"] as? String, "⚠ entra em Porta (sobreposição 10,5 × 704,5 × 64 mm) · nada foi mudado sozinho")
-        XCTAssertEqual(o["alvoModulo"] as? String, "{\"mi\":0}")
+        XCTAssertEqual(o["seletor"] as? String, "◉ Só esta peça · ○ Conjunto · {\"mi\":0,\"pk\":\"Porta#1\"}")
+        XCTAssertEqual(o["conjuntoPorta"] as? String, "{\"mi\":0,\"pk\":\"Porta#1\",\"conj\":1}")
+        XCTAssertEqual(o["trocouVoltaSoPeca"] as? String, "{\"mi\":0,\"pk\":\"Lateral esquerda#1\"}")
+        XCTAssertEqual(o["conjuntoLateral"] as? String, "{\"mi\":0}")
         XCTAssertEqual(o["modulo"] as? String, "590")
-        XCTAssertEqual(o["minimizado"] as? String, "✥ Movimentar a peça▢✕ · true · {\"mi\":0,\"pk\":\"Porta#1\"}")
+        XCTAssertEqual(o["minimizado"] as? String, "✥ Movimentar▢✕ · true · {\"mi\":0,\"pk\":\"Porta#1\"}")
         XCTAssertEqual(o["cm"] as? String, "{\"v2\":1,\"mx\":15,\"mz\":4}")
         XCTAssertEqual(o["desligado"] as? String, "false · botão volta")
         XCTAssertEqual(o["moduloBotao"] as? Bool, true)

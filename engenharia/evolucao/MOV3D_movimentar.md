@@ -45,9 +45,10 @@ O eixo que o elemento não tem gera aviso ("esta ilha não anda em subir/descer 
 ## Regras
 - Guarda em décimo de mm (`Math.round(v*10)/10`): 10 × 0,1 = 1,0, e 100 movimentos não deixam resíduo.
 - §5: a POSIÇÃO tem décimo, a MEDIDA não. O `poOne` só refaz a medida de corte quando mudam `er−el`, `et−eb` ou `ef−ek`. O `mx/my/mz` não entra nessas contas e o `tampLock` não o zera. Teste: corte igual e sem décimo.
-- Gaveta:
-  - mover a frente leva a caixa (laterais, contra-frente, traseira, fundo), o calço e a corrediça;
-  - mover uma peça da caixa leva a caixa inteira, porque o 3D monta a caixa junto. (Pergunta aberta pro Adauto: mover só uma lateral.)
+- Seletor "Mover: ◉ Só esta peça · ○ Conjunto" (Adauto, 28/11: "Qualquer, permitir modo seleção para movimentar"):
+  - o padrão é "Só esta peça" e volta a ele quando muda a peça tocada;
+  - Conjunto = a gaveta inteira (frente, caixa, calço), a porta (com puxador e dobradiça) ou o módulo inteiro, nas outras peças.
+  - A caixa da gaveta no 3D desenha cada parte pela posição dela (`mv3Rel` contra a base `cdr.b3`): uma lateral, o fundo ou a traseira anda sozinha. A corrediça acompanha a base da caixa.
 - Colisão, parede, piso e teto não travam (decisão do Chefe, 28/11). O aviso diz o quê e quanto: "entra 12 mm na parede", "fica 5 mm abaixo do piso", "passa 115 mm do teto", "entra em Base 900 × 820 (sobreposição 830 × 820 × 591 mm)". Aviso de peça: só a sobreposição NOVA.
 - Nada volta sozinho. Só o que a pessoa moveu pelo Movimentar recebe a marca `mv3Livre`, e com ela:
   - `zoOf` aceita zo<0;
@@ -59,6 +60,7 @@ O eixo que o elemento não tem gera aviso ("esta ilha não anda em subir/descer 
   Sem a marca (projeto antigo, arrasto 2D), tudo fica como antes.
 - Conjunto: o balcão subido pelo Movimentar recebe a marca `m.mv3Conj`. Com ela, o `sanM` não tira rodapé, travessa e moldura (decisão do Chefe, 28/11). O arrasto 2D continua igual. O mesmo balcão erguido pelo arrasto 2D perde as peças, e pelo Movimentar não perde.
 - O vizinho nunca muda: a cada movimento, o resto do projeto é conferido e devolvido se algo no caminho mexer nele. Travado não anda.
+- Lugar (Adauto, 28/11): "dentro da configuração de cada peça quando clicamos duas vezes sobre ela… para todas". A seção fica logo abaixo do cabeçalho, igual em todos os quadros. Tem grade 3×2, o seletor e o "Aplicar" numa linha. Prints: `engenharia/diagnosticos/evolucao/claude6/mov3d_movimentar_430.png` e `…_ipad.png`.
 - Interface: o botão "✥ Movimentar" fica logo abaixo do cabeçalho do quadro:
   - da peça (`#e3`, com "Esta peça | Módulo inteiro");
   - do módulo (`#mz3`);
@@ -68,6 +70,11 @@ O eixo que o elemento não tem gera aviso ("esta ilha não anda em subir/descer 
   - da porta/janela.
 
   Ligado, mostra seis campos relativos (Subir, Descer, Esquerda, Direita, Frente, Trás) na unidade dos Ajustes ("mm"/"cm" escritos valem como escritos). Minimizar não perde a escolha; o ✕ desliga. Trocar de alvo limpa os campos.
+
+## Adaptadores (Claude 7)
+- `window.MOV3D_TIPOS[t]`, com o contrato `pos`, `desloca(a, p0, dx, dy, dz)`, `grava`, `guarda`/`volta`, `aviso`, `caixa`, `travado`, `nome` e `acha`. Registrados: `fr` (eletro, espelho, objeto, enfeite) e `led`.
+- O núcleo despacha pra eles antes do caminho embutido, inclusive no gesto (Ini/Fim).
+- O quadro de outro tipo pode pôr `data-mv3a='{"t":…}'` e usar `window.mov3dHtml(a)`.
 
 ## Achados
 - A proteção antiga "item 31" (sombra do `confineAll`) autoriza o `confine` quando o `S.m` mudou de x. Por isso o `confine` precisou da exceção pela marca.
@@ -81,7 +88,7 @@ Falham em d0a26119 ("mov3d is not defined" / sem botão) e passam em 1366, 430 e
 - `testMOV3D_BotaoMovimentarSeisCamposMmCmModuloInteiroMinimizarFecharQuadros`
 
 ## Pendente
-- LED (`m.leds`): sem Movimentar próprio. A posição dele é relativa à face da peça.
+- LED: o adaptador é do Claude 7; o quadro do LED fica com ele.
 - Abertura em parede criada (`XOSEL`) e piso/geo: sem Movimentar.
 - Rodapé contínuo e base unida (pergunta do Code 1): mover o rodapé de um módulo move só a peça daquele módulo. Ainda não conferi o rodapé contínuo da obra.
 - Setas no 3D: Claude 4. Pros elementos que não são módulo nem peça, o `mov3dEixos` devolve null (o 3D não marca as caixas deles).

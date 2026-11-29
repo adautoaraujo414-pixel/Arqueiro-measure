@@ -4399,6 +4399,35 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Prints:** `engenharia/diagnosticos/PLANTA_TUDO_{1366,430,375}.png`.
 - **Fora (não é peça):** puxadores e dobradiças não entram (ferragem pequena da caixa da porta). A planta já mostrava o arco da porta e o tracejado da gaveta.
 
+## FUNDO 6/15/18 · fundo do painel ripado e 18 mm no módulo, com 3 toques na lista (pedido do Adauto 29/11) — Claude 3
+- **Fase 0:**
+  - **Módulo:** FUNDO-15 (l.~16660, `fundoEsp`/`fundoPrevia`/`fundoTodos`, `m.fundoMm`) com 3/6/15, sobreposto, D = d + fundo, com aviso de pedra, parede e vizinho. O 15 vai na chapa da caixa de 15 na cor do fundo (`b|15`). O 6 e o 3 vão na chapa de fundo (`f|6`).
+  - **Painel:** não tinha peça "fundo". O ripado é feito de ripas sobre uma placa ("Chapa base do ripado"), com espessura fixa em `rpBt(a)` (6 no ripado, 18 no liso). O `rpBt` é a fonte de 18 lugares: 3D, profundidade na parede, planta, lista, plano.
+  - **Chapa por cor/espessura:** o app não tem cadastro de que espessura existe em cada cor (`MATBY` não guarda espessura; Valores tem só "Chapa MDF branco/na cor/amadeirado/25/de fundo"). O plano cria o grupo da peça sozinho.
+- **Respostas do Adauto:**
+  - A) o fundo do painel é a PLACA do RIPADO, painel por painel, em 6/15/18; o liso fica como está.
+  - B) escolha livre; fita e ripas como hoje; profundidade = placa + ripa.
+  - C) 18 mm em todo módulo, com a mesma regra do 15.
+- **Feito:**
+  - `rpBt(a)` lê a escolha do painel (`a.fe` = 6/15/18; sem `a.fe` fica 6, igual a antes). No painel do ripado aparece "Placa do fundo (atrás das ripas): 6 / 15 / 18 mm". `window.rpFundoEsp(a,mm)`: travado não troca; `histCorta` + `snap`; desenho, 3D e lista/plano refeitos na hora.
+  - 18 mm entra no `OPC` do FUNDO-15 e no STD `fundoMm`. O "Aplicar a todos" aceita o 18 (o Claude 7 foi avisado).
+  - 3 toques rápidos no mesmo lugar, começando numa linha/peça "Fundo" (módulo) ou "Chapa base do ripado" (painel) da lista ou do plano, abrem a escolha da espessura. O 1º toque continua mostrando a peça no 3D; no 3º, o 3D fecha e a lista volta. A troca vai pelo mesmo caminho da aba/painel, e a lista e o plano se refazem na hora.
+  - Com a lista aberta, trocar na aba Fundos também refaz a lista.
+  - `fundoEsp` de móvel travado não troca.
+- **Chapa:** fundo/placa de 6 → chapa de fundo `f|6`; 15 → `b|15`; 18 → `b|18`. É a mesma regra do fundo 15 de hoje, no acabamento de hoje.
+- **Teste:** `testFUNDO61518_ModuloEPainelRipadoTrocaNaHoraCorteOrcamento3DDesfazTravado`. Falha na 482bad08, passa em 1366 e 430. Confere:
+  - módulo 6→15→18→6: linha do corte, grupo do plano (1 vez), espessura no 3D, área do orçamento;
+  - ↶ por passo; salvar e reabrir; travado;
+  - 3 toques na linha (opções 3/6/15/18; troca na hora, a lista diz MDF 15);
+  - os 5 painéis ripados do catálogo 6→15→18→6: corte, plano, 3D, ↶; os 4 lisos sem a escolha;
+  - chapas f|6 / b|15 / b|18;
+  - 3 toques na placa do ripado (6/15/18);
+  - projeto antigo = 6; painel travado não troca.
+- **Prints:** `engenharia/diagnosticos/FUNDO_PAINEL_{1366,430,375}.png`.
+- **Pendências pro Adauto:**
+  1. A placa do ripado vai hoje na chapa BRANCA (`fin 'b'`), e o Adauto disse "placa da mesma cor". Não mudei, porque mudaria o plano de projetos que já existem. Se for pra ir na cor do painel, é uma troca de regra que precisa do "sim" dele.
+  2. Não existe cadastro de "chapa de 6 mm nessa cor", então o aviso "sem chapa cadastrada" não tem com o que comparar. O plano cria o grupo da espessura na cor, como já faz com o fundo 15. Se ele quiser cadastro de espessura por cor, é função nova.
+
 ## CANTO-SOMBRA (Adauto 29/11, foto do iPad): tira escura na borda das portas do canto em L — Claude 5
 - **Erro:** no 3D, as portas do canto em L mostravam uma tira fina escura ao longo da borda da cava (em cima no balcão, embaixo no aéreo) que "parece detalhe que não é do armário". As portas retas não mostram.
 - **Módulo:** 3D (desenho), `cnFolha` (CANTO-PORTA-L 22–23/11).
@@ -4467,6 +4496,33 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Também conferidos: puxador "em todas" e cor/modelo da concha em "Todos do projeto/modelo" já deixavam o travado de fora (`lkFora`). **Não verificado:** "Pôr o mesmo em todos os superiores" (`rptall`), que não aparece no aéreo comum.
 - **Correção do teste F15JA:** o "igual a um a um" comparava o `partsOf`, que não tem a peça Fundo. Agora compara a `cutLines`.
 - **Testes:** `testF15JA_…` (casos b e d juntos) e `testESTTRAVA_EstiloDaPortaEmTodasDeixaOTravadoDeFora`. Os dois falham no 482bad08 e passam depois. Mais 36 testes de fundo, estilo e trava: 38/38.
+
+## FUNDO parte 2 · placa do ripado na cor/branca, chapa de fundo 3 mm, rasgo e gaveteiro (pedido do Adauto 29/11, via Chefe) — Claude 3
+- **Pedido:** (1) placa do ripado com escolha por painel "Na cor do painel / Branca" (novo nasce na cor, antigo fica branca); (2) "Chapa de fundo 3 mm" nos Preços e o 3 mm em chapa própria no plano; (3) fundo no rasgo: o botão diz o motivo e leva ao "Passar pra sobreposto" que já existe; (4) gaveteiro sem 2 chapas de fundo cobradas.
+- **Antes:** a placa do ripado ia sempre como branca (`fin:'b'`). O plano já separava 3 e 6 mm por espessura (`t|mat|cor`), mas os dois usavam o preço `fundo`. Com fundo no rasgo, os botões de espessura ficavam `disabled` (mudos).
+- **Correção (editor.html):**
+  - `rpNew` grava `bc:'cor'` no painel novo. Painel sem `bc` (antigo) continua branco. `rpCutPieces` faz `fin:(a.bc==='cor'?'c':'b')`.
+  - Botões `data-rpbc` no painel e `window.rpFundoCor(a,v)` (trava, `histCorta`/`snap`, ↶ de um passo, redesenha corte aberto).
+  - `sheetPlan`: peça ≤ 9 mm com `fin 'c'` vai pra chapa da cor dessa espessura (`c|6|cor`), e não pra chapa de fundo. Varredura do catálogo: só as placas novas do ripado têm ≤ 9 mm na cor, então nenhum projeto antigo muda.
+  - Preço `fundo3` ("Chapa de fundo 3 mm") no PRLIST e no orçamento. `priceKey('f',3)` usa `fundo3` quando gravado. Sem preço gravado, vale o `fundo` de hoje, e o campo mostra esse valor (nenhum orçamento muda sozinho).
+  - Rasgo: os botões ficam ativos e apagados (`data-f15rasgo`). O toque não muda nada: mostra o motivo (`rasgoTxt`) e uma nota, e rola até o `[data-fti="sobre"]` existente. Depois de passar pra sobreposto, troca normal.
+  - Gaveteiro: com o padrão (6 mm), só uma chapa `f|6` é cobrada. Corpo 3 mm com gavetas 6 mm dá duas chapas porque são duas espessuras reais, cada uma no seu preço. É o comportamento certo, não é duplicação.
+- **Teste:** `testFUNDO61518_…` ganhou placa cor/branca/antigo, 3 mm (grupo e preço), gaveteiro padrão, rasgo e depois sobreposto. Expectativa mudada com comentário: painel novo 6 mm → `c|6`. Falha no 9cc7bd3f (`rpFundoCor is not defined`) e passa em 1366 e 430.
+- **Não verificado:** a cor da placa no 3D continua o tom escuro de hoje (#4a3420), porque o pedido foi sobre a chapa no plano e no orçamento. A peça 6 mm na cor usa o preço da chapa de cor (`mdfC`), como as de 15 e 18.
+
+## FUNDO-TOQUE3 · 3º toque abria o 3D, deixava a marca de cortada e, no celular, mexia em outro móvel (achado do Claude 4 no ff198651, 29/11) — Claude 3
+- **Erro comprovado 1 (desenho do plano, `[data-cp]`):** o listener dos 3 toques (captura no document) não parava o 3º clique. Ele chegava no handler do plano (editor.html ~8196), que armava o `show3D` de 460 ms, e o 3D abria junto com a escolha e ficava aberto. A marca de cortada que o 2º toque põe/tira também ficava.
+  - Reproduzido com toque real (CDP Input) em 1366 e 430: `3D true · marca true (era false)`, e o ↶ ficava com 2 passos.
+- **Erro comprovado 2 (linhas no celular, 430/375):** o 1º toque na linha abria o 3D por cima da lista. O 2º e o 3º caíam no 3D: selecionavam outro móvel (`S.m` = Aéreo) e gastavam 1 passo de ↶. Reproduzido com toque real em 430.
+- **Causa:** o 3º toque não parava a propagação. O handler da linha abria o 3D na hora.
+- **Correção (Chefe 29/11):**
+  - O 3º toque faz `stopPropagation`/`preventDefault`, chama o `window.cutTapCancel()` (cancela os timers do plano e da linha) e devolve a marca ao que era antes do 1º toque.
+  - Só nas linhas de Fundo (`window.fundoLinha`) o 3D abre 460 ms depois do toque. As outras linhas abrem na hora.
+  - Marca órfã: ao trocar a espessura, a peça muda de chapa e a chave do plano muda. A marca de cortada da chave antiga sai, no mesmo passo do ↶ da troca. O ↶ volta a espessura e a marca.
+- **Achado no merge 04e2a94e:** a resolução do conflito tirou o `}` que fecha o `testFUNDO61518`, e o `testCANTONUM` ficava aninhado dentro dele. A chave foi recolocada. Conferido que o resto do merge bate com o diff do 8e9b884b.
+- **Teste:** `testFUNDOTOQUE3_TerceiroToqueNaoAbre3DNemMexeNaMarcaNemEmOutroMovel` cobre o plano sem marca e com marca (troca + ↶), a linha com 3 toques, 1 toque na linha de Fundo (3D em 460 ms) e outra linha (3D na hora).
+  - Falha no ff198651 e passa em 1366/430/375.
+  - Também com toque real (CDP) em 1366/430/375: escolha aberta, 3D fechado, marca igual, nenhum outro móvel mudou, HIST +0 nos toques e +1 na troca.
 
 ## PUX-PONTOS ("ao adicionar puxadores aparecem no 3D esses pontos flutuantes", Adauto 29/11, print do iPhone, app da App Store) — Claude 4
 - **O que o Adauto viu:** balcão de 2 portas com alça barra preta deitada, 3D em toque Normal. Apareciam 4 pontinhos pretos soltos: 2 na parede e 2 no chão, longe do móvel.

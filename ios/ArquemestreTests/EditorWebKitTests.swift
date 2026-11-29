@@ -23605,15 +23605,16 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          R[k+'0']=fa;if(/^canto/.test(k)){var pa_=a.split(';'),pb_=b.split(';');R[k+'Dif']=pb_.filter(function(q){return pa_.indexOf(q)<0}).map(function(q){return q.split(' m')[0]}).join(';')}}
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["std"] as? String, "3,6,15", "Ajustes: 3, 6 e 15 mm")
-        XCTAssertEqual(o["inferior"] as? String, "3 mm/6 mm/15 mm (MDF) · internas iguais · Fundo 1200x820 m15;Fundo de gaveta (6 mm) 338x460 m6 · D 575 · 3D fundo 15 caixa +9 · 2D +9 · sel sel", "fundo de gaveta continua 6")
-        XCTAssertEqual(o["aereo"] as? String, "3 mm/6 mm/15 mm (MDF) · internas iguais · Fundo 1000x750 m15 · D 365 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
-        XCTAssertEqual(o["torre"] as? String, "3 mm/6 mm/15 mm (MDF) · internas iguais · Fundo 600x2200 m15 · D 575 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
-        XCTAssertEqual(o["guarda"] as? String, "3 mm/6 mm/15 mm (MDF) · internas iguais · Fundo (parte 1/2) 1796x2400 m15;Fundo (parte 2/2) 904x2400 m15 · D 565 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
-        XCTAssertEqual(o["canto"] as? String, "3 mm/6 mm/15 mm (MDF) · internas mudaram · Fundo (lado do canto) 985x2400 m15;Fundo 1000x2400 m15 · D 565 · 3D fundo 15,15 caixa +9 · 2D +9 · sel sel")
+        // expectativa mudada por pedido aprovado do Adauto (29/11, "opção para todos os módulos" 6-15-18): a opção 18 mm entra em Ajustes e na aba Fundos de todo módulo; o resto igual
+        XCTAssertEqual(o["std"] as? String, "3,6,15,18", "Ajustes: 3, 6, 15 e 18 mm")
+        XCTAssertEqual(o["inferior"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas iguais · Fundo 1200x820 m15;Fundo de gaveta (6 mm) 338x460 m6 · D 575 · 3D fundo 15 caixa +9 · 2D +9 · sel sel", "fundo de gaveta continua 6")
+        XCTAssertEqual(o["aereo"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas iguais · Fundo 1000x750 m15 · D 365 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
+        XCTAssertEqual(o["torre"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas iguais · Fundo 600x2200 m15 · D 575 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
+        XCTAssertEqual(o["guarda"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas iguais · Fundo (parte 1/2) 1796x2400 m15;Fundo (parte 2/2) 904x2400 m15 · D 565 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
+        XCTAssertEqual(o["canto"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas mudaram · Fundo (lado do canto) 985x2400 m15;Fundo 1000x2400 m15 · D 565 · 3D fundo 15,15 caixa +9 · 2D +9 · sel sel")
         XCTAssertEqual(o["canto0"] as? String, "Fundo (lado do canto) 994x2400 m6;Fundo 1000x2400 m6")
         XCTAssertEqual(o["cantoDif"] as? String, "Base inferior (lado do canto) 435x550;Base inferior 985x550;Base superior (lado do canto) 435x550;Base superior 985x550;Porta 407x2300;Porta 410x2300;Prateleira (lado do canto) 450x520;Prateleira 970x520;Rodapé (pedestal) 465x100;Rodapé (pedestal) do lado 450x100;Rodapé traseiro (pedestal) 955x100;Rodapé traseiro (pedestal) do lado 925x100;Tamponamento direito 2400x590;Tamponamento do lado do canto 2400x590", "canto em L: regra de hoje (medida de fora fixa), 9 mm a menos por dentro")
-        XCTAssertEqual(o["cantoAereo"] as? String, "3 mm/6 mm/15 mm (MDF) · internas mudaram · Fundo (lado do canto) 685x750 m15;Fundo 700x750 m15 · D 365 · 3D fundo 15,15 caixa +9 · 2D +9 · sel sel")
+        XCTAssertEqual(o["cantoAereo"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas mudaram · Fundo (lado do canto) 685x750 m15;Fundo 700x750 m15 · D 365 · 3D fundo 15,15 caixa +9 · 2D +9 · sel sel")
         XCTAssertEqual(o["cantoAereoDif"] as? String, "Base inferior (lado do canto) 335x350;Base inferior 685x350;Base superior (lado do canto) 335x350;Base superior 685x350;Porta 307x750;Porta 321x750;Prateleira (lado do canto) 350x320;Prateleira 670x320")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -26132,7 +26133,10 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0 diferenças em todos os modelos", "área de cada módulo = linhas do corte dele, no catálogo inteiro")
-        XCTAssertEqual(o["demos"] as? String, "demoScene 3109.95 | demoSala 1880.65 | demoCloset 2849.79 | demoCorte 2922.88", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte")
+        // EXPECTATIVA MUDADA por pedido (Chefe/Adauto 29/11, FUNDO parte 2: "placa do ripado Na cor do painel / Branca, o novo nasce Na cor"): os 2 painéis ripados
+        // NOVOS da demoSala nascem com a placa na cor, que vai pra chapa 6 mm da cor de cada painel (preço da chapa de cor) em vez da chapa de fundo: 1880.65 → 2180.61.
+        // Com a placa "Branca" o total volta ao centavo pro de antes (conferido). Projeto salvo (painel sem a escolha) continua branco e não muda. Módulos = corte, igual.
+        XCTAssertEqual(o["demos"] as? String, "demoScene 3109.95 | demoSala 2180.61 | demoCloset 2849.79 | demoCorte 2922.88", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte; demoSala com a placa do ripado na cor (FUNDO parte 2)")
         XCTAssertEqual(o["cantoL"] as? String, "fundo 694 · área de fundo 1.0455", "fundo do canto L com 694, como o corte")
         XCTAssertEqual(o["engrosso"] as? String, "réguas 0.068 m² na área cor do módulo true", "as réguas de engrosso entram no módulo dono")
         XCTAssertEqual(o["copia"] as? String, "nada reenviado sozinho", "orçamento salvo não muda sozinho")
@@ -26871,6 +26875,105 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* expectativa mudada (Chefe 29/11, teste determinístico): conta os 12 modelos "montar do zero" que abrem o Só ele no 2D (esperando o timer) e confere a planta deles fora do solo; antes contava 1 ou 2 conforme a máquina */
         XCTAssertEqual(o["out"] as? String, "aéreo com tamponamento de cima: true | cenas true · peças desenhadas true · abriram o Só ele no 2D 12 (conferidos fora dele) · sem planta 0 | fora do partsOf 0 | fora das caixas 3D 0 | do topo sem aparecer 0 | tamponamento visível sem aparecer 0 | projeto mudou 0")
     }
+
+    /// FUNDO 6/15/18 (pedido do Adauto 29/11, Claude 3): fundo do módulo com 18 mm além de 3/6/15 (mesma regra do 15: sobreposto, D = d + fundo) e
+    /// placa do fundo do painel RIPADO em 6/15/18 (padrão 6, como sempre); escolha pela aba/painel ou com 3 toques na linha "Fundo" da lista; tudo na hora.
+    func testFUNDO61518_ModuloEPainelRipadoTrocaNaHoraCorteOrcamento3DDesfazTravado() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          // pedido do Adauto 29/11: "fundo de painel 6-15-18 mm, trocar quando quiser" + "3 toques na lista abrem a espessura; tudo em tempo real"
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var K=function(){return histKey(snapState())},und=function(){document.getElementById('und').click()};
+          // onde a peça está no plano de corte: chaves dos grupos e quantas vezes
+          var onde=function(mi,re){var o={},n=0;sheetPlan(1).groups.forEach(function(g){g.sheets.forEach(function(sh){(sh.used||[]).forEach(function(u){(u.p&&(u.p.pq||u.p.src)||[]).forEach(function(q){q=Array.isArray(q)?q[0]:q;if(String(q.mi)===String(mi)&&re.test(String(q.pk)+' '+(u.p.lab||''))){o[g.key]=1;n++}})})})});return Object.keys(o).join(',')+' ×'+n};
+          // 1) módulo: 6 → 15 → 18 → 6 pela aba Fundos (fundoEsp)
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];newTpl(achar('Balcão 2 portas'));newTpl(achar('Aéreo 2 portas'));draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(800);var k0=K(),m=S.mods[0];
+          var est=function(){var l=(cutLines(m)||[]).filter(function(x){return /^Fundo/.test(x.name)})[0];open3D();__build();var fb=__boxes().filter(function(b){return String(b.nm)==='0:Fundo'})[0];var b=budget().T;return m.fundoMm+' mm · linha MDF '+(l&&l.mat)+' · plano '+onde(0,/^Fundo#/)+' · 3D '+(fb?Math.round(fb.z1-fb.z0):'-')+' · área fundo '+(b.aF>0)+' caixa '+Math.round(b.aB*100)};
+          R.push('mód '+est());[15,18,6].forEach(function(v){fundoEsp(m,v);R.push('→ '+est())});
+          await W(800);und();await W(120);var u1=K();R.push('↶ 1 passo volta pro 18: '+(S.mods[0].fundoMm===18));
+          // salvar e reabrir
+          var J=JSON.stringify(snapState());loadState(JSON.parse(J));draw();R.push('reabre: '+S.mods[0].fundoMm+' mm · igual '+(K()===u1));
+          // travado não troca
+          S.mods[0].lock=true;var r=fundoEsp(S.mods[0],6);R.push('travado: '+(r===null)+' · fica '+S.mods[0].fundoMm);S.mods[0].lock=false;
+          // 3 toques na linha "Fundo" da lista: abre a escolha (3/6/15/18), troca na hora
+          var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click();await W(50);loadState(JSON.parse(J));draw();m=S.mods[0];openCut();await W(250);var tr=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');tr.scrollIntoView({block:'center'});await W(30);var bb=tr.getBoundingClientRect(),x=bb.left+30,y=bb.top+bb.height/2;
+          var ck=function(){var e=document.elementFromPoint(x,y);e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}))};ck();await W(100);ck();await W(100);ck();await W(200);var q=document.getElementById('fdesp');
+          R.push('3 toques: '+!!(q&&!q.hidden)+' · opções '+[].map.call(q.querySelectorAll('[data-fdmm]'),function(b){return b.dataset.fdmm}).join('/')+' · lista aberta '+!document.getElementById('cutm').hidden);
+          q.querySelector('[data-fdmm="15"]').click();await W(250);var tr2=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');R.push('na hora: '+m.fundoMm+' · lista diz '+(/MDF 15/.test(tr2&&tr2.innerText)));
+          // 2) painel ripado do catálogo inteiro: placa do fundo 6 → 15 → 18 → 6
+          var tipos=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q2,ix){var t=typeof q2==='number'?TPL[q2]:q2;if(t&&/^(rp|rpd|rpc|pl|plc|pld)$/.test(t.act||''))tipos.push({cat:c.id,ix:ix,act:t.act,n:t.n})})});
+          var ok=0,lisoSemBotao=0,falha=[];
+          for(const tp of tipos){loadState(initLimpo());S.env='sala';S.room='sala';S.W=4000;S.H=2700;S.rp=[];S.mods=[];draw();catOpen();await W(30);var cb=document.querySelector('[data-catt="'+tp.cat+'"]');if(cb)cb.click();await W(30);var ib=document.querySelector('[data-cati="'+tp.cat+'|'+tp.ix+'"]');if(!ib){falha.push(tp.n+' sem botão');continue}ib.click();await W(80);
+           var a=(S.rp||[])[S.rp.length-1];if(!a){falha.push(tp.n+' não criou');continue}if(a.liso){S.m=null;RPSEL=a.id;S.tab=8;panel();if(!document.querySelector('[data-rpfe]'))lisoSemBotao++;continue}
+           var ka=K(),lin=[];var cad=function(){open3D();__build();var pl=rpCutPieces().filter(function(p){return /Chapa base/.test(p.name)}),z=__boxes().filter(function(b){return !/^\d+:/.test(String(b.nm||''))&&b.x1-b.x0>500&&b.y1-b.y0>500}).map(function(b){return Math.round(b.z1-b.z0)});return rpBt(a)+':'+(pl.length&&pl.every(function(p){return p.mat===rpBt(a)}))+':'+onde('rp',/Chapa base/)+':'+(z.indexOf(rpBt(a))>=0)};
+           lin.push(cad());[15,18,6].forEach(function(v){rpFundoEsp(a,v);lin.push(cad())});var esp=[6,15,18,6].map(function(v,i){return lin[i].indexOf(v+':true:')===0&&/:true$/.test(lin[i])});
+           await W(800);und();await W(100);var a_=(S.rp||[]).filter(function(x){return String(x.id)===String(a.id)})[0],volta=!!a_&&rpBt(a_)===18;if(esp.every(Boolean)&&volta)ok++;else falha.push(tp.n+' '+lin.join(' | ')+' ↶'+volta)}
+          R.push('painéis ripados '+ok+'/'+tipos.filter(function(t2){return !/^pl/.test(t2.act)}).length+' · lisos sem a escolha '+lisoSemBotao+'/'+tipos.filter(function(t2){return /^pl/.test(t2.act)}).length+(falha.length?' · '+falha.slice(0,2).join(' ; '):''));
+          // plano: 6 na chapa de fundo, 15 e 18 na chapa da caixa dessa espessura (como o fundo 15 do módulo)
+          loadState(initLimpo());S.env='sala';S.W=4000;S.rp=[];var a2=rpNew({x:300,b:0,w:1500,h:2400});draw();var g6=onde('rp',/Chapa base/);rpFundoEsp(a2,15);var g15=onde('rp',/Chapa base/);rpFundoEsp(a2,18);var g18=onde('rp',/Chapa base/);R.push('chapas: '+g6+' | '+g15+' | '+g18);
+          // 3 toques na linha "Chapa base do ripado" da lista: escolha 6/15/18 do painel
+          rpFundoEsp(a2,6);/* janela que o catálogo deixou aberta no laço acima (#rwm) não fica por cima da lista */var rw=document.getElementById('rwm');if(rw)rw.hidden=true;var x4=document.getElementById('v3x');if(x4&&getComputedStyle(document.getElementById('v3')).display!=='none')x4.click();await W(50);openCut();await W(250);var tb=[].filter.call(document.querySelectorAll('#cutm tr[data-src^="rp|"]'),function(r2){return /Chapa base/.test(r2.textContent)})[0];var tq='-';if(tb){tb.scrollIntoView({block:'center'});await W(30);var b2=tb.getBoundingClientRect();x=b2.left+30;y=b2.top+b2.height/2;ck();await W(100);ck();await W(100);ck();await W(200);var q2=document.getElementById('fdesp');tq=(q2&&!q2.hidden)?[].map.call(q2.querySelectorAll('[data-fdmm]'),function(b){return b.dataset.fdmm}).join('/'):'não abriu';if(q2&&!q2.hidden){q2.querySelector('[data-fdmm="18"]').click();await W(200)}}
+          R.push('3 toques na placa do ripado: '+tq+' · ficou '+rpBt(a2));
+          // projeto antigo (sem a.fe): placa 6, igual a antes; painel travado não troca
+          delete a2.fe;draw();R.push('antigo: '+rpBt(a2));a2.lock=true;R.push('painel travado: '+(rpFundoEsp(a2,18)===null)+' · '+rpBt(a2));
+          // FUNDO parte 2 (Adauto 29/11): placa do ripado "Na cor do painel / Branca" (novo nasce na cor; antigo sem a.bc = branca)
+          loadState(initLimpo());S.env='sala';S.W=4000;S.rp=[];var a3=rpNew({x:300,b:0,w:1500,h:2400});draw();var bf=function(){return rpCutPieces().filter(function(p){return /Chapa base/.test(p.name)}).map(function(p){return p.mat+p.fin}).join(',')};
+          var c0=bf();rpFundoCor(a3,'branca');var c1=bf();rpFundoEsp(a3,18);rpFundoCor(a3,'cor');var c2=bf();delete a3.bc;var c3=bf();R.push('placa: novo '+c0+' · branca '+c1+' · na cor 18 '+c2+' · antigo '+c3);
+          // fundo 3 mm: chapa própria no plano (separada do 6) e preço próprio; sem preço gravado vale o da chapa de fundo de hoje
+          PR.fundo=110;delete PR.fundo3;loadState(initLimpo());S.env='cozinha';S.W=4000;S.mods=[];newTpl(achar('Balcão 2 portas'));newTpl(achar('Aéreo 2 portas'));S.mods[0].fundoMm=3;draw();
+          var fg=function(){return sheetPlan(1).groups.filter(function(g){return g.t==='f'}).map(function(g){return g.key+' R$'+g.price}).join(' ')};var p0=fg();PR.fundo3=40;var p1=fg();delete PR.fundo3;R.push('3 mm: '+p0+' · com preço próprio '+p1);
+          // gaveteiro com fundo 6 (padrão): uma chapa de fundo só
+          loadState(initLimpo());S.env='cozinha';S.W=4000;S.mods=[];newTpl(achar('Gaveteiro 3 gavetas'));draw();R.push('gaveteiro padrão: '+fg());
+          // fundo em rasgo (projeto antigo): botão nunca mudo; diz o motivo, leva ao "Passar pra sobreposto" que já existe; depois troca
+          // EXPECTATIVA MUDADA por pedido (Chefe/Adauto 29/11, FUNDO parte 2): o painel NOVO nasce "Na cor do painel", então a placa 6 mm vai pra chapa 6 mm da cor (antes "chapas: f|6|"); a placa "Branca" e o painel antigo continuam na chapa de fundo (f|6)
+          var MS=[];window.toast=function(t){MS.push(String(t))};loadState(initLimpo());S.env='cozinha';S.W=4000;S.mods=[];newTpl(achar('Balcão 2 portas'));var mr=S.mods[0];mr.fundoTipo='rasgo';S.m=mr;S.tab=5;draw();panel();await W(50);var br=document.querySelector('#f15box [data-f15="15"]');
+          br.click();await W(80);R.push('rasgo: botão ativo '+!br.disabled+' · fica '+mr.fundoMm+' · aviso '+MS.some(function(t){return /encaixado no rasgo/.test(t)})+' · nota '+!!document.querySelector('[data-f15rasgonote]'));
+          document.querySelector('#bd [data-fti="sobre"]').click();await W(80);S.m=S.mods[0];S.tab=5;panel();await W(30);document.querySelector('#f15box [data-f15="15"]').click();await W(80);R.push('depois de sobreposto: '+S.mods[0].fundoTipo+' '+S.mods[0].fundoMm);
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "mód 6 mm · linha MDF 6 · plano f|6| ×1 · 3D 6 · área fundo true caixa 280 | → 15 mm · linha MDF 15 · plano b|15| ×1 · 3D 15 · área fundo true caixa 353 | → 18 mm · linha MDF 18 · plano b|18| ×1 · 3D 18 · área fundo true caixa 353 | → 6 mm · linha MDF 6 · plano f|6| ×1 · 3D 6 · área fundo true caixa 280 | ↶ 1 passo volta pro 18: true | reabre: 18 mm · igual true | travado: true · fica 18 | 3 toques: true · opções 3/6/15/18 · lista aberta true | na hora: 15 · lista diz true | painéis ripados 5/5 · lisos sem a escolha 4/4 | chapas: c|6| ×1 | c|15| ×1 | c|18| ×1 | 3 toques na placa do ripado: 6/15/18 · ficou 18 | antigo: 6 | painel travado: true · 6 | placa: novo 6c · branca 6b · na cor 18 18c · antigo 18b | 3 mm: f|3| R$110 f|6| R$110 · com preço próprio f|3| R$40 f|6| R$110 | gaveteiro padrão: f|6| R$110 | rasgo: botão ativo true · fica 6 · aviso true · nota true | depois de sobreposto: sobre 15")
+    }
+
+    // FUNDO-TOQUE3 (achado do Claude 4 no ff198651, decisão do Chefe 29/11): os 3 toques no Fundo não podem mexer em mais nada.
+    // ERRO COMPROVADO 1 (desenho do plano, [data-cp]): o 3º toque chegava no handler do plano e armava o 3D de 460 ms (abria junto com a escolha) e a marca de
+    // cortada do 2º toque ficava. Agora o 3º toque para ali, cancela o 3D e devolve a marca ao que era. Ao trocar a espessura a peça muda de chapa: a marca da
+    // chave antiga sai (↶ volta tudo, num passo só). ERRO COMPROVADO 2 (linhas no celular 430/375): o 1º toque abria o 3D e o 2º/3º caíam nele (seleção, porta,
+    // 1 ↶ a mais). Aprovado: SÓ nas linhas de Fundo o 3D abre depois de 460 ms; com 3 toques nada abre. As outras linhas abrem na hora, como sempre.
+    // Falha no ff198651 (3D true, marca trocada, HIST +2). Conferido também com toque real (CDP Input) em 1366, 430 e 375.
+    func testFUNDOTOQUE3_TerceiroToqueNaoAbre3DNemMexeNaMarcaNemEmOutroMovel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var v3on=function(){var v=document.getElementById('v3');return !!v&&getComputedStyle(v).display!=='none'};
+          var fecha=function(){var x=document.getElementById('v3x');if(x&&v3on())x.click()};
+          var mods=function(){return JSON.stringify(S.mods)},q=function(){return document.getElementById('fdesp')};
+          var toque=async function(el,n){el.scrollIntoView({block:'center'});await W(40);var b=el.getBoundingClientRect(),x=b.left+Math.min(30,b.width/2),y=b.top+b.height/2;for(var i=0;i<n;i++){var e=document.elementFromPoint(x,y);e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));await W(110)}};
+          var cena=async function(){fecha();var p=q();if(p)p.hidden=true;loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];newTpl(achar('Balcão 2 portas'));newTpl(achar('Aéreo 2 portas'));draw();loadState(JSON.parse(JSON.stringify(snapState())));S.cutOk={};S.m=null;draw();await W(900);openCut();await W(300)};
+          var pecaF=function(){return [].slice.call(document.querySelectorAll('#cutbody [data-cp]')).filter(function(g){try{return JSON.parse(g.getAttribute('data-pq')||'[]').some(function(z){return z.mi===0&&/^Fundo#/.test(z.pk)})}catch(_){return false}})[0]};
+          // A) desenho do plano, peça sem marca: 3 toques
+          await cena();var g=pecaF(),k=g.dataset.cp,h0=HIST.length,mj=mods(),sm=S.m;await toque(g,3);await W(700);
+          R.push('plano: escolha '+!!(q()&&!q().hidden)+' · 3D '+v3on()+' · marca '+!!S.cutOk[k]+' (era false) · outros iguais '+(mods()===mj&&S.m===sm)+' · HIST +'+(HIST.length-h0));
+          q().querySelector('[data-fdmm="15"]').click();await W(900);R.push('→ 15: '+S.mods[0].fundoMm+' · HIST +'+(HIST.length-h0)+' · 3D '+v3on());
+          // B) peça marcada como cortada: 3 toques mantêm a marca; trocar tira a marca órfã; ↶ volta
+          await cena();g=pecaF();k=g.dataset.cp;S.cutOk[k]=1;histCorta();openCut();await W(1200);g=pecaF();h0=HIST.length;await toque(g,3);await W(700);
+          R.push('marcada: escolha '+!!(q()&&!q().hidden)+' · 3D '+v3on()+' · marca '+!!S.cutOk[k]+' (era true)');
+          q().querySelector('[data-fdmm="15"]').click();await W(900);var g2=pecaF();R.push('→ 15: chave '+k.split('|')[0]+' → '+(g2&&g2.dataset.cp.split('|')[0])+' · marca antiga '+!!S.cutOk[k]+' · nova '+!!(g2&&S.cutOk[g2.dataset.cp])+' · HIST +'+(HIST.length-h0));
+          document.getElementById('und').click();await W(400);R.push('↶: '+S.mods[0].fundoMm+' · marca '+!!S.cutOk[k]);
+          // C) linha de Fundo: 3 toques não abrem o 3D
+          await cena();var tr=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');h0=HIST.length;mj=mods();await toque(tr,3);await W(700);
+          R.push('linha: escolha '+!!(q()&&!q().hidden)+' · 3D '+v3on()+' · outros iguais '+(mods()===mj&&S.m===null)+' · HIST +'+(HIST.length-h0));
+          // D) 1 toque na linha de Fundo: 3D em 460 ms; outra linha: na hora
+          await cena();tr=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');await toque(tr,1);var c1=v3on();await W(500);R.push('1 toque Fundo: 3D logo '+c1+' · depois '+v3on());
+          fecha();await W(100);openCut();await W(200);var tl=[].slice.call(document.querySelectorAll('#cutm tr[data-src]')).filter(function(t){return /^0\|/.test(t.dataset.src)&&!/Fundo/.test(t.dataset.src)})[0];var r0=tl.getBoundingClientRect();tl.scrollIntoView({block:'center'});await W(40);r0=tl.getBoundingClientRect();var ee=document.elementFromPoint(r0.left+30,r0.top+r0.height/2);ee.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:r0.left+30,clientY:r0.top+r0.height/2}));await W(60);R.push('outra linha ('+tl.dataset.src+'): 3D na hora '+v3on());fecha();
+          return JSON.stringify({r:R.join('\n'),errs:__errs.length-e0})
+          """#)
+        XCTAssertEqual(o["r"] as? String, "plano: escolha true · 3D false · marca false (era false) · outros iguais true · HIST +0\n→ 15: 15 · HIST +1 · 3D false\nmarcada: escolha true · 3D false · marca true (era true)\n→ 15: chave f6 → b15 · marca antiga false · nova false · HIST +1\n↶: 6 · marca true\nlinha: escolha true · 3D false · outros iguais true · HIST +0\n1 toque Fundo: 3D logo false · depois true\noutra linha (0|Base inferior#1): 3D na hora true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // CANTO-NUM (pedido do Adauto 29/11, foto do iPad: "ao clicar em cima do número permitir escolher tamanhos também, deixar mais fácil"): na Estrutura do canto (A/B),
     // tocar em cada número abre a edição DAQUELA medida pelo campo de hoje (A/B/prof./Armário → data-r w, cw2, d, d2; Pedra → lado da pedra pelo openQ;
     // Recuo manual → data-cnrecv). A prévia (clone) é igual ao resultado; ↶ volta o projeto bit a bit; Cancelar não muda nada. Recuo automático e "—" não são

@@ -4344,3 +4344,18 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Correção:** número editável da camada em cima de algo que já se toca hoje (bolinha do puxador, alça, trena ou cota azul) continua visível, mas o toque vai pra coisa de baixo.
 
 **Testes:** os 2 testes passam em 1366 e 430. Também passam os 4 do P02/P03 e o `testCAMPONUM_MedidaEmbaixoDaAlca`.
+
+
+## P02-IPAD · filtro "Internas" vazio no CI do iPad (execução 721, 3ad2a366, 29/11) — Code 2
+- **Falha:** `testP02_ReferenciaDoAdautoFiltrosPreferenciaDoAparelhoESemEscrita` falhou nas 2 iterações do iPad: `{"ext":"ext,tamp","int":"","amb":"amb","todas":"amb,ext,tamp"}`. O iPhone 375 e o Chromium passavam.
+- **Causa:** o teste, não o app.
+  - O WKWebView do teste tem 430 × 900. No zoom de abrir, o módulo de referência fica com 74 px e cada vão com cerca de 34 px.
+  - A regra "internas só com espaço legível" (Chefe 28/11: vão ≥ 44 px) não desenha as internas. Isso está CERTO: é o que a pessoa vê com o módulo pequeno na tela.
+  - No Chromium a 430, a bateria passava porque a área do 2D sai maior.
+  - Reproduzido no Playwright a 430 × 900 × 2: mesmo resultado do iPad.
+  - No iPad de verdade (1024 de largura ou mais), o módulo fica grande e as internas aparecem: conferido a 1024 × 1366 × 2, 820 × 1180 × 2 e paisagem.
+- **Correção (só no teste, expectativa igual):** os filtros são conferidos com as internas legíveis.
+  - O teste aproxima em passos, centralizado no módulo e com o teto à vista, até o módulo ter 100 px (no 430 é 1 passo; a 1366 nenhum).
+  - Depois volta o zoom de abrir pro resto do teste.
+  - Nos dois ambientes que reproduzem (430 × 900 × 2 do Playwright e o 1366), o resultado é `{"ext":"ext,tamp","int":"int","amb":"amb","todas":"amb,ext,int,tamp"}`.
+- **Validação:** testP02_Referencia e testP02_CamadaDeCotas, ok em 1366, 430 e 1024 × 1366 × 2.

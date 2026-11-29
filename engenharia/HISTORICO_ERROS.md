@@ -4627,3 +4627,15 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Com a caneta pairando: o dedo arrasta, os 2 dedos chegam no 2D (14/14) e o 3D gira.
   - Com a caneta encostada, riscando ou logo depois de soltar, a palma continua cortada; passada a janela, o dedo volta.
 - **Pendente:** aparelho real.
+
+## PALMA-NOTAS (Adauto 29/11: "tem hora que não reconhece os dedos" → decisão: sem rejeição de palma no projeto, só nas Notas) — Claude 5
+- **O quê:** no editor, `window.PALMA.on = false`. `ativa()` volta sempre falso e a `paraDedos()` só roda com o PALMA ligado. Dedo e caneta nunca se bloqueiam.
+- **Notas:** a rejeição nativa (`PalmGuard.kt`, `SheetCanvas.swift`) não foi mexida.
+- **Teste:** os 3 testes de caneta/palma rodam desligado (o editor de hoje, valores novos) e ligado (`lig_`, valores antigos sem mudança).
+  - Falham no 7801f780 e passam depois, em 1366 e iPad (62 asserts).
+  - Expectativas mudadas, com o comentário PALMA-NOTAS e a data:
+    - `testPALMACANETA` (canetaAtiva, palma*, palma3D 0 → 14, mouseComCaneta/dedoDepois com o menu aberto pelos 2 toques do dedo, que agora passam);
+    - `testPALMAHOVER` (palma com a caneta encostada, riscando e logo depois de soltar: parado → andou);
+    - `testCANETATOQUE` (palma longe cortada: true → false).
+  - O "MUDOU x N" do `palmaAntesDepoisCaneta` virou "MUDOU": o quanto anda depende do zoom da tela.
+- **Decisão:** `engenharia/DECISOES_TECNICAS.md` (PALMA-NOTAS).

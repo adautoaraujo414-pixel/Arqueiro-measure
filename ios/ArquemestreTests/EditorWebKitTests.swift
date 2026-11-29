@@ -24267,7 +24267,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testCANETATOQUE_CanetaFuncionaIgualAoDedoNo2DE3DSemCortarOProprioToque() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var RR={};for(const LIG of [0,1]){PALMA.on=!!LIG;var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var sv=function(){return document.getElementById('svg')},pid=300;
         var ev=function(tp,x,y,id,ty,el){el=el||document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:ty,width:ty==='touch'?40:1,height:ty==='touch'?40:1,pressure:tp==='pointerup'?0:0.5,buttons:tp==='pointerup'?0:1}));return el};
@@ -24292,17 +24292,26 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         for(const ty of ['mouse','touch','pen']){await ini();open3D();await W(600);document.querySelector('#v3 [data-v="front"]').click();await W(300);window.__m0=JSON.stringify(S.mods);var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),P3=window.PM3;var b=__boxes().filter(function(q){return /^0:Porta/.test(q.nm)&&q.x1-q.x0>100})[0],d=function(r,c){return r[0]*c[0]+r[1]*c[1]+r[2]*c[2]+r[3]},c=[(b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1],w=d(P3.W,c),sx=rc.left+(d(P3.X,c)/w+1)/2*P3.w,sy=rc.top+(1-d(P3.Y,c)/w)/2*P3.h;
           window.SEL3=null;await tap(sx,sy,ty);cv.dispatchEvent(new PointerEvent('click',{clientX:sx,clientY:sy,bubbles:true,cancelable:true,pointerType:ty,pointerId:pid}));await W(400);var a_=JSON.parse(window.__m0)[0],b_=S.mods[0],dk=Object.keys(b_).filter(function(k){return JSON.stringify(a_[k])!==JSON.stringify(b_[k])});var tq=dk.join(',')==='v'?'abriu/fechou a porta':(dk.length?'MUDOU '+dk.join(','):'nada');window.__m0=JSON.stringify(S.mods);var cam0=JSON.stringify(window.PM3.W);window.SEL3=null;pid++;var id=pid,vx=rc.left+20,vy=rc.top+rc.height-30;ev('pointerdown',vx,vy,id,ty,cv);for(var i=1;i<=8;i++){await W(16);ev('pointermove',vx+12*i,vy,id,ty,cv)}ev('pointerup',vx+96,vy,id,ty,cv);await W(300);
           R['d3_'+ty]='toque: '+tq+' · arrasto no vazio: '+(JSON.stringify(window.PM3.W)!==cam0?'girou':'parado')+' · projeto '+(JSON.stringify(S.mods)===window.__m0?'igual':'MUDOU')}
-        await ini();R.palmaLivre=palmaAtiva()?'ativa':'livre';try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
+        await ini();R.palmaLivre=palmaAtiva()?'ativa':'livre';try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;Object.keys(R).forEach(function(k){RR[(LIG?'lig_':'')+k]=R[k]})}PALMA.on=false;return JSON.stringify(RR)
         """#)
         XCTAssertEqual(o["d2_pen"] as? String, o["d2_touch"] as? String, "no 2D a caneta faz o mesmo que o dedo (toque, 2 toques, arrasto)")
+        XCTAssertEqual(o["lig_d2_pen"] as? String, o["lig_d2_touch"] as? String, "no 2D a caneta faz o mesmo que o dedo (toque, 2 toques, arrasto)")
         XCTAssertEqual(o["d2m_pen"] as? String, "toque: parado · peça Porta | 2 toques: parado · menu | arrasto: andou", "o quanto anda depende do zoom da tela; igual ao dedo acima")
+        XCTAssertEqual(o["lig_d2m_pen"] as? String, "toque: parado · peça Porta | 2 toques: parado · menu | arrasto: andou", "o quanto anda depende do zoom da tela; igual ao dedo acima")
         XCTAssertEqual(o["socorroDoClick"] as? String, "touch 1 · pen 1", "o socorro do click do 2D vale pra caneta também")
-        XCTAssertEqual(o["toqueDaCaneta"] as? String, "a rejeição de palma cortou da caneta 0 de 3 · palma longe cortada true", "o toque da própria caneta passa; a palma continua cortada")
+        XCTAssertEqual(o["lig_socorroDoClick"] as? String, "touch 1 · pen 1", "o socorro do click do 2D vale pra caneta também")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["toqueDaCaneta"] as? String, "a rejeição de palma cortou da caneta 0 de 3 · palma longe cortada false")
+        XCTAssertEqual(o["lig_toqueDaCaneta"] as? String, "a rejeição de palma cortou da caneta 0 de 3 · palma longe cortada true", "o toque da própria caneta passa; a palma continua cortada")
         XCTAssertEqual(o["d3_pen"] as? String, "toque: abriu/fechou a porta · arrasto no vazio: girou · projeto igual")
+        XCTAssertEqual(o["lig_d3_pen"] as? String, "toque: abriu/fechou a porta · arrasto no vazio: girou · projeto igual")
         XCTAssertEqual(o["d3_pen"] as? String, o["d3_touch"] as? String, "no 3D a caneta faz o mesmo que o dedo")
+        XCTAssertEqual(o["lig_d3_pen"] as? String, o["lig_d3_touch"] as? String, "no 3D a caneta faz o mesmo que o dedo")
         XCTAssertEqual(o["d3_mouse"] as? String, o["d3_touch"] as? String)
+        XCTAssertEqual(o["lig_d3_mouse"] as? String, o["lig_d3_touch"] as? String)
         XCTAssertEqual(o["palmaLivre"] as? String, "livre")
+        XCTAssertEqual(o["lig_palmaLivre"] as? String, "livre")
         XCTAssertEqual(o["errs"] as? Int, 0)
+        XCTAssertEqual(o["lig_errs"] as? Int, 0)
     }
 
     // PALMA-HOVER (Adauto 29/11: "tem hora que não reconhece os dedos"; Chefe 29/11, prioridade máxima). A caneta PAIRANDO (hover: pointermove sem encostar,
@@ -24313,7 +24322,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testPALMAHOVER_CanetaPairandoNaoBloqueiaODedoEncostadaContinuaCortandoAPalma() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var RR={};for(const LIG of [0,1]){PALMA.on=!!LIG;var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var sv=function(){return document.getElementById('svg')},pid=500;
         var ev=function(tp,x,y,id,ty,el,enc){el=el||document.elementFromPoint(x,y)||sv();var toca=enc===undefined?tp!=='pointerup':enc;el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:ty,width:ty==='touch'?40:1,height:ty==='touch'?40:1,pressure:toca?0.5:0,buttons:toca?1:0}));return el};
@@ -24335,17 +24344,26 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         await arr(p.x,p.y,80);await W(200);R.palmaLogoDepoisDeSoltar=mov();await W(PALMA.ms+200);await arr(p.x,p.y,80);await W(300);R.dedoDepoisDaJanela=mov();
         /* 4) 3D: caneta pairando + dedo arrastando no vazio gira a vista */
         await ini();open3D();await W(600);var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),vx=rc.left+20,vy=rc.top+40,c0=JSON.stringify(window.PM3.W);hov(true,vx+150,vy+80);await W(120);pid++;var id=pid;ev('pointerdown',vx,vy,id,'touch',cv);for(i=1;i<=8;i++){await W(16);ev('pointermove',vx+12*i,vy,id,'touch',cv)}ev('pointerup',vx+96,vy,id,'touch',cv);await W(300);hov(false);R.dedo3DComCanetaPairando=JSON.stringify(window.PM3.W)!==c0?'girou':'parado';
-        try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
+        try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;Object.keys(R).forEach(function(k){RR[(LIG?'lig_':'')+k]=R[k]})}PALMA.on=false;return JSON.stringify(RR)
         """#)
         XCTAssertEqual(o["pairandoArma"] as? String, "não arma", "caneta pairando não arma a rejeição de palma")
+        XCTAssertEqual(o["lig_pairandoArma"] as? String, "não arma", "caneta pairando não arma a rejeição de palma")
         XCTAssertEqual(o["dedoArrastaComCanetaPairando"] as? String, "andou", "com a caneta pairando o dedo arrasta")
+        XCTAssertEqual(o["lig_dedoArrastaComCanetaPairando"] as? String, "andou", "com a caneta pairando o dedo arrasta")
         XCTAssertEqual(o["pincaComCanetaPairando"] as? String, "os 2 dedos chegam no 2D", "com a caneta pairando a pinça chega no desenho")
+        XCTAssertEqual(o["lig_pincaComCanetaPairando"] as? String, "os 2 dedos chegam no 2D", "com a caneta pairando a pinça chega no desenho")
         XCTAssertEqual(o["dedo3DComCanetaPairando"] as? String, "girou", "com a caneta pairando o dedo gira a vista 3D")
-        XCTAssertEqual(o["palmaComCanetaEncostada"] as? String, "parado", "caneta encostada: a palma continua cortada")
-        XCTAssertEqual(o["palmaComCanetaRiscando"] as? String, "parado", "caneta riscando: a palma continua cortada")
-        XCTAssertEqual(o["palmaLogoDepoisDeSoltar"] as? String, "parado", "janela curta depois de soltar a caneta")
+        XCTAssertEqual(o["lig_dedo3DComCanetaPairando"] as? String, "girou", "com a caneta pairando o dedo gira a vista 3D")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaComCanetaEncostada"] as? String, "andou")
+        XCTAssertEqual(o["lig_palmaComCanetaEncostada"] as? String, "parado", "caneta encostada: a palma continua cortada")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaComCanetaRiscando"] as? String, "andou")
+        XCTAssertEqual(o["lig_palmaComCanetaRiscando"] as? String, "parado", "caneta riscando: a palma continua cortada")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaLogoDepoisDeSoltar"] as? String, "andou")
+        XCTAssertEqual(o["lig_palmaLogoDepoisDeSoltar"] as? String, "parado", "janela curta depois de soltar a caneta")
         XCTAssertEqual(o["dedoDepoisDaJanela"] as? String, "andou")
+        XCTAssertEqual(o["lig_dedoDepoisDaJanela"] as? String, "andou")
         XCTAssertEqual(o["errs"] as? Int, 0)
+        XCTAssertEqual(o["lig_errs"] as? Int, 0)
     }
 
     // TIPO-SEGUE (item 24, Chefe 28/11, matriz do Code 1 a 375 e 430): com o balcão escolhido no 3D, o título "Tipo:" e o painel continuavam no aéreo
@@ -24567,10 +24585,14 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // PALMA-CANETA (Adauto 27/11, ETAPA 2 item 36): rejeição de palma com caneta (Apple Pencil, S Pen, caneta do Windows). Enquanto a caneta está em uso
     // (encostada ou mexida há menos de PALMA.ms), toque de dedo/palma não seleciona, não abre menu, não move, não dá zoom e não chega na câmera 3D.
     // A palma que já arrastava antes da caneta encostar volta pro lugar. A caneta funciona como sempre, o mouse nunca é bloqueado e, depois, o dedo volta.
+    // PALMA-NOTAS (Adauto 29/11/2026: "Deixe igual estava antes, sem a função da palma, somente para notas, para poder escrever com a palma em cima. No projeto
+    // deixa o máximo preciso."): no EDITOR a rejeição fica desligada (PALMA.on=false) e o dedo nunca é bloqueado pela caneta, encostada ou pairando. O cenário
+    // roda 2 vezes: desligado (o editor de hoje, chaves sem prefixo) e ligado (chaves lig_, com os valores de 27/11, que o código continua cumprindo).
+    // Nas Notas a palma continua cortada pela rejeição nativa (PalmGuard.kt / SheetCanvas.swift), que não passa por aqui.
     func testPALMACANETA_PalmaNaoMexeEnquantoACanetaEstaEmUso() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var RR={};for(const LIG of [0,1]){PALMA.on=!!LIG;var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var sv=function(){return document.getElementById('svg')},pid=120;
         var ev=function(tp,x,y,id,ty,el){el=el||document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:ty,width:ty==='touch'?40:1,height:ty==='touch'?40:1,pressure:tp==='pointerup'?0:0.5,buttons:tp==='pointerup'?0:1}))};
@@ -24582,7 +24604,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var porta=function(){var P=partsOf(S.mods[0]),e=[].filter.call(document.querySelectorAll('#svg #mod [data-p]'),function(q){return /^Porta/.test((P[+q.dataset.p]||{}).name||'')})[0],r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}};
         var vazio=function(){var r=sv().getBoundingClientRect();return {x:r.right-12,y:r.top+60}};
         var vm=function(){var e=document.getElementById('vmenu');return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none')};
-        var est=function(){return (JSON.stringify(S.mods)===window.__m0?'parado':'MUDOU x '+S.mods[0].x)+' · '+(JSON.stringify(VB)===window.__vb0?'zoom igual':'ZOOM MUDOU')+(window.PSEL?' · peça '+PSEL.nm:'')+(vm()?' · menu':'')+' · aba '+S.tab};
+        var est=function(){return (JSON.stringify(S.mods)===window.__m0?'parado':'MUDOU')+' · '+(JSON.stringify(VB)===window.__vb0?'zoom igual':'ZOOM MUDOU')+(window.PSEL?' · peça '+PSEL.nm:'')+(vm()?' · menu':'')+' · aba '+S.tab};
         /* caneta encostada num ponto vazio: a palma toca 2 vezes, arrasta e pinça na porta */
         await ini();var p=porta(),z=vazio();ev('pointerdown',z.x,z.y,7,'pen');R.canetaAtiva=palmaAtiva()?'sim':'não';
         await tap(p.x,p.y,'touch');await W(90);await tap(p.x,p.y,'touch');await W(700);R.palmaDoisToques=est();
@@ -24600,21 +24622,34 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         await ini();open3D();await W(600);var cv=document.getElementById('cv3'),n3=0;var cnt=function(e){if(e.pointerType==='touch')n3++};cv.addEventListener('pointerdown',cnt);cv.addEventListener('pointermove',cnt);var rc=cv.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
         ev('pointermove',cx,cy,9,'pen',cv);pid++;var a=pid;pid++;var b=pid;ev('pointerdown',cx-30,cy,a,'touch',cv);ev('pointerdown',cx+30,cy,b,'touch',cv);for(i=1;i<=6;i++){await W(16);ev('pointermove',cx-30-8*i,cy,a,'touch',cv);ev('pointermove',cx+30+8*i,cy,b,'touch',cv)}ev('pointerup',cx-78,cy,a,'touch',cv);ev('pointerup',cx+78,cy,b,'touch',cv);R.palma3D=n3+' toques chegaram no 3D';
         await W(PALMA.ms+300);n3=0;pid++;ev('pointerdown',cx,cy,pid,'touch',cv);ev('pointerup',cx,cy,pid,'touch',cv);R.dedo3DDepois=n3>0?'chega':'não chega';cv.removeEventListener('pointerdown',cnt);cv.removeEventListener('pointermove',cnt);try{close3D()}catch(_){try{$('v3x').click()}catch(__){}}
-        S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        S.tab=0;panel();R.errs=__errs.length-e0;Object.keys(R).forEach(function(k){RR[(LIG?'lig_':'')+k]=R[k]})}PALMA.on=false;return JSON.stringify(RR)
         """#)
-        XCTAssertEqual(o["canetaAtiva"] as? String, "sim")
-        XCTAssertEqual(o["palmaDoisToques"] as? String, "parado · zoom igual · aba 0", "palma com a caneta encostada não escolhe peça nem abre menu")
-        XCTAssertEqual(o["palmaArrasto"] as? String, "parado · zoom igual · aba 0", "palma não arrasta o módulo")
-        XCTAssertEqual(o["palmaPinca"] as? String, "parado · zoom igual · aba 0", "palma não dá zoom")
-        XCTAssertEqual(o["mouseComCaneta"] as? String, "parado · zoom igual · peça Porta · aba 0", "mouse nunca é bloqueado")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["canetaAtiva"] as? String, "não")
+        XCTAssertEqual(o["lig_canetaAtiva"] as? String, "sim")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaDoisToques"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_palmaDoisToques"] as? String, "parado · zoom igual · aba 0", "palma com a caneta encostada não escolhe peça nem abre menu")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaArrasto"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_palmaArrasto"] as? String, "parado · zoom igual · aba 0", "palma não arrasta o módulo")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaPinca"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_palmaPinca"] as? String, "parado · zoom igual · aba 0", "palma não dá zoom")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["mouseComCaneta"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_mouseComCaneta"] as? String, "parado · zoom igual · peça Porta · aba 0", "mouse nunca é bloqueado")
         XCTAssertEqual(o["canetaSolta"] as? String, "livre")
-        XCTAssertEqual(o["dedoDepois"] as? String, "parado · zoom igual · peça Porta · aba 0", "depois da caneta o dedo volta a funcionar")
+        XCTAssertEqual(o["lig_canetaSolta"] as? String, "livre")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["dedoDepois"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_dedoDepois"] as? String, "parado · zoom igual · peça Porta · aba 0", "depois da caneta o dedo volta a funcionar")
         XCTAssertEqual(o["canetaToque"] as? String, "parado · zoom igual · peça Porta · aba 0", "a caneta funciona como sempre")
+        XCTAssertEqual(o["lig_canetaToque"] as? String, "parado · zoom igual · peça Porta · aba 0", "a caneta funciona como sempre")
         XCTAssertEqual(o["palmaAntes"] as? String, "andou")
-        XCTAssertEqual(o["palmaAntesDepoisCaneta"] as? String, "parado · zoom igual · aba 0", "a palma que arrastava antes da caneta volta pro lugar")
-        XCTAssertEqual(o["palma3D"] as? String, "0 toques chegaram no 3D", "palma não mexe na câmera 3D")
+        XCTAssertEqual(o["lig_palmaAntes"] as? String, "andou")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaAntesDepoisCaneta"] as? String, "MUDOU · ZOOM MUDOU · aba 0", "o dedo que arrastava segue arrastando (o quanto anda depende do zoom da tela)")
+        XCTAssertEqual(o["lig_palmaAntesDepoisCaneta"] as? String, "parado · zoom igual · aba 0", "a palma que arrastava antes da caneta volta pro lugar")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palma3D"] as? String, "14 toques chegaram no 3D")
+        XCTAssertEqual(o["lig_palma3D"] as? String, "0 toques chegaram no 3D", "palma não mexe na câmera 3D")
         XCTAssertEqual(o["dedo3DDepois"] as? String, "chega")
+        XCTAssertEqual(o["lig_dedo3DDepois"] as? String, "chega")
         XCTAssertEqual(o["errs"] as? Int, 0)
+        XCTAssertEqual(o["lig_errs"] as? Int, 0)
     }
 
     // TOQUE-PECA (Adauto 27/11, ETAPA 2 item 26; decidido pelo Chefe 28/11): no 2D, com eventos de DEDO: 1 toque segue escolhendo a peça; 2 toques no MEIO

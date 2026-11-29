@@ -86,8 +86,12 @@ window.GA=(function(){var A=0,POS=0,H=new WeakMap(),P=[],BAR=null,FECHOU=0,T=0;
    não mede, não adiciona, não apaga, não dá zoom e não mexe a câmera 3D. A caneta funciona como sempre e o mouse nunca é bloqueado.
    Usa o que a plataforma dá: pointerType 'pen'/'touch' e, nos eventos de toque do WebKit, touchType 'stylus'. Primeiro script da página: roda antes de todos. ===== */
 (function(){
- var P=window.PALMA={ms:800,penDown:0,penT:-1e9,bloq:0,TA:{}};
- function ativa(){return P.penDown>0||(Date.now()-P.penT)<P.ms}
+ /* PALMA-NOTAS (Adauto 29/11, substitui a de 27/11 só no editor): "Deixe igual estava antes, sem a função da palma, somente para notas, para poder escrever
+    com a palma em cima. No projeto deixa o máximo preciso." No EDITOR a rejeição fica DESLIGADA (on:false): dedo e caneta funcionam sempre, sem bloqueio.
+    As Notas são nativas e têm a rejeição delas (PalmGuard.kt no Android/Windows, SheetCanvas.swift no iOS), que continua igual. Nada some: o código
+    abaixo fica e volta a agir só se PALMA.on for ligado. */
+ var P=window.PALMA={on:false,ms:800,penDown:0,penT:-1e9,bloq:0,TA:{}};
+ function ativa(){return !!P.on&&(P.penDown>0||(Date.now()-P.penT)<P.ms)}
  window.palmaAtiva=ativa;
  function corta(e){P.bloq++;e.stopImmediatePropagation();if(e.cancelable)try{e.preventDefault()}catch(_){}}
  /* caneta encostou com dedo/palma já no vidro: o gesto do dedo para e o que ele mexeu volta (o mesmo jeito da pinça) */
@@ -96,7 +100,7 @@ window.GA=(function(){var A=0,POS=0,H=new WeakMap(),P=[],BAR=null,FECHOU=0,T=0;
   /* PALMA-HOVER (Adauto 29/11: "tem hora que não reconhece os dedos"): a caneta PAIRANDO (hover: pointermove/over/enter sem encostar, buttons 0 e pressure 0)
      armava a rejeição por PALMA.ms a cada evento; no tablet ela manda hover sem parar perto do vidro e o dedo (zoom, arrasto) ficava cortado sem a pessoa
      usar a caneta. Agora só arma com a caneta ENCOSTADA (pointerdown, ou move com o botão 1 / pressão) e, ao soltar, vale a mesma janela curta (PALMA.ms). */
-  if(e.pointerType==='pen'){var enc_=t==='pointerdown'||t==='pointerup'||t==='pointercancel'||(t==='pointermove'&&((e.buttons&1)||e.pressure>0));if(enc_){P.penT=Date.now();P.pp={x:e.clientX,y:e.clientY,t:P.penT}}if(t==='pointerdown'){P.penDown++;paraDedos()}else if(t==='pointerup'||t==='pointercancel'){P.penDown=Math.max(0,P.penDown-1)}return}
+  if(e.pointerType==='pen'){var enc_=t==='pointerdown'||t==='pointerup'||t==='pointercancel'||(t==='pointermove'&&((e.buttons&1)||e.pressure>0));if(enc_){P.penT=Date.now();P.pp={x:e.clientX,y:e.clientY,t:P.penT}}if(t==='pointerdown'){P.penDown++;if(P.on)paraDedos()}else if(t==='pointerup'||t==='pointercancel'){P.penDown=Math.max(0,P.penDown-1)}return}
   if(e.pointerType!=='touch')return;
   if(t==='pointerdown'&&!ativa()){P.TA[e.pointerId]=1;return}
   if((t==='pointerup'||t==='pointercancel')&&P.TA[e.pointerId]&&!ativa()){delete P.TA[e.pointerId];return}

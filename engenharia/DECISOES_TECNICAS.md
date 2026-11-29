@@ -276,3 +276,14 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
   - fechar o 3D volta montado.
 - **Edição na explodida:** as bolinhas de esticar e o ✥ somem, porque iam grudar nas peças afastadas, que não são a posição real. O toque escolhe a peça e o quadro mostra nome e medida de corte, como sempre.
 - **Evidência:** `engenharia/evidencias/evolucao/p10/`.
+
+## PALMA-NOTAS · rejeição de palma só nas Notas (Adauto, 29/11/2026; substitui a de 27/11 no editor)
+- **Frase do Adauto:** "Deixe igual estava antes, sem a função da palma, somente para notas, para poder escrever com a palma em cima. No projeto deixa o máximo preciso."
+- **Editor de projeto** (2D, 3D, planta, painéis): a rejeição de palma fica DESLIGADA (`window.PALMA.on = false`). Dedo e caneta funcionam sempre, sem bloqueio, encostada ou pairando, como antes do PALMA-CANETA (bc58226).
+- **Notas** (caderno, folha de escrever): a rejeição continua como está. Ela é nativa e não depende do editor: `PalmGuard.kt` no Android e no Windows, `SheetCanvas.swift` no iOS.
+- **Nada some:** o código do PALMA continua no editor e volta a agir se `PALMA.on` for ligado. Continuam no editor:
+  - o CANETA-TOQUE (socorro do click do 2D com caneta, toque da própria caneta);
+  - o PALMA-HOVER (hover não arma).
+- **Testes:** `testPALMACANETA`, `testPALMAHOVER` e `testCANETATOQUE` rodam o cenário 2 vezes.
+  - Com o PALMA desligado (o editor de hoje), o dedo nunca é bloqueado.
+  - Com o PALMA ligado (chaves `lig_`), ficam os valores antigos, iguais aos de antes.

@@ -157,6 +157,46 @@ O usuário decide; o app executa corretamente. Nenhum botão vazio, nenhuma alte
 - **Outros eletros, sem trava (aguardando o Chefe):** forno, lava-louças, coifa, depurador, TV e torneira. O cooktop e a cuba são itens da pedra, com outra estrutura.
 - **Teste:** `testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava`. Falha no 68b49b78 (sem botão) e passa depois. A geladeira (`testGeladeiraTravada…`) passa igual.
 
+## P04 · Desempenho e experiência, 1ª leva (Evolução profissional, Adauto 28/11) — Claude 4
+Levantamento e linha de base: `engenharia/evolucao/LEVANTAMENTO_desempenho.md`.
+
+- **CAM-CONTEXTO: a troca 2D ↔ 3D preserva a câmera.**
+  - Antes, o `window.open3D` zerava yaw, pitch, zoom e posição a cada abertura.
+  - Agora, no mesmo projeto (`CUR`) e no mesmo ambiente (tipo, cômodo, forma da pedra, paredes laterais e asas), o 3D volta onde estava.
+  - Continuam como antes:
+    - outro projeto e ambiente trocado abrem na vista inicial;
+    - "Só o módulo" usa a câmera dele;
+    - a perspectiva livre do 2D tem a dela e não vira a câmera do 3D;
+    - ⌂ e as vistas levam à vista inicial.
+  - Fica só na sessão: nada gravado no projeto.
+  - Correção depois da medida (d01 antes × depois, máquina parada):
+    - a 1ª versão desenhava 2 vezes ao abrir (o abrir 3D do G foi de 67 para ~200 ms) e dividia a câmera entre projetos sem nome (`CUR` vazio);
+    - agora a câmera guardada só ajusta os valores (o desenho é o que o `open3D` já pede);
+    - cada `loadState` fora do ↶/↷ abre outra sessão de câmera;
+    - o abrir 3D voltou à faixa de antes (G 51 × 65 ms, pior caso 66 × 67).
+  - Teste: `testCAMCONTEXTO_…`, que também cobre desfazer, projeto novo sem nome e no máximo 2 desenhos ao abrir.
+- **ZOOM-CONTINUO: a roda e o trackpad dão zoom na medida do quanto rolaram.**
+  - O fator é o passo de antes elevado a |deltaY|/100: 1 clique de mouse dá o mesmo passo de antes (2D ×1,15, 3D ×1,1 e ×0,9), e um toque leve do trackpad anda pouco.
+  - Centro no cursor, como antes.
+  - Limite de ±300 por evento.
+  - O zoom do plano de corte (`cutZoom`) não mudou.
+  - Teste: `testZOOMCONTINUO_…`.
+  - Atenção para sondas: evento de roda com `deltaY:-1` agora dá um zoom mínimo. Para o mesmo degrau de antes, usar `deltaY:-100`. Isso vale para a s54, que usa −1 para os seus níveis de zoom.
+- **PINCA-PV2D: a pinça da perspectiva livre do 2D dá zoom no ponto entre os dedos**, com a mesma conta da pinça do 3D. Antes o ponto olhado fugia 99 px.
+  - Teste: `testPINCAPV2D_…`.
+
+## 7.8 Medição livre (Adauto 28/11: "medir entre quaisquer dois pontos no 2D e no 3D, mostrando a distância real" e "respeitar mm/cm") — Claude 4
+O Chefe aprovou os itens 1, 2 e 3 do `LEVANTAMENTO_medicao.md`. Os itens 4, 5 e 6 ficam como sugestão.
+- **1. MEDIR-PECAS: a trena do desenho gruda nas peças de dentro.**
+  - Além do contorno de sempre, ela usa as bordas de tudo o que está desenhado na vista: cada peça do `partsOf`, corpo do módulo, eletro, pedra, porta/janela.
+  - As bordas são lidas uma vez no toque (`med2Edges`).
+  - Duas camadas: primeiro o contorno (igual antes). Só sem contorno por perto entra a borda da peça. Assim, o toque no contorno continua dando o contorno; sem isso a porta, a 1,5 mm dele, ganhava (897 em vez de 900).
+  - Prateleira de 15 mm: antes vinha 22–36 mm (ia para o contorno); agora dá 15 exato a 1366, 430 e 375.
+- **2. Parede do lado:** conferido que JÁ funcionava. Na vista da parede lateral, módulo e eletro dela entram como os da frente: largura exata antes e depois. A minha leitura do `if(m.wing)` no levantamento estava errada. O teste agora guarda essa conta.
+- **3. MEDIR-UN: a mensagem da trena (2D e 3D) sai na unidade do app** (`UN.len`), como a linha já saía. Antes dizia sempre "mm".
+- A trena não grava nada no projeto.
+- Teste: `testMEDIR_TrenaDoDesenhoGrudaNasPecasDeDentroNaParedeDoLadoENaUnidade`. Falha antes (prateleira e cm) e passa depois a 1366, 430×3 e 375×2.
+- Família trena/medida/cota/unidade: 53/53.
 ## 28/11 · Rodapé contínuo da frente × base estrutural (Adauto, via Chefe · Code 2)
 
 O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE ACABAMENTO".
@@ -194,3 +234,27 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
   - Quem está unido pelo rodapé inteiro (`moldRuns('rod')`, frente e trás) fica de fora do contínuo.
   - Grupo com `uneK.rod` desmarcado não se une no rodapé.
 - **Projeto antigo** (módulo sem `rodCont`): abre bit a bit igual. Aparece o aviso "Fazer rodapé contínuo", com a prévia das peças, mais o botão e ↶ (GA).
+
+## GIZMO-MOV3D · setas do "Movimentar" no 3D (Adauto 28/11, via Chefe · Claude 4 setas, Claude 6 núcleo)
+- **Divisão:**
+  - o núcleo `window.mov3d` (Claude 6) é quem grava a posição;
+  - as setas (bloco GIZMO-MOV3D no 3D) só desenham e convertem o dedo em mm. Não mexem em medida nem em posição por conta própria.
+- **Eixos do mundo, estilo Promob:**
+  - vermelho = x (esq/dir);
+  - azul = y (sobe/desce);
+  - verde = z (frente/trás, + = frente).
+  - Na parede lateral, quem converte pro eixo do módulo é o núcleo.
+- **Precisão independente do zoom:**
+  - mm = (deslocamento do dedo · eixo na tela) / |eixo na tela|² × 100, com o eixo na tela = projeção de 100 mm no centro do alvo, medida no começo do gesto;
+  - inteiro em mm no arrasto (o decimal é nos campos);
+  - sem ímã e sem encaixe.
+- **Desfazer:**
+  - `mov3dIni` tira 1 snap só no primeiro movimento de verdade (toque parado não cria passo);
+  - durante o gesto, `mov3d(...,{semSnap:1,absoluto:1})` recebe o total desde a origem;
+  - `mov3dFim` atualiza o 2D e a lista e devolve o aviso de colisão, que vira ambMsg sem bloquear (§12).
+- **Tamanho:** 45 % da maior medida do alvo + 60 mm, limitado a 34–78 px na tela. Acompanha o zoom sem tapar o 3D.
+- **Eixos alinhados:** dois eixos quase na mesma direção na tela (|cos| > 0,9) → o de depois fica com 55 % do comprimento, e o toque escolhe o traço mais perto, com a ponta como desempate.
+- **Bolinhas de esticar e ✥ com o Movimentar ligado:**
+  - ficam escondidas (`visibility:hidden` e sem toque), mas continuam na página, porque o Ajuste fino lê os lados delas;
+  - desligou, voltam;
+  - decisão a confirmar com o Adauto (Chefe avisado em 28/11).

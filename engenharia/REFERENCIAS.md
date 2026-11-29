@@ -123,3 +123,46 @@ Imagens anexadas ao pedido "IMPLEMENTAÇÃO COMPLETA DE PORTAS PROVENÇAIS E PUX
 - O que o Adauto pediu: "Quero as 3 opções de montar como o usuário quiser"; em guarda-roupa, multiuso e torres, e a mesma configuração no rodapé estrutura.
 - Implementado com desenhos e ilustrações PRÓPRIOS, gerados das regras de montagem do app. Nada do outro software foi copiado.
 - Arquivos: `engenharia/diagnosticos/etapa2/claude5/base_montagem_comparativo.png` e `bases_*.png`.
+
+## R-P13 · Mockup da aba Portas (Adauto, 28/11) · layout do painel do módulo (descrição; a imagem não vai pro repositório público)
+Pedido: "alterar o layout de portas deixando idêntico a imagem da organização, sem perder funcionalidades, sem implementar coisas que não foi pedida"; "cabeçalho dos outros adicionar ícones igual está na imagem, seguindo a risca"; "não desativar nenhuma função ou ocultar nenhum módulo, porta ou puxador, mas reorganizar tudo".
+1. Cabeçalho azul-marinho: ‹ voltar · miniatura do módulo · "Módulo" / "Configurações do Módulo" · à direita 3 botões quadrados arredondados 👁 ⧉ ⋯.
+2. Linha de 3 botões largos: "✏️ Só ele no 2D" (ativo, azul claro) · "🎯 Só o módulo" · "▦ Planta".
+3. Botões quadrados + − ⌂ e, ao lado, caixa ⓘ: "O cenário (parede, pedra, chão) fica parado. Um dedo no módulo move só o módulo · 2 toques num vão escolhe porta, gaveta, prateleira · dois dedos dão zoom · com zoom, um dedo no fundo move a vista."
+4. Abas com ícone em cima do texto: Ambiente (cubo), Cores (paleta), Estrutura (camadas), Divisões (divisória), Portas (porta); ativa com fundo azul e texto branco.
+5. "▢ 1. Modelo da Porta" ⌃ em faixa azul bem clara; cartões brancos (miniatura, nome em negrito, legenda cinza; escolhido com ✓ azul e borda azul): Lisa (porta inteira) · Ripado vertical (recorte + ripas por dentro) · Ripado horizontal (idem) · Usinada vertical (rasgos fresados na peça) · Usinada horizontal (idem) · Palha (moldura + tela de palhinha).
+6. "⊔ 2. Puxador da Porta", cartões em 2 linhas: Cava usinada 30° (✓) · Facetado (perfil no topo) · Concha (no meio) · Gola horizontal (no topo da porta · no aéreo embaixo) · Gola vertical (na lateral da porta) / Cava de perfil (alumínio) · Puxador (barra) · Bola (1 furo) · Passante (a porta passa do módulo) · Fecho toque · Sem puxador (porta quadrada).
+7. "▥ 3. Estilo da Porta", pílulas: Lisa (ativo) · Provençal simples · Provençal detalhada · Provençal dupla.
+8. "👥 4. Aplicar este estilo em", rádios: Somente a porta 1 (marcado) · Todas deste móvel · Todas do mesmo modelo · Todas do ambiente · Todas do projeto; caixa ⓘ: "Mostra a prévia e quantas mudam antes de confirmar. Medidas, dobradiças, sentido, folgas, gavetas e o resto do móvel ficam iguais; porta de vidro e de correr não mudam."
+9. Rodapé, 3 blocos: "📏 Cada folha 707,5 × 730 mm" ✏️ · "⧉ Copiar este módulo (sai outro igual, do lado)" · "💾 Salvar nos meus modelos".
+Visual: cartões brancos, borda cinza clara, cantos arredondados, títulos em faixa azul bem clara, escolhido com borda azul e ✓.
+Levantamento e mapa: `engenharia/evolucao/LEVANTAMENTO_layout.md`.
+Comparação com o app (Claude 7, 28/11, commit da aba Portas; prints lado a lado em `engenharia/diagnosticos/evolucao/claude7/`, 375, 430, iPad 1024×1366 e 1366):
+- Escopo do Chefe/Adauto (28/11): "foque do cabeçalho pra baixo", "só organização". Itens 1–3 (cabeçalho escuro, Só ele no 2D/Só o módulo/Planta, + − ⌂ + dica) **não mudam**.
+- 5 Modelo: igual (cartões, ✓ e borda azul no escolhido); os 3 Provençal que já existiam continuam na mesma grade.
+- 6 Puxador: igual (os 11, na ordem do mockup, cartões com ✓).
+- 7 Estilo: igual (pílulas, Lisa ativa em azul); Porta 1/Porta 2 e os campos do quadro continuam.
+- 8 Aplicar em: as 5 opções em rádio + caixa ⓘ com o mesmo texto. **Diferença**: nenhuma vem marcada, porque no app cada opção abre a prévia ao tocar (é assim hoje e o Adauto pediu manter as regras).
+- 9 Rodapé: Cada folha (só leitura, **sem ✏️**: hoje não existe ação de editar a folha; o ✏️ seria botão vazio), Copiar este módulo, Salvar nos meus modelos. Em painel estreito (celular, iPad e computador, onde o painel tem 330 px) os 3 blocos ficam um embaixo do outro.
+- Fora do mockup, numerados depois e à mostra: 5 Quantas portas, 6 Mais opções da porta (antes ficava fechada), 7 Puxadores alça e ponto.
+- 4 Abas: prévia em `abas_previa_430.png`, aguardando o ok do Chefe.
+## P02 · cotas reais no 2D (Adauto, 28/11) · ilustração conceitual (descrição só em texto; a imagem fica fora do repositório)
+- O que o Adauto disse: "Cotas reais olha como é a imagem". É a especificação de COMO as cotas aparecem. As medidas são de exemplo.
+- **Módulo de frente, 1000 × 1120:**
+  - base/rodapé de 100 embaixo;
+  - laterais, tampo e base com a espessura visível (cor de madeira);
+  - 1 divisória vertical no meio;
+  - à esquerda, 1 prateleira; à direita, 1 prateleira mais baixa.
+- **Cotas externas** (fora do móvel, linha de cota com traço oblíquo nas pontas, estilo técnico):
+  - em cima: largura total "1000", ponta a ponta;
+  - à esquerda: altura total "1120", vertical, com o texto girado 90°;
+  - à direita, embaixo: altura do rodapé "100", com a linha própria;
+  - embaixo: "950" (largura interna/livre entre as laterais), com a linha de ponta a ponta do vão interno.
+- **Cotas internas** (dentro dos vãos, linhas finas claras com traço curto encostado nas peças):
+  - largura livre de cada vão, numa linha horizontal no alto do vão: "460" no esquerdo, "465" no direito;
+  - altura livre de cada espaço, numa linha vertical perto da lateral: à esquerda "350" acima da prateleira e "595" abaixo; à direita "635" acima e "310" abaixo.
+- **Leitura:** o número fica ao lado da linha; a linha não atravessa o número; nada sobreposto; tudo legível.
+- **Pedido junto:**
+  - ao tocar num número, ele fica editável e mostra, com prévia, qual peça se move;
+  - lista do Adauto: altura, largura e profundidade total; medidas livres de todos os vãos; distância entre prateleiras e divisórias; espaços sobrando acima, abaixo e nas laterais.
+- **Uso:** é o alvo visual do P02. Na entrega, comparar com print ao lado (CLAUDE.md §2).

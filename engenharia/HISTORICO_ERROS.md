@@ -4164,3 +4164,11 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - `testCustosFixosSemDuplicidade…`: 640,70/504,43 → 647,63/497,50;
   - `testFundo15Orcamento…`: 255,25/200,19/628,81 → 251,57/193,25/639,43.
 - **Orçamento salvo:** é a cópia JSON entregue ao app no "Salvar" (`makeQuote`); o editor não refaz nem reenvia.
+
+## PAINEL-LEVE · a rolagem do painel numa microtarefa quebrou a edição da peça (evolução, 28/11) — Claude 4
+- **Erro meu, achado pela bateria completa do ramo da evolução** (77349da4): `testTOQUEPECA_DoisToquesNoMeioAcessoRapidoNaPecaEdicaoDela` falhou a 1366 e 430. Os 2 toques na base e na divisória não mostravam mais "✏️ Editando: …".
+- **Prova:** passa no bf157487 (sem o PAINEL-LEVE) e falha no 77349da4.
+- **Causa:** o foco da edição da peça lê e ajusta a rolagem do painel na mesma volta. Com a rolagem devolvida depois, numa microtarefa, ela desfazia o foco.
+- **Correção:** a rolagem volta na hora, como antes. Do PAINEL-LEVE fica só a vista de cima sem a chamada síncrona do `plDeclutter`; o observador arruma no próximo quadro.
+- **Teste:** TOQUEPECA e os testes da vista de cima/planta passam, 15/15 a 1366 e 430.
+- **Ganho:** o ~2 ms do panel() vinha da parte desfeita, então não conta mais. A medida de antes × agora ficou sem comparação justa, porque a junção c4dc1dad trouxe conteúdo novo no painel (bases).

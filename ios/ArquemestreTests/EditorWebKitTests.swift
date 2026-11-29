@@ -26877,4 +26877,69 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+
+    // F15-JA / F15-FORA / F15-RASGO / F15-TRAVA (Adauto 29/11, print do iPhone, cliente: "Não está funcionando a opção de aplicar em todos" · "abriu e não mudou").
+    // Não reproduzi o erro do jeito relatado: o botão aplica (1366, 430, 375; 140 modelos do catálogo mudam a linha do fundo no corte). O que parecia quebrado:
+    // tudo já em N mm → agora o botão e a prévia dizem "✓ Todos os móveis com fundo já estão com N mm · escolha outra espessura acima para aplicar em todos";
+    // projeto antigo com fundo no rasgo → ficava tudo de fora sem dizer por quê; agora cada um aparece com o motivo e o mesmo "Passar pra sobreposto" da aba do módulo (um toque, ↶);
+    // só nicho pra mudar (entra desmarcado) → o Aplicar ligado não fazia nada; agora fica desligado e diz pra marcar.
+    // ERRO COMPROVADO F15-TRAVA: o módulo 🔒 travado era mudado pelo "a todos"; agora fica de fora com aviso. Mesmo resultado em 430 e 375 (Chromium).
+    func testF15JA_AplicarFundoATodosDizQuandoJaEstaTudoIgualEQuemFicaDeFora() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var monta=function(f){[].forEach.call(document.querySelectorAll('#f15m,#f15u'),function(e){e.remove()});loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;draw();['Balcão 2 portas','Balcão da pia (cuba)','Aéreo 2 portas','Aéreo basculante','Torre quente (forno)','Guarda-roupa 2 vãos'].forEach(function(n){newTpl(T(n))});if(f)f();S.m=S.mods[2];S.sv=0;S.tab=5;draw();panel();loadState(JSON.parse(JSON.stringify(snapState())));S.m=S.mods[2];S.tab=5;draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;TL.length=0};
+        var bt=function(){return document.querySelector('#bd [data-f15all]')},pv=function(){var m=document.getElementById('f15m');return m?m.innerText.replace(/\s+/g,' ').trim():'sem prévia'},fora=function(){return [].map.call(document.querySelectorAll('#f15m [data-f15fora]'),function(e){return e.dataset.f15fora+': '+e.textContent}).join(' | ')};
+        /* A · tudo com 6 mm: o botão e a prévia dizem que já está tudo assim (antes: "Aplicar 6 mm a todos…" e prévia "Nenhum móvel com fundo pra mudar") */
+        monta();R.botaoTudo6=bt().textContent;var j0=JSON.stringify(S.mods);bt().click();await W(30);R.previaTudo6=document.getElementById('f15m')?document.querySelector('#f15m [data-f15ja]')&&document.querySelector('#f15m [data-f15ja]').textContent:'sem prévia';R.aplicarCinza=!!(document.querySelector('#f15m [data-f15ok]')||{}).disabled;R.naoMudou=JSON.stringify(S.mods)===j0;
+        /* B · escolher 3 mm continua: o botão volta ao "Aplicar 3 mm a todos…" e aplica em quem tem fundo sobreposto, sem trava */
+        monta(function(){S.mods[1].fundo=false;S.mods[1].fundoPia=false;S.mods[3].lock=true;S.mods[4].fundoTipo='rasgo'});
+        var b3=document.querySelector('#bd [data-f15="3"]');b3.click();await W(30);R.botao3=bt().textContent;bt().click();await W(30);R.fora=fora();R.lista=[].map.call(document.querySelectorAll('#f15m [data-f15c]'),function(c){return c.dataset.f15c}).join(',');
+        var a0=JSON.stringify(S.mods);document.querySelector('#f15m [data-f15ok]').click();await W(40);R.depois=S.mods.map(function(m){return (m.fundoMm||6)+(m.lock?'🔒':'')}).join(',');var P1=S.mods.map(function(m){return JSON.stringify(cutLines(m))});$('und').click();await W(40);R.desfaz=JSON.stringify(S.mods)===a0?'igual':'DIFERENTE';
+        /* lista de corte (cutLines: é dela que saem o corte e o orçamento, com o fundo): igual a aplicar um a um */
+        monta(function(){S.mods[1].fundo=false;S.mods[1].fundoPia=false;S.mods[3].lock=true;S.mods[4].fundoTipo='rasgo'});[0,2,5].forEach(function(i){S.mods[i].fundoMm=3});R.umAUm=S.mods.map(function(m,i){return JSON.stringify(cutLines(m))===P1[i]}).every(Boolean);
+        /* C · projeto antigo com fundo no rasgo (o "abriu e não mudou" do cliente): fica de fora, com o mesmo "Passar pra sobreposto" da aba do módulo; um toque põe ele na prévia */
+        monta(function(){S.mods.forEach(function(m,i){if(i!==2&&m.fundo)m.fundoTipo='rasgoL'});S.mods[3].fundoMm=3});bt().click();await W(30);R.rasgoBotao=bt().textContent;R.rasgoAntes=(document.querySelector('#f15m [data-f15ja]')?'diz que já está':document.querySelectorAll('#f15m [data-f15c]').length+' na lista')+' · '+/Nenhum móvel com fundo pra mudar/.test(document.getElementById('f15m').innerText);
+        var j1=JSON.stringify(S.mods),sb=document.querySelectorAll('#f15m [data-f15sob]');R.rasgoBotoes=sb.length;sb[1].click();await W(30);R.rasgoDepois=[].map.call(document.querySelectorAll('#f15m [data-f15c]'),function(c){return c.dataset.f15c}).join(',')+' · '+S.mods.map(function(m){return fTipo(m)==='sobre'?'s':'r'}).join('');
+        document.querySelector('#f15m [data-f15ok]').click();await W(40);R.rasgoAplicou=S.mods.map(function(m){return m.fundoMm||6}).join(',');$('und').click();await W(40);$('und').click();await W(40);R.rasgoDesfaz=JSON.stringify(S.mods)===j1?'igual':'DIFERENTE';
+        /* D · só nicho pra mudar (entra desmarcado): o Aplicar fica desligado e diz pra marcar; marcar liga */
+        monta(function(){S.mods[3].nicho=true;S.mods[3].fundoMm=3});bt().click();await W(30);var okb=document.querySelector('#f15m [data-f15ok]');R.nichoCinza=okb.disabled+' '+!!document.querySelector('#f15m [data-f15marque]');var cb=document.querySelector('#f15m [data-f15c]');cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}));R.nichoMarcado=okb.disabled+' '+!!document.querySelector('#f15m [data-f15marque]');
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["botaoTudo6"] as? String, "✓ Todos os móveis com fundo já estão com 6 mm · escolha outra espessura acima para aplicar em todos", "antes: \"Aplicar 6 mm a todos os móveis do ambiente…\" sem nada pra mudar")
+        XCTAssertEqual(o["previaTudo6"] as? String, "✓ Todos os móveis com fundo já estão com 6 mm · escolha outra espessura acima para aplicar em todos", "antes: \"Nenhum móvel com fundo pra mudar\"")
+        XCTAssertEqual(o["aplicarCinza"] as? Bool, true, "sem nada pra mudar, o Aplicar continua desligado")
+        XCTAssertEqual(o["naoMudou"] as? Bool, true)
+        XCTAssertEqual(o["botao3"] as? String, "Aplicar 3 mm a todos os móveis do ambiente…", "com o que mudar, o botão é o de antes")
+        XCTAssertEqual(o["fora"] as? String, "sem: Sem fundo, não muda: Base 2. | rasgo: Fundo encaixado no rasgo (tipo antigo), não muda por aqui: Base 3 Passar pra sobreposto | trav: 🔒 Travado, não muda: Superior 2. Destrave pra incluir. | comodo: O ambiente é só o cômodo aberto: os móveis de outros cômodos (outros projetos) não mudam.", "uma linha por motivo, com os nomes da lista de corte")
+        XCTAssertEqual(o["lista"] as? String, "0,5", "na prévia só os de fundo sobreposto, sem trava e com outra espessura")
+        XCTAssertEqual(o["depois"] as? String, "3,6,3,6🔒,6,3", "aplica 3 mm só neles; o travado, o sem fundo e o de rasgo não mudam")
+        XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta bit a bit")
+        XCTAssertEqual(o["umAUm"] as? Bool, true, "lista de corte (corte, orçamento) igual a aplicar um a um")
+        XCTAssertEqual(o["rasgoBotao"] as? String, "Aplicar 6 mm a todos os móveis do ambiente…", "com rasgo de fora, não diz que está tudo igual")
+        XCTAssertEqual(o["rasgoAntes"] as? String, "0 na lista · true", "projeto antigo todo no rasgo: ninguém na lista, e a prévia diz por quê")
+        XCTAssertEqual(o["rasgoBotoes"] as? Int, 4, "um Passar pra sobreposto por móvel de rasgo")
+        XCTAssertEqual(o["rasgoDepois"] as? String, "3 · rsssrr", "só o tocado passa pra sobreposto e entra na prévia; os outros não mudam sozinhos")
+        XCTAssertEqual(o["rasgoAplicou"] as? String, "6,6,6,6,6,6")
+        XCTAssertEqual(o["rasgoDesfaz"] as? String, "igual", "↶ desfaz o Aplicar e o Passar pra sobreposto")
+        XCTAssertEqual(o["nichoCinza"] as? String, "true true", "só nicho (desmarcado): Aplicar desligado e o aviso pra marcar (antes: ligado e não fazia nada)")
+        XCTAssertEqual(o["nichoMarcado"] as? String, "false false", "marcou: o Aplicar liga")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // EST-TRAVA (Chefe 29/11, §11 do F15-TRAVA): o estilo da porta "Todas do mesmo modelo / do ambiente / do projeto" mudava o módulo 🔒 travado.
+    // O puxador "em todas" já deixava o travado de fora (7.5 TRAVA, Adauto 28/11). Agora o estilo também, e a prévia diz quantos ficaram de fora.
+    func testESTTRAVA_EstiloDaPortaEmTodasDeixaOTravadoDeFora() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};window.ambMsg=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var monta=function(){[].forEach.call(document.querySelectorAll('#estprev'),function(e){e.remove()});loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;draw();['Balcão 2 portas','Aéreo 2 portas','Balcão 2 portas','Guarda-roupa 2 vãos'].forEach(function(n){newTpl(T(n))});S.mods[2].lock=true;S.m=S.mods[0];S.sv=0;S.tab=3;draw();panel();loadState(JSON.parse(JSON.stringify(snapState())));S.m=S.mods[0];S.tab=3;draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;TL.length=0};
+        var A=[];for(var esc of ['igual','amb','proj','movel']){monta();document.querySelector('#bd [data-est="t|simples"]').click();await W(30);var b=document.querySelector('#bd [data-estap="'+esc+'"]');if(!b){A.push(esc+' sem botão');continue}var j2=JSON.stringify(S.mods[2]),j0=JSON.stringify(S.mods);b.click();await W(30);var nt=document.querySelector('#estprev [data-esttr]');var nota=nt?nt.textContent:'';document.querySelector('#estprev [data-estok]').click();await W(40);var trav=JSON.stringify(S.mods[2])===j2?'intacto':'MUDOU',outros=S.mods.filter(function(m,i){return i!==2&&(m.v||[]).some(function(v){return v.est&&v.est.t==='simples'})}).length;$('und').click();await W(40);A.push(esc+': travado '+trav+' · '+outros+' móveis com Provençal · '+(nota||'sem nota')+' · ↶ '+(JSON.stringify(S.mods)===j0?'igual':'DIFERENTE'))}
+        R.est=A.join(' | ');R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["est"] as? String, "igual: travado intacto · 3 móveis com Provençal · 🔒 1 móvel travado não muda · destrave pra incluir. · ↶ igual | amb: travado intacto · 3 móveis com Provençal · 🔒 1 móvel travado não muda · destrave pra incluir. · ↶ igual | proj: travado intacto · 3 móveis com Provençal · 🔒 1 móvel travado não muda · destrave pra incluir. · ↶ igual | movel: travado intacto · 1 móveis com Provençal · sem nota · ↶ igual", "antes: modelo/ambiente/projeto mudavam o travado (\"Provençal simples em 10 portas\")")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

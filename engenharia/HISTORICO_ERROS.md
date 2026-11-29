@@ -4434,3 +4434,35 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - **Teste:** caso novo no `testCANTOSOMBRA`, com projeto antigo de fundo encaixado salvo e reaberto (antes 17 na face, agora 0). As linhas do sobreposto ficam iguais (hash), e dados e venda também ficam iguais.
   - **Conferido no print:** fundo sobreposto, com e sem a linha, dá 0 pixel de diferença (não aparece). Fundo encaixado: antes, tira escura na borda; depois, 0 pixel de diferença com ou sem a linha.
   - **Print:** `ipad_porta_reta_fundo_encaixado_antes_depois.png`.
+## F15-JA + F15-FORA + F15-TRAVA (Adauto 29/11, print do iPhone; cliente: "Não está funcionando a opção de aplicar em todos") — Claude 7
+- **Onde:** aba Fundos, Superior 1500 × 380 × 400, Fundo ☑, 6 mm, botão "Aplicar 6 mm a todos os móveis do ambiente…" (FUNDO-15).
+- **Reprodução (Chromium, 482bad08, 1366 clique / 430 e 375 toque real):** o botão funciona. Escolher 3 mm e aplicar a todos muda todos os de fundo sobreposto, com prévia e ↶. Nada cobre a prévia (nem com o teclado de calculadora aberto). Nenhuma guarda engole o toque. **O erro do jeito relatado não foi reproduzido.** Falta o print do depois e a versão do cliente.
+- **O que parece quebrado (comprovado):** com tudo já em 6 mm (o padrão), o botão dizia "Aplicar 6 mm a todos…" e a prévia "Nenhum móvel com fundo pra mudar", com o Aplicar cinza.
+- **Erro comprovado (F15-TRAVA):** o `alvo()` não olhava a trava. O "Aplicar a todos" mudava o fundo de módulo 🔒 travado, e o resto do app não deixa mudar módulo travado.
+- **Correção (sugestão aprovada pelo Chefe 29/11):**
+  - `alvo()`: módulo com fundo e `m.lock` fica de fora (lista `trav`);
+  - `fundoPrevia`: devolve os nomes de quem fica de fora;
+  - `modal()`: "✓ Todos os móveis com fundo já estão com N mm · escolha outra espessura acima para aplicar em todos" quando não há o que mudar. Quem fica de fora aparece com o motivo, uma linha cada (sem fundo, rasgo do tipo antigo, 🔒 travado, outro cômodo);
+  - o rótulo do botão diz a mesma frase quando não há o que mudar; o toque faz o mesmo de antes, abre a prévia;
+  - fundoEsp, fundoTodos, fundoDesfaz e avisos: sem mudança.
+- **Teste:** `testF15JA_AplicarFundoATodosDizQuandoJaEstaTudoIgualEQuemFicaDeFora`.
+  - Falha no 482bad08 (o botão e a prévia antigos; o travado mudava: "3,6,3,3🔒,6,3"). Passa depois.
+  - Confere partsOf igual a aplicar um a um, e ↶ bit a bit.
+  - Mesmo resultado em 1366, 430 e 375. Os 17 testes de fundo de antes passam.
+- **§11, outros "a todos":** todo botão "todos/todas" das 7 abas, em 430 (puxador em todas, estilo deste móvel / modelo / ambiente / projeto, fundo). Todos aplicam. **Não verifiquei** se o puxador e o estilo respeitam a trava.
+
+## F15-RASGO + F15-MARQUE + EST-TRAVA ("abriu e não mudou", Adauto 29/11 · Chefe: §11 da trava) — Claude 7
+- **O cliente:** a prévia abriu e os móveis não mudaram.
+- **Casos testados (482bad08 + e48008d, Chromium, 1366/430/375):**
+  - (a) tudo já com 6 mm: coberto pelo F15-JA;
+  - (b) **projeto antigo com fundo no rasgo:** todo módulo de rasgo ficava de fora, e a prévia não deixava fazer nada. Agora cada um aparece com o motivo e o mesmo "Passar pra sobreposto" da aba do módulo (`data-fti="sobre"`: snap, `fundoTipo='sobre'`, um toque, ↶). Só o tocado passa, e entra na prévia. Nada se converte sozinho;
+  - (d) **só nicho pra mudar** (entra desmarcado): o Aplicar ficava ligado e o toque só dizia "Nenhum móvel pra mudar". Agora fica desligado com "Marque pelo menos um móvel pra aplicar"; marcar liga;
+  - (e) outro cômodo: linha na prévia (F15-FORA).
+- **Varredura:** 140 modelos do catálogo com fundo. O `fundoTodos(3)` muda a linha do fundo na `cutLines` em todos. Nenhum tipo em que ele marque e não mude.
+- **Ajuste:** o "✓ Todos os móveis com fundo já estão com N mm" só aparece quando não há rasgo nem travado de fora (senão seria mentira).
+- **EST-TRAVA (erro comprovado, §11):** o estilo da porta "Todas do mesmo modelo / do ambiente / do projeto" mudava o módulo 🔒 travado.
+  - Causa: `alvos()` (editor.html ~16345) percorria `S.mods` sem olhar `m.lock`.
+  - Correção: o travado fica de fora (como no `pxApplyAll`, 7.5 TRAVA), e a prévia diz "🔒 N móvel travado não muda".
+  - Também conferidos: puxador "em todas" e cor/modelo da concha em "Todos do projeto/modelo" já deixavam o travado de fora (`lkFora`). **Não verificado:** "Pôr o mesmo em todos os superiores" (`rptall`), que não aparece no aéreo comum.
+- **Correção do teste F15JA:** o "igual a um a um" comparava o `partsOf`, que não tem a peça Fundo. Agora compara a `cutLines`.
+- **Testes:** `testF15JA_…` (casos b e d juntos) e `testESTTRAVA_EstiloDaPortaEmTodasDeixaOTravadoDeFora`. Os dois falham no 482bad08 e passam depois. Mais 36 testes de fundo, estilo e trava: 38/38.

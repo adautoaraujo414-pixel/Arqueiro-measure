@@ -25677,4 +25677,32 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["desfazer"] as? String, "destravou", "↶ destrava (o travar passa pelo snap)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // MOV3D-LED-UI (Adauto 28/11 pelo Chefe, formato do Claude 6: "logo abaixo do cabeçalho, igual em todos os quadros"): o quadro do LED livre no 3D
+    // tem o "✥ Movimentar" com os 6 campos. Subir 25,5 e Frente 4 andam o LED na face da peça (u 0 → 25,5, v 10 → 14), comprimento igual, o módulo igual,
+    // os campos continuam à mostra depois de Aplicar, ↶ volta igual e o LED do módulo travado não anda.
+    func testMOV3DLEDUI_QuadroDoLedComMovimentarAndaNaFaceSemMudarOModulo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T0=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T0('Aéreo 2 portas'));var ae=S.mods[0];ae.x=200;ae.b=1500;ae.leds=[{id:'lv1',pk:'Lateral esquerda#1',f:3,L:300,u:0,v:10,k:'sob',c:'3000',pf:'alu',on:1}];draw();await W(900);
+        open3D();await W(400);lvlOpen(0,'lv1');await W(60);var E=document.getElementById('ledlv'),sec=E.querySelector('[data-mv3]');R.secao=!!sec&&E.firstElementChild.nextElementSibling===sec?'logo abaixo do cabeçalho':(sec?'fora do lugar':'sem seção');R.botao=sec?sec.textContent.trim().slice(0,40):'';
+        sec.querySelector('[data-mv3on]').click();await W(80);E=document.getElementById('ledlv');sec=E.querySelector('[data-mv3]');R.campos=sec?[].map.call(sec.querySelectorAll('[data-mv3c]'),function(i){return i.dataset.mv3c}).join(','):'';
+        var put=function(k,v){var i=sec.querySelector('[data-mv3c="'+k+'"]');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))};var L=function(){return ae.leds[0]};var j0=JSON.stringify(S.mods[0].leds),m0=(function(){var c=JSON.parse(JSON.stringify(ae));delete c.leds;return JSON.stringify(c)})();
+        put('su','25,5');put('fr','4');sec.querySelector('[data-mv3go]').click();await W(120);R.andou='u '+L().u+' v '+L().v+' L '+L().L;R.modulo=(function(){var c=JSON.parse(JSON.stringify(ae));delete c.leds;return JSON.stringify(c)})()===m0?'igual':'MUDOU';
+        E=document.getElementById('ledlv');sec=E.querySelector('[data-mv3]');R.aposAplicar=sec&&sec.querySelector('[data-mv3c]')?'campos à mostra':'sumiu';
+        await W(900);$('und').click();await W(300);R.desfazer=JSON.stringify(S.mods[0].leds)===j0?'igual':'DIFERENTE';
+        /* travado: o LED do módulo travado não anda */ae=S.mods[0];lvlOpen(0,'lv1');await W(60);ae.lock=1;var u0=ae.leds[0].u||0;var r=mov3d({t:'led',mi:0,id:'lv1'},0,10,0);R.travado=(r&&r.ok?'ANDOU':'não andou')+' · u '+u0+' → '+(ae.leds[0].u||0)+(r&&r.aviso?' · '+r.aviso:'');delete ae.lock;
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["secao"] as? String, "logo abaixo do cabeçalho")
+        XCTAssertEqual(o["campos"] as? String, "su,de,es,di,fr,tr", "os 6 campos")
+        XCTAssertEqual(o["andou"] as? String, "u 25.5 v 14 L 300", "Subir 25,5 · Frente 4 (a face de dentro da lateral: subir anda ao longo da fita, frente atravessa)")
+        XCTAssertEqual(o["modulo"] as? String, "igual")
+        XCTAssertEqual(o["aposAplicar"] as? String, "campos à mostra")
+        XCTAssertEqual(o["desfazer"] as? String, "igual")
+        XCTAssertEqual(o["travado"] as? String, "não andou · u 0 → 0 · 🔒 Travado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

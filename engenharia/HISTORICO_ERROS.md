@@ -4669,3 +4669,14 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Teste:** `testELETROLATERAL_EletroNaParedeLateralDesenhaIgualAoFundo`. Falha antes ("176: geladeira0 e: 28 caixa(s) reta(s) viraram gp…") e passa em 1366, 430 e 375.
 - **Evidência:** `engenharia/evidencias/eletro_lateral/eletro_lateral_antes_depois.png`.
 - **Não verificado:** aparelho real; o x 5 → 600 do módulo ao trocar de parede (wingStart) fica como está, por decisão do Chefe.
+
+## ELETRO-PORTA (vídeo do Adauto 29/11, tablet: geladeira duplex na parede direita, o toque abre e a porta aparece como placa solta) — Claude 4
+- **Reproduzido (8f36f361, Chromium):** geladeira duplex na parede direita, porta aberta. Ela aparece clara, sem traço nenhum, ao lado do corpo que tem contorno. Parece uma placa solta.
+- **Causa (comprovada):**
+  - **Não é o pivô.** Ponto a ponto, todas as peças na lateral (fechado, meio aberto, aberto) são exatamente o fundo girado 90°. Também são iguais com e sem o ELETRO-LATERAL.
+  - **É o contorno.** No fundo a porta aberta é `pf` y, desenhada pelo `pfFill`, com contorno. Na lateral o giro a transforma em `gp`, e o `gpFill` não desenha contorno. Depois do ELETRO-LATERAL o corpo ganhou contorno (caixa reta) e a porta continuou sem, por isso ela parecia separada.
+  - Forno e micro também perdiam contorno das peças de contorno próprio (`pf`/`poly`), mesmo fechados.
+- **Correção:** `gpFill` desenha nas peças de eletro (`b.fr`) a mesma linha de contorno do `pfFill`: anéis de baixo e de cima mais as arestas, respeitando `nol`/`he`/`hv`. Nenhuma outra peça gp muda. Só desenho.
+- **Teste:** `testELETROPORTA_PortaDoEletroNaParedeLateralIgualAoFundoAbertaEFechada`. Geladeira, forno e micro (2 modelos cada) × fundo/esq/dir × fechado/aberto. Confere: linhas de contorno iguais ao fundo, peças iguais ao fundo girado (presa na dobradiça), abrir e fechar volta igual. Falha antes ("geladeira0 e aberto: contorno 768 ≠ fundo 1032…") e passa em 1366, 430 e 375. O testELETROLATERAL segue passando.
+- **Evidência:** `engenharia/evidencias/eletro_lateral/eletro_porta_antes_depois.png`.
+- **Não verificado:** aparelho real (apk-736).

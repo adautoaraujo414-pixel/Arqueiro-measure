@@ -27443,4 +27443,30 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? String, "0")
         XCTAssertEqual(o["errs"] as? String, "0")
     }
+
+    /// ELETRO-PORTA (Adauto 29/11, vídeo): porta do eletro aberta na parede lateral desenhada igual ao fundo (presa na dobradiça e com contorno), e abrir/fechar volta igual
+    func testELETROPORTA_PortaDoEletroNaParedeLateralIgualAoFundoAbertaEFechada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* ELETRO-PORTA (Adauto 29/11, vídeo no tablet): geladeira duplex na parede lateral direita, toque abre a porta e ela aparece como uma placa solta.
+           A porta gira certo (mesma dobradiça do fundo), mas na lateral a peça girada (gp) era desenhada sem a linha de contorno, ao lado do corpo com contorno.
+           Confere × geladeira/forno/micro × fundo/esq/dir × fechado/aberto: contorno igual ao fundo, peças = fundo girado 90° (presa na dobradiça), abrir e fechar volta igual */
+        var LN=0,GP=WebGLRenderingContext.prototype,da=GP.drawArrays;GP.drawArrays=function(m,f,c){if(m===this.LINES)LN+=c;return da.apply(this,arguments)};
+        var pts=function(b){if(b.gp)return b.gp.a.concat(b.gp.a.map(function(p){return [p[0]+b.gp.d[0],p[1]+b.gp.d[1],p[2]+b.gp.d[2]]}));if(b.pf&&b.pf.ax==='y'){var P=[];b.pf.pts.forEach(function(p){P.push([p[0],b.y0,p[1]]);P.push([p[0],b.y1,p[1]])});return P}if(b.pf&&b.pf.ax==='z'){var P=[];b.pf.pts.forEach(function(p){P.push([p[0],p[1],b.z0]);P.push([p[0],p[1],b.z1])});return P}if(b.pf&&b.pf.ax==='x'){var P=[];b.pf.pts.forEach(function(p){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])});return P}if(b.poly){var P=[];b.poly.forEach(function(p){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])});return P}var P=[];[b.x0,b.x1].forEach(function(x){[b.y0,b.y1].forEach(function(y){[b.z0,b.z1].forEach(function(z){P.push([x,y,z])})})});return P};
+        var key=function(P){return P.map(function(p){return p.map(Math.round).join(',')}).sort().join(' ')};
+        open3D();await W(300);var bad=[],n=0,nAb=0;
+        var cena=function(t,mi,w,a){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();apAdd(t,mi);var f=S.fr[S.fr.length-1];f.x=1500;if(w!=='f')f.wall=w;draw();re3();LN=0;fx3api.fra(f.id,a);var ln=LN,P=__boxes().filter(function(b){return b.fr===f.id}).map(pts);var c=null;if(a){fx3api.fra(f.id,0);c=__boxes().filter(function(b){return b.fr===f.id}).map(function(b){return key(pts(b))}).sort().join('|')}return {f:f,ln:ln,P:P,fechou:c}};
+        ['geladeira','forno','microondas'].forEach(function(t){if(!APM[t])return;apModels(t).forEach(function(mm,mi){if(mi>1)return;var F0=cena(t,mi,'f',0),fech0=F0.P.map(key).sort().join('|');
+         [0,1].forEach(function(a){var F=cena(t,mi,'f',a),pv=F.f.x+F.f.w/2;n++;if(a&&F.fechou!==fech0)bad.push(t+mi+' fundo: abrir e fechar não volta igual');
+          ['e','d'].forEach(function(w){var X0=w==='e'?0:4200,Q=cena(t,mi,w,a);if(a)nAb++;
+           if(Q.ln!==F.ln)bad.push(t+mi+' '+w+(a?' aberto':' fechado')+': contorno '+Q.ln+' ≠ fundo '+F.ln);
+           var A=F.P.map(function(P){return key(P.map(function(p){return w==='e'?[X0+p[2],p[1],2*pv-p[0]]:[X0-p[2],p[1],p[0]]}))}).sort().join('|'),B=Q.P.map(key).sort().join('|');if(A!==B)bad.push(t+mi+' '+w+(a?' aberto':' fechado')+': peças ≠ fundo girado (porta fora da dobradiça)');
+           if(a){var Z=cena(t,mi,w,0).P.map(key).sort().join('|');if(Q.fechou!==Z)bad.push(t+mi+' '+w+': abrir e fechar não volta igual')}})})})});
+        GP.drawArrays=da;R.casos=nAb>=8?'muitos':'poucos '+nAb;R.erros=bad.length?bad.length+': '+bad.slice(0,3).join(' | '):'0';R.errs=String(__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? String, "muitos")
+        XCTAssertEqual(o["erros"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? String, "0")
+    }
 }

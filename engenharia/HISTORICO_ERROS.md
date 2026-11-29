@@ -4426,3 +4426,11 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
     - resto do canto.
   - Antes, falha com "canto 12".
 - **Prints:** `engenharia/evidencias/canto_sombra/`.
+- **Mesmo defeito nas retas (Chefe 29/11, §11), corrigido junto:**
+  - **Causa:** com fundo encaixado (`rasgoL`) ou sem fundo, `fBack` = 0 e a porta reta não recua (sem `fs`). Por isso a linha que o `build_cava` tira do perfil caía NA FACE: 17 linhas no projeto de teste.
+  - **Correção:** em `build_cava`, quando a porta não tem `fs`, a linha recua `fundoMm` (6) para dentro da porta, como já acontece no sobreposto. Isso vale para a caixa (`z0`/`z1`) E para o perfil desenhado (`pf.pts`).
+    - Na 1ª tentativa só a caixa recuou, e o print do iPad saiu igual. O teste agora confere também o perfil.
+    - O chanfro não muda, e o `cavaLin` (móvel livre) não mudou.
+  - **Teste:** caso novo no `testCANTOSOMBRA`, com projeto antigo de fundo encaixado salvo e reaberto (antes 17 na face, agora 0). As linhas do sobreposto ficam iguais (hash), e dados e venda também ficam iguais.
+  - **Conferido no print:** fundo sobreposto, com e sem a linha, dá 0 pixel de diferença (não aparece). Fundo encaixado: antes, tira escura na borda; depois, 0 pixel de diferença com ou sem a linha.
+  - **Print:** `ipad_porta_reta_fundo_encaixado_antes_depois.png`.

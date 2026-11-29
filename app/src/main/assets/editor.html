@@ -17662,7 +17662,8 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   else if(q==='mt'){var db=c.b-m.b;L.push('Até o teto '+f1(md.livres.cima)+' → '+f1(v)+': o módulo inteiro '+(db>=0?'sobe ':'desce ')+f1(Math.abs(db))+'; as medidas dele não mudam.')}
   else if(q==='vao'){var a=md.int,b=s.md.int,mv=[];for(var x=0;x+1<a.length&&x+1<b.length;x++){var d_=b[x].x1-a[x].x1;if(Math.abs(d_)>0.05)mv.push('anda a divisória entre o vão '+(x+1)+' e o vão '+(x+2)+' ('+(d_>=0?'+':'')+f1(d_)+')')}
    L.push('Vão '+(j+1)+' '+f1(a[j]?a[j].larg:0)+' → '+f1(b[j]?b[j].larg:0)+(mv.length?': '+mv.join(', '):': nada se move (limite das peças)')+'.');L.push('Vãos: '+b.map(function(y){return f1(y.larg)}).join(' · ')+' · largura do módulo igual')}
-  if(s.nao)L.push('⚠ Pra esse lado não cabe: '+s.nao+'. Assim nada muda: escolha outro lado ou outra medida.');
+  /* não cabe: na direção escolhida o ✓ não muda nada (P03); na de hoje vale a regra de sempre (o app procura um lugar livre pro módulo ou não aplica) */
+  if(s.nao)L.push(((PV&&PV.dir&&PV.dir!=='hoje')||!DIRS[q])?'⚠ Pra esse lado não cabe: '+s.nao+'. Assim nada muda: escolha outro lado ou outra medida.':'⚠ Assim '+s.nao+'. Escolha outra direção acima; confirmando assim, vale a regra de hoje: o app procura um lugar livre pro módulo ou não aplica.');
   return L}
  function fantasma(m,q,s){var sv=document.getElementById('svg');if(!sv)return;var o=sv.querySelector('#cotprevg');if(o)o.remove();var mi=S.mods.indexOf(m),rc=sv.querySelector('#mod[data-mi="'+mi+'"] rect[data-mi]');if(!rc)return;var bb;try{bb=rc.getBBox()}catch(_){return}
   var k=bb.width/m.w,u=ppu(sv),host=sv.querySelector('#wvmir')||sv,g=el('g',{id:'cotprevg','pointer-events':'none'}),c=s.c,OR='#e8590c';

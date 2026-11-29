@@ -24753,4 +24753,47 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["vao"] as? String, "✓ Já está escolhido: Vão 1 · 870 mm · toque em outra opção pra trocar", "antes: calado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // MOV3D-TIPOS (Adauto 28/11, pelo Chefe: Movimentar universal; Claude 7 faz eletro, espelho, objeto/enfeite e LED, o Claude 6 o núcleo e os outros tipos):
+    // cada adaptador (window.MOV3D_TIPOS.fr / .led) anda EXATAMENTE o pedido nos eixos do mundo do 3D (com décimo de mm), não muda a medida, não mexe em
+    // nenhum vizinho (módulo, outro item), avisa sobreposição sem mudar nada, ↶ volta igual, salvar e reabrir guarda a posição. Parede lateral gira certo.
+    // LED: anda na face da peça; empurrar pra fora da face não muda nada e avisa.
+    func testMOV3DTIPOS_EletroEspelhoObjetoELedAndamOPedidoSemMudarMedidaNemVizinho() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var e0=(window.__errs||[]).length;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=window.MOV3D_TIPOS,out=[];
+        function run(a,t,dx,dy,dz){var A=T[t];try{snap();histTick()}catch(_){}var K=A.guarda(a);var p=A.desloca(a,A.pos(a),dx,dy,dz);A.grava(a,p);try{draw()}catch(_){}try{__build()}catch(_){}A.volta(K);try{draw();__build()}catch(_){}return A.aviso(a)}
+        function caso(nome,t,a,dx,dy,dz){var A=T[t];open3D();__build();var b0=A.caixa(a),med0=JSON.stringify(t==='led'?(A.acha(a).L.L):[A.acha(a).w,A.acha(a).h,A.acha(a).d]),viz0=JSON.stringify({m:S.mods.map(function(m){var c=JSON.parse(JSON.stringify(m));delete c.leds;return c}),fr:S.fr.filter(function(f){return String(f.id)!==String(a.id)})});var st0=JSON.stringify(snapState());
+         var av=run(a,t,dx,dy,dz);var b1=A.caixa(a);var d=b0&&b1?[b1.x0-b0.x0,b1.y0-b0.y0,b1.z0-b0.z0].map(function(v){return Math.round(v*10)/10}).join(','):'sem caixa';
+         var med1=JSON.stringify(t==='led'?(A.acha(a).L.L):[A.acha(a).w,A.acha(a).h,A.acha(a).d]),viz1=JSON.stringify({m:S.mods.map(function(m){var c=JSON.parse(JSON.stringify(m));delete c.leds;return c}),fr:S.fr.filter(function(f){return String(f.id)!==String(a.id)})});
+         out.push(nome+': anda '+d+' (pedido '+[dx,dy,dz].join(',')+') · medida '+(med0===med1?'igual':'MUDOU')+' · vizinho '+(viz0===viz1?'igual':'MUDOU')+(av?' · '+av:''))}
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();
+        var T0=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        newTpl(T0('Aéreo 2 portas'));var ae=S.mods[0];ae.x=200;ae.b=1500;draw();
+        var g=apAdd('geladeira',0);g.x=2600;var mi=apAdd('microondas',0);mi.x=1500;var es=espWallAdd(0);es.x=900;es.b=1000;var me=apAdd('mesa',0);me.x=1200;me.y=1500;draw();await W(300);
+        caso('geladeira','fr',{t:'fr',id:g.id},100.5,0,50);
+        caso('micro sobe','fr',{t:'fr',id:mi.id},0,30.2,0);
+        caso('espelho','fr',{t:'fr',id:es.id},-20,10,0);
+        caso('mesa','fr',{t:'fr',id:me.id},300,0,-200);
+        g.wall='e';draw();await W(100);caso('geladeira parede esq','fr',{t:'fr',id:g.id},10,0,40);
+        ae.leds=[{id:'lv1',pk:'Lateral esquerda#1',f:3,L:300,u:0,v:10,k:'sob',c:'3000',pf:'alu',on:1}];draw();await W(100);
+        caso('LED','led',{t:'led',mi:0,id:'lv1'},0,25,5);caso('LED pra fora da face','led',{t:'led',mi:0,id:'lv1'},12,0,0);
+        /* ↶ volta igual */var s0=JSON.stringify(snapState().fr);await W(800);run({t:'fr',id:mi.id},'fr',55,0,0);await W(800);$('und').click();await W(300);out.push('↶ micro: '+(JSON.stringify(snapState().fr)===s0?'igual':'DIFERENTE'));
+        /* salvar e reabrir: a posição movida volta igual */var st=JSON.stringify(snapState());loadState(JSON.parse(st));draw();var g2=S.fr.filter(function(f){return f.id===g.id})[0],L2=(S.mods[0].leds||[])[0];out.push('reabriu: geladeira '+[g2.x,g2.b,g2.y,g2.wall].join('/')+' · LED u '+L2.u+' v '+L2.v);
+        out.push('erros '+((window.__errs||[]).length-e0));return JSON.stringify({r:out.join('\n')})
+        """#)
+        XCTAssertEqual(o["r"] as? String, """
+        geladeira: anda 100.5,0,50 (pedido 100.5,0,50) · medida igual · vizinho igual
+        micro sobe: anda 0,30.2,0 (pedido 0,30.2,0) · medida igual · vizinho igual
+        espelho: anda -20,10,0 (pedido -20,10,0) · medida igual · vizinho igual · ⚠ entra em Superior 1 (sobreposição 320 × 410 × 4,3 mm) · nada foi mudado sozinho
+        mesa: anda 300,0,-200 (pedido 300,0,-200) · medida igual · vizinho igual
+        geladeira parede esq: anda 10,0,40 (pedido 10,0,40) · medida igual · vizinho igual
+        LED: anda 0,25,5 (pedido 0,25,5) · medida igual · vizinho igual
+        LED pra fora da face: anda 0,0,0 (pedido 12,0,0) · medida igual · vizinho igual · ⚠ o LED fica na face da peça: 12 mm pra fora não mudou nada · nada foi mudado sozinho
+        ↶ micro: igual
+        reabriu: geladeira 2740.5/0/60/e · LED u 25 v 15
+        erros 0
+        """)
+    }
 }

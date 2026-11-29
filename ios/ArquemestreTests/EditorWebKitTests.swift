@@ -24909,4 +24909,26 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           """#)
         XCTAssertEqual(o["out"] as? String, "3 ações seguidas: passos +3 · mudou true | ↶ um por um: colar true · duplicar true · espelhar true | ↷ na ordem: true true true | mesmo assim: pergunta true · mudou true · ↶ cola true · ↶ espelha true | 3D e rebuild (fechou true): histórico igual · ↶ ainda volta true")
     }
+
+    /// CANCELAR-TAMP (§12, achado do Claude 3 no 7.2, Chefe 29/11: "o app nunca altera sozinho"): com um módulo ESCOLHIDO, pôr do catálogo um que não cabe
+    /// abre a pergunta; o novo sai, o S.m volta pro escolhido e a criação seguia armada (ATGO): o autoTamp da criação tratava o escolhido como "o que chega"
+    /// e trocava o tamponamento dele (tl→tr), que ficava assim no Cancelar. Agora: pergunta aberta e Cancelar = projeto igual bit a bit; Usar N mm e
+    /// Colocar mesmo assim põem o novo sem mexer no que já estava. Inferior, aéreo e gaveteiro.
+    func testCANCELARTAMP_PerguntaDoCatalogoNaoMexeNoModuloEscolhido() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var q=function(){return document.getElementById('fitq')},bt=function(sel){var b=q()&&q().querySelector(sel);if(b)b.click();return !!b};
+          for(const nm of ['Balcão 2 portas','Aéreo 2 portas','Gaveteiro 3 gavetas']){var L=[];
+           var monta=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.mods=[];newTpl(achar(nm));S.W=1000;S.mods[0].x=0;S.mods[0].w=700;draw();loadState(JSON.parse(JSON.stringify(snapState())));S.m=S.mods[0];draw();await W(700);return [JSON.stringify(S.mods[0]),histKey(snapState())]};
+           var A=await monta();newTpl(achar(nm));await W(60);L.push('pergunta '+!!(q()&&!q().hidden)+' · já estava igual '+(JSON.stringify(S.mods[0])===A[0]));bt('[data-fitq="nao"]');await W(60);draw();await W(60);L.push('cancelar: projeto igual '+(histKey(snapState())===A[1]));
+           A=await monta();newTpl(achar(nm));await W(60);var u=bt('[data-fitq="usar"]');await W(100);L.push('usar '+u+': '+S.mods.length+' · já estava igual '+(JSON.stringify(S.mods[0])===A[0]));
+           A=await monta();newTpl(achar(nm));await W(60);bt('[data-fitqf]');await W(150);L.push('mesmo assim: '+S.mods.length+' · já estava igual '+(JSON.stringify(S.mods[0])===A[0]));
+           R.push(nm+': '+L.join(' · '))}
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "Balcão 2 portas: pergunta true · já estava igual true · cancelar: projeto igual true · usar true: 2 · já estava igual true · mesmo assim: 2 · já estava igual true | Aéreo 2 portas: pergunta true · já estava igual true · cancelar: projeto igual true · usar true: 2 · já estava igual true · mesmo assim: 2 · já estava igual true | Gaveteiro 3 gavetas: pergunta true · já estava igual true · cancelar: projeto igual true · usar true: 2 · já estava igual true · mesmo assim: 2 · já estava igual true")
+    }
 }

@@ -13141,7 +13141,7 @@ final class EditorWebKitTests: XCTestCase {
          R['toque_'+k]=tg?'seta':'seta tapada';if(!tg)return null;pe(tg,'pointerdown',gx,gy);for(var i=1;i<=8;i++){pe(M3,'pointermove',gx+ux*px*i/8,gy+uy*px*i/8);await W(25)}pe(M3,'pointerup',gx+ux*px,gy+uy*px);await W(150);return esp};
         var eixos=['x','y','z'],nomes={x:'0',y:'1',z:'2'};
         for(const alvo of ['peca','mod']){
-         /* SELETOR (Adauto 28/11, "Mover: Só esta peça · Conjunto"): o Conjunto da PORTA é a porta (com puxador e dobradiça); o Conjunto que move o MÓDULO inteiro é o de uma peça da caixa · por isso o caso 'mod' escolhe a lateral */var bq=__boxes().filter(function(b){return b.pk&&(alvo==='mod'?/^0:Lateral esquerda/:/^0:Porta/).test(b.nm)})[0];window.SEL3={mi:0,pk:bq.pk};re3();await W(80);var sel0=SEL3.pk;/* liga pelo botão de verdade do quadro da peça (✥ Movimentar, Claude 6) e escolhe Esta peça / Módulo inteiro */var bt=function(q){return document.querySelector('#e3 '+q)};if(!__gz3().on){var on_=bt('[data-mv3on]');R['botao_'+alvo]=on_?'tem':'sem botão';if(on_){on_.click();await W(80)}}var ch=bt('[data-mv3alvo="'+(alvo==='mod'?'m':'p')+'"]');if(ch){ch.click();await W(80)}R['alvo_'+alvo]=JSON.stringify(mov3dAlvo());/* minimiza o quadro da peça (▁): no 375 ele cobre o móvel */var mn=[].filter.call(document.querySelectorAll('#e3 button'),function(q){return q.textContent.trim()==='▁'})[0];if(mn){mn.click();await W(80)}re3();await W(60);
+         /* peça: a porta (Só esta peça) · módulo: Conjunto numa lateral (na porta/gaveta o Conjunto é a porta/gaveta inteira; nas outras peças, o módulo) */var bq=__boxes().filter(function(b){return b.pk&&(alvo==='mod'?/^0:Lateral esquerda/:/^0:Porta/).test(b.nm)})[0];window.SEL3={mi:0,pk:bq.pk};re3();await W(80);var sel0=SEL3.pk;/* liga pelo botão de verdade do quadro da peça (✥ Movimentar, Claude 6) e escolhe Esta peça / Módulo inteiro */var bt=function(q){return document.querySelector('#e3 '+q)};if(!__gz3().on){var on_=bt('[data-mv3on]');R['botao_'+alvo]=on_?'tem':'sem botão';if(on_){on_.click();await W(80)}}var ch=bt('[data-mv3alvo="'+(alvo==='mod'?'m':'p')+'"]');if(ch){ch.click();await W(80)}R['alvo_'+alvo]=JSON.stringify(mov3dAlvo());/* minimiza o quadro da peça (▁): no 375 ele cobre o móvel */var mn=[].filter.call(document.querySelectorAll('#e3 button'),function(q){return q.textContent.trim()==='▁'})[0];if(mn){mn.click();await W(80)}re3();await W(60);
          /* a peça em si (a chapa da porta); dobradiça/ferragem que liga a porta à lateral é refeita pelo 3D entre as duas e é conferida à parte */var chapa=function(b){var d=[b.x1-b.x0,b.y1-b.y0,b.z1-b.z0].sort(function(p,q){return p-q});return d[1]>=100};
          var filtro=alvo==='mod'?function(b){return /^0:/.test(String(b.nm))}:function(b){return /^0:/.test(String(b.nm))&&(b.pk===sel0||b.ppk===sel0)&&chapa(b)};
          for(const k of eixos){var m=S.mods[0],pq=function(){var q=partsOf(S.mods[0]).filter(function(p){return p.pk===sel0})[0];return q?[q.x,q.y]:null},q0=pq();var A=caixas(filtro),x0=m.x,b0=m.b||0,resto=function(b){return /^0:/.test(String(b.nm))&&b.pk!==sel0&&b.ppk!==sel0},todas0=caixas(resto);var esp=await arrasta(k,48);
@@ -13151,6 +13151,7 @@ final class EditorWebKitTests: XCTestCase {
           /* no partsOf o y da peça conta de cima pra baixo: subir no 3D = y menor */if(alvo==='peca'&&k!=='z'){var q1=pq(),i_=k==='x'?0:1;R['peca2D_'+k]=q0&&q1&&Math.round((q1[i_]-q0[i_])*10)/10===(k==='y'?-esp:esp)?'partsOf = 3D':'partsOf andou '+(q0&&q1?q1[i_]-q0[i_]:'?')+' e o 3D '+esp}if(alvo==='mod'&&k==='x')R.mod2D=(Math.round((S.mods[0].x-x0)*10)/10===esp?'2D = 3D':'2D andou '+(m.x-x0)+' e o 3D '+esp);
           if(esp!==null&&esp!==0){$('und').click();await W(300)}re3();await W(80);R[alvo+'_'+k+'_desfaz']=delta(A,caixas(filtro))==='0,0,0'?'voltou':'não voltou';window.SEL3={mi:0,pk:sel0};re3();await W(60)}
          }var off_=document.querySelector('#e3 [data-mv3off]');R.botaoDesliga=off_?'tem':'sem';if(off_){off_.click();await W(80)}else gizmo3d(false);await W(30);
+        /* eixo que o elemento não tem (mov3dEixos(a).eixos do núcleo = false): a seta dele some, as outras ficam */var ex0=window.mov3dEixos;window.mov3dEixos=function(a){var r=ex0(a);if(r){r=JSON.parse(JSON.stringify(r));r.eixos={x:true,y:false,z:true}}return r};gizmo3d(true);re3();await W(60);var G2=__gz3();R.semEixoY=Object.keys(G2.eixos).sort().join(',');window.mov3dEixos=ex0;gizmo3d(false);re3();await W(30);
         R.dif=DIF.slice(0,6);R.desligado=(document.querySelectorAll('[data-gz]').length===0)+'';
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
@@ -13169,6 +13170,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["peca2D_x"] as? String, "partsOf = 3D")
         XCTAssertEqual(o["peca2D_y"] as? String, "partsOf = 3D")
         XCTAssertEqual(o["mod2D"] as? String, "2D = 3D")
+        XCTAssertEqual(o["semEixoY"] as? String, "x,z", "eixo que o elemento não tem (mov3dEixos.eixos = false) fica sem seta")
         XCTAssertEqual(o["desligado"] as? String, "true")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -13200,6 +13202,124 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["arrastar2D"] as? String, "mudou · igual")
         XCTAssertEqual(o["setas3D"] as? String, "mudou +10 · igual")
         XCTAssertEqual(o["reabrir"] as? String, "igual · 750")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testCAMCONTEXTO_Troca2D3DPreservaACameraNoMesmoProjetoEOResteComoAntes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, Evolução profissional P04): "troca 2D↔3D preservando seleção, câmera e contexto" · no mesmo projeto e ambiente o 3D volta onde estava; outro projeto, ambiente trocado e "Só o módulo" abrem como antes */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());CUR='p1';S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];draw();var x=0;['Balcão 2 portas','Gaveteiro 4 gavetas','Aéreo 2 portas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=S.mods[1];draw();
+        var cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')},fecha=async function(){document.getElementById('v3x').click();await W(150)},abre=async function(){open3D();await W(350);return cam()};
+        var st0_=snapState();var c0=await abre();window.__cam(1.1,.5,1.7);var cv=document.getElementById('cv3'),r=cv.getBoundingClientRect();cv.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:r.left+r.width*.7,clientY:r.top+r.height*.4,bubbles:true,cancelable:true}));await W(80);var c1=cam();
+        await fecha();R.escolhido2D=S.m===S.mods[1];var c2=await abre();R.mesmoProjeto=(c2===c1?'volta onde estava':'veio '+c2+' (era '+c1+')')+' · inicial era diferente '+(c0!==c1);R.escolhido3D=S.m===S.mods[1];
+        /* mexer no 2D (medida) no mesmo projeto: continua */await fecha();S.mods[0].w=800;draw();var c3=await abre();R.depoisDeMexer=c3===c1?'volta onde estava':'veio '+c3;
+        /* ↶ desfazer (mesmo projeto) mantém a câmera */await fecha();await W(800);S.mods[0].w=700;draw();await W(800);$('und').click();await W(300);var cU=await abre();R.depoisDeDesfazer=cU===c1?'volta onde estava':'veio '+cU;
+        /* abrir o 3D desenha 1 vez só (a câmera guardada não pede outro desenho) */await fecha();var nR=0,o3=window.__camSet;var c_r=document.getElementById('cv3'),gl_=c_r.getContext('webgl')||c_r.getContext('experimental-webgl'),clr=gl_.clear;gl_.clear=function(){nR++;return clr.apply(gl_,arguments)};await abre();await W(200);gl_.clear=clr;R.desenhosAoAbrir=nR<=2?'até 2':'muitos '+nR;
+        /* ⌂ (vista isométrica) continua indo pra vista inicial */var iso=document.querySelector('#v3 [data-v="iso"]');if(iso)iso.click();await W(80);R.vistaIso=(cam()!==c1)?'vista inicial':'ficou';
+        /* projeto novo sem nome (CUR vazio de novo) também abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();loadState(initLimpo());CUR=null;S.env='cozinha';S.room='cozinha';S.mods=[];newTpl(tpl('Balcão 2 portas'));draw();var cN=await abre();R.projetoNovoSemNome=cN.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+cN;await fecha();loadState(JSON.parse(JSON.stringify(st0_)));CUR='p1';draw();
+        /* outro projeto abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();var st=snapState();loadState(JSON.parse(JSON.stringify(st)));CUR='p2';draw();var c4=await abre();R.outroProjeto=c4.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+c4;
+        /* ambiente trocado abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();S.room='sala';draw();var c5=await abre();R.outroAmbiente=c5.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+c5;
+        /* "Só o módulo" segue com a câmera dele */await fecha();S.room='cozinha';draw();await abre();window.__cam(1.1,.5,1.7);await W(50);if(window.focOn)focOn(0,'front');await W(100);R.soOModulo=(window.FOC3&&cam().split('|')[2]==='1')?'câmera do módulo':'veio '+cam();try{window.focOff&&focOff()}catch(_){}
+        /* não grava nada no projeto */R.naoGrava=JSON.stringify(snapState()).indexOf('1.7')<0||!/"cam3"|"yaw"/.test(JSON.stringify(snapState()));
+        await fecha();R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["escolhido2D"] as? Bool, true)
+        XCTAssertEqual(o["mesmoProjeto"] as? String, "volta onde estava · inicial era diferente true")
+        XCTAssertEqual(o["escolhido3D"] as? Bool, true)
+        XCTAssertEqual(o["depoisDeMexer"] as? String, "volta onde estava")
+        XCTAssertEqual(o["depoisDeDesfazer"] as? String, "volta onde estava")
+        XCTAssertEqual(o["desenhosAoAbrir"] as? String, "até 2")
+        XCTAssertEqual(o["vistaIso"] as? String, "vista inicial")
+        XCTAssertEqual(o["projetoNovoSemNome"] as? String, "vista inicial")
+        XCTAssertEqual(o["outroProjeto"] as? String, "vista inicial")
+        XCTAssertEqual(o["outroAmbiente"] as? String, "vista inicial")
+        XCTAssertEqual(o["soOModulo"] as? String, "câmera do módulo")
+        XCTAssertEqual(o["naoGrava"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testZOOMCONTINUO_RodaETrackpadDaoZoomNaMedidaDoQueRolouComOMesmoPassoPorClique() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, Evolução profissional P04): "zoom contínuo e centrado no ponto dos dedos/cursor" · antes a roda dava sempre o mesmo degrau (2D 15 %, 3D 10 %), mesmo num toque leve do trackpad · 1 clique de mouse (100) continua igual */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));S.m=null;draw();var sv=document.getElementById('svg');sv.scrollIntoView({block:'center'});await W(50);
+        var r3=function(v){return Math.round(v*1000)/1000},rd=function(el,dy,x,y){el.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,clientX:x,clientY:y,bubbles:true,cancelable:true}))};
+        var B=sv.getBoundingClientRect(),X=B.left+B.width*.6,Y=B.top+B.height*.45,uAt=function(){var M_=sv.getScreenCTM(),p=sv.createSVGPoint();p.x=X;p.y=Y;var u=p.matrixTransform(M_.inverse());return [u.x,u.y]},perto=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])<.5/* menos de 1 px na tela: a conta do cursor tem arredondamento de 0,02–0,07 unidade, já de antes */};
+        var z2=function(dy){VB.x=0;VB.y=0;VB.w=900;VB.h=560;setVB();VB.w=600;VB.h=600*560/900;VB.x=150;VB.y=50;setVB();var w0=VB.w,u0=uAt();rd(sv,dy,X,Y);return r3(w0/VB.w)+' · cursor '+(perto(uAt(),u0)?'fixo':'andou')};
+        R.d2_clique_aproxima=z2(-100);R.d2_clique_afasta=z2(100);R.d2_trackpad=z2(-10);R.d2_meio=z2(-50);VB.x=0;VB.y=0;VB.w=900;VB.h=560;setVB();
+        open3D();await W(350);var cv=document.getElementById('cv3'),C=cv.getBoundingClientRect();var z3=function(dy){window.__cam(.6,.35,2);var z0=org3api.cam().zoom;rd(cv,dy,C.left+C.width*.6,C.top+C.height*.45);return r3(org3api.cam().zoom/z0)};
+        R.d3_clique_aproxima=z3(-100);R.d3_clique_afasta=z3(100);R.d3_trackpad=z3(-10);R.d3_meio=z3(-50);
+        document.getElementById('v3x').click();await W(100);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["d2_clique_aproxima"] as? String, "1.15 · cursor fixo")
+        XCTAssertEqual(o["d2_clique_afasta"] as? String, "0.87 · cursor fixo")
+        XCTAssertEqual(o["d2_trackpad"] as? String, "1.014 · cursor fixo")
+        XCTAssertEqual(o["d2_meio"] as? String, "1.072 · cursor fixo")
+        XCTAssertEqual(o["d3_clique_aproxima"] as? Double, 1.1)
+        XCTAssertEqual(o["d3_clique_afasta"] as? Double, 0.9)
+        XCTAssertEqual(o["d3_trackpad"] as? Double, 1.01)
+        XCTAssertEqual(o["d3_meio"] as? Double, 1.049)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testPINCAPV2D_PincaDaPerspectivaLivreDaZoomNoPontoEntreOsDedos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, Evolução profissional P04): "zoom contínuo e centrado no ponto dos dedos" · na perspectiva livre do 2D a pinça dava zoom no meio da tela e o ponto olhado fugia */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());CUR='pv';S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];draw();var x=0;['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=null;draw();
+        window.pv2dOn();await W(400);R.pv2d=!!window.PV2D;var cv=document.getElementById('cv3'),C=cv.getBoundingClientRect();
+        /* um ponto do móvel fora do meio da tela *//* o ponto do móvel mais longe do meio da tela que ainda está dentro dela (com 60 px de folga pros dedos): vale em qualquer largura de tela */var P=null,s0=null,bd_=-1;__boxes().forEach(function(b){if(!/^\d+:/.test(b.nm))return;var c=[(b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1],s=__p3(c[0],c[1],c[2]);if(!s||s[0]<110||s[0]>C.width-110||s[1]<40||s[1]>C.height-40)return;var d=Math.hypot(s[0]-C.width/2,s[1]-C.height/2);if(d>bd_){bd_=d;P=c;s0=s}});
+        var X=C.left+s0[0],Y=C.top+s0[1],pe=function(n,id,x,y){cv.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:id,clientX:x,clientY:y,isPrimary:id===61,pointerType:'touch'}))};
+        R.longeDoMeio=Math.round(Math.hypot(s0[0]-C.width/2,s0[1]-C.height/2))>60;var z0=org3api.cam().zoom;
+        pe('pointerdown',61,X-40,Y);pe('pointerdown',62,X+40,Y);for(var i=1;i<=6;i++){pe('pointermove',61,X-40-i*10,Y);pe('pointermove',62,X+40+i*10,Y);await W(16)}pe('pointerup',61,X-100,Y);pe('pointerup',62,X+100,Y);await W(80);
+        var s1=__p3(P[0],P[1],P[2]),d=Math.hypot(s1[0]-s0[0],s1[1]-s0[1]);R.zoomou=org3api.cam().zoom>z0*1.5;R.pontoEntreOsDedos=d<=4?'fica':'fugiu '+Math.round(d)+' px';
+        /* sair da perspectiva livre e abrir o 3D: vista inicial do 3D (a câmera da perspectiva livre não vira a do 3D) */window.pv2dOff();await W(200);open3D();await W(300);var c=org3api.cam();R.tresDDepois=(Math.abs(c.zoom-1)<.01||Math.abs(c.zoom-.8)<.01)&&c.px===0?'vista inicial':'veio zoom '+c.zoom+' px '+c.px;document.getElementById('v3x').click();await W(100);
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["pv2d"] as? Bool, true)
+        XCTAssertEqual(o["longeDoMeio"] as? Bool, true)
+        XCTAssertEqual(o["zoomou"] as? Bool, true)
+        XCTAssertEqual(o["pontoEntreOsDedos"] as? String, "fica")
+        XCTAssertEqual(o["tresDDepois"] as? String, "vista inicial")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testMEDIR_TrenaDoDesenhoGrudaNasPecasDeDentroNaParedeDoLadoENaUnidade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, Evolução profissional 7.8): "medir entre quaisquer dois pontos no 2D e no 3D, mostrando a distância real" e "respeitar mm/cm" · antes a trena do desenho só grudava no contorno do módulo (não na prateleira, divisória, base…), não grudava em nada na parede do lado e a mensagem dizia sempre mm */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        var sv=function(){return document.getElementById('svg')},liga=function(){if(!MED2.on)document.getElementById('med2b').click()},desliga=function(){if(MED2.on)document.getElementById('med2b').click()};
+        var arrasta=async function(x0,y0,x1,y1){var host=sv().parentNode,pe=function(n,x,y){(n==='pointerdown'?(document.elementFromPoint(x,y)||sv()):host).dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:71,clientX:x,clientY:y,isPrimary:true,pointerType:'touch'}))};pe('pointerdown',x0,y0);for(var i=1;i<=6;i++){pe('pointermove',x0+(x1-x0)*i/6,y0+(y1-y0)*i/6);await W(10)}pe('pointerup',x1,y1);await W(30);var m=MED2.L[MED2.L.length-1];return m?Math.round(Math.hypot(m.b[0]-m.a[0],m.b[1]-m.a[1])*10)/10:null};
+        /* 1. peça de dentro: a espessura da prateleira do nicho aberto (de 2 px acima da face de cima até 2 px abaixo da de baixo) */
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();newTpl(tpl('Aéreo nicho aberto'));var m=S.mods[0];S.m=null;draw();sv().scrollIntoView({block:'center'});await W(50);
+        var P=partsOf(m),pi=P.findIndex(function(p){return /^Prateleira/.test(p.name)}),el=function(){return sv().querySelector('#mod[data-mi="0"] [data-p="'+pi+'"]')};var r0=el().getBoundingClientRect(),SR=sv().getBoundingClientRect(),f0=VB.w/SR.width,cx=VB.x+(r0.left+r0.width/2-SR.left)*f0,cy=VB.y+(r0.top+r0.height/2-SR.top)*f0;VB.w=150;VB.h=150*560/900;VB.x=cx-75;VB.y=cy-VB.h/2;setVB();draw();await W(30);
+        var r=el().getBoundingClientRect();liga();/* 4 px fora de cada face (dentro do ímã de 10 px): no celular a prateleira tem ~6 px mesmo no zoom máximo e um arrasto menor que 12 px é toque (a trena descarta) */var esp=await arrasta(r.left+r.width*.4,r.top-4,r.left+r.width*.4,r.bottom+4);R.prateleira=esp===+(m.esp||15)?'espessura exata':'veio '+esp+' (espessura '+(m.esp||15)+')';
+        desliga();VB.x=0;VB.y=0;VB.w=900;VB.h=560;setVB();
+        /* 2. parede do lado: a largura do módulo, de 3 px fora de uma borda até 3 px dentro da outra */
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();try{addWing('e')}catch(_){}newTpl(tpl('Balcão 2 portas'));var b=S.mods[0];b.wing='e';b.x=500;draw();wvGo('e');S.m=null;draw();await W(60);sv().scrollIntoView({block:'center'});
+        var g=sv().querySelector('#mod rect[data-mi]');var rb=g?g.getBoundingClientRect():null;liga();var lw=rb?await arrasta(rb.left+.5,rb.top+rb.height*.5,rb.right-.5,rb.top+rb.height*.5)/* em cima da borda do corpo (3 px pra fora pega o tamponamento automático de 30 mm, que também é borda certa) */:null;R.paredeDoLado=g?(lw===+b.w?'largura exata':'veio '+lw+' (largura '+b.w+')'):'sem módulo na vista';desliga();
+        /* eletro da parede do lado (geladeira): antes o ímã pulava tudo o que era da parede lateral */try{wvGo('f')}catch(_){}var ge=apAdd('geladeira',0);if(S.fr.indexOf(ge)<0)S.fr.push(ge);ge.wall='e';ge.x=1800;draw();wvGo('e');S.m=null;draw();await W(60);sv().scrollIntoView({block:'center'});var ga=sv().querySelector('[data-ap="'+ge.id+'"]');var rg=ga?ga.getBoundingClientRect():null;liga();var gw=rg?await arrasta(rg.left-3,rg.top+rg.height*.5,rg.right+3,rg.top+rg.height*.5):null;R.eletroParedeDoLado=ga?(gw===+ge.w?'largura exata':'veio '+gw+' (largura '+ge.w+')'):'sem eletro na vista';desliga();try{wvGo('f')}catch(_){}
+        /* 3. unidade: em cm a mensagem da trena sai em cm (a linha já saía) */
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));S.m=null;draw();sv().scrollIntoView({block:'center'});await W(30);var g2=sv().querySelector('#mod rect[data-mi]').getBoundingClientRect();arqueUnidade('cm');draw();liga();TS=[];await arrasta(g2.left+.5,g2.top+g2.height*.5,g2.right-.5,g2.top+g2.height*.5);R.cm=TS.filter(function(t){return /📏/.test(t)}).pop()||'(sem mensagem)';
+        var linha=(sv().querySelector('#medg text')||{textContent:''}).textContent;R.linhaCm=linha;desliga();arqueUnidade('mm');draw();
+        /* 4. a trena não muda o projeto */R.naoMuda=JSON.stringify(snapState()).indexOf('MED2')<0;
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["prateleira"] as? String, "espessura exata")
+        XCTAssertEqual(o["paredeDoLado"] as? String, "largura exata")
+        XCTAssertEqual(o["eletroParedeDoLado"] as? String, "largura exata")
+        XCTAssertEqual(o["cm"] as? String, "📏 90 cm")
+        XCTAssertEqual(o["linhaCm"] as? String, "90 cm")
+        XCTAssertEqual(o["naoMuda"] as? Bool, true)
         XCTAssertEqual(o["erros"] as? String, "")
     }
 

@@ -24157,6 +24157,50 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // CANTO-SOMBRA (Adauto 29/11, foto do iPad no 3D, armário de canto com portas: "Remover essa sombra do armário de canto das portas, tá parecendo
+    // detalhes que não é do armário"). A tira escura na borda da porta do canto em L era a linha fina do cava desenhada NA FACE da folha (cnFolha, 3 mm,
+    // 0,6 pra fora, cor × 0,55); nas portas retas da parede a mesma linha fica dentro da porta e não aparece. Agora o canto fica igual: nenhuma linha
+    // do cava nas portas dos cantos (L, cego, CR, guarda-roupa), as das retas continuam (81) e nenhuma fica pra fora da face. Só desenho: dados
+    // (partsOf + cutLines + cutGroups + budget, sem o uid sorteado) e o desenho das outras peças com o mesmo resumo da versão anterior (482bad08),
+    // venda com preço igual ao centavo. Antes (482bad08): "canto 12".
+    // Mesmo defeito nas retas (Chefe 29/11, §11): com fundo encaixado/sem fundo a linha das portas retas caía na face (sem o recuo do sobreposto).
+    // Agora fica fundoMm dentro da porta como no sobreposto. Caso novo: projeto antigo de fundo encaixado (rasgoL) salvo e reaberto (antes 17 na face).
+    func testCANTOSOMBRA_PortaDoCantoSemALinhaDoCavaNaFaceDadosIguais() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;PR.mdfB=300;PR.mdfC=430;PR.mdfM=430;PR.fundo=200;PR.fitaB=1.5;PR.fitaC=1.5;PR.fitaT=3;PR.dob=8;PR.pux=12;PR.perfil=40;PR.perfilG=45;PR.pesQ=10;PR.pesR=14;PR.pistao=20;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var H=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16)};
+        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
+        var NOMES=['Canto em L (aéreo) · esquerdo','Canto em L (aéreo) · direito','Balcão canto cego · cego na direita (porta na esquerda)','Balcão canto cego · cego na esquerda (porta na direita)','Aéreo canto cego · cego na direita','Aéreo canto cego · cego na esquerda','Canto reto (CR) · esquerdo · 1 porta 1000mm (cego na esquerda)','Canto reto (CR) · direito · 2 portas 1416mm (cego na direita)','Canto L guarda-roupa · esquerdo','Canto L guarda-roupa · direito'];
+        var cenas=[{n:'demoScene'},{n:'demoCores'}].concat(NOMES.map(function(n){return {n:n,t:1}})).concat([{n:'demoScene',enc:1},{n:'Balcão 2 portas',t:1,enc:1}]);var enc=0,encFace=0;
+        var lin=[],DADOS=[],VIZ=[],CAN=[],LSO=[],linhasL=0,linhasReta=0,soLinha=0;
+        for(const c of cenas){try{document.getElementById('v3x').click()}catch(_){}
+          loadState(initLimpo());if(!c.t){window[c.n]()}else{S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();var t=T(c.n);if(!t){lin.push(c.n+' sem modelo');continue}newTpl(t);S.mods[S.mods.length-1].x=1500;newTpl(T('Aéreo 2 portas'));newTpl(T('Balcão 2 portas'))}
+          if(c.enc){/* projeto antigo com fundo encaixado no rasgo: salva e reabre */S.mods.forEach(function(m){if(!m.corner)m.fundoTipo='rasgoL'});loadState(JSON.parse(JSON.stringify(snapState())));enc+=S.mods.filter(function(m){return m.fundoTipo==='rasgoL'}).length}
+          draw();S.m=null;window.SEL3=null;open3D();await W(250);var B=__boxes().filter(function(b){return /^\d+:/.test(String(b.nm||''))});
+          var mi=function(b){return parseInt(String(b.nm),10)},ehL=function(b){var m=S.mods[mi(b)];return !!(m&&m.corner)};
+          var cvL=B.filter(function(b){return b.cvl&&ehL(b)}),cvR=B.filter(function(b){return b.cvl&&!ehL(b)});linhasL+=cvL.length;linhasReta+=cvR.length;
+          /* a linha que ficou: está dentro da porta (atrás da face) — nenhuma pra fora da face da folha */
+          cvR.forEach(function(q){var d=B.filter(function(b){return b.nm===q.nm&&b.pk===q.pk&&!b.cvl&&!b.nol&&b.x1-b.x0>50})[0];var zq=q.pf&&q.pf.ax==='x'?Math.max.apply(null,q.pf.pts.map(function(t){return t[0]})):q.z1;/* o desenho sai do perfil (pf.pts), não só da caixa */if(d&&(q.z1>d.z1+0.01||zq>d.z1+0.01)){soLinha++;if(c.enc)encFace++}});
+          var bu_=budget();R.venda=(R.venda||'')+(R.venda?' ':'')+Math.round(+bu_.sale*100)/100;DADOS.push(c.n+'|'+J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget()));
+          var sig=function(b){return [b.nm,b.pk,r1(b.x0),r1(b.x1),r1(b.y0),r1(b.y1),r1(b.z0),r1(b.z1),String(b.c)].join(',')};
+          VIZ.push(c.n+'|'+B.filter(function(b){return !ehL(b)&&!b.cvl}).map(sig).join(';'));if(!c.enc)LSO.push(c.n+'|'+cvR.map(sig).join(';'));CAN.push(c.n+'|'+B.filter(function(b){return ehL(b)&&!b.cvl}).map(sig).join(';'))}
+        R.linhas='canto '+linhasL+' · retas '+linhasReta+' · reta com linha na face '+soLinha;R.encaixado='módulos '+enc+' · linha na face '+encFace;
+        R.dados=H(DADOS.join('#'));R.vizinhas=H(VIZ.join('#'));R.linhasSobreposto=H(LSO.join('#'));R.cantoSemLinha=H(CAN.join('#'));R.faltou=lin.join(',')||'nada';
+        try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["linhas"] as? String, "canto 0 · retas 104 · reta com linha na face 0", "nenhuma linha do cava na face: canto sem a linha, retas com ela dentro da porta")
+        XCTAssertEqual(o["encaixado"] as? String, "módulos 11 · linha na face 0", "projeto antigo de fundo encaixado reaberto: a linha não cai na face (antes 17)")
+        XCTAssertEqual(o["dados"] as? String, "4281287c", "partsOf, corte e orçamento iguais aos do 482bad08")
+        XCTAssertEqual(o["venda"] as? String, "7639.86 7172.2 1875.59 1875.59 2044.38 2044.38 1823.04 1823.04 3655.21 4203.81 4004.88 4004.88 7574.61 1998.44")
+        XCTAssertEqual(o["vizinhas"] as? String, "7ba75717", "fora a linha do cava, o desenho das outras portas e módulos igual ao do 482bad08")
+        XCTAssertEqual(o["linhasSobreposto"] as? String, "8de3264b", "com fundo sobreposto a linha das retas fica onde já estava")
+        XCTAssertEqual(o["cantoSemLinha"] as? String, "931b2ef", "o resto do canto (folhas com o chanfro da cava, caixa) igual ao do 482bad08")
+        XCTAssertEqual(o["faltou"] as? String, "nada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TIPO-SEGUE (item 24, Chefe 28/11, matriz do Code 1 a 375 e 430): com o balcão escolhido no 3D, o título "Tipo:" e o painel continuavam no aéreo
     // (informação contraditória). Ao fechar o 3D os dois seguem o módulo escolhido; nos caminhos de sempre (catálogo, toque no 2D) nada muda.
     func testTIPOSEGUE_TituloEPainelSeguemOModuloEscolhidoNo3D() async throws {

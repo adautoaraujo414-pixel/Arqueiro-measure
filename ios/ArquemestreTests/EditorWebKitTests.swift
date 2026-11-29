@@ -13489,16 +13489,24 @@ final class EditorWebKitTests: XCTestCase {
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
         /* print de 16/11 10:07 (fundo no módulo da parede lateral: "Fundo (6 mm) 161 × 999 × 965"): o quadro da peça mostrava as medidas do mundo.
            No módulo da parede lateral (girado) a "Larg." mostrava a profundidade e digitar nela mexia na largura com a conta errada. Agora Larg./Alt./Prof. são da peça */
-        var L=[];loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão aberto (prateleira)'));var m=S.mods[0];m.x=600;m.wing='e';m.fundo=true;m.fundoMan=1;S.m=m;draw();
-        open3D();await W(250);__build();var pks=['Lateral esquerda#1','Base inferior#1','Fundo#1'];var out={};
-        for(var i=0;i<pks.length;i++){var pk=pks[i];var b=__boxes().filter(function(q){return String(q.nm).indexOf('0:')===0&&q.pk===pk})[0];if(!b){out[pk.replace(/#1$/,'')]='sem caixa';continue}var ok=false;
+        /* QUADRO-3D (Chefe 28/11, print do canto cego "80,8"; aprovado pra evolução): quadro E campos mostram a medida de CORTE em mm inteiro (560, não 560,8 —
+           o 0,8 era a tira de fita de topo do desenho). Code 1 (29/11): digitar o que o campo mostra não muda nada na peça (bit a bit), nas 3 paredes */
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(o,y){o[y]=v[y];return o},{}):v})};var out={};
+        for(const wl of ['e','d','f']){
+        var L=[];loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão aberto (prateleira)'));var m=S.mods[0];m.x=600;if(wl!=='f')m.wing=wl;m.fundo=true;m.fundoMan=1;S.m=m;draw();
+        open3D();await W(250);__build();var pks=['Lateral esquerda#1','Base inferior#1','Fundo#1'];
+        for(var i=0;i<pks.length;i++){var pk=pks[i];var b=__boxes().filter(function(q){return String(q.nm).indexOf('0:')===0&&q.pk===pk})[0];if(!b){out[wl+' '+pk.replace(/#1$/,'')]='sem caixa';continue}var ok=false;
          for(var yw=-3.1;yw<3.2&&!ok;yw+=0.15){for(var pt=0.1;pt<1.3&&!ok;pt+=0.4){__cam(yw,pt,1.4);await W(15);var c=__p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2);if(!c)continue;__sel3(c[0],c[1]);await W(25);if(window.SEL3&&SEL3.pk===pk)ok=true}}
-         if(!ok){out[pk.replace(/#1$/,'')]='não peguei';continue}var tx=(document.getElementById('e3')||{}).textContent||'';out[pk.replace(/#1$/,'')]='parede '+S.mods[0].wing+' · quadro '+((tx.match(/[\d,]+ × [\d,]+ × [\d,]+ mm/)||['?'])[0])+' · campos '+[].map.call(document.querySelectorAll('#e3 [data-e3d]'),function(i){return i.value}).join('/')}
+         if(!ok){out[wl+' '+pk.replace(/#1$/,'')]='não peguei';continue}var tx=(document.getElementById('e3')||{}).textContent||'';var cps=[].map.call(document.querySelectorAll('#e3 [data-e3d]'),function(i){return i.value});var s0=can(snapState()),mud=[];cps.forEach(function(v,ax){var n=+String(v).replace(',','.');if(!(n>0))return;__e3t(0,pk,ax,n);if(can(snapState())!==s0)mud.push(ax)});out[wl+' '+pk.replace(/#1$/,'')]='parede '+(S.mods[0].wing||'f')+' · quadro '+((tx.match(/[\d,]+ × [\d,]+ × [\d,]+ mm/)||['?'])[0])+' · campos '+cps.join('/')+' · digitar o que mostra muda '+(mud.length?'eixo '+mud.join(','):'nada')}
+        }
         return JSON.stringify(out,null,1)
         """#)
-        XCTAssertEqual(o["Lateral esquerda"] as? String, "parede e · quadro 15 × 690 × 560,8 mm · campos 15/690/560.8")
-        XCTAssertEqual(o["Base inferior"] as? String, "parede e · quadro 600 × 15 × 560,8 mm · campos 600/15/560.8")
-        XCTAssertEqual(o["Fundo"] as? String, "parede e · quadro 600 × 820 × 6 mm · campos 600/820/6")
+        // QUADRO-3D (Chefe 28/11): antes 560,8 (com a tira de 0,8 da fita de topo do desenho); agora a medida de corte, igual à lista
+        for w in ["e", "d", "f"] {
+            XCTAssertEqual(o["\(w) Lateral esquerda"] as? String, "parede \(w) · quadro 15 × 690 × 560 mm · campos 15/690/560 · digitar o que mostra muda nada")
+            XCTAssertEqual(o["\(w) Base inferior"] as? String, "parede \(w) · quadro 600 × 15 × 560 mm · campos 600/15/560 · digitar o que mostra muda nada")
+            XCTAssertEqual(o["\(w) Fundo"] as? String, "parede \(w) · quadro 600 × 820 × 6 mm · campos 600/820/6 · digitar o que mostra muda nada")
+        }
     }
 
     func testMenuDoVaoDoBalcaoDaCozinhaSemQuadroRepetidoELixeiraNaLista() async throws {
@@ -25469,6 +25477,28 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo desligada com aviso · canto:Canto em L (aéreo) · esquerdo (susp) desligada com aviso · canto:Canto em L (aéreo) · direito desligada com aviso · canto:Canto em L (aéreo) · direito (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso)")
         XCTAssertEqual(o["grupo"] as? String, "⌄ false · ⌄ false · ⌃ true", "o grupo fecha, continua fechado ao redesenhar e abre")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    // P01 · MOTOR ÚNICO DE MEDIDAS (evolução, interface aprovada pelo Code 1 em 28/11 com 8 ajustes · engenharia/evolucao/P01_INTERFACE_medidas.md):
+    // window.medidas(m) SÓ LÊ (partsOf, cutLines, cutGroups, fitaAcab, vaoRanges, vIntH, dimExt, modGaps, __boxes) e os 7 cruzamentos de medidas.confere()
+    // rodam no catálogo inteiro e nas 6 demos. Diferença técnica só pela TABELA (nome + motivo + regra); o que não bate é achado. ACHADO ABERTO F1
+    // (aguarda decisão do Adauto, 28/11 — quando ele decidir, esta expectativa muda com a data; a lista vai inteira, com módulo, peça e medida, pra não esconder outra diferença):
+    // mCost conta o "Fundo (lado do canto)" com a largura do fundo (700) e o corte é 694 (só a divisão por módulo; o total sai do plano) — aguarda decisão
+    func testP01_MedidasSoLeituraSeteCruzamentosNoCatalogoEDemos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        var TOT={},MOT={},C3=[],n=0;var junta=function(nome,R){n+=R.modulos;['c1','c2','c3','c4','c5','c6','c7'].forEach(function(k){var t=TOT[k]=TOT[k]||{ok:0,dif:0,tabela:0,excecao:0};t.ok+=R[k].ok;t.dif+=R[k].dif;t.tabela+=R[k].tabela||0;t.excecao+=R[k].excecao||0});Object.keys(R.c1.porMotivo||{}).forEach(function(x){MOT[x]=(MOT[x]||0)+R.c1.porMotivo[x]});(R.c3.ex||[]).forEach(function(x){C3.push(nome+' · '+x.replace(/^.*\((módulo \d+)\)/,'$1'))})};
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(o,y){o[y]=v[y];return o},{}):v})};
+        for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);draw();var s0=can(snapState());junta(fn,medidas.confere());if(can(snapState())!==s0)TOT.escreveu=(TOT.escreveu||0)+1}
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+        for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();junta(L[i].n,medidas.confere({semParede:1}))}
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();var T0=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T0&&t&&!t.act&&t.n==='Balcão 2 portas')T0=t})});newTpl(JSON.parse(JSON.stringify(T0)));draw();var md=medidas(0);
+        var lin=['modelos '+L.length,'módulos '+n];['c1','c2','c3','c4','c5','c6','c7'].forEach(function(k){var t=TOT[k];lin.push(k+' ok '+t.ok+' dif '+t.dif+(t.tabela?' tabela '+t.tabela:'')+(t.excecao?' exceção '+t.excecao:''))});
+        lin.push('tabela: '+Object.keys(MOT).sort().map(function(x){return MOT[x]+' '+x.split(':')[0]}).join(' · '));lin.push('F1: '+C3.join(' ; '));
+        lin.push('balcão: externa '+md.ext.caixa.w+'×'+md.ext.caixa.h+'×'+md.ext.caixa.d+' (total '+md.ext.total.w+'×'+md.ext.total.d+') · vão '+md.int[0].larg+'×'+md.int[0].alt+' · livre esq '+md.livres.esq+' cima '+md.livres.cima+' · fundo '+md.fab.filter(function(f){return f.origem==='fundo'}).map(function(f){return f.corte.L+'×'+f.corte.W+'×'+f.corte.esp}).join(''));
+        /* achado 1 do Code 1: módulo sem os campos de folga (projeto antigo) dá os mesmos padrões do partsOf0 */var mm=S.mods[0];['pS1','pSn','pGap','pDv','pTop','pV','gS1','gGap'].forEach(function(k){delete mm[k]});mm.pGap='';var fz=medidas(mm).folgas;lin.push('folgas sem os campos: porta '+[fz.porta.lado,fz.porta.ladoMeio,fz.porta.entre,fz.porta.divisoria,fz.porta.topo,fz.porta.vertical].join('/')+' · gaveta '+[fz.gaveta.lado,fz.gaveta.entre].join('/'));
+        lin.push('le: '+[medidas.le('60cm'),medidas.le('60,5'),medidas.le('605 mm'),medidas.le('1,2m')].join(' '));lin.push('escreveu '+(TOT.escreveu||0)+' · erros '+(__errs.length-e0));return lin.join('\n')})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "modelos 138\nmódulos 162\nc1 ok 2189 dif 0 tabela 218\nc2 ok 1556 dif 0\nc3 ok 300 dif 6\nc4 ok 144 dif 0 exceção 18\nc5 ok 864 dif 0\nc6 ok 6 dif 0\nc7 ok 288 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 204 tamponamento composto (face + tiras de engrosso)\nF1: demoScene · módulo 1: mCost 4316510 mm² × medidas 4311590 mm² · Fundo (lado do canto): mCost 900×820 × corte 894×820 ; demoCores · módulo 1: mCost 4316510 mm² × medidas 4311590 mm² · Fundo (lado do canto): mCost 900×820 × corte 894×820 ; Canto em L (aéreo) · esquerdo · módulo 1: mCost 3097260 mm² × medidas 3092760 mm² · Fundo (lado do canto): mCost 700×750 × corte 694×750 ; Canto em L (aéreo) · direito · módulo 1: mCost 3097260 mm² × medidas 3092760 mm² · Fundo (lado do canto): mCost 700×750 × corte 694×750 ; Canto L guarda-roupa · esquerdo · módulo 1: mCost 14618960 mm² × medidas 14604560 mm² · Fundo (lado do canto): mCost 1000×2400 × corte 994×2400 ; Canto L guarda-roupa · direito · módulo 1: mCost 14618960 mm² × medidas 14604560 mm² · Fundo (lado do canto): mCost 1000×2400 × corte 994×2400\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nfolgas sem os campos: porta 7/6/0/0/0/15 · gaveta 7.5/6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
     }
 
     // BOTAO-VAZIO-SEL (Adauto 28/11: "botões vazios, tudo tem que funcionar"): todo botão e caixinha das abas do módulo muda alguma coisa, abre alguma
@@ -25648,4 +25678,26 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["reabre"] as? String, "⌃ · true")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // QUADRO-3D (Chefe 28/11, print do canto cego: "Divisória 1 · 15 × 620 × 80,8 mm"): o quadro da peça no 3D mostra a medida da PEÇA (a de corte),
+    // sem décimo. Antes ele juntava a tira de 0,8 mm da fita de topo (desenho do 3D, mesmo pk) e toda peça do caixote com fita na frente aparecia +0,8.
+    // Digitar a medida no quadro também parte da medida certa: no canto cego, digitar 80 na divisória deixa a peça com 80
+    func testQuadro3DMostraAMedidaDaPecaSemAFitaDoDesenhoEmTodoOCatalogo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var r=await (async function(){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+        var n=0,ok=0,dec=0,ex=[];
+        for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();__build();var bx=__boxes();var comFita={};bx.forEach(function(b){if(b.ft&&b.pk&&String(b.nm).indexOf('0:')===0)comFita[b.pk]=1});
+         partsOf(S.mods[0]).forEach(function(p){if(!p.pk||!comFita[p.pk]||p.noCut||/^(Porta|Frente)/.test(p.name))return;__e3open(0,p.pk);var v=[].map.call(document.querySelectorAll('[data-e3d]'),function(e){return String(e.value)});var nums=v.map(function(x){return +String(x).replace(',','.')}).filter(function(x){return isFinite(x)&&x>0}).sort(function(a,b){return a-b});
+          var pc=[+p.cl,+p.cw,+(p.mat||S.mods[0].esp)].sort(function(a,b){return a-b});n++;if(v.some(function(x){return /[.,]\d/.test(x)}))dec++;if(JSON.stringify(nums)===JSON.stringify(pc))ok++;else if(ex.length<5)ex.push(L[i].n+' · '+p.name+' · quadro '+v.join('×')+' · peça '+pc.join('×'))});
+         try{E3.hidden=true;SEL3=null}catch(_){}}
+        var res=['peças com fita no 3D '+n+' · quadro = medida da peça '+ok+' · com décimo '+dec+(ex.length?' · ex.: '+ex.join(' ; '):'')];
+        var cg=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!cg&&t&&!t.act&&/^Balcão canto cego/.test(t.n))cg=JSON.parse(JSON.stringify(t))})});loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(cg);draw();var dv=partsOf(S.mods[0]).filter(function(p){return p.name==='Divisória 1'})[0];
+        __e3open(0,dv.pk);var mostra=[].map.call(document.querySelectorAll('[data-e3d]'),function(e){return e.value}).join(' × ');try{E3.hidden=true;SEL3=null}catch(_){}res.push('canto cego: quadro da divisória '+mostra);
+        var t3=__e3t(0,dv.pk,'d',80);var dv2=partsOf(S.mods[0]).filter(function(p){return p.name==='Divisória 1'})[0];res.push('digitar 80: peça '+dv2.cl+' × '+dv2.cw+' · corte '+cutLines(S.mods[0]).filter(function(l){return l.names.indexOf('Divisória 1')>=0}).map(function(l){return l.L+'×'+l.W}).join(''));
+        res.push('erros '+(__errs.length-e0));return res.join('\n')})();return JSON.stringify({r:r});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "peças com fita no 3D 709 · quadro = medida da peça 709 · com décimo 0\ncanto cego: quadro da divisória 15 × 620 × 80\ndigitar 80: peça 620 × 80 · corte 620×80\nerros 0", "quadro do 3D = medida de corte da peça, sem décimo; digitar parte da medida certa")
+    }
+
 }

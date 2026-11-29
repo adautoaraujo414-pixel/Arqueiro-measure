@@ -27421,4 +27421,26 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// ELETRO-LATERAL (Adauto 29/11): geladeira (e todo eletro/objeto) mudada pra parede lateral desenha igual ao fundo · caixa reta continua caixa reta, com contorno e a mesma textura
+    func testELETROLATERAL_EletroNaParedeLateralDesenhaIgualAoFundo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* ELETRO-LATERAL (Adauto 29/11: "criei uma geladeira numa parede, mudei para outra e ficou com erro de textura"): na parede lateral o eletro virava polígono girado (gp),
+           desenhado sem contorno e por outro caminho de textura · agora igual ao fundo: a caixa reta continua caixa reta (x↔z), mesma posição, mesma textura */
+        open3D();await W(300);var bad=[],n=0,nGpCaixa=0;
+        var shaped=function(b){return !!(b.gp||b.pf||b.poly||b.gq)},dims=function(B,troca){return B.map(function(b){var dx=Math.round(b.x1-b.x0),dz=Math.round(b.z1-b.z0);return (troca?[dz,dx]:[dx,dz]).concat([Math.round(b.y1-b.y0)]).join('x')+'|'+(b.mid||'')}).sort().join(';')};
+        Object.keys(APM).forEach(function(t){apModels(t).forEach(function(mm,mi){if(mi>1)return;loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();try{apAdd(t,mi)}catch(e){return}var f=S.fr[S.fr.length-1];if(!f)return;f.x=1500;draw();re3();
+         var B0=__boxes().filter(function(b){return b.fr===f.id}),sh0=B0.filter(shaped).length,pl0=B0.filter(function(b){return !shaped(b)});n++;
+         ['e','d'].forEach(function(w){f.wall=w;draw();re3();var B=__boxes().filter(function(b){return b.fr===f.id});
+          var gpPlano=B.filter(function(b){return b.gp}).length-sh0;if(gpPlano>0){nGpCaixa+=gpPlano;bad.push(t+mi+' '+w+': '+gpPlano+' caixa(s) reta(s) viraram gp (sem contorno)')}
+          if(B.length!==B0.length)bad.push(t+mi+' '+w+' peças '+B0.length+'→'+B.length);
+          var pl=B.filter(function(b){return !shaped(b)});if(dims(pl,true)!==dims(pl0,false))bad.push(t+mi+' '+w+' medida/textura da caixa mudou')});
+         delete f.wall;draw();re3()})});
+        R.casos=n>30?'muitos':'poucos '+n;R.erros=bad.length?bad.length+': '+bad.slice(0,3).join(' | '):'0';R.errs=String(__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? String, "muitos")
+        XCTAssertEqual(o["erros"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? String, "0")
+    }
 }

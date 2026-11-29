@@ -24883,4 +24883,30 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           """#)
         XCTAssertEqual(o["out"] as? String, "modelos 8 · espelho exato 8 · corte igual 8 · 2× volta bit a bit 8 | correr: 0:0:T,1:1:F → 0:1:F,1:0:T · aberta espelhada true | faixa: ↔ 2 módulos espelhados · medidas iguais · ↶ desfaz · 1 travado(s) de fora | travado igual true | ↶ volta igual true")
     }
+
+    /// HISTORICO · 7.11 (Evolução Pro, Adauto 28/11, Claude 3): cada ação de edição (↔ espelhar, ⧉ duplicar, 📋/📥 colar, colar "mesmo assim") é um passo
+    /// próprio do ↶/↷, mesmo feitas uma logo depois da outra (antes, duas ações em menos de 700 ms viravam um ↶ só e o ↶ desfazia as duas). Cada ↶ volta
+    /// bit a bit ao estado de antes daquela ação; ↷ refaz na ordem. Abrir/fechar o 3D e refazer o 3D (re3) não apagam o histórico.
+    func testHISTORICO711_CadaAcaoUmPassoDoDesfazerERebuildNaoApaga() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.mods=[];['Balcão 2 portas','Porta de correr 2F 1800mm'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,2200][i]});draw();
+          /* a 1ª abertura normaliza wing → 0 (igual sem nada): o estado relido é a referência */loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(800);
+          var K=function(){return histKey(snapState())},und=function(){document.getElementById('und').click()},red=function(){document.getElementById('red').click()};
+          var k0=K(),h0=HIST.length;SELM_set([S.mods[1].uid]);await W(30);
+          SELM_espelha();var k1=K();SELM_dup();var k2=K();CLIP_copia();CLIP_cola();var k3=K();await W(60);
+          R.push('3 ações seguidas: passos +'+(HIST.length-h0)+' · mudou '+(k1!==k0&&k2!==k1&&k3!==k2));
+          und();await W(80);var a=K()===k2;und();await W(80);var b=K()===k1;und();await W(80);var c=K()===k0;R.push('↶ um por um: colar '+a+' · duplicar '+b+' · espelhar '+c);
+          red();await W(80);var d=K()===k1;red();await W(80);var e=K()===k2;red();await W(80);var f=K()===k3;R.push('↷ na ordem: '+d+' '+e+' '+f);
+          /* colar "mesmo assim" logo depois de outra ação também é passo próprio */S.W=2900;draw();await W(800);var k4=K();SELM_set([S.mods[0].uid]);await W(30);SELM_espelha();var k5=K();CLIP_cola();await W(30);var q=document.getElementById('fitq'),fb=q&&!q.hidden&&q.querySelector('[data-fitqp="forca"]');if(fb)fb.click();await W(80);var k6=K();
+          und();await W(80);var g=K()===k5;und();await W(80);var h=K()===k4;R.push('mesmo assim: pergunta '+!!fb+' · mudou '+(k6!==k5)+' · ↶ cola '+g+' · ↶ espelha '+h);
+          /* rebuild: abrir o 3D, refazer, fechar: o histórico fica */var hn=HIST.length,fn=FUT.length;open3D();await W(400);try{re3()}catch(_){}await W(200);try{if(window.diag3Show)diag3Show(false)}catch(_){}var x3=document.getElementById('v3x');if(x3)x3.click();await W(200);var fechou=!!x3&&getComputedStyle(document.getElementById('v3')).display==='none';
+          R.push('3D e rebuild (fechou '+fechou+'): histórico '+(HIST.length===hn&&FUT.length===fn?'igual':'MUDOU '+hn+'→'+HIST.length+' '+fn+'→'+FUT.length)+' · ↶ ainda volta '+(function(){und();return K()!==k4||HIST.length<hn})());
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "3 ações seguidas: passos +3 · mudou true | ↶ um por um: colar true · duplicar true · espelhar true | ↷ na ordem: true true true | mesmo assim: pergunta true · mudou true · ↶ cola true · ↶ espelha true | 3D e rebuild (fechou true): histórico igual · ↶ ainda volta true")
+    }
 }

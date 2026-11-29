@@ -26698,4 +26698,38 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           """#)
         XCTAssertEqual(o["out"] as? String, "abriu igual true · nada aberto sozinho true | chip ⚠ 3 avisos | sobre: Módulo 1 e Módulo 2 estão um dentro do outro | parede do fundo | 200 × 820 × 566 mm (largura × altura × profundidade) | fora: Aéreo 3 passa do teto | parede do fundo · pé-direito 2600 mm | 150 mm | abre: As 3 gavetas de Módulo 4 batem em Módulo 5 ao abrir | parede do fundo · 3008 a 3593 mm da esquerda | abre só 59 mm de 460 mm | prévia: Prévia: Módulo 2 anda 200 mm pra direita (da esquerda 800 → 1000 mm). Os outros não mudam. · nada mudou true | aplicou: x 1000 · sem sobreposição true · outros iguais true · passos +1 · chip ⚠ 2 avisos | ↶ bit a bit true | confirmada: true · chip ⚠ 2 avisos | chapa: Tamponamento direito · face · NA COR de Torre 1 é maior que a chapa | 2800 × 585 mm (passa 50 mm)")
     }
+
+    /// PLANTA-TUDO (Adauto 29/11: "A planta mostra tudo"; Chefe 29/11, Claude 3): na Planta aparece toda peça que se vê de cima (tamponamento superior,
+    /// laterais, travessas, base, frentes, fundo, divisórias…), além dos tamponamentos E/D que já apareciam. Cada uma sai das caixas do 3D da mesma peça
+    /// (partsOf), sem medida nova. Confere no catálogo inteiro e nas demos: toda peça desenhada é do partsOf e fica dentro das caixas 3D dela; a peça que
+    /// chega no topo do módulo sempre aparece; todo tamponamento que se vê de cima aparece; abrir a planta não muda o projeto, o corte nem o orçamento.
+    func testPLANTATUDO_PlantaMostraTodaPecaVistaDeCima() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&lista.indexOf(t)<0)lista.push(t)})});
+          var pb=function(){window.PLV=true;draw()},fecha=function(){window.PLV=false;draw()};
+          var nomeBase=function(pk){return String(pk).split('#')[0].split(' · ')[0]};
+          var solo=0,cenas=0,pecas=0,fora=[],foraCaixa=[],topoFalta=[],tampFalta=[],mudou=0;
+          var confere=function(rot){__build();var BX=__boxes();S.mods.forEach(function(m,i){if(m.wing==='L')return;var P=partsOf(m),nomes={},cn=[];P.forEach(function(p){nomes[nomeBase(p.pk||p.name)]=1;nomes[p.name]=1});try{(cutLines(m)||[]).forEach(function(l){String(l.name||'').split(' · ')[0].split(' + ').forEach(function(x){cn.push(x)})})}catch(_){}var temNome=function(pk){var nb=nomeBase(pk);return !!nomes[nb]||cn.some(function(x){return x.indexOf(nb)===0})};
+            var mb=BX.filter(function(b){return String(b.nm||'').indexOf(i+':')===0});if(!mb.length)return;var topo=Math.max.apply(null,mb.map(function(b){return b.y1}));
+            var des=[].slice.call(document.querySelectorAll('#svg [data-plpc="'+i+'"]')),dk={};des.forEach(function(e){var pk=e.getAttribute('data-plpk');dk[pk]=1;pecas++;if(!temNome(pk))fora.push(rot+'/'+i+': '+pk);
+             var bb=mb.filter(function(b){return b.pk===pk});if(!bb.length){foraCaixa.push(rot+'/'+i+': '+pk+' sem caixa');return}var u=[Math.min.apply(null,bb.map(function(b){return b.x0})),Math.max.apply(null,bb.map(function(b){return b.x1})),Math.min.apply(null,bb.map(function(b){return b.z0})),Math.max.apply(null,bb.map(function(b){return b.z1}))];
+             var x0=+e.getAttribute('data-x0'),x1=+e.getAttribute('data-x1'),z0=+e.getAttribute('data-z0'),z1=+e.getAttribute('data-z1');if(x0<u[0]-1||x1>u[1]+1||z0<u[2]-1||z1>u[3]+1)foraCaixa.push(rot+'/'+i+': '+pk)});
+            var tpr=[].map.call(document.querySelectorAll('#svg [data-pltp="'+i+'"]'),function(e){return [+e.getAttribute('data-x0'),+e.getAttribute('data-x1')]});
+            plPecas(i).forEach(function(p){var desenhada=p.tp?tpr.some(function(r){return r[0]<=p.x0+1&&r[1]>=p.x1-1}):!!dk[p.pk];/* E/D: o tpPl desenha a face e o engrosso juntos, pelo lugar */
+             if(!p.tp&&p.y1>=topo-0.5&&!(m.sup&&false)&&!desenhada&&p.vis)topoFalta.push(rot+'/'+i+': '+p.pk);
+             if(/^Tamponamento/.test(p.pk)&&p.vis&&!desenhada)tampFalta.push(rot+'/'+i+': '+p.pk)})})};
+          for(var g=0;g<lista.length;g++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=3000;S.mods=[];try{newTpl(JSON.parse(JSON.stringify(lista[g])))}catch(_){continue}if(!S.mods.length)continue;S.mods[0].x=1500;draw();
+           var k0=histKey(snapState()),c0=JSON.stringify([S.mods.map(partsOf),cutGroups(),budget()]);pb();await W(5);if(!window.PLV){solo++;fecha();continue}/* "você monta" abre o Só ele no 2D, onde a planta não abre (de sempre) */cenas++;confere(lista[g].n);fecha();if(histKey(snapState())!==k0||JSON.stringify([S.mods.map(partsOf),cutGroups(),budget()])!==c0)mudou++}
+          for(const d of ['demoScene','demoSala','demoCloset']){try{window[d]()}catch(_){continue}await W(300);var k1=histKey(snapState());pb();await W(20);cenas++;confere(d);fecha();if(histKey(snapState())!==k1)mudou++}
+          /* tamponamento de cima aparece (era o que faltava) */loadState(initLimpo());S.env='cozinha';S.W=4000;S.mods=[];var t0=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!t0&&t&&t.n==='Aéreo 2 portas')t0=t})});newTpl(JSON.parse(JSON.stringify(t0)));S.mods[0].tt=true;draw();pb();await W(10);
+          R.push('aéreo com tamponamento de cima: '+!!document.querySelector('#svg [data-plpc="0"][data-plpk^="Tamponamento de cima"]'));fecha();
+          R.push('cenas '+(cenas>100)+' · peças desenhadas '+(pecas>500)+' · só ele no 2D (sem planta) '+solo);R.push('fora do partsOf '+fora.length+(fora.length?' ('+fora.slice(0,3).join('; ')+')':''));R.push('fora das caixas 3D '+foraCaixa.length+(foraCaixa.length?' ('+foraCaixa.slice(0,3).join('; ')+')':''));
+          R.push('do topo sem aparecer '+topoFalta.length+(topoFalta.length?' ('+topoFalta.slice(0,3).join('; ')+')':''));R.push('tamponamento visível sem aparecer '+tampFalta.length+(tampFalta.length?' ('+tampFalta.slice(0,3).join('; ')+')':''));R.push('projeto mudou '+mudou);
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "aéreo com tamponamento de cima: true | cenas true · peças desenhadas true · só ele no 2D (sem planta) 1 | fora do partsOf 0 | fora das caixas 3D 0 | do topo sem aparecer 0 | tamponamento visível sem aparecer 0 | projeto mudou 0")
+    }
 }

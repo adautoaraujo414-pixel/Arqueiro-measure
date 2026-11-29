@@ -4370,3 +4370,31 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - a mesma expectativa de antes, idêntica nos 3 tamanhos;
   - novo `diagQuais`: fixa quais toques mudam o painel, com o trecho exato do que mudou na mensagem. Se o iPad mudar o DOM de verdade, o CI mostra o quê.
 - **Pendente:** confirmar no CI do iPad.
+
+## PLANTA-TUDO · a planta mostra toda peça vista de cima (decisão do Adauto 29/11: "A planta mostra tudo") — Claude 3
+- **Fase 0 (o que a planta desenhava, `plantaSvg` l.~1889):**
+  - o contorno de cada módulo (largura × profundidade, `data-pm`);
+  - a linha da frente, o arco das portas de abrir, o tracejado de gaveta/basculante;
+  - os tamponamentos esquerdo/direito com engrosso (PLANTA-TAMP 28/11, `tpPl` pelas caixas do 3D);
+  - pedra, cuba/cooktop, portas e janelas, ilha, móvel livre (`[data-lv]`), canto em L.
+- **Faltava:**
+  - o tamponamento superior (`tt`, "Tamponamento de cima") e o inferior;
+  - laterais, travessas, base, prateleira, fundo, frentes de porta/gaveta, divisórias, molduras… vistas de cima;
+  - os tamponamentos do módulo de canto.
+- **Feito (só desenho, nenhum dado muda):**
+  - `__plPCB()` agrupa as caixas do 3D (`__boxes`, que saem do `partsOf`) pela peça (`pk`). O corpo de cada peça é o conjunto das caixas ≥ 5% da maior caixa daquela peça (fica sem as tirinhas de fita e as ferragens pequenas). A peça é desenhada pelo x/z desse corpo, visto de cima.
+  - Aparece se algum ponto dela não fica embaixo de uma peça mais alta da mesma camada: base com base, aéreo com aéreo (na planta o aéreo é o tracejado por cima). Assim o rodapé contínuo, que passa por baixo do vizinho, também fica coberto.
+  - `pcPl` desenha as peças que aparecem (`data-plpc`/`data-plpk`, com x/z): por cima do contorno, sem pegar toque.
+  - Os tamponamentos E/D continuam no `tpPl` de sempre, que agora também vale pro módulo de canto. `window.plPecas(mi)` serve pra conferir.
+- **Teste:** `testPLANTATUDO_PlantaMostraTodaPecaVistaDeCima`, no catálogo inteiro (cada modelo sozinho) + `demoScene`/`demoSala`/`demoCloset`. Confere:
+  - toda peça desenhada é do `partsOf`/corte (pelo nome);
+  - fica dentro das caixas 3D da mesma peça;
+  - toda peça que chega no topo do módulo aparece;
+  - todo tamponamento que se vê de cima aparece;
+  - abrir a planta não muda o projeto, o partsOf, o corte nem o orçamento;
+  - aéreo com tamponamento de cima mostra o tamponamento.
+
+  "Rack do zero (você monta)" abre no Só ele no 2D, onde a planta não abre (de sempre): fica de fora da conta e é contado à parte. Falha na e6260829, passa em 1366 e 430.
+- **Custo:** a planta com 40 módulos leva 295 ms (antes 294; o `__build` já existia aqui). A conta nova leva 21 ms.
+- **Prints:** `engenharia/diagnosticos/PLANTA_TUDO_{1366,430,375}.png`.
+- **Fora (não é peça):** puxadores e dobradiças não entram (ferragem pequena da caixa da porta). A planta já mostrava o arco da porta e o tracejado da gaveta.

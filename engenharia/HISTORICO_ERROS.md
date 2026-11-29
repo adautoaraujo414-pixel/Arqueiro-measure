@@ -4398,3 +4398,20 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Custo:** a planta com 40 módulos leva 295 ms (antes 294; o `__build` já existia aqui). A conta nova leva 21 ms.
 - **Prints:** `engenharia/diagnosticos/PLANTA_TUDO_{1366,430,375}.png`.
 - **Fora (não é peça):** puxadores e dobradiças não entram (ferragem pequena da caixa da porta). A planta já mostrava o arco da porta e o tracejado da gaveta.
+
+## F15-JA + F15-FORA + F15-TRAVA (Adauto 29/11, print do iPhone; cliente: "Não está funcionando a opção de aplicar em todos") — Claude 7
+- **Onde:** aba Fundos, Superior 1500 × 380 × 400, Fundo ☑, 6 mm, botão "Aplicar 6 mm a todos os móveis do ambiente…" (FUNDO-15).
+- **Reprodução (Chromium, 482bad08, 1366 clique / 430 e 375 toque real):** o botão funciona. Escolher 3 mm e aplicar a todos muda todos os de fundo sobreposto, com prévia e ↶. Nada cobre a prévia (nem com o teclado de calculadora aberto). Nenhuma guarda engole o toque. **O erro do jeito relatado não foi reproduzido.** Falta o print do depois e a versão do cliente.
+- **O que parece quebrado (comprovado):** com tudo já em 6 mm (o padrão), o botão dizia "Aplicar 6 mm a todos…" e a prévia "Nenhum móvel com fundo pra mudar", com o Aplicar cinza.
+- **Erro comprovado (F15-TRAVA):** o `alvo()` não olhava a trava. O "Aplicar a todos" mudava o fundo de módulo 🔒 travado, e o resto do app não deixa mudar módulo travado.
+- **Correção (sugestão aprovada pelo Chefe 29/11):**
+  - `alvo()`: módulo com fundo e `m.lock` fica de fora (lista `trav`);
+  - `fundoPrevia`: devolve os nomes de quem fica de fora;
+  - `modal()`: "✓ Todos os móveis com fundo já estão com N mm · escolha outra espessura acima para aplicar em todos" quando não há o que mudar. Quem fica de fora aparece com o motivo, uma linha cada (sem fundo, rasgo do tipo antigo, 🔒 travado, outro cômodo);
+  - o rótulo do botão diz a mesma frase quando não há o que mudar; o toque faz o mesmo de antes, abre a prévia;
+  - fundoEsp, fundoTodos, fundoDesfaz e avisos: sem mudança.
+- **Teste:** `testF15JA_AplicarFundoATodosDizQuandoJaEstaTudoIgualEQuemFicaDeFora`.
+  - Falha no 482bad08 (o botão e a prévia antigos; o travado mudava: "3,6,3,3🔒,6,3"). Passa depois.
+  - Confere partsOf igual a aplicar um a um, e ↶ bit a bit.
+  - Mesmo resultado em 1366, 430 e 375. Os 17 testes de fundo de antes passam.
+- **§11, outros "a todos":** todo botão "todos/todas" das 7 abas, em 430 (puxador em todas, estilo deste móvel / modelo / ambiente / projeto, fundo). Todos aplicam. **Não verifiquei** se o puxador e o estilo respeitam a trava.

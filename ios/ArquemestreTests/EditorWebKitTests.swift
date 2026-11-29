@@ -26798,4 +26798,39 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* expectativa mudada (Chefe 29/11, teste determinístico): conta os 12 modelos "montar do zero" que abrem o Só ele no 2D (esperando o timer) e confere a planta deles fora do solo; antes contava 1 ou 2 conforme a máquina */
         XCTAssertEqual(o["out"] as? String, "aéreo com tamponamento de cima: true | cenas true · peças desenhadas true · abriram o Só ele no 2D 12 (conferidos fora dele) · sem planta 0 | fora do partsOf 0 | fora das caixas 3D 0 | do topo sem aparecer 0 | tamponamento visível sem aparecer 0 | projeto mudou 0")
     }
+
+    // F15-JA / F15-FORA (Adauto 29/11, print do iPhone, cliente: "Não está funcionando a opção de aplicar em todos"; sugestão aprovada pelo Chefe 29/11).
+    // Não reproduzi erro: o botão aplica. Mas com tudo já em 6 mm ele dizia "Aplicar 6 mm a todos…" e a prévia "Nenhum móvel com fundo pra mudar", que parece quebrado.
+    // Agora o botão e a prévia dizem "✓ Todos os móveis com fundo já estão com N mm · escolha outra espessura acima para aplicar em todos" (o toque faz o mesmo: abre a prévia).
+    // Quem fica de fora aparece com o motivo, uma linha cada: sem fundo, rasgo (tipo antigo), 🔒 travado (agora fica de fora, como no resto do app), outro cômodo.
+    // Medido também em 430 e 375 (Chromium, mesmo resultado).
+    func testF15JA_AplicarFundoATodosDizQuandoJaEstaTudoIgualEQuemFicaDeFora() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var monta=function(f){[].forEach.call(document.querySelectorAll('#f15m,#f15u'),function(e){e.remove()});loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;draw();['Balcão 2 portas','Balcão da pia (cuba)','Aéreo 2 portas','Aéreo basculante','Torre quente (forno)','Guarda-roupa 2 vãos'].forEach(function(n){newTpl(T(n))});if(f)f();S.m=S.mods[2];S.sv=0;S.tab=5;draw();panel();loadState(JSON.parse(JSON.stringify(snapState())));S.m=S.mods[2];S.tab=5;draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;TL.length=0};
+        var bt=function(){return document.querySelector('#bd [data-f15all]')},pv=function(){var m=document.getElementById('f15m');return m?m.innerText.replace(/\s+/g,' ').trim():'sem prévia'},fora=function(){return [].map.call(document.querySelectorAll('#f15m [data-f15fora]'),function(e){return e.dataset.f15fora+': '+e.textContent}).join(' | ')};
+        /* A · tudo com 6 mm: o botão e a prévia dizem que já está tudo assim (antes: "Aplicar 6 mm a todos…" e prévia "Nenhum móvel com fundo pra mudar") */
+        monta();R.botaoTudo6=bt().textContent;var j0=JSON.stringify(S.mods);bt().click();await W(30);R.previaTudo6=document.getElementById('f15m')?document.querySelector('#f15m [data-f15ja]')&&document.querySelector('#f15m [data-f15ja]').textContent:'sem prévia';R.aplicarCinza=!!(document.querySelector('#f15m [data-f15ok]')||{}).disabled;R.naoMudou=JSON.stringify(S.mods)===j0;
+        /* B · escolher 3 mm continua: o botão volta ao "Aplicar 3 mm a todos…" e aplica em quem tem fundo sobreposto, sem trava */
+        monta(function(){S.mods[1].fundo=false;S.mods[1].fundoPia=false;S.mods[3].lock=true;S.mods[4].fundoTipo='rasgo'});
+        var b3=document.querySelector('#bd [data-f15="3"]');b3.click();await W(30);R.botao3=bt().textContent;bt().click();await W(30);R.fora=fora();R.lista=[].map.call(document.querySelectorAll('#f15m [data-f15c]'),function(c){return c.dataset.f15c}).join(',');
+        var a0=JSON.stringify(S.mods);document.querySelector('#f15m [data-f15ok]').click();await W(40);R.depois=S.mods.map(function(m){return (m.fundoMm||6)+(m.lock?'🔒':'')}).join(',');var P1=S.mods.map(function(m){return JSON.stringify(partsOf(m))});$('und').click();await W(40);R.desfaz=JSON.stringify(S.mods)===a0?'igual':'DIFERENTE';
+        /* partsOf (corte e orçamento leem dele): igual a aplicar um a um */
+        monta(function(){S.mods[1].fundo=false;S.mods[1].fundoPia=false;S.mods[3].lock=true;S.mods[4].fundoTipo='rasgo'});[0,2,5].forEach(function(i){S.mods[i].fundoMm=3});R.umAUm=S.mods.map(function(m,i){return JSON.stringify(partsOf(m))===P1[i]}).every(Boolean);
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["botaoTudo6"] as? String, "✓ Todos os móveis com fundo já estão com 6 mm · escolha outra espessura acima para aplicar em todos", "antes: \"Aplicar 6 mm a todos os móveis do ambiente…\" sem nada pra mudar")
+        XCTAssertEqual(o["previaTudo6"] as? String, "✓ Todos os móveis com fundo já estão com 6 mm · escolha outra espessura acima para aplicar em todos", "antes: \"Nenhum móvel com fundo pra mudar\"")
+        XCTAssertEqual(o["aplicarCinza"] as? Bool, true, "sem nada pra mudar, o Aplicar continua desligado")
+        XCTAssertEqual(o["naoMudou"] as? Bool, true)
+        XCTAssertEqual(o["botao3"] as? String, "Aplicar 3 mm a todos os móveis do ambiente…", "com o que mudar, o botão é o de antes")
+        XCTAssertEqual(o["fora"] as? String, "sem: Sem fundo, não muda: Base 2. | rasgo: Fundo encaixado no rasgo (tipo antigo), não muda por aqui: Base 3. Passe pra sobreposto antes. | trav: 🔒 Travado, não muda: Superior 2. Destrave pra incluir. | comodo: O ambiente é só o cômodo aberto: os móveis de outros cômodos (outros projetos) não mudam.", "uma linha por motivo, com os nomes da lista de corte")
+        XCTAssertEqual(o["lista"] as? String, "0,5", "na prévia só os de fundo sobreposto, sem trava e com outra espessura")
+        XCTAssertEqual(o["depois"] as? String, "3,6,3,6🔒,6,3", "aplica 3 mm só neles; o travado, o sem fundo e o de rasgo não mudam")
+        XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta bit a bit")
+        XCTAssertEqual(o["umAUm"] as? Bool, true, "partsOf (lista, corte e orçamento) igual a aplicar um a um")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

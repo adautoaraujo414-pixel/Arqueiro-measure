@@ -13166,6 +13166,32 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testEXPLODIDA_ComCorteTransversalEOcultarJuntos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 29/11 (Chefe: explodida + corte transversal P09 + ocultar 7.6 juntos; ordem dos embrulhos wv → explodida → corte → oculto) */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();['Balcão 2 portas','Gaveteiro 4 gavetas','Aéreo 2 portas'].forEach(function(n){newTpl(tpl(n))});S.mods.forEach(function(m,i){m.x=i*900});S.m=null;draw();
+        var dados=function(){return JSON.stringify([S.mods.map(function(m){return [partsOf(m),cutLines(m)]}),budget(),snapState()])};
+        var r6=function(v){return typeof v==='number'?Math.round(v*1e6)/1e6:v},dig=function(){return __boxes().map(function(b){var o={};Object.keys(b).sort().forEach(function(k){var v=b[k];if(typeof v==='function')return;o[k]=(v&&typeof v==='object')?JSON.stringify(v):r6(v)});return JSON.stringify(o)}).join('\n')};
+        open3D();await W(400);re3();await W(60);var D0=dados(),B0=dig();
+        /* refazer o 3D várias vezes com a explodida ligada não soma deslocamento */window.explodida(true,.5);await W(80);var E1=dig();re3();re3();re3();await W(60);R.refazerNaoSoma=(dig()===E1)+'';
+        window.explodida(true,.8);await W(80);ocu3Peca(0,'Porta#1');await W(60);R.ocultaNaExplodida=String(__boxes().filter(function(b){return /^0:/.test(String(b.nm))&&(b.pk==='Porta#1'||b.ppk==='Porta#1')}).length);
+        cut3(true,'z');await W(80);var B=__boxes();R.corteNaExplodida=(B.some(function(b){return b.cut3})?'recortou':'sem corte')+' · '+(B.filter(function(b){return /^0:/.test(String(b.nm))&&(b.pk==='Porta#1'||b.ppk==='Porta#1')}).length===0?'oculta segue oculta':'oculta voltou');
+        R.dadosTudoLigado=(dados()===D0)+'';
+        cut3(false);window.OCU3.mods=[];window.OCU3.pcs=[];window.explodida(false);await W(80);re3();await W(60);R.desligaTudoVoltaExato=(dig()===B0)+'';S.m=null;R.dadosDepois=(dados()===D0)+'';
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["refazerNaoSoma"] as? String, "true", "refazer o 3D com a explodida não acumula deslocamento")
+        XCTAssertEqual(o["ocultaNaExplodida"] as? String, "0", "peça oculta (7.6) continua oculta na explodida")
+        XCTAssertEqual(o["corteNaExplodida"] as? String, "recortou · oculta segue oculta", "corte (P09) age sobre a explodida")
+        XCTAssertEqual(o["dadosTudoLigado"] as? String, "true", "partsOf, corte, orçamento e projeto iguais com os três ligados")
+        XCTAssertEqual(o["desligaTudoVoltaExato"] as? String, "true")
+        XCTAssertEqual(o["dadosDepois"] as? String, "true")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testGIZMO_SetasDoMovimentarMovemSoNoEixo() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

@@ -26759,7 +26759,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&lista.indexOf(t)<0)lista.push(t)})});
           var pb=function(){window.PLV=true;draw()},fecha=function(){window.PLV=false;draw()};
           var nomeBase=function(pk){return String(pk).split('#')[0].split(' · ')[0]};
-          var solo=0,cenas=0,pecas=0,fora=[],foraCaixa=[],topoFalta=[],tampFalta=[],mudou=0;
+          var solo=0,semPlanta=0,cenas=0,pecas=0,fora=[],foraCaixa=[],topoFalta=[],tampFalta=[],mudou=0;
           var confere=function(rot){__build();var BX=__boxes();S.mods.forEach(function(m,i){if(m.wing==='L')return;var P=partsOf(m),nomes={},cn=[];P.forEach(function(p){nomes[nomeBase(p.pk||p.name)]=1;nomes[p.name]=1});try{(cutLines(m)||[]).forEach(function(l){String(l.name||'').split(' · ')[0].split(' + ').forEach(function(x){cn.push(x)})})}catch(_){}var temNome=function(pk){var nb=nomeBase(pk);return !!nomes[nb]||cn.some(function(x){return x.indexOf(nb)===0})};
             var mb=BX.filter(function(b){return String(b.nm||'').indexOf(i+':')===0});if(!mb.length)return;var topo=Math.max.apply(null,mb.map(function(b){return b.y1}));
             var des=[].slice.call(document.querySelectorAll('#svg [data-plpc="'+i+'"]')),dk={};des.forEach(function(e){var pk=e.getAttribute('data-plpk');dk[pk]=1;pecas++;if(!temNome(pk))fora.push(rot+'/'+i+': '+pk);
@@ -26770,15 +26770,20 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
              if(!p.tp&&p.y1>=topo-0.5&&!(m.sup&&false)&&!desenhada&&p.vis)topoFalta.push(rot+'/'+i+': '+p.pk);
              if(/^Tamponamento/.test(p.pk)&&p.vis&&!desenhada)tampFalta.push(rot+'/'+i+': '+p.pk)})})};
           for(var g=0;g<lista.length;g++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=3000;S.mods=[];try{newTpl(JSON.parse(JSON.stringify(lista[g])))}catch(_){continue}if(!S.mods.length)continue;S.mods[0].x=1500;draw();
-           var k0=histKey(snapState()),c0=JSON.stringify([S.mods.map(partsOf),cutGroups(),budget()]);pb();await W(5);if(!window.PLV){solo++;fecha();continue}/* "você monta" abre o Só ele no 2D, onde a planta não abre (de sempre) */cenas++;confere(lista[g].n);fecha();if(histKey(snapState())!==k0||JSON.stringify([S.mods.map(partsOf),cutGroups(),budget()])!==c0)mudou++}
+           var k0=histKey(snapState()),c0=JSON.stringify([S.mods.map(partsOf),cutGroups(),budget()]);/* PLANTA-TUDO determinístico (Chefe 29/11): modelo "montar do zero" (free0) abre o Só ele no 2D num setTimeout de 60 ms (editor, newTpl do rgInit);
+              a rodada não pode depender da máquina. Espera o timer em todo modelo free0, conta quem abriu o Só ele (número real e fixo) e sai dele
+              do jeito do app (soloOff) pra conferir a planta desses modelos também */
+           if(lista[g].free0||/do zero|você monta/i.test(lista[g].n||''))await W(150);if(window.SOLO2){solo++;try{soloOff()}catch(_){}draw()}
+           pb();await W(5);if(!window.PLV){semPlanta++;fecha();continue}cenas++;confere(lista[g].n);fecha();if(histKey(snapState())!==k0||JSON.stringify([S.mods.map(partsOf),cutGroups(),budget()])!==c0)mudou++}
           for(const d of ['demoScene','demoSala','demoCloset']){try{window[d]()}catch(_){continue}await W(300);var k1=histKey(snapState());pb();await W(20);cenas++;confere(d);fecha();if(histKey(snapState())!==k1)mudou++}
           /* tamponamento de cima aparece (era o que faltava) */loadState(initLimpo());S.env='cozinha';S.W=4000;S.mods=[];var t0=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!t0&&t&&t.n==='Aéreo 2 portas')t0=t})});newTpl(JSON.parse(JSON.stringify(t0)));S.mods[0].tt=true;draw();pb();await W(10);
           R.push('aéreo com tamponamento de cima: '+!!document.querySelector('#svg [data-plpc="0"][data-plpk^="Tamponamento de cima"]'));fecha();
-          R.push('cenas '+(cenas>100)+' · peças desenhadas '+(pecas>500)+' · só ele no 2D (sem planta) '+solo);R.push('fora do partsOf '+fora.length+(fora.length?' ('+fora.slice(0,3).join('; ')+')':''));R.push('fora das caixas 3D '+foraCaixa.length+(foraCaixa.length?' ('+foraCaixa.slice(0,3).join('; ')+')':''));
+          R.push('cenas '+(cenas>100)+' · peças desenhadas '+(pecas>500)+' · abriram o Só ele no 2D '+solo+' (conferidos fora dele) · sem planta '+semPlanta);R.push('fora do partsOf '+fora.length+(fora.length?' ('+fora.slice(0,3).join('; ')+')':''));R.push('fora das caixas 3D '+foraCaixa.length+(foraCaixa.length?' ('+foraCaixa.slice(0,3).join('; ')+')':''));
           R.push('do topo sem aparecer '+topoFalta.length+(topoFalta.length?' ('+topoFalta.slice(0,3).join('; ')+')':''));R.push('tamponamento visível sem aparecer '+tampFalta.length+(tampFalta.length?' ('+tampFalta.slice(0,3).join('; ')+')':''));R.push('projeto mudou '+mudou);
           return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
           
           """#)
-        XCTAssertEqual(o["out"] as? String, "aéreo com tamponamento de cima: true | cenas true · peças desenhadas true · só ele no 2D (sem planta) 1 | fora do partsOf 0 | fora das caixas 3D 0 | do topo sem aparecer 0 | tamponamento visível sem aparecer 0 | projeto mudou 0")
+        /* expectativa mudada (Chefe 29/11, teste determinístico): conta os 12 modelos "montar do zero" que abrem o Só ele no 2D (esperando o timer) e confere a planta deles fora do solo; antes contava 1 ou 2 conforme a máquina */
+        XCTAssertEqual(o["out"] as? String, "aéreo com tamponamento de cima: true | cenas true · peças desenhadas true · abriram o Só ele no 2D 12 (conferidos fora dele) · sem planta 0 | fora do partsOf 0 | fora das caixas 3D 0 | do topo sem aparecer 0 | tamponamento visível sem aparecer 0 | projeto mudou 0")
     }
 }

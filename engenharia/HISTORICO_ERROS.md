@@ -4132,3 +4132,18 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Correção:** a rolagem volta na hora, como antes. Do PAINEL-LEVE fica só a vista de cima sem a chamada síncrona do `plDeclutter`; o observador arruma no próximo quadro.
 - **Teste:** TOQUEPECA e os testes da vista de cima/planta passam, 15/15 a 1366 e 430.
 - **Ganho:** o ~2 ms do panel() vinha da parte desfeita, então não conta mais. A medida de antes × agora ficou sem comparação justa, porque a junção c4dc1dad trouxe conteúdo novo no painel (bases).
+
+
+## TRENA-CAMPO · trena e aviso diferentes do campo de largura (achado no P03, 29/11) — Code 2
+- **Achado na prévia do P03** (pré-existente, já estava em a1668500 + ecea8b92): aéreo de 450 em x 1920 numa parede de 2400, largura 550.
+  - Pelo campo do painel, o app encaixa a fileira (`rowFix` no `change`): fica em x 1845, cabe.
+  - Pela 📏 Trena ("Módulo selecionado › Largura do módulo"), que chama `setv` direto, ficava em x 1915, passando da parede.
+  - Nos dois caminhos aparecia "Atenção: … não cabe onde está … precisaria andar 70 mm. **Nenhuma medida foi alterada.**", com a largura mudada e, no campo, o módulo já encaixado.
+- **Alcance:** a pessoa chega nisso pela trena: abrir 📏 Trena, ler a medida, tocar em "Largura do módulo". O `setv` direto não é só um helper interno.
+- **Correção mínima** (sem regra nova):
+  1. `lzMed`: a leitura da trena na largura e na altura do módulo segue o mesmo caminho do campo (`setv` e depois `rowFix`).
+  2. O aviso da guarda (`fgConflitos`) muda só durante a digitação de um campo que o app encaixa depois: largura, altura ou posição, mais a leitura da trena. Nesse caso ele sai no fim da ação. Se o módulo do aviso mudou na mesma ação, o desenho seguinte decide. Fora disso o aviso sai na hora, como sempre.
+     - O `testAmbienteNaoModificaOsMoveisSoAvisa`, que lê o aviso logo depois do `setv('H')`, continua igual e passa.
+     - Os 10 testes que falam do aviso ou da trena passam em 1366 e 430.
+- **Teste:** `testTRENACAMPO_TrenaIgualAoCampoDaLarguraSemAvisoQueNaoBate`. Falha antes ("trena x 1915"; o aviso "Nenhuma medida foi alterada" nos dois) e passa depois. Também confere que o aviso de conflito de verdade continua (parede diminuída com o módulo passando dela) e que ↶ volta.
+- **Família:** os outros alvos da trena são parede (W/H), pedra e lados da pedra, e já iam pelo caminho deles. O `setv` com `x` do quadro de posição (P05) não passa pelo `rowFix` de propósito.

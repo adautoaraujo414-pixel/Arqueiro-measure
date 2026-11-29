@@ -194,3 +194,27 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
   - Quem está unido pelo rodapé inteiro (`moldRuns('rod')`, frente e trás) fica de fora do contínuo.
   - Grupo com `uneK.rod` desmarcado não se une no rodapé.
 - **Projeto antigo** (módulo sem `rodCont`): abre bit a bit igual. Aparece o aviso "Fazer rodapé contínuo", com a prévia das peças, mais o botão e ↶ (GA).
+
+## GIZMO-MOV3D · setas do "Movimentar" no 3D (Adauto 28/11, via Chefe · Claude 4 setas, Claude 6 núcleo)
+- **Divisão:**
+  - o núcleo `window.mov3d` (Claude 6) é quem grava a posição;
+  - as setas (bloco GIZMO-MOV3D no 3D) só desenham e convertem o dedo em mm. Não mexem em medida nem em posição por conta própria.
+- **Eixos do mundo, estilo Promob:**
+  - vermelho = x (esq/dir);
+  - azul = y (sobe/desce);
+  - verde = z (frente/trás, + = frente).
+  - Na parede lateral, quem converte pro eixo do módulo é o núcleo.
+- **Precisão independente do zoom:**
+  - mm = (deslocamento do dedo · eixo na tela) / |eixo na tela|² × 100, com o eixo na tela = projeção de 100 mm no centro do alvo, medida no começo do gesto;
+  - inteiro em mm no arrasto (o decimal é nos campos);
+  - sem ímã e sem encaixe.
+- **Desfazer:**
+  - `mov3dIni` tira 1 snap só no primeiro movimento de verdade (toque parado não cria passo);
+  - durante o gesto, `mov3d(...,{semSnap:1,absoluto:1})` recebe o total desde a origem;
+  - `mov3dFim` atualiza o 2D e a lista e devolve o aviso de colisão, que vira ambMsg sem bloquear (§12).
+- **Tamanho:** 45 % da maior medida do alvo + 60 mm, limitado a 34–78 px na tela. Acompanha o zoom sem tapar o 3D.
+- **Eixos alinhados:** dois eixos quase na mesma direção na tela (|cos| > 0,9) → o de depois fica com 55 % do comprimento, e o toque escolhe o traço mais perto, com a ponta como desempate.
+- **Bolinhas de esticar e ✥ com o Movimentar ligado:**
+  - ficam escondidas (`visibility:hidden` e sem toque), mas continuam na página, porque o Ajuste fino lê os lados delas;
+  - desligou, voltam;
+  - decisão a confirmar com o Adauto (Chefe avisado em 28/11).

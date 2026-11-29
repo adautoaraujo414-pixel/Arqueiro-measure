@@ -3529,6 +3529,34 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 
+    // ENGROSSO-SANDUÍCHE · decisão do Adauto (29/11/2026, pelo Chefe): "As réguas são somente no tamponamento, sem colocar régua interna dentro do móvel,
+    // mantendo a lógica de móvel real, respeitando os outros módulos. Tamponamentos são externos do móvel." As 4 réguas do engrosso (frente, fundo, cima, baixo)
+    // ficam entre a face do tamponamento e a lateral, por fora do móvel, e nenhuma régua fica no vão interno. A marca tpSemPe da RÉGUA-8 (28/11) tirava as réguas
+    // em pé do sanduíche (por fora), o que abria o topo e a frente (foto do Adauto): agora não tira mais, e o módulo novo não ganha a marca.
+    // E/D/cima/baixo × inferior/aéreo/torre, com e sem a marca: réguas no 3D = no corte, 4 no sanduíche, 0 no vão interno. (O aéreo lateral padrão é a régua de 80
+    // de 2 camadas, maciça: não tem sanduíche.) Falha em 700545fb: "Balcão tl (marca): 2 réguas · corte 2".
+    func testENGROSSO_SanduicheDe4ReguasPorForaENenhumaNoVaoInternoComESemAMarca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R=[],e0=__errs.length;
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var NM={tl:'Tamponamento esquerdo',tr:'Tamponamento direito',tt:'Tamponamento de cima',tb:'Tamponamento de baixo'};
+          var cen=[['Balcão 2 portas','tl'],['Balcão 2 portas','tr'],['Balcão 2 portas','tt'],['Aéreo 2 portas','tt'],['Aéreo 2 portas','tb'],['Torre quente (forno)','tl'],['Torre quente (forno)','tr'],['Torre quente (forno)','tt']];
+          for(const c of cen)for(const sp of [0,1]){loadState(initLimpo());S.env='cozinha';S.W=3000;S.H=2600;S.mods=[];draw();newTpl(T(c[0]));await W(40);if(window.SOLO2)soloOff();var m=S.mods[0];m.x=800;['tl','tr','tt','tb'].forEach(function(k){m[k]=false});m[c[1]]=true;m[c[1]+'W']=30;if(sp)m.tpSemPe=1;else delete m.tpSemPe;draw();
+          var re=new RegExp('^'+NM[c[1]]+' · engrosso');var cq=0;cutLines(m).forEach(function(l){cq+=(l.pks||[]).filter(function(pk){return re.test(String(pk||''))}).length});
+          open3D();__build();var B=__boxes().filter(function(b){return String(b.nm||'').indexOf('0:')===0});var b3={};B.forEach(function(b){if(re.test(String(b.pk||'')))b3[b.pk]=b});var n3=Object.keys(b3).length;
+          var get=function(rx){var bb=B.filter(function(b){return rx.test(String(b.pk||''))});if(!bb.length)return null;return {x0:Math.min.apply(null,bb.map(function(b){return b.x0})),x1:Math.max.apply(null,bb.map(function(b){return b.x1})),y0:Math.min.apply(null,bb.map(function(b){return b.y0})),y1:Math.max.apply(null,bb.map(function(b){return b.y1}))}};
+          var le=get(/^Lateral esquerda#/),ld=get(/^Lateral direita#/),bi=get(/^Base inferior#/),bs=get(/^Base superior#/);var iX0=le?le.x1:m.x,iX1=ld?ld.x0:m.x+m.w,iY0=bi?bi.y1:0,iY1=bs?bs.y0:(le?le.y1:(ld?ld.y1:9e9));
+          var dentro=Object.keys(b3).filter(function(k){var b=b3[k];return Math.min(b.x1,iX1)-Math.max(b.x0,iX0)>0.5&&Math.min(b.y1,iY1)-Math.max(b.y0,iY0)>0.5}).length;
+          R.push(c[0].split(' ')[0]+' '+c[1]+(sp?' (marca)':'')+': '+n3+' réguas · corte '+cq+' · no vão interno '+dentro)}
+          loadState(initLimpo());S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(40);if(window.SOLO2)soloOff();var nasce=S.mods[0].tpSemPe?'com a marca':'sem a marca';
+          return JSON.stringify({r:R.join(' | '),nasce:nasce,errs:__errs.slice(e0)});
+          """#)
+        XCTAssertEqual(o["r"] as? String, "Balcão tl: 4 réguas · corte 4 · no vão interno 0 | Balcão tl (marca): 4 réguas · corte 4 · no vão interno 0 | Balcão tr: 4 réguas · corte 4 · no vão interno 0 | Balcão tr (marca): 4 réguas · corte 4 · no vão interno 0 | Balcão tt: 4 réguas · corte 4 · no vão interno 0 | Balcão tt (marca): 4 réguas · corte 4 · no vão interno 0 | Aéreo tt: 4 réguas · corte 4 · no vão interno 0 | Aéreo tt (marca): 4 réguas · corte 4 · no vão interno 0 | Aéreo tb: 4 réguas · corte 4 · no vão interno 0 | Aéreo tb (marca): 4 réguas · corte 4 · no vão interno 0 | Torre tl: 4 réguas · corte 4 · no vão interno 0 | Torre tl (marca): 4 réguas · corte 4 · no vão interno 0 | Torre tr: 4 réguas · corte 4 · no vão interno 0 | Torre tr (marca): 4 réguas · corte 4 · no vão interno 0 | Torre tt: 4 réguas · corte 4 · no vão interno 0 | Torre tt (marca): 4 réguas · corte 4 · no vão interno 0", "4 réguas no sanduíche, 3D = corte, nenhuma no vão interno")
+        XCTAssertEqual(o["nasce"] as? String, "sem a marca", "módulo novo não ganha a marca tpSemPe")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
     /// Desconto (%) no valor do projeto: recalcula na hora (chips e digitando), vai pro orçamento (itens no valor cheio + desconto) e fica salvo no projeto.
     func testDescontoNoValorDoProjeto() async throws {
         let web = try await editor()
@@ -12971,7 +12999,7 @@ final class EditorWebKitTests: XCTestCase {
         try{document.getElementById('v3x').click()}catch(_){}await W(100);S.tab=4;panel();await W(50);var av=document.querySelector('[data-r8]');R.aviso=av?av.textContent:'sem aviso';
         var bt=document.querySelector('[data-r8t]');if(bt)bt.click();await W(80);open3D();await W(200);R.tirou3D=t3(0);R.tirouCorte=corte(m);R.tirouMedida=extOf(m).join('–');try{document.getElementById('v3x').click()}catch(_){}
         S.tab=4;panel();await W(30);R.botaoVolta=(document.querySelector('[data-r8p]')||{textContent:'sem botão'}).textContent;
-        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        if(bt){await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;}else{R.desfazBit='sem botão';R.refazBit='sem botão'}
         var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();R.reabre=corte(S.mods[0]);
         S.m=S.mods[0];S.tab=4;panel();await W(30);var bp=document.querySelector('[data-r8p]');if(bp)bp.click();await W(50);R.voltou=corte(S.mods[0]);
         /* erro do mesmo mecanismo: régua do engrosso tirada pelo 🗑 (m.xp) saía do 3D e ficava no corte */
@@ -12979,27 +13007,29 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         XCTAssertEqual(o["lixoRegua"] as? String, "direito · face ×1, direito · engrosso 80 ×1, direito · engrosso 80 (pontas) ×2 · 3D direito #1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
-        XCTAssertEqual(o["novo3D"] as? String, "direito #1, direito · engrosso 80#3, direito · engrosso 80#4")
-        XCTAssertEqual(o["novoCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento, sem colocar régua interna dentro do móvel, mantendo a lógica de móvel real… Tamponamentos são externos do móvel."): as réguas em pé são do sanduíche (por fora do móvel) e voltam; o módulo novo não ganha mais a marca tpSemPe. Estas conferências passam a mostrar isso (4 réguas, mesmo R$ com e sem a marca).
+        XCTAssertEqual(o["novo3D"] as? String, "direito #1, direito · engrosso 80#1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["novoCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["medidaDeFora"] as? String, "930 · tamponamento 30")
         XCTAssertEqual(o["faceNaBorda"] as? Bool, true)
-        XCTAssertEqual(o["padraoNovo"] as? String, "lista 0 · 3D 0 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2 · marca 1")
-        XCTAssertEqual(o["orcamento"] as? String, "igual ao das réguas apagadas pelo 🗑 · mais barato que com as réguas")
-        XCTAssertEqual(o["orcamentoValores"] as? String, "492.94 sem · 502.91 com", "ao centavo: sem a régua em pé não cobra por ela")
-        XCTAssertEqual(o["reabreNovo"] as? String, "marca 1 · 3D 0 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2")
-        XCTAssertEqual(o["duplicar"] as? String, "cópia marca 1 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["padraoNovo"] as? String, "lista 2 · 3D 2 · corte direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2 · marca undefined")
+        XCTAssertEqual(o["orcamento"] as? String, "DIFERENTE 502.91 x 492.94 · NÃO ficou mais barato 502.91 x 502.91")
+        XCTAssertEqual(o["orcamentoValores"] as? String, "502.91 sem · 502.91 com", "ao centavo: sem a régua em pé não cobra por ela")
+        XCTAssertEqual(o["reabreNovo"] as? String, "marca undefined · 3D 2 · corte direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["duplicar"] as? String, "cópia marca undefined · corte direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["desfazDuplicar"] as? Bool, true)
-        XCTAssertEqual(o["catalogoNovoCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["catalogoNovoCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["antigo3D"] as? String, "direito #1, direito · engrosso 80#1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
         XCTAssertEqual(o["antigoCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
-        XCTAssertEqual(o["aviso"] as? String, "ℹ Este módulo tem as réguas em pé de 80 mm da moldura do tamponamento (entre a lateral e a face, na frente e no fundo). A face e as réguas de cima e de baixo ficam. Tirar a régua de dentro")
-        XCTAssertEqual(o["tirou3D"] as? String, "direito #1, direito · engrosso 80#3, direito · engrosso 80#4")
-        XCTAssertEqual(o["tirouCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026): o aviso e o botão "Tirar a régua de dentro / Pôr de volta" saíram (as réguas em pé são do sanduíche e ficam sempre; botão sem função não fica na tela). Projeto antigo abre igual, com as 4 réguas; sem botão, não há o que desfazer.
+        XCTAssertEqual(o["aviso"] as? String, "sem aviso")
+        XCTAssertEqual(o["tirou3D"] as? String, "direito #1, direito · engrosso 80#1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["tirouCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["tirouMedida"] as? String, "5–935")
-        XCTAssertEqual(o["botaoVolta"] as? String, "Pôr as réguas em pé de volta")
-        XCTAssertEqual(o["desfazBit"] as? Bool, true)
-        XCTAssertEqual(o["refazBit"] as? Bool, true)
-        XCTAssertEqual(o["reabre"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["botaoVolta"] as? String, "sem botão")
+        XCTAssertEqual(o["desfazBit"] as? String, "sem botão")
+        XCTAssertEqual(o["refazBit"] as? String, "sem botão")
+        XCTAssertEqual(o["reabre"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["voltou"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["erros"] as? String, "")
     }

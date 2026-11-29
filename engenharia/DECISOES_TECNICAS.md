@@ -299,3 +299,16 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
 - **Respeita a escolha da pessoa:** pedestal desligado (m.rod) ou com pés de metal → não entra. Não existe opção de tirar só uma ponta do rodapé (nem no balcão comum).
 - **§11, família:** varri o catálogo inteiro (110 módulos com pedestal), o módulo vazio, as lava-louças embutidas, a ilha (que monta pelo módulo reto) e as 3 demos. As únicas pontas abertas eram as do canto em L. "Balcão/Torre com laterais até o piso" fecham pela própria lateral, que desce até o piso.
 - **Teste:** `testPEDESTALPONTAS_PedestalSemPontaAbertaCantoEmLCatalogoAntigoDesfazPes`.
+
+## ENGROSSO-SANDUÍCHE · réguas do engrosso só no tamponamento, por fora do móvel (Adauto 29/11, via Chefe · Claude 6)
+- **Frase do Adauto (29/11):** "As réguas são somente no tamponamento, sem colocar régua interna dentro do móvel, mantendo a lógica de móvel real, respeitando os outros módulos. Tamponamentos são externos do móvel."
+- **Origem:** foto do tablet, 3D de cima de um balcão com tamponamento esquerdo de 30. A face do tamponamento aparecia separada da lateral, com vão e topo aberto. Os dados batiam (partsOf = corte = 3D). A causa era a RÉGUA-8 (28/11): no módulo novo, a marca `m.tpSemPe` tirava as réguas em pé da frente e do fundo, que ficam no sanduíche entre a face e a lateral, por FORA do móvel. As réguas de cima e de baixo continuavam com o tamanho de quando ficavam entre as réguas em pé, e por isso o topo ficava aberto nas pontas.
+- **Conferido:** sem a marca, nenhuma régua do engrosso entra no vão interno do móvel, em E/D/cima/baixo × inferior/aéreo/torre. Não existe "régua dentro do móvel" pra tirar.
+- **Decisão:**
+  - as 4 réguas (frente, fundo, cima, baixo) ficam sempre, fechando o sanduíche;
+  - a marca `tpSemPe` não tira mais nada (vale também pros módulos criados desde 28/11, porque é correção de erro);
+  - o módulo novo não ganha mais a marca;
+  - o aviso e o botão "Tirar a régua de dentro / Pôr as réguas em pé de volta" saíram, porque ficariam sem função.
+- **O que continua:** a peça do engrosso apagada pelo 🗑 (m.xp) sai do 3D e do corte, como antes.
+- **Teste:** `testENGROSSO_SanduicheDe4ReguasPorForaENenhumaNoVaoInternoComESemAMarca`. O `testREGUA8_…` foi atualizado com comentário (pedido e data).
+- **Prints antes e depois (tablet 1024×1366, dpr 2):** `engenharia/evidencias/engrosso/`.

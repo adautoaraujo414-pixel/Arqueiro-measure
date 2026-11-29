@@ -22,7 +22,7 @@ permissions:
 jobs:
   ios:
     runs-on: macos-26
-    timeout-minutes: 210
+    timeout-minutes: 300  # 29/11: bateria com 841 testes; os passos A e B (75 min cada) estouraram no CI 720. O limite por teste (120/240 s) não muda
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -75,7 +75,7 @@ jobs:
       - name: Compilar e rodar os testes no simulador (iPhone, passo A)
         if: ${{ !inputs.testado_em }}
         id: build_tests
-        timeout-minutes: 75
+        timeout-minutes: 120
         run: |
           cd ios && mkdir -p build
           python3 scripts/metade_testes.py contagem
@@ -109,7 +109,7 @@ jobs:
       - name: Testes no simulador (iPhone, passo B)
         id: build_tests_b
         if: ${{ !inputs.testado_em && (always() && (steps.build_tests.outcome == 'success' || steps.build_tests.outcome == 'failure')) }}
-        timeout-minutes: 75
+        timeout-minutes: 120
         run: |
           cd ios && mkdir -p build
           # QUEDA-PARALELO (iOS 701, 25/11): quando um passo acaba por tempo, o xcodebuild dele NÃO morre e continua rodando junto com o
@@ -357,7 +357,7 @@ jobs:
   ipad:
     if: ${{ !inputs.testado_em }}
     runs-on: macos-26
-    timeout-minutes: 210
+    timeout-minutes: 280
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -392,7 +392,7 @@ jobs:
         id: ipad_tests
         if: always() && steps.ipad_build.outcome == 'success'
         # 25/11: a bateria do iPad já levava 73 dos 75 min (iOS 689) e no 691 estourou antes de imprimir as falhas; 100 min cabem nos 210 do job
-        timeout-minutes: 170  # a bateria cresceu (706 testes × 2 iterações): 100 min não cabia mais (CI 719, 28/11)
+        timeout-minutes: 230  # 841 testes (CI 720, 29/11): a bateria do iPad levou ~160 dos 170 min
         run: |
           cd ios && mkdir -p build
           UDID=$(python3 scripts/pick_sim.py ipad)

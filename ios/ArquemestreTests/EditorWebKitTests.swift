@@ -13151,6 +13151,7 @@ final class EditorWebKitTests: XCTestCase {
           /* no partsOf o y da peça conta de cima pra baixo: subir no 3D = y menor */if(alvo==='peca'&&k!=='z'){var q1=pq(),i_=k==='x'?0:1;R['peca2D_'+k]=q0&&q1&&Math.round((q1[i_]-q0[i_])*10)/10===(k==='y'?-esp:esp)?'partsOf = 3D':'partsOf andou '+(q0&&q1?q1[i_]-q0[i_]:'?')+' e o 3D '+esp}if(alvo==='mod'&&k==='x')R.mod2D=(Math.round((S.mods[0].x-x0)*10)/10===esp?'2D = 3D':'2D andou '+(m.x-x0)+' e o 3D '+esp);
           if(esp!==null&&esp!==0){$('und').click();await W(300)}re3();await W(80);R[alvo+'_'+k+'_desfaz']=delta(A,caixas(filtro))==='0,0,0'?'voltou':'não voltou';window.SEL3={mi:0,pk:sel0};re3();await W(60)}
          }var off_=document.querySelector('#e3 [data-mv3off]');R.botaoDesliga=off_?'tem':'sem';if(off_){off_.click();await W(80)}else gizmo3d(false);await W(30);
+        /* eixo que o elemento não tem (mov3dEixos(a).eixos do núcleo = false): a seta dele some, as outras ficam */var ex0=window.mov3dEixos;window.mov3dEixos=function(a){var r=ex0(a);if(r){r=JSON.parse(JSON.stringify(r));r.eixos={x:true,y:false,z:true}}return r};gizmo3d(true);re3();await W(60);var G2=__gz3();R.semEixoY=Object.keys(G2.eixos).sort().join(',');window.mov3dEixos=ex0;gizmo3d(false);re3();await W(30);
         R.dif=DIF.slice(0,6);R.desligado=(document.querySelectorAll('[data-gz]').length===0)+'';
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
@@ -13169,6 +13170,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["peca2D_x"] as? String, "partsOf = 3D")
         XCTAssertEqual(o["peca2D_y"] as? String, "partsOf = 3D")
         XCTAssertEqual(o["mod2D"] as? String, "2D = 3D")
+        XCTAssertEqual(o["semEixoY"] as? String, "x,z", "eixo que o elemento não tem (mov3dEixos.eixos = false) fica sem seta")
         XCTAssertEqual(o["desligado"] as? String, "true")
         XCTAssertEqual(o["erros"] as? String, "")
     }

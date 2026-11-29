@@ -4611,3 +4611,19 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - No 3D, o toque abre a porta e o arrasto no vazio gira a vista, com projeto igual.
   - No WebKit/iOS, sem `new Touch`, a parte do toque da caneta usa o valor esperado; lá o Apple Pencil já vem marcado como 'stylus'.
 - **Pendente:** testar em aparelho real (tablet com caneta e Windows com caneta).
+
+## PALMA-HOVER (Adauto 29/11: "tem hora que não reconhece os dedos"; Chefe 29/11, prioridade máxima) — Claude 5
+- **Erro:** no tablet, com a caneta perto da tela, os dedos paravam de funcionar: arrasto, pinça e câmera 3D.
+- **Causa comprovada:** o PALMA (`window.PALMA`, 1º script) renovava `penT` em QUALQUER evento de caneta, inclusive no hover (pointermove/over/enter sem encostar, buttons 0 e pressure 0). A caneta pairando manda hover sem parar, então `palmaAtiva()` ficava sempre verdadeira e todo dedo era cortado.
+- **Reproduzido no 2d035366:**
+  - com a caneta pairando, a rejeição "arma";
+  - o arrasto do dedo fica "parado";
+  - 0 de 14 eventos da pinça chegam no 2D;
+  - o 3D não gira.
+- **Correção:** a rejeição só arma com a caneta ENCOSTADA (pointerdown, ou pointermove com `buttons&1` ou `pressure>0`); pointerup/cancel marcam a janela curta de sempre (PALMA.ms). O hover não arma nada.
+  - O `P.pp` do CANETA-TOQUE também só é atualizado com a caneta encostada.
+  - A descrição de 27/11 ("pairando há menos de PALMA.ms") foi trocada no comentário, com a data.
+- **Teste:** `testPALMAHOVER`. Falha antes e passa depois, em 1366 e iPad; `testPALMACANETA` e `testCANETATOQUE` continuam passando, sem mudar expectativa.
+  - Com a caneta pairando: o dedo arrasta, os 2 dedos chegam no 2D (14/14) e o 3D gira.
+  - Com a caneta encostada, riscando ou logo depois de soltar, a palma continua cortada; passada a janela, o dedo volta.
+- **Pendente:** aparelho real.

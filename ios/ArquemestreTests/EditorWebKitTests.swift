@@ -24305,6 +24305,49 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // PALMA-HOVER (Adauto 29/11: "tem hora que não reconhece os dedos"; Chefe 29/11, prioridade máxima). A caneta PAIRANDO (hover: pointermove sem encostar,
+    // buttons 0 e pressure 0) armava a rejeição de palma por PALMA.ms a cada evento; no tablet a caneta perto do vidro manda hover sem parar e o dedo
+    // (arrasto, pinça, câmera 3D) ficava cortado sem a pessoa usar a caneta. Agora só arma com a caneta ENCOSTADA (pointerdown, ou move com botão 1/pressão)
+    // e, ao soltar, vale a mesma janela curta (PALMA.ms). A palma com a caneta encostada ou riscando continua cortada (testPALMACANETA igual).
+    // Antes (2d035366): "pairando arma", arrasto "parado", "0 de 14" eventos dos dedos, 3D "parado".
+    func testPALMAHOVER_CanetaPairandoNaoBloqueiaODedoEncostadaContinuaCortandoAPalma() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var sv=function(){return document.getElementById('svg')},pid=500;
+        var ev=function(tp,x,y,id,ty,el,enc){el=el||document.elementFromPoint(x,y)||sv();var toca=enc===undefined?tp!=='pointerup':enc;el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:ty,width:ty==='touch'?40:1,height:ty==='touch'?40:1,pressure:toca?0.5:0,buttons:toca?1:0}));return el};
+        /* caneta pairando: pointermove sem encostar (buttons 0, pressure 0) a cada 16 ms, a 3 cm do dedo, enquanto o dedo trabalha */
+        var HOV=null,hov=function(on,x,y){if(HOV){clearInterval(HOV);HOV=null}if(on)HOV=setInterval(function(){var el=document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,pointerId:77,bubbles:true,cancelable:true,isPrimary:true,pointerType:'pen',pressure:0,buttons:0}))},16)};
+        var arr=async function(x,y,dx){pid++;var id=pid,el=document.elementFromPoint(x,y);ev('pointerdown',x,y,id,'touch');if(el&&sv().contains(el))el=sv();for(var i=1;i<=8;i++){await W(16);ev('pointermove',x+dx*i/8,y,id,'touch',el)}ev('pointerup',x+dx,y,id,'touch',el)};
+        var pin=async function(x,y){pid++;var a=pid;pid++;var b=pid;ev('pointerdown',x-30,y,a,'touch');ev('pointerdown',x+30,y,b,'touch');for(var i=1;i<=6;i++){await W(16);ev('pointermove',x-30-8*i,y,a,'touch',sv());ev('pointermove',x+30+8*i,y,b,'touch',sv())}ev('pointerup',x-78,y,a,'touch',sv());ev('pointerup',x+78,y,b,'touch',sv())};
+        var ini=async function(){hov(false);try{vmenuClose()}catch(_){}try{document.getElementById('v3x').click()}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=2400;S.H=2700;S.stones=[];S.mods=[];draw();newTpl(T('Balcão 2 portas + 4 gavetas'));S.mods[0].x=600;S.m=S.mods[0];S.tab=0;draw();panel();window.PSEL=null;await W(500);
+          for(var it=0;it<4;it++){var L=[].slice.call(document.querySelectorAll('#svg [data-p]')),X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;L.forEach(function(e){var r=e.getBoundingClientRect();X0=Math.min(X0,r.x);Y0=Math.min(Y0,r.y);X1=Math.max(X1,r.right);Y1=Math.max(Y1,r.bottom)});var Q=sv().getBoundingClientRect(),f=Math.min(Q.width*0.7/(X1-X0),Q.height*0.7/(Y1-Y0)),a=sv().getScreenCTM().a;if(Math.abs(f-1)>0.02)zoom(f);else{VB.x+=((X0+X1)/2-(Q.x+Q.width/2))/a;VB.y+=((Y0+Y1)/2-(Q.y+Q.height/2))/a;setVB()}draw()}await W(300);window.__m0=JSON.stringify(S.mods);window.__vb0=JSON.stringify(VB);PALMA.penT=-1e9;PALMA.penDown=0};
+        var porta=function(){var P=partsOf(S.mods[0]),e=[].filter.call(document.querySelectorAll('#svg #mod [data-p]'),function(q){return /^Porta/.test((P[+q.dataset.p]||{}).name||'')})[0],r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}};
+        var mov=function(){return JSON.stringify(S.mods)===window.__m0?'parado':'andou'},zm=function(){return JSON.stringify(VB)===window.__vb0?'zoom igual':'zoom mudou'};
+        /* 1) caneta pairando sem parar: o dedo arrasta e dá zoom normalmente */
+        await ini();var p=porta();hov(true,p.x+120,p.y-40);await W(120);R.pairandoArma=palmaAtiva()?'arma':'não arma';await arr(p.x,p.y,80);await W(300);R.dedoArrastaComCanetaPairando=mov();
+        await ini();p=porta();var n2=0,cnt2=function(e){if(e.pointerType==='touch')n2++};sv().addEventListener('pointerdown',cnt2);sv().addEventListener('pointermove',cnt2);hov(true,p.x+120,p.y-40);await W(120);await pin(p.x,p.y);await W(300);hov(false);sv().removeEventListener('pointerdown',cnt2);sv().removeEventListener('pointermove',cnt2);R.pincaComCanetaPairando=(n2===14?'os 2 dedos chegam no 2D':n2+' de 14 eventos dos dedos chegaram');
+        /* 2) caneta ENCOSTADA (parada e depois riscando): a palma continua cortada */
+        await ini();p=porta();var z={x:sv().getBoundingClientRect().right-12,y:sv().getBoundingClientRect().top+60};ev('pointerdown',z.x,z.y,78,'pen');await arr(p.x,p.y,80);await W(200);R.palmaComCanetaEncostada=mov();
+        for(var i=1;i<=4;i++){await W(200);ev('pointermove',z.x-5*i,z.y,78,'pen')}await arr(p.x,p.y,80);await W(200);R.palmaComCanetaRiscando=mov();ev('pointerup',z.x-20,z.y,78,'pen');
+        /* 3) logo depois de soltar a caneta (janela curta) a palma ainda é cortada; passada a janela, o dedo volta */
+        await arr(p.x,p.y,80);await W(200);R.palmaLogoDepoisDeSoltar=mov();await W(PALMA.ms+200);await arr(p.x,p.y,80);await W(300);R.dedoDepoisDaJanela=mov();
+        /* 4) 3D: caneta pairando + dedo arrastando no vazio gira a vista */
+        await ini();open3D();await W(600);var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),vx=rc.left+20,vy=rc.top+40,c0=JSON.stringify(window.PM3.W);hov(true,vx+150,vy+80);await W(120);pid++;var id=pid;ev('pointerdown',vx,vy,id,'touch',cv);for(i=1;i<=8;i++){await W(16);ev('pointermove',vx+12*i,vy,id,'touch',cv)}ev('pointerup',vx+96,vy,id,'touch',cv);await W(300);hov(false);R.dedo3DComCanetaPairando=JSON.stringify(window.PM3.W)!==c0?'girou':'parado';
+        try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["pairandoArma"] as? String, "não arma", "caneta pairando não arma a rejeição de palma")
+        XCTAssertEqual(o["dedoArrastaComCanetaPairando"] as? String, "andou", "com a caneta pairando o dedo arrasta")
+        XCTAssertEqual(o["pincaComCanetaPairando"] as? String, "os 2 dedos chegam no 2D", "com a caneta pairando a pinça chega no desenho")
+        XCTAssertEqual(o["dedo3DComCanetaPairando"] as? String, "girou", "com a caneta pairando o dedo gira a vista 3D")
+        XCTAssertEqual(o["palmaComCanetaEncostada"] as? String, "parado", "caneta encostada: a palma continua cortada")
+        XCTAssertEqual(o["palmaComCanetaRiscando"] as? String, "parado", "caneta riscando: a palma continua cortada")
+        XCTAssertEqual(o["palmaLogoDepoisDeSoltar"] as? String, "parado", "janela curta depois de soltar a caneta")
+        XCTAssertEqual(o["dedoDepoisDaJanela"] as? String, "andou")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TIPO-SEGUE (item 24, Chefe 28/11, matriz do Code 1 a 375 e 430): com o balcão escolhido no 3D, o título "Tipo:" e o painel continuavam no aéreo
     // (informação contraditória). Ao fechar o 3D os dois seguem o módulo escolhido; nos caminhos de sempre (catálogo, toque no 2D) nada muda.
     func testTIPOSEGUE_TituloEPainelSeguemOModuloEscolhidoNo3D() async throws {

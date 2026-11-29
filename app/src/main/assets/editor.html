@@ -82,7 +82,7 @@ window.GA=(function(){var A=0,POS=0,H=new WeakMap(),P=[],BAR=null,FECHOU=0,T=0;
 </script>
 <script>
 /* ===== PALMA-CANETA (Adauto 27/11, ETAPA 2 item 36): rejeição de palma com caneta (Apple Pencil, S Pen, caneta do Windows).
-   Enquanto a caneta está em uso (encostada, ou mexida/pairando há menos de PALMA.ms), toque de dedo/palma não chega no app: não seleciona, não abre, não move,
+   Enquanto a caneta está em uso (encostada, ou solta há menos de PALMA.ms; pairando sem encostar não conta desde 29/11, PALMA-HOVER), toque de dedo/palma não chega no app: não seleciona, não abre, não move,
    não mede, não adiciona, não apaga, não dá zoom e não mexe a câmera 3D. A caneta funciona como sempre e o mouse nunca é bloqueado.
    Usa o que a plataforma dá: pointerType 'pen'/'touch' e, nos eventos de toque do WebKit, touchType 'stylus'. Primeiro script da página: roda antes de todos. ===== */
 (function(){
@@ -93,7 +93,10 @@ window.GA=(function(){var A=0,POS=0,H=new WeakMap(),P=[],BAR=null,FECHOU=0,T=0;
  /* caneta encostou com dedo/palma já no vidro: o gesto do dedo para e o que ele mexeu volta (o mesmo jeito da pinça) */
  function paraDedos(){if(!Object.keys(P.TA).length)return;P.TA={};try{if(typeof drag!=='undefined'&&drag){if(drag.m&&S&&S.m&&/^(m|h|tp)$/.test(drag.t))Object.assign(S.m,drag.m);if(drag.t==='pan'&&drag.vb&&typeof VB!=='undefined'){VB=Object.assign({},drag.vb);setVB()}drag=null}}catch(_){}try{if(typeof ptrs!=='undefined')ptrs={};if(typeof pinch0!=='undefined')pinch0=null}catch(_){}try{if(typeof TQK!=='undefined'){TQK.k=null;clearTimeout(TQK.tm)}}catch(_){}try{draw()}catch(_){}}
  ['pointerdown','pointermove','pointerup','pointercancel','pointerover','pointerenter','pointerout','pointerleave','gotpointercapture','lostpointercapture'].forEach(function(t){window.addEventListener(t,function(e){
-  if(e.pointerType==='pen'){P.penT=Date.now();P.pp={x:e.clientX,y:e.clientY,t:P.penT};if(t==='pointerdown'){P.penDown++;paraDedos()}else if(t==='pointerup'||t==='pointercancel'){P.penDown=Math.max(0,P.penDown-1)}return}
+  /* PALMA-HOVER (Adauto 29/11: "tem hora que não reconhece os dedos"): a caneta PAIRANDO (hover: pointermove/over/enter sem encostar, buttons 0 e pressure 0)
+     armava a rejeição por PALMA.ms a cada evento; no tablet ela manda hover sem parar perto do vidro e o dedo (zoom, arrasto) ficava cortado sem a pessoa
+     usar a caneta. Agora só arma com a caneta ENCOSTADA (pointerdown, ou move com o botão 1 / pressão) e, ao soltar, vale a mesma janela curta (PALMA.ms). */
+  if(e.pointerType==='pen'){var enc_=t==='pointerdown'||t==='pointerup'||t==='pointercancel'||(t==='pointermove'&&((e.buttons&1)||e.pressure>0));if(enc_){P.penT=Date.now();P.pp={x:e.clientX,y:e.clientY,t:P.penT}}if(t==='pointerdown'){P.penDown++;paraDedos()}else if(t==='pointerup'||t==='pointercancel'){P.penDown=Math.max(0,P.penDown-1)}return}
   if(e.pointerType!=='touch')return;
   if(t==='pointerdown'&&!ativa()){P.TA[e.pointerId]=1;return}
   if((t==='pointerup'||t==='pointercancel')&&P.TA[e.pointerId]&&!ativa()){delete P.TA[e.pointerId];return}

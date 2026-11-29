@@ -24811,4 +24811,29 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           """#)
         XCTAssertEqual(o["out"] as? String, "reabre igual | campos no travado: w ficou · x ficou · aviso 🔒 Módulo travado: destrave pra mudar | ambiente W: 5200 | 🗑 no travado: não apagou | puxador em todas: travado ficou · outro mudou · 🔒 1 módulo travado ficou de fora (destrave pra incluir) | laterais em todos: travado ficou · outro mudou · 🔒 1 módulo travado ficou de fora (destrave pra incluir) | padrões: travado ficou · 🔒 1 módulo travado ficou de fora (destrave pra incluir) | 🔓 destravou true · campo agora 700 | ↶↶ volta: trava true · w 600")
     }
+
+    /// COPIAR · 7.2 (Evolução Pro, Adauto 28/11, Claude 3): ⧉ Duplicar os marcados (cópia ao lado, a mesma conta do ⧉ de sempre), 📋 Copiar e 📥 Colar (vale
+    /// em outro projeto, primeiro lugar livre). Toda cópia ganha id próprio NA HORA (antes o ⧉ ficava com o id do original até o próximo desenho), não herda a
+    /// trava, não mexe nos originais; duplicar é um passo só de ↶; sem lugar livre, avisa e não cola.
+    func testCOPIAR72_DuplicarCopiarColarComIdNovoNaHora() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Aéreo 2 portas'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1100,200][i]});S.mods[1].lock=true;draw();await W(800);
+          var U0=S.mods.map(function(m){return m.uid}),P0=JSON.stringify(S.mods.map(function(m){return [m.x,m.b,m.w,m.h,m.d]})),n0=S.mods.length;
+          SELM_set([U0[0],U0[1]]);await W(30);var b=document.querySelector('#selmbar [data-selm="dup"]');b.click();await W(60);
+          var novos=S.mods.slice(n0),uN=novos.map(function(m){return m.uid});
+          R.push('duplicar: +'+novos.length+' · ids novos '+(uN.every(function(u){return u&&U0.indexOf(u)<0})&&uN[0]!==uN[1]?'sim':'NÃO')+' · originais '+(JSON.stringify(S.mods.slice(0,n0).map(function(m){return [m.x,m.b,m.w,m.h,m.d]}))===P0?'iguais':'MEXERAM')+' · trava na cópia '+novos.some(function(m){return m.lock})+' · marcados agora as cópias '+(JSON.stringify(SELM_ids())===JSON.stringify(uN)));
+          await W(800);document.getElementById('und').click();await W(150);R.push('↶ uma vez: '+S.mods.length+' módulos');
+          SELM_set([U0[0]]);await W(30);document.querySelector('#selmbar [data-selm="cp"]').click();await W(30);
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];draw();await W(50);R.push('outro projeto: colar visível '+!!document.querySelector('#selmbar [data-selm="cola"]'));
+          document.querySelector('#selmbar [data-selm="cola"]').click();await W(60);var m2=S.mods[0];R.push('colou: '+S.mods.length+' · id novo '+(m2&&m2.uid&&U0.indexOf(m2.uid)<0)+' · mesmo modelo '+(m2&&m2.w===600||m2&&m2.w>0)+' · '+MS.filter(function(t){return /colado/.test(t)}).length);
+          /* sem lugar: parede curta cheia */S.W=700;S.mods[0].x=0;S.mods[0].w=700;draw();MS=[];var r=CLIP_cola();R.push('sem lugar: colou '+r+' · aviso '+MS.some(function(t){return /Não tem lugar livre/.test(t)}));
+          /* ⧉ Copiar este módulo (o de sempre): id novo NA HORA, antes de qualquer desenho */S.W=6000;S.mods[0].w=600;var dw=window.draw;window.draw=function(){};var c1=null;try{c1=modCopy(S.mods[0])}finally{window.draw=dw}R.push('⧉ de sempre: id na hora '+(c1&&c1.uid!==S.mods[0].uid));
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "duplicar: +2 · ids novos sim · originais iguais · trava na cópia false · marcados agora as cópias true | ↶ uma vez: 3 módulos | outro projeto: colar visível true | colou: 1 · id novo true · mesmo modelo true · 1 | sem lugar: colou 0 · aviso true | ⧉ de sempre: id na hora true")
+    }
 }

@@ -9435,7 +9435,7 @@ window.hlRpHit=hlRpHit;
 (function(){var cg0=cutGroups;cutGroups=function(){var G=cg0.apply(this,arguments);try{G.ord.forEach(function(k){var g=G.map[k],nm=(g&&g.names&&g.names[0])||'',pt=/^Detalhe de rebaixo/.test(nm)?'junta':/^Folha da porta/.test(nm)?'porta':null;if(!pt||!g.src)return;g.src=g.src.map(function(sub){var one=function(o){return o&&o.mi==='rp'&&!o.part?Object.assign({},o,{part:pt}):o};return Array.isArray(sub)?sub.map(one):one(sub)})})}catch(_){}return G}})();
 /* ===== ⧉ Copiar: módulo (Estrutura e 2D só dele) e painel/prateleira (barra) · sai outro igual, sem entrar em nada ===== */
 function modIsShelf(m){return !!m&&!!m.sup&&(+m.h||0)<=120}
-function modCopy(m){if(!m||S.mods.indexOf(m)<0)return null;var c=JSON.parse(JSON.stringify(m));delete c.lock;delete c._gel;/* UNIR-SÓ-NO-BOTÃO (Chefe/Adauto 28/11): a cópia não herda a união do original (encostada no grupo, unia a base sem tocar em Unir) */delete c.une;delete c.uneK;var L=lt(m),R=rt(m),tries=[];
+function modCopy(m){if(!m||S.mods.indexOf(m)<0)return null;var c=JSON.parse(JSON.stringify(m));delete c.lock;delete c._gel;/* 7.2 (Evolução Pro, Claude 3, 28/11): a cópia ganha id próprio NA HORA (antes ficava com o id do original até o próximo desenho) */try{c.uid=window.uidNovo?uidNovo():c.uid}catch(_){}/* UNIR-SÓ-NO-BOTÃO (Chefe/Adauto 28/11): a cópia não herda a união do original (encostada no grupo, unia a base sem tocar em Unir) */delete c.une;delete c.uneK;var L=lt(m),R=rt(m),tries=[];
  if(modIsShelf(m))[-350,350,-700,700].forEach(function(d){tries.push([m.x,(+m.b||0)+d,d<0?'embaixo':'em cima'])});
  tries.push([m.x+m.w+R+L,+m.b||0,'do lado direito'],[m.x-m.w-L-R,+m.b||0,'do lado esquerdo']);
  S.mods.push(c);var ok=null;for(var i=0;i<tries.length&&!ok;i++){c.x=tries[i][0];c.b=tries[i][1];if(c.b<0||c.b+c.h>S.H+1)continue;try{if(fitsHere(c))ok=tries[i][2]}catch(_){}}
@@ -16969,15 +16969,28 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches)
  window.SELM_clear=function(){if(!L.length)return;L=[];muda()};
  window.SELM_toggle=function(mi){var m=mods()[mi];if(!m||uid(m)==null)return false;var u=uid(m),k=L.indexOf(u);if(k>=0)L.splice(k,1);else L.push(u);muda();return k<0};
  window.SELM_modo=function(v){ON=v?1:0;if(!ON){AR=null;var r=document.getElementById('selmrect');if(r)r.remove()}botao();barra();try{ambMsg(ON?'☑ Vários: toque nos módulos pra marcar · no 2D, arraste no vazio pra marcar por área':'☑ Vários desligado')}catch(_){}};
- window.SELM_ligado=function(){return !!ON};
+ window.SELM_ligado=function(){return !!ON};window.SELM_barra=function(){try{barra()}catch(_){}};
+ /* ===== 7.2 copiar / colar / duplicar (Evolução Pro, Adauto 28/11; Claude 3) =====
+    ⧉ Duplicar: cada marcado vira uma cópia ao lado (a mesma conta do ⧉ Copiar este módulo: modCopy), id novo na hora, um passo só de ↶.
+    📋 Copiar: guarda os marcados (cópia fiel, sem trava e sem id) na memória do app — vale até depois de abrir outro projeto. 📥 Colar: cada um ganha id novo
+    e vai pro primeiro lugar livre da parede (placeFree, a mesma escolha do catálogo); sem lugar, avisa e não cola aquele. Nada muda nos outros módulos. */
+ window.uidNovo=function(){var us={};(S.mods||[]).forEach(function(m){if(m&&m.uid)us[m.uid]=1});var u;do{u='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}while(us[u]);return u};
+ var CLIP=[];window.CLIP_n=function(){return CLIP.length};
+ var alvo=function(){var I=SELM_mis();if(I.length)return I.map(function(i){return S.mods[i]});return S.m&&S.mods.indexOf(S.m)>=0?[S.m]:[]};
+ window.SELM_dup=function(){if(window.RO)return 0;var A=alvo(),N=[];if(!A.length)return 0;try{histTick&&histTick()}catch(_){}A.forEach(function(m){var c=modCopy(m);if(c)N.push(c)});if(N.length){L=N.map(function(c){return c.uid});muda();try{toast('⧉ '+N.length+(N.length===1?' cópia criada':' cópias criadas')+(N.length<A.length?' · '+(A.length-N.length)+' sem lugar livre':'')+' · ↶ desfaz')}catch(_){}}return N.length};
+ window.CLIP_copia=function(){var A=alvo();if(!A.length)return 0;CLIP=A.map(function(m){var c=JSON.parse(JSON.stringify(m));delete c.uid;delete c.lock;delete c._gel;delete c.une;delete c.uneK;return c});barra();try{toast('📋 '+CLIP.length+(CLIP.length===1?' módulo copiado':' módulos copiados')+' · 📥 Colar põe no primeiro lugar livre (até em outro projeto)')}catch(_){}return CLIP.length};
+ window.CLIP_cola=function(){if(window.RO||!CLIP.length)return 0;var feitos=[],sem=0;try{snap()}catch(_){}
+  CLIP.forEach(function(q){var c=JSON.parse(JSON.stringify(q));c.uid=uidNovo();S.mods.push(c);var ok=false;try{placeFree(c,S.mods.filter(function(o){return o!==c}),false,typeof extraOcc==='function'?extraOcc(c):[]);ok=typeof fitsHere!=='function'||fitsHere(c)}catch(_){ok=false}if(!ok){S.mods.pop();sem++}else feitos.push(c)});
+  if(!feitos.length){try{(window.HIST&&HIST.length)&&0}catch(_){}try{toast('⚠ Não tem lugar livre pra colar nessa parede · libere espaço')}catch(_){}return 0}
+  S.m=feitos[feitos.length-1];L=feitos.map(function(c){return c.uid});muda();try{panel()}catch(_){}try{toast('📥 '+feitos.length+(feitos.length===1?' módulo colado':' módulos colados')+(sem?' · '+sem+' sem lugar livre':'')+' · ↶ desfaz')}catch(_){}return feitos.length};
  /* botão ao lado do 📏 Medir */
  function botao(){var b=document.getElementById('selmb');if(!b){var a=document.getElementById('med2b');if(!a)return;b=document.createElement('button');b.id='selmb';b.title='Marcar vários módulos (toque ou área)';a.insertAdjacentElement('afterend',b);b.addEventListener('click',function(){SELM_modo(!ON)})}b.textContent=ON?'☑ Vários ✕':'☑ Vários';b.style.background=ON?'#1f6feb':'';b.style.color=ON?'#fff':'';b.style.borderColor=ON?'#1f6feb':'';b.hidden=!!window.RO}
  /* faixa: quantos estão marcados, Limpar, lugar das ações (#selmacts) */
- function barra(){var cv=document.querySelector('.main .cv');if(!cv)return;var e=document.getElementById('selmbar');if(!ON&&!L.length){if(e)e.hidden=true;return}
+ function barra(){var cv=document.querySelector('.main .cv');if(!cv)return;var e=document.getElementById('selmbar');if(!ON&&!L.length&&!(window.CLIP_n&&CLIP_n())){if(e)e.hidden=true;return}
   if(!e){e=document.createElement('div');e.id='selmbar';e.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#e8f0fe;color:#0b3d91;border:1px solid #b6ccf5;border-radius:10px;padding:4px 8px;font-size:13px;margin:0 0 6px';cv.parentNode.insertBefore(e,cv);
-   e.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-selm]');if(!t)return;ev.stopPropagation();if(t.dataset.selm==='x')SELM_clear();else if(t.dataset.selm==='ok')SELM_modo(0)})}
+   e.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-selm]');if(!t)return;ev.stopPropagation();var d_=t.dataset.selm;if(d_==='x')SELM_clear();else if(d_==='ok')SELM_modo(0);else if(d_==='dup'&&window.SELM_dup)SELM_dup();else if(d_==='cp'&&window.CLIP_copia)CLIP_copia();else if(d_==='cola'&&window.CLIP_cola)CLIP_cola()})}
   e.hidden=false;var n=L.length;var acts=document.getElementById('selmacts');
-  e.innerHTML='<b data-selmn="1">☑ '+n+(n===1?' módulo marcado':' módulos marcados')+'</b>'+(n?'<button data-selm="x">Limpar</button>':'')+(ON?'<button data-selm="ok">Concluir</button>':'')+'<span style="flex:1"></span>';
+  var cl_=window.CLIP_n?CLIP_n():0;e.innerHTML='<b data-selmn="1">☑ '+n+(n===1?' módulo marcado':' módulos marcados')+'</b>'+(n?'<button data-selm="x">Limpar</button><button data-selm="dup" title="Duplicar os marcados (id novo, ↶ desfaz)">⧉ Duplicar</button><button data-selm="cp" title="Copiar os marcados (vale até em outro projeto)">📋 Copiar</button>':'')+(cl_?'<button data-selm="cola" title="Colar o que foi copiado no primeiro lugar livre">📥 Colar ('+cl_+')</button>':'')+(ON?'<button data-selm="ok">Concluir</button>':'')+'<span style="flex:1"></span>';
   if(!acts){acts=document.createElement('span');acts.id='selmacts';acts.style.cssText='display:flex;gap:6px;flex-wrap:wrap'}e.appendChild(acts)}
  /* realce no 2D: contorno azul tracejado em volta de cada módulo marcado (o 1º, referência, mais grosso) */
  function realce(){var sv=document.getElementById('svg');if(!sv)return;[].slice.call(sv.querySelectorAll('[data-selmhl]')).forEach(function(r){r.remove()});if(!L.length)return;var I=SELM_mis();

@@ -4121,3 +4121,8 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Correção:** `setv` (embrulho de fora, pega todos os caminhos) recusa as chaves do módulo travado (x, b, r, t, w, h, d, wE, hE, dE) e mostra "🔒 Módulo travado: destrave pra mudar" com 🔓 (o mesmo `lockToggle`, com ↶); campo do ambiente (W, H, pedra) continua. 🗑 não apaga módulo travado. Lote pula os travados e avisa "N módulos travados ficaram de fora". Projeto antigo: nada muda ao abrir.
 - **Teste:** `testTRAVA75_ModuloTravadoNaoMudaPorCampoLixeiraNemLote` (falha antes, passa depois); 30 testes de trava/puxador/seleção passam.
 - **Observado (não é da trava):** a 1ª abertura de um projeto normaliza `wing` → 0 (já registrado na auditoria 3.9); a 2ª é idêntica.
+
+## COPIAR · 7.2 copiar/colar/duplicar (Evolução Pro, Adauto 28/11) — Claude 3
+- **Já existia:** ⧉ Copiar este módulo (`modCopy`): cópia ao lado, sem trava e sem união; o id novo só vinha no próximo desenho (`garante()` do D23).
+- **Feito:** `modCopy` dá id próprio NA HORA (`uidNovo()`); na faixa da seleção: ⧉ Duplicar (cada marcado, mesma conta do `modCopy`, um passo de ↶, as cópias ficam marcadas), 📋 Copiar (guarda na memória do app, sem id e sem trava; vale depois de abrir outro projeto) e 📥 Colar (id novo, primeiro lugar livre pelo `placeFree`; sem lugar, avisa e não cola). Sem nada marcado, age no módulo escolhido. Nada muda nos outros módulos.
+- **Teste:** `testCOPIAR72_DuplicarCopiarColarComIdNovoNaHora` (falha antes, passa depois); 44 testes de cópia/id/seleção/trava passam.

@@ -1,0 +1,9 @@
+commit e62608290c3aeecdb79135526ddda1dbcf8419d9 · execução 722 · ipad ·     5147 linhas no log
+==== falhas (mensagem completa) ====
+ RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=67034, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.ZipBackupTests testZipIdaEVolta]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+	 Executed 133 tests, with 0 failures (0 unexpected) in 776.811 (776.935) seconds
+	 Executed 133 tests, with 0 failures (0 unexpected) in 776.811 (776.936) seconds

@@ -4555,11 +4555,6 @@ function renderGL(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;var 
  if(window.FPV){var _E=window.FPV.e;dist=3000;n=40;f=40000;A=(f+n)/(f-n);Bz=2*f*n/(f-n);tx=_E[0]-dist*R3[0];ty=_E[1]-dist*R3[1];tz=_E[2]-dist*R3[2];F=Math.min(w,h)*.75}
  function dt(a){return a[0]*tx+a[1]*ty+a[2]*tz}
  var W4=[-R3[0],-R3[1],-R3[2],dist+dt(R3)];
- /* TEXTURA-TABLET (Adauto 29/11, vídeo: "erros de textura", listras que mudam ao girar): o near era 5 % da distância e a cena começa a ~60 %; num depth de
-    16 bits (tablet) a resolução no meio da cena ficava em ~2 mm e faces a menos disso (fita 0,8, passes com polygonOffset) piscavam. Agora o near vai até 90 %
-    do canto da cena mais perto da câmera (os 8 cantos do ext), nunca menos que os 5 % de antes; com a câmera dentro da cena (canto atrás) fica como era.
-    Só desenho: nenhuma peça, medida ou posição muda. */
- if(!window.FPV){var dmin_=1e9;for(var ci_=0;ci_<8;ci_++){var c_=[ci_&1?ext.x:0,ci_&2?ext.y:0,ci_&4?ext.z:0];dmin_=Math.min(dmin_,W4[0]*c_[0]+W4[1]*c_[1]+W4[2]*c_[2]+W4[3])}var n2_=dmin_*.9;if(n2_>n&&n2_<f*.5){n=n2_;A=(f+n)/(f-n);Bz=2*f*n/(f-n)}}window.NEAR3={n:n,f:f,d:dist};
  /* P08 · VISTA SEM PERSPECTIVA (Evolução pro, Claude 5 28/11): com window.ORTO3 o w é constante (projeção ortográfica, geometria real, a mesma escala no centro); a profundidade vem da distância ao longo da vista. Só a câmera: as caixas, o partsOf e a seleção não mudam (o picking lê PM3) */var W4p_=W4,OR3_=!!(window.ORTO3&&!window.FPV);if(OR3_)W4=[0,0,0,dist];
  var X=[F*R1[0]+px*W4[0],F*R1[1]+px*W4[1],F*R1[2]+px*W4[2],-F*dt(R1)+px*W4[3]].map(function(v){return v*2/w});
  var Y=[F*R2[0]-py*W4[0],F*R2[1]-py*W4[1],F*R2[2]-py*W4[2],-F*dt(R2)-py*W4[3]].map(function(v){return v*2/h});

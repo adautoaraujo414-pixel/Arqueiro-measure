@@ -24796,4 +24796,33 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         erros 0
         """)
     }
+
+    // TRAVA-TODOS (Adauto 28/11, pelo Chefe): "🔓 Travar" em TODOS os eletrodomésticos e objetos do S.fr (forno, coifa, lava-louças, TV, torneira, depurador,
+    // mesa, enfeite, espelho e os demais), igual ao da geladeira e do micro: o mesmo campo f.lock e o mesmo efeito. Em cada tipo: botão no quadro do 2D e
+    // do 3D, travado não anda arrastando no 2D nem digitando, o Movimentar vê a trava (MOV3D_TIPOS.fr.travado), salvar e reabrir continua travado,
+    // ↶ destrava. Geladeira e micro continuam com os mesmos textos. Antes: só geladeira e micro tinham o botão.
+    func testTRAVATODOS_TravarEmTodoEletroEObjetoMesmoCampoMesmoEfeito() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};window.ambMsg=function(t){TL.push(String(t))};
+        var tipos=Object.keys(APM),ruins=[],ok=0,por={},por2d=0;
+        for(var i=0;i<tipos.length;i++){var t=tipos[i];loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.mods=[];S.fr=[];draw();var g=null;try{g=apAdd(t,0)}catch(e){ruins.push(t+': não cria ('+e+')');continue}if(S.fr.indexOf(g)<0)S.fr.push(g);g.x=1500;draw();await W(30);var id=g.id,G=function(){return S.fr.filter(function(q){return q.id===id})[0]},med=function(){var f=G();return [f.x,+f.b||0,+f.y||0,f.w,f.h,f.d].join('|')};
+         SELAP=id;LAST='ap';showBox();var bt=document.querySelector('[data-aplk]');if(!bt){ruins.push(t+': sem 🔓 no quadro');continue}var tx0=bt.textContent.trim();bt.click();await W(30);if(!G().lock){ruins.push(t+': não travou');continue}var tx1=(document.querySelector('[data-aplk]')||{textContent:''}).textContent.trim();
+         var m0=med();draw();await W(20);var sv=document.getElementById('svg'),el=sv.querySelector('[data-ap="'+id+'"]');if(el){var rc=el.getBoundingClientRect(),x=rc.left+rc.width/2,y=rc.top+rc.height/2,pe=function(tg,n,X,Y){tg.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:61,clientX:X,clientY:Y,isPrimary:true,pointerType:'touch'}))};var tg0=document.elementFromPoint(x,y)||el;pe(tg0,'pointerdown',x,y);for(var k=1;k<=8;k++){pe(sv,'pointermove',x-k*20,y);await W(10)}pe(sv,'pointerup',x-160,y);await W(30);if(med()!==m0)ruins.push(t+': arrastar no 2D moveu travado');else por2d=(por2d||0)+1}showBox();var iw=document.querySelector('[data-apb="x"]');if(iw){iw.value='300';iw.dispatchEvent(new Event('input',{bubbles:true}));iw.dispatchEvent(new Event('change',{bubbles:true}))}await W(20);if(med()!==m0)ruins.push(t+': digitar mudou travado');
+         var A=window.MOV3D_TIPOS&&MOV3D_TIPOS.fr;if(!A||!A.travado({t:'fr',id:id}))ruins.push(t+': Movimentar não vê a trava');
+         open3D();await W(150);var q3=null;try{__itOpen({k:'fr',id:id});await W(40);q3=document.querySelector('[data-qlk]')}catch(_){}var t3=q3?q3.textContent.trim():'';try{itClose()}catch(_){}ISX=null;document.getElementById('v3x').click();await W(60);if(t3!=='🔒')ruins.push(t+': 3D sem cadeado ('+t3+')');
+         var st=JSON.stringify(snapState());loadState(JSON.parse(st));draw();if(!G()||!G().lock)ruins.push(t+': reabriu destravado');
+         por[t]=tx0+'→'+tx1;ok++}
+        R.tipos=tipos.length+' · ok '+ok+' · arrasto 2D conferido em '+por2d;R.ruins=ruins.join(' · ');R.textos=['geladeira','microondas','forno','coifa','lavaloucas','tv','torneira','depurador','mesa','deco','espelho'].map(function(k){return k+' '+(por[k]||'-')}).join(' | ');
+        /* ↶ destrava (o travar passa pelo snap) e a geladeira/micro mantêm o texto */
+        loadState(initLimpo());S.env='cozinha';S.fr=[];draw();var f=apAdd('coifa',0);if(S.fr.indexOf(f)<0)S.fr.push(f);draw();await W(900);SELAP=f.id;LAST='ap';showBox();TL=[];document.querySelector('[data-aplk]').click();await W(900);R.aviso=TL.slice(-1)[0]||'';$('und').click();await W(400);R.desfazer=(S.fr.filter(function(q){return q.id===f.id})[0]||{}).lock?'continua travado':'destravou';
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["tipos"] as? String, "24 · ok 24 · arrasto 2D conferido em 24", "todos os tipos do S.fr")
+        XCTAssertEqual(o["ruins"] as? String, "")
+        XCTAssertEqual(o["textos"] as? String, "geladeira 🔓 Travar→🔒 Travada | microondas 🔓 Travar→🔒 Travada | forno 🔓 Travar→🔒 Travada | coifa 🔓 Travar→🔒 Travada | lavaloucas 🔓 Travar→🔒 Travada | tv 🔓 Travar→🔒 Travada | torneira 🔓 Travar→🔒 Travada | depurador 🔓 Travar→🔒 Travada | mesa 🔓 Travar→🔒 Travada | deco 🔓 Travar→🔒 Travada | espelho 🔓 Travar→🔒 Travada")
+        XCTAssertEqual(o["aviso"] as? String, "🔒 Coifa (sugador/exaustor) · travado: não sai do lugar nem muda de medida (abre normal)")
+        XCTAssertEqual(o["desfazer"] as? String, "destravou", "↶ destrava (o travar passa pelo snap)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

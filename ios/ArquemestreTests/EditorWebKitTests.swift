@@ -12996,6 +12996,39 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["eletro"] as? String, "40")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* MOV3D · ajustes do Chefe 29/11 (sonda do Code 1): (1) a marca mv3Livre só fica enquanto a posição está FORA do que o arrasto normal aceitaria (parede, piso, teto, limite da parede, pedra) e sai quando volta pra dentro, por qualquer caminho, sem mexer na posição; (2) +d−d volta bit a bit (sem m.po vazio nem marca sobrando); (3) a tira de fita da PEÇA MOVIDA não é recortada pela porta nem pela sobreposição geral (antes sumia ao andar 10 mm), o rebaixo atrás da travessa continua. Falha antes (a marca ficava, sobrava m.po vazio, a tira sumia).
+    func testMOV3D_MarcaSoForaDoLugarIdaEVoltaBitABitETiraDaPecaMovidaNaoSome() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];draw();newTpl(T('Balcão 2 portas'));S.m.x=600;draw();open3D();await W(300);
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var m=function(){return S.mods[0]};
+        /* 1) mv3Livre só enquanto está fora do que o arrasto aceitaria (Chefe 29/11) */
+        mov3d({mi:0},0,0,-12);R.foraDaParede=(m().mv3Livre?'com marca':'sem marca')+' · zo '+zoOf(m());mov3d({mi:0},0,0,12);R.voltouParaDentro=(m().mv3Livre?'com marca':'sem marca')+' · zo '+zoOf(m());
+        mov3d({mi:0},-700,0,0);R.foraEsquerda=(m().mv3Livre?'com marca':'sem marca')+' · x '+m().x;m().x=600;draw();R.voltouPeloOutroCaminho=(m().mv3Livre?'com marca':'sem marca')+' · x '+m().x;
+        mov3d({mi:0},0,0,30);R.dentroSemMarca=(m().mv3Livre?'com marca':'sem marca')+' · zo '+zoOf(m());mov3d({mi:0},0,0,-30);
+        /* 2) +d−d volta bit a bit (sem m.po vazio, sem marca) */var s0=JSON.stringify(snapState());mov3d({mi:0,pk:'Porta#1'},10,0,0);mov3d({mi:0,pk:'Porta#1'},-10,0,0);R.pecaIdaEVolta=JSON.stringify(snapState())===s0;
+        mov3d({mi:0},0,25,0);mov3d({mi:0},0,-25,0);R.moduloSobeDesce=JSON.stringify(snapState())===s0;mov3d({mi:0},33,0,7);mov3d({mi:0},-33,0,-7);R.moduloIdaEVolta=JSON.stringify(snapState())===s0;
+        /* 3) a tira de fita da peça movida não é recortada pela porta */var ft=function(pk){__build();return __boxes().filter(function(q){return q.ft&&(q.pk===pk||q.ppk===pk)&&String(q.nm).indexOf('0:')===0}).map(function(q){return [q.x0,q.x1].map(function(v){return Math.round(v*10)/10}).join('–')}).join(' ')};
+        R.tiraAntes=ft('Lateral esquerda#1');mov3d({mi:0,pk:'Lateral esquerda#1'},10,0,0);R.tiraDepois=ft('Lateral esquerda#1');R.tiraOutraIgual=ft('Lateral direita#1');mov3d({mi:0,pk:'Lateral esquerda#1'},-10,0,0);R.tiraVoltou=ft('Lateral esquerda#1');
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["foraDaParede"] as? String, "com marca · zo -12")
+        XCTAssertEqual(o["voltouParaDentro"] as? String, "sem marca · zo 0")
+        XCTAssertEqual(o["foraEsquerda"] as? String, "com marca · x -100")
+        XCTAssertEqual(o["voltouPeloOutroCaminho"] as? String, "sem marca · x 600")
+        XCTAssertEqual(o["dentroSemMarca"] as? String, "sem marca · zo 30")
+        XCTAssertEqual(o["pecaIdaEVolta"] as? Bool, true)
+        XCTAssertEqual(o["moduloSobeDesce"] as? Bool, true)
+        XCTAssertEqual(o["moduloIdaEVolta"] as? Bool, true)
+        XCTAssertEqual(o["tiraAntes"] as? String, "600–609")
+        XCTAssertEqual(o["tiraDepois"] as? String, "610–625")
+        XCTAssertEqual(o["tiraOutraIgual"] as? String, "1491–1500")
+        XCTAssertEqual(o["tiraVoltou"] as? String, "600–609")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

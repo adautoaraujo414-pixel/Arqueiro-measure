@@ -23576,15 +23576,16 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          R[k+'0']=fa;if(/^canto/.test(k)){var pa_=a.split(';'),pb_=b.split(';');R[k+'Dif']=pb_.filter(function(q){return pa_.indexOf(q)<0}).map(function(q){return q.split(' m')[0]}).join(';')}}
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["std"] as? String, "3,6,15", "Ajustes: 3, 6 e 15 mm")
-        XCTAssertEqual(o["inferior"] as? String, "3 mm/6 mm/15 mm (MDF) · internas iguais · Fundo 1200x820 m15;Fundo de gaveta (6 mm) 338x460 m6 · D 575 · 3D fundo 15 caixa +9 · 2D +9 · sel sel", "fundo de gaveta continua 6")
-        XCTAssertEqual(o["aereo"] as? String, "3 mm/6 mm/15 mm (MDF) · internas iguais · Fundo 1000x750 m15 · D 365 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
-        XCTAssertEqual(o["torre"] as? String, "3 mm/6 mm/15 mm (MDF) · internas iguais · Fundo 600x2200 m15 · D 575 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
-        XCTAssertEqual(o["guarda"] as? String, "3 mm/6 mm/15 mm (MDF) · internas iguais · Fundo (parte 1/2) 1796x2400 m15;Fundo (parte 2/2) 904x2400 m15 · D 565 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
-        XCTAssertEqual(o["canto"] as? String, "3 mm/6 mm/15 mm (MDF) · internas mudaram · Fundo (lado do canto) 985x2400 m15;Fundo 1000x2400 m15 · D 565 · 3D fundo 15,15 caixa +9 · 2D +9 · sel sel")
+        // expectativa mudada por pedido aprovado do Adauto (29/11, "opção para todos os módulos" 6-15-18): a opção 18 mm entra em Ajustes e na aba Fundos de todo módulo; o resto igual
+        XCTAssertEqual(o["std"] as? String, "3,6,15,18", "Ajustes: 3, 6, 15 e 18 mm")
+        XCTAssertEqual(o["inferior"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas iguais · Fundo 1200x820 m15;Fundo de gaveta (6 mm) 338x460 m6 · D 575 · 3D fundo 15 caixa +9 · 2D +9 · sel sel", "fundo de gaveta continua 6")
+        XCTAssertEqual(o["aereo"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas iguais · Fundo 1000x750 m15 · D 365 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
+        XCTAssertEqual(o["torre"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas iguais · Fundo 600x2200 m15 · D 575 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
+        XCTAssertEqual(o["guarda"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas iguais · Fundo (parte 1/2) 1796x2400 m15;Fundo (parte 2/2) 904x2400 m15 · D 565 · 3D fundo 15 caixa +9 · 2D +9 · sel sel")
+        XCTAssertEqual(o["canto"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas mudaram · Fundo (lado do canto) 985x2400 m15;Fundo 1000x2400 m15 · D 565 · 3D fundo 15,15 caixa +9 · 2D +9 · sel sel")
         XCTAssertEqual(o["canto0"] as? String, "Fundo (lado do canto) 994x2400 m6;Fundo 1000x2400 m6")
         XCTAssertEqual(o["cantoDif"] as? String, "Base inferior (lado do canto) 435x550;Base inferior 985x550;Base superior (lado do canto) 435x550;Base superior 985x550;Porta 407x2300;Porta 410x2300;Prateleira (lado do canto) 450x520;Prateleira 970x520;Rodapé (pedestal) 465x100;Rodapé (pedestal) do lado 450x100;Rodapé traseiro (pedestal) 955x100;Rodapé traseiro (pedestal) do lado 925x100;Tamponamento direito 2400x590;Tamponamento do lado do canto 2400x590", "canto em L: regra de hoje (medida de fora fixa), 9 mm a menos por dentro")
-        XCTAssertEqual(o["cantoAereo"] as? String, "3 mm/6 mm/15 mm (MDF) · internas mudaram · Fundo (lado do canto) 685x750 m15;Fundo 700x750 m15 · D 365 · 3D fundo 15,15 caixa +9 · 2D +9 · sel sel")
+        XCTAssertEqual(o["cantoAereo"] as? String, "3 mm/6 mm/15 mm (MDF)/18 mm (MDF) · internas mudaram · Fundo (lado do canto) 685x750 m15;Fundo 700x750 m15 · D 365 · 3D fundo 15,15 caixa +9 · 2D +9 · sel sel")
         XCTAssertEqual(o["cantoAereoDif"] as? String, "Base inferior (lado do canto) 335x350;Base inferior 685x350;Base superior (lado do canto) 335x350;Base superior 685x350;Porta 307x750;Porta 321x750;Prateleira (lado do canto) 350x320;Prateleira 670x320")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

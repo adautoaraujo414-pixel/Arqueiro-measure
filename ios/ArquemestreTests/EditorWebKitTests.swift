@@ -13119,6 +13119,60 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testGIZMO_SetasDoMovimentarMovemSoNoEixo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 28/11 (Adauto, via Chefe): no 3D, "Movimentar" liga setas estilo Promob · vermelho esq/dir, verde frente/trás, azul cima/baixo; arrastar a seta move SÓ naquele eixo, em mm reais (projeção do dedo no eixo, independe do zoom), sem ímã; seleção mantida; 2D = 3D; ↶ desfaz o gesto */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));var m=S.mods[0];m.x=600;S.m=m;draw();
+        open3D();await W(400);window.__cam(.6,.35,1.6);await W(60);R.api=typeof window.mov3d+' · '+typeof window.gizmo3d;
+        var M3=document.getElementById('v3'),pe=function(t,n,x,y){t.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:93,clientX:x,clientY:y,isPrimary:true,pointerType:'touch'}))};
+        var cx=function(b){return [(b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2]};
+        var caixas=function(f){var o={};__boxes().forEach(function(b){if(!f(b))return;var k=b.nm+'|'+b.pk+'|'+(b.ppk||'');(o[k]=o[k]||[]).push([b.x0,b.y0,b.z0,b.x1,b.y1,b.z1])});Object.keys(o).forEach(function(k){o[k].sort(function(p,q){return p[0]-q[0]||p[1]-q[1]||p[2]-q[2]})});return o};
+        var DIF=[];var so=function(L){return L.map(function(p){return p.map(function(v){return Math.round(v*10)/10}).join(',')}).sort().join(';')};
+        /* o conjunto de caixas de cada peça, andado do deslocamento esperado, tem que ser igual ao conjunto novo (caixas iguais, como as dobradiças, não têm ordem) */
+        var igual=function(A,B,dv){var ok=true;Object.keys(A).forEach(function(k){var a=A[k].map(function(p){return [p[0]+dv[0],p[1]+dv[1],p[2]+dv[2],p[3]+dv[0],p[4]+dv[1],p[5]+dv[2]]});if(!B[k]||so(a)!==so(B[k])){ok=false;var sa=so(a).split(';'),sb=(B[k]?so(B[k]):'').split(';');DIF.push(k+' sobra:'+sa.filter(function(x){return sb.indexOf(x)<0}).slice(0,3).join(' | ')+' novo:'+sb.filter(function(x){return sa.indexOf(x)<0}).slice(0,3).join(' | '))}});return ok};
+        /* o resto do módulo: o contorno de cada peça não muda (a base pode ser repartida diferente no desenho, mas não anda) */
+        var cont=function(O){var r={};Object.keys(O).forEach(function(k){var L=O[k],b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];L.forEach(function(p){for(var i=0;i<3;i++){b[i]=Math.min(b[i],p[i]);b[i+3]=Math.max(b[i+3],p[i+3])}});r[k]=b.map(function(v){return Math.round(v*10)/10}).join(',')});return JSON.stringify(r)};
+        var delta=function(A,B){return igual(A,B,[0,0,0])?'0,0,0':'mudou'};
+        var arrasta=async function(k,px){var G=__gz3(),a=(G.eixos[k]||[]).filter(function(q){return q.s===1})[0],b=(G.eixos[k]||[]).filter(function(q){return q.s===-1})[0];if(!a||!b)return null;var ux=a.x-b.x,uy=a.y-b.y,l=Math.hypot(ux,uy);ux/=l;uy/=l;var v=G.v100[k],esp=Math.round((px*ux*v[0]+px*uy*v[1])/(v[0]*v[0]+v[1]*v[1])*100);
+         /* pega a seta num ponto visível dela (no celular o quadro da peça pode tapar uma parte): da ponta pro centro */var gx=null,gy=null,tg=null;for(var t=0;t<=1&&!tg;t+=.1){var px_=a.x+(b.x-a.x)*t*.5,py_=a.y+(b.y-a.y)*t*.5,el=document.elementFromPoint(px_,py_),g=el&&el.closest&&el.closest('[data-gz]');if(g&&g.dataset.gz===k){tg=el;gx=px_;gy=py_}}
+         R['toque_'+k]=tg?'seta':'seta tapada';if(!tg)return null;pe(tg,'pointerdown',gx,gy);for(var i=1;i<=8;i++){pe(M3,'pointermove',gx+ux*px*i/8,gy+uy*px*i/8);await W(25)}pe(M3,'pointerup',gx+ux*px,gy+uy*px);await W(150);return esp};
+        var eixos=['x','y','z'],nomes={x:'0',y:'1',z:'2'};
+        for(const alvo of ['peca','mod']){
+         var bq=__boxes().filter(function(b){return b.pk&&/^0:Porta/.test(b.nm)})[0];window.SEL3={mi:0,pk:bq.pk};re3();await W(80);var sel0=SEL3.pk;/* liga pelo botão de verdade do quadro da peça (✥ Movimentar, Claude 6) e escolhe Esta peça / Módulo inteiro */var bt=function(q){return document.querySelector('#e3 '+q)};if(!__gz3().on){var on_=bt('[data-mv3on]');R['botao_'+alvo]=on_?'tem':'sem botão';if(on_){on_.click();await W(80)}}var ch=bt('[data-mv3alvo="'+(alvo==='mod'?'m':'p')+'"]');if(ch){ch.click();await W(80)}R['alvo_'+alvo]=JSON.stringify(mov3dAlvo());/* minimiza o quadro da peça (▁): no 375 ele cobre o móvel */var mn=[].filter.call(document.querySelectorAll('#e3 button'),function(q){return q.textContent.trim()==='▁'})[0];if(mn){mn.click();await W(80)}re3();await W(60);
+         /* a peça em si (a chapa da porta); dobradiça/ferragem que liga a porta à lateral é refeita pelo 3D entre as duas e é conferida à parte */var chapa=function(b){var d=[b.x1-b.x0,b.y1-b.y0,b.z1-b.z0].sort(function(p,q){return p-q});return d[1]>=100};
+         var filtro=alvo==='mod'?function(b){return /^0:/.test(String(b.nm))}:function(b){return /^0:/.test(String(b.nm))&&(b.pk===sel0||b.ppk===sel0)&&chapa(b)};
+         for(const k of eixos){var m=S.mods[0],pq=function(){var q=partsOf(S.mods[0]).filter(function(p){return p.pk===sel0})[0];return q?[q.x,q.y]:null},q0=pq();var A=caixas(filtro),x0=m.x,b0=m.b||0,resto=function(b){return /^0:/.test(String(b.nm))&&b.pk!==sel0&&b.ppk!==sel0},todas0=caixas(resto);var esp=await arrasta(k,48);
+          var B=caixas(filtro);DIF=[];var dv=[0,0,0];dv[+nomes[k]]=esp;var bate=igual(A,B,dv);
+          R[alvo+'_'+k]=(bate?'só no eixo, '+esp+' mm':'esperado '+dv.join(',')+' não bateu '+DIF.slice(0,3).join(' / '))+' · seleção '+(SEL3&&SEL3.mi===0&&SEL3.pk===sel0?'mantida':'perdida')+' · setas '+(__gz3().on?'ligadas':'desligadas');
+          if(alvo==='peca')R[alvo+'_'+k]+=' · resto do módulo '+(cont(todas0)===cont(caixas(resto))?'parado':'mexeu');
+          /* no partsOf o y da peça conta de cima pra baixo: subir no 3D = y menor */if(alvo==='peca'&&k!=='z'){var q1=pq(),i_=k==='x'?0:1;R['peca2D_'+k]=q0&&q1&&Math.round((q1[i_]-q0[i_])*10)/10===(k==='y'?-esp:esp)?'partsOf = 3D':'partsOf andou '+(q0&&q1?q1[i_]-q0[i_]:'?')+' e o 3D '+esp}if(alvo==='mod'&&k==='x')R.mod2D=(Math.round((S.mods[0].x-x0)*10)/10===esp?'2D = 3D':'2D andou '+(m.x-x0)+' e o 3D '+esp);
+          if(esp!==null&&esp!==0){$('und').click();await W(300)}re3();await W(80);R[alvo+'_'+k+'_desfaz']=delta(A,caixas(filtro))==='0,0,0'?'voltou':'não voltou';window.SEL3={mi:0,pk:sel0};re3();await W(60)}
+         }var off_=document.querySelector('#e3 [data-mv3off]');R.botaoDesliga=off_?'tem':'sem';if(off_){off_.click();await W(80)}else gizmo3d(false);await W(30);
+        R.dif=DIF.slice(0,6);R.desligado=(document.querySelectorAll('[data-gz]').length===0)+'';
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["api"] as? String, "function · function")
+        XCTAssertEqual(o["botao_peca"] as? String, "tem", "botão ✥ Movimentar no quadro da peça")
+        XCTAssertEqual(o["alvo_peca"] as? String, #"{"mi":0,"pk":"Porta#1"}"#)
+        XCTAssertEqual(o["alvo_mod"] as? String, #"{"mi":0}"#)
+        XCTAssertEqual(o["botaoDesliga"] as? String, "tem")
+        for alvo in ["peca", "mod"] {
+            for k in ["x", "y", "z"] {
+                let v = o["\(alvo)_\(k)"] as? String ?? "(sem)"
+                XCTAssertTrue(v.hasPrefix("só no eixo, ") && v.contains("seleção mantida") && v.contains("setas ligadas") && !v.contains("mexeu"), "\(alvo) \(k): \(v)")
+                XCTAssertEqual(o["\(alvo)_\(k)_desfaz"] as? String, "voltou", "\(alvo) \(k)")
+            }
+        }
+        XCTAssertEqual(o["peca2D_x"] as? String, "partsOf = 3D")
+        XCTAssertEqual(o["peca2D_y"] as? String, "partsOf = 3D")
+        XCTAssertEqual(o["mod2D"] as? String, "2D = 3D")
+        XCTAssertEqual(o["desligado"] as? String, "true")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testCABECMEDIDA_EditandoMostraAMedidaAtualEmQualquerMudanca() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

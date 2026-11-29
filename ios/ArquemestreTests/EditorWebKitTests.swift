@@ -17249,7 +17249,7 @@ final class EditorWebKitTests: XCTestCase {
         cl('[data-pfa="te"]');R.jaEsta=TL.slice(-1)[0];
         cl('[data-pfa="pi"]');R.pisoPrevia=(document.querySelector('[data-pfpv]')||{}).textContent;cl('[data-pfok]');await W(50);R.piso=pos(a);
         R.soEle=JSON.stringify(t)===t0&&tp(a)===tpa&&JSON.stringify(partsOf(a))===pa0;
-        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        /* 7.11 (Chefe 29/11, histCorta no ✓ Confirmar do alinhar aceito): cada alinhamento confirmado é um passo próprio do ↶/↷. Antes um ↶ voltava os 4 de uma vez; agora volta um por um (no máximo 4 ↶) até o estado de antes, bit a bit, e o ↷ refaz o mesmo número até o estado final, bit a bit */await W(900);histTick();var st1=JSON.stringify(snapState()),nU_=0;while(nU_<4&&JSON.stringify(snapState())!==st0){$('und').click();await W(120);nU_++}R.desfazBit=JSON.stringify(snapState())===st0&&nU_>=1;for(var iR_=0;iR_<nU_;iR_++){$('red').click();await W(120)}R.refazBit=JSON.stringify(snapState())===st1;
         /* teto com desnível: o ponto mais baixo em cima do módulo (nada entra no teto) */
         a=await cena();wallSet('F','h1',2500);draw();S.m=a;panel();cl('[data-pfa="te"]');cl('[data-pfok]');await W(50);var f=wallCfg('F'),hx=function(x){return f.h0+(f.h1-f.h0)*x/S.W};R.tetoDesnivel='topo '+(a.b+a.h)+' · teto em cima '+Math.round(Math.min(hx(a.x),hx(a.x+a.w))*10)/10;
         /* travado: nem prévia */
@@ -17315,7 +17315,7 @@ final class EditorWebKitTests: XCTestCase {
         cl('[data-pfa="vfu"]');cl('[data-pfok]');await W(50);R.fundo=fz(a)[0]+' = '+fz(t)[0]+' · zo '+a.zo;
         cl('[data-pfa="vfu"]');R.fundoParede=TL.slice(-1)[0];
         R.soEle=JSON.stringify(t)===t0&&JSON.stringify(c)===c0&&med(a)===ma&&JSON.stringify(partsOf(a))===pa;
-        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        /* 7.11 (Chefe 29/11, histCorta no ✓ Confirmar do alinhar aceito): cada alinhamento confirmado é um passo próprio do ↶/↷. Antes um ↶ voltava os 8 de uma vez; agora volta um por um (no máximo 8 ↶) até o estado de antes, bit a bit, e o ↷ refaz o mesmo número até o estado final, bit a bit */await W(900);histTick();var st1=JSON.stringify(snapState()),nU_=0;while(nU_<8&&JSON.stringify(snapState())!==st0){$('und').click();await W(120);nU_++}R.desfazBit=JSON.stringify(snapState())===st0&&nU_>=1;for(var iR_=0;iR_<nU_;iR_++){$('red').click();await W(120)}R.refazBit=JSON.stringify(snapState())===st1;
         /* trocar a referência: o balcão · tocar de novo tira */
         S.m=S.mods[0];a=S.mods[0];panel();var rb=document.querySelectorAll('[data-pfino] [data-pfr]');rb[1].click();await W(50);cl('[data-pfa="vb"]');R.previaBalcao=pv();cl('[data-pfno]');await W(50);
         rb=document.querySelectorAll('[data-pfino] [data-pfr]');rb[1].click();await W(50);R.tirouReferencia=tx('[data-pfa^="v"]')==='';
@@ -25878,5 +25878,37 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           
           """#)
         XCTAssertEqual(o["out"] as? String, "Balcão 2 portas: pergunta true · já estava igual true · cancelar: projeto igual true · usar true: 2 · já estava igual true · mesmo assim: 2 · já estava igual true | Aéreo 2 portas: pergunta true · já estava igual true · cancelar: projeto igual true · usar true: 2 · já estava igual true · mesmo assim: 2 · já estava igual true | Gaveteiro 3 gavetas: pergunta true · já estava igual true · cancelar: projeto igual true · usar true: 2 · já estava igual true · mesmo assim: 2 · já estava igual true")
+    }
+
+    /// LOTE · 7.10 (Evolução Pro, Chefe/Adauto 29/11): ✎ Em lote nos marcados (largura, altura, profundidade, do chão, da esquerda; "= valor" ou "± mm"),
+    /// pelo mesmo caminho de editar um por um. Confere: prévia = resultado; prévia não muda nada nem o histórico; não marcados intactos; travado intacto;
+    /// partsOf/corte/orçamento iguais a editar um por um; ↶ bit a bit; "± mm"; entrar no vizinho só com "Aplicar mesmo assim" (aviso com quem e quanto).
+    func testLOTE710_EdicaoEmLoteComPreviaIgualAUmPorUm() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var cena=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão 2 portas','Balcão 2 portas'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1500,2800,4500][i]});draw();
+           loadState(JSON.parse(JSON.stringify(snapState())));S.mods[1].lock=true;S.m=null;draw();await W(800)};
+          var K=function(){return histKey(snapState())},und=function(){document.getElementById('und').click()},J=function(m){return JSON.stringify(m)};
+          var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget()])};
+          var pp=function(){return document.getElementById('lotep')},put=function(k,v){var i=pp().querySelector('[data-lk="'+k+'"]');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))},cl=function(sel){var b=pp().querySelector(sel);if(b)b.click();return !!b},txt=function(){return pp().innerText};
+          await cena();var k0=K(),h0=HIST.length,U=S.mods.map(function(m){return m.uid}),j1=J(S.mods[1]),j3=J(S.mods[3]);
+          SELM_set([U[0],U[1],U[2]]);await W(30);document.querySelector('#selmbar [data-selm="lote"]').click();await W(30);R.push('painel '+!!(pp()&&!pp().hidden));
+          put('w','800');put('d','500');cl('[data-la="prev"]');await W(60);var P=LOTE_previa([S.mods[0],S.mods[1],S.mods[2]],[{k:'w',modo:'=',v:800},{k:'d',modo:'=',v:500}]);
+          R.push('prévia: '+/largura 900 mm → 800 mm · profundidade 560 mm → 500 mm/.test(txt())+' · travado '+/1 travado/.test(txt())+' · aplicar '+!!pp().querySelector('[data-la="ok"]')+' · nada mudou '+(K()===k0&&HIST.length===h0));
+          cl('[data-la="ok"]');await W(80);var ig=P.mods.every(function(o){var m=S.mods.filter(function(x){return x.uid===o.uid})[0];return m&&['w','h','d','b','x'].every(function(k){return Math.abs((+m[k]||0)-o.depois[k])<1e-6})});
+          R.push('aplicou: prévia = resultado '+ig+' · '+S.mods[0].w+'/'+S.mods[0].d+' '+S.mods[2].w+'/'+S.mods[2].d+' · travado igual '+(J(S.mods[1])===j1)+' · não marcado igual '+(J(S.mods[3])===j3)+' · passos +'+(HIST.length-h0));
+          var cL=calc();await W(800);und();await W(100);R.push('↶ bit a bit '+(K()===k0));
+          /* um por um pelo campo de sempre */[0,2].forEach(function(i){S.m=S.mods[i];setv('w',800);setv('d',500)});S.m=null;draw();await W(50);R.push('igual a um por um: '+(calc()===cL));
+          /* ± mm */await cena();k0=K();SELM_set([S.mods[0].uid,S.mods[2].uid]);await W(30);var hA=[S.mods[0].h,S.mods[2].h];LOTE_abre();await W(20);cl('[data-lm="±"]');put('h','+20');cl('[data-la="prev"]');await W(60);cl('[data-la="ok"]');await W(80);
+          R.push('± mm: '+(S.mods[0].h===hA[0]+20&&S.mods[2].h===hA[1]+20));await W(800);und();await W(100);R.push('↶ '+(K()===k0));
+          /* entra no vizinho: só com "Aplicar mesmo assim" */await cena();k0=K();j1=J(S.mods[1]);SELM_set([S.mods[0].uid]);await W(30);LOTE_abre();await W(20);put('w','1600');cl('[data-la="prev"]');await W(60);
+          R.push('vizinho: aviso '+/fica por cima de .*mm\)/.test(txt())+' · sem ✓ '+!pp().querySelector('[data-la="ok"]')+' · mesmo assim '+!!pp().querySelector('[data-la="forca"]')+' · nada mudou '+(K()===k0));
+          cl('[data-la="forca"]');await W(80);R.push('mesmo assim: '+S.mods[0].w+' · por cima '+(window.libColide(S.mods[0]).length>0)+' · vizinho igual '+(J(S.mods[1])===j1));await W(800);und();await W(100);R.push('↶ '+(K()===k0));
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "painel true | prévia: true · travado true · aplicar true · nada mudou true | aplicou: prévia = resultado true · 800/500 800/500 · travado igual true · não marcado igual true · passos +1 | ↶ bit a bit true | igual a um por um: true | ± mm: true | ↶ true | vizinho: aviso true · sem ✓ true · mesmo assim true · nada mudou true | mesmo assim: 1600 · por cima true · vizinho igual true | ↶ true")
     }
 }

@@ -16743,6 +16743,39 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches)
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#fitq [data-fitqs]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();var q=document.getElementById('fitq'),o=q&&q._sv;if(q)q.hidden=true;if(!o||S.mods.indexOf(o.m)<0)return;
   var K=S.mods.filter(function(x){return x!==o.m}).map(function(x){return [x,JSON.stringify(x)]}),mS=S.m;S.m=o.m;o.m.lvx=1;FORC={antes:S.mods.slice(),alvo:o.m};SVF=1;try{sv1(o.k,o.v);aceita(o.m,window.libColide(o.m));try{draw();panel()}catch(_){}}finally{SVF=0;FORC=null}S.m=mS;try{if(window.re3)re3()}catch(_){}
   var cl=window.libColide(o.m);try{toast('Medida aplicada mesmo assim'+(cl.length?': fica por cima de '+cl.length+(cl.length>1?' móveis':' móvel')+' (o aviso de interseção continua).':'.'))}catch(_){}},true);
+ /* ===== 7.10 EDIÇÃO EM LOTE (Chefe/Adauto 29/11): largura, altura, profundidade, do chão e da esquerda nos módulos marcados, "= valor" ou "± mm".
+    Cada campo de cada módulo vai pelo MESMO caminho de editar um por um (setv, com o limite de medida de sempre); se entrar no vizinho, só com
+    "Aplicar mesmo assim" (o mesmo do campo digitado: por cima, par aceito, aviso de interseção), sem empurrar ninguém. Travado fica de fora.
+    A prévia roda exatamente esta conta numa caixa de areia e devolve o projeto como estava (prévia = resultado). ===== */
+ var LOTEK=['w','h','d','b','x'];
+ var loteNome=function(m,L){var i=(L||S.mods).indexOf(m);return (function(){try{return nome(m)}catch(_){return m.sup?'aéreo':'módulo'}})()+' '+(i+1)};
+ var loteRoda=function(mods,ops,forca){var R={mods:[],trav:0,lim:[],col:[],forc:0};var mS=S.m;
+  mods.forEach(function(m){if(!m||S.mods.indexOf(m)<0)return;if(m.lock){R.trav++;return}var a={};LOTEK.forEach(function(k){a[k]=+m[k]||0});
+   ops.forEach(function(op){if(LOTEK.indexOf(op.k)<0||!isFinite(op.v))return;var v=op.modo==='±'?(+m[op.k]||0)+op.v:op.v;
+    if(/^(w|h|d)$/.test(op.k)){var lm=medLim(m,op.k,v);if(lm){R.lim.push({m:m,k:op.k,v:v,lim:lm.v});return}}
+    S.m=m;var nv=[];if(/^(w|h|x|b)$/.test(op.k)){var k0=m[op.k];m[op.k]=v;try{nv=novos(m)}catch(_){nv=[]}m[op.k]=k0}
+    if(nv.length){R.col.push({m:m,k:op.k,v:v,com:nv.slice()});if(!forca){S.m=mS;return}
+     m.lvx=1;FORC={antes:S.mods.slice(),alvo:m};SVF=1;try{sv1(op.k,v,true);aceita(m,window.libColide(m))}finally{SVF=0;FORC=null}R.forc++}
+    else{window.setv(op.k,v,true);var q=document.getElementById('fitq');if(q&&!q.hidden&&q._sv&&q._sv.m===m){q.hidden=true;q._sv=null;R.col.push({m:m,k:op.k,v:v,com:window.libColide(m)});
+     if(forca){m.lvx=1;FORC={antes:S.mods.slice(),alvo:m};SVF=1;try{sv1(op.k,v,true);aceita(m,window.libColide(m))}finally{SVF=0;FORC=null}R.forc++}}}
+    S.m=mS});
+   var d={};LOTEK.forEach(function(k){d[k]=+m[k]||0});R.mods.push({m:m,uid:m.uid,antes:a,depois:d})});
+  S.m=mS;try{draw()}catch(_){}return R};
+ /* avisos do resultado: fica por cima (quem, quanto), passa da parede, peça maior que a chapa */
+ var loteAvisos=function(R){var A=[],sw=+PR.sheetW||2750,sh=+PR.sheetH||1840,nm=loteNome;
+  R.lim.forEach(function(l){A.push(nm(l.m)+': '+({w:'largura',h:'altura',d:'profundidade'})[l.k]+' '+Math.round(l.v)+' mm não entra (o limite dele é '+Math.round(l.lim)+' mm) · fica como está')});
+  R.mods.forEach(function(o){var m=o.m;try{var cl=window.libColide(m);if(cl.length)A.push(nm(m)+': fica por cima de '+cl.map(nm).join(', ')+' ('+cl.map(function(c){var e1=extOf(m),e2=extOf(c);return Math.round(Math.max(0,Math.min(e1[1],e2[1])-Math.max(e1[0],e2[0])))+' mm'}).join(', ')+')')}catch(_){}
+   try{if(!m.wing&&!m.corner){var e=extOf(m),fx=Math.max(0,-e[0])+Math.max(0,e[1]-S.W);if(fx>0.5)A.push(nm(m)+': passa da parede '+Math.round(fx)+' mm')}var ft=(+m.b||0)+(+m.h||0)-S.H;if(ft>0.5)A.push(nm(m)+': passa do teto '+Math.round(ft)+' mm');if((+m.b||0)<-0.5)A.push(nm(m)+': fica abaixo do chão '+Math.round(-m.b)+' mm')}catch(_){}
+   try{var big=(cutLines(m)||[]).filter(function(l){var L=Math.max(+l.L||0,+l.W||0),W=Math.min(+l.L||0,+l.W||0);return L>Math.max(sw,sh)||W>Math.min(sw,sh)});if(big.length)A.push(nm(m)+': '+big.length+' peça(s) maior(es) que a chapa ('+Math.round(big[0].L)+' × '+Math.round(big[0].W)+' mm · chapa '+sw+' × '+sh+')')}catch(_){}});
+  return A};
+ window.LOTE_roda=function(mods,ops,forca){if(window.RO)return null;try{histCorta()}catch(_){}try{snap()}catch(_){}var R=loteRoda(mods,ops,!!forca);R.avisos=loteAvisos(R);try{panel()}catch(_){}try{if(window.re3)re3()}catch(_){}return R};
+ window.LOTE_previa=function(mods,ops){var K=S.mods.map(function(o){return [o,JSON.stringify(o)]}),arr=S.mods.slice(),SK={},mS=S.m,sg=null,U0=UNDOING,t0=window.toast,R=null,fq=document.getElementById('fitq'),fqh=fq?fq.hidden:true;
+  Object.keys(S).forEach(function(k){if(k!=='mods'&&k!=='m')SK[k]=JSON.stringify(S[k])});try{sg=window.libSug&&libSug()}catch(_){}
+  UNDOING=true;toast=window.toast=function(){return 'mudo'};
+  try{R=loteRoda(mods,ops,true);R.avisos=loteAvisos(R);var fora=[];K.forEach(function(q){if(mods.indexOf(q[0])<0&&JSON.stringify(q[0])!==q[1])fora.push(q[0])});R.outros=fora.length;R.mods=R.mods.map(function(o){return {uid:o.uid,antes:o.antes,depois:o.depois,nome:loteNome(o.m,arr)}})}
+  finally{S.mods.length=0;arr.forEach(function(o){S.mods.push(o)});volta(K);Object.keys(S).forEach(function(k){if(k==='mods'||k==='m')return;if(!(k in SK)){delete S[k];return}if(JSON.stringify(S[k])!==SK[k]){if(SK[k]===undefined)delete S[k];else S[k]=JSON.parse(SK[k])}});
+   S.m=mS;toast=window.toast=t0;UNDOING=U0;if(fq)fq.hidden=fqh;try{if(sg)libSugere(sg.d,sg.tipo);else libSugLimpa()}catch(_){}try{draw()}catch(_){}}
+  R.col=R.col.length;R.lim=R.lim.length;return R};
  /* canto L sem espaço (pergunta do canto): também "Colocar mesmo assim" (o canto no tamanho dele, por cima; os outros voltam iguais) e "Cancelar" */
  var CNF=0,cnU=window.__cnUsar||null;try{Object.defineProperty(window,'__cnUsar',{configurable:true,get:function(){return cnU},set:function(v){cnU=CNF?null:v}})}catch(_){}
  var ck0=window.cnChk||(typeof cnChk==='function'?cnChk:null);if(ck0){cnChk=window.cnChk=function(){var r=ck0.apply(this,arguments);if(CNF&&r)r=Object.assign({},r,{ok:true});return r}}
@@ -17411,7 +17444,34 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches)
     O automático por parede não é tocado (ele só age quando o móvel troca de parede). Travado: aviso com 🔓. Um passo de ↶. */
  var ESPK=new WeakMap();/* ordem original das chaves de cada módulo (só memória da tela) */
  window.modEspelhar=function(m){if(!m||window.RO||m.corner||typeof window.espVira!=='function')return false;if(m.lock){try{lkAviso(m)}catch(_){}return false}if(!ESPK.has(m))ESPK.set(m,Object.keys(m));var K0=ESPK.get(m).concat(Object.keys(m).filter(function(k){return ESPK.get(m).indexOf(k)<0}));window.espVira(m);if(m.espM)delete m.espM;else m.espM=1;/* ordem das chaves: a que volta (ex.: semLD) volta pro MESMO lugar — espelhar 2× = bit a bit */var cur=Object.keys(m),ord=K0.filter(function(k){return k in m});cur.forEach(function(k){if(ord.indexOf(k)<0)ord.push(k)});if(ord.join('\u0001')!==cur.join('\u0001')){var v={};ord.forEach(function(k){v[k]=m[k];delete m[k]});ord.forEach(function(k){m[k]=v[k]})}return true};
- window.SELM_espelha=function(){if(window.RO)return 0;var A=alvo(),n=0,lk=0,cn=0;if(!A.length)return 0;try{histCorta()}catch(_){}try{snap()}catch(_){}A.forEach(function(m){if(m.lock){lk++;return}if(m.corner){cn++;return}if(modEspelhar(m))n++});try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}try{toast('↔ '+n+(n===1?' módulo espelhado':' módulos espelhados')+' · medidas iguais · ↶ desfaz'+(lk?' · '+lk+' travado(s) de fora':'')+(cn?' · '+cn+' canto(s) de fora: o canto ainda não espelha (a troca de canto do app refaz as portas e muda de ponta; fica pendente)':''))}catch(_){}if(lk)try{lkFora(lk)}catch(_){}return n};
+  /* 7.10 ✎ Em lote: painel com os 5 campos, "= valor" / "± mm", prévia (a mesma conta, sem gravar) e Aplicar / Aplicar mesmo assim / Cancelar */
+ var LP={modo:'=',R:null,ops:null},LOTEN=[['w','Largura'],['h','Altura'],['d','Profundidade'],['b','Do chão'],['x','Da esquerda']];
+ var lnum=function(t){t=String(t||'').trim().replace(/^\+/,'');if(!t)return NaN;try{if(window.medidas&&medidas.le)return medidas.le(t)}catch(_){}return +t.replace(',','.')};
+ var lfmt=function(v){try{if(window.medidas&&medidas.fmt)return medidas.fmt(v)}catch(_){}return String(Math.round(v*10)/10)};
+ var lops=function(){var p=document.getElementById('lotep'),o=[];if(!p)return o;[].forEach.call(p.querySelectorAll('[data-lk]'),function(i){var v=lnum(i.value);if(String(i.value).trim()!==''&&isFinite(v))o.push({k:i.dataset.lk,modo:LP.modo,v:v})});return o};
+ var lbt=function(at,t,pri){return '<button '+at+' style="padding:8px 12px;border-radius:9px;border:1px solid '+(pri?'#1f6feb':'#c9d1db')+';background:'+(pri?'#1f6feb':'#fff')+';color:'+(pri?'#fff':'#1b1f24')+';font-weight:700">'+t+'</button>'};
+ var lmostra=function(novo){var p=document.getElementById('lotep');if(!p)return;var un=window.ARQ_UN==='cm'?'cm':'mm';
+  if(novo){p.innerHTML='<b>✎ Em lote · '+alvo().length+' marcado(s)</b><div class="note" style="font-size:12px;color:#5b6573;margin:4px 0">Vazio = não muda. Vai pelo mesmo caminho de editar um por um; travado fica de fora.</div><div data-lmodo style="display:flex;gap:6px;margin:6px 0"></div>'
+   +LOTEN.map(function(q){return '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="flex:0 0 110px">'+q[1]+'</span><input data-lk="'+q[0]+'" inputmode="decimal" placeholder="—" style="flex:1;min-width:0;padding:8px;border:1px solid #c9d1db;border-radius:8px;font-size:16px"></label>'}).join('')
+   +'<div data-lpv style="margin-top:8px"></div><div data-lbts style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>'}
+  p.querySelector('[data-lmodo]').innerHTML=lbt('data-lm="="','= valor',LP.modo==='=')+lbt('data-lm="±"','± '+un,LP.modo==='±');
+  var R=LP.R,pv=p.querySelector('[data-lpv]'),h='';
+  if(R){var mud=R.mods.filter(function(o){return LOTEK_.some(function(k){return Math.abs(o.antes[k]-o.depois[k])>1e-6})});
+   h+='<b>Prévia</b>'+(mud.length?mud.map(function(o){return '<div style="margin:3px 0">'+o.nome+': '+LOTEN.filter(function(q){return Math.abs(o.antes[q[0]]-o.depois[q[0]])>1e-6}).map(function(q){return q[1].toLowerCase()+' '+lfmt(o.antes[q[0]])+' → '+lfmt(o.depois[q[0]])}).join(' · ')+'</div>'}).join(''):'<div>Nada muda.</div>')
+    +(R.trav?'<div style="margin:3px 0">🔒 '+R.trav+' travado(s) ficam de fora</div>':'')+(R.outros?'<div style="color:#b42318">⚠ '+R.outros+' módulo(s) não marcado(s) mudariam</div>':'')
+    +R.avisos.map(function(t){return '<div style="color:#b42318;margin:3px 0">⚠ '+t+'</div>'}).join('')}
+  pv.innerHTML=h;
+  p.querySelector('[data-lbts]').innerHTML=lbt('data-la="prev"','👁 Prévia',!R)+(R&&!R.avisos.length&&!R.outros?lbt('data-la="ok"','✓ Aplicar',true):'')+(R&&(R.avisos.length||R.outros)?lbt('data-la="forca"','Aplicar mesmo assim',false):'')+lbt('data-la="x"','Cancelar',false)};
+ var LOTEK_=['w','h','d','b','x'];
+ var lclique=function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-lm],[data-la]');if(!t)return;e.stopPropagation();var p=document.getElementById('lotep');
+  if(t.dataset.lm){LP.modo=t.dataset.lm;LP.R=null;lmostra();return}var a=t.dataset.la;
+  if(a==='x'){p.hidden=true;LP.R=null;return}
+  if(a==='prev'){LP.ops=lops();if(!LP.ops.length){try{toast('Escreva pelo menos uma medida')}catch(_){}return}LP.R=window.LOTE_previa(alvo(),LP.ops);lmostra();return}
+  if((a==='ok'||a==='forca')&&LP.R){var R=window.LOTE_roda(alvo(),LP.ops,a==='forca');p.hidden=true;LP.R=null;muda();
+   try{toast('✎ Lote aplicado em '+R.mods.length+' módulo(s)'+(R.forc?' · '+R.forc+' por cima (mesmo assim)':'')+(R.trav?' · '+R.trav+' travado(s) de fora':'')+' · ↶ desfaz')}catch(_){}if(R.trav)try{lkFora(R.trav)}catch(_){}}};
+ window.LOTE_abre=function(){if(window.RO||!alvo().length)return false;var p=document.getElementById('lotep');if(!p){p=document.createElement('div');p.id='lotep';p.style.cssText='position:fixed;z-index:96;left:50%;top:10%;transform:translateX(-50%);background:#fff;color:#1b1f24;border:1px solid #d6dbe3;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px;width:min(94vw,420px);max-height:80vh;overflow:auto;font:14px system-ui,sans-serif';document.body.appendChild(p);p.addEventListener('click',lclique);p.addEventListener('input',function(){if(LP.R){LP.R=null;lmostra()}})}
+  LP.R=null;LP.modo='=';/* padrão "= valor" a cada abertura (Chefe 29/11) */lmostra(true);p.hidden=false;return true};
+window.SELM_espelha=function(){if(window.RO)return 0;var A=alvo(),n=0,lk=0,cn=0;if(!A.length)return 0;try{histCorta()}catch(_){}try{snap()}catch(_){}A.forEach(function(m){if(m.lock){lk++;return}if(m.corner){cn++;return}if(modEspelhar(m))n++});try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}try{toast('↔ '+n+(n===1?' módulo espelhado':' módulos espelhados')+' · medidas iguais · ↶ desfaz'+(lk?' · '+lk+' travado(s) de fora':'')+(cn?' · '+cn+' canto(s) de fora: o canto ainda não espelha (a troca de canto do app refaz as portas e muda de ponta; fica pendente)':''))}catch(_){}if(lk)try{lkFora(lk)}catch(_){}return n};
  /* ===== 7.2 copiar / colar / duplicar (Evolução Pro, Adauto 28/11; Claude 3) =====
     ⧉ Duplicar: cada marcado vira uma cópia ao lado (a mesma conta do ⧉ Copiar este módulo: modCopy), id novo na hora, um passo só de ↶.
     📋 Copiar: guarda os marcados (cópia fiel, sem trava e sem id) na memória do app — vale até depois de abrir outro projeto. 📥 Colar: cada um ganha id novo
@@ -17433,9 +17493,9 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.matches)
  /* faixa: quantos estão marcados, Limpar, lugar das ações (#selmacts) */
  function barra(){var cv=document.querySelector('.main .cv');if(!cv)return;var e=document.getElementById('selmbar');if(!ON&&!L.length&&!(window.CLIP_n&&CLIP_n())){if(e)e.hidden=true;return}
   if(!e){e=document.createElement('div');e.id='selmbar';e.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#e8f0fe;color:#0b3d91;border:1px solid #b6ccf5;border-radius:10px;padding:4px 8px;font-size:13px;margin:0 0 6px';cv.parentNode.insertBefore(e,cv);
-   e.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-selm]');if(!t)return;ev.stopPropagation();var d_=t.dataset.selm;if(d_==='x')SELM_clear();else if(d_==='ok')SELM_modo(0);else if(d_==='dup'&&window.SELM_dup)SELM_dup();else if(d_==='cp'&&window.CLIP_copia)CLIP_copia();else if(d_==='cola'&&window.CLIP_cola)CLIP_cola();else if(d_==='esp'&&window.SELM_espelha)SELM_espelha()})}
+   e.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-selm]');if(!t)return;ev.stopPropagation();var d_=t.dataset.selm;if(d_==='x')SELM_clear();else if(d_==='ok')SELM_modo(0);else if(d_==='dup'&&window.SELM_dup)SELM_dup();else if(d_==='cp'&&window.CLIP_copia)CLIP_copia();else if(d_==='cola'&&window.CLIP_cola)CLIP_cola();else if(d_==='esp'&&window.SELM_espelha)SELM_espelha();else if(d_==='lote'&&window.LOTE_abre)LOTE_abre()})}
   e.hidden=false;var n=L.length;var acts=document.getElementById('selmacts');
-  var cl_=window.CLIP_n?CLIP_n():0;e.innerHTML='<b data-selmn="1">☑ '+n+(n===1?' módulo marcado':' módulos marcados')+'</b>'+(n?'<button data-selm="x">Limpar</button><button data-selm="dup" title="Duplicar os marcados (id novo, ↶ desfaz)">⧉ Duplicar</button><button data-selm="cp" title="Copiar os marcados (vale até em outro projeto)">📋 Copiar</button><button data-selm="esp" title="Espelhar os marcados (o móvel vira de lado, medidas iguais, ↶ desfaz)">↔ Espelhar</button>':'')+(cl_?'<button data-selm="cola" title="Colar o que foi copiado no primeiro lugar livre">📥 Colar ('+cl_+')</button>':'')+(ON?'<button data-selm="ok">Concluir</button>':'')+'<span style="flex:1"></span>';
+  var cl_=window.CLIP_n?CLIP_n():0;e.innerHTML='<b data-selmn="1">☑ '+n+(n===1?' módulo marcado':' módulos marcados')+'</b>'+(n?'<button data-selm="x">Limpar</button><button data-selm="dup" title="Duplicar os marcados (id novo, ↶ desfaz)">⧉ Duplicar</button><button data-selm="cp" title="Copiar os marcados (vale até em outro projeto)">📋 Copiar</button><button data-selm="esp" title="Espelhar os marcados (o móvel vira de lado, medidas iguais, ↶ desfaz)">↔ Espelhar</button>'+'<button data-selm="lote" title="Mudar largura, altura, profundidade ou posição de todos os marcados (com prévia)">✎ Em lote</button>':'')+(cl_?'<button data-selm="cola" title="Colar o que foi copiado no primeiro lugar livre">📥 Colar ('+cl_+')</button>':'')+(ON?'<button data-selm="ok">Concluir</button>':'')+'<span style="flex:1"></span>';
   if(!acts){acts=document.createElement('span');acts.id='selmacts';acts.style.cssText='display:flex;gap:6px;flex-wrap:wrap'}e.appendChild(acts)}
  /* realce no 2D: contorno azul tracejado em volta de cada módulo marcado (o 1º, referência, mais grosso) */
  function realce(){var sv=document.getElementById('svg');if(!sv)return;[].slice.call(sv.querySelectorAll('[data-selmhl]')).forEach(function(r){r.remove()});if(!L.length)return;var I=SELM_mis();

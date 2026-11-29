@@ -26798,4 +26798,51 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* expectativa mudada (Chefe 29/11, teste determinístico): conta os 12 modelos "montar do zero" que abrem o Só ele no 2D (esperando o timer) e confere a planta deles fora do solo; antes contava 1 ou 2 conforme a máquina */
         XCTAssertEqual(o["out"] as? String, "aéreo com tamponamento de cima: true | cenas true · peças desenhadas true · abriram o Só ele no 2D 12 (conferidos fora dele) · sem planta 0 | fora do partsOf 0 | fora das caixas 3D 0 | do topo sem aparecer 0 | tamponamento visível sem aparecer 0 | projeto mudou 0")
     }
+
+    /// FUNDO 6/15/18 (pedido do Adauto 29/11, Claude 3): fundo do módulo com 18 mm além de 3/6/15 (mesma regra do 15: sobreposto, D = d + fundo) e
+    /// placa do fundo do painel RIPADO em 6/15/18 (padrão 6, como sempre); escolha pela aba/painel ou com 3 toques na linha "Fundo" da lista; tudo na hora.
+    func testFUNDO61518_ModuloEPainelRipadoTrocaNaHoraCorteOrcamento3DDesfazTravado() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          // pedido do Adauto 29/11: "fundo de painel 6-15-18 mm, trocar quando quiser" + "3 toques na lista abrem a espessura; tudo em tempo real"
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var K=function(){return histKey(snapState())},und=function(){document.getElementById('und').click()};
+          // onde a peça está no plano de corte: chaves dos grupos e quantas vezes
+          var onde=function(mi,re){var o={},n=0;sheetPlan(1).groups.forEach(function(g){g.sheets.forEach(function(sh){(sh.used||[]).forEach(function(u){(u.p&&(u.p.pq||u.p.src)||[]).forEach(function(q){q=Array.isArray(q)?q[0]:q;if(String(q.mi)===String(mi)&&re.test(String(q.pk)+' '+(u.p.lab||''))){o[g.key]=1;n++}})})})});return Object.keys(o).join(',')+' ×'+n};
+          // 1) módulo: 6 → 15 → 18 → 6 pela aba Fundos (fundoEsp)
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];newTpl(achar('Balcão 2 portas'));newTpl(achar('Aéreo 2 portas'));draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(800);var k0=K(),m=S.mods[0];
+          var est=function(){var l=(cutLines(m)||[]).filter(function(x){return /^Fundo/.test(x.name)})[0];open3D();__build();var fb=__boxes().filter(function(b){return String(b.nm)==='0:Fundo'})[0];var b=budget().T;return m.fundoMm+' mm · linha MDF '+(l&&l.mat)+' · plano '+onde(0,/^Fundo#/)+' · 3D '+(fb?Math.round(fb.z1-fb.z0):'-')+' · área fundo '+(b.aF>0)+' caixa '+Math.round(b.aB*100)};
+          R.push('mód '+est());[15,18,6].forEach(function(v){fundoEsp(m,v);R.push('→ '+est())});
+          await W(800);und();await W(120);var u1=K();R.push('↶ 1 passo volta pro 18: '+(S.mods[0].fundoMm===18));
+          // salvar e reabrir
+          var J=JSON.stringify(snapState());loadState(JSON.parse(J));draw();R.push('reabre: '+S.mods[0].fundoMm+' mm · igual '+(K()===u1));
+          // travado não troca
+          S.mods[0].lock=true;var r=fundoEsp(S.mods[0],6);R.push('travado: '+(r===null)+' · fica '+S.mods[0].fundoMm);S.mods[0].lock=false;
+          // 3 toques na linha "Fundo" da lista: abre a escolha (3/6/15/18), troca na hora
+          var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click();await W(50);loadState(JSON.parse(J));draw();m=S.mods[0];openCut();await W(250);var tr=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');tr.scrollIntoView({block:'center'});await W(30);var bb=tr.getBoundingClientRect(),x=bb.left+30,y=bb.top+bb.height/2;
+          var ck=function(){var e=document.elementFromPoint(x,y);e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}))};ck();await W(100);ck();await W(100);ck();await W(200);var q=document.getElementById('fdesp');
+          R.push('3 toques: '+!!(q&&!q.hidden)+' · opções '+[].map.call(q.querySelectorAll('[data-fdmm]'),function(b){return b.dataset.fdmm}).join('/')+' · lista aberta '+!document.getElementById('cutm').hidden);
+          q.querySelector('[data-fdmm="15"]').click();await W(250);var tr2=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');R.push('na hora: '+m.fundoMm+' · lista diz '+(/MDF 15/.test(tr2&&tr2.innerText)));
+          // 2) painel ripado do catálogo inteiro: placa do fundo 6 → 15 → 18 → 6
+          var tipos=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q2,ix){var t=typeof q2==='number'?TPL[q2]:q2;if(t&&/^(rp|rpd|rpc|pl|plc|pld)$/.test(t.act||''))tipos.push({cat:c.id,ix:ix,act:t.act,n:t.n})})});
+          var ok=0,lisoSemBotao=0,falha=[];
+          for(const tp of tipos){loadState(initLimpo());S.env='sala';S.room='sala';S.W=4000;S.H=2700;S.rp=[];S.mods=[];draw();catOpen();await W(30);var cb=document.querySelector('[data-catt="'+tp.cat+'"]');if(cb)cb.click();await W(30);var ib=document.querySelector('[data-cati="'+tp.cat+'|'+tp.ix+'"]');if(!ib){falha.push(tp.n+' sem botão');continue}ib.click();await W(80);
+           var a=(S.rp||[])[S.rp.length-1];if(!a){falha.push(tp.n+' não criou');continue}if(a.liso){S.m=null;RPSEL=a.id;S.tab=8;panel();if(!document.querySelector('[data-rpfe]'))lisoSemBotao++;continue}
+           var ka=K(),lin=[];var cad=function(){open3D();__build();var pl=rpCutPieces().filter(function(p){return /Chapa base/.test(p.name)}),z=__boxes().filter(function(b){return !/^\d+:/.test(String(b.nm||''))&&b.x1-b.x0>500&&b.y1-b.y0>500}).map(function(b){return Math.round(b.z1-b.z0)});return rpBt(a)+':'+(pl.length&&pl.every(function(p){return p.mat===rpBt(a)}))+':'+onde('rp',/Chapa base/)+':'+(z.indexOf(rpBt(a))>=0)};
+           lin.push(cad());[15,18,6].forEach(function(v){rpFundoEsp(a,v);lin.push(cad())});var esp=[6,15,18,6].map(function(v,i){return lin[i].indexOf(v+':true:')===0&&/:true$/.test(lin[i])});
+           await W(800);und();await W(100);var a_=(S.rp||[]).filter(function(x){return String(x.id)===String(a.id)})[0],volta=!!a_&&rpBt(a_)===18;if(esp.every(Boolean)&&volta)ok++;else falha.push(tp.n+' '+lin.join(' | ')+' ↶'+volta)}
+          R.push('painéis ripados '+ok+'/'+tipos.filter(function(t2){return !/^pl/.test(t2.act)}).length+' · lisos sem a escolha '+lisoSemBotao+'/'+tipos.filter(function(t2){return /^pl/.test(t2.act)}).length+(falha.length?' · '+falha.slice(0,2).join(' ; '):''));
+          // plano: 6 na chapa de fundo, 15 e 18 na chapa da caixa dessa espessura (como o fundo 15 do módulo)
+          loadState(initLimpo());S.env='sala';S.W=4000;S.rp=[];var a2=rpNew({x:300,b:0,w:1500,h:2400});draw();var g6=onde('rp',/Chapa base/);rpFundoEsp(a2,15);var g15=onde('rp',/Chapa base/);rpFundoEsp(a2,18);var g18=onde('rp',/Chapa base/);R.push('chapas: '+g6+' | '+g15+' | '+g18);
+          // 3 toques na linha "Chapa base do ripado" da lista: escolha 6/15/18 do painel
+          rpFundoEsp(a2,6);/* janela que o catálogo deixou aberta no laço acima (#rwm) não fica por cima da lista */var rw=document.getElementById('rwm');if(rw)rw.hidden=true;var x4=document.getElementById('v3x');if(x4&&getComputedStyle(document.getElementById('v3')).display!=='none')x4.click();await W(50);openCut();await W(250);var tb=[].filter.call(document.querySelectorAll('#cutm tr[data-src^="rp|"]'),function(r2){return /Chapa base/.test(r2.textContent)})[0];var tq='-';if(tb){tb.scrollIntoView({block:'center'});await W(30);var b2=tb.getBoundingClientRect();x=b2.left+30;y=b2.top+b2.height/2;ck();await W(100);ck();await W(100);ck();await W(200);var q2=document.getElementById('fdesp');tq=(q2&&!q2.hidden)?[].map.call(q2.querySelectorAll('[data-fdmm]'),function(b){return b.dataset.fdmm}).join('/'):'não abriu';if(q2&&!q2.hidden){q2.querySelector('[data-fdmm="18"]').click();await W(200)}}
+          R.push('3 toques na placa do ripado: '+tq+' · ficou '+rpBt(a2));
+          // projeto antigo (sem a.fe): placa 6, igual a antes; painel travado não troca
+          delete a2.fe;draw();R.push('antigo: '+rpBt(a2));a2.lock=true;R.push('painel travado: '+(rpFundoEsp(a2,18)===null)+' · '+rpBt(a2));
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "mód 6 mm · linha MDF 6 · plano f|6| ×1 · 3D 6 · área fundo true caixa 280 | → 15 mm · linha MDF 15 · plano b|15| ×1 · 3D 15 · área fundo true caixa 353 | → 18 mm · linha MDF 18 · plano b|18| ×1 · 3D 18 · área fundo true caixa 353 | → 6 mm · linha MDF 6 · plano f|6| ×1 · 3D 6 · área fundo true caixa 280 | ↶ 1 passo volta pro 18: true | reabre: 18 mm · igual true | travado: true · fica 18 | 3 toques: true · opções 3/6/15/18 · lista aberta true | na hora: 15 · lista diz true | painéis ripados 5/5 · lisos sem a escolha 4/4 | chapas: f|6| ×1 | b|15| ×1 | b|18| ×1 | 3 toques na placa do ripado: 6/15/18 · ficou 18 | antigo: 6 | painel travado: true · 6")
+    }
 }

@@ -4398,3 +4398,32 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Custo:** a planta com 40 módulos leva 295 ms (antes 294; o `__build` já existia aqui). A conta nova leva 21 ms.
 - **Prints:** `engenharia/diagnosticos/PLANTA_TUDO_{1366,430,375}.png`.
 - **Fora (não é peça):** puxadores e dobradiças não entram (ferragem pequena da caixa da porta). A planta já mostrava o arco da porta e o tracejado da gaveta.
+
+## FUNDO 6/15/18 · fundo do painel ripado e 18 mm no módulo, com 3 toques na lista (pedido do Adauto 29/11) — Claude 3
+- **Fase 0:**
+  - **Módulo:** FUNDO-15 (l.~16660, `fundoEsp`/`fundoPrevia`/`fundoTodos`, `m.fundoMm`) com 3/6/15, sobreposto, D = d + fundo, com aviso de pedra, parede e vizinho. O 15 vai na chapa da caixa de 15 na cor do fundo (`b|15`). O 6 e o 3 vão na chapa de fundo (`f|6`).
+  - **Painel:** não tinha peça "fundo". O ripado é feito de ripas sobre uma placa ("Chapa base do ripado"), com espessura fixa em `rpBt(a)` (6 no ripado, 18 no liso). O `rpBt` é a fonte de 18 lugares: 3D, profundidade na parede, planta, lista, plano.
+  - **Chapa por cor/espessura:** o app não tem cadastro de que espessura existe em cada cor (`MATBY` não guarda espessura; Valores tem só "Chapa MDF branco/na cor/amadeirado/25/de fundo"). O plano cria o grupo da peça sozinho.
+- **Respostas do Adauto:**
+  - A) o fundo do painel é a PLACA do RIPADO, painel por painel, em 6/15/18; o liso fica como está.
+  - B) escolha livre; fita e ripas como hoje; profundidade = placa + ripa.
+  - C) 18 mm em todo módulo, com a mesma regra do 15.
+- **Feito:**
+  - `rpBt(a)` lê a escolha do painel (`a.fe` = 6/15/18; sem `a.fe` fica 6, igual a antes). No painel do ripado aparece "Placa do fundo (atrás das ripas): 6 / 15 / 18 mm". `window.rpFundoEsp(a,mm)`: travado não troca; `histCorta` + `snap`; desenho, 3D e lista/plano refeitos na hora.
+  - 18 mm entra no `OPC` do FUNDO-15 e no STD `fundoMm`. O "Aplicar a todos" aceita o 18 (o Claude 7 foi avisado).
+  - 3 toques rápidos no mesmo lugar, começando numa linha/peça "Fundo" (módulo) ou "Chapa base do ripado" (painel) da lista ou do plano, abrem a escolha da espessura. O 1º toque continua mostrando a peça no 3D; no 3º, o 3D fecha e a lista volta. A troca vai pelo mesmo caminho da aba/painel, e a lista e o plano se refazem na hora.
+  - Com a lista aberta, trocar na aba Fundos também refaz a lista.
+  - `fundoEsp` de móvel travado não troca.
+- **Chapa:** fundo/placa de 6 → chapa de fundo `f|6`; 15 → `b|15`; 18 → `b|18`. É a mesma regra do fundo 15 de hoje, no acabamento de hoje.
+- **Teste:** `testFUNDO61518_ModuloEPainelRipadoTrocaNaHoraCorteOrcamento3DDesfazTravado`. Falha na 482bad08, passa em 1366 e 430. Confere:
+  - módulo 6→15→18→6: linha do corte, grupo do plano (1 vez), espessura no 3D, área do orçamento;
+  - ↶ por passo; salvar e reabrir; travado;
+  - 3 toques na linha (opções 3/6/15/18; troca na hora, a lista diz MDF 15);
+  - os 5 painéis ripados do catálogo 6→15→18→6: corte, plano, 3D, ↶; os 4 lisos sem a escolha;
+  - chapas f|6 / b|15 / b|18;
+  - 3 toques na placa do ripado (6/15/18);
+  - projeto antigo = 6; painel travado não troca.
+- **Prints:** `engenharia/diagnosticos/FUNDO_PAINEL_{1366,430,375}.png`.
+- **Pendências pro Adauto:**
+  1. A placa do ripado vai hoje na chapa BRANCA (`fin 'b'`), e o Adauto disse "placa da mesma cor". Não mudei, porque mudaria o plano de projetos que já existem. Se for pra ir na cor do painel, é uma troca de regra que precisa do "sim" dele.
+  2. Não existe cadastro de "chapa de 6 mm nessa cor", então o aviso "sem chapa cadastrada" não tem com o que comparar. O plano cria o grupo da espessura na cor, como já faz com o fundo 15. Se ele quiser cadastro de espessura por cor, é função nova.

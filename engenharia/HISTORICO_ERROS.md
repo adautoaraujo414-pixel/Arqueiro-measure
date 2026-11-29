@@ -4398,3 +4398,31 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Custo:** a planta com 40 módulos leva 295 ms (antes 294; o `__build` já existia aqui). A conta nova leva 21 ms.
 - **Prints:** `engenharia/diagnosticos/PLANTA_TUDO_{1366,430,375}.png`.
 - **Fora (não é peça):** puxadores e dobradiças não entram (ferragem pequena da caixa da porta). A planta já mostrava o arco da porta e o tracejado da gaveta.
+
+## CANTO-SOMBRA (Adauto 29/11, foto do iPad): tira escura na borda das portas do canto em L — Claude 5
+- **Erro:** no 3D, as portas do canto em L mostravam uma tira fina escura ao longo da borda da cava (em cima no balcão, embaixo no aéreo) que "parece detalhe que não é do armário". As portas retas não mostram.
+- **Módulo:** 3D (desenho), `cnFolha` (CANTO-PORTA-L 22–23/11).
+- **Como reproduzir:**
+  - canto em L (balcão da demoScene, aéreo E/D) e Visão 3D;
+  - existem 12 caixas `cvl` nos cantos;
+  - a da Porta 1 fica em z 581–581,6, com a face em 581.
+- **Causa raiz:**
+  - o `cnFolha` desenhava a linha do cava NA FACE da folha (3 mm, 0,6 pra fora, cor × 0,55);
+  - na porta reta da parede, o `build_cava` calcula a mesma linha pelo poly antes do recuo do fundo sobreposto (`fBack`), e ela fica 6 mm dentro da porta, sem aparecer;
+  - por isso só o canto mostrava a linha.
+- **Correção:**
+  - o `cnFolha` não desenha mais a linha na face; o chanfro da cava (perfil) fica;
+  - o `cavaLin` do móvel livre e o `build_cava` das retas não mudaram.
+- **Outros módulos conferidos:**
+  - canto cego balcão/aéreo E/D, CR E/D 1 e 2 portas e canto L guarda-roupa E/D: nenhuma linha na face;
+  - a "Régua espaçadora do canto" (15 × altura × 40, sai 40 mm à frente das portas) é peça do partsOf e não mudou;
+  - no canto em L, a faixa ao lado da porta é a frente da lateral, que é peça real.
+- **Risco registrado:** com fundo encaixado (`fBack` = 0), a linha da porta reta fica na face e aparece. É o mesmo desenho de antes; não mexi.
+- **Teste:** `testCANTOSOMBRA`. As linhas dos cantos são 0 e as 81 das retas continuam.
+  - Os hashes saem iguais aos do 482bad08:
+    - partsOf + cutLines + cutGroups + budget, sem o uid;
+    - venda com preço, ao centavo, em 12 cenas;
+    - desenho das outras peças;
+    - resto do canto.
+  - Antes, falha com "canto 12".
+- **Prints:** `engenharia/evidencias/canto_sombra/`.

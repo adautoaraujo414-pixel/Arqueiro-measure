@@ -175,3 +175,15 @@ Comparação com o app (Claude 7, 28/11, commit da aba Portas; prints lado a lad
   - O aviso é "↻ Cadeira virada 180°".
 - **Uso:** o mesmo controle (`f.ang`, `[data-qang]`, o mesmo clique) vale em todo tipo do catálogo de objetos (APM). Quem não tem "Onde fica" recebe a linha logo depois da seção dele ou do cabeçalho.
 - **Teste:** `testGIRARTODOS_TodoObjetoDoCatalogoGiraIgualACadeiraBotoesEndireitarDesfazReabreTravado`.
+
+## CANTO-SOMBRA · foto do Adauto, 29/11 (iPad, Visão 3D, armário de canto com portas)
+- **Pedido:** "Remover essa sombra do armário de canto das portas, tá parecendo detalhes que não é do armário."
+- **Foto, descrita pelo Chefe** (o arquivo não vai para o repositório público):
+  - câmera baixa e perto, de frente;
+  - porta clara no centro e a porta perpendicular à direita (canto em L);
+  - tira fina mais escura ao longo de toda a borda de cima das duas portas;
+  - na borda esquerda, uma faixa clara fina e outra mais escura até ~40 % da altura.
+- **Resultado:** a tira de cima era a linha fina do cava desenhada na face da folha do canto, e saiu.
+- **Faixa da esquerda:** é a frente da lateral (peça real, 15 mm, 8,5 mm aparentes, igual nos outros módulos). A parte escura não tem caixa no 3D: é luz/sombra. Ficou igual.
+- **Evidência:** `engenharia/evidencias/canto_sombra/` (iPad 1024×1366×2, antes 482bad08 × depois).
+- **Teste:** `testCANTOSOMBRA_PortaDoCantoSemALinhaDoCavaNaFaceDadosIguais`.

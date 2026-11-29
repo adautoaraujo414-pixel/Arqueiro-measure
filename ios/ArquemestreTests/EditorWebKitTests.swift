@@ -11384,7 +11384,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["portaReta3D"] as? String, "y110..815 z566..581 · perfil da cava")
         XCTAssertEqual(o["folhaDoLado3D"] as? String, "y110..815 · perfil da cava")
         XCTAssertEqual(o["corDasFolhas"] as? String, "cor das frentes/cor das frentes")
-        XCTAssertEqual(o["linhaDaCava"] as? String, "2 no canto · 2 na reta")
+        /* CANTO-SOMBRA (29/11/2026, pedido do Adauto com foto do iPad: "tá parecendo detalhes que não é do armário"): a folha do canto não desenha mais a linha fina do cava na face (as 2 do canto); a reta continua com as dela, dentro da porta; o resto da conferência é igual */
+        XCTAssertEqual(o["linhaDaCava"] as? String, "0 no canto · 2 na reta")
         XCTAssertEqual(o["faixaEscuraAntiga"] as? Int, 0)
         XCTAssertEqual(o["antigoReaberto"] as? String, "306×650 y65 | 309×650 y65")
         XCTAssertEqual(o["aviso"] as? String, "fundo 650→705 · lado 309×650→320×705")
@@ -13779,7 +13780,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["travRefez"] as? String, "3D 0 · lista 0 · corte 0")
         XCTAssertEqual(o["travReabriu"] as? String, "3D 0 · lista 0 · corte 0 · outras iguais às da caixinha")
         XCTAssertEqual(o["travDetector"] as? String, "fantasma de teste achado 1")
-        /* CANTO-PORTA-L (23/11/2026, pedido do Adauto): no canto a folha fechada agora encosta na caixa e ganha a linha fina do cava como a porta reta (+2 caixas), e a fita da frente da base que fica atrás da folha é desenhada em 2 pedaços (+1); a conferência é a mesma: a base do lado sai do 3D e nenhuma fica pra trás *//* 3D-ACABAMENTO (23/11/2026, pedido do Adauto): a fita que ficava inteira dentro de outra peça não é mais desenhada (24 → 23, depois 19 → 18); mesma conferência */XCTAssertEqual(o["canto"] as? String, "caixas 23 → 18 · base do lado no 3D 0 · base do fundo 0 (antes 3)")
+        /* CANTO-PORTA-L (23/11/2026, pedido do Adauto): no canto a folha fechada agora encosta na caixa e ganha a linha fina do cava como a porta reta (+2 caixas), e a fita da frente da base que fica atrás da folha é desenhada em 2 pedaços (+1); a conferência é a mesma: a base do lado sai do 3D e nenhuma fica pra trás *//* 3D-ACABAMENTO (23/11/2026, pedido do Adauto): a fita que ficava inteira dentro de outra peça não é mais desenhada (24 → 23, depois 19 → 18); mesma conferência *//* CANTO-SOMBRA (29/11/2026, pedido do Adauto com foto do iPad: "tá parecendo detalhes que não é do armário"): a folha do canto não desenha mais a linha fina do cava na face (−2 caixas); o resto da conferência é igual */XCTAssertEqual(o["canto"] as? String, "caixas 21 → 16 · base do lado no 3D 0 · base do fundo 0 (antes 3)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -18761,7 +18762,8 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["cantos"] as? String, "6", "os 6 cantos do catálogo (baixo, aéreo e guarda-roupa, esquerdo e direito)")
         XCTAssertEqual(o["antigo"] as? String, "6× caixas 4 · faixa escura 2 · linha do cava 0 · folha do fundo em D+1", "canto antigo (sem a marca) abre com o desenho 3D de antes")
-        XCTAssertEqual(o["atualizado"] as? String, "6× caixas 4 · faixa escura 0 · linha do cava 2 · folha do fundo em D+0", "o botão Atualizar portas do canto passa pro desenho das retas")
+        /* CANTO-SOMBRA (29/11/2026, pedido do Adauto com foto do iPad: "tá parecendo detalhes que não é do armário"): a folha do canto não desenha mais a linha fina do cava na face (caixas 4 → 2, linha do cava 2 → 0); o desenho antigo e o desfazer ficam iguais; o resto da conferência é igual */
+        XCTAssertEqual(o["atualizado"] as? String, "6× caixas 2 · faixa escura 0 · linha do cava 0 · folha do fundo em D+0", "o botão Atualizar portas do canto passa pro desenho das retas")
         XCTAssertEqual(o["desfez"] as? String, "6× caixas 4 · faixa escura 2 · linha do cava 0 · folha do fundo em D+1 · marca 0", "desfazer volta o desenho de antes")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

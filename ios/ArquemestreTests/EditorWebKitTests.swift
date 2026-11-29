@@ -3375,6 +3375,52 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 
+    // GIRAR-TODOS · pedido do Adauto (29/11/2026): "Quero que todos os objetos sejam possíveis rotacionar ao clicar duas vezes sobre eles. Hoje só alguns fazem. Verifique todos: cadeiras, mesas, sofá, tudo igual essa cadeira."
+    // Percorre o catálogo inteiro (APM): todo objeto tem a linha "↻ Virada" no quadro de 2 toques (logo abaixo do "Onde fica" quando ele existe),
+    // cada botão gira o ângulo exato, 90° troca largura e fundura no 3D em volta do próprio centro, aviso "↻ <nome> virada 90°", Endireitar volta a 0 (3D igual ao de antes),
+    // ↶ volta bit a bit e ↷ refaz, salvar e reabrir mantém, travado não gira (aviso 🔒) e projeto antigo (sem ângulo) abre igual.
+    // Falha em 96c348e8: 19 tipos sem a linha (geladeira, micro, forno, TV, depurador, coifa, torneira, sofá, poltrona, consultório, lava-louças, air fryer, tomada, churrasqueira, lixeira, luminária, cama, cadeira de escritório, espelho).
+    func testGIRARTODOS_TodoObjetoDoCatalogoGiraIgualACadeiraBotoesEndireitarDesfazReabreTravado() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2600;S.mods=[];S.fr=[];S.stones=[];S.rp=[];draw();window.toast=function(){};var R={sem:[],ruim:[],n:0},e0_=__errs.length;
+          open3D();await new Promise(function(r){setTimeout(r,300)});
+          var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},box=function(){return document.getElementById('it4')},am=function(){var a=document.getElementById('amsg');return a?a.textContent:''};
+          var ext=function(id){__build();var B=__boxes().filter(function(q){return q.fr===id}),x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;B.forEach(function(q){x0=Math.min(x0,q.x0);x1=Math.max(x1,q.x1);z0=Math.min(z0,q.z0);z1=Math.max(z1,q.z1)});return [x1-x0,z1-z0,(x0+x1)/2,(z0+z1)/2].map(function(v){return Math.round(v)})};
+          var clica=async function(v){var b=box().querySelector('[data-qang="'+v+'"]');if(!b)return false;b.click();await W(30);return true};
+          var ks=Object.keys(APM);
+          for(var i=0;i<ks.length;i++){var t=ks[i],nm=(APM[t].n||t),ruim=[];S.fr=[];var f=apAdd(t,0);f.x=1500;f.y=600;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();f=S.fr[0];R.n++;
+          fx3api.open({k:'fr',id:f.id});await W(60);
+          var row=box().querySelector('[data-qang]');if(!row){R.sem.push(t);try{fx3api.close()}catch(_){}continue}
+          row=row.parentNode;var tx=row.textContent.replace(/\s+/g,' ').trim();
+          if(tx!=='↻ Virada: 0°⟲ 90°⟲ 15°15° ⟳90° ⟳')ruim.push('linha "'+tx+'"');
+          var on=box().querySelector('[data-qon]');if(on&&row.previousElementSibling!==on.parentNode)ruim.push('não está logo abaixo do Onde fica');
+          var e0=ext(f.id),s0=JSON.stringify(snapState());
+          await clica('90');if(f.ang!==90)ruim.push('90° ⟳ deu '+f.ang);var e9=ext(f.id);
+          if(Math.abs(e9[0]-e0[1])>2||Math.abs(e9[1]-e0[0])>2||Math.abs(e9[2]-e0[2])>1||Math.abs(e9[3]-e0[3])>1)ruim.push('3D 90° '+e0+' → '+e9);
+          if(am()!=='↻ '+nm+' virada 90°')ruim.push('aviso "'+am()+'"');
+          if(!/Virada: 90°/.test(box().textContent)||!box().querySelector('[data-qang="0"]'))ruim.push('sem Endireitar a 90°');
+          window.histCorta&&histCorta();await W(750);document.getElementById('und').click();await W(80);if(JSON.stringify(snapState())!==s0)ruim.push('↶ não voltou bit a bit');
+          var rd=document.getElementById('red');if(rd){rd.click();await W(80)}f=S.fr[0];if(!f||f.ang!==90)ruim.push('↷ deu '+(f&&f.ang));
+          fx3api.open({k:'fr',id:f.id});await W(40);
+          var A=function(){return __mobGira(f.id)};await clica('15');var a1=A();await clica('-15');var a2=A();await clica('-90');var a3=A();await clica('-15');var a4=A();
+          if([a1,a2,a3,a4].join()!=='105,90,0,345')ruim.push('passos '+[a1,a2,a3,a4].join());
+          await clica('0');if(f.ang!==undefined)ruim.push('Endireitar deixou '+f.ang);if(ext(f.id).join()!==e0.join())ruim.push('Endireitar 3D '+ext(f.id)+' ≠ '+e0);if(box().querySelector('[data-qang="0"]'))ruim.push('Endireitar continua a 0°');
+          await clica('-15');await clica('-90');var eS=ext(f.id),st=JSON.parse(JSON.stringify(snapState()));S.fr=[];draw();loadState(st);draw();f=S.fr[0];if(!f||__mobGira(f.id)!==255||ext(f.id).join()!==eS.join())ruim.push('reabrir '+(f&&__mobGira(f.id))+' '+(f&&ext(f.id))+' ≠ '+eS);
+          fx3api.open({k:'fr',id:f.id});await W(40);f.lock=1;var sL=JSON.stringify(f);await clica('90');if(JSON.stringify(f)!==sL)ruim.push('travado girou');if(!/🔒/.test(am()))ruim.push('travado sem aviso "'+am()+'"');
+          if(ruim.length)R.ruim.push(t+': '+ruim.join(' · '));
+          try{fx3api.close()}catch(_){}
+          }
+          S.fr=[];var g=apAdd('sofa',0);g.x=900;g.y=500;var stA=JSON.parse(JSON.stringify(snapState()));loadState(stA);R.antigo=S.fr[0].ang===undefined&&JSON.stringify(snapState().fr)===JSON.stringify(stA.fr);
+          R.errs=__errs.slice(e0_);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual((o["n"] as? NSNumber)?.intValue, 24, "catálogo inteiro de objetos")
+        XCTAssertEqual((o["sem"] as? [String]) ?? ["?"], [], "todo objeto tem a linha Virada")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "botões, Endireitar, aviso, ↶/↷, reabrir e travado")
+        XCTAssertEqual(o["antigo"] as? Bool, true, "projeto antigo abre igual (sem ângulo = 0°)")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
     /// Desconto (%) no valor do projeto: recalcula na hora (chips e digitando), vai pro orçamento (itens no valor cheio + desconto) e fica salvo no projeto.
     func testDescontoNoValorDoProjeto() async throws {
         let web = try await editor()

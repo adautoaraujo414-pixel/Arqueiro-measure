@@ -166,3 +166,12 @@ Comparação com o app (Claude 7, 28/11, commit da aba Portas; prints lado a lad
   - ao tocar num número, ele fica editável e mostra, com prévia, qual peça se move;
   - lista do Adauto: altura, largura e profundidade total; medidas livres de todos os vãos; distância entre prateleiras e divisórias; espaços sobrando acima, abaixo e nas laterais.
 - **Uso:** é o alvo visual do P02. Na entrega, comparar com print ao lado (CLAUDE.md §2).
+
+## GIRAR-TODOS · linha "Virada" em todo objeto (Adauto, 29/11/2026, pelo Chefe)
+- **Pedido:** "Quero que todos os objetos sejam possíveis rotacionar ao clicar duas vezes sobre eles. Hoje só alguns fazem. Verifique todos: cadeiras, mesas, sofá, tudo igual essa cadeira."
+- **Referência:** print do iPhone com o quadro de 2 toques da "Cadeira de jantar estofada". Só a descrição fica registrada aqui; a foto não vai pro repositório, que é público.
+  - Logo abaixo de "📍 Onde fica" vem a linha "↻ Virada: 180°", com os botões "⟲ 90°", "⟲ 15°", "15° ⟳" e "90° ⟳".
+  - Quando o objeto não está a 0°, aparece também o botão "Endireitar".
+  - O aviso é "↻ Cadeira virada 180°".
+- **Uso:** o mesmo controle (`f.ang`, `[data-qang]`, o mesmo clique) vale em todo tipo do catálogo de objetos (APM). Quem não tem "Onde fica" recebe a linha logo depois da seção dele ou do cabeçalho.
+- **Teste:** `testGIRARTODOS_TodoObjetoDoCatalogoGiraIgualACadeiraBotoesEndireitarDesfazReabreTravado`.

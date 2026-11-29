@@ -3469,6 +3469,30 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 
+    // AVISO-2D · pedido do Chefe (29/11/2026, fotos do tablet do Adauto, apk-733): o "⚠ largura da parede não medida" caía em cima do forno da torre, e o
+    // "⚠ pé-direito não medido" em cima de móvel ou embaixo dos botões do desenho. A mesma regra da P02 ("nenhum número em cima de outro"): o texto anda
+    // ao longo da linha dele, pra fora da ponta ou um pouco acima/abaixo, e a linha e o desenho ficam iguais. Cenário das fotos (canto em L + torre de forno 990
+    // com tamponamento, vão de 5, 40 e 300 mm até a parede, cada módulo escolhido) e as 3 demos.
+    // Falha em ab729de1: "em cima de móvel" e "embaixo de botão".
+    func testAVISO2D_AvisoNaoMedidoNaoCaiEmCimaDeMovelCotaNemBotao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+          var rc=function(e){var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}},ov=function(a,b){return a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
+          var confere=function(rot){var sv=document.getElementById('svg'),T=[].filter.call(sv.querySelectorAll('text'),function(t){return /⚠/.test(t.textContent)&&t.getClientRects().length}),mods=[].map.call(sv.querySelectorAll('g#mod'),rc),ruim=[];
+          T.forEach(function(t){var r=rc(t);if(mods.some(function(m){return ov(r,m)}))ruim.push(rot+': "'+t.textContent+'" em cima de móvel');var o=[].filter.call(sv.querySelectorAll('text'),function(x){return x!==t&&x.getClientRects().length&&ov(rc(x),r)});if(o.length)ruim.push(rot+': "'+t.textContent+'" em cima de "'+o[0].textContent+'"');var vs=rc(sv);if(r.x0<vs.x0-0.5||r.x1>vs.x1+0.5||r.y0<vs.y0-0.5||r.y1>vs.y1+0.5)ruim.push(rot+': "'+t.textContent+'" fora do desenho');[].forEach.call(sv.parentElement.children,function(e){if(e===sv||!e.getClientRects().length)return;var p_=getComputedStyle(e).position;if((p_==='absolute'||p_==='fixed')&&ov(rc(e),r))ruim.push(rot+': "'+t.textContent+'" embaixo de botão')})});return {n:T.length,ruim:ruim}};
+          var T_=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var tot={n:0,ruim:[]},soma=function(c){tot.n+=c.n;tot.ruim=tot.ruim.concat(c.ruim)};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2600;S.Hm=false;S.Wm=false;S.mods=[];draw();mkCorner('e');await W(80);newTpl(T_('Torre quente (forno)'));await W(80);if(window.SOLO2)soloOff();var t=S.mods[S.mods.length-1];t.w=990;t.tl=true;t.tr=true;t.x=S.W-990-30;
+          for(const gx of [5,40,300])for(const sel of [0,1,null]){S.mods[1].x=S.W-1020-gx;S.m=sel===null?null:S.mods[sel];draw();await W(30);soma(confere('fotos vão '+gx+' sel '+sel))}
+          for(const d of ['demoScene','demoSala','demoCloset']){window[d]();await W(300);S.Hm=false;S.Wm=false;for(var i=0;i<S.mods.length;i++){S.m=S.mods[i];draw();soma(confere(d+' mód '+i))}}
+          R.avisos=tot.n;R.ruim=tot.ruim.slice(0,6);R.nRuim=tot.ruim.length;R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual((o["avisos"] as? NSNumber)?.intValue, 9, "avisos conferidos")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "nenhum aviso em cima de móvel, de texto, embaixo de botão ou fora do desenho")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
     /// Desconto (%) no valor do projeto: recalcula na hora (chips e digitando), vai pro orçamento (itens no valor cheio + desconto) e fica salvo no projeto.
     func testDescontoNoValorDoProjeto() async throws {
         let web = try await editor()

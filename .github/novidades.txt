@@ -2,6 +2,7 @@
 # se ele não mudar, o aviso volta a sair das mensagens dos commits. Linhas com # não aparecem.
 • Painel do módulo: com o painel rolado, recolher ou abrir uma seção pela setinha ⌃ não faz mais a tela pular. O título tocado fica no mesmo lugar, embaixo do dedo.
 • Fundo: agora dá pra escolher 3, 6, 15 ou 18 mm em cada móvel, e a placa de trás do painel ripado em 6, 15 ou 18 mm. Tocar 3 vezes na linha do Fundo na lista ou na peça no plano de corte abre a escolha da espessura. O plano e o orçamento se refazem na hora, e dá pra desfazer.
+• 2D: os avisos "⚠ pé-direito não medido" e "⚠ largura da parede não medida" não ficam mais em cima do móvel, de outra medida ou dos botões do desenho.
 • Placa de trás do ripado: escolha por painel entre "Na cor do painel" e "Branca". O painel novo já vem na cor; os que você já tem continuam brancos. Na cor, a placa vai pra chapa da cor do painel.
 • Preços: campo novo "Chapa de fundo 3 mm". Ele começa com o valor da chapa de fundo de hoje, então nenhum orçamento muda sozinho. No plano de corte, o fundo de 3 mm fica numa chapa só dele.
 • Fundo encaixado no rasgo (projeto antigo): os botões de espessura agora dizem por que não mudam e levam até o "Passar pra sobreposto".

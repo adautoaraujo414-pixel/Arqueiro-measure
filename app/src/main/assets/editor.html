@@ -4736,7 +4736,7 @@ M.addEventListener('pointermove',function(e){if(!MDRG||e.pointerId!==MDRG.pid)re
    ↶ desfaz o gesto inteiro (1 snap no começo do arrasto). Liga/desliga: window.gizmo3d(true|false[, 'mod'|'peca']); a seleção não muda. */
 var GZ={on:false,alvo:'peca'},GZD=null,GZRAF=0;
 /* o alvo é o do núcleo (window.mov3dAlvo do Claude 6: {mi} = módulo inteiro, {mi,pk} = a peça); sem ele, o SEL3 com o modo pedido no gizmo3d */
-function gzAlvo(){try{if(typeof window.mov3dAlvo==='function'){var a=window.mov3dAlvo();if(a&&a.mi!==undefined)return a}}catch(_){}if(!SEL3)return null;return GZ.alvo==='mod'?{mi:SEL3.mi}:{mi:SEL3.mi,pk:SEL3.pk}}
+function gzAlvo(){if(GZ.alvo==='mod'&&SEL3&&S.mods[SEL3.mi])return {mi:SEL3.mi};try{if(typeof window.mov3dAlvo==='function'){var a=window.mov3dAlvo();if(a&&a.mi!==undefined)return a}}catch(_){}if(!SEL3)return null;return GZ.alvo==='mod'?{mi:SEL3.mi}:{mi:SEL3.mi,pk:SEL3.pk}}
 function gzBounds(){var a=gzAlvo();if(!a||a.mi===undefined)return null;if(a.pk!==undefined&&SEL3&&SEL3.mi===a.mi&&SEL3.pk===a.pk)return e3Bounds()||modBounds(a.mi);return modBounds(a.mi)}
 var GZC=[['x','#e5242b',0],['y','#1f6fe5',1],['z','#1a9e3a',2]];
 function gzHtml(){if(!GZ.on||!gzAlvo()||M.hidden||window.RO||!window.PM3)return '';var b=gzBounds();if(!b)return '';var c=[(b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2],o=proj3(c);if(!o)return '';

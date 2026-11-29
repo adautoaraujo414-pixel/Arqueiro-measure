@@ -1,0 +1,205 @@
+{
+ "tela": "430×900",
+ "dpr": 1,
+ "ua": "computador",
+ "proj": [
+  {
+   "projeto": "P",
+   "modulos": 1,
+   "porParede": {
+    "fundo": 1,
+    "esq": 0,
+    "dir": 0
+   },
+   "pecas": 15,
+   "kb": 2,
+   "abrir": {
+    "med": 28.9,
+    "max": 31.6
+   },
+   "draw": {
+    "med": 3.6,
+    "max": 5.6
+   },
+   "panel": {
+    "med": 6.4,
+    "max": 10.2
+   },
+   "partsOfPorDraw": 2,
+   "toque2D": {
+    "med": 11.5,
+    "max": 22.7
+   },
+   "zoom2D": {
+    "med": 0,
+    "max": 0.3
+   },
+   "abrir3D": {
+    "med": 55.6,
+    "max": 194.8
+   },
+   "re3": {
+    "med": 7.3,
+    "max": 9.8
+   },
+   "quadro3D": {
+    "med": 3.1,
+    "max": 14.7
+   },
+   "fpsTeorico": 323,
+   "girar": {
+    "fps": 26,
+    "piorQuadroMs": 113,
+    "medioMs": 38.3
+   },
+   "zoom3D": {
+    "med": 7.3,
+    "max": 55.2
+   },
+   "toque3D": {
+    "med": 3.4,
+    "max": 11
+   },
+   "voltar2D": {
+    "med": 1.6,
+    "max": 13.1
+   },
+   "contexto": {
+    "moduloEscolhido3D": "mantém true",
+    "camera": "volta pra vista inicial (yaw 0.2, zoom 1)"
+   }
+  },
+  {
+   "projeto": "M",
+   "modulos": 8,
+   "porParede": {
+    "fundo": 8,
+    "esq": 0,
+    "dir": 0
+   },
+   "pecas": 103,
+   "kb": 9,
+   "abrir": {
+    "med": 52.7,
+    "max": 83.8
+   },
+   "draw": {
+    "med": 10.3,
+    "max": 12.1
+   },
+   "panel": {
+    "med": 9.8,
+    "max": 11.4
+   },
+   "partsOfPorDraw": 9,
+   "toque2D": {
+    "med": 11.4,
+    "max": 13.6
+   },
+   "zoom2D": {
+    "med": 0,
+    "max": 0.1
+   },
+   "abrir3D": {
+    "med": 31.9,
+    "max": 36.9
+   },
+   "re3": {
+    "med": 17.4,
+    "max": 26.6
+   },
+   "quadro3D": {
+    "med": 10.4,
+    "max": 16
+   },
+   "fpsTeorico": 96,
+   "girar": {
+    "fps": 10,
+    "piorQuadroMs": 202,
+    "medioMs": 97
+   },
+   "zoom3D": {
+    "med": 13,
+    "max": 167.6
+   },
+   "toque3D": {
+    "med": 16.9,
+    "max": 75.3
+   },
+   "voltar2D": {
+    "med": 4.1,
+    "max": 10.1
+   },
+   "contexto": {
+    "moduloEscolhido3D": "mantém true",
+    "camera": "volta pra vista inicial (yaw 0.2, zoom 1)"
+   }
+  },
+  {
+   "projeto": "G",
+   "modulos": 22,
+   "porParede": {
+    "fundo": 10,
+    "esq": 9,
+    "dir": 3
+   },
+   "pecas": 337,
+   "kb": 22,
+   "abrir": {
+    "med": 71.1,
+    "max": 77.2
+   },
+   "draw": {
+    "med": 16,
+    "max": 18.6
+   },
+   "panel": {
+    "med": 12.2,
+    "max": 20.1
+   },
+   "partsOfPorDraw": 23,
+   "toque2D": {
+    "med": 19.5,
+    "max": 45.9
+   },
+   "zoom2D": {
+    "med": 0,
+    "max": 0.2
+   },
+   "abrir3D": {
+    "med": 60.9,
+    "max": 109.1
+   },
+   "re3": {
+    "med": 63.4,
+    "max": 77.4
+   },
+   "quadro3D": {
+    "med": 6.3,
+    "max": 20.8
+   },
+   "fpsTeorico": 159,
+   "girar": {
+    "fps": 5,
+    "piorQuadroMs": 322,
+    "medioMs": 212.5
+   },
+   "zoom3D": {
+    "med": 3.2,
+    "max": 590.8
+   },
+   "toque3D": {
+    "med": 41.3,
+    "max": 159.4
+   },
+   "voltar2D": {
+    "med": 2.1,
+    "max": 22.7
+   },
+   "contexto": {
+    "moduloEscolhido3D": "mantém true",
+    "camera": "volta pra vista inicial (yaw 0.2, zoom 0.8)"
+   }
+  }
+ ]
+}

@@ -287,3 +287,15 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
 - **Testes:** `testPALMACANETA`, `testPALMAHOVER` e `testCANETATOQUE` rodam o cenário 2 vezes.
   - Com o PALMA desligado (o editor de hoje), o dedo nunca é bloqueado.
   - Com o PALMA ligado (chaves `lig_`), ficam os valores antigos, iguais aos de antes.
+
+## PEDESTAL-PONTAS · pedestal sem ponta aberta (Adauto 29/11, via Chefe · Claude 6)
+- **Frase do Adauto (29/11):** "Fechar todas as pontas abertas."
+- **Origem:** fotos do tablet (apk-733). No 3D, o canto em L aparecia com "pés soltos" embaixo. Na verdade eram as pontas das réguas do pedestal, que ficava aberto na ponta do fundo e na ponta do lado. 2D, 3D e partsOf concordavam, mas o canto em L era o único da família sem as laterais do pedestal (o balcão comum e o canto cego têm "Rodapé lateral esquerdo/direito (pedestal)").
+- **Decisão:** o canto em L (inferior e guarda-roupa, esquerdo e direito) ganha a mesma peça do balcão comum nas 2 pontas abertas, entre a régua da frente e a de trás, com a mesma regra (finOf → "BRANCO") e a mesma espessura:
+  - "Rodapé lateral direito/esquerdo (pedestal)" na ponta do fundo;
+  - "Rodapé lateral (pedestal) da ponta do lado" na ponta do lado.
+- **Medida:** sai das mesmas variáveis das réguas que já existiam (D, D2, fundo, recuo do rodapé, espessura). Não há fórmula nova.
+- **Projeto salvo:** ganha as peças também (decisão explícita do Adauto). O corte e o R$ de quem tem canto em L mudam.
+- **Respeita a escolha da pessoa:** pedestal desligado (m.rod) ou com pés de metal → não entra. Não existe opção de tirar só uma ponta do rodapé (nem no balcão comum).
+- **§11, família:** varri o catálogo inteiro (110 módulos com pedestal), o módulo vazio, as lava-louças embutidas, a ilha (que monta pelo módulo reto) e as 3 demos. As únicas pontas abertas eram as do canto em L. "Balcão/Torre com laterais até o piso" fecham pela própria lateral, que desce até o piso.
+- **Teste:** `testPEDESTALPONTAS_PedestalSemPontaAbertaCantoEmLCatalogoAntigoDesfazPes`.

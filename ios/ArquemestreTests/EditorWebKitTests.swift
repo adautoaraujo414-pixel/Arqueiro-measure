@@ -3444,6 +3444,31 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 
+    // TRAVA-P07 · pedido do Code 1 (29/11/2026, travamento relatado pelo Adauto): o painel de coordenadas (P07.9) chamava medidas(m) a cada abrir o painel
+    // (2 cutGroups do projeto inteiro cada; 27 vezes só abrindo os módulos da demoScene 3 vezes). Agora guarda o resultado enquanto o projeto não muda.
+    // Confere: e0/w/h/b iguais aos de hoje em todo módulo das 3 demos, nenhuma chamada repetida ao reabrir os painéis, e muda quando o módulo muda.
+    // Falha em ab729de1: "demoScene 27 · demoSala 6 · demoCloset 6".
+    func testTRAVAP07_PainelDeCoordenadasNaoRecalculaOProjetoACadaAbrirMesmoValor() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+          var nM=0,orig=window.medidas;window.medidas=function(){nM++;return orig.apply(this,arguments)};
+          var direto=function(m){var q=orig(m);if(q&&q.ext&&q.ext.total){var t=q.ext.total,r1=function(v){return Math.round(v*10)/10};return JSON.stringify({e0:r1((+m.x||0)-(+t.esq||0)),w:r1(+t.w||0),h:r1(+t.h||0),b:r1(+((q.ext.pos||{}).b)||0)})}return null};
+          var dif=[],chamadas=[];
+          for(const d of ['demoScene','demoSala','demoCloset']){window[d]();await W(300);
+          S.mods.forEach(function(m,i){var a=JSON.stringify(p05Ext(m)),b=direto(m);if(b!==null&&a!==b)dif.push(d+' '+i+': '+a+' ≠ '+b)});
+          nM=0;for(var v=0;v<3;v++)for(var i=0;i<S.mods.length;i++){S.m=S.mods[i];S.tab=0;panel()}chamadas.push(d+' '+nM)}
+          R.iguais=dif.length?dif.slice(0,3).join(' | '):'todos iguais';R.chamadas=chamadas.join(' · ');
+          var m=S.mods[0],a0=p05Ext(m);m.w=m.w+100;draw();var a1=p05Ext(m);R.muda=(a1.w===a0.w+100)+'';m.w=m.w-100;draw();R.volta=(JSON.stringify(p05Ext(m))===JSON.stringify(a0))+'';
+          R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["iguais"] as? String, "todos iguais", "e0/w/h/b iguais aos de antes")
+        XCTAssertEqual(o["chamadas"] as? String, "demoScene 0 · demoSala 0 · demoCloset 0", "reabrir o painel não recalcula o projeto")
+        XCTAssertEqual(o["muda"] as? String, "true", "mudou o módulo, muda o valor")
+        XCTAssertEqual(o["volta"] as? String, "true")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
     /// Desconto (%) no valor do projeto: recalcula na hora (chips e digitando), vai pro orçamento (itens no valor cheio + desconto) e fica salvo no projeto.
     func testDescontoNoValorDoProjeto() async throws {
         let web = try await editor()

@@ -75,6 +75,23 @@ Ramo: `claude/evo-claude6`. Levantamento: `LEVANTAMENTO_alinhamento.md`.
 - Os mesmos botões aparecem também na faixa da seleção do Claude 3 (`#selmacts`), com uma prévia curta e Confirmar/Cancelar; o detalhe fica no quadro do P05.
 - Conferido numa cópia local juntando o `claude/evo-claude3` (9b4ecd4) com este ramo: o `testSELM_…` dele e os 7 testes P05 passam.
 
+### 7.4 Distribuir com espaço igual (depois do P01, Chefe 29/11)
+- Com 3 ou mais selecionados na mesma parede (seleção múltipla do Claude 3, `SELM_ids`), o bloco "Alinhar os N selecionados" ganha dois botões: "⇿ Na largura" e "⇕ Na altura".
+- A medida vem do P01: `medidas(m).ext.total` (largura e altura de fora, com tamponamento) e `ext.pos`. É a mesma fonte das cotas e da lista.
+- Os das pontas ficam parados. Um travado no meio também fica parado e vira ponta do seu trecho; cada trecho entre pontas fica com espaço igual.
+- Prévia antes, como no alinhar vários ("espaço igual de N mm", o que cada um anda, sobreposição com quem não está selecionado). Só os selecionados andam, a medida não muda, e é um passo só de ↶.
+- Se não cabem com espaço positivo, a prévia avisa. Os que estão em outra parede ficam de fora, com aviso.
+
+### 7.9 Coordenadas X, Y e Z com referência explícita
+- Seção "⌖ Coordenadas" no quadro "✥ Mover com precisão e alinhar". Cada campo diz de onde até onde se mede:
+  - "X · parede esquerda → borda esquerda (com tamponamento)" ou "X · parede direita → borda direita", escolhido por botão (na parede do lado: "começo da parede → borda do módulo");
+  - "Y · piso → base do módulo";
+  - "Z · parede → costas do módulo".
+- Digitar move só este módulo, pelo mesmo caminho do passo fino: trava, piso, colisão com prévia. Z negativo (dentro da parede) não aplica e avisa.
+- Achado (comportamento antigo): no balcão, Y > 0 pelas coordenadas tira o rodapé, como no passo fino e no arrasto 2D (regra do `sanM`). Só o Movimentar 3D tem a marca `mv3Conj`.
+
+Teste: `testP07_DistribuirComEspacoIgualECoordenadasXYZComReferenciaEscrita`. Falha em 14aabda e passa em 1366, 430 e 375.
+
 ### Já existia e foi conferido
 - Distâncias em tempo real: `modGaps` e as cotas `ml/mr/mt/mb/mp` no 2D; `MDRG.lab` no 3D.
 

@@ -12996,6 +12996,59 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["eletro"] as? String, "40")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* P07.4 e P07.9 (Claude 6, depois do P01 aprovado pelo Code 1 · Chefe 29/11). 7.4 DISTRIBUIR: com 3 ou mais selecionados (seleção múltipla do Claude 3, SELM_ids), "⇿ Na largura" e "⇕ Na altura" deixam espaço igual entre eles pela medida de fora do P01 (medidas(m).ext); os das pontas ficam parados, travado fica parado e vira ponta do trecho; prévia antes (nada muda), só os selecionados andam, medida igual, 1 passo de ↶ bit a bit. 7.9 COORDENADAS: X, Y e Z digitados com a referência escrita no campo (parede esquerda/direita → borda com tamponamento, piso → base, parede → costas); só este módulo anda, travado não anda. Falha antes (não existe p05Ext/p05DistPlano).
+    func testP07_DistribuirComEspacoIgualECoordenadasXYZComReferenciaEscrita() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        /* seleção múltipla no formato combinado com o Claude 3 (window.SELM_ids = uids na ordem do toque + evento selm:change) */var SEL_=[];window.SELM_ids=function(){return SEL_.slice()};var sel=function(L){SEL_=L.map(function(i){return modUid(S.mods[i],true)});try{document.dispatchEvent(new Event('selm:change'))}catch(_){}};
+        var ext=function(i){var e=p05Ext(S.mods[i]);return e.e0+'+'+e.w},med=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.pk,p.cl,p.cw]}))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.stones=[];draw();
+        [300,1400,2000,4000].forEach(function(x){newTpl(T('Balcão 2 portas'));S.m.x=x});newTpl(T('Gaveteiro 3 gavetas'));S.m.x=3000;draw();
+        /* base do bit a bit no formato do desfazer (o loadState normaliza wing undefined → 0, como sempre) */loadState(JSON.parse(JSON.stringify(snapState())));draw();
+        sel([0,1,2,3]);S.m=S.mods[0];S.tab=0;draw();panel();await W(100);var bd=document.getElementById('bd'),det=bd.querySelector('[data-pfino]');if(det)det.open=true;
+        R.botoes=[].map.call(bd.querySelectorAll('[data-pfdi]'),function(b){return b.textContent}).join(' · ');R.antes=[0,1,2,3].map(ext).join(' | ');var viz=JSON.stringify(S.mods[4]),m0=[0,1,2,3].map(function(i){return med(S.mods[i])}).join('#');
+        /* 7.4 na largura: prévia primeiro (nada muda), confirma, espaço igual, pontas paradas, quem não está selecionado igual, medida igual, 1 passo de ↶ */
+        await W(900);histTick();var st0=JSON.stringify(snapState());
+        bd.querySelector('[data-pfdi="x"]').click();await W(100);var pv=document.querySelector('[data-pfpv]');R.previa=pv?pv.innerText.replace(/\s+/g,' ').trim():'sem prévia';R.previaNaoMove=[0,1,2,3].map(ext).join(' | ')===R.antes;
+        document.querySelector('[data-pfok]').click();await W(200);var es=[0,1,2,3].map(function(i){return p05Ext(S.mods[i])}).sort(function(a,b){return a.e0-b.e0});R.depois=es.map(function(e){return e.e0+'+'+e.w}).join(' | ');R.espacos=es.slice(1).map(function(e,i){return Math.round((e.e0-(es[i].e0+es[i].w))*10)/10}).join(',');
+        R.naoSelecionadoIgual=JSON.stringify(S.mods[4])===viz;R.medidaIgual=[0,1,2,3].map(function(i){return med(S.mods[i])}).join('#')===m0;
+        await W(900);histTick();$('und').click();await W(300);R.desfazUmPasso=JSON.stringify(snapState())===st0;
+        /* travado no meio fica parado e vira ponta do trecho */S.mods[1].lock=1;sel([0,1,2,3]);S.m=S.mods[0];draw();var P=p05DistPlano('x');R.travado=P.trav.length+' travado · anda: '+P.itens.map(function(i){return S.mods.indexOf(i.m)}).join(',')+' · espaços '+P.gaps.join('/');delete S.mods[1].lock;
+        /* na altura: 3 aéreos desiguais */S.mods=[];[[300,1300],[300,1650],[300,2300]].forEach(function(q){newTpl(T('Aéreo 2 portas'));S.m.x=q[0];S.m.b=q[1];S.m.h=300});draw();sel([0,1,2]);S.m=S.mods[0];draw();var P2=p05DistPlano('y');R.altura=P2.itens.map(function(i){return 'b '+i.m.b+'→'+i.b}).join(',')+' · espaços '+P2.gaps.join('/');
+        /* menos de 3: sem botão */sel([0,1]);S.m=S.mods[0];S.tab=0;draw();panel();await W(50);R.doisSemDistribuir=!document.querySelector('#bd [data-pfdi]');
+        /* 7.9 · coordenadas com a referência escrita */sel([]);S.mods=[];newTpl(T('Balcão 2 portas'));S.m.x=600;draw();S.tab=0;panel();await W(50);var mc=med(S.m);
+        document.querySelector('#bd [data-pfino]').open=true;R.rotulos=[].map.call(document.querySelectorAll('#bd [data-pfx]'),function(i){return i.closest('label').textContent.trim()}).join(' | ');R.coord0=JSON.stringify(p05CoordVal(S.m));
+        p05Coord('x','1000');R.xEsquerda=S.m.x+' · '+JSON.stringify(p05CoordVal(S.m));document.querySelector('#bd [data-pfino]').open=true;document.querySelector('#bd [data-pfxr="d"]').click();await W(50);R.rotuloDireita=document.querySelector('#bd [data-pfx="x"]').closest('label').textContent.trim()+' · '+JSON.stringify(p05CoordVal(S.m));
+        p05Coord('x','500');R.xDireita=S.m.x+' · '+JSON.stringify(p05CoordVal(S.m));p05Coord('z','40');R.z=String(zoOf(S.m));R.medidaIgualXZ=med(S.m)===mc;p05Coord('y','150');R.y=String(S.m.b);
+        S.m.lock=1;p05Coord('x','100');R.travadoNaoAnda=S.m.x+' · '+TL[TL.length-1];delete S.m.lock;document.querySelector('#bd [data-pfino]').open=true;var bxe=document.querySelector('#bd [data-pfxr="e"]');if(bxe)bxe.click();
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["botoes"] as? String, "⇿ Na largura · ⇕ Na altura")
+        XCTAssertEqual(o["antes"] as? String, "270+960 | 1370+930 | 2300+900 | 3970+960")
+        XCTAssertEqual(o["previa"] as? String, "Prévia · distribuir na largura com espaço igual de 303.3 mm (os das pontas ficam parados) módulo 2 · Base 900 × 820: anda 163.3 mm pra direita módulo 3 · Base 900 × 820: anda 466.7 mm pra direita ⚠ fica por cima de Base 600 × 820 As medidas e os outros móveis não mudam. Aplicar mesmo assim Cancelar")
+        XCTAssertEqual(o["previaNaoMove"] as? Bool, true)
+        XCTAssertEqual(o["depois"] as? String, "270+960 | 1533.3+930 | 2766.7+900 | 3970+960")
+        XCTAssertEqual(o["espacos"] as? String, "303.3,303.4,303.3")
+        XCTAssertEqual(o["naoSelecionadoIgual"] as? Bool, true)
+        XCTAssertEqual(o["medidaIgual"] as? Bool, true)
+        XCTAssertEqual(o["desfazUmPasso"] as? Bool, true)
+        XCTAssertEqual(o["travado"] as? String, "1 travado · anda: 2 · espaços 385")
+        XCTAssertEqual(o["altura"] as? String, "b 1650→1800 · espaços 200")
+        XCTAssertEqual(o["doisSemDistribuir"] as? Bool, true)
+        XCTAssertEqual(o["rotulos"] as? String, "X · parede esquerda → borda esquerda (com tamponamento) (mm) | Y · piso → base do módulo (mm) | Z · parede → costas do módulo (mm)")
+        XCTAssertEqual(o["coord0"] as? String, "{\"x\":570,\"y\":0,\"z\":0}")
+        XCTAssertEqual(o["xEsquerda"] as? String, "1030 · {\"x\":1000,\"y\":0,\"z\":0}")
+        XCTAssertEqual(o["rotuloDireita"] as? String, "X · parede direita → borda direita (com tamponamento) (mm) · {\"x\":3040,\"y\":0,\"z\":0}")
+        XCTAssertEqual(o["xDireita"] as? String, "3570 · {\"x\":500,\"y\":0,\"z\":0}")
+        XCTAssertEqual(o["z"] as? String, "40")
+        XCTAssertEqual(o["medidaIgualXZ"] as? Bool, true)
+        XCTAssertEqual(o["y"] as? String, "150")
+        XCTAssertEqual(o["travadoNaoAnda"] as? String, "3570 · 🔒 Módulo travado · 4 toques em cima destrava")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

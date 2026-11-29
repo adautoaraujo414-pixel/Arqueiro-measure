@@ -18150,5 +18150,50 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  setTimeout(chip,0);
 })();
 </script>
+<script>
+/* FUNDO-3TOQUES (Adauto 29/11, via Chefe): na janela do plano de corte (desenho do plano e linhas das tabelas), 3 toques na peça "Fundo"
+   (do módulo ou a chapa base do ripado) abrem a escolha da espessura (módulo 3/6/15/18 · ripado 6/15/18).
+   A troca grava no DONO pela função pública dele: módulo → fundoEsp (Claude 3) · ripado → rpSetBe (Claude 6). Nada de espessura só na lista.
+   O critério de "sem chapa cadastrada" é do dono (um só): sem chapa → aviso e nada muda. O plano se refaz pelo partsOf/sheetPlan de sempre.
+   1º e 2º toque como hoje (1 = mostra no 3D · 2 no desenho = marca cortada na hora); o 3º desfaz a marca do 2º (fica como estava) e abre a escolha. ↶ pelo snap do dono. */
+(function(){
+ var GAP=450,TQ={k:null,n:0,t:0,ok:null},OPM=[3,6,15,18];
+ var opR=function(){return (window.RPBE&&RPBE.length)?RPBE.slice():[6,15,18]};
+ /* de quem é a peça: pelo src da linha/peça (mi|pk[|part]) */
+ var donos=function(src){var r={mods:[],rps:[]};String(src||'').split(';').forEach(function(s){if(!s)return;var q=s.split('|'),mi=q[0],pk=q[1]||'',part=q[2]||'';
+   if(mi==='rp'){if(/^base\d*$/.test(part)){var a=(S.rp||[]).filter(function(x){return String(x.id)===String(pk)})[0];if(a&&r.rps.indexOf(a)<0)r.rps.push(a)}return}
+   var m=S.mods[+mi];if(m&&/^Fundo(?! de gaveta)/.test(pk)&&r.mods.indexOf(m)<0)r.mods.push(m)});return r};
+ window.__fe3Donos=function(src){var d=donos(src);return {mods:d.mods.map(function(m){return S.mods.indexOf(m)}),rps:d.rps.map(function(a){return a.id})}};
+ var nomeM=function(m){var i=S.mods.indexOf(m);return (m.corner?'Canto ':'')+(m.sup?'Superior ':'Base ')+S.mods.filter(function(o,j){return j<=i&&!!o.sup===!!m.sup}).length};
+ var atual=function(d){if(d.rps.length){try{return +rpBt(d.rps[0])}catch(_){return 6}}return +d.mods[0].fundoMm||6};
+ var fecha=function(){var o=document.getElementById('fe3m');if(o)o.remove()};
+ var reabre=function(){try{var c=document.getElementById('cutm');if(c&&!c.hidden){var sc=c.firstElementChild,top=sc?sc.scrollTop:0;openCut();if(sc)sc.scrollTop=top}}catch(_){}};
+ /* aplica no dono; devolve {ok,msg} */
+ window.fundo3Aplica=function(src,mm){mm=+mm;if(window.RO)return {ok:false,msg:'Só leitura'};var d=donos(src);
+  if(d.rps.length){var a=d.rps[0];if(typeof window.rpSetBe!=='function')return {ok:false,msg:'Troca do ripado indisponível'};var r=window.rpSetBe(a.id,mm)||{};
+   if(!r.ok){var M={travado:'🔒 Travado · 4 toques em cima destrava',igual:'✓ Já está com placa de '+mm+' mm','sem ripado':'Ripado não encontrado',espessura:'Espessura não aceita','só leitura':'Só leitura'};return {ok:false,msg:r.aviso||M[r.motivo]||String(r.motivo||'Nada mudou')}}
+   reabre();return {ok:true,msg:'Placa de fundo do ripado: '+mm+' mm'+(r.aviso?' · '+r.aviso:'')}}
+  if(!d.mods.length)return {ok:false,msg:'Não é um fundo'};var m=d.mods[0];
+  if(typeof window.fundoChapa==='function'){var c=window.fundoChapa(m,mm)||{};if(c.ok===false)return {ok:false,msg:c.aviso||'Sem chapa de '+mm+' mm cadastrada · nada mudou'}}
+  if(typeof window.fundoEsp!=='function')return {ok:false,msg:'Troca do fundo indisponível'};
+  if((+m.fundoMm||6)===mm)return {ok:false,msg:'✓ Já está com fundo de '+mm+' mm'};
+  var av=window.fundoEsp(m,mm);if(av===null)return {ok:false,msg:'Fundo de '+mm+' mm não aceito neste móvel'};reabre();return {ok:true,msg:'Fundo de '+mm+' mm · '+nomeM(m)+(av&&av.length?' · '+av.length+' aviso(s)':'')}};
+ var abre=function(src,lab){fecha();var d=donos(src);if(!d.mods.length&&!d.rps.length)return false;var op=d.rps.length?opR():OPM,cur=atual(d),dn=d.rps.length?'Chapa base do ripado':nomeM(d.mods[0]);
+  var x=document.createElement('div');x.id='fe3m';x.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:120;display:flex;align-items:flex-end;justify-content:center');
+  x.innerHTML='<div style="background:#fff;color:#1b1f27;width:min(460px,100%);border-radius:14px 14px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box"><b style="font-size:16px">Espessura do fundo</b><div class="note" style="margin:4px 0 10px">'+esc(dn)+(lab?' · '+esc(lab):'')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+op.map(function(v){return '<button data-fe3="'+v+'" style="flex:1;min-width:64px;min-height:44px;font-weight:700'+(v===cur?';background:var(--acc);color:#fff;border-color:var(--acc)':'')+'">'+v+' mm</button>'}).join('')+'</div><button data-fe3no="1" style="width:100%;margin-top:10px;min-height:40px">Cancelar</button></div>';
+  x.dataset.src=src;document.body.appendChild(x);return true};
+ window.fundo3Abre=abre;
+ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+  var b=t.closest('#fe3m [data-fe3],#fe3m [data-fe3no]');if(b||t.id==='fe3m'){e.stopPropagation();e.preventDefault();if(b&&b.dataset.fe3){var r=window.fundo3Aplica(document.getElementById('fe3m').dataset.src,+b.dataset.fe3);fecha();try{toast(r.msg)}catch(_){}}else fecha();return}
+  if(!t.closest('#cutm')||t.closest('button,input,a,select'))return;
+  var g=t.closest('[data-cp]'),r_=g?null:t.closest('tr[data-src]'),el=g||r_;if(!el||window.CUTEDIT)return;var src=el.dataset.src||'';if(!donos(src).mods.length&&!donos(src).rps.length)return;
+  var k=(g?'cp:'+g.dataset.cp:'tr:'+src+'|'+(el.dataset.lab||'')),now=Date.now();
+  if(TQ.k===k&&now-TQ.t<GAP)TQ.n++;else{TQ.k=k;TQ.n=1;TQ.ok=null}TQ.t=now;
+  if(TQ.n===2&&g){TQ.ok=!!(S.cutOk&&S.cutOk[g.dataset.cp])}/* o 2º toque segue o caminho de hoje (marca cortada); guardo como estava */
+  if(TQ.n===3){e.stopPropagation();e.preventDefault();TQ.k=null;TQ.n=0;
+   if(g&&TQ.ok!==null){var ck=g.dataset.cp;S.cutOk=S.cutOk||{};if(TQ.ok)S.cutOk[ck]=1;else delete S.cutOk[ck];window.__edited=1;try{schedSave()}catch(_){}try{cutMark(g,ck)}catch(_){}}
+   abre(src,el.dataset.lab||'')}},true);
+})();
+</script>
 </body></html>
 

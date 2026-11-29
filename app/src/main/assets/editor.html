@@ -7715,6 +7715,62 @@ function lvlOpen(mi,id){LEDLV={mi:mi,id:id};lvlRender()}window.lvlOpen=lvlOpen;
    if(alvos.length===1){poe(alvos[0]);return}lvlEscolha(alvos,poe);return}
   var pb=pickBox(cx,cy,function(b){return !!b.ledl||(b.nm&&/^\d+:/.test(String(b.nm)))});if(pb&&pb.b.ledl){e.stopImmediatePropagation();lvlOpen(pb.b.ledl.mi,pb.b.ledl.id)}},true)})();
 window.lvlPickFace=function(cx,cy){var h=lvlPickFace(cx,cy);return h?{mi:parseInt(String(h.b.nm),10),pk:h.b.pk,fi:h.fi}:null};
+/* ===== MOV3D-TIPOS · Claude 7 (Adauto 28/11, pelo Chefe: Movimentar universal; divisão com o Claude 6) =====
+   Adaptadores do Movimentar para ELETRO, ESPELHO, OBJETO/ENFEITE (todos em S.fr: geladeira, micro, forno, TV, mesa, cadeira, sofá, cama, deco, luminária,
+   espelho…) e LED livre (m.leds). Cada tipo fica registrado em window.MOV3D_TIPOS[t] e o núcleo do Claude 6 (mov3d) usa o mesmo caminho do módulo:
+     pos(a)                 → posição guardada (para o gesto e os campos)
+     desloca(a,p0,dx,dy,dz) → posição nova a partir de p0, com dx/dy/dz em mm nos eixos do MUNDO do 3D (x vermelho, y sobe, z frente)
+     grava(a,p)             → grava SÓ a posição (nunca a medida), em décimo de mm
+     caixa(a)               → caixa no 3D (setas e sobreposição) · travado(a) · nome(a) · aviso(a) ('' ou '⚠ … · nada foi mudado sozinho')
+     guarda(a) / volta(K)   → o vizinho nunca anda: tudo o que não é o alvo volta igual depois do redesenho
+   Sem ímã, sem encaixe, sem limite por colisão (§12): colisão, parede, piso e teto viram aviso. Travado não anda. ===== */
+(function(){
+ var T=window.MOV3D_TIPOS=window.MOV3D_TIPOS||{};
+ function r1(v){return Math.round((+v||0)*10)/10}
+ function mm(v){return String(r1(v)).replace('.',',')+' mm'}
+ function bxs(){try{return boxes||[]}catch(_){return []}}
+ function uniao(f){var r=null;bxs().forEach(function(q){if(!f(q))return;if(!r)r={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1,z0:q.z0,z1:q.z1};else{r.x0=Math.min(r.x0,q.x0);r.x1=Math.max(r.x1,q.x1);r.y0=Math.min(r.y0,q.y0);r.y1=Math.max(r.y1,q.y1);r.z0=Math.min(r.z0,q.z0);r.z1=Math.max(r.z1,q.z1)}});return r}
+ function sobre(b,q){var ox=Math.min(b.x1,q.x1)-Math.max(b.x0,q.x0),oy=Math.min(b.y1,q.y1)-Math.max(b.y0,q.y0),oz=Math.min(b.z1,q.z1)-Math.max(b.z0,q.z0);return (ox>.5&&oy>.5&&oz>.5)?[ox,oy,oz]:0}
+ function qt(q){return 'sobreposição '+q.map(function(v){return String(r1(v)).replace('.',',')}).join(' × ')+' mm'}
+ /* o que entra em quê: módulos (nm "i:"), outros itens (fr), painéis (rpid); o próprio alvo fica de fora */
+ function quem(b,eu){var t={};if(!b)return [];bxs().forEach(function(q){if(eu(q)||q.ledl||q.nol)return;var k=null;if(q.fr!=null){var g=(S.fr||[]).filter(function(f){return f.id===q.fr})[0];k=g?((APM[g.t]||{}).n||g.t):null}else if(q.rpid!=null)k='Painel';else{var mi=parseInt(String(q.nm||''),10);if(!isNaN(mi)&&S.mods[mi]){var o=S.mods[mi];k=(o.n||(o.sup?'Superior':'Base'))+' '+(mi+1)}}if(!k)return;var s=sobre(b,q);if(!s)return;if(!t[k]||s[0]*s[1]*s[2]>t[k][0]*t[k][1]*t[k][2])t[k]=s});return Object.keys(t).map(function(k){return k+' ('+qt(t[k])+')'})}
+ /* o vizinho nunca anda: foto de tudo o que não é o alvo; depois do redesenho, o que mudou volta igual */
+ function guarda(eu){var K=[];['mods','fr','rp','stones','ops','isl'].forEach(function(c){(S[c]||[]).forEach(function(o){if(o!==eu)K.push([o,JSON.stringify(o)])})});return K}
+ function volta(K){K.forEach(function(q){var s=JSON.stringify(q[0]);if(s===q[1])return;var o=JSON.parse(q[1]);Object.keys(q[0]).forEach(function(k){delete q[0][k]});Object.keys(o).forEach(function(k){q[0][k]=o[k]})})}
+ function sala(b){var t=[],H=+S.H||0;if(!b)return t;if(b.y0<-0.05)t.push('fica '+mm(-b.y0)+' abaixo do piso');if(H>0&&b.y1>H+0.05)t.push('passa '+mm(b.y1-H)+' do teto');return t}
+ function avisa(t){return t.length?'⚠ '+t.join(' · ')+' · nada foi mudado sozinho':''}
+
+ /* ---- S.fr: eletro, espelho, objeto, enfeite, mobília. Posição: x (ao longo da parede), b (altura), y (da parede pra frente); f.wall gira como o módulo ---- */
+ function frAch(a){return (S.fr||[]).filter(function(f){return String(f.id)===String(a&&a.id)})[0]||null}
+ T.fr={
+  acha:frAch,
+  pos:function(a){var f=frAch(a);return f?{x:+f.x||0,y:+f.b||0,z:+f.y||0}:null},
+  desloca:function(a,p0,dx,dy,dz){var f=frAch(a),w=f&&f.wall,lx=dx,lz=dz;if(w==='e'){lx=dz;lz=dx}else if(w==='d'){lx=dz;lz=-dx}return {x:r1(p0.x+lx),y:r1(p0.y+dy),z:r1(p0.z+lz)}},
+  grava:function(a,p){var f=frAch(a);if(!f)return false;f.x=r1(p.x);f.b=r1(p.y);if(r1(p.z)||f.y!==undefined)f.y=r1(p.z);f.mv3Livre=1;return true},
+  caixa:function(a){var f=frAch(a);return f?uniao(function(q){return q.fr===f.id}):null},
+  travado:function(a){var f=frAch(a);return !!(f&&f.lock)},
+  nome:function(a){var f=frAch(a);return f?(((APM[f.t]||{}).n||f.t)+(f.nome?' · '+String(f.nome).split(' · ')[0]:'')):''},
+  aviso:function(a){var f=frAch(a);if(!f)return '';var b=T.fr.caixa(a),t=sala(b);if((+f.y||0)<-0.05)t.push('entra '+mm(-f.y)+' na parede');var q=quem(b,function(x){return x.fr===f.id});if(q.length)t.push('entra em '+q.slice(0,3).join(', ')+(q.length>3?' e mais '+(q.length-3):''));return avisa(t)},
+  guarda:function(a){return guarda(frAch(a))},volta:volta
+ };
+
+ /* ---- LED livre (m.leds): preso na face da peça (pk, f); u anda ao longo da fita, v atravessa. Pra fora da face não existe: aviso. ---- */
+ function ledAch(a){var m=S.mods[+a.mi];if(!m)return null;var L=(m.leds||[]).filter(function(q){return String(q.id)===String(a.id)})[0];return L?{m:m,L:L}:null}
+ function ledEixo(a){var o=ledAch(a);if(!o||typeof lvlHost!=='function')return null;var hb=lvlHost(+a.mi,o.L);if(!hb)return null;var F=lvlFace(hb,+o.L.f||0);return {F:F,K:lvlRun(F,o.L),R:lvlRot(o.m)}}
+ T.led={
+  acha:ledAch,
+  pos:function(a){var o=ledAch(a);return o?{u:+o.L.u||0,v:+o.L.v||0}:null},
+  desloca:function(a,p0,dx,dy,dz){var E=ledEixo(a);if(!E)return {u:p0.u,v:p0.v,fora:0};if(E.R){var c=Math.cos(E.R.a),s=Math.sin(E.R.a),x=c*dx+s*dz,z=-s*dx+c*dz;dx=x;dz=z}var d={x:+dx||0,y:+dy||0,z:+dz||0};return {u:r1(p0.u+d[E.K.R]),v:r1(p0.v+d[E.K.C]),fora:r1(d[E.F.A])}},
+  grava:function(a,p){var o=ledAch(a);if(!o)return false;if(r1(p.u))o.L.u=r1(p.u);else delete o.L.u;if(r1(p.v))o.L.v=r1(p.v);else delete o.L.v;T.led.ult=p.fora||0;return true},
+  caixa:function(a){return uniao(function(q){return q.ledl&&q.ledl.mi===+a.mi&&String(q.ledl.id)===String(a.id)})},
+  travado:function(a){var o=ledAch(a);return !!(o&&(o.m.lock||o.L.lock))},
+  nome:function(a){var o=ledAch(a);return o?'LED · '+String(o.L.pk||'').replace(/#\d+$/,''):''},
+  aviso:function(a){var o=ledAch(a),E=ledEixo(a),t=[];if(!o||!E)return '';var u=+o.L.u||0,v=+o.L.v||0,Lr=E.K.r1-E.K.r0,Lc=E.K.c1-E.K.c0;if(u<-0.05)t.push('começa '+mm(-u)+' antes da ponta da peça');if(u+(+o.L.L||0)>Lr+0.05)t.push('passa '+mm(u+(+o.L.L||0)-Lr)+' da ponta da peça (a fita desenhada para na ponta)');if(v<-0.05||v>Lc+0.05)t.push('fica fora da largura da face');if(T.led.ult)t.push('o LED fica na face da peça: '+mm(Math.abs(T.led.ult))+' pra '+(T.led.ult>0?'fora':'dentro')+' não mudou nada');return avisa(t)},
+  guarda:function(a){var o=ledAch(a);var K=guarda(null);return K.filter(function(q){return !(o&&q[0]===o.m)}).concat(o?[[o.m,JSON.stringify(o.m),o.L]]:[])},
+  volta:function(K){/* o módulo do LED: só o LED escolhido pode mudar */K.forEach(function(q){if(q[2]){var L=q[2],s=JSON.stringify(L),o=JSON.parse(q[1]);var keep=s;Object.keys(q[0]).forEach(function(k){delete q[0][k]});Object.keys(o).forEach(function(k){q[0][k]=o[k]});var Ls=q[0].leds||[];for(var i=0;i<Ls.length;i++)if(Ls[i].id===L.id){Ls[i]=L;break}}});volta(K.filter(function(q){return !q[2]}))}
+ };
+ T.esp=T.fr;T.obj=T.fr;T.eletro=T.fr;/* espelho, objeto, enfeite e eletro são todos S.fr: o mesmo adaptador (sem segunda lógica) */
+})();
 /* AUD-ESP-SOLIDO (auditoria 23/11, regra §4: nada entra dentro de outra coisa; o app avisa e não muda sozinho): espelho de parede que entraria num
    módulo é recusado com aviso e volta pro lugar de antes. O espelho no vão (f.vao) fica dentro do vão de propósito e não entra nessa conta. */
 function espBate(f){if(!f||f.t!=='espelho'||f.vao)return null;try{build()}catch(_){}var E=boxes.filter(function(b){return b.fr===f.id}),hit=null;if(!E.length)return null;

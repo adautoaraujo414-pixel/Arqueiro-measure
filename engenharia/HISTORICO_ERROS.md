@@ -4480,3 +4480,11 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Teste:** `testPUXPONTOS_PeDoPuxadorNaoFicaSoltoNo3DEmNenhumaParede`. Catálogo inteiro × fundo/esquerda/direita × modelos de puxador (todos no balcão 2 portas), em pé e deitado. Cada peça desenhada pelo contorno fica dentro do móvel + 80 mm e perto da própria caixa. Falha no ee6c0903 ("270: Gaveteiro 4 gavetas · d · externo…") e passa depois, em 1366, 430 e 375.
 - **Evidência:** `engenharia/evidencias/pux_pontos/pux_antes_depois_430.png` (antes: 4 pontos soltos perto da parede do fundo; depois: some, e os pés ficam na porta).
 - **Não verificado:** aparelho real (iPhone).
+
+## CHURR-COIFA (§11 do PUX-PONTOS, verificação dos 3 riscos pedida pelo Chefe 29/11) — Claude 4
+- **Risco ~4700 (`opWall3`, aberturas nas paredes laterais):** é **comportamento correto** hoje. Janela, porta, porta de vidro, blindex, vão e abertura, nas paredes e/d, só geram caixa e `pf` y, que já são convertidos. 0 peça fora do lugar.
+- **Risco ~5490 (`xopDraw`, aberturas na parede extra):** é **comportamento correto** hoje, com os mesmos 6 tipos. 0 peça fora do lugar. Continua sendo risco se um dia uma abertura usar `poly`, `pf` x ou z.
+- **Risco ~6239 (`frWall3`, churrasqueira afastada da parede, `f.y>0`): erro comprovado.** A coifa é `poly` [z,y] e não andava com o deslocamento. Ficava desenhada na parede, 300/900 mm atrás da churrasqueira.
+  - Correção: no mesmo laço, `poly` e `pf` x também recebem +f.y no z.
+  - Só muda o desenho: a churrasqueira é eletro, não entra em lista, corte nem R$.
+- **Teste:** `testCHURRCOIFA_CoifaAndaComAChurrasqueiraAfastadaDaParede`. Falha antes ("y300 poly Δ300 | y900 poly Δ900") e passa em 1366, 430 e 375. O testPUXPONTOS continua passando.

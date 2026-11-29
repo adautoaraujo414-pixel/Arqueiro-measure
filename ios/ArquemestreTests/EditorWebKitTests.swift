@@ -27000,4 +27000,21 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fora"] as? String, "0")
         XCTAssertEqual(o["errs"] as? String, "0")
     }
+
+    /// CHURR-COIFA (29/11, §11 do PUX-PONTOS): churrasqueira afastada da parede leva a coifa junto no 3D
+    func testCHURRCOIFA_CoifaAndaComAChurrasqueiraAfastadaDaParede() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* CHURR-COIFA (29/11, §11 do PUX-PONTOS, pedido do Chefe): churrasqueira afastada da parede (f.y) deixava a coifa (contorno poly [z,y]) desenhada na parede */
+        var geo=function(b){var P=[];if(b.pf){var ax=b.pf.ax;b.pf.pts.forEach(function(p){if(ax==='y'){P.push([p[0],b.y0,p[1]]);P.push([p[0],b.y1,p[1]])}else if(ax==='x'){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])}else{P.push([p[0],p[1],b.z0]);P.push([p[0],p[1],b.z1])}})}else if(b.poly){b.poly.forEach(function(p){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])})}else if(b.gp&&b.gp.a){P=b.gp.a}else return null;var o=[1e9,-1e9,1e9,-1e9,1e9,-1e9];P.forEach(function(p){for(var i=0;i<3;i++){o[2*i]=Math.min(o[2*i],p[i]);o[2*i+1]=Math.max(o[2*i+1],p[i])}});return o};
+        open3D();await W(300);var out=[],npoly=0;
+        [0,300,900].forEach(function(y){loadState(initLimpo());S.W=4200;S.H=2700;S.mods=[];draw();apAdd('churrasqueira',0);var f=(S.fr||[]).filter(function(q){return q.t==='churrasqueira'})[0];if(!f){out.push('sem churrasqueira');return}f.y=y;draw();re3();
+         __boxes().forEach(function(b){if(b.poly)npoly++;var g=geo(b);if(!g)return;var d=Math.max(Math.abs(g[4]-b.z0),Math.abs(g[5]-b.z1));if(d>30)out.push('y'+y+' '+(b.poly?'poly':b.pf?'pf'+b.pf.ax:'gp')+' Δ'+Math.round(d))})});
+        R.coifa=npoly>0?'tem':'sem coifa';R.fora=out.length?out.join(' | '):'0';R.errs=String(__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["coifa"] as? String, "tem")
+        XCTAssertEqual(o["fora"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? String, "0")
+    }
 }

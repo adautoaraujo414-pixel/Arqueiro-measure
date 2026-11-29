@@ -1,0 +1,5483 @@
+{
+ "codigo": "",
+ "seg": 2815,
+ "1_acerto": "61.2% (6407/10472)",
+ "1b_acerto_inequivoco": "79.6% (1865/2344)",
+ "1g_acerto_criterioGrupo": "59.5% (6236/10472)",
+ "1h_inequivoco_criterioGrupo": "79.6% (1865/2344)",
+ "1c_inequivoco_porZoom": {
+  "z1": "86.1% (494/574)",
+  "z2": "82.2% (949/1154)",
+  "z3": "68.5% (422/616)"
+ },
+ "2_vizinho": 45,
+ "2b_nada": 16,
+ "3_porZoom": {
+  "z1": "57.4% (2850/4964)",
+  "z2": "64.5% (2832/4394)",
+  "z3": "65.1% (725/1114)"
+ },
+ "3b_porAngulo": {
+  "iso": "66.7% (2219/3327)",
+  "front": "74.6% (2258/3025)",
+  "left": "46.8% (1930/4120)"
+ },
+ "4_pequenas": "47.2% (2595/5500)",
+ "4b_pequenas_inequivocas": "42.9% (6/14)",
+ "eletroNaFrente_pontos": 8755,
+ "toqueArmouMudarEletro": 0,
+ "5_ms": {
+  "p50": 4,
+  "p95": 10.1,
+  "max": 40
+ },
+ "6_led": {
+  "tot": 18,
+  "selecionou": 18,
+  "erro": "",
+  "recusadoPelaRegra": "13 (app: \"LED vai só nos módulos de cima e na cristaleira\")",
+  "aceitos": 5,
+  "previaConfirmada": 0,
+  "destino": {
+   "base": 5
+  },
+  "modulo": "100% (5/5)",
+  "superficie": "100% (5/5)",
+  "noRodape": "0 (Chefe 28/11: o LED de módulo vai no rodapé do módulo de baixo, fora da conta de encostar na peça tocada)",
+  "ex": []
+ },
+ "6p_led_peca": {
+  "caminho": "lvlPickFace (antigo)",
+  "erro": "",
+  "toques": 298,
+  "criaramOuDeviamCriar": 298,
+  "recusadoComAviso": 0,
+  "recusas": {},
+  "recusaEx": [],
+  "pediuEscolha": "0 (com a peça tocada entre as opções: 0)",
+  "nenhumLEDsemAviso": 4,
+  "modulo": "97% (289/298)",
+  "peca": "74.5% (222/298)",
+  "superficie": "75.5% (225/298)",
+  "porVista": {
+   "iso": "69.5% (57/82)",
+   "front": "77.6% (59/76)",
+   "left": "71.4% (50/70)",
+   "iso z2": "62.9% (44/70)"
+  },
+  "ms": {
+   "p50": 7,
+   "p95": 13.3,
+   "max": 26.2
+  },
+  "ex": [
+   "P1 fila encostada + aéreos · iso · tocou 5:Porta (Porta#1) → LED no mód 5 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · iso · tocou 4:Porta (Porta#1) → LED no mód 4 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · iso · tocou 3:Porta (Porta#1) → LED no mód 3 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · iso · tocou 2:Lateral direita (Lateral direita#1) → LED no mód 2 · pk Tamponamento direito#1 · face 2 · não encosta na peça tocada · app: \"💡 LED na tamponamento direito · lado esquerdo\"",
+   "P1 fila encostada + aéreos · iso · tocou 2:Porta (Porta#2) → LED no mód 2 · pk Tamponamento direito#1 · face 2 · não encosta na peça tocada · app: \"💡 LED na tamponamento direito · lado esquerdo\"",
+   "P1 fila encostada + aéreos · iso · tocou 1:Lateral direita (Lateral direita#1) → nenhum LED · app: \"💡 LED na lateral direita · lado esquerdo\"",
+   "P1 fila encostada + aéreos · iso · tocou 1:Frente de gaveta (Frente de gaveta#1) → LED no mód 1 · pk Travessa frontal#1 · face 1 · app: \"💡 LED na travessa frontal · frente\"",
+   "P1 fila encostada + aéreos · iso · tocou 0:Porta (Porta#1) → LED no mód 0 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · front · tocou 3:Porta (Porta#1) → LED no mód 3 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · front · tocou 4:Porta (Porta#1) → LED no mód 4 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · front · tocou 5:Porta (Porta#1) → LED no mód 5 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · front · tocou 2:Tamponamento direito (Tamponamento direito#1) → LED no mód 2 · pk Tamponamento direito · engrosso 80#1 · face 2 · app: \"💡 LED na tamponamento direito · engrosso 80 · lado esquerdo\"",
+   "P1 fila encostada + aéreos · front · tocou 0:Porta (Porta#1) → LED no mód 0 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · front · tocou 1:Frente de gaveta (Frente de gaveta#1) → LED no mód 1 · pk Travessa frontal#1 · face 1 · app: \"💡 LED na travessa frontal · frente\"",
+   "P1 fila encostada + aéreos · front · tocou 2:Porta (Porta#2) → LED no mód 2 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · left · tocou 5:Porta (Porta#2) → LED no mód 5 · pk Lateral esquerda#1 · face 3 · não encosta na peça tocada · app: \"💡 LED na lateral esquerda · lado direito\"",
+   "P1 fila encostada + aéreos · left · tocou 4:Porta (Porta#2) → LED no mód 4 · pk Lateral esquerda#1 · face 3 · não encosta na peça tocada · app: \"💡 LED na lateral esquerda · lado direito\"",
+   "P1 fila encostada + aéreos · left · tocou 3:Porta (Porta#2) → LED no mód 3 · pk Lateral esquerda#1 · face 3 · não encosta na peça tocada · app: \"💡 LED na lateral esquerda · lado direito\"",
+   "P1 fila encostada + aéreos · left · tocou 0:Porta (Porta#2) → LED no mód 0 · pk Lateral esquerda#1 · face 3 · não encosta na peça tocada · app: \"💡 LED na lateral esquerda · lado direito\"",
+   "P1 fila encostada + aéreos · left · tocou 1:Frente de gaveta (Frente de gaveta#1) → LED no mód 1 · pk Frente/costa de gaveta (contra-frente e traseira)#1 · face 5 · app: \"💡 LED na frente/costa de gaveta (contra-frente e traseira) · em cima\"",
+   "P1 fila encostada + aéreos · left · tocou 1:Lateral esquerda (Lateral esquerda#1) → nenhum LED · app: \"💡 LED na lateral esquerda · lado direito\"",
+   "P1 fila encostada + aéreos · left · tocou 2:Porta (Porta#2) → LED no mód 2 · pk Lateral esquerda#1 · face 3 · não encosta na peça tocada · app: \"💡 LED na lateral esquerda · lado direito\"",
+   "P1 fila encostada + aéreos · left · tocou 2:Lateral esquerda (Lateral esquerda#1) → LED no mód 1 · pk Lateral de gaveta#2 · face 5 · não encosta na peça tocada · app: \"💡 LED na lateral de gaveta · em cima\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 3:Porta (Porta#1) → LED no mód 3 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 4:Porta (Porta#1) → LED no mód 4 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 5:Porta (Porta#1) → LED no mód 5 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 2:Tamponamento direito (Tamponamento direito#1) → LED no mód 2 · pk Tamponamento direito · engrosso 80#1 · face 2 · app: \"💡 LED na tamponamento direito · engrosso 80 · lado esquerdo\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 2:Lateral direita (Lateral direita#1) → LED no mód 2 · pk Tamponamento direito#1 · face 2 · não encosta na peça tocada · app: \"💡 LED na tamponamento direito · lado esquerdo\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 2:Porta (Porta#2) → LED no mód 2 · pk Tamponamento direito#1 · face 2 · não encosta na peça tocada · app: \"💡 LED na tamponamento direito · lado esquerdo\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 1:Lateral direita (Lateral direita#1) → nenhum LED · app: \"💡 LED na lateral direita · lado esquerdo\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 0:Lateral direita (Lateral direita#1) → nenhum LED · app: \"💡 LED na lateral de gaveta · lado esquerdo\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 1:Frente de gaveta (Frente de gaveta#1) → LED no mód 1 · pk Frente/costa de gaveta (contra-frente e traseira)#1 · face 5 · app: \"💡 LED na frente/costa de gaveta (contra-frente e traseira) · em cima\"",
+   "P1 fila encostada + aéreos · iso z2 · tocou 0:Porta (Porta#2) → LED no mód 0 · pk Lateral direita#1 · face 2 · não encosta na peça tocada · app: \"💡 LED na lateral direita · lado esquerdo\"",
+   "P2 aéreo sobre balcão · iso · tocou 1:Porta (Porta#1) → LED no mód 1 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P2 aéreo sobre balcão · iso · tocou 0:Lateral direita (Lateral direita#1) → LED no mód 0 · pk Tamponamento direito · engrosso 80#3 · face 2 · app: \"💡 LED na tamponamento direito · engrosso 80 · lado esquerdo\"",
+   "P2 aéreo sobre balcão · iso · tocou 0:Porta (Porta#1) → LED no mód 0 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P2 aéreo sobre balcão · front · tocou 1:Porta (Porta#1) → LED no mód 1 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P2 aéreo sobre balcão · front · tocou 0:Porta (Porta#1) → LED no mód 0 · pk Fundo#1 · face 1 · não encosta na peça tocada · app: \"💡 LED na fundo · frente\"",
+   "P2 aéreo sobre balcão · left · tocou 1:Porta (Porta#2) → LED no mód 1 · pk Lateral esquerda#1 · face 3 · não encosta na peça tocada · app: \"💡 LED na lateral esquerda · lado direito\"",
+   "P2 aéreo sobre balcão · left · tocou 0:Porta (Porta#1) → LED no mód 0 · pk Lateral esquerda#1 · face 3 · não encosta na peça tocada · app: \"💡 LED na lateral esquerda · lado direito\""
+  ]
+ },
+ "destaque": "46.9% (4902/10456)",
+ "destaqueComCaixaSemPkDaPeca": 0,
+ "toqueMudouProjeto": {
+  "n": 0,
+  "ex": []
+ },
+ "ids": {
+  "semPk": 0,
+  "ferr": 0,
+  "ferrNome": 486,
+  "pkRep": 0,
+  "pkAmb": 0,
+  "semCaixa": 14,
+  "ex": [
+   "P1 fila encostada + aéreos · mód 1 · peça sem caixa no 3D: Base inferior#1",
+   "P1 fila encostada + aéreos · mód 1 · peça sem caixa no 3D: Rodapé (pedestal)#1",
+   "P1 fila encostada + aéreos · mód 1 · peça sem caixa no 3D: Rodapé traseiro (pedestal)#1",
+   "P1 fila encostada + aéreos · mód 2 · peça sem caixa no 3D: Rodapé (pedestal)#1",
+   "P1 fila encostada + aéreos · mód 2 · peça sem caixa no 3D: Rodapé traseiro (pedestal)#1",
+   "P3 nichos · mód 2 · peça sem caixa no 3D: Base inferior#1",
+   "P3 nichos · mód 2 · peça sem caixa no 3D: Rodapé (pedestal)#1",
+   "P3 nichos · mód 2 · peça sem caixa no 3D: Rodapé traseiro (pedestal)#1",
+   "P3 nichos · mód 3 · peça sem caixa no 3D: Base inferior#1",
+   "P3 nichos · mód 3 · peça sem caixa no 3D: Rodapé (pedestal)#1",
+   "P3 nichos · mód 3 · peça sem caixa no 3D: Rodapé traseiro (pedestal)#1",
+   "P5 canto cego + parede lateral · mód 2 · peça sem caixa no 3D: Base inferior#1",
+   "P5 canto cego + parede lateral · mód 2 · peça sem caixa no 3D: Rodapé (pedestal)#1",
+   "P5 canto cego + parede lateral · mód 2 · peça sem caixa no 3D: Rodapé traseiro (pedestal)#1"
+  ]
+ },
+ "porCenario": {
+  "CAT Balcão 2 portas": "63.8% (37/58)",
+  "CAT Balcão 1 porta": "42.3% (22/52)",
+  "CAT Balcão da pia (cuba)": "72% (36/50)",
+  "CAT Gaveteiro 3 gavetas": "60.2% (50/83)",
+  "CAT Gaveteiro 4 gavetas": "70.4% (69/98)",
+  "CAT Balcão porta + gavetas": "63.6% (63/99)",
+  "CAT Porta-tempero": "27.3% (12/44)",
+  "CAT Balcão forno embutido": "62.5% (40/64)",
+  "CAT Balcão aberto (prateleira)": "60.9% (39/64)",
+  "CAT Balcão 2 gavetas": "65.7% (46/70)",
+  "CAT Balcão 2 portas + 4 gavetas": "63.9% (76/119)",
+  "CAT Balcão 2 portas + 8 gavetas (gaveteiro nas duas pontas)": "73.9% (130/176)",
+  "CAT Balcão 3 portas + 4 gavetas": "64.5% (80/124)",
+  "CAT Balcão com laterais até o piso": "66% (31/47)",
+  "CAT Balcão sem lateral direita (usa a do vizinho)": "66% (35/53)",
+  "CAT Balcão sem laterais (entre dois módulos)": "66.7% (32/48)",
+  "CAT Aéreo 2 portas": "78.3% (36/46)",
+  "CAT Aéreo 1 porta": "74.4% (29/39)",
+  "CAT Aéreo basculante": "78% (32/41)",
+  "CAT Aéreo nicho aberto": "75% (33/44)",
+  "CAT Cristaleira (porta de vidro)": "77.1% (37/48)",
+  "CAT Aéreo sobre geladeira": "82.6% (38/46)",
+  "CAT Aéreo com divisória": "78.3% (36/46)",
+  "CAT Aéreo sem lateral direita (usa a do vizinho)": "79.5% (35/44)",
+  "CAT Canto em L (aéreo)": "97.2% (103/106)",
+  "CAT Balcão canto cego": "71.6% (96/134)",
+  "CAT Aéreo canto cego": "80% (88/110)",
+  "CAT Armário alto 2 portas": "51.7% (30/58)",
+  "CAT Despenseiro": "43.9% (25/57)",
+  "CAT Torre quente (forno)": "40.5% (30/74)",
+  "CAT Torre forno + micro-ondas (embutir)": "42.5% (37/87)",
+  "CAT Torre forno + nicho aberto do micro-ondas": "45.9% (39/85)",
+  "CAT Torre micro-ondas de embutir (sem forno)": "43.2% (32/74)",
+  "CAT Torre nicho aberto do micro-ondas": "45% (36/80)",
+  "CAT Torre só os nichos (forno e micro-ondas)": "47.4% (36/76)",
+  "CAT Caixa da geladeira side by side (laterais + aéreo)": "54.5% (24/44)",
+  "CAT Caixa da geladeira duplex / inverse (laterais + aéreo)": "47.6% (20/42)",
+  "CAT Torre por vãos": "38% (73/192)",
+  "CAT Nicho com prateleiras": "53.3% (48/90)",
+  "CAT Torre para eletros com laterais até o piso": "44.7% (34/76)",
+  "CAT Armário alto livre": "48.1% (26/54)",
+  "CAT Guarda-roupa 2 vãos": "56.2% (41/73)",
+  "CAT Guarda-roupa 3 vãos": "63.5% (61/96)",
+  "CAT Guarda-roupa porta de correr": "54.9% (56/102)",
+  "CAT Torre do guarda-roupa": "51.7% (30/58)",
+  "CAT Torre de prateleiras do guarda-roupa": "50% (26/52)",
+  "CAT Maleiro (sobre o armário)": "82.9% (34/41)",
+  "CAT Cômoda 4 gavetas": "76.2% (80/105)",
+  "CAT Criado-mudo 2 gavetas": "52.9% (36/68)",
+  "CAT Sapateira": "76.3% (71/93)",
+  "CAT Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)": "66.7% (96/144)",
+  "CAT Guarda-roupa casal 3 vãos com gaveteiro (caixote)": "58.7% (54/92)",
+  "CAT Guarda-roupa de correr com torre por dentro": "53.8% (28/52)",
+  "CAT Closet aberto": "50% (105/210)",
+  "CAT Sapateira torre 1 porta": "43.4% (23/53)",
+  "CAT Escrivaninha do quarto com gavetas": "72.7% (72/99)",
+  "CAT Armário livre": "50.6% (83/164)",
+  "CAT Gabinete 2 portas": "75.6% (34/45)",
+  "CAT Gabinete com gavetas": "70.6% (36/51)",
+  "CAT Espelheira": "72.7% (32/44)",
+  "CAT Gabinete suspenso 2 gavetas": "80.8% (42/52)",
+  "CAT Gabinete 1 porta + gavetas": "66.2% (51/77)",
+  "CAT Torre do banheiro (armário alto)": "48.1% (26/54)",
+  "CAT Nicho de banheiro (aberto)": "65% (26/40)",
+  "CAT Armário livre do banheiro": "46.4% (26/56)",
+  "CAT Rack de TV": "67% (63/94)",
+  "CAT Rack do zero (você monta)": "71.2% (52/73)",
+  "CAT Rack com portas basculantes": "65.3% (49/75)",
+  "CAT Rack suspenso": "75% (90/120)",
+  "CAT Aparador / buffet": "71.7% (43/60)",
+  "CAT Estante com porta de correr": "71.7% (43/60)",
+  "CAT Estante aberta": "54.4% (49/90)",
+  "CAT Módulo superior livre (nicho aberto)": "76.9% (60/78)",
+  "CAT Buffet 3 portas": "76.7% (56/73)",
+  "CAT Aparador suspenso 2 gavetas": "76.9% (30/39)",
+  "CAT Rack 2 portas + 2 gavetas": "69.7% (85/122)",
+  "CAT Módulo livre baixo": "82.5% (47/57)",
+  "CAT Gaveteiro de escrivaninha": "52.9% (45/85)",
+  "CAT Armário baixo 2 portas": "63.8% (37/58)",
+  "CAT Armário de correr (arquivo)": "73.3% (44/60)",
+  "CAT Nicho aéreo": "76.6% (36/47)",
+  "CAT Caixa livre vazia": "64.9% (37/57)",
+  "CAT Estante de livros alta": "55.6% (50/90)",
+  "CAT Armário alto 2 portas (arquivo)": "45.8% (27/59)",
+  "CAT Gaveteiro volante 3 gavetas": "53.2% (41/77)",
+  "CAT Escrivaninha com gaveteiro": "68.8% (66/96)",
+  "CAT Rack suspenso basculante": "75% (63/84)",
+  "CAT Nicho (caixa aberta)": "76.6% (36/47)",
+  "CAT Guarda-roupa correr 3 folhas": "57.4% (35/61)",
+  "CAT 1P+Gav Ext 300mm": "17.9% (14/78)",
+  "CAT 2P 600mm": "46.6% (27/58)",
+  "CAT 2P c/ Cab 600mm": "46.6% (27/58)",
+  "CAT 2P c/ Cab+Gav Int 600mm": "46.6% (27/58)",
+  "CAT 2P+Gav Ext 600mm": "38.9% (37/95)",
+  "CAT Bifold 2F 700mm": "45.6% (26/57)",
+  "CAT Bifold 3F 1000mm": "46.2% (30/65)",
+  "CAT 1 Vão 600mm": "50% (31/62)",
+  "CAT 2 Vãos 1600mm": "59.4% (57/96)",
+  "CAT 3 Vãos 2400mm": "61.2% (71/116)",
+  "CAT Armário sem lateral direita (usa a do vizinho)": "53.6% (30/56)",
+  "CAT Armário sem laterais (entre dois armários)": "52.6% (30/57)",
+  "CAT Canto L guarda-roupa": "55.6% (70/126)",
+  "CAT Canto reto (CR)": "54.6% (148/271)",
+  "CAT Fechamento até o teto (maleiro) 600mm": "78.9% (30/38)",
+  "CAT Fechamento até o teto (maleiro) 900mm": "85.4% (35/41)",
+  "CAT Fechamento livre": "87.9% (29/33)",
+  "CAT Sapateira 2P 600mm": "46.6% (27/58)",
+  "CAT Gaveteiro interno 2P 800mm": "45.6% (26/57)",
+  "CAT Porta de correr 2F 1800mm": "54.9% (28/51)",
+  "CAT Penteadeira com gavetas 1000mm": "76% (73/96)",
+  "CAT Nicho aberto 600 × 350": "76.6% (36/47)",
+  "CAT Gaveteiro com caixote (4 gavetas dentro)": "49.2% (29/59)",
+  "CAT Armário especial livre": "48.1% (26/54)",
+  "CAT Cantoneira reta 300mm (prateleiras abertas)": "17.5% (14/80)",
+  "CAT Cantoneira reta 400mm (prateleiras abertas)": "24.7% (22/89)",
+  "CAT Cantoneira livre": "27.5% (14/51)",
+  "CAT Passagem (ponte sobre a porta) 800mm": "79.5% (31/39)",
+  "CAT Passagem (ponte sobre a porta) 1000mm": "82.5% (33/40)",
+  "CAT Passagem aberta (nicho) 900mm": "82.5% (33/40)",
+  "CAT Passagem livre": "82.4% (28/34)",
+  "CAT Torre da sala": "43.6% (48/110)",
+  "CAT Armário de casacos da sala": "51.7% (30/58)",
+  "CAT Guarda-roupa de sala 2 vãos (cabideiro + prateleiras)": "52.8% (38/72)",
+  "CAT Armário alto de correr da sala (2 folhas)": "54% (27/50)",
+  "CAT Cristaleira torre (porta de vidro)": "48.1% (26/54)",
+  "CAT Bar da sala": "50% (29/58)",
+  "CAT Estante torre aberta com gavetas embaixo": "40.5% (66/163)",
+  "CAT Armário livre da sala": "50.9% (28/55)",
+  "P1 fila encostada + aéreos": "92.7% (255/275)",
+  "P2 aéreo sobre balcão": "67.9% (74/109)",
+  "P3 nichos": "63% (136/216)",
+  "P4 canto L + parede lateral": "84.5% (180/213)",
+  "P5 canto cego + parede lateral": "82.5% (127/154)"
+ },
+ "falhas": [
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 288,
+   "xy": [
+    489,
+    453
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 144,
+   "xy": [
+    477,
+    429
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Porta (Porta#2)",
+   "px": 1512,
+   "xy": [
+    471,
+    459
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 1872,
+   "xy": [
+    441,
+    465
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 29,
+   "xy": [
+    425,
+    498
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 10,
+   "xy": [
+    419,
+    449
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 1224,
+   "xy": [
+    147,
+    567
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Porta (Porta#2)",
+   "px": 7308,
+   "xy": [
+    147,
+    627
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 64,
+   "xy": [
+    12,
+    628
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 5616,
+   "xy": [
+    63,
+    639
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · front z1",
+   "v": "front zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 1944,
+   "xy": [
+    399,
+    399
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · front z1",
+   "v": "front zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 648,
+   "xy": [
+    453,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 37,
+   "xy": [
+    455,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 45,
+   "xy": [
+    450,
+    403
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · front z1",
+   "v": "front zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 8,
+   "xy": [
+    450,
+    378
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · front z2",
+   "v": "front zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 828,
+   "xy": [
+    3,
+    501
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · front z2",
+   "v": "front zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 3240,
+   "xy": [
+    99,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · front z2",
+   "v": "front zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 216,
+   "xy": [
+    99,
+    573
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · front z2",
+   "v": "front zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 117,
+   "xy": [
+    91,
+    508
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z1",
+   "v": "left zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 252,
+   "xy": [
+    591,
+    369
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z1",
+   "v": "left zz1",
+   "peca": "0:Porta (Porta#2)",
+   "px": 252,
+   "xy": [
+    597,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1728,
+   "xy": [
+    615,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 62,
+   "xy": [
+    597,
+    395
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z1",
+   "v": "left zz1",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 1,
+   "xy": [
+    596,
+    393
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 144,
+   "xy": [
+    615,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z1",
+   "v": "left zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 52,
+   "xy": [
+    625,
+    349
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z1",
+   "v": "left zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 125,
+   "xy": [
+    606,
+    348
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 6,
+   "xy": [
+    631,
+    396
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z2",
+   "v": "left zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 432,
+   "xy": [
+    543,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z2",
+   "v": "left zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 1980,
+   "xy": [
+    453,
+    417
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z2",
+   "v": "left zz2",
+   "peca": "0:Porta (Porta#2)",
+   "px": 1476,
+   "xy": [
+    471,
+    429
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · left z2",
+   "v": "left zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 10800,
+   "xy": [
+    525,
+    429
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 504,
+   "xy": [
+    471,
+    489
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 portas · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 31,
+   "xy": [
+    561,
+    491
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · left z3",
+   "v": "left zz3",
+   "peca": "0:Porta (Porta#1)",
+   "px": 12960,
+   "xy": [
+    93,
+    537
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 portas · left z3",
+   "v": "left zz3",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 57384,
+   "xy": [
+    279,
+    549
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 216,
+   "xy": [
+    441,
+    435
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 1 porta · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 1836,
+   "xy": [
+    441,
+    465
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 180,
+   "xy": [
+    435,
+    495
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 6,
+   "xy": [
+    419,
+    448
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 1 porta · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 1332,
+   "xy": [
+    63,
+    591
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 1 porta · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 5508,
+   "xy": [
+    57,
+    639
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 49,
+   "xy": [
+    13,
+    628
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 1 porta · front z1",
+   "v": "front zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 1944,
+   "xy": [
+    399,
+    399
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+8)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z1",
+   "v": "front zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 324,
+   "xy": [
+    423,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 44,
+   "xy": [
+    422,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 45,
+   "xy": [
+    417,
+    403
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z2",
+   "v": "front zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 828,
+   "xy": [
+    3,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 1 porta · front z2",
+   "v": "front zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 4032,
+   "xy": [
+    21,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z2",
+   "v": "front zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 324,
+   "xy": [
+    21,
+    573
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z2",
+   "v": "front zz2",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 15,
+   "xy": [
+    4,
+    568
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z2",
+   "v": "front zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 117,
+   "xy": [
+    6,
+    508
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z2",
+   "v": "front zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 13,
+   "xy": [
+    7,
+    443
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z2",
+   "v": "front zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 16,
+   "xy": [
+    28,
+    573
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · front z2",
+   "v": "front zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 79,
+   "xy": [
+    7,
+    436
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z1",
+   "v": "left zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 252,
+   "xy": [
+    591,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 1 porta · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1260,
+   "xy": [
+    609,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 35,
+   "xy": [
+    594,
+    393
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 144,
+   "xy": [
+    609,
+    393
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z1",
+   "v": "left zz1",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 1,
+   "xy": [
+    587,
+    388
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z1",
+   "v": "left zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 58,
+   "xy": [
+    604,
+    347
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 5,
+   "xy": [
+    623,
+    393
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z1",
+   "v": "left zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 20,
+   "xy": [
+    625,
+    391
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z2",
+   "v": "left zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 180,
+   "xy": [
+    537,
+    363
+   ],
+   "sel": "0:Tamponamento direito · engrosso 80#2",
+   "hl": "ok"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z2",
+   "v": "left zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 1368,
+   "xy": [
+    453,
+    417
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z2",
+   "v": "left zz2",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 432,
+   "xy": [
+    489,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 1 porta · left z2",
+   "v": "left zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 9828,
+   "xy": [
+    501,
+    423
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 252,
+   "xy": [
+    465,
+    483
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 1152,
+   "xy": [
+    507,
+    483
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z2",
+   "v": "left zz2",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 5,
+   "xy": [
+    454,
+    472
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 29,
+   "xy": [
+    541,
+    482
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z3",
+   "v": "left zz3",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 396,
+   "xy": [
+    309,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 1 porta · left z3",
+   "v": "left zz3",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 2736,
+   "xy": [
+    201,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 1 porta · left z3",
+   "v": "left zz3",
+   "peca": "0:Porta (Porta#1)",
+   "px": 11412,
+   "xy": [
+    93,
+    537
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+8)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 1 porta · left z3",
+   "v": "left zz3",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 61164,
+   "xy": [
+    231,
+    543
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 144,
+   "xy": [
+    501,
+    417
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 180,
+   "xy": [
+    495,
+    423
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Porta (Porta#2)",
+   "px": 2196,
+   "xy": [
+    489,
+    453
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 2376,
+   "xy": [
+    441,
+    465
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 13,
+   "xy": [
+    419,
+    448
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 1260,
+   "xy": [
+    201,
+    555
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Porta (Porta#2)",
+   "px": 10692,
+   "xy": [
+    189,
+    621
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 7920,
+   "xy": [
+    75,
+    639
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 84,
+   "xy": [
+    12,
+    627
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · front z1",
+   "v": "front zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 2268,
+   "xy": [
+    405,
+    399
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · front z1",
+   "v": "front zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 324,
+   "xy": [
+    477,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 30,
+   "xy": [
+    475,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 45,
+   "xy": [
+    472,
+    403
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · front z2",
+   "v": "front zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 4968,
+   "xy": [
+    15,
+    501
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · front z2",
+   "v": "front zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 3240,
+   "xy": [
+    159,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · front z2",
+   "v": "front zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 117,
+   "xy": [
+    148,
+    508
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · front z2",
+   "v": "front zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 49,
+   "xy": [
+    148,
+    443
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · left z1",
+   "v": "left zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 252,
+   "xy": [
+    591,
+    369
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · left z1",
+   "v": "left zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 159,
+   "xy": [
+    607,
+    349
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1260,
+   "xy": [
+    621,
+    375
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 88,
+   "xy": [
+    600,
+    397
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · left z1",
+   "v": "left zz1",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 1,
+   "xy": [
+    600,
+    395
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 180,
+   "xy": [
+    621,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 6,
+   "xy": [
+    636,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · left z2",
+   "v": "left zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 2664,
+   "xy": [
+    459,
+    417
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · left z2",
+   "v": "left zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 10332,
+   "xy": [
+    537,
+    435
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão da pia (cuba) · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 42,
+   "xy": [
+    575,
+    498
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · left z3",
+   "v": "left zz3",
+   "peca": "0:Porta (Porta#1)",
+   "px": 16056,
+   "xy": [
+    99,
+    537
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Base inferior|Base inferior#1, 0:Base inferior|Base inferior#1 (+10)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão da pia (cuba) · left z3",
+   "v": "left zz3",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 55656,
+   "xy": [
+    315,
+    555
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 144,
+   "xy": [
+    453,
+    429
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral de gaveta (Lateral de gaveta#2)",
+   "px": 46,
+   "xy": [
+    450,
+    435
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 720,
+   "xy": [
+    441,
+    447
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 54,
+   "xy": [
+    443,
+    458
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 792,
+   "xy": [
+    441,
+    465
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 52,
+   "xy": [
+    444,
+    475
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#3)",
+   "px": 756,
+   "xy": [
+    447,
+    483
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 14,
+   "xy": [
+    430,
+    443
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 864,
+   "xy": [
+    99,
+    579
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral de gaveta (Lateral de gaveta#2)",
+   "px": 288,
+   "xy": [
+    93,
+    591
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 360,
+   "xy": [
+    69,
+    651
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 2412,
+   "xy": [
+    87,
+    657
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 92,
+   "xy": [
+    37,
+    613
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 756,
+   "xy": [
+    405,
+    399
+   ],
+   "sel": "0:Frente de gaveta#2",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+14)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 38,
+   "xy": [
+    433,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 3,
+   "xy": [
+    428,
+    392
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 83,
+   "xy": [
+    406,
+    392
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 83,
+   "xy": [
+    406,
+    410
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 3240,
+   "xy": [
+    45,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 216,
+   "xy": [
+    15,
+    477
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "ok"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 3 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 1512,
+   "xy": [
+    15,
+    501
+   ],
+   "sel": "0:Frente de gaveta#2",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+14)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 216,
+   "xy": [
+    15,
+    525
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 288,
+   "xy": [
+    45,
+    573
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 123,
+   "xy": [
+    35,
+    508
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 106,
+   "xy": [
+    590,
+    353
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1512,
+   "xy": [
+    609,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 105,
+   "xy": [
+    589,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#3)",
+   "px": 108,
+   "xy": [
+    590,
+    383
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 44,
+   "xy": [
+    595,
+    394
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 144,
+   "xy": [
+    609,
+    393
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 31,
+   "xy": [
+    624,
+    347
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 84,
+   "xy": [
+    605,
+    347
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 1,
+   "xy": [
+    591,
+    348
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 6,
+   "xy": [
+    626,
+    394
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 7,
+   "xy": [
+    590,
+    361
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 7,
+   "xy": [
+    590,
+    376
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 216,
+   "xy": [
+    537,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 468,
+   "xy": [
+    489,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 3 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 10224,
+   "xy": [
+    507,
+    423
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 648,
+   "xy": [
+    453,
+    417
+   ],
+   "sel": "0:Frente de gaveta#2",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+14)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 52,
+   "xy": [
+    455,
+    401
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 360,
+   "xy": [
+    465,
+    483
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 3,
+   "xy": [
+    455,
+    364
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 45,
+   "xy": [
+    548,
+    485
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 47,
+   "xy": [
+    455,
+    438
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 864,
+   "xy": [
+    315,
+    405
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 3960,
+   "xy": [
+    201,
+    405
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 27,
+   "xy": [
+    107,
+    409
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "ok"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 3 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 59364,
+   "xy": [
+    243,
+    543
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 396,
+   "xy": [
+    105,
+    501
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 3 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 5400,
+   "xy": [
+    99,
+    549
+   ],
+   "sel": "0:Frente de gaveta#2",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+14)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 3 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 324,
+   "xy": [
+    105,
+    597
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 144,
+   "xy": [
+    465,
+    423
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 180,
+   "xy": [
+    483,
+    465
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente/costa de gaveta (contra-frente e traseira) (Frente/costa de gaveta (contra-frente e traseira)#2)",
+   "px": 144,
+   "xy": [
+    453,
+    429
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral de gaveta (Lateral de gaveta#2)",
+   "px": 36,
+   "xy": [
+    464,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 720,
+   "xy": [
+    447,
+    441
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 73,
+   "xy": [
+    450,
+    452
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 70,
+   "xy": [
+    449,
+    465
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#3)",
+   "px": 70,
+   "xy": [
+    452,
+    478
+   ],
+   "sel": "0:Batente (cava)#3",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 18,
+   "xy": [
+    437,
+    442
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 792,
+   "xy": [
+    135,
+    567
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral de gaveta (Lateral de gaveta#2)",
+   "px": 288,
+   "xy": [
+    129,
+    579
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 4 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 4896,
+   "xy": [
+    87,
+    615
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 468,
+   "xy": [
+    87,
+    633
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 324,
+   "xy": [
+    117,
+    663
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#3)",
+   "px": 936,
+   "xy": [
+    141,
+    663
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 131,
+   "xy": [
+    50,
+    610
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 324,
+   "xy": [
+    447,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 360,
+   "xy": [
+    411,
+    381
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 360,
+   "xy": [
+    411,
+    387
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 37,
+   "xy": [
+    447,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 5,
+   "xy": [
+    443,
+    401
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 7,
+   "xy": [
+    443,
+    378
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 112,
+   "xy": [
+    414,
+    400
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#3)",
+   "px": 112,
+   "xy": [
+    414,
+    413
+   ],
+   "sel": "0:Batente (cava)#3",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 3240,
+   "xy": [
+    81,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 4 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 2160,
+   "xy": [
+    33,
+    453
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 432,
+   "xy": [
+    33,
+    501
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#3)",
+   "px": 432,
+   "xy": [
+    33,
+    537
+   ],
+   "sel": "0:Batente (cava)#3",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 216,
+   "xy": [
+    81,
+    573
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 130,
+   "xy": [
+    72,
+    508
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 357,
+   "xy": [
+    37,
+    468
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 107,
+   "xy": [
+    591,
+    352
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1548,
+   "xy": [
+    615,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 107,
+   "xy": [
+    591,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 10,
+   "xy": [
+    592,
+    370
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#3)",
+   "px": 104,
+   "xy": [
+    591,
+    375
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#4)",
+   "px": 144,
+   "xy": [
+    591,
+    387
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 55,
+   "xy": [
+    596,
+    395
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 144,
+   "xy": [
+    615,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 118,
+   "xy": [
+    606,
+    348
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 1,
+   "xy": [
+    591,
+    348
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 5,
+   "xy": [
+    629,
+    396
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 11,
+   "xy": [
+    592,
+    359
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#3)",
+   "px": 10,
+   "xy": [
+    591,
+    380
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 53,
+   "xy": [
+    625,
+    349
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 324,
+   "xy": [
+    537,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 756,
+   "xy": [
+    459,
+    381
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 828,
+   "xy": [
+    495,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 10188,
+   "xy": [
+    519,
+    429
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 73,
+   "xy": [
+    459,
+    392
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 72,
+   "xy": [
+    459,
+    421
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#3)",
+   "px": 69,
+   "xy": [
+    459,
+    449
+   ],
+   "sel": "0:Batente (cava)#3",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 396,
+   "xy": [
+    471,
+    489
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 1044,
+   "xy": [
+    525,
+    489
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 7,
+   "xy": [
+    465,
+    368
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 30,
+   "xy": [
+    556,
+    489
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 4 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 5148,
+   "xy": [
+    111,
+    441
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 38,
+   "xy": [
+    123,
+    415
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Gaveteiro 4 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 58392,
+   "xy": [
+    267,
+    549
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 504,
+   "xy": [
+    111,
+    483
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 540,
+   "xy": [
+    117,
+    555
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Gaveteiro 4 gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Batente (cava) (Batente (cava)#3)",
+   "px": 432,
+   "xy": [
+    111,
+    627
+   ],
+   "sel": "0:Batente (cava)#3",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 288,
+   "xy": [
+    489,
+    453
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 131,
+   "xy": [
+    473,
+    425
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral de gaveta (Lateral de gaveta#2)",
+   "px": 46,
+   "xy": [
+    470,
+    429
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 468,
+   "xy": [
+    471,
+    441
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 1872,
+   "xy": [
+    441,
+    465
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 39,
+   "xy": [
+    470,
+    450
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 468,
+   "xy": [
+    471,
+    459
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 38,
+   "xy": [
+    471,
+    468
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#3)",
+   "px": 468,
+   "xy": [
+    471,
+    477
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 17,
+   "xy": [
+    456,
+    437
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "ok"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 828,
+   "xy": [
+    153,
+    567
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral de gaveta (Lateral de gaveta#2)",
+   "px": 324,
+   "xy": [
+    147,
+    579
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 102,
+   "xy": [
+    12,
+    621
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão porta + gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 3636,
+   "xy": [
+    141,
+    609
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão porta + gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 5616,
+   "xy": [
+    63,
+    639
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 252,
+   "xy": [
+    141,
+    633
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão porta + gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 3168,
+   "xy": [
+    147,
+    651
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 86,
+   "xy": [
+    172,
+    669
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#3)",
+   "px": 75,
+   "xy": [
+    181,
+    671
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão porta + gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 1944,
+   "xy": [
+    399,
+    399
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 648,
+   "xy": [
+    453,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 37,
+   "xy": [
+    455,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 3,
+   "xy": [
+    450,
+    392
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 62,
+   "xy": [
+    434,
+    392
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 62,
+   "xy": [
+    434,
+    410
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 828,
+   "xy": [
+    3,
+    501
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 3240,
+   "xy": [
+    99,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 468,
+   "xy": [
+    51,
+    477
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "ok"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 468,
+   "xy": [
+    51,
+    525
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 216,
+   "xy": [
+    99,
+    573
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 123,
+   "xy": [
+    91,
+    508
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Porta (Porta#1)",
+   "px": 252,
+   "xy": [
+    591,
+    369
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 82,
+   "xy": [
+    596,
+    356
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1728,
+   "xy": [
+    615,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 81,
+   "xy": [
+    596,
+    371
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#3)",
+   "px": 81,
+   "xy": [
+    596,
+    385
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 62,
+   "xy": [
+    597,
+    395
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 144,
+   "xy": [
+    615,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 52,
+   "xy": [
+    625,
+    349
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 127,
+   "xy": [
+    606,
+    348
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 6,
+   "xy": [
+    631,
+    396
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 6,
+   "xy": [
+    596,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 5,
+   "xy": [
+    596,
+    379
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 432,
+   "xy": [
+    543,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Porta (Porta#1)",
+   "px": 1980,
+   "xy": [
+    453,
+    417
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 10800,
+   "xy": [
+    525,
+    429
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 37,
+   "xy": [
+    470,
+    407
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#3)",
+   "px": 576,
+   "xy": [
+    471,
+    465
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 504,
+   "xy": [
+    471,
+    489
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 31,
+   "xy": [
+    561,
+    491
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 6,
+   "xy": [
+    447,
+    468
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 4,
+   "xy": [
+    467,
+    369
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "ok"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z2",
+   "v": "left zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 36,
+   "xy": [
+    469,
+    445
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão porta + gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Porta (Porta#1)",
+   "px": 13032,
+   "xy": [
+    93,
+    537
+   ],
+   "sel": "0:Porta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Batente (cava)|Batente (cava)#2 (+17)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão porta + gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 57384,
+   "xy": [
+    279,
+    549
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 216,
+   "xy": [
+    141,
+    519
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Batente (cava) (Batente (cava)#2)",
+   "px": 216,
+   "xy": [
+    141,
+    615
+   ],
+   "sel": "0:Batente (cava)#2",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão porta + gavetas · left z3",
+   "v": "left zz3",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 25,
+   "xy": [
+    138,
+    421
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 144,
+   "xy": [
+    411,
+    435
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 180,
+   "xy": [
+    423,
+    435
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 900,
+   "xy": [
+    411,
+    465
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Costa (porta tempero) (Costa (porta tempero)#1)",
+   "px": 27,
+   "xy": [
+    415,
+    439
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente (porta tempero) (Frente (porta tempero)#1)",
+   "px": 828,
+   "xy": [
+    429,
+    471
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Rodapé lateral esquerdo (pedestal) (Rodapé lateral esquerdo (pedestal)#1)",
+   "px": 97,
+   "xy": [
+    414,
+    493
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 83,
+   "xy": [
+    428,
+    500
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 19,
+   "xy": [
+    414,
+    490
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 10,
+   "xy": [
+    424,
+    445
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Porta-tempero · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 1152,
+   "xy": [
+    21,
+    603
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Costa (porta tempero) (Costa (porta tempero)#1)",
+   "px": 100,
+   "xy": [
+    4,
+    603
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 792,
+   "xy": [
+    9,
+    645
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Porta-tempero · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Frente (porta tempero) (Frente (porta tempero)#1)",
+   "px": 2196,
+   "xy": [
+    33,
+    645
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 64,
+   "xy": [
+    17,
+    619
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 13,
+   "xy": [
+    1,
+    588
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · front z1",
+   "v": "front zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 13,
+   "xy": [
+    399,
+    374
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · front z1",
+   "v": "front zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 324,
+   "xy": [
+    405,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · front z1",
+   "v": "front zz1",
+   "peca": "0:Frente (porta tempero) (Frente (porta tempero)#1)",
+   "px": 576,
+   "xy": [
+    387,
+    399
+   ],
+   "sel": "0:Frente (porta tempero)#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Régua (porta tempero)|Régua (porta tempero)#1, 0:Régua (porta tempero)|Régua (porta tempero)#2 (+12)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 288,
+   "xy": [
+    399,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 44,
+   "xy": [
+    404,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Porta-tempero · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1512,
+   "xy": [
+    603,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 19,
+   "xy": [
+    592,
+    392
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 144,
+   "xy": [
+    603,
+    393
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z1",
+   "v": "left zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 15,
+   "xy": [
+    621,
+    388
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z1",
+   "v": "left zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 12,
+   "xy": [
+    609,
+    346
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 5,
+   "xy": [
+    619,
+    391
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente (porta tempero) (Frente (porta tempero)#1)",
+   "px": 90,
+   "xy": [
+    587,
+    368
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z2",
+   "v": "left zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 144,
+   "xy": [
+    537,
+    471
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z2",
+   "v": "left zz2",
+   "peca": "0:Frente (porta tempero) (Frente (porta tempero)#1)",
+   "px": 648,
+   "xy": [
+    447,
+    411
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Porta-tempero · left z2",
+   "v": "left zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 9792,
+   "xy": [
+    495,
+    417
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 1044,
+   "xy": [
+    495,
+    477
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 38,
+   "xy": [
+    531,
+    477
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z2",
+   "v": "left zz2",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 85,
+   "xy": [
+    504,
+    359
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z3",
+   "v": "left zz3",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 144,
+   "xy": [
+    303,
+    393
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z3",
+   "v": "left zz3",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 720,
+   "xy": [
+    153,
+    399
+   ],
+   "sel": "0:Tamponamento direito · engrosso 80#3",
+   "hl": "ok"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z3",
+   "v": "left zz3",
+   "peca": "0:Frente (porta tempero) (Frente (porta tempero)#1)",
+   "px": 4932,
+   "xy": [
+    81,
+    537
+   ],
+   "sel": "0:Frente (porta tempero)#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Régua (porta tempero)|Régua (porta tempero)#1, 0:Régua (porta tempero)|Régua (porta tempero)#2 (+12)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Porta-tempero · left z3",
+   "v": "left zz3",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 62532,
+   "xy": [
+    207,
+    537
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Porta-tempero · left z3",
+   "v": "left zz3",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 4,
+   "xy": [
+    86,
+    400
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 105,
+   "xy": [
+    452,
+    429
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão forno embutido · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Corte do forno (Corte do forno#1)",
+   "px": 2556,
+   "xy": [
+    441,
+    465
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Moldura de acabamento (Moldura de acabamento#1)",
+   "px": 128,
+   "xy": [
+    441,
+    442
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 144,
+   "xy": [
+    453,
+    441
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 684,
+   "xy": [
+    99,
+    579
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 38,
+   "xy": [
+    433,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 1,
+   "xy": [
+    428,
+    425
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · front z2",
+   "v": "front zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 3240,
+   "xy": [
+    45,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · front z2",
+   "v": "front zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 288,
+   "xy": [
+    45,
+    573
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · front z2",
+   "v": "front zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 7,
+   "xy": [
+    34,
+    565
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 23,
+   "xy": [
+    590,
+    351
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1512,
+   "xy": [
+    609,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Corte do forno (Corte do forno#1)",
+   "px": 216,
+   "xy": [
+    591,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 44,
+   "xy": [
+    595,
+    394
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 144,
+   "xy": [
+    609,
+    393
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 31,
+   "xy": [
+    624,
+    347
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 10,
+   "xy": [
+    590,
+    389
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 82,
+   "xy": [
+    605,
+    348
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 6,
+   "xy": [
+    626,
+    394
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z1",
+   "v": "left zz1",
+   "peca": "0:Moldura de acabamento (Moldura de acabamento#1)",
+   "px": 18,
+   "xy": [
+    590,
+    348
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z2",
+   "v": "left zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 216,
+   "xy": [
+    537,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z2",
+   "v": "left zz2",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 468,
+   "xy": [
+    489,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão forno embutido · left z2",
+   "v": "left zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 10224,
+   "xy": [
+    507,
+    423
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 360,
+   "xy": [
+    465,
+    483
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 45,
+   "xy": [
+    548,
+    485
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z3",
+   "v": "left zz3",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 864,
+   "xy": [
+    315,
+    405
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão forno embutido · left z3",
+   "v": "left zz3",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 3816,
+   "xy": [
+    201,
+    405
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão forno embutido · left z3",
+   "v": "left zz3",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 59364,
+   "xy": [
+    243,
+    543
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral esquerda|Lateral esquerda#1 (+6)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 720,
+   "xy": [
+    459,
+    453
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Moldura de acabamento (Moldura de acabamento#1)",
+   "px": 128,
+   "xy": [
+    441,
+    442
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 144,
+   "xy": [
+    453,
+    441
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 756,
+   "xy": [
+    441,
+    483
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 2988,
+   "xy": [
+    105,
+    615
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 38,
+   "xy": [
+    433,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 45,
+   "xy": [
+    428,
+    403
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · front z2",
+   "v": "front zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 3240,
+   "xy": [
+    45,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · front z2",
+   "v": "front zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 288,
+   "xy": [
+    45,
+    573
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · front z2",
+   "v": "front zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 233,
+   "xy": [
+    34,
+    508
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 23,
+   "xy": [
+    590,
+    351
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1512,
+   "xy": [
+    609,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 144,
+   "xy": [
+    591,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Prateleira (Prateleira#1)",
+   "px": 15,
+   "xy": [
+    592,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Base inferior (Base inferior#1)",
+   "px": 23,
+   "xy": [
+    591,
+    388
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 44,
+   "xy": [
+    595,
+    394
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 144,
+   "xy": [
+    609,
+    393
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 31,
+   "xy": [
+    624,
+    347
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 6,
+   "xy": [
+    626,
+    394
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z1",
+   "v": "left zz1",
+   "peca": "0:Moldura de acabamento (Moldura de acabamento#1)",
+   "px": 18,
+   "xy": [
+    590,
+    348
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z2",
+   "v": "left zz2",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 216,
+   "xy": [
+    537,
+    363
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z2",
+   "v": "left zz2",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 2088,
+   "xy": [
+    459,
+    411
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão aberto (prateleira) · left z2",
+   "v": "left zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 10224,
+   "xy": [
+    507,
+    423
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z2",
+   "v": "left zz2",
+   "peca": "0:Prateleira (Prateleira#1)",
+   "px": 92,
+   "xy": [
+    459,
+    421
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 360,
+   "xy": [
+    465,
+    483
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z2",
+   "v": "left zz2",
+   "peca": "0:Rodapé traseiro (pedestal) (Rodapé traseiro (pedestal)#1)",
+   "px": 45,
+   "xy": [
+    548,
+    485
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z3",
+   "v": "left zz3",
+   "peca": "0:Fundo (Fundo#1)",
+   "px": 864,
+   "xy": [
+    315,
+    405
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão aberto (prateleira) · left z3",
+   "v": "left zz3",
+   "peca": "0:Lateral esquerda (Lateral esquerda#1)",
+   "px": 15480,
+   "xy": [
+    129,
+    519
+   ],
+   "sel": "0:Tamponamento direito · engrosso 80#1",
+   "hl": "ok"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão aberto (prateleira) · left z3",
+   "v": "left zz3",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 59364,
+   "xy": [
+    243,
+    543
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "acende outra: 0:Base inferior|Base inferior#1, 0:Lateral esquerda|Lateral esquerda#1, 0:Lateral direita|Lateral direita#1"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 180,
+   "xy": [
+    465,
+    423
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 180,
+   "xy": [
+    483,
+    465
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 1548,
+   "xy": [
+    447,
+    453
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Base inferior|Base inferior#1 (+11)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 70,
+   "xy": [
+    449,
+    465
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 18,
+   "xy": [
+    437,
+    442
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z1",
+   "v": "iso zz1",
+   "peca": "0:Lateral de gaveta (Lateral de gaveta#2)",
+   "px": 41,
+   "xy": [
+    463,
+    432
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 864,
+   "xy": [
+    135,
+    567
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Lateral de gaveta (Lateral de gaveta#2)",
+   "px": 252,
+   "xy": [
+    129,
+    585
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 9828,
+   "xy": [
+    93,
+    633
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Base inferior|Base inferior#1 (+11)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 324,
+   "xy": [
+    117,
+    663
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 936,
+   "xy": [
+    141,
+    663
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · iso z2",
+   "v": "iso zz2",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 131,
+   "xy": [
+    50,
+    610
+   ],
+   "sel": "0:Travessa frontal#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 324,
+   "xy": [
+    447,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 1440,
+   "xy": [
+    411,
+    387
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Base inferior|Base inferior#1 (+11)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 37,
+   "xy": [
+    447,
+    430
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 1,
+   "xy": [
+    443,
+    401
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Travessa frontal (Travessa frontal#1)",
+   "px": 7,
+   "xy": [
+    443,
+    378
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z1",
+   "v": "front zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 112,
+   "xy": [
+    414,
+    400
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 3240,
+   "xy": [
+    81,
+    501
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 4320,
+   "xy": [
+    33,
+    465
+   ],
+   "sel": "0:Frente de gaveta#1",
+   "hl": "acende outra: 0:Travessa frontal|Travessa frontal#1, 0:Batente (cava)|Batente (cava)#1, 0:Base inferior|Base inferior#1 (+11)"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 432,
+   "xy": [
+    33,
+    501
+   ],
+   "sel": "0:Batente (cava)#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 216,
+   "xy": [
+    81,
+    573
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · front z2",
+   "v": "front zz2",
+   "peca": "0:Lateral direita (Lateral direita#1)",
+   "px": 120,
+   "xy": [
+    72,
+    508
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#1)",
+   "px": 236,
+   "xy": [
+    591,
+    358
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": true,
+   "c": "CAT Balcão 2 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Tamponamento direito (Tamponamento direito#1)",
+   "px": 1548,
+   "xy": [
+    615,
+    369
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Batente (cava) (Batente (cava)#1)",
+   "px": 10,
+   "xy": [
+    592,
+    370
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Frente de gaveta (Frente de gaveta#2)",
+   "px": 252,
+   "xy": [
+    597,
+    381
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé (pedestal) (Rodapé (pedestal)#1)",
+   "px": 55,
+   "xy": [
+    596,
+    395
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  },
+  {
+   "inq": false,
+   "c": "CAT Balcão 2 gavetas · left z1",
+   "v": "left zz1",
+   "peca": "0:Rodapé lateral direito (pedestal) (Rodapé lateral direito (pedestal)#1)",
+   "px": 144,
+   "xy": [
+    615,
+    399
+   ],
+   "sel": "0:Tamponamento direito#1",
+   "hl": "nada laranja"
+  }
+ ]
+}

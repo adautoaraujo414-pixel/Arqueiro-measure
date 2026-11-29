@@ -4123,3 +4123,19 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - com um link → "Abrir o link copiado?" → abre, sem o `prompt` (conferência nova).
 - **Família:** nenhum outro teste usa `data-cpaste` ou `readText`; o app tem um único `clipboard.readText`.
 - **Validação:** os 4 testItem34 a 1366 e 430 no Chromium. iPhone: espera o CI.
+
+## ORTO-PICK (29/11, achado ao fazer a ISO-TECNICA): na câmera sem perspectiva do P08, o toque no eletro escolhia o módulo — Claude 5
+- **Reproduzir:** isométrica técnica (ou 📐 ligado) + geladeira side by side solta. Dois toques no meio da frente da geladeira:
+  - esperado "já está escolhida";
+  - veio "Pra mudar o módulo de lugar" (`testMOVEELETRO_…` com a Isométrica nova).
+  - O raio nas caixas do 3D confirma que a geladeira está na frente.
+- **Causa raiz:** o P08 trocou a profundidade do `rayHits` para `PM3.D`. Os outros pickers continuavam usando o `w = P.W·c` da projeção como profundidade. Na câmera orto o W é constante, então a peça de trás empatava com a da frente.
+  - `pickFace0`, `pickBox`, `pickIn`, `lvlPickFace`: `S2.push([x, y, w])`;
+  - `pick3`, `pickRpd`, `pickRpid0`, `pickOp`: `dm = min(w)`;
+  - `ledPick`: `d`;
+  - visibilidade da linha 7209: `wc` comparado com `hv.w` do raio.
+- **Correção:** a profundidade passa a ser `(P.D||P.W)·c` nesses pontos.
+  - Na perspectiva `PM3.D` é o mesmo W4, então a conta não muda.
+  - A projeção na tela (divisão por w) continua com o W.
+- **Testes:** `testMOVEELETRO_…` (agora na isométrica técnica), `testISOTECNICA_…` (toque 100% contra o raio na isométrica, 1366/430), `testEVO_P08_…` (6 vistas).
+- **Família:** todos os usos de `W[0]*` do editor revistos. Ficam com o W, por serem só projeção: `proj3`, `floorAt` (raio contra o piso, conta linear certa nas duas câmeras) e o w das projeções.

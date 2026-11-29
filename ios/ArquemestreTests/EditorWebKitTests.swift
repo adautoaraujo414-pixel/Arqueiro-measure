@@ -24697,7 +24697,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* vista de baixo: o piso sai da vista (só ali) para mostrar os móveis por baixo */var pis=[];for(const k of ['D','F','T']){document.querySelector('#v3ov [data-ov="'+k+'"]').click();await W(80);pis.push(k+' '+(window.FLH3?'sem piso':'com piso'))}R.piso=pis.join(' · ');
         document.querySelector('#v3ov [data-ov="F"]').click();await W(80);var t0=toque(/^0:Porta$/),s0=JSON.stringify(window.SEL3);for(const k of ['B','T','D','L','R','F']){document.querySelector('#v3ov [data-ov="'+k+'"]').click();await W(60)}R.selecaoFica=t0+' · '+(JSON.stringify(window.SEL3)===s0);
         R.dados=dados()===d0;document.getElementById('v3orto').click();await W(120);R.desliga=window.ORTO3+(window.FLH3?' · sem piso':'')+' · perspectiva '+!PM3.W.slice(0,3).every(function(v){return v===0})+' · botões escondidos '+document.getElementById('v3ov').hidden;
-        document.querySelector('#v3row2 [data-v="iso"]').click();await W(80);R.isoIgual=!PM3.W.slice(0,3).every(function(v){return v===0});R.dadosFim=dados()===d0;
+        document.querySelector('#v3row2 [data-v="front"]').click();await W(80);R.isoIgual=!PM3.W.slice(0,3).every(function(v){return v===0});/* ISO-TECNICA (Adauto 29/11): a Isométrica virou a isométrica técnica sem perspectiva; o "volta pra perspectiva" agora é conferido pela Frente (testISOTECNICA confere a Isométrica) */R.dadosFim=dados()===d0;
         document.getElementById('v3x').click();R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["antes"] as? String, "desligado", "abre como sempre (perspectiva)")
@@ -24888,6 +24888,48 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fecha3D"] as? String, "2D sem isolar", "(B) isolado só no 3D: o 2D não isola sozinho")
         XCTAssertEqual(o["volta3D"] as? String, "isolado mudou a câmera · ↩ voltou à câmera de antes · dados true", "(C) 3D")
         XCTAssertEqual(o["pedra"] as? String, "só a pedra, sem isolar", "Só a pedra não vira Só o módulo")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    // ISO-TECNICA (Adauto 29/11, via Chefe): o botão "Isométrica" do 3D mostra a isométrica técnica, sem perspectiva (câmera orto do P08,
+    // giro 45° e inclinação 35,264°). Os outros botões ficam iguais (voltam pra perspectiva se a orto veio da Isométrica; com o 📐 ligado pela
+    // pessoa, continua). "Vista reiniciada" (toque no vazio) continua na vista inicial de sempre. Só câmera: nada da fabricação muda.
+    // Junto: o toque escolhe certo na câmera sem perspectiva também nos pickers que mediam profundidade pelo W (eletro, painel ripado, abertura, LED).
+    func testISOTECNICA_IsometricaSemPerspectivaOutrasVistasIguaisEReinicioDeSempre() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,am=function(){var e=document.getElementById('amsg');return e?e.textContent:''};
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));draw();open3D();await W(500);
+        var dados=function(){var z=snapState();delete z.m;delete z.mi;return JSON.stringify([S.mods.map(function(m){return partsOf(m)}),S.mods.map(function(m){return cutLines(m)}),budget().tot,z])};var d0=dados();
+        var cam=function(){var c=org3api.cam();return (window.ORTO3?'orto':'perspectiva')+' '+Math.round(c.yaw*180/Math.PI*1000)/1000+'° '+Math.round(c.pitch*180/Math.PI*1000)/1000+'°'};
+        var B=function(v){document.querySelector('#v3row2 [data-v="'+v+'"]').click()};
+        B('iso');await W(80);var ci=org3api.cam();R.iso=(window.ORTO3?'orto':'perspectiva')+' · giro 45° '+(Math.abs(ci.yaw-Math.PI/4)<1e-4)+' · inclinação 35,264° '+(Math.abs(ci.pitch-Math.atan(Math.SQRT1_2))<1e-4)+' · W constante '+PM3.W.slice(0,3).every(function(v){return v===0});/* o cam() arredonda a 4 casas: tolerância de 1e-4 rad */
+        B('iso');await W(50);R.deNovo=/Já está na vista/.test(am());
+        B('front');await W(80);R.frente=cam();B('top');await W(80);R.cima=cam();B('left');await W(80);R.lado=cam();
+        /* 📐 ligado pela pessoa: Frente continua sem perspectiva */
+        document.getElementById('v3orto').click();await W(50);B('front');await W(80);R.manual=cam();document.getElementById('v3orto').click();await W(50);
+        /* toque no vazio: "Vista reiniciada" na vista inicial de sempre */
+        B('iso');await W(80);__sel3(3,3);await W(80);R.reinicio=cam()+' · '+/Vista reiniciada/.test(am());
+        /* o toque escolhe a peça da frente na isométrica técnica (raio nas caixas do 3D) */
+        var OKB=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&b.a>0&&!b.wl&&!b.cs&&!b.mv3&&!b.ledl&&!(!b.pk&&(b.ferr||/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(b.nm)))};
+        var RAY=function(cx,cy,bx){var P=window.PM3;var nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),best=null,bw=1e18;
+         for(var k=0;k<bx.length;k++){var b=bx[k],lo=[b.x0,b.y0,b.z0],hi=[b.x1,b.y1,b.z1];for(var a=0;a<3;a++)for(var s2=0;s2<2;s2++){var v=s2?hi[a]:lo[a],u1=(a+1)%3,u2=(a+2)%3,A_=r1[u1],B_=r1[u2],C=r2[u1],D=r2[u2],det=A_*D-B_*C;if(Math.abs(det)<1e-12)continue;var e1=-(r1[a]*v+r1[3]),e2=-(r2[a]*v+r2[3]),p1=(e1*D-B_*e2)/det,p2=(A_*e2-e1*C)/det;
+          if(p1<lo[u1]||p1>hi[u1]||p2<lo[u2]||p2>hi[u2])continue;var q=[0,0,0];q[a]=v;q[u1]=p1;q[u2]=p2;var V=P.D||P.W,dep=V[0]*q[0]+V[1]*q[1]+V[2]*q[2]+V[3];/* profundidade ao longo da vista (na vista sem perspectiva o W é constante) */if(dep<bw){bw=dep;best=b}}}return best};
+        B('iso');await W(80);__build();var P=PM3,bx=__boxes().filter(OKB),tot=0,ok=0,st=P.w<700?6:12;
+        for(var y=st*1.5;y<P.h-st;y+=st*2)for(var x=st*1.5;x<P.w-st;x+=st*2){var vb=RAY(x,y,bx);if(!vb)continue;var h=vb.nm+'|'+(vb.ppk||vb.pk),inq=[[st,0],[-st,0],[0,st],[0,-st]].every(function(q){var o2=RAY(x+q[0],y+q[1],bx);return !o2||(o2.nm+'|'+(o2.ppk||o2.pk))===h});if(!inq)continue;tot++;try{__sel3(-99999,-99999)}catch(_){}window.SEL3=null;__sel3(x,y);var s3=window.SEL3;if(s3&&s3.mi===parseInt(vb.nm,10)&&(s3.pk===(vb.ppk||vb.pk)||s3.ppk===(vb.ppk||vb.pk)))ok++}
+        R.toque=(ok===tot&&tot>20?'100%':ok+'/'+tot)+' contra o raio';
+        R.dados=dados()===d0;document.getElementById('v3x').click();R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["iso"] as? String, "orto · giro 45° true · inclinação 35,264° true · W constante true", "isométrica técnica: sem perspectiva, 45° e 35,264°")
+        XCTAssertEqual(o["deNovo"] as? Bool, true, "tocar de novo avisa que já está")
+        XCTAssertEqual(o["frente"] as? String, "perspectiva 0° 0°", "Frente como sempre")
+        XCTAssertEqual(o["cima"] as? String, "perspectiva 0° 85.944°", "Cima como sempre")
+        XCTAssertEqual(o["lado"] as? String, "perspectiva -71.62° 5.73°", "Lado como sempre")
+        XCTAssertEqual(o["manual"] as? String, "orto 0° 0°", "com o 📐 ligado pela pessoa, a Frente continua sem perspectiva")
+        XCTAssertEqual(o["reinicio"] as? String, "perspectiva 34.377° 20.054° · true", "Vista reiniciada: a vista inicial de sempre")
+        XCTAssertEqual(o["toque"] as? String, "100% contra o raio", "o toque escolhe a peça da frente na isométrica técnica (verdade = raio nas caixas do 3D)")
+        XCTAssertEqual(o["dados"] as? Bool, true, "só câmera: nada da fabricação muda")
         XCTAssertEqual(o["errs"] as? String, "")
     }
 }

@@ -4545,3 +4545,18 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Correção: no mesmo laço, `poly` e `pf` x também recebem +f.y no z.
   - Só muda o desenho: a churrasqueira é eletro, não entra em lista, corte nem R$.
 - **Teste:** `testCHURRCOIFA_CoifaAndaComAChurrasqueiraAfastadaDaParede`. Falha antes ("y300 poly Δ300 | y900 poly Δ900") e passa em 1366, 430 e 375. O testPUXPONTOS continua passando.
+
+## OPB-ORFAO (Chefe 29/11: testNadaDeEnfeite3DEValoresParteB1_3DSemPintar intermitente) — Claude 7
+- **Sintoma do teste:** «✕» em "🚪 Porta blindex 1000 × 2100 … 🔓 (dentro de button)" / "Porta 800 × 2100 … 🔓 Travar ✕". Tocar no ✕ não mudava nada. Dependia do sorteio.
+- **Reprodução (todas as portas e janelas):**
+  - tocado direto, o ✕ fecha o quadro em todas: lisa, blindex, vidro, vão, janela e travadas;
+  - com o quadro aberto no 3D, se a porta/janela some (↶, apagada no 2D, estado recarregado), o quadro continuava mostrando a porta que não existe mais, e o ✕ não fazia nada;
+  - o explorador do B1 cai nisso quando cria uma porta e depois desfaz.
+- **Causa:** o clique do quadro (OPB) começa com `if(!o)return`, então sem a porta nenhum botão responde. E nada chamava o `opBoxShow` (que já esconde quando não acha a porta) depois do ↶ ou da troca de estado.
+- **Não é** o 🔓 do TRAVA-TODOS: o sorteio é que passou a cair nesse caminho.
+- **Correção:**
+  - no clique do OPB, sem a porta, o quadro fecha (`OPSEL=0; opBoxShow()`);
+  - no `re3`, se o quadro está aberto e a porta dele sumiu, fecha junto.
+- **Teste:** `testOPBORFAO_QuadroDaPortaOuJanelaNo3DFechaComOXESomeQuandoElaSome`, com 8 variações × (✕, ↶, apagar, ✕ sem a porta).
+  - Falha no ab729de1 ("quadro ÓRFÃO", "MORTO") e passa depois.
+  - 85/85 junto com as partes do NadaDeEnfeite3DEValores e os testes de porta e janela.

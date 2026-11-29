@@ -27123,4 +27123,27 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fora"] as? String, "0")
         XCTAssertEqual(o["errs"] as? String, "0")
     }
+
+    // OPB-ORFAO (Chefe 29/11: testNadaDeEnfeite3DEValoresParteB1 intermitente, "«✕» em 🚪 Porta blindex 1000 × 2100 … 🔓 (dentro de button)").
+    // Não era enfeite: com o quadro da porta/janela aberto no 3D, se ela some (↶, apagada no 2D, estado recarregado), o quadro ficava mostrando a porta
+    // que não existe mais e o ✕ não fazia nada (o clique saía no "if(!o)return"). O sorteio do B1 cai nisso quando o explorador cria uma porta e desfaz.
+    // Agora o quadro fecha junto e qualquer toque nele fecha. Todas as portas e janelas (lisa, blindex, vidro, vão, janela, travadas), não só o sorteio.
+    func testOPBORFAO_QuadroDaPortaOuJanelaNo3DFechaComOXESomeQuandoElaSome() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};
+        var casos=[['porta',{}],['porta',{st:'blindex',w:1000}],['porta',{st:'vidro',vm:'c2'}],['porta',{st:'vao'}],['janela',{}],['porta',{lk:1}],['janela',{lk:1}],['porta',{st:'blindex',w:1000,lk:1}]];
+        var aberto=function(){return [].filter.call(document.querySelectorAll('#v3 [data-ox]'),function(b){return b.offsetWidth})[0]||null};
+        var monta=async function(c){loadState(initLimpo());S.room='cozinha';S.env='cozinha';S.W=4200;S.H=2700;draw();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;opAdd(c[0]);var o=S.ops[S.ops.length-1];Object.assign(o,c[1]);draw();histTick();LASTT=0;try{open3D()}catch(_){}await W(150);window.__opSel(o.id);await W(50);return o};
+        var A=[];for(var c of casos){var nm=c[0]+(c[1].st?'/'+c[1].st:'')+(c[1].lk?'🔒':'');var r=[];
+         await monta(c);var x=aberto();if(!x){A.push(nm+' sem quadro');continue}x.click();await W(80);r.push('✕ '+(aberto()?'NÃO fecha':'fecha'));
+         await monta(c);$('und').click();await W(100);r.push('↶ '+(aberto()?'quadro ÓRFÃO':'fecha junto'));
+         await monta(c);S.ops=[];draw();panel();try{re3()}catch(_){}await W(60);r.push('apagou '+(aberto()?'quadro ÓRFÃO':'fecha junto'));
+         /* quadro que ficou sem a porta por outro caminho: o ✕ fecha */await monta(c);S.ops=[];x=aberto();if(x){x.click();await W(80)}r.push('✕ sem a porta '+(aberto()?'MORTO':'fecha'));
+         A.push(nm+': '+r.join(', '))}
+        try{close3D()}catch(_){}R.r=A.join(' | ');R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["r"] as? String, "porta: ✕ fecha, ↶ fecha junto, apagou fecha junto, ✕ sem a porta fecha | porta/blindex: ✕ fecha, ↶ fecha junto, apagou fecha junto, ✕ sem a porta fecha | porta/vidro: ✕ fecha, ↶ fecha junto, apagou fecha junto, ✕ sem a porta fecha | porta/vao: ✕ fecha, ↶ fecha junto, apagou fecha junto, ✕ sem a porta fecha | janela: ✕ fecha, ↶ fecha junto, apagou fecha junto, ✕ sem a porta fecha | porta🔒: ✕ fecha, ↶ fecha junto, apagou fecha junto, ✕ sem a porta fecha | janela🔒: ✕ fecha, ↶ fecha junto, apagou fecha junto, ✕ sem a porta fecha | porta/blindex🔒: ✕ fecha, ↶ fecha junto, apagou fecha junto, ✕ sem a porta fecha", "antes: ↶/apagar deixavam o quadro órfão e o ✕ morto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

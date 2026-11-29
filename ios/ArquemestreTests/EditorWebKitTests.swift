@@ -13123,6 +13123,49 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testEXPLODIDA_VistaExplodidaSoMudaODesenhoEVoltaExato() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 29/11 (Adauto, via Chefe · P10): vista explodida no 3D · separa as peças com controle de distância, peça selecionável com nome e medida, volta exato à montagem · não altera posição real, lista, corte nem orçamento */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();['Balcão 2 portas','Gaveteiro 4 gavetas','Aéreo 2 portas'].forEach(function(n){newTpl(tpl(n))});S.mods.forEach(function(m,i){m.x=i*900});try{addStone()}catch(_){}S.m=null;draw();
+        var dados=function(){return JSON.stringify([S.mods.map(function(m){return [partsOf(m),cutLines(m)]}),budget(),snapState()])};
+        var r6=function(v){return typeof v==='number'?Math.round(v*1e6)/1e6:v},dig=function(){return __boxes().map(function(b){var o={};Object.keys(b).sort().forEach(function(k){var v=b[k];if(typeof v==='function')return;o[k]=Array.isArray(v)?JSON.stringify(v):(v&&typeof v==='object')?JSON.stringify(v):r6(v)});return JSON.stringify(o)}).join('\n')};
+        open3D();await W(400);re3();await W(60);var D0=dados(),B0=dig(),n0=__boxes().length;
+        var bt=document.getElementById('v3exp');R.botao=bt?bt.textContent:'sem botão';bt.click();await W(120);R.barra=JSON.stringify(__expl3());
+        var rg=document.querySelector('#expl3 input[type=range]');rg.value=100;rg.dispatchEvent(new Event('input',{bubbles:true}));await W(120);
+        var B1=__boxes();R.caixas=(B1.length===n0)+'';
+        /* afastou: a porta do balcão (mód. 0) foi pra frente e pro lado; a pedra (não é peça de módulo) ficou */
+        var cx=function(b){return [(b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2]};var P0=JSON.parse('['+B0.split('\n').join(',')+']');
+        var porta1=B1.filter(function(b){return b.nm==='0:Porta'&&b.pk==='Porta#1'})[0],porta0=P0.filter(function(b){return b.nm==='0:Porta'&&b.pk==='Porta#1'})[0];
+        R.portaAndou=porta1&&porta0?(Math.abs(porta1.z0-porta0.z0)>20?'sim':'não ('+(porta1.z0-porta0.z0)+')'):'sem porta';
+        var ped1=B1.filter(function(b){return b.g==='st'||b.g==='stc'}).map(function(b){return [b.x0,b.y0,b.z0].join()}).join(';'),ped0=P0.filter(function(b){return b.g==='st'||b.g==='stc'}).map(function(b){return [b.x0,b.y0,b.z0].join()}).join(';');R.pedraParada=(ped1===ped0)+'';
+        /* dobradiça junto com a porta: todas as caixas com pk Porta#1 do mód. 0 andaram o mesmo *//* dobradiça e puxador da porta andam junto com ela (mesmo deslocamento) */var dz={};B1.forEach(function(b,i){if(b.nm&&/^0:/.test(b.nm)&&(b.pk==='Porta#1'||b.ppk==='Porta#1')){var o=P0[i];if(o&&o.pk===b.pk)dz[(Math.round((b.x0-o.x0)*10)/10)+','+(Math.round((b.z0-o.z0)*10)/10)]=1}});R.portaInteira=Object.keys(dz).length===1?'junta':'separou '+Object.keys(dz).join(' ');
+        R.dadosComExplodida=(dados()===D0)+'';
+        /* toque escolhe a peça na posição afastada */var r=document.getElementById('cv3').getBoundingClientRect();window.SEL3=null;var p=null;(function(){var P=window.PM3,c=cx(porta1),w=P.W[0]*c[0]+P.W[1]*c[1]+P.W[2]*c[2]+P.W[3];p=[((P.X[0]*c[0]+P.X[1]*c[1]+P.X[2]*c[2]+P.X[3])/w+1)/2*P.w,(1-(P.Y[0]*c[0]+P.Y[1]*c[1]+P.Y[2]*c[2]+P.Y[3])/w)/2*P.h]})();
+        __sel3(p[0],p[1]);await W(150);R.toque=window.SEL3?(SEL3.mi+' '+SEL3.pk):'nada';var e3=document.getElementById('e3');R.quadro=e3&&!e3.hidden?(/Porta/.test(e3.textContent)?'nome':'sem nome')+' · '+(/Corte[^:]*: *\d+ × \d+ mm/.test(e3.textContent)?'medida de corte':'sem medida'):'fechado';
+        R.bolinhas=String(document.querySelectorAll('#v3 [data-hk]:not([style*="hidden"])').length);
+        document.querySelector('#expl3 [data-exm]').click();await W(150);window.SEL3=null;re3();await W(60);R.montou=(dig()===B0)+'';R.barraDepois=JSON.stringify(__expl3());/* o toque na porta escolheu o módulo (S.m): é a seleção, não o projeto */S.m=null;var D2=dados();R.dadosDepois=(D2===D0)+'';
+        /* reabre e fecha o 3D: volta montado */window.explodida(true,.5);await W(100);document.getElementById('v3x').click();await W(100);open3D();await W(300);re3();await W(60);R.fecharVoltaMontado=(dig()===B0)+' · '+__expl3().f;
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["botao"] as? String, "💥 Vista explodida")
+        XCTAssertEqual(o["caixas"] as? String, "true", "nenhuma caixa nova nem a menos")
+        XCTAssertEqual(o["portaAndou"] as? String, "sim")
+        XCTAssertEqual(o["portaInteira"] as? String, "junta", "dobradiça e puxador vão junto com a porta")
+        XCTAssertEqual(o["pedraParada"] as? String, "true")
+        XCTAssertEqual(o["dadosComExplodida"] as? String, "true", "partsOf, corte, orçamento e projeto iguais com a explodida")
+        XCTAssertEqual(o["toque"] as? String, "0 Porta#1")
+        XCTAssertEqual(o["quadro"] as? String, "nome · medida de corte")
+        XCTAssertEqual(o["bolinhas"] as? String, "0", "sem bolinhas de esticar na explodida")
+        XCTAssertEqual(o["montou"] as? String, "true", "Montar volta caixa por caixa")
+        XCTAssertEqual(o["barraDepois"] as? String, #"{"f":0,"barra":false}"#)
+        XCTAssertEqual(o["dadosDepois"] as? String, "true")
+        XCTAssertEqual(o["fecharVoltaMontado"] as? String, "true · 0")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testGIZMO_SetasDoMovimentarMovemSoNoEixo() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

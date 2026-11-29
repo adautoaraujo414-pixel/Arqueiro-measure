@@ -12996,6 +12996,120 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["eletro"] as? String, "40")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* P07.4 e P07.9 (Claude 6, depois do P01 aprovado pelo Code 1 · Chefe 29/11). 7.4 DISTRIBUIR: com 3 ou mais selecionados (seleção múltipla do Claude 3, SELM_ids), "⇿ Na largura" e "⇕ Na altura" deixam espaço igual entre eles pela medida de fora do P01 (medidas(m).ext); os das pontas ficam parados, travado fica parado e vira ponta do trecho; prévia antes (nada muda), só os selecionados andam, medida igual, 1 passo de ↶ bit a bit. 7.9 COORDENADAS: X, Y e Z digitados com a referência escrita no campo (parede esquerda/direita → borda com tamponamento, piso → base, parede → costas); só este módulo anda, travado não anda; move o conjunto (subir não tira o rodapé) e Z negativo aplica com aviso (decisões do Chefe 29/11). Falha antes (não existe p05Ext/p05DistPlano).
+    func testP07_DistribuirComEspacoIgualECoordenadasXYZComReferenciaEscrita() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        /* seleção múltipla no formato combinado com o Claude 3 (window.SELM_ids = uids na ordem do toque + evento selm:change) */var SEL_=[];window.SELM_ids=function(){return SEL_.slice()};var sel=function(L){SEL_=L.map(function(i){return modUid(S.mods[i],true)});try{document.dispatchEvent(new Event('selm:change'))}catch(_){}};
+        var ext=function(i){var e=p05Ext(S.mods[i]);return e.e0+'+'+e.w},med=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.pk,p.cl,p.cw]}))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.stones=[];draw();
+        [300,1400,2000,4000].forEach(function(x){newTpl(T('Balcão 2 portas'));S.m.x=x});newTpl(T('Gaveteiro 3 gavetas'));S.m.x=3000;draw();
+        /* base do bit a bit no formato do desfazer (o loadState normaliza wing undefined → 0, como sempre) */loadState(JSON.parse(JSON.stringify(snapState())));draw();
+        sel([0,1,2,3]);S.m=S.mods[0];S.tab=0;draw();panel();await W(100);var bd=document.getElementById('bd'),det=bd.querySelector('[data-pfino]');if(det)det.open=true;
+        R.botoes=[].map.call(bd.querySelectorAll('[data-pfdi]'),function(b){return b.textContent}).join(' · ');R.antes=[0,1,2,3].map(ext).join(' | ');var viz=JSON.stringify(S.mods[4]),m0=[0,1,2,3].map(function(i){return med(S.mods[i])}).join('#');
+        /* 7.4 na largura: prévia primeiro (nada muda), confirma, espaço igual, pontas paradas, quem não está selecionado igual, medida igual, 1 passo de ↶ */
+        await W(900);histTick();var st0=JSON.stringify(snapState());
+        bd.querySelector('[data-pfdi="x"]').click();await W(100);var pv=document.querySelector('[data-pfpv]');R.previa=pv?pv.innerText.replace(/\s+/g,' ').trim():'sem prévia';R.previaNaoMove=[0,1,2,3].map(ext).join(' | ')===R.antes;
+        document.querySelector('[data-pfok]').click();await W(200);var es=[0,1,2,3].map(function(i){return p05Ext(S.mods[i])}).sort(function(a,b){return a.e0-b.e0});R.depois=es.map(function(e){return e.e0+'+'+e.w}).join(' | ');R.espacos=es.slice(1).map(function(e,i){return Math.round((e.e0-(es[i].e0+es[i].w))*10)/10}).join(',');
+        R.naoSelecionadoIgual=JSON.stringify(S.mods[4])===viz;R.medidaIgual=[0,1,2,3].map(function(i){return med(S.mods[i])}).join('#')===m0;
+        await W(900);histTick();$('und').click();await W(300);R.desfazUmPasso=JSON.stringify(snapState())===st0;
+        /* travado no meio fica parado e vira ponta do trecho */S.mods[1].lock=1;sel([0,1,2,3]);S.m=S.mods[0];draw();var P=p05DistPlano('x');R.travado=P.trav.length+' travado · anda: '+P.itens.map(function(i){return S.mods.indexOf(i.m)}).join(',')+' · espaços '+P.gaps.join('/');delete S.mods[1].lock;
+        /* na altura: 3 aéreos desiguais */S.mods=[];[[300,1300],[300,1650],[300,2300]].forEach(function(q){newTpl(T('Aéreo 2 portas'));S.m.x=q[0];S.m.b=q[1];S.m.h=300});draw();sel([0,1,2]);S.m=S.mods[0];draw();var P2=p05DistPlano('y');R.altura=P2.itens.map(function(i){return 'b '+i.m.b+'→'+i.b}).join(',')+' · espaços '+P2.gaps.join('/');
+        /* menos de 3: sem botão */sel([0,1]);S.m=S.mods[0];S.tab=0;draw();panel();await W(50);R.doisSemDistribuir=!document.querySelector('#bd [data-pfdi]');
+        /* 7.9 · coordenadas com a referência escrita */sel([]);S.mods=[];newTpl(T('Balcão 2 portas'));S.m.x=600;draw();S.tab=0;panel();await W(50);var mc=med(S.m);
+        document.querySelector('#bd [data-pfino]').open=true;R.rotulos=[].map.call(document.querySelectorAll('#bd [data-pfx]'),function(i){return i.closest('label').textContent.trim()}).join(' | ');R.coord0=JSON.stringify(p05CoordVal(S.m));
+        p05Coord('x','1000');R.xEsquerda=S.m.x+' · '+JSON.stringify(p05CoordVal(S.m));document.querySelector('#bd [data-pfino]').open=true;document.querySelector('#bd [data-pfxr="d"]').click();await W(50);R.rotuloDireita=document.querySelector('#bd [data-pfx="x"]').closest('label').textContent.trim()+' · '+JSON.stringify(p05CoordVal(S.m));
+        p05Coord('x','500');R.xDireita=S.m.x+' · '+JSON.stringify(p05CoordVal(S.m));p05Coord('z','40');R.z=String(zoOf(S.m));R.medidaIgualXZ=med(S.m)===mc;p05Coord('y','150');R.y=String(S.m.b);/* Chefe 29/11: as coordenadas movem o conjunto (mv3Conj): subir não tira o rodapé */R.subiuComRodape=S.m.rod+' · '+(med(S.m)===mc?'medida igual':'medida mudou');p05Coord('y','0');R.voltouPiso=(S.m.mv3Conj?'com marca':'sem marca')+' · '+(med(S.m)===mc?'medida igual':'medida mudou');
+        /* Chefe 29/11: Z negativo APLICA (só aviso, regra do Adauto) */p05Coord('z','-20');R.zNegativo=String(zoOf(S.m))+' · '+TL[TL.length-1];p05Coord('z','0');R.zVoltou=String(zoOf(S.m))+' · '+(S.m.mv3Livre?'com marca':'sem marca');
+        S.m.lock=1;p05Coord('x','100');R.travadoNaoAnda=S.m.x+' · '+TL[TL.length-1];delete S.m.lock;document.querySelector('#bd [data-pfino]').open=true;var bxe=document.querySelector('#bd [data-pfxr="e"]');if(bxe)bxe.click();
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["botoes"] as? String, "⇿ Na largura · ⇕ Na altura")
+        XCTAssertEqual(o["antes"] as? String, "270+960 | 1370+930 | 2300+900 | 3970+960")
+        XCTAssertEqual(o["previa"] as? String, "Prévia · distribuir na largura com espaço igual de 303.3 mm (os das pontas ficam parados) módulo 2 · Base 900 × 820: anda 163.3 mm pra direita módulo 3 · Base 900 × 820: anda 466.7 mm pra direita ⚠ fica por cima de Base 600 × 820 As medidas e os outros móveis não mudam. Aplicar mesmo assim Cancelar")
+        XCTAssertEqual(o["previaNaoMove"] as? Bool, true)
+        XCTAssertEqual(o["depois"] as? String, "270+960 | 1533.3+930 | 2766.7+900 | 3970+960")
+        XCTAssertEqual(o["espacos"] as? String, "303.3,303.4,303.3")
+        XCTAssertEqual(o["naoSelecionadoIgual"] as? Bool, true)
+        XCTAssertEqual(o["medidaIgual"] as? Bool, true)
+        XCTAssertEqual(o["desfazUmPasso"] as? Bool, true)
+        XCTAssertEqual(o["travado"] as? String, "1 travado · anda: 2 · espaços 385")
+        XCTAssertEqual(o["altura"] as? String, "b 1650→1800 · espaços 200")
+        XCTAssertEqual(o["doisSemDistribuir"] as? Bool, true)
+        XCTAssertEqual(o["rotulos"] as? String, "X · parede esquerda → borda esquerda (com tamponamento) (mm) | Y · piso → base do módulo (mm) | Z · parede → costas do módulo (mm)")
+        XCTAssertEqual(o["coord0"] as? String, "{\"x\":570,\"y\":0,\"z\":0}")
+        XCTAssertEqual(o["xEsquerda"] as? String, "1030 · {\"x\":1000,\"y\":0,\"z\":0}")
+        XCTAssertEqual(o["rotuloDireita"] as? String, "X · parede direita → borda direita (com tamponamento) (mm) · {\"x\":3040,\"y\":0,\"z\":0}")
+        XCTAssertEqual(o["xDireita"] as? String, "3570 · {\"x\":500,\"y\":0,\"z\":0}")
+        XCTAssertEqual(o["z"] as? String, "40")
+        XCTAssertEqual(o["medidaIgualXZ"] as? Bool, true)
+        XCTAssertEqual(o["y"] as? String, "150")
+        XCTAssertEqual(o["subiuComRodape"] as? String, "true · medida igual")
+        XCTAssertEqual(o["voltouPiso"] as? String, "sem marca · medida igual")
+        XCTAssertEqual(o["zNegativo"] as? String, "-20 · ⚠ Entra 20 mm na parede · nada foi mudado sozinho")
+        XCTAssertEqual(o["zVoltou"] as? String, "0 · sem marca")
+        XCTAssertEqual(o["travadoNaoAnda"] as? String, "3570 · 🔒 Módulo travado · 4 toques em cima destrava")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+    /* MOV3D §12 (pedido do Code 1, 29/11, depois do ajuste da marca mv3Livre): sobreposição de propósito pelo Movimentar dentro da sala não muda sozinha. (1) módulo entra 130 mm no vizinho; (2) a lateral com mx entra na base; (3) o módulo vai pra baixo da pedra de outro trecho. Em cada um, o projeto fica bit a bit igual depois de draw(), confineAll() (item 31), arrasto de outro módulo, troca de parede (wvGo e → f) e abrir/fechar o 3D: nem posição nem largura mudam.
+    func testMOV3D_SobreposicaoDePropositoNaoMudaSozinhaNoDrawConfineArrastoParedeE3D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var e0=__errs.length;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        /* §12 (Code 1, 29/11): posição escolhida no Movimentar dentro da sala, com sobreposição de propósito (vizinho, peça dentro de peça, módulo embaixo da pedra de outro trecho), não muda sozinha: projeto bit a bit igual depois de draw, confineAll (item 31), arrasto de OUTRO módulo, troca de parede e abrir/fechar o 3D */
+        var R={};var proj=function(){return JSON.stringify(snapState())};
+        var mexe=async function(nome,chk){var s0=proj(),out=[];var t=function(k){if(proj()!==s0)out.push(k)};
+         draw();t('draw');try{confineAll();draw()}catch(e){out.push('confineAll erro '+e.message)}t('confineAll');
+         var o=S.mods[S.mods.length-1],x0=o.x;S.m=o;window.__ARR=o;o.x=x0+40;draw();window.__ARR=null;o.x=x0;S.m=o;draw();s0=s0;/* arrasto de outro módulo (vai e volta) */t('arrasto de outro');
+         try{wvGo('e');wvGo('f');draw()}catch(e){out.push('parede erro '+e.message)}t('troca de parede');
+         open3D();await W(200);__build();var fx=[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0];if(fx)fx.click();await W(150);draw();t('abre e fecha o 3D');
+         R[nome]=(out.length?'MUDOU em: '+out.join(', '):'igual em tudo')+(chk?' · '+chk():'')};
+        /* 1) módulo entra 100 mm no vizinho, dentro da sala */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];draw();newTpl(T('Balcão 2 portas'));S.m.x=600;newTpl(T('Balcão 2 portas'));S.m.x=1600;newTpl(T('Aéreo 2 portas'));S.m.x=2800;draw();open3D();await W(300);
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var r=mov3d({mi:0},130,0,0);R.vizAviso=r.aviso;R.vizMarca=(S.mods[0].mv3Livre?'com marca':'sem marca')+' · x '+S.mods[0].x;
+        await mexe('vizinho',function(){return 'x '+S.mods[0].x+' w '+S.mods[0].w});
+        /* 2) peça com mx dentro de outra peça */
+        mov3d({mi:1,pk:'Lateral esquerda#1'},40,0,0);await mexe('peca',function(){return JSON.stringify(S.mods[1].po)});
+        /* 3) módulo levado pra baixo da pedra de outro trecho */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));S.m.x=300;newTpl(T('Balcão 2 portas'));S.m.x=2400;S.stones=[{id:1,x:250,w:1000,d:600,t:820,e:30,items:[]},{id:2,x:2350,w:1000,d:600,t:820,e:30,items:[]}];S.st=S.stones[0];draw();R.pedras=(S.stones||[]).map(function(s){return s.x+'+'+s.w+' t'+s.t}).join(' | ');open3D();await W(300);
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();R.stPushAntes=String(stPush(S.mods[0],2100));var r4=mov3d({mi:0},1800,0,0);R.pedraMov=(S.mods[0].mv3Livre?'com marca':'sem marca')+' · x '+S.mods[0].x+' · '+r4.aviso;await mexe('pedra',function(){return 'x '+S.mods[0].x+' h '+S.mods[0].h});
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["vizAviso"] as? String, "⚠ entra em Base 900 × 820 (sobreposição 130 × 820 × 591 mm) · nada foi mudado sozinho")
+        XCTAssertEqual(o["vizMarca"] as? String, "sem marca · x 730")
+        XCTAssertEqual(o["vizinho"] as? String, "igual em tudo · x 730 w 900")
+        XCTAssertEqual(o["peca"] as? String, "igual em tudo · {\"Lateral esquerda#1\":{\"v2\":1,\"mx\":40}}")
+        XCTAssertEqual(o["pedras"] as? String, "250+1000 t820 | 2350+1000 t820")
+        XCTAssertEqual(o["stPushAntes"] as? String, "2100")
+        XCTAssertEqual(o["pedraMov"] as? String, "com marca · x 2100 · ⚠ entra em Base 900 × 820 (sobreposição 660 × 820 × 591 mm) · nada foi mudado sozinho")
+        XCTAssertEqual(o["pedra"] as? String, "igual em tudo · x 2100 h 820")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+    /* 7.11 no P05/P07 (achado do Claude 3, Chefe 29/11): a coordenada digitada (7.9) e o ✓ Confirmar do distribuir (7.4) logo depois de outra ação (menos de 700 ms) saíam no mesmo ↶ que ela. Agora cada um é passo próprio (window.histCorta do Claude 3, protegido com window.histCorta&&). Falha em 1f58038.
+    func testP07_CoordenadaEDistribuirSaoPassoProprioDoDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        /* o corte de passo do ↶ é o do Claude 3 (7.11, claude/evo-claude3-int fa83d95: histTick + LASTT=0); enquanto o ramo dele não chega, o teste usa o mesmo */if(!window.histCorta)window.histCorta=function(){try{histTick()}catch(_){}LASTT=0};
+        var SEL_=[];window.SELM_ids=function(){return SEL_.slice()};var sel=function(L){SEL_=L.map(function(i){return modUid(S.mods[i],true)});try{document.dispatchEvent(new Event('selm:change'))}catch(_){}};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.stones=[];draw();[300,1400,2000,4000].forEach(function(x){newTpl(T('Balcão 2 portas'));S.m.x=x});draw();
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();S.m=S.mods[0];S.tab=0;panel();await W(900);histTick();
+        /* 7.9: uma ação qualquer e logo depois (menos de 700 ms) a coordenada digitada: cada uma é um passo do ↶ */
+        S.m=S.mods[0];p05Anda(10,0);var st1=JSON.stringify(snapState());p05Coord('x','400');R.coordAplicou=String(p05CoordVal(S.mods[0]).x);await W(900);histTick();$('und').click();await W(300);R.coordPassoProprio=JSON.stringify(snapState())===st1;
+        /* 7.4: uma ação e logo depois o ✓ Confirmar do distribuir */await W(900);histTick();S.m=S.mods[0];p05Anda(10,0);var st2=JSON.stringify(snapState());sel([0,1,2,3]);S.m=S.mods[0];p05Distribui('x');p05Confirma();await W(900);histTick();$('und').click();await W(300);R.distribuirPassoProprio=JSON.stringify(snapState())===st2;
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["coordAplicou"] as? String, "400")
+        XCTAssertEqual(o["coordPassoProprio"] as? Bool, true)
+        XCTAssertEqual(o["distribuirPassoProprio"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -16719,7 +16833,8 @@ final class EditorWebKitTests: XCTestCase {
         // RODAPÉ CONTÍNUO, Adauto 28/11: botão novo "Separar este módulo" (rfc=sep) na seção Rodapé da aba Estrutura de Balcão 2 portas, Guarda-roupa 2 vãos e Despenseiro
         /* RÉGUA-8, Adauto 28/11: + o botão "Pôr as réguas em pé de volta" (r8p) no fim da aba Tamponamentos (#4) dos módulos novos */
         /* P05 · Claude 6 (Evolução pro, Adauto 28/11): + os botões do bloco "✥ Mover com precisão e alinhar" (pf, pfa, pfp) na aba Estrutura (#0). Nenhum controle antigo saiu ("falta" continua "nenhum") */
-        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#0 button:button[bmtog=1] ; Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 button:submit[pf=b] ; Balcão 2 portas#0 button:submit[pf=c] ; Balcão 2 portas#0 button:submit[pf=d] ; Balcão 2 portas#0 button:submit[pf=e] ; Balcão 2 portas#0 button:submit[pfa=pd] ; Balcão 2 portas#0 button:submit[pfa=pe] ; Balcão 2 portas#0 button:submit[pfa=pi] ; Balcão 2 portas#0 button:submit[pfa=te] ; Balcão 2 portas#0 button:submit[pfp=10] ; Balcão 2 portas#0 button:submit[pfp=1] ; Balcão 2 portas#0 button:submit[rfc=sep] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Balcão 2 portas#4 button:submit[r8p=1] ; Aéreo 2 portas#0 button:submit[pf=b] ; Aéreo 2 portas#0 button:submit[pf=c] ; Aéreo 2 portas#0 button:submit[pf=d] ; Aéreo 2 portas#0 button:submit[pf=e] ; Aéreo 2 portas#0 button:submit[pfa=pd] ; Aéreo 2 portas#0 button:submit[pfa=pe] ; Aéreo 2 portas#0 button:submit[pfa=pi] ; Aéreo 2 portas#0 button:submit[pfa=te] ; Aéreo 2 portas#0 button:submit[pfp=10] ; Aéreo 2 portas#0 button:submit[pfp=1] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#4 button:submit[r8p=1] ; Guarda-roupa 2 vãos#0 button:button[bmtog=1] ; Guarda-roupa 2 vãos#0 button:submit[pf=b] ; Guarda-roupa 2 vãos#0 button:submit[pf=c] ; Guarda-roupa 2 vãos#0 button:submit[pf=d] ; Guarda-roupa 2 vãos#0 button:submit[pf=e] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pd] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pe] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pi] ; Guarda-roupa 2 vãos#0 button:submit[pfa=te] ; Guarda-roupa 2 vãos#0 button:submit[pfp=10] ; Guarda-roupa 2 vãos#0 button:submit[pfp=1] ; Guarda-roupa 2 vãos#0 button:submit[rfc=sep] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Guarda-roupa 2 vãos#4 button:submit[r8p=1] ; Despenseiro#0 button:button[bmtog=1] ; Despenseiro#0 button:submit[pf=b] ; Despenseiro#0 button:submit[pf=c] ; Despenseiro#0 button:submit[pf=d] ; Despenseiro#0 button:submit[pf=e] ; Despenseiro#0 button:submit[pfa=pd] ; Despenseiro#0 button:submit[pfa=pe] ; Despenseiro#0 button:submit[pfa=pi] ; Despenseiro#0 button:submit[pfa=te] ; Despenseiro#0 button:submit[pfp=10] ; Despenseiro#0 button:submit[pfp=1] ; Despenseiro#0 button:submit[rfc=sep] ; Despenseiro#0 input:checkbox[tt=teto] ; Despenseiro#4 button:submit[r8p=1]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
+        /* P07.9 · Claude 6 (Chefe 29/11, depois do P01): + os controles da seção "⌖ Coordenadas" do quadro do P05 (pfxr e/d, campos pfx x/y/z) na aba Estrutura (#0). Nenhum controle antigo saiu ("falta" continua "nenhum") */
+        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#0 button:button[bmtog=1] ; Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 button:submit[pf=b] ; Balcão 2 portas#0 button:submit[pf=c] ; Balcão 2 portas#0 button:submit[pf=d] ; Balcão 2 portas#0 button:submit[pf=e] ; Balcão 2 portas#0 button:submit[pfa=pd] ; Balcão 2 portas#0 button:submit[pfa=pe] ; Balcão 2 portas#0 button:submit[pfa=pi] ; Balcão 2 portas#0 button:submit[pfa=te] ; Balcão 2 portas#0 button:submit[pfp=10] ; Balcão 2 portas#0 button:submit[pfp=1] ; Balcão 2 portas#0 button:submit[pfxr=d] ; Balcão 2 portas#0 button:submit[pfxr=e] ; Balcão 2 portas#0 button:submit[rfc=sep] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Balcão 2 portas#0 input:text[pfx=x&un=mm] ; Balcão 2 portas#0 input:text[pfx=y&un=mm] ; Balcão 2 portas#0 input:text[pfx=z&un=mm] ; Balcão 2 portas#4 button:submit[r8p=1] ; Aéreo 2 portas#0 button:submit[pf=b] ; Aéreo 2 portas#0 button:submit[pf=c] ; Aéreo 2 portas#0 button:submit[pf=d] ; Aéreo 2 portas#0 button:submit[pf=e] ; Aéreo 2 portas#0 button:submit[pfa=pd] ; Aéreo 2 portas#0 button:submit[pfa=pe] ; Aéreo 2 portas#0 button:submit[pfa=pi] ; Aéreo 2 portas#0 button:submit[pfa=te] ; Aéreo 2 portas#0 button:submit[pfp=10] ; Aéreo 2 portas#0 button:submit[pfp=1] ; Aéreo 2 portas#0 button:submit[pfxr=d] ; Aéreo 2 portas#0 button:submit[pfxr=e] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#0 input:text[pfx=x&un=mm] ; Aéreo 2 portas#0 input:text[pfx=y&un=mm] ; Aéreo 2 portas#0 input:text[pfx=z&un=mm] ; Aéreo 2 portas#4 button:submit[r8p=1] ; Guarda-roupa 2 vãos#0 button:button[bmtog=1] ; Guarda-roupa 2 vãos#0 button:submit[pf=b] ; Guarda-roupa 2 vãos#0 button:submit[pf=c] ; Guarda-roupa 2 vãos#0 button:submit[pf=d] ; Guarda-roupa 2 vãos#0 button:submit[pf=e] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pd] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pe] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pi] ; Guarda-roupa 2 vãos#0 button:submit[pfa=te] ; Guarda-roupa 2 vãos#0 button:submit[pfp=10] ; Guarda-roupa 2 vãos#0 button:submit[pfp=1] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=d] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=e] ; Guarda-roupa 2 vãos#0 button:submit[rfc=sep] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#0 input:text[pfx=x&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=y&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=z&un=mm] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Guarda-roupa 2 vãos#4 button:submit[r8p=1] ; Despenseiro#0 button:button[bmtog=1] ; Despenseiro#0 button:submit[pf=b] ; Despenseiro#0 button:submit[pf=c] ; Despenseiro#0 button:submit[pf=d] ; Despenseiro#0 button:submit[pf=e] ; Despenseiro#0 button:submit[pfa=pd] ; Despenseiro#0 button:submit[pfa=pe] ; Despenseiro#0 button:submit[pfa=pi] ; Despenseiro#0 button:submit[pfa=te] ; Despenseiro#0 button:submit[pfp=10] ; Despenseiro#0 button:submit[pfp=1] ; Despenseiro#0 button:submit[pfxr=d] ; Despenseiro#0 button:submit[pfxr=e] ; Despenseiro#0 button:submit[rfc=sep] ; Despenseiro#0 input:checkbox[tt=teto] ; Despenseiro#0 input:text[pfx=x&un=mm] ; Despenseiro#0 input:text[pfx=y&un=mm] ; Despenseiro#0 input:text[pfx=z&un=mm] ; Despenseiro#4 button:submit[r8p=1]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 

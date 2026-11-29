@@ -7814,6 +7814,14 @@ window.lvlPickFace=function(cx,cy){var h=lvlPickFace(cx,cy);return h?{mi:parseIn
  };
  T.esp=T.fr;T.obj=T.fr;T.eletro=T.fr;/* espelho, objeto, enfeite e eletro são todos S.fr: o mesmo adaptador (sem segunda lógica) */
 })();
+/* MOV3D-LED-UI (Claude 7; formato do Claude 6, pedido do Adauto pelo Chefe: "logo abaixo do cabeçalho, igual em todos os quadros"): o quadro do LED livre
+   (#ledlv) ganha a mesma seção "✥ Movimentar" (window.mov3dHtml) com o alvo {t:'led',mi,id} em data-mv3a. Os cliques e o Enter dos campos são do listener
+   do núcleo (no #v3); aqui só redesenha o quadro do LED depois deles (o núcleo repinta os quadros dele). Nada mais muda no quadro do LED. */
+(function(){if(typeof lvlRender!=='function')return;var r0=lvlRender;
+ lvlRender=function(){var r=r0.apply(this,arguments);try{var E=lvlBoxEl();if(E.hidden||!LEDLV||!window.mov3dHtml)return r;var a={t:'led',mi:LEDLV.mi,id:LEDLV.id};E.setAttribute('data-mv3box','1');E.dataset.mv3a=JSON.stringify(a);var o=E.querySelector('[data-mv3]');if(o)o.remove();var hh=mov3dHtml(a);if(hh){var h0=E.firstElementChild;if(h0)h0.insertAdjacentHTML('afterend',hh);else E.insertAdjacentHTML('afterbegin',hh)}}catch(_){}return r};
+ var de=function(e){var t=e.target;if(!t||!t.closest||!t.closest('#ledlv [data-mv3]'))return;if(e.type==='keydown'&&e.key!=='Enter')return;setTimeout(function(){try{if(LEDLV&&!lvlBoxEl().hidden)lvlRender()}catch(_){}},0)};
+ try{M.addEventListener('click',de,true);M.addEventListener('keydown',de,true)}catch(_){}
+})();
 /* AUD-ESP-SOLIDO (auditoria 23/11, regra §4: nada entra dentro de outra coisa; o app avisa e não muda sozinho): espelho de parede que entraria num
    módulo é recusado com aviso e volta pro lugar de antes. O espelho no vão (f.vao) fica dentro do vão de propósito e não entra nessa conta. */
 function espBate(f){if(!f||f.t!=='espelho'||f.vao)return null;try{build()}catch(_){}var E=boxes.filter(function(b){return b.fr===f.id}),hit=null;if(!E.length)return null;

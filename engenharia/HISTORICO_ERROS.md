@@ -4398,3 +4398,38 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Custo:** a planta com 40 módulos leva 295 ms (antes 294; o `__build` já existia aqui). A conta nova leva 21 ms.
 - **Prints:** `engenharia/diagnosticos/PLANTA_TUDO_{1366,430,375}.png`.
 - **Fora (não é peça):** puxadores e dobradiças não entram (ferragem pequena da caixa da porta). A planta já mostrava o arco da porta e o tracejado da gaveta.
+
+
+## MEDIDAS-CACHE · travamento no app publicado (482bad08), achado do Code 1 (29/11) — Code 2
+- **Relato:** o Adauto relatou travamento.
+- **Medição do Code 1** (abrir a demoScene, Chromium 1024 × 1366 × 2):
+  - `medidas()` 169× (141 da camada 📐 + 28 do `ext01`/coordenadas);
+  - `cutGroups` 56×, porque cada chamada completa montava a lista 2×;
+  - `partsOf` 255 → 1654;
+  - abrir o projeto 466 → 1451 ms.
+- **Causa:**
+  - a camada 📐 chamava `medidas(m,{leve})` em todo módulo a cada desenho, e o modo leve ainda montava as linhas de corte (`cutLines`);
+  - cada chamada completa refazia o `cutGroups` duas vezes (trechos e naLista);
+  - nada era reaproveitado entre chamadas iguais.
+- **Correção** (o resultado não muda):
+  1. `medidas()` guarda o resultado pela versão do estado: o texto do projeto inteiro + ajustes + unidade + parede vista. Mudou qualquer coisa, refaz. Quem lê recebe uma cópia.
+  2. O `cutGroups` é feito uma vez por versão do estado (trechos e naLista usam o mesmo).
+  3. O modo leve não monta as linhas de corte.
+  4. O `ext01` (coordenadas, do Claude 6) pede o modo leve: só usa `ext.total` e `ext.pos`, que são iguais.
+  5. A camada só pede medidas dos módulos que aparecem na tela. O 1º desenho de cada tarefa desenha a camada na hora; os outros da mesma tarefa (montar a demo, abrir um projeto) deixam pra uma vez só no fim da tarefa.
+- **Prova de que nada mudou:** os `c1`–`c8` do `confere()` e o `medidas()` completo e leve de todo módulo, nas 6 demos e nos 138 modelos do catálogo, saem iguais ao 482bad08 caractere por caractere (fora o id gerado).
+- **Números** (abrir a demoScene, Chromium 1366):
+
+  | | partsOf | cutGroups | abrir |
+  |---|---|---|---|
+  | camada ligada, antes | 1985 | 56 | 904–1507 ms |
+  | camada ligada, agora | 615 | 0 | 594–934 ms |
+  | camada desligada, agora | 609 | 0 | 633–741 ms |
+
+  O que sobra do tempo de abrir é do draw/panel de hoje, não da camada.
+- **Teste** `testMEDIDASCACHE_CamadaNaoMultiplicaAsContasEAbrirNaoFicaLento`. Falha no 482bad08: "105 partsOf · 2 cutGroups" na 2ª chamada igual. Confere:
+  - a camada não acrescenta `cutGroups` e acrescenta no máximo 20 `partsOf` ao abrir;
+  - a 2ª chamada igual faz 0 contas;
+  - o resultado muda com o módulo e com o vizinho, e é uma cópia;
+  - abrir com a camada ≤ 1,35 × sem ela.
+- **Testes do P02:** passaram a esperar o fim da tarefa antes de ler a camada (`await W(0)`, com comentário). As expectativas não mudaram.

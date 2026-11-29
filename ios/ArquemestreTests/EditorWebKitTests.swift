@@ -24433,6 +24433,27 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["lig_errs"] as? Int, 0)
     }
 
+    // TEXTURA-TABLET (Adauto 29/11, vídeo no tablet: "Erros de textura, corrigir" — listras nas frentes e na pedra que mudam ao girar). Causa: near = 5 % da
+    // distância com a cena a ~60 %; num depth de 16 bits (tablet) a resolução no meio da cena ficava em vários mm e faces mais perto que isso piscavam. Agora o
+    // near vai até 90 % do canto da cena mais perto (nunca menos que os 5 %). Simula 16 bits: Δz ≈ d²(f−n)/(f·n·2^16) em 4 câmeras × 3 demos; tem que ficar
+    // abaixo de 0,5 mm (fita = 0,8). Só desenho: partsOf + cutLines + orçamento das demos iguais aos do cd68723d (demoSala fica fora do hash: não é determinística).
+    func testTEXTURATABLET_ProfundidadeDe16BitsSemListrasDadosIguais() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'?undefined:v})};
+        var res=[],dados0='',dados1='';
+        for(const fn of ['demoScene','demoSala','demoCloset']){try{document.getElementById('v3x').click()}catch(_){}loadState(initLimpo());window[fn]();draw();var d0=J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+J(budget());open3D();await W(300);
+          for(const v of [[.6,.35],[0,0],[1.2,1.3],[-.9,-.15]]){__cam(v[0],v[1],1);await W(120);var N=window.NEAR3;if(!N){res.push(99);continue}/* resolução de um depth de 16 bits no meio da cena (distância d): Δz ≈ d²·(f−n)/(f·n·2^16) */var d=N.d,dz=d*d*(N.f-N.n)/(N.f*N.n*65536);res.push(dz)}
+          var d1=J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+J(budget());var H=function(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(16)};if(fn!=='demoSala')R.h=(R.h||'')+fn+':'+H(d1)+' ';}
+        try{document.getElementById('v3x').click()}catch(_){}
+        var mx=Math.max.apply(null,res);R.depth16='pior resolução no meio da cena '+(Math.round(mx*100)/100)+' mm · '+(mx<0.5?'menor que a fita (0,8 mm): limpo':'MAIOR que 0,5 mm: listras');R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["depth16"] as? String, "pior resolução no meio da cena 0.2 mm · menor que a fita (0,8 mm): limpo")
+        XCTAssertEqual(o["h"] as? String, "demoScene:dd929327 demoCloset:fcb4c6be ", "partsOf, corte e orçamento iguais aos do cd68723d")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TIPO-SEGUE (item 24, Chefe 28/11, matriz do Code 1 a 375 e 430): com o balcão escolhido no 3D, o título "Tipo:" e o painel continuavam no aéreo
     // (informação contraditória). Ao fechar o 3D os dois seguem o módulo escolhido; nos caminhos de sempre (catálogo, toque no 2D) nada muda.
     func testTIPOSEGUE_TituloEPainelSeguemOModuloEscolhidoNo3D() async throws {

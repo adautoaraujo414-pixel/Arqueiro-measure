@@ -4564,3 +4564,52 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Teste:** `testSECFICA_RecolherOuAbrirSecaoNaoTiraOTituloDeBaixoDoDedo` (pior ≤ 2 px, projeto igual).
   - Falha no ab729de1 (214 px em 1280×800, 175 px em 430).
   - Passa em 1280×800, 1024×1366 e 430.
+
+## OPB-ORFAO (Chefe 29/11: testNadaDeEnfeite3DEValoresParteB1_3DSemPintar intermitente) — Claude 7
+- **Sintoma do teste:** «✕» em "🚪 Porta blindex 1000 × 2100 … 🔓 (dentro de button)" / "Porta 800 × 2100 … 🔓 Travar ✕". Tocar no ✕ não mudava nada. Dependia do sorteio.
+- **Reprodução (todas as portas e janelas):**
+  - tocado direto, o ✕ fecha o quadro em todas: lisa, blindex, vidro, vão, janela e travadas;
+  - com o quadro aberto no 3D, se a porta/janela some (↶, apagada no 2D, estado recarregado), o quadro continuava mostrando a porta que não existe mais, e o ✕ não fazia nada;
+  - o explorador do B1 cai nisso quando cria uma porta e depois desfaz.
+- **Causa:** o clique do quadro (OPB) começa com `if(!o)return`, então sem a porta nenhum botão responde. E nada chamava o `opBoxShow` (que já esconde quando não acha a porta) depois do ↶ ou da troca de estado.
+- **Não é** o 🔓 do TRAVA-TODOS: o sorteio é que passou a cair nesse caminho.
+- **Correção:**
+  - no clique do OPB, sem a porta, o quadro fecha (`OPSEL=0; opBoxShow()`);
+  - no `re3`, se o quadro está aberto e a porta dele sumiu, fecha junto.
+- **Teste:** `testOPBORFAO_QuadroDaPortaOuJanelaNo3DFechaComOXESomeQuandoElaSome`, com 8 variações × (✕, ↶, apagar, ✕ sem a porta).
+  - Falha no ab729de1 ("quadro ÓRFÃO", "MORTO") e passa depois.
+  - 85/85 junto com as partes do NadaDeEnfeite3DEValores e os testes de porta e janela.
+
+## MEDIDAS-CACHE · travamento no app publicado (482bad08), achado do Code 1 (29/11) — Code 2
+- **Relato:** o Adauto relatou travamento.
+- **Medição do Code 1** (abrir a demoScene, Chromium 1024 × 1366 × 2):
+  - `medidas()` 169× (141 da camada 📐 + 28 do `ext01`/coordenadas);
+  - `cutGroups` 56×, porque cada chamada completa montava a lista 2×;
+  - `partsOf` 255 → 1654;
+  - abrir o projeto 466 → 1451 ms.
+- **Causa:**
+  - a camada 📐 chamava `medidas(m,{leve})` em todo módulo a cada desenho, e o modo leve ainda montava as linhas de corte (`cutLines`);
+  - cada chamada completa refazia o `cutGroups` duas vezes (trechos e naLista);
+  - nada era reaproveitado entre chamadas iguais.
+- **Correção** (o resultado não muda):
+  1. `medidas()` guarda o resultado pela versão do estado: o texto do projeto inteiro + ajustes + unidade + parede vista. Mudou qualquer coisa, refaz. Quem lê recebe uma cópia.
+  2. O `cutGroups` é feito uma vez por versão do estado (trechos e naLista usam o mesmo).
+  3. O modo leve não monta as linhas de corte.
+  4. O `ext01` (coordenadas, do Claude 6) pede o modo leve: só usa `ext.total` e `ext.pos`, que são iguais.
+  5. A camada só pede medidas dos módulos que aparecem na tela. O 1º desenho de cada tarefa desenha a camada na hora; os outros da mesma tarefa (montar a demo, abrir um projeto) deixam pra uma vez só no fim da tarefa.
+- **Prova de que nada mudou:** os `c1`–`c8` do `confere()` e o `medidas()` completo e leve de todo módulo, nas 6 demos e nos 138 modelos do catálogo, saem iguais ao 482bad08 caractere por caractere (fora o id gerado).
+- **Números** (abrir a demoScene, Chromium 1366):
+
+  | | partsOf | cutGroups | abrir |
+  |---|---|---|---|
+  | camada ligada, antes | 1985 | 56 | 904–1507 ms |
+  | camada ligada, agora | 615 | 0 | 594–934 ms |
+  | camada desligada, agora | 609 | 0 | 633–741 ms |
+
+  O que sobra do tempo de abrir é do draw/panel de hoje, não da camada.
+- **Teste** `testMEDIDASCACHE_CamadaNaoMultiplicaAsContasEAbrirNaoFicaLento`. Falha no 482bad08: "105 partsOf · 2 cutGroups" na 2ª chamada igual. Confere:
+  - a camada não acrescenta `cutGroups` e acrescenta no máximo 20 `partsOf` ao abrir;
+  - a 2ª chamada igual faz 0 contas;
+  - o resultado muda com o módulo e com o vizinho, e é uma cópia;
+  - abrir com a camada ≤ 1,35 × sem ela.
+- **Testes do P02:** passaram a esperar o fim da tarefa antes de ler a camada (`await W(0)`, com comentário). As expectativas não mudaram.

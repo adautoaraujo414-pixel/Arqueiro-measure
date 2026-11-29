@@ -1,0 +1,13 @@
+commit e62608290c3aeecdb79135526ddda1dbcf8419d9 · execução 722 · iphone ·     6456 linhas no log
+==== falhas (mensagem completa) ====
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:1882: error: -[ArquemestreTests.EditorWebKitTests testMontaVariosArmariosSemSobreporECortePreciso] : XCTAssertEqual failed: ("Optional(2)") is not equal to ("Optional(0)") - lento: (
+to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=76202, error: (null)
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:1882: error: -[ArquemestreTests.EditorWebKitTests testMontaVariosArmariosSemSobreporECortePreciso] : XCTAssertEqual failed: ("Optional(1)") is not equal to ("Optional(0)") - lento: (
+Test Case '-[ArquemestreTests.EditorWebKitTests testMontaVariosArmariosSemSobreporECortePreciso]' failed (85.194 seconds).
+tion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=10498, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 92 tests, with 0 failures (0 unexpected) in 941.297 (941.432) seconds
+	 Executed 92 tests, with 0 failures (0 unexpected) in 941.297 (941.433) seconds
+	 Executed 92 tests, with 0 failures (0 unexpected) in 941.297 (941.434) seconds

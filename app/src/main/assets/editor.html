@@ -14492,7 +14492,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
   if(P.d===0){PV=null;try{toast('✓ A prateleira já está na altura da de '+n)}catch(_){}try{draw();panel()}catch(_){}return}
   PV={m:m,x:m.x,b:m.b,x0:m.x,b0:m.b,pre:1,pr:{t:a.t,path:a.path,i:a.i,vi:a.vi,ik:a.ik,min:P.min,na:P.na,nb:P.nb,h0:P.h0,h1:P.h1,d:P.d,ok:P.ok,n:n,alvo:t.top},n:'prateleira de '+n,f:1,col:[]};try{draw();panel()}catch(_){}}
  window.p05PratPrevia=pratArma;
- function pvOk(){var p=PV;PV=null;if(!p||S.m!==p.m||S.mods.indexOf(p.m)<0){try{draw();panel()}catch(_){}return false}
+ function pvOk(){/* 7.11 (Claude 3/Chefe 29/11): o ✓ Confirmar (alinhar, distribuir, prateleira) é passo próprio do ↶, mesmo logo depois de outra ação */try{if(window.histCorta)histCorta()}catch(_){}var p=PV;PV=null;if(!p||S.m!==p.m||S.mods.indexOf(p.m)<0){try{draw();panel()}catch(_){}return false}
   if(p.multi){var L2=selm();if(L2[0]!==p.ref){try{draw();panel()}catch(_){}return false}var feito=0;p.itens.forEach(function(i){if(S.mods.indexOf(i.m)<0||i.m.lock)return;aplica(i.m,i.x,i.b,i.col,i.zo);feito++});return feito>0}
   if(p.pr&&p.pr.t==='g'){var r9=p.pr,n9=typeof window.rgNode==='function'?window.rgNode(p.m,r9.path):null;if(!r9.ok||p.m.lock||!n9||!n9.c||!n9.c[r9.i+1]){try{draw();panel()}catch(_){}return false}var K9=S.mods.filter(function(o){return o!==p.m}).map(function(o){return [o,JSON.stringify(o)]});try{snap()}catch(_){}
    /* o mesmo divPut do arrasto da prateleira no editor por vãos */window.rgDivPut(n9,r9.i,true,r9.h0,r9.h1,r9.na);K9.forEach(function(q){if(JSON.stringify(q[0])!==q[1]){var o=JSON.parse(q[1]);Object.keys(q[0]).forEach(function(k){delete q[0][k]});Object.keys(o).forEach(function(k){q[0][k]=o[k]})}});try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}return true}
@@ -14549,7 +14549,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
    +(fundo?'<div style="display:flex;gap:6px;margin:2px 0 4px"><button data-pfxr="e" style="padding:4px 9px'+(xd?'':';background:#1f6feb;color:#fff;border-color:#1f6feb')+'">X da parede esquerda</button><button data-pfxr="d" style="padding:4px 9px'+(xd?';background:#1f6feb;color:#fff;border-color:#1f6feb':'')+'">X da parede direita</button></div>':'')
    +f('x',fundo?(xd?'X · parede direita → borda direita (com tamponamento)':'X · parede esquerda → borda esquerda (com tamponamento)'):'X · começo da parede → borda do módulo (com tamponamento)',v.x)
    +f('y','Y · piso → base do módulo',v.y)+f('z','Z · parede → costas do módulo',v.z)+'</div>'}
- function coordAplica(k,val){var m=S.m;if(!m||window.RO)return;var v=parseFloat(String(val).replace(',','.'));if(!isFinite(v)){try{panel()}catch(_){}return}v=r1(v);var c=coordVal(m);if(Math.abs(v-c[k])<.05)return;
+ function coordAplica(k,val){var m=S.m;if(!m||window.RO)return;/* 7.11: a coordenada digitada é passo próprio do ↶ */try{if(window.histCorta)histCorta()}catch(_){}var v=parseFloat(String(val).replace(',','.'));if(!isFinite(v)){try{panel()}catch(_){}return}v=r1(v);var c=coordVal(m);if(Math.abs(v-c[k])<.05)return;
   if(m.lock){try{toast('🔒 Módulo travado · 4 toques em cima destrava')}catch(_){}try{panel()}catch(_){}return}
   if(k==='z'){/* Chefe 29/11 (regra do Adauto: nunca impedir por interferência, só aviso): Z negativo APLICA e avisa */aplica(m,m.x,m.b,null,v);if(v<0){try{toast('⚠ Entra '+mmT(-v)+' na parede · nada foi mudado sozinho')}catch(_){}}return}
   if(k==='y'){mover(m,m.x,v,'Y '+mmT(v)+' do piso');try{panel()}catch(_){}return}

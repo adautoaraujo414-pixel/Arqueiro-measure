@@ -13141,16 +13141,24 @@ final class EditorWebKitTests: XCTestCase {
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
         /* print de 16/11 10:07 (fundo no módulo da parede lateral: "Fundo (6 mm) 161 × 999 × 965"): o quadro da peça mostrava as medidas do mundo.
            No módulo da parede lateral (girado) a "Larg." mostrava a profundidade e digitar nela mexia na largura com a conta errada. Agora Larg./Alt./Prof. são da peça */
-        var L=[];loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão aberto (prateleira)'));var m=S.mods[0];m.x=600;m.wing='e';m.fundo=true;m.fundoMan=1;S.m=m;draw();
-        open3D();await W(250);__build();var pks=['Lateral esquerda#1','Base inferior#1','Fundo#1'];var out={};
-        for(var i=0;i<pks.length;i++){var pk=pks[i];var b=__boxes().filter(function(q){return String(q.nm).indexOf('0:')===0&&q.pk===pk})[0];if(!b){out[pk.replace(/#1$/,'')]='sem caixa';continue}var ok=false;
+        /* QUADRO-3D (Chefe 28/11, print do canto cego "80,8"; aprovado pra evolução): quadro E campos mostram a medida de CORTE em mm inteiro (560, não 560,8 —
+           o 0,8 era a tira de fita de topo do desenho). Code 1 (29/11): digitar o que o campo mostra não muda nada na peça (bit a bit), nas 3 paredes */
+        var can=function(x){return JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(o,y){o[y]=v[y];return o},{}):v})};var out={};
+        for(const wl of ['e','d','f']){
+        var L=[];loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão aberto (prateleira)'));var m=S.mods[0];m.x=600;if(wl!=='f')m.wing=wl;m.fundo=true;m.fundoMan=1;S.m=m;draw();
+        open3D();await W(250);__build();var pks=['Lateral esquerda#1','Base inferior#1','Fundo#1'];
+        for(var i=0;i<pks.length;i++){var pk=pks[i];var b=__boxes().filter(function(q){return String(q.nm).indexOf('0:')===0&&q.pk===pk})[0];if(!b){out[wl+' '+pk.replace(/#1$/,'')]='sem caixa';continue}var ok=false;
          for(var yw=-3.1;yw<3.2&&!ok;yw+=0.15){for(var pt=0.1;pt<1.3&&!ok;pt+=0.4){__cam(yw,pt,1.4);await W(15);var c=__p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2);if(!c)continue;__sel3(c[0],c[1]);await W(25);if(window.SEL3&&SEL3.pk===pk)ok=true}}
-         if(!ok){out[pk.replace(/#1$/,'')]='não peguei';continue}var tx=(document.getElementById('e3')||{}).textContent||'';out[pk.replace(/#1$/,'')]='parede '+S.mods[0].wing+' · quadro '+((tx.match(/[\d,]+ × [\d,]+ × [\d,]+ mm/)||['?'])[0])+' · campos '+[].map.call(document.querySelectorAll('#e3 [data-e3d]'),function(i){return i.value}).join('/')}
+         if(!ok){out[wl+' '+pk.replace(/#1$/,'')]='não peguei';continue}var tx=(document.getElementById('e3')||{}).textContent||'';var cps=[].map.call(document.querySelectorAll('#e3 [data-e3d]'),function(i){return i.value});var s0=can(snapState()),mud=[];cps.forEach(function(v,ax){var n=+String(v).replace(',','.');if(!(n>0))return;__e3t(0,pk,ax,n);if(can(snapState())!==s0)mud.push(ax)});out[wl+' '+pk.replace(/#1$/,'')]='parede '+(S.mods[0].wing||'f')+' · quadro '+((tx.match(/[\d,]+ × [\d,]+ × [\d,]+ mm/)||['?'])[0])+' · campos '+cps.join('/')+' · digitar o que mostra muda '+(mud.length?'eixo '+mud.join(','):'nada')}
+        }
         return JSON.stringify(out,null,1)
         """#)
-        XCTAssertEqual(o["Lateral esquerda"] as? String, "parede e · quadro 15 × 690 × 560,8 mm · campos 15/690/560.8")
-        XCTAssertEqual(o["Base inferior"] as? String, "parede e · quadro 600 × 15 × 560,8 mm · campos 600/15/560.8")
-        XCTAssertEqual(o["Fundo"] as? String, "parede e · quadro 600 × 820 × 6 mm · campos 600/820/6")
+        // QUADRO-3D (Chefe 28/11): antes 560,8 (com a tira de 0,8 da fita de topo do desenho); agora a medida de corte, igual à lista
+        for w in ["e", "d", "f"] {
+            XCTAssertEqual(o["\(w) Lateral esquerda"] as? String, "parede \(w) · quadro 15 × 690 × 560 mm · campos 15/690/560 · digitar o que mostra muda nada")
+            XCTAssertEqual(o["\(w) Base inferior"] as? String, "parede \(w) · quadro 600 × 15 × 560 mm · campos 600/15/560 · digitar o que mostra muda nada")
+            XCTAssertEqual(o["\(w) Fundo"] as? String, "parede \(w) · quadro 600 × 820 × 6 mm · campos 600/820/6 · digitar o que mostra muda nada")
+        }
     }
 
     func testMenuDoVaoDoBalcaoDaCozinhaSemQuadroRepetidoELixeiraNaLista() async throws {

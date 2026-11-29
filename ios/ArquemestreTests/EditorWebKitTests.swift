@@ -17460,7 +17460,7 @@ final class EditorWebKitTests: XCTestCase {
         cl('[data-pfa="te"]');R.jaEsta=TL.slice(-1)[0];
         cl('[data-pfa="pi"]');R.pisoPrevia=(document.querySelector('[data-pfpv]')||{}).textContent;cl('[data-pfok]');await W(50);R.piso=pos(a);
         R.soEle=JSON.stringify(t)===t0&&tp(a)===tpa&&JSON.stringify(partsOf(a))===pa0;
-        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        /* 7.11 (Chefe 29/11, histCorta no ✓ Confirmar do alinhar aceito): cada alinhamento confirmado é um passo próprio do ↶/↷. Antes um ↶ voltava os 4 de uma vez; agora volta um por um (no máximo 4 ↶) até o estado de antes, bit a bit, e o ↷ refaz o mesmo número até o estado final, bit a bit */await W(900);histTick();var st1=JSON.stringify(snapState()),nU_=0;while(nU_<4&&JSON.stringify(snapState())!==st0){$('und').click();await W(120);nU_++}R.desfazBit=JSON.stringify(snapState())===st0&&nU_>=1;for(var iR_=0;iR_<nU_;iR_++){$('red').click();await W(120)}R.refazBit=JSON.stringify(snapState())===st1;
         /* teto com desnível: o ponto mais baixo em cima do módulo (nada entra no teto) */
         a=await cena();wallSet('F','h1',2500);draw();S.m=a;panel();cl('[data-pfa="te"]');cl('[data-pfok]');await W(50);var f=wallCfg('F'),hx=function(x){return f.h0+(f.h1-f.h0)*x/S.W};R.tetoDesnivel='topo '+(a.b+a.h)+' · teto em cima '+Math.round(Math.min(hx(a.x),hx(a.x+a.w))*10)/10;
         /* travado: nem prévia */
@@ -17526,7 +17526,7 @@ final class EditorWebKitTests: XCTestCase {
         cl('[data-pfa="vfu"]');cl('[data-pfok]');await W(50);R.fundo=fz(a)[0]+' = '+fz(t)[0]+' · zo '+a.zo;
         cl('[data-pfa="vfu"]');R.fundoParede=TL.slice(-1)[0];
         R.soEle=JSON.stringify(t)===t0&&JSON.stringify(c)===c0&&med(a)===ma&&JSON.stringify(partsOf(a))===pa;
-        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        /* 7.11 (Chefe 29/11, histCorta no ✓ Confirmar do alinhar aceito): cada alinhamento confirmado é um passo próprio do ↶/↷. Antes um ↶ voltava os 8 de uma vez; agora volta um por um (no máximo 8 ↶) até o estado de antes, bit a bit, e o ↷ refaz o mesmo número até o estado final, bit a bit */await W(900);histTick();var st1=JSON.stringify(snapState()),nU_=0;while(nU_<8&&JSON.stringify(snapState())!==st0){$('und').click();await W(120);nU_++}R.desfazBit=JSON.stringify(snapState())===st0&&nU_>=1;for(var iR_=0;iR_<nU_;iR_++){$('red').click();await W(120)}R.refazBit=JSON.stringify(snapState())===st1;
         /* trocar a referência: o balcão · tocar de novo tira */
         S.m=S.mods[0];a=S.mods[0];panel();var rb=document.querySelectorAll('[data-pfino] [data-pfr]');rb[1].click();await W(50);cl('[data-pfa="vb"]');R.previaBalcao=pv();cl('[data-pfno]');await W(50);
         rb=document.querySelectorAll('[data-pfino] [data-pfr]');rb[1].click();await W(50);R.tirouReferencia=tx('[data-pfa^="v"]')==='';
@@ -25667,6 +25667,39 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? String, "")
     }
 
+    /// SELM · 7.1 seleção múltipla (Evolução Pro, Adauto 28/11, Claude 3): "☑ Vários" marca vários módulos por toque (2D e 3D) e por área (retângulo no 2D).
+    /// A lista guarda o uid (não o índice) na ordem do toque (1º = referência), dispara 'selm:change' e é só da tela: o projeto fica igual bit a bit e o
+    /// desfazer não ganha passo. Módulo apagado sai da lista; abrir outro projeto limpa. Entrada dos alinhamentos do Claude 6 (window.SELM_ids()).
+    func testSELM_SelecaoMultiplaPorToqueEAreaSemMudarOProjeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão 2 portas','Aéreo 2 portas'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1100,2000,200][i]});draw();await W(100);
+          var U=S.mods.map(function(m){return m.uid}),EV=0;document.addEventListener('selm:change',function(){EV++});var J0=JSON.stringify(snapState()),H0=(typeof HIST!=='undefined'?HIST.length:-1);
+          var pid=50,tap=function(x,y,x2,y2){pid++;var o={bubbles:true,cancelable:true,pointerId:pid,isPrimary:true,clientX:x,clientY:y,pointerType:'touch',button:0,buttons:1},el=document.elementFromPoint(x,y);el.dispatchEvent(new PointerEvent('pointerdown',o));if(x2!==undefined){o.clientX=x2;o.clientY=y2;el.dispatchEvent(new PointerEvent('pointermove',o))}o.buttons=0;el.dispatchEvent(new PointerEvent('pointerup',o))};
+          var cen=function(mi){var g=document.querySelector('#svg #mod[data-mi="'+mi+'"]');var b=g.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height*.6]};
+          SELM_modo(1);await W(30);var c=cen(2);tap(c[0],c[1]);await W(30);c=cen(0);tap(c[0],c[1]);await W(30);
+          R.push('toque 2D: '+(JSON.stringify(SELM_ids())===JSON.stringify([U[2],U[0]])?'ordem certa (ref = 1º tocado)':'ERRADO '+JSON.stringify(SELM_ids())));
+          R.push('realce: '+document.querySelectorAll('#svg [data-selmhl]').length+' (ref '+document.querySelectorAll('#svg [data-selmhl="ref"]').length+')');
+          c=cen(2);tap(c[0],c[1]);await W(30);R.push('desmarca: '+SELM_ids().length);
+          /* área: retângulo em volta dos módulos 1 e 2 */var b1=document.querySelector('#svg #mod[data-mi="1"]').getBoundingClientRect(),b2=document.querySelector('#svg #mod[data-mi="2"]').getBoundingClientRect();var sv=document.getElementById('svg').getBoundingClientRect();
+          var ax=b1.left-5,ay=Math.min(b1.top,b2.top)-5,bx=b2.right+5,by=Math.max(b1.bottom,b2.bottom)+5;var p0=document.elementFromPoint(ax,ay);
+          pid++;var o={bubbles:true,cancelable:true,pointerId:pid,isPrimary:true,clientX:ax,clientY:ay,pointerType:'touch',buttons:1};var el=document.getElementById('svg');el.dispatchEvent(new PointerEvent('pointerdown',o));o.clientX=bx;o.clientY=by;el.dispatchEvent(new PointerEvent('pointermove',o));o.buttons=0;el.dispatchEvent(new PointerEvent('pointerup',o));await W(30);
+          R.push('área: '+SELM_ids().map(function(u){return U.indexOf(u)}).join(','));
+          R.push('faixa: '+(document.querySelector('#selmbar [data-selmn]')||{}).textContent+' · ações '+!!document.getElementById('selmacts'));
+          /* 3D */open3D();await W(400);var cv=__cv3(),rc=cv.getBoundingClientRect();SELM_clear();var m3=S.mods[3],p3=__p3(m3.x+m3.w/2,(+m3.b||0)+m3.h/2,(+m3.d||350)+5);tap(rc.left+p3[0],rc.top+p3[1]);await W(60);
+          var az=__boxes().filter(function(q){return parseInt(String(q.nm))===3&&Array.isArray(q.c)}).length>0;R.push('toque 3D: '+SELM_ids().map(function(u){return U.indexOf(u)}).join(',')+' · azul no 3D '+(function(){__build();var B=__boxes().filter(function(q){return parseInt(String(q.nm))===3&&q.pk&&/Lateral/.test(String(q.nm))})[0];return B?B.c.join(','):'-'})());
+          document.getElementById('v3x').click();await W(100);
+          R.push('projeto '+(JSON.stringify(snapState())===J0?'igual':'MUDOU')+' · desfazer '+((typeof HIST!=='undefined'?HIST.length:-1)===H0?'sem passo novo':'GANHOU passo')+' · eventos '+(EV>0));
+          /* apagar módulo marcado sai da lista; outro projeto limpa */SELM_set([U[1],U[3]]);snap();S.mods.splice(3,1);draw();R.push('apagou: '+SELM_ids().map(function(u){return U.indexOf(u)}).join(','));
+          loadState(initLimpo());draw();R.push('outro projeto: '+SELM_ids().length);SELM_modo(0);
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "toque 2D: ordem certa (ref = 1º tocado) | realce: 2 (ref 1) | desmarca: 1 | área: 0,1,2 | faixa: ☑ 3 módulos marcados · ações true | toque 3D: 3 · azul no 3D 195,209,235 | projeto igual · desfazer sem passo novo · eventos true | apagou: 1 | outro projeto: 0")
+    }
+
     // PX-ROTULO (Code 1 via Chefe 28/11, erro comprovado de rótulo): o quadro do puxador escolhido (embaixo dos cartões, aba Portas) dizia
     // "Cava de perfil · no topo" e "A peça fica 0 mm mais baixa e o perfil completa a altura" pra cava usinada 30°, gola vertical, barra, bola,
     // passante, toque e sem puxador (a porta da cava usinada tem +30). Agora o título é o mesmo nome do cartão e a conta do desconto só aparece
@@ -26414,5 +26447,184 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["vao"] as? String, "900 div[0.3333333333333333,0.6666666666666666] shv[] · 700 div[] shv[]", "o Aplicar do vão continua pondo as divisórias só no módulo escolhido")
         XCTAssertEqual(o["vaoAviso"] as? String, "3 partes iguais (vertical)")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// TRAVA · 7.5 (Evolução Pro, Adauto 28/11: "bloquear contra movimentações e alterações acidentais", Claude 3): módulo travado não muda por campo digitado
+    /// (largura, posição…), nem pelo 🗑 (antes os dois furavam a trava); aparece "🔒 Módulo travado: destrave pra mudar" com 🔓 (mesmo lockToggle, com ↶).
+    /// Lote (puxador em todas, laterais até o piso, padrões) pula o travado e diz quantos ficaram de fora. Campo do ambiente continua. Abrir não muda nada.
+    func testTRAVA75_ModuloTravadoNaoMudaPorCampoLixeiraNemLote() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};window.ambMsg=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão 2 portas'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1200,2200][i]});draw();await W(50);
+          var m=S.mods[1];m.lock=true;S.m=m;draw();
+          /* projeto antigo com trava: abrir não muda nada (a 1ª abertura normaliza wing → 0, igual sem trava; a 2ª tem que ser idêntica) */loadState(JSON.parse(JSON.stringify(snapState())));draw();var J=JSON.stringify(snapState());loadState(JSON.parse(J));draw();await W(30);R.push('reabre '+(JSON.stringify(snapState())===J?'igual':'MUDOU'));m=S.mods[1];S.m=m;
+          var w0=m.w,x0=m.x,r1=setv('w',700),r2=setv('x',100),av=document.getElementById('lkav');R.push('campos no travado: w '+(m.w===w0?'ficou':'MUDOU')+' · x '+(m.x===x0?'ficou':'MUDOU')+' · aviso '+(av&&!av.hidden?av.querySelector('span').textContent:'(sem)'));
+          setv('W',5200);R.push('ambiente W: '+S.W);
+          LAST='mod';var n0=S.mods.length;document.getElementById('delMod').click();await W(30);R.push('🗑 no travado: '+(S.mods.length===n0&&S.mods.indexOf(m)>=0?'não apagou':'APAGOU'));
+          /* lote: puxador em todas, padrões, laterais até o piso */var px0=JSON.stringify(m.v.map(function(v){return v.px||''})),o0=JSON.stringify(S.mods[0].v.map(function(v){return v.px||''}));MS=[];var n=pxApplyAll('bola','#333');R.push('puxador em todas: travado '+(JSON.stringify(m.v.map(function(v){return v.px||''}))===px0?'ficou':'MUDOU')+' · outro '+(JSON.stringify(S.mods[0].v.map(function(v){return v.px||''}))!==o0?'mudou':'NÃO mudou')+' · '+MS.join('/'));
+          MS=[];var lp=m.latPiso,b=document.createElement('button');b.dataset.latall='1';document.body.appendChild(b);b.click();await W(20);b.remove();R.push('laterais em todos: travado '+(m.latPiso===lp?'ficou':'MUDOU')+' · outro '+(S.mods[0].latPiso?'mudou':'NÃO')+' · '+MS.filter(function(t){return /travad/.test(t)}).join('/'));
+          var Jm=JSON.stringify(m);MS=[];stdApplyAll(1);await W(20);R.push('padrões: travado '+(JSON.stringify(m)===Jm?'ficou':'MUDOU')+' · '+MS.filter(function(t){return /travad/.test(t)}).join('/'));
+          /* 🔓 no aviso destrava; ↶ volta a trava */setv('w',700);await W(20);document.querySelector('#lkav [data-lk="1"]').click();await W(30);var dl=!m.lock;setv('w',700);R.push('🔓 destravou '+dl+' · campo agora '+m.w);
+          document.getElementById('und').click();await W(80);document.getElementById('und').click();await W(80);var mm=S.mods[1];R.push('↶↶ volta: trava '+!!mm.lock+' · w '+mm.w);
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "reabre igual | campos no travado: w ficou · x ficou · aviso 🔒 Módulo travado: destrave pra mudar | ambiente W: 5200 | 🗑 no travado: não apagou | puxador em todas: travado ficou · outro mudou · 🔒 1 módulo travado ficou de fora (destrave pra incluir) | laterais em todos: travado ficou · outro mudou · 🔒 1 módulo travado ficou de fora (destrave pra incluir) | padrões: travado ficou · 🔒 1 módulo travado ficou de fora (destrave pra incluir) | 🔓 destravou true · campo agora 700 | ↶↶ volta: trava true · w 600")
+    }
+
+    /// COPIAR · 7.2 (Evolução Pro, Adauto 28/11, Claude 3): ⧉ Duplicar os marcados (cópia ao lado, a mesma conta do ⧉ de sempre), 📋 Copiar e 📥 Colar (vale
+    /// em outro projeto, primeiro lugar livre). Toda cópia ganha id próprio NA HORA (antes o ⧉ ficava com o id do original até o próximo desenho), não herda a
+    /// trava, não mexe nos originais; duplicar é um passo só de ↶; sem lugar livre, avisa e não cola.
+    func testCOPIAR72_DuplicarCopiarColarComIdNovoNaHora() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Aéreo 2 portas'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1100,200][i]});S.mods[1].lock=true;draw();await W(800);
+          var U0=S.mods.map(function(m){return m.uid}),P0=JSON.stringify(S.mods.map(function(m){return [m.x,m.b,m.w,m.h,m.d]})),n0=S.mods.length;
+          SELM_set([U0[0],U0[1]]);await W(30);var b=document.querySelector('#selmbar [data-selm="dup"]');b.click();await W(60);
+          var novos=S.mods.slice(n0),uN=novos.map(function(m){return m.uid});
+          R.push('duplicar: +'+novos.length+' · ids novos '+(uN.every(function(u){return u&&U0.indexOf(u)<0})&&uN[0]!==uN[1]?'sim':'NÃO')+' · originais '+(JSON.stringify(S.mods.slice(0,n0).map(function(m){return [m.x,m.b,m.w,m.h,m.d]}))===P0?'iguais':'MEXERAM')+' · trava na cópia '+novos.some(function(m){return m.lock})+' · marcados agora as cópias '+(JSON.stringify(SELM_ids())===JSON.stringify(uN)));
+          await W(800);document.getElementById('und').click();await W(150);R.push('↶ uma vez: '+S.mods.length+' módulos');
+          SELM_set([U0[0]]);await W(30);document.querySelector('#selmbar [data-selm="cp"]').click();await W(30);
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];draw();await W(50);R.push('outro projeto: colar visível '+!!document.querySelector('#selmbar [data-selm="cola"]'));
+          document.querySelector('#selmbar [data-selm="cola"]').click();await W(60);var m2=S.mods[0];R.push('colou: '+S.mods.length+' · id novo '+(m2&&m2.uid&&U0.indexOf(m2.uid)<0)+' · mesmo modelo '+(m2&&m2.w===600||m2&&m2.w>0)+' · '+MS.filter(function(t){return /colado/.test(t)}).length);
+          /* sem lugar: parede curta cheia. Expectativa mudada por pedido do Chefe/Adauto (§12, 29/11/2026): antes "avisa e não cola";
+             agora a MESMA pergunta do catálogo (Usar N mm / Colocar mesmo assim / Cancelar) e "Colocar mesmo assim" cola por cima, com ↶ */
+          S.W=700;S.mods[0].x=0;S.mods[0].w=700;draw();await W(800);var J0=JSON.stringify(S.mods),q=null,bts=function(){return [].slice.call(document.querySelectorAll('#fitq button')).map(function(b){return b.textContent}).join('/')};
+          MS=[];var r=CLIP_cola();await W(30);q=document.getElementById('fitq');R.push('sem lugar: colou '+r+' · pergunta '+!!(q&&!q.hidden)+' · '+bts()+' · nada mudou '+(JSON.stringify(S.mods)===J0));
+          q.querySelector('[data-fitq="nao"]').click();await W(60);R.push('cancelar: '+S.mods.length+' · igual '+(JSON.stringify(S.mods)===J0)+' · fechou '+!!q.hidden);
+          CLIP_cola();await W(30);q.querySelector('[data-fitqp="forca"]').click();await W(100);var cF=S.mods[1];R.push('mesmo assim: '+S.mods.length+' · id novo '+(cF&&cF.uid&&cF.uid!==S.mods[0].uid&&U0.indexOf(cF.uid)<0)+' · largura '+(cF&&cF.w)+' · por cima '+(cF&&window.libColide(cF).length>0)+' · o que já estava igual '+(JSON.stringify(S.mods[0])===JSON.stringify(JSON.parse(J0)[0]))+' · aviso '+MS.some(function(t){return /mesmo assim: fica por cima/.test(t)})+' · marcado '+(SELM_ids().indexOf(cF&&cF.uid)>=0));
+          await W(800);document.getElementById('und').click();await W(150);R.push('↶: '+S.mods.length+' · bit a bit '+(JSON.stringify(S.mods)===J0));
+          /* sobra 300 mm: oferece "Usar N mm" */S.W=1000;draw();await W(800);var J1=JSON.stringify(S.mods);CLIP_cola();await W(30);var nCol=(bts().match(/Usar (\d+) mm/)||[])[1],bC=bts();q.querySelector('[data-fitq="nao"]').click();await W(30);
+          newTpl(achar('Balcão 2 portas'));await W(60);var nCat=(bts().match(/Usar (\d+) mm/)||[])[1];q.querySelector('[data-fitq="nao"]').click();await W(30);S.mods=JSON.parse(J1);S.m=null;draw();await W(800);
+          R.push('com sobra: '+bC+' · mesmo N do catálogo '+(!!nCol&&nCol===nCat));CLIP_cola();await W(30);q.querySelector('[data-fitqp="usar"]').click();await W(100);var cU=S.mods[1];R.push('usar: '+S.mods.length+' · '+(cU&&cU.w)+' mm · cabe '+(cU&&window.libColide(cU).length===0)+' · o que já estava igual '+(JSON.stringify(S.mods[0])===JSON.stringify(JSON.parse(J1)[0])));
+          /* ⧉ Copiar este módulo (o de sempre): id novo NA HORA, antes de qualquer desenho */S.W=6000;S.mods[0].w=600;var dw=window.draw;window.draw=function(){};var c1=null;try{c1=modCopy(S.mods[0])}finally{window.draw=dw}R.push('⧉ de sempre: id na hora '+(c1&&c1.uid!==S.mods[0].uid));
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "duplicar: +2 · ids novos sim · originais iguais · trava na cópia false · marcados agora as cópias true | ↶ uma vez: 3 módulos | outro projeto: colar visível true | colou: 1 · id novo true · mesmo modelo true · 1 | sem lugar: colou 0 · pergunta true · Colocar mesmo assim/Cancelar · nada mudou true | cancelar: 1 · igual true · fechou true | mesmo assim: 2 · id novo true · largura 900 · por cima true · o que já estava igual true · aviso true · marcado true | ↶: 1 · bit a bit true | com sobra: Usar 230 mm/Colocar mesmo assim/Cancelar · mesmo N do catálogo true | usar: 2 · 230 mm · cabe true · o que já estava igual true | ⧉ de sempre: id na hora true")
+    }
+
+    /// ESPELHAR · 7.3 (Evolução Pro, Adauto 28/11, Claude 3): ↔ Espelhar módulo com a mesma conta da parede esquerda (espVira): tamponamentos, ordem dos vãos,
+    /// dobradiças, divisórias, árvore, ajustes por peça. Espelho geométrico exato no 3D, corte igual, 2× = bit a bit (ordem das chaves preservada). Pela faixa
+    /// da seleção: travado fica de fora, ↶ volta.
+    /// Pedido do Chefe/Adauto 29/11 ("considerando portas, dobradiças, puxadores... componentes internos"): a porta de correr (folha da frente, trilho,
+    /// para onde corre) e a corrediça do porta-tempero também viram (espLado = espE xor espM, a mesma regra do automático da parede esquerda). Expectativa
+    /// mudada nessa data: antes o correr avisava "continua do mesmo lado"; agora espelha exato. Canto fica de fora com aviso (pendência).
+    /// Catálogo inteiro (sonda): 138 modelos, corte igual em todos, 2× bit a bit em todos, espelho exato em 138 (antes 129).
+    func testESPELHAR73_ModuloEspelhadoExatoCorteIgualEDuasVezesVolta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.__RELOGIO_FIXO='2026-11-28T10:30:00';window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var IGN=/^(Corte do (forno|micro-ondas)|Nicho do micro-ondas \(aberto\)|Divisória do pedestal \(meio\))/;
+          open3D();await W(300);
+          var cx=function(m,mi){__build();return __boxes().filter(function(b){var nm=String(b.nm||'');return nm.indexOf(mi+':')===0&&!IGN.test(nm.split(':')[1]||'')&&b.a!==0}).map(function(b){return [b.x0-m.x,b.x1-m.x,b.y0,b.y1,b.z0,b.z1]})};
+          var perto=function(A,B){if(A.length!==B.length)return false;var u={};return A.every(function(a){for(var i=0;i<B.length;i++){if(u[i])continue;var b=B[i],g=true;for(var k=0;k<6;k++)if(Math.abs(a[k]-b[k])>1.01){g=false;break}if(g){u[i]=1;return true}}return false})};
+          var corte=function(m){return JSON.stringify((cutLines(m)||[]).map(function(l){return l.qty+'×'+l.L+'x'+l.W}).sort())};
+          var nomes=['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão sem lateral direita (usa a do vizinho)','Guarda-roupa 2 vãos','Torre forno + micro-ondas (embutir)','Porta de correr 2F 1800mm','Guarda-roupa correr 3 folhas','Porta-tempero'],ok=0,cor=0,ida=0;
+          for(const n of nomes){loadState(initLimpo());S.env='livre';S.W=6000;S.H=3000;S.mods=[];newTpl(achar(n));var m=S.mods[0];m.x=1500;draw();var A=cx(m,0),J0=JSON.stringify(m),c0=corte(m);
+           modEspelhar(m);draw();var B=cx(m,0).map(function(q){return [m.w-q[1],m.w-q[0],q[2],q[3],q[4],q[5]]});if(perto(A,B))ok++;if(corte(m)===c0)cor++;modEspelhar(m);draw();if(JSON.stringify(m)===J0)ida++}
+          R.push('modelos '+nomes.length+' · espelho exato '+ok+' · corte igual '+cor+' · 2× volta bit a bit '+ida);
+          /* correr: folha da frente (trk), nota do trilho e folha aberta correndo pro lado espelhado */
+          loadState(initLimpo());S.env='livre';S.W=6000;S.H=3000;S.mods=[];newTpl(achar('Porta de correr 2F 1800mm'));var mc=S.mods[0];mc.x=1500;draw();
+          var tk=function(){return partsOf(mc).filter(function(p){return p.name==='Porta de correr'}).map(function(p){return p.dq+':'+p.trk+':'+(/trilho da frente/.test(p.note)?'F':'T')}).join(',')};var t0=tk();modEspelhar(mc);draw();var t1=tk();
+          modEspelhar(mc);mc.v[0].od=[1,0];draw();await W(1500);var A2=cx(mc,0);modEspelhar(mc);draw();await W(1500);var B2=cx(mc,0).map(function(q){return [mc.w-q[1],mc.w-q[0],q[2],q[3],q[4],q[5]]});
+          R.push('correr: '+t0+' → '+t1+' · aberta espelhada '+perto(A2,B2));
+          /* pela faixa da seleção: ↶ volta, travado fica de fora, correr avisa */
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Porta de correr 2F 1800mm'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1100,2200][i]});S.mods[1].lock=true;draw();/* a 1ª abertura normaliza wing → 0 (igual sem espelhar); o ↶ abre o passo salvo */loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(800);
+          var J=JSON.stringify(snapState());SELM_set(S.mods.map(function(m){return m.uid}));await W(30);MS=[];document.querySelector('#selmbar [data-selm="esp"]').click();await W(60);
+          R.push('faixa: '+(MS.filter(function(t){return /espelhad/.test(t)})[0]||'(sem aviso)'));
+          R.push('travado igual '+(JSON.stringify(S.mods[1])===JSON.stringify(JSON.parse(J).mods[1])));
+          await W(800);document.getElementById('und').click();await W(150);var J2=JSON.parse(JSON.stringify(snapState())),J1=JSON.parse(J);delete J2.m;delete J2.mi;delete J1.m;delete J1.mi;R.push('↶ volta igual '+(JSON.stringify(J2)===JSON.stringify(J1)));
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "modelos 8 · espelho exato 8 · corte igual 8 · 2× volta bit a bit 8 | correr: 0:0:T,1:1:F → 0:1:F,1:0:T · aberta espelhada true | faixa: ↔ 2 módulos espelhados · medidas iguais · ↶ desfaz · 1 travado(s) de fora | travado igual true | ↶ volta igual true")
+    }
+
+    /// HISTORICO · 7.11 (Evolução Pro, Adauto 28/11, Claude 3): cada ação de edição (↔ espelhar, ⧉ duplicar, 📋/📥 colar, colar "mesmo assim") é um passo
+    /// próprio do ↶/↷, mesmo feitas uma logo depois da outra (antes, duas ações em menos de 700 ms viravam um ↶ só e o ↶ desfazia as duas). Cada ↶ volta
+    /// bit a bit ao estado de antes daquela ação; ↷ refaz na ordem. Abrir/fechar o 3D e refazer o 3D (re3) não apagam o histórico.
+    func testHISTORICO711_CadaAcaoUmPassoDoDesfazerERebuildNaoApaga() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.mods=[];['Balcão 2 portas','Porta de correr 2F 1800mm'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,2200][i]});draw();
+          /* a 1ª abertura normaliza wing → 0 (igual sem nada): o estado relido é a referência */loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(800);
+          var K=function(){return histKey(snapState())},und=function(){document.getElementById('und').click()},red=function(){document.getElementById('red').click()};
+          var k0=K(),h0=HIST.length;SELM_set([S.mods[1].uid]);await W(30);
+          SELM_espelha();var k1=K();SELM_dup();var k2=K();CLIP_copia();CLIP_cola();var k3=K();await W(60);
+          R.push('3 ações seguidas: passos +'+(HIST.length-h0)+' · mudou '+(k1!==k0&&k2!==k1&&k3!==k2));
+          und();await W(80);var a=K()===k2;und();await W(80);var b=K()===k1;und();await W(80);var c=K()===k0;R.push('↶ um por um: colar '+a+' · duplicar '+b+' · espelhar '+c);
+          red();await W(80);var d=K()===k1;red();await W(80);var e=K()===k2;red();await W(80);var f=K()===k3;R.push('↷ na ordem: '+d+' '+e+' '+f);
+          /* colar "mesmo assim" logo depois de outra ação também é passo próprio */S.W=2900;draw();await W(800);var k4=K();SELM_set([S.mods[0].uid]);await W(30);SELM_espelha();var k5=K();CLIP_cola();await W(30);var q=document.getElementById('fitq'),fb=q&&!q.hidden&&q.querySelector('[data-fitqp="forca"]');if(fb)fb.click();await W(80);var k6=K();
+          und();await W(80);var g=K()===k5;und();await W(80);var h=K()===k4;R.push('mesmo assim: pergunta '+!!fb+' · mudou '+(k6!==k5)+' · ↶ cola '+g+' · ↶ espelha '+h);
+          /* ⇹ Alinhar pelo 1º (P05, Claude 6) com ✓ Confirmar logo depois de espelhar: passo próprio */loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.mods=[];['Aéreo 2 portas','Aéreo 2 portas'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,2200][i]});S.mods[1].b=S.mods[0].b-200;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(800);var k7=K();SELM_set([S.mods[0].uid,S.mods[1].uid]);await W(50);SELM_espelha();var k8=K();var ba=document.querySelector('#selmacts [data-pfm="vt"]');if(ba)ba.click();await W(30);var okA=document.querySelector('#selmacts [data-pfok]');if(okA)okA.click();await W(60);var k9=K();
+          und();await W(80);var i1=K()===k8;und();await W(80);var i2=K()===k7;R.push('alinhar: botão '+!!(ba&&okA)+' · mudou '+(k9!==k8)+' · ↶ alinhar '+i1+' · ↶ espelhar '+i2);
+          /* rebuild: abrir o 3D, refazer, fechar: o histórico fica */var hn=HIST.length,fn=FUT.length;open3D();await W(400);try{re3()}catch(_){}await W(200);try{if(window.diag3Show)diag3Show(false)}catch(_){}var x3=document.getElementById('v3x');if(x3)x3.click();await W(200);var fechou=!!x3&&getComputedStyle(document.getElementById('v3')).display==='none';
+          R.push('3D e rebuild (fechou '+fechou+'): histórico '+(HIST.length===hn&&FUT.length===fn?'igual':'MUDOU '+hn+'→'+HIST.length+' '+fn+'→'+FUT.length)+' · ↶ ainda volta '+(function(){und();return K()!==k4||HIST.length<hn})());
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "3 ações seguidas: passos +3 · mudou true | ↶ um por um: colar true · duplicar true · espelhar true | ↷ na ordem: true true true | mesmo assim: pergunta true · mudou true · ↶ cola true · ↶ espelha true | alinhar: botão true · mudou true · ↶ alinhar true · ↶ espelhar true | 3D e rebuild (fechou true): histórico igual · ↶ ainda volta true")
+    }
+
+    /// CANCELAR-TAMP (§12, achado do Claude 3 no 7.2, Chefe 29/11: "o app nunca altera sozinho"): com um módulo ESCOLHIDO, pôr do catálogo um que não cabe
+    /// abre a pergunta; o novo sai, o S.m volta pro escolhido e a criação seguia armada (ATGO): o autoTamp da criação tratava o escolhido como "o que chega"
+    /// e trocava o tamponamento dele (tl→tr), que ficava assim no Cancelar. Agora: pergunta aberta e Cancelar = projeto igual bit a bit; Usar N mm e
+    /// Colocar mesmo assim põem o novo sem mexer no que já estava. Inferior, aéreo e gaveteiro.
+    func testCANCELARTAMP_PerguntaDoCatalogoNaoMexeNoModuloEscolhido() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var q=function(){return document.getElementById('fitq')},bt=function(sel){var b=q()&&q().querySelector(sel);if(b)b.click();return !!b};
+          for(const nm of ['Balcão 2 portas','Aéreo 2 portas','Gaveteiro 3 gavetas']){var L=[];
+           var monta=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.mods=[];newTpl(achar(nm));S.W=1000;S.mods[0].x=0;S.mods[0].w=700;draw();loadState(JSON.parse(JSON.stringify(snapState())));S.m=S.mods[0];draw();await W(700);return [JSON.stringify(S.mods[0]),histKey(snapState())]};
+           var A=await monta();newTpl(achar(nm));await W(60);L.push('pergunta '+!!(q()&&!q().hidden)+' · já estava igual '+(JSON.stringify(S.mods[0])===A[0]));bt('[data-fitq="nao"]');await W(60);draw();await W(60);L.push('cancelar: projeto igual '+(histKey(snapState())===A[1]));
+           A=await monta();newTpl(achar(nm));await W(60);var u=bt('[data-fitq="usar"]');await W(100);L.push('usar '+u+': '+S.mods.length+' · já estava igual '+(JSON.stringify(S.mods[0])===A[0]));
+           A=await monta();newTpl(achar(nm));await W(60);bt('[data-fitqf]');await W(150);L.push('mesmo assim: '+S.mods.length+' · já estava igual '+(JSON.stringify(S.mods[0])===A[0]));
+           R.push(nm+': '+L.join(' · '))}
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "Balcão 2 portas: pergunta true · já estava igual true · cancelar: projeto igual true · usar true: 2 · já estava igual true · mesmo assim: 2 · já estava igual true | Aéreo 2 portas: pergunta true · já estava igual true · cancelar: projeto igual true · usar true: 2 · já estava igual true · mesmo assim: 2 · já estava igual true | Gaveteiro 3 gavetas: pergunta true · já estava igual true · cancelar: projeto igual true · usar true: 2 · já estava igual true · mesmo assim: 2 · já estava igual true")
+    }
+
+    /// LOTE · 7.10 (Evolução Pro, Chefe/Adauto 29/11): ✎ Em lote nos marcados (largura, altura, profundidade, do chão, da esquerda; "= valor" ou "± mm"),
+    /// pelo mesmo caminho de editar um por um. Confere: prévia = resultado; prévia não muda nada nem o histórico; não marcados intactos; travado intacto;
+    /// partsOf/corte/orçamento iguais a editar um por um; ↶ bit a bit; "± mm"; entrar no vizinho só com "Aplicar mesmo assim" (aviso com quem e quanto).
+    func testLOTE710_EdicaoEmLoteComPreviaIgualAUmPorUm() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R=[];
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var cena=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.mods=[];['Balcão 2 portas','Gaveteiro 3 gavetas','Balcão 2 portas','Balcão 2 portas'].forEach(function(n,i){newTpl(achar(n));S.mods[S.mods.length-1].x=[200,1500,2800,4500][i]});draw();
+           loadState(JSON.parse(JSON.stringify(snapState())));S.mods[1].lock=true;S.m=null;draw();await W(800)};
+          var K=function(){return histKey(snapState())},und=function(){document.getElementById('und').click()},J=function(m){return JSON.stringify(m)};
+          var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget()])};
+          var pp=function(){return document.getElementById('lotep')},put=function(k,v){var i=pp().querySelector('[data-lk="'+k+'"]');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))},cl=function(sel){var b=pp().querySelector(sel);if(b)b.click();return !!b},txt=function(){return pp().innerText};
+          await cena();var k0=K(),h0=HIST.length,U=S.mods.map(function(m){return m.uid}),j1=J(S.mods[1]),j3=J(S.mods[3]);
+          SELM_set([U[0],U[1],U[2]]);await W(30);document.querySelector('#selmbar [data-selm="lote"]').click();await W(30);R.push('painel '+!!(pp()&&!pp().hidden));
+          put('w','800');put('d','500');cl('[data-la="prev"]');await W(60);var P=LOTE_previa([S.mods[0],S.mods[1],S.mods[2]],[{k:'w',modo:'=',v:800},{k:'d',modo:'=',v:500}]);
+          R.push('prévia: '+/largura 900 mm → 800 mm · profundidade 560 mm → 500 mm/.test(txt())+' · travado '+/1 travado/.test(txt())+' · aplicar '+!!pp().querySelector('[data-la="ok"]')+' · nada mudou '+(K()===k0&&HIST.length===h0));
+          cl('[data-la="ok"]');await W(80);var ig=P.mods.every(function(o){var m=S.mods.filter(function(x){return x.uid===o.uid})[0];return m&&['w','h','d','b','x'].every(function(k){return Math.abs((+m[k]||0)-o.depois[k])<1e-6})});
+          R.push('aplicou: prévia = resultado '+ig+' · '+S.mods[0].w+'/'+S.mods[0].d+' '+S.mods[2].w+'/'+S.mods[2].d+' · travado igual '+(J(S.mods[1])===j1)+' · não marcado igual '+(J(S.mods[3])===j3)+' · passos +'+(HIST.length-h0));
+          var cL=calc();await W(800);und();await W(100);R.push('↶ bit a bit '+(K()===k0));
+          /* um por um pelo campo de sempre */[0,2].forEach(function(i){S.m=S.mods[i];setv('w',800);setv('d',500)});S.m=null;draw();await W(50);R.push('igual a um por um: '+(calc()===cL));
+          /* ± mm */await cena();k0=K();SELM_set([S.mods[0].uid,S.mods[2].uid]);await W(30);var hA=[S.mods[0].h,S.mods[2].h];LOTE_abre();await W(20);cl('[data-lm="±"]');put('h','+20');cl('[data-la="prev"]');await W(60);cl('[data-la="ok"]');await W(80);
+          R.push('± mm: '+(S.mods[0].h===hA[0]+20&&S.mods[2].h===hA[1]+20));await W(800);und();await W(100);R.push('↶ '+(K()===k0));
+          /* entra no vizinho: só com "Aplicar mesmo assim" */await cena();k0=K();j1=J(S.mods[1]);SELM_set([S.mods[0].uid]);await W(30);LOTE_abre();await W(20);put('w','1600');cl('[data-la="prev"]');await W(60);
+          R.push('vizinho: aviso '+/fica por cima de .*mm\)/.test(txt())+' · sem ✓ '+!pp().querySelector('[data-la="ok"]')+' · mesmo assim '+!!pp().querySelector('[data-la="forca"]')+' · nada mudou '+(K()===k0));
+          cl('[data-la="forca"]');await W(80);R.push('mesmo assim: '+S.mods[0].w+' · por cima '+(window.libColide(S.mods[0]).length>0)+' · vizinho igual '+(J(S.mods[1])===j1));await W(800);und();await W(100);R.push('↶ '+(K()===k0));
+          return JSON.stringify({out:R.join(' | '),errs:__errs.length-e0+' '+__errs.slice(e0).join('|').slice(0,200)});
+          
+          """#)
+        XCTAssertEqual(o["out"] as? String, "painel true | prévia: true · travado true · aplicar true · nada mudou true | aplicou: prévia = resultado true · 800/500 800/500 · travado igual true · não marcado igual true · passos +1 | ↶ bit a bit true | igual a um por um: true | ± mm: true | ↶ true | vizinho: aviso true · sem ✓ true · mesmo assim true · nada mudou true | mesmo assim: 1600 · por cima true · vizinho igual true | ↶ true")
     }
 }

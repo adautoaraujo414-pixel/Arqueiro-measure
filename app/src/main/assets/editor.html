@@ -13602,11 +13602,14 @@ window.hgInfo=function(m,p){try{if(!m||!p||(p.hinge!=='l'&&p.hinge!=='r'))return
     conteúdo e a rolagem batia no fim (puxava tudo pra baixo): uma folga embaixo da área que rola (padding, sem elemento novo no painel) segura o título.
     Abrir de novo devolve a folga; trocar de módulo ou de aba tira. Só rolagem da tela: nada no projeto muda. */
  function rolaDe(el){for(var n=el&&el.parentElement;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){var o=getComputedStyle(n).overflowY;if(o==='auto'||o==='scroll')return n}return document.scrollingElement||document.documentElement}
- function solta(sc){if(sc&&sc.dataset&&sc.dataset.secpad!==undefined){sc.style.paddingBottom=sc.dataset.secpad0||'';delete sc.dataset.secpad;delete sc.dataset.secpad0}}
- function fica(h,y0){var sc=rolaDe(h),d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return;var el=(sc===document.scrollingElement||sc===document.documentElement)?document.body:sc;
-  /* folga que um fechar anterior pôs no fim: sai antes de corrigir (não deixa o painel crescer a cada toque) */
-  if(el.dataset.secpad!==undefined){solta(el);d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return}
-  sc.scrollTop+=d;var d2=h.getBoundingClientRect().top-y0;if(d2>1){/* a rolagem bateu no fim: folga embaixo (padding, sem pôr elemento no painel) segura o título; sai ao trocar de módulo ou de aba */var p0=el.style.paddingBottom||'';el.dataset.secpad0=p0;el.dataset.secpad=String(Math.ceil(d2));el.style.paddingBottom='calc('+(p0||getComputedStyle(el).paddingBottom||'0px')+' + '+Math.ceil(d2)+'px)';sc.scrollTop+=d2}}
+ function solta(sc){if(sc&&sc.dataset&&sc.dataset.secpad!==undefined){sc.style.paddingBottom=sc.dataset.secpad0||'';delete sc.dataset.secpad;delete sc.dataset.secpad0;delete sc.dataset.secpadc}}
+ function fica(h,y0){var sc=rolaDe(h),doc=sc===document.scrollingElement||sc===document.documentElement,el=doc?document.body:sc;
+  /* folga que um toque anterior pôs no fim: sai, e a conta é refeita do zero (não deixa o painel crescer a cada toque) */
+  if(el.dataset.secpad!==undefined)solta(el);
+  /* o painel cresce com o conteúdo até a altura máxima dele: a folga muda a altura visível também, então a conta repete até assentar (poucas voltas) */for(var it=0;it<8;it++){var d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return;var T=Math.max(0,sc.scrollTop+d),ch=doc?window.innerHeight:sc.clientHeight,falta=Math.ceil(T+ch-sc.scrollHeight);
+   /* a rolagem não chega onde precisa (conteúdo encolheu no fim): folga embaixo da área que rola (padding, sem elemento novo no painel), do tamanho que falta; sai ao trocar de módulo ou de aba */
+   if(falta>0){if(el.dataset.secpad===undefined){el.dataset.secpad0=el.style.paddingBottom||'';el.dataset.secpadc=getComputedStyle(el).paddingBottom||'0px';el.dataset.secpad='0'}var tot=(+el.dataset.secpad||0)+falta;el.dataset.secpad=String(tot);el.style.paddingBottom='calc('+el.dataset.secpadc+' + '+tot+'px)'}
+   sc.scrollTop=T}}
  window.secFica=fica;
  function vigia(c){try{if(!c||!VIG||VIG.has(c)||typeof MutationObserver!=='function')return;var t=0,mo=new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;aplica(c)},0)});mo.observe(c,{childList:true,subtree:true});VIG.set(c,mo)}catch(_){}}
  window.secFech=function(){return Object.keys(FECH).filter(function(k){return !!FECH[k]})};window.secAplica=aplica;window.secAbreTudo=function(){FECH={};try{[].forEach.call(document.querySelectorAll('.sec[data-secdef="f"]'),function(h){FECH[chave(h)]=0})}catch(_){}ABRE=1;aplica(document)};

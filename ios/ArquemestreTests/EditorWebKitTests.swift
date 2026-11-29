@@ -26979,9 +26979,22 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
             sc.scrollTop+=h.getBoundingClientRect().top-(vt+(vb-vt)*0.55);await W(60);var y0=h.getBoundingClientRect().top;if(y0<vt||y0>vb-20)continue;
             if(!clk(h)){continue}await W(100);var y1=h.getBoundingClientRect().top;var ok2=clk(h);await W(100);var y2=h.getBoundingClientRect().top;n++;var m_=Math.max(Math.abs(y1-y0),Math.abs(y2-y0));if(m_>pior)pior=m_;if(m_>2)fora.push((h.textContent||'').slice(0,16).trim()+' '+Math.round(y1-y0)+'/'+Math.round(y2-y0))}
            }}
-          return JSON.stringify({r:'títulos conferidos mais de 20: '+(n>20)+' · pior ≤ 2 px: '+(pior<=2)+' · projeto igual: '+(histKey(snapState())===K0),fora:fora.join(' ; ')||'nenhum',errs:__errs.length-e0})
+          /* 2 seções seguidas (Code 1, 29/11): recolher uma e, sem rolar, a outra (de cima pra baixo e de baixo pra cima); depois abrir as duas */
+          var seqN=0,seqPior=0,seqFora=[];
+          for(const mi of [0]){for(const tab of [0,1,2,3,4,6]){S.m=S.mods[mi];S.tab=(tab+1)%7;panel();S.tab=tab;panel();await W(150);var hs2=[].slice.call(bd.querySelectorAll('.sec.secarr')).filter(function(h){return h.offsetParent});
+           for(var i=0;i+1<hs2.length&&i<3;i++){for(const ord of [[i,i+1],[i+1,i]]){S.tab=(tab+1)%7;panel();S.tab=tab;panel();await W(80);hs2=[].slice.call(bd.querySelectorAll('.sec.secarr')).filter(function(h){return h.offsetParent});var A=hs2[ord[0]],B=hs2[ord[1]];if(!A||!B)continue;
+            var sc=scr(A),vr=sc.getBoundingClientRect?sc.getBoundingClientRect():{top:0,bottom:innerHeight},vt=Math.max(0,vr.top),vb=Math.min(innerHeight,vr.bottom);sc.scrollTop+=hs2[i].getBoundingClientRect().top-(vt+(vb-vt)*0.12);await W(60);
+            var vis2=function(h){var y=h.getBoundingClientRect().top;return y>=vt&&y<=vb-24};if(!vis2(A))continue;var ys=[A,B].map(function(h){return h.getBoundingClientRect().top});
+            if(!clk(A))continue;await W(250);var dA=A.getBoundingClientRect().top-ys[0];var yB=B.getBoundingClientRect().top;/* B na tela depois de fechar A (de cima pra baixo ele sobe pra perto do dedo); se não, abre A de volta e pula */if(!vis2(B)){clk(A);await W(150);continue}if(!clk(B))continue;await W(250);var dB=B.getBoundingClientRect().top-yB;
+            var yB2=B.getBoundingClientRect().top;clk(B);await W(150);var dB2=B.getBoundingClientRect().top-yB2;var yA2=A.getBoundingClientRect().top;clk(A);await W(150);var dA2=A.getBoundingClientRect().top-yA2;
+            seqN++;var mx=Math.max(Math.abs(dA),Math.abs(dB),Math.abs(dB2),Math.abs(dA2));if(mx>seqPior)seqPior=mx;if(mx>2)seqFora.push('mód '+mi+' aba '+tab+' '+ord.join('→')+': '+[dA,dB,dB2,dA2].map(Math.round).join('/'))}}}}
+          
+          return JSON.stringify({r:'títulos conferidos mais de 20: '+(n>20)+' · pior ≤ 2 px: '+(pior<=2)+' · projeto igual: '+(histKey(snapState())===K0),seq:'pares conferidos mais de 2: '+(seqN>2)+' · pior ≤ 2 px: '+(seqPior<=2),seqFora:seqFora.join(' ; ')||'nenhum',fora:fora.join(' ; ')||'nenhum',errs:__errs.length-e0})
           """#)
         XCTAssertEqual(o["r"] as? String, "títulos conferidos mais de 20: true · pior ≤ 2 px: true · projeto igual: true")
+        // 2 seções seguidas (Code 1, 29/11, sonda de clique real no 10365a93: recolher a 0 e depois a 1 rolava −124 px no iPad, −149 no 430): cada título fica no lugar
+        XCTAssertEqual(o["seq"] as? String, "pares conferidos mais de 2: true · pior ≤ 2 px: true")
+        XCTAssertEqual(o["seqFora"] as? String, "nenhum", "pares que saíram do lugar (fecha A / fecha B / abre B / abre A, em px)")
         XCTAssertEqual(o["fora"] as? String, "nenhum", "títulos que saíram do lugar (fechar/abrir em px)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

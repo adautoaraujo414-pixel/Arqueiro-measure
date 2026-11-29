@@ -25813,6 +25813,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // E todo módulo tem a opção de tamponamento inferior à mostra: ligada onde vira peça (tbAplica), desligada com o aviso onde não se aplica.
     // O título de grupo "Posição e tipo do módulo" recolhe e abre as subseções (antes não recolhia nada).
     func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos() async throws {
+        // TEMPO (Chefe 29/11, CI iOS 722): percorre o catálogo inteiro × abas e no simulador do iPad levou 185 s (passou), acima dos 120 s
+        // padrão. Só o tempo deste teste sobe para o máximo do CI (240 s); nenhuma conferência muda.
+        executionTimeAllowance = 240
         let web = try await editor()
         let o = try await run(web, #"""
         var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};

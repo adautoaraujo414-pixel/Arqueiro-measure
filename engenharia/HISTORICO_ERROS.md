@@ -4132,3 +4132,24 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Correção:** a rolagem volta na hora, como antes. Do PAINEL-LEVE fica só a vista de cima sem a chamada síncrona do `plDeclutter`; o observador arruma no próximo quadro.
 - **Teste:** TOQUEPECA e os testes da vista de cima/planta passam, 15/15 a 1366 e 430.
 - **Ganho:** o ~2 ms do panel() vinha da parte desfeita, então não conta mais. A medida de antes × agora ficou sem comparação justa, porque a junção c4dc1dad trouxe conteúdo novo no painel (bases).
+
+## EQGO-DUPLO + P13-VAZIO (Chefe 29/11, pergunta do Code 1 sobre o "nada" da aba Portas) — Claude 7
+- **Pergunta:** no "faz o anunciado" do `testP13_AbaPortas…`, est=t|…, eqm, eqgo, sv=0 e estdq davam "nada". Já escolhido, prévia ou botão vazio (§12)?
+- **Reproduzido (a1668500, 2 balcões, aba Portas, cada controle numa página nova):** o teste só olhava o projeto. Olhando também o painel e os avisos:
+  - est=t|simples/det/dupla: montam o rascunho do Estilo (Construção, régua/moldura) até o Aplicar; o projeto não muda, mas o painel muda. **Comportamento correto.**
+  - eqm: marca e desmarca o módulo no "÷ Dividir por igual"; o painel muda. **Correto.**
+  - estdq=1: troca a Porta 1 / Porta 2 do quadro de estilos; o painel muda. **Correto.**
+  - sv=0 e door=2 (já escolhidos): já mostravam "✓ Já está escolhido". **Correto.**
+  - est=t|lisa e estdq=0 já escolhidos: nenhuma resposta. **Botão vazio comprovado.** Causa: o clique do quadro de estilos fica em captura no document, com stopImmediatePropagation, e a regra BOTAO-VAZIO-SEL (também no document) não chegava nele.
+  - eqgo: no teste dava "nada" porque o EQOFF (marcados do ÷) passava de um caso pro outro, e o botão ficava desligado. Corrigindo isso, apareceu o **erro comprovado EQGO-DUPLO**.
+- **EQGO-DUPLO (erro comprovado):**
+  - Sintoma: o "÷ Dividir por igual (módulos lado a lado)" (`data-eqgo="1"`, `eqApply`) também caía no handler do "Dividir o vão em partes iguais" (aba Divisões › Inserção múltipla, `data-eq` / `data-eqgo`). Resultado: punha uma divisória vertical no módulo escolhido (div [0.5] e um vão a mais) sem a pessoa pedir.
+  - Lado inverso: o "Aplicar" do vão também rodava o `eqApply` e igualava as larguras dos módulos lado a lado.
+  - Causa: os dois botões usam o mesmo atributo `data-eqgo`, e os dois handlers aceitavam qualquer `data-eqgo`.
+  - Correção: o handler do vão só aceita `data-eqgo` sem valor; o do `eqApply` só aceita `data-eqgo="1"`. Os dois continuam funcionando.
+- **P13-VAZIO (correção):** a mesma regra do BOTAO-VAZIO-SEL, registrada na janela (antes da captura do document), para `data-est` e `data-estdq` já escolhidos. Não muda nada no projeto nem no que o botão já faz.
+- **Testes:**
+  - `testEQGODUPLO_DividirModulosPorIgualNaoPoeDivisoriaEAplicarDoVaoContinua` (novo). Na versão anterior falha: ÷ → `800 div[0.5]`, e o Aplicar do vão iguala as larguras. Depois passa.
+  - `testP13_AbaPortas…`: o "nada" diz o que o toque faz (painel, aviso, janela, prévia), e o EQOFF/ESTDQ é zerado entre os casos. Na versão anterior falha (eqgo `0:div.0,0:dr,0:v.1`). O comentário do teste tem o pedido e a data.
+  - Também: `testDIVORDEM_…`.
+- **Família:** a aba Internos (l. ~13166) só move o bloco do ÷; não roda handler. **Risco não verificado:** outros atributos data-* repetidos entre handlers diferentes. Não varri.

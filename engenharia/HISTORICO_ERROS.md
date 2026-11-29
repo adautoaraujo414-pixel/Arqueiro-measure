@@ -4557,7 +4557,8 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   2. Comprovada com MutationObserver: o espaço do fim do painel (`[data-pnesp]`, do mecanismo "controle tocado fica no mesmo lugar") era irmão depois do último título. O `bloco()` contava ele como conteúdo da seção, e o `aplica` (vigia do painel) escondia o espaço junto, com a tela pulando um instante depois.
 - **Correção (editor.html, bloco da setinha ⌃):**
   - O clique guarda a posição do título antes. `fica(h,y0)` corrige a rolagem da área que rola (a mais próxima com overflow auto/scroll, senão a página).
-  - Quando a rolagem bate no fim, põe o mesmo `[data-pnesp]` no fim. O espaço de um fechar anterior sai antes, então não acumula.
+  - Quando a rolagem bate no fim, põe uma folga embaixo da área que rola (`padding-bottom`, sem elemento novo no painel). A folga de um fechar anterior sai antes, então não acumula. Trocar de módulo ou de aba tira a folga.
+  - Primeira versão usava um `[data-pnesp]` novo. O `testSetinhaDoTituloDaSecao` acusou "mexeu em outra seção" (um elemento visível a mais no painel), e por isso virou padding.
   - O `bloco()` não inclui `[data-pnesp]`.
   - Só a tela muda: o projeto (`histKey`) fica igual.
 - **Troca de aba (conferido, sem mudança):** não pula nem volta ao topo depois do toque. A aba nova abre com a mesma rolagem da anterior (ou no fim, se for mais curta), igual no ab729de1. Ficou para o Chefe decidir se a aba nova deve abrir no topo.

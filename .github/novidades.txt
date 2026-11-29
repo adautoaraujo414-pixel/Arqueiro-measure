@@ -32,6 +32,16 @@
 • LED: o botão mostra o estado e o que o toque faz ("● Ligado · toque para desligar"). Micro-ondas ganhou o 🔓 Travar, igual à geladeira.
 • Abrir um projeto não muda nada nele: medidas de eletro e cooktop, moldura do canto e o que está encaixado ficam como foram salvos; se algo estiver diferente do padrão, aparece um aviso com botão, prévia e desfazer.
 • Arrastar no 3D e encostar num vizinho não tira mais o tamponamento dele sozinho: vira sugestão com botão, igual ao 2D.
+• Movimentar: toque 2 vezes em qualquer módulo ou peça e use "Movimentar". Setas no 3D (vermelha = esquerda/direita, verde = frente/trás, azul = subir/descer) e campos Subir, Descer, Esquerda, Direita, Frente e Trás, com decimais (0,1 · 0,5 · 125,7), em mm ou cm. Mover não muda a medida e nunca mexe no vizinho; fora do lugar só avisa. Na gaveta, escolha "Só esta peça" ou "Conjunto". Tudo com desfazer e salvo no projeto.
+• Alinhar, distribuir com espaço igual e coordenadas X, Y e Z com referência, sempre com prévia e desfazer.
+• 🔓 Travar em todos os eletrodomésticos e objetos, e no módulo: travado não muda por campo, lixeira nem edição em lote.
+• Vários de uma vez: "☑ Vários" marca módulos; copiar, colar e duplicar; espelhar; "✎ Em lote" muda largura, altura, profundidade, altura do chão ou posição de todos os marcados (valor igual ou ± mm), com prévia antes de gravar.
+• Cotas no 2D: camada 📐 com medidas externas e internas de cada módulo (filtros Todas, Externas, Internas, Só a seleção, Ambiente). Tocar no número edita a medida, com prévia do que anda; escolha para que lado cresce (esquerda, centro, direita; cima, baixo; frente, trás).
+• 3D: vistas sem perspectiva (frente, trás, lados, cima, baixo), ocultar e isolar peças, ✂ Corte para ver por dentro e 💥 Vista explodida. Só visualização: nada do projeto muda.
+• Isométrica técnica de verdade; na parede esquerda a largura cresce igual à do fundo.
+• Orçamento: o valor de cada módulo bate com o plano de corte (o total não muda).
+• Desfazer: cada ação é um passo próprio; refazer o desenho nunca apaga o histórico.
+• Correções: o Cancelar da pergunta do catálogo não troca mais o tamponamento do módulo escolhido; a trena na largura do módulo encaixa igual ao campo, sem aviso que não bate.
 
 # Versão anterior (já publicada):
 # • Unidade de medida: em Ajustes, escolha milímetros (mm) ou centímetros (cm). Vale no editor (cotas, campos, Medir), na lista de peças, no plano de corte e na nota nova. Em cm aparece o valor exato (695 mm = 69,5 cm) e dá pra digitar com vírgula ou ponto. As medidas continuam guardadas em mm: trocar não muda nenhum projeto. As notas que você já tem ficam como estão.

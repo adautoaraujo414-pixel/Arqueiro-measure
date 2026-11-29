@@ -4344,3 +4344,15 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Correção:** número editável da camada em cima de algo que já se toca hoje (bolinha do puxador, alça, trena ou cota azul) continua visível, mas o toque vai pra coisa de baixo.
 
 **Testes:** os 2 testes passam em 1366 e 430. Também passam os 4 do P02/P03 e o `testCAMPONUM_MedidaEmbaixoDaAlca`.
+
+## P13-MSAVE-IPAD (CI iOS 721, iPad Pro 13" M5, 3ad2a366 · Chefe 29/11) — Claude 7
+- **Sintoma:** `testP13_AbaPortas…` falhou nas 2 iterações do iPad. Veio "button[msave=1] nada painel janela" e o esperado era "nada janela". O iPhone e o Chromium passavam.
+- **Investigação (Chromium em 1366×768, 1032×1376×2, 430×932×3 e outros 7 tamanhos de iPad, com e sem atraso de rAF de 45 e 120 ms):**
+  - o Salvar nos meus modelos (`mySaveOpen` → box/render, janela #mysv no body) não muda nada no #bd: MutationObserver com 0 mutações em 500 ms, mesmo innerHTML;
+  - a cadeia do Salvar não chama panel, focus nem scroll.
+- **Causa provável (não reproduzida, sem WebKit aqui):** o teste detectava "painel" por `bd.innerText`, que depende do layout e do motor. Com o DOM igual, o WebKit do iPad deu innerText diferente depois de abrir a janela.
+- **Correção (só no teste, sem afrouxar):**
+  - o "painel" agora compara o DOM (`textContent` + lista de `.sel`), que não depende de layout;
+  - a mesma expectativa de antes, idêntica nos 3 tamanhos;
+  - novo `diagQuais`: fixa quais toques mudam o painel, com o trecho exato do que mudou na mensagem. Se o iPad mudar o DOM de verdade, o CI mostra o quê.
+- **Pendente:** confirmar no CI do iPad.

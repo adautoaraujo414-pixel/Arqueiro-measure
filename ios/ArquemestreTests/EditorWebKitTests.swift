@@ -26131,7 +26131,10 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.errs=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0 diferenças em todos os modelos", "área de cada módulo = linhas do corte dele, no catálogo inteiro")
-        XCTAssertEqual(o["demos"] as? String, "demoScene 3109.95 | demoSala 1880.65 | demoCloset 2849.79 | demoCorte 2922.88", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte")
+        // EXPECTATIVA MUDADA por pedido (Chefe/Adauto 29/11, FUNDO parte 2: "placa do ripado Na cor do painel / Branca, o novo nasce Na cor"): os 2 painéis ripados
+        // NOVOS da demoSala nascem com a placa na cor, que vai pra chapa 6 mm da cor de cada painel (preço da chapa de cor) em vez da chapa de fundo: 1880.65 → 2180.61.
+        // Com a placa "Branca" o total volta ao centavo pro de antes (conferido). Projeto salvo (painel sem a escolha) continua branco e não muda. Módulos = corte, igual.
+        XCTAssertEqual(o["demos"] as? String, "demoScene 3109.95 | demoSala 2180.61 | demoCloset 2849.79 | demoCorte 2922.88", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte; demoSala com a placa do ripado na cor (FUNDO parte 2)")
         XCTAssertEqual(o["cantoL"] as? String, "fundo 694 · área de fundo 1.0455", "fundo do canto L com 694, como o corte")
         XCTAssertEqual(o["engrosso"] as? String, "réguas 0.068 m² na área cor do módulo true", "as réguas de engrosso entram no módulo dono")
         XCTAssertEqual(o["copia"] as? String, "nada reenviado sozinho", "orçamento salvo não muda sozinho")

@@ -4545,3 +4545,22 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Correção: no mesmo laço, `poly` e `pf` x também recebem +f.y no z.
   - Só muda o desenho: a churrasqueira é eletro, não entra em lista, corte nem R$.
 - **Teste:** `testCHURRCOIFA_CoifaAndaComAChurrasqueiraAfastadaDaParede`. Falha antes ("y300 poly Δ300 | y900 poly Δ900") e passa em 1366, 430 e 375. O testPUXPONTOS continua passando.
+
+## SEC-FICA · recolher ou abrir uma seção do painel fazia a tela pular e o título saía de baixo do dedo (Adauto/Chefe 29/11, medido pelo Code 1) — Claude 3
+- **Erro (já na versão publicada, tablet e iPad):** com o painel rolado até o meio, tocar a setinha ⌃ de uma seção fazia o conteúdo pular 154–185 px e o título tocado saía de baixo do dedo.
+- **Reproduzido no ab729de1** (clique na setinha de cada título de 3 módulos × 6 abas, com o título no meio da área visível):
+  - 1280×800 e 1024×1366: até 214 px. Exemplos: "Regras do módulo" 214, "Excluir a pedra" 165, "Peças de tamponamento" 119.
+  - 430: até 446 px.
+  - Abrir de novo não devolvia a posição.
+- **Causa raiz (duas):**
+  1. O clique do título só escondia o bloco (`poe`). Fechar perto do fim encolhe o conteúdo, a rolagem de `#bd` batia no fim e puxava tudo pra baixo.
+  2. Comprovada com MutationObserver: o espaço do fim do painel (`[data-pnesp]`, do mecanismo "controle tocado fica no mesmo lugar") era irmão depois do último título. O `bloco()` contava ele como conteúdo da seção, e o `aplica` (vigia do painel) escondia o espaço junto, com a tela pulando um instante depois.
+- **Correção (editor.html, bloco da setinha ⌃):**
+  - O clique guarda a posição do título antes. `fica(h,y0)` corrige a rolagem da área que rola (a mais próxima com overflow auto/scroll, senão a página).
+  - Quando a rolagem bate no fim, põe o mesmo `[data-pnesp]` no fim. O espaço de um fechar anterior sai antes, então não acumula.
+  - O `bloco()` não inclui `[data-pnesp]`.
+  - Só a tela muda: o projeto (`histKey`) fica igual.
+- **Troca de aba (conferido, sem mudança):** não pula nem volta ao topo depois do toque. A aba nova abre com a mesma rolagem da anterior (ou no fim, se for mais curta), igual no ab729de1. Ficou para o Chefe decidir se a aba nova deve abrir no topo.
+- **Teste:** `testSECFICA_RecolherOuAbrirSecaoNaoTiraOTituloDeBaixoDoDedo` (pior ≤ 2 px, projeto igual).
+  - Falha no ab729de1 (214 px em 1280×800, 175 px em 430).
+  - Passa em 1280×800, 1024×1366 e 430.

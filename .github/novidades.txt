@@ -1,6 +1,8 @@
 # Texto do aviso "Atualização disponível" desta publicação. Atualize este arquivo a cada publicação:
 # se ele não mudar, o aviso volta a sair das mensagens dos commits. Linhas com # não aparecem.
 • Fundo: agora dá pra escolher 3, 6, 15 ou 18 mm em cada móvel, e a placa de trás do painel ripado em 6, 15 ou 18 mm. Tocar 3 vezes na linha do Fundo na lista ou na peça no plano de corte abre a escolha da espessura. O plano e o orçamento se refazem na hora, e dá pra desfazer.
+• Canto em L: o rodapé agora fecha nas duas pontas (a do fundo e a do lado), com a mesma peça dos outros balcões. Antes, no 3D, as pontas abertas pareciam pés soltos. Entra no corte e no orçamento, inclusive nos projetos que você já tem. Com o rodapé desligado ou com pés de metal, nada muda.
+• 2D: os avisos "⚠ pé-direito não medido" e "⚠ largura da parede não medida" não ficam mais em cima do móvel, de outra medida ou dos botões do desenho.
 • Placa de trás do ripado: escolha por painel entre "Na cor do painel" e "Branca". O painel novo já vem na cor; os que você já tem continuam brancos. Na cor, a placa vai pra chapa da cor do painel.
 • Preços: campo novo "Chapa de fundo 3 mm". Ele começa com o valor da chapa de fundo de hoje, então nenhum orçamento muda sozinho. No plano de corte, o fundo de 3 mm fica numa chapa só dele.
 • Fundo encaixado no rasgo (projeto antigo): os botões de espessura agora dizem por que não mudam e levam até o "Passar pra sobreposto".

@@ -27185,7 +27185,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var abre=async function(on){PR.cotas={on:on,f:'todas'};loadState(initLimpo());draw();await W(150);C={};var t0=performance.now();loadState(initLimpo());demoScene();draw();var t=performance.now()-t0;await W(30);return {t:t,p:C.partsOf||0,g:C.cutGroups||0}};
         var lig=[],des=[];for(var k=0;k<3;k++){lig.push(await abre(1));des.push(await abre(0))}var med=function(a,f){var v=a.map(f).sort(function(x,y){return x-y});return v[1]};
         R.cutGroupsAMais=med(lig,function(x){return x.g})-med(des,function(x){return x.g});R.partsOfAMais=med(lig,function(x){return x.p})-med(des,function(x){return x.p})<=20;R.partsOfAMaisN=med(lig,function(x){return x.p})-med(des,function(x){return x.p});
-        R.tempo=med(lig,function(x){return x.t})<=med(des,function(x){return x.t})*1.35+30;R.tempoTxt='abrir a demo: com a camada '+Math.round(med(lig,function(x){return x.t}))+' ms · sem '+Math.round(med(des,function(x){return x.t}))+' ms';
+        R.tempo=med(lig,function(x){return x.t})<=med(des,function(x){return x.t})*1.35+30;/* Code 1 (29/11): no Chromium da bateria, abrir a demo com a camada ≤ 1,1 s (no simulador iOS vale só o relativo) */R.tempoAbs=!/Chrome\//.test(navigator.userAgent)||med(lig,function(x){return x.t})<=1100;R.tempoTxt='abrir a demo: com a camada '+Math.round(med(lig,function(x){return x.t}))+' ms · sem '+Math.round(med(des,function(x){return x.t}))+' ms';
         /* a mesma chamada de novo não refaz nada; muda quando o projeto muda; quem lê recebe uma cópia */PR.cotas={on:1,f:'todas'};var m=S.mods[1];C={};var a=medidas(m);var c1=C.partsOf||0;C={};var b=medidas(m);R.segundaChamada=(C.partsOf||0)+' partsOf · '+(C.cutGroups||0)+' cutGroups · igual '+(JSON.stringify(a)===JSON.stringify(b))+' · 1ª chamada fez conta '+(c1>0);
         b.ext.caixa.w=1;R.copia=medidas(m).ext.caixa.w===m.w;var w0=m.w;m.w=w0+100;R.mudaComOModulo=medidas(m).ext.caixa.w===w0+100;m.w=w0;var viz=S.mods[0],x0=viz.x,e1=medidas(m,{leve:true}).livres.esq;viz.x=x0-50;R.mudaComOVizinho=medidas(m,{leve:true}).livres.esq!==e1;viz.x=x0;R.voltou=medidas(m,{leve:true}).livres.esq===e1;
         Object.keys(orig).forEach(function(n){window[n]=orig[n];try{eval(n+'=orig[n]')}catch(_){}});delete PR.cotas;R.errs=__errs.length-e0;return JSON.stringify(R)
@@ -27193,6 +27193,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["cutGroupsAMais"] as? Int, 0, "a camada não monta a lista de corte (antes: 56 cutGroups ao abrir a demo)")
         XCTAssertEqual(o["partsOfAMais"] as? Bool, true, "a camada quase não chama partsOf a mais: \(o["partsOfAMaisN"] ?? "")")
         XCTAssertEqual(o["tempo"] as? Bool, true, "\(o["tempoTxt"] ?? "")")
+        XCTAssertEqual(o["tempoAbs"] as? Bool, true, "abrir a demo ≤ 1,1 s no Chromium: \(o["tempoTxt"] ?? "")")
         XCTAssertEqual(o["segundaChamada"] as? String, "0 partsOf · 0 cutGroups · igual true · 1ª chamada fez conta true")
         XCTAssertEqual(o["copia"] as? Bool, true)
         XCTAssertEqual(o["mudaComOModulo"] as? Bool, true)

@@ -27088,6 +27088,30 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["out"] as? String, "mód 6 mm · linha MDF 6 · plano f|6| ×1 · 3D 6 · área fundo true caixa 280 | → 15 mm · linha MDF 15 · plano b|15| ×1 · 3D 15 · área fundo true caixa 353 | → 18 mm · linha MDF 18 · plano b|18| ×1 · 3D 18 · área fundo true caixa 353 | → 6 mm · linha MDF 6 · plano f|6| ×1 · 3D 6 · área fundo true caixa 280 | ↶ 1 passo volta pro 18: true | reabre: 18 mm · igual true | travado: true · fica 18 | 3 toques: true · opções 3/6/15/18 · lista aberta true | na hora: 15 · lista diz true | painéis ripados 5/5 · lisos sem a escolha 4/4 | chapas: c|6| ×1 | c|15| ×1 | c|18| ×1 | 3 toques na placa do ripado: 6/15/18 · ficou 18 | antigo: 6 | painel travado: true · 6 | placa: novo 6c · branca 6b · na cor 18 18c · antigo 18b | 3 mm: f|3| R$110 f|6| R$110 · com preço próprio f|3| R$40 f|6| R$110 | gaveteiro padrão: f|6| R$110 | rasgo: botão ativo true · fica 6 · aviso true · nota true | depois de sobreposto: sobre 15")
     }
 
+    // SEC-FICA (Adauto/Chefe 29/11, URGENTE · medido pelo Code 1 em tablet e iPad, já na versão publicada): com o painel rolado, tocar a setinha que recolhe/abre
+    // uma seção fazia o conteúdo pular 150–200 px e o título tocado saía de baixo do dedo. ERRO COMPROVADO (ab729de1, 1280×800/1024×1366/430): até 214 px (446 no 430).
+    // Causa: (1) fechar perto do fim encolhe o conteúdo e a rolagem batia no fim; (2) o espaço do fim do painel ([data-pnesp]) era tratado como conteúdo da última seção
+    // e sumia junto ao reaplicar as seções. Correção: o título tocado fica no MESMO lugar (mesmo mecanismo do "controle tocado fica no mesmo lugar"), e o espaço do fim
+    // não entra no bloco da seção. Só a tela rola: o projeto não muda. Rodar em 1280×800, 1024×1366 e 430 (janela da bateria).
+    func testSECFICA_RecolherOuAbrirSecaoNaoTiraOTituloDeBaixoDoDedo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          var e0=__errs.length;PR.setupDone=1;window.MINI3OFF=1;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};loadState(initLimpo());demoScene();await W(500);var v3=document.getElementById('v3x');if(v3&&getComputedStyle(document.getElementById('v3')).display!=='none')v3.click();
+          var out=[],pior=0,n=0,K0=histKey(snapState()),fora=[];var bd=document.getElementById('bd');
+          var scr=function(el){for(var q=el.parentElement;q&&q!==document.body;q=q.parentElement){var o=getComputedStyle(q).overflowY;if(o==='auto'||o==='scroll')return q}return document.scrollingElement};
+          var clk=function(h){var b=h.lastElementChild.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,e=document.elementFromPoint(x,y);if(!e||!h.contains(e))return false;e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));return true};
+          for(const mi of [0,1,2]){for(const tab of [0,1,2,3,4,6]){S.m=S.mods[mi];S.tab=tab;panel();await W(150);var hs=[].slice.call(bd.querySelectorAll('.sec.secarr')).filter(function(h){return h.offsetParent});if(hs.length<2)continue;
+           var res=[];for(var i=1;i<hs.length;i++){var h=hs[i];if(!h.offsetParent)continue;var sc=scr(h);var vr=sc.getBoundingClientRect?sc.getBoundingClientRect():{top:0,bottom:innerHeight};var vt=Math.max(0,vr.top),vb=Math.min(innerHeight,vr.bottom);
+            sc.scrollTop+=h.getBoundingClientRect().top-(vt+(vb-vt)*0.55);await W(60);var y0=h.getBoundingClientRect().top;if(y0<vt||y0>vb-20)continue;
+            if(!clk(h)){continue}await W(100);var y1=h.getBoundingClientRect().top;var ok2=clk(h);await W(100);var y2=h.getBoundingClientRect().top;n++;var m_=Math.max(Math.abs(y1-y0),Math.abs(y2-y0));if(m_>pior)pior=m_;if(m_>2)fora.push((h.textContent||'').slice(0,16).trim()+' '+Math.round(y1-y0)+'/'+Math.round(y2-y0))}
+           }}
+          return JSON.stringify({r:'títulos conferidos mais de 20: '+(n>20)+' · pior ≤ 2 px: '+(pior<=2)+' · projeto igual: '+(histKey(snapState())===K0),fora:fora.join(' ; ')||'nenhum',errs:__errs.length-e0})
+          """#)
+        XCTAssertEqual(o["r"] as? String, "títulos conferidos mais de 20: true · pior ≤ 2 px: true · projeto igual: true")
+        XCTAssertEqual(o["fora"] as? String, "nenhum", "títulos que saíram do lugar (fechar/abrir em px)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // FUNDO-TOQUE3 (achado do Claude 4 no ff198651, decisão do Chefe 29/11): os 3 toques no Fundo não podem mexer em mais nada.
     // ERRO COMPROVADO 1 (desenho do plano, [data-cp]): o 3º toque chegava no handler do plano e armava o 3D de 460 ms (abria junto com a escolha) e a marca de
     // cortada do 2º toque ficava. Agora o 3º toque para ali, cancela o 3D e devolve a marca ao que era. Ao trocar a espessura a peça muda de chapa: a marca da

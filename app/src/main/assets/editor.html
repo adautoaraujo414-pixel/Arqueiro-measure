@@ -13602,17 +13602,27 @@ window.hgInfo=function(m,p){try{if(!m||!p||(p.hinge!=='l'&&p.hinge!=='r'))return
  function seta(h){var sp=h&&h.lastElementChild;return sp&&sp.tagName==='SPAN'&&/^[⌃⌄]$/.test((sp.textContent||'').trim())?sp:null}
  function chave(h){return (h.textContent||'').replace(/[⌃⌄]\s*$/,'').replace(/\s+/g,' ').trim()}
  /* título de grupo (data-secgrp): o bloco dele vai até a próxima seção que não é subseção dele (data-secsub) */
- function bloco(h){var g=h.hasAttribute&&h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o}
+ function bloco(h){var g=h.hasAttribute&&h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){/* SEC-FICA: o espaço do fim do painel ([data-pnesp], que segura o título/controle tocado no lugar) não é conteúdo da última seção: escondê-lo junto fazia a tela pular */if(!(n.hasAttribute&&n.hasAttribute('data-pnesp')))o.push(n);n=n.nextElementSibling}return o}
  /* seção que já nasce fechada (data-secdef="f"): fechada até a pessoa abrir; FECH[k]=1 fechou, 0 abriu, sem nada = como nasce */
  function nasceF(h){return h.getAttribute('data-secdef')==='f'}
  function est(h){var v=FECH[chave(h)];return v===undefined?(nasceF(h)&&!ABRE):!!v}
  function poe(h,f){var sp=seta(h);h.classList.add('secarr');bloco(h).forEach(function(e){if(f)e.classList.add('secx');else e.classList.remove('secx')});var c=f?'⌄':'⌃';if(sp&&sp.textContent!==c)sp.textContent=c;if(f)h.setAttribute('data-secf','1');else h.removeAttribute('data-secf')}
  function aplica(root){if(AP)return;AP=1;try{var gF=false;[].forEach.call((root||document).querySelectorAll('.sec'),function(h){if(h.hasAttribute('data-secgrp')){gF=est(h);poe(h,gF);return}if(h.hasAttribute('data-secsub')){if(gF)return}else gF=false;poe(h,est(h))})}catch(_){}AP=0}
+ /* SEC-FICA (Adauto/Chefe 29/11, medido pelo Code 1: com o painel rolado, recolher/abrir a seção fazia o conteúdo pular 150–180 px e o título saía de baixo do dedo):
+    o título tocado fica no MESMO lugar da tela, como o "controle tocado fica no mesmo lugar" do painel (ETAPA 2 itens 32–34). Fechar perto do fim encolhe o
+    conteúdo e a rolagem batia no fim (puxava tudo pra baixo): um espaço no fim da área que rola segura o título (o mesmo [data-pnesp] de lá, some no próximo redesenho).
+    Abrir de novo devolve o espaço. Só rolagem da tela: nada no projeto muda. */
+ function rolaDe(el){for(var n=el&&el.parentElement;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){var o=getComputedStyle(n).overflowY;if(o==='auto'||o==='scroll')return n}return document.scrollingElement||document.documentElement}
+ function fica(h,y0){var sc=rolaDe(h),d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return;var doc=sc===document.scrollingElement||sc===document.documentElement;
+  /* espaço que um fechar anterior pôs: tira o que sobrar antes de corrigir (não deixa o painel crescer a cada toque) */
+  [].slice.call((doc?document.body:sc).querySelectorAll(':scope > [data-pnesp]')).forEach(function(x){x.parentNode.removeChild(x)});d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return;
+  sc.scrollTop+=d;var d2=h.getBoundingClientRect().top-y0;if(d2>1){var sp=document.createElement('div');sp.setAttribute('data-pnesp','1');sp.style.height=Math.ceil(d2)+'px';(doc?document.body:sc).appendChild(sp);sc.scrollTop+=d2}}
+ window.secFica=fica;
  function vigia(c){try{if(!c||!VIG||VIG.has(c)||typeof MutationObserver!=='function')return;var t=0,mo=new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;aplica(c)},0)});mo.observe(c,{childList:true,subtree:true});VIG.set(c,mo)}catch(_){}}
  window.secFech=function(){return Object.keys(FECH).filter(function(k){return !!FECH[k]})};window.secAplica=aplica;window.secAbreTudo=function(){FECH={};try{[].forEach.call(document.querySelectorAll('.sec[data-secdef="f"]'),function(h){FECH[chave(h)]=0})}catch(_){}ABRE=1;aplica(document)};
  document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var h=t.closest('.sec');if(!h)return;var sp=seta(h);
   var ctl=t.closest('button,input,select,textarea,a');if(ctl&&h.contains(ctl))return;/* botão dentro do título faz o que é dele */
-  /* vale o que está na tela: fechada abre, aberta fecha */var k=chave(h),f=h.getAttribute('data-secf')!=='1';ABRE=0;if(f)FECH[k]=1;else if(nasceF(h))FECH[k]=0;else delete FECH[k];poe(h,f);if(!f&&h.hasAttribute('data-secgrp')){try{aplica(h.parentNode)}catch(_){}}/* janela que se redesenha (Clientes, Ajustes…): continua fechada */var rz=h.parentNode;while(rz&&rz!==document.body&&!rz.id)rz=rz.parentNode;vigia(rz&&rz!==document.body?rz:h.parentNode)});
+  /* vale o que está na tela: fechada abre, aberta fecha */var y0=h.getBoundingClientRect().top;var k=chave(h),f=h.getAttribute('data-secf')!=='1';ABRE=0;if(f)FECH[k]=1;else if(nasceF(h))FECH[k]=0;else delete FECH[k];poe(h,f);if(!f&&h.hasAttribute('data-secgrp')){try{aplica(h.parentNode)}catch(_){}}try{fica(h,y0)}catch(_){}/* janela que se redesenha (Clientes, Ajustes…): continua fechada */var rz=h.parentNode;while(rz&&rz!==document.body&&!rz.id)rz=rz.parentNode;vigia(rz&&rz!==document.body?rz:h.parentNode)});
  if(typeof panel==='function'){var pn=panel;panel=window.panel=function(){var r=pn.apply(this,arguments);try{aplica(document.getElementById('bd'))}catch(_){}return r}}
  try{aplica(document)}catch(_){}
 })();

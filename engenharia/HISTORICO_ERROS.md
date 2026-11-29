@@ -4425,6 +4425,7 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - (e) outro cômodo: linha na prévia (F15-FORA).
 - **Varredura:** 140 modelos do catálogo com fundo. O `fundoTodos(3)` muda a linha do fundo na `cutLines` em todos. Nenhum tipo em que ele marque e não mude.
 - **Ajuste:** o "✓ Todos os móveis com fundo já estão com N mm" só aparece quando não há rasgo nem travado de fora (senão seria mentira).
+- **Inventário de controles:** o botão "nada a mudar" usa uma classe (`f15nada`), não um data-*. Assim, continua o mesmo controle `f15all=1` no `testMenusPorTipoInventario…`.
 - **EST-TRAVA (erro comprovado, §11):** o estilo da porta "Todas do mesmo modelo / do ambiente / do projeto" mudava o módulo 🔒 travado.
   - Causa: `alvos()` (editor.html ~16345) percorria `S.mods` sem olhar `m.lock`.
   - Correção: o travado fica de fora (como no `pxApplyAll`, 7.5 TRAVA), e a prévia diz "🔒 N móvel travado não muda".

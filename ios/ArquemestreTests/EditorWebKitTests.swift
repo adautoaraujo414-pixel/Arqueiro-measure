@@ -12827,6 +12827,161 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["voltou"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* MOV3D (Adauto 28/11, pelo Chefe: "Movimentar" com setas e 6 campos em qualquer peça ou módulo no 3D). Módulo e peça andam exatamente 0,1 e 0,5 mm nos 6 sentidos (mundo: x direita, y sobe, z frente), 100 × 0,1 sem resíduo, o 3D anda o mesmo que o dado (2D = 3D), o corte fica igual e sem décimo (a posição tem décimo, a medida não: §5), o vizinho fica bit a bit igual. Tamponamento anda (o tampLock não zera a posição), a frente da gaveta leva a caixa, parede do lado converte o eixo, parede e piso só avisam (decisão do Chefe 28/11), ↶/↷ bit a bit (botão e gesto das setas = 1 passo), salvar e reabrir, projeto antigo com balcão erguido igual, travado não anda. Falha antes (não existe window.mov3d). */
+    func testMOV3D_ModuloEPecaAndamExatoNos6Sentidos01e05SemResiduoCorteIgualVizinhoBitABitDesfazReabre() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var cx=function(mi,pk){__build();var r=null;__boxes().forEach(function(q){if(String(q.nm||'').indexOf(mi+':')!==0)return;if(pk&&q.pk!==pk&&q.ppk!==pk)return;if(!r)r=[q.x0,q.y0,q.z0,q.x1,q.y1,q.z1];else{r[0]=Math.min(r[0],q.x0);r[1]=Math.min(r[1],q.y0);r[2]=Math.min(r[2],q.z0);r[3]=Math.max(r[3],q.x1);r[4]=Math.max(r[4],q.y1);r[5]=Math.max(r[5],q.z1)}});return r};
+        var anda=function(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]].map(function(v){return Math.round(v*100)/100}).join(',')+(Math.abs((a[3]-a[0])-(b[3]-b[0]))+Math.abs((a[4]-a[1])-(b[4]-b[1]))+Math.abs((a[5]-a[2])-(b[5]-b[2]))>0.01?' · TAMANHO MUDOU':'')};
+        var corte=function(m){return cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4600;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();
+        newTpl(T('Balcão 2 portas'));S.m.x=600;newTpl(T('Aéreo 2 portas'));S.m.x=2200;draw();open3D();await W(300);
+        /* base do bit a bit no formato do desfazer (o loadState normaliza wing undefined → 0, como sempre) */loadState(JSON.parse(JSON.stringify(snapState())));draw();var m=S.mods[0],viz=JSON.stringify(S.mods[1]),c0=corte(m);
+        /* módulo: 0,1 e 0,5 nos 6 sentidos (mundo: x direita, y sobe, z frente) */
+        var b0=cx(0),seq=[[0.1,0,0],[-0.5,0,0],[0,0.5,0],[0,-0.1,0],[0,0,0.1],[0,0,-0.5],[0.5,0,0],[0,0.1,0],[0,0,0.5]];seq.forEach(function(d){mov3d({mi:0},d[0],d[1],d[2])});
+        R.modSeis=[m.x,m.b,zoOf(m)].join(',')+' · 3D '+anda(cx(0),b0);
+        for(var i=0;i<100;i++)mov3d({mi:0},0.1,0,0);R.mod100=String(m.x);
+        R.modCorte=corte(m)===c0;R.vizinho=JSON.stringify(S.mods[1])===viz;
+        /* peça: 0,5 e 0,1 nos 6 sentidos + 10 x 0,1 */
+        var pb=cx(0,'Porta#1');[[0.5,0,0],[0,0.5,0],[0,0,0.5],[-0.1,0,0],[0,-0.1,0],[0,0,-0.1]].forEach(function(d){mov3d({mi:0,pk:'Porta#1'},d[0],d[1],d[2])});for(var k=0;k<10;k++)mov3d({mi:0,pk:'Porta#1'},0.1,0,0);
+        R.peca=JSON.stringify(m.po['Porta#1'])+' · 3D '+anda(cx(0,'Porta#1'),pb);var pp=partsOf(m).filter(function(p){return p.pk==='Porta#1'})[0];R.peca2D=(pp.mv3?[pp.mv3.x,pp.mv3.y,pp.mv3.z].join(','):'sem')+' · x '+pp.x;
+        R.pecaCorte=corte(m)===c0;R.semDecimalNoCorte=!/\.\d/.test(corte(m));R.vizinho2=JSON.stringify(S.mods[1])===viz;
+        /* tamponamento (o tampLock não zera a posição) e gaveta (a frente leva a caixa) */
+        var tb=cx(0,'Tamponamento direito#1');var rt=mov3d({mi:0,pk:'Tamponamento direito#1'},12,0,0);R.tamp=anda(cx(0,'Tamponamento direito#1'),tb)+' · '+(corte(m)===c0?'corte igual':'corte mudou');
+        /* ↶/↷ bit a bit: um Mover (botão) e um gesto inteiro das setas (Ini + 30 quadros + Fim) = 1 passo cada */await W(900);histTick();var st0=JSON.stringify(snapState());mov3d({mi:0,pk:'Porta#2'},'0,5','125,7','-3,3');await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(300);R.desfaz=JSON.stringify(snapState())===st0;$('red').click();await W(300);R.refaz=JSON.stringify(snapState())===st1;
+        mov3dIni({mi:0});for(var q=1;q<=30;q++)mov3d({mi:0},q*0.7,0,0,{semSnap:1,absoluto:1});mov3dFim();m=S.mods[0];R.gesto=String(m.x);await W(900);histTick();$('und').click();await W(300);R.desfazGesto=JSON.stringify(snapState())===st1;
+        var j=JSON.stringify(snapState());loadState(JSON.parse(j));draw();m=S.mods[0];R.reabre=[m.x,m.b,zoOf(m)].join(',')+' · '+JSON.stringify(m.po['Porta#1'])+' · '+(corte(m)===c0?'corte igual':'corte mudou');
+        /* gaveta */
+        S.mods=[];newTpl(T('Gaveteiro 3 gavetas'));S.m.x=600;draw();var g=S.mods[0],gc=corte(g);var gb=cx(0,'Lateral de gaveta#1'),fb=cx(0,'Frente de gaveta#1');var rg=mov3d({mi:0,pk:'Frente de gaveta#1'},0,0,40);R.gaveta='grupo '+rg.grupo+' · frente '+anda(cx(0,'Frente de gaveta#1'),fb)+' · caixa '+anda(cx(0,'Lateral de gaveta#1'),gb)+' · '+(corte(g)===gc?'corte igual':'corte mudou');
+        /* parede do lado: o mundo vira o eixo do módulo */
+        S.mods=[];newTpl(T('Balcão 2 portas'));var e=S.mods[0];e.wing='e';e.x=600;e.zo=50;draw();var eb=cx(0);mov3d({mi:0},10,0,20);R.paredeEsq=[e.x,zoOf(e)].join(',')+' · 3D '+anda(cx(0),eb);
+        e.wing='d';e.x=600;e.zo=50;draw();eb=cx(0);mov3d({mi:0},10,0,20);R.paredeDir=[e.x,zoOf(e)].join(',')+' · 3D '+anda(cx(0),eb);
+        /* limites: parede, piso, teto · só aviso, nada volta sozinho */
+        S.mods=[];newTpl(T('Balcão 2 portas'));var L=S.mods[0];L.x=600;L.zo=0;draw();R.parede=mov3d({mi:0},0,0,-12).aviso;R.piso=mov3d({mi:0},0,-5,0).aviso;draw();__build();R.limitesFicam=[L.b,zoOf(L)].join(',');R.conjunto=L.rod+'/'+L.trav+'/'+L.mold;
+        /* projeto antigo: balcão erguido sem a marca continua como antes (sanM tira o rodapé) */
+        S.mods=[];newTpl(T('Balcão 2 portas'));var A=S.mods[0];A.b=200;draw();R.antigo=A.rod+'/'+(A.mv3Conj?'marca':'sem marca');
+        /* travado */
+        A.lock=1;R.trava=JSON.stringify(mov3d({mi:0},10,0,0));
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["modSeis"] as? String, "600.1,0.5,0.1 · 3D 0.1,0.5,0.1")
+        XCTAssertEqual(o["mod100"] as? String, "610.1")
+        XCTAssertEqual(o["modCorte"] as? Bool, true)
+        XCTAssertEqual(o["vizinho"] as? Bool, true)
+        XCTAssertEqual(o["peca"] as? String, "{\"v2\":1,\"mx\":1.4,\"my\":0.4,\"mz\":0.4} · 3D 1.4,0.4,0.4")
+        XCTAssertEqual(o["peca2D"] as? String, "1.4,0.4,0.4 · x 10.4")
+        XCTAssertEqual(o["pecaCorte"] as? Bool, true)
+        XCTAssertEqual(o["semDecimalNoCorte"] as? Bool, true)
+        XCTAssertEqual(o["vizinho2"] as? Bool, true)
+        XCTAssertEqual(o["tamp"] as? String, "12,0,0 · corte igual")
+        XCTAssertEqual(o["desfaz"] as? Bool, true)
+        XCTAssertEqual(o["refaz"] as? Bool, true)
+        XCTAssertEqual(o["gesto"] as? String, "631.1")
+        XCTAssertEqual(o["desfazGesto"] as? Bool, true)
+        XCTAssertEqual(o["reabre"] as? String, "610.1,0.5,0.1 · {\"v2\":1,\"mx\":1.4,\"my\":0.4,\"mz\":0.4} · corte igual")
+        XCTAssertEqual(o["gaveta"] as? String, "grupo 6 · frente 0,0,40 · caixa 0,0,40 · corte igual")
+        XCTAssertEqual(o["paredeEsq"] as? String, "620,60 · 3D 10,0,20")
+        XCTAssertEqual(o["paredeDir"] as? String, "620,40 · 3D 10,0,20")
+        XCTAssertEqual(o["parede"] as? String, "⚠ entra 12 mm na parede · nada foi mudado sozinho")
+        XCTAssertEqual(o["piso"] as? String, "⚠ entra 12 mm na parede · fica 5 mm abaixo do piso · nada foi mudado sozinho")
+        XCTAssertEqual(o["limitesFicam"] as? String, "-5,-12")
+        XCTAssertEqual(o["conjunto"] as? String, "true/true/true")
+        XCTAssertEqual(o["antigo"] as? String, "false/sem marca")
+        XCTAssertEqual(o["trava"] as? String, "{\"ok\":false,\"aviso\":\"🔒 Módulo travado\"}")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+    /* MOV3D etapa 3 (Adauto 28/11: "absolutamente todos os elementos"). Cada tipo anda no 3D exatamente o pedido, com os eixos medidos no build (parede do lado incluída); eixo que o elemento não tem só avisa; o resto do projeto fica bit a bit igual a cada movimento; móvel livre em 0° e 90°; peça livre anda pela posição dela com o corte igual. Falha antes (não existe window.mov3d). */
+    func testMOV3D_OutrosElementosEletroEspelhoEnfeitePainelJanelaPedraCubaIlhaMovelLivrePecaLivre() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var sig=function(f){__build();return __boxes().filter(f||function(){return true}).map(function(b){return [b.x0,b.y0,b.z0,b.x1,b.y1,b.z1].map(function(v){return Math.round(v*10)/10}).join(',')})};
+        /* quanto andaram no 3D as caixas que mudaram (canto mínimo) */
+        var dif=function(A,B){var cA={},cB={};A.forEach(function(k){cA[k]=(cA[k]||0)+1});B.forEach(function(k){cB[k]=(cB[k]||0)+1});var sa=[],sb=[];Object.keys(cA).forEach(function(k){for(var i=(cB[k]||0);i<cA[k];i++)sa.push(k.split(',').map(Number))});Object.keys(cB).forEach(function(k){for(var i=(cA[k]||0);i<cB[k];i++)sb.push(k.split(',').map(Number))});if(!sa.length&&!sb.length)return 'nada';if(!sa.length||!sb.length)return 'n '+sa.length+'→'+sb.length;var mn=function(L,j){return Math.min.apply(null,L.map(function(q){return q[j]}))};return [0,1,2].map(function(j){return Math.round((mn(sb,j)-mn(sa,j))*10)/10}).join(',')};
+        var corte=function(m){return cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')};
+        /* o resto do projeto (menos o elemento movido) tem que ficar bit a bit igual */var OUT=[],resto=function(alvo){var sk=function(k,v){return v===alvo?'(alvo)':v};return JSON.stringify({mods:S.mods,fr:S.fr,rp:S.rp,stones:S.stones,ops:S.ops,isl:S.isl},sk)},t=function(nome,a,d,lido){var o_=null;try{o_=mov3dObj(a)}catch(_){}var r0=resto(o_);var A=sig(),r=mov3d(a,d[0],d[1],d[2]);if(resto(o_)!==r0)OUT.push(nome);R[nome]=dif(A,sig())+(lido?' · '+lido():'')+(r.ok?'':' · NÃO')+(r.aviso?' · '+r.aviso:'')};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4600;S.H=2700;draw();newTpl(T('Balcão 2 portas'));S.m.x=600;draw();open3D();await W(300);var m0=JSON.stringify(S.mods[0]);
+        if(!S.stones.length){S.stones.push({id:1,x:0,w:2000,d:600,t:820,e:30,items:[]});S.st=S.stones[0];draw()}var st=S.stones[0];t('pedra',{t:'st',id:st.id},[12.5,7,30]);
+        st.items=st.items||[];if(!st.items.length){st.items.push({id:7,k:'cuba',x:300,y:130,w:500,d:400});draw()}var it=st.items[0];t('cuba',{t:'cook',sid:st.id,iid:it.id},[20,5,15],function(){return it.x+','+it.y});
+        ['f','e','d'].forEach(function(w){apAdd('microondas',0);var g=S.fr[S.fr.length-1];if(w!=='f')g.wall=w;g.x=1500;draw();t('eletro'+w,{t:'fr',id:g.id},[10,20,30])});
+        apAdd('espelho',0);var e=S.fr[S.fr.length-1];draw();t('espelho',{t:'fr',id:e.id},[10,20,5]);
+        apAdd('deco',0);var dd=S.fr[S.fr.length-1];draw();t('enfeite',{t:'fr',id:dd.id},[10,0,25]);
+        rpNew({x:2500,b:0,w:600,h:1800});var a=S.rp[S.rp.length-1];draw();t('painel',{t:'rp',id:a.id},[10.5,20,30]);
+        opAdd('janela');var o=S.ops[S.ops.length-1];draw();t('janela',{t:'op',id:o.id},[10,20,0]);
+        __islAdd('ilha');await W(800);var il=S.isl[S.isl.length-1];t('ilha',{t:'isl',id:il.id},[10,20,30]);
+        R.restoIgual=OUT.length?'mudou: '+OUT.join(', '):'tudo igual';
+        /* móvel livre (no meio da sala), em 0° e 90° */
+        S.m=S.mods[0];var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(bt)bt.click();draw();await W(100);var lv=S.mods[0],c0=corte(lv),so=function(b){return parseInt(String(b.nm),10)===0};
+        var A=sig(so);mov3d({mi:0},11,0,22);R.livre=dif(A,sig(so))+' · lx '+lv.lx+' lz '+lv.lz;lvGira(lv,90);draw();A=sig(so);mov3d({mi:0},-5,0,7);R.livre90=dif(A,sig(so))+' · '+(corte(lv)===c0?'corte igual':'corte mudou');
+        /* peça livre (⧉ Duplicar) */
+        S.mods=[];newTpl(T('Balcão 2 portas'));S.m.x=600;draw();__e3open(0,'Lateral esquerda#1');await W(100);var du=[].filter.call(document.querySelectorAll('#e3 button'),function(x){return /Duplicar/.test(x.textContent)})[0];du.click();await W(300);
+        var pm=S.mods[0],pl=partsOf(pm).filter(function(p){return p.livre})[0],pc=corte(pm),pb=function(){__build();var r=null;__boxes().forEach(function(q){if(q.pk!==pl.pk)return;if(!r)r=[q.x0,q.y0,q.z0];else{r[0]=Math.min(r[0],q.x0);r[1]=Math.min(r[1],q.y0);r[2]=Math.min(r[2],q.z0)}});return r};var p0=pb();mov3d({mi:0,pk:pl.pk},15,25,35);var p1=pb();R.pecaLivre=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]].join(',')+' · '+(corte(pm)===pc?'corte igual':'corte mudou');
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["pedra"] as? String, "12.5,7,0 · esta pedra não anda em frente/trás (não tem essa posição)")
+        XCTAssertEqual(o["cuba"] as? String, "0,0,0 · 320,145 · este item da pedra não anda em subir/descer (não tem essa posição)")
+        XCTAssertEqual(o["eletrof"] as? String, "10,20,30")
+        XCTAssertEqual(o["eletroe"] as? String, "10,20,30")
+        XCTAssertEqual(o["eletrod"] as? String, "10,20,30 · ⚠ entra 10 mm na parede · nada foi mudado sozinho")
+        XCTAssertEqual(o["espelho"] as? String, "10,20,5")
+        XCTAssertEqual(o["enfeite"] as? String, "10,0,25")
+        XCTAssertEqual(o["painel"] as? String, "10.5,20,0 · este painel não anda em frente/trás (não tem essa posição)")
+        XCTAssertEqual(o["janela"] as? String, "10,20,0")
+        XCTAssertEqual(o["ilha"] as? String, "10,0,30 · esta ilha não anda em subir/descer (não tem essa posição)")
+        XCTAssertEqual(o["restoIgual"] as? String, "tudo igual")
+        XCTAssertEqual(o["livre"] as? String, "11,0,22 · lx 1861 lz 952")
+        XCTAssertEqual(o["livre90"] as? String, "-5,0,7 · corte igual")
+        XCTAssertEqual(o["pecaLivre"] as? String, "15,25,35 · corte igual")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+    /* MOV3D (Adauto 28/11): botão "✥ Movimentar" logo abaixo do cabeçalho do quadro da peça, do módulo (Tamanho) e dos itens (eletro); 6 campos relativos (Subir, Descer, Esquerda, Direita, Frente, Trás) com vírgula ou ponto, na unidade dos Ajustes (cm: 1,5 = 15 mm; "4mm" escrito vale mm); "Módulo inteiro" no quadro da peça; minimizar não perde a escolha, ✕ desliga; aviso só da sobreposição nova. Falha antes (não tem o botão). */
+    func testMOV3D_BotaoMovimentarSeisCamposMmCmModuloInteiroMinimizarFecharQuadros() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var RAW=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');var dig=function(B,k,v){var i=B.querySelector('[data-mv3c="'+k+'"]');RAW.set.call(i,v);i.dispatchEvent(new Event('change',{bubbles:true}))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4600;S.H=2700;S.stones=[];S.fr=[];S.rp=[];draw();newTpl(T('Balcão 2 portas'));S.m.x=600;draw();open3D();await W(300);var m=S.mods[0];
+        /* quadro da peça: o botão aparece logo abaixo do cabeçalho; liga, 6 campos, Mover */
+        __e3open(0,'Porta#1');await W(100);var E=document.getElementById('e3');R.botao=E.querySelector('[data-mv3on]')?E.querySelector('[data-mv3on]').textContent:'sem';R.logoNoTopo=E.children[1]&&E.children[1].hasAttribute('data-mv3');
+        E.querySelector('[data-mv3on]').click();await W(80);E=document.getElementById('e3');R.ligado=window.MOV3D_ON+' · '+[].map.call(E.querySelectorAll('[data-mv3c]'),function(i){return i.closest('label').textContent.trim()}).join(' | ');
+        dig(E,'di','12,5');dig(E,'su','0.5');dig(E,'tr','3mm');E.querySelector('[data-mv3go]').click();await W(150);R.mm=JSON.stringify(m.po['Porta#1']);E=document.getElementById('e3');R.aviso=(E.querySelector('[data-mv3av]')||{}).textContent||'';
+        /* Módulo inteiro no mesmo quadro */
+        E.querySelector('[data-mv3clr]').click();E.querySelector('[data-mv3alvo="m"]').click();await W(80);R.alvoModulo=JSON.stringify(mov3dAlvo());E=document.getElementById('e3');dig(E,'es','1cm');E.querySelector('[data-mv3go]').click();await W(150);R.modulo=String(m.x);
+        E=document.getElementById('e3');E.querySelector('[data-mv3alvo="p"]').click();await W(80);
+        /* minimizar não perde nada; ✕ desliga */
+        E=document.getElementById('e3');E.querySelector('[data-mv3min]').click();await W(50);E=document.getElementById('e3');R.minimizado=E.querySelector('[data-mv3]').textContent.replace(/\s+/g,' ').trim()+' · '+window.MOV3D_ON+' · '+JSON.stringify(mov3dAlvo());E.querySelector('[data-mv3min]').click();await W(50);
+        /* em cm: o número vale em cm; "mm" escrito vale em mm */
+        arqueUnidade('cm');__e3open(0,'Porta#2');await W(100);E=document.getElementById('e3');dig(E,'di','1,5');dig(E,'fr','4mm');E.querySelector('[data-mv3go]').click();await W(150);R.cm=JSON.stringify(m.po['Porta#2']);arqueUnidade('mm');
+        E=document.getElementById('e3');E.querySelector('[data-mv3off]').click();await W(50);R.desligado=window.MOV3D_ON+' · '+(document.getElementById('e3').querySelector('[data-mv3on]')?'botão volta':'sem botão');
+        /* quadro do módulo (Tamanho) */
+        S.m=m;mz3Open();await W(100);var B=document.getElementById('mz3');R.moduloBotao=!!B.querySelector('[data-mv3on]');B.querySelector('[data-mv3on]').click();await W(80);B=document.getElementById('mz3');dig(B,'su','20');B.querySelector('[data-mv3go]').click();await W(150);R.moduloSobe=String(m.b);B=document.getElementById('mz3');B.querySelector('[data-mv3off]').click();
+        /* eletro (#it4) e ilha (#it3) */
+        apAdd('microondas',0);var g=S.fr[S.fr.length-1];g.x=1500;draw();__isx({k:'fr',id:g.id});await W(100);var I=document.getElementById('it4');R.eletroBotao=!!I.querySelector('[data-mv3on]');I.querySelector('[data-mv3on]').click();await W(80);I=document.getElementById('it4');dig(I,'fr','40');I.querySelector('[data-mv3go]').click();await W(150);R.eletro=String(g.y);
+        R.erros=__errs.slice(e0).join(' | ');
+        return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["botao"] as? String, "✥ Movimentar")
+        XCTAssertEqual(o["logoNoTopo"] as? Bool, true)
+        XCTAssertEqual(o["ligado"] as? String, "true · Subir (mm) | Descer (mm) | Esquerda (mm) | Direita (mm) | Frente (mm) | Trás (mm)")
+        XCTAssertEqual(o["mm"] as? String, "{\"v2\":1,\"mx\":12.5,\"my\":0.5,\"mz\":-3}")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ entra em Porta (sobreposição 10,5 × 704,5 × 64 mm) · nada foi mudado sozinho")
+        XCTAssertEqual(o["alvoModulo"] as? String, "{\"mi\":0}")
+        XCTAssertEqual(o["modulo"] as? String, "590")
+        XCTAssertEqual(o["minimizado"] as? String, "✥ Movimentar a peça▢✕ · true · {\"mi\":0,\"pk\":\"Porta#1\"}")
+        XCTAssertEqual(o["cm"] as? String, "{\"v2\":1,\"mx\":15,\"mz\":4}")
+        XCTAssertEqual(o["desligado"] as? String, "false · botão volta")
+        XCTAssertEqual(o["moduloBotao"] as? Bool, true)
+        XCTAssertEqual(o["moduloSobe"] as? String, "20")
+        XCTAssertEqual(o["eletroBotao"] as? Bool, true)
+        XCTAssertEqual(o["eletro"] as? String, "40")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
     func testMICROTRAVA_MicroondasTravaIgualAGeladeiraEODesfazerDestrava() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

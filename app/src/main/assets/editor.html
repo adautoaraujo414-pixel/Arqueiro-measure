@@ -17383,6 +17383,106 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   var bd=document.getElementById('bd'),c0=TC,j0=JSON.stringify(S.mods),b0=bd?bd.innerHTML:'',tb=S.tab;
   setTimeout(function(){try{var bd2=document.getElementById('bd');if(TC!==c0||S.tab!==tb||JSON.stringify(S.mods)!==j0||(bd2&&bd2.innerHTML!==b0))return;window.toast('✓ Já está escolhido: '+t.textContent.trim().replace(/\s+/g,' ').slice(0,40)+' · toque em outra opção pra trocar')}catch(_){}},0)},true);
 })();
+/* ===== P13-PORTAS (Adauto 28/11, mockup R-P13 · escopo do Chefe 28/11: "só organização"): a aba Portas fica organizada como o mockup.
+   SÓ ORDEM E VISUAL. Os mesmos botões e campos (os mesmos elementos, com os mesmos data-* e os mesmos cliques), nada novo, nada oculto:
+   1. Modelo da Porta (cartões com ✓) · 2. Puxador da Porta (cartões) · 3. Estilo da Porta (pílulas) · 4. Aplicar este estilo em (+ caixa ⓘ)
+   · 5. Quantas portas neste vão · 6. Mais opções da porta (sempre aberta: antes ficava fechada) · 7. Furo da dobradiça · 8. Puxadores (alça e ponto)
+   · rodapé: Cada folha / Porta (só leitura, como hoje), ⧉ Copiar este módulo, 💾 Salvar nos meus modelos.
+   O que não se encaixa em nenhum grupo continua no painel, na ordem de antes, antes do rodapé. As outras abas não mudam. ===== */
+(function(){
+ try{var st=document.createElement('style');st.textContent=
+  /* compacto e no padrão do painel: os mesmos botões do app (fundo #f4f5f7, borda #cbd0d8, canto 6, letra 13, escolhido #2f6be0) e a faixa .sec de sempre */
+  '#bd.p13 .p13g{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px!important;margin:4px 0 6px}'
+ +'#bd.p13 .p13g>button{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:auto!important;height:100px;min-height:0!important;padding:5px 4px!important;margin:0!important;overflow:hidden;background:#f4f5f7!important;color:inherit!important;border:1px solid #cbd0d8!important;border-radius:6px!important;font-size:12px!important;line-height:1.15!important;text-align:center;font-weight:400}'
+ +'#bd.p13 .p13g>button.sel{border:2px solid #2f6be0!important;background:#eaf1fd!important;padding:4px 3px!important}'
+ +'#bd.p13 .p13g>button.sel::after{content:"✓";position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:#2f6be0;color:#fff;font-size:10px;line-height:15px;font-weight:700;text-align:center}'
+ +'#bd.p13 .p13g>button img,#bd.p13 .p13g>button svg{width:32px!important;height:32px!important;min-height:32px;flex:none;object-fit:cover;border-radius:4px}'
+ +'#bd.p13 .p13g>button b,#bd.p13 .p13g>button .p13n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;font-size:12px!important;font-weight:600;line-height:1.15}'
+ +'#bd.p13 .p13g>button>span:not(.p13n),#bd.p13 .p13g>button .p13l{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;color:#667085;font-size:10.5px!important;font-weight:400;line-height:1.2}'
+ +'#bd.p13 .p13g>button>span.p13w{display:flex!important;flex-direction:column;align-items:center;width:100%;min-width:0;-webkit-line-clamp:unset;color:inherit}'
+ +'#bd.p13 .p13g.p13two>button{display:grid!important;grid-template-columns:1fr 1fr;justify-items:center;align-content:start;row-gap:2px}#bd.p13 .p13g.p13two>button>b,#bd.p13 .p13g.p13two>button>small{grid-column:1/-1}'
+ +'#bd.p13 .p13g>button>small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;color:#667085;font-size:10.5px!important;line-height:1.2}'
+ +'#bd.p13 .p13pill>button{border-radius:999px!important}'
+ +'#bd.p13 .p13rad{display:flex!important;flex-direction:column;gap:4px!important;margin:3px 0}'
+ +'#bd.p13 .p13rad>button{display:flex;align-items:center;gap:8px;text-align:left;min-height:34px;padding:5px 10px!important}'
+ +'#bd.p13 .p13rad>button::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #98a2b3;box-sizing:border-box;background:#fff}'
+ +'#bd.p13 .p13info{padding-left:20px;position:relative}#bd.p13 .p13info::before{content:"ⓘ";position:absolute;left:3px;top:0;color:#2f6be0;font-weight:700}'
+ +'#bd.p13 [data-p13foot]{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0 4px}#bd.p13 [data-p13foot].p13f3{grid-template-columns:1.4fr 1fr 1fr}#bd.p13 [data-p13foot]>button{margin:0;text-align:left}#bd.p13 [data-p13foot]>.box{margin:0}'
+ +'#bd.p13 [data-pxsave]{background:#f4f5f7!important;color:inherit!important;border:1px solid #cbd0d8!important;font-weight:600!important;width:auto!important}'
+ /* a setinha ⌃ recolhe também as grades e os rádios (o display:grid/flex daqui não pode vencer o .secx) */
+ +'#bd.p13 .secx,#bd.p13 .p13g.secx,#bd.p13 .p13rad.secx,#tabs.p13t .secx{display:none!important}'
+ +'#bd.p13 details[data-pmais]{border:0!important;padding:0!important;margin:0!important}#bd.p13 details[data-pmais]>summary{display:none}';
+  document.head.appendChild(st)}catch(_){}
+/* largura do painel medida depois de desenhar (sem forçar o cálculo de layout no meio da montagem) */
+ var LARG=0;
+ function tx(e){return (e&&e.textContent||'').replace(/[⌃⌄]\s*$/,'').replace(/\s+/g,' ').trim()}
+ function nome(h,t){var n=h&&h.firstChild;if(n&&n.nodeType===3){if(n.textContent!==t)n.textContent=t}}
+ function org(bd){var v=S.m&&S.m.v&&S.m.v[S.sv||0];var gm=[].filter.call(bd.querySelectorAll('[data-vzm]'),function(b){return !b.closest('[data-prec]')})[0];gm=gm&&gm.parentNode;var mod=gm;while(mod&&mod.parentNode!==bd)mod=mod.parentNode;if(!gm||!mod)return;
+  bd.classList.add('p13');
+  var G={pre:[],mod:[mod],px:[],est:[],ap:[],qt:[],mais:[],px7:[],out:[],foot:[]},cur='pre';
+  [].slice.call(bd.children).forEach(function(e){if(e===mod)return;var ds=e.dataset||{};
+   if(ds.mcopy!==undefined||ds.msave!==undefined){G.foot.push(e);return}
+   if(ds.pxbox){G.px7.push(e);cur='out';return}
+   if(ds.pmais){G.mais.push(e);return}
+   if(e.classList.contains('box')&&e.querySelector('[data-cfg="portas"]')){G.foot.unshift(e);return}
+   if(e.classList.contains('sec')){var t=tx(e);cur=/Quantas portas neste vão$|^Portas$/.test(t)?'qt':/^Estilos de porta/.test(t)?'est':/Puxador da (porta|frente)$/.test(t)?'px':'out'}
+   G[cur].push(e)});
+  /* 4. Aplicar este estilo em: a mesma fileira de botões (data-estap) e a mesma nota, tiradas de dentro do quadro de estilos */
+  var ap=bd.querySelector('[data-estbox] [data-estap]');if(ap){var row=ap.parentNode,lb=row.previousElementSibling,nt=row.nextElementSibling,h4=document.createElement('div');h4.className='sec';h4.innerHTML='👥 4. Aplicar este estilo em<span>⌃</span>';
+   if(lb&&/^Aplicar este estilo em$/.test(tx(lb)))lb.remove();row.classList.add('p13rad');G.ap.push(h4,row);if(nt&&nt.classList.contains('note')){nt.classList.add('p13info');G.ap.push(nt)}}
+  /* 6. Mais opções da porta: título de seção (com ⌃) e o conteúdo sempre à mostra */
+  G.mais.forEach(function(d){if(d.tagName==='DETAILS')d.open=true});
+  /* 7. Furo da dobradiça: o título, a caixinha e a nota saem do quadro da 6 (eram uma faixa solta lá dentro, com a "Porta basculante" embaixo, como se fosse do furo);
+     a "Porta basculante" (e o pra cima/pra baixo) fica junto de "Abrir a porta" e "Porta de vidro". Os mesmos elementos, só a ordem. */
+  var G7=[];G.mais.forEach(function(d){if(d.tagName!=='DETAILS')return;var fs=[].filter.call(d.children,function(x){return x.classList.contains('sec')&&/^Furo da dobradiça/.test(tx(x))})[0];if(!fs)return;
+   var fc=fs.nextElementSibling,fn=fc&&fc.nextElementSibling;if(!fc||!fc.querySelector('[data-fur]'))return;var blk=[fs,fc];if(fn&&fn.classList.contains('note'))blk.push(fn);
+   var bs=d.querySelector(':scope>.chk [data-bas]');bs=bs&&bs.closest('.chk');if(bs&&bs.parentNode===d){var bd2=bs.nextElementSibling;d.insertBefore(bs,fs);if(bd2&&bd2.querySelector&&bd2.querySelector('[data-basd]'))d.insertBefore(bd2,fs)}
+   nome(fs,'🔩 7. Furo da dobradiça (plano de corte)');blk.forEach(function(x){G7.push(x)})});if(G.mais.length){var h6=document.createElement('div');h6.className='sec';h6.innerHTML='⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante)<span>⌃</span>';G.mais.unshift(h6)}
+  /* títulos */
+  [].forEach.call(mod.querySelectorAll('.sec'),function(h){if(/^Modelo da porta$/.test(tx(h)))nome(h,'▢ 1. Modelo da Porta')});
+  G.px.forEach(function(h){if(h.classList.contains('sec')&&/Puxador da porta$/.test(tx(h)))nome(h,'⊔ 2. Puxador da Porta')});
+  G.est.forEach(function(h){if(h.classList.contains('sec')&&/^Estilos de porta$/.test(tx(h)))nome(h,'▥ 3. Estilo da Porta')});
+  G.qt.forEach(function(h){if(h.classList.contains('sec')&&/Quantas portas neste vão$|^Portas$/.test(tx(h)))nome(h,'🚪 5. Quantas portas neste vão')});
+  G.px7.forEach(function(b){var h=b.querySelector('.sec');if(h&&/Puxadores \(alça e ponto\)$/.test(tx(h)))nome(h,'🔧 8. Puxadores (alça e ponto)')});
+  /* cartões e pílulas: os mesmos botões, só o visual */
+  gm.classList.add('p13g');
+  var gp=bd.querySelector('[data-pxt]');if(gp){gp=gp.parentNode;gp.classList.add('p13g');[].forEach.call(gp.querySelectorAll('[data-pxt]>span'),function(s){if(s.dataset.p13)return;s.dataset.p13='1';var t=s.textContent,i=t.indexOf(' (');if(i>0){s.innerHTML='';var b=document.createElement('b');b.textContent=t.slice(0,i);var l=document.createElement('span');l.className='p13l';l.textContent=t.slice(i);s.appendChild(b);s.appendChild(l);s.className='p13w'}else{s.className='p13n'}})}
+  /* alça e ponto (seção 8): os mesmos cartões, do mesmo tamanho; os 2 desenhos lado a lado */
+  [].forEach.call(bd.querySelectorAll('[data-pxmd],[data-pxkd]'),function(b){var g=b.parentNode;if(g&&!g.classList.contains('p13g'))g.classList.add('p13g','p13two')});
+  /* cartão com texto cortado (no máximo 2 linhas): o texto inteiro fica no title */
+  [].forEach.call(bd.querySelectorAll('.p13g>button'),function(b){if(!b.title)b.title=b.textContent.replace(/\s+/g,' ').trim()});
+  var pe=bd.querySelector('[data-estbox] [data-est^="t|"]');if(pe)pe.parentNode.classList.add('p13pill');
+  var fb=G.foot[0];if(fb&&fb.classList.contains('box')){var sm=fb.querySelector('small');if(sm&&!/^📏/.test(sm.textContent))sm.textContent='📏 '+sm.textContent}
+  var ft=document.createElement('div');ft.dataset.p13foot='1';/* 3 blocos lado a lado só quando o painel é largo (no iPad e no computador o painel é estreito, fica um embaixo do outro) */if(LARG>=520)ft.className='p13f3';try{requestAnimationFrame(function(){var w=bd.clientWidth;if(w&&w!==LARG){LARG=w;var f=bd.querySelector('[data-p13foot]');if(f)f.className=w>=520?'p13f3':''}})}catch(_){}G.foot.forEach(function(e){ft.appendChild(e)});
+  G.f7=G7;['pre','mod','px','est','ap','qt','mais','f7','px7','out'].forEach(function(k){G[k].forEach(function(e){bd.appendChild(e)})});if(G.foot.length)bd.appendChild(ft);
+  try{if(window.secAplica)secAplica(bd)}catch(_){}}
+ if(typeof panel==='function'){var p0=panel;window.panel=panel=function(){var r=p0.apply(this,arguments);try{var bd=document.getElementById('bd');if(bd){bd.classList.remove('p13');if(S.tab===3&&S.m&&!window.RO)org(bd)}}catch(_){}return r}}
+})();
+/* ===== P13-ABAS (Adauto 28/11, mockup R-P13): barra de abas com o ícone em cima do texto e a aba escolhida em azul com texto branco.
+   Só visual: o texto de cada aba continua o mesmo (o ícone é desenho, sem texto), os mesmos data-t e o mesmo toque; o editor por vãos não muda. ===== */
+(function(){
+ var P='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',Z='</svg>';
+ var I={amb:P+'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'+Z,
+  est:P+'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".6"/>'+Z,
+  div:P+'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M4 12h8"/>'+Z,
+  por:P+'<rect x="5" y="2.5" width="14" height="19" rx="1.5"/><circle cx="15.5" cy="12" r="1" fill="currentColor"/>'+Z,
+  int:P+'<path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .7-2 1.6V10"/><path d="M12 10l-9 7h18z"/>'+Z,
+  tam:P+'<rect x="3" y="3" width="4" height="18" rx="1"/><rect x="9" y="5" width="12" height="14" rx="1" opacity=".6"/>'+Z,
+  fun:P+'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9h16M4 14h16" opacity=".6"/>'+Z,
+  ped:P+'<path d="M2 9h20v4H2z"/><path d="M4 13v8M20 13v8"/>'+Z,
+  ele:P+'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7" y="9" width="10" height="8" rx="1"/><path d="M7 6h2M11 6h2"/>'+Z,
+  rip:P+'<path d="M5 3v18M9 3v18M13 3v18M17 3v18"/>'+Z,
+  cor:P+'<path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.8 2-1.8 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>'+Z,
+  gav:P+'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 9h16M4 15h16M10 6h4M10 12h4M10 18h4"/>'+Z};
+ var DT={10:'cor',9:'amb',0:'est',1:'div',3:'por',2:'int',4:'tam',5:'fun',6:'ped',7:'ele',8:'rip'};
+ try{var st=document.createElement('style');st.textContent=
+  '#tabs.p13t{gap:4px;padding:4px;border-bottom:1px solid #e3e7ee}#tabs.p13t>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:7px 8px!important;border:0!important;border-radius:10px;font-size:12px;color:#344054}'
+ +'#tabs.p13t>div .p13i{display:block;line-height:0;font-size:20px;height:22px}#tabs.p13t>div>*{pointer-events:none}#tabs.p13t .p13e{font-size:0}#tabs.p13t>div.on{background:#1f6feb;color:#fff!important}';document.head.appendChild(st)}catch(_){}
+ function enfeita(){var tb=document.getElementById('tabs');if(!tb)return;/* editor por vãos (abas data-rgt): fica como está (Adauto 28/11: "não modificar … o editor por vãos") */if(!tb.querySelector('[data-t]')||tb.querySelector('[data-rgt]')){tb.classList.remove('p13t');return}tb.classList.add('p13t');[].forEach.call(tb.children,function(d){if(d.querySelector('.p13i'))return;var k=DT[d.dataset.t];var t=d.textContent,m=/^(🎨)\s*(.*)$/.exec(t),ic=document.createElement('span');ic.className='p13i';
+   if(!k||!I[k])return;if(m){/* Cores: a paleta desenhada fica em cima; o 🎨 continua no texto da aba ("🎨 Cores"), só recolhido na tela */d.textContent='';ic.innerHTML=I[k];d.appendChild(ic);var e=document.createElement('span');e.className='p13e';e.textContent=m[1];var s=document.createElement('span');s.appendChild(e);s.appendChild(document.createTextNode(t.slice(m[1].length)));d.appendChild(s)}
+   else{ic.innerHTML=I[k];var s2=document.createElement('span');while(d.firstChild)s2.appendChild(d.firstChild);d.appendChild(ic);d.appendChild(s2)}})}
+ if(typeof panel==='function'){var p0=panel;window.panel=panel=function(){var r=p0.apply(this,arguments);try{enfeita()}catch(_){}return r}}
+})();
 </script>
 </body></html>
 

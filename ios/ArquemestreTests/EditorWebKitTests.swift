@@ -4629,8 +4629,9 @@ final class EditorWebKitTests: XCTestCase {
           var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){if(q&&q.n===n&&!r)r=q})});return JSON.parse(JSON.stringify(r))};
           newTpl(T('Balcão 2 portas + 4 gavetas'));var m=S.mods[0];S.m=m;S.sv=0;draw();S.tab=3;panel();var bd=document.getElementById('bd'),K=[].slice.call(bd.children);
           var ix=function(re){for(var i=0;i<K.length;i++)if(re.test(K[i].textContent.trim()))return i;return -1};
-          R.ordem=[ix(/^Toque no vão que vai ganhar porta/),ix(/^1 · Quantas portas neste vão/),ix(/^1 porta/),ix(/^⚙ Mais opções da porta/),ix(/^2 · Puxador da porta/)].join('<');
-          var d=bd.querySelector('[data-pmais]');R.fechado=!d.open;R.dentro=[/Abrir a porta/,/Porta de vidro/,/Furo da dobradiça/,/Porta basculante/].every(function(re){return re.test(d.textContent)});
+          /* P13 (Adauto 28/11, mockup R-P13): a aba segue a numeração do mockup: 2 Puxador, 5 Quantas portas, 6 Mais opções (seção aberta) */
+          R.ordem=[ix(/^Toque no vão que vai ganhar porta/),ix(/^⊔ 2\. Puxador da Porta/),ix(/^🚪 5\. Quantas portas neste vão/),ix(/^1 porta/),ix(/^⚙ 6\. Mais opções da porta/),K.indexOf(bd.querySelector('[data-pmais]'))].join('<');
+          var d=bd.querySelector('[data-pmais]');R.fechado=!d.open;/* P13 (Chefe/Adauto 28/11, "confira furo"): abrir, vidro e basculante juntos na 6; o furo da dobradiça vira a seção 7, logo depois */var s7=d.nextElementSibling;R.dentro=[/Abrir a porta/,/Porta de vidro/,/Porta basculante/].every(function(re){return re.test(d.textContent)})&&!/Furo da dobradiça/.test(d.textContent)&&!!s7&&/^🔩 7\. Furo da dobradiça/.test(s7.textContent.trim())&&!!(s7.nextElementSibling&&s7.nextElementSibling.querySelector('[data-fur]'));
           /* continua funcionando: 1 porta, e abrir a porta lá de dentro */
           var b1=[].filter.call(bd.querySelectorAll('button'),function(b){return b.textContent.trim()==='1 porta'})[0];b1.click();R.umaPorta=partsOf(m).filter(function(p){return p.name==='Porta'&&p.vi===0}).length;
           bd=document.getElementById('bd');d=bd.querySelector('[data-pmais]');var c=[].filter.call(d.querySelectorAll('input[type=checkbox]'),function(i){return /Abrir a porta/.test(i.closest('.chk').textContent)})[0];R.chk=!!c;if(c){c.click();R.abriu=!!m.v[0].open}
@@ -4639,9 +4640,12 @@ final class EditorWebKitTests: XCTestCase {
           """#)
         // PORTA-MODELOS (Adauto 26/11, ETAPA 2 item 11): o que é da porta vem antes dos puxadores. Entre "Mais opções" (8) e "2 · Puxador da porta"
         // entram "Estilos de porta", o quadro dos estilos e a medida da folha (antes vinham depois do puxador): o puxador passa de 9 pra 12
-        XCTAssertEqual(o["ordem"] as? String, "4<6<7<8<12", "vão, quantas portas, mais opções, (estilos e folha), puxador (sem Travar e Anti-erros no painel desde 15/11)")
-        XCTAssertEqual(o["fechado"] as? Bool, true)
-        XCTAssertEqual(o["dentro"] as? Bool, true, "abrir, vidro, furo e basculante guardados")
+        // P13 (Adauto 28/11, mockup R-P13 · "Reorganizar todos igual está na imagem … não desativar nenhuma função ou ocultar"): ordem do mockup
+        // (1 Modelo, 2 Puxador, 3 Estilo, 4 Aplicar, 5 Quantas portas, 6 Mais opções) e "Mais opções" deixa de ficar fechado: tudo à mostra.
+        // Antes: "4<6<7<8<12" (vão, quantas portas, mais opções, estilos e folha, puxador) e fechado = true.
+        XCTAssertEqual(o["ordem"] as? String, "1<4<13<14<15<16", "vão, 2 puxador, 5 quantas portas, 1 porta, 6 mais opções, o quadro das opções (aberto)")
+        XCTAssertEqual(o["fechado"] as? Bool, false, "P13: nada oculto, a seção 6 vem aberta")
+        XCTAssertEqual(o["dentro"] as? Bool, true, "P13 (28/11): abrir, vidro e basculante na 6; furo na 7 logo depois (antes: os 4 guardados no Mais opções)")
         XCTAssertEqual(o["umaPorta"] as? Int, 1)
         XCTAssertEqual(o["abriu"] as? Bool, true, "as opções guardadas continuam funcionando")
         XCTAssertEqual(o["abertoComVidro"] as? Bool, true)
@@ -6078,7 +6082,7 @@ final class EditorWebKitTests: XCTestCase {
         var a=[ix('[data-sv]'),ix('[data-intadd]'),ix('[data-ipgo]'),ix('[data-k]'),ix('[data-dtq]'),ix('[data-ipsec]'),ix('[data-mcopy]'),ix('[data-msave]'),ix('[data-eqgo]')];
         R.ordem=a.every(function(v,i){return v>=0&&(i===0||v>a[i-1])});R.primeiro=a[0]<=2;R.ultimo=a[a.length-1]===K.length-1;R.umaVez=document.querySelectorAll('#bd [data-mcopy]').length+','+document.querySelectorAll('#bd [data-ipsec]').length;
         document.querySelector('#bd [data-ipgo]').click();R.vaiPraDivisoes=S.tab;
-        S.tab=3;panel();var K2=[].slice.call(document.querySelector('#bd').children);R.outrasAbasIguais=!document.querySelector('#bd [data-ipsec]')&&K2.slice(0,3).some(function(k){return k.dataset&&k.dataset.mcopy!==undefined});
+        S.tab=3;panel();var K2=[].slice.call(document.querySelector('#bd').children);/* P13 (Adauto 28/11, mockup R-P13): na aba Portas o ⧉ Copiar este módulo foi pro rodapé (último bloco); antes ficava nos 3 primeiros. Continua: nada da aba Internos lá e o Copiar uma vez só */var ft2=document.querySelector('#bd [data-p13foot]');R.outrasAbasIguais=!document.querySelector('#bd [data-ipsec]')&&document.querySelectorAll('#bd [data-mcopy]').length===1&&!!ft2&&!!ft2.querySelector('[data-mcopy]')&&K2[K2.length-1]===ft2;
         R.errs=(window.__errs||[]).length;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["ordem"] as? Bool, true)
@@ -6086,7 +6090,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["ultimo"] as? Bool, true)
         XCTAssertEqual(o["umaVez"] as? String, "1,1")
         XCTAssertEqual(o["vaiPraDivisoes"] as? Int, 1)
-        XCTAssertEqual(o["outrasAbasIguais"] as? Bool, true)
+        XCTAssertEqual(o["outrasAbasIguais"] as? Bool, true, "P13 (28/11): na aba Portas o Copiar fica no rodapé (antes: nos 3 primeiros)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8453,9 +8457,9 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["abas"] as? Int, 11)
         // PAREDES C (23/11, ab9d030): + seção "Paredes do ambiente" (remover/restaurar) na aba Ambiente · JUNÇÃO 5 (23/11, a849a43): + seção "Travessão" na aba Estrutura
-        XCTAssertEqual(o["secoesComSetinha"] as? Int, 53, "BASES UNIDAS (Code 2, ETAPA 2, integração 28/11): +1 na Estrutura · FRENTE-COMP (ETAPA 2 item 19, Adauto 26/11): +1 na Estrutura (Composição da frente) · ESTILOS DE PORTA (23/11): +1 na aba Portas · PAREDES C + JUNÇÃO 5 (23/11): +2 · ESTRUTURA-AFASTA 22/11: +1 (Estrutura do Módulo) · Paredes do ambiente saiu da aba Ambiente (troca de parede só no cabeçalho, 15/11)")
+        XCTAssertEqual(o["secoesComSetinha"] as? Int, 55, "P13 (Adauto 28/11, mockup R-P13): +2 na aba Portas (4. Aplicar este estilo em; 6. Mais opções, que era um quadro fechado sem setinha) · BASES UNIDAS (Code 2, ETAPA 2, integração 28/11): +1 na Estrutura · FRENTE-COMP (ETAPA 2 item 19, Adauto 26/11): +1 na Estrutura (Composição da frente) · ESTILOS DE PORTA (23/11): +1 na aba Portas · PAREDES C + JUNÇÃO 5 (23/11): +2 · ESTRUTURA-AFASTA 22/11: +1 (Estrutura do Módulo) · Paredes do ambiente saiu da aba Ambiente (troca de parede só no cabeçalho, 15/11)")
         // ESTRUTURA-AFASTA (pedido do Adauto 22/11): + a seção "Estrutura do Módulo" (com setinha) na aba Estrutura
-        XCTAssertEqual(o["porAba"] as? String, /* FRENTE-COMP (item 19, 26/11): Estrutura 9→10 · BASES UNIDAS (Code 2, integração 28/11): 10→11 */ "Ambiente 5 | 🎨 Cores 1 | Estrutura 11 | Divisões 4 | Portas 7 | Internos 2 | Tamponamentos 5 | Fundos 1 | Pedra 14 | Eletrodomésticos 1 | Ripado 2")
+        XCTAssertEqual(o["porAba"] as? String, /* FRENTE-COMP (item 19, 26/11): Estrutura 9→10 · BASES UNIDAS (Code 2, integração 28/11): 10→11 · P13 (Adauto 28/11): Portas 7→9 */ "Ambiente 5 | 🎨 Cores 1 | Estrutura 11 | Divisões 4 | Portas 9 | Internos 2 | Tamponamentos 5 | Fundos 1 | Pedra 14 | Eletrodomésticos 1 | Ripado 2")
         XCTAssertEqual(o["ruins"] as? String, "0")
         XCTAssertEqual(o["tituloSemSetinha"] as? String, "0")
         XCTAssertEqual(o["nascemFechadas"] as? String, "Estrutura › Rodapé")
@@ -21256,7 +21260,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
         loadState(initLimpo());S.W=3000;newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));S.mods[2].v[0].vidro=true;S.m=S.mods[0];S.sv=0;S.tab=3;draw();panel();await W(900);
         var Q=function(s){var e=document.querySelector(s);if(!e)throw new Error('sem '+s);return e},inp=function(k,v){var e=Q('[data-estn="'+k+'"]');e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
-        var secs=[].map.call(document.querySelectorAll('#bd .sec'),function(e){return e.textContent.replace(/[⌃⌄]/g,'').trim()});/* PORTA-MODELOS (Adauto 26/11, ETAPA 2 item 11): Estilos de porta passou pra antes do puxador (o que é da porta primeiro, puxadores embaixo) */R.sec=secs.indexOf('Estilos de porta')>=0&&secs.indexOf('Estilos de porta')<secs.indexOf('2 · Puxador da porta')&&secs.indexOf('1 · Quantas portas neste vão')>=0;
+        var secs=[].map.call(document.querySelectorAll('#bd .sec'),function(e){return e.textContent.replace(/[⌃⌄]/g,'').trim()});/* PORTA-MODELOS (Adauto 26/11, ETAPA 2 item 11): Estilos de porta passou pra antes do puxador (o que é da porta primeiro, puxadores embaixo) *//* P13 (Adauto 28/11, mockup R-P13): ordem do mockup, 2 Puxador › 3 Estilo › 4 Aplicar; Quantas portas continua (5) */R.sec=secs.indexOf('▥ 3. Estilo da Porta')>=0&&secs.indexOf('▥ 3. Estilo da Porta')>secs.indexOf('⊔ 2. Puxador da Porta')&&secs.indexOf('⊔ 2. Puxador da Porta')>=0&&secs.indexOf('👥 4. Aplicar este estilo em')===secs.indexOf('▥ 3. Estilo da Porta')+1&&secs.indexOf('🚪 5. Quantas portas neste vão')>=0;
         Q('[data-est="t|simples"]').click();Q('[data-est="rw|40"]').click();inp('off','60');R.rascunho=JSON.stringify(S.mods[0].v[0].est||null);
         Q('[data-estdq="1"]').click();Q('[data-est="t|simples"]').click();Q('[data-estap="porta"]').click();R.p1=Q('#estprev [data-estn2]').textContent;Q('#estprev [data-estok]').click();
         R.so=JSON.stringify(Object.keys(S.mods[0].v[0].estQ||{}))+' '+partsOf(S.mods[0]).filter(function(p){return /^Régua/.test(p.name)}).map(function(p){return p.dq}).filter(function(v,i,a){return a.indexOf(v)===i}).join();
@@ -21268,7 +21272,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var m=S.mods[0];m.v[0].est={t:'simples',c:'regua',rw:50,off:50};var r1=partsOf(m).filter(function(p){return / · régua de cima$/.test(p.pk)})[0].cl;m.w=1000;var r2=partsOf(m).filter(function(p){return / · régua de cima$/.test(p.pk)})[0].cl;R.acompanha=r2-r1;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["sec"] as? Bool, true, "Estilos de porta dentro da aba Portas, antes do puxador (ETAPA 2 item 11, 26/11); seções de antes continuam")
+        XCTAssertEqual(o["sec"] as? Bool, true, "P13 (Adauto 28/11, mockup): 3 Estilo da Porta logo depois do 2 Puxador e antes do 4 Aplicar (antes, ETAPA 2 item 11: Estilos antes do puxador); seções de antes continuam")
         XCTAssertEqual(o["rascunho"] as? String, "null", "escolher no quadro não muda o projeto antes de aplicar")
         XCTAssertEqual(o["p1"] as? String, "1 porta/frente muda")
         XCTAssertEqual(o["so"] as? String, "[\"1\"] 1", "somente esta porta: só a porta 2")
@@ -24436,7 +24440,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var conta=function(){return ['[data-vzm]','[data-est]','[data-estap]','[data-pxt]','[data-pxmd]','[data-pxall]','[data-mcopy]','[data-pmais]'].map(function(s){return s.replace(/\[data-|\]/g,'')+' '+qa(s).length}).join(' · ')};
         R.modelos=nomes();R.ordem=secs();R.botoes=conta();
         /* puxadores depois de tudo da porta */var ix=function(e){return [].indexOf.call(bd().children,e)},pxP=qa('.sec').filter(function(e){return /Puxador da porta/.test(e.textContent)})[0],est=qa('.sec').filter(function(e){return /Estilos de porta/.test(e.textContent)})[0],folha=qa('.box').filter(function(e){return /Cada folha/.test(e.textContent)})[0];
-        R.puxEmbaixo=!!(pxP&&est&&ix(pxP)>ix(est)&&(!folha||ix(pxP)>ix(folha))&&ix(q('[data-pxbox]'))>ix(pxP));
+        /* P13 (Adauto 28/11, mockup R-P13): 2 Puxador logo depois do 1 Modelo e antes do 3 Estilo; 7 alça/ponto embaixo; a folha vai pro rodapé (fim) */
+        pxP=qa('.sec').filter(function(e){return /Puxador da Porta$/.test(e.textContent.replace(/[⌃⌄]/g,'').trim())})[0];est=qa('.sec').filter(function(e){return /Estilo da Porta$/.test(e.textContent.replace(/[⌃⌄]/g,'').trim())})[0];var mo=q('[data-vzm]').closest('#bd>*'),pe=q('[data-p13foot]');
+        R.puxEmbaixo=!!(pxP&&est&&ix(pxP)>ix(mo)&&ix(pxP)<ix(est)&&ix(q('[data-pxbox]'))>ix(est)&&folha&&pe&&pe.contains(folha)&&ix(pe)===bd().children.length-1);
         R.recAntes=q('[data-prec]')?'tem':'não tem';
         /* usa: Ripada vertical (aplica na hora) e Provençal simples pela prévia na porta 1 */
         q('[data-vzm="rip|v"]').click();await W(30);grade().querySelector('[data-est="t|simples"]').click();await W(30);q('[data-estap]').click();await W(60);var ok=document.querySelector('#estprev [data-estok]');if(ok)ok.click();await W(60);
@@ -24447,9 +24453,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         if(rec0===undefined)delete PR.portaRec;else PR.portaRec=rec0;try{prSave()}catch(_){}S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["modelos"] as? String, "▣Lisa, ▣Ripada vertical, ▣Ripada horizontal, ▣Usinada vertical, ▣Usinada horizontal, ▣Palha, ▣Provençal simples, ▣Provençal detalhada, ▣Provençal dupla", "antes (3174dbd8): só os 6 primeiros; os Provençal só no quadro de estilos, sem miniatura")
-        XCTAssertEqual(o["ordem"] as? String, "Modelo da porta | Quantas portas neste vão | Furo da dobradiça (plano de corte) | Estilos de porta | Puxador da porta | 🔧 Puxadores (alça e ponto)", "antes: Puxador da porta vinha antes de Estilos de porta")
+        // P13 (Adauto 28/11, mockup R-P13): seções numeradas e na ordem do mockup; as que não estão no mockup vêm depois (5, 6, 7), abertas.
+        // Antes (ETAPA 2 item 11): "Modelo da porta | Quantas portas neste vão | Furo da dobradiça (plano de corte) | Estilos de porta | Puxador da porta | 🔧 Puxadores (alça e ponto)"
+        XCTAssertEqual(o["ordem"] as? String, "▢ 1. Modelo da Porta | ⊔ 2. Puxador da Porta | ▥ 3. Estilo da Porta | 👥 4. Aplicar este estilo em | 🚪 5. Quantas portas neste vão | ⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante) | 🔩 7. Furo da dobradiça (plano de corte) | 🔧 8. Puxadores (alça e ponto)")
         XCTAssertEqual(o["botoes"] as? String, "vzm 6 · est 7 · estap 5 · pxt 11 · pxmd 6 · pxall 1 · mcopy 1 · pmais 1", "antes: est 4 (os 3 Provençal da grade são os mesmos botões do quadro); o resto igual")
-        XCTAssertEqual(o["puxEmbaixo"] as? Bool, true)
+        XCTAssertEqual(o["puxEmbaixo"] as? Bool, true, "P13: 1 Modelo › 2 Puxador › 3 Estilo › … › 7 alça/ponto › rodapé com a folha (antes: puxador depois de tudo da porta)")
         XCTAssertEqual(o["recAntes"] as? String, "não tem", "sem uso, sem a linha")
         XCTAssertEqual(o["porta"] as? String, "rip|v · estilo simples", "Ripada na hora; Provençal só depois de Aplicar na prévia")
         XCTAssertEqual(o["rec"] as? String, "[\"est:simples\",\"vz:rip|v\"]", "o último usado primeiro")
@@ -25526,5 +25534,118 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         reabriu: geladeira 2740.5/0/60/e · LED u 25 v 15
         erros 0
         """)
+    }
+
+    // P13 (Adauto 28/11, mockup R-P13 · escopo do Chefe 28/11: "só organização"): a aba Portas fica organizada como o mockup
+    // (1 Modelo da Porta, 2 Puxador da Porta, 3 Estilo da Porta, 4 Aplicar este estilo em, 5 Quantas portas, 6 Mais opções, 7 Furo da dobradiça, 8 alça/ponto, rodapé).
+    // Nada some e nada se esconde: os mesmos controles (a mesma lista de antes, 58 no balcão 2 portas) em todo tipo de vão, e o que ficava
+    // em "⚙ Mais opções" fechado aparece. Faz o anunciado: cada controle numa página nova muda o mesmo campo de antes (conferido contra a
+    // versão 966ea96, igual linha por linha), só no alvo (o puxador vale pro projeto todo, como já era) e ↶ volta o projeto igual, bit a bit.
+    func testP13_AbaPortasOrganizadaComoOMockupNadaSomeEFazOAnunciado() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var bd=function(){return document.getElementById('bd')},qa=function(s){return [].slice.call(bd().querySelectorAll(s))};
+        var sig=function(e){return e.tagName.toLowerCase()+(e.tagName==='INPUT'?':'+e.type:'')+'['+Object.keys(e.dataset).filter(function(k){return !/^p13/.test(k)}).map(function(k){return k+'='+e.dataset[k]}).join(' ')+']'};
+        var vis=function(e){if(e.tagName==='SUMMARY')return true;var d=e.closest('details');if(d&&!d.open)return false;return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};
+        var ctl=function(){return qa('button,input,select,summary')};
+        var limpa=function(){[].forEach.call(document.querySelectorAll('#mysv,#estprev'),function(e){e.remove()});['v3m','stdm'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});delete PR.portaRec;delete PR.pxDoors;delete PR.pxSave};
+        var monta=function(n,sv,f){limpa();loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;draw();(Array.isArray(n)?n:[n]).forEach(function(x){newTpl(T(x))});S.m=S.mods[0];S.sv=sv||0;if(f)f(S.m);S.tab=3;draw();panel();loadState(JSON.parse(JSON.stringify(snapState())));S.tab=3;draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0};
+        /* A · cada tipo de vão: quantos controles e quais ficam escondidos (nada some; o que estava em "Mais opções" fechado aparece) */
+        var C=[['Balcão 2 portas',0],['Aéreo 2 portas',0],['Gaveteiro 3 gavetas',0],['Balcão 2 portas',0,function(m){m.v[0].k='slide';m.v[0].n=2}],['Balcão 2 portas',0,function(m){m.v[0].vidro=true}],['Balcão porta + gavetas',0],['Balcão porta + gavetas',1],['Balcão da pia (cuba)',0],['Aéreo basculante',0]];
+        R.casos=C.map(function(c){monta(c[0],c[1],c[2]);var L=ctl();return c[0]+(c[2]?' *':'')+' '+c[1]+': '+L.length+' / ocultos '+(L.filter(function(e){return !vis(e)}).map(sig).join(',')||'0')}).join(' · ');
+        monta('Balcão 2 portas',0);R.lista=ctl().map(sig).sort().join(' ');
+        /* C · organização do mockup: seções numeradas, puxadores na ordem do mockup, escolhido com ✓, aplicar em rádios + ⓘ, rodapé */
+        R.secs=qa('.sec').map(function(e){return e.textContent.replace(/[⌃⌄]\s*$/,'').trim()}).join(' | ');R.pxt=qa('[data-pxt]').map(function(b){return b.dataset.pxt}).join(',');
+        var sl=qa('.p13g>[data-vzm].sel,.p13g>[data-pxt].sel');R.check=sl.map(function(b){return (b.dataset.vzm!==undefined?'vzm='+b.dataset.vzm:'pxt='+b.dataset.pxt)+' '+getComputedStyle(b,'::after').content}).join(', ');
+        var ap=qa('[data-estap]');R.aplicar=ap.length+' '+ap.every(function(b){return b.parentNode.classList.contains('p13rad')})+' '+!!(ap[0]&&ap[0].parentNode.nextElementSibling&&ap[0].parentNode.nextElementSibling.classList.contains('p13info'));
+        var ft=bd().querySelector('[data-p13foot]');R.rodape=ft?[].map.call(ft.children,function(e){return e.dataset.mcopy!==undefined?'copiar':e.dataset.msave!==undefined?'salvar':(e.textContent.match(/^📏 (Cada folha|Porta)/)||['?'])[0]}).join(' · ')+(bd().lastElementChild===ft?' (no fim)':''):'sem rodapé';
+        /* B · faz o anunciado: cada controle numa página nova (2 balcões), o que muda no projeto, se mexe no outro módulo e se ↶ volta igual */
+        monta(['Balcão 2 portas','Balcão 2 portas'],0);var N=ctl().length,A=[];
+        var J=function(){return JSON.stringify({mods:S.mods,px:S.pxDef||null})};
+        var dif=function(a,b,p,o){if(JSON.stringify(a)===JSON.stringify(b))return o;if(a&&b&&typeof a==='object'&&typeof b==='object')Object.keys(Object.assign({},a,b)).forEach(function(k){dif(a[k],b[k],p+'.'+k,o)});else o.push(p);return o};
+        for(var i=0;i<N;i++){monta(['Balcão 2 portas','Balcão 2 portas'],0);var c=ctl()[i];if(!c){A.push('falta '+i);continue}var s=sig(c);if(c.tagName==='SUMMARY'||(c.tagName==='INPUT'&&c.type==='text')){A.push(s+' campo');continue}
+         var a0=JSON.parse(J()),j0=J();c.click();await W(30);histTick();var pv=document.getElementById('estprev'),ab=pv?' prévia':document.getElementById('mysv')?' janela':'';if(pv){var no=pv.querySelector('[data-estno]');if(no)no.click()}
+         var d=dif(a0,JSON.parse(J()),'',[]).map(function(p){return p.replace(/^\.mods\.(\d+)\.v\.0\./,'$1:').replace(/^\.mods\.(\d+)\./,'$1:').replace(/^\.mods\.(\d+)$/,'+mód').replace(/^\.px$/,'pxDef')}).sort();var u='';
+         if(d.length){$('und').click();await W(30);u=J()===j0?' ↶ok':' ↶DIFERENTE'}A.push(s+' '+(d.join(',')||'nada')+u+ab)}
+        R.anuncia=A.sort().join(' | ');
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        // integração ec20eb75 (28/11): o aéreo basculante ganhou o − / ＋ da quantidade de pistões (pisq, Claude 3): 58 → 60; nada a menos
+        XCTAssertEqual(o["casos"] as? String, "Balcão 2 portas 0: 58 / ocultos 0 · Aéreo 2 portas 0: 58 / ocultos 0 · Gaveteiro 3 gavetas 0: 25 / ocultos 0 · Balcão 2 portas * 0: 46 / ocultos 0 · Balcão 2 portas * 0: 80 / ocultos input:checkbox[bas=] · Balcão porta + gavetas 0: 59 / ocultos 0 · Balcão porta + gavetas 1: 59 / ocultos 0 · Balcão da pia (cuba) 0: 58 / ocultos 0 · Aéreo basculante 0: 60 / ocultos 0", "antes (966ea96): open, vidro, fur e bas (e hg na porta + gavetas) ficavam escondidos no \"⚙ Mais opções\" fechado; o basculante com vidro é a regra de antes (aviso no lugar)")
+        XCTAssertEqual(o["lista"] as? String, "button[cfg=portas] button[door=0] button[door=1] button[door=2] button[door=3] button[door=4] button[est=t|det] button[est=t|det] button[est=t|dupla] button[est=t|dupla] button[est=t|lisa] button[est=t|simples] button[est=t|simples] button[estap=amb] button[estap=igual] button[estap=movel] button[estap=porta] button[estap=proj] button[estdq=0] button[estdq=1] button[mcopy=1] button[msave=1] button[pxall=1] button[pxkd=cog] button[pxkd=gazza] button[pxmd=bono] button[pxmd=casuale] button[pxmd=libero] button[pxmd=luce] button[pxmd=mano] button[pxmd=stivo] button[pxsave=1] button[pxt=bola] button[pxt=cava] button[pxt=concha] button[pxt=externo] button[pxt=facetado] button[pxt=g] button[pxt=gv] button[pxt=nenhum] button[pxt=passante] button[pxt=perfil] button[pxt=toque] button[slide=2] button[slide=3] button[sv=0] button[vzm=0] button[vzm=pal|v] button[vzm=rip|h] button[vzm=rip|v] button[vzm=usi|h] button[vzm=usi|v] input:checkbox[bas=] input:checkbox[fur=] input:checkbox[open=] input:checkbox[vidro=] input:text[calc=1 pxd=cvDesc] summary[]", "a mesma lista de 966ea96: nenhum controle a menos nem a mais")
+        XCTAssertEqual(o["anuncia"] as? String, "button[cfg=portas] nada | button[door=0] 0:k ↶ok | button[door=1] 0:n ↶ok | button[door=2] nada | button[door=3] 0:n ↶ok | button[door=4] 0:n ↶ok | button[eqgo=1] nada | button[eqm=0] nada | button[eqm=1] nada | button[est=t|det] nada | button[est=t|det] nada | button[est=t|dupla] nada | button[est=t|dupla] nada | button[est=t|lisa] nada | button[est=t|simples] nada | button[est=t|simples] nada | button[estap=amb] nada prévia | button[estap=igual] nada prévia | button[estap=movel] nada prévia | button[estap=porta] nada prévia | button[estap=proj] nada prévia | button[estdq=0] nada | button[estdq=1] nada | button[mcopy=1] +mód,1:tr,1:trAuto ↶ok | button[msave=1] nada janela | button[pxall=1] 0:px,0:pxc,1:px,1:pxc,pxDef ↶ok | button[pxkd=cog] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxkd=gazza] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=bono] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=casuale] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=libero] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=luce] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=mano] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxmd=stivo] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxsave=1] nada | button[pxt=bola] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=cava] 0:px,0:pxc,1:px,1:pxc,pxDef ↶ok | button[pxt=concha] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=externo] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=facetado] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=g] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=gv] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=nenhum] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=passante] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=perfil] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[pxt=toque] 0:cava,0:px,0:pxc,1:cava,1:px,1:pxc,pxDef ↶ok | button[slide=2] 0:cava,0:k ↶ok | button[slide=3] 0:cava,0:k,0:n ↶ok | button[sv=0] nada | button[vzm=0] nada | button[vzm=pal|v] 0:vidro,0:vz ↶ok | button[vzm=rip|h] 0:vidro,0:vz ↶ok | button[vzm=rip|v] 0:vidro,0:vz ↶ok | button[vzm=usi|h] 0:vidro,0:vz ↶ok | button[vzm=usi|v] 0:vidro,0:vz ↶ok | input:checkbox[bas=] 0:bas ↶ok | input:checkbox[fur=] 0:fur ↶ok | input:checkbox[open=] 0:open ↶ok | input:checkbox[vidro=] 0:vidro ↶ok | input:text[calc=1 pxd=cvDesc] campo | summary[] campo", "igual linha por linha a 966ea96: o mesmo campo muda, a prévia e a janela abrem igual, ↶ volta igual")
+        XCTAssertEqual(o["secs"] as? String, "▢ 1. Modelo da Porta | ⊔ 2. Puxador da Porta | ▥ 3. Estilo da Porta | 👥 4. Aplicar este estilo em | 🚪 5. Quantas portas neste vão | ⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante) | 🔩 7. Furo da dobradiça (plano de corte) | 🔧 8. Puxadores (alça e ponto)")
+        XCTAssertEqual(o["pxt"] as? String, "cava,facetado,concha,g,gv,perfil,externo,bola,passante,toque,nenhum", "os 11 do mockup, na ordem do mockup")
+        XCTAssertEqual(o["check"] as? String, "vzm=0 \"✓\", pxt=cava \"✓\"", "o escolhido com ✓ azul (Lisa e Cava usinada 30°, os padrões)")
+        XCTAssertEqual(o["aplicar"] as? String, "5 true true", "as 5 opções em rádios e a caixa ⓘ embaixo")
+        XCTAssertEqual(o["rodape"] as? String, "📏 Cada folha · copiar · salvar (no fim)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // P13-ABAS (Adauto 28/11: "Autorizo os ícones acima dos nomes das abas, conforme a imagem"; "não modificar as demais abas nem o editor por vãos"):
+    // a barra de abas ganha um ícone desenhado em cima do nome e a escolhida fica azul. O texto de cada aba é o mesmo de antes (o ícone não tem texto),
+    // o toque é o mesmo e o editor por vãos (abas data-rgt) não muda nada.
+    func testP13_AbasComIconeEmCimaTextoIgualEEditorPorVaosIntacto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;draw();newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.sv=0;S.tab=3;draw();panel();
+        var tb=function(){return document.getElementById('tabs')},ab=function(){return [].slice.call(tb().querySelectorAll('[data-t]'))};
+        R.textos=ab().map(function(d){return d.textContent}).join('|');
+        R.icones=ab().filter(function(d){var i=d.querySelector('.p13i svg');return i&&!i.textContent}).length+'/'+ab().length;
+        var on=tb().querySelector('[data-t].on');R.ativa=on?on.dataset.t+' '+getComputedStyle(on).backgroundColor+' '+getComputedStyle(on).color:'';
+        /* o toque troca a aba como antes (Estrutura) */var es=ab().filter(function(d){return d.textContent==='Estrutura'})[0];/* o toque cai na aba mesmo em cima do ícone ou do nome (o clique de sempre lê o data-t da aba) */var bx=es.querySelector('.p13i').getBoundingClientRect(),hit=document.elementFromPoint(bx.left+bx.width/2,bx.top+bx.height/2);R.alvo=hit===es;es.click();R.toque=S.tab;
+        /* editor por vãos: abas data-rgt sem ícone e sem a classe nova */
+        S.mods=[];S.env='quarto';S.room='quarto';S.W=3200;S.H=2700;draw();var c=CATS.filter(function(x){return x.id==='quarto'})[0];newTpl(JSON.parse(JSON.stringify(c.it.filter(function(q){return /Armário livre/.test(q.n)})[0])));soloOn(S.m);RG.tab='por';draw();panel();
+        R.porVaos=tb().querySelectorAll('[data-rgt]').length+' abas · ícones '+tb().querySelectorAll('.p13i').length+' · classe '+tb().classList.contains('p13t')+' · '+[].map.call(tb().querySelectorAll('[data-rgt]'),function(d){return d.textContent}).join('|');
+        soloOff();loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["textos"] as? String, "Ambiente|🎨 Cores|Estrutura|Divisões|Portas|Internos|Tamponamentos|Fundos|Pedra|Eletrodomésticos|Ripado", "o mesmo texto de antes (o 🎨 continua no texto)")
+        XCTAssertEqual(o["icones"] as? String, "11/11", "toda aba com o ícone desenhado em cima")
+        XCTAssertEqual(o["ativa"] as? String, "3 rgb(31, 111, 235) rgb(255, 255, 255)", "a escolhida azul com texto branco")
+        XCTAssertEqual(o["toque"] as? Int, 0, "tocar no ícone abre a aba, como tocar no nome")
+        XCTAssertEqual(o["alvo"] as? Bool, true, "tocar em cima do ícone acerta a aba")
+        XCTAssertEqual(o["porVaos"] as? String, "7 abas · ícones 0 · classe false · 🎨 Cores|Estrutura|Divisões|Gavetas|Portas|Internos|Eletros", "editor por vãos igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // P13-SETINHAS (Chefe/Adauto 28/11: "tem a setinha para ocultar, veja se estão todos funcionando de forma correta"): na aba Portas, cada seção
+    // com ⌃ (1 a 8, mais as de dentro como "Perfil de alumínio" quando aparecem) recolhe e abre de verdade (tudo até a próxima seção some e volta),
+    // a seta vira ⌄ e volta ⌃, o projeto não muda, os outros controles continuam funcionando com uma seção fechada, e o que a pessoa fechou
+    // continua fechado ao redesenhar, ao trocar de vão e ao trocar de módulo (e abre de novo quando ela toca).
+    func testP13_SetinhasDaAbaPortasRecolhemEAbremCertoECoerentes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;draw();newTpl(T('Balcão porta + gavetas'));newTpl(T('Balcão 2 portas'));S.m=S.mods[0];S.sv=0;S.tab=3;draw();panel();await W(30);
+        var bd=function(){return document.getElementById('bd')},tit=function(h){return h.textContent.replace(/[⌃⌄]\s*$/,'').trim()},seta=function(h){var s=h.lastElementChild;return s?s.textContent.trim():''};
+        var bloco=function(h){var o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec'))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)},secs=function(){return [].slice.call(bd().querySelectorAll('.sec'))},acha=function(t){return secs().filter(function(h){return tit(h)===t})[0]};
+        var P0=JSON.stringify(S.mods),ruins=[],nomes=secs().map(tit);R.secoes=nomes.join(' | ');
+        for(var i=0;i<nomes.length;i++){var t=nomes[i],h=acha(t);if(!h){ruins.push(t+': sumiu');continue}var B=bloco(h);if(!B.length){ruins.push(t+': nada embaixo');continue}
+         h.click();await W(20);h=acha(t);B=bloco(h);if(seta(h)!=='⌄')ruins.push(t+': seta '+seta(h)+' fechada');var v=B.filter(vis).length;if(v)ruins.push(t+': fechou e ainda aparecem '+v+' de '+B.length);
+         panel();await W(20);h=acha(t);if(seta(h)!=='⌄'||bloco(h).filter(vis).length)ruins.push(t+': abriu sozinha ao redesenhar');
+         h.click();await W(20);h=acha(t);B=bloco(h);if(seta(h)!=='⌃')ruins.push(t+': seta '+seta(h)+' aberta');var hid=B.filter(function(e){return !vis(e)&&!e.matches('details,summary')}).length;if(hid)ruins.push(t+': abriu e '+hid+' ficaram escondidos')}
+        R.ruins=ruins.join(' · ');R.projeto=JSON.stringify(S.mods)===P0;
+        /* com a 2 (puxador) fechada, os outros controles continuam fazendo o deles */
+        var h2=acha('⊔ 2. Puxador da Porta');h2.click();await W(20);bd().querySelector('[data-vzm="rip|v"]').click();await W(20);R.comFechada=(S.m.v[0].vz?S.m.v[0].vz.t+'|'+S.m.v[0].vz.d:'lisa')+' · '+(acha('⊔ 2. Puxador da Porta')?seta(acha('⊔ 2. Puxador da Porta')):'?');
+        /* troca de vão e de módulo: a 2 continua fechada, as outras abertas; tocar abre */
+        var vb=bd().querySelector('[data-sv="1"]');if(vb){vb.click();await W(30)}S.tab=3;panel();R.outroVao=S.sv+' · fechadas: '+(secs().filter(function(h){return seta(h)==='⌄'}).map(tit).join(', ')||'nenhuma')+' · '+secs().length+' seções';
+        S.m=S.mods[1];S.sv=0;S.tab=3;draw();panel();await W(30);h2=acha('⊔ 2. Puxador da Porta');R.outroModulo=seta(h2)+' · '+bloco(h2).filter(vis).length+' à mostra · '+seta(acha('🚪 5. Quantas portas neste vão'));
+        h2.click();await W(20);h2=acha('⊔ 2. Puxador da Porta');R.reabre=seta(h2)+' · '+(bloco(h2).filter(vis).length===bloco(h2).length);
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["secoes"] as? String, "▢ 1. Modelo da Porta | ⊔ 2. Puxador da Porta | ▥ 3. Estilo da Porta | 👥 4. Aplicar este estilo em | 🚪 5. Quantas portas neste vão | ⚙ 6. Mais opções da porta (abrir pra ver por dentro · vidro · basculante) | Dobradiça (lado que abre) | 🔩 7. Furo da dobradiça (plano de corte) | 🔧 8. Puxadores (alça e ponto)", "todas as seções do vão de porta, cada uma testada")
+        XCTAssertEqual(o["ruins"] as? String, "", "toda seção recolhe e abre, seta certa, não reabre sozinha (antes do conserto: 1, 2 e 4 não recolhiam a grade e os rádios)")
+        XCTAssertEqual(o["projeto"] as? Bool, true, "recolher não muda o projeto")
+        XCTAssertEqual(o["comFechada"] as? String, "rip|v · ⌄", "com a 2 fechada, o modelo continua funcionando e a 2 continua fechada")
+        XCTAssertEqual(o["outroVao"] as? String, "1 · fechadas: nenhuma · 3 seções", "vão de gavetas: não tem Puxador da Porta; nada aparece fechado sem a pessoa ter fechado")
+        XCTAssertEqual(o["outroModulo"] as? String, "⌄ · 0 à mostra · ⌃", "outro módulo: o que a pessoa fechou continua fechado")
+        XCTAssertEqual(o["reabre"] as? String, "⌃ · true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

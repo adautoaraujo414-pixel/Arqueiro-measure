@@ -26,16 +26,20 @@ def nodes():
 def labels(node):
     return (node.get("text"), node.get("content-desc"))
 
-def locate(names=(), edit=False, scroll=False, timeout=24):
+def locate(names=(), edit=False, scroll=False, timeout=35, contains=False):
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         for node in nodes():
             if (edit and node.get("class") == "android.widget.EditText") or any(
-                name in labels(node) for name in names
+                (name.casefold() in (label or "").casefold()) if contains else (name == label)
+                for name in names for label in labels(node)
             ):
                 return node
         if scroll:
-            adb("shell", "input", "swipe", "220", "640", "220", "250", "330")
+            sizes = re.findall(rb"(\d+)x(\d+)", adb("shell", "wm", "size"))
+            width, height = map(int, sizes[-1])
+            adb("shell", "input", "swipe", str(width // 2), str(height * 4 // 5),
+                str(width // 2), str(height // 3), "330")
     raise AssertionError(f"Missing expected UI: {names or 'password field'}")
 
 def tap(node):
@@ -49,14 +53,15 @@ def code(value):
     tap(locate(CONTINUE))
 
 def launch():
-    adb("shell", "am", "start", "-W", "-n", PACKAGE + "/br.com.arque.measure.MainActivity")
+    text = adb("shell", "am", "start", "-W", "-n", PACKAGE + "/br.com.arque.measure.MainActivity")
+    assert b"Status: ok" in text, text.decode(errors="replace")
 
 def main():
     apk, = Path("app/build/outputs/apk/play/debug").glob("*.apk")
     adb("install", str(apk))
     adb("shell", "pm", "clear", PACKAGE)
     launch()
-    locate(BILLING, scroll=True)
+    locate(("restaurar assinatura", "restore subscription", "restaurar suscrip"), scroll=True, contains=True)
     tap(locate(ENTRY, scroll=True))
     code("wrong")
     locate(ERROR)
@@ -66,7 +71,7 @@ def main():
     locate(LIBRARY)
     adb("shell", "am", "force-stop", PACKAGE)
     launch()
-    locate(BILLING, scroll=True)
+    locate(("restaurar assinatura", "restore subscription", "restaurar suscrip"), scroll=True, contains=True)
     tap(locate(ENTRY, scroll=True))
     code(FIXTURE)
     locate(LIBRARY)
@@ -87,4 +92,17 @@ if __name__ == "__main__":
         assert count == 1
         source.write_text(s)
     else:
-        main()
+        try:
+            main()
+        except Exception:
+            REPORT.mkdir(parents=True, exist_ok=True)
+            for name, args in {
+                "failed-window.png": ("exec-out", "screencap", "-p"),
+                "failed-window.xml": ("exec-out", "cat", "/sdcard/play-review.xml"),
+                "android-errors.txt": ("logcat", "-d", "-s", "AndroidRuntime:E"),
+            }.items():
+                try:
+                    (REPORT / name).write_bytes(adb(*args))
+                except Exception:
+                    pass
+            raise

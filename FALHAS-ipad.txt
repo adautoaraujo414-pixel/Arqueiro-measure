@@ -1,0 +1,14 @@
+commit 7d388ea9ab0d4994ed13430d57ecc98e34bf8e25 · execução 732 · ipad ·     5117 linhas no log
+==== falhas (mensagem completa) ====
+reSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=39418, error: (null)
+ion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=8484, error: (null)
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:24744: error: -[ArquemestreTests.EditorWebKitTests testPALMACANETA_PalmaNaoMexeEnquantoACanetaEstaEmUso] : XCTAssertEqual failed: ("Optional("MUDOU · zoom igual · aba 0")") is not equal to ("Optional("MUDOU · ZOOM MUDOU · aba 0")") - o dedo que arrastava segue arrastando (o quanto anda depende do zoom da tela)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPALMACANETA_PalmaNaoMexeEnquantoACanetaEstaEmUso]' failed (26.836 seconds).
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:24744: error: -[ArquemestreTests.EditorWebKitTests testPALMACANETA_PalmaNaoMexeEnquantoACanetaEstaEmUso] : XCTAssertEqual failed: ("Optional("MUDOU · zoom igual · aba 0")") is not equal to ("Optional("MUDOU · ZOOM MUDOU · aba 0")") - o dedo que arrastava segue arrastando (o quanto anda depende do zoom da tela)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPALMACANETA_PalmaNaoMexeEnquantoACanetaEstaEmUso]' failed (25.828 seconds).
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.ZipBackupTests testZipIdaEVolta]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.027 (0.027) seconds
+	 Executed 864 tests, with 2 tests skipped and 2 failures (0 unexpected) in 7762.343 (7766.827) seconds
+	 Executed 864 tests, with 2 tests skipped and 2 failures (0 unexpected) in 7762.343 (7766.828) seconds

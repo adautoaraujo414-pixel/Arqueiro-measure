@@ -128,3 +128,59 @@ Leia este arquivo e a pasta `engenharia/` antes de qualquer alteração.
 - Regra absoluta do Adauto (27/11/2026): **o app não altera uma vírgula sozinho.** Nenhum botão vazio ou sem função; nenhuma opção depende de desligar outra (travessas, molduras, tamponamentos, laterais, bases, divisórias, prateleiras, portas, gavetas, réguas, painéis, peças livres, fundos — tudo combinável). Ação pedida recalcula só o efeito direto dela. Incompatibilidade física = aviso, preservando o que o cliente fez. Todos os sistemas (projeto, 2D, 3D, planta, lista, corte, fitas, ferragens, orçamento, DXF, salvos, backups, desfazer) mostram a mesma realidade; diferença técnica intencional (ex.: medida de corte × acabada) só identificada.
 - Convive com o §4 ("medida e posição são do marceneiro") e com o §3 (projetos do usuário): mais liberdade, nenhuma mudança calada.
 
+
+## 13. Regras permanentes acumuladas (Adauto, até 30/11/2026 · resumo; detalhe em `engenharia/TRANSFERENCIA_CONTINUIDADE.md`)
+- Nada muda sozinho; nenhuma função sai; liberdade total (§0, §12).
+- Seleção precisa no 2D e no 3D.
+- Prateleira alinhada = vãos independentes; prateleira recuada = o vão inteiro (interna).
+- Movimentar milimétrico (0,1 mm) em toda peça, módulo e objeto, com ↶/↷.
+- Precisão de fabricação: partsOf = 2D = 3D = lista = corte = orçamento.
+- Projetos antigos intactos ao abrir.
+- Mesmas funções nas 4 plataformas (iPhone, iPad, Android, Windows).
+- DXF desligado (DXF_OFF).
+- Publicar só com autorização expressa (§7).
+- Não refazer teste ou auditoria já feitos.
+- Palma da mão desligada no editor (só nas Notas).
+- Réguas do engrosso só no tamponamento, por fora do móvel (ENGROSSO-SANDUÍCHE, 29/11).
+- Fechar as pontas abertas do pedestal.
+- A planta mostra tudo (PLANTA-TUDO, 29/11).
+
+## 14. Arquitetura (resumo; detalhe em `engenharia/ARQUITETURA.md`)
+- **Editor único:** `app/src/main/assets/editor.html`. iOS (WKWebView), Android (WebView) e Windows (JCEF) só envelopam o MESMO arquivo.
+- **Fonte das peças:** `partsOf(m)`.
+  - O 2D (`draw`), o 3D (`__build`/`__boxes`), a planta (`plantaSvg`), a lista e o corte (`cutGroups`, `cutLines`, `sheetPlan`), o orçamento (`mCost`, `budget`, `quoteData`) e o `medidas(m)` (P01, só leitura) leem dele.
+  - Algumas peças são montadas fora do `partsOf` do módulo: o Fundo, os trechos contínuos (rodapé, base unida) e as tiras de engrosso. Elas entram no corte e no 3D com o mesmo `pk`.
+- **Estado:** `S` (S.mods, S.fr, S.rp, S.stones, S.isl, S.ops…), Ajustes em `PR`/`STD()`.
+  - Histórico: `histTick` junta mudanças em janelas de 700 ms; `histCorta()` (7.11) separa ação de ação.
+  - `snapState`/`loadState`: o `wing` undefined vira 0 ao recarregar, normalização antiga e conhecida.
+- **Bateria:** `tools/bateria_editor.py`, com Chromium + CDP, roda os testes de `ios/ArquemestreTests/EditorWebKitTests.swift`.
+  - Opções: `--janela LxAxD`, `--so regex`, `--url`, `--swift`.
+  - Precisa do `tools/swift_expr.py` na mesma pasta, e o navegador já ABERTO NO EDITOR (não em about:blank).
+- **Checagens antes de integrar:**
+  - `<script>` equilibrado;
+  - sintaxe de cada script (node --check);
+  - recuo das strings `#"""` do Swift;
+  - comentários `/* */` fechados;
+  - chaves fora das strings;
+  - nomes de teste sem repetição;
+  - nenhuma marca de conflito.
+- **Sondas:** `tools/sondas/`. Destaques: `geometria_3d_code1.js` (peça em peça, régua no vão, corte × 3D), `cruzamento_catalogo_code1.js` e `troca_parede_code1.js`.
+
+## 15. Papéis, integração, auditoria e publicação (resumo; detalhe em `engenharia/STATUS_AGENTES.md` e `engenharia/PUBLICACAO_E_HOMOLOGACAO.md`)
+- **Papéis:**
+  - Chefe: coordena e integra.
+  - Code 1: auditor independente, com parecer escrito por SHA.
+  - Code 2, Claude 3 a 7: implementação por área.
+- **Integração:**
+  - Cada agente trabalha no seu ramo e o Chefe junta no ramo de integração (hoje `claude/etapa-3-planta`).
+  - Depois de cada junção, rodam as checagens do §14 e a família de testes do delta.
+  - O SHA candidato fica CONGELADO enquanto a bateria completa roda (~2 h no servidor de 4 núcleos).
+- **Auditoria:**
+  - Code 1, por delta: o diff (o que saiu dos testes e do editor), a família de testes em 1366 e 430, uma sonda própria quando há risco, e o "falha antes / passa depois".
+  - Resultado sempre: APROVADO ou REPROVADO, com números.
+- **Publicação**, só com o "sim" do Adauto por versão e plataforma:
+  - **Android:** `android.yml`, modo `publicar` + confirmar `PUBLICAR <sha7>`.
+  - **Windows:** `windows.yml`, a mesma regra.
+  - **iOS:** `ios.yml` com `testflight=true` + `testado_em=<SHA de 40 letras de uma execução do iOS CI que passou inteira>`. Depois, `asc-enviar.yml`, e o `enviar=true` só com o "sim".
+  - **Atualização por cima:** `android-atualizacao.yml`, `ios-atualizacao.yml` e `windows-atualizacao.yml`.
+  - A trava `.github/scripts/trava_publicacao.py` nunca é contornada.

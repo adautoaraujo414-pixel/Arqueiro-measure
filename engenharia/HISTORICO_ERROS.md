@@ -4736,3 +4736,20 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Teste:** `testVAOSRT_VaosIndependentesDoisToquesMatrizDoAdautoPreviaLedProjetoAntigo`.
   - Falha no 46d7438f e passa em 1366, 430 e 375.
   - No toque de 375 sem emulação de celular, o 1º toque escolhe o vão e o painel mostra as opções dele. Com toque de celular, abre o quadro do vão.
+- **Decisão B (Chefe 30/11):** o módulo convertido (`m.rgCf`) mantém a conta de sempre, no módulo todo, inclusive nos vãos que a pessoa criar depois. Os módulos que já eram por vãos não têm a marca e não mudam.
+  - Contas (atual × editor por vãos), para o Adauto decidir se unifica:
+    - **Frente de gaveta:** de sempre = vão + sobreposto da gaveta `gS1` (7,5) por lateral → 570 + 15 = **585**. Por vãos = vão + sobreposto da porta `pS1` (7) ou `pSn` (6) → 570 + 14 = **584**, para alinhar com as portas da coluna.
+    - **Fundo da gaveta:** os dois usam caixa − 30 + 2 × rebaixo + 2 × `fsb`. De sempre, `fsb = gfSb(m)` (0 no módulo novo, regra FASE2 do `m.gf6`) → **526**. Por vãos, `fsb = gavFsb()` (1,5, ignora o `gf6`) → **529**.
+    - **Basculante / porta no topo:** de sempre, a porta sem puxador de borda, ou a basculante com cava sem régua, fica `pTop` (4) abaixo do topo → **882 × 396**. Por vãos, sem `pTop` → **882 × 400**.
+  - Catálogo: 48 convertem idênticos (antes 38) e 7 só mudam de nome, que vai para a prévia (decisão A).
+  - O que ainda difere é estrutura da conversão antiga (`colNode`) e vai para a prévia:
+    - caixote × gaveta interna;
+    - prateleiras a mais em sapateira e torre do banheiro;
+    - "Lateral do meio" 690 × "Divisória" 620;
+    - divisória do canto cego 80 × 560.
+- **Regra complementar do Adauto (30/11):**
+  - Peça alinhada (recuo 0) separa os vãos. Na horizontal é preciso escolher "Sem recuo"; a divisória em pé já é rente por padrão.
+  - Peça recuada é interna: a porta cobre tudo, e 2 toques acima ou abaixo dela escolhem o vão inteiro (`rgVaoFech`).
+  - Mudar o recuo não mexe nas frentes: o aviso "Frente × recuo" aparece na aba Divisões, com os botões "Separar" / "Uma frente só" e ↶.
+  - Teste `testVAOSREC_*` com os cenários 1 a 5; prints em `engenharia/evidencias/vaos/`.
+  - **Pendente:** em 430/375, o rótulo de medida do vão escolhido (tocável) fica por cima de vão pequeno e o 1º toque cai nele.

@@ -18,3 +18,40 @@ Cada agente é uma sessão do Claude Code com um papel. Quem assumir: leia `CLAU
 2. Rode a família da área nas 2 larguras, e a bateria completa só no SHA candidato (~2 h).
 3. Antes de mudar uma expectativa de teste: comentário com o pedido e a data (`CLAUDE.md` §6). Nunca afrouxar.
 4. Mande o SHA para o Code 1 auditar (ou audite você, se for o Code 1) antes de pedir integração.
+
+## Ramos preservados (30/11 ~01:25 UTC, informados pelos agentes; todos no origin, nada integrado por eles)
+**Claude 7:**
+- `claude/etapa3-claude7-cantoL` @ `fc52e9d`: CANTOL-LADO.
+  - Canto em L na parede do lado vira reto, com aviso; o projeto antigo ganha aviso + "Usar como reto" (↶).
+  - testCANTOLLADO_ falha no 700545fb e passa; 61/61 dos testes de canto e parede esquerda.
+  - Base 700545fb; prints em `engenharia/evidencias/cantoL_lateral/`. **Falta a bateria completa.**
+- `claude/evo-claude7-vaos` @ `a105178` (WIP, base c3eb5cda): VAOS-MENU, bloco "O que vai neste vão" (14 opções pelo vaoLeafSet).
+  - Retomar assim: merge do `claude/evo-claude3-vaos` @ `6da57989` (LED por vão); botão 💡 com `vaoLeafSet(m,path,'led',!n.led)`; atalho das peças livres (esperando o Claude 3); rodar testVAOSMENU_ + os testes de vãos.
+- `claude/etapa3-claude7-enfeite` @ `50a4ccb`: OPB-ORFAO, o ✕ morto do quadro de porta/janela no 3D (o B1 intermitente).
+- `claude/etapa3-claude7-fundo` @ `c2631e7` (761/761) e `claude/etapa3-claude7-inventario` @ `da633e4`: Fundo "a todos" (F15-JA/FORA/TRAVA/RASGO/MARQUE + EST-TRAVA).
+- `claude/etapa2-claude7-msave` @ `c797340`: P13 msave no iPad (757/757).
+
+**Claude 4:**
+- `claude/eletro-porta` @ `cd68723d` (base 8f36f361): ELETRO-PORTA, contorno da porta aberta do eletro na parede lateral. testELETROPORTA passa em 1366/430/375. **Falta a bateria completa e o aparelho.**
+- Entregues antes:
+  - `claude/parede-troca2` @ `330498ba` (ELETRO-LATERAL);
+  - `claude/churrasqueira-coifa` @ `5f0a76ca` (CHURR-COIFA; o cf80ed76 por cima NÃO integra);
+  - `claude/puxador-pontos` @ `0b5ade31` (PUX-PONTOS, 761/765 com 4 pré-existentes);
+  - `claude/etapa2-claude4-explodida` @ `bef27d2c`.
+- NÃO integrar: `claude/p04-panel-coord` @ `b99156c2` e `claude/fundo-espessura-3toques` @ `3b554ee2` (rascunho cancelado).
+
+**Claude 6:**
+- `claude/evo-claude6-engrosso` @ `7d388ea9` (ENGROSSO-SANDUÍCHE, pronto).
+- `claude/evo-claude6-pedestal` @ `473a15f6` (PEDESTAL-PONTAS, pronto).
+- `claude/evo-claude6-ripa3d` @ `5f995f92` (RIPA-3D opção A).
+- `claude/evo-claude6-girar` @ `54231e60`.
+- `claude/evo-claude6-aviso2d` @ `da96f550` (já integrado em abfdc203).
+- `claude/evo-claude6-cruz` @ `adfecf39`: só preservação, não integrar.
+- Decisões pendentes:
+  - RIPA-3D zoAuto +22 / rpAf mn 62 (mexer move módulo e porta de projeto antigo: precisa autorização);
+  - AVISO-2D cobre só os textos ⚠.
+
+**Sem resposta nesta rodada** (ramos conhecidos):
+- Claude 3: `claude/evo-claude3-vaos` (@ `6da57989`, LED por vão) e `claude/evo-claude3-rolagem` @ `650784d4`.
+- Claude 5: `claude/evo-claude5` @ `45f30cbd`.
+- Code 2: `claude/medidas-cache-planta-code2` (@ `b3dc265a`).

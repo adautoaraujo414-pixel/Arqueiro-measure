@@ -73,6 +73,17 @@ Este repositório é **público**: aqui não há senha, token, dado de cliente n
   - Isométrica;
   - CRUZA-3D-ID: identidade da gaveta interna e do aparador da sapateira no 3D.
 
+## 5b. Pedidos do Adauto ainda NÃO feitos
+- **Vãos inteligentes completos** (Claude 3 lidera; o Claude 7 faz o menu VAOS-MENU):
+  - regra recuo 0 = vãos independentes × recuada = vão inteiro (interna), na horizontal e na vertical, com as combinações;
+  - 2 toques por vão;
+  - LED por vão;
+  - conversão com prévia, preservando a conta de sempre.
+- **Posição x ao trocar de parede:** o wingStart 5→600 não volta; adiado pelo Chefe.
+- **Gaveta:** mover uma lateral sozinha (hoje leva a caixa inteira).
+- **Editor por vãos:** unificar a conta frente/basculante. É decisão do Adauto.
+- **Listras no tablet** (S9 FE, Mali): sem causa comprovada; o Adauto diz que parece corrigido no baff3d3e.
+
 ## 6. Auditorias do Code 1 (onde estão e o que mediram)
 - **Geometria** (`tools/sondas/geometria_3d_code1.js`, catálogo × 3 paredes = 414), no `700545fb` e no `baff3d3e`:
   - peça entrando em outra: 0 (com controle positivo);

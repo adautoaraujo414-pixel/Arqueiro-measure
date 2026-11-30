@@ -51,7 +51,20 @@ Cada agente é uma sessão do Claude Code com um papel. Quem assumir: leia `CLAU
   - RIPA-3D zoAuto +22 / rpAf mn 62 (mexer move módulo e porta de projeto antigo: precisa autorização);
   - AVISO-2D cobre só os textos ⚠.
 
+**Code 2** (preservação confirmada; HEADs todos no remoto):
+- `claude/medidas-cache-planta-code2` @ `b3dc265a` (sobre o ab729de1): MEDIDAS-CACHE.
+  - A bateria do mesmo conteúdo (c134b9be) deu 760/760 em 1366 e 760/760 em 430.
+  - Aprovado pelo Code 1. **Falta integrar.**
+- `claude/canto-numeros-code2` @ `1a799aea`: CANTO-NUM. Já está dentro do ab729de1.
+- `claude/ipad-cotas-code2` @ `b44aa5e8`: só teste (P02_Referencia no iPad).
+- `claude/evo-c3-code2` @ `3d4bb0ce`: já integrado (86d1e3f4).
+- Preservados, **NÃO mesclar sem revisão:**
+  - `claude/preserva-wt-integ-code2` @ `f2bd6b23` (junção inacabada, com marcadores de conflito no Swift);
+  - `claude/preserva-mtest-code2` @ `debae86a` (experimento não testado);
+  - `claude/preserva-auditoria39-code2` @ `2424ee7d` (teste da auditoria 3.9);
+  - `claude/gel-lateral-aereo` (a066054b), `claude/autonomia-code2-b` (7b0dff8e), `claude/prov-dev` (13bb4e47), `claude/pecas-livres-2d-m65ua6` (d82cdaf3).
+- Próximo, se o Chefe mandar: P06 via medidas, e o P02 com edição das alturas dos espaços.
+
 **Sem resposta nesta rodada** (ramos conhecidos):
 - Claude 3: `claude/evo-claude3-vaos` (@ `6da57989`, LED por vão) e `claude/evo-claude3-rolagem` @ `650784d4`.
 - Claude 5: `claude/evo-claude5` @ `45f30cbd`.
-- Code 2: `claude/medidas-cache-planta-code2` (@ `b3dc265a`).

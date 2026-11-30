@@ -114,6 +114,7 @@ private fun PlayPaywall(vm: AppViewModel) {
     val price = vm.storePrice
     val trial = vm.storeTrialDays
     val returning = br.com.arque.measure.license.License.hadStore(ctx)
+    var showReviewAccess by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Color(0xFF14171C)).statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 480.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -151,6 +152,9 @@ private fun PlayPaywall(vm: AppViewModel) {
             OutlinedButton(onClick = { backup.launch("arquemestre-backup.zip") }, modifier = Modifier.fillMaxWidth()) {
                 Text(tr("Salvar uma cópia dos meus dados (backup)"), color = Color(0xFFCBD5E1))
             }
+            TextButton(onClick = { showReviewAccess = true }) {
+                Text(reviewText("Acesso para revisão", "Reviewer access", "Acceso para revisión"), color = Color(0xFFCBD5E1))
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(tr("Privacidade"), color = Color(0xFF94A3B8), fontSize = 13.sp, modifier = Modifier.clickable { SiteLinks.open(ctx, SiteLinks.privacy()) })
                 Text(tr("Gerenciar assinatura"), color = Color(0xFF94A3B8), fontSize = 13.sp, modifier = Modifier.clickable { vm.manageStore() })
@@ -158,6 +162,48 @@ private fun PlayPaywall(vm: AppViewModel) {
             }
         }
     }
+    if (showReviewAccess) PlayReviewAccessDialog(vm) { showReviewAccess = false }
+}
+
+private fun reviewText(pt: String, en: String, es: String): String =
+    when (br.com.arque.measure.i18n.I18n.lang) {
+        "en" -> en
+        "es" -> es
+        else -> pt
+    }
+
+@Composable
+private fun PlayReviewAccessDialog(vm: AppViewModel, dismiss: () -> Unit) {
+    var code by remember { mutableStateOf("") }
+    var invalid by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(reviewText("Acesso para revisão", "Reviewer access", "Acceso para revisión")) },
+        text = {
+            OutlinedTextField(
+                value = code,
+                onValueChange = {
+                    if (it.length <= 64) { code = it; invalid = false }
+                },
+                label = { Text(reviewText("Código de revisão", "Review code", "Código de revisión")) },
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                isError = invalid,
+                supportingText = if (invalid) {
+                    { Text(reviewText("Código inválido", "Invalid code", "Código no válido")) }
+                } else null,
+                singleLine = true,
+            )
+        },
+        confirmButton = {
+            TextButton(enabled = code.isNotBlank(), onClick = {
+                if (vm.acceptPlayReviewCode(code)) dismiss() else invalid = true
+            }) { Text(reviewText("Entrar", "Continue", "Continuar")) }
+        },
+        dismissButton = {
+            TextButton(onClick = dismiss) { Text(reviewText("Cancelar", "Cancel", "Cancelar")) }
+        },
+    )
 }
 
 /** Tela de bloqueio depois do teste. Os dados ficam guardados; dá pra fazer backup mesmo bloqueado. */

@@ -137,7 +137,7 @@ fun App(vm: AppViewModel) {
             androidx.core.content.ContextCompat.checkSelfPermission(ctxN, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) notifPermApp.launch(android.Manifest.permission.POST_NOTIFICATIONS)
     }
-    if (vm.licLocked) {
+    if (vm.accessBlocked) {
         LockScreen(vm)
         return
     }

@@ -4753,3 +4753,7 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Mudar o recuo não mexe nas frentes: o aviso "Frente × recuo" aparece na aba Divisões, com os botões "Separar" / "Uma frente só" e ↶.
   - Teste `testVAOSREC_*` com os cenários 1 a 5; prints em `engenharia/evidencias/vaos/`.
   - **Pendente:** em 430/375, o rótulo de medida do vão escolhido (tocável) fica por cima de vão pequeno e o 1º toque cai nele.
+- **Regressão achada pelo Code 1 (b8a68629, `testAjusteCorEPecaApagadaAcompanhamAPecaNoEditorPorVaos`):** com uma divisão nova em cima, o ajuste da régua (+100) não acompanhava a peça.
+  - Causa: o `rgPoFollow` passou a usar `#n.id` como chave quando o nó tinha id. O `rgIds` dá o id no meio do gesto, então a chave do mesmo nó mudava de uid para `#id`, e o ajuste ficava no lugar antigo.
+  - Correção: o `rgPoFollow` volta a usar só a identidade do nó na sessão (`uidOf`). O `n.id` continua guardado no projeto para outros usos.
+  - Validado: passa em 1366, 430 e 375, junto com os testes dos vãos.

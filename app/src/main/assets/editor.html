@@ -12071,7 +12071,7 @@ window.rgOverlay=function(m,mi,x0,y1,k){if(!isRg(m)||window.RO||(window.SOLO2!==
 var PKID=new WeakMap(),NUID=new WeakMap(),PARK=new WeakMap(),nuid_=0;
 function uidOf(n){var u=NUID.get(n);if(!u){u=++nuid_;NUID.set(n,u)}return u}
 window.rgPoFollow=function(m,o){if(!isRg(m))return;var cur={},cnt={};
- o.forEach(function(p){if(!p||!p.pk||!p.rgd)return;var q=String(p.rgd).split('|'),n=nodeAt(m,q[0]),nd=n&&n.c&&n.c[+q[1]];if(!nd)return;var base=(nd.id?'#'+nd.id:uidOf(nd))/* VAOS-RT F3: o id fixo do vão (n.id, guardado no projeto) quando existe; senão o da sessão, como antes */+'|'+(/^Prateleira( fixa)?$/.test(p.name)?'Prateleira':p.name),k=cnt[base]=(cnt[base]||0)+1;cur[base+'|'+k]=p.pk});
+ o.forEach(function(p){if(!p||!p.pk||!p.rgd)return;var q=String(p.rgd).split('|'),n=nodeAt(m,q[0]),nd=n&&n.c&&n.c[+q[1]];if(!nd)return;var base=uidOf(nd)/* VAOS-RT: NÃO usar o n.id aqui (Code 1, 30/11: o id nasce no meio do gesto e a chave mudava de uid pra #id, o ajuste da régua ficava pra trás · testAjusteCorEPecaApagada…). Na sessão a identidade do nó já basta */+'|'+(/^Prateleira( fixa)?$/.test(p.name)?'Prateleira':p.name),k=cnt[base]=(cnt[base]||0)+1;cur[base+'|'+k]=p.pk});
  var old=PKID.get(m);PKID.set(m,cur);if(!old)return;
  var mv=[],gone=[],born=[];Object.keys(old).forEach(function(id){var a=old[id],b=cur[id];if(b===undefined)gone.push([id,a]);else if(a!==b)mv.push([a,b])});Object.keys(cur).forEach(function(id){if(old[id]===undefined)born.push([id,cur[id]])});
  if(!mv.length&&!gone.length&&!born.length)return;var park=PARK.get(m);if(!park){park={};PARK.set(m,park)}

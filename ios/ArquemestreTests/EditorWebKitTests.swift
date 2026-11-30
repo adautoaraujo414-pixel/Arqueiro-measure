@@ -27217,6 +27217,56 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // VAOS-RT (pedido do Adauto 30/11, decisões do Chefe: árvore m.rt como modelo único; não converte sozinho, aviso + "Converter mesmo assim" com prévia peça a peça e ↶;
+    // LED por vão entra). Divisão em cima/embaixo SEM recuo cria vãos independentes, cada um com a sua frente; 2 toques no vão abrem o menu SÓ dele (rgQuickOpen).
+    // Matriz dos exemplos dele (gavetão + basculante, gavetão + 2 portas, 2 gavetas + porta, 2 portas + nicho, basculante + gavetas; aéreo: 2 portas + basculante,
+    // vidro + nicho) com frentes e ferragens, salvar e reabrir igual; dividir de novo não mexe no vão de baixo; ↶ 1 passo; guarda-roupa com peças diferentes → prévia e
+    // nada muda até confirmar; LED por vão no total de fita; projeto antigo (de sempre e em vãos sem id) abre igual. Falha antes (vaoDivideInd não existe).
+    func testVAOSRT_VaosIndependentesDoisToquesMatrizDoAdautoPreviaLedProjetoAntigo() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var K=function(){return histKey(snapState())};
+          var fr=function(m){return partsOf(m).filter(function(p){return /^(Porta|Frente de gaveta)$/.test(p.name)}).map(function(p){return (p.name==='Porta'?'P':'Gav')+(p.glass?'(vidro)':'')+' '+Math.round(p.w)+'×'+Math.round(p.h)}).join(', ')};
+          var hw=function(m){var h=hwOf(m),o=[];Object.keys(h).forEach(function(k){if(/Dobradi|Corredi|Pist/.test(k))o.push(k.replace(/\s*\(.*\)/,'').replace('Dobradiça 35 mm','dobr').replace(/Corrediça.*/,'corr').replace(/Pistão.*/,'pist')+' '+h[k].n)});return o.join(' ')};
+          var novo=function(nm){var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click();loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];newTpl(achar(nm));S.mods[0].x=300;draw();/* referência depois de 1 salvar/reabrir (o abrir completa campos como wing:0, igual em todo projeto) */loadState(JSON.parse(JSON.stringify(snapState())));draw();histCorta();return S.mods[0]};
+          // A) caminho de 2 toques: botão novo no menu do vão do editor de sempre; 2 toques na folha abrem o menu SÓ dela
+          var m=novo('Balcão 2 portas'),k0=K();vmenuOpen(0,0,200,200);await W(50);var bt=document.querySelector('#vmenu [data-vind]');R.botao=bt?bt.textContent.trim():'SEM BOTÃO';bt.click();await W(80);
+          R.dividiu=(window.rgIs&&rgIs(m))+' · '+JSON.stringify(m.rt);histCorta();
+          var und=function(){document.getElementById('und').click()};var toca2=async function(path){draw();await W(60);/* como a pessoa faz no celular: aproxima o desenho no módulo antes de tocar num vão pequeno (zoom do 2D) */try{var gs=[].slice.call(document.querySelectorAll('#svg [data-rgr^="0|"]')),bx=null;gs.forEach(function(e){var b=e.getBBox();bx=bx?{x0:Math.min(bx.x0,b.x),y0:Math.min(bx.y0,b.y),x1:Math.max(bx.x1,b.x+b.width),y1:Math.max(bx.y1,b.y+b.height)}:{x0:b.x,y0:b.y,x1:b.x+b.width,y1:b.y+b.height}});var sr=document.getElementById('svg').getBoundingClientRect();if(bx&&(bx.x1-bx.x0)*sr.width/VB.w<160){var nw=Math.max(150,(bx.x1-bx.x0)*3);VB={x:(bx.x0+bx.x1)/2-nw/2,y:(bx.y0+bx.y1)/2-nw*560/900/2,w:nw,h:nw*560/900};setVB();await W(60)}}catch(_){}var g=document.querySelector('#svg [data-rgr="0|'+path+'"]');if(!g)return 'sem folha';var b=g.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;/* toque de verdade: pointerdown, pointerup e click, cada um no que está debaixo do dedo naquela hora (o 1º toque pode redesenhar o desenho) */var ev_=function(n){var e_=document.elementFromPoint(x,y);if(!e_)return;var P_={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,pointerType:'touch',isPrimary:true,button:0,buttons:n==='pointerdown'?1:0};e_.dispatchEvent(n==='click'?new MouseEvent('click',P_):new PointerEvent(n,P_))};for(var q=0;q<2;q++){ev_('pointerdown');ev_('pointerup');ev_('click');await W(90)}await W(300);var qk=document.getElementById('rgqk'),ab=!!(qk&&!qk.hidden),pn=!!document.querySelector('#bd [data-rga]');/* celular (toque): abre o quadro do vão no lugar do toque; tela de mouse estreita: o vão fica escolhido e o painel mostra as opções dele */return 'vão '+(RG.sel&&RG.sel.path)+' · opções só dele '+(ab||pn)};
+          R.toque2=await toca2('r.1');var qk=document.getElementById('rgqk');if(qk)qk.hidden=true;
+          // B) matriz dos exemplos (embaixo = r.1 · em cima = r.0) · salvar e reabrir igual · ↶ volta pra antes de dividir
+          var cen=[['Balcão 2 portas','gavetao',null,'basc','up'],['Balcão 2 portas','gavetao',null,'porta2',null],['Balcão 2 portas','gavetas',2,'porta1',null],['Balcão 2 portas','porta2',null,'nicho',null],['Balcão 2 portas','basc','down','gavetas',2],['Aéreo 2 portas','porta2',null,'basc','up'],['Aéreo 2 portas','vidro',null,'nicho',null]],L=[];
+          for(const c of cen){var mm=novo(c[0]),ka=K();vaoDivideInd(0,0);histCorta();var a1=vaoLeafSet(mm,'r.1',c[1],c[2]);histCorta();var a2=vaoLeafSet(mm,'r.0',c[3],c[4]);SPC={};draw();var f1=fr(mm)+' | '+hw(mm);
+           var J=JSON.stringify(snapState());loadState(JSON.parse(J));draw();var re=fr(S.mods[0])+' | '+hw(S.mods[0])===f1;L.push(c[0]+' · embaixo '+c[1]+(c[2]?'('+c[2]+')':'')+' + em cima '+c[3]+(c[4]?'('+c[4]+')':'')+': '+a1+'/'+a2+' → '+f1+' · reabre igual '+re)}
+          R.matriz=L.join('\n');
+          // C) dividir de novo o de cima não mexe no de baixo; ↶ volta 1 passo
+          var m3=novo('Balcão 2 portas');vaoDivideInd(0,0);histCorta();vaoLeafSet(m3,'r.1','gavetao');histCorta();vaoLeafSet(m3,'r.0','basc','up');histCorta();await W(750);var gav0=JSON.stringify(partsOf(m3).filter(function(p){return /gaveta/i.test(p.name)}).map(function(p){return [p.name,p.w,p.h,p.y]}));var kc=K();
+          S.m=m3;RG.sel={mi:0,path:'r.0'};RG.tab='div';panel();await W(30);document.querySelector('#bd [data-rga="spi|2"]').click();await W(80);var gav1=JSON.stringify(partsOf(m3).filter(function(p){return /gaveta/i.test(p.name)}).map(function(p){return [p.name,p.w,p.h,p.y]}));
+          R.deNovo='de baixo igual '+(gav0===gav1)+' · em cima '+fr(m3)+' · ids '+(function(){var o=[];(function w(n){if(n.id)o.push(n.id);(n.c||[]).forEach(w)})(S.mods[0].rt);return o.join(',')})();await W(750);und();await W(200);R.deNovo+=' · ↶ volta '+(K()===kc);
+          // D) guarda-roupa: as peças mudariam → prévia; nada muda até "Converter mesmo assim"; ↶ volta igual
+          var m4=novo('Guarda-roupa 2 vãos'),k4=K();vmenuOpen(0,0,200,200);await W(50);document.querySelector('#vmenu [data-vind]').click();await W(80);var q4=document.getElementById('rgcvq');
+          R.previa=(q4?'prévia · saem '+q4.querySelectorAll('ul')[0].children.length+' · entram '+q4.querySelectorAll('ul')[1].children.length:'SEM PRÉVIA')+' · nada mudou '+(K()===k4);q4.querySelector('[data-cvq="ok"]').click();await W(100);R.previa+=' · converteu '+rgIs(S.mods[0])+' · '+fr(S.mods[0]).split(', ').length+' frentes';await W(750);und();await W(200);R.previa+=' · ↶ volta igual '+(K()===k4);
+          // E) LED por vão
+          var m5=novo('Aéreo 2 portas');vaoDivideInd(0,0);vaoLeafSet(m5,'r.0','nicho');var l0=ledLen();vaoLeafSet(m5,'r.0','led',true);R.led=l0+' → '+ledLen().toFixed(3)+' m · '+TS.slice(-1)[0];
+          // F) projeto antigo: módulo de sempre e módulo em vãos sem id abrem iguais (nada ganha id sozinho)
+          var m6=novo('Balcão 2 portas'),k6a=K(),J6=JSON.stringify(snapState());loadState(JSON.parse(J6));draw();var k6=K();var nmRt='Guarda-roupa 2 vãos (em vãos, sem id)';var m7=novo('Guarda-roupa 2 vãos');rgConvert(m7);draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();var k7a=K(),t7=JSON.stringify(snapState());loadState(JSON.parse(t7));draw();
+          R.antigo='de sempre igual '+(k6===k6a)+' · em vãos sem id igual '+(K()===k7a)+' · ids '+JSON.stringify(S.mods[0].rt||null).indexOf('"id"')+' ('+nmRt+')';
+          R.errs=__errs.length-e0;return JSON.stringify(R)
+          """#)
+        XCTAssertEqual(o["botao"] as? String, "⬒Dividir em cima/embaixo · 2 vãos independentes")
+        XCTAssertEqual(o["dividiu"] as? String, "true · {\"s\":\"h\",\"c\":[{\"rc\":0,\"p\":{\"n\":2},\"id\":\"v2\"},{\"p\":{\"n\":2},\"id\":\"v3\"}],\"id\":\"v1\"}")
+        XCTAssertEqual(o["toque2"] as? String, "vão r.1 · opções só dele true")
+        XCTAssertEqual(o["matriz"] as? String, "Balcão 2 portas · embaixo gavetao + em cima basc(up): true/true → Gav 884×310, P 884×370 | dobr 2 corr 1 pist 2 · reabre igual true\nBalcão 2 portas · embaixo gavetao + em cima porta2: true/true → Gav 882×310, P 440×375, P 440×375 | dobr 4 corr 1 · reabre igual true\nBalcão 2 portas · embaixo gavetas(2) + em cima porta1: true/true → Gav 884×142, Gav 884×142, P 884×375 | dobr 2 corr 2 · reabre igual true\nBalcão 2 portas · embaixo porta2 + em cima nicho: true/true → P 440×310, P 440×310 | dobr 4 · reabre igual true\nBalcão 2 portas · embaixo basc(down) + em cima gavetas(2): true/true → Gav 884×175, Gav 884×175, P 884×315 | dobr 2 corr 2 · reabre igual true\nAéreo 2 portas · embaixo porta2 + em cima basc(up): true/true → P 982×365, P 490×360, P 490×360 | dobr 6 pist 2 · reabre igual true\nAéreo 2 portas · embaixo vidro + em cima nicho: true/true → P(vidro) 490×365, P(vidro) 490×365 | dobr 4 · reabre igual true")
+        XCTAssertEqual(o["deNovo"] as? String, "de baixo igual true · em cima Gav 884×310, P 884×211, P 884×138 · ids v1,v2,v4,v5,v3 · ↶ volta true")
+        XCTAssertEqual(o["previa"] as? String, "prévia · saem 3 · entram 3 · nada mudou true · converteu true · 6 frentes · ↶ volta igual true")
+        XCTAssertEqual(o["led"] as? String, "0 → 0.950 m · 💡 LED neste vão · 0,95 m de fita · ↶ desfaz")
+        XCTAssertEqual(o["antigo"] as? String, "de sempre igual true · em vãos sem id igual true · ids -1 (Guarda-roupa 2 vãos (em vãos, sem id))")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // FUNDO-TOQUE3 (achado do Claude 4 no ff198651, decisão do Chefe 29/11): os 3 toques no Fundo não podem mexer em mais nada.
     // ERRO COMPROVADO 1 (desenho do plano, [data-cp]): o 3º toque chegava no handler do plano e armava o 3D de 460 ms (abria junto com a escolha) e a marca de
     // cortada do 2º toque ficava. Agora o 3º toque para ali, cancela o 3D e devolve a marca ao que era. Ao trocar a espessura a peça muda de chapa: a marca da

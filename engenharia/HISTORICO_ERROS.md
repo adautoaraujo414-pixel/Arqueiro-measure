@@ -4699,3 +4699,40 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - testCANTOSOMBRA: retas 104 → 0 e a chave nova "soDesenho" (dados iguais antes e depois do 3D).
   - Os hashes fixos de 29/11 (dados, venda, vizinhas, cantoSemLinha) estavam velhos desde mudanças aprovadas de outros depois do 482bad08: já falhavam no baff3d3e. Foram refixados no baff3d3e e conferidos iguais antes e depois desta correção.
   - Resultado: 7/7 em 1366 e iPad; no baff3d3e falham só as conferências da linha.
+
+## VAOS-RT · vãos independentes, 2 toques no vão, id e LED por vão (pedido do Adauto 30/11, líder Claude 3)
+- **Decisões do Chefe:**
+  - árvore `m.rt` (editor por vãos) como modelo único, sem segunda lógica;
+  - não converte sozinho: aviso + "Converter mesmo assim" com prévia peça a peça e ↶;
+  - LED por vão entra.
+- **Fase 0 (o que já existia):**
+  - O editor por vãos (`m.rt`, l.~11770-12280) já divide em horizontal e vertical e põe frente em cada folha: porta, basculante, vidro, gavetas internas e externas, tempero, eletro.
+  - 2 toques numa folha já abriam o menu só dela (`rgQuickOpen`).
+  - Faltava:
+    - o módulo de sempre virar vãos (só torre, empilhado ou balcão de pia, pelo "Editar só ele no 2D");
+    - a regra "sem recuo separa as frentes";
+    - id fixo por vão;
+    - LED por vão.
+- **Feito:**
+  - `colNodeX`/`rgFromX`/`rgConvertTry`:
+    - converte também gavetas, basculante, vidro, porta + gavetas e tempero;
+    - compara corte + ferragens peça a peça e só aplica se for igual, ou com "Converter mesmo assim";
+    - o `colNode` do "Editar só ele no 2D" ficou igual.
+  - Varredura de 142 modelos do catálogo:
+    - 38 convertem idênticos;
+    - 67 mudam alguma peça e vão para a prévia;
+    - 26 recusam com o motivo (correr, geladeira, cama, canto/nicho);
+    - nenhum foi aplicado sozinho.
+  - Dividir em cima/embaixo sem recuo (`spi|k`, `rgSplitInd`, e `sp|h` com "Sem recuo"): a frente da parte vai para cada vão novo. Com recuo, a porta continua uma só, como antes.
+  - Menu de 2 toques do vão (editor de sempre): "⬒ Dividir em cima/embaixo · 2 vãos independentes" (`vaoDivideInd`).
+  - `vaoLeafSet(m,path,k)`:
+    - opções gavetão, gavetas, basculante, porta, 2 portas, vidro, tempero, prateleiras, divisórias, nicho, internos, livre e led;
+    - compõe as operações `data-rga` de sempre, sem conta nova.
+  - Id fixo por nó (`rgIds`, `n.id`/`m.rtSeq`), que o `rgPoFollow` passa a usar. Projeto antigo só ganha id quando a pessoa edita.
+  - LED por vão (`n.led`): fita no teto do vão, `ledLen`/orçamento e 3D.
+  - "vão livre" no módulo em vãos mede o vão escolhido. Antes mostrava 870 × 620 em cima da gaveta.
+- **(f) "gaveta externa mostra vão livre" não era o erro 2 (gerada e não desenhada):** a frente é desenhada. O errado era o rótulo do VAO-LIVRE, que media o módulo inteiro.
+- **Pergunta de fórmula aberta (§5):** o editor por vãos e o de sempre fabricam diferente no mesmo vão. Exemplos: frente de gaveta 585 × 584, basculante 396 × 400, "Lateral do meio" × "Divisória". Isso aparece na prévia, e o Chefe decide.
+- **Teste:** `testVAOSRT_VaosIndependentesDoisToquesMatrizDoAdautoPreviaLedProjetoAntigo`.
+  - Falha no 46d7438f e passa em 1366, 430 e 375.
+  - No toque de 375 sem emulação de celular, o 1º toque escolhe o vão e o painel mostra as opções dele. Com toque de celular, abre o quadro do vão.

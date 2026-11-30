@@ -11986,6 +11986,32 @@ function rgFrom(m){if(!m||m.corner||isRg(m)||m.nicho)return null;if((m.shv||[]).
  return cols.length>1?{s:'v',c:cols}:cols[0]}
 function rgInit(m,rt){var v0=(m.v&&m.v[0])||{},cv=(m.v||[]).some(function(v){return v&&v.cava});m.rt=rt||{};m.v=[{k:'rt',n:1,cava:cv,px:v0.px,pxc:v0.pxc}];m.div=[];m.dr=[];m.shv=[]}
 window.rgConvert=function(m){if(isRg(m))return true;var r=rgFrom(m);if(!r)return false;snap();rgInit(m,r);return true};
+/* VAOS-RT F1 (Adauto 30/11, decisões do Chefe: "árvore m.rt como modelo único · não converte sozinho · aviso + Converter mesmo assim com prévia peça a peça e ↶").
+   Converter um módulo do editor de sempre pro editor por vãos SÓ quando a pessoa pede (dividir um vão em cima/embaixo). colNodeX cobre também gavetas, basculante,
+   vidro e o conjunto porta + gavetas (gx); o colNode de sempre (usado pelo "Editar só ele no 2D") não muda. rgConvertTry converte, compara as peças (corte, posição e
+   ferragens) e devolve o que mudaria; se mudar algo, desfaz e a tela pergunta. Nada é aplicado sem a pessoa. */
+function colNodeX(m,v,A,e){var n=colNode(m,v,A,e);if(n)return n;if(!v||v.cam||v.k==='slide'||v.k==='gel')return null;
+ var bare=JSON.parse(JSON.stringify(v));delete bare.vidro;delete bare.bas;delete bare.bd;var gx=+bare.gx||0;delete bare.gx;delete bare.gxh;
+ if(bare.k==='drawers'){var ng=Math.max(1,+bare.n||1);n={t:'gav',g:{n:ng,ext:1}}}
+ else if(bare.k==='tempero'){n={t:'tempero'}}
+ else{n=colNode(m,bare,A,e);if(!n)return null}
+ if(n.p){if(v.vidro)n.p.vid=1;if(v.bas)n.p.bas=v.bd==='down'?'down':'up'}
+ if(gx>0){var top=n.p?{p:n.p}:n;var gh=+v.gxh>0?+v.gxh:Math.round(gx*Math.max(120,A/(gx+2)));return {s:'h',c:[Object.assign(top,{z:r1(A-gh-e)}),{t:'gav',g:{n:gx,ext:1}}]}}
+ return n}
+function rgFromX(m){if(!m||m.corner||isRg(m)||m.nicho)return {erro:'este tipo de módulo (canto/nicho) não divide em vãos independentes'};if((m.shv||[]).length)return {erro:'o módulo tem prateleiras que atravessam todos os vãos: tire-as ou passe pra prateleiras do vão antes'};
+ if((m.dr||[]).some(function(x){return +x}))return {erro:'tem divisória com recuo: deixe a divisória sem recuo antes'};if(egEf(m,'L')||egEf(m,'R'))return {erro:'tem engrosso na lateral'};
+ var e=E_(m),A=vhm(m),vr=vaoRanges(m),cols=[];for(var i=0;i<vr.length;i++){var v=gv(i,m),n=colNodeX(m,v,A,e);if(!n)return {erro:'o vão '+(i+1)+' tem '+(v.k==='slide'?'porta de correr':v.k==='gel'?'geladeira':v.cam?'cama':'um tipo')+' que ainda não vai pro editor por vãos'};if(i<vr.length-1)n.z=r1(vr[i][1]-vr[i][0]);cols.push(n)}
+ return {rt:cols.length>1?{s:'v',c:cols}:cols[0]}}
+function rgSigL(m){var o=[];try{SPC={}}catch(_){}try{cutLines(m).forEach(function(l){for(var q=0;q<(+l.qty||1);q++)o.push((l.names||[l.name||'']).join('+')+' · '+l.L+' × '+l.W+' · '+l.mat+' mm')})}catch(_){}
+ try{var h=hwOf(m);Object.keys(h).forEach(function(k){if(+h[k].n)o.push('ferragem · '+k+' × '+h[k].n)})}catch(_){}return o.sort()}
+function rgDiff(a,b){var ca={},cb={};a.forEach(function(x){ca[x]=(ca[x]||0)+1});b.forEach(function(x){cb[x]=(cb[x]||0)+1});var sai=[],entra=[];Object.keys(ca).forEach(function(k){var d=ca[k]-(cb[k]||0);for(var q=0;q<d;q++)sai.push(k)});Object.keys(cb).forEach(function(k){var d=cb[k]-(ca[k]||0);for(var q=0;q<d;q++)entra.push(k)});return {sai:sai,entra:entra}}
+/* devolve {ok, igual, sai[], entra[], erro} · aplicar=true grava (com ↶) mesmo com diferença (o "Converter mesmo assim" da tela) */
+window.rgConvertTry=function(m,aplicar){if(!m)return {ok:false,erro:'sem módulo'};if(isRg(m))return {ok:true,igual:true,ja:true};if(m.lock)return {ok:false,erro:'🔒 módulo travado'};
+ var r=rgFromX(m);if(r.erro)return {ok:false,erro:r.erro};var bak=JSON.stringify(m),a=rgSigL(m);
+ var sn=window.snap;try{snap=window.snap=function(){}}catch(_){}try{rgInit(m,r.rt)}finally{try{snap=window.snap=sn}catch(_){}}
+ var b=rgSigL(m),d=rgDiff(a,b),igual=!d.sai.length&&!d.entra.length;
+ if(igual||aplicar){var now=JSON.parse(JSON.stringify(m)),o=JSON.parse(bak);Object.keys(m).forEach(function(k){delete m[k]});Object.keys(o).forEach(function(k){m[k]=o[k]});try{SPC={}}catch(_){}try{snap()}catch(_){}Object.keys(m).forEach(function(k){delete m[k]});Object.keys(now).forEach(function(k){m[k]=now[k]});try{SPC={}}catch(_){}try{window.__edited=1}catch(_){}return {ok:true,igual:igual,sai:d.sai,entra:d.entra}}
+ var o2=JSON.parse(bak);Object.keys(m).forEach(function(k){delete m[k]});Object.keys(o2).forEach(function(k){m[k]=o2[k]});try{SPC={}}catch(_){}return {ok:true,igual:false,sai:d.sai,entra:d.entra,pendente:true}};
 /* VAOS-BALCAO (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): balcão de pia = balcão (não superior, abaixo de 1500, não canto)
    marcado como pia (m.pia, o "Balcão da pia") ou com cuba na pedra em cima dele. No "Editar só ele no 2D" ele vira editor por vãos, mas só se a conversão der exatamente as
    mesmas peças (corte: quantidade, medidas, espessura e nome; e a posição de cada peça). Se mudaria alguma, fica o editor de hoje, com aviso. */

@@ -1,5 +1,6 @@
 # Texto do aviso "Atualização disponível" desta publicação. Atualize este arquivo a cada publicação:
 # se ele não mudar, o aviso volta a sair das mensagens dos commits. Linhas com # não aparecem.
+• Canto em L: ao passar pra parede do lado, ele vira módulo reto (o canto em L fica no encontro das paredes), e o app avisa. Desenho, 3D e corte mostram as mesmas peças. Voltando pra parede do fundo, o canto volta. Projeto que já tinha canto em L na parede do lado abre igual, com o aviso e o botão "Usar como reto".
 • Painel do módulo: com o painel rolado, recolher ou abrir uma seção pela setinha ⌃ não faz mais a tela pular. O título tocado fica no mesmo lugar, embaixo do dedo.
 • Canto em L: o rodapé agora fecha nas duas pontas (a do fundo e a do lado), com a mesma peça dos outros balcões. Antes, no 3D, as pontas abertas pareciam pés soltos. Entra no corte e no orçamento, inclusive nos projetos que você já tem. Com o rodapé desligado ou com pés de metal, nada muda.
 • Fundo: agora dá pra escolher 3, 6, 15 ou 18 mm em cada móvel, e a placa de trás do painel ripado em 6, 15 ou 18 mm. Tocar 3 vezes na linha do Fundo na lista ou na peça no plano de corte abre a escolha da espessura. O plano e o orçamento se refazem na hora, e dá pra desfazer.

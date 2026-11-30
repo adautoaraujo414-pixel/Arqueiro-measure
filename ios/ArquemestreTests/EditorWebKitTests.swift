@@ -27469,4 +27469,41 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? String, "0")
         XCTAssertEqual(o["errs"] as? String, "0")
     }
+
+    // CANTOL-LADO (Code 1 + Chefe 29/11, erro comprovado que já existia; regra do Adauto: o app não muda nada sozinho, 2D = 3D = corte, aviso com botão manual).
+    // Canto em L (aéreo e guarda-roupa, E e D) numa parede do lado: o 2D, a planta e o 3D desenhavam módulo reto, mas o corte ainda tinha o braço do canto
+    // (Lateral do canto (fim do lado), Porta#2, base/fundo/prateleira do lado do canto) sem caixa no 3D. Agora: o botão de parede avisa e o canto vira reto
+    // (o canto fica guardado e volta na parede do fundo); projeto antigo nessa situação abre igual, com aviso, prévia do que sai do corte e "Usar como reto" (↶).
+    func testCANTOLLADO_CantoEmLNaParedeDoLadoCorteIgualAo3DAvisoEProjetoAntigo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};window.ambMsg=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r&&JSON.parse(JSON.stringify(r))};
+        var nomes=[];CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&/canto (em )?L\b/i.test(t.n)&&nomes.indexOf(t.n)<0)nomes.push(t.n)})});
+        var falta=function(){var CG=cutGroups(),cut={};CG.ord.forEach(function(k){(CG.map[k].src||[]).flat().forEach(function(s){if(s&&s.mi===0&&s.pk)cut[s.pk]=1})});__build();var tem={};__boxes().forEach(function(q){if(String(q.nm).indexOf('0:')===0&&q.pk)tem[q.pk]=1});return Object.keys(cut).filter(function(k){return !tem[k]&&!/Dobradi|Corredi|Puxador|Pist|Cabideiro|LED|Fecho|Pé |Pés|Rodízio|Articulador|Perfil|Cava|Suporte|Trilho|Roldana|Gancho|Tubo|Varão|Sapata|Regulador/i.test(k)})};
+        var botao=async function(w){var b=null;for(var tb=0;tb<9&&!b;tb++){S.tab=tb;panel();b=document.querySelector('#bd [data-wing="'+w+'"]')}TL.length=0;b.click();await W(40)};
+        var monta=function(n){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.RD=4000;S.H=2700;S.mods=[];draw();newTpl(T(n));S.m=S.mods[0];draw();panel();loadState(JSON.parse(JSON.stringify(snapState())));S.m=S.mods[0];draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0};
+        var A=[];for(var n of nomes){monta(n);var j0=JSON.stringify(S.mods[0]);var r=['fundo '+(falta().join('+')||'ok')];
+         await botao('e');r.push('esq '+(falta().join('+')||'ok')+(S.mods[0].corner?' (ainda L)':' reto'));var av=TL.join('/');
+         await botao('d');r.push('dir '+(falta().join('+')||'ok'));
+         await botao('0');r.push('fundo '+(falta().join('+')||'ok')+(S.mods[0].corner?' L':' SEM L'));var A0=JSON.parse(j0),A1=S.mods[0],dd=Object.keys(Object.assign({},A0,A1)).filter(function(k){return JSON.stringify(A0[k])!==JSON.stringify(A1[k])});r.push('volta '+(dd.length?'DIFERENTE '+dd.join(','):'igual'));
+         A.push(n+': '+r.join(', ')+(/encontro das paredes; na parede do lado ele vira módulo reto/.test(av)?' · avisou':' · SEM AVISO'))}
+        R.botao=A.join(' | ');R.nomes=nomes.length;
+        /* projeto antigo: canto em L já na parede do lado (como ficava antes): abre igual, avisa com a prévia, "Usar como reto" aplica e ↶ volta */
+        monta(nomes[0]);S.mods[0].wing='e';S.mods[0].x=1200;var js=JSON.parse(JSON.stringify(snapState()));loadState(js);S.m=S.mods[0];S.tab=0;draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;
+        var ja=JSON.stringify(S.mods[0]);R.antigoAbre=(S.mods[0].corner==='e'&&S.mods[0].wing==='e'&&JSON.stringify(js.mods[0])===ja)?'igual':'MUDOU';R.antigoFalta=falta().length;
+        var bx=document.querySelector('#bd [data-cnretobox]');R.aviso=bx?!!bx.querySelector('[data-cnretoprev]')+' '+/Sai do corte: .*Lateral do canto/.test(bx.textContent):'sem aviso';
+        var a0=JSON.stringify(S.mods);bx.querySelector('[data-cnreto]').click();await W(40);histTick();R.usar=(S.mods[0].corner?'ainda L':'reto')+' · falta '+(falta().join('+')||'nada')+' · aviso '+(document.querySelector('#bd [data-cnretobox]')?'continua':'sumiu');
+        $('und').click();await W(60);R.desfaz=JSON.stringify(S.mods)===a0?'igual':'DIFERENTE';
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["nomes"] as? Int, 4, "Canto em L (aéreo) E/D e Canto L guarda-roupa E/D")
+        XCTAssertEqual(o["botao"] as? String, "Canto em L (aéreo) · esquerdo: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou | Canto em L (aéreo) · direito: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou | Canto L guarda-roupa · esquerdo: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou | Canto L guarda-roupa · direito: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou", "toda peça do corte tem caixa no 3D nas 3 paredes; antes: na esquerda/direita faltavam Lateral do canto (fim do lado), Porta#2 e as peças do lado do canto")
+        XCTAssertEqual(o["antigoAbre"] as? String, "igual", "projeto antigo não muda ao abrir")
+        XCTAssertEqual(o["antigoFalta"] as? Int, 6, "o antigo continua como estava até a pessoa decidir (6 peças do corte sem desenho)")
+        XCTAssertEqual(o["aviso"] as? String, "true true", "aviso com a prévia do que sai do corte")
+        XCTAssertEqual(o["usar"] as? String, "reto · falta nada · aviso sumiu", "Usar como reto: corte igual ao desenho")
+        XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

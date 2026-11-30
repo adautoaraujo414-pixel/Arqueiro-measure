@@ -18,6 +18,10 @@ on:
         description: 'Só pra publicar: escreva PUBLICAR e as 7 primeiras letras do commit (ex.: PUBLICAR a54f405)'
         required: false
         default: ''
+      somente_play:
+        description: 'Com publicar: gerar somente AAB assinado em um artefato, sem Release e sem atualizar o APK do site'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -124,7 +128,7 @@ jobs:
           if-no-files-found: error
 
       - name: PUBLICAR pros usuários (release apk-N e ponteiro apk-latest)
-        if: success() && github.event_name == 'workflow_dispatch' && inputs.modo == 'publicar'
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.modo == 'publicar' && !inputs.somente_play
         env:
           GH_TOKEN: ${{ github.token }}
           CONFIRMAR: ${{ inputs.confirmar }}
@@ -161,16 +165,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
           CONFIRMAR: ${{ inputs.confirmar }}
+          SOMENTE_PLAY: ${{ inputs.somente_play }}
         run: |
           python3 .github/scripts/trava_publicacao.py confirmar "$CONFIRMAR"
           set -o pipefail
           if [ -z "$KEY_PASS" ]; then
+            if [ "$SOMENTE_PLAY" = true ]; then
+              echo "::error::Falta o segredo UPLOAD_KEY_PASSWORD: nenhum AAB assinado."; exit 1
+            fi
             # confere que a versão da loja compila inteira, mesmo sem a chave (AAB sem assinatura não é publicado)
             ./gradlew --no-daemon bundlePlayRelease 2>&1 | tee -a build.log
             echo "::warning title=Google Play::Falta o segredo UPLOAD_KEY_PASSWORD: AAB compilado mas NÃO assinado nem publicado."; exit 0
           fi
           # a chave de upload fica no repositório criptografada; só abre com a senha do segredo
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/upload-key.jks.enc -out "$RUNNER_TEMP/upload.jks" -pass env:KEY_PASS || { echo "::warning title=Google Play::A senha UPLOAD_KEY_PASSWORD não abre a chave: AAB não gerado."; exit 0; }
+          trap 'rm -f "$RUNNER_TEMP/upload.jks"' EXIT
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/upload-key.jks.enc -out "$RUNNER_TEMP/upload.jks" -pass env:KEY_PASS || {
+            if [ "$SOMENTE_PLAY" = true ]; then
+              echo "::error::Não foi possível abrir a chave de upload: nenhum AAB assinado."; exit 1
+            fi
+            echo "::warning title=Google Play::A senha UPLOAD_KEY_PASSWORD não abre a chave: AAB não gerado."; exit 0
+          }
           set -o pipefail
           ./gradlew --no-daemon bundlePlayRelease \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
@@ -188,6 +202,10 @@ jobs:
           SUM=$(sha256sum Arquemestre-GooglePlay.aab | cut -d' ' -f1)
           echo "Certificado: $OWNER"; echo "SHA-256 do certificado: $FP"; echo "SHA-256 do arquivo: $SUM"
           echo "::notice title=AAB assinado::Certificado $OWNER · SHA-256 $FP"
+          if [ "$SOMENTE_PLAY" = true ]; then
+            printf 'commit=%s\nversionCode=%s\nsha256=%s\ncertificate=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$SUM" "$FP" > Arquemestre-GooglePlay.txt
+            exit 0
+          fi
           TAG="apk-${GITHUB_RUN_NUMBER}"
           NOTE="AAB assinado com a chave de upload (certificado SHA-256 $FP). Arquivo SHA-256 $SUM."
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "Arquemestre Google Play #${GITHUB_RUN_NUMBER}" --notes "$NOTE"
@@ -199,6 +217,16 @@ jobs:
           fi
           gh release upload "$TAG" "$NAME"
           echo "::notice title=Google Play::$NAME publicado em $TAG"
+
+      - name: Guardar AAB assinado sem publicar
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.modo == 'publicar' && inputs.somente_play
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arquemestre-GooglePlay-${{ github.run_number }}
+          path: |
+            Arquemestre-GooglePlay.aab
+            Arquemestre-GooglePlay.txt
+          if-no-files-found: error
 
       - name: Resumo dos erros
         if: failure()

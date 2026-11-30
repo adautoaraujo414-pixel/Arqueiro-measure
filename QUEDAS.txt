@@ -1,0 +1,208 @@
+######## build/xcodebuild-test.log
+==== linhas 5883..5968
+Test Case '-[ArquemestreTests.EditorWebKitTests testSofaSolidoGiraSalvaExcluiEm2DE3D]' started (Iteration 1 of 2).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSofaSolidoGiraSalvaExcluiEm2DE3D]' passed (1.896 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSolidoNadaEntraEmNadaEPainelSaiEmPlacasDaChapa]' started (Iteration 1 of 2).
+2026-11-30 05:31:15.436347+0000 Arquemestre[84597:746116] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 25966 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 25966 does not exist}>
+2026-11-30 05:31:15.436559+0000 Arquemestre[84597:746116] [ProcessSuspension] 0x12616c9c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=25966, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSolidoNadaEntraEmNadaEPainelSaiEmPlacasDaChapa]' passed (2.654 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSomaDasPlacasConfereComATrenaEAJunta]' started (Iteration 1 of 2).
+2026-11-30 05:31:18.421429+0000 Arquemestre[84597:746116] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 25980 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 25980 does not exist}>
+2026-11-30 05:31:18.421749+0000 Arquemestre[84597:746116] [ProcessSuspension] 0x12616c240 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Background Assertion' for process with PID=25980, error: (null)
+2026-11-30 05:31:18.428000+0000 Arquemestre[84597:746116] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 25980 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 25980 does not exist}>
+2026-11-30 05:31:18.428162+0000 Arquemestre[84597:746116] [ProcessSuspension] 0x12616ca80 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=25980, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSomaDasPlacasConfereComATrenaEAJunta]' passed (2.980 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSoOModulo3DE2DComPortaGavetaEDivisoriaSoNele]' started (Iteration 1 of 2).
+2026-11-30 05:31:20.880931+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a27ae0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testSoOModulo3DE2DComPortaGavetaEDivisoriaSoNele]' passed (4.936 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamanhoDoModuloInteiroNo3DAoVivoSemFurarAPedra]' started (Iteration 1 of 2).
+2026-11-30 05:31:24.693804+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x151d74630 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamanhoDoModuloInteiroNo3DAoVivoSemFurarAPedra]' passed (3.308 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMP3D_SoltarNo3DEncostadoNaoTiraTamponamentoDoVizinhoViraSugestaoComoNo2D]' started (Iteration 1 of 2).
+2026-11-30 05:31:26.823351+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a10de0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:31:32.639446+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a279c0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMP3D_SoltarNo3DEncostadoNaoTiraTamponamentoDoVizinhoViraSugestaoComoNo2D]' passed (7.708 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTampaCegaContinuaCegaNoEditorPorVaosNaoAbreSemDobradicaNemPuxador]' started (Iteration 1 of 2).
+2026-11-30 05:31:37.697528+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a13cc0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:31:37.705094+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a10030 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:31:40.881833+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a11ef0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:31:42.778284+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x151d74bd0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:31:45.431507+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a11950 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:31:48.419151+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x151d76be0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:31:53.353422+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x151d76250 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:31:54.782593+0000 Arquemestre[84597:746116] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement 
+2026-11-30 05:31:54.783205+0000 Arquemestre[84597:746116] [ProcessSuspension] 0x12616c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=27239, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTampaCegaContinuaCegaNoEditorPorVaosNaoAbreSemDobradicaNemPuxador]' passed (20.360 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTampaCegaEGeladeiraIguaisEmTodosOsModulosParecidosDoCatalogo]' started (Iteration 1 of 2).
+2026-11-30 05:31:56.654601+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x151d759e0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:32:04.430348+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a132a0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testTampaCegaEGeladeiraIguaisEmTodosOsModulosParecidosDoCatalogo]' passed (10.720 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTampaCegaNaoAbreDeJeitoNenhumEmTodoOCatalogo]' started (Iteration 1 of 2).
+2026-11-30 05:32:24.816694+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a27990 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:32:35.542845+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x149a24360 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testTampaCegaNaoAbreDeJeitoNenhumEmTodoOCatalogo]' passed (59.553 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos]' started (Iteration 1 of 2).
+2026-11-30 05:33:35.121332+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x151d76cd0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos]' exceeded execution time allowance of 4 minutes. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos]' passed (269.056 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoAutomaticoSaiDaJuntaQuandoOModuloEncostaNoOutroEOManualFica]' started (Iteration 1 of 2).
+RECURSO-DIAG teste 300 (-[EditorWebKitTests testTamponamentoAutomaticoSaiDaJuntaQuandoOModuloEncostaNoOutroEOManualFica]) · WKWebView vivos 0 de 301 criados · memória do app 52 MB · processos com.apple.WebKit no Mac 2
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoAutomaticoSaiDaJuntaQuandoOModuloEncostaNoOutroEOManualFica]' passed (20.543 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDaTorreNoLixoDesmarcaAMedidaSegueAPecaEProjetoAntigoSoAvisa]' started (Iteration 1 of 2).
+2026-11-30 05:38:00.989158+0000 Arquemestre[84597:754000] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 36250 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 36250 does not exist}>
+2026-11-30 05:38:00.989519+0000 Arquemestre[84597:754000] [ProcessSuspension] 0x12616c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=36250, error: (null)
+2026-11-30 05:38:00.990637+0000 Arquemestre[84597:754000] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 36250 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 36250 does not exist}>
+2026-11-30 05:38:00.990767+0000 Arquemestre[84597:754000] [ProcessSuspension] 0x12616c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=36250, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDaTorreNoLixoDesmarcaAMedidaSegueAPecaEProjetoAntigoSoAvisa]' passed (6.325 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDe25No3DIgualAoCorteSemEntrarNoModulo]' started (Iteration 1 of 2).
+2026-11-30 05:38:03.131886+0000 Arquemestre[84597:754000] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 36760 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 36760 does not exist}>
+2026-11-30 05:38:03.134331+0000 Arquemestre[84597:754000] [ProcessSuspension] 0x12616c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=36760, error: (null)
+2026-11-30 05:38:03.135894+0000 Arquemestre[84597:754000] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 36760 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 36760 does not exist}>
+2026-11-30 05:38:03.136189+0000 Arquemestre[84597:754000] [ProcessSuspension] 0x12616c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=36760, error: (null)
+2026-11-30 05:38:03.157614+0000 Arquemestre[84597:436736] [Process] 0x12612c1e0 - GPUProcessProxy::gpuProcessExited: reason=IdleExit
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDe25No3DIgualAoCorteSemEntrarNoModulo]' passed (2.133 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDeBaixoPassaPorBaixoDoVizinhoSemAfastar]' started (Iteration 1 of 2).
+2026-11-30 05:38:04.206221+0000 Arquemestre[84597:436736] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x151d77c00 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-11-30 05:38:06.025879+0000 Arquemestre[84597:780969] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 36769 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 36769 does not exist}>
+2026-11-30 05:38:06.026216+0000 Arquemestre[84597:780969] [ProcessSuspension] 0x12616c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=36769, error: (null)
+2026-11-30 05:38:06.027221+0000 Arquemestre[84597:780969] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 36769 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 36769 does not exist}>
+2026-11-30 05:38:06.027339+0000 Arquemestre[84597:780969] [ProcessSuspension] 0x12616c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=36769, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDeBaixoPassaPorBaixoDoVizinhoSemAfastar]' passed (2.899 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDeBaixoSoOndeViraPecaComBaseSuspensoTemPecaNoChaoNaoSeAplica]' started (Iteration 1 of 2).
+2026-11-30 05:38:08.005877+0000 Arquemestre[84597:778205] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 36782 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 36782 does not exist}>
+2026-11-30 05:38:08.006102+0000 Arquemestre[84597:778205] [ProcessSuspension] 0x12616c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=36782, error: (null)
+2026-11-30 05:38:08.007016+0000 Arquemestre[84597:778205] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 36782 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 36782 does not exist}>
+2026-11-30 05:38:08.007141+0000 Arquemestre[84597:778205] [ProcessSuspension] 0x12616c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=36782, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDeBaixoSoOndeViraPecaComBaseSuspensoTemPecaNoChaoNaoSeAplica]' passed (1.973 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDesligarERelegarNaoDesfazOutraMudanca]' started (Iteration 1 of 2).
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/build/TestesB.xcresult
+
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-11-30 05:38:14.672.
+Test Suite 'ArquemestreTests.xctest' started at 2026-11-30 05:38:14.673.
+Test Suite 'EditorWebKitTests' started at 2026-11-30 05:38:14.673.
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoAutomaticoSaiDaJuntaQuandoOModuloEncostaNoOutroEOManualFica]' started (Iteration 1 of 2).
+######## xcresult (iPhone A)
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "C7E47F48-6A76-4B9F-AC71-6B8190967A94",
+        "deviceName" : "iPhone 17 Pro Max",
+        "modelName" : "iPhone 17 Pro Max",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 0,
+      "passedTests" : 471,
+      "skippedTests" : 2,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Arquemestre · Built with macOS 26.7.2",
+  "expectedFailures" : 0,
+  "failedTests" : 0,
+  "finishTime" : 1796013619.682,
+  "passedTests" : 471,
+  "result" : "Passed",
+  "skippedTests" : 2,
+  "startTime" : 1796010023.805,
+  "statistics" : [
+    {
+      "subtitle" : "473 test runs",
+      "title" : "1 configuration ran with test repetitions"
+    }
+  ],
+  "testFailures" : [
+
+  ],
+  "title" : "Test - Arquemestre",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "25% of duration",
+      "text" : "14 longest test runs with outlier durations exceeding 40.95s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 473
+}
+######## xcresult (iPhone B)
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "C7E47F48-6A76-4B9F-AC71-6B8190967A94",
+        "deviceName" : "iPhone 17 Pro Max",
+        "modelName" : "iPhone 17 Pro Max",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 3,
+      "passedTests" : 388,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Arquemestre · Built with macOS 26.7.2",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1796017967.496,
+  "passedTests" : 388,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1796013639.767,
+  "statistics" : [
+    {
+      "subtitle" : "392 test runs",
+      "title" : "1 configuration ran with test repetitions"
+    }
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"Optional(\"MUDOU · zoom igual · aba 0\")\") is not equal to (\"Optional(\"MUDOU · ZOOM MUDOU · aba 0\")\") - o dedo que arrastava segue arrastando (o quanto anda depende do zoom da tela)",
+      "targetName" : "ArquemestreTests",
+      "testIdentifier" : 101,
+      "testIdentifierString" : "EditorWebKitTests/testPALMACANETA_PalmaNaoMexeEnquantoACanetaEstaEmUso()",
+      "testIdentifierURL" : "test://com.apple.xcode/Arquemestre/ArquemestreTests/EditorWebKitTests/testPALMACANETA_PalmaNaoMexeEnquantoACanetaEstaEmUso",
+      "testName" : "testPALMACANETA_PalmaNaoMexeEnquantoACanetaEstaEmUso()"
+    },
+    {
+      "failureText" : "Test exceeded execution time allowance of 4 minutes",
+      "targetName" : "ArquemestreTests",
+      "testIdentifier" : 297,
+      "testIdentifierString" : "EditorWebKitTests/testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos()",
+      "testIdentifierURL" : "test://com.apple.xcode/Arquemestre/ArquemestreTests/EditorWebKitTests/testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos",
+      "testName" : "testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos()"
+    }
+  ],
+  "title" : "Test - Arquemestre",
+  "topInsights" : [
+    {
+      "category" : "Common Failures",
+      "impact" : "50% of failures",
+      "text" : "2 runs of 1 test failed with XCTAssertEqual failed: (\"Optional(\"MUDOU · zoom igual · aba 0\")\") is not equal to (\"Optional(\"MUDOU · ZOOM MUDOU · aba 0\")\") - o dedo que arrastava segue arrastando (o quanto anda depende do zoom da tela)"
+    },
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "19% of duration",
+      "text" : "7 longest test runs with outlier durations exceeding 70.12s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 390
+}

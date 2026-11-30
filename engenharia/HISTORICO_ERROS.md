@@ -4760,3 +4760,8 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Regra do recuo × o que já existia (achado do Claude 7):** no editor por vãos, prateleira sem recuo escolhido já entra recuada (interna). Por isso, nos módulos que já existem (ex.: "Armário alto 2 portas"), os 2 toques passaram a escolher o vão inteiro, e `testEditorPorVaosDoisToquesNoVaoAbreMenuRapido…` e `testMenuRapidoDoVao…` falharam.
   - Correção pelo §0, para as duas coisas funcionarem: o quadro do vão inteiro ganha "▸ Só a parte tocada (entre as prateleiras de dentro)" (`data-rqsub`). Com ele, a parte tocada fica a 1 toque, como antes.
   - Os 2 testes tocam nesse botão depois dos 2 toques. O comentário no teste diz o pedido e a data.
+- **Rótulo de medida em vão pequeno (autorizado pelo Chefe, 30/11):** quando o vão escolhido é menor que o rótulo "L × A", o rótulo vai para fora do módulo, à direita, na altura do vão, com um traço até ele. É só desenho, nenhum dado muda, e o rótulo continua tocável para editar a medida.
+  - Resultado em 430: os cenários 1, 2, 3 e 5 do `testVAOSREC` ficam certos e o 4 ainda erra 1 toque.
+  - Resultado em 375: ainda erra vários toques, mesmo aproximando o módulo como a pessoa faz.
+  - Causa restante a investigar: a bolinha azul da divisória fica no meio de vão pequeno, e o desenho pode ser refeito entre os 2 toques.
+  - O teste segue valendo só em 1366, com a pendência escrita nele.

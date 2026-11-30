@@ -840,7 +840,7 @@ final class EditorWebKitTests: XCTestCase {
           return JSON.stringify({cvlH:cvlH,dark:dark,doorBoxes:doorBoxes,pv1:pv1&&(pv1.key+'|'+pv1.fita),pick:pick,pv2:pv2&&(pv2.key+'|'+pv2.fita),fmOff:fmOff,errs:__errs});
           """#)
         XCTAssertEqual(o["dark"] as? Int, 0, "sem faixa preta na porta com cava")
-        XCTAssertEqual(o["cvlH"] as? [Int], [3, 3], "só uma linha fina de 3 mm na borda da cava, em cada porta")
+        /* CANTO-SOMBRA-RETA (Adauto 30/11/2026: "tem essa parte também" — a linha fina do cava sai também das portas retas e do móvel livre; o chanfro fica) */ XCTAssertEqual(o["cvlH"] as? [Int], [], "a porta reta não tem mais a linha do cava")
         XCTAssertGreaterThan(o["doorBoxes"] as? Int ?? 0, 10, "porta aberta mostra o chanfro da cava (perfil em degraus)")
         XCTAssertEqual(o["pv1"] as? String, "Base superior#1|true", "tocar 7 px ao lado da fita pega a fita, não o fundo")
         XCTAssertEqual(o["pick"] as? String, "Pau Ferro Natural · Duratex Essencial Wood Madeira Leve", "💧 na fita copia a cor da fita (cor das portas)")
@@ -11501,7 +11501,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["folhaDoLado3D"] as? String, "y110..815 · perfil da cava")
         XCTAssertEqual(o["corDasFolhas"] as? String, "cor das frentes/cor das frentes")
         /* CANTO-SOMBRA (29/11/2026, pedido do Adauto com foto do iPad: "tá parecendo detalhes que não é do armário"): a folha do canto não desenha mais a linha fina do cava na face (as 2 do canto); a reta continua com as dela, dentro da porta; o resto da conferência é igual */
-        XCTAssertEqual(o["linhaDaCava"] as? String, "0 no canto · 2 na reta")
+        /* CANTO-SOMBRA-RETA (Adauto 30/11/2026: "tem essa parte também" — a linha fina do cava sai também das portas retas e do móvel livre; o chanfro fica) */ XCTAssertEqual(o["linhaDaCava"] as? String, "0 no canto · 0 na reta")
         XCTAssertEqual(o["faixaEscuraAntiga"] as? Int, 0)
         XCTAssertEqual(o["antigoReaberto"] as? String, "306×650 y65 | 309×650 y65")
         XCTAssertEqual(o["aviso"] as? String, "fundo 650→705 · lado 309×650→320×705")
@@ -15826,8 +15826,8 @@ final class EditorWebKitTests: XCTestCase {
           res.push(nm+': fundo '+(n0>0?n0+' linhas':'sem linha')+' | '+lc.join(' | ')+' | volta pro fundo '+(Lb.length===n0?'igual':'diferente')+' | peças '+(pecas(m)===p0?'iguais':'mudaram'))});
         R.balcao=res[0];R.gaveteiro=res[1];R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["balcao"] as? String, "Balcão 2 portas: fundo 2 linhas | 0° igual ao fundo girado | 90° igual ao fundo girado | 180° igual ao fundo girado | 270° igual ao fundo girado | lado e igual ao fundo girado | lado d igual ao fundo girado | volta pro fundo igual | peças iguais")
-        XCTAssertEqual(o["gaveteiro"] as? String, "Gaveteiro 3 gavetas: fundo 3 linhas | 0° igual ao fundo girado | 90° igual ao fundo girado | 180° igual ao fundo girado | 270° igual ao fundo girado | lado e igual ao fundo girado | lado d igual ao fundo girado | volta pro fundo igual | peças iguais")
+        /* CANTO-SOMBRA-RETA (Adauto 30/11/2026: "tem essa parte também" — a linha fina do cava sai também das portas retas e do móvel livre; o chanfro fica) */ XCTAssertEqual(o["balcao"] as? String, "Balcão 2 portas: fundo sem linha | 0° igual ao fundo girado | 90° igual ao fundo girado | 180° igual ao fundo girado | 270° igual ao fundo girado | lado e igual ao fundo girado | lado d igual ao fundo girado | volta pro fundo igual | peças iguais")
+        /* CANTO-SOMBRA-RETA (Adauto 30/11/2026: "tem essa parte também" — a linha fina do cava sai também das portas retas e do móvel livre; o chanfro fica) */ XCTAssertEqual(o["gaveteiro"] as? String, "Gaveteiro 3 gavetas: fundo sem linha | 0° igual ao fundo girado | 90° igual ao fundo girado | 180° igual ao fundo girado | 270° igual ao fundo girado | lado e igual ao fundo girado | lado d igual ao fundo girado | volta pro fundo igual | peças iguais")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -24326,30 +24326,31 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
         var NOMES=['Canto em L (aéreo) · esquerdo','Canto em L (aéreo) · direito','Balcão canto cego · cego na direita (porta na esquerda)','Balcão canto cego · cego na esquerda (porta na direita)','Aéreo canto cego · cego na direita','Aéreo canto cego · cego na esquerda','Canto reto (CR) · esquerdo · 1 porta 1000mm (cego na esquerda)','Canto reto (CR) · direito · 2 portas 1416mm (cego na direita)','Canto L guarda-roupa · esquerdo','Canto L guarda-roupa · direito'];
         var cenas=[{n:'demoScene'},{n:'demoCores'}].concat(NOMES.map(function(n){return {n:n,t:1}})).concat([{n:'demoScene',enc:1},{n:'Balcão 2 portas',t:1,enc:1}]);var enc=0,encFace=0;
-        var lin=[],DADOS=[],VIZ=[],CAN=[],LSO=[],linhasL=0,linhasReta=0,soLinha=0;
+        var DMUD=[],lin=[],DADOS=[],VIZ=[],CAN=[],LSO=[],linhasL=0,linhasReta=0,soLinha=0;
         for(const c of cenas){try{document.getElementById('v3x').click()}catch(_){}
           loadState(initLimpo());if(!c.t){window[c.n]()}else{S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();var t=T(c.n);if(!t){lin.push(c.n+' sem modelo');continue}newTpl(t);S.mods[S.mods.length-1].x=1500;newTpl(T('Aéreo 2 portas'));newTpl(T('Balcão 2 portas'))}
           if(c.enc){/* projeto antigo com fundo encaixado no rasgo: salva e reabre */S.mods.forEach(function(m){if(!m.corner)m.fundoTipo='rasgoL'});loadState(JSON.parse(JSON.stringify(snapState())));enc+=S.mods.filter(function(m){return m.fundoTipo==='rasgoL'}).length}
-          draw();S.m=null;window.SEL3=null;open3D();await W(250);var B=__boxes().filter(function(b){return /^\d+:/.test(String(b.nm||''))});
+          draw();var D0_=J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget());S.m=null;window.SEL3=null;open3D();await W(250);var B=__boxes().filter(function(b){return /^\d+:/.test(String(b.nm||''))});
           var mi=function(b){return parseInt(String(b.nm),10)},ehL=function(b){var m=S.mods[mi(b)];return !!(m&&m.corner)};
           var cvL=B.filter(function(b){return b.cvl&&ehL(b)}),cvR=B.filter(function(b){return b.cvl&&!ehL(b)});linhasL+=cvL.length;linhasReta+=cvR.length;
           /* a linha que ficou: está dentro da porta (atrás da face) — nenhuma pra fora da face da folha */
           cvR.forEach(function(q){var d=B.filter(function(b){return b.nm===q.nm&&b.pk===q.pk&&!b.cvl&&!b.nol&&b.x1-b.x0>50})[0];var zq=q.pf&&q.pf.ax==='x'?Math.max.apply(null,q.pf.pts.map(function(t){return t[0]})):q.z1;/* o desenho sai do perfil (pf.pts), não só da caixa */if(d&&(q.z1>d.z1+0.01||zq>d.z1+0.01)){soLinha++;if(c.enc)encFace++}});
-          var bu_=budget();R.venda=(R.venda||'')+(R.venda?' ':'')+Math.round(+bu_.sale*100)/100;DADOS.push(c.n+'|'+J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget()));
+          var bu_=budget();R.venda=(R.venda||'')+(R.venda?' ':'')+Math.round(+bu_.sale*100)/100;var D1_=J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget());if(D1_!==D0_)DMUD.push(c.n);DADOS.push(c.n+'|'+J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget()));
           var sig=function(b){return [b.nm,b.pk,r1(b.x0),r1(b.x1),r1(b.y0),r1(b.y1),r1(b.z0),r1(b.z1),String(b.c)].join(',')};
           VIZ.push(c.n+'|'+B.filter(function(b){return !ehL(b)&&!b.cvl}).map(sig).join(';'));if(!c.enc)LSO.push(c.n+'|'+cvR.map(sig).join(';'));CAN.push(c.n+'|'+B.filter(function(b){return ehL(b)&&!b.cvl}).map(sig).join(';'))}
         R.linhas='canto '+linhasL+' · retas '+linhasReta+' · reta com linha na face '+soLinha;R.encaixado='módulos '+enc+' · linha na face '+encFace;
-        R.dados=H(DADOS.join('#'));R.vizinhas=H(VIZ.join('#'));R.linhasSobreposto=H(LSO.join('#'));R.cantoSemLinha=H(CAN.join('#'));R.faltou=lin.join(',')||'nada';
+        R.dados=H(DADOS.join('#'));R.soDesenho=DMUD.length?'MUDOU com o 3D: '+DMUD.join(', '):'partsOf, corte e orçamento iguais antes e depois do 3D nas '+cenas.length+' cenas';R.vizinhas=H(VIZ.join('#'));R.linhasSobreposto=H(LSO.join('#'));R.cantoSemLinha=H(CAN.join('#'));R.faltou=lin.join(',')||'nada';
         try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
-        XCTAssertEqual(o["linhas"] as? String, "canto 0 · retas 104 · reta com linha na face 0", "nenhuma linha do cava na face: canto sem a linha, retas com ela dentro da porta")
+        /* CANTO-SOMBRA-RETA (Adauto 30/11/2026: "tem essa parte também" — a linha fina do cava sai também das portas retas e do móvel livre; o chanfro fica) */ XCTAssertEqual(o["linhas"] as? String, "canto 0 · retas 0 · reta com linha na face 0")
         XCTAssertEqual(o["encaixado"] as? String, "módulos 11 · linha na face 0", "projeto antigo de fundo encaixado reaberto: a linha não cai na face (antes 17)")
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
-        XCTAssertEqual(o["dados"] as? String, "7629297c", "partsOf, corte e orçamento iguais aos do 482bad08")
-        XCTAssertEqual(o["venda"] as? String, "7654.05 7186.39 1875.59 1875.59 2044.38 2044.38 1823.04 1823.04 3655.21 4203.81 4018.77 4018.77 7588.8 1998.44")
-        XCTAssertEqual(o["vizinhas"] as? String, "7ba75717", "fora a linha do cava, o desenho das outras portas e módulos igual ao do 482bad08")
-        XCTAssertEqual(o["linhasSobreposto"] as? String, "8de3264b", "com fundo sobreposto a linha das retas fica onde já estava")
-        XCTAssertEqual(o["cantoSemLinha"] as? String, "2f22d87f", "o resto do canto (folhas com o chanfro da cava, caixa) igual ao do 482bad08")
+        /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["dados"] as? String, "8ebeed10")
+        /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["venda"] as? String, "7863.14 7332.27 1900.51 1900.51 2094.22 2094.22 1847.97 1847.97 3839.38 4387.98 4209.85 4209.85 7797.89 2048.29")
+        /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["vizinhas"] as? String, "78b5e8af")
+        /* CANTO-SOMBRA-RETA (Adauto 30/11/2026: "tem essa parte também" — a linha fina do cava sai também das portas retas e do móvel livre; o chanfro fica) */ XCTAssertEqual(o["linhasSobreposto"] as? String, "28e195ad")
+        /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["cantoSemLinha"] as? String, "7ab7cb34")
+        XCTAssertEqual(o["soDesenho"] as? String, "partsOf, corte e orçamento iguais antes e depois do 3D nas 14 cenas")
         XCTAssertEqual(o["faltou"] as? String, "nada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

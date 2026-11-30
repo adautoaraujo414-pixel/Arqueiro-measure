@@ -4680,3 +4680,22 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Teste:** `testELETROPORTA_PortaDoEletroNaParedeLateralIgualAoFundoAbertaEFechada`. Geladeira, forno e micro (2 modelos cada) × fundo/esq/dir × fechado/aberto. Confere: linhas de contorno iguais ao fundo, peças iguais ao fundo girado (presa na dobradiça), abrir e fechar volta igual. Falha antes ("geladeira0 e aberto: contorno 768 ≠ fundo 1032…") e passa em 1366, 430 e 375. O testELETROLATERAL segue passando.
 - **Evidência:** `engenharia/evidencias/eletro_lateral/eletro_porta_antes_depois.png`.
 - **Não verificado:** aparelho real (apk-736).
+
+## TEXTURA-TABLET revertido (d878e185) e CANTO-SOMBRA-RETA (Adauto 29–30/11, vídeo no Galaxy Tab S9 FE / Mali-G68) — Claude 5
+- **d878e185 (near pelo canto da cena) foi revertido pelo Chefe (700545fb).** Cortava peça na diagonal com a câmera perto (zoom, isolar, dentro do móvel). O teste só girava a câmera em zoom 1.
+  - **Lição:** mudança de near/far só com teste de câmera colada e a sonda de geometria do Code 1. Ficou proibido mexer no near pela cena.
+- **Gancho de depth de 16 bits de verdade** (framebuffer com DEPTH_COMPONENT16 × DEPTH_STENCIL), mesma cena e mesma câmera:
+  - as faces das frentes e da pedra saem iguais em 16 e 24 bits; só o contorno fica pontilhado (141 a 754 px em 1,3 milhão);
+  - polygonOffset da face 1→4 piorou (8.720 px: aresta de trás aparece) e foi revertido;
+  - apk-728 (98f926bb), 730 (e6260829), 733 (482bad08) e 736 (a68c2c8), com gaveteiro + balcão de gavetas em 3 câmeras: 0 px de diferença entre as versões.
+  - **Conclusão:** "o armário entra nas gavetas" não reproduz como regressão do código aqui. Depende do aparelho (Mali) ou do projeto dele; ficou pendente com o projeto do vídeo.
+- **Diff das caixas do 3D (catálogo + demos) entre 482bad08 e a68c2c8:** só a linha do cava (canto e retas sem recuo) e o pedestal das pontas do L mudaram. Fora o editor.html, só mudou o novidades.txt.
+- **CANTO-SOMBRA-RETA (pedido do Adauto 30/11):** a linha fina do cava sai também das portas retas (`build_cava`) e do móvel livre (`cavaLin`, que continua igual ao da parede, como em 21/11). O chanfro fica. Só desenho.
+  - **Erro meu de 29/11:** eu disse que no sobreposto a linha "não aparecia". De frente não aparece, mas vista de cima ela aparecia dentro do rebaixo da cava, como tira escura na borda de cima. O print do iPad mostra antes e depois.
+- **Testes, com expectativas mudadas e comentário CANTO-SOMBRA-RETA 30/11:**
+  - testCavaSemFaixaPreta: cvlH [3,3] → [];
+  - testPortasDoCantoEmL: 2 → 0 na reta;
+  - testCavaDoMovelLivre: "fundo N linhas" → "fundo sem linha", e o resto continua "igual ao fundo girado";
+  - testCANTOSOMBRA: retas 104 → 0 e a chave nova "soDesenho" (dados iguais antes e depois do 3D).
+  - Os hashes fixos de 29/11 (dados, venda, vizinhas, cantoSemLinha) estavam velhos desde mudanças aprovadas de outros depois do 482bad08: já falhavam no baff3d3e. Foram refixados no baff3d3e e conferidos iguais antes e depois desta correção.
+  - Resultado: 7/7 em 1366 e iPad; no baff3d3e falham só as conferências da linha.

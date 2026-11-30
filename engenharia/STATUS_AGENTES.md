@@ -86,7 +86,11 @@ Cada agente é uma sessão do Claude Code com um papel. Quem assumir: leia `CLAU
     - testAjusteCorEPecaApagadaAcompanhamAPecaNoEditorPorVaos: a régua ajustada não acompanha com uma divisão nova em cima (30 × 130). Falha nas 3 larguras e passa no 45f30cbd.
     - Nada muda sozinho: catálogo + demos 140/140 iguais ao 45f30cbd, também depois de reabrir.
     - O P13 a 375 é pré-existente (Claude 7).
-  - **Falta:** corrigir a regressão; o merge do VAOS-MENU (Claude 7 @ 75256f69); a expectativa do testMenuDoVaoDoBalcaoDaCozinha (⬒, com comentário); a regra dos cenários 1 a 5; os prints/vídeo; a bateria completa.
+  - **Atualização: @ `05029d47`, regressão corrigida** (cbce4548).
+    - Família: 1366 49/49 · 430 48/49 · 375 47/49.
+    - **testVAOSREC falha em 430/375:** o rótulo de medida fica em cima do vão pequeno, e a decisão é do Chefe/Adauto. **Bloqueia integrar enquanto não for decidido**, porque o iOS CI do iPhone ficaria vermelho.
+    - P13 a 375: pré-existente.
+  - (histórico) **Falta:** corrigir a regressão; o merge do VAOS-MENU (Claude 7 @ 75256f69); a expectativa do testMenuDoVaoDoBalcaoDaCozinha (⬒, com comentário); a regra dos cenários 1 a 5; os prints/vídeo; a bateria completa.
 - `claude/evo-claude3-rolagem` @ `650784d4`: rolagem (aprovada pelo Code 1).
 
 **Sem resposta nesta rodada** (ramos conhecidos):

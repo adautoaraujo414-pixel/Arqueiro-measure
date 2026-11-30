@@ -4757,3 +4757,6 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Causa: o `rgPoFollow` passou a usar `#n.id` como chave quando o nó tinha id. O `rgIds` dá o id no meio do gesto, então a chave do mesmo nó mudava de uid para `#id`, e o ajuste ficava no lugar antigo.
   - Correção: o `rgPoFollow` volta a usar só a identidade do nó na sessão (`uidOf`). O `n.id` continua guardado no projeto para outros usos.
   - Validado: passa em 1366, 430 e 375, junto com os testes dos vãos.
+- **Regra do recuo × o que já existia (achado do Claude 7):** no editor por vãos, prateleira sem recuo escolhido já entra recuada (interna). Por isso, nos módulos que já existem (ex.: "Armário alto 2 portas"), os 2 toques passaram a escolher o vão inteiro, e `testEditorPorVaosDoisToquesNoVaoAbreMenuRapido…` e `testMenuRapidoDoVao…` falharam.
+  - Correção pelo §0, para as duas coisas funcionarem: o quadro do vão inteiro ganha "▸ Só a parte tocada (entre as prateleiras de dentro)" (`data-rqsub`). Com ele, a parte tocada fica a 1 toque, como antes.
+  - Os 2 testes tocam nesse botão depois dos 2 toques. O comentário no teste diz o pedido e a data.

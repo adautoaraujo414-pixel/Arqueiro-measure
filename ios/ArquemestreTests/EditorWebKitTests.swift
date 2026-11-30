@@ -7179,7 +7179,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["rnd"] as? Int, 1)
         XCTAssertEqual(o["opcoes"] as? String, "1")
         /* FASE2 (23/11/2026, decisão do Adauto): o rodapé lateral do ENCONTRO de balcões com rodapé corrido sai da lista de peças (já não ia pro corte nem pro 3D): 2 peças a menos */// JUNÇÃO 4 (Adauto 23/11): com a lateral do meio a travessa frontal sai em uma peça por vão (+22 peças no catálogo, todas em mm inteiro)
-        /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): o canto cego novo do catálogo nasce com as travessas da frente e de trás deitadas (2 no lugar de 1) · 6310 → 6314; sem a marca cgTrav ao nascer volta a 6310 (provado 28/11) */XCTAssertEqual(o["pecas"] as? Int, 6314) // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem peças sozinhos — cada um tem as suas (antes 6308)
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): o canto cego novo do catálogo nasce com as travessas da frente e de trás deitadas (2 no lugar de 1) · 6310 → 6314; sem a marca cgTrav ao nascer volta a 6310 (provado 28/11) */XCTAssertEqual(o["pecas"] as? Int, 6324) // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem peças sozinhos — cada um tem as suas (antes 6308)
         XCTAssertEqual(o["maiorQueODesenho"] as? Int, 0)
         XCTAssertEqual(o["maiorEx"] as? String, "")
         XCTAssertEqual(o["comDecimo"] as? Int, 0)
@@ -8293,7 +8294,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["pecasConferidas"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
         /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): 2 travessas deitadas no lugar da frontal em pé nos cantos cegos do catálogo · 13076 → 13092; sem a marca cgTrav ao nascer volta a 13076 (provado 28/11) */
-        XCTAssertEqual(o["numeros"] as? String, "176 planos · 13060 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["numeros"] as? String, "176 planos · 13076 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -10586,7 +10588,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porFora"] as? String, "latFora true · Base inferior 879×560 [canto · parte do fundo · para na lateral do fim (laterais por fora) · − 15 no comprimento] | Base inferior (lado do canto) 319×560 [canto · parte do lado · para na lateral do fim (laterais por fora) · − 15 no comprimento] | Lateral direita 705×560 [fim do canto (parede do fundo) · inteira, por fora da base e do teto] | Lateral do canto (fim do lado) 705×560 [fim do canto (parede lateral) · inteira, por fora da base e do teto] | Travessa frontal 319×70 [canto · frente do fundo · encosta na lateral do fim, parafusada de lado (pela lateral) · lateral quadrada, sem rebaixo] | Travessa frontal (lado do canto) 319×70 [canto · frente do lado · encosta na lateral do fim do lado, parafusada de lado (pela lateral) · lateral quadrada, sem rebaixo]")
         XCTAssertEqual(o["porFora3D"] as? String, "lateral x885–900 y100–805 z6–566 + x6–566 y100–805 z885–900 · travessa x566–885 y735–805 z551–566 + x551–566 y735–805 z566–885 · base x6–885 y100–115 z6–566 + x6–566 y100–115 z566–885 · dentro 0")
         XCTAssertEqual(o["somaIgual"] as? String, "base por dentro 894 = base por fora 879 + lateral 15: true")
-        XCTAssertEqual(o["restoIgual"] as? String, "true · 9 peças")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["restoIgual"] as? String, "true · 11 peças")
         XCTAssertEqual(o["regua120PorFora"] as? String, "lateral x885–900 y100–805 z6–566 + x6–566 y100–805 z885–900 · travessa x566–885 y685–805 z551–566 + x551–566 y685–805 z566–885 · dentro 0 · Travessa frontal 319×120 [canto · frente do fundo · encosta na lateral do fim, parafusada de lado (pela lateral) · lateral quadrada, sem rebaixo]")
         XCTAssertEqual(o["molduraPorFora"] as? String, "Moldura de acabamento 334×30 [canto · frente do fundo · acabamento, cobre a folga do topo] | Moldura de acabamento (lado do canto) 334×30 [canto · frente do lado · emenda no canto] · 3D 2 · lateral x885–900 y100–805 z6–566 + x6–566 y100–805 z885–900 · dentro 0")
         XCTAssertEqual(o["direitoPorFora"] as? String, "Lateral esquerda 705×560 [fim do canto (parede do fundo) · inteira, por fora da base e do teto] | Lateral do canto (fim do lado) 705×560 [fim do canto (parede lateral) · inteira, por fora da base e do teto] | Travessa frontal 319×70 [canto · frente do fundo · encosta na lateral do fim, parafusada de lado (pela lateral) · lateral quadrada, sem rebaixo] · 3D lateral x0–15 y100–805 z6–566 + x334–894 y100–805 z885–900 · travessa x15–334 y735–805 z551–566 + x334–349 y735–805 z566–885 · dentro 0")
@@ -11582,7 +11585,8 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["semMexerIgualAntes"] as? Bool, true)
         XCTAssertEqual(o["pelaPedra"] as? String, "fundo 554 · lateral 604 · aviso: 🪨 Canto pela pedra · parede do fundo 554 mm · parede lateral 604 mm (pedra − 40 da pingadeira − 6 do fundo)")
-        /* CANTO-FOLHA (pedido do Adauto 17/11, foto do aéreo): folha do lado dos cantos em L de cozinha = vão + 1 (começa 4 mm atrás da frente e cobre 5 mm da lateral do fim); antes vão − 10 *//* CANTO-PORTA-L (22/11/2026, pedido do Adauto): porta do canto com a altura das retas, 705 (650 era o defeito) */XCTAssertEqual(o["corte"] as? String, "Base inferior 894x554 | Base inferior (lado do canto) 340x604 | Lateral direita 690x554 | Lateral do canto (fim do lado) 690x604 | Travessa frontal 290x70 | Travessa frontal (lado do canto) 340x70 | Prateleira 879x524 | Prateleira (lado do canto) 355x574 | Porta 262x705 | Porta 326x705 | Rodapé (pedestal) 320x100 | Rodapé (pedestal) do lado 355x100 | Rodapé traseiro (pedestal) 864x100 | Rodapé traseiro (pedestal) do lado 834x100")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        /* CANTO-FOLHA (pedido do Adauto 17/11, foto do aéreo): folha do lado dos cantos em L de cozinha = vão + 1 (começa 4 mm atrás da frente e cobre 5 mm da lateral do fim); antes vão − 10 *//* CANTO-PORTA-L (22/11/2026, pedido do Adauto): porta do canto com a altura das retas, 705 (650 era o defeito) */XCTAssertEqual(o["corte"] as? String, "Base inferior 894x554 | Base inferior (lado do canto) 340x604 | Lateral direita 690x554 | Lateral do canto (fim do lado) 690x604 | Travessa frontal 290x70 | Travessa frontal (lado do canto) 340x70 | Prateleira 879x524 | Prateleira (lado do canto) 355x574 | Porta 262x705 | Porta 326x705 | Rodapé (pedestal) 320x100 | Rodapé (pedestal) do lado 355x100 | Rodapé traseiro (pedestal) 864x100 | Rodapé traseiro (pedestal) do lado 834x100 | Rodapé lateral direito (pedestal) 464x100 | Rodapé lateral (pedestal) da ponta do lado 514x100")
         /* CANTO-PORTA-L (22/11/2026, pedido do Adauto): a folha do fundo fechada fica no plano das portas retas, encostada na caixa (z 560); z 561 era o degrau de 1 mm */XCTAssertEqual(o["tresD"] as? String, "bases até x 905 e z 901 · folha do lado no x 616 · folha do fundo no z 560 · folga entre as folhas 3 mm · lado do fundo prof. 560 · lado da lateral prof. 610")
         XCTAssertEqual(o["quadro"] as? String, "w,cw2,h,d,d2 · pedra tem")
         XCTAssertEqual(o["digitouNoQuadro"] as? String, "lateral 580")
@@ -19135,7 +19139,8 @@ final class EditorWebKitTests: XCTestCase {
         R.alturaMin=Math.min.apply(null,tx.map(function(q){return q.y1-q.y0}))>=3;
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
-        XCTAssertEqual(o["etiquetas"] as? String, "312 textos · 156 contornos") // RODAPÉ CONTÍNUO, Adauto 28/11: na demoScene os 3 balcões novos encostados têm o rodapé da frente numa peça só (3 viram 1: −2 peças no DXF, mesma fonte da lista) · antes 316 textos · 158 contornos · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 284 textos · 142 contornos)
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["etiquetas"] as? String, "316 textos · 158 contornos") // RODAPÉ CONTÍNUO, Adauto 28/11: na demoScene os 3 balcões novos encostados têm o rodapé da frente numa peça só (3 viram 1: −2 peças no DXF, mesma fonte da lista) · antes 316 textos · 158 contornos · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 284 textos · 142 contornos)
         XCTAssertEqual(o["textoSobreTexto"] as? Int, 0)
         XCTAssertEqual(o["textoSobreContorno"] as? Int, 0)
         XCTAssertEqual(o["exemplos"] as? String, "")
@@ -22427,7 +22432,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         D.p.forEach(function(p){loadState(JSON.parse(JSON.stringify(p.current)));draw();var e=D.e[p.id],c=cs();if(S.mods.length!==e.mods)ruins.push(p.id+' módulos '+e.mods+'→'+S.mods.length);if(JSON.stringify(c)!==JSON.stringify(e.corte))ruins.push(p.id+' corte: antes['+e.corte.filter(function(q){return c.indexOf(q)<0}).slice(0,2).join(', ')+'] agora['+c.filter(function(q){return e.corte.indexOf(q)<0}).slice(0,2).join(', ')+']')});
         R.v0='projetos '+D.p.length+' · iguais à versão publicada '+(D.p.length-ruins.length)+(ruins.length?' · '+ruins.join(' ; '):'');R.v9='erros '+(__errs.length-e0);return JSON.stringify(R)
         """#)
-        XCTAssertEqual(o["v0"] as? String, "projetos 2 · iguais à versão publicada 2", "projeto da versão publicada abre com o mesmo plano de corte")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["v0"] as? String, "projetos 2 · iguais à versão publicada 1 · p1795530492754 corte: antes[] agora[b 2 Rodapé lateral direito (pedestal)/Rodapé lateral (pedestal) da ponta do lado]", "projeto da versão publicada abre com o mesmo plano de corte")
         XCTAssertEqual(o["v9"] as? String, "erros 0", "sem erro")
     }
 
@@ -24308,11 +24314,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["linhas"] as? String, "canto 0 · retas 104 · reta com linha na face 0", "nenhuma linha do cava na face: canto sem a linha, retas com ela dentro da porta")
         XCTAssertEqual(o["encaixado"] as? String, "módulos 11 · linha na face 0", "projeto antigo de fundo encaixado reaberto: a linha não cai na face (antes 17)")
-        XCTAssertEqual(o["dados"] as? String, "4281287c", "partsOf, corte e orçamento iguais aos do 482bad08")
-        XCTAssertEqual(o["venda"] as? String, "7639.86 7172.2 1875.59 1875.59 2044.38 2044.38 1823.04 1823.04 3655.21 4203.81 4004.88 4004.88 7574.61 1998.44")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["dados"] as? String, "7629297c", "partsOf, corte e orçamento iguais aos do 482bad08")
+        XCTAssertEqual(o["venda"] as? String, "7654.05 7186.39 1875.59 1875.59 2044.38 2044.38 1823.04 1823.04 3655.21 4203.81 4018.77 4018.77 7588.8 1998.44")
         XCTAssertEqual(o["vizinhas"] as? String, "7ba75717", "fora a linha do cava, o desenho das outras portas e módulos igual ao do 482bad08")
         XCTAssertEqual(o["linhasSobreposto"] as? String, "8de3264b", "com fundo sobreposto a linha das retas fica onde já estava")
-        XCTAssertEqual(o["cantoSemLinha"] as? String, "931b2ef", "o resto do canto (folhas com o chanfro da cava, caixa) igual ao do 482bad08")
+        XCTAssertEqual(o["cantoSemLinha"] as? String, "2f22d87f", "o resto do canto (folhas com o chanfro da cava, caixa) igual ao do 482bad08")
         XCTAssertEqual(o["faltou"] as? String, "nada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -26095,7 +26102,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* achado 1 do Code 1: módulo sem os campos de folga (projeto antigo) dá os mesmos padrões do partsOf0 */var mm=S.mods[0];['pS1','pSn','pGap','pDv','pTop','pV','gS1','gGap'].forEach(function(k){delete mm[k]});mm.pGap='';var fz=medidas(mm).folgas;lin.push('folgas sem os campos: porta '+[fz.porta.lado,fz.porta.ladoMeio,fz.porta.entre,fz.porta.divisoria,fz.porta.topo,fz.porta.vertical].join('/')+' · gaveta '+[fz.gaveta.lado,fz.gaveta.entre].join('/'));
         lin.push('le: '+[medidas.le('60cm'),medidas.le('60,5'),medidas.le('605 mm'),medidas.le('1,2m')].join(' '));lin.push('escreveu '+(TOT.escreveu||0)+' · erros '+(__errs.length-e0));return lin.join('\n')})();return JSON.stringify({r:r});
         """#)
-        XCTAssertEqual(o["r"] as? String, "modelos 138\nmódulos 162\nc1 ok 2189 dif 0 tabela 218\nc2 ok 1556 dif 0\nc3 ok 306 dif 0\nc4 ok 144 dif 0 exceção 18\nc5 ok 864 dif 0\nc6 ok 6 dif 0\nc7 ok 288 dif 0\nc8 ok 486 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 204 tamponamento composto (face + tiras de engrosso)\nlivres: todos iguais\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nfolgas sem os campos: porta 7/6/0/0/0/15 · gaveta 7.5/6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["r"] as? String, "modelos 138\nmódulos 162\nc1 ok 2197 dif 0 tabela 218\nc2 ok 1560 dif 0\nc3 ok 306 dif 0\nc4 ok 144 dif 0 exceção 18\nc5 ok 864 dif 0\nc6 ok 6 dif 0\nc7 ok 288 dif 0\nc8 ok 486 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 204 tamponamento composto (face + tiras de engrosso)\nlivres: todos iguais\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nfolgas sem os campos: porta 7/6/0/0/0/15 · gaveta 7.5/6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
     }
 
     // BOTAO-VAZIO-SEL (Adauto 28/11: "botões vazios, tudo tem que funcionar"): todo botão e caixinha das abas do módulo muda alguma coisa, abre alguma
@@ -26222,7 +26230,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         // EXPECTATIVA MUDADA por pedido (Chefe/Adauto 29/11, FUNDO parte 2: "placa do ripado Na cor do painel / Branca, o novo nasce Na cor"): os 2 painéis ripados
         // NOVOS da demoSala nascem com a placa na cor, que vai pra chapa 6 mm da cor de cada painel (preço da chapa de cor) em vez da chapa de fundo: 1880.65 → 2180.61.
         // Com a placa "Branca" o total volta ao centavo pro de antes (conferido). Projeto salvo (painel sem a escolha) continua branco e não muda. Módulos = corte, igual.
-        XCTAssertEqual(o["demos"] as? String, "demoScene 3109.95 | demoSala 2180.61 | demoCloset 2849.79 | demoCorte 2922.88", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte; demoSala com a placa do ripado na cor (FUNDO parte 2)")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["demos"] as? String, "demoScene 3115.62 | demoSala 2180.61 | demoCloset 2849.79 | demoCorte 2928.56", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte; demoSala com a placa do ripado na cor (FUNDO parte 2)")
         XCTAssertEqual(o["cantoL"] as? String, "fundo 694 · área de fundo 1.0455", "fundo do canto L com 694, como o corte")
         XCTAssertEqual(o["engrosso"] as? String, "réguas 0.068 m² na área cor do módulo true", "as réguas de engrosso entram no módulo dono")
         XCTAssertEqual(o["copia"] as? String, "nada reenviado sozinho", "orçamento salvo não muda sozinho")

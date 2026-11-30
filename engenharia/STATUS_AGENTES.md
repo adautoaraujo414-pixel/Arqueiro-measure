@@ -72,8 +72,18 @@ Cada agente é uma sessão do Claude Code com um papel. Quem assumir: leia `CLAU
   - Com depth de 16 bits de verdade, apk-728/730/733/736 dão 0 px de diferença entre si.
   - "Armário entra nas gavetas" não reproduz fora do Mali.
   - Pra retomar: o projeto do vídeo, ou o mesmo projeto aberto no apk-733 × apk-736.
-- O gancho de depth 16 bits (`depth16_code5.js` + `depth16_compara.py`) ficou **SÓ LOCAL** na sessão do Claude 5: o push foi bloqueado. Não está no repositório.
+- O gancho de depth 16 bits (`depth16_code5.js` + `depth16_compara.py`) ficou **SÓ LOCAL** na sessão do Claude 5: o push foi bloqueado sem o OK do usuário. Não está no repositório.
 - **Não mexer no near pela cena** (d878e185 revertido).
 
+**Claude 3:**
+- `claude/evo-claude3-vaos` @ `b8a68629`: VÃOS (pedido do Adauto 30/11; HISTORICO "VAOS-RT"). Conta decidida = B.
+  - Inclui:
+    - F1–F3: conversão com prévia (#rgcvq "Converter mesmo assim"), dividir sem recuo com vãos independentes, n.id com rgPoFollow;
+    - LED por vão;
+    - 2 toques no vão (⬒ no vmenu; rgQuickOpen).
+  - Teste: testVAOSRT_*.
+  - **Falta:** o bloco VAOS-MENU do Claude 7, a bateria completa, a auditoria do Code 1 e os prints.
+- `claude/evo-claude3-rolagem` @ `650784d4`: rolagem (aprovada pelo Code 1).
+
 **Sem resposta nesta rodada** (ramos conhecidos):
-- Claude 3: `claude/evo-claude3-vaos` (@ `6da57989`, LED por vão) e `claude/evo-claude3-rolagem` @ `650784d4`.
+- (todos responderam)

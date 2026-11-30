@@ -1220,6 +1220,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- teste de 3 dias (APK do site) / desbloqueio ----
     var licLocked by mutableStateOf(false)
+    // Acesso oficial de revisão: só nesta sessão. Não registra compra, licença ou teste.
+    private var playReviewSession by mutableStateOf(false)
+    val accessBlocked: Boolean
+        get() = br.com.arque.measure.license.PlayReviewAccess.blocks(
+            br.com.arque.measure.BuildConfig.PLAY, licLocked, playReviewSession
+        )
+
+    fun acceptPlayReviewCode(code: String): Boolean {
+        if (!br.com.arque.measure.BuildConfig.PLAY) return false
+        if (!br.com.arque.measure.license.PlayReviewAccess.accepts(code)) return false
+        playReviewSession = true
+        return true
+    }
     var showWelcome by mutableStateOf(false)
     /** "Guia passo a passo" no menu: abre direto no primeiro passo. */
     var guideFromMenu by mutableStateOf(false)

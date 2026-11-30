@@ -65,6 +65,15 @@ Cada agente é uma sessão do Claude Code com um papel. Quem assumir: leia `CLAU
   - `claude/gel-lateral-aereo` (a066054b), `claude/autonomia-code2-b` (7b0dff8e), `claude/prov-dev` (13bb4e47), `claude/pecas-livres-2d-m65ua6` (d82cdaf3).
 - Próximo, se o Chefe mandar: P06 via medidas, e o P02 com edição das alturas dos espaços.
 
+**Claude 5:**
+- `claude/evo-claude5` @ `45f30cbd` (filho direto do baff3d3e): CANTO-SOMBRA-RETA, linha do cava fora das portas retas e do móvel livre; o chanfro fica; só desenho.
+  - 7/7 dos testes em 1366 e iPad. Aprovado pelo Code 1 (dados e venda iguais ao baff3d3e). Print em `engenharia/evidencias/canto_sombra/`.
+- Bisseção de textura/listras PARADA (o Adauto diz que o baff3d3e parece corrigido).
+  - Com depth de 16 bits de verdade, apk-728/730/733/736 dão 0 px de diferença entre si.
+  - "Armário entra nas gavetas" não reproduz fora do Mali.
+  - Pra retomar: o projeto do vídeo, ou o mesmo projeto aberto no apk-733 × apk-736.
+- O gancho de depth 16 bits (`depth16_code5.js` + `depth16_compara.py`) ficou **SÓ LOCAL** na sessão do Claude 5: o push foi bloqueado. Não está no repositório.
+- **Não mexer no near pela cena** (d878e185 revertido).
+
 **Sem resposta nesta rodada** (ramos conhecidos):
 - Claude 3: `claude/evo-claude3-vaos` (@ `6da57989`, LED por vão) e `claude/evo-claude3-rolagem` @ `650784d4`.
-- Claude 5: `claude/evo-claude5` @ `45f30cbd`.

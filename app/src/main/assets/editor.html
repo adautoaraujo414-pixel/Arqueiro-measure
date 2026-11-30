@@ -18382,6 +18382,41 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  window.vaoDivideInd=function(mi,vi){var m=S.mods[mi];if(!m)return null;if(m.lock){try{lkAviso(m)}catch(_){}return null}var r=window.rgConvertTry(m,false);if(!r.ok){try{toast('Não dá pra dividir este vão em cima/embaixo: '+r.erro)}catch(_){}return r}if(!r.igual&&!r.ja){prevQ(mi,vi,r);return r}divide(mi,vi);return r};
  window.vmenuOpen=vmenuOpen=function(mi,vi){var r=vo.apply(this,arguments);try{var d=document.getElementById('vmenu'),m=S.mods[mi];if(d&&m&&!(window.rgIs&&rgIs(m))&&!d.querySelector('[data-vind]')){var b=document.createElement('button');b.setAttribute('data-vind','1');b.style.cssText='display:flex;align-items:center;gap:9px;width:100%;text-align:left;margin:3px 0;padding:6px 10px;font-weight:700';b.innerHTML='<span style="font-size:20px;pointer-events:none">⬒</span><span style="pointer-events:none">Dividir em cima/embaixo · 2 vãos independentes</span>';
    var x=d.querySelector('[data-vk="x"]');if(x)d.insertBefore(b,x);else d.appendChild(b);b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();try{vmenuClose()}catch(_){}window.vaoDivideInd(mi,vi)})}}catch(_){}return r}})();
+
+/* VAOS-MENU (Adauto 30/11, líder Claude 3; UI Claude 7): 2 toques num vão sem divisão do editor por vãos → no topo do menu rápido (rgQuickOpen),
+   "O que vai neste vão" com as opções diretas. Cada botão chama window.vaoLeafSet (as MESMAS operações do editor por vãos, sem conta nova).
+   O escolhido aparece marcado (n.t, n.g.ext/n, n.p.n/bas/vid/hg). Gavetas, prateleiras, divisórias e gavetas por dentro com − / ＋ da quantidade.
+   O resto do menu (abas espelhadas) fica igual, embaixo. Cabe em 375. [data-vqled] é o lugar do LED por vão (Claude 3). ===== */
+(function(){
+ if(typeof window.rgQuickOpen!=='function'||!window.vaoLeafSet)return;
+ var QN={gavetas:3,prateleiras:2,divisorias:1,internos:2},POS=null;
+ var folha=function(){try{var R=window.RG&&RG.sel;if(!R)return null;var m=S.mods[R.mi];if(!m||!(window.rgIs&&rgIs(m)))return null;var q=(rgLay(m).regs||[]).filter(function(r){return r.path===R.path})[0];return q?{m:m,path:R.path,n:q.n}:null}catch(_){return null}};
+ var marca=function(n){var g=n.t==='gav'&&n.g||null,p=n.p||null,o={};
+  if(g&&g.ext&&+g.n===1)o.gavetao=1;if(g&&g.ext&&+g.n>1)o.gavetas=+g.n;if(g&&!g.ext)o.internos=+g.n||1;
+  if(p&&p.bas)o['basc|'+p.bas]=1;if(p&&+p.n===1&&!p.bas&&!p.vid)o['porta1|'+(p.hg==='r'?'r':'l')]=1;if(p&&+p.n===2&&!p.vid)o.porta2=1;if(p&&p.vid)o.vidro=1;if(n.t==='tempero')o.tempero=1;
+  if(!n.t&&!p&&!n.s)o.nicho=1;return o};
+ var B=function(k,v,ic,tx,on){return '<button data-vq="'+k+'"'+(v!==undefined?' data-vqv="'+v+'"':'')+' style="flex:1 1 100px;min-width:96px;min-height:44px;padding:4px 6px;font-size:12.5px;line-height:1.15;text-align:left'+(on?';background:#1f6feb;color:#fff;border-color:#1f6feb':'')+'"><span style="font-size:17px;pointer-events:none">'+ic+'</span> <span style="pointer-events:none">'+tx+'</span></button>'};
+ var Q=function(k,ic,tx,on){var n=on||QN[k];return '<div style="flex:1 1 150px;min-width:140px;display:flex;gap:3px;align-items:stretch">'+B(k,n,ic,tx+' · '+n,!!on).replace('flex:1 1 100px;min-width:96px','flex:1;min-width:0')+'<button data-vqn="'+k+'|-1" aria-label="menos" style="min-width:34px;min-height:44px;padding:0 6px">−</button><button data-vqn="'+k+'|1" aria-label="mais" style="min-width:34px;min-height:44px;padding:0 6px">＋</button></div>'};
+ var html=function(F){var o=marca(F.n);if(o.gavetas)QN.gavetas=o.gavetas;if(o.internos)QN.internos=o.internos;
+  return '<div data-vqbox="1" style="border:1px solid #d0d5dd;border-radius:10px;padding:6px;margin:0 0 8px"><b style="font-size:13px">O que vai neste vão</b>'
+   +'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">'
+   +B('gavetao',undefined,'🗄️','Gavetão',o.gavetao)+Q('gavetas','🗄️','Gavetas',o.gavetas)
+   +B('porta1','l','🚪','Porta única · abre à esq.',o['porta1|l'])+B('porta1','r','🚪','Porta única · abre à dir.',o['porta1|r'])+B('porta2',undefined,'🚪','2 portas',o.porta2)+B('vidro',undefined,'🪟','Porta de vidro',o.vidro)
+   +B('basc','up','⤒','Basculante pra cima',o['basc|up'])+B('basc','down','⤓','Basculante pra baixo',o['basc|down'])+B('tempero',undefined,'🧂','Porta-tempero',o.tempero)
+   +Q('prateleiras','▭','Prateleiras',0)+Q('divisorias','▥','Divisórias',0)+Q('internos','🗃️','Gavetas por dentro',o.internos)
+   +B('nicho',undefined,'▢','Nicho (aberto)',o.nicho)+B('livre',undefined,'⬜','Vão livre (tira o que tem)',0)+B('led',F.n.led?'0':'1','💡',F.n.led?'LED no teto · tirar':'LED no teto do vão',!!F.n.led)
+   +'</div><div data-vqled="1" hidden></div></div>'};
+ var poe=function(){var M=document.getElementById('rgqk');if(!M||M.hidden)return;var body=M.querySelector('[data-rqbody]');if(!body||body.querySelector('[data-vqbox]'))return;var F=folha();if(!F||F.n.s)return;var d=document.createElement('div');d.innerHTML=html(F);body.insertBefore(d.firstChild,body.firstChild);/* o bloco entra depois do menu se posicionar: mesma regra do ▢ abrir (inteiro na tela, 8 px da borda de baixo); maior que a tela rola por dentro */try{var vh=window.innerHeight;M.style.maxHeight=(vh-16)+'px';M.style.overflow='auto';var r=M.getBoundingClientRect();if(r.bottom>vh-8)M.style.top=Math.max(0,vh-r.height-8)+'px'}catch(_){}};
+ var o0=window.rgQuickOpen;window.rgQuickOpen=function(x,y){POS=[x,y];var r=o0.apply(this,arguments);poe();var M=document.getElementById('rgqk');if(M&&!M.__vq){M.__vq=1;
+   new MutationObserver(function(){if(!M.querySelector('[data-vqbox]'))poe()}).observe(M,{childList:true});
+   M.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vq],[data-vqn]');if(!b)return;e.stopPropagation();e.preventDefault();if(window.RO)return;var F=folha();if(!F){M.hidden=true;return}
+    if(b.dataset.vqn){var a=b.dataset.vqn.split('|'),k=a[0],lim={gavetas:[2,8],prateleiras:[1,8],divisorias:[1,6],internos:[1,8]}[k];QN[k]=Math.max(lim[0],Math.min(lim[1],QN[k]+(+a[1])));var on=marca(F.n)[k];
+     if(on&&(k==='gavetas'||k==='internos')){window.vaoLeafSet(F.m,F.path,k,QN[k]);try{draw();panel()}catch(_){}}window.rgQuickOpen(POS[0],POS[1]);return}
+    var k=b.dataset.vq,v=b.dataset.vqv;if(k==='led')v=v==='1';var ok=window.vaoLeafSet(F.m,F.path,k,v);try{draw();panel();if(window.re3)re3()}catch(_){}
+    var F2=folha();if(F2&&!F2.n.s)window.rgQuickOpen(POS[0],POS[1]);else{/* prateleiras/divisórias dividem o vão: o menu mostra os botões do vão de cima */window.rgQuickOpen(POS[0],POS[1])}
+    if(ok)try{toast('✓ '+b.textContent.trim().replace(/\s+/g,' ')+' neste vão · ↶ desfaz')}catch(_){}},true)}
+  return r};
+})();
 </script>
 </body></html>
 

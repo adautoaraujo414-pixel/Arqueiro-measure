@@ -82,7 +82,11 @@ Cada agente é uma sessão do Claude Code com um papel. Quem assumir: leia `CLAU
     - LED por vão;
     - 2 toques no vão (⬒ no vmenu; rgQuickOpen).
   - Teste: testVAOSRT_*.
-  - **Falta:** o bloco VAOS-MENU do Claude 7, a bateria completa, a auditoria do Code 1 e os prints.
+  - **Auditoria do Code 1 (30/11): REPROVADO por 1 regressão.**
+    - testAjusteCorEPecaApagadaAcompanhamAPecaNoEditorPorVaos: a régua ajustada não acompanha com uma divisão nova em cima (30 × 130). Falha nas 3 larguras e passa no 45f30cbd.
+    - Nada muda sozinho: catálogo + demos 140/140 iguais ao 45f30cbd, também depois de reabrir.
+    - O P13 a 375 é pré-existente (Claude 7).
+  - **Falta:** corrigir a regressão; o merge do VAOS-MENU (Claude 7 @ 75256f69); a expectativa do testMenuDoVaoDoBalcaoDaCozinha (⬒, com comentário); a regra dos cenários 1 a 5; os prints/vídeo; a bateria completa.
 - `claude/evo-claude3-rolagem` @ `650784d4`: rolagem (aprovada pelo Code 1).
 
 **Sem resposta nesta rodada** (ramos conhecidos):

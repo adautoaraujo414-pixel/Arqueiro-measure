@@ -5,7 +5,7 @@ import java.util.Locale
 
 /** Credencial de demonstração do Play Console. Só o hash do código aleatório vai no app. */
 internal object PlayReviewAccess {
-    private const val REVIEW_SHA256 = "e4d5f1962a4aa5a83c4e9a210633b555fb0dcd035091dfaef3faf76ae76d6096"
+    private const val REVIEW_SHA256 = "95e7e1c50cf47de0aee9a706bf31a4f3f4c41b76a9d3c928e3517642f39a25e6"
     private val codeFormat = Regex("[a-f0-9]{36}")
     private val hex = "0123456789abcdef"
 

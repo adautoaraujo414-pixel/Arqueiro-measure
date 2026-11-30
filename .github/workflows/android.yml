@@ -1,0 +1,32 @@
+name: Android CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'Modo do Android CI na branch selecionada'
+        type: choice
+        options: [teste, publicar]
+        default: teste
+      confirmar:
+        description: 'Para o modo publicar, digite PUBLICAR e os 7 primeiros caracteres do commit'
+        type: string
+        required: false
+        default: ''
+      somente_play:
+        description: 'Gerar somente o AAB assinado como artefato, sem release ou atualização do APK do site'
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  bloquear:
+    name: Bloquear compilação pelo workflow de registro
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Exigir a branch do candidato com o Android CI completo
+        run: |
+          echo "::error::Este arquivo só registra o disparo manual. Selecione a branch do candidato com o workflow Android CI completo."
+          exit 1

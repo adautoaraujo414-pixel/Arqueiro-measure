@@ -84,3 +84,39 @@ Todas em `engenharia/DECISOES_TECNICAS.md` (TRENA-MULTIMARCA). **D8** (pareament
 | GLM 50 C | iOS | pendente de aparelho | pendente de aparelho | pendente de aparelho |
 | Outra marca | Android / iOS | pendente de aparelho | pendente de aparelho | não (só diagnóstico) |
 | Qualquer | Windows | não (sem Bluetooth de trena) | não | não |
+
+## Como fechar o perfil da GLM 50 C a partir do print do diagnóstico
+O diagnóstico lista o mais novo em cima. Ler de baixo para cima.
+
+**1. Por onde ela apareceu e conectou**
+- Na lista: 1 linha ou 2 (uma com "· Bluetooth clássico")? Qual conectou?
+- BLE: linhas `SERVIÇO …` e `  char … [ler,escrever,notificar,indicar]`. Clássico: linhas `SDP …`, `Conectado por serial` ou `Não conectou por …: motivo`.
+
+**2. Se conectou por BLE**
+| O que aparece | O que significa | O que fazer |
+|---|---|---|
+| `SERVIÇO 02a6c0d0-0451-4000-b000-fb3210111989` e "Perfil de leitura: Bosch" | mesmo protocolo da 50-27 CG | conferir 5 medidas visor × folha; batendo, a 50 C está homologada sem mudar código |
+| quadros `C0 55 10 06 …  → N mm` com N igual ao visor | formato confirmado | idem |
+| quadros `C0 55 …` com "(sem medida)" enquanto o visor mostra valor | mesmo envelope, outro tipo de quadro | preciso de 3 quadros + o visor de cada um para achar o campo |
+| "Sem perfil de leitura conhecido" e outros `SERVIÇO` | outro protocolo no BLE | preciso de todos os SERVIÇO/char e de 3 quadros + visor; perfil novo |
+| nenhum quadro ao medir | ela não envia sozinha por essa característica | ver se há característica com "escrever"; pode precisar de comando |
+
+**3. Se conectou por clássico**
+| O que aparece | O que significa | O que fazer |
+|---|---|---|
+| `00 04 xx xx xx xx cc  → lido N mm` com N igual ao visor (pelo botão de teste) | protocolo da fonte confirmado | repetir em 5 medidas; batendo, viro `homologado` e ela passa a gravar na folha |
+| "lido N mm" diferente do visor | campo ou escala diferente (a fonte soma 40/110 mm conforme a referência da medição: frente, tripé ou traseira) | anotar visor, N e qual referência está no visor |
+| primeiro byte `01`, `03`, `04`, `05`, `08` ou `0A` e "(sem medida)" | a trena respondeu com erro (tempo, checksum, comando desconhecido, nível de acesso, hardware, não pronta) | `04` = o comando não é esse neste modelo |
+| bytes chegam ao apertar o botão DA TRENA | ela envia sozinha | ótimo: não precisa do botão de teste; preciso de 3 quadros + visor |
+| nada chega ao apertar o botão da trena, só pelo botão de teste | só responde a pedido | decisão do Adauto: usar um botão "Medir" no app, ou procurar o comando que liga o envio automático |
+| `Não conectou por serial…` e existem linhas `SDP` | o canal não é o serial padrão | me mandar as linhas SDP; a fonte usa a porta 5 direto na 50 C |
+| `Não conectou…` sem nenhuma linha SDP | não pareada, fora de alcance, ou ela não tem clássico | parear em Ajustes › Bluetooth e repetir |
+
+**4. O que eu preciso receber, no mínimo**
+- Print do diagnóstico inteiro, rolado até a primeira linha ("Conectando a …").
+- 3 medidas diferentes (curta, média, longa; ex.: ~0,3 m, ~1,2 m, ~3 m) com o valor do visor de cada uma, na ordem.
+- Qual referência de medição está no visor da trena (frente ou traseira) e a unidade do visor.
+- Modelo exato na etiqueta (GLM 50 C, GLM 50 CG, GLM 50-27 C…) e, se der, o nome com que ela aparece nos Ajustes do tablet.
+- O estado que a tela mostrou no alto.
+
+**5. Só depois disso** eu marco o modelo como compatível, e registro aqui a tabela visor × folha.

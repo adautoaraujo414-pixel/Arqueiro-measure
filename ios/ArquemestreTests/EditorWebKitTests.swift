@@ -3530,6 +3530,35 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertGreaterThan((o["fallback"] as? NSNumber)?.intValue ?? 0, 0, "caso da caixa atravessando o plano (volta pro de antes) coberto")
         XCTAssertNotNil(o["bits"] as? NSNumber, "bits de profundidade registrados")
         XCTAssertEqual((o["dgTexto"] as? String), "Profundidade do 3D: 24 bits", "Diagnóstico do 3D mostra os bits (pedido do Chefe 01/12, pro Adauto ler no tablet)")
+    // AUDITORIA GRÁFICA · itens 1, 2 e 5 (decisão do Chefe 01/12/2026: "1 e 2: corrige … 5: corrige se confirmar"). Só desenho do 2D:
+    // 1) "cabideiro 870" embaixo da prateleira e da bolinha ↕ de arrastar (24 cenas no catálogo) → com prateleira logo em cima, o nome vai pra baixo do tubo;
+    // 2) "Parede 4000" em cima do "900" do maleiro encostado no teto → o nome da parede anda na linha dela até um lugar livre (8 px de folga);
+    // 5) demoSala: "Ripado 36 ripas · 2400 × 2700" em cima de "placa 1 · 1820" → com as placas na faixa de cima, o nome vai pra baixo delas.
+    // Varre o catálogo inteiro (cada modelo selecionado) e as 3 demos: nenhum desses 3 pares se sobrepõe; os números e os dados (partsOf) não mudam.
+    // Falha em af64250e: "cabideiro # × ↕" 24, "# × Parede #" 4, "Ripado … × placa …" 3.
+    func testAUDGRAF_CabideiroParedeEPlacaDoRipadoSemTextoPorCimaNo2D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={pares:{},ex:{},cenas:0},e0=__errs.length;
+          var rc=function(e){var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}},ov=function(a,b){var ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);return ox>1.5&&oy>1.5};
+          var tipo=function(x){x=String(x.textContent);return /^cabideiro /.test(x)?'cab':x==='↕'?'seta':/^Parede /.test(x)?'parede':/^Ripado /.test(x)?'ripado':/^placa \d/.test(x)?'placa':/^[\d.,]+$/.test(x)?'num':''};
+          var olha=function(rot){var sv=document.getElementById('svg');if(!sv)return;R.cenas++;var T=[].filter.call(sv.querySelectorAll('text'),function(t){return t.getClientRects().length&&tipo(t)});
+           for(var i=0;i<T.length;i++)for(var j=i+1;j<T.length;j++){var a=tipo(T[i]),b=tipo(T[j]),k=[a,b].sort().join('×');if(['cab×seta','cab×num','num×parede','placa×ripado'].indexOf(k)<0)continue;if(!ov(rc(T[i]),rc(T[j])))continue;R.pares[k]=(R.pares[k]||0)+1;if(!R.ex[k])R.ex[k]=rot+': "'+T[i].textContent+'" × "'+T[j].textContent+'"'}};
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&lista.indexOf(t)<0)lista.push(t)})});
+          for(var g=0;g<lista.length;g++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2600;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(lista[g])))}catch(_){continue}if(window.SOLO2)try{soloOff()}catch(_){}if(!S.mods.length)continue;S.mods[0].x=1500;S.m=S.mods[0];draw();await W(5);olha(lista[g].n)}
+          for(const d of ['demoScene','demoSala','demoCloset']){try{window[d]()}catch(_){continue}await W(300);try{document.getElementById('v3x').click()}catch(_){}await W(100);for(var i=0;i<S.mods.length;i++){S.m=S.mods[i];draw();olha(d+' mód '+i)}S.m=null;draw();olha(d+' nenhum')}
+          var mal=lista.filter(function(t){return /^Maleiro \(sobre o armário\)/.test(t.n)})[0];loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2600;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(mal)));if(window.SOLO2)soloOff();S.mods[0].x=1500;S.m=S.mods[0];draw();await W(20)/* o 1º desenho do módulo recém-criado liga o tamponamento automático (criação, já era assim): a foto dos dados é depois dele */;
+          var P0=JSON.stringify(partsOf(S.mods[0]).map(function(p){return [p.name,p.L,p.W]}));draw();await W(20);var tw=document.querySelector('#svg text[data-q="W"]');R.parede=tw?tw.textContent:'';R.paredeAndou=tw?tw.getAttribute('data-desviou'):null;
+          var ln=null;if(tw){var x=+tw.getAttribute('x'),y=+tw.getAttribute('y');ln=[].filter.call(document.querySelectorAll('#svg line'),function(l){var a=+l.getAttribute('x1'),b=+l.getAttribute('x2'),c=+l.getAttribute('y1');return Math.abs(c-(+l.getAttribute('y2')))<.5&&c>y-1&&c<y+12&&Math.min(a,b)<x&&Math.max(a,b)>x&&Math.max(a,b)-Math.min(a,b)>300}).length}R.naLinha=ln;
+          R.partsIgual=JSON.stringify(partsOf(S.mods[0]).map(function(p){return [p.name,p.L,p.W]}))===P0;
+          R.lista=Object.keys(R.pares).map(function(k){return R.pares[k]+'× '+k+' ex: '+R.ex[k]});R.errs=__errs.slice(e0);delete R.pares;delete R.ex;return JSON.stringify(R);
+          """#)
+        XCTAssertEqual((o["lista"] as? [String]) ?? ["?"], [], "cabideiro × ↕/número, Parede × número e Ripado × placa sem sobrepor")
+        XCTAssertGreaterThan((o["cenas"] as? NSNumber)?.intValue ?? 0, 100, "catálogo e demos varridos")
+        XCTAssertEqual((o["parede"] as? String), "Parede 4000", "o nome da parede continua o mesmo")
+        XCTAssertEqual((o["paredeAndou"] as? String), "1", "no maleiro do teto o nome da parede saiu de cima do 900")
+        XCTAssertGreaterThan((o["naLinha"] as? NSNumber)?.intValue ?? 0, 0, "e continua em cima da linha da parede")
+        XCTAssertEqual((o["partsIgual"] as? Bool), true, "só desenho: partsOf igual")
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 

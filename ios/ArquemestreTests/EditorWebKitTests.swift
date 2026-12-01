@@ -27600,4 +27600,42 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // PRODUÇÃO · A5 (Adauto 01/12 + decisões "à escolha do cliente"): "Calcular produção" no Plano de corte → prévia → "Aplicar ao orçamento" grava o aplicado
+    // (quantidades e preços daquele momento) em S.prod.ap; o orçamento ganha 3 itens discriminados e o total fecha. Escolhas do cliente na prévia: SUBSTITUIR a
+    // cobrança de chapa atual (os dois totais à vista) e MARGEM sobre a produção. Passadas: sequência (Claude 5) + sobra se marcada + refilo à mão; sem sequência,
+    // à mão + refilo. Recalcular atualiza o MESMO aplicado (nunca duplica); mudar preço no Ajustes não mexe no aplicado; ↶/↷; salvo no projeto
+    func testPRODUCAO_A5_AplicarRecalcularEscolhasDoClienteSemDuplicarComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},TL=[];window.MINI3OFF=1;PR.setupDone=1;window.toast=function(t){TL.push(String(t))};var e0=__errs.length,r2=function(v){return Math.round(v*100)/100};
+        var PR0=JSON.stringify({prod:PR.prod||null,mdfB:PR.mdfB,mdfC:PR.mdfC,fundo:PR.fundo,mult:PR.mult});PR.mdfB=300;PR.mdfC=430;PR.fundo=200;PR.mult=3;delete PR.prod;
+        loadState(initLimpo());demoScene();await W(400);draw();HIST=[];FUT=[];LASTS=null;histTick();await W(800);var pl=sheetPlan();PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});
+        var fin0=vlFin(budget()),hoje=budget().chapaHoje;
+        /* prévia pelo botão; aplicar bloqueado com pendência */openCut();await W(200);document.querySelector('#cutbody [data-prodcalc]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(150);var m=document.getElementById('prodm');R.bloqueado=m.querySelector('[data-prodap]').disabled&&/Quantidade de passadas/.test(m.innerText);
+        var put=function(sel,v){var e=document.querySelector('#prodm '+sel);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};put('[data-prodnp]','34');await W(30);put('[data-prodref]','2');await W(30);
+        R.previa=/36 passadas/.test(m.innerText)&&/Informado manualmente/.test(m.innerText)&&/Orçamento substituindo/.test(m.innerText)&&!m.querySelector('[data-prodap]').disabled;
+        document.querySelector('#prodm [data-prodap]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(250);var P=S.prod.ap.total,q=quoteData(),f1=vlFin(budget());
+        R.aplicado='itens '+q.items.filter(function(i){return i.prod}).length+' · soma = valor '+(Math.abs(q.items.reduce(function(a,i){return a+i.value},0)-f1)<0.02)+' · valor = hoje + produção '+(Math.abs(f1-(fin0+P))<0.02)+' · barra '+/Produção no orçamento/.test(document.getElementById('prodbar').innerText);
+        /* as 4 escolhas do cliente */var esc=[];for(const o_ of [{subst:true,margem:false},{subst:false,margem:true},{subst:true,margem:true}]){await W(800);producao.aplicar(o_);var f=vlFin(budget()),esp=r2(fin0+(o_.subst?-hoje*PR.mult:0)+(o_.margem?P*PR.mult:P));esc.push((Math.abs(f-esp)<0.02)+'/'+quoteData().items.filter(function(i){return i.prod}).length)}R.escolhas=esc.join(' ');
+        /* mudar preço no Ajustes não mexe no aplicado; recalcular atualiza o mesmo (3 itens) */var fA=vlFin(budget());PR.prod.passada=5;R.precoNovoNaoMexe=vlFin(budget())===fA;await W(800);producao.abrir();await W(100);R.diferenca=/Diferença pro que está aplicado/.test(document.getElementById('prodm').innerText);document.querySelector('#prodm [data-prodap]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(250);R.recalc=S.prod.ap.passadas.unit+' · itens '+quoteData().items.filter(function(i){return i.prod}).length;
+        /* salvo no projeto: abrir de novo dá o mesmo valor */var js=JSON.stringify(snapState()),fS=vlFin(budget());loadState(JSON.parse(js));draw();R.salvo=!!(S.prod&&S.prod.ap)&&vlFin(budget())===fS;
+        /* ↶ até antes da produção e ↷ */HIST=[];FUT=[];LASTS=null;histTick();await W(800);producao.aplicar({subst:false,margem:false});await W(800);var fAp=vlFin(budget());$('und').click();await W(250);var fU=vlFin(budget());$('red').click();await W(250);R.desfaz=(fAp!==fU)+' · ↷ '+(vlFin(budget())===fAp);
+        /* sequência do Claude 5 (simulada pelo formato combinado): cortes + sobra se marcada + refilo */var p0=producao.passadas;producao.passadas=function(){return {origem:'seq',cortes:30,cortesSobra:4}};var a1=producao.passadasEstado().n;S.prodSobra=1;var a2=producao.passadasEstado();R.seq=a1+' · com sobra '+a2.n+' · '+producao.calc().passadas.origemTxt;delete S.prodSobra;if(p0)producao.passadas=p0;else delete producao.passadas;
+        /* projeto sem produção: orçamento igual a antes */loadState(initLimpo());demoScene();await W(300);draw();R.antigo=vlFin(budget())===fin0;
+        document.getElementById('prodm').hidden=true;$('cutm').hidden=true;var o0=JSON.parse(PR0);['mdfB','mdfC','fundo','mult'].forEach(function(k){PR[k]=o0[k]});if(o0.prod===null)delete PR.prod;else PR.prod=o0.prod;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["bloqueado"] as? Bool, true, "sem as passadas, diz o que falta e não aplica")
+        XCTAssertEqual(o["previa"] as? Bool, true)
+        XCTAssertEqual(o["aplicado"] as? String, "itens 3 · soma = valor true · valor = hoje + produção true · barra true")
+        XCTAssertEqual(o["escolhas"] as? String, "true/3 true/3 true/3", "substituir/somar e com/sem margem: total certo e 3 itens")
+        XCTAssertEqual(o["precoNovoNaoMexe"] as? Bool, true)
+        XCTAssertEqual(o["diferenca"] as? Bool, true)
+        XCTAssertEqual(o["recalc"] as? String, "5 · itens 3", "recalcular atualiza as mesmas linhas")
+        XCTAssertEqual(o["salvo"] as? Bool, true)
+        XCTAssertEqual(o["desfaz"] as? String, "true · ↷ true")
+        XCTAssertEqual(o["seq"] as? String, "32 · com sobra 36 · Sequência de corte", "30 cortes + 2 de refilo; + 4 de sobra quando marcada")
+        XCTAssertEqual(o["antigo"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
 }

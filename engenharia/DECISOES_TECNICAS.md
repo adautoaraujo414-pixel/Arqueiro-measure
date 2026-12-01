@@ -312,3 +312,32 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
 - **O que continua:** a peça do engrosso apagada pelo 🗑 (m.xp) sai do 3D e do corte, como antes.
 - **Teste:** `testENGROSSO_SanduicheDe4ReguasPorForaENenhumaNoVaoInternoComESemAMarca`. O `testREGUA8_…` foi atualizado com comentário (pedido e data).
 - **Prints antes e depois (tablet 1024×1366, dpr 2):** `engenharia/evidencias/engrosso/`.
+
+
+## PRODUÇÃO · Parte A: cobrança de produção (decisões do Adauto, 01/12/2026, via Chefe) — Code 2
+Especificação: `engenharia/especificacoes/producao-e-lote.md`. Regra do Adauto: **"tudo à escolha do cliente"**.
+
+1. **Chapa inteira × a cobrança de chapa de hoje** (MDF por uso, `chUso`): o cliente escolhe na prévia, com a chave "Substituir a cobrança de chapa atual (R$ X)".
+   - A prévia mostra os dois totais do orçamento: substituindo e somando.
+   - A escolha fica salva com o cálculo aplicado, o recalcular a mantém, e tem ↶/↷.
+   - Nada é escolhido em silêncio: a chave começa desligada (somando).
+   - Orçamento sem produção aplicada = igual a antes.
+2. **Margem sobre a produção:** escolha do cliente.
+   - Padrão em Ajustes ("Aplicar margem sobre a produção", começa NÃO); a prévia deixa trocar e a escolha fica salva com o cálculo.
+   - Sem margem, a produção entra depois da margem com o valor exato (o exemplo dá R$ 675,40).
+   - Com margem, entra no custo e recebe o multiplicador.
+3. **Refilo:** número lançado à mão pelo cliente ("Passadas de refilo"), sem padrão automático. A sequência do Claude 5 não soma refilo.
+4. **Corte de sobra:** o cliente marca se conta ("Contar o corte de sobra"). A sequência devolve `cortes` e `cortesSobra` separados.
+
+**Como ficou:**
+- **Preços:** `PR.prod` = {chapa:{"<grupo do plano>|LxA nominal": R$}, passada, fitaM, margem}. Vai no prices.json, logo no backup. Vazio = não cadastrado ≠ 0.
+- **Conta:** `window.producao.calc(demanda?)`, usada também pelo LOTE da Parte B.
+  - Chapas = as do `sheetPlan`, 1 por chapa.
+  - Fita = `budget().T` (tB + tC + tT, sem a perda) × R$/m.
+  - Passadas = `producao.passadas(plano)` do Claude 5 (cortes [+ sobra]) + refilo, ou à mão + refilo, senão pendente.
+  - Só os subtotais são arredondados em centavos.
+- **Aplicado:** `S.prod.ap`, no projeto (arquivo, backup, ↶/↷). Guarda as quantidades e os preços daquele momento, as duas escolhas e o total.
+  - O `budget()` lê o aplicado: substituir zera a chapa de hoje; a margem decide antes ou depois do multiplicador.
+  - O `quoteData()` mostra 3 itens discriminados (chapas, passadas, colagem) e tira esse valor do item "Ferragens, acessórios, montagem e instalação", então o total não muda.
+- **Mudanças:** mudar preço em Ajustes vale só pro próximo cálculo. "Recalcular produção" mostra a diferença e atualiza o mesmo aplicado, sem duplicar. Custos e itens manuais não mudam.
+- **Prints:** `engenharia/especificacoes/prints-producao/` — Ajustes, prévia e orçamento com R$ 675,40, em 1366, 430 e 375.

@@ -4680,3 +4680,24 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Teste:** `testELETROPORTA_PortaDoEletroNaParedeLateralIgualAoFundoAbertaEFechada`. Geladeira, forno e micro (2 modelos cada) × fundo/esq/dir × fechado/aberto. Confere: linhas de contorno iguais ao fundo, peças iguais ao fundo girado (presa na dobradiça), abrir e fechar volta igual. Falha antes ("geladeira0 e aberto: contorno 768 ≠ fundo 1032…") e passa em 1366, 430 e 375. O testELETROLATERAL segue passando.
 - **Evidência:** `engenharia/evidencias/eletro_lateral/eletro_porta_antes_depois.png`.
 - **Não verificado:** aparelho real (apk-736).
+
+## CANTOL-LADO (Code 1 + Chefe 29/11: canto em L nas paredes do lado, corte ≠ 3D; já existia) — Claude 7
+- **Sintoma:** Canto em L (aéreo) e Canto L guarda-roupa, E e D, nas paredes e/d.
+  - O corte tinha "Lateral do canto (fim do lado)#1" e "Porta#2" sem caixa no 3D.
+  - Também sumiam do 3D a base/superior, o fundo e a prateleira "(lado do canto)". A sonda do Code 1 pulava essas porque o filtro dela ignora "lado do canto".
+  - Na parede do fundo, tudo certo.
+- **Como chega lá:** os botões Fundo/Esquerda/Direita (data-wing) aparecem no canto em L, e o toque punha wing sem aviso.
+- **Causa:** o app todo trata canto em L como `m.corner && !m.wing` (2D l.~1979, planta l.~8687, 3D, cornerAB/pedra, medidas): com wing, desenha módulo reto. O `partsOf`/`cutLines` gerava o braço do L sempre que havia `m.corner`.
+- **Decisão (Adauto via Chefe, 29/11, opção 3):** o app não muda nada sozinho; 2D = 3D = corte; aviso com botão manual.
+- **Correção:**
+  - no handler do `data-wing`, o canto em L que vai pra parede do lado guarda o canto (`cnRetoDe`, `cnRetoX`), vira módulo reto nos dados e avisa: "Canto em L fica no encontro das paredes; na parede do lado ele vira módulo reto · o corte segue o desenho";
+  - voltando pra parede do fundo, o canto e o x voltam (todos os campos iguais);
+  - se não couber, desfaz tudo como antes.
+  - **Projeto antigo** já com canto + parede do lado: abre igual. O painel mostra o aviso com a prévia do que sai do corte e o botão "Usar como reto" (snap; ↶ desfaz).
+- **Teste:** `testCANTOLLADO_CantoEmLNaParedeDoLadoCorteIgualAo3DAvisoEProjetoAntigo`.
+  - Cobre os 4 cantos em L × fundo/esq/dir/fundo: toda peça do corte tem caixa no 3D, aviso, volta igual. E o projeto antigo: abre igual, aviso com prévia, "Usar como reto", ↶.
+  - Falha no 700545fb (sem o aviso; com 6 peças sem caixa) e passa depois.
+- **Prints:** `engenharia/evidencias/cantoL_lateral/` (antes/depois, 1024 × 1366 × 2).
+- **Não verificado:**
+  - outros caminhos que mudam a parede (arrastar no 3D, encaixar);
+  - "canto L inferior": não existe com esse nome no catálogo. O canto cego não é L.

@@ -8677,7 +8677,7 @@ final class EditorWebKitTests: XCTestCase {
         var fora=async function(){var nm=function(h){return h.textContent.replace(/[⌃⌄]\s*$/,'').trim().slice(0,40)},L=function(){return [].slice.call(document.querySelectorAll('.sec')).filter(function(h){return vis(h)&&seta(h)&&!h.closest('#bd')})},nomes=L().map(nm),rz=[];
           for(var i=0;i<nomes.length;i++){var H=function(){return L().filter(function(h){return nm(h)===nomes[i]})[0]},h=H();if(!h)continue;var v0=bloco(h).filter(vis).length;seta(h).click();await W(50);h=H();if(!h||bloco(h).filter(vis).length!==0){rz.push(nomes[i]+' não fechou');continue}h.click();await W(50);h=H();if(!h||bloco(h).filter(vis).length!==v0)rz.push(nomes[i]+' não abriu igual')}
           return nomes.length+' seções · com defeito '+rz.length+(rz.length?': '+rz.join(' | '):'')};
-        stdOpen(0);await W(250);R.ajustes=await fora();document.getElementById('stdm').hidden=true;document.getElementById('clb').click();await W(300);R.clientes=await fora();document.getElementById('clm').hidden=true;await W(60);
+        stdOpen(0);await W(250);R.ajustes=await fora();R.ajustesProd=[].slice.call(document.querySelectorAll('#stdm .sec')).filter(function(h){return vis(h)&&seta(h)&&/^Preços de produção/.test(h.textContent.trim())}).map(function(h){return h.id}).join(',');document.getElementById('stdm').hidden=true;document.getElementById('clb').click();await W(300);R.clientes=await fora();document.getElementById('clm').hidden=true;await W(60);
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["abas"] as? Int, 11)
@@ -8690,7 +8690,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["nascemFechadas"] as? String, "Estrutura › Rodapé")
         XCTAssertEqual(o["projetoNaoMudou"] as? Bool, true)
         XCTAssertEqual(o["nadaFicouFechado"] as? Int, 0)
-        XCTAssertEqual(o["ajustes"] as? String, "4 seções · com defeito 0")
+        // pedido do Adauto 01/12 (Preços de produção): + a seção "Preços de produção" (Code 2, Parte A) em ⚙ Ajustes, com setinha, fecha e abre como as outras → 4 → 5
+        XCTAssertEqual(o["ajustes"] as? String, "5 seções · com defeito 0")
+        XCTAssertEqual(o["ajustesProd"] as? String, "cfg-prod", "a 5ª seção é a de Preços de produção")
         XCTAssertEqual(o["clientes"] as? String, "3 seções · com defeito 0")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -24364,7 +24366,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;PR.mdfB=300;PR.mdfC=430;PR.mdfM=430;PR.fundo=200;PR.fitaB=1.5;PR.fitaC=1.5;PR.fitaT=3;PR.dob=8;PR.pux=12;PR.perfil=40;PR.perfilG=45;PR.pesQ=10;PR.pesR=14;PR.pistao=20;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var H=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16)};
-        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
+        /* 01/12 (Code 2, Preços de produção Parte A): o budget() ganhou 2 chaves NOVAS no retorno (prod: produção aplicada, null sem ela; chapaHoje: a chapa de hoje pra prévia).
+           Ficam fora do resumo só ELAS (no objeto do budget, que é o que tem chapaHoje); todo o resto é comparado igual e o hash continua o de antes (8ebeed10) */
+        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'||(this&&this.chapaHoje!==undefined&&(k==='prod'||k==='chapaHoje'))?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
         var NOMES=['Canto em L (aéreo) · esquerdo','Canto em L (aéreo) · direito','Balcão canto cego · cego na direita (porta na esquerda)','Balcão canto cego · cego na esquerda (porta na direita)','Aéreo canto cego · cego na direita','Aéreo canto cego · cego na esquerda','Canto reto (CR) · esquerdo · 1 porta 1000mm (cego na esquerda)','Canto reto (CR) · direito · 2 portas 1416mm (cego na direita)','Canto L guarda-roupa · esquerdo','Canto L guarda-roupa · direito'];
         var cenas=[{n:'demoScene'},{n:'demoCores'}].concat(NOMES.map(function(n){return {n:n,t:1}})).concat([{n:'demoScene',enc:1},{n:'Balcão 2 portas',t:1,enc:1}]);var enc=0,encFace=0;
         var DMUD=[],lin=[],DADOS=[],VIZ=[],CAN=[],LSO=[],linhasL=0,linhasReta=0,soLinha=0;

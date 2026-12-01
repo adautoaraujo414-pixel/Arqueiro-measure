@@ -27604,6 +27604,72 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta igual")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// PRODUZIR EM QUANTIDADE (Parte B, Adauto 01/12, B6): bancada + 2 armários × 40 sem cópias no editor, plano do lote, 40 → 10, ↶/↷, salvar/reabrir, projeto antigo igual
+    func testLOTE_ProduzirEmQuantidadeSemCopiasPlanoDoLoteEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PRODUZIR EM QUANTIDADE (Parte B · pedido do Adauto 01/12/2026 · engenharia/especificacoes/producao-e-lote.md, B6): bancada + 2 armários diferentes × 40.
+           No editor continua 1 conjunto; peças e plano do lote inteiro (todas as peças de uma vez, chapa dividida entre unidades); 40 → 10; ↶/↷; salvar/reabrir; projeto antigo igual */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();['Balcão 2 portas','Gaveteiro 4 gavetas','Aéreo 2 portas'].forEach(function(n){newTpl(tpl(n))});S.mods.forEach(function(m,i){m.x=i*950});S.m=null;draw();await W(300);
+        var M0=JSON.stringify(S.mods),old=JSON.stringify(snapState());open3D();await W(300);re3();var B0=__boxes().length;
+        var G=cutGroups(),u1=0;G.ord.forEach(function(k){u1+=G.map[k].qty});var p1=sheetPlan(true),c1=0;p1.groups.forEach(function(g){c1+=g.n});
+        var L40={alvo:'projeto',uids:[],q:40},P40=lotePlan(L40);
+        R.pecas=(P40.demanda===u1*40&&P40.pecas===u1*40)?'unidade ×40 no plano':'demanda '+P40.demanda+' plano '+P40.pecas+' unidade '+u1;
+        R.chapa=(P40.chapas>=c1&&P40.chapas<c1*40)?'compartilhada':'chapas '+P40.chapas+' (1 unidade '+c1+')';
+        R.resumo=loteResumo(L40).texto;R.completo=P40.incompleto?'INCOMPLETO':'completo';
+        var dob1=(loteMat({alvo:'projeto',uids:[],q:1}).filter(function(x){return x.k==='dob'})[0]||{}).lote,dob40=(P40.mat.filter(function(x){return x.k==='dob'})[0]||{}).lote;R.ferragens=dob40===dob1*40?'×40':'dob '+dob1+' → '+dob40;
+        /* selecionados: só 2 dos 3 */var L2={alvo:'sel',uids:[S.mods[0].uid,S.mods[1].uid],q:40},P2=lotePlan(L2),G2=0;G.ord.forEach(function(k){(G.map[k].src||[]).forEach(function(s){if(s.some(function(e){return e.mi===0||e.mi===1}))G2++})});R.selecao=P2.demanda===G2*40?'só os marcados':'demanda '+P2.demanda+' esperado '+G2*40;
+        /* sem travar: o Worker dá o mesmo plano */SPC={};var PW=await new Promise(function(res){lotePlanAsync(L40,function(r,m){res({r:r,m:m})})});R.worker=(JSON.stringify(PW.r.plan)===JSON.stringify(P40.plan)?'mesmo plano':'diferente')+(PW.m==='worker'?'':' ('+PW.m+')');
+/* editor intacto */re3();R.editor=(JSON.stringify(S.mods)===M0&&__boxes().length===B0)?'1 conjunto, nada copiado':'mudou';
+/* sem Worker (WebView que não deixa) e Worker que falha (blob bloqueado em file://): cai sozinho pro cálculo na hora, mesmo plano */var OW=window.Worker,uma=function(){SPC={};return new Promise(function(res){lotePlanAsync(L40,function(r,m){res((r&&JSON.stringify(r.plan)===JSON.stringify(P40.plan)?'mesmo':'diferente')+' '+m)})})};
+window.Worker=undefined;var f1=await uma();window.Worker=function(){throw new Error('SecurityError: blob bloqueado')};var f2=await uma();window.Worker=function(u){var w=new OW(u);setTimeout(function(){try{w.onerror&&w.onerror({message:'falhou'})}catch(_){}},5);return w};var f3=await uma();window.Worker=OW;R.semWorker=[f1,f2,f3].join(' | ');
+/* valor do lote (Parte A, Code 2): sem preço = pendente, nunca R$ 0,00; com preço, total e médio por conjunto; 496,00 m × 3,50 = 1.736,00 */var PR0=PR.prod;delete PR.prod;var V0=lotePlan(L40).valor;R.semPreco=(V0&&V0.completo===false&&V0.pendentes.length>0&&V0.fita.sub===null)?'pendente':'?'+JSON.stringify(V0&&{c:V0.completo,t:V0.total});
+PR.prod={chapa:{},passada:2,fitaM:3.5,rot:{}};P40.plan.groups.forEach(function(g){PR.prod.chapa[producao.chave(g,P40.plan)]=280});var V1=lotePlan(L40).valor;R.comPreco=(V1.completo&&Math.abs(V1.total-(V1.chapas.reduce(function(a,c){return a+c.sub},0)+V1.passadas.sub+V1.fita.sub))<0.005&&V1.medio===Math.round(V1.total/40*100)/100&&V1.chapas.every(function(c){return c.sub===c.qtd*280}))?'total = chapas + passadas + fita; médio = total ÷ 40':JSON.stringify(V1).slice(0,200);
+/* aplicar ao orçamento pela Parte A (Code 2): o MESMO aplicado; 40 → 10 troca, não duplica; ↶/↷; o orçamento traz os 3 itens */var D40=lotePlan(L40),D10=lotePlan({alvo:'projeto',uids:[],q:10});try{histCorta()}catch(_){}var a1=producao.aplicar({subst:false,margem:false,dem:D40.dem});await W(30);try{histCorta()}catch(_){}var a2=producao.aplicar({subst:false,margem:false,dem:D10.dem});await W(30);
+var x1=S.prod.ap.lote.qtd+'/'+(S.prod.ap.total===D10.valor.total?'valor do lote':'valor?');document.getElementById('und').click();await W(30);var x2=S.prod&&S.prod.ap&&S.prod.ap.lote?S.prod.ap.lote.qtd:'nada';document.getElementById('red').click();await W(30);var x3=S.prod.ap.lote.qtd;
+var qi=(quoteData().items||[]).filter(function(it){return /chapa|passad|colag/i.test(JSON.stringify(it))}).length;R.aplicar=(a1.ok&&a2.ok?'ok':'falhou')+' · '+x1+' · ↶ '+x2+' · ↷ '+x3+' · orçamento '+qi+' itens';
+var v4=producao.calc({plan:{groups:[],SW:2750,SH:1840,ref:10},fitaM:Math.round(12.40*40*100)/100,passadas:{n:0,origem:'manual'}});R.fita496=v4.fita.m.toFixed(2)+' m × '+v4.fita.unit.toFixed(2)+' = '+v4.fita.sub.toFixed(2);if(PR0===undefined)delete PR.prod;else PR.prod=PR0;
+/* exportar: CSV do lote com as mesmas colunas e as quantidades do lote; PDF pelo mesmo Imprimir do plano, que volta igual */var cs=loteCsvTexto(L40).split('\r\n').filter(Boolean),c1_=csvTexto().split('\r\n').filter(Boolean),soma=function(L){return L.slice(1).reduce(function(a,l){return a+(+l.split(';')[2]||0)},0)};R.csv=(cs[0]===c1_[0]&&soma(cs)===soma(c1_)*40)?'mesmas colunas, quantidades ×40':'csv '+soma(cs)+' vs '+soma(c1_);
+openCut();await W(200);var bd0=document.getElementById('cutbody').innerHTML,pr_=window.print,impr=0;window.print=function(){impr++};var ok_=loteImprime(P40,true);await W(150);var noPdf=/Lote · 40 conjuntos/.test(document.getElementById('cutbody').textContent)&&/Valor do lote/.test(document.getElementById('cutbody').textContent);window.dispatchEvent(new Event('afterprint'));await W(50);window.print=pr_;R.pdf=(ok_&&impr===1&&noPdf&&document.getElementById('cutbody').innerHTML===bd0)?'imprime o lote e o plano volta igual':'ok '+ok_+' impr '+impr+' lote '+noPdf;
+        
+        /* salvar 40 → 10, desfazer, refazer, sem duplicar */loteSalva(L40,P40);await W(30);var L10={alvo:'projeto',uids:[],q:10},P10=lotePlan(L10);loteSalva(L10,P10);await W(30);
+        var a=S.lote.q+'/'+S.lote.calc.chapas;document.getElementById('und').click();await W(30);var b=S.lote&&S.lote.q;document.getElementById('red').click();await W(30);var c=S.lote&&S.lote.q;
+        R.desfazer=a+' · ↶ '+b+' · ↷ '+c+' · '+(P10.chapas<P40.chapas&&P10.demanda===u1*10?'10 menor':'10?');
+        /* salvar e reabrir */var snap_=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(snap_));draw();R.reabrir=S.lote&&S.lote.q===10&&S.lote.calc.chapas===P10.chapas?'q 10 e cálculo de volta':'perdeu';
+        /* troca de projeto: o lote de A não vaza pro B (sem lote), e volta quando A abre de novo */var A_=JSON.parse(snap_);loadState(initLimpo());draw();R.troca=(S.lote===undefined&&!('lote' in snapState())?'B sem lote':'B herdou '+JSON.stringify(S.lote))+' · '+(loadState(A_),draw(),S.lote&&S.lote.q===10?'A com 10':'A perdeu');
+/* projeto antigo: abrir e salvar não cria lote nem muda nada (salvar 2× dá o mesmo) */loadState(JSON.parse(old));draw();var sA=JSON.stringify(snapState());loadState(JSON.parse(sA));draw();R.antigo=(!('lote' in snapState())&&JSON.stringify(snapState())===sA)?'igual':'mudou';
+        /* quadro: alvo, quantidade inválida não calcula, válida calcula */openCut();await W(200);var bt=document.querySelector('#cutbody [data-ltopen]');bt.click();await W(60);var pj=document.querySelector('#lotem [data-ltalvo="projeto"]');pj.click();await W(30);
+        var tq=function(v){var i=document.querySelector('#lotem [data-ltq]');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));return document.querySelector('#lotem [data-ltcalc]').disabled};
+        R.invalidos=['0','2,5','abc',''].map(tq).every(Boolean)?'bloqueados':'aceitou inválido';tq('40');document.querySelector('#lotem [data-ltcalc]').click();for(var k=0;k<200&&!document.querySelector('#lotem [data-ltout]');k++)await W(50);
+        var out=document.querySelector('#lotem [data-ltout]');R.quadro=out&&/40 conjuntos/.test(out.textContent)&&/Chapas inteiras: \d+/.test(out.textContent)?'mostra o lote':'sem resultado';document.querySelector('#lotem [data-ltx]').click();
+        R.errs=String(__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["pecas"] as? String, "unidade ×40 no plano")
+        XCTAssertEqual(o["chapa"] as? String, "compartilhada")
+        XCTAssertEqual(o["completo"] as? String, "completo")
+        XCTAssertEqual(o["ferragens"] as? String, "×40")
+        XCTAssertEqual(o["selecao"] as? String, "só os marcados")
+        XCTAssertEqual(o["worker"] as? String, "mesmo plano")
+        XCTAssertEqual(o["semWorker"] as? String, "mesmo na hora | mesmo na hora | mesmo na hora")
+        XCTAssertEqual(o["semPreco"] as? String, "pendente")
+        XCTAssertEqual(o["comPreco"] as? String, "total = chapas + passadas + fita; médio = total ÷ 40")
+        XCTAssertEqual(o["fita496"] as? String, "496.00 m × 3.50 = 1736.00")
+        XCTAssertEqual(o["csv"] as? String, "mesmas colunas, quantidades ×40")
+        XCTAssertEqual(o["pdf"] as? String, "imprime o lote e o plano volta igual")
+        XCTAssertEqual(o["aplicar"] as? String, "ok · 10/valor do lote · ↶ 40 · ↷ 10 · orçamento 3 itens")
+        XCTAssertEqual(o["editor"] as? String, "1 conjunto, nada copiado")
+        XCTAssertTrue((o["desfazer"] as? String ?? "").hasPrefix("10/") && (o["desfazer"] as? String ?? "").hasSuffix(" · ↶ 40 · ↷ 10 · 10 menor"), "desfazer: \(o["desfazer"] ?? "")")
+        XCTAssertEqual(o["reabrir"] as? String, "q 10 e cálculo de volta")
+        XCTAssertEqual(o["antigo"] as? String, "igual")
+        XCTAssertEqual(o["troca"] as? String, "B sem lote · A com 10")
+        XCTAssertEqual(o["invalidos"] as? String, "bloqueados")
+        XCTAssertEqual(o["quadro"] as? String, "mostra o lote")
+        XCTAssertTrue((o["resumo"] as? String ?? "").hasPrefix("40 conjuntos · "))
+        XCTAssertEqual(o["errs"] as? String, "0")
+    }
     // PRODUÇÃO · Parte A (pedido do Adauto 01/12, engenharia/especificacoes/producao-e-lote.md): preços de produção em Ajustes (PR.prod) e a conta
     // window.producao.calc (A1, A2, A3 interface, A4). Exemplo da especificação: 2 chapas × R$ 280,00 + 36 passadas × R$ 2,00 + 12,40 m × R$ 3,50 = R$ 675,40.
     // Chapas = as do plano de corte (sheetPlan), 1 por chapa mesmo usada em parte; fita = as bordas marcadas do orçamento de hoje (budget().T, sem a perda);

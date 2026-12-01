@@ -3493,6 +3493,41 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 
+    // DEPTH-16 · relato do Adauto (01/12/2026, tablet Samsung Tab S9 FE, Mali-G68, app baff3d3e): "as peças ainda mostram finas no 3D, não estão com 15 mm,
+    // estão entrando pra dentro do armário, o 3D com falhas". Causa: o Android/Mali dá profundidade de 16 bits; com o plano de perto em 5% da distância a
+    // precisão no móvel ficava em ~3 mm e a borda de 15 mm da porta e a lateral de dentro disputavam o mesmo pixel. Simulação: o mesmo desenho num quadro
+    // com profundidade de 16 bits (DEPTH_COMPONENT16) comparado com 24 bits; câmera de longe, com zoom, zoom máximo, foco na torre e dentro do móvel.
+    // Só o desenho: partsOf igual, nenhum pixel de móvel vira fundo com o plano de perto novo (nada cortado) e nenhuma caixa entre o plano velho e o novo.
+    // Falha em af64250e: "longe 16 bits 0.19%", "zoom8 0.23%" e plano de perto sem registro (GLNF).
+    func testDEPTH16_TabletProfundidade16BitsPortaComEspessuraNadaCortadoPertoLongeDentro() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={ruim:[],med:[]},e0=__errs.length;
+          window.demoScene();await W(400);var P0=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}));open3D();await W(500);
+          var cv=document.getElementById('cv3'),gl=cv.getContext('webgl'),ob=gl.bindFramebuffer.bind(gl),RED=null;gl.bindFramebuffer=function(t,f){ob(t,(f==null&&RED)?RED:f)};
+          var mk=function(fmt,att){var w=cv.width,h=cv.height,f=gl.createFramebuffer(),t=gl.createTexture(),o=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.bindTexture(gl.TEXTURE_2D,o);var r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,fmt,w,h);ob(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,att,gl.RENDERBUFFER,r);ob(gl.FRAMEBUFFER,null);return {f:f,w:w,h:h}};
+          var FB={},fb=function(k){if(!FB[k]||FB[k].w!==cv.width||FB[k].h!==cv.height)FB[k]=k==='16'?mk(gl.DEPTH_COMPONENT16,gl.DEPTH_ATTACHMENT):mk(gl.DEPTH_STENCIL,gl.DEPTH_STENCIL_ATTACHMENT);return FB[k]};
+          var shot=function(k,old){var o=fb(k);RED=o.f;window.GLNEAR0=old?1:0;ob(gl.FRAMEBUFFER,o.f);re3();var a=new Uint8Array(o.w*o.h*4);gl.readPixels(0,0,o.w,o.h,gl.RGBA,gl.UNSIGNED_BYTE,a);RED=null;window.GLNEAR0=0;ob(gl.FRAMEBUFFER,null);return a};
+          var dif=function(A,B){var n=0;for(var i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>60)n++;return n};
+          var fundo=function(a,i){return Math.abs(a[i]-28)<4&&Math.abs(a[i+1]-33)<4&&Math.abs(a[i+2]-41)<4};
+          var torre=S.mods.findIndex(function(m){return m.h>=1800}),bal=S.mods.findIndex(function(m){return !m.sup&&m.h<1200});
+          var cams=[['longe',1,function(){__cam(.6,.35,1)}],['zoom3',1,function(){__cam(.35,.2,3.5)}],['zoom8',1,function(){__cam(.35,.2,8)}],['zoom80',0,function(){__cam(.35,.2,80)}],['foco torre',1,function(){focOn(torre);__cam(.4,.15,1)}],['dentro balcao',0,function(){focOn(bal);FOC3.sp=120;__cam(.3,.05,1)}],['dentro torre',0,function(){focOn(torre);FOC3.sp=90;__cam(-.2,.1,2)}]];
+          for(const c of cams){window.FOC3=null;c[2]();await W(120);var a24=shot('24'),a16=shot('16'),v24=shot('24',1),nf=window.GLNF||{},px=a24.length/4,z16=dif(a24,a16),pct=Math.round(z16/px*1e5)/1e3,cort=0;
+           for(var i=0;i<a24.length;i+=4)if(fundo(a24,i)&&!fundo(v24,i))cort++;
+           var H=window.GLHULL,entre=0;if(H&&nf.n){var w4=PM3.W;for(var j=0;j<H.length;j+=6){var lo=Infinity,hi=-Infinity;for(var q=0;q<8;q++){var v=w4[0]*H[j+(q&1?3:0)]+w4[1]*H[j+1+(q&2?3:0)]+w4[2]*H[j+2+(q&4?3:0)]+w4[3];if(v<lo)lo=v;if(v>hi)hi=v}if(hi>nf.n0+1e-6&&lo>nf.n0+1e-6&&lo<nf.n-1e-3)entre++}}
+           R.med.push(c[0]+' 16 bits '+pct+'% · n '+Math.round(nf.n||0)+'/'+Math.round(nf.n0||0)+' · cortado '+cort+' · entre '+entre);
+           if(c[1]&&!(pct<=0.08))R.ruim.push(c[0]+' 16 bits '+pct+'%');if(c[1]&&!(nf.n>=4*nf.n0))R.ruim.push(c[0]+' plano de perto '+nf.n+' / '+nf.n0);
+           if(cort)R.ruim.push(c[0]+' cortado '+cort+' px');if(entre)R.ruim.push(c[0]+' caixa entre os planos: '+entre);if(!(pct<=0.5))R.ruim.push(c[0]+' 16 bits '+pct+'%')}
+          window.FOC3=null;R.bits=(window.GLNF||{}).bits;R.partsIgual=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}))===P0;
+          R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        print("DEPTH16 medidas: \(((o["med"] as? [String]) ?? []).joined(separator: " | "))")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "16 bits sem disputa de pixel, plano de perto colado no desenho, nada cortado")
+        XCTAssertEqual((o["partsIgual"] as? Bool), true, "partsOf não muda (só desenho)")
+        XCTAssertNotNil(o["bits"] as? NSNumber, "bits de profundidade registrados")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
     // PEDESTAL-PONTAS · decisão do Adauto (29/11/2026, pelo Chefe): "Fechar todas as pontas abertas." O pedestal do canto em L (inferior e guarda-roupa,
     // esquerdo e direito) ficava aberto na ponta do fundo e na ponta do lado; no 3D as pontas das réguas pareciam pés soltos. Agora entra a mesma peça do
     // balcão comum ("Rodapé lateral … (pedestal)"), entre a régua da frente e a de trás. Vale pra projeto salvo também. Pedestal desligado ou com pés: não entra.

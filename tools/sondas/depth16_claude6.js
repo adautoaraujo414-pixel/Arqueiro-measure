@@ -1,0 +1,10 @@
+// Sonda DEPTH-16 (Claude 6, 01/12/2026): desenha o 3D num quadro com profundidade de 16 bits (como o Android/Mali) e num de 24 bits e conta os pixels diferentes.
+// Uso: cola no console do editor com o 3D aberto; __dg() devolve {z16: pixels que mudam com 16 bits, corte: pixels que mudam com o plano de perto antigo (GLNEAR0)}.
+window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+var cv=document.getElementById('cv3'),gl=cv.getContext('webgl'),ob=gl.bindFramebuffer.bind(gl),RED=null;
+gl.bindFramebuffer=function(t,f){ob(t,(f==null&&RED)?RED:f)};
+function mk(fmt,att){var w=cv.width,h=cv.height,f=gl.createFramebuffer(),t=gl.createTexture(),o=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.bindTexture(gl.TEXTURE_2D,o);var r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,fmt,w,h);ob(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,att,gl.RENDERBUFFER,r);ob(gl.FRAMEBUFFER,null);return {f:f,w:w,h:h}}
+var FB={};function fb(k){if(!FB[k]||FB[k].w!==cv.width||FB[k].h!==cv.height)FB[k]=k==='16'?mk(gl.DEPTH_COMPONENT16,gl.DEPTH_ATTACHMENT):mk(gl.DEPTH_STENCIL,gl.DEPTH_STENCIL_ATTACHMENT);return FB[k]}
+function shot(k,old){var o=fb(k);RED=o.f;window.GLNEAR0=old?1:0;ob(gl.FRAMEBUFFER,o.f);re3();var a=new Uint8Array(o.w*o.h*4);gl.readPixels(0,0,o.w,o.h,gl.RGBA,gl.UNSIGNED_BYTE,a);RED=null;window.GLNEAR0=0;ob(gl.FRAMEBUFFER,null);return a}
+function dif(A,B){var n=0;for(var i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>60)n++;return n}
+window.__dg=function(){var r24=shot('24'),r16=shot('16'),o24=shot('24',1);return {z16:dif(r24,r16),corte:dif(r24,o24),nf:window.GLNF?Math.round(GLNF.n)+'/'+Math.round(GLNF.n0):'-'}};

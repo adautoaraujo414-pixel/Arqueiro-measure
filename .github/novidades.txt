@@ -1,5 +1,6 @@
 # Texto do aviso "Atualização disponível" desta publicação. Atualize este arquivo a cada publicação:
 # se ele não mudar, o aviso volta a sair das mensagens dos commits. Linhas com # não aparecem.
+• 3D no tablet: as peças voltam a aparecer com a espessura certa. A borda de 15 mm das portas e das laterais não some mais, e as peças de dentro não aparecem através da frente do móvel. Muda só o desenho: medidas, lista, corte e orçamento continuam iguais.
 • Canto em L: ao passar pra parede do lado, ele vira módulo reto (o canto em L fica no encontro das paredes), e o app avisa. Desenho, 3D e corte mostram as mesmas peças. Voltando pra parede do fundo, o canto volta. Projeto que já tinha canto em L na parede do lado abre igual, com o aviso e o botão "Usar como reto".
 • Painel do módulo: com o painel rolado, recolher ou abrir uma seção pela setinha ⌃ não faz mais a tela pular. O título tocado fica no mesmo lugar, embaixo do dedo.
 • Tamponamento engrossado (30 mm): as 4 réguas entre a face e a lateral (frente, fundo, cima e baixo) voltaram em todo móvel, por fora do móvel, sem nenhuma régua por dentro. O tamponamento fica fechado no 3D, na lista, no plano de corte e no orçamento, inclusive nos móveis criados desde ontem.

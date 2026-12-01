@@ -728,3 +728,117 @@ final class UnitPrefTests: XCTestCase {
         XCTAssertTrue(f.path.hasPrefix(AppPaths.files.path), "dentro de files/, que é o que o backup leva")
     }
 }
+
+/// Trena multimarca (pedido do Adauto, 01/12/2026): mesmos casos do Android (TrenaPerfilTest.kt).
+/// Quadros montados aqui: provam o nosso código, não o que a trena real envia (PENDENTE DE TESTE REAL).
+final class TrenaPerfilTests: XCTestCase {
+    private func hex(_ h: String) -> [UInt8] { h.split(separator: " ").map { UInt8($0, radix: 16)! } }
+    private func bosch(_ metros: Float, status: UInt8 = 0x06) -> [UInt8] {
+        var bits = metros.bitPattern.littleEndian
+        let f = withUnsafeBytes(of: &bits) { Array($0) }
+        return [0xC0, 0x55, 0x10, status, 0x08, 0x54, 0x05] + f + [UInt8](repeating: 0, count: 8) + [0xEC]
+    }
+    private let MT1 = "02A6C0D1-0451-4000-B000-FB3210111989"
+    private var glm: [GattChar] { [
+        GattChar(servico: "1800", uuid: "2A00", avisa: false, escreve: false),
+        GattChar(servico: "02A6C0D0-0451-4000-B000-FB3210111989", uuid: MT1, avisa: true, escreve: true),
+    ] }
+    private var outraMarca: [GattChar] { [
+        GattChar(servico: "1801", uuid: "2A05", avisa: true, escreve: false),
+        GattChar(servico: "FFB0", uuid: "FFB2", avisa: true, escreve: true),
+        GattChar(servico: "180F", uuid: "2A19", avisa: true, escreve: false),
+    ] }
+
+    func testAnuncioBoschReconhecidoEOutraMarcaSemPerfilPodeConectar() {
+        XCTAssertEqual(TrenaPerfis.doAnuncio(nome: "GLM 50-27 CG", servicos: [])?.id, "bosch-mt")
+        XCTAssertEqual(TrenaPerfis.doAnuncio(nome: nil, servicos: ["FDE8"])?.id, "bosch-mt")
+        XCTAssertNil(TrenaPerfis.doAnuncio(nome: "DISTO D2", servicos: []))
+        XCTAssertNil(TrenaPerfis.doAnuncio(nome: nil, servicos: []))
+        let (p, plano) = TrenaPerfis.doGatt(outraMarca)
+        XCTAssertEqual(p.id, "diagnostico")
+        XCTAssertEqual(plano.assinar.map(\.uuid), ["FFB2", "2A19"]) // sem os serviços genéricos
+        XCTAssertTrue(plano.comandos.isEmpty) // não escreve nada em aparelho desconhecido
+    }
+
+    func testGLMAssinaEMandaOMesmoComandoDeAntes() {
+        let (p, plano) = TrenaPerfis.doGatt(glm)
+        XCTAssertEqual(p.id, "bosch-mt")
+        XCTAssertEqual(plano.assinar.map(\.uuid), [MT1])
+        XCTAssertEqual(plano.comandos.count, 1)
+        XCTAssertEqual(plano.comandos.first?.0.uuid, MT1)
+        XCTAssertEqual(plano.comandos.first?.1 ?? [], [0xC0, 0x55, 0x02, 0x01, 0x00, 0x1A])
+    }
+
+    func testEstadosAoConectar() {
+        XCTAssertEqual(TrenaLeitor.faseAoConectar(PerfilBoschMt(), recebimentosLigados: 1), .AGUARDANDO_MEDIDA)
+        XCTAssertEqual(TrenaLeitor.faseAoConectar(PerfilDiagnostico(), recebimentosLigados: 2), .LEITURA_NAO_COMPATIVEL)
+        XCTAssertEqual(TrenaLeitor.faseAoConectar(PerfilDiagnostico(), recebimentosLigados: 0), .LEITURA_NAO_COMPATIVEL)
+    }
+
+    func testQuadroValidoViraMmInteiroIgualAoVisor() {
+        let q = TrenaLeitor.processa(PerfilBoschMt(), charUuid: MT1, quadro: bosch(1.235), faseAtual: .AGUARDANDO_MEDIDA)
+        XCTAssertEqual(q.mm, 1235)
+        XCTAssertEqual(q.fase, .MEDIDA_RECEBIDA)
+        XCTAssertEqual(Units.format(q.mm ?? 0, .MM), "1235 mm")
+        XCTAssertEqual(Units.format(q.mm ?? 0, .CM), "123,5 cm")
+        for (m, mm) in [(Float(0.05), 50.0), (0.5477, 548.0), (2.345, 2345.0), (12.0, 12000.0)] {
+            XCTAssertEqual(TrenaLeitor.processa(PerfilBoschMt(), charUuid: MT1, quadro: bosch(m), faseAtual: .AGUARDANDO_MEDIDA).mm, mm)
+        }
+    }
+
+    func testInvalidosNaoViramMedidaNemMudamOEstado() {
+        let invalidos: [[UInt8]] = [bosch(1.235, status: 0x02), BoschProtocol.ENABLE_AUTOSYNC, [0xC0, 0x55], [], bosch(.nan), bosch(-3), bosch(5000), bosch(0.001)]
+        for f in invalidos {
+            let q = TrenaLeitor.processa(PerfilBoschMt(), charUuid: MT1, quadro: f, faseAtual: .AGUARDANDO_MEDIDA)
+            XCTAssertNil(q.mm, BoschProtocol.toHex(f))
+            XCTAssertEqual(q.fase, .AGUARDANDO_MEDIDA)
+        }
+    }
+
+    func testPerfilBoschLeIgualAoParserDeAntes() {
+        for f in [bosch(2), bosch(2, status: 0x02), hex("c0 55 06 00 00 00 20 40 00 00"), hex("c0 01 02"), BoschProtocol.ENABLE_AUTOSYNC] {
+            XCTAssertEqual(PerfilBoschMt().interpreta(charUuid: MT1, quadro: f).mm, BoschProtocol.parseMm(f), BoschProtocol.toHex(f))
+        }
+    }
+
+    func testSemPerfilNenhumQuadroViraMedida() {
+        var bits = Float(1.235).bitPattern.littleEndian
+        let solto = withUnsafeBytes(of: &bits) { Array($0) }
+        for f in [bosch(1.235), hex("31 2e 32 33 35 6d 0d 0a"), solto, hex("d3 04 00 00")] {
+            let q = TrenaLeitor.processa(PerfilDiagnostico(), charUuid: "FFB2", quadro: f, faseAtual: .LEITURA_NAO_COMPATIVEL)
+            XCTAssertNil(q.mm, BoschProtocol.toHex(f))
+            XCTAssertEqual(q.fase, .LEITURA_NAO_COMPATIVEL)
+            XCTAssertTrue(q.linha.hasPrefix(BoschProtocol.toHex(f)))
+            XCTAssertTrue(q.linha.contains("formato desconhecido"))
+        }
+    }
+
+    // D3 (Adauto 01/12/2026): transmissão repetida ou antiga não é reaplicada
+    func testFiltroDescartaIdenticoEmMenosDe1sEAntigoAposConectar() {
+        let f = TrenaFiltro()
+        f.conectou(0)
+        let q = bosch(2.345)
+        XCTAssertTrue(f.aceita(q, 5_000))
+        XCTAssertFalse(f.aceita(q, 5_300))
+        XCTAssertFalse(f.aceita(q, 5_900))
+        XCTAssertTrue(f.aceita(q, 7_000)) // mediu de novo a mesma parede: entra
+        XCTAssertTrue(f.aceita(bosch(2.346), 7_100))
+        f.conectou(10_000)
+        XCTAssertFalse(f.aceita(bosch(1.235), 10_200))
+        XCTAssertFalse(f.aceita(bosch(1.235), 11_499))
+        XCTAssertTrue(f.aceita(bosch(1.235), 12_600))
+        f.conectou(60_000)
+        XCTAssertFalse(f.aceita(bosch(0.9), 60_500)) // antiga, reenviada ao reconectar
+        XCTAssertTrue(f.aceita(bosch(0.9), 61_600))
+        f.desconectou() // conectando de novo: nada vira medida até o próximo conectou
+        XCTAssertFalse(f.aceita(bosch(2), 90_000))
+        f.conectou(100_000)
+        XCTAssertFalse(f.aceita(bosch(2), 100_900))
+        XCTAssertTrue(f.aceita(bosch(2), 101_600))
+    }
+
+    func testPerfisDeHojeNoIPhoneSaoHomologados() {
+        XCTAssertTrue(PerfilBoschMt().homologado)
+        XCTAssertFalse(PerfilDiagnostico().homologado)
+    }
+}

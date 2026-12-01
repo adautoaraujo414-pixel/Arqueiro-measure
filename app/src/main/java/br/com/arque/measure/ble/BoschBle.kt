@@ -12,6 +12,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothSocket
 import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
@@ -38,10 +39,15 @@ import java.util.UUID
 
 enum class BleState { UNAVAILABLE, OFF, NO_PERMISSION, IDLE, SCANNING, CONNECTING, CONNECTED, ERROR }
 
-data class FoundDevice(val name: String, val address: String, val rssi: Int)
+/** [known] = algum perfil reconhece o anúncio (fica no topo da lista). [unnamed] = o sistema não entregou nome. */
+data class FoundDevice(val name: String, val address: String, val rssi: Int, val known: Boolean = true, val unnamed: Boolean = false,
+    /** Achada pelo Bluetooth clássico (conecta por serial, não por BLE). */
+    val classic: Boolean = false,
+)
 
 /**
- * Conexão BLE real com trenas Bosch. Não gera leituras de mentira: toda [Reading] emitida vem
+ * Conexão BLE real com trenas. Busca e conexão não sabem de marca: quem interpreta a medida é o
+ * perfil ([TrenaPerfis]). Sem perfil, conecta em modo diagnóstico e não entrega medida. Não gera leituras de mentira: toda [Reading] emitida vem
  * de um quadro recebido da trena. Veja [BoschProtocol] sobre o que ainda não foi validado.
  */
 @SuppressLint("MissingPermission")
@@ -66,6 +72,24 @@ class BoschBle(private val context: Context) {
     /** Últimos quadros brutos (hex) para diagnóstico. */
     private val _log = MutableStateFlow<List<String>>(emptyList())
     val log: StateFlow<List<String>> = _log.asStateFlow()
+
+    /** O que a tela mostra depois de conectar (aguardando medida, medida recebida, leitura não compatível). */
+    private val _fase = MutableStateFlow(TrenaFase.NENHUMA)
+    val fase: StateFlow<TrenaFase> = _fase.asStateFlow()
+
+    /** Última medida recebida nesta conexão, em mm (só para mostrar na tela; não grava nada). */
+    private val _lastMm = MutableStateFlow<Double?>(null)
+    val lastMm: StateFlow<Double?> = _lastMm.asStateFlow()
+
+    /** Perfil da trena conectada (null enquanto não leu os serviços). */
+    @Volatile private var perfil: TrenaPerfil? = null
+
+    /** Descarta transmissão repetida e o que chega logo depois de conectar/reconectar (D3, 01/12/2026). */
+    private val filtro = TrenaFiltro()
+
+    /** true = conectada por Bluetooth clássico com perfil que tem comando de pedir medida (botão de teste na tela). */
+    private val _podePedirMedida = MutableStateFlow(false)
+    val podePedirMedida: StateFlow<Boolean> = _podePedirMedida.asStateFlow()
 
     private val _readings = MutableSharedFlow<Reading>(extraBufferCapacity = 32)
     val readings: SharedFlow<Reading> = _readings.asSharedFlow()
@@ -124,17 +148,74 @@ class BoschBle(private val context: Context) {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val rawName = result.scanRecord?.deviceName ?: result.device.name
             val uuids = result.scanRecord?.serviceUuids.orEmpty().map { it.uuid.toString() }
-            val hasService = uuids.any { BoschProtocol.isBoschService(it) }
-            val nameMatch = rawName != null && BoschProtocol.NAME_REGEX.containsMatchIn(rawName)
-            if (!scanAll && !hasService && !nameMatch) return
-            val name = rawName ?: tr("Bosch ({0})", result.device.address.takeLast(5))
-            val d = FoundDevice(name, result.device.address, result.rssi)
-            _found.value = (_found.value.filter { it.address != d.address } + d).sortedByDescending { it.rssi }
+            // Trena multimarca (01/12/2026): o perfil só destaca a trena na lista; não é mais condição para conectar.
+            val prof = TrenaPerfis.doAnuncio(rawName, uuids)
+            if (!scanAll && prof == null) return
+            val name = rawName?.takeIf { it.isNotBlank() }
+                ?: if (prof != null) tr("Bosch ({0})", result.device.address.takeLast(5)) else tr("Sem nome ({0})", result.device.address.takeLast(5))
+            val d = FoundDevice(name, result.device.address, result.rssi, known = prof != null, unnamed = rawName.isNullOrBlank())
+            // reconhecidas primeiro; dentro de cada grupo, a mais perto primeiro
+            addFound(d)
         }
 
         override fun onScanFailed(errorCode: Int) {
             scanning = false
             setState(BleState.ERROR, tr("Falha na busca (código {0})", errorCode))
+        }
+    }
+
+    private fun addFound(d: FoundDevice) {
+        _found.value = (_found.value.filter { it.address != d.address || it.classic != d.classic } + d)
+            .sortedWith(compareByDescending<FoundDevice> { it.known }.thenByDescending { it.rssi })
+    }
+
+    // ---- busca por Bluetooth clássico (D1, Adauto 01/12/2026): roda junto com a busca BLE ----
+
+    private fun classicFound(dev: BluetoothDevice, nomeExtra: String?, rssi: Int) {
+        // aparelho só-BLE já aparece pela busca BLE
+        if (runCatching { dev.type }.getOrNull() == BluetoothDevice.DEVICE_TYPE_LE) return
+        val rawName = nomeExtra ?: runCatching { dev.name }.getOrNull()
+        val known = PerfilBoschSerial.reconheceNome(rawName)
+        if (!scanAll && !known) return
+        val name = rawName?.takeIf { it.isNotBlank() } ?: tr("Sem nome ({0})", dev.address.takeLast(5))
+        main.post { if (scanning) addFound(FoundDevice(name, dev.address, rssi, known = known, unnamed = rawName.isNullOrBlank(), classic = true)) }
+    }
+
+    private val classicReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (i.action != BluetoothDevice.ACTION_FOUND) return
+            val dev = if (Build.VERSION.SDK_INT >= 33) {
+                i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+            } else {
+                @Suppress("DEPRECATION") i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+            } ?: return
+            classicFound(dev, i.getStringExtra(BluetoothDevice.EXTRA_NAME), i.getShortExtra(BluetoothDevice.EXTRA_RSSI, (-100).toShort()).toInt())
+        }
+    }
+    private var classicRegistered = false
+
+    private fun startClassicDiscovery() {
+        val a = adapter ?: return
+        runCatching {
+            if (!classicRegistered) {
+                // EXPORTADO de propósito (01/12/2026, revisão do Code 1): abaixo do Android 13 o "não exportado" do androidx exige uma
+                // permissão do próprio app, que o processo do Bluetooth não tem, e a busca clássica ficaria sem receber nada.
+                // ACTION_FOUND é transmissão protegida do sistema: outro app não consegue enviá-la.
+                ContextCompat.registerReceiver(context, classicReceiver, IntentFilter(BluetoothDevice.ACTION_FOUND), ContextCompat.RECEIVER_EXPORTED)
+                classicRegistered = true
+            }
+            // já pareadas no tablet (a GLM por clássico costuma estar aqui)
+            a.bondedDevices?.forEach { classicFound(it, null, -100) }
+            if (a.isDiscovering) a.cancelDiscovery()
+            a.startDiscovery()
+        }.onFailure { addLog(tr("Busca por Bluetooth clássico não iniciou: {0}", it.message ?: "?")) }
+    }
+
+    private fun stopClassicDiscovery() {
+        runCatching { adapter?.cancelDiscovery() }
+        if (classicRegistered) {
+            runCatching { context.unregisterReceiver(classicReceiver) }
+            classicRegistered = false
         }
     }
 
@@ -148,8 +229,9 @@ class BoschBle(private val context: Context) {
         if (scanning) return
         _found.value = emptyList()
         scanning = true
-        setState(BleState.SCANNING, if (all) tr("Procurando todos os dispositivos BLE…") else tr("Procurando trena Bosch…"))
+        setState(BleState.SCANNING, if (all) tr("Procurando todos os dispositivos BLE…") else tr("Procurando trenas…"))
         scanner.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), scanCallback)
+        startClassicDiscovery()
         main.postDelayed({ stopScan() }, SCAN_TIMEOUT_MS)
     }
 
@@ -157,6 +239,7 @@ class BoschBle(private val context: Context) {
         if (!scanning) return
         scanning = false
         runCatching { adapter?.bluetoothLeScanner?.stopScan(scanCallback) }
+        stopClassicDiscovery()
         if (_state.value == BleState.SCANNING) {
             setState(BleState.IDLE, if (_found.value.isEmpty()) tr("Nenhuma trena encontrada") else "")
         }
@@ -187,7 +270,7 @@ class BoschBle(private val context: Context) {
                 pendingAddress?.let { main.postDelayed({ connect(it, _deviceName.value) }, 800) }
             } else if (st == BluetoothDevice.BOND_NONE && bondRequested) {
                 bondRequested = false
-                setState(BleState.ERROR, tr("Pareamento recusado ou cancelado"))
+                setState(BleState.ERROR, tr("Pareamento recusado ou cancelado") + ". " + tr("Pareie a trena nos Ajustes do aparelho (Bluetooth) e toque em Conectar de novo."))
             }
         }
     }
@@ -212,8 +295,13 @@ class BoschBle(private val context: Context) {
         userDisconnected = false
         pendingAddress = address
         closeGatt()
+        closeSerial()
+        filtro.desconectou() // nada vira medida até a preparação da conexão terminar
+        perfil = null
+        _fase.value = TrenaFase.NENHUMA
+        _lastMm.value = null
         _deviceName.value = name ?: device.name
-        prefs.edit().putString("last_address", address).putString("last_name", _deviceName.value).apply()
+        prefs.edit().putString("last_address", address).putString("last_name", _deviceName.value).putBoolean("last_classic", false).apply()
         setState(BleState.CONNECTING, tr("Conectando…"))
         addLog(tr("Conectando a {0}", address))
         gatt = if (Build.VERSION.SDK_INT >= 23) {
@@ -224,7 +312,157 @@ class BoschBle(private val context: Context) {
     }
 
     fun reconnectLast() {
-        lastAddress?.let { connect(it, prefs.getString("last_name", null)) }
+        val a = lastAddress ?: return
+        val n = prefs.getString("last_name", null)
+        if (prefs.getBoolean("last_classic", false)) connectClassic(a, n) else connect(a, n)
+    }
+
+    /** Conecta à trena escolhida na lista, pelo transporte em que ela foi achada. */
+    fun connect(d: FoundDevice) = if (d.classic) connectClassic(d.address, d.name) else connect(d.address, d.name)
+
+    // ---- conexão por Bluetooth clássico (serial RFCOMM) · D1, Adauto 01/12/2026 ----
+
+    @Volatile private var serial: BluetoothSocket? = null
+
+    /** Socket de uma tentativa clássica ainda no connect() (para poder cancelar). */
+    @Volatile private var serialTentando: BluetoothSocket? = null
+
+    /**
+     * Número da tentativa de conexão clássica. Cada Conectar, troca de trena ou Desconectar soma 1; a thread de uma
+     * tentativa antiga vê que o número mudou e fecha o socket dela sem tocar em nada (auditoria do Code 1, 01/12/2026:
+     * os perfis são `object`, então comparar o perfil não separa duas tentativas).
+     */
+    private val tentativas = TrenaTentativas()
+
+    /** Fecha a conexão clássica e cancela qualquer tentativa em andamento. */
+    private fun closeSerial() {
+        tentativas.nova()
+        val s = serial
+        val t = serialTentando
+        serial = null
+        serialTentando = null
+        _podePedirMedida.value = false
+        runCatching { s?.close() }
+        runCatching { t?.close() } // destrava o connect() da tentativa antiga
+    }
+
+    private fun agora() = android.os.SystemClock.elapsedRealtime()
+
+    fun connectClassic(address: String, name: String? = null) {
+        if (!checkAvailability()) return
+        stopScan()
+        val device: BluetoothDevice = runCatching { adapter!!.getRemoteDevice(address) }.getOrElse {
+            setState(BleState.ERROR, tr("Endereço inválido"))
+            return
+        }
+        userDisconnected = false
+        pendingAddress = null // a nova tentativa automática é só do BLE
+        main.removeCallbacksAndMessages(null)
+        ops.clear()
+        closeGatt()
+        closeSerial()
+        filtro.desconectou()
+        val g = tentativas.nova() // esta tentativa é a dona desta geração
+        val nome = name ?: runCatching { device.name }.getOrNull()
+        val prof = TrenaPerfis.doSerial(nome)
+        perfil = prof
+        _fase.value = TrenaFase.NENHUMA
+        _lastMm.value = null
+        _deviceName.value = nome
+        prefs.edit().putString("last_address", address).putString("last_name", nome).putBoolean("last_classic", true).apply()
+        setState(BleState.CONNECTING, tr("Conectando por Bluetooth clássico…"))
+        addLog(tr("Conectando a {0} (Bluetooth clássico)", address))
+        addLog(if (prof.interpretaMedida) tr("Perfil de leitura: {0}", prof.nome) else tr("Sem perfil de leitura conhecido: só diagnóstico"))
+        runCatching { device.uuids }.getOrNull()?.forEach { addLog("SDP ${it.uuid}") }
+        Thread({
+            runCatching { adapter?.cancelDiscovery() }
+            var sock: BluetoothSocket? = null
+            val modos = listOf<Pair<String, () -> BluetoothSocket>>(
+                "serial" to { device.createRfcommSocketToServiceRecord(SPP_UUID) },
+                "serial sem pareamento" to { device.createInsecureRfcommSocketToServiceRecord(SPP_UUID) },
+            )
+            for ((rotulo, abre) in modos) {
+                if (!tentativas.vale(g)) return@Thread
+                var s: BluetoothSocket? = null
+                try {
+                    s = abre()
+                    serialTentando = s
+                    if (!tentativas.vale(g)) { runCatching { s.close() }; return@Thread } // cancelaram entre abrir e guardar
+                    s.connect()
+                    sock = s
+                    addLog(tr("Conectado por {0}", rotulo))
+                    break
+                } catch (e: Exception) {
+                    addLog(tr("Não conectou por {0}: {1}", rotulo, e.message ?: e.javaClass.simpleName))
+                    runCatching { s?.close() }
+                }
+            }
+            val sk = sock
+            if (sk == null) {
+                main.post {
+                    if (tentativas.vale(g)) {
+                        setState(BleState.ERROR, tr("Não conectou por Bluetooth clássico. Ligue a trena, pareie nos Ajustes do aparelho se pedir e chegue perto. Veja o diagnóstico."))
+                    }
+                }
+                return@Thread
+            }
+            // Adotar o socket só na thread principal e só se esta ainda for a tentativa atual; senão fecha e sai.
+            // 0 = esperando · 1 = adotado · 2 = abandonado. O disconnect() limpa a fila da thread principal, então o
+            // pedido de adoção pode nunca rodar: por isso a espera tem limite e quem chegar primeiro decide.
+            val adocao = AdocaoSocket()
+            val pronto = java.util.concurrent.CountDownLatch(1)
+            main.post {
+                if (adocao.adota(tentativas.vale(g))) {
+                    serialTentando = null
+                    serial = sk
+                }
+                pronto.countDown()
+            }
+            runCatching { pronto.await(5, java.util.concurrent.TimeUnit.SECONDS) }
+            if (adocao.abandona()) { runCatching { sk.close() }; return@Thread }
+            main.post {
+                if (!tentativas.vale(g) || serial !== sk) return@post
+                filtro.conectou(agora())
+                _fase.value = TrenaLeitor.faseAoConectar(prof, 1)
+                _podePedirMedida.value = prof.comandoMedirSerial != null
+                setState(
+                    BleState.CONNECTED,
+                    if (prof.interpretaMedida && prof.homologado) tr("Conectada. Meça com a trena.")
+                    else tr("Esta trena ainda não tem leitura compatível. Meça e veja o diagnóstico abaixo: nada é gravado na folha."),
+                )
+            }
+            val montador = SerialMontador(prof)
+            val buf = ByteArray(256)
+            try {
+                val inp = sk.inputStream
+                while (true) {
+                    val n = inp.read(buf)
+                    if (n < 0) break
+                    if (!tentativas.vale(g)) break
+                    if (n > 0) montador.recebe(buf.copyOf(n)).forEach { handleFrame("serial", it, nome) }
+                }
+            } catch (_: Exception) {
+            }
+            runCatching { sk.close() }
+            main.post {
+                if (tentativas.vale(g) && serial === sk) {
+                    closeSerial()
+                    addLog(tr("Desconectado (Bluetooth clássico)"))
+                    _fase.value = TrenaFase.NENHUMA
+                    if (!userDisconnected) setState(BleState.ERROR, tr("A conexão por Bluetooth clássico caiu. Toque em Última trena para conectar de novo."))
+                }
+            }
+        }, "trena-serial").start()
+    }
+
+    /** Botão de teste do diagnóstico: pede uma medida à trena pelo serial (o laser dispara). Não grava nada na folha em modelo não homologado. */
+    fun pedirMedidaSerial() {
+        val sk = serial ?: return
+        val cmd = perfil?.comandoMedirSerial ?: return
+        Thread({
+            val ok = runCatching { sk.outputStream.write(cmd); sk.outputStream.flush() }.isSuccess
+            addLog(if (ok) tr("Pedido de medida enviado: {0}", BoschProtocol.toHex(cmd)) else tr("Falha ao enviar o pedido de medida"))
+        }, "trena-serial-cmd").start()
     }
 
     fun disconnect() {
@@ -232,6 +470,11 @@ class BoschBle(private val context: Context) {
         main.removeCallbacksAndMessages(null)
         ops.clear()
         closeGatt()
+        closeSerial()
+        filtro.desconectou()
+        perfil = null
+        _fase.value = TrenaFase.NENHUMA
+        _lastMm.value = null
         _deviceName.value = null
         setState(BleState.IDLE, "")
     }
@@ -256,10 +499,20 @@ class BoschBle(private val context: Context) {
             val op = ops.removeFirst()
             if (op(g)) return // operação iniciada: o callback chama nextOp de novo
         }
-        if (notifyEnabled > 0) {
-            setState(BleState.CONNECTED, tr("Conectada. Meça com a trena."))
+        val p = perfil ?: PerfilDiagnostico
+        if (p.interpretaMedida) {
+            if (notifyEnabled > 0) {
+                filtro.conectou(agora())
+                _fase.value = TrenaFase.AGUARDANDO_MEDIDA
+                setState(BleState.CONNECTED, tr("Conectada. Meça com a trena."))
+            } else {
+                setState(BleState.ERROR, tr("Conectou, mas não foi possível ativar o recebimento de medidas"))
+            }
         } else {
-            setState(BleState.ERROR, tr("Conectou, mas não foi possível ativar o recebimento de medidas"))
+            // sem perfil: fica conectada só para diagnóstico; nenhuma medida vai para a folha
+            filtro.conectou(agora())
+            _fase.value = TrenaLeitor.faseAoConectar(p, notifyEnabled)
+            setState(BleState.CONNECTED, tr("Esta trena ainda não tem leitura compatível. Meça e veja o diagnóstico abaixo: nada é gravado na folha."))
         }
     }
 
@@ -283,6 +536,7 @@ class BoschBle(private val context: Context) {
                     main.postDelayed({ if (gatt === g) g.discoverServices() }, 600)
                 } else {
                     addLog(tr("Desconectado (status {0})", status))
+                    if (gatt === g) _fase.value = TrenaFase.NENHUMA
                     runCatching { g.close() }
                     if (gatt === g) gatt = null
                     val addr = pendingAddress
@@ -304,30 +558,27 @@ class BoschBle(private val context: Context) {
                     return@post
                 }
                 // diagnóstico: tudo que o aparelho expõe
-                val cands = mutableListOf<BluetoothGattCharacteristic>()
+                val todas = mutableListOf<Pair<GattChar, BluetoothGattCharacteristic>>()
                 g.services.forEach { svc ->
                     val sid = svc.uuid.toString()
                     addLog("SERVIÇO $sid")
                     svc.characteristics.forEach { ch ->
                         addLog("  char ${ch.uuid} [${propsText(ch.properties)}]")
-                        if (BoschProtocol.isBoschService(sid) || BoschProtocol.isBoschCharacteristic(ch.uuid.toString())) cands += ch
+                        val avisa = ch.properties and (BluetoothGattCharacteristic.PROPERTY_INDICATE or BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0
+                        val escreve = ch.properties and (BluetoothGattCharacteristic.PROPERTY_WRITE or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0
+                        todas += GattChar(sid, ch.uuid.toString(), avisa, escreve) to ch
                     }
                 }
-                if (cands.isEmpty()) {
-                    setState(BleState.ERROR, tr("Serviço Bosch não encontrado neste aparelho (veja o diagnóstico)"))
-                    return@post
-                }
+                // Trena multimarca (01/12/2026): sem perfil conhecido NÃO é mais erro; conecta em diagnóstico.
+                val (prof, plano) = TrenaPerfis.doGatt(todas.map { it.first })
+                perfil = prof
+                addLog(if (prof.interpretaMedida) tr("Perfil de leitura: {0}", prof.nome) else tr("Sem perfil de leitura conhecido: só diagnóstico"))
+                fun real(c: GattChar) = todas.first { it.first === c }.second
                 prefs.edit().putString("last_address", g.device.address).putString("last_name", _deviceName.value ?: g.device.name).apply()
                 notifyEnabled = 0
                 ops.clear()
-                val notifiers = cands.filter {
-                    it.properties and (BluetoothGattCharacteristic.PROPERTY_INDICATE or BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0
-                }
-                val writers = cands.filter {
-                    it.properties and (BluetoothGattCharacteristic.PROPERTY_WRITE or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0
-                }
-                notifiers.forEach { ch -> ops += { gg -> enableIndications(gg, ch) } }
-                writers.forEach { ch -> ops += { gg -> writeCommand(gg, ch, BoschProtocol.ENABLE_AUTOSYNC) } }
+                plano.assinar.forEach { c -> val ch = real(c); ops += { gg -> enableIndications(gg, ch) } }
+                plano.comandos.forEach { (c, cmd) -> val ch = real(c); ops += { gg -> writeCommand(gg, ch, cmd) } }
                 nextOp(g)
             }
         }
@@ -339,6 +590,8 @@ class BoschBle(private val context: Context) {
                     addLog(tr("Recebimento ligado em {0}", d.characteristic.uuid))
                 } else {
                     addLog(tr("Falha ao ligar recebimento em {0} (status {1})", d.characteristic.uuid, status))
+                    // D8 (Adauto/Chefe, 01/12/2026): a pessoa tocou em Conectar; se o aparelho exige pareamento, o sistema pede,
+                    // com ou sem perfil. O app nunca pareia só por ter encontrado o aparelho na busca.
                     if (needsBond(status) && g.device.bondState == BluetoothDevice.BOND_NONE) {
                         ops.clear()
                         requestBond(g)
@@ -363,13 +616,13 @@ class BoschBle(private val context: Context) {
 
         // Android 13+
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) {
-            handleFrame(value, g.device.name)
+            handleFrame(c.uuid.toString(), value, g.device.name)
         }
 
         @Deprecated("Usado em Android 12 e anteriores")
         @Suppress("DEPRECATION")
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {
-            if (Build.VERSION.SDK_INT < 33) handleFrame(c.value ?: return, g.device.name)
+            if (Build.VERSION.SDK_INT < 33) handleFrame(c.uuid.toString(), c.value ?: return, g.device.name)
         }
     }
 
@@ -409,11 +662,19 @@ class BoschBle(private val context: Context) {
         }
     }
 
-    private fun handleFrame(bytes: ByteArray, deviceName: String?) {
+    private fun handleFrame(charUuid: String, bytes: ByteArray, deviceName: String?) {
         val hex = BoschProtocol.toHex(bytes)
-        val mm = BoschProtocol.parseMm(bytes)
+        // quem decide se o quadro vira medida é o perfil; sem perfil nunca vira (TrenaLeitor)
+        val q = TrenaLeitor.processa(perfil ?: PerfilDiagnostico, charUuid, bytes, _fase.value)
+        // D3: repetida em menos de 1 s, ou recebida até 1,5 s depois de conectar/reconectar, não vira medida
+        val descartada = (q.mm != null || q.lidoMm != null) && !filtro.aceita(bytes, agora())
+        val mm = if (descartada) null else q.mm
         main.post {
-            _log.value = (listOf(hex + if (mm != null) "  → ${mm.toLong()} mm" else "  (sem medida)") + _log.value).take(LOG_SIZE)
+            _log.value = (listOf(if (descartada) q.linha + tr("  (ignorada: repetida ou logo depois de conectar)") else q.linha) + _log.value).take(LOG_SIZE)
+            if (_state.value == BleState.CONNECTED && !descartada) {
+                _fase.value = q.fase
+                (q.mm ?: q.lidoMm)?.let { _lastMm.value = it }
+            }
         }
         if (mm != null) {
             _readings.tryEmit(
@@ -433,5 +694,7 @@ class BoschBle(private val context: Context) {
         private const val MAX_RECONNECTS = 5
         private const val RECONNECT_DELAY_MS = 3_000L
         private const val LOG_SIZE = 60
+        /** Perfil serial padrão do Bluetooth clássico (SPP). */
+        private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")
     }
 }

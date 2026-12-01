@@ -187,3 +187,16 @@ Comparação com o app (Claude 7, 28/11, commit da aba Portas; prints lado a lad
 - **Faixa da esquerda:** é a frente da lateral (peça real, 15 mm, 8,5 mm aparentes, igual nos outros módulos). A parte escura não tem caixa no 3D: é luz/sombra. Ficou igual.
 - **Evidência:** `engenharia/evidencias/canto_sombra/` (iPad 1024×1366×2, antes 482bad08 × depois).
 - **Teste:** `testCANTOSOMBRA_PortaDoCantoSemALinhaDoCavaNaFaceDadosIguais`.
+
+## TRENA-MULTIMARCA · protocolo Bluetooth das trenas (01/12/2026). Ver `especificacoes/trena-multimarca.md`
+Fontes públicas (engenharia reversa da comunidade; a Bosch não publica o protocolo). Nada daqui foi conferido com aparelho nesta etapa.
+| Fonte | Modelo que a fonte cita | O que diz | Lida em 01/12 |
+|---|---|---|---|
+| https://gist.github.com/ketan/054e9f4173aa53a04218fc545241f634 | "Bosch GLM 50CG" (ESP32, BLE) | serviço `02a6c0d0-0451-4000-b000-fb3210111989`, característica `02a6c0d1-…`; escreve `C0 55 02 01 00 1A`; só aceita quadro `C0 55 10 06`; float32 LE nos bytes 7–10, impresso em metros | Sim |
+| https://github.com/philipptrenz/BOSCH-GLM-rangefinder (`glm100c.py`) | "GLM 100C ou GLM 50C" | **Bluetooth clássico RFCOMM** (porta 5 na 50C, 1 na 100C); medir = `C0 40 00 EE`; resposta `[status][tamanho]…[checksum]`, distância = uint32 LE dos bytes 2–5 × 0,05 mm | Sim |
+| https://devzone.nordicsemi.com/f/nordic-q-a/80589/sniffing-a-bosch-laser-tape-2 | GLM 120 C | mesmo serviço e mesmo comando; último byte parece checksum de 8 bits | **Não** (rede do ambiente bloqueou; só o resumo da busca) |
+| https://b4x.com/android/forum/posts/984849 | Leica DISTO e Bosch | UUIDs de serviço (`3ab10100-f831-4395-b29d-570977d5bf94` na Leica); sem formato de bytes confirmado | **Não** (rede bloqueou; só o resumo da busca) |
+
+- **Confirmado por fonte:** o perfil BLE do app (`bosch-mt`) é o mesmo do gist da GLM 50 CG.
+- **Só o aparelho confirma:** se a GLM 50 C expõe esse serviço BLE ou só o Bluetooth clássico; qualquer formato de outra marca.
+- Sem fonte confiável o app não aplica medida: fica "Conectada · leitura ainda não compatível".

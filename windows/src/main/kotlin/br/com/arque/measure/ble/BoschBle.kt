@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 enum class BleState { UNAVAILABLE, OFF, NO_PERMISSION, IDLE, SCANNING, CONNECTING, CONNECTED, ERROR }
 
-data class FoundDevice(val name: String, val address: String, val rssi: Int)
+data class FoundDevice(val name: String, val address: String, val rssi: Int, val known: Boolean = true, val unnamed: Boolean = false, val classic: Boolean = false)
 
 /**
  * Trena Bosch no Windows: esta versão ainda NÃO conecta por Bluetooth (o Bluetooth LE do celular
@@ -36,6 +36,14 @@ class BoschBle(@Suppress("UNUSED_PARAMETER") context: Context) {
     private val _log = MutableStateFlow<List<String>>(emptyList())
     val log: StateFlow<List<String>> = _log.asStateFlow()
 
+    // mesma interface do Android (trena multimarca, 01/12/2026); no Windows continua sem conexão
+    private val _fase = MutableStateFlow(TrenaFase.NENHUMA)
+    val fase: StateFlow<TrenaFase> = _fase.asStateFlow()
+    private val _lastMm = MutableStateFlow<Double?>(null)
+    val lastMm: StateFlow<Double?> = _lastMm.asStateFlow()
+    private val _podePedirMedida = MutableStateFlow(false)
+    val podePedirMedida: StateFlow<Boolean> = _podePedirMedida.asStateFlow()
+
     private val _readings = MutableSharedFlow<Reading>(extraBufferCapacity = 32)
     val readings: SharedFlow<Reading> = _readings.asSharedFlow()
 
@@ -47,6 +55,9 @@ class BoschBle(@Suppress("UNUSED_PARAMETER") context: Context) {
     fun startScan(@Suppress("UNUSED_PARAMETER") all: Boolean = false) { _state.value = BleState.UNAVAILABLE }
     fun stopScan() {}
     fun connect(@Suppress("UNUSED_PARAMETER") address: String, @Suppress("UNUSED_PARAMETER") name: String? = null) { _state.value = BleState.UNAVAILABLE }
+    fun connect(@Suppress("UNUSED_PARAMETER") d: FoundDevice) { _state.value = BleState.UNAVAILABLE }
+    fun connectClassic(@Suppress("UNUSED_PARAMETER") address: String, @Suppress("UNUSED_PARAMETER") name: String? = null) { _state.value = BleState.UNAVAILABLE }
+    fun pedirMedidaSerial() {}
     fun reconnectLast() {}
     fun disconnect() {}
 

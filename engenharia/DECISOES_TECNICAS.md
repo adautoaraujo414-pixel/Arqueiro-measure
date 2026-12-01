@@ -387,3 +387,16 @@ Especificação: `engenharia/especificacoes/producao-e-lote.md`. Regra do Adauto
   - O lote monta uma DEMANDA `{plan, fitaM, passadas, lote:{qtd, conjunto, alvo}}`. É a mesma que a Parte A recebe.
   - "💰 Aplicar o lote ao orçamento…" abre a prévia de produção do Code 2 (`producao.abrir(dem)`), que é a mesma tela do Plano de corte, com as escolhas do cliente (substituir chapa, margem). Não existe segunda tela de preço.
   - Aplicar grava o aplicado único `S.prod.ap`, com `ap.lote`. Aplicar de novo (40 → 10) troca, não duplica, e tem ↶/↷. O orçamento lê o aplicado sozinho (3 itens).
+## TRENA-MULTIMARCA · decisões do Adauto (01/12/2026, via Chefe · Claude 8)
+Especificação: `especificacoes/trena-multimarca.md`.
+- **D1 · Bluetooth clássico no Android.** Palavras dele: "Adicione ao Android a busca e a tentativa de conexão por Bluetooth Clássico, mantendo o BLE atual da GLM 50-27 CG. Em 'Mostrar todos', permita selecionar trenas de qualquer marca. Inclua o diagnóstico na mesma build para identificar como a GLM 50 C se comunica. Só marque um modelo como compatível depois de comparar a medida do visor com a medida recebida na folha. Entregue a build para teste no tablet e aguarde minha aprovação antes de publicar."
+  - Clássico (serial RFCOMM) é um segundo transporte atrás dos mesmos perfis; o BLE da CG não mudou.
+  - Perfil serial Bosch entra **não homologado**: a tela e o diagnóstico mostram o valor lido; nada vai para a folha. Homologar = mudar `homologado` no perfil depois da comparação com o visor.
+  - Sem permissão nova no manifesto (as de Bluetooth já existiam para o compartilhamento de projeto).
+- **D2 · "Procura de float" do parser Bosch:** fica como era, só dentro do perfil Bosch BLE. Nunca em marca desconhecida.
+- **D3 · Repetida/antiga:** descarta quadro idêntico byte a byte recebido menos de 1 s depois do anterior igual, e qualquer quadro até 1,5 s depois de conectar ou reconectar. A mesma medida tirada de novo entra.
+- **D4 · Envio direto:** fica como está (cai na cota/segmento selecionado), sem chave nova.
+- **D5 · Windows:** continua sem conexão de trena; leva só perfis e testes.
+- **D6 · Aviso da tela:** o texto antigo fica e ganha a frase "Em trenas de outras marcas e modelos, a medida deve ser conferida com o visor."
+- **D7 · "Última trena":** qualquer conexão grava, com ou sem perfil (e lembra se foi BLE ou clássico).
+- **D8 · Pareamento:** o app nunca pareia só por ter encontrado o aparelho. Quando a pessoa toca em Conectar e o aparelho exige pareamento, o sistema pede (com ou sem perfil). Se falhar, a mensagem manda parear nos Ajustes do aparelho.

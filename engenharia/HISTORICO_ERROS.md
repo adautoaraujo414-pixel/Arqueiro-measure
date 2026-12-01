@@ -4820,3 +4820,9 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Correção:** um embrulho final do `vmenuOpen` deixa o menu inteiro na tela (8 px das bordas; maior que a tela rola por dentro). Um MutationObserver repete o ajuste a cada mudança de conteúdo, mais o `resize`. Não muda nenhum item nem o que ele faz.
 - **Teste:** `testVMENUCABE_MenuDeDoisToquesDoVaoInteiroNaTelaTodoItemTocavel` (menu aberto e lista de fornos: inteiro na tela, todo item tocável). Falha no c1c6dfbe e passa depois. 22/22 com os testes do menu do vão e dos 2 toques. Também conferido em 1366 × 900, 430 e 375.
 - **Também conferido no c1c6dfbe (Claude 3):** o menu rápido do editor por vãos (rgqk) com o "O que vai neste vão" cabe e funciona em 1366, 430 e 375 (17 opções, vão fechado, LED).
+
+## DOISTOQUES-375 · testDoisToquesNoVaoDeCimaAteOTeto falhava em 375 (job iphone375), já na base c80fb60e (Chefe 01/12) — Claude 3
+- **Erro:** em 375x812, passo "noMeioDaParede" (aéreo em x=1000): os 2 toques no vão de cima não abriam o menu e `S.rp[0]` ficava vazio, dando `TypeError: … reading 'id'`. Em 430 e 1366 passava.
+- **Causa (medida com elementFromPoint):** o ponto escolhido pelo ajudante `livre` do teste caía no aviso "⚠ pé-direito não medido" (`<text data-q="mt">`, controle que abre a altura da parede), que fica no meio da faixa entre o aéreo e o teto. O ajudante diz "o 1º livre (o desenho, não um botão)", mas aceitava qualquer elemento do `#svg`, inclusive controles `[data-q]`. O app está certo: tocar no aviso abre a altura da parede.
+- **Correção (só no teste):** o `livre` pula `[data-q]`, como o comentário dele já pedia. Nenhuma expectativa mudou.
+- **Validado:** passa em 375x812, 430x900x3, 1024x1366 e 1366 (3/3 sozinho; 1 falha em 1366 só com 7 navegadores rodando juntos, carga).

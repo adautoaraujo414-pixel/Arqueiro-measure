@@ -166,3 +166,24 @@ Comparação com o app (Claude 7, 28/11, commit da aba Portas; prints lado a lad
   - ao tocar num número, ele fica editável e mostra, com prévia, qual peça se move;
   - lista do Adauto: altura, largura e profundidade total; medidas livres de todos os vãos; distância entre prateleiras e divisórias; espaços sobrando acima, abaixo e nas laterais.
 - **Uso:** é o alvo visual do P02. Na entrega, comparar com print ao lado (CLAUDE.md §2).
+
+## GIRAR-TODOS · linha "Virada" em todo objeto (Adauto, 29/11/2026, pelo Chefe)
+- **Pedido:** "Quero que todos os objetos sejam possíveis rotacionar ao clicar duas vezes sobre eles. Hoje só alguns fazem. Verifique todos: cadeiras, mesas, sofá, tudo igual essa cadeira."
+- **Referência:** print do iPhone com o quadro de 2 toques da "Cadeira de jantar estofada". Só a descrição fica registrada aqui; a foto não vai pro repositório, que é público.
+  - Logo abaixo de "📍 Onde fica" vem a linha "↻ Virada: 180°", com os botões "⟲ 90°", "⟲ 15°", "15° ⟳" e "90° ⟳".
+  - Quando o objeto não está a 0°, aparece também o botão "Endireitar".
+  - O aviso é "↻ Cadeira virada 180°".
+- **Uso:** o mesmo controle (`f.ang`, `[data-qang]`, o mesmo clique) vale em todo tipo do catálogo de objetos (APM). Quem não tem "Onde fica" recebe a linha logo depois da seção dele ou do cabeçalho.
+- **Teste:** `testGIRARTODOS_TodoObjetoDoCatalogoGiraIgualACadeiraBotoesEndireitarDesfazReabreTravado`.
+
+## CANTO-SOMBRA · foto do Adauto, 29/11 (iPad, Visão 3D, armário de canto com portas)
+- **Pedido:** "Remover essa sombra do armário de canto das portas, tá parecendo detalhes que não é do armário."
+- **Foto, descrita pelo Chefe** (o arquivo não vai para o repositório público):
+  - câmera baixa e perto, de frente;
+  - porta clara no centro e a porta perpendicular à direita (canto em L);
+  - tira fina mais escura ao longo de toda a borda de cima das duas portas;
+  - na borda esquerda, uma faixa clara fina e outra mais escura até ~40 % da altura.
+- **Resultado:** a tira de cima era a linha fina do cava desenhada na face da folha do canto, e saiu.
+- **Faixa da esquerda:** é a frente da lateral (peça real, 15 mm, 8,5 mm aparentes, igual nos outros módulos). A parte escura não tem caixa no 3D: é luz/sombra. Ficou igual.
+- **Evidência:** `engenharia/evidencias/canto_sombra/` (iPad 1024×1366×2, antes 482bad08 × depois).
+- **Teste:** `testCANTOSOMBRA_PortaDoCantoSemALinhaDoCavaNaFaceDadosIguais`.

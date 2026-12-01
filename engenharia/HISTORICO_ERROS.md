@@ -4938,18 +4938,20 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 
 ## TIRA-FINA · a correção (a) do PASSADAS-KERF-SOBRA vira escolha do cliente (Adauto 01/12, via Chefe) — Claude 5
 - **Pedido:** o Code 1 aprovou o 84710382 e perguntou se a sobra menor que o kerf conta. O Adauto respondeu "deixa à escolha do cliente". Decisão em `DECISOES_TECNICAS.md` (TIRA-FINA).
-- **Mudança** (`passadasChapa` / `passadasFim`):
-  - a peça sozinha separa a tira fina (0,5 mm ≤ sobra < kerf) em `tf`, fora de `n` e de `so`;
-  - no empate em `n`, ganha a sequência com menos tiras finas;
-  - o retorno ganha `cortesTiraFina` no total e em `porChapa[]`;
-  - `cortes`, `cortesSobra` e `n` não mudam (os 8 testes A3/LOTE/PRODUCAO passam sem mudar nenhum valor).
-- **Teste:** `testA3PASSADAS`, chaves novas:
-  - `tiraFina`: as 5 peças empilhadas, marcada 6 / desmarcada 5, e as 4 combinações com a caixa da sobra (5 · 4 · 6 · 5);
-  - `tiraFinaKerf`: a sobra do tamanho do kerf não é tira fina (0).
-- **Conferência:** `tools/sondas/p01_passadas_conferencia.js` nas duas contas. Com `&marcada=1` na url, o exaustivo e o bnb cobram cada lado com sobra ≥ 0,5 mm e comparam com cortes + cortesTiraFina.
-  - **Desmarcada:** 547/547 com dupla conferência (219 pelo exaustivo + 328 pelo bnb), 0 diferentes.
-  - **Marcada:** 538 de 547 iguais ao mínimo próprio da conta marcada. Em 9 chapas, outra sequência, com mais cortes reais e menos tiras finas, dá um total marcado menor. Ex.: Armário baixo 2 portas 16 × 13; Cômoda 4 gavetas 40 × 33; Rack 2 portas + 2 gavetas 41 × 39.
-  - **Decidido (Chefe 01/12): opção (A)**, tiras da MESMA sequência física do plano. As 9 chapas ficam como estão, sem defeito. Registro em `DECISOES_TECNICAS.md` (TIRA-FINA). Na p01, a conta marcada confere o mínimo próprio só pra informação: as 9 diferenças são esperadas.
+- **1ª versão (c3aa4e7b), REPROVADA pelo Code 1:** a caixa marcada somava as tiras finas da sequência mínima sem tira. Em 9 chapas isso dava MAIS que o mínimo contando a tira (Cômoda 4 gavetas 68 × 61 etc.).
+  - Causa: o mínimo de uma regra não é o mínimo da outra mais as tiras. Outra sequência, com mais cortes reais e menos tiras, sai mais barata.
+  - O Chefe decidiu a opção (B): cada estado com o seu mínimo.
+- **Correção** (`passadasChapa(used,W,H,kf,fina)` + `passadasDupla`): cada chapa é resolvida 2 vezes, sem e com a tira fina contando desde o começo da busca. A disposição do plano não muda.
+  - Totais prontos: `n`, `nSemSobra`, `nComTiraFina`, `nComTiraFinaSemSobra`, além de `cortesComTiraFina` e `cortesSobraComTiraFina` no total e por chapa.
+  - `cortes`, `cortesSobra` e `n` continuam iguais ao 84710382.
+- **Teste** (`testA3PASSADAS`):
+  - `tiraFina`: 5 peças empilhadas, desmarcada 5 / marcada 6, sem sobra 4 / 5;
+  - `tiraFinaKerf`: a sobra = kerf não é tira fina;
+  - `noveCasos`: os 9 do Code 1, desmarcada/marcada. A marcada bate com a referência dele: Cômoda 61, Gaveteiro com caixote 84, Armário baixo 30, Rack 2p+2g 88.
+- **Conferência:** `tools/sondas/p01_passadas_conferencia.js` nas duas contas (`&marcada=1` na url compara `passadasChapa(...,true)` com o exaustivo e o bnb contando cada lado com sobra ≥ 0,5 mm). Resultado:
+  - desmarcada: 547/547 com dupla conferência (219 exaustivo + 328 bnb), 0 diferentes;
+  - marcada: 547/547 (323 exaustivo + 224 bnb), 0 diferentes.
+- **Desempenho:** cada chapa agora é resolvida 2 vezes, então a conta leva cerca do dobro. Não remedi no lote ×200; o lote usa o `passadasAsync`, que vai em pedaços.
 
 ## PASSADA-FINA · prova do mínimo das passadas (Chefe 01/12; o Code 1 não conseguiu provar o mínimo) — Claude 5
 - **Nome do registro pedido pelo Chefe (01/12 22:38):** PASSADAS-KERF-SOBRA. São os 2 defeitos abaixo (sobra < kerf; sobra = kerf numa ponta). Correção no `84710382`; auditoria pedida ao Code 1.

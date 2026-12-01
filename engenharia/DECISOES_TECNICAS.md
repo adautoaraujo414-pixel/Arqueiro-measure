@@ -402,14 +402,18 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **D8 · Pareamento:** o app nunca pareia só por ter encontrado o aparelho. Quando a pessoa toca em Conectar e o aparelho exige pareamento, o sistema pede (com ou sem perfil). Se falhar, a mensagem manda parear nos Ajustes do aparelho.
 ## TIRA-FINA · tira mais fina que o disco da serra (decisão do Adauto, 01/12/2026, via Chefe · Claude 5)
 - Palavras dele, sobre o caso "sobra menor que o kerf": "deixa à escolha do cliente".
-- **Cálculo:** `producao.passadas()` devolve `cortesTiraFina` (total e por chapa). É a sobra de 0,5 mm até menos que o kerf, num lado de uma peça, na mesma sequência de corte.
-  - Fica FORA de `cortes` e de `cortesSobra`: cada passada entra em um grupo só, sem conta dupla.
-- **Como nasce:** DESMARCADA, com `n` = cortes + refilo. A serra não faz esse corte; é a conta menor e não cobra a mais sem a pessoa pedir.
-- **Marcada:** soma `cortesTiraFina`.
-  - As 4 combinações com a caixa da sobra: cortes − (sobra ? 0 : cortesSobra) + (tira fina ? cortesTiraFina : 0) + refilo.
-- **Sequência:** é a de menos passadas. No empate, vale a que tem menos tiras finas, então a caixa marcada cobra o mínimo dessa sequência.
+- **Caixa:** "Contar tiras mais finas que o disco da serra", nasce DESMARCADA. A serra não faz esse corte; é a conta menor e não cobra a mais sem a pessoa pedir.
+- **Cada estado da caixa tem o SEU mínimo** (Chefe 01/12, opção B, depois que o Code 1 reprovou a primeira versão):
+  - desmarcada = mínimo sem contar a tira fina;
+  - marcada = mínimo CONTANDO a tira fina desde o começo da busca (a regra antiga da peça sozinha + a correção (b)).
+  - O plano de corte (disposição) não muda nunca; só o número de passadas.
+  - Motivo: na 1ª versão, a caixa marcada somava as tiras da sequência mínima sem tira. Isso cobrava MAIS que o mínimo da regra escolhida em 9 chapas (Cômoda 4 gavetas 68 × 61, Gaveteiro com caixote 90 × 84, Armário baixo 2 portas 33 × 30, Rack 2p+2g 90 × 88, e +1 em outras 5). O app não pode cobrar mais que o mínimo da regra que a pessoa escolheu.
+- **Retorno de `producao.passadas()`:** os totais vêm prontos, com o refilo, pras 4 combinações com a caixa "Contar cortes que só separam sobra":
+  - `n` (sobra ✓, tira ✗);
+  - `nSemSobra`;
+  - `nComTiraFina`;
+  - `nComTiraFinaSemSobra`.
+  - Também `cortesComTiraFina` e `cortesSobraComTiraFina`, no total e por chapa.
+  - A tira fina fica em cortes e nunca em cortesSobra: sem conta dupla.
 - **A correção (b) fica sem chave:** a sobra do tamanho do kerf numa ponta sai com 1 passada pra faixa toda.
-- **Tela:** a caixa "Contar tiras mais finas que o disco da serra (N)" mostra os dois totais e fica salva com o cálculo, com ↶/↷. Fica na prévia do Code 2 (produção e lote).
-- **Uma sequência física (decisão do Chefe 01/12, opção A; o Adauto pode mudar):** a caixa marcada soma as N tiras finas da MESMA sequência que o plano manda cortar (marcada = desmarcada + N). N é a contagem real dessas tiras, e a sequência não muda com a caixa.
-  - Com a caixa marcada, em 9 das 547 chapas conferidas existe outra sequência de total menor (mais cortes reais, menos tiras): Armário baixo 2 portas 16 × 13; Cômoda 4 gavetas 40 × 33; Rack 2 portas + 2 gavetas 41 × 39.
-  - A escolha foi seguir a sequência física.
+- **Tela** (prévia do Code 2, produção e lote): a caixa mostra os dois totais, "marcada: X passadas · desmarcada: Y". A escolha fica salva com o cálculo, com ↶/↷.

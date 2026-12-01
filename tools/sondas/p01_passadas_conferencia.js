@@ -5,9 +5,8 @@
      2) bnb: branch and bound com a mesma regra de corte, só responde "existe sequência com MENOS passadas?" (limite de 20 milhões de nós).
    Esperado no 84710382: diferentes 0 · 2ª achou menor 0 · sem dupla conferência 0. Na versão antiga (a714c31d) acha passada a mais em 24 + 32 chapas.
    Rodar: python3 tools/sondas/rodar.py tools/sondas/p01_passadas_conferencia.js   (servidor e Chromium como no topo do rodar.py; leva alguns minutos)
-   Conta com a caixa "Contar tiras mais finas que o disco" MARCADA (cortes + cortesTiraFina): acrescente --url 'http://127.0.0.1:8765/editor.html?lang=pt&marcada=1'.
+   Conta com a caixa "Contar tiras mais finas que o disco" MARCADA (cortesComTiraFina, o mínimo próprio dela · Chefe 01/12 opção B): acrescente --url 'http://127.0.0.1:8765/editor.html?lang=pt&marcada=1'.
    Nessa conta o exaustivo e o bnb cobram cada lado da peça com sobra ≥ 0,5 mm.
-   Na marcada, as 9 diferenças (de 547) são ESPERADAS: o app soma as tiras da sequência física (opção A, Chefe 01/12), e a sonda mostra o mínimo próprio só pra informação.
 */
 (function(){var b=document.getElementById('stdbody');for(var q=b;q;q=q.parentElement){if(getComputedStyle(q).position==='fixed'){q.style.display='none';break}}})();
         var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
@@ -55,7 +54,7 @@
           var v=solve(P.map(function(_,i){return i}),0,0,W,H,alvo);return {v:v,nos:nos}};
         var cotaInf=function(used,W,H){var a=used.reduce(function(t,u){return t+u.w*u.h},0);return used.length-1+(W*H-a>1?1:0)};
         var MARC=/[?&]marcada=1/.test(location.search);var bnbMenorEx=0,bnbOkEx=0,bnbIncoer=0,LIM2=20000000,pelaCota=0,provado=0,menor=0,semConf=0,semL=[],tB=0;var L=[],tot=0,ok=0,dif=[],acima=0,margens={},teto=0,nmax=0;
-        var roda=function(nome){var P=sheetPlan();P.groups.forEach(function(g){g.sheets.forEach(function(s,i){var sob=i<(g.nSob||0),W=sob&&s.sob&&s.sob.w?s.sob.w-2*P.ref:P.SW,H=sob&&s.sob&&s.sob.h?s.sob.h-2*P.ref:P.SH,pc=passadasChapa(s.used,W,H,P.kf),meu=pc.cortes===null?null:pc.cortes+(MARC?pc.cortesTiraFina:0),lb=cotaInf(s.used,W,H);if(meu===null)return;tot++;
+        var roda=function(nome){var P=sheetPlan();P.groups.forEach(function(g){g.sheets.forEach(function(s,i){var sob=i<(g.nSob||0),W=sob&&s.sob&&s.sob.w?s.sob.w-2*P.ref:P.SW,H=sob&&s.sob&&s.sob.h?s.sob.h-2*P.ref:P.SH,pc=passadasChapa(s.used,W,H,P.kf,MARC),meu=pc.cortes,lb=cotaInf(s.used,W,H);if(meu===null)return;tot++;
           var ex=null;try{ex=exato(s.used,W,H,P.kf,400000)}catch(e){ex=null}
           if(ex!==null){try{var r3=bnb(s.used,W,H,P.kf,meu-1,LIM2);if(r3.v<=meu-1)bnbMenorEx++;else bnbOkEx++;if(r3.v<=meu-1&&r3.v!==ex)bnbIncoer++}catch(e){};nmax=Math.max(nmax,s.used.length);if(ex===meu)ok++;else if(dif.length<5)dif.push(nome+' chapa '+(i+1)+' ('+s.used.length+' peças): meu '+meu+' × exato '+ex)}
           else{acima++;var m=meu-lb;margens[m]=(margens[m]||0)+1;teto=Math.max(teto,s.used.length);
@@ -64,7 +63,7 @@
         for(const fn of ['demoScene','demoSala','demoCloset','demoCores']){loadState(initLimpo());window[fn]();draw();roda(fn)}
         CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(t)})});
         for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(_){continue}draw();roda(L[i].n)}
-        R.modo=MARC?'tira fina MARCADA (cortes + cortesTiraFina)':'tira fina desmarcada (cortes)';R.exato='chapas '+tot+' · conferidas pelo exaustivo '+(tot-acima)+' (até '+nmax+' peças) · iguais '+ok+' · diferentes '+(tot-acima-ok);
+        R.modo=MARC?'tira fina MARCADA (passadasChapa(...,true) = cortesComTiraFina)':'tira fina desmarcada (cortes)';R.exato='chapas '+tot+' · conferidas pelo exaustivo '+(tot-acima)+' (até '+nmax+' peças) · iguais '+ok+' · diferentes '+(tot-acima-ok);
         R.dif=dif.join(' | ')||'nenhuma';
         R.acimaDoLimite=acima+' chapas (até '+teto+' peças) · margem meu − cota inferior: '+Object.keys(margens).sort(function(a,b){return a-b}).map(function(k){return k+'→'+margens[k]}).join(', ');
         R.segunda='acima do limite '+acima+' · provadas pela cota inferior (meu = peças−1 [+1 sobra]) '+pelaCota+' · provadas pela 2ª conferência (não existe com menos) '+provado+' · 2ª achou menor '+menor+' · sem dupla conferência '+semConf+' · maior tempo '+Math.round(tB)+' ms';R.bnbNasExatas='sem menor '+bnbOkEx+' · achou menor '+bnbMenorEx+' · menor diferente do exaustivo '+bnbIncoer;R.sem=semL.join(' | ');

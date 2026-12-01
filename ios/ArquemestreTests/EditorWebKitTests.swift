@@ -24530,12 +24530,16 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
            1 + 1 entre elas = 2 (antes 3: uma por peça) */
         R.sobraFina=ps(pl(2730,1820,[[0,0,2300,625],[0,629,2300,575],[0,1208,2300,442],[0,1654,2300,80],[0,1738,2300,80]]));
         R.sobraDoKerf=ps(pl(174,204,[[0,0,100,200],[104,0,70,200]]));
-        /* TIRA-FINA (decisão do Adauto 01/12: "deixa à escolha do cliente"; nasce DESMARCADA): a tira mais fina que o disco vem à parte em cortesTiraFina,
-           fora de cortes e de cortesSobra (um grupo só). As 4 combinações com a caixa da sobra (sobra ✓/✗ · tira fina ✓/✗) = cortes − (sobra?0:cortesSobra) + (fina?cortesTiraFina:0) + refilo */
-        var cb4=function(P){var r=producao.passadas(P),f=function(so,fi){return r.cortes-(so?0:r.cortesSobra)+(fi?r.cortesTiraFina:0)+r.refilos};
-          return 'tira fina '+r.cortesTiraFina+' · sobra '+r.cortesSobra+' · n '+r.n+' · sobra✓fina✗ '+f(1,0)+' · sobra✗fina✗ '+f(0,0)+' · sobra✓fina✓ '+f(1,1)+' · sobra✗fina✓ '+f(0,1)+' · porChapa '+r.porChapa.map(function(c){return c.cortesTiraFina}).join(',')};
+        /* TIRA-FINA (decisão do Adauto 01/12: "deixa à escolha do cliente"; nasce DESMARCADA). Chefe 01/12, opção B (a pedido do Code 1): cada estado da caixa tem o SEU mínimo,
+           e os 4 totais vêm prontos (com a caixa da sobra, sem conta dupla: a tira fina fica em cortes, nunca em cortesSobra) */
+        var cb4=function(P){var r=producao.passadas(P);return 'n '+r.n+' · semSobra '+r.nSemSobra+' · comTiraFina '+r.nComTiraFina+' · comTiraFinaSemSobra '+r.nComTiraFinaSemSobra+' · porChapa '+r.porChapa.map(function(c){return c.cortes+'/'+c.cortesComTiraFina}).join(',')};
         R.tiraFina=cb4(pl(2730,1820,[[0,0,2300,625],[0,629,2300,575],[0,1208,2300,442],[0,1654,2300,80],[0,1738,2300,80]]));
         R.tiraFinaKerf=cb4(pl(174,204,[[0,0,100,200],[104,0,70,200]]));
+        /* os 9 casos do Code 1 (01/12) em que "sequência mínima sem tira + as tiras dela" cobrava a mais: marcada = mínimo contando a tira fina desde o começo */
+        var nove=['Cômoda 4 gavetas','Gaveteiro com caixote (4 gavetas dentro)','Armário baixo 2 portas','Rack 2 portas + 2 gavetas','Guarda-roupa de correr com torre por dentro','Sapateira torre 1 porta','Escrivaninha do quarto com gavetas','Rack de TV','Rack suspenso'],LT=[];
+        CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&nove.indexOf(t.n)>=0&&LT.map(function(x){return x.n}).indexOf(t.n)<0)LT.push(t)})});
+        R.noveCasos=nove.map(function(nm){var t=LT.filter(function(x){return x.n===nm})[0];if(!t)return nm+' ?';loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(t)));draw();
+          var r=producao.passadas(sheetPlan());return nm+' '+r.cortes+'/'+r.cortesComTiraFina}).join(' | ');
         /* 4) cata-vento (4 peças em volta do meio): nenhum corte de ponta a ponta → pendente */
         R.cataVento=ps(pl(1004,1004,[[0,0,600,400],[604,0,400,600],[404,604,600,400],[0,404,400,600]]),{refilo:2}).replace(/:.*$/,'');
         /* 5) refilo não informado = 0, e a prévia diz "refilo não informado" (pedido do Adauto, 01/12) */
@@ -24560,8 +24564,10 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["sobraFina"] as? String, "5 cortes · refilo não informado = 5", "sobra de 2 mm (menor que o kerf) não é passada")
         XCTAssertEqual(o["sobraDoKerf"] as? String, "2 cortes · refilo não informado = 2", "a sobra do tamanho do kerf sai com 1 passada pras duas peças")
         // TIRA-FINA (Adauto 01/12, à escolha do cliente, nasce desmarcada): marcada 6 / desmarcada 5; sem conta dupla com a sobra
-        XCTAssertEqual(o["tiraFina"] as? String, "tira fina 1 · sobra 1 · n 5 · sobra✓fina✗ 5 · sobra✗fina✗ 4 · sobra✓fina✓ 6 · sobra✗fina✓ 5 · porChapa 1", "tira mais fina que o disco: grupo à parte, 4 combinações com a caixa da sobra")
-        XCTAssertEqual(o["tiraFinaKerf"] as? String, "tira fina 0 · sobra 1 · n 2 · sobra✓fina✗ 2 · sobra✗fina✗ 1 · sobra✓fina✓ 2 · sobra✗fina✓ 1 · porChapa 0", "sobra do tamanho do kerf não é tira fina")
+        // TIRA-FINA (Adauto 01/12, à escolha do cliente, nasce desmarcada; Chefe 01/12 opção B: cada estado com o seu mínimo, totais prontos)
+        XCTAssertEqual(o["tiraFina"] as? String, "n 5 · semSobra 4 · comTiraFina 6 · comTiraFinaSemSobra 5 · porChapa 5/6", "tira mais fina que o disco: desmarcada 5 / marcada 6, com e sem a caixa da sobra")
+        XCTAssertEqual(o["tiraFinaKerf"] as? String, "n 2 · semSobra 1 · comTiraFina 2 · comTiraFinaSemSobra 1 · porChapa 2/2", "sobra do tamanho do kerf não é tira fina")
+        XCTAssertEqual(o["noveCasos"] as? String, "Cômoda 4 gavetas 59/61 | Gaveteiro com caixote (4 gavetas dentro) 82/84 | Armário baixo 2 portas 29/30 | Rack 2 portas + 2 gavetas 85/88 | Guarda-roupa de correr com torre por dentro 85/88 | Sapateira torre 1 porta 48/49 | Escrivaninha do quarto com gavetas 62/63 | Rack de TV 43/44 | Rack suspenso 37/38", "os 9 casos do Code 1: marcada = mínimo contando a tira fina")
         XCTAssertEqual(o["emPedacos"] as? String, "igual à direta · cortes 228", "passadasAsync (em pedaços, pro lote grande) = passadas")
         XCTAssertEqual(o["cataVento"] as? String, "pendente · sem sequência de corte guilhotina")
         XCTAssertEqual(o["semRefilo"] as? String, "34 cortes · refilo não informado = 34", "refilo não é contado sozinho (pedido do Adauto, 01/12)")

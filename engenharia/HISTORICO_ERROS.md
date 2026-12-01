@@ -5023,3 +5023,34 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Validação:**
   - antes: 3 falhas em 12 rodadas sem pausa;
   - depois: 9/9 com pausas injetadas de 0, 700 e 2000 ms, e 12/12 na bateria (3× cada em 1366, 430×2, 375×800×2 e 375×667×1).
+
+## P02-375 · camada 📐 em 375: número cortado pela borda do móvel e largura que sumia (Chefe 01/12; achado do Claude 6) — Claude 3
+- **Erros (reproduzidos em a714c31d, 375x812):**
+  1. demoScene: "1200" e "600" (larguras dos balcões, em cima deles) e "630 com tamponamento" ficavam atravessados pela borda de baixo dos aéreos. Na vaga entre o balcão e o aéreo não cabia, e o desvio "1 ou 2 passos pra fora" levava o número para cima da borda.
+  2. demoCloset: a largura "1800" não aparecia. O módulo encosta no alto da tela, a cota de cima sai da tela, e no `testP02_CamadaDeCotas` dava "com a largura na tela 155 (sem: demoCloset)".
+  3. `testP02_Referencia` em 375: "950" (largura interna embaixo do módulo) sumia, porque o texto "total … com tamponamento" do 2D e o fim da tela ficam logo embaixo.
+- **Causa:** o "nada em cima de nada" do `draw2` só olhava textos, linhas de cota, botões e a borda da tela, não o contorno dos móveis. E não havia lugar alternativo quando não cabia por fora.
+- **Correção (só no `draw2`, mesma regra para todas as cotas da camada):**
+  - (a) Obstáculo novo: o contorno do próprio móvel (faixa de ±1,5 px) e o retângulo dos outros móveis, medido só onde os algarismos estão (a caixa do texto sem 20% em cima e embaixo).
+  - (b) Quem não cabe tenta um lugar alternativo, DEPOIS de todos os outros (o que cabia antes fica no mesmo lugar):
+    - largura do módulo e "com tamponamento": por dentro, abaixo da borda de cima (meio, ¼, ¾);
+    - largura interna de baixo: por dentro, acima do rodapé;
+    - largura do vão: ¼, ¾ ou uma linha abaixo;
+    - altura do espaço: ao lado ou mais abaixo, dentro do espaço;
+    - rodapé com móvel à direita: espelhado à esquerda ou logo abaixo do chão.
+  - (c) Sem lugar nenhum: sai, como antes; nunca fica cortado.
+- **Combinado com o Claude 6:** ele mexe em `desviaParede`/`desviaCotaTopo` (cotas do 2D, data-q); isto aqui é só a camada (#cotas2).
+- **Teste:** `testP02_CamadaDeCotas` ganhou "cortados pela borda de móvel 0" (mesma conta do app, nas 6 demos e no catálogo). Falha no a714c31d em 375 (8 cortados, e sem a largura no demoCloset); passa em 1366 nos dois.
+- **Validado:** testP02*/P03/cotas/PuxadorBola (8 testes) passam em 1366, 430x900x3 e 1024x1366. Em 375 passam 7. Só falha "internas" do `testP02_Referencia` (4 de 6), igual no a714c31d. No zoom que o teste usa, o vão tem ~60 px, e a altura do espaço de cima e a largura do vão não cabem juntas: a linha de uma passa no número da outra, e no vão 2 o 🔓 cobre o lugar. Pendente de decisão (não afrouxei).
+- **Decisão do Chefe 01/12/2026 sobre o "internas" do `testP02_Referencia` em 375 (opção a):**
+  - Em 375 o vão tem ~60 px no zoom do módulo inteiro, então o teste aproxima como o gesto real. Aproxima até o módulo ter ≥ 220 px, só quando o 2D tem < 350 px de largura, e arrasta a vista em 3 posições: o alto do módulo abaixo dos botões 🔓🗑 e do selo, o meio e o pé. Exige os 6 números internos (a união do que apareceu), sem aceitar menos.
+  - Nova conferência em todas as larguras, no zoom do módulo inteiro: "nada cortado nem sobreposto". Nenhum número da camada cortado pela borda de móvel nem em cima de outro texto; o que não cabe sai.
+  - Resultado: os 8 testes de cotas passam em 1366, 430x900x3, 375x812 e 1024x1366. O `testP02_Referencia` com o editor do a714c31d continua falhando em 375 (sem o "950").
+- **Evidência visual (Chefe 01/12, o Adauto aprova por foto):** `engenharia/evidencias/camada_375/`
+  - `demoScene_375_antes.png` / `demoScene_375_depois.png`: antes, 1200/600/630 cortados pela borda de baixo dos aéreos. Depois, nada cortado; 1200 e 630 ficam por dentro do próprio balcão, e o "1030 com tamponamento" dos aéreos (antes sumia) aparece por dentro.
+  - `demoCloset_375_antes.png` / `demoCloset_375_depois.png`: antes, sem a largura 1800. Depois, 2700 e 1800 por dentro, abaixo da borda de cima.
+  - Chromium headless 375×812 ×2, camada ligada em "todas"; editor a714c31d (antes) × 25f9a6d6 (depois).
+- **Erro meu, achado ao conferir os prints (01/12, antes de mandar ao Chefe):** no 6ca9f42a o lugar alternativo das cotas internas movia o grupo inteiro (linha + número). No demoCloset a 375, as alturas "2270" desceram com a linha, que passou a sair por baixo do móvel e não media mais o espaço; em demoSala/demoLed a 1024, a linha do "1370" ficava fora de um móvel baixo (105 mm).
+  - Correção: nas internas só o NÚMERO anda (ao lado, abaixo, ¼/¾, embaixo da linha), e a linha fica onde mede. Em móvel cuja linha já cai fora dele não há lugar alternativo. O lugar alternativo pede 4 px de folga dos números já postos ("1770" encostado no "1800" lia como "17701800").
+  - Teste novo no `testP02_CamadaDeCotas`: "linha interna fora do móvel 0". Falha no 6ca9f42a (375: 3) e passa agora.
+  - Validado: os 8 testes de cotas passam em 1366, 430x900x3, 375x812 e 1024x1366. Os prints `*_depois.png` foram refeitos com esta versão.

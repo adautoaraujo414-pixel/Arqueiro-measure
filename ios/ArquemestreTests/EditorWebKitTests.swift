@@ -27980,6 +27980,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var abre=async function(){openCut();await W(200);producao.abrir();await W(150);return document.getElementById('prodm')};
         var c=producao.calc(),m=await abre(),av=m.querySelector('[data-prodguiav]'),aj=m.querySelector('[data-prodajuda]');
         R.antes=c.passadas.origem+' · sem guilhotina '+(c.passadas.semGuilh>0)+' · aviso '+(!!av&&/não d(á|ão) corte de ponta a ponta no método atual \(Máximo aproveitamento\)/.test(av.textContent))+' · botão '+!!m.querySelector('[data-prodgui]')+' · à mão '+!!m.querySelector('[data-prodnp]')+' · ajuda fechada '+(!!aj&&!aj.open)+' · itens '+(aj?aj.querySelectorAll('b').length:0);
+        /* texto do Claude 5 (01/12): o item da sobra bate com a caixa que o cliente marca */
+        R.ajuda=aj?[].map.call(aj.querySelectorAll('b'),function(b){return b.textContent}).join('|')+' · caixa '+/Com a caixa "Contar cortes que só separam sobra" marcada, conta; desmarcada, não conta\./.test(aj.textContent)+' · 3 peças conta 1 '+/Um corte que solta 3 peças de uma vez conta 1\./.test(aj.textContent):'';
         R.metodoNaoMudouSozinho=PR.metodo==='max';
         m.querySelector('[data-prodgui]').click();await W(250);m=document.getElementById('prodm');var c2=producao.calc();
         R.depois=PR.metodo+' · '+c2.passadas.origem+' · aviso '+!!m.querySelector('[data-prodguiav]')+' · prévia aberta '+!m.hidden+' · medidas iguais '+(JSON.stringify(S.mods.map(function(m){return [m.w,m.h,m.d]}))===M0);
@@ -27992,6 +27994,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["modelo"] as? Bool, true)
         XCTAssertEqual(o["antes"] as? String, "pendente · sem guilhotina true · aviso true · botão true · à mão true · ajuda fechada true · itens 3")
+        XCTAssertEqual(o["ajuda"] as? String, "Passada|Corte de sobra|Refilo · caixa true · 3 peças conta 1 true", "texto final do Claude 5 (01/12)")
         XCTAssertEqual(o["metodoNaoMudouSozinho"] as? Bool, true, "abrir a prévia não troca o método")
         XCTAssertEqual(o["depois"] as? String, "opt · seq · aviso false · prévia aberta true · medidas iguais true")
         XCTAssertEqual(o["desfaz"] as? String, "max · pendente · aviso true", "↶ volta pro Máximo aproveitamento")

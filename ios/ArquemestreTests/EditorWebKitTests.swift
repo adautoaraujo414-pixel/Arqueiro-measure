@@ -26710,6 +26710,42 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // PONTO-AMB (decisão do Adauto 01/12/2026, achado #6 do Code 1: o pnum lia "1.840" como 1,84 desde 27/10). Nos campos de medida, porcentagem e
+    // quantidade, ponto seguido de EXATAMENTE 3 algarismos e sem vírgula não grava direto: aparece "Você quis dizer 1840 ou 1,84?" junto do campo, os 2 botões
+    // gravam pelo caminho de sempre e ↶ volta; saiu sem escolher = fica o valor de antes e o aviso continua. Sem dúvida = como antes. Dinheiro (R$) é do Code 2.
+    // Falha antes (233c3120: "1.840" grava 1.84 sem perguntar).
+    func testPONTOAMB_PerguntaQuandoOPontoEAmbiguoNosCamposDeMedidaPorcentagemEQuantidade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+          var put=function(html){var d=document.getElementById('ptx');if(d)d.remove();d=document.createElement('div');d.id='ptx';d.style.cssText='position:fixed;left:12px;top:120px;z-index:5';d.innerHTML=html;document.body.appendChild(d);return d};
+          /* digita tecla a tecla no campo que está na tela (o do desconto é redesenhado a cada tecla; a pessoa continua digitando no novo) */var typ=async function(t,s){var sel=t.id?'#'+t.id:'['+[].filter.call(t.attributes,function(a){return /^data-/.test(a.name)})[0].name+'="'+[].filter.call(t.attributes,function(a){return /^data-/.test(a.name)})[0].value+'"]';var cur=function(){return document.querySelector(sel)||t};cur().focus();cur().value='';for(var i=1;i<=s.length;i++){var c=cur();c.value=s.slice(0,i);c.dispatchEvent(new Event('input',{bubbles:true}));await W(4)}cur().dispatchEvent(new Event('change',{bubbles:true}));await W(4);return cur()};
+          var aviso=function(){var b=document.getElementById('ptamb');return b&&b.isConnected?b.textContent.replace(/\s+/g,' ').trim():'sem aviso'};
+          var bt=async function(op){var b=document.querySelector('#ptamb [data-ptamb="'+op+'"]');if(!b)return false;b.click();await W(10);return true};
+          /* entre um caso e outro a pessoa sai do campo */var limpa=async function(){var t=document.activeElement;if(t&&t.blur)t.blur();var b=document.getElementById('ptamb');if(b)b.remove();await W(4)};
+          /* cada tipo: [nome, html do campo, leitura do valor gravado, valor inicial] */
+          var K='portaMax',v0=STD()[K],kf=PR.kerf;/* campo do tipo: os do Ajustes num bloco de teste com os atributos de verdade; o desconto na tela Valores aberta (vlOpen) */var campo=function(T,ja){var h=T[1]();if(h===null){var m=document.getElementById('vlm');if(!ja&&(!m||m.hidden)){vlOpen()}vlRender();return document.querySelector('#vlm [data-vdesci]')}return ja?document.querySelector('#ptx input'):put(h).querySelector('input')};
+          var tipos=[['medida (Ajustes, grava a cada tecla)',function(){return '<input data-stdn="'+K+'" value="600">'},function(){return STD()[K]},function(){STD()[K]=600}],
+                     ['medida da chapa (Ajustes, PR)',function(){return '<input data-stdq="kerf" value="4">'},function(){return PR.kerf},function(){PR.kerf=4}],
+                     ['porcentagem (desconto, tela Valores de verdade)',function(){return null},function(){return +S.desc||0}/* 0 = sem desconto (a tela grava como vazio) */,function(){S.desc=0}]];
+          for(const T of tipos){var o=[];T[3]();
+            for(const s of ['1840','1,84','3.5','3.50','1.840,5']){await limpa();T[3]();var t=campo(T);await typ(t,s);o.push(s+'='+T[2]()+(aviso()==='sem aviso'?'':' ⚠'))}
+            for(const s of ['1.840','2.750','12.345']){await limpa();T[3]();var a=T[2](),t=campo(T);t=await typ(t,s);var ok=T[2]()===a&&/Você quis dizer/.test(aviso());var av=aviso();t.blur();await W(8);var fica=campo(T,1).value||'(vazio)';await bt('mil');var m=T[2]();await bt('volta');var v=T[2]();
+              await limpa();T[3]();t=campo(T);await typ(t,s);await bt('dec');var d=T[2]();o.push(s+': pergunta '+ok+' ('+av.replace(/^Você quis dizer /,'').replace(/\?.*/,'?')+') · saiu sem escolher fica '+fica+' · '+m+' · ↶ '+v+' · '+d)}
+            R[T[0]]=o.join(' | ')}
+          await limpa();STD()[K]=v0;PR.kerf=kf;S.desc=0;
+          /* quantidade e medida da peça livre (botão que lê os campos direto): com "1.840" não junta na lista; pergunta; escolhida, junta com a medida certa */
+          try{var dd=document.getElementById('ptx');if(dd)dd.remove();mcOpen();await W(80);var n0=MC.list.length;document.getElementById('mcn').value='teste';document.getElementById('mch').value='600';document.getElementById('mcq').value='1';var w=document.getElementById('mcw');await typ(w,'1.840');document.querySelector('[data-mcadd]').click();await W(20);var antes=MC.list.length-n0,av2=aviso();await bt('mil');document.querySelector('[data-mcadd]').click();await W(20);var L=MC.list,u=L[L.length-1];R.pecaLivre='com 1.840: juntou '+antes+' · '+av2.replace(/^Você quis dizer /,'').replace(/\?.*/,'?')+' · escolheu 1840 e juntou '+(L.length-n0)+' de '+u.w+' × '+u.h;MC.list.splice(n0);mcSave();var mm=document.getElementById('mcm');if(mm)mm.hidden=true}catch(e){R.pecaLivre='ERRO '+e.message}
+          await limpa();R.erros=__errs.length-e0;return JSON.stringify(R)
+          """#)
+        let doc = "1840=1840 | 1,84=1.84 | 3.5=3.5 | 3.50=3.5 | 1.840,5=1840.5"
+        XCTAssertEqual(o["medida (Ajustes, grava a cada tecla)"] as? String, doc + " | 1.840: pergunta true (1840 ou 1,84?) · saiu sem escolher fica 600 · 1840 · ↶ 600 · 1.84 | 2.750: pergunta true (2750 ou 2,75?) · saiu sem escolher fica 600 · 2750 · ↶ 600 · 2.75 | 12.345: pergunta true (12345 ou 12,345?) · saiu sem escolher fica 600 · 12345 · ↶ 600 · 12.345")
+        XCTAssertEqual(o["medida da chapa (Ajustes, PR)"] as? String, doc + " | 1.840: pergunta true (1840 ou 1,84?) · saiu sem escolher fica 4 · 1840 · ↶ 4 · 1.84 | 2.750: pergunta true (2750 ou 2,75?) · saiu sem escolher fica 4 · 2750 · ↶ 4 · 2.75 | 12.345: pergunta true (12345 ou 12,345?) · saiu sem escolher fica 4 · 12345 · ↶ 4 · 12.345")
+        XCTAssertEqual(o["porcentagem (desconto, tela Valores de verdade)"] as? String, "1840=90 | 1,84=1.84 | 3.5=3.5 | 3.50=3.5 | 1.840,5=1.84 | 1.840: pergunta true (1840 ou 1,84?) · saiu sem escolher fica (vazio) · 90 · ↶ 0 · 1.84 | 2.750: pergunta true (2750 ou 2,75?) · saiu sem escolher fica (vazio) · 90 · ↶ 0 · 2.75 | 12.345: pergunta true (12345 ou 12,345?) · saiu sem escolher fica (vazio) · 90 · ↶ 0 · 12.35", "desconto: sem desconto a tela mostra vazio; acima de 90% fica 90, 2 casas, e \"1.840,5\" = 1.84 como antes (233c3120); só o caso ambíguo muda")
+        XCTAssertEqual(o["pecaLivre"] as? String, "com 1.840: juntou 0 · 1840 ou 1,84? · escolheu 1840 e juntou 1 de 1840 × 600")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     // P13-SETINHAS (Chefe/Adauto 28/11: "tem a setinha para ocultar, veja se estão todos funcionando de forma correta"): na aba Portas, cada seção
     // com ⌃ (1 a 8, mais as de dentro como "Perfil de alumínio" quando aparecem) recolhe e abre de verdade (tudo até a próxima seção some e volta),
     // a seta vira ⌄ e volta ⌃, o projeto não muda, os outros controles continuam funcionando com uma seção fechada, e o que a pessoa fechou

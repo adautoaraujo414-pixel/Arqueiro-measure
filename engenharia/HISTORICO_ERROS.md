@@ -4868,3 +4868,53 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** um embrulho final do `vmenuOpen` deixa o menu inteiro na tela (8 px das bordas; maior que a tela rola por dentro). Um MutationObserver repete o ajuste a cada mudança de conteúdo, mais o `resize`. Não muda nenhum item nem o que ele faz.
 - **Teste:** `testVMENUCABE_MenuDeDoisToquesDoVaoInteiroNaTelaTodoItemTocavel` (menu aberto e lista de fornos: inteiro na tela, todo item tocável). Falha no c1c6dfbe e passa depois. 22/22 com os testes do menu do vão e dos 2 toques. Também conferido em 1366 × 900, 430 e 375.
 - **Também conferido no c1c6dfbe (Claude 3):** o menu rápido do editor por vãos (rgqk) com o "O que vai neste vão" cabe e funciona em 1366, 430 e 375 (17 opções, vão fechado, LED).
+## DEPTH-16 (Adauto 01/12, Samsung Tab S9 FE / Mali-G68, app baff3d3e: "peças finas, não estão com 15 mm, entrando pra dentro do armário, 3D com falhas") — Claude 6
+- **Módulo:** 3D (renderGL). Afeta todos os móveis, sem depender da família, porque é o desenho da cena inteira.
+- **Como reproduzir:**
+  - desenhar a mesma cena num framebuffer com DEPTH_COMPONENT16, como o canvas do Android/Mali, e num com DEPTH_STENCIL (24 bits) — sonda `tools/sondas/depth16_claude6.js`;
+  - demoScene em af64250e: 0,22% dos pixels mudam de longe, 0,45% com zoom 3,5 e 0,25% com zoom 8;
+  - nos prints, a borda de 15 mm da porta da torre some (a porta fica "fina") e aparecem os riscos das peças de dentro na frente da porta e na cuba (`engenharia/evidencias/depth16/`).
+- **Causa raiz:**
+  - plano de perto fixo em 5% da distância da câmera (n = dist·0,05, ~400 mm) com profundidade de 16 bits;
+  - no móvel, a ~6 m, um degrau de profundidade vale ~3 mm (w²/(n·65536));
+  - o polygonOffset(1,1) ainda empurra a face mais 1 degrau, então faces a menos de 3–4 mm uma da outra disputam o pixel (borda × lateral, frente × interior);
+  - no PC a profundidade é de 24 bits (~0,01 mm), por isso lá não aparece.
+- **98f926bb (apk-728) × baff3d3e:**
+  - a mesma projeção e o mesmo offset;
+  - a simulação de 16 bits dá o mesmo nível nos dois (de longe 0,21% × 0,22%; zoom 3,5 0,62% × 0,64%; foco na torre 0,007% × 0,036%);
+  - não é regressão do baff, é antiga. No baff a torre tem um pouco mais por causa das réguas do engrosso.
+- **Correção (só desenho):**
+  1. `getContext('webgl',{antialias:true,stencil:true})`: pedir stencil faz o Android normalmente dar D24S8. `GLNF.bits` registra quantos bits vieram.
+  2. O glFill guarda caixas que envolvem tudo o que foi pra placa de vídeo, de 96 em 96 vértices (`GLHULL`). O renderGL põe o plano de perto em 90% do ponto mais perto delas. Só conta o que passa do plano antigo, e o plano novo nunca fica atrás do antigo. Caixa que atravessa o plano antigo puxa o novo de volta pro antigo. Por isso nada que aparecia é cortado: câmera colada ou dentro do móvel fica igual a antes.
+  - Não vale pra primeira pessoa (FPV), que tem plano próprio.
+  - Com o plano ~11× mais longe, o degrau de 16 bits cai de ~3 mm pra ~0,3 mm.
+- **Diferença do d878e185 (revertido em 700545fb):** aquele tirava o plano de perto do canto da cena e cortava peça com a câmera perto. Este usa os vértices desenhados e a regra da caixa que atravessa.
+  - Teste e varredura com câmera colada, isolada e dentro do móvel: 0 pixels cortados.
+  - Pendente: o Chefe decide se libera, já que a regra de 30/11 proibiu mexer no near pela cena.
+- **Teste:** testDEPTH16_TabletProfundidade16BitsPortaComEspessuraNadaCortadoPertoLongeDentro.
+  - Câmeras: longe, zoom 3,5, zoom 8, zoom 80, foco na torre, dentro do balcão e dentro da torre.
+  - Exige: 16 bits ≤ 0,08% nas câmeras de fora; plano de perto ≥ 4× o antigo; 0 pixels de móvel que viram fundo; 0 caixas entre o plano antigo e o novo; partsOf igual.
+  - Falha em af64250e ("longe 16 bits 0.218%", sem GLNF).
+  - Passa em 1366, 430, 375 e 1280×800 (tablet).
+  - Depois: longe 0,023%, zoom 8 0,014%, foco na torre 0,002%.
+- **Varredura extra:** demoScene, demoSala e demoCloset, cada módulo isolado em 6 câmeras (perto, de lado, por baixo e dentro: sp 60–250) e 4 câmeras gerais. Em 90 câmeras, 0 pixels mudaram entre fundo e móvel com o plano antigo × novo.
+- **Pedido do Code 1 (01/12), já no teste:**
+  - o corte é conferido também no quadro de 16 bits;
+  - câmeras novas: balcão com porta aberta e zoom 5, por dentro com porta aberta, aéreo visto de baixo e por dentro;
+  - quando alguma caixa atravessa o plano antigo, o plano de perto tem que ser igual ao antigo: aconteceu em 5 câmeras, todas iguais.
+  - O Code 1 lembrou que o d878e185 também não reproduzia corte no Chromium. Por isso a prova final é no aparelho.
+- **Por que é diferente do proibido de 30/11 (decisão do Chefe 01/12: liberado só pra auditoria, não pra publicar direto):**
+  - O d878e185 tirava o near do canto da cena: a caixa do cômodo e dos móveis, sem olhar o que atravessa o plano da câmera. Com a câmera perto (zoom, isolar, dentro do móvel), o plano passava pela frente de peças visíveis e cortava na diagonal.
+  - Este usa os vértices que foram pra placa de vídeo (GLHULL). Ele só sobe o near quando nada desenhado passa do plano antigo pra perto da câmera. Se alguma caixa atravessa o plano antigo, o near fica exatamente o de hoje. Ele nunca fica atrás do antigo, e a primeira pessoa (FPV) não muda.
+  - Em toda câmera em que a câmera está dentro ou colada, o near é igual ao de hoje (o teste conta essas câmeras: 5).
+  - Condições do Chefe pra publicar: parecer do Code 1 (câmera colada e dentro, FPV, as 3 janelas) e um build de TESTE conferido pelo Adauto no Tab S9 FE.
+- **"Piorou numa versão recente" (pergunta do Chefe):**
+  - Projeção, near/far, polygonOffset, DPR (`Math.min(2,dpr)`), zoom padrão e tamanho do cômodo são iguais em 98f926bb e baff3d3e. A única novidade na projeção é a vista sem perspectiva (P08), que só liga quando a pessoa escolhe.
+  - Simulação de 16 bits em 1024×1366, cada módulo da demoScene isolado:
+    - 98f926bb e 700545fb iguais;
+    - baff3d3e piora nos módulos com engrosso: módulo 4 de 0,011% → 0,015% e módulo 5 de 0,014% → 0,046% (as 4 réguas do sanduíche são faces novas a 15 mm da lateral, justamente o que o 16 bits não separa);
+    - d878e185 tinha melhorado (módulo 5 0,002%) e foi revertido em 700545fb.
+  - Então o defeito é antigo, mas ficou mais visível no baff3d3e. Se algum build de teste teve o d878e185, a volta dele também explica o "piorou".
+  - Com a correção: módulo 5 0,004%, módulo 4 0,001%.
+- **Diagnóstico do 3D (⋯ Mais → 🔎 Diagnóstico do 3D):** mostra "Profundidade do 3D: N bits" e leva `profBits` e `perto` [near, near antigo] no texto copiado, pro Adauto ler no tablet. O teste confere "24 bits" no PC.
+- **Não verificado:** aparelho real. Confirmar no Tab S9 FE que `GLNF.bits` vem 24 com stencil e que a borda de 15 mm aparece.

@@ -327,7 +327,11 @@ Especificação: `engenharia/especificacoes/producao-e-lote.md`. Regra do Adauto
    - Sem margem, a produção entra depois da margem com o valor exato (o exemplo dá R$ 675,40).
    - Com margem, entra no custo e recebe o multiplicador.
 3. **Refilo:** número lançado à mão pelo cliente ("Passadas de refilo"), sem padrão automático. A sequência do Claude 5 não soma refilo.
-4. **Corte de sobra:** o cliente marca se conta ("Contar o corte de sobra"). A sequência devolve `cortes` e `cortesSobra` separados.
+4. **Corte de sobra** (decisão final do Chefe, 01/12, pela resposta literal do Adauto: "cliente marca, deixar tudo à escolha do cliente"):
+   - Chave "Contar cortes que só separam sobra (N)", que nasce MARCADA.
+   - A sequência do Claude 5 (4c0e6772) traz `cortes` = TODAS as passadas físicas, com `cortesSobra` já dentro, e `cortesPeca` = cortes − cortesSobra.
+   - Marcada: n = cortes + refilo. Desmarcada: n = cortes − cortesSobra + refilo.
+   - A prévia mostra os dois números. Sem conta dupla.
 
 **Como ficou:**
 - **Preços:** `PR.prod` = {chapa:{"<grupo do plano>|LxA nominal": R$}, passada, fitaM, margem}. Vai no prices.json, logo no backup. Vazio = não cadastrado ≠ 0.

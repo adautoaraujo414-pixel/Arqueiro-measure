@@ -27567,6 +27567,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         let web = try await editor()
         let o = try await run(web, #"""
         var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},TL=[];window.MINI3OFF=1;PR.setupDone=1;window.toast=function(t){TL.push(String(t))};var e0=__errs.length;var PR0=JSON.stringify(PR.prod||null);
+        /* este teste confere o caminho SEM sequência (pendente / manual); com a sequência do Claude 5 integrada, ela sai durante o teste e volta no fim */var SEQ0=producao.passadas;delete producao.passadas;
         delete PR.prod;
         /* exemplo da especificação */PR.prod={chapa:{'b|15||2750x1840':280},passada:2,fitaM:3.5,rot:{}};var ex=producao.calc({plan:{groups:[{key:'b|15|',label:'MDF 15 mm branco',n:2}],SW:2750,SH:1840},fitaM:12.4,passadas:{n:36,origem:'seq'}});
         R.exemplo=ex.chapas.map(function(c){return c.qtd+' × '+c.unit+' = '+c.sub}).join(' + ')+' · '+ex.passadas.n+' × '+ex.passadas.unit+' = '+ex.passadas.sub+' ('+ex.passadas.origemTxt+') · '+ex.fita.m+' m × '+ex.fita.unit+' = '+ex.fita.sub+' · total '+ex.total+' · completo '+ex.completo;
@@ -27582,7 +27583,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* salvo com os preços (prices.json / backup) */var ls=null;try{ls=JSON.parse(localStorage.getItem(PRK))}catch(_){}R.salvo=!!(ls&&ls.prod&&ls.prod.passada===0);
         /* mm × cm: a mesma conta */arqueUnidade('cm');var c3=producao.calc();arqueUnidade('mm');R.cm=c3.fita.m===producao.calc().fita.m;
         /* calcular não muda o projeto nem o orçamento de hoje */producao.setPassadasManual(null);R.semEscrita=JSON.stringify(snapState())===s0&&JSON.stringify(budget())===b0;
-        $('stdm').hidden=true;if(PR0==='null')delete PR.prod;else PR.prod=JSON.parse(PR0);try{prSave()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
+        $('stdm').hidden=true;if(PR0==='null')delete PR.prod;else PR.prod=JSON.parse(PR0);try{prSave()}catch(_){}if(SEQ0)producao.passadas=SEQ0;R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["exemplo"] as? String, "2 × 280 = 560 · 36 × 2 = 72 (Sequência de corte) · 12.4 m × 3.5 = 43.4 · total 675.4 · completo true")
         XCTAssertEqual(o["leitura"] as? String, "1.5 · 3.75 · 1234.56 · 2 · 0 · vazio · inválido")
@@ -27608,7 +27609,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         let web = try await editor()
         let o = try await run(web, #"""
         var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},TL=[];window.MINI3OFF=1;PR.setupDone=1;window.toast=function(t){TL.push(String(t))};var e0=__errs.length,r2=function(v){return Math.round(v*100)/100};
-        var PR0=JSON.stringify({prod:PR.prod||null,mdfB:PR.mdfB,mdfC:PR.mdfC,fundo:PR.fundo,mult:PR.mult});PR.mdfB=300;PR.mdfC=430;PR.fundo=200;PR.mult=3;delete PR.prod;
+        var PR0=JSON.stringify({prod:PR.prod||null,mdfB:PR.mdfB,mdfC:PR.mdfC,fundo:PR.fundo,mult:PR.mult});/* o caminho sem sequência (à mão) primeiro; a sequência é conferida adiante pelo formato combinado */var SEQ0=producao.passadas;delete producao.passadas;PR.mdfB=300;PR.mdfC=430;PR.fundo=200;PR.mult=3;delete PR.prod;
         loadState(initLimpo());demoScene();await W(400);draw();HIST=[];FUT=[];LASTS=null;histTick();await W(800);var pl=sheetPlan();PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});
         var fin0=vlFin(budget()),hoje=budget().chapaHoje;
         /* prévia pelo botão; aplicar bloqueado com pendência */openCut();await W(200);document.querySelector('#cutbody [data-prodcalc]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(150);var m=document.getElementById('prodm');R.bloqueado=m.querySelector('[data-prodap]').disabled&&/Quantidade de passadas/.test(m.innerText);
@@ -27620,9 +27621,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* mudar preço no Ajustes não mexe no aplicado; recalcular atualiza o mesmo (3 itens) */var fA=vlFin(budget());PR.prod.passada=5;R.precoNovoNaoMexe=vlFin(budget())===fA;await W(800);producao.abrir();await W(100);R.diferenca=/Diferença pro que está aplicado/.test(document.getElementById('prodm').innerText);document.querySelector('#prodm [data-prodap]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(250);R.recalc=S.prod.ap.passadas.unit+' · itens '+quoteData().items.filter(function(i){return i.prod}).length;
         /* salvo no projeto: abrir de novo dá o mesmo valor */var js=JSON.stringify(snapState()),fS=vlFin(budget());loadState(JSON.parse(js));draw();R.salvo=!!(S.prod&&S.prod.ap)&&vlFin(budget())===fS;
         /* ↶ até antes da produção e ↷ */HIST=[];FUT=[];LASTS=null;histTick();await W(800);producao.aplicar({subst:false,margem:false});await W(800);var fAp=vlFin(budget());$('und').click();await W(250);var fU=vlFin(budget());$('red').click();await W(250);R.desfaz=(fAp!==fU)+' · ↷ '+(vlFin(budget())===fAp);
-        /* sequência do Claude 5 (simulada pelo formato combinado): cortes + sobra se marcada + refilo */var p0=producao.passadas;producao.passadas=function(){return {origem:'seq',cortes:30,cortesSobra:4}};var a1=producao.passadasEstado().n;S.prodSobra=1;var a2=producao.passadasEstado();R.seq=a1+' · com sobra '+a2.n+' · '+producao.calc().passadas.origemTxt;delete S.prodSobra;if(p0)producao.passadas=p0;else delete producao.passadas;
+        /* sequência do Claude 5 (formato do 4c0e6772: cortes = todas as passadas, cortesSobra já dentro): marcada (padrão) = cortes + refilo; desmarcada = cortes − sobra + refilo */var p0=producao.passadas;producao.passadas=function(){return {origem:'seq',cortes:34,cortesSobra:4,cortesPeca:30}};S.prodRef=2;var a1=producao.passadasEstado().n;S.prodSemSobra=1;var a2=producao.passadasEstado();R.seq=a1+' · sem os de sobra '+a2.n+' · '+producao.calc().passadas.origemTxt;delete S.prodSemSobra;if(p0)producao.passadas=p0;else delete producao.passadas;
         /* projeto sem produção: orçamento igual a antes */loadState(initLimpo());demoScene();await W(300);draw();R.antigo=vlFin(budget())===fin0;
-        document.getElementById('prodm').hidden=true;$('cutm').hidden=true;var o0=JSON.parse(PR0);['mdfB','mdfC','fundo','mult'].forEach(function(k){PR[k]=o0[k]});if(o0.prod===null)delete PR.prod;else PR.prod=o0.prod;R.errs=__errs.length-e0;return JSON.stringify(R)
+        document.getElementById('prodm').hidden=true;$('cutm').hidden=true;var o0=JSON.parse(PR0);['mdfB','mdfC','fundo','mult'].forEach(function(k){PR[k]=o0[k]});if(o0.prod===null)delete PR.prod;else PR.prod=o0.prod;if(SEQ0)producao.passadas=SEQ0;else delete producao.passadas;R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["bloqueado"] as? Bool, true, "sem as passadas, diz o que falta e não aplica")
         XCTAssertEqual(o["previa"] as? Bool, true)
@@ -27633,7 +27634,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["recalc"] as? String, "5 · itens 3", "recalcular atualiza as mesmas linhas")
         XCTAssertEqual(o["salvo"] as? Bool, true)
         XCTAssertEqual(o["desfaz"] as? String, "true · ↷ true")
-        XCTAssertEqual(o["seq"] as? String, "32 · com sobra 36 · Sequência de corte", "30 cortes + 2 de refilo; + 4 de sobra quando marcada")
+        // Decisão final da sobra (Chefe 01/12): a chave nasce marcada e cortesSobra já está dentro de cortes (antes: "32 · com sobra 36", com a sobra somada por fora)
+        XCTAssertEqual(o["seq"] as? String, "36 · sem os de sobra 32 · Sequência de corte", "34 passadas + 2 de refilo; desmarcada tira os 4 de sobra; sem conta dupla")
         XCTAssertEqual(o["antigo"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

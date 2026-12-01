@@ -18343,12 +18343,13 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  /* tamanho NOMINAL da chapa (o do Ajustes): o plano trabalha com a área útil (sem o refilo dos dois lados) */function tam(pl){var r=+pl.ref||0;return [Math.round((+pl.SW||0)+2*r),Math.round((+pl.SH||0)+2*r)]}
  function chave(g,pl){var t=tam(pl);return String(g.key)+'|'+t[0]+'x'+t[1]}
  function rotulo(g,pl){var t=tam(pl);return String(g.label||g.key)+' · chapa '+t[0]+' × '+t[1]}
- /* PASSADAS (decisões do Adauto 01/12): cortes da SEQUÊNCIA de corte (Claude 5: window.producao.passadas(plano) → {origem, cortes, cortesSobra}) + os cortes
-    de sobra SE o cliente marcar + o REFILO que o cliente lança à mão (sem padrão automático). Sem sequência: o número informado à mão (S.prodPass) + refilo.
-    Nunca por nº de peças, bordas ou linhas */
- function seq(pl){var f=O.passadas;if(typeof f!=='function')return null;try{var q=f(pl);if(q&&q.origem==='seq'&&isFinite(+q.cortes))return {cortes:Math.round(+q.cortes),sobra:Math.round(+q.cortesSobra||0)};if(q&&q.origem==='seq'&&isFinite(+q.n))return {cortes:Math.round(+q.n)-Math.round(+q.refilos||0),sobra:0}}catch(_){}return null}
+ /* PASSADAS (decisões do Adauto 01/12; decisão final da sobra, Chefe 01/12): a SEQUÊNCIA de corte do Claude 5 (window.producao.passadas(plano) →
+    {origem, cortes, cortesSobra, cortesPeca}) traz o TOTAL de passadas físicas em cortes (os que só separam sobra JÁ estão dentro). Chave do cliente
+    "Contar cortes que só separam sobra (N)": nasce MARCADA (n = cortes + refilo); desmarcada (S.prodSemSobra), n = cortes − cortesSobra + refilo. Sem conta dupla.
+    O REFILO é o número que o cliente lança à mão (sem padrão automático). Sem sequência: o número informado à mão (S.prodPass) + refilo. Nunca por peças, bordas ou linhas */
+ function seq(pl){var f=O.passadas;if(typeof f!=='function')return null;try{var q=f(pl);if(q&&q.origem==='seq'&&isFinite(+q.cortes))return {cortes:Math.round(+q.cortes),sobra:Math.min(Math.round(+q.cortes),Math.round(+q.cortesSobra||0))}}catch(_){}return null}
  function refilo(){var v=S.prodRef;return isFinite(+v)&&+v>=0?Math.round(+v):0}
- function passadas(pl){var r=refilo(),sq=seq(pl);if(sq){var n=sq.cortes+(S.prodSobra?sq.sobra:0)+r;return {n:n,origem:'seq',cortes:sq.cortes,sobra:sq.sobra,contaSobra:!!S.prodSobra,refilo:r}}
+ function passadas(pl){var r=refilo(),sq=seq(pl);if(sq){var conta=!S.prodSemSobra,n=sq.cortes-(conta?0:sq.sobra)+r;return {n:n,origem:'seq',cortes:sq.cortes,sobra:sq.sobra,contaSobra:conta,refilo:r}}
   var s=S.prodPass;if(s&&isFinite(+s.n)&&+s.n>=0)return {n:Math.round(+s.n)+r,origem:'manual',cortes:Math.round(+s.n),refilo:r};return {n:null,origem:'pendente',refilo:r}}
  function fitaM(){try{var T=budget().T||{};return (+T.tB||0)+(+T.tC||0)+(+T.tT||0)}catch(_){return 0}}
  var ORIG={seq:'Sequência de corte',manual:'Informado manualmente',pendente:'Pendente'};
@@ -18386,7 +18387,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
     mudar preço em Ajustes não mexe no aplicado. Recalcular atualiza o MESMO aplicado (nunca duplica); os custos e itens manuais ficam como estão. */
  /* o aplicado e o que o cliente lançou (passadas à mão, refilo, sobra) são do PROJETO: vão no arquivo, no backup e no ↶/↷ (snapState/loadState);
     projeto antigo sem eles abre igual */
- (function(){var XK=['prod','prodPass','prodRef','prodSobra'],ss=snapState;snapState=window.snapState=function(){var o=ss.apply(this,arguments);XK.forEach(function(k){if(S[k]!==undefined&&S[k]!==null)o[k]=JSON.parse(JSON.stringify(S[k]))});return o};
+ (function(){var XK=['prod','prodPass','prodRef','prodSemSobra'],ss=snapState;snapState=window.snapState=function(){var o=ss.apply(this,arguments);XK.forEach(function(k){if(S[k]!==undefined&&S[k]!==null)o[k]=JSON.parse(JSON.stringify(S[k]))});return o};
   var ls=loadState;loadState=window.loadState=function(o){var r=ls.apply(this,arguments);XK.forEach(function(k){if(o&&o[k]!==undefined)S[k]=JSON.parse(JSON.stringify(o[k]));else delete S[k]});return r}})();
  window.prodNoOrc=function(){var a=S.prod&&S.prod.ap;if(!a||!(+a.total>=0))return null;return {subst:!!a.subst,margem:!!a.margem,total:r2(a.total),ap:a}};
  function itens(a){var L=[];if(a.chapas&&a.chapas.length){var sub=r2(a.chapas.reduce(function(x,c){return x+(+c.sub||0)},0)),q=a.chapas.reduce(function(x,c){return x+c.qtd},0);L.push({k:'chapas',desc:'Chapas inteiras · '+a.chapas.map(function(c){return c.qtd+' × '+c.rotulo+' ('+brl2(c.unit)+')'}).join(' + '),qtd:q,un:q===1?'chapa':'chapas',sub:sub})}
@@ -18411,7 +18412,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   h+='<div style="background:#fff;color:#1b1f27;width:min(640px,100%);max-height:90vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));font:14px system-ui,sans-serif"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">🧮 Produção · prévia</b><button data-prodx="1">Fechar</button></div><div class="note" style="margin:4px 0 8px">Nada muda no orçamento até você tocar em '+(ap?'"Recalcular produção"':'"Aplicar ao orçamento"')+'.</div>';
   h+='<div style="font-weight:700;margin-top:4px">Chapas inteiras (do plano de corte)</div>'+(a.chapas.length?a.chapas.map(function(c){return linha(c.qtd+' × '+c.rotulo+' × '+(c.unit===null?'<span style="color:#d92d20">preço não cadastrado</span>':brl2(c.unit)),c.sub===null?'—':brl2(c.sub))}).join(''):'<div class="note">Sem chapas no plano.</div>');
   h+='<div style="font-weight:700;margin-top:8px">Passadas de serra · <span style="font-weight:500">'+pa.origemTxt+'</span></div>';
-  if(OP.dem&&OP.dem.passadas)h+=linha('Passadas informadas no cálculo',pa.n===null?'—':pa.n);else if(pa.origem==='seq')h+=linha('Cortes da sequência',pa.cortes)+(pa.sobra?'<label style="display:flex;gap:6px;align-items:center;padding:4px 0"><input type="checkbox" data-prodsob="1" '+(S.prodSobra?'checked':'')+'> Contar o corte de sobra ('+pa.sobra+')</label>':'');
+  if(OP.dem&&OP.dem.passadas)h+=linha('Passadas informadas no cálculo',pa.n===null?'—':pa.n);else if(pa.origem==='seq')h+=linha('Passadas da sequência (todas)',pa.cortes)+(pa.sobra?'<label style="display:flex;gap:6px;align-items:flex-start;padding:4px 0"><input type="checkbox" data-prodsob="1" '+(pa.contaSobra?'checked':'')+'> <span>Contar cortes que só separam sobra ('+pa.sobra+')<br><span style="font-size:12px;color:#475569">marcado: '+(pa.cortes+pa.refilo)+' passadas · desmarcado: '+(pa.cortes-pa.sobra+pa.refilo)+'</span></span></label>':'');
   else h+='<div class="g"><label>Passadas (informar à mão)'+(pa.origem==='pendente'?' · <span style="color:#d92d20">pendente</span>':'')+'</label><input type="text" inputmode="numeric" data-prodnp="1" value="'+num(S.prodPass&&S.prodPass.n)+'" placeholder="quantidade"></div>';
   if(!(OP.dem&&OP.dem.passadas))h+='<div class="g"><label>Passadas de refilo (o cliente lança)</label><input type="text" inputmode="numeric" data-prodref="1" value="'+num(S.prodRef)+'" placeholder="0"></div>';
   h+=linha((pa.n===null?'—':pa.n)+' passadas × '+(pa.unit===null?'<span style="color:#d92d20">preço não cadastrado</span>':brl2(pa.unit)),pa.sub===null?'—':brl2(pa.sub));
@@ -18433,7 +18434,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   if(t.closest('[data-prodap]')){if(t.closest('[data-prodap]').disabled)return;var ja=!!(S.prod&&S.prod.ap),r=O.aplicar(OP);if(r.ok){try{toast((ja?'Produção recalculada':'Produção aplicada ao orçamento')+': '+brl2(r.ap.total)+' · ↶ desfaz')}catch(_){}fecha()}return}},true);
  document.addEventListener('change',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#prodm')||!OP)return;var d=t.dataset;
   if(d.prodsub!==undefined)OP.subst=t.checked;else if(d.prodmar!==undefined)OP.margem=t.checked;
-  else if(d.prodsob!==undefined){try{snap()}catch(_){}if(t.checked)S.prodSobra=1;else delete S.prodSobra}
+  else if(d.prodsob!==undefined){try{snap()}catch(_){}if(t.checked)delete S.prodSemSobra;else S.prodSemSobra=1}
   else if(d.prodref!==undefined){var v=String(t.value).trim();try{snap()}catch(_){}if(v==='')delete S.prodRef;else{var n=Math.round(+v.replace(',','.'));if(n>=0)S.prodRef=n}}
   else if(d.prodnp!==undefined){var v2=String(t.value).trim();if(v2==='')O.setPassadasManual(null);else{var n2=Math.round(+v2.replace(',','.'));if(n2>=0)O.setPassadasManual(n2)}}
   render()},true);

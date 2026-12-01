@@ -4725,3 +4725,14 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - O `#bd` também cresce com o conteúdo até a altura máxima, então a altura visível muda junto com a folga.
   - Correção: a conta passa a ser "rolagem alvo + altura visível − altura do conteúdo" e repete até assentar (no máximo 8 voltas). A folga de um toque anterior sai antes, e a conta é refeita do zero.
   - O `testSECFICA` ganhou os pares seguidos (A→B e B→A, depois abrir os dois). Falha no 10365a93 (até 142 px) e passa em 1280×800, 1024×1366 e 430.
+
+## PAREDE-VOLTA + P13-375 (Chefe 01/12, "tudo nesta atualização") — Claude 7
+- **PAREDE-VOLTA (pendência antiga, erro comprovado):**
+  - Sintoma: trocar o módulo de parede e voltar pra parede do fundo deixava o x onde a parede do lado tinha posto (ex.: 5 → 600: na lateral, x < 400 vira `wingStart()` = 600, e ninguém devolvia).
+  - Correção no handler do `data-wing`: ao sair, o módulo guarda de onde saiu (`m.wOrig={w,x}`, só a 1ª saída). Voltando pra ela, se o lugar de antes está livre (`modHit`), volta pra ele e o `wOrig` é apagado (fica igual campo a campo). Se está ocupado, fica onde cabe e avisa "O lugar de antes nesta parede (X mm) está ocupado: ficou em Y mm · mova se quiser".
+  - O canto em L continua com o `cnRetoX` (CANTOL). ↶ pelo snap de sempre.
+  - Teste `testPAREDEVOLTA_TrocarDeParedeEVoltarDeixaOModuloNoLugarDeAntes`: 46 tipos (3 por categoria de módulo), fundo → esq → dir → fundo campo a campo, lugar ocupado e ↶. Falha no c80fb60e (todos em 600) e passa depois.
+  - Não tem botão de parede: Fechamento livre e Cantoneira livre (montar do zero).
+  - **Risco visto, não mexido (já existia no c80fb60e):** voltando pra um lugar ocupado, o `modSlide` de sempre leva o módulo pra onde cabe (905 no teste), e o módulo que já estava lá também se reposicionou (35 → 5) no mesmo passo. Isso é o encaixe de sempre, fora do pedido.
+  - **Achado da sonda, não é erro do app:** o "Rack do zero" agenda `soloOn(m)` num setTimeout logo depois de criar; um `loadState` no mesmo instante (só em teste) faz o `S.m` apontar pro objeto de antes.
+- **P13-375 (teste):** `testP13_AbasComIcone…` dava "alvo false" a 375. A barra de abas fica abaixo da tela (y 832 > 667), e o `elementFromPoint` fora da tela devolve null. O teste rola a aba pra tela antes de medir, como a pessoa faz. O app está certo. Passa em 375, 430 e 1366.

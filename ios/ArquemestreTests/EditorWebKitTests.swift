@@ -26514,7 +26514,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.textos=ab().map(function(d){return d.textContent}).join('|');
         R.icones=ab().filter(function(d){var i=d.querySelector('.p13i svg');return i&&!i.textContent}).length+'/'+ab().length;
         var on=tb().querySelector('[data-t].on');R.ativa=on?on.dataset.t+' '+getComputedStyle(on).backgroundColor+' '+getComputedStyle(on).color:'';
-        /* o toque troca a aba como antes (Estrutura) */var es=ab().filter(function(d){return d.textContent==='Estrutura'})[0];/* o toque cai na aba mesmo em cima do ícone ou do nome (o clique de sempre lê o data-t da aba) */var bx=es.querySelector('.p13i').getBoundingClientRect(),hit=document.elementFromPoint(bx.left+bx.width/2,bx.top+bx.height/2);R.alvo=hit===es;es.click();R.toque=S.tab;
+        /* o toque troca a aba como antes (Estrutura) */var es=ab().filter(function(d){return d.textContent==='Estrutura'})[0];/* o toque cai na aba mesmo em cima do ícone ou do nome (o clique de sempre lê o data-t da aba) *//* P13-375 (Chefe 01/12): a 375 a barra de abas fica abaixo da tela (y 832 > 667) e o elementFromPoint fora da tela dá null; a pessoa rola até ela antes de tocar: rola igual */try{es.scrollIntoView({block:'center'})}catch(_){}var bx=es.querySelector('.p13i').getBoundingClientRect(),hit=document.elementFromPoint(bx.left+bx.width/2,bx.top+bx.height/2);R.alvo=hit===es;es.click();R.toque=S.tab;
         /* editor por vãos: abas data-rgt sem ícone e sem a classe nova */
         S.mods=[];S.env='quarto';S.room='quarto';S.W=3200;S.H=2700;draw();var c=CATS.filter(function(x){return x.id==='quarto'})[0];newTpl(JSON.parse(JSON.stringify(c.it.filter(function(q){return /Armário livre/.test(q.n)})[0])));soloOn(S.m);RG.tab='por';draw();panel();
         R.porVaos=tb().querySelectorAll('[data-rgt]').length+' abas · ícones '+tb().querySelectorAll('.p13i').length+' · classe '+tb().classList.contains('p13t')+' · '+[].map.call(tb().querySelectorAll('[data-rgt]'),function(d){return d.textContent}).join('|');
@@ -27557,6 +27557,31 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["aviso"] as? String, "true true", "aviso com a prévia do que sai do corte")
         XCTAssertEqual(o["usar"] as? String, "reto · falta nada · aviso sumiu", "Usar como reto: corte igual ao desenho")
         XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // PAREDE-VOLTA (Adauto/Chefe 01/12, pendência antiga): trocar o módulo de parede e voltar pra parede de origem deixava o x onde a parede do lado
+    // tinha posto (ex.: 5 → 600). Agora ele guarda de onde saiu (wOrig) e, voltando, vai pro lugar de antes se estiver livre; senão fica onde cabe, com aviso.
+    // Nada mais muda; ↶ volta. Conferido fundo → esquerda → direita → fundo nos ~46 tipos de módulo do catálogo (3 por categoria), campo a campo.
+    func testPAREDEVOLTA_TrocarDeParedeEVoltarDeixaOModuloNoLugarDeAntes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};window.ambMsg=function(t){TL.push(String(t))};
+        var its=[];['inf','sup','canto','alto','quarto','banho','sala','escr','painel','dArm','dCan','dFec','dEsp','dCant','dPas','salaT'].forEach(function(id){var c=CATS.filter(function(x){return x.id===id})[0];if(!c)return;(c.it||[]).map(function(q){return typeof q==='number'?TPL[q]:q}).filter(function(t){return t&&!t.act&&t.w&&t.h}).slice(0,3).forEach(function(t){its.push(t)})});
+        var monta=async function(t,x){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.RD=4000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(t)));/* o Rack do zero abre o 2D só dele num setTimeout depois de criar: espera e fecha, senão ele escolhe o objeto de antes do loadState */await W(30);if(window.SOLO2)try{soloOff()}catch(_){}var m=S.mods[0];if(x!==null)m.x=x;S.m=m;draw();panel();loadState(JSON.parse(JSON.stringify(snapState())));S.m=S.mods[0];draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;return S.mods[0]};
+        var botao=async function(w){var b=null;for(var tb=0;tb<9&&!b;tb++){S.tab=tb;panel();b=document.querySelector('#bd [data-wing="'+w+'"]')}if(!b)return false;b.click();await W(30);return true};
+        var dif=function(a,b){return Object.keys(Object.assign({},a,b)).filter(function(k){return JSON.stringify(a[k])!==JSON.stringify(b[k])})};
+        var ruins=[],n=0,sem=[];for(var t of its){var m=await monta(t,null),j0=JSON.parse(JSON.stringify(m));if(!(await botao('e'))){sem.push(t.n);continue}await botao('d');await botao('0');n++;var d=dif(j0,S.mods[0]);if(d.length)ruins.push(t.n+': '+d.map(function(k){return k+' '+JSON.stringify(j0[k])+'→'+JSON.stringify(S.mods[0][k])}).join(' '))}
+        R.tipos=n+' tipos';R.voltaIgual=ruins.join(' | ')||'todos iguais';R.semBotao=sem.join(', ')||'-';
+        /* lugar de antes ocupado: fica onde cabe e avisa (nada mais muda) */
+        var t0=its[0];var m=await monta(t0,5);await botao('e');newTpl(JSON.parse(JSON.stringify(t0)));var o=S.mods[1];o.x=5;S.m=S.mods[0];draw();var xs0=o.x;TL.length=0;await botao('0');R.ocupado=(S.mods[0].wing?'NÃO VOLTOU':'voltou pro fundo')+' · '+(Math.round(S.mods[0].x)!==5?'fora do lugar ocupado':'EM CIMA DO OUTRO')+' · '+((TL.filter(function(x){return /lugar de antes/.test(x)})[0]||'SEM AVISO').indexOf('O lugar de antes nesta parede (5 mm) está ocupado: ficou em '+Math.round(S.mods[0].x)+' mm')===0?'aviso com o lugar certo':'AVISO ERRADO');
+        /* ↶ volta pra parede do lado */var a0=JSON.stringify(S.mods[0]);m=await monta(t0,5);await botao('e');var je=JSON.stringify(S.mods[0]);histTick();LASTT=0;await botao('0');histTick();$('und').click();await W(50);R.desfaz=JSON.stringify(S.mods[0])===je?'igual':'DIFERENTE';
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["tipos"] as? String, "46 tipos")
+        XCTAssertEqual(o["voltaIgual"] as? String, "todos iguais", "fundo → esq → dir → fundo: o módulo volta igual, campo a campo (antes: x ia pra 600)")
+        XCTAssertEqual(o["ocupado"] as? String, "voltou pro fundo · fora do lugar ocupado · aviso com o lugar certo", "lugar de antes ocupado: fica onde cabe e avisa onde ficou")
+        XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta pra parede do lado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

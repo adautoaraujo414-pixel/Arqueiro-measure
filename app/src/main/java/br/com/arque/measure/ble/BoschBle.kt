@@ -198,8 +198,10 @@ class BoschBle(private val context: Context) {
         val a = adapter ?: return
         runCatching {
             if (!classicRegistered) {
-                // não exportado (como o bondReceiver): só o sistema entrega ACTION_FOUND; outro app não injeta aparelho falso na lista
-                ContextCompat.registerReceiver(context, classicReceiver, IntentFilter(BluetoothDevice.ACTION_FOUND), ContextCompat.RECEIVER_NOT_EXPORTED)
+                // EXPORTADO de propósito (01/12/2026, revisão do Code 1): abaixo do Android 13 o "não exportado" do androidx exige uma
+                // permissão do próprio app, que o processo do Bluetooth não tem, e a busca clássica ficaria sem receber nada.
+                // ACTION_FOUND é transmissão protegida do sistema: outro app não consegue enviá-la.
+                ContextCompat.registerReceiver(context, classicReceiver, IntentFilter(BluetoothDevice.ACTION_FOUND), ContextCompat.RECEIVER_EXPORTED)
                 classicRegistered = true
             }
             // já pareadas no tablet (a GLM por clássico costuma estar aqui)

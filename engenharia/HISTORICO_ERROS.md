@@ -4918,3 +4918,14 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Com a correção: módulo 5 0,004%, módulo 4 0,001%.
 - **Diagnóstico do 3D (⋯ Mais → 🔎 Diagnóstico do 3D):** mostra "Profundidade do 3D: N bits" e leva `profBits` e `perto` [near, near antigo] no texto copiado, pro Adauto ler no tablet. O teste confere "24 bits" no PC.
 - **Não verificado:** aparelho real. Confirmar no Tab S9 FE que `GLNF.bits` vem 24 com stencil e que a borda de 15 mm aparece.
+
+## Revisão de tela da integração 33f89dc3 (Chefe 01/12, build de teste) — Claude 7
+- **Telas novas, em 1366 / 430 / 375:** Ajustes → Preços de produção, Plano de corte → 🧮 Calcular produção (prévia), 🏭 Produzir em quantidade (quadro e plano do lote), menu dos vãos (vmenu e rgqk).
+- **Conferido:** quadro dentro da tela ou rolando, cada botão/campo alcançável e tocável (rolar até ele + elementFromPoint), texto cortado, botões sobrepostos e prints.
+- **ERRO COMPROVADO, LOTE-REF-CABE:** no 🏭 Produzir em quantidade, o campo "Refilos do lote (informado)" tinha 80 px. O "mm" da unidade ocupa 28 px dentro do campo e a borda 34: sobravam 16 px, e o texto "opcional" ficava cortado ("opciona") e embaixo do "mm". Corrigido com o campo a 120 px (56 px úteis), na mesma linha do rótulo nas 3 larguras.
+  - Teste `testLOTEREFCABE_CampoRefilosDoLoteMostraOTextoInteiro`: falha no 33f89dc3 e passa depois.
+  - Prints: `engenharia/evidencias/revisao_telas_0112/lote_refilos_antes|depois_375|1366.png`.
+- **Sem problema:**
+  - a prévia do Calcular produção (`#prodm`) e o quadro do lote (`#lotem`) cabem/rolam, e todos os itens são alcançáveis;
+  - a seção Preços de produção (3 controles) está ok;
+  - o vmenu (12 itens, com o VMENU-CABE) e o rgqk ("O que vai neste vão", 17 opções) estão ok nas 3 larguras.

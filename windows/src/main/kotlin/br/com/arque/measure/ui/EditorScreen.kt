@@ -1659,6 +1659,8 @@ internal fun BluetoothScreen(vm: AppViewModel, onDismiss: () -> Unit) {
     val found by ble.found.collectAsStateWithLifecycle()
     val name by ble.deviceName.collectAsStateWithLifecycle()
     val log by ble.log.collectAsStateWithLifecycle()
+    val fase by ble.fase.collectAsStateWithLifecycle()
+    val lastMm by ble.lastMm.collectAsStateWithLifecycle()
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         if (res.values.all { it }) ble.startScan() else ble.checkAvailability()
@@ -1677,7 +1679,13 @@ internal fun BluetoothScreen(vm: AppViewModel, onDismiss: () -> Unit) {
                 }
                 val ready = state == BleState.CONNECTED
                 val status = when (state) {
-                    BleState.CONNECTED -> tr("Pronto")
+                    // Trena multimarca (01/12/2026): conectada mostra o que está acontecendo com a leitura
+                    BleState.CONNECTED -> when (fase) {
+                        br.com.arque.measure.ble.TrenaFase.AGUARDANDO_MEDIDA -> tr("Conectada · aguardando medida")
+                        br.com.arque.measure.ble.TrenaFase.MEDIDA_RECEBIDA -> tr("Medida recebida") + (lastMm?.let { " · " + br.com.arque.measure.logic.Units.format(it, vm.unitPref ?: br.com.arque.measure.model.LengthUnit.MM) } ?: "")
+                        br.com.arque.measure.ble.TrenaFase.LEITURA_NAO_COMPATIVEL -> tr("Conectada · leitura ainda não compatível")
+                        br.com.arque.measure.ble.TrenaFase.NENHUMA -> tr("Pronto")
+                    }
                     BleState.CONNECTING -> tr("Conectando…")
                     BleState.SCANNING -> tr("A pesquisar ferramentas.")
                     BleState.IDLE -> tr("Pronto")
@@ -1707,7 +1715,10 @@ internal fun BluetoothScreen(vm: AppViewModel, onDismiss: () -> Unit) {
                     found.forEach { d ->
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ui.panel).padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Bluetooth, null, tint = Ui.distBlue, modifier = Modifier.size(20.dp))
-                            Text(d.name, color = Ui.text, fontSize = 16.sp, modifier = Modifier.padding(start = 10.dp).weight(1f))
+                            Column(Modifier.padding(start = 10.dp).weight(1f)) {
+                                Text(d.name, color = Ui.text, fontSize = 16.sp)
+                                Text(if (d.known) tr("Encontrada") else tr("Encontrada · sem perfil conhecido (pode tentar conectar)"), color = Ui.dim, fontSize = 12.sp)
+                            }
                             TextButton(onClick = { ble.connect(d.address, d.name) }) { Text(tr("Conectar")) }
                         }
                     }

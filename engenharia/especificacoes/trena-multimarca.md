@@ -1,0 +1,77 @@
+# Trena multimarca — "Ferramentas Bluetooth"
+
+Pedido do Adauto (01/12/2026), feito pelo Claude 8 no ramo `claude/trena-multimarca`.
+Objetivo: a tela encontra e conecta trena de qualquer marca; a medida só entra na folha quando o formato é conhecido e validado.
+
+## Como ficou dividido
+| Parte | O que faz | Onde |
+|---|---|---|
+| Conexão (rádio) | busca, conexão, pareamento, reconexão, "Última trena", diagnóstico. **Não sabe de marca.** | Android `ble/BoschBle.kt` · iOS `BLE/BoschBLE.swift` · Windows `ble/BoschBle.kt` (continua sem conexão) |
+| Perfil | reconhece o anúncio, diz o que assinar/escrever e interpreta o quadro | `ble/TrenaPerfil.kt` (app e Windows, mesmo arquivo) · `BLE/TrenaPerfil.swift` |
+| Registro | lista ordenada de perfis | `TrenaPerfis.lista` |
+| Leitor | do quadro até "vira medida ou não" + estado da tela (puro, testável) | `TrenaLeitor` |
+
+Os nomes de arquivo/classe `BoschBle` ficaram como estavam para não mexer no que funciona.
+
+### Acrescentar uma trena nova
+1. Criar um `object PerfilXxx : TrenaPerfil` (Kotlin) e `struct PerfilXxx: TrenaPerfil` (Swift).
+2. Pôr em `TrenaPerfis.lista` (a ordem é a prioridade).
+3. Testes do interpretador com pacotes reais do diagnóstico (visor × bytes).
+A conexão não muda.
+
+## Perfis de hoje
+- **`bosch-mt`** — o que o app já fazia, byte a byte: características do serviço Bosch (`0xFDE8`, `02a6c0d0-0451-4000-b000-fb3210111989` ou sufixo `-0451-4000-b000-fb3210111989`), assina todas as que avisam, escreve `C0 55 02 01 00 1A` nas que aceitam escrita, lê `C0 55 10 06 … float32 LE em metros nos bytes 7–10`. O "procura um float plausível em outro quadro C0" foi mantido **só neste perfil** (decisão D2, 01/12).
+- **`diagnostico`** — aparelho sem perfil: assina tudo que avisa (menos os serviços genéricos 1800/1801), **não escreve nada no aparelho, não pede pareamento sozinho e nunca entrega medida**. Mostra serviços, características e bytes.
+
+## Busca
+- "Procurar de novo": trenas que algum perfil reconhece (igual a antes).
+- "Mostrar todos": tudo que o sistema entregar, inclusive sem nome ("Sem nome (xx:xx)"). Reconhecidas primeiro, depois por sinal.
+- Cada linha diz "Encontrada" ou "Encontrada · sem perfil conhecido (pode tentar conectar)". Conectar funciona em qualquer uma.
+- "Última trena": qualquer conexão grava (decisão D7).
+
+## Estados na tela
+| Texto | Quando |
+|---|---|
+| Encontrada | na lista da busca |
+| Conectada · aguardando medida | perfil conhecido, recebimento ligado, nenhuma medida ainda |
+| Medida recebida · 1235 mm | chegou distância válida (mostra na unidade dos Ajustes) |
+| Conectada · leitura ainda não compatível | sem perfil, ou chegou quadro de formato desconhecido |
+
+## Regras de segurança da folha
+- Encontrar, conectar e reconectar não geram leitura: só quadro recebido gera, e só `Leitura.Distancia` de perfil que interpreta medida.
+- Validação antes de aplicar: cabeçalho do quadro, tipo distância (status `06`), faixa 5 mm–300 m, mm inteiro como o visor (1,235 m → 1235 mm / 123,5 cm).
+- Desconhecido, inválido ou de outro tipo: a cota fica como está e nada entra no desfazer.
+- O caminho da medida válida não mudou: editor de móveis → `arqueLaser`; folha → cota/segmento selecionado (`assignReading`, com ↶/↷); senão fica nos chips de leituras recentes.
+
+## O que as fontes públicas dizem (ver `engenharia/REFERENCIAS.md`)
+| Modelo | Fonte | Transporte | Formato | Situação |
+|---|---|---|---|---|
+| GLM 50-27 CG | uso do Adauto + gist ketan ("GLM 50CG") | BLE | `bosch-mt` | funciona hoje (aparelho do Adauto) |
+| GLM 50 C | philipptrenz/BOSCH-GLM-rangefinder | **Bluetooth clássico (serial)**, comando `C0 40 00 EE`, resposta uint32 LE × 0,05 mm | **não implementado** | PENDENTE: só o aparelho diz se ela também expõe o serviço BLE `02a6c0d0`. Se expuser, o `bosch-mt` já serve; se não, fica "leitura ainda não compatível" e precisa de decisão (D1) |
+| Outra marca | nenhuma fonte confiável de bytes | — | — | só diagnóstico |
+
+Nenhum byte foi inventado: o que não tem fonte fica em diagnóstico.
+
+## Pendente de decisão do Adauto (perguntado em 01/12)
+- **D1** Bluetooth clássico para a GLM 50 C (transporte novo no Android).
+- **D3** Regra de duplicada/antiga após reconectar. **Hoje não há filtro** (era assim antes também); ainda não implementado.
+- **D4** Chave "envio direto" (hoje cai direto sempre que há cota/segmento selecionado).
+- **D6** Texto do aviso vermelho da tela (ficou igual).
+- **D8** Sem perfil o app não pede pareamento sozinho; se uma trena de outra marca exigir pareamento, parear pelos Ajustes do aparelho. Confirmar se é assim que ele quer.
+
+## Testes
+- Kotlin (app e Windows, iguais): `TrenaPerfilTest` (15) + `BoschProtocolTest` (8, sem mudança).
+- iOS: `TrenaPerfilTests` em `CoreTests.swift` (7).
+- Em 01/12 rodaram aqui só os de Kotlin puro (perfis, protocolo, folha, unidades): 50/50 nos dois lados.
+  **Não compilados aqui:** `BoschBle.kt` do Android, as telas Compose e todo o Swift (o ambiente não baixa o SDK do Android nem tem Xcode). Precisam do CI.
+
+## Homologação (modelo × plataforma)
+"Sim" só com medida real conferida com o visor.
+| Modelo | Plataforma | Encontrada | Conectada | Medida real |
+|---|---|---|---|---|
+| GLM 50-27 CG | Android (Tab S9 FE) | pendente de aparelho | pendente de aparelho | pendente de aparelho |
+| GLM 50-27 CG | iOS | pendente de aparelho | pendente de aparelho | pendente de aparelho |
+| GLM 50 C | Android | pendente de aparelho | pendente de aparelho | pendente de aparelho |
+| GLM 50 C | iOS | pendente de aparelho | pendente de aparelho | pendente de aparelho |
+| Outra marca | Android / iOS | pendente de aparelho | pendente de aparelho | não (só diagnóstico) |
+| Qualquer | Windows | não (sem Bluetooth de trena) | não | não |

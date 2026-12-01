@@ -7128,5 +7128,15 @@
 "Unidade de medida": "Unit of measure",
 "Milímetros (mm)": "Millimeters (mm)",
 "Centímetros (cm)": "Centimeters (cm)",
-"Vale no editor, nas cotas, na lista de peças, no plano de corte e na nota nova. As medidas continuam guardadas em mm: trocar não muda nenhum projeto.": "Applies to the editor, dimensions, parts list, cutting plan and new notes. Measurements are still stored in mm: switching never changes a project."
+"Vale no editor, nas cotas, na lista de peças, no plano de corte e na nota nova. As medidas continuam guardadas em mm: trocar não muda nenhum projeto.": "Applies to the editor, dimensions, parts list, cutting plan and new notes. Measurements are still stored in mm: switching never changes a project.",
+"Sem nome ({0})": "Unnamed ({0})",
+"Procurando trenas…": "Searching for laser meters…",
+"Esta trena ainda não tem leitura compatível. Meça e veja o diagnóstico abaixo: nada é gravado na folha.": "This laser meter has no compatible reading yet. Measure and check the diagnostics below: nothing is saved to the sheet.",
+"Perfil de leitura: {0}": "Reading profile: {0}",
+"Sem perfil de leitura conhecido: só diagnóstico": "No known reading profile: diagnostics only",
+"Conectada · aguardando medida": "Connected · waiting for measurement",
+"Medida recebida": "Measurement received",
+"Conectada · leitura ainda não compatível": "Connected · reading not compatible yet",
+"Encontrada": "Found",
+"Encontrada · sem perfil conhecido (pode tentar conectar)": "Found · no known profile (you can try to connect)"
 }

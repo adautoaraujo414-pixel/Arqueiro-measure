@@ -7128,5 +7128,15 @@
 "Unidade de medida": "Unidad de medida",
 "Milímetros (mm)": "Milímetros (mm)",
 "Centímetros (cm)": "Centímetros (cm)",
-"Vale no editor, nas cotas, na lista de peças, no plano de corte e na nota nova. As medidas continuam guardadas em mm: trocar não muda nenhum projeto.": "Vale en el editor, las cotas, la lista de piezas, el plan de corte y la nota nueva. Las medidas siguen guardadas en mm: cambiar no modifica ningún proyecto."
+"Vale no editor, nas cotas, na lista de peças, no plano de corte e na nota nova. As medidas continuam guardadas em mm: trocar não muda nenhum projeto.": "Vale en el editor, las cotas, la lista de piezas, el plan de corte y la nota nueva. Las medidas siguen guardadas en mm: cambiar no modifica ningún proyecto.",
+"Sem nome ({0})": "Sin nombre ({0})",
+"Procurando trenas…": "Buscando medidores láser…",
+"Esta trena ainda não tem leitura compatível. Meça e veja o diagnóstico abaixo: nada é gravado na folha.": "Este medidor láser aún no tiene lectura compatible. Mida y vea el diagnóstico abajo: no se guarda nada en la hoja.",
+"Perfil de leitura: {0}": "Perfil de lectura: {0}",
+"Sem perfil de leitura conhecido: só diagnóstico": "Sin perfil de lectura conocido: solo diagnóstico",
+"Conectada · aguardando medida": "Conectada · esperando medida",
+"Medida recebida": "Medida recibida",
+"Conectada · leitura ainda não compatível": "Conectada · lectura aún no compatible",
+"Encontrada": "Encontrada",
+"Encontrada · sem perfil conhecido (pode tentar conectar)": "Encontrada · sin perfil conocido (puede intentar conectar)"
 }

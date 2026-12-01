@@ -22,15 +22,27 @@ struct FoundDevice: Identifiable, Equatable {
     var id: UUID
     var name: String
     var rssi: Int
+    /// Algum perfil reconhece o anúncio (fica no topo da lista).
+    var known: Bool = true
+    /// O sistema não entregou nome.
+    var unnamed: Bool = false
 }
 
-/// Conexão BLE real com trenas Bosch (CoreBluetooth). Toda leitura vem de um quadro recebido da trena.
+/// Conexão BLE real com trenas (CoreBluetooth). Busca e conexão não sabem de marca: quem interpreta a medida
+/// é o perfil (`TrenaPerfis`). Sem perfil, conecta em modo diagnóstico e não entrega medida. Toda leitura vem de um quadro recebido da trena.
 final class BoschBLE: NSObject, ObservableObject {
     @Published private(set) var state: BleState = .IDLE
     @Published private(set) var message = ""
     @Published private(set) var deviceName: String?
     @Published private(set) var found: [FoundDevice] = []
     @Published private(set) var log: [String] = []
+    /// O que a tela mostra depois de conectar.
+    @Published private(set) var fase: TrenaFase = .NENHUMA
+    /// Última medida recebida nesta conexão, em mm (só para mostrar; não grava nada).
+    @Published private(set) var lastMm: Double?
+    private var perfil: TrenaPerfil?
+    private var plano: PlanoGatt?
+    private var todas: [(GattChar, CBCharacteristic)] = []
 
     var onReading: ((Reading) -> Void)?
 
@@ -87,7 +99,7 @@ final class BoschBLE: NSObject, ObservableObject {
         guard let c = central else { return }
         if c.isScanning { c.stopScan() }
         found = []
-        setState(.SCANNING, all ? tr("Procurando todos os aparelhos BLE…") : tr("Procurando trena Bosch…"))
+        setState(.SCANNING, all ? tr("Procurando todos os aparelhos BLE…") : tr("Procurando trenas…"))
         c.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
         scanTimer?.invalidate()
         scanTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: false) { [weak self] _ in self?.stopScan() }
@@ -108,6 +120,7 @@ final class BoschBLE: NSObject, ObservableObject {
         stopScan()
         userDisconnected = false
         closeCurrent()
+        perfil = nil; plano = nil; fase = .NENHUMA; lastMm = nil
         let p = peripherals[id] ?? c.retrievePeripherals(withIdentifiers: [id]).first
         guard let per = p else { setState(.ERROR, tr("Trena não encontrada. Procure de novo.")); return }
         peripherals[id] = per
@@ -125,6 +138,7 @@ final class BoschBLE: NSObject, ObservableObject {
     func disconnect() {
         userDisconnected = true
         closeCurrent()
+        perfil = nil; plano = nil; fase = .NENHUMA; lastMm = nil
         deviceName = nil
         setState(.IDLE, "")
     }
@@ -134,29 +148,40 @@ final class BoschBLE: NSObject, ObservableObject {
         current = nil
     }
 
-    private func handleFrame(_ bytes: [UInt8]) {
+    private func handleFrame(_ charUuid: String, _ bytes: [UInt8]) {
         let hex = BoschProtocol.toHex(bytes)
-        let mm = BoschProtocol.parseMm(bytes)
-        addLog(hex + (mm != nil ? "  → \(Int(mm!)) mm" : "  (sem medida)"))
+        // quem decide se o quadro vira medida é o perfil; sem perfil nunca vira (TrenaLeitor)
+        let q = TrenaLeitor.processa(perfil ?? PerfilDiagnostico(), charUuid: charUuid, quadro: bytes, faseAtual: fase)
+        addLog(q.linha)
+        if state == .CONNECTED { fase = q.fase }
+        let mm = q.mm
         if let v = mm {
+            lastMm = v
             onReading?(Reading(mm: v, source: .BLUETOOTH, timeMs: nowMs(), device: deviceName, rawHex: hex))
         }
     }
 
     private func finishSetup(_ p: CBPeripheral) {
-        if candidates.isEmpty {
-            setState(.ERROR, tr("Serviço Bosch não encontrado neste aparelho (veja o diagnóstico)"))
-            return
-        }
+        // Trena multimarca (01/12/2026): sem perfil conhecido NÃO é mais erro; conecta em diagnóstico.
+        let (prof, pl) = TrenaPerfis.doGatt(todas.map { $0.0 })
+        perfil = prof; plano = pl
+        addLog(prof.interpretaMedida ? tr("Perfil de leitura: {0}", prof.nome) : tr("Sem perfil de leitura conhecido: só diagnóstico"))
+        func real(_ c: GattChar) -> CBCharacteristic? { todas.first { $0.0 == c }?.1 }
         notifyEnabled = 0
-        let notifiers = candidates.filter { $0.properties.contains(.notify) || $0.properties.contains(.indicate) }
+        let notifiers = pl.assinar.compactMap(real)
+        candidates = pl.comandos.compactMap { real($0.0) }
         for ch in notifiers { p.setNotifyValue(true, for: ch) }
-        if notifiers.isEmpty { setState(.ERROR, tr("Conectou, mas não foi possível ativar o recebimento de medidas")) }
+        if !prof.interpretaMedida {
+            // fica conectada só para diagnóstico; nenhuma medida vai para a folha
+            fase = .LEITURA_NAO_COMPATIVEL
+            setState(.CONNECTED, tr("Esta trena ainda não tem leitura compatível. Meça e veja o diagnóstico abaixo: nada é gravado na folha."))
+        } else if notifiers.isEmpty { setState(.ERROR, tr("Conectou, mas não foi possível ativar o recebimento de medidas")) }
     }
 
     private func sendAutosync(_ p: CBPeripheral) {
-        let cmd = Data(BoschProtocol.ENABLE_AUTOSYNC)
-        for ch in candidates {
+        for (c, bytes) in plano?.comandos ?? [] {
+            guard let ch = todas.first(where: { $0.0 == c })?.1 else { continue }
+            let cmd = Data(bytes)
             if ch.properties.contains(.write) { p.writeValue(cmd, for: ch, type: .withResponse) }
             else if ch.properties.contains(.writeWithoutResponse) { p.writeValue(cmd, for: ch, type: .withoutResponse); addLog("Comando enviado em \(ch.uuid.uuidString)") }
         }
@@ -174,12 +199,16 @@ extension BoschBLE: CBCentralManagerDelegate {
     func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral, advertisementData ad: [String: Any], rssi: NSNumber) {
         let rawName = (ad[CBAdvertisementDataLocalNameKey] as? String) ?? p.name
         let uuids = ((ad[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID]) ?? []).map(\.uuidString)
-        let hasService = uuids.contains { BoschProtocol.isBoschService($0) }
-        let nameMatch = rawName.map(BoschProtocol.nameMatches) ?? false
-        if !scanAll && !hasService && !nameMatch { return }
+        // Trena multimarca (01/12/2026): o perfil só destaca a trena na lista; não é mais condição para conectar.
+        let prof = TrenaPerfis.doAnuncio(nome: rawName, servicos: uuids)
+        if !scanAll && prof == nil { return }
         peripherals[p.identifier] = p
-        let dev = FoundDevice(id: p.identifier, name: rawName ?? "Bosch (\(p.identifier.uuidString.prefix(5)))", rssi: rssi.intValue)
-        found = (found.filter { $0.id != dev.id } + [dev]).sorted { $0.rssi > $1.rssi }
+        let semNome = (rawName ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+        let curto = String(p.identifier.uuidString.prefix(5))
+        let nome = semNome ? (prof != nil ? "Bosch (\(curto))" : tr("Sem nome ({0})", curto)) : (rawName ?? "")
+        let dev = FoundDevice(id: p.identifier, name: nome, rssi: rssi.intValue, known: prof != nil, unnamed: semNome)
+        // reconhecidas primeiro; dentro de cada grupo, a mais perto primeiro
+        found = (found.filter { $0.id != dev.id } + [dev]).sorted { $0.known != $1.known ? $0.known : $0.rssi > $1.rssi }
     }
 
     func centralManager(_ c: CBCentralManager, didConnect p: CBPeripheral) {
@@ -196,6 +225,7 @@ extension BoschBLE: CBCentralManagerDelegate {
 
     func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
         addLog("Desconectado\(error.map { " (\($0.localizedDescription))" } ?? "")")
+        if current == nil || current?.identifier == p.identifier { fase = .NENHUMA }
         retry(p)
     }
 
@@ -219,6 +249,7 @@ extension BoschBLE: CBPeripheralDelegate {
     func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
         guard error == nil, let services = p.services else { setState(.ERROR, tr("Falha ao ler serviços")); return }
         candidates = []
+        todas = []
         servicesLeft = services.count
         if services.isEmpty { finishSetup(p); return }
         for s in services {
@@ -237,7 +268,9 @@ extension BoschBLE: CBPeripheralDelegate {
             if ch.properties.contains(.notify) { props.append("notificar") }
             if ch.properties.contains(.indicate) { props.append("indicar") }
             addLog("  char \(ch.uuid.uuidString) [\(props.joined(separator: ","))]")
-            if BoschProtocol.isBoschService(sid) || BoschProtocol.isBoschCharacteristic(ch.uuid.uuidString) { candidates.append(ch) }
+            let avisa = ch.properties.contains(.notify) || ch.properties.contains(.indicate)
+            let escreve = ch.properties.contains(.write) || ch.properties.contains(.writeWithoutResponse)
+            todas.append((GattChar(servico: sid, uuid: ch.uuid.uuidString, avisa: avisa, escreve: escreve), ch))
         }
         servicesLeft -= 1
         if servicesLeft <= 0 { finishSetup(p) }
@@ -250,7 +283,8 @@ extension BoschBLE: CBPeripheralDelegate {
         }
         notifyEnabled += 1
         addLog("Recebimento ligado em \(ch.uuid.uuidString)")
-        if notifyEnabled == 1 {
+        if notifyEnabled == 1 && perfil?.interpretaMedida == true {
+            fase = .AGUARDANDO_MEDIDA
             setState(.CONNECTED, tr("Conectada. Meça com a trena."))
             sendAutosync(p)
         }
@@ -262,6 +296,6 @@ extension BoschBLE: CBPeripheralDelegate {
 
     func peripheral(_ p: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
         guard error == nil, let v = ch.value else { return }
-        handleFrame([UInt8](v))
+        handleFrame(ch.uuid.uuidString, [UInt8](v))
     }
 }

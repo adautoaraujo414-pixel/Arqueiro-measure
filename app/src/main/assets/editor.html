@@ -18671,7 +18671,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  function compor(b,a){if(!a||+S.preco>0)return null;var s0=S.prod,bh;try{S.prod=null;bh=budget()}finally{S.prod=s0}
   var f=+PR.mult||1,H=r2(window.vlFinBase?window.vlFinBase(bh):bh.sale),cC=r2(bh.cB+bh.cC+bh.cF),CH=r2(cC*f),LP=linhasP(a,f),P=r2(LP.reduce(function(x,l){return x+l.v},0));
   var L=b&&b.lote,lt=null;if(L&&L.q>1){var tg=L.alvo==='projeto'?L.itens:(L.itensQ-L.itens)/(L.q-1),X=r2(tg*f),Y=r2(X*L.q),U1=0,UQ=0;
-   if(!a.subst){U1=r2(L.chapaUso1*f);UQ=L.alvo==='projeto'?r2(U1*L.q):r2(L.chapaUsoQ*f)}lt={q:L.q,alvo:L.alvo,X:X,Y:Y,D:r2(Y-X),U1:U1,UQ:UQ,UD:r2(UQ-U1),uqMult:L.alvo==='projeto'}}
+   if(!a.subst){/* 02/12 (junção): a chapa por uso no preço usa o custo ARREDONDADO, igual à "chapa no preço final" (antes 735,17 aqui × 735,18 lá, na mesma tela) */U1=r2(r2(L.chapaUso1)*f);UQ=L.alvo==='projeto'?r2(U1*L.q):r2(r2(L.chapaUsoQ)*f)}lt={q:L.q,alvo:L.alvo,X:X,Y:Y,D:r2(Y-X),U1:U1,UQ:UQ,UD:r2(UQ-U1),uqMult:L.alvo==='projeto'}}
   var D=lt?lt.D:0,UD=lt?lt.UD:0,v=a.subst?r2(H-CH+D+P):r2(H+D+UD+P);
   return {f:f,hoje:H,chapaC:cC,chapa:CH,linhas:LP,prod:P,lote:lt,subst:!!a.subst,margem:!!a.margem,valor:v}}
  O.compor=function(a){var s0=S.prod;try{S.prod={ap:a};var b=budget();return b.prodComp||null}finally{S.prod=s0}};

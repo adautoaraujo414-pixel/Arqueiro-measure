@@ -27896,9 +27896,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var pl=sheetPlan(1);PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});S.prodRef=2;delete S.prod;
         var b0=budget(),ch=b0.cB+b0.cC+b0.cF,it=b0.tot-ch,P=lotePlan({alvo:'projeto',uids:[],q:40}),c=producao.calc(P.dem);
         /* lote novo: a chave nasce marcada; Aplicar grava substituindo = itens × 40 × margem + produção do lote */openCut();await W(150);producao.abrir(P.dem);await W(100);var m=document.getElementById('prodm'),cb=m.querySelector('[data-prodsub]');R.nasce=!!cb&&cb.checked;
-        m.querySelector('[data-prodap]').click();await W(100);var b=budget();R.subst=[S.prod.ap.subst,r2(vlFin(b))===r2(it*40*3+c.total),r2(vlFin(b))].join(' · ');
+        m.querySelector('[data-prodap]').click();await W(100);var b=budget();/* 01/12 (ARRED, Code 2, pedido do Adauto "todos os cálculos certos"): o valor é a soma das parcelas MOSTRADAS: hoje − r2(chapa)×3 + (X×40 − X) + produção, X = r2(itens×3)
+          (antes: r2(itens × 40 × 3 + produção) = 21249,40, que não fecha com o que a tela mostra) */var c2=function(v){return Math.round(v*100)/100},H=c2(vlFin(b0)),CH=c2(c2(ch)*3),X=c2(it*3),D=c2(c2(X*40)-X),U1=CH,UD=c2(c2(U1*40)-U1);
+        R.subst=[S.prod.ap.subst,r2(vlFin(b))===r2(H-CH+D+c.total),r2(vlFin(b))].join(' · ');
         /* desmarcar: soma a chapa por uso × 40 */producao.abrir(P.dem);await W(80);m=document.getElementById('prodm');cb=m.querySelector('[data-prodsub]');R.salva=cb.checked;cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}));await W(50);m.querySelector('[data-prodap]').click();await W(100);b=budget();
-        R.soma=[S.prod.ap.subst,r2(vlFin(b))===r2((it+ch)*40*3+c.total),r2(vlFin(b))].join(' · ');
+        /* ARRED 01/12: somando = hoje + (X×40 − X) + (U1×40 − U1) + produção, U1 = r2(chapa por uso × 3) (antes r2((itens+chapa) × 40 × 3 + produção) = 50656,33) */R.soma=[S.prod.ap.subst,r2(vlFin(b))===r2(H+D+UD+c.total),r2(vlFin(b))].join(' · ');
         /* reabrir a prévia com o aplicado desmarcado: vale a escolha salva */producao.abrir(P.dem);await W(80);R.salvaDesmarcada=document.getElementById('prodm').querySelector('[data-prodsub]').checked;
         /* produção sem lote: nasce desmarcada como sempre */S.prod=null;producao.abrir();await W(80);R.semLote=document.getElementById('prodm').querySelector('[data-prodsub]').checked;
         document.getElementById('prodm').hidden=true;$('cutm').hidden=true;S.prod=null;
@@ -27906,9 +27908,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["nasce"] as? Bool, true, "lote novo: Substituir nasce marcado")
-        XCTAssertEqual(o["subst"] as? String, "true · true · 21249.40", "substituindo: itens 72,20 × 40 × 3 + produção do lote")
+        // 01/12 (ARRED, Code 2): 21249,40 → 21249,39 = soma das parcelas mostradas (hoje 951,77 − chapa 735,18 + 39 conjuntos a mais 8.447,40 + produção); a conta sem arredondar dava 1 centavo a mais
+        XCTAssertEqual(o["subst"] as? String, "true · true · 21249.39", "substituindo: hoje − chapa + conjuntos a mais + produção do lote")
         XCTAssertEqual(o["salva"] as? Bool, true)
-        XCTAssertEqual(o["soma"] as? String, "false · true · 50656.33", "desmarcado: + chapa por uso 245,06 × 40 × 3")
+        // 01/12 (ARRED, Code 2): 50656,33 → 50656,59 = soma das parcelas mostradas: hoje 951,77 + 39 conjuntos a mais 8.447,40 + chapa por uso a mais
+        // (735,18 × 40 − 735,18 = 28.672,02; a chapa no preço é r2(245,06) × 3, igual à do "Substituir") + produção. Antes: 245,0566 × 40 × 3 sem arredondar
+        XCTAssertEqual(o["soma"] as? String, "false · true · 50656.59", "desmarcado: + chapa por uso a mais (735,18 × 40 − 735,18)")
         XCTAssertEqual(o["salvaDesmarcada"] as? Bool, false, "aplicado existente: vale a escolha salva")
         XCTAssertEqual(o["semLote"] as? Bool, false, "produção sem lote nasce desmarcada como hoje")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -27963,7 +27968,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           X = r2(itens × 3) (antes: r2(itensQ × 3 + produção), que podia diferir 1 centavo da tela) */r2(vlFin(b))===r2(r2(vlFin(b0))-r2(r2(b0.cB+b0.cC+b0.cF)*3)+(r2(r2(L.itens*3)*40)-r2(L.itens*3))+b.prod.total)].join(' · ');
         var q=quoteData();R.cliente=q.notes.split('\n')[0]+' · '+(q.lote&&q.lote.q)+' · soma '+(r2(q.items.reduce(function(x,i){return x+i.value},0))===r2(q.total));
         /* somando: a chapa por uso também × 40 (mesmo fator nas linhas do prAuto) */producao.aplicar({subst:false,margem:false,dem:P.dem});await W(30);b=budget();L=b.lote;var pa=prAuto(b),ln=function(k){return (pa.filter(function(l){return l[0]===k})[0]||[])[3]};
-        R.projSoma=[r2(L.loteF.B),r2(L.loteF.C),r2(L.loteF.F),r2(L.chapaUsoQ)===r2(L.chapaUso1*40),r2(b.tot)===r2(L.chapaUsoQ+L.itensQ),/* 01/12 (ARRED): somando = hoje + (X×40 − X) + (U1×40 − U1) + produção, U1 = r2(chapa por uso × 3) (antes: r2((chapaUsoQ + itensQ) × 3 + produção)) */r2(vlFin(b))===r2(r2(vlFin(b0))+(r2(r2(L.itens*3)*40)-r2(L.itens*3))+(r2(r2(L.chapaUso1*3)*40)-r2(L.chapaUso1*3))+b.prod.total)].join(' · ');
+        R.projSoma=[r2(L.loteF.B),r2(L.loteF.C),r2(L.loteF.F),r2(L.chapaUsoQ)===r2(L.chapaUso1*40),r2(b.tot)===r2(L.chapaUsoQ+L.itensQ),/* 01/12 (ARRED): somando = hoje + (X×40 − X) + (U1×40 − U1) + produção, U1 = r2(chapa por uso × 3) (antes: r2((chapaUsoQ + itensQ) × 3 + produção)) */r2(vlFin(b))===r2(r2(vlFin(b0))+(r2(r2(L.itens*3)*40)-r2(L.itens*3))+(r2(r2(r2(L.chapaUso1)*3)*40)-r2(r2(L.chapaUso1)*3))+b.prod.total)].join(' · ');
         var pa1=prAuto(b0),l1=function(k){return (pa1.filter(function(l){return l[0]===k})[0]||[])[3]};R.linhas=['mdfB','mdfC','fundo','dob'].map(function(k){return r2(ln(k))===r2(l1(k)*40)}).join(' ');
         /* catálogo/manuais e custos fixos × 1 (fora a linha da produção) */R.fixos=r2(catTot().t)===ct0&&ext(b)===ex0;
         /* trocar 40 → 10: o mesmo aplicado, sem duplicar */var P10=lotePlan({alvo:'projeto',uids:[],q:10});try{histCorta()}catch(_){}producao.aplicar({subst:false,margem:false,dem:P10.dem});await W(30);b=budget();R.troca10=b.T.dob+' · '+b.lote.q+' · '+r2(b.lote.itensQ/b.lote.itens);producao.aplicar({subst:false,margem:false,dem:P.dem});await W(30);
@@ -28257,11 +28262,13 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* conta independente, pelo budget com o aplicado simulado (sem a prévia) */var sim=function(sub,tot){var s0=S.prod;S.prod={ap:Object.assign({},producao.calc(P.dem),{subst:sub,margem:false,lote:P.dem.lote,total:tot===undefined?producao.calc(P.dem).total:tot})};try{return budget()}finally{S.prod=s0}};
         var bh=budget(),H=r2(vlFin(bh)),f=bh.sale0/bh.tot,bS=sim(true),bM=sim(false),L=bS.lote,L2=bM.lote,c=producao.calc(P.dem);
         R.base='q '+L.q+' · completo '+c.completo;
-        openCut();await W(200);producao.abrir(P.dem);await W(200);var m=document.getElementById('prodm'),lb=m.querySelector('[data-prodlote]'),dl=m.querySelector('[data-proddec]'),av=m.querySelector('[data-prodloteav]');
+        /* 01/12 (decisão do Adauto pelo Chefe, Claude 4 d283d911): no lote "Substituir" nasce MARCADO; aqui desmarca primeiro pra conferir o somando e o aviso */
+        openCut();await W(200);producao.abrir(P.dem);await W(200);var m0_=document.getElementById('prodm').querySelector('[data-prodsub]');R.nasceMarcado=!!m0_&&m0_.checked;if(R.nasceMarcado){m0_.click();await W(150)}
+        var m=document.getElementById('prodm'),lb=m.querySelector('[data-prodlote]'),dl=m.querySelector('[data-proddec]'),av=m.querySelector('[data-prodloteav]');
         var lv=lb?vals(lb):[];/* 01/12 (ARRED): "X × 40 = Y" fecha com o X mostrado (antes Y era itensQ × margem sem arredondar o X) */var X=r2(L.itens*f),Y=r2(X*40);R.bloco=(lb?/Lote: 40 conjuntos/.test(lb.textContent):false)+' · itens '+(lv[0]===X)+' · × 40 '+(lv[1]===Y);
         /* 01/12 (ARRED, Adauto "todos os cálculos certos"): tolerância ZERO (antes 1 centavo). Cada parcela é a do número mostrado: chapa = r2(custo) × 3, lote = Y − X,
            chapa por uso: U1 = r2(custo × 3), UQ = U1 × 40; o total da tela = soma das parcelas = valor do orçamento aplicado */
-        var U1=r2(L2.chapaUso1*f),UQ=r2(U1*40),d=dl?vals(dl):[],tS=r2(vlFin(bS)),tM=r2(vlFin(bM)),chapa=r2(bh.cB+bh.cC+bh.cF),lote=r2(Y-X),uso=r2(UQ-U1),prod=c.total;
+        var U1=r2(r2(L2.chapaUso1)*f),UQ=r2(U1*40),d=dl?vals(dl):[],tS=r2(vlFin(bS)),tM=r2(vlFin(bM)),chapa=r2(bh.cB+bh.cC+bh.cF),lote=r2(Y-X),uso=r2(UQ-U1),prod=c.total;
         var perto=function(a,b){return a===b};
         R.subst=[perto(d[0],H),perto(d[1],r2(chapa*f)),perto(d[2],lote),perto(d[3],prod),perto(d[4],tS),r2(d[0]-d[1]+d[2]+d[3])===d[4]].join(' ');
         R.soma=[perto(d[5],H),perto(d[6],lote),perto(d[7],uso),perto(d[8],prod),perto(d[9],tM),r2(d[5]+d[6]+d[7]+d[8])===d[9]].join(' ');
@@ -28275,6 +28282,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["bloco"] as? String, "true · itens true · × 40 true", "Lote: 40 conjuntos · itens do conjunto × 40 no preço final")
         XCTAssertEqual(o["subst"] as? String, "true true true true true true", "substituindo: hoje − chapa + lote + produção, cada parcela e a soma")
         XCTAssertEqual(o["soma"] as? String, "true true true true true true", "somando: hoje + lote + chapa por uso a mais + produção")
+        XCTAssertEqual(o["nasceMarcado"] as? Bool, true, "lote: Substituir nasce marcado (Adauto 01/12)")
         XCTAssertEqual(o["avisoSomando"] as? Bool, true)
         XCTAssertEqual(o["avisoSubst"] as? Bool, true, "substituindo: sem o aviso")
         XCTAssertEqual(o["semLote"] as? Bool, true, "sem lote: a prévia de antes")

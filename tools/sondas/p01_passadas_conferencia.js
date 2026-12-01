@@ -7,6 +7,7 @@
    Rodar: python3 tools/sondas/rodar.py tools/sondas/p01_passadas_conferencia.js   (servidor e Chromium como no topo do rodar.py; leva alguns minutos)
    Conta com a caixa "Contar tiras mais finas que o disco" MARCADA (cortes + cortesTiraFina): acrescente --url 'http://127.0.0.1:8765/editor.html?lang=pt&marcada=1'.
    Nessa conta o exaustivo e o bnb cobram cada lado da peça com sobra ≥ 0,5 mm.
+   Na marcada, as 9 diferenças (de 547) são ESPERADAS: o app soma as tiras da sequência física (opção A, Chefe 01/12), e a sonda mostra o mínimo próprio só pra informação.
 */
 (function(){var b=document.getElementById('stdbody');for(var q=b;q;q=q.parentElement){if(getComputedStyle(q).position==='fixed'){q.style.display='none';break}}})();
         var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};

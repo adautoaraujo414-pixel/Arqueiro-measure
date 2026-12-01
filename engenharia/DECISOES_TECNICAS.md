@@ -410,3 +410,6 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **Sequência:** é a de menos passadas. No empate, vale a que tem menos tiras finas, então a caixa marcada cobra o mínimo dessa sequência.
 - **A correção (b) fica sem chave:** a sobra do tamanho do kerf numa ponta sai com 1 passada pra faixa toda.
 - **Tela:** a caixa "Contar tiras mais finas que o disco da serra (N)" mostra os dois totais e fica salva com o cálculo, com ↶/↷. Fica na prévia do Code 2 (produção e lote).
+- **Uma sequência física (decisão do Chefe 01/12, opção A; o Adauto pode mudar):** a caixa marcada soma as N tiras finas da MESMA sequência que o plano manda cortar (marcada = desmarcada + N). N é a contagem real dessas tiras, e a sequência não muda com a caixa.
+  - Com a caixa marcada, em 9 das 547 chapas conferidas existe outra sequência de total menor (mais cortes reais, menos tiras): Armário baixo 2 portas 16 × 13; Cômoda 4 gavetas 40 × 33; Rack 2 portas + 2 gavetas 41 × 39.
+  - A escolha foi seguir a sequência física.

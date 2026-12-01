@@ -4949,7 +4949,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Conferência:** `tools/sondas/p01_passadas_conferencia.js` nas duas contas. Com `&marcada=1` na url, o exaustivo e o bnb cobram cada lado com sobra ≥ 0,5 mm e comparam com cortes + cortesTiraFina.
   - **Desmarcada:** 547/547 com dupla conferência (219 pelo exaustivo + 328 pelo bnb), 0 diferentes.
   - **Marcada:** 538 de 547 iguais ao mínimo próprio da conta marcada. Em 9 chapas, outra sequência, com mais cortes reais e menos tiras finas, dá um total marcado menor. Ex.: Armário baixo 2 portas 16 × 13; Cômoda 4 gavetas 40 × 33; Rack 2 portas + 2 gavetas 41 × 39.
-  - **Pendente:** decisão do Chefe/Adauto. (A) tiras da MESMA sequência física do plano (como está) ou (B) mínimo próprio da conta marcada (a sequência pode mudar com a caixa).
+  - **Decidido (Chefe 01/12): opção (A)**, tiras da MESMA sequência física do plano. As 9 chapas ficam como estão, sem defeito. Registro em `DECISOES_TECNICAS.md` (TIRA-FINA). Na p01, a conta marcada confere o mínimo próprio só pra informação: as 9 diferenças são esperadas.
 
 ## PASSADA-FINA · prova do mínimo das passadas (Chefe 01/12; o Code 1 não conseguiu provar o mínimo) — Claude 5
 - **Nome do registro pedido pelo Chefe (01/12 22:38):** PASSADAS-KERF-SOBRA. São os 2 defeitos abaixo (sobra < kerf; sobra = kerf numa ponta). Correção no `84710382`; auditoria pedida ao Code 1.

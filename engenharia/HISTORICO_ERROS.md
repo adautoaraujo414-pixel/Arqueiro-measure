@@ -5104,3 +5104,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** `testA3PASSADAS`.
   - Casos novos: sobraFina = 5 e sobraDoKerf = 2 (falham no a714c31d com 6 e 3); emPedacos igual à direta.
   - Os testes LOTE/PRODUCAO passam 8/8.
+## CANTOL-LADO-3D (Chefe 01/12, conferência "peças = lista = corte = 3D" do Code 1 na ponta 233c3120) — Claude 6
+- **Erro (pré-existente, "na lista e fora do 3D"):** canto em L que já estava numa parede do lado (projeto antigo; a decisão do Adauto de 29/11 é aviso + "Usar como reto", sem mudar nada sozinho) tinha no corte peças sem caixa no 3D.
+  - Peças: "Lateral do canto (fim do lado)", "Porta#2", e base, teto, prateleira e fundo do lado do canto.
+  - Faltavam 6 no aéreo e 11 no guarda-roupa, nas paredes E e D.
+- **Causa:** no build, o DRM só chamava cornerBoxes com `m.corner&&!m.wing`. Com wing, o canto caía no desenho de módulo reto, que não sabe desenhar as peças do lado do canto. O pkFix3 também pulava módulo com wing.
+- **Correção (só desenho):** canto com wing ('e'/'d'; o móvel livre 'L' não muda) desenha o mesmo canto do corte (cornerBoxes) no referencial da parede do fundo. Dá o nome das peças lá (pkFix3 com `lado`, antes do giro) e gira pra parede do lado (wingX), como todo módulo do lado.
+  - Não inventa geometria: as medidas de cada peça na parede do lado são as mesmas da parede do fundo.
+  - Dados, 2D e corte não mudam.
+- **Testes:**
+  - testCANTOL3D_CantoEmLNaParedeDoLadoTodaPecaDoCorteNo3DNasTresParedes: canto inferior E/D (o da demoScene), aéreo E/D e guarda-roupa E/D × parede do fundo, E e D, 18 casos. Exige: toda peça do corte com caixa, mesma medida do fundo, dentro do cômodo, dados iguais. Falha em 233c3120 e passa depois.
+  - testCANTOLLADO: a expectativa "antigoFalta 6" virou 0, com comentário citando o pedido do Chefe de 01/12. O resto do teste (aviso, "Usar como reto", ↶) não mudou.
+- **Observação:** as faixas de fita de borda de 1 mm do canto saem inteiras na parede do lado e cortadas em pedaços na do fundo. É só visual, nenhuma peça do corte.
+- **Risco anotado:** o 2D e a planta da parede do lado continuam mostrando o canto antigo como reto (a decisão de 29/11). O 3D agora mostra o L inteiro, como o corte. A diferença 2D × 3D nesse caso de projeto antigo fica até a pessoa usar "Usar como reto".

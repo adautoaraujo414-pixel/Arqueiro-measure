@@ -5054,3 +5054,53 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Correção: nas internas só o NÚMERO anda (ao lado, abaixo, ¼/¾, embaixo da linha), e a linha fica onde mede. Em móvel cuja linha já cai fora dele não há lugar alternativo. O lugar alternativo pede 4 px de folga dos números já postos ("1770" encostado no "1800" lia como "17701800").
   - Teste novo no `testP02_CamadaDeCotas`: "linha interna fora do móvel 0". Falha no 6ca9f42a (375: 3) e passa agora.
   - Validado: os 8 testes de cotas passam em 1366, 430x900x3, 375x812 e 1024x1366. Os prints `*_depois.png` foram refeitos com esta versão.
+
+## TIRA-FINA · a correção (a) do PASSADAS-KERF-SOBRA vira escolha do cliente (Adauto 01/12, via Chefe) — Claude 5
+- **Pedido:** o Code 1 aprovou o 84710382 e perguntou se a sobra menor que o kerf conta. O Adauto respondeu "deixa à escolha do cliente". Decisão em `DECISOES_TECNICAS.md` (TIRA-FINA).
+- **1ª versão (c3aa4e7b), REPROVADA pelo Code 1:** a caixa marcada somava as tiras finas da sequência mínima sem tira. Em 9 chapas isso dava MAIS que o mínimo contando a tira (Cômoda 4 gavetas 68 × 61 etc.).
+  - Causa: o mínimo de uma regra não é o mínimo da outra mais as tiras. Outra sequência, com mais cortes reais e menos tiras, sai mais barata.
+  - O Chefe decidiu a opção (B): cada estado com o seu mínimo.
+- **Correção** (`passadasChapa(used,W,H,kf,fina)` + `passadasDupla`): cada chapa é resolvida 2 vezes, sem e com a tira fina contando desde o começo da busca. A disposição do plano não muda.
+  - Totais prontos: `n`, `nSemSobra`, `nComTiraFina`, `nComTiraFinaSemSobra`, além de `cortesComTiraFina` e `cortesSobraComTiraFina` no total e por chapa.
+  - `cortes`, `cortesSobra` e `n` continuam iguais ao 84710382.
+- **Teste** (`testA3PASSADAS`):
+  - `tiraFina`: 5 peças empilhadas, desmarcada 5 / marcada 6, sem sobra 4 / 5;
+  - `tiraFinaKerf`: a sobra = kerf não é tira fina;
+  - `noveCasos`: os 9 do Code 1, desmarcada/marcada. A marcada bate com a referência dele: Cômoda 61, Gaveteiro com caixote 84, Armário baixo 30, Rack 2p+2g 88.
+- **Conferência:** `tools/sondas/p01_passadas_conferencia.js` nas duas contas (`&marcada=1` na url compara `passadasChapa(...,true)` com o exaustivo e o bnb contando cada lado com sobra ≥ 0,5 mm). Resultado:
+  - desmarcada: 547/547 com dupla conferência (219 exaustivo + 328 bnb), 0 diferentes;
+  - marcada: 547/547 (323 exaustivo + 224 bnb), 0 diferentes.
+- **Desempenho:** cada chapa agora é resolvida 2 vezes, então a conta leva cerca do dobro. Não remedi no lote ×200; o lote usa o `passadasAsync`, que vai em pedaços.
+
+## PASSADA-FINA · prova do mínimo das passadas (Chefe 01/12; o Code 1 não conseguiu provar o mínimo) — Claude 5
+- **Nome do registro pedido pelo Chefe (01/12 22:38):** PASSADAS-KERF-SOBRA. São os 2 defeitos abaixo (sobra < kerf; sobra = kerf numa ponta). Correção no `84710382`; auditoria pedida ao Code 1.
+- **Como provei:** busca exaustiva INDEPENDENTE, comparada com `passadasChapa` em todas as chapas do catálogo + demos (547). Ela difere da minha em três pontos:
+  - os cortes vêm da varredura das folgas da projeção das peças em cada eixo;
+  - não tem regra especial de peça sozinha;
+  - a memória é por conjunto de peças + retângulo.
+- **2 defeitos achados, os dois cobravam passada a mais:**
+  1. **Sobra mais fina que o kerf** (ex.: 2 mm com serra de 4) contava 1 passada pra "tirar". A serra não tira isso; a peça já está solta. Ex.: 5 peças empilhadas, 6 → 5.
+  2. **Sobra exatamente do tamanho do kerf numa ponta:** o corte que tira ela de várias peças de uma vez era recusado (`c+kf >= limite`), e cada peça pagava 1. Ex.: 2 peças lado a lado com 4 mm embaixo, 3 → 2; Porta-tempero 14 → 13; Torre da sala 47 → 40.
+- **Correção:**
+  - a peça sozinha só paga o lado com sobra ≥ kerf;
+  - o corte é aceito quando a sobra da ponta é igual ao kerf (e recusado só quando não cabe).
+- **Resultado:**
+  - 493 de 547 chapas conferidas pelo exaustivo (até 43 peças), 493 iguais e 0 diferentes;
+  - 54 chapas passam do limite da busca (4 milhões de nós). Nelas a margem contra a cota inferior (peças − 1 + 1 se tem sobra) vai de 1 a 15. A `passadasChapa` também é exaustiva (memória por retângulo), só não tem a 2ª conferência.
+- **2ª conferência das chapas acima do limite (Chefe 01/12 22:38):** busca com corte por cota (branch and bound). Usa a mesma regra de corte do exaustivo, independente da `passadasChapa`, e só responde "existe sequência com menos passadas?".
+  - Sem a regra antiga de peça sozinha, ela confirma 0 diferença nas 219 que o exaustivo fecha.
+  - Validação da ferramenta na versão antiga (a714c31d): acha passada a mais em 24 das 219 conferidas pelo exaustivo (com o mesmo valor que o exaustivo achou) e em mais 32 das 328 do grupo grande. Ela pega os 2 defeitos.
+  - No 84710382, rodado com limite de 400 mil nós no exaustivo: 219 conferidas pelo exaustivo e 328 provadas pela 2ª ("não existe com menos"). **Chapas sem dupla conferência: 0 de 547.** Pior chapa: 65 ms.
+  - Nos 54 de antes (limite de 4 milhões), a conta também fecha: 547 − 493 = 54, todas no grupo provado pela 2ª.
+- **Desempenho** (plano do lote do Claude 4, demoScene, Chromium deste ambiente):
+
+| Lote | Chapas | passadas() |
+|---|---|---|
+| ×40 | 342 | 143 ms |
+| ×200 | 1.702 | 839 ms (0,5 ms/chapa; pior chapa 20 ms com 92 peças) |
+
+  - Novo `window.producao.passadasAsync(plano, op, cb)`, em pedaços de ~12 ms: dá o mesmo resultado da direta (conferido no ×40 e no ×200) e a maior trava da tela fica em 26–76 ms.
+- **Achado pro Chefe/Claude 4:** o plano do lote usa o método "max" (MaxRects, não guilhotinável). No ×40 ficam 131 de 342 chapas pendentes, e no ×200, 652 de 1.702. Do jeito que está, as passadas do lote vão quase sempre pro manual.
+- **Teste:** `testA3PASSADAS`.
+  - Casos novos: sobraFina = 5 e sobraDoKerf = 2 (falham no a714c31d com 6 e 3); emPedacos igual à direta.
+  - Os testes LOTE/PRODUCAO passam 8/8.

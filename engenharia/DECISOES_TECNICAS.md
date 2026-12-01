@@ -400,3 +400,20 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **D6 · Aviso da tela:** o texto antigo fica e ganha a frase "Em trenas de outras marcas e modelos, a medida deve ser conferida com o visor."
 - **D7 · "Última trena":** qualquer conexão grava, com ou sem perfil (e lembra se foi BLE ou clássico).
 - **D8 · Pareamento:** o app nunca pareia só por ter encontrado o aparelho. Quando a pessoa toca em Conectar e o aparelho exige pareamento, o sistema pede (com ou sem perfil). Se falhar, a mensagem manda parear nos Ajustes do aparelho.
+## TIRA-FINA · tira mais fina que o disco da serra (decisão do Adauto, 01/12/2026, via Chefe · Claude 5)
+- Palavras dele, sobre o caso "sobra menor que o kerf": "deixa à escolha do cliente".
+- **Caixa:** "Contar tiras mais finas que o disco da serra", nasce DESMARCADA. A serra não faz esse corte; é a conta menor e não cobra a mais sem a pessoa pedir.
+- **Cada estado da caixa tem o SEU mínimo** (Chefe 01/12, opção B, depois que o Code 1 reprovou a primeira versão):
+  - desmarcada = mínimo sem contar a tira fina;
+  - marcada = mínimo CONTANDO a tira fina desde o começo da busca (a regra antiga da peça sozinha + a correção (b)).
+  - O plano de corte (disposição) não muda nunca; só o número de passadas.
+  - Motivo: na 1ª versão, a caixa marcada somava as tiras da sequência mínima sem tira. Isso cobrava MAIS que o mínimo da regra escolhida em 9 chapas (Cômoda 4 gavetas 68 × 61, Gaveteiro com caixote 90 × 84, Armário baixo 2 portas 33 × 30, Rack 2p+2g 90 × 88, e +1 em outras 5). O app não pode cobrar mais que o mínimo da regra que a pessoa escolheu.
+- **Retorno de `producao.passadas()`:** os totais vêm prontos, com o refilo, pras 4 combinações com a caixa "Contar cortes que só separam sobra":
+  - `n` (sobra ✓, tira ✗);
+  - `nSemSobra`;
+  - `nComTiraFina`;
+  - `nComTiraFinaSemSobra`.
+  - Também `cortesComTiraFina` e `cortesSobraComTiraFina`, no total e por chapa.
+  - A tira fina fica em cortes e nunca em cortesSobra: sem conta dupla.
+- **A correção (b) fica sem chave:** a sobra do tamanho do kerf numa ponta sai com 1 passada pra faixa toda.
+- **Tela** (prévia do Code 2, produção e lote): a caixa mostra os dois totais, "marcada: X passadas · desmarcada: Y". A escolha fica salva com o cálculo, com ↶/↷.

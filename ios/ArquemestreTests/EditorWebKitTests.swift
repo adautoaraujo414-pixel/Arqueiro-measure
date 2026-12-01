@@ -27731,7 +27731,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         producao.aplicar({subst:false,margem:false});await W(100);var b2=budget();R.somando=r2(vlFin(b2))===r2(fin0+c.total);
         producao.aplicar({subst:true,margem:true});await W(100);var b3=budget();R.substMargem=r2(vlFin(b3))===r2((resto+c.total)*3);
         S.prod=null;draw();openCut();await W(150);producao.abrir();await W(150);var m=document.getElementById('prodm'),d=m.querySelector('[data-proddec]');
-        var sv=r2(fin0-r2(resto*3));R.previa=!!d&&d.textContent.indexOf('− chapa '+brl(sv))>=0&&d.textContent.indexOf('= '+brl(r2(resto*3+c.total))+' (substituindo)')>=0&&m.textContent.indexOf('custo '+brl(ch)+' · no preço '+brl(sv))>=0;
+        var sv=r2(fin0-r2(resto*3));R.previa=!!d&&d.textContent.indexOf('− chapa '+brl(sv))>=0&&d.textContent.indexOf('= '+brl(r2(resto*3+c.total))+' (substituindo)')>=0&&m.textContent.indexOf('Substituir a cobrança de chapa atual: custo '+brl(ch)+' · no preço final −'+brl(sv)+' (com a margem)Orçamento')>=0;
+        // 01/12 (Chefe): rótulo com o efeito no PREÇO FINAL e o sinal, pra não ler como subtração simples do custo
+        var cv=m.querySelector('[data-prodchv]');R.rotulo=cv?cv.textContent:'';
         m.hidden=true;$('cutm').hidden=true;
         Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
         R.errs=__errs.length-e0;return JSON.stringify(R)
@@ -27742,6 +27744,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["somando"] as? Bool, true)
         XCTAssertEqual(o["substMargem"] as? Bool, true, "com margem: (resto + produção) × margem")
         XCTAssertEqual(o["previa"] as? Bool, true, "prévia: custo e preço da chapa, e a conta hoje − chapa + produção")
+        XCTAssertEqual(o["rotulo"] as? String, "no preço final −R$ 735,17 (com a margem)", "Balcão 2 portas: chapa de custo 245,06 × margem 3")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
     // PRODUÇÃO · todo campo novo é do PROJETO (Code 1/Chefe 01/12): passadas à mão (S.prodPass), refilo (S.prodRef), chave da sobra (S.prodSemSobra) e o aplicado

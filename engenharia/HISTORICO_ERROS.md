@@ -4754,3 +4754,23 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Cata-vento = pendente.
   - Catálogo + demos (142 cenas, 548 chapas): plano bit a bit igual em todas, 547 seq e 1 pendente. A pendente é a "Estante torre aberta com gavetas embaixo", plano MaxRects realmente não guilhotinável.
   - Passa em 1366 e 430.
+
+## PRODUÇÃO PARTE A · correções da reprovação do 0fc7a332 (Chefe/Code 1 01/12) — Code 2
+A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também os itens 2 a 5 abaixo. Todos estão em `claude/producao-v2-code2`.
+1. **Objeto sobrescrito** (0fc7a332): `window.producao = {...}` apagava o `passadas` do Claude 5.
+   - Correção: Object.assign; o getter do Code 2 virou `passadasEstado`, e a sequência é lida por `producao.passadas(plano, op)`.
+   - Teste: `testPRODUCAO_PassadasPelaSequenciaRealDoPlano`. **resolvido**
+2. **Plano parcial** (e914abf2): calc()/passadasEstado() usavam `sheetPlan()`, e o orçamento cobra pelo plano inteiro. Agora usam `sheetPlan(1)`. **resolvido**
+3. **Prévia sem os dados da sequência** (e914abf2): calc() não passava cortes/sobra/contaSobra/refilo, então a chave "Contar cortes que só separam sobra (N)" não aparecia com a sequência real.
+   - Teste: `testPRODUCAO_PassadasPelaSequenciaRealDoPlano`. **resolvido**
+4. **Total com pendência sem destaque** (e914abf2): agora aparece "Total PARCIAL da produção" em vermelho, com o aviso "Total parcial: faltam os itens abaixo…", e Aplicar fica bloqueado.
+   - Teste: `testPRODUCAO_A_…`. **resolvido**
+5. **↶/↷ sem registro** (e914abf2): trocar a sobra ou o refilo não chamava `draw()`, então o histórico não gravava.
+   - Também: S.prodPass, S.prodRef, S.prodSemSobra e S.prod.ap ficavam fora do snapState, o que quebrava desfazer, salvar e troca de projeto. Corrigido com o wrapper XK.
+   - Teste: `testPRODUCAO_CamposNoProjetoDesfazReabrirETrocaDeProjeto`. **resolvido**
+6. **Unidade "mm" no refilo** (print 430, e914abf2): o decorador de unidade pegava os campos de passadas, que são contagem. A prévia agora tem `data-unmm`.
+   - Teste: `testPRODUCAO_PassadasPelaSequenciaRealDoPlano` (mmSeq/mmMao). **resolvido**
+7. **Rótulo do "Substituir"** (Chefe 01/12, não era erro de conta): "(R$ 245,06)" é custo, mas os totais são preço, e a tela levava a ler como subtração simples.
+   - Commit 32dbe6a6: decomposição "hoje − chapa + produção".
+   - Commit seguinte: rótulo "custo R$ 245,06 · no preço final −R$ 735,17 (com a margem)".
+   - Teste: `testPRODUCAO_SubstituirTiraSoAChapaFerragensEFitaFicam`, que confere parcela a parcela, inclusive o orçamento do cliente. **resolvido**

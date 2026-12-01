@@ -24717,7 +24717,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         await ini();p=porta();await tap(p.x,p.y,'pen');await W(800);R.canetaToque=est();
         /* a palma já arrastava antes da caneta encostar: volta pro lugar */
         await ini();p=porta();z=vazio();pid++;var id=pid;ev('pointerdown',p.x,p.y,id,'touch');for(var i=1;i<=8;i++){await W(16);ev('pointermove',p.x+10*i,p.y,id,'touch',sv())}R.palmaAntes=S.mods[0].x!==600?'andou':'parada';
-        ev('pointerdown',z.x,z.y,8,'pen');await W(50);for(i=9;i<=12;i++){await W(16);ev('pointermove',p.x+10*i,p.y,id,'touch',sv())}ev('pointerup',p.x+120,p.y,id,'touch',sv());ev('pointerup',z.x,z.y,8,'pen');await W(300);R.palmaAntesDepoisCaneta=est();
+        ev('pointerdown',z.x,z.y,8,'pen');await W(50);for(i=9;i<=12;i++){await W(16);ev('pointermove',p.x+10*i,p.y,id,'touch',sv())}ev('pointerup',p.x+120,p.y,id,'touch',sv());ev('pointerup',z.x,z.y,8,'pen');await W(300);R.palmaAntesDepoisCaneta=est();/* IOS-CI-732 (30/11–01/12): só o módulo e a aba — o zoom aqui depende de onde a caneta encosta (no WebKit do iPhone/iPad o ponto vazio cai fora do desenho e a vista não anda; no Chromium anda), não da rejeição de palma */R.dedoSegueArrastando=(JSON.stringify(S.mods)===window.__m0?'parado':'MUDOU')+' · aba '+S.tab;
         /* 3D: com a caneta pairando, o toque da palma não chega no 3D */
         await ini();open3D();await W(600);var cv=document.getElementById('cv3'),n3=0;var cnt=function(e){if(e.pointerType==='touch')n3++};cv.addEventListener('pointerdown',cnt);cv.addEventListener('pointermove',cnt);var rc=cv.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
         ev('pointermove',cx,cy,9,'pen',cv);pid++;var a=pid;pid++;var b=pid;ev('pointerdown',cx-30,cy,a,'touch',cv);ev('pointerdown',cx+30,cy,b,'touch',cv);for(i=1;i<=6;i++){await W(16);ev('pointermove',cx-30-8*i,cy,a,'touch',cv);ev('pointermove',cx+30+8*i,cy,b,'touch',cv)}ev('pointerup',cx-78,cy,a,'touch',cv);ev('pointerup',cx+78,cy,b,'touch',cv);R.palma3D=n3+' toques chegaram no 3D';
@@ -24742,7 +24742,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["lig_canetaToque"] as? String, "parado · zoom igual · peça Porta · aba 0", "a caneta funciona como sempre")
         XCTAssertEqual(o["palmaAntes"] as? String, "andou")
         XCTAssertEqual(o["lig_palmaAntes"] as? String, "andou")
-        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaAntesDepoisCaneta"] as? String, "MUDOU · ZOOM MUDOU · aba 0", "o dedo que arrastava segue arrastando (o quanto anda depende do zoom da tela)")
+        /* PALMA-NOTAS (Adauto 29/11) + IOS-CI-732 (Chefe 01/12, iOS CI 732 falhou no iPhone e no iPad): no editor o dedo que arrastava segue arrastando com a caneta
+           encostada — confere o módulo (MUDOU) e a aba. O "zoom" desse passo saía diferente por motor (WebKit "zoom igual", Chromium "ZOOM MUDOU") porque depende de
+           o ponto vazio da caneta cair dentro do desenho, o que muda com a largura da tela; não é a rejeição de palma. Ligada (lig_), tudo continua conferido como antes. */
+        XCTAssertEqual(o["dedoSegueArrastando"] as? String, "MUDOU · aba 0", "o dedo que arrastava segue arrastando")
+        XCTAssertEqual(o["lig_dedoSegueArrastando"] as? String, "parado · aba 0", "com a rejeição ligada a palma volta pro lugar")
         XCTAssertEqual(o["lig_palmaAntesDepoisCaneta"] as? String, "parado · zoom igual · aba 0", "a palma que arrastava antes da caneta volta pro lugar")
         /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palma3D"] as? String, "14 toques chegaram no 3D")
         XCTAssertEqual(o["lig_palma3D"] as? String, "0 toques chegaram no 3D", "palma não mexe na câmera 3D")
@@ -27210,9 +27214,22 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
             sc.scrollTop+=h.getBoundingClientRect().top-(vt+(vb-vt)*0.55);await W(60);var y0=h.getBoundingClientRect().top;if(y0<vt||y0>vb-20)continue;
             if(!clk(h)){continue}await W(100);var y1=h.getBoundingClientRect().top;var ok2=clk(h);await W(100);var y2=h.getBoundingClientRect().top;n++;var m_=Math.max(Math.abs(y1-y0),Math.abs(y2-y0));if(m_>pior)pior=m_;if(m_>2)fora.push((h.textContent||'').slice(0,16).trim()+' '+Math.round(y1-y0)+'/'+Math.round(y2-y0))}
            }}
-          return JSON.stringify({r:'títulos conferidos mais de 20: '+(n>20)+' · pior ≤ 2 px: '+(pior<=2)+' · projeto igual: '+(histKey(snapState())===K0),fora:fora.join(' ; ')||'nenhum',errs:__errs.length-e0})
+          /* 2 seções seguidas (Code 1, 29/11): recolher uma e, sem rolar, a outra (de cima pra baixo e de baixo pra cima); depois abrir as duas */
+          var seqN=0,seqPior=0,seqFora=[];
+          for(const mi of [0]){for(const tab of [0,1,2,3,4,6]){S.m=S.mods[mi];S.tab=(tab+1)%7;panel();S.tab=tab;panel();await W(150);var hs2=[].slice.call(bd.querySelectorAll('.sec.secarr')).filter(function(h){return h.offsetParent});
+           for(var i=0;i+1<hs2.length&&i<3;i++){for(const ord of [[i,i+1],[i+1,i]]){S.tab=(tab+1)%7;panel();S.tab=tab;panel();await W(80);hs2=[].slice.call(bd.querySelectorAll('.sec.secarr')).filter(function(h){return h.offsetParent});var A=hs2[ord[0]],B=hs2[ord[1]];if(!A||!B)continue;
+            var sc=scr(A),vr=sc.getBoundingClientRect?sc.getBoundingClientRect():{top:0,bottom:innerHeight},vt=Math.max(0,vr.top),vb=Math.min(innerHeight,vr.bottom);sc.scrollTop+=hs2[i].getBoundingClientRect().top-(vt+(vb-vt)*0.12);await W(60);
+            var vis2=function(h){var y=h.getBoundingClientRect().top;return y>=vt&&y<=vb-24};if(!vis2(A))continue;var ys=[A,B].map(function(h){return h.getBoundingClientRect().top});
+            if(!clk(A))continue;await W(250);var dA=A.getBoundingClientRect().top-ys[0];var yB=B.getBoundingClientRect().top;/* B na tela depois de fechar A (de cima pra baixo ele sobe pra perto do dedo); se não, abre A de volta e pula */if(!vis2(B)){clk(A);await W(150);continue}if(!clk(B))continue;await W(250);var dB=B.getBoundingClientRect().top-yB;
+            var yB2=B.getBoundingClientRect().top;clk(B);await W(150);var dB2=B.getBoundingClientRect().top-yB2;var yA2=A.getBoundingClientRect().top;clk(A);await W(150);var dA2=A.getBoundingClientRect().top-yA2;
+            seqN++;var mx=Math.max(Math.abs(dA),Math.abs(dB),Math.abs(dB2),Math.abs(dA2));if(mx>seqPior)seqPior=mx;if(mx>2)seqFora.push('mód '+mi+' aba '+tab+' '+ord.join('→')+': '+[dA,dB,dB2,dA2].map(Math.round).join('/'))}}}}
+          
+          return JSON.stringify({r:'títulos conferidos mais de 20: '+(n>20)+' · pior ≤ 2 px: '+(pior<=2)+' · projeto igual: '+(histKey(snapState())===K0),seq:'pares conferidos mais de 2: '+(seqN>2)+' · pior ≤ 2 px: '+(seqPior<=2),seqFora:seqFora.join(' ; ')||'nenhum',fora:fora.join(' ; ')||'nenhum',errs:__errs.length-e0})
           """#)
         XCTAssertEqual(o["r"] as? String, "títulos conferidos mais de 20: true · pior ≤ 2 px: true · projeto igual: true")
+        // 2 seções seguidas (Code 1, 29/11, sonda de clique real no 10365a93: recolher a 0 e depois a 1 rolava −124 px no iPad, −149 no 430): cada título fica no lugar
+        XCTAssertEqual(o["seq"] as? String, "pares conferidos mais de 2: true · pior ≤ 2 px: true")
+        XCTAssertEqual(o["seqFora"] as? String, "nenhum", "pares que saíram do lugar (fecha A / fecha B / abre B / abre A, em px)")
         XCTAssertEqual(o["fora"] as? String, "nenhum", "títulos que saíram do lugar (fechar/abrir em px)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -27626,6 +27643,41 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["abas"] as? Bool, true, "as abas espelhadas do menu continuam")
         XCTAssertEqual(o["fech"] as? String, "só frentes porta1|l,porta1|r,porta2,vidro,basc|up,basc|down,nicho · 2 portas → p.n=2 · prateleiras de dentro iguais", "VAOS-REC (Adauto 30/11): vão com prateleira recuada = vão inteiro; o bloco mostra só as frentes e não mexe no que está dentro")
         XCTAssertEqual(o["led"] as? String, "0 → 1 marcado → 0", "💡 LED no teto do vão liga e tira (ledLen) — API do Claude 3 (6da57989)")
+
+    // CANTOL-LADO (Code 1 + Chefe 29/11, erro comprovado que já existia; regra do Adauto: o app não muda nada sozinho, 2D = 3D = corte, aviso com botão manual).
+    // Canto em L (aéreo e guarda-roupa, E e D) numa parede do lado: o 2D, a planta e o 3D desenhavam módulo reto, mas o corte ainda tinha o braço do canto
+    // (Lateral do canto (fim do lado), Porta#2, base/fundo/prateleira do lado do canto) sem caixa no 3D. Agora: o botão de parede avisa e o canto vira reto
+    // (o canto fica guardado e volta na parede do fundo); projeto antigo nessa situação abre igual, com aviso, prévia do que sai do corte e "Usar como reto" (↶).
+    func testCANTOLLADO_CantoEmLNaParedeDoLadoCorteIgualAo3DAvisoEProjetoAntigo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};window.ambMsg=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r&&JSON.parse(JSON.stringify(r))};
+        var nomes=[];CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&/canto (em )?L\b/i.test(t.n)&&nomes.indexOf(t.n)<0)nomes.push(t.n)})});
+        var falta=function(){var CG=cutGroups(),cut={};CG.ord.forEach(function(k){(CG.map[k].src||[]).flat().forEach(function(s){if(s&&s.mi===0&&s.pk)cut[s.pk]=1})});__build();var tem={};__boxes().forEach(function(q){if(String(q.nm).indexOf('0:')===0&&q.pk)tem[q.pk]=1});return Object.keys(cut).filter(function(k){return !tem[k]&&!/Dobradi|Corredi|Puxador|Pist|Cabideiro|LED|Fecho|Pé |Pés|Rodízio|Articulador|Perfil|Cava|Suporte|Trilho|Roldana|Gancho|Tubo|Varão|Sapata|Regulador/i.test(k)})};
+        var botao=async function(w){var b=null;for(var tb=0;tb<9&&!b;tb++){S.tab=tb;panel();b=document.querySelector('#bd [data-wing="'+w+'"]')}TL.length=0;b.click();await W(40)};
+        var monta=function(n){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.RD=4000;S.H=2700;S.mods=[];draw();newTpl(T(n));S.m=S.mods[0];draw();panel();loadState(JSON.parse(JSON.stringify(snapState())));S.m=S.mods[0];draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0};
+        var A=[];for(var n of nomes){monta(n);var j0=JSON.stringify(S.mods[0]);var r=['fundo '+(falta().join('+')||'ok')];
+         await botao('e');r.push('esq '+(falta().join('+')||'ok')+(S.mods[0].corner?' (ainda L)':' reto'));var av=TL.join('/');
+         await botao('d');r.push('dir '+(falta().join('+')||'ok'));
+         await botao('0');r.push('fundo '+(falta().join('+')||'ok')+(S.mods[0].corner?' L':' SEM L'));var A0=JSON.parse(j0),A1=S.mods[0],dd=Object.keys(Object.assign({},A0,A1)).filter(function(k){return JSON.stringify(A0[k])!==JSON.stringify(A1[k])});r.push('volta '+(dd.length?'DIFERENTE '+dd.join(','):'igual'));
+         A.push(n+': '+r.join(', ')+(/encontro das paredes; na parede do lado ele vira módulo reto/.test(av)?' · avisou':' · SEM AVISO'))}
+        R.botao=A.join(' | ');R.nomes=nomes.length;
+        /* projeto antigo: canto em L já na parede do lado (como ficava antes): abre igual, avisa com a prévia, "Usar como reto" aplica e ↶ volta */
+        monta(nomes[0]);S.mods[0].wing='e';S.mods[0].x=1200;var js=JSON.parse(JSON.stringify(snapState()));loadState(js);S.m=S.mods[0];S.tab=0;draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;
+        var ja=JSON.stringify(S.mods[0]);R.antigoAbre=(S.mods[0].corner==='e'&&S.mods[0].wing==='e'&&JSON.stringify(js.mods[0])===ja)?'igual':'MUDOU';R.antigoFalta=falta().length;
+        var bx=document.querySelector('#bd [data-cnretobox]');R.aviso=bx?!!bx.querySelector('[data-cnretoprev]')+' '+/Sai do corte: .*Lateral do canto/.test(bx.textContent):'sem aviso';
+        var a0=JSON.stringify(S.mods);bx.querySelector('[data-cnreto]').click();await W(40);histTick();R.usar=(S.mods[0].corner?'ainda L':'reto')+' · falta '+(falta().join('+')||'nada')+' · aviso '+(document.querySelector('#bd [data-cnretobox]')?'continua':'sumiu');
+        $('und').click();await W(60);R.desfaz=JSON.stringify(S.mods)===a0?'igual':'DIFERENTE';
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["nomes"] as? Int, 4, "Canto em L (aéreo) E/D e Canto L guarda-roupa E/D")
+        XCTAssertEqual(o["botao"] as? String, "Canto em L (aéreo) · esquerdo: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou | Canto em L (aéreo) · direito: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou | Canto L guarda-roupa · esquerdo: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou | Canto L guarda-roupa · direito: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou", "toda peça do corte tem caixa no 3D nas 3 paredes; antes: na esquerda/direita faltavam Lateral do canto (fim do lado), Porta#2 e as peças do lado do canto")
+        XCTAssertEqual(o["antigoAbre"] as? String, "igual", "projeto antigo não muda ao abrir")
+        XCTAssertEqual(o["antigoFalta"] as? Int, 6, "o antigo continua como estava até a pessoa decidir (6 peças do corte sem desenho)")
+        XCTAssertEqual(o["aviso"] as? String, "true true", "aviso com a prévia do que sai do corte")
+        XCTAssertEqual(o["usar"] as? String, "reto · falta nada · aviso sumiu", "Usar como reto: corte igual ao desenho")
+        XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta igual")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

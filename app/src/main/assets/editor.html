@@ -1222,6 +1222,32 @@ function packOnce(P,SW,SH,kf,rot,ms){ms=ms||'opt';var sheets=[],big=[];
  P.forEach(function(p){if(!(Math.max(p.w,p.h)<=Math.max(SW,SH)&&Math.min(p.w,p.h)<=Math.min(SW,SH))||((!rot||p.fx===1)&&(p.w>SW||p.h>SH))||(p.fx===2&&(p.h>SW||p.w>SH))){big.push(p);return}var bs=null,bb=null;sheets.forEach(function(s){var b=fit(s,p.w,p.h,p.fx);if(b&&(!bb||b.sc<bb.sc)){bb=b;bs=s}});if(!bs){bs=newSheet();bb=fit(bs,p.w,p.h,p.fx)}if(!bb){big.push(p);return}place(bs,bb,p)});
  sheets.forEach(function(s){var ch=true;while(ch){ch=false;for(var a=0;a<s.free.length&&!ch;a++)for(var b=0;b<s.free.length&&!ch;b++){if(a===b)continue;var A=s.free[a],Bq=s.free[b];if(Math.abs(A.y-Bq.y)<1e-6&&Math.abs(A.h-Bq.h)<1e-6&&Math.abs(A.x+A.w-Bq.x)<1e-6){A.w+=Bq.w;s.free.splice(b,1);ch=true}else if(Math.abs(A.x-Bq.x)<1e-6&&Math.abs(A.w-Bq.w)<1e-6&&Math.abs(A.y+A.h-Bq.y)<1e-6){A.h+=Bq.h;s.free.splice(b,1);ch=true}}}});
  var area=0,cut=0;sheets.forEach(function(s){cut+=s.cut;s.used.forEach(function(u){area+=u.w*u.h})});var lf=sheets.length?sheets[sheets.length-1].free.reduce(function(m,f){return Math.max(m,f.w*f.h)},0):0;return {sheets:sheets,big:big,use:sheets.length?area/(sheets.length*SW*SH):0,last:lf,cut:cut,ms:ms}}
+/* ===== A3 PASSADAS DE SERRA (pedido do Adauto 01/12, engenharia/especificacoes/producao-e-lote.md, Claude 5). O plano de corte guarda só a DISPOSIÇÃO
+   (sheet.used x/y/w/h); a sequência de cortes é montada DEPOIS, só lendo o plano (nada nele muda), por decomposição guilhotina de cada chapa:
+   em cada retângulo procura um corte de ponta a ponta (dentro da folga do kerf) que não atravessa peça; corta e repete nos dois lados.
+   · cada corte = 1 passada, quantas peças ele separar (1 passada que solta 3 peças = 1);
+   · mesma medida em momentos diferentes = um corte em cada retângulo (conta cada um);
+   · o corte que solta a peça da sobra é passada (sem ele a peça não sai);
+   · entre os cortes possíveis fica o que dá MENOS passadas no total (empate: o paralelo ao lado maior do retângulo, depois a menor posição);
+   · retângulo com 2+ peças sem corte de ponta a ponta = chapa NÃO guilhotinável → 'pendente' com o motivo (vale o lançamento manual);
+   · refilo: refilosPorChapa passadas por chapa com refilo > 0 (decisão do Adauto/Chefe).
+   NUNCA usa nº de peças, de bordas ou de linhas no lugar das passadas. ===== */
+function passadasChapa(used,W,H,kf){var E=0.5,memo={},orc=0,P=used.map(function(u){return {x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h}});
+ function dentro(R){return P.filter(function(q){return q.x0>=R.x0-E&&q.y0>=R.y0-E&&q.x1<=R.x1+E&&q.y1<=R.y1+E})}
+ function resolve(R){var k=Math.round(R.x0)+','+Math.round(R.y0)+','+Math.round(R.x1)+','+Math.round(R.y1);if(k in memo)return memo[k];if(++orc>200000)throw new Error('orcamento');
+  var Q=dentro(R),r;if(!Q.length){memo[k]={n:0};return memo[k]}
+  if(Q.length===1){var q=Q[0],n=0;if(q.x0>R.x0+E)n++;if(q.x1<R.x1-E)n++;if(q.y0>R.y0+E)n++;if(q.y1<R.y1-E)n++;memo[k]={n:n};return memo[k]}
+  var C=[],lado=(R.x1-R.x0)>=(R.y1-R.y0)?'y':'x';/* corte vertical em x=c: tudo à esquerda termina até c, tudo à direita começa em c+kf */
+  ['x','y'].forEach(function(a){var lo=a==='x'?'x0':'y0',hi=a==='x'?'x1':'y1',P0=a==='x'?R.x0:R.y0,P1=a==='x'?R.x1:R.y1,vis={};
+   Q.forEach(function(q){[q[hi],q[lo]-kf].forEach(function(c){var ck=Math.round(c*10);if(vis[ck])return;vis[ck]=1;if(c<=P0+E||c+kf>=P1-E)return;var esq=0,dir=0,ok=true;for(var i=0;i<Q.length;i++){var t=Q[i];if(t[hi]<=c+E)esq++;else if(t[lo]>=c+kf-E)dir++;else{ok=false;break}}if(ok&&(esq||dir))C.push({a:a,c:c})/* um lado pode ser só sobra: é o corte que solta as peças dela */})})});
+  if(!C.length){memo[k]={n:null,motivo:Q.length+' peças sem corte de ponta a ponta em '+Math.round(R.x1-R.x0)+'×'+Math.round(R.y1-R.y0)+' mm'};return memo[k]}
+  var best=null;C.forEach(function(ct){var A,B;if(ct.a==='x'){A={x0:R.x0,y0:R.y0,x1:ct.c,y1:R.y1};B={x0:ct.c+kf,y0:R.y0,x1:R.x1,y1:R.y1}}else{A={x0:R.x0,y0:R.y0,x1:R.x1,y1:ct.c};B={x0:R.x0,y0:ct.c+kf,x1:R.x1,y1:R.y1}}var a=resolve(A),b=resolve(B);if(a.n===null||b.n===null){if(!best||best.n===null)best={n:null,motivo:(a.n===null?a:b).motivo};return}var n=1+a.n+b.n,pref=(ct.a===lado?0:1);if(!best||best.n===null||n<best.n||(n===best.n&&(pref<best.pref||(pref===best.pref&&ct.c<best.c))))best={n:n,pref:pref,c:ct.c}});
+  memo[k]={n:best.n,motivo:best.motivo};return memo[k]}
+ try{var r=resolve({x0:0,y0:0,x1:W,y1:H});return r.n===null?{cortes:null,motivo:r.motivo}:{cortes:r.n}}catch(e){return {cortes:null,motivo:'chapa grande demais pra montar a sequência ('+e.message+')'}}}
+window.producao=window.producao||{};
+window.producao.passadas=function(plano,op){op=op||{};plano=plano||sheetPlan();var kf=+plano.kf||0,ref=+plano.ref||0,rpc=op.refilosPorChapa!==undefined?+op.refilosPorChapa:(PR.passRef!==undefined?+PR.passRef:2),porChapa=[],cortes=0,refilos=0,pend=[];
+ (plano.groups||[]).forEach(function(g){(g.sheets||[]).forEach(function(s,i){var sob=i<(g.nSob||0),W=sob&&s.sob&&s.sob.w?s.sob.w-2*ref:plano.SW,H=sob&&s.sob&&s.sob.h?s.sob.h-2*ref:plano.SH,q=passadasChapa(s.used||[],W,H,kf),rf=ref>0?rpc:0,o={grupo:g.key,label:g.label,chapa:i+1,sobra:sob,cortes:q.cortes,refilos:rf,origem:q.cortes===null?'pendente':'seq'};if(q.cortes===null){o.motivo=q.motivo;pend.push((g.label||g.key)+' · chapa '+(i+1)+': '+q.motivo)}else{cortes+=q.cortes;refilos+=rf}porChapa.push(o)})});
+ return pend.length?{n:null,cortes:cortes,refilos:refilos,porChapa:porChapa,origem:'pendente',motivo:'sem sequência de corte guilhotina: '+pend.join(' ; ')}:{n:cortes+refilos,cortes:cortes,refilos:refilos,porChapa:porChapa,origem:'seq',motivo:''}};
 var SPC={};
 var PCAT=[['Bases',/^Base(?! \(porta tempero)/],['Tamponamentos',/^(Tamponamento|Engrosso(?! cava))/],['Fundos',/^Fundo(?! de gaveta)/],['Laterais',/^Lateral(?! de gaveta)/],['Divisórias e montantes',/^(Divisória|Montante)/],['Prateleiras',/^Prateleira/],['Travessas, réguas e batentes',/^(Travessa|Régua|Batente|Engrosso cava)/],['Portas e frentes',/^(Porta|Frente(?!\/costa)|Folha)/],['Gavetas',/gaveta/i],['Rodapés',/^Rodapé/],['Molduras',/^Moldura/]];
 var PAINRX=/^(Placa do painel|Montante lateral da estrutura|Montante intermediário|Montante que fecha|Travessa da estrutura|Travessa do trilho|Folha da porta|Batente lateral do vão|Batente superior do vão|Batente lateral da porta|Batente superior da porta|Batente em U|Detalhe de rebaixo)/;function pcat(n){n=String(n||'');if(PAINRX.test(n))return PCAT.length+1;for(var i=0;i<PCAT.length;i++)if(PCAT[i][1].test(n))return i;return PCAT.length}

@@ -4734,3 +4734,22 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - na poda das sobras, o par de sobras que o corte não tocou não é comparado de novo. Elas já passaram juntas pela poda anterior (nenhuma dentro da outra, sem repetida, mesma ordem), então a comparação não tirava nada.
 - **Prova de plano igual:** hash do sheetPlan igual antes e depois no quarto* (54821:646496970) e em 142 projetos do catálogo (3 modelos cada; hash combinado 535472218).
 - **Números (Chromium 1366, quarto* sem cache, mediana de 7):** 271 → 163 ms (−40%). **Não verificado** no simulador do iPhone (o CI dirá). O limite de 4000 do teste não mudou.
+
+## A3 PASSADAS DE SERRA (pedido do Adauto 01/12, especificação producao-e-lote.md) — Claude 5
+- **Fase 0:** o plano de corte guarda só a disposição (sheet.used x/y/w/h, sobras e o comprimento total `cut`), não a sequência de cortes.
+  - O packOnce (opt/opt2/comp/larg) é guilhotina por construção, mas não registra a ordem.
+  - O packMax (método "max", MaxRects) pode dar disposição não guilhotinável.
+- **Entrega:** `window.producao.passadas(plano)` → `{n, cortes, refilos, porChapa, origem:'seq'|'pendente', motivo}`.
+  - Monta a sequência guilhotina DEPOIS, só lendo, com `passadasChapa`: decomposição com memória por retângulo, ficando com o menor nº de passadas.
+  - Cada corte de ponta a ponta na folga do kerf = 1 passada, quantas peças separar. O corte que solta a peça da sobra conta.
+  - Refilo: `refilosPorChapa` (padrão 2, ou PR.passRef), 0 se o refilo for 0. Ainda espera decisão do Adauto/Chefe se são 2 ou 4 por chapa.
+  - Chapa com retângulo de 2+ peças sem corte possível fica 'pendente' com motivo, e o total também.
+  - Nunca usa nº de peças, bordas ou linhas.
+- **Teste:** `testA3PASSADAS`.
+  - 3 peças soltas por 1 passada = 3 (faixa + 2).
+  - Mesma medida em momentos diferentes = 3.
+  - Grade 5×7 = 34 + 2 refilos = 36.
+  - Cata-vento = pendente.
+  - Refilo 0 = 34.
+  - Catálogo + demos (142 cenas, 548 chapas): plano bit a bit igual em todas, 547 seq e 1 pendente. A pendente é a "Estante torre aberta com gavetas embaixo", plano MaxRects realmente não guilhotinável.
+  - Passa em 1366 e 430.

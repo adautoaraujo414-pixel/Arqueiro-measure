@@ -4958,3 +4958,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Em 375 o vão tem ~60 px no zoom do módulo inteiro, então o teste aproxima como o gesto real. Aproxima até o módulo ter ≥ 220 px, só quando o 2D tem < 350 px de largura, e arrasta a vista em 3 posições: o alto do módulo abaixo dos botões 🔓🗑 e do selo, o meio e o pé. Exige os 6 números internos (a união do que apareceu), sem aceitar menos.
   - Nova conferência em todas as larguras, no zoom do módulo inteiro: "nada cortado nem sobreposto". Nenhum número da camada cortado pela borda de móvel nem em cima de outro texto; o que não cabe sai.
   - Resultado: os 8 testes de cotas passam em 1366, 430x900x3, 375x812 e 1024x1366. O `testP02_Referencia` com o editor do a714c31d continua falhando em 375 (sem o "950").
+- **Evidência visual (Chefe 01/12, o Adauto aprova por foto):** `engenharia/evidencias/camada_375/`
+  - `demoScene_375_antes.png` / `demoScene_375_depois.png`: antes, 1200/600/630 cortados pela borda de baixo dos aéreos. Depois, nada cortado; 1200 e 630 ficam por dentro do próprio balcão, e o "1030 com tamponamento" dos aéreos (antes sumia) aparece por dentro.
+  - `demoCloset_375_antes.png` / `demoCloset_375_depois.png`: antes, sem a largura 1800. Depois, 2700 e 1800 por dentro, abaixo da borda de cima.
+  - Chromium headless 375×812 ×2, camada ligada em "todas"; editor a714c31d (antes) × 25f9a6d6 (depois).

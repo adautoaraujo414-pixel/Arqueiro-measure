@@ -27623,6 +27623,13 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var dob1=(loteMat({alvo:'projeto',uids:[],q:1}).filter(function(x){return x.k==='dob'})[0]||{}).lote,dob40=(P40.mat.filter(function(x){return x.k==='dob'})[0]||{}).lote;R.ferragens=dob40===dob1*40?'×40':'dob '+dob1+' → '+dob40;
         /* selecionados: só 2 dos 3 */var L2={alvo:'sel',uids:[S.mods[0].uid,S.mods[1].uid],q:40},P2=lotePlan(L2),G2=0;G.ord.forEach(function(k){(G.map[k].src||[]).forEach(function(s){if(s.some(function(e){return e.mi===0||e.mi===1}))G2++})});R.selecao=P2.demanda===G2*40?'só os marcados':'demanda '+P2.demanda+' esperado '+G2*40;
         /* sem travar: o Worker dá o mesmo plano */SPC={};var PW=await new Promise(function(res){lotePlanAsync(L40,function(r,m){res({r:r,m:m})})});R.worker=(JSON.stringify(PW.r.plan)===JSON.stringify(P40.plan)?'mesmo plano':'diferente')+(PW.m==='worker'?'':' ('+PW.m+')');
+/* sem Worker (WebView que não deixa) e Worker que falha (blob bloqueado em file://): cai sozinho pro cálculo na hora, mesmo plano */var OW=window.Worker,uma=function(){SPC={};return new Promise(function(res){lotePlanAsync(L40,function(r,m){res((r&&JSON.stringify(r.plan)===JSON.stringify(P40.plan)?'mesmo':'diferente')+' '+m)})})};
+window.Worker=undefined;var f1=await uma();window.Worker=function(){throw new Error('SecurityError: blob bloqueado')};var f2=await uma();window.Worker=function(u){var w=new OW(u);setTimeout(function(){try{w.onerror&&w.onerror({message:'falhou'})}catch(_){}},5);return w};var f3=await uma();window.Worker=OW;R.semWorker=[f1,f2,f3].join(' | ');
+/* valor do lote (Parte A, Code 2): sem preço = pendente, nunca R$ 0,00; com preço, total e médio por conjunto; 496,00 m × 3,50 = 1.736,00 */var PR0=PR.prod;delete PR.prod;var V0=lotePlan(L40).valor;R.semPreco=(V0&&V0.completo===false&&V0.pendentes.length>0&&V0.fita.sub===null)?'pendente':'?'+JSON.stringify(V0&&{c:V0.completo,t:V0.total});
+PR.prod={chapa:{},passada:2,fitaM:3.5,rot:{}};P40.plan.groups.forEach(function(g){PR.prod.chapa[producao.chave(g,P40.plan)]=280});var V1=lotePlan(L40).valor;R.comPreco=(V1.completo&&Math.abs(V1.total-(V1.chapas.reduce(function(a,c){return a+c.sub},0)+V1.passadas.sub+V1.fita.sub))<0.005&&V1.medio===Math.round(V1.total/40*100)/100&&V1.chapas.every(function(c){return c.sub===c.qtd*280}))?'total = chapas + passadas + fita; médio = total ÷ 40':JSON.stringify(V1).slice(0,200);
+var v4=producao.calc({plan:{groups:[],SW:2750,SH:1840,ref:10},fitaM:Math.round(12.40*40*100)/100,passadas:{n:0,origem:'manual'}});R.fita496=v4.fita.m.toFixed(2)+' m × '+v4.fita.unit.toFixed(2)+' = '+v4.fita.sub.toFixed(2);if(PR0===undefined)delete PR.prod;else PR.prod=PR0;
+/* exportar: CSV do lote com as mesmas colunas e as quantidades do lote; PDF pelo mesmo Imprimir do plano, que volta igual */var cs=loteCsvTexto(L40).split('\r\n').filter(Boolean),c1_=csvTexto().split('\r\n').filter(Boolean),soma=function(L){return L.slice(1).reduce(function(a,l){return a+(+l.split(';')[2]||0)},0)};R.csv=(cs[0]===c1_[0]&&soma(cs)===soma(c1_)*40)?'mesmas colunas, quantidades ×40':'csv '+soma(cs)+' vs '+soma(c1_);
+openCut();await W(200);var bd0=document.getElementById('cutbody').innerHTML,pr_=window.print,impr=0;window.print=function(){impr++};var ok_=loteImprime(P40,true);await W(150);var noPdf=/Lote · 40 conjuntos/.test(document.getElementById('cutbody').textContent)&&/Valor do lote/.test(document.getElementById('cutbody').textContent);window.dispatchEvent(new Event('afterprint'));await W(50);window.print=pr_;R.pdf=(ok_&&impr===1&&noPdf&&document.getElementById('cutbody').innerHTML===bd0)?'imprime o lote e o plano volta igual':'ok '+ok_+' impr '+impr+' lote '+noPdf;
         /* editor intacto */re3();R.editor=(JSON.stringify(S.mods)===M0&&__boxes().length===B0)?'1 conjunto, nada copiado':'mudou';
         /* salvar 40 → 10, desfazer, refazer, sem duplicar */loteSalva(L40,P40);await W(30);var L10={alvo:'projeto',uids:[],q:10},P10=lotePlan(L10);loteSalva(L10,P10);await W(30);
         var a=S.lote.q+'/'+S.lote.calc.chapas;document.getElementById('und').click();await W(30);var b=S.lote&&S.lote.q;document.getElementById('red').click();await W(30);var c=S.lote&&S.lote.q;
@@ -27641,6 +27648,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["ferragens"] as? String, "×40")
         XCTAssertEqual(o["selecao"] as? String, "só os marcados")
         XCTAssertEqual(o["worker"] as? String, "mesmo plano")
+        XCTAssertEqual(o["semWorker"] as? String, "mesmo na hora | mesmo na hora | mesmo na hora")
+        XCTAssertEqual(o["semPreco"] as? String, "pendente")
+        XCTAssertEqual(o["comPreco"] as? String, "total = chapas + passadas + fita; médio = total ÷ 40")
+        XCTAssertEqual(o["fita496"] as? String, "496.00 m × 3.50 = 1736.00")
+        XCTAssertEqual(o["csv"] as? String, "mesmas colunas, quantidades ×40")
+        XCTAssertEqual(o["pdf"] as? String, "imprime o lote e o plano volta igual")
         XCTAssertEqual(o["editor"] as? String, "1 conjunto, nada copiado")
         XCTAssertTrue((o["desfazer"] as? String ?? "").hasPrefix("10/") && (o["desfazer"] as? String ?? "").hasSuffix(" · ↶ 40 · ↷ 10 · 10 menor"), "desfazer: \(o["desfazer"] ?? "")")
         XCTAssertEqual(o["reabrir"] as? String, "q 10 e cálculo de volta")

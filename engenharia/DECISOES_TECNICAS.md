@@ -338,3 +338,14 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
   - valor do lote (API do Code 2) e passadas do lote (Claude 5);
   - exportar plano/lista/orçamento do lote;
   - homologação em aparelho.
+- **Atualização (01/12, depois do 6af2f6f9 do Claude 5 e do 0fc7a332 do Code 2):**
+  - **Valor do lote** (na mesma prévia): `window.producao.calc` (Parte A, Code 2) com o plano do lote, a fita do lote (bordas tB+tC+tT × quantidade, sem perda) e as passadas da sequência do plano do lote. Elas vêm de `window.producao.passadas(plano,{refilo})` do Claude 5, guardada ao carregar, porque o objeto da Parte A é refeito depois. Mais os "Refilos do lote" informados (campo opcional).
+  - **Sem preço:** "preço não cadastrado" e o total "incompleto (falta preço)", nunca R$ 0,00.
+  - **Custo médio** = total ÷ quantidade, só quando completo.
+  - **Conferido:** 496,00 m × 3,50 = 1.736,00.
+  - **Aplicar ao orçamento:** espera o A5 do Code 2. Não aparece botão sem função.
+  - **Exportar:**
+    - "⬇ Lista do lote em CSV": o mesmo `csvTexto` de hoje, com as mesmas colunas, lido com as linhas do lote;
+    - "🖨 PDF do lote com/sem valores": o mesmo `cutPrint` do plano, com o lote no lugar do conteúdo, que volta igual depois de imprimir.
+  - **Worker indisponível ou bloqueado** (sem Worker, construtor que lança, erro do Worker): cai sozinho pro cálculo na hora, com o mesmo plano (testado nos 3 casos).
+  - **Fora do lote nada muda:** hash do sheetPlan + orçamento igual com e sem o bloco do lote, em 142 projetos do catálogo + demo.

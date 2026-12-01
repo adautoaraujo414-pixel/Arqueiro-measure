@@ -4962,3 +4962,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - `demoScene_375_antes.png` / `demoScene_375_depois.png`: antes, 1200/600/630 cortados pela borda de baixo dos aéreos. Depois, nada cortado; 1200 e 630 ficam por dentro do próprio balcão, e o "1030 com tamponamento" dos aéreos (antes sumia) aparece por dentro.
   - `demoCloset_375_antes.png` / `demoCloset_375_depois.png`: antes, sem a largura 1800. Depois, 2700 e 1800 por dentro, abaixo da borda de cima.
   - Chromium headless 375×812 ×2, camada ligada em "todas"; editor a714c31d (antes) × 25f9a6d6 (depois).
+- **Erro meu, achado ao conferir os prints (01/12, antes de mandar ao Chefe):** no 6ca9f42a o lugar alternativo das cotas internas movia o grupo inteiro (linha + número). No demoCloset a 375, as alturas "2270" desceram com a linha, que passou a sair por baixo do móvel e não media mais o espaço; em demoSala/demoLed a 1024, a linha do "1370" ficava fora de um móvel baixo (105 mm).
+  - Correção: nas internas só o NÚMERO anda (ao lado, abaixo, ¼/¾, embaixo da linha), e a linha fica onde mede. Em móvel cuja linha já cai fora dele não há lugar alternativo. O lugar alternativo pede 4 px de folga dos números já postos ("1770" encostado no "1800" lia como "17701800").
+  - Teste novo no `testP02_CamadaDeCotas`: "linha interna fora do móvel 0". Falha no 6ca9f42a (375: 3) e passa agora.
+  - Validado: os 8 testes de cotas passam em 1366, 430x900x3, 375x812 e 1024x1366. Os prints `*_depois.png` foram refeitos com esta versão.

@@ -325,4 +325,4 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **D5 · Windows:** continua sem conexão de trena; leva só perfis e testes.
 - **D6 · Aviso da tela:** o texto antigo fica e ganha a frase "Em trenas de outras marcas e modelos, a medida deve ser conferida com o visor."
 - **D7 · "Última trena":** qualquer conexão grava, com ou sem perfil (e lembra se foi BLE ou clássico).
-- **Ainda sem resposta — D8:** sem perfil conhecido o app não pede pareamento sozinho (escolha conservadora do Claude 8, a confirmar).
+- **D8 · Pareamento:** o app nunca pareia só por ter encontrado o aparelho. Quando a pessoa toca em Conectar e o aparelho exige pareamento, o sistema pede (com ou sem perfil). Se falhar, a mensagem manda parear nos Ajustes do aparelho.

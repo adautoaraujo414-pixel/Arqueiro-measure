@@ -21,7 +21,7 @@ A conexão não muda.
 
 ## Perfis de hoje
 - **`bosch-mt`** — o que o app já fazia, byte a byte: características do serviço Bosch (`0xFDE8`, `02a6c0d0-0451-4000-b000-fb3210111989` ou sufixo `-0451-4000-b000-fb3210111989`), assina todas as que avisam, escreve `C0 55 02 01 00 1A` nas que aceitam escrita, lê `C0 55 10 06 … float32 LE em metros nos bytes 7–10`. O "procura um float plausível em outro quadro C0" foi mantido **só neste perfil** (decisão D2, 01/12).
-- **`diagnostico`** — aparelho sem perfil: assina tudo que avisa (menos os serviços genéricos 1800/1801), **não escreve nada no aparelho, não pede pareamento sozinho e nunca entrega medida**. Mostra serviços, características e bytes.
+- **`diagnostico`** — aparelho sem perfil: assina tudo que avisa (menos os serviços genéricos 1800/1801), **não escreve nada no aparelho e nunca entrega medida**. Mostra serviços, características e bytes.
 
 ## Busca
 - "Procurar de novo": trenas que algum perfil reconhece (igual a antes).
@@ -66,7 +66,7 @@ Nenhum byte foi inventado: o que não tem fonte fica em diagnóstico.
 `TrenaFiltro`: idêntico byte a byte em menos de 1 s do anterior igual → descartado; qualquer quadro até 1,5 s depois de conectar/reconectar → descartado. O diagnóstico mostra a linha com "(ignorada: repetida ou logo depois de conectar)". Android e iOS.
 
 ## Decisões
-Todas em `engenharia/DECISOES_TECNICAS.md` (TRENA-MULTIMARCA). Falta só a **D8**: sem perfil o app não pede pareamento sozinho; se a trena exigir, parear pelos Ajustes do aparelho.
+Todas em `engenharia/DECISOES_TECNICAS.md` (TRENA-MULTIMARCA). **D8** (pareamento): só depois do toque em Conectar; se o aparelho exigir, o sistema pede, com ou sem perfil; se falhar, a mensagem manda parear nos Ajustes.
 
 ## Testes
 - Kotlin (app e Windows, iguais): `TrenaPerfilTest` (22) + `BoschProtocolTest` (8, sem mudança).

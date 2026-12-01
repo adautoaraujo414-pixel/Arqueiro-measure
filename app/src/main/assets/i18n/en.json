@@ -7153,5 +7153,6 @@
 "A conexão por Bluetooth clássico caiu. Toque em Última trena para conectar de novo.": "The Bluetooth Classic connection dropped. Tap Last laser to connect again.",
 "Pedido de medida enviado: {0}": "Measurement request sent: {0}",
 "Falha ao enviar o pedido de medida": "Failed to send the measurement request",
-"  (ignorada: repetida ou logo depois de conectar)": "  (ignored: repeated or right after connecting)"
+"  (ignorada: repetida ou logo depois de conectar)": "  (ignored: repeated or right after connecting)",
+"Pareie a trena nos Ajustes do aparelho (Bluetooth) e toque em Conectar de novo.": "Pair the laser meter in the device Settings (Bluetooth) and tap Connect again."
 }

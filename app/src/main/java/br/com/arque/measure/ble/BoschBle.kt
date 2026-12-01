@@ -268,7 +268,7 @@ class BoschBle(private val context: Context) {
                 pendingAddress?.let { main.postDelayed({ connect(it, _deviceName.value) }, 800) }
             } else if (st == BluetoothDevice.BOND_NONE && bondRequested) {
                 bondRequested = false
-                setState(BleState.ERROR, tr("Pareamento recusado ou cancelado"))
+                setState(BleState.ERROR, tr("Pareamento recusado ou cancelado") + ". " + tr("Pareie a trena nos Ajustes do aparelho (Bluetooth) e toque em Conectar de novo."))
             }
         }
     }
@@ -551,8 +551,9 @@ class BoschBle(private val context: Context) {
                     addLog(tr("Recebimento ligado em {0}", d.characteristic.uuid))
                 } else {
                     addLog(tr("Falha ao ligar recebimento em {0} (status {1})", d.characteristic.uuid, status))
-                    // pareamento só é pedido para trena de perfil conhecido (diagnóstico não pareia sozinho com aparelho desconhecido)
-                    if (perfil?.interpretaMedida == true && needsBond(status) && g.device.bondState == BluetoothDevice.BOND_NONE) {
+                    // D8 (Adauto/Chefe, 01/12/2026): a pessoa tocou em Conectar; se o aparelho exige pareamento, o sistema pede,
+                    // com ou sem perfil. O app nunca pareia só por ter encontrado o aparelho na busca.
+                    if (needsBond(status) && g.device.bondState == BluetoothDevice.BOND_NONE) {
                         ops.clear()
                         requestBond(g)
                         return@post

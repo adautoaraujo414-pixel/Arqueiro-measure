@@ -5006,3 +5006,14 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Passa em 1366, 430×2, 375×800×2, 1280×800×2, 375×812×3 e 375×667×1.
   - Razão novo/antigo nas câmeras de fora: de 3% a 29% (pior: foco na torre em 375×667×1, 45/157).
   - O Code 1 decide se a calibração é legítima. Se reprovar, volta como estava.
+
+## PONTO-AMB · "1.840" lido como 1,84 nos campos de medida (achado #6 do Code 1; decisão do Adauto 01/12/2026: perguntar quando for ambíguo) — Claude 3
+- **Erro:** `pnum` sem vírgula faz `parseFloat`, então "1.840" grava 1,84 (desde 27/10). São 24 chamadas em 16 campos: medida, porcentagem, quantidade e dinheiro.
+- **Correção (um lugar só, sem mexer no pnum):** um bloco de captura antes de todos os ouvintes, nos campos de medida, % e quantidade (`[data-chn]`, `[data-pxd]`, `#mcw/#mch/#mcq`, `[data-mcf]`, `[data-mci][data-k]`, `[data-sobf]`, `[data-stdn]`, `[data-stdq]`, `[data-slci]`, `[data-vzs]`, `[data-pgi]`, `[data-vdesci]`, `[data-fcbp]`).
+  - Ponto + exatamente 3 algarismos, sem vírgula, não segue pro campo. Junto do campo, sem travar o resto, aparece "Você quis dizer 1840 ou 1,84?" com os 2 botões.
+  - O botão grava pelo caminho de sempre do campo (input + change). "↶ Voltar" volta pelo mesmo caminho.
+  - Saiu sem escolher: fica o valor de antes e o aviso continua.
+  - O que já tinha gravado no meio da digitação ("1.8", "1.84") volta pro valor do 1º toque. Campo redesenhado a cada tecla (desconto) continua a mesma edição.
+  - Botões que leem o campo direto (peça livre, sobra) perguntam antes.
+- **Sem dúvida = como antes:** "1840", "1,84", "3.5", "3.50", "1.840,5". Dinheiro (R$: stdp, vlp, cfxi, data-vlx) ficou com o Code 2 (lerR). Projetos salvos não mudam.
+- **Teste:** `testPONTOAMB_*`. Medida do Ajustes, chapa (PR), desconto na tela Valores de verdade e peça livre (mcOpen), com 1840/1,84/3.5/3.50/1.840,5 e 1.840/2.750/12.345, os 2 botões e ↶. Falha no 233c3120 e passa em 1366, 430x900x3 e 375.

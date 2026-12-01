@@ -268,8 +268,11 @@ class TrenaPerfilTest {
 
     @Test fun `perfil serial e escolhido pelo nome e outra marca cai no diagnostico`() {
         assertSame(SER, TrenaPerfis.doSerial("Bosch GLM50C x1234"))
-        assertSame(PerfilDiagnostico, TrenaPerfis.doSerial("DISTO D2"))
-        assertSame(PerfilDiagnostico, TrenaPerfis.doSerial(null))
+        // Expectativa mudada em 01/12/2026 (pedido do Chefe: perfil genérico "serial de texto" em diagnóstico):
+        // pelo clássico, trena sem perfil cai no serial de texto, que continua só diagnóstico (nunca aplica).
+        assertSame(br.com.arque.measure.ble.PerfilSerialTexto, TrenaPerfis.doSerial("DISTO D2"))
+        assertSame(br.com.arque.measure.ble.PerfilSerialTexto, TrenaPerfis.doSerial(null))
+        assertEquals(false, br.com.arque.measure.ble.PerfilSerialTexto.interpretaMedida)
         assertArrayEquals(byteArrayOf(0xC0.toByte(), 0x40, 0x00, 0xEE.toByte()), SER.comandoMedirSerial)
         assertNull(PerfilBoschMt.comandoMedirSerial)
         assertNull(PerfilDiagnostico.comandoMedirSerial) // nada é escrito em aparelho sem perfil
@@ -376,5 +379,194 @@ class TrenaPerfilTest {
         ths.forEach { it.join() }
         assertEquals(1600, gs.toSet().size) // nenhum número repetido
         assertEquals(1, gs.count { t.vale(it) })
+    }
+
+    // ---- serial de texto (Chefe 01/12/2026): trena sem perfil pelo clássico · só diagnóstico ----
+
+    private val TXT = br.com.arque.measure.ble.PerfilSerialTexto
+    private fun asc(s: String) = s.toByteArray(Charsets.US_ASCII)
+
+    @Test fun `serial de texto separa por linha mostra o texto e nunca vira medida`() {
+        val m = br.com.arque.measure.ble.SerialMontador(TXT)
+        val r = m.recebe(asc("1.235m\r\n2.345m\r\n0.9"))
+        assertEquals(listOf("1.235m\r\n", "2.345m\r\n", "0.9"), r.map { String(it, Charsets.US_ASCII) })
+        assertEquals(0, m.pendentes) // nada fica guardado esperando
+        for (f in r) {
+            val q = TrenaLeitor.processa(TXT, "serial", f, TrenaFase.LEITURA_NAO_COMPATIVEL)
+            assertNull(q.mm)
+            assertNull(q.lidoMm) // nem "lido": o app não sabe a unidade nem o formato desta trena
+            assertEquals(TrenaFase.LEITURA_NAO_COMPATIVEL, q.fase)
+            assertTrue(q.linha.startsWith(BoschProtocol.toHex(f)))
+        }
+        assertTrue(TrenaLeitor.processa(TXT, "serial", r[0], TrenaFase.LEITURA_NAO_COMPATIVEL).linha.contains("texto \"1.235m\""))
+        // binário: só os bytes, sem "texto"
+        assertNull(TXT.texto(byteArrayOf(0x00, 0x04, 0x7F, 0x10)))
+        assertEquals(false, TrenaLeitor.processa(TXT, "serial", byteArrayOf(0x00, 0x04, 0x7F), TrenaFase.LEITURA_NAO_COMPATIVEL).linha.contains("texto"))
+        // não escreve no aparelho e não aplica na folha
+        assertNull(TXT.comandoMedirSerial)
+        assertEquals(false, TXT.homologado)
+        val st = folha(900.0)
+        st.select("a")
+        chega(st, TXT, asc("1.235m\r\n"))
+        assertEquals(900.0, valor(st)!!, 0.0)
+        assertEquals(false, st.canUndo)
+    }
+
+    // ---- volume (Chefe 01/12/2026): montagem do serial com bytes partidos e lixo ----
+
+    @Test fun `serial Bosch - 5000 quadros partidos em pedacos aleatorios saem inteiros e na ordem`() {
+        val rnd = java.util.Random(20261201L)
+        val quadros = (0 until 5000).map { serial(5.0 + rnd.nextInt(49_000), if (rnd.nextInt(10) == 0) 3 else 0) }
+        val tudo = quadros.fold(ByteArray(0)) { a, b -> a + b }
+        val m = br.com.arque.measure.ble.SerialMontador(SER)
+        val saida = mutableListOf<ByteArray>()
+        var i = 0
+        while (i < tudo.size) {
+            val n = minOf(tudo.size - i, 1 + rnd.nextInt(23)) // de 1 a 23 bytes por bloco
+            saida += m.recebe(tudo.copyOfRange(i, i + n))
+            assertTrue(m.pendentes <= br.com.arque.measure.ble.SerialMontador.MAX)
+            i += n
+        }
+        assertEquals(5000, saida.size)
+        for (k in quadros.indices) assertArrayEquals(quadros[k], saida[k])
+        assertEquals(0, m.pendentes)
+    }
+
+    @Test fun `serial Bosch - lixo aleatorio em volume nao trava nao perde byte e nao guarda mais que o limite`() {
+        val rnd = java.util.Random(7L)
+        val m = br.com.arque.measure.ble.SerialMontador(SER)
+        var entrou = 0L
+        var saiu = 0L
+        repeat(20_000) {
+            val bloco = ByteArray(1 + rnd.nextInt(40)).also { b -> rnd.nextBytes(b) }
+            entrou += bloco.size
+            saiu += m.recebe(bloco).sumOf { it.size }
+            assertTrue(m.pendentes <= br.com.arque.measure.ble.SerialMontador.MAX)
+            assertEquals(entrou, saiu + m.pendentes) // todo byte ou saiu num quadro ou está esperando
+        }
+        // lixo interpretado nunca passa da faixa de uma trena, e modelo não homologado nunca aplica
+        val m2 = br.com.arque.measure.ble.SerialMontador(SER)
+        repeat(5_000) {
+            val bloco = ByteArray(1 + rnd.nextInt(40)).also { b -> rnd.nextBytes(b) }
+            for (f in m2.recebe(bloco)) {
+                val q = TrenaLeitor.processa(SER, "serial", f, TrenaFase.LEITURA_NAO_COMPATIVEL)
+                assertNull(q.mm)
+                q.lidoMm?.let { assertTrue(it in 5.0..300_000.0) }
+            }
+        }
+    }
+
+    @Test fun `serial de texto - volume com linhas partidas nao perde byte nem guarda nada`() {
+        val rnd = java.util.Random(99L)
+        val linhas = (0 until 3000).map { asc("%d.%03dm\r\n".format(rnd.nextInt(50), rnd.nextInt(1000))) }
+        val tudo = linhas.fold(ByteArray(0)) { a, b -> a + b }
+        val m = br.com.arque.measure.ble.SerialMontador(TXT)
+        val saida = java.io.ByteArrayOutputStream()
+        var i = 0
+        while (i < tudo.size) {
+            val n = minOf(tudo.size - i, 1 + rnd.nextInt(17))
+            m.recebe(tudo.copyOfRange(i, i + n)).forEach { f ->
+                saida.write(f)
+                assertNull(TrenaLeitor.processa(TXT, "serial", f, TrenaFase.LEITURA_NAO_COMPATIVEL).mm)
+            }
+            assertEquals(0, m.pendentes)
+            i += n
+        }
+        assertArrayEquals(tudo, saida.toByteArray())
+    }
+
+    // ---- filtro D3 com relógio simulado, sequência longa ----
+
+    @Test fun `filtro - 50 mil eventos com relogio simulado batem com a regra escrita`() {
+        val rnd = java.util.Random(3L)
+        val f = br.com.arque.measure.ble.TrenaFiltro()
+        val valores = listOf(bosch(1.0f), bosch(1.235f), bosch(2.5f), bosch(3.0f))
+        // a regra, escrita de novo aqui de forma independente
+        var t = 0L
+        var fechado = false
+        var conectou = -1_000_000L
+        var ultimo: ByteArray? = null
+        var ultimoT = 0L
+        var aceitos = 0
+        var recusados = 0
+        repeat(50_000) {
+            t += listOf(0L, 1L, 50L, 300L, 999L, 1000L, 1001L, 1499L, 1500L, 4000L)[rnd.nextInt(10)]
+            when (rnd.nextInt(25)) {
+                0 -> { f.desconectou(); fechado = true; ultimo = null }
+                1 -> { f.conectou(t); fechado = false; conectou = t; ultimo = null }
+                else -> {
+                    val q = valores[rnd.nextInt(valores.size)]
+                    val esperado: Boolean
+                    if (fechado || t - conectou < 1500L) {
+                        esperado = false
+                    } else {
+                        esperado = !(ultimo?.contentEquals(q) == true && t - ultimoT < 1000L)
+                        ultimo = q
+                        ultimoT = t
+                    }
+                    assertEquals("evento $it em t=$t", esperado, f.aceita(q, t))
+                    if (esperado) aceitos++ else recusados++
+                }
+            }
+        }
+        assertTrue(aceitos > 5_000 && recusados > 5_000) // a sequência exercita os dois lados
+    }
+
+    @Test fun `filtro - limites exatos de 1000 ms e 1500 ms`() {
+        val f = br.com.arque.measure.ble.TrenaFiltro()
+        f.conectou(0)
+        assertEquals(false, f.aceita(bosch(1f), 1499))
+        assertTrue(f.aceita(bosch(1f), 1500)) // 1,5 s exatos depois de conectar: entra
+        assertEquals(false, f.aceita(bosch(1f), 2499))
+        assertEquals(false, f.aceita(bosch(1f), 3498)) // cada repetição empurra a janela: o anterior igual foi há 999 ms
+        assertTrue(f.aceita(bosch(1f), 4498)) // 1 s exato depois do anterior igual: entra
+    }
+
+    // ---- estado da tela como código puro: Encontrada → aguardando → Medida recebida → não compatível ----
+
+    private fun tela(perfil: br.com.arque.measure.ble.TrenaPerfil, atual: br.com.arque.measure.ble.TrenaTela, quadro: ByteArray, conectada: Boolean = true, descartada: Boolean = false) =
+        TrenaLeitor.telaDepois(atual, conectada, TrenaLeitor.processa(perfil, "x", quadro, atual.fase), descartada)
+
+    @Test fun `tela - trena homologada vai de aguardando a medida recebida e fica`() {
+        var t = br.com.arque.measure.ble.TrenaTela() // desconectada (na lista ela aparece como "Encontrada")
+        assertEquals(TrenaFase.NENHUMA, t.fase)
+        t = tela(PerfilBoschMt, t, bosch(1.235f), conectada = false) // quadro antes de terminar de conectar: nada muda
+        assertEquals(br.com.arque.measure.ble.TrenaTela(), t)
+        t = br.com.arque.measure.ble.TrenaTela(TrenaLeitor.faseAoConectar(PerfilBoschMt, 1)) // conectou
+        assertEquals(TrenaFase.AGUARDANDO_MEDIDA, t.fase)
+        assertNull(t.mm)
+        t = tela(PerfilBoschMt, t, BoschProtocol.ENABLE_AUTOSYNC) // eco do comando
+        assertEquals(TrenaFase.AGUARDANDO_MEDIDA, t.fase)
+        t = tela(PerfilBoschMt, t, bosch(0.777f), descartada = true) // reenvio logo depois de conectar: filtrado
+        assertEquals(TrenaFase.AGUARDANDO_MEDIDA, t.fase)
+        assertNull(t.mm)
+        t = tela(PerfilBoschMt, t, bosch(1.235f))
+        assertEquals(br.com.arque.measure.ble.TrenaTela(TrenaFase.MEDIDA_RECEBIDA, 1235.0), t)
+        t = tela(PerfilBoschMt, t, bosch(1.235f, status = 0x02)) // leitura inválida: continua mostrando a última boa
+        assertEquals(br.com.arque.measure.ble.TrenaTela(TrenaFase.MEDIDA_RECEBIDA, 1235.0), t)
+        t = tela(PerfilBoschMt, t, bosch(2.5f), descartada = true)
+        assertEquals(1235.0, t.mm!!, 0.0)
+        t = tela(PerfilBoschMt, t, bosch(2.5f))
+        assertEquals(br.com.arque.measure.ble.TrenaTela(TrenaFase.MEDIDA_RECEBIDA, 2500.0), t)
+    }
+
+    @Test fun `tela - sem perfil e nao homologada ficam em nao compativel e nunca chegam a medida recebida`() {
+        val rnd = java.util.Random(11L)
+        for (perfil in listOf(PerfilDiagnostico, TXT, SER)) {
+            var t = br.com.arque.measure.ble.TrenaTela(TrenaLeitor.faseAoConectar(perfil, 1))
+            assertEquals(TrenaFase.LEITURA_NAO_COMPATIVEL, t.fase)
+            val quadros = listOf(bosch(1.235f), serial(1235.0), serial(1235.0, 3), asc("1.235m\r\n"), ByteArray(0), ByteArray(9).also { rnd.nextBytes(it) })
+            repeat(2_000) {
+                t = tela(perfil, t, quadros[rnd.nextInt(quadros.size)], descartada = rnd.nextInt(5) == 0)
+                assertTrue(perfil.id, t.fase == TrenaFase.LEITURA_NAO_COMPATIVEL)
+            }
+        }
+        // a não homologada mostra o valor lido (para comparar com o visor); as sem perfil não mostram valor nenhum
+        var s = br.com.arque.measure.ble.TrenaTela(TrenaLeitor.faseAoConectar(SER, 1))
+        s = tela(SER, s, serial(1235.0))
+        assertEquals(br.com.arque.measure.ble.TrenaTela(TrenaFase.LEITURA_NAO_COMPATIVEL, 1235.0), s)
+        var d = br.com.arque.measure.ble.TrenaTela(TrenaLeitor.faseAoConectar(TXT, 1))
+        d = tela(TXT, d, asc("1.235m\r\n"))
+        assertNull(d.mm)
     }
 }

@@ -62,6 +62,9 @@ interface TrenaPerfil {
      */
     fun tamanhoQuadroSerial(buf: ByteArray): Int = buf.size
 
+    /** Texto a mais para a linha do diagnóstico (ex.: os bytes lidos como texto). Só para mostrar; nunca vira medida. */
+    fun descreve(quadro: ByteArray): String? = null
+
     /** A trena parece ser deste perfil pelo anúncio (nome e serviços)? Serve só para destacar na lista. */
     fun reconheceAnuncio(nome: String?, servicos: List<String>): Boolean
 
@@ -159,6 +162,44 @@ object PerfilDiagnostico : TrenaPerfil {
     override fun interpreta(charUuid: String, quadro: ByteArray): Leitura = Leitura.Desconhecido
 }
 
+/**
+ * Bluetooth clássico sem perfil conhecido: muitas trenas simples mandam a medida como TEXTO pelo serial
+ * (ex.: "1.235m" e fim de linha). Este perfil é SÓ DIAGNÓSTICO: separa por linha, mostra os bytes e o texto,
+ * e NUNCA entrega medida (o formato e a unidade de cada marca não são conhecidos; só o aparelho confirma).
+ * Não escreve nada no aparelho.
+ */
+object PerfilSerialTexto : TrenaPerfil {
+    override val id = "serial-texto"
+    override val nome = "Serial (texto)"
+    override val interpretaMedida = false
+
+    override fun reconheceAnuncio(nome: String?, servicos: List<String>) = false
+    override fun plano(chars: List<GattChar>): PlanoGatt? = null
+    override fun interpreta(charUuid: String, quadro: ByteArray): Leitura = Leitura.Desconhecido
+
+    private fun fimDeLinha(b: Byte) = b == '\n'.code.toByte() || b == '\r'.code.toByte()
+
+    /**
+     * Com fim de linha no que chegou: um quadro por linha (o fim de linha vai junto). Sem fim de linha: mostra o que
+     * chegou na hora. Nunca segura bytes esperando: no diagnóstico é melhor uma linha partida em duas do que nada na tela.
+     */
+    override fun tamanhoQuadroSerial(buf: ByteArray): Int {
+        var i = buf.indexOfFirst(::fimDeLinha)
+        if (i < 0) return buf.size
+        while (i + 1 < buf.size && fimDeLinha(buf[i + 1])) i++
+        return i + 1
+    }
+
+    /** O quadro como texto, se for todo de caracteres visíveis (ASCII). Senão null (binário: ficam só os bytes). */
+    fun texto(quadro: ByteArray): String? {
+        val t = quadro.filterNot(::fimDeLinha)
+        if (t.isEmpty() || t.any { it < 0x20 || it > 0x7E }) return null
+        return String(t.toByteArray(), Charsets.US_ASCII)
+    }
+
+    override fun descreve(quadro: ByteArray): String? = texto(quadro)?.let { "texto \"$it\"" }
+}
+
 /** Registro dos perfis. A ordem é a prioridade. Perfil novo entra aqui. */
 object TrenaPerfis {
     val lista: List<TrenaPerfil> = listOf(PerfilBoschMt)
@@ -168,7 +209,7 @@ object TrenaPerfis {
         lista.firstOrNull { it.reconheceAnuncio(nome, servicos) }
 
     /** Perfil para conexão por Bluetooth clássico (serial). Sem correspondência, diagnóstico. */
-    fun doSerial(nome: String?): TrenaPerfil = if (PerfilBoschSerial.reconheceNome(nome)) PerfilBoschSerial else PerfilDiagnostico
+    fun doSerial(nome: String?): TrenaPerfil = if (PerfilBoschSerial.reconheceNome(nome)) PerfilBoschSerial else PerfilSerialTexto
 
     /** Perfil para os serviços do aparelho conectado. Nunca falha: sem correspondência, cai no diagnóstico. */
     fun doGatt(chars: List<GattChar>): Pair<TrenaPerfil, PlanoGatt> {
@@ -192,6 +233,9 @@ enum class TrenaFase {
     LEITURA_NAO_COMPATIVEL,
 }
 
+/** O que a tela "Ferramentas Bluetooth" mostra da trena conectada: o estado e o último valor (aplicado ou só lido). */
+data class TrenaTela(val fase: TrenaFase = TrenaFase.NENHUMA, val mm: Double? = null)
+
 /** Resultado de um quadro: a linha do diagnóstico, a medida em mm (ou null) e a fase que a tela passa a mostrar. */
 class QuadroLido(
     val linha: String,
@@ -214,9 +258,19 @@ object TrenaLeitor {
                 if (perfil.homologado) QuadroLido("$hex  → ${l.mm.toLong()} mm", l.mm, TrenaFase.MEDIDA_RECEBIDA)
                 else QuadroLido("$hex  → lido ${l.mm.toLong()} mm (modelo não homologado: não vai para a folha)", null, TrenaFase.LEITURA_NAO_COMPATIVEL, lidoMm = l.mm)
             Leitura.SemMedida -> QuadroLido("$hex  (sem medida)", null, faseAtual)
-            Leitura.Desconhecido -> QuadroLido("$hex  (formato desconhecido · ${charUuid.take(8)})", null, TrenaFase.LEITURA_NAO_COMPATIVEL)
+            Leitura.Desconhecido -> QuadroLido(
+                "$hex  (formato desconhecido · ${charUuid.take(8)}" + (perfil.descreve(quadro)?.let { " · $it" } ?: "") + ")",
+                null, TrenaFase.LEITURA_NAO_COMPATIVEL,
+            )
         }
     }
+
+    /**
+     * A tela depois de um quadro. Quadro descartado pelo filtro (repetido ou logo depois de conectar) não muda nada;
+     * fora de "conectada" também não. É a única regra de transição depois de conectar.
+     */
+    fun telaDepois(atual: TrenaTela, conectada: Boolean, q: QuadroLido, descartada: Boolean): TrenaTela =
+        if (!conectada || descartada) atual else TrenaTela(q.fase, q.mm ?: q.lidoMm ?: atual.mm)
 
     /** Fase logo depois de conectar e ligar o recebimento. */
     fun faseAoConectar(perfil: TrenaPerfil, recebimentosLigados: Int): TrenaFase =
@@ -263,6 +317,9 @@ class TrenaFiltro(private val janelaIgualMs: Long = 1000L, private val janelaCon
 /** Bluetooth clássico: junta os blocos que chegam do serial em quadros, pelo tamanho que o perfil informa. */
 class SerialMontador(private val perfil: TrenaPerfil) {
     private var buf = ByteArray(0)
+
+    /** Bytes guardados esperando o resto do quadro (nunca passa de [MAX]). */
+    val pendentes: Int get() = buf.size
 
     fun recebe(bloco: ByteArray): List<ByteArray> {
         buf += bloco

@@ -159,10 +159,9 @@ final class BoschBLE: NSObject, ObservableObject {
         // D3: repetida em menos de 1 s, ou recebida até 1,5 s depois de conectar/reconectar, não vira medida
         let descartada = (q.mm != nil || q.lidoMm != nil) && !filtro.aceita(bytes, TrenaFiltro.agoraMs())
         addLog(descartada ? q.linha + tr("  (ignorada: repetida ou logo depois de conectar)") : q.linha)
-        if state == .CONNECTED && !descartada {
-            fase = q.fase
-            if let v = q.mm ?? q.lidoMm { lastMm = v }
-        }
+        let tela = TrenaLeitor.telaDepois(TrenaTela(fase: fase, mm: lastMm), conectada: state == .CONNECTED, q, descartada: descartada)
+        fase = tela.fase
+        lastMm = tela.mm
         let mm = descartada ? nil : q.mm
         if let v = mm {
             onReading?(Reading(mm: v, source: .BLUETOOTH, timeMs: nowMs(), device: deviceName, rawHex: hex))

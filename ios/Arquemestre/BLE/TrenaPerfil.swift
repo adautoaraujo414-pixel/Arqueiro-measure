@@ -118,6 +118,12 @@ enum TrenaFase: Equatable {
     case LEITURA_NAO_COMPATIVEL
 }
 
+/// O que a tela "Ferramentas Bluetooth" mostra da trena conectada: o estado e o último valor (aplicado ou só lido).
+struct TrenaTela: Equatable {
+    var fase: TrenaFase = .NENHUMA
+    var mm: Double? = nil
+}
+
 struct QuadroLido {
     var linha: String
     var mm: Double?
@@ -143,6 +149,12 @@ enum TrenaLeitor {
         case .desconhecido:
             return QuadroLido(linha: hex + "  (formato desconhecido · \(charUuid.prefix(8)))", mm: nil, fase: .LEITURA_NAO_COMPATIVEL)
         }
+    }
+
+    /// A tela depois de um quadro. Quadro descartado pelo filtro não muda nada; fora de "conectada" também não.
+    static func telaDepois(_ atual: TrenaTela, conectada: Bool, _ q: QuadroLido, descartada: Bool) -> TrenaTela {
+        if !conectada || descartada { return atual }
+        return TrenaTela(fase: q.fase, mm: q.mm ?? q.lidoMm ?? atual.mm)
     }
 
     static func faseAoConectar(_ perfil: TrenaPerfil, recebimentosLigados: Int) -> TrenaFase {

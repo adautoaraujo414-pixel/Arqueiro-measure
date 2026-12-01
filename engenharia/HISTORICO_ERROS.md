@@ -4935,3 +4935,30 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Troca revertida (01/12, mesma auditoria):** o receptor de `ACTION_FOUND` tinha passado para "não exportado" em f98eec40 e **voltou para exportado**. Motivo (análise do Code 1, não testada em aparelho): abaixo do Android 13 o `ContextCompat` registra o "não exportado" exigindo a permissão `<pacote>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; o processo do Bluetooth não tem essa permissão, então do Android 8 ao 12 a busca clássica poderia não receber nenhum aparelho. E `ACTION_FOUND` é transmissão protegida do sistema: outro app não consegue enviá-la, o risco de "aparelho falso" não existia.
 - **Risco pré-existente (não mexido):** o `bondReceiver` (`ACTION_BOND_STATE_CHANGED`) já era "não exportado" antes deste ramo. Pelo mesmo motivo, num Android 12 ou anterior o app pode não saber que o pareamento terminou. **Não verificado**: testar o pareamento da trena num aparelho com Android ≤ 12.
 - **Outras plataformas:** iOS e Windows não têm conexão clássica. O caminho BLE já separava tentativas por `gatt === g`.
+
+## PASSADA-FINA · prova do mínimo das passadas (Chefe 01/12; o Code 1 não conseguiu provar o mínimo) — Claude 5
+- **Como provei:** busca exaustiva INDEPENDENTE, comparada com `passadasChapa` em todas as chapas do catálogo + demos (547). Ela difere da minha em três pontos:
+  - os cortes vêm da varredura das folgas da projeção das peças em cada eixo;
+  - não tem regra especial de peça sozinha;
+  - a memória é por conjunto de peças + retângulo.
+- **2 defeitos achados, os dois cobravam passada a mais:**
+  1. **Sobra mais fina que o kerf** (ex.: 2 mm com serra de 4) contava 1 passada pra "tirar". A serra não tira isso; a peça já está solta. Ex.: 5 peças empilhadas, 6 → 5.
+  2. **Sobra exatamente do tamanho do kerf numa ponta:** o corte que tira ela de várias peças de uma vez era recusado (`c+kf >= limite`), e cada peça pagava 1. Ex.: 2 peças lado a lado com 4 mm embaixo, 3 → 2; Porta-tempero 14 → 13; Torre da sala 47 → 40.
+- **Correção:**
+  - a peça sozinha só paga o lado com sobra ≥ kerf;
+  - o corte é aceito quando a sobra da ponta é igual ao kerf (e recusado só quando não cabe).
+- **Resultado:**
+  - 493 de 547 chapas conferidas pelo exaustivo (até 43 peças), 493 iguais e 0 diferentes;
+  - 54 chapas passam do limite da busca (4 milhões de nós). Nelas a margem contra a cota inferior (peças − 1 + 1 se tem sobra) vai de 1 a 15. A `passadasChapa` também é exaustiva (memória por retângulo), só não tem a 2ª conferência.
+- **Desempenho** (plano do lote do Claude 4, demoScene, Chromium deste ambiente):
+
+| Lote | Chapas | passadas() |
+|---|---|---|
+| ×40 | 342 | 143 ms |
+| ×200 | 1.702 | 839 ms (0,5 ms/chapa; pior chapa 20 ms com 92 peças) |
+
+  - Novo `window.producao.passadasAsync(plano, op, cb)`, em pedaços de ~12 ms: dá o mesmo resultado da direta (conferido no ×40 e no ×200) e a maior trava da tela fica em 26–76 ms.
+- **Achado pro Chefe/Claude 4:** o plano do lote usa o método "max" (MaxRects, não guilhotinável). No ×40 ficam 131 de 342 chapas pendentes, e no ×200, 652 de 1.702. Do jeito que está, as passadas do lote vão quase sempre pro manual.
+- **Teste:** `testA3PASSADAS`.
+  - Casos novos: sobraFina = 5 e sobraDoKerf = 2 (falham no a714c31d com 6 e 3); emPedacos igual à direta.
+  - Os testes LOTE/PRODUCAO passam 8/8.

@@ -24525,6 +24525,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.mesmaMedida=ps(pl(1004,604,[[0,0,500,300],[504,0,500,300],[0,304,500,300],[504,304,500,300]]));
         /* 3) 5 faixas × 7 peças enchendo a chapa: 34 cortes da sequência + 2 de refilo INFORMADOS pelo cliente = 36 (pedido do Adauto, 01/12: refilo lançado à mão) */
         var G=[];for(var r=0;r<5;r++)for(var c=0;c<7;c++)G.push([c*384,r*364,380,360]);R.grade=ps(pl(2684,1816,G),{refilo:2});
+        /* PASSADA-FINA (prova do mínimo, Chefe 01/12; achado com busca exaustiva independente): (a) sobra mais fina que o kerf (2 mm, serra de 4) não sai na serra:
+           5 peças empilhadas = 1 corte da coluna + 4 entre elas = 5 (antes 6); (b) sobra igual ao kerf embaixo de 2 peças lado a lado sai com 1 passada só pras duas:
+           1 + 1 entre elas = 2 (antes 3: uma por peça) */
+        R.sobraFina=ps(pl(2730,1820,[[0,0,2300,625],[0,629,2300,575],[0,1208,2300,442],[0,1654,2300,80],[0,1738,2300,80]]));
+        R.sobraDoKerf=ps(pl(174,204,[[0,0,100,200],[104,0,70,200]]));
         /* 4) cata-vento (4 peças em volta do meio): nenhum corte de ponta a ponta → pendente */
         R.cataVento=ps(pl(1004,1004,[[0,0,600,400],[604,0,400,600],[404,604,600,400],[0,404,400,600]]),{refilo:2}).replace(/:.*$/,'');
         /* 5) refilo não informado = 0, e a prévia diz "refilo não informado" (pedido do Adauto, 01/12) */
@@ -24537,6 +24542,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(t)})});
         for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(_){continue}draw();roda(L[i].n)}
         R.catalogo='cenas '+cenas+' · plano igual '+(mud.length?'NÃO ('+mud.slice(0,3).join(', ')+')':'em todas')+' · chapas '+chapas+' · seq '+seq+' · pendente '+pend+(semMot?' (sem motivo '+semMot+')':'')+(neg?' · cortes inválidos '+neg:'');R.exPendente=ex||'nenhuma';
+        /* PASSADAS-LOTE (desempenho, Chefe 01/12): a versão em pedaços dá o mesmo resultado da direta */
+        loadState(initLimpo());demoScene();draw();var PLd=sheetPlan(),sy=producao.passadas(PLd,{refilo:3}),as=await new Promise(function(res){producao.passadasAsync(PLd,{refilo:3},res)});R.emPedacos=(JSON.stringify(sy)===JSON.stringify(as)?'igual à direta':'DIFERENTE')+' · cortes '+as.cortes;
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["tresPecas"] as? String, "3 cortes · refilo não informado = 3", "1 passada solta as 3 peças da sobra; depois 2 entre elas")
@@ -24544,6 +24551,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["grade"] as? String, "34 cortes · 2 de refilo (informado) = 36", "exemplo da spec: 34 da sequência + 2 de refilo que o cliente informou (pedido do Adauto, 01/12)")
         XCTAssertEqual(o["sobraTres"] as? String, "total 3 · com sobra de um lado 1 · entre peças 2", "a faixa sai da sobra (1) e as 3 peças se separam (2); as 3 contam")
         XCTAssertEqual(o["sobraGrade"] as? String, "total 34 · com sobra de um lado 0 · entre peças 34", "a grade enche a chapa: nenhum corte de sobra")
+        XCTAssertEqual(o["sobraFina"] as? String, "5 cortes · refilo não informado = 5", "sobra de 2 mm (menor que o kerf) não é passada")
+        XCTAssertEqual(o["sobraDoKerf"] as? String, "2 cortes · refilo não informado = 2", "a sobra do tamanho do kerf sai com 1 passada pras duas peças")
+        XCTAssertEqual(o["emPedacos"] as? String, "igual à direta · cortes 228", "passadasAsync (em pedaços, pro lote grande) = passadas")
         XCTAssertEqual(o["cataVento"] as? String, "pendente · sem sequência de corte guilhotina")
         XCTAssertEqual(o["semRefilo"] as? String, "34 cortes · refilo não informado = 34", "refilo não é contado sozinho (pedido do Adauto, 01/12)")
         XCTAssertEqual(o["catalogo"] as? String, "cenas 142 · plano igual em todas · chapas 548 · seq 547 · pendente 1")

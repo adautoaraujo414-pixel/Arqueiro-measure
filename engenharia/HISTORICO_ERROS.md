@@ -4945,3 +4945,45 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - a prévia do Calcular produção (`#prodm`) e o quadro do lote (`#lotem`) cabem/rolam, e todos os itens são alcançáveis;
   - a seção Preços de produção (3 controles) está ok;
   - o vmenu (12 itens, com o VMENU-CABE) e o rgqk ("O que vai neste vão", 17 opções) estão ok nas 3 larguras.
+## AUDITORIA GRÁFICA · itens 1, 2 e 5 (decisão do Chefe 01/12: "1 e 2: corrige … 5: corrige se confirmar") — Claude 6
+- **Como foi achado:** a sonda `tools/sondas/aud_textos_2d_claude6.js` desenha cada modelo do catálogo selecionado e as 3 demos (158 cenas) e procura textos do 2D sobrepostos. Em af64250e deu:
+  - "cabideiro 870" × "↕": 24 cenas (torres e guarda-roupas com cabideiro);
+  - "Parede 4000" × "900": 4 (maleiro encostado no teto);
+  - "Ripado 36 ripas · 2400 × 2700" × "placa 1 · 1820": 3 (demoSala).
+- **Causas:**
+  1. O nome do cabideiro sai 12 px acima do tubo, no meio do vão. Com a prateleira logo em cima, cai embaixo da linha dela e da bolinha ↕ de arrastar, que fica no meio da prateleira.
+  2. A cota de largura do módulo encostado no teto fica na mesma altura da cota da parede, e os dois números ficam no meio.
+  5. O nome do ripado que encosta no teto vai pra dentro, 12 px abaixo do topo, que é a mesma faixa das etiquetas "placa N" da divisão da chapa base.
+- **Correções (só desenho do 2D; números, linhas e dados iguais):**
+  1. Com prateleira até 22 px acima do tubo, o nome do cabideiro vai pra baixo do tubo.
+  2. `desviaParede` (junto do AVISO-2D, roda depois do draw): se o "Parede N" bate em outro texto, bolinha ou botão por cima do desenho (8 px de folga dos lados), ele anda ao longo da própria linha, do meio pras pontas, de 2 em 2%. Em 375 os botões 🔓🗑 e "Cotas em mm" tapam boa parte da linha.
+  5. Ripado com placas: o nome vai pra baixo da faixa das placas (y0+31) quando o painel tem mais de 44 px.
+- **Revisão do Chefe (01/12), item 2:** só mover o nome não resolvia: a cota "900" continuava atravessada pela linha azul da parede.
+  - `desviaCotaTopo`: a cota de largura do módulo (data-q mw) cujos algarismos são cortados por outra linha de cota desce pra baixo da própria linha.
+    - Fica onde não bate em móvel, em texto ou em outra linha. Se não couber no mesmo x, anda ao longo da linha.
+    - O número e a linha da cota não mudam.
+  - Linha do contorno do móvel (g#mod) não entra: em 375, o "1200" e o "600" da demoScene cortados pela borda do aéreo são da camada 📐 (P02).
+    - Movê-los fazia o P02_Camada acusar "em cima de texto/linha 4". Ficou como antes, como risco identificado e pré-existente (já em af64250e).
+  - Teste: além de texto × texto, confere texto × linha de cota nos algarismos da cota do módulo e do nome da parede.
+    - Falha em d04e9d08 com 4× "900 cortado por uma linha".
+- **REPROVAÇÃO do Code 1 (01/12) no 87ea3ce6/19d5496d:** nos 4 modelos (Maleiro sobre o armário, Fechamento até o teto 600 e 900, Fechamento livre), o número que descia encostava no topo do contorno do móvel: 1,5 px em 1366 e −0,2 px em 430.
+  - Causa: só contava o corpo preenchido do móvel, sem folga. Entre a linha da cota e o topo do móvel só cabem ~14 unidades, menos que o número com folga.
+  - Correção:
+    - folga de 8 px em cima e embaixo, e 3 px dos lados, de qualquer traço do móvel (g#mod), além dos botões por cima do desenho (🔓🗑);
+    - ordem das tentativas: embaixo da própria linha, depois na ponta da própria linha (direita ou esquerda, na altura dela), depois acima da parede;
+    - o desvio só age quando quem corta o número é a linha da cota da parede (o defeito). Em 430, a cota de baixo "900" da demoScene, cortada por outra linha, ia pra ponta e caía na "ext 900" da camada 📐 (P02_Camada acusou). Esse caso fica como na base.
+  - Resultado: 1366, 430 e 1280 → ponta direita da linha; 375 → ponta esquerda (a direita fica embaixo do 🔓). Nenhum desviado a menos de 8 px do móvel.
+  - Teste: o testAUDGRAF confere desviado × móvel (cota mw/W com 8/3 px; avisos só sem sobrepor) e desviado × botão. Falha em 19d5496d com 4× "desviado×móvel" nas 4 janelas.
+  - Print 02 refeito com o mesmo estado (base 33f89dc3 × novo) em 1366, 430 e 375.
+- **Prova do tlAuto (pedido do Chefe), testTLAUTO_SoNaCriacaoProjetoReabertoEDesenhosSeguintesNaoMudam:**
+  - Igual em af64250e e no novo.
+  - Só no 1º draw depois do newTpl (REG12-CRIACAO, módulo que o app ainda não conhece). Nos 5 draws seguintes, módulo e peças idênticos.
+  - Projeto salvo com o lado exposto sem tamponamento, reaberto (loadState) e redesenhado com e sem seleção: módulo e partsOf idênticos, tl continua desligado.
+  - O print 02 foi refeito com o mesmo estado nos dois lados (o mesmo roteiro rodado em af64250e e no novo).
+- **Teste:** testAUDGRAF_CabideiroParedeEPlacaDoRipadoSemTextoPorCimaNo2D.
+  - Varre o catálogo e as demos e exige 0 desses pares.
+  - No maleiro do teto, o nome da parede tem que andar e continuar em cima da linha. O partsOf não muda.
+  - Falha em af64250e (24/4/3) e passa em 1366, 430, 375 e 1280×800.
+- **Achado de passagem (não é deste pedido):** o 1º draw de um módulo recém-criado liga o tamponamento automático (tlAuto). É criação e já era assim; o teste tira a foto dos dados depois dele.
+- **Sugestão (C, não feita):** o nome do ripado é difícil de ler em cima das ripas (não tem fundo branco como as placas).
+- **Prints:** `engenharia/evidencias/auditoria_grafica/01_depois_*`, `02_depois_*`, `05_*`.

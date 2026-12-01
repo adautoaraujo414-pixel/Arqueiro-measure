@@ -3530,6 +3530,70 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertGreaterThan((o["fallback"] as? NSNumber)?.intValue ?? 0, 0, "caso da caixa atravessando o plano (volta pro de antes) coberto")
         XCTAssertNotNil(o["bits"] as? NSNumber, "bits de profundidade registrados")
         XCTAssertEqual((o["dgTexto"] as? String), "Profundidade do 3D: 24 bits", "Diagnóstico do 3D mostra os bits (pedido do Chefe 01/12, pro Adauto ler no tablet)")
+    }
+    // AUDITORIA GRÁFICA · itens 1, 2 e 5 (decisão do Chefe 01/12/2026: "1 e 2: corrige … 5: corrige se confirmar"). Só desenho do 2D:
+    // 1) "cabideiro 870" embaixo da prateleira e da bolinha ↕ de arrastar (24 cenas no catálogo) → com prateleira logo em cima, o nome vai pra baixo do tubo;
+    // 2) "Parede 4000" em cima do "900" do maleiro encostado no teto → o nome da parede anda na linha dela até um lugar livre (8 px de folga);
+    //    e (Chefe 01/12) a cota "900" cortada pela linha da parede sai da linha: o teste confere texto × linha também;
+    //    reprovação do Code 1 (01/12): o número desviado encostava no topo do móvel (1,5 px em 1366, −0,2 px em 430) → folga de 8 px de qualquer traço do
+    //    móvel e fora dos botões; não cabendo embaixo da linha, vai pra ponta da própria linha (ou, sem lugar, pra cima da parede). O teste confere desviado × móvel/botão.
+    // 5) demoSala: "Ripado 36 ripas · 2400 × 2700" em cima de "placa 1 · 1820" → com as placas na faixa de cima, o nome vai pra baixo delas.
+    // Varre o catálogo inteiro (cada modelo selecionado) e as 3 demos: nenhum desses 3 pares se sobrepõe; os números e os dados (partsOf) não mudam.
+    // Falha em af64250e: "cabideiro # × ↕" 24, "# × Parede #" 4, "Ripado … × placa …" 3.
+    func testAUDGRAF_CabideiroParedeEPlacaDoRipadoSemTextoPorCimaNo2D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={pares:{},ex:{},cenas:0},e0=__errs.length;
+          var rc=function(e){var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}},ov=function(a,b){var ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);return ox>1.5&&oy>1.5};
+          var tipo=function(x){x=String(x.textContent);return /^cabideiro /.test(x)?'cab':x==='↕'?'seta':/^Parede /.test(x)?'parede':/^Ripado /.test(x)?'ripado':/^placa \d/.test(x)?'placa':/^[\d.,]+$/.test(x)?'num':''};
+          var olha=function(rot){var sv=document.getElementById('svg');if(!sv)return;R.cenas++;var T=[].filter.call(sv.querySelectorAll('text'),function(t){return t.getClientRects().length&&tipo(t)});
+           for(var i=0;i<T.length;i++)for(var j=i+1;j<T.length;j++){var a=tipo(T[i]),b=tipo(T[j]),k=[a,b].sort().join('×');if(['cab×seta','cab×num','num×parede','placa×ripado'].indexOf(k)<0)continue;if(!ov(rc(T[i]),rc(T[j])))continue;R.pares[k]=(R.pares[k]||0)+1;if(!R.ex[k])R.ex[k]=rot+': "'+T[i].textContent+'" × "'+T[j].textContent+'"'}
+           /* texto × linha (Chefe 01/12): nenhuma linha de cota (fora do contorno do móvel, que é da camada 📐/P02) passa pelo meio dos algarismos da cota do módulo nem do nome da parede */
+           var HL=[].filter.call(sv.querySelectorAll('line'),function(l){return Math.abs(+l.getAttribute('y1')-(+l.getAttribute('y2')))<.5&&l.getClientRects().length&&!l.closest('g#mod')}).map(rc);
+           [].forEach.call(sv.querySelectorAll('text[data-q="mw"],text[data-q="W"]'),function(t){if(!t.getClientRects().length||t.getAttribute('transform'))return;var r=rc(t),h=r.y1-r.y0,d={x0:r.x0,x1:r.x1,y0:r.y0+h*.24,y1:r.y1-h*.2};if(HL.some(function(q){var yy=(q.y0+q.y1)/2;return yy>d.y0+.5&&yy<d.y1-.5&&q.x0<d.x1&&q.x1>d.x0})){var k='linha×'+t.getAttribute('data-q');R.pares[k]=(R.pares[k]||0)+1;if(!R.ex[k])R.ex[k]=rot+': "'+t.textContent+'" cortado por uma linha'}})
+           /* reprovação do Code 1 (01/12): cota desviada (mw/W) não encosta no móvel (8 px em cima/embaixo, 3 px dos lados, de qualquer traço do g#mod); qualquer texto desviado (avisos também) não fica em cima do contorno nem embaixo de botão */
+           ;var CT=[].filter.call(sv.querySelectorAll('g#mod *'),function(e){return e.tagName!=='text'&&e.tagName!=='g'&&!e.closest('[data-cota]')&&e.getClientRects().length}).map(rc),BT=[];try{[].forEach.call(sv.parentElement.children,function(e){if(e===sv||!e.getClientRects().length)return;var st_=getComputedStyle(e);if(st_.position==='absolute'||st_.position==='fixed')BT.push(rc(e))})}catch(_){}
+           [].forEach.call(sv.querySelectorAll('text[data-desviou]'),function(t){if(!t.getClientRects().length)return;var r=rc(t),h=r.y1-r.y0,d={x0:r.x0,x1:r.x1,y0:r.y0+h*.24,y1:r.y1-h*.2},k=null,cota=/^(mw|W)$/.test(t.getAttribute('data-q')||''),fy=cota?8:0,fx=cota?3:0;if(CT.some(function(m){return ov(d,{x0:m.x0-fx,x1:m.x1+fx,y0:m.y0-fy,y1:m.y1+fy})}))k='desviado×móvel';else if(BT.some(function(b){return ov(d,b)}))k='desviado×botão';if(k){R.pares[k]=(R.pares[k]||0)+1;if(!R.ex[k])R.ex[k]=rot+': "'+t.textContent+'"'}})};
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&lista.indexOf(t)<0)lista.push(t)})});
+          for(var g=0;g<lista.length;g++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2600;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(lista[g])))}catch(_){continue}if(window.SOLO2)try{soloOff()}catch(_){}if(!S.mods.length)continue;S.mods[0].x=1500;S.m=S.mods[0];draw();await W(5);olha(lista[g].n)}
+          for(const d of ['demoScene','demoSala','demoCloset']){try{window[d]()}catch(_){continue}await W(300);try{document.getElementById('v3x').click()}catch(_){}await W(100);for(var i=0;i<S.mods.length;i++){S.m=S.mods[i];draw();olha(d+' mód '+i)}S.m=null;draw();olha(d+' nenhum')}
+          var mal=lista.filter(function(t){return /^Maleiro \(sobre o armário\)/.test(t.n)})[0];loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2600;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(mal)));if(window.SOLO2)soloOff();S.mods[0].x=1500;S.m=S.mods[0];draw();await W(20)/* o 1º desenho do módulo recém-criado liga o tamponamento automático (criação, já era assim): a foto dos dados é depois dele */;
+          var P0=JSON.stringify(partsOf(S.mods[0]).map(function(p){return [p.name,p.L,p.W]}));draw();await W(20);var tw=document.querySelector('#svg text[data-q="W"]');R.parede=tw?tw.textContent:'';var tm=document.querySelector('#svg text[data-q="mw"]');R.cotaDesceu=tm?tm.getAttribute('data-desviou'):null;
+          var ln=null;if(tw){var x=+tw.getAttribute('x'),y=+tw.getAttribute('y');ln=[].filter.call(document.querySelectorAll('#svg line'),function(l){var a=+l.getAttribute('x1'),b=+l.getAttribute('x2'),c=+l.getAttribute('y1');return Math.abs(c-(+l.getAttribute('y2')))<.5&&c>y-1&&c<y+12&&Math.min(a,b)<x&&Math.max(a,b)>x&&Math.max(a,b)-Math.min(a,b)>300}).length}R.naLinha=ln;
+          R.partsIgual=JSON.stringify(partsOf(S.mods[0]).map(function(p){return [p.name,p.L,p.W]}))===P0;
+          R.lista=Object.keys(R.pares).map(function(k){return R.pares[k]+'× '+k+' ex: '+R.ex[k]});R.errs=__errs.slice(e0);delete R.pares;delete R.ex;return JSON.stringify(R);
+          """#)
+        XCTAssertEqual((o["lista"] as? [String]) ?? ["?"], [], "cabideiro × ↕/número, Parede × número e Ripado × placa sem sobrepor")
+        XCTAssertGreaterThan((o["cenas"] as? NSNumber)?.intValue ?? 0, 100, "catálogo e demos varridos")
+        XCTAssertEqual((o["parede"] as? String), "Parede 4000", "o nome da parede continua o mesmo")
+        XCTAssertEqual((o["cotaDesceu"] as? String), "1", "no maleiro do teto a cota 900 saiu de cima da linha da parede")
+        XCTAssertGreaterThan((o["naLinha"] as? NSNumber)?.intValue ?? 0, 0, "e continua em cima da linha da parede")
+        XCTAssertEqual((o["partsIgual"] as? Bool), true, "só desenho: partsOf igual")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
+    // TLAUTO-SO-CRIACAO · pedido do Chefe (01/12/2026), regra "desenhar não modifica o projeto": o tamponamento automático do lado exposto (tl/tlAuto)
+    // só é posto no 1º desenho de um módulo recém-criado (newTpl, regra REG12-CRIACAO). Nos desenhos seguintes nada muda; projeto salvo de antes,
+    // com o lado exposto sem tamponamento, reaberto e redesenhado (com e sem seleção) fica idêntico: módulo e partsOf.
+    // Guarda de comportamento: passa também em af64250e (o comportamento já era esse; o teste prova e protege).
+    func testTLAUTO_SoNaCriacaoProjetoReabertoEDesenhosSeguintesNaoMudam() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+          var mal=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!mal&&t&&/^Maleiro \(sobre o armário\)/.test(t.n))mal=t})});
+          var pk=function(){return JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W]})}))},md=function(){return JSON.stringify(S.mods)};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2600;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(mal)));if(window.SOLO2)soloOff();S.mods[0].x=1500;S.m=S.mods[0];
+          R.criacao=[!!S.mods[0].tl];draw();await W(20);R.criacao.push(!!S.mods[0].tl,S.mods[0].tlAuto||0);R.criacao=JSON.stringify(R.criacao);
+          var a=md(),p=pk();for(var i=0;i<5;i++){draw();await W(5)}R.seguintes=[md()===a,pk()===p];
+          var st=JSON.parse(JSON.stringify(S));st.mods[0].tl=false;delete st.mods[0].tlAuto;delete st.mods[0].tlM;delete st.mods[0].tlW;
+          loadState(JSON.parse(JSON.stringify(st)));S.m=null;var a2=md(),p2=pk();draw();await W(20);for(var i=0;i<5;i++){draw();await W(5)}R.reaberto=[!!S.mods[0].tl,md()===a2,pk()===p2];
+          S.m=S.mods[0];draw();await W(20);draw();R.reabertoSel=[md()===a2,pk()===p2];
+          R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual((o["criacao"] as? String), "[false,true,1]", "recém-criado: sem tamponamento antes do 1º desenho, com o automático depois")
+        XCTAssertEqual((o["seguintes"] as? [Bool]) ?? [], [true, true], "desenhos seguintes não mudam o módulo nem as peças")
+        XCTAssertEqual((o["reaberto"] as? [Bool]) ?? [], [false, true, true], "projeto reaberto: lado exposto continua sem tamponamento, módulo e peças iguais")
+        XCTAssertEqual((o["reabertoSel"] as? [Bool]) ?? [], [true, true], "selecionado e redesenhado: continua igual")
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 

@@ -3500,6 +3500,7 @@ final class EditorWebKitTests: XCTestCase {
     // Só o desenho: partsOf igual, nenhum pixel de móvel vira fundo com o plano de perto novo (nada cortado) e nenhuma caixa entre o plano velho e o novo.
     // Pedido do Code 1 (01/12): corte conferido também no quadro de 16 bits; balcão com a porta aberta (zoom 5 e por dentro), aéreo visto de baixo
     // (de fora e por dentro); caixa que atravessa o plano antigo obriga o de perto a voltar pro antigo, e esse caso tem que aparecer.
+    // Pedido do Chefe (01/12): o Diagnóstico do 3D (⋯ Mais) mostra "Profundidade do 3D: N bits" pro Adauto ler no tablet; aqui no PC vem 24.
     // Falha em af64250e: "longe 16 bits 0.19%", "zoom8 0.23%" e plano de perto sem registro (GLNF).
     func testDEPTH16_TabletProfundidade16BitsPortaComEspessuraNadaCortadoPertoLongeDentro() async throws {
         let web = try await editor()
@@ -3520,7 +3521,7 @@ final class EditorWebKitTests: XCTestCase {
            R.med.push(c[0]+' 16 bits '+pct+'% · n '+Math.round(nf.n||0)+'/'+Math.round(nf.n0||0)+' · cortado '+cort+' · entre '+entre+' · atravessa '+atr);
            if(c[1]&&!(pct<=0.08))R.ruim.push(c[0]+' 16 bits '+pct+'%');if(c[1]&&!(nf.n>=4*nf.n0))R.ruim.push(c[0]+' plano de perto '+nf.n+' / '+nf.n0);
            if(cort)R.ruim.push(c[0]+' cortado '+cort+' px');if(entre)R.ruim.push(c[0]+' caixa entre os planos: '+entre);if(!(pct<=0.5))R.ruim.push(c[0]+' 16 bits '+pct+'%')}
-          abre(0);window.FOC3=null;R.bits=(window.GLNF||{}).bits;R.partsIgual=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}))===P0;
+          abre(0);window.FOC3=null;R.bits=(window.GLNF||{}).bits;diag3Show(true);var dgb=document.querySelector('#d3dg [data-dgbits]');R.dgTexto=dgb?dgb.textContent:'';var dgx=document.querySelector('#d3dg [data-dgx]');if(dgx)dgx.click();R.partsIgual=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}))===P0;
           R.errs=__errs.slice(e0);return JSON.stringify(R);
           """#)
         print("DEPTH16 medidas: \(((o["med"] as? [String]) ?? []).joined(separator: " | "))")
@@ -3528,6 +3529,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["partsIgual"] as? Bool), true, "partsOf não muda (só desenho)")
         XCTAssertGreaterThan((o["fallback"] as? NSNumber)?.intValue ?? 0, 0, "caso da caixa atravessando o plano (volta pro de antes) coberto")
         XCTAssertNotNil(o["bits"] as? NSNumber, "bits de profundidade registrados")
+        XCTAssertEqual((o["dgTexto"] as? String), "Profundidade do 3D: 24 bits", "Diagnóstico do 3D mostra os bits (pedido do Chefe 01/12, pro Adauto ler no tablet)")
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 

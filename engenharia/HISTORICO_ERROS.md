@@ -4770,4 +4770,18 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - câmeras novas: balcão com porta aberta e zoom 5, por dentro com porta aberta, aéreo visto de baixo e por dentro;
   - quando alguma caixa atravessa o plano antigo, o plano de perto tem que ser igual ao antigo: aconteceu em 5 câmeras, todas iguais.
   - O Code 1 lembrou que o d878e185 também não reproduzia corte no Chromium. Por isso a prova final é no aparelho.
+- **Por que é diferente do proibido de 30/11 (decisão do Chefe 01/12: liberado só pra auditoria, não pra publicar direto):**
+  - O d878e185 tirava o near do canto da cena: a caixa do cômodo e dos móveis, sem olhar o que atravessa o plano da câmera. Com a câmera perto (zoom, isolar, dentro do móvel), o plano passava pela frente de peças visíveis e cortava na diagonal.
+  - Este usa os vértices que foram pra placa de vídeo (GLHULL). Ele só sobe o near quando nada desenhado passa do plano antigo pra perto da câmera. Se alguma caixa atravessa o plano antigo, o near fica exatamente o de hoje. Ele nunca fica atrás do antigo, e a primeira pessoa (FPV) não muda.
+  - Em toda câmera em que a câmera está dentro ou colada, o near é igual ao de hoje (o teste conta essas câmeras: 5).
+  - Condições do Chefe pra publicar: parecer do Code 1 (câmera colada e dentro, FPV, as 3 janelas) e um build de TESTE conferido pelo Adauto no Tab S9 FE.
+- **"Piorou numa versão recente" (pergunta do Chefe):**
+  - Projeção, near/far, polygonOffset, DPR (`Math.min(2,dpr)`), zoom padrão e tamanho do cômodo são iguais em 98f926bb e baff3d3e. A única novidade na projeção é a vista sem perspectiva (P08), que só liga quando a pessoa escolhe.
+  - Simulação de 16 bits em 1024×1366, cada módulo da demoScene isolado:
+    - 98f926bb e 700545fb iguais;
+    - baff3d3e piora nos módulos com engrosso: módulo 4 de 0,011% → 0,015% e módulo 5 de 0,014% → 0,046% (as 4 réguas do sanduíche são faces novas a 15 mm da lateral, justamente o que o 16 bits não separa);
+    - d878e185 tinha melhorado (módulo 5 0,002%) e foi revertido em 700545fb.
+  - Então o defeito é antigo, mas ficou mais visível no baff3d3e. Se algum build de teste teve o d878e185, a volta dele também explica o "piorou".
+  - Com a correção: módulo 5 0,004%, módulo 4 0,001%.
+- **Diagnóstico do 3D (⋯ Mais → 🔎 Diagnóstico do 3D):** mostra "Profundidade do 3D: N bits" e leva `profBits` e `perto` [near, near antigo] no texto copiado, pro Adauto ler no tablet. O teste confere "24 bits" no PC.
 - **Não verificado:** aparelho real. Confirmar no Tab S9 FE que `GLNF.bits` vem 24 com stencil e que a borda de 15 mm aparece.

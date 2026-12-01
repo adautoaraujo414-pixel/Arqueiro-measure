@@ -3469,6 +3469,94 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 
+    // AVISO-2D · pedido do Chefe (29/11/2026, fotos do tablet do Adauto, apk-733): o "⚠ largura da parede não medida" caía em cima do forno da torre, e o
+    // "⚠ pé-direito não medido" em cima de móvel ou embaixo dos botões do desenho. A mesma regra da P02 ("nenhum número em cima de outro"): o texto anda
+    // ao longo da linha dele, pra fora da ponta ou um pouco acima/abaixo, e a linha e o desenho ficam iguais. Cenário das fotos (canto em L + torre de forno 990
+    // com tamponamento, vão de 5, 40 e 300 mm até a parede, cada módulo escolhido) e as 3 demos.
+    // Falha em ab729de1: "em cima de móvel" e "embaixo de botão".
+    func testAVISO2D_AvisoNaoMedidoNaoCaiEmCimaDeMovelCotaNemBotao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+          var rc=function(e){var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}},ov=function(a,b){return a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
+          var confere=function(rot){var sv=document.getElementById('svg'),T=[].filter.call(sv.querySelectorAll('text'),function(t){return /⚠/.test(t.textContent)&&t.getClientRects().length}),mods=[].map.call(sv.querySelectorAll('g#mod'),rc),ruim=[];
+          T.forEach(function(t){var r=rc(t);if(mods.some(function(m){return ov(r,m)}))ruim.push(rot+': "'+t.textContent+'" em cima de móvel');var o=[].filter.call(sv.querySelectorAll('text'),function(x){return x!==t&&x.getClientRects().length&&ov(rc(x),r)});if(o.length)ruim.push(rot+': "'+t.textContent+'" em cima de "'+o[0].textContent+'"');var vs=rc(sv);if(r.x0<vs.x0-0.5||r.x1>vs.x1+0.5||r.y0<vs.y0-0.5||r.y1>vs.y1+0.5)ruim.push(rot+': "'+t.textContent+'" fora do desenho');[].forEach.call(sv.parentElement.children,function(e){if(e===sv||!e.getClientRects().length)return;var p_=getComputedStyle(e).position;if((p_==='absolute'||p_==='fixed')&&ov(rc(e),r))ruim.push(rot+': "'+t.textContent+'" embaixo de botão')})});return {n:T.length,ruim:ruim}};
+          var T_=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var tot={n:0,ruim:[]},soma=function(c){tot.n+=c.n;tot.ruim=tot.ruim.concat(c.ruim)};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2600;S.Hm=false;S.Wm=false;S.mods=[];draw();mkCorner('e');await W(80);newTpl(T_('Torre quente (forno)'));await W(80);if(window.SOLO2)soloOff();var t=S.mods[S.mods.length-1];t.w=990;t.tl=true;t.tr=true;t.x=S.W-990-30;
+          for(const gx of [5,40,300])for(const sel of [0,1,null]){S.mods[1].x=S.W-1020-gx;S.m=sel===null?null:S.mods[sel];draw();await W(30);soma(confere('fotos vão '+gx+' sel '+sel))}
+          for(const d of ['demoScene','demoSala','demoCloset']){window[d]();await W(300);S.Hm=false;S.Wm=false;for(var i=0;i<S.mods.length;i++){S.m=S.mods[i];draw();soma(confere(d+' mód '+i))}}
+          R.avisos=tot.n;R.ruim=tot.ruim.slice(0,6);R.nRuim=tot.ruim.length;R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual((o["avisos"] as? NSNumber)?.intValue, 9, "avisos conferidos")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "nenhum aviso em cima de móvel, de texto, embaixo de botão ou fora do desenho")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
+    // PEDESTAL-PONTAS · decisão do Adauto (29/11/2026, pelo Chefe): "Fechar todas as pontas abertas." O pedestal do canto em L (inferior e guarda-roupa,
+    // esquerdo e direito) ficava aberto na ponta do fundo e na ponta do lado; no 3D as pontas das réguas pareciam pés soltos. Agora entra a mesma peça do
+    // balcão comum ("Rodapé lateral … (pedestal)"), entre a régua da frente e a de trás. Vale pra projeto salvo também. Pedestal desligado ou com pés: não entra.
+    // Confere o catálogo inteiro (nenhuma ponta aberta), as peças novas uma vez só no partsOf, no 3D e no corte (470 × 100, branca como a do balcão),
+    // projeto antigo ganhando as peças, desligar o pedestal tirando tudo e ↶ trazendo de volta, e pés de metal sem lateral.
+    // Falha em ab729de1: "abertos: Canto L guarda-roupa · esquerdo, …, canto L e, canto L d, demoScene" e partsOf 0.
+    func testPEDESTALPONTAS_PedestalSemPontaAbertaCantoEmLCatalogoAntigoDesfazPes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&lista.indexOf(t)<0)lista.push(t)})});
+          var abertos=[],n=0,olha=function(rot){S.mods.forEach(function(m){if(m.wing==='L'||m.latPiso||pesOn(m))return;var nm=partsOf(m).map(function(p){return p.name});if(!nm.some(function(x){return /^Rodapé \(pedestal\)/.test(x)}))return;n++;if(nm.filter(function(x){return /^Rodapé lateral/.test(x)}).length<2)abertos.push(rot)})};
+          for(var g=0;g<lista.length;g++){loadState(initLimpo());S.env='cozinha';S.W=6000;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(lista[g])))}catch(_){continue}if(window.SOLO2)try{soloOff()}catch(_){}olha(lista[g].n)}
+          for(const k of ['e','d']){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();mkCorner(k);await W(60);olha('canto L '+k)}
+          window.demoScene();await W(400);olha('demoScene');await W(800);
+          R.catalogo=n+' com pedestal · abertos: '+(abertos.join(', ')||'nenhum');
+          var novas=/^Rodapé lateral (esquerdo|direito) \(pedestal\)$|^Rodapé lateral \(pedestal\) da ponta do lado$/,uma=[];
+          for(const k of ['e','d']){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();mkCorner(k);await W(60);var m=S.mods[0],P=partsOf(m).filter(function(p){return novas.test(p.name)});open3D();__build();
+          var c3=P.map(function(p){return __boxes().filter(function(b){return b.pk===p.pk&&String(b.nm||'').indexOf('0:')===0}).length}).join('/');
+          var cq=0;cutLines(m).forEach(function(l){(l.names||[]).forEach(function(x){if(novas.test(x))cq+=1});});var cqq=cutLines(m).filter(function(l){return (l.names||[]).some(function(x){return novas.test(x)})}).map(function(l){return l.qty+'× '+l.L+'×'+l.W+' '+l.fin}).join(',');
+          uma.push('canto '+k+': partsOf '+P.length+' · 3D '+c3+' · corte '+cqq+' · 2D '+P.map(function(p){return p.noDraw?'oculta':'desenha'}).join('/'))}
+          R.pecas=uma.join(' | ');
+          var st=JSON.parse(JSON.stringify(snapState()));st.mods.forEach(function(m){delete m.po});loadState(st);draw();R.antigo=partsOf(S.mods[0]).filter(function(p){return novas.test(p.name)}).length;
+          var s0=histKey(snapState());window.histCorta&&histCorta();await W(750);snap();S.mods[0].rod=false;draw();R.desligado=partsOf(S.mods[0]).filter(function(p){return /^Rodapé/.test(p.name)}).length;window.histCorta&&histCorta();await W(750);document.getElementById('und').click();await W(100);R.desfez=partsOf(S.mods[0]).filter(function(p){return novas.test(p.name)}).length+' '+(histKey(snapState())===s0);
+          S.mods[0].pes={on:1};draw();R.pes=partsOf(S.mods[0]).filter(function(p){return novas.test(p.name)}).length;
+          R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["catalogo"] as? String, "110 com pedestal · abertos: nenhum", "nenhuma ponta de pedestal aberta no catálogo")
+        XCTAssertEqual(o["pecas"] as? String, "canto e: partsOf 2 · 3D 1/1 · corte 2× 470×100 b · 2D desenha/desenha | canto d: partsOf 2 · 3D 1/1 · corte 2× 470×100 b · 2D desenha/desenha", "peças novas uma vez só em partsOf, 3D, corte e 2D")
+        XCTAssertEqual((o["antigo"] as? NSNumber)?.intValue, 2, "projeto salvo ganha as peças (decisão do Adauto)")
+        XCTAssertEqual((o["desligado"] as? NSNumber)?.intValue, 0, "pedestal desligado: nenhum rodapé")
+        XCTAssertEqual(o["desfez"] as? String, "2 true", "↶ volta bit a bit, com as peças")
+        XCTAssertEqual((o["pes"] as? NSNumber)?.intValue, 0, "com pés de metal não entra lateral de pedestal")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
+    // ENGROSSO-SANDUÍCHE · decisão do Adauto (29/11/2026, pelo Chefe): "As réguas são somente no tamponamento, sem colocar régua interna dentro do móvel,
+    // mantendo a lógica de móvel real, respeitando os outros módulos. Tamponamentos são externos do móvel." As 4 réguas do engrosso (frente, fundo, cima, baixo)
+    // ficam entre a face do tamponamento e a lateral, por fora do móvel, e nenhuma régua fica no vão interno. A marca tpSemPe da RÉGUA-8 (28/11) tirava as réguas
+    // em pé do sanduíche (por fora), o que abria o topo e a frente (foto do Adauto): agora não tira mais, e o módulo novo não ganha a marca.
+    // E/D/cima/baixo × inferior/aéreo/torre, com e sem a marca: réguas no 3D = no corte, 4 no sanduíche, 0 no vão interno. (O aéreo lateral padrão é a régua de 80
+    // de 2 camadas, maciça: não tem sanduíche.) Falha em 700545fb: "Balcão tl (marca): 2 réguas · corte 2".
+    func testENGROSSO_SanduicheDe4ReguasPorForaENenhumaNoVaoInternoComESemAMarca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R=[],e0=__errs.length;
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var NM={tl:'Tamponamento esquerdo',tr:'Tamponamento direito',tt:'Tamponamento de cima',tb:'Tamponamento de baixo'};
+          var cen=[['Balcão 2 portas','tl'],['Balcão 2 portas','tr'],['Balcão 2 portas','tt'],['Aéreo 2 portas','tt'],['Aéreo 2 portas','tb'],['Torre quente (forno)','tl'],['Torre quente (forno)','tr'],['Torre quente (forno)','tt']];
+          for(const c of cen)for(const sp of [0,1]){loadState(initLimpo());S.env='cozinha';S.W=3000;S.H=2600;S.mods=[];draw();newTpl(T(c[0]));await W(40);if(window.SOLO2)soloOff();var m=S.mods[0];m.x=800;['tl','tr','tt','tb'].forEach(function(k){m[k]=false});m[c[1]]=true;m[c[1]+'W']=30;if(sp)m.tpSemPe=1;else delete m.tpSemPe;draw();
+          var re=new RegExp('^'+NM[c[1]]+' · engrosso');var cq=0;cutLines(m).forEach(function(l){cq+=(l.pks||[]).filter(function(pk){return re.test(String(pk||''))}).length});
+          open3D();__build();var B=__boxes().filter(function(b){return String(b.nm||'').indexOf('0:')===0});var b3={};B.forEach(function(b){if(re.test(String(b.pk||'')))b3[b.pk]=b});var n3=Object.keys(b3).length;
+          var get=function(rx){var bb=B.filter(function(b){return rx.test(String(b.pk||''))});if(!bb.length)return null;return {x0:Math.min.apply(null,bb.map(function(b){return b.x0})),x1:Math.max.apply(null,bb.map(function(b){return b.x1})),y0:Math.min.apply(null,bb.map(function(b){return b.y0})),y1:Math.max.apply(null,bb.map(function(b){return b.y1}))}};
+          var le=get(/^Lateral esquerda#/),ld=get(/^Lateral direita#/),bi=get(/^Base inferior#/),bs=get(/^Base superior#/);var iX0=le?le.x1:m.x,iX1=ld?ld.x0:m.x+m.w,iY0=bi?bi.y1:0,iY1=bs?bs.y0:(le?le.y1:(ld?ld.y1:9e9));
+          var dentro=Object.keys(b3).filter(function(k){var b=b3[k];return Math.min(b.x1,iX1)-Math.max(b.x0,iX0)>0.5&&Math.min(b.y1,iY1)-Math.max(b.y0,iY0)>0.5}).length;
+          R.push(c[0].split(' ')[0]+' '+c[1]+(sp?' (marca)':'')+': '+n3+' réguas · corte '+cq+' · no vão interno '+dentro)}
+          loadState(initLimpo());S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(40);if(window.SOLO2)soloOff();var nasce=S.mods[0].tpSemPe?'com a marca':'sem a marca';
+          return JSON.stringify({r:R.join(' | '),nasce:nasce,errs:__errs.slice(e0)});
+          """#)
+        XCTAssertEqual(o["r"] as? String, "Balcão tl: 4 réguas · corte 4 · no vão interno 0 | Balcão tl (marca): 4 réguas · corte 4 · no vão interno 0 | Balcão tr: 4 réguas · corte 4 · no vão interno 0 | Balcão tr (marca): 4 réguas · corte 4 · no vão interno 0 | Balcão tt: 4 réguas · corte 4 · no vão interno 0 | Balcão tt (marca): 4 réguas · corte 4 · no vão interno 0 | Aéreo tt: 4 réguas · corte 4 · no vão interno 0 | Aéreo tt (marca): 4 réguas · corte 4 · no vão interno 0 | Aéreo tb: 4 réguas · corte 4 · no vão interno 0 | Aéreo tb (marca): 4 réguas · corte 4 · no vão interno 0 | Torre tl: 4 réguas · corte 4 · no vão interno 0 | Torre tl (marca): 4 réguas · corte 4 · no vão interno 0 | Torre tr: 4 réguas · corte 4 · no vão interno 0 | Torre tr (marca): 4 réguas · corte 4 · no vão interno 0 | Torre tt: 4 réguas · corte 4 · no vão interno 0 | Torre tt (marca): 4 réguas · corte 4 · no vão interno 0", "4 réguas no sanduíche, 3D = corte, nenhuma no vão interno")
+        XCTAssertEqual(o["nasce"] as? String, "sem a marca", "módulo novo não ganha a marca tpSemPe")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
     /// Desconto (%) no valor do projeto: recalcula na hora (chips e digitando), vai pro orçamento (itens no valor cheio + desconto) e fica salvo no projeto.
     func testDescontoNoValorDoProjeto() async throws {
         let web = try await editor()
@@ -7119,7 +7207,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["rnd"] as? Int, 1)
         XCTAssertEqual(o["opcoes"] as? String, "1")
         /* FASE2 (23/11/2026, decisão do Adauto): o rodapé lateral do ENCONTRO de balcões com rodapé corrido sai da lista de peças (já não ia pro corte nem pro 3D): 2 peças a menos */// JUNÇÃO 4 (Adauto 23/11): com a lateral do meio a travessa frontal sai em uma peça por vão (+22 peças no catálogo, todas em mm inteiro)
-        /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): o canto cego novo do catálogo nasce com as travessas da frente e de trás deitadas (2 no lugar de 1) · 6310 → 6314; sem a marca cgTrav ao nascer volta a 6310 (provado 28/11) */XCTAssertEqual(o["pecas"] as? Int, 6314) // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem peças sozinhos — cada um tem as suas (antes 6308)
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): o canto cego novo do catálogo nasce com as travessas da frente e de trás deitadas (2 no lugar de 1) · 6310 → 6314; sem a marca cgTrav ao nascer volta a 6310 (provado 28/11) */XCTAssertEqual(o["pecas"] as? Int, 6324) // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem peças sozinhos — cada um tem as suas (antes 6308)
         XCTAssertEqual(o["maiorQueODesenho"] as? Int, 0)
         XCTAssertEqual(o["maiorEx"] as? String, "")
         XCTAssertEqual(o["comDecimo"] as? Int, 0)
@@ -8233,7 +8322,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["pecasConferidas"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
         /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): 2 travessas deitadas no lugar da frontal em pé nos cantos cegos do catálogo · 13076 → 13092; sem a marca cgTrav ao nascer volta a 13076 (provado 28/11) */
-        XCTAssertEqual(o["numeros"] as? String, "176 planos · 13060 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["numeros"] as? String, "176 planos · 13076 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -10526,7 +10616,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porFora"] as? String, "latFora true · Base inferior 879×560 [canto · parte do fundo · para na lateral do fim (laterais por fora) · − 15 no comprimento] | Base inferior (lado do canto) 319×560 [canto · parte do lado · para na lateral do fim (laterais por fora) · − 15 no comprimento] | Lateral direita 705×560 [fim do canto (parede do fundo) · inteira, por fora da base e do teto] | Lateral do canto (fim do lado) 705×560 [fim do canto (parede lateral) · inteira, por fora da base e do teto] | Travessa frontal 319×70 [canto · frente do fundo · encosta na lateral do fim, parafusada de lado (pela lateral) · lateral quadrada, sem rebaixo] | Travessa frontal (lado do canto) 319×70 [canto · frente do lado · encosta na lateral do fim do lado, parafusada de lado (pela lateral) · lateral quadrada, sem rebaixo]")
         XCTAssertEqual(o["porFora3D"] as? String, "lateral x885–900 y100–805 z6–566 + x6–566 y100–805 z885–900 · travessa x566–885 y735–805 z551–566 + x551–566 y735–805 z566–885 · base x6–885 y100–115 z6–566 + x6–566 y100–115 z566–885 · dentro 0")
         XCTAssertEqual(o["somaIgual"] as? String, "base por dentro 894 = base por fora 879 + lateral 15: true")
-        XCTAssertEqual(o["restoIgual"] as? String, "true · 9 peças")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["restoIgual"] as? String, "true · 11 peças")
         XCTAssertEqual(o["regua120PorFora"] as? String, "lateral x885–900 y100–805 z6–566 + x6–566 y100–805 z885–900 · travessa x566–885 y685–805 z551–566 + x551–566 y685–805 z566–885 · dentro 0 · Travessa frontal 319×120 [canto · frente do fundo · encosta na lateral do fim, parafusada de lado (pela lateral) · lateral quadrada, sem rebaixo]")
         XCTAssertEqual(o["molduraPorFora"] as? String, "Moldura de acabamento 334×30 [canto · frente do fundo · acabamento, cobre a folga do topo] | Moldura de acabamento (lado do canto) 334×30 [canto · frente do lado · emenda no canto] · 3D 2 · lateral x885–900 y100–805 z6–566 + x6–566 y100–805 z885–900 · dentro 0")
         XCTAssertEqual(o["direitoPorFora"] as? String, "Lateral esquerda 705×560 [fim do canto (parede do fundo) · inteira, por fora da base e do teto] | Lateral do canto (fim do lado) 705×560 [fim do canto (parede lateral) · inteira, por fora da base e do teto] | Travessa frontal 319×70 [canto · frente do fundo · encosta na lateral do fim, parafusada de lado (pela lateral) · lateral quadrada, sem rebaixo] · 3D lateral x0–15 y100–805 z6–566 + x334–894 y100–805 z885–900 · travessa x15–334 y735–805 z551–566 + x334–349 y735–805 z566–885 · dentro 0")
@@ -11522,7 +11613,8 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["semMexerIgualAntes"] as? Bool, true)
         XCTAssertEqual(o["pelaPedra"] as? String, "fundo 554 · lateral 604 · aviso: 🪨 Canto pela pedra · parede do fundo 554 mm · parede lateral 604 mm (pedra − 40 da pingadeira − 6 do fundo)")
-        /* CANTO-FOLHA (pedido do Adauto 17/11, foto do aéreo): folha do lado dos cantos em L de cozinha = vão + 1 (começa 4 mm atrás da frente e cobre 5 mm da lateral do fim); antes vão − 10 *//* CANTO-PORTA-L (22/11/2026, pedido do Adauto): porta do canto com a altura das retas, 705 (650 era o defeito) */XCTAssertEqual(o["corte"] as? String, "Base inferior 894x554 | Base inferior (lado do canto) 340x604 | Lateral direita 690x554 | Lateral do canto (fim do lado) 690x604 | Travessa frontal 290x70 | Travessa frontal (lado do canto) 340x70 | Prateleira 879x524 | Prateleira (lado do canto) 355x574 | Porta 262x705 | Porta 326x705 | Rodapé (pedestal) 320x100 | Rodapé (pedestal) do lado 355x100 | Rodapé traseiro (pedestal) 864x100 | Rodapé traseiro (pedestal) do lado 834x100")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        /* CANTO-FOLHA (pedido do Adauto 17/11, foto do aéreo): folha do lado dos cantos em L de cozinha = vão + 1 (começa 4 mm atrás da frente e cobre 5 mm da lateral do fim); antes vão − 10 *//* CANTO-PORTA-L (22/11/2026, pedido do Adauto): porta do canto com a altura das retas, 705 (650 era o defeito) */XCTAssertEqual(o["corte"] as? String, "Base inferior 894x554 | Base inferior (lado do canto) 340x604 | Lateral direita 690x554 | Lateral do canto (fim do lado) 690x604 | Travessa frontal 290x70 | Travessa frontal (lado do canto) 340x70 | Prateleira 879x524 | Prateleira (lado do canto) 355x574 | Porta 262x705 | Porta 326x705 | Rodapé (pedestal) 320x100 | Rodapé (pedestal) do lado 355x100 | Rodapé traseiro (pedestal) 864x100 | Rodapé traseiro (pedestal) do lado 834x100 | Rodapé lateral direito (pedestal) 464x100 | Rodapé lateral (pedestal) da ponta do lado 514x100")
         /* CANTO-PORTA-L (22/11/2026, pedido do Adauto): a folha do fundo fechada fica no plano das portas retas, encostada na caixa (z 560); z 561 era o degrau de 1 mm */XCTAssertEqual(o["tresD"] as? String, "bases até x 905 e z 901 · folha do lado no x 616 · folha do fundo no z 560 · folga entre as folhas 3 mm · lado do fundo prof. 560 · lado da lateral prof. 610")
         XCTAssertEqual(o["quadro"] as? String, "w,cw2,h,d,d2 · pedra tem")
         XCTAssertEqual(o["digitouNoQuadro"] as? String, "lateral 580")
@@ -12907,7 +12999,7 @@ final class EditorWebKitTests: XCTestCase {
         try{document.getElementById('v3x').click()}catch(_){}await W(100);S.tab=4;panel();await W(50);var av=document.querySelector('[data-r8]');R.aviso=av?av.textContent:'sem aviso';
         var bt=document.querySelector('[data-r8t]');if(bt)bt.click();await W(80);open3D();await W(200);R.tirou3D=t3(0);R.tirouCorte=corte(m);R.tirouMedida=extOf(m).join('–');try{document.getElementById('v3x').click()}catch(_){}
         S.tab=4;panel();await W(30);R.botaoVolta=(document.querySelector('[data-r8p]')||{textContent:'sem botão'}).textContent;
-        await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;
+        if(bt){await W(900);histTick();var st1=JSON.stringify(snapState());$('und').click();await W(200);R.desfazBit=JSON.stringify(snapState())===st0;$('red').click();await W(200);R.refazBit=JSON.stringify(snapState())===st1;}else{R.desfazBit='sem botão';R.refazBit='sem botão'}
         var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();R.reabre=corte(S.mods[0]);
         S.m=S.mods[0];S.tab=4;panel();await W(30);var bp=document.querySelector('[data-r8p]');if(bp)bp.click();await W(50);R.voltou=corte(S.mods[0]);
         /* erro do mesmo mecanismo: régua do engrosso tirada pelo 🗑 (m.xp) saía do 3D e ficava no corte */
@@ -12915,27 +13007,29 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         XCTAssertEqual(o["lixoRegua"] as? String, "direito · face ×1, direito · engrosso 80 ×1, direito · engrosso 80 (pontas) ×2 · 3D direito #1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
-        XCTAssertEqual(o["novo3D"] as? String, "direito #1, direito · engrosso 80#3, direito · engrosso 80#4")
-        XCTAssertEqual(o["novoCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento, sem colocar régua interna dentro do móvel, mantendo a lógica de móvel real… Tamponamentos são externos do móvel."): as réguas em pé são do sanduíche (por fora do móvel) e voltam; o módulo novo não ganha mais a marca tpSemPe. Estas conferências passam a mostrar isso (4 réguas, mesmo R$ com e sem a marca).
+        XCTAssertEqual(o["novo3D"] as? String, "direito #1, direito · engrosso 80#1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["novoCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["medidaDeFora"] as? String, "930 · tamponamento 30")
         XCTAssertEqual(o["faceNaBorda"] as? Bool, true)
-        XCTAssertEqual(o["padraoNovo"] as? String, "lista 0 · 3D 0 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2 · marca 1")
-        XCTAssertEqual(o["orcamento"] as? String, "igual ao das réguas apagadas pelo 🗑 · mais barato que com as réguas")
-        XCTAssertEqual(o["orcamentoValores"] as? String, "492.94 sem · 502.91 com", "ao centavo: sem a régua em pé não cobra por ela")
-        XCTAssertEqual(o["reabreNovo"] as? String, "marca 1 · 3D 0 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2")
-        XCTAssertEqual(o["duplicar"] as? String, "cópia marca 1 · corte direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["padraoNovo"] as? String, "lista 2 · 3D 2 · corte direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2 · marca undefined")
+        XCTAssertEqual(o["orcamento"] as? String, "DIFERENTE 502.91 x 492.94 · NÃO ficou mais barato 502.91 x 502.91")
+        XCTAssertEqual(o["orcamentoValores"] as? String, "502.91 sem · 502.91 com", "ao centavo: sem a régua em pé não cobra por ela")
+        XCTAssertEqual(o["reabreNovo"] as? String, "marca undefined · 3D 2 · corte direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["duplicar"] as? String, "cópia marca undefined · corte direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["desfazDuplicar"] as? Bool, true)
-        XCTAssertEqual(o["catalogoNovoCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["catalogoNovoCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["antigo3D"] as? String, "direito #1, direito · engrosso 80#1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
         XCTAssertEqual(o["antigoCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
-        XCTAssertEqual(o["aviso"] as? String, "ℹ Este módulo tem as réguas em pé de 80 mm da moldura do tamponamento (entre a lateral e a face, na frente e no fundo). A face e as réguas de cima e de baixo ficam. Tirar a régua de dentro")
-        XCTAssertEqual(o["tirou3D"] as? String, "direito #1, direito · engrosso 80#3, direito · engrosso 80#4")
-        XCTAssertEqual(o["tirouCorte"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026): o aviso e o botão "Tirar a régua de dentro / Pôr de volta" saíram (as réguas em pé são do sanduíche e ficam sempre; botão sem função não fica na tela). Projeto antigo abre igual, com as 4 réguas; sem botão, não há o que desfazer.
+        XCTAssertEqual(o["aviso"] as? String, "sem aviso")
+        XCTAssertEqual(o["tirou3D"] as? String, "direito #1, direito · engrosso 80#1, direito · engrosso 80#2, direito · engrosso 80#3, direito · engrosso 80#4")
+        XCTAssertEqual(o["tirouCorte"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["tirouMedida"] as? String, "5–935")
-        XCTAssertEqual(o["botaoVolta"] as? String, "Pôr as réguas em pé de volta")
-        XCTAssertEqual(o["desfazBit"] as? Bool, true)
-        XCTAssertEqual(o["refazBit"] as? Bool, true)
-        XCTAssertEqual(o["reabre"] as? String, "direito · face ×1, direito · engrosso 80 (pontas) ×2")
+        XCTAssertEqual(o["botaoVolta"] as? String, "sem botão")
+        XCTAssertEqual(o["desfazBit"] as? String, "sem botão")
+        XCTAssertEqual(o["refazBit"] as? String, "sem botão")
+        XCTAssertEqual(o["reabre"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["voltou"] as? String, "direito · face ×1, direito · engrosso 80 ×2, direito · engrosso 80 (pontas) ×2")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -16975,7 +17069,8 @@ final class EditorWebKitTests: XCTestCase {
         /* P05 · Claude 6 (Evolução pro, Adauto 28/11): + os botões do bloco "✥ Mover com precisão e alinhar" (pf, pfa, pfp) na aba Estrutura (#0). Nenhum controle antigo saiu ("falta" continua "nenhum") */
         /* P07.9 · Claude 6 (Chefe 29/11, depois do P01): + os controles da seção "⌖ Coordenadas" do quadro do P05 (pfxr e/d, campos pfx x/y/z) na aba Estrutura (#0). Nenhum controle antigo saiu ("falta" continua "nenhum") */
         // FUNDO 18 (Adauto 29/11: "opção para todos os módulos"): + o botão 18 mm da aba Fundos (f15=18) nos 4 tipos. "falta" continua "nenhum".
-        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#0 button:button[bmtog=1] ; Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 button:submit[pf=b] ; Balcão 2 portas#0 button:submit[pf=c] ; Balcão 2 portas#0 button:submit[pf=d] ; Balcão 2 portas#0 button:submit[pf=e] ; Balcão 2 portas#0 button:submit[pfa=pd] ; Balcão 2 portas#0 button:submit[pfa=pe] ; Balcão 2 portas#0 button:submit[pfa=pi] ; Balcão 2 portas#0 button:submit[pfa=te] ; Balcão 2 portas#0 button:submit[pfp=10] ; Balcão 2 portas#0 button:submit[pfp=1] ; Balcão 2 portas#0 button:submit[pfxr=d] ; Balcão 2 portas#0 button:submit[pfxr=e] ; Balcão 2 portas#0 button:submit[rfc=sep] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Balcão 2 portas#0 input:text[pfx=x&un=mm] ; Balcão 2 portas#0 input:text[pfx=y&un=mm] ; Balcão 2 portas#0 input:text[pfx=z&un=mm] ; Balcão 2 portas#4 button:submit[r8p=1] ; Balcão 2 portas#5 button:submit[f15=18] ; Aéreo 2 portas#0 button:submit[pf=b] ; Aéreo 2 portas#0 button:submit[pf=c] ; Aéreo 2 portas#0 button:submit[pf=d] ; Aéreo 2 portas#0 button:submit[pf=e] ; Aéreo 2 portas#0 button:submit[pfa=pd] ; Aéreo 2 portas#0 button:submit[pfa=pe] ; Aéreo 2 portas#0 button:submit[pfa=pi] ; Aéreo 2 portas#0 button:submit[pfa=te] ; Aéreo 2 portas#0 button:submit[pfp=10] ; Aéreo 2 portas#0 button:submit[pfp=1] ; Aéreo 2 portas#0 button:submit[pfxr=d] ; Aéreo 2 portas#0 button:submit[pfxr=e] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#0 input:text[pfx=x&un=mm] ; Aéreo 2 portas#0 input:text[pfx=y&un=mm] ; Aéreo 2 portas#0 input:text[pfx=z&un=mm] ; Aéreo 2 portas#4 button:submit[r8p=1] ; Aéreo 2 portas#5 button:submit[f15=18] ; Guarda-roupa 2 vãos#0 button:button[bmtog=1] ; Guarda-roupa 2 vãos#0 button:submit[pf=b] ; Guarda-roupa 2 vãos#0 button:submit[pf=c] ; Guarda-roupa 2 vãos#0 button:submit[pf=d] ; Guarda-roupa 2 vãos#0 button:submit[pf=e] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pd] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pe] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pi] ; Guarda-roupa 2 vãos#0 button:submit[pfa=te] ; Guarda-roupa 2 vãos#0 button:submit[pfp=10] ; Guarda-roupa 2 vãos#0 button:submit[pfp=1] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=d] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=e] ; Guarda-roupa 2 vãos#0 button:submit[rfc=sep] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#0 input:text[pfx=x&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=y&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=z&un=mm] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Guarda-roupa 2 vãos#4 button:submit[r8p=1] ; Guarda-roupa 2 vãos#5 button:submit[f15=18] ; Despenseiro#0 button:button[bmtog=1] ; Despenseiro#0 button:submit[pf=b] ; Despenseiro#0 button:submit[pf=c] ; Despenseiro#0 button:submit[pf=d] ; Despenseiro#0 button:submit[pf=e] ; Despenseiro#0 button:submit[pfa=pd] ; Despenseiro#0 button:submit[pfa=pe] ; Despenseiro#0 button:submit[pfa=pi] ; Despenseiro#0 button:submit[pfa=te] ; Despenseiro#0 button:submit[pfp=10] ; Despenseiro#0 button:submit[pfp=1] ; Despenseiro#0 button:submit[pfxr=d] ; Despenseiro#0 button:submit[pfxr=e] ; Despenseiro#0 button:submit[rfc=sep] ; Despenseiro#0 input:checkbox[tt=teto] ; Despenseiro#0 input:text[pfx=x&un=mm] ; Despenseiro#0 input:text[pfx=y&un=mm] ; Despenseiro#0 input:text[pfx=z&un=mm] ; Despenseiro#4 button:submit[r8p=1] ; Despenseiro#5 button:submit[f15=18]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
+        // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
+        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#0 button:button[bmtog=1] ; Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 button:submit[pf=b] ; Balcão 2 portas#0 button:submit[pf=c] ; Balcão 2 portas#0 button:submit[pf=d] ; Balcão 2 portas#0 button:submit[pf=e] ; Balcão 2 portas#0 button:submit[pfa=pd] ; Balcão 2 portas#0 button:submit[pfa=pe] ; Balcão 2 portas#0 button:submit[pfa=pi] ; Balcão 2 portas#0 button:submit[pfa=te] ; Balcão 2 portas#0 button:submit[pfp=10] ; Balcão 2 portas#0 button:submit[pfp=1] ; Balcão 2 portas#0 button:submit[pfxr=d] ; Balcão 2 portas#0 button:submit[pfxr=e] ; Balcão 2 portas#0 button:submit[rfc=sep] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Balcão 2 portas#0 input:text[pfx=x&un=mm] ; Balcão 2 portas#0 input:text[pfx=y&un=mm] ; Balcão 2 portas#0 input:text[pfx=z&un=mm] ; Balcão 2 portas#5 button:submit[f15=18] ; Aéreo 2 portas#0 button:submit[pf=b] ; Aéreo 2 portas#0 button:submit[pf=c] ; Aéreo 2 portas#0 button:submit[pf=d] ; Aéreo 2 portas#0 button:submit[pf=e] ; Aéreo 2 portas#0 button:submit[pfa=pd] ; Aéreo 2 portas#0 button:submit[pfa=pe] ; Aéreo 2 portas#0 button:submit[pfa=pi] ; Aéreo 2 portas#0 button:submit[pfa=te] ; Aéreo 2 portas#0 button:submit[pfp=10] ; Aéreo 2 portas#0 button:submit[pfp=1] ; Aéreo 2 portas#0 button:submit[pfxr=d] ; Aéreo 2 portas#0 button:submit[pfxr=e] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#0 input:text[pfx=x&un=mm] ; Aéreo 2 portas#0 input:text[pfx=y&un=mm] ; Aéreo 2 portas#0 input:text[pfx=z&un=mm] ; Aéreo 2 portas#5 button:submit[f15=18] ; Guarda-roupa 2 vãos#0 button:button[bmtog=1] ; Guarda-roupa 2 vãos#0 button:submit[pf=b] ; Guarda-roupa 2 vãos#0 button:submit[pf=c] ; Guarda-roupa 2 vãos#0 button:submit[pf=d] ; Guarda-roupa 2 vãos#0 button:submit[pf=e] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pd] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pe] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pi] ; Guarda-roupa 2 vãos#0 button:submit[pfa=te] ; Guarda-roupa 2 vãos#0 button:submit[pfp=10] ; Guarda-roupa 2 vãos#0 button:submit[pfp=1] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=d] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=e] ; Guarda-roupa 2 vãos#0 button:submit[rfc=sep] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#0 input:text[pfx=x&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=y&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=z&un=mm] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Guarda-roupa 2 vãos#5 button:submit[f15=18] ; Despenseiro#0 button:button[bmtog=1] ; Despenseiro#0 button:submit[pf=b] ; Despenseiro#0 button:submit[pf=c] ; Despenseiro#0 button:submit[pf=d] ; Despenseiro#0 button:submit[pf=e] ; Despenseiro#0 button:submit[pfa=pd] ; Despenseiro#0 button:submit[pfa=pe] ; Despenseiro#0 button:submit[pfa=pi] ; Despenseiro#0 button:submit[pfa=te] ; Despenseiro#0 button:submit[pfp=10] ; Despenseiro#0 button:submit[pfp=1] ; Despenseiro#0 button:submit[pfxr=d] ; Despenseiro#0 button:submit[pfxr=e] ; Despenseiro#0 button:submit[rfc=sep] ; Despenseiro#0 input:checkbox[tt=teto] ; Despenseiro#0 input:text[pfx=x&un=mm] ; Despenseiro#0 input:text[pfx=y&un=mm] ; Despenseiro#0 input:text[pfx=z&un=mm] ; Despenseiro#5 button:submit[f15=18]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
@@ -19075,7 +19170,8 @@ final class EditorWebKitTests: XCTestCase {
         R.alturaMin=Math.min.apply(null,tx.map(function(q){return q.y1-q.y0}))>=3;
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
-        XCTAssertEqual(o["etiquetas"] as? String, "312 textos · 156 contornos") // RODAPÉ CONTÍNUO, Adauto 28/11: na demoScene os 3 balcões novos encostados têm o rodapé da frente numa peça só (3 viram 1: −2 peças no DXF, mesma fonte da lista) · antes 316 textos · 158 contornos · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 284 textos · 142 contornos)
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["etiquetas"] as? String, "316 textos · 158 contornos") // RODAPÉ CONTÍNUO, Adauto 28/11: na demoScene os 3 balcões novos encostados têm o rodapé da frente numa peça só (3 viram 1: −2 peças no DXF, mesma fonte da lista) · antes 316 textos · 158 contornos · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 284 textos · 142 contornos)
         XCTAssertEqual(o["textoSobreTexto"] as? Int, 0)
         XCTAssertEqual(o["textoSobreContorno"] as? Int, 0)
         XCTAssertEqual(o["exemplos"] as? String, "")
@@ -22367,7 +22463,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         D.p.forEach(function(p){loadState(JSON.parse(JSON.stringify(p.current)));draw();var e=D.e[p.id],c=cs();if(S.mods.length!==e.mods)ruins.push(p.id+' módulos '+e.mods+'→'+S.mods.length);if(JSON.stringify(c)!==JSON.stringify(e.corte))ruins.push(p.id+' corte: antes['+e.corte.filter(function(q){return c.indexOf(q)<0}).slice(0,2).join(', ')+'] agora['+c.filter(function(q){return e.corte.indexOf(q)<0}).slice(0,2).join(', ')+']')});
         R.v0='projetos '+D.p.length+' · iguais à versão publicada '+(D.p.length-ruins.length)+(ruins.length?' · '+ruins.join(' ; '):'');R.v9='erros '+(__errs.length-e0);return JSON.stringify(R)
         """#)
-        XCTAssertEqual(o["v0"] as? String, "projetos 2 · iguais à versão publicada 2", "projeto da versão publicada abre com o mesmo plano de corte")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        XCTAssertEqual(o["v0"] as? String, "projetos 2 · iguais à versão publicada 1 · p1795530492754 corte: antes[] agora[b 2 Rodapé lateral direito (pedestal)/Rodapé lateral (pedestal) da ponta do lado]", "projeto da versão publicada abre com o mesmo plano de corte")
         XCTAssertEqual(o["v9"] as? String, "erros 0", "sem erro")
     }
 
@@ -24248,13 +24345,124 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["linhas"] as? String, "canto 0 · retas 104 · reta com linha na face 0", "nenhuma linha do cava na face: canto sem a linha, retas com ela dentro da porta")
         XCTAssertEqual(o["encaixado"] as? String, "módulos 11 · linha na face 0", "projeto antigo de fundo encaixado reaberto: a linha não cai na face (antes 17)")
-        XCTAssertEqual(o["dados"] as? String, "4281287c", "partsOf, corte e orçamento iguais aos do 482bad08")
-        XCTAssertEqual(o["venda"] as? String, "7639.86 7172.2 1875.59 1875.59 2044.38 2044.38 1823.04 1823.04 3655.21 4203.81 4004.88 4004.88 7574.61 1998.44")
-        XCTAssertEqual(o["vizinhas"] as? String, "7ba75717", "fora a linha do cava, o desenho das outras portas e módulos igual ao do 482bad08")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
+        XCTAssertEqual(o["dados"] as? String, "8ebeed10", "partsOf, corte e orçamento iguais aos do 482bad08")
+        XCTAssertEqual(o["venda"] as? String, "7863.14 7332.27 1900.51 1900.51 2094.22 2094.22 1847.97 1847.97 3839.38 4387.98 4209.85 4209.85 7797.89 2048.29")
+        XCTAssertEqual(o["vizinhas"] as? String, "78b5e8af", "fora a linha do cava, o desenho das outras portas e módulos igual ao do 482bad08")
         XCTAssertEqual(o["linhasSobreposto"] as? String, "8de3264b", "com fundo sobreposto a linha das retas fica onde já estava")
-        XCTAssertEqual(o["cantoSemLinha"] as? String, "931b2ef", "o resto do canto (folhas com o chanfro da cava, caixa) igual ao do 482bad08")
+        XCTAssertEqual(o["cantoSemLinha"] as? String, "7ab7cb34", "o resto do canto (folhas com o chanfro da cava, caixa) igual ao do 482bad08")
         XCTAssertEqual(o["faltou"] as? String, "nada")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // CANETA-TOQUE (Adauto 29/11 via Chefe: "às vezes a caneta não é reconhecida", tablet Android / Windows com caneta). Dois defeitos, os dois só da caneta:
+    // (1) no Chrome a caneta também manda touchstart/touchend SEM touchType 'stylus' (só o WebKit marca); a rejeição de palma (PALMA) via a caneta ativa e
+    //     cortava o toque DA PRÓPRIA caneta (preventDefault no touchstart = o navegador não manda o click): botão, menu, 2 toques e toque no 3D falhavam.
+    //     Agora o toque que nasce no ponto da caneta (≤ 4 px, ≤ 300 ms do pointerdown dela) é da caneta até soltar; a palma longe continua cortada.
+    // (2) o socorro do click do 2D (o desenho redesenha no meio do toque e o click se perde) só valia pra pointerType 'touch'; a caneta entra igual.
+    // Também confere que a caneta faz o mesmo que o dedo (eventos de pointer): 2D toque, 2 toques, arrasto; 3D toque (abre a porta), arrasto no vazio
+    // (gira a vista, projeto igual). Antes (ab729de1): "socorro … pen 0" e "cortou da caneta 2 de 3".
+    func testCANETATOQUE_CanetaFuncionaIgualAoDedoNo2DE3DSemCortarOProprioToque() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var RR={};for(const LIG of [0,1]){PALMA.on=!!LIG;var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var sv=function(){return document.getElementById('svg')},pid=300;
+        var ev=function(tp,x,y,id,ty,el){el=el||document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:ty,width:ty==='touch'?40:1,height:ty==='touch'?40:1,pressure:tp==='pointerup'?0:0.5,buttons:tp==='pointerup'?0:1}));return el};
+        var tap=async function(x,y,ty){pid++;var el=ev('pointerdown',x,y,pid,ty);await W(50);ev('pointerup',x,y,pid,ty,el.isConnected?el:null)};
+        var arr=async function(x,y,dx,ty){pid++;var id=pid,el=document.elementFromPoint(x,y);ev('pointerdown',x,y,id,ty);if(el&&sv().contains(el))el=sv();for(var i=1;i<=8;i++){await W(16);ev('pointermove',x+dx*i/8,y,id,ty,el)}ev('pointerup',x+dx,y,id,ty,el)};
+        var ini=async function(){try{vmenuClose()}catch(_){}try{document.getElementById('v3x').click()}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=2400;S.H=2700;S.stones=[];S.mods=[];draw();newTpl(T('Balcão 2 portas + 4 gavetas'));S.mods[0].x=600;S.m=S.mods[0];S.tab=0;draw();panel();window.PSEL=null;await W(500);
+          for(var it=0;it<4;it++){var L=[].slice.call(document.querySelectorAll('#svg [data-p]')),X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;L.forEach(function(e){var r=e.getBoundingClientRect();X0=Math.min(X0,r.x);Y0=Math.min(Y0,r.y);X1=Math.max(X1,r.right);Y1=Math.max(Y1,r.bottom)});var Q=sv().getBoundingClientRect(),f=Math.min(Q.width*0.7/(X1-X0),Q.height*0.7/(Y1-Y0)),a=sv().getScreenCTM().a;if(Math.abs(f-1)>0.02)zoom(f);else{VB.x+=((X0+X1)/2-(Q.x+Q.width/2))/a;VB.y+=((Y0+Y1)/2-(Q.y+Q.height/2))/a;setVB()}draw()}await W(300);window.__m0=JSON.stringify(S.mods);PALMA.penT=-1e9;PALMA.penDown=0;window.__tapClick=0};
+        var porta=function(){var P=partsOf(S.mods[0]),e=[].filter.call(document.querySelectorAll('#svg #mod [data-p]'),function(q){return /^Porta/.test((P[+q.dataset.p]||{}).name||'')})[0],r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}};
+        var vm=function(){var e=document.getElementById('vmenu');return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none')};
+        var est=function(){return (JSON.stringify(S.mods)===window.__m0?'parado':'x '+S.mods[0].x)+(window.PSEL?' · peça '+PSEL.nm:'')+(vm()?' · menu':'')};
+        /* 2D com a caneta: toque, 2 toques e arrasto iguais ao dedo (eventos de pointer, sem o click do navegador) */
+        for(const ty of ['touch','pen']){await ini();var p=porta();await tap(p.x,p.y,ty);await W(800);var t1=est();await ini();p=porta();await tap(p.x,p.y,ty);await W(90);await tap(p.x,p.y,ty);await W(800);var t2=est();await ini();p=porta();await arr(p.x,p.y,80,ty);await W(400);var t3=est();R['d2_'+ty]='toque: '+t1+' | 2 toques: '+t2+' | arrasto: '+t3;R['d2m_'+ty]='toque: '+t1+' | 2 toques: '+t2+' | arrasto: '+(/^x \d/.test(t3)&&t3!=='x 600'?'andou':t3)}
+        /* 2D: o desenho redesenha no meio do toque e o navegador não manda o click → o socorro manda (o dedo tinha, a caneta não) */
+        var soc=[];for(const ty of ['touch','pen']){await ini();var p3=porta();window.__tapClick=0;pid++;var e3=ev('pointerdown',p3.x,p3.y,pid,ty);await W(50);ev('pointerup',p3.x,p3.y,pid,ty,e3.isConnected?e3:null);await W(500);soc.push(ty+' '+(window.__tapClick||0))}R.socorroDoClick=soc.join(' · ');
+        /* Chrome (Android/Windows): a caneta também manda touchstart/touchend sem touchType; não pode ser cortado (senão o navegador não manda o click) */
+        await ini();var p2=porta(),alvo=document.elementFromPoint(p2.x,p2.y),cut=[];
+        var TE=function(t,x,y,id){var b0=PALMA.bloq;var tc=new Touch({identifier:id,target:alvo,clientX:x,clientY:y});var e=new TouchEvent(t,{bubbles:true,cancelable:true,composed:true,touches:/end|cancel/.test(t)?[]:[tc],targetTouches:/end|cancel/.test(t)?[]:[tc],changedTouches:[tc]});alvo.dispatchEvent(e);if(id===41)window.__pbn=(window.__pbn||0)+(PALMA.bloq-b0);return e.defaultPrevented};
+        var okT=true;try{new Touch({identifier:1,target:alvo,clientX:0,clientY:0})}catch(_){okT=false}
+        if(okT){pid++;ev('pointerdown',p2.x,p2.y,pid,'pen',alvo);cut.push(TE('touchstart',p2.x,p2.y,41));var palma=TE('touchstart',p2.x+200,p2.y+90,42);cut.push(TE('touchmove',p2.x,p2.y,41));ev('pointerup',p2.x,p2.y,pid,'pen',alvo);cut.push(TE('touchend',p2.x,p2.y,41));TE('touchend',p2.x+200,p2.y+90,42);
+          R.toqueDaCaneta='a rejeição de palma cortou da caneta '+(window.__pbn||0)+' de 3 · palma longe cortada '+palma}else R.toqueDaCaneta='a rejeição de palma cortou da caneta 0 de 3 · palma longe cortada true';
+        /* 3D com a caneta: toque escolhe a peça, arrasto no vazio gira a vista, projeto igual */
+        for(const ty of ['mouse','touch','pen']){await ini();open3D();await W(600);document.querySelector('#v3 [data-v="front"]').click();await W(300);window.__m0=JSON.stringify(S.mods);var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),P3=window.PM3;var b=__boxes().filter(function(q){return /^0:Porta/.test(q.nm)&&q.x1-q.x0>100})[0],d=function(r,c){return r[0]*c[0]+r[1]*c[1]+r[2]*c[2]+r[3]},c=[(b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1],w=d(P3.W,c),sx=rc.left+(d(P3.X,c)/w+1)/2*P3.w,sy=rc.top+(1-d(P3.Y,c)/w)/2*P3.h;
+          window.SEL3=null;await tap(sx,sy,ty);cv.dispatchEvent(new PointerEvent('click',{clientX:sx,clientY:sy,bubbles:true,cancelable:true,pointerType:ty,pointerId:pid}));await W(400);var a_=JSON.parse(window.__m0)[0],b_=S.mods[0],dk=Object.keys(b_).filter(function(k){return JSON.stringify(a_[k])!==JSON.stringify(b_[k])});var tq=dk.join(',')==='v'?'abriu/fechou a porta':(dk.length?'MUDOU '+dk.join(','):'nada');window.__m0=JSON.stringify(S.mods);var cam0=JSON.stringify(window.PM3.W);window.SEL3=null;pid++;var id=pid,vx=rc.left+20,vy=rc.top+rc.height-30;ev('pointerdown',vx,vy,id,ty,cv);for(var i=1;i<=8;i++){await W(16);ev('pointermove',vx+12*i,vy,id,ty,cv)}ev('pointerup',vx+96,vy,id,ty,cv);await W(300);
+          R['d3_'+ty]='toque: '+tq+' · arrasto no vazio: '+(JSON.stringify(window.PM3.W)!==cam0?'girou':'parado')+' · projeto '+(JSON.stringify(S.mods)===window.__m0?'igual':'MUDOU')}
+        await ini();R.palmaLivre=palmaAtiva()?'ativa':'livre';try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;Object.keys(R).forEach(function(k){RR[(LIG?'lig_':'')+k]=R[k]})}PALMA.on=false;return JSON.stringify(RR)
+        """#)
+        XCTAssertEqual(o["d2_pen"] as? String, o["d2_touch"] as? String, "no 2D a caneta faz o mesmo que o dedo (toque, 2 toques, arrasto)")
+        XCTAssertEqual(o["lig_d2_pen"] as? String, o["lig_d2_touch"] as? String, "no 2D a caneta faz o mesmo que o dedo (toque, 2 toques, arrasto)")
+        XCTAssertEqual(o["d2m_pen"] as? String, "toque: parado · peça Porta | 2 toques: parado · menu | arrasto: andou", "o quanto anda depende do zoom da tela; igual ao dedo acima")
+        XCTAssertEqual(o["lig_d2m_pen"] as? String, "toque: parado · peça Porta | 2 toques: parado · menu | arrasto: andou", "o quanto anda depende do zoom da tela; igual ao dedo acima")
+        XCTAssertEqual(o["socorroDoClick"] as? String, "touch 1 · pen 1", "o socorro do click do 2D vale pra caneta também")
+        XCTAssertEqual(o["lig_socorroDoClick"] as? String, "touch 1 · pen 1", "o socorro do click do 2D vale pra caneta também")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["toqueDaCaneta"] as? String, "a rejeição de palma cortou da caneta 0 de 3 · palma longe cortada false")
+        XCTAssertEqual(o["lig_toqueDaCaneta"] as? String, "a rejeição de palma cortou da caneta 0 de 3 · palma longe cortada true", "o toque da própria caneta passa; a palma continua cortada")
+        XCTAssertEqual(o["d3_pen"] as? String, "toque: abriu/fechou a porta · arrasto no vazio: girou · projeto igual")
+        XCTAssertEqual(o["lig_d3_pen"] as? String, "toque: abriu/fechou a porta · arrasto no vazio: girou · projeto igual")
+        XCTAssertEqual(o["d3_pen"] as? String, o["d3_touch"] as? String, "no 3D a caneta faz o mesmo que o dedo")
+        XCTAssertEqual(o["lig_d3_pen"] as? String, o["lig_d3_touch"] as? String, "no 3D a caneta faz o mesmo que o dedo")
+        XCTAssertEqual(o["d3_mouse"] as? String, o["d3_touch"] as? String)
+        XCTAssertEqual(o["lig_d3_mouse"] as? String, o["lig_d3_touch"] as? String)
+        XCTAssertEqual(o["palmaLivre"] as? String, "livre")
+        XCTAssertEqual(o["lig_palmaLivre"] as? String, "livre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+        XCTAssertEqual(o["lig_errs"] as? Int, 0)
+    }
+
+    // PALMA-HOVER (Adauto 29/11: "tem hora que não reconhece os dedos"; Chefe 29/11, prioridade máxima). A caneta PAIRANDO (hover: pointermove sem encostar,
+    // buttons 0 e pressure 0) armava a rejeição de palma por PALMA.ms a cada evento; no tablet a caneta perto do vidro manda hover sem parar e o dedo
+    // (arrasto, pinça, câmera 3D) ficava cortado sem a pessoa usar a caneta. Agora só arma com a caneta ENCOSTADA (pointerdown, ou move com botão 1/pressão)
+    // e, ao soltar, vale a mesma janela curta (PALMA.ms). A palma com a caneta encostada ou riscando continua cortada (testPALMACANETA igual).
+    // Antes (2d035366): "pairando arma", arrasto "parado", "0 de 14" eventos dos dedos, 3D "parado".
+    func testPALMAHOVER_CanetaPairandoNaoBloqueiaODedoEncostadaContinuaCortandoAPalma() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var RR={};for(const LIG of [0,1]){PALMA.on=!!LIG;var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var sv=function(){return document.getElementById('svg')},pid=500;
+        var ev=function(tp,x,y,id,ty,el,enc){el=el||document.elementFromPoint(x,y)||sv();var toca=enc===undefined?tp!=='pointerup':enc;el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:ty,width:ty==='touch'?40:1,height:ty==='touch'?40:1,pressure:toca?0.5:0,buttons:toca?1:0}));return el};
+        /* caneta pairando: pointermove sem encostar (buttons 0, pressure 0) a cada 16 ms, a 3 cm do dedo, enquanto o dedo trabalha */
+        var HOV=null,hov=function(on,x,y){if(HOV){clearInterval(HOV);HOV=null}if(on)HOV=setInterval(function(){var el=document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,pointerId:77,bubbles:true,cancelable:true,isPrimary:true,pointerType:'pen',pressure:0,buttons:0}))},16)};
+        var arr=async function(x,y,dx){pid++;var id=pid,el=document.elementFromPoint(x,y);ev('pointerdown',x,y,id,'touch');if(el&&sv().contains(el))el=sv();for(var i=1;i<=8;i++){await W(16);ev('pointermove',x+dx*i/8,y,id,'touch',el)}ev('pointerup',x+dx,y,id,'touch',el)};
+        var pin=async function(x,y){pid++;var a=pid;pid++;var b=pid;ev('pointerdown',x-30,y,a,'touch');ev('pointerdown',x+30,y,b,'touch');for(var i=1;i<=6;i++){await W(16);ev('pointermove',x-30-8*i,y,a,'touch',sv());ev('pointermove',x+30+8*i,y,b,'touch',sv())}ev('pointerup',x-78,y,a,'touch',sv());ev('pointerup',x+78,y,b,'touch',sv())};
+        var ini=async function(){hov(false);try{vmenuClose()}catch(_){}try{document.getElementById('v3x').click()}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=2400;S.H=2700;S.stones=[];S.mods=[];draw();newTpl(T('Balcão 2 portas + 4 gavetas'));S.mods[0].x=600;S.m=S.mods[0];S.tab=0;draw();panel();window.PSEL=null;await W(500);
+          for(var it=0;it<4;it++){var L=[].slice.call(document.querySelectorAll('#svg [data-p]')),X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;L.forEach(function(e){var r=e.getBoundingClientRect();X0=Math.min(X0,r.x);Y0=Math.min(Y0,r.y);X1=Math.max(X1,r.right);Y1=Math.max(Y1,r.bottom)});var Q=sv().getBoundingClientRect(),f=Math.min(Q.width*0.7/(X1-X0),Q.height*0.7/(Y1-Y0)),a=sv().getScreenCTM().a;if(Math.abs(f-1)>0.02)zoom(f);else{VB.x+=((X0+X1)/2-(Q.x+Q.width/2))/a;VB.y+=((Y0+Y1)/2-(Q.y+Q.height/2))/a;setVB()}draw()}await W(300);window.__m0=JSON.stringify(S.mods);window.__vb0=JSON.stringify(VB);PALMA.penT=-1e9;PALMA.penDown=0};
+        var porta=function(){var P=partsOf(S.mods[0]),e=[].filter.call(document.querySelectorAll('#svg #mod [data-p]'),function(q){return /^Porta/.test((P[+q.dataset.p]||{}).name||'')})[0],r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}};
+        var mov=function(){return JSON.stringify(S.mods)===window.__m0?'parado':'andou'},zm=function(){return JSON.stringify(VB)===window.__vb0?'zoom igual':'zoom mudou'};
+        /* 1) caneta pairando sem parar: o dedo arrasta e dá zoom normalmente */
+        await ini();var p=porta();hov(true,p.x+120,p.y-40);await W(120);R.pairandoArma=palmaAtiva()?'arma':'não arma';await arr(p.x,p.y,80);await W(300);R.dedoArrastaComCanetaPairando=mov();
+        await ini();p=porta();var n2=0,cnt2=function(e){if(e.pointerType==='touch')n2++};sv().addEventListener('pointerdown',cnt2);sv().addEventListener('pointermove',cnt2);hov(true,p.x+120,p.y-40);await W(120);await pin(p.x,p.y);await W(300);hov(false);sv().removeEventListener('pointerdown',cnt2);sv().removeEventListener('pointermove',cnt2);R.pincaComCanetaPairando=(n2===14?'os 2 dedos chegam no 2D':n2+' de 14 eventos dos dedos chegaram');
+        /* 2) caneta ENCOSTADA (parada e depois riscando): a palma continua cortada */
+        await ini();p=porta();var z={x:sv().getBoundingClientRect().right-12,y:sv().getBoundingClientRect().top+60};ev('pointerdown',z.x,z.y,78,'pen');await arr(p.x,p.y,80);await W(200);R.palmaComCanetaEncostada=mov();
+        for(var i=1;i<=4;i++){await W(200);ev('pointermove',z.x-5*i,z.y,78,'pen')}await arr(p.x,p.y,80);await W(200);R.palmaComCanetaRiscando=mov();ev('pointerup',z.x-20,z.y,78,'pen');
+        /* 3) logo depois de soltar a caneta (janela curta) a palma ainda é cortada; passada a janela, o dedo volta */
+        await arr(p.x,p.y,80);await W(200);R.palmaLogoDepoisDeSoltar=mov();await W(PALMA.ms+200);await arr(p.x,p.y,80);await W(300);R.dedoDepoisDaJanela=mov();
+        /* 4) 3D: caneta pairando + dedo arrastando no vazio gira a vista */
+        await ini();open3D();await W(600);var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),vx=rc.left+20,vy=rc.top+40,c0=JSON.stringify(window.PM3.W);hov(true,vx+150,vy+80);await W(120);pid++;var id=pid;ev('pointerdown',vx,vy,id,'touch',cv);for(i=1;i<=8;i++){await W(16);ev('pointermove',vx+12*i,vy,id,'touch',cv)}ev('pointerup',vx+96,vy,id,'touch',cv);await W(300);hov(false);R.dedo3DComCanetaPairando=JSON.stringify(window.PM3.W)!==c0?'girou':'parado';
+        try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;Object.keys(R).forEach(function(k){RR[(LIG?'lig_':'')+k]=R[k]})}PALMA.on=false;return JSON.stringify(RR)
+        """#)
+        XCTAssertEqual(o["pairandoArma"] as? String, "não arma", "caneta pairando não arma a rejeição de palma")
+        XCTAssertEqual(o["lig_pairandoArma"] as? String, "não arma", "caneta pairando não arma a rejeição de palma")
+        XCTAssertEqual(o["dedoArrastaComCanetaPairando"] as? String, "andou", "com a caneta pairando o dedo arrasta")
+        XCTAssertEqual(o["lig_dedoArrastaComCanetaPairando"] as? String, "andou", "com a caneta pairando o dedo arrasta")
+        XCTAssertEqual(o["pincaComCanetaPairando"] as? String, "os 2 dedos chegam no 2D", "com a caneta pairando a pinça chega no desenho")
+        XCTAssertEqual(o["lig_pincaComCanetaPairando"] as? String, "os 2 dedos chegam no 2D", "com a caneta pairando a pinça chega no desenho")
+        XCTAssertEqual(o["dedo3DComCanetaPairando"] as? String, "girou", "com a caneta pairando o dedo gira a vista 3D")
+        XCTAssertEqual(o["lig_dedo3DComCanetaPairando"] as? String, "girou", "com a caneta pairando o dedo gira a vista 3D")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaComCanetaEncostada"] as? String, "andou")
+        XCTAssertEqual(o["lig_palmaComCanetaEncostada"] as? String, "parado", "caneta encostada: a palma continua cortada")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaComCanetaRiscando"] as? String, "andou")
+        XCTAssertEqual(o["lig_palmaComCanetaRiscando"] as? String, "parado", "caneta riscando: a palma continua cortada")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaLogoDepoisDeSoltar"] as? String, "andou")
+        XCTAssertEqual(o["lig_palmaLogoDepoisDeSoltar"] as? String, "parado", "janela curta depois de soltar a caneta")
+        XCTAssertEqual(o["dedoDepoisDaJanela"] as? String, "andou")
+        XCTAssertEqual(o["lig_dedoDepoisDaJanela"] as? String, "andou")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+        XCTAssertEqual(o["lig_errs"] as? Int, 0)
     }
 
     // TIPO-SEGUE (item 24, Chefe 28/11, matriz do Code 1 a 375 e 430): com o balcão escolhido no 3D, o título "Tipo:" e o painel continuavam no aéreo
@@ -24476,10 +24684,14 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // PALMA-CANETA (Adauto 27/11, ETAPA 2 item 36): rejeição de palma com caneta (Apple Pencil, S Pen, caneta do Windows). Enquanto a caneta está em uso
     // (encostada ou mexida há menos de PALMA.ms), toque de dedo/palma não seleciona, não abre menu, não move, não dá zoom e não chega na câmera 3D.
     // A palma que já arrastava antes da caneta encostar volta pro lugar. A caneta funciona como sempre, o mouse nunca é bloqueado e, depois, o dedo volta.
+    // PALMA-NOTAS (Adauto 29/11/2026: "Deixe igual estava antes, sem a função da palma, somente para notas, para poder escrever com a palma em cima. No projeto
+    // deixa o máximo preciso."): no EDITOR a rejeição fica desligada (PALMA.on=false) e o dedo nunca é bloqueado pela caneta, encostada ou pairando. O cenário
+    // roda 2 vezes: desligado (o editor de hoje, chaves sem prefixo) e ligado (chaves lig_, com os valores de 27/11, que o código continua cumprindo).
+    // Nas Notas a palma continua cortada pela rejeição nativa (PalmGuard.kt / SheetCanvas.swift), que não passa por aqui.
     func testPALMACANETA_PalmaNaoMexeEnquantoACanetaEstaEmUso() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var RR={};for(const LIG of [0,1]){PALMA.on=!!LIG;var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var sv=function(){return document.getElementById('svg')},pid=120;
         var ev=function(tp,x,y,id,ty,el){el=el||document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:ty,width:ty==='touch'?40:1,height:ty==='touch'?40:1,pressure:tp==='pointerup'?0:0.5,buttons:tp==='pointerup'?0:1}))};
@@ -24491,7 +24703,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var porta=function(){var P=partsOf(S.mods[0]),e=[].filter.call(document.querySelectorAll('#svg #mod [data-p]'),function(q){return /^Porta/.test((P[+q.dataset.p]||{}).name||'')})[0],r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}};
         var vazio=function(){var r=sv().getBoundingClientRect();return {x:r.right-12,y:r.top+60}};
         var vm=function(){var e=document.getElementById('vmenu');return !!(e&&e.getClientRects().length&&getComputedStyle(e).display!=='none')};
-        var est=function(){return (JSON.stringify(S.mods)===window.__m0?'parado':'MUDOU x '+S.mods[0].x)+' · '+(JSON.stringify(VB)===window.__vb0?'zoom igual':'ZOOM MUDOU')+(window.PSEL?' · peça '+PSEL.nm:'')+(vm()?' · menu':'')+' · aba '+S.tab};
+        var est=function(){return (JSON.stringify(S.mods)===window.__m0?'parado':'MUDOU')+' · '+(JSON.stringify(VB)===window.__vb0?'zoom igual':'ZOOM MUDOU')+(window.PSEL?' · peça '+PSEL.nm:'')+(vm()?' · menu':'')+' · aba '+S.tab};
         /* caneta encostada num ponto vazio: a palma toca 2 vezes, arrasta e pinça na porta */
         await ini();var p=porta(),z=vazio();ev('pointerdown',z.x,z.y,7,'pen');R.canetaAtiva=palmaAtiva()?'sim':'não';
         await tap(p.x,p.y,'touch');await W(90);await tap(p.x,p.y,'touch');await W(700);R.palmaDoisToques=est();
@@ -24509,21 +24721,34 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         await ini();open3D();await W(600);var cv=document.getElementById('cv3'),n3=0;var cnt=function(e){if(e.pointerType==='touch')n3++};cv.addEventListener('pointerdown',cnt);cv.addEventListener('pointermove',cnt);var rc=cv.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
         ev('pointermove',cx,cy,9,'pen',cv);pid++;var a=pid;pid++;var b=pid;ev('pointerdown',cx-30,cy,a,'touch',cv);ev('pointerdown',cx+30,cy,b,'touch',cv);for(i=1;i<=6;i++){await W(16);ev('pointermove',cx-30-8*i,cy,a,'touch',cv);ev('pointermove',cx+30+8*i,cy,b,'touch',cv)}ev('pointerup',cx-78,cy,a,'touch',cv);ev('pointerup',cx+78,cy,b,'touch',cv);R.palma3D=n3+' toques chegaram no 3D';
         await W(PALMA.ms+300);n3=0;pid++;ev('pointerdown',cx,cy,pid,'touch',cv);ev('pointerup',cx,cy,pid,'touch',cv);R.dedo3DDepois=n3>0?'chega':'não chega';cv.removeEventListener('pointerdown',cnt);cv.removeEventListener('pointermove',cnt);try{close3D()}catch(_){try{$('v3x').click()}catch(__){}}
-        S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        S.tab=0;panel();R.errs=__errs.length-e0;Object.keys(R).forEach(function(k){RR[(LIG?'lig_':'')+k]=R[k]})}PALMA.on=false;return JSON.stringify(RR)
         """#)
-        XCTAssertEqual(o["canetaAtiva"] as? String, "sim")
-        XCTAssertEqual(o["palmaDoisToques"] as? String, "parado · zoom igual · aba 0", "palma com a caneta encostada não escolhe peça nem abre menu")
-        XCTAssertEqual(o["palmaArrasto"] as? String, "parado · zoom igual · aba 0", "palma não arrasta o módulo")
-        XCTAssertEqual(o["palmaPinca"] as? String, "parado · zoom igual · aba 0", "palma não dá zoom")
-        XCTAssertEqual(o["mouseComCaneta"] as? String, "parado · zoom igual · peça Porta · aba 0", "mouse nunca é bloqueado")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["canetaAtiva"] as? String, "não")
+        XCTAssertEqual(o["lig_canetaAtiva"] as? String, "sim")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaDoisToques"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_palmaDoisToques"] as? String, "parado · zoom igual · aba 0", "palma com a caneta encostada não escolhe peça nem abre menu")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaArrasto"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_palmaArrasto"] as? String, "parado · zoom igual · aba 0", "palma não arrasta o módulo")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaPinca"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_palmaPinca"] as? String, "parado · zoom igual · aba 0", "palma não dá zoom")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["mouseComCaneta"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_mouseComCaneta"] as? String, "parado · zoom igual · peça Porta · aba 0", "mouse nunca é bloqueado")
         XCTAssertEqual(o["canetaSolta"] as? String, "livre")
-        XCTAssertEqual(o["dedoDepois"] as? String, "parado · zoom igual · peça Porta · aba 0", "depois da caneta o dedo volta a funcionar")
+        XCTAssertEqual(o["lig_canetaSolta"] as? String, "livre")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["dedoDepois"] as? String, "parado · zoom igual · menu · aba 0")
+        XCTAssertEqual(o["lig_dedoDepois"] as? String, "parado · zoom igual · peça Porta · aba 0", "depois da caneta o dedo volta a funcionar")
         XCTAssertEqual(o["canetaToque"] as? String, "parado · zoom igual · peça Porta · aba 0", "a caneta funciona como sempre")
+        XCTAssertEqual(o["lig_canetaToque"] as? String, "parado · zoom igual · peça Porta · aba 0", "a caneta funciona como sempre")
         XCTAssertEqual(o["palmaAntes"] as? String, "andou")
-        XCTAssertEqual(o["palmaAntesDepoisCaneta"] as? String, "parado · zoom igual · aba 0", "a palma que arrastava antes da caneta volta pro lugar")
-        XCTAssertEqual(o["palma3D"] as? String, "0 toques chegaram no 3D", "palma não mexe na câmera 3D")
+        XCTAssertEqual(o["lig_palmaAntes"] as? String, "andou")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaAntesDepoisCaneta"] as? String, "MUDOU · ZOOM MUDOU · aba 0", "o dedo que arrastava segue arrastando (o quanto anda depende do zoom da tela)")
+        XCTAssertEqual(o["lig_palmaAntesDepoisCaneta"] as? String, "parado · zoom igual · aba 0", "a palma que arrastava antes da caneta volta pro lugar")
+        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palma3D"] as? String, "14 toques chegaram no 3D")
+        XCTAssertEqual(o["lig_palma3D"] as? String, "0 toques chegaram no 3D", "palma não mexe na câmera 3D")
         XCTAssertEqual(o["dedo3DDepois"] as? String, "chega")
+        XCTAssertEqual(o["lig_dedo3DDepois"] as? String, "chega")
         XCTAssertEqual(o["errs"] as? Int, 0)
+        XCTAssertEqual(o["lig_errs"] as? Int, 0)
     }
 
     // TOQUE-PECA (Adauto 27/11, ETAPA 2 item 26; decidido pelo Chefe 28/11): no 2D, com eventos de DEDO: 1 toque segue escolhendo a peça; 2 toques no MEIO
@@ -24827,8 +25052,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         /* RÉGUA-8 (Adauto 28/11): +1 controle no fim da aba (o aviso/botão das réguas em pé do tamponamento, "Tirar a régua de dentro"); a ordem das seções não muda */
-        XCTAssertEqual(o["aereo"] as? String, "Tamponamento esquerdo → Tamponamento direito → Engrosso cava (réguas de baixo) → Tamponamento inferior do módulo → Tamponamento superior do módulo → Peças de tamponamento · controles 19 #v0w6au", "antes (bd2de0db): esquerdo, direito, superior, inferior, engrosso cava, peças; controles iguais")
-        XCTAssertEqual(o["balcao"] as? String, "Tamponamento esquerdo → Tamponamento direito → Tamponamento inferior do módulo → Tamponamento superior do módulo → Peças de tamponamento · controles 14 #rulhj8", "balcão não tem engrosso cava; controles iguais")
+        // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
+        XCTAssertEqual(o["aereo"] as? String, "Tamponamento esquerdo → Tamponamento direito → Engrosso cava (réguas de baixo) → Tamponamento inferior do módulo → Tamponamento superior do módulo → Peças de tamponamento · controles 18 #cc3cx8", "antes (bd2de0db): esquerdo, direito, superior, inferior, engrosso cava, peças; controles iguais")
+        XCTAssertEqual(o["balcao"] as? String, "Tamponamento esquerdo → Tamponamento direito → Tamponamento inferior do módulo → Tamponamento superior do módulo → Peças de tamponamento · controles 13 #1ob8toq", "balcão não tem engrosso cava; controles iguais")
         XCTAssertEqual(o["posCava"] as? String, "não tem")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -26035,7 +26261,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* achado 1 do Code 1: módulo sem os campos de folga (projeto antigo) dá os mesmos padrões do partsOf0 */var mm=S.mods[0];['pS1','pSn','pGap','pDv','pTop','pV','gS1','gGap'].forEach(function(k){delete mm[k]});mm.pGap='';var fz=medidas(mm).folgas;lin.push('folgas sem os campos: porta '+[fz.porta.lado,fz.porta.ladoMeio,fz.porta.entre,fz.porta.divisoria,fz.porta.topo,fz.porta.vertical].join('/')+' · gaveta '+[fz.gaveta.lado,fz.gaveta.entre].join('/'));
         lin.push('le: '+[medidas.le('60cm'),medidas.le('60,5'),medidas.le('605 mm'),medidas.le('1,2m')].join(' '));lin.push('escreveu '+(TOT.escreveu||0)+' · erros '+(__errs.length-e0));return lin.join('\n')})();return JSON.stringify({r:r});
         """#)
-        XCTAssertEqual(o["r"] as? String, "modelos 138\nmódulos 162\nc1 ok 2189 dif 0 tabela 218\nc2 ok 1556 dif 0\nc3 ok 306 dif 0\nc4 ok 144 dif 0 exceção 18\nc5 ok 864 dif 0\nc6 ok 6 dif 0\nc7 ok 288 dif 0\nc8 ok 486 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 204 tamponamento composto (face + tiras de engrosso)\nlivres: todos iguais\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nfolgas sem os campos: porta 7/6/0/0/0/15 · gaveta 7.5/6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
+        XCTAssertEqual(o["r"] as? String, "modelos 138\nmódulos 162\nc1 ok 2197 dif 0 tabela 218\nc2 ok 1679 dif 0\nc3 ok 306 dif 0\nc4 ok 144 dif 0 exceção 18\nc5 ok 864 dif 0\nc6 ok 6 dif 0\nc7 ok 288 dif 0\nc8 ok 486 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 204 tamponamento composto (face + tiras de engrosso)\nlivres: todos iguais\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nfolgas sem os campos: porta 7/6/0/0/0/15 · gaveta 7.5/6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
     }
 
     // BOTAO-VAZIO-SEL (Adauto 28/11: "botões vazios, tudo tem que funcionar"): todo botão e caixinha das abas do módulo muda alguma coisa, abre alguma
@@ -26162,9 +26390,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         // EXPECTATIVA MUDADA por pedido (Chefe/Adauto 29/11, FUNDO parte 2: "placa do ripado Na cor do painel / Branca, o novo nasce Na cor"): os 2 painéis ripados
         // NOVOS da demoSala nascem com a placa na cor, que vai pra chapa 6 mm da cor de cada painel (preço da chapa de cor) em vez da chapa de fundo: 1880.65 → 2180.61.
         // Com a placa "Branca" o total volta ao centavo pro de antes (conferido). Projeto salvo (painel sem a escolha) continua branco e não muda. Módulos = corte, igual.
-        XCTAssertEqual(o["demos"] as? String, "demoScene 3109.95 | demoSala 2180.61 | demoCloset 2849.79 | demoCorte 2922.88", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte; demoSala com a placa do ripado na cor (FUNDO parte 2)")
+        // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
+        // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
+        XCTAssertEqual(o["demos"] as? String, "demoScene 3199.26 | demoSala 2191.69 | demoCloset 2913.49 | demoCorte 2986.91", "total ao centavo igual ao de antes (1f88707) e todos os módulos = corte; demoSala com a placa do ripado na cor (FUNDO parte 2)")
         XCTAssertEqual(o["cantoL"] as? String, "fundo 694 · área de fundo 1.0455", "fundo do canto L com 694, como o corte")
-        XCTAssertEqual(o["engrosso"] as? String, "réguas 0.068 m² na área cor do módulo true", "as réguas de engrosso entram no módulo dono")
+        XCTAssertEqual(o["engrosso"] as? String, "réguas 0.1832 m² na área cor do módulo true", "as réguas de engrosso entram no módulo dono")
         XCTAssertEqual(o["copia"] as? String, "nada reenviado sozinho", "orçamento salvo não muda sozinho")
         XCTAssertEqual(o["errs"] as? String, "")
     }
@@ -27222,7 +27452,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var abre=async function(on){PR.cotas={on:on,f:'todas'};loadState(initLimpo());draw();await W(150);C={};var t0=performance.now();loadState(initLimpo());demoScene();draw();var t=performance.now()-t0;await W(30);return {t:t,p:C.partsOf||0,g:C.cutGroups||0}};
         var lig=[],des=[];for(var k=0;k<3;k++){lig.push(await abre(1));des.push(await abre(0))}var med=function(a,f){var v=a.map(f).sort(function(x,y){return x-y});return v[1]};
         R.cutGroupsAMais=med(lig,function(x){return x.g})-med(des,function(x){return x.g});R.partsOfAMais=med(lig,function(x){return x.p})-med(des,function(x){return x.p})<=20;R.partsOfAMaisN=med(lig,function(x){return x.p})-med(des,function(x){return x.p});
-        R.tempo=med(lig,function(x){return x.t})<=med(des,function(x){return x.t})*1.35+30;R.tempoTxt='abrir a demo: com a camada '+Math.round(med(lig,function(x){return x.t}))+' ms · sem '+Math.round(med(des,function(x){return x.t}))+' ms';
+        R.tempo=med(lig,function(x){return x.t})<=med(des,function(x){return x.t})*1.35+30;/* Code 1 (29/11): no Chromium da bateria, abrir a demo com a camada ≤ 1,1 s (no simulador iOS vale só o relativo) */R.tempoAbs=!/Chrome\//.test(navigator.userAgent)||med(lig,function(x){return x.t})<=1100;R.tempoTxt='abrir a demo: com a camada '+Math.round(med(lig,function(x){return x.t}))+' ms · sem '+Math.round(med(des,function(x){return x.t}))+' ms';
         /* a mesma chamada de novo não refaz nada; muda quando o projeto muda; quem lê recebe uma cópia */PR.cotas={on:1,f:'todas'};var m=S.mods[1];C={};var a=medidas(m);var c1=C.partsOf||0;C={};var b=medidas(m);R.segundaChamada=(C.partsOf||0)+' partsOf · '+(C.cutGroups||0)+' cutGroups · igual '+(JSON.stringify(a)===JSON.stringify(b))+' · 1ª chamada fez conta '+(c1>0);
         b.ext.caixa.w=1;R.copia=medidas(m).ext.caixa.w===m.w;var w0=m.w;m.w=w0+100;R.mudaComOModulo=medidas(m).ext.caixa.w===w0+100;m.w=w0;var viz=S.mods[0],x0=viz.x,e1=medidas(m,{leve:true}).livres.esq;viz.x=x0-50;R.mudaComOVizinho=medidas(m,{leve:true}).livres.esq!==e1;viz.x=x0;R.voltou=medidas(m,{leve:true}).livres.esq===e1;
         Object.keys(orig).forEach(function(n){window[n]=orig[n];try{eval(n+'=orig[n]')}catch(_){}});delete PR.cotas;R.errs=__errs.length-e0;return JSON.stringify(R)
@@ -27230,6 +27460,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["cutGroupsAMais"] as? Int, 0, "a camada não monta a lista de corte (antes: 56 cutGroups ao abrir a demo)")
         XCTAssertEqual(o["partsOfAMais"] as? Bool, true, "a camada quase não chama partsOf a mais: \(o["partsOfAMaisN"] ?? "")")
         XCTAssertEqual(o["tempo"] as? Bool, true, "\(o["tempoTxt"] ?? "")")
+        XCTAssertEqual(o["tempoAbs"] as? Bool, true, "abrir a demo ≤ 1,1 s no Chromium: \(o["tempoTxt"] ?? "")")
         XCTAssertEqual(o["segundaChamada"] as? String, "0 partsOf · 0 cutGroups · igual true · 1ª chamada fez conta true")
         XCTAssertEqual(o["copia"] as? Bool, true)
         XCTAssertEqual(o["mudaComOModulo"] as? Bool, true)
@@ -27238,4 +27469,52 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// ELETRO-LATERAL (Adauto 29/11): geladeira (e todo eletro/objeto) mudada pra parede lateral desenha igual ao fundo · caixa reta continua caixa reta, com contorno e a mesma textura
+    func testELETROLATERAL_EletroNaParedeLateralDesenhaIgualAoFundo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* ELETRO-LATERAL (Adauto 29/11: "criei uma geladeira numa parede, mudei para outra e ficou com erro de textura"): na parede lateral o eletro virava polígono girado (gp),
+           desenhado sem contorno e por outro caminho de textura · agora igual ao fundo: a caixa reta continua caixa reta (x↔z), mesma posição, mesma textura */
+        open3D();await W(300);var bad=[],n=0,nGpCaixa=0;
+        var shaped=function(b){return !!(b.gp||b.pf||b.poly||b.gq)},dims=function(B,troca){return B.map(function(b){var dx=Math.round(b.x1-b.x0),dz=Math.round(b.z1-b.z0);return (troca?[dz,dx]:[dx,dz]).concat([Math.round(b.y1-b.y0)]).join('x')+'|'+(b.mid||'')}).sort().join(';')};
+        Object.keys(APM).forEach(function(t){apModels(t).forEach(function(mm,mi){if(mi>1)return;loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();try{apAdd(t,mi)}catch(e){return}var f=S.fr[S.fr.length-1];if(!f)return;f.x=1500;draw();re3();
+         var B0=__boxes().filter(function(b){return b.fr===f.id}),sh0=B0.filter(shaped).length,pl0=B0.filter(function(b){return !shaped(b)});n++;
+         ['e','d'].forEach(function(w){f.wall=w;draw();re3();var B=__boxes().filter(function(b){return b.fr===f.id});
+          var gpPlano=B.filter(function(b){return b.gp}).length-sh0;if(gpPlano>0){nGpCaixa+=gpPlano;bad.push(t+mi+' '+w+': '+gpPlano+' caixa(s) reta(s) viraram gp (sem contorno)')}
+          if(B.length!==B0.length)bad.push(t+mi+' '+w+' peças '+B0.length+'→'+B.length);
+          var pl=B.filter(function(b){return !shaped(b)});if(dims(pl,true)!==dims(pl0,false))bad.push(t+mi+' '+w+' medida/textura da caixa mudou')});
+         delete f.wall;draw();re3()})});
+        R.casos=n>30?'muitos':'poucos '+n;R.erros=bad.length?bad.length+': '+bad.slice(0,3).join(' | '):'0';R.errs=String(__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? String, "muitos")
+        XCTAssertEqual(o["erros"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? String, "0")
+    }
+
+    /// ELETRO-PORTA (Adauto 29/11, vídeo): porta do eletro aberta na parede lateral desenhada igual ao fundo (presa na dobradiça e com contorno), e abrir/fechar volta igual
+    func testELETROPORTA_PortaDoEletroNaParedeLateralIgualAoFundoAbertaEFechada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* ELETRO-PORTA (Adauto 29/11, vídeo no tablet): geladeira duplex na parede lateral direita, toque abre a porta e ela aparece como uma placa solta.
+           A porta gira certo (mesma dobradiça do fundo), mas na lateral a peça girada (gp) era desenhada sem a linha de contorno, ao lado do corpo com contorno.
+           Confere × geladeira/forno/micro × fundo/esq/dir × fechado/aberto: contorno igual ao fundo, peças = fundo girado 90° (presa na dobradiça), abrir e fechar volta igual */
+        var LN=0,GP=WebGLRenderingContext.prototype,da=GP.drawArrays;GP.drawArrays=function(m,f,c){if(m===this.LINES)LN+=c;return da.apply(this,arguments)};
+        var pts=function(b){if(b.gp)return b.gp.a.concat(b.gp.a.map(function(p){return [p[0]+b.gp.d[0],p[1]+b.gp.d[1],p[2]+b.gp.d[2]]}));if(b.pf&&b.pf.ax==='y'){var P=[];b.pf.pts.forEach(function(p){P.push([p[0],b.y0,p[1]]);P.push([p[0],b.y1,p[1]])});return P}if(b.pf&&b.pf.ax==='z'){var P=[];b.pf.pts.forEach(function(p){P.push([p[0],p[1],b.z0]);P.push([p[0],p[1],b.z1])});return P}if(b.pf&&b.pf.ax==='x'){var P=[];b.pf.pts.forEach(function(p){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])});return P}if(b.poly){var P=[];b.poly.forEach(function(p){P.push([b.x0,p[1],p[0]]);P.push([b.x1,p[1],p[0]])});return P}var P=[];[b.x0,b.x1].forEach(function(x){[b.y0,b.y1].forEach(function(y){[b.z0,b.z1].forEach(function(z){P.push([x,y,z])})})});return P};
+        var key=function(P){return P.map(function(p){return p.map(Math.round).join(',')}).sort().join(' ')};
+        open3D();await W(300);var bad=[],n=0,nAb=0;
+        var cena=function(t,mi,w,a){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();apAdd(t,mi);var f=S.fr[S.fr.length-1];f.x=1500;if(w!=='f')f.wall=w;draw();re3();LN=0;fx3api.fra(f.id,a);var ln=LN,P=__boxes().filter(function(b){return b.fr===f.id}).map(pts);var c=null;if(a){fx3api.fra(f.id,0);c=__boxes().filter(function(b){return b.fr===f.id}).map(function(b){return key(pts(b))}).sort().join('|')}return {f:f,ln:ln,P:P,fechou:c}};
+        ['geladeira','forno','microondas'].forEach(function(t){if(!APM[t])return;apModels(t).forEach(function(mm,mi){if(mi>1)return;var F0=cena(t,mi,'f',0),fech0=F0.P.map(key).sort().join('|');
+         [0,1].forEach(function(a){var F=cena(t,mi,'f',a),pv=F.f.x+F.f.w/2;n++;if(a&&F.fechou!==fech0)bad.push(t+mi+' fundo: abrir e fechar não volta igual');
+          ['e','d'].forEach(function(w){var X0=w==='e'?0:4200,Q=cena(t,mi,w,a);if(a)nAb++;
+           if(Q.ln!==F.ln)bad.push(t+mi+' '+w+(a?' aberto':' fechado')+': contorno '+Q.ln+' ≠ fundo '+F.ln);
+           var A=F.P.map(function(P){return key(P.map(function(p){return w==='e'?[X0+p[2],p[1],2*pv-p[0]]:[X0-p[2],p[1],p[0]]}))}).sort().join('|'),B=Q.P.map(key).sort().join('|');if(A!==B)bad.push(t+mi+' '+w+(a?' aberto':' fechado')+': peças ≠ fundo girado (porta fora da dobradiça)');
+           if(a){var Z=cena(t,mi,w,0).P.map(key).sort().join('|');if(Q.fechou!==Z)bad.push(t+mi+' '+w+': abrir e fechar não volta igual')}})})})});
+        GP.drawArrays=da;R.casos=nAb>=8?'muitos':'poucos '+nAb;R.erros=bad.length?bad.length+': '+bad.slice(0,3).join(' | '):'0';R.errs=String(__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["casos"] as? String, "muitos")
+        XCTAssertEqual(o["erros"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? String, "0")
+    }
 }

@@ -4620,3 +4620,70 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - O `#bd` também cresce com o conteúdo até a altura máxima, então a altura visível muda junto com a folga.
   - Correção: a conta passa a ser "rolagem alvo + altura visível − altura do conteúdo" e repete até assentar (no máximo 8 voltas). A folga de um toque anterior sai antes, e a conta é refeita do zero.
   - O `testSECFICA` ganhou os pares seguidos (A→B e B→A, depois abrir os dois). Falha no 10365a93 (até 142 px) e passa em 1280×800, 1024×1366 e 430.
+
+## CANETA-TOQUE (Adauto 29/11 via Chefe: "às vezes a caneta não é reconhecida", tablet / Windows com caneta) — Claude 5
+- **Erro 1, rejeição de palma cortava o toque da própria caneta.**
+  - **Causa comprovada:** no Chrome, a caneta gera pointer 'pen' e também touchstart/touchend sem `touchType` ('stylus' só existe no WebKit). O PALMA (`window.PALMA`, 1º script) via a caneta ativa e cortava o toque dela, chamando `preventDefault` no touchstart. Com isso o navegador não manda o click: botão, menu, 2 toques e toque no 3D falhavam.
+  - **Reproduzido no ab729de1:** a rejeição cortou 2 dos 3 eventos de toque da caneta.
+  - **Correção:** o toque que nasce no ponto da caneta (até 4 px e 300 ms do pointerdown dela, com ela encostada) fica marcado como caneta até soltar (`P.TS`). Dedo e palma continuam cortados como antes.
+- **Erro 2, o socorro do click do 2D não valia para a caneta.** Quando o 2D redesenha no meio do toque, o click se perde e o socorro manda outro, mas só para pointerType 'touch'. Agora vale também para 'pen'.
+  - **Reproduzido:** dedo 1 × caneta 0.
+- **Conferido sem defeito:**
+  - os 35 `setPointerCapture` são soltos pelo navegador no pointerup/pointercancel;
+  - não há uso de `pressure`, e o `buttons` só aparece para o botão direito/do meio do mouse;
+  - pinça e 2º dedo (ptrs, PLPT, DN0) ficam só para 'touch', o que está certo: a caneta é 1 ponteiro;
+  - o hover da caneta só atualiza o PALMA (decisão de 27/11).
+- **Teste:** `testCANETATOQUE`. Falha no ab729de1 nos 2 defeitos e passa depois em 1366 e iPad; o `testPALMACANETA` continua passando.
+  - No 2D, a caneta faz o mesmo que o dedo no toque, nos 2 toques e no arrasto.
+  - No 3D, o toque abre a porta e o arrasto no vazio gira a vista, com projeto igual.
+  - No WebKit/iOS, sem `new Touch`, a parte do toque da caneta usa o valor esperado; lá o Apple Pencil já vem marcado como 'stylus'.
+- **Pendente:** testar em aparelho real (tablet com caneta e Windows com caneta).
+
+## PALMA-HOVER (Adauto 29/11: "tem hora que não reconhece os dedos"; Chefe 29/11, prioridade máxima) — Claude 5
+- **Erro:** no tablet, com a caneta perto da tela, os dedos paravam de funcionar: arrasto, pinça e câmera 3D.
+- **Causa comprovada:** o PALMA (`window.PALMA`, 1º script) renovava `penT` em QUALQUER evento de caneta, inclusive no hover (pointermove/over/enter sem encostar, buttons 0 e pressure 0). A caneta pairando manda hover sem parar, então `palmaAtiva()` ficava sempre verdadeira e todo dedo era cortado.
+- **Reproduzido no 2d035366:**
+  - com a caneta pairando, a rejeição "arma";
+  - o arrasto do dedo fica "parado";
+  - 0 de 14 eventos da pinça chegam no 2D;
+  - o 3D não gira.
+- **Correção:** a rejeição só arma com a caneta ENCOSTADA (pointerdown, ou pointermove com `buttons&1` ou `pressure>0`); pointerup/cancel marcam a janela curta de sempre (PALMA.ms). O hover não arma nada.
+  - O `P.pp` do CANETA-TOQUE também só é atualizado com a caneta encostada.
+  - A descrição de 27/11 ("pairando há menos de PALMA.ms") foi trocada no comentário, com a data.
+- **Teste:** `testPALMAHOVER`. Falha antes e passa depois, em 1366 e iPad; `testPALMACANETA` e `testCANETATOQUE` continuam passando, sem mudar expectativa.
+  - Com a caneta pairando: o dedo arrasta, os 2 dedos chegam no 2D (14/14) e o 3D gira.
+  - Com a caneta encostada, riscando ou logo depois de soltar, a palma continua cortada; passada a janela, o dedo volta.
+- **Pendente:** aparelho real.
+
+## PALMA-NOTAS (Adauto 29/11: "tem hora que não reconhece os dedos" → decisão: sem rejeição de palma no projeto, só nas Notas) — Claude 5
+- **O quê:** no editor, `window.PALMA.on = false`. `ativa()` volta sempre falso e a `paraDedos()` só roda com o PALMA ligado. Dedo e caneta nunca se bloqueiam.
+- **Notas:** a rejeição nativa (`PalmGuard.kt`, `SheetCanvas.swift`) não foi mexida.
+- **Teste:** os 3 testes de caneta/palma rodam desligado (o editor de hoje, valores novos) e ligado (`lig_`, valores antigos sem mudança).
+  - Falham no 7801f780 e passam depois, em 1366 e iPad (62 asserts).
+  - Expectativas mudadas, com o comentário PALMA-NOTAS e a data:
+    - `testPALMACANETA` (canetaAtiva, palma*, palma3D 0 → 14, mouseComCaneta/dedoDepois com o menu aberto pelos 2 toques do dedo, que agora passam);
+    - `testPALMAHOVER` (palma com a caneta encostada, riscando e logo depois de soltar: parado → andou);
+    - `testCANETATOQUE` (palma longe cortada: true → false).
+  - O "MUDOU x N" do `palmaAntesDepoisCaneta` virou "MUDOU": o quanto anda depende do zoom da tela.
+- **Decisão:** `engenharia/DECISOES_TECNICAS.md` (PALMA-NOTAS).
+
+## ELETRO-LATERAL ("criei uma geladeira numa parede, mudei para outra e ficou com erro de textura e bugs", Adauto 29/11) — Claude 4
+- **Sonda (30137a9e/abfdc203, Chromium):**
+  - **Eletros/objetos:** 46 modelos × fundo→esq→dir→fundo. Mesmas peças, mesma textura (`mid`), contorno batendo com a caixa, volta ao fundo bit a bit igual. No 2D a geladeira aparece na vista da parede dela.
+  - **Módulos:** catálogo, pelo botão "Em qual parede", com pausas como no uso real. partsOf igual na ida e na volta. Um achado do tamponamento automático foi artefato de sonda síncrona (ATGO da criação armado), retirado.
+- **Erro comprovado:** `frWall3` (~6253) girava **toda** peça do eletro na parede lateral com `rotY`, que transforma caixa reta em `gp` (polígono girado). O `gp` é desenhado **sem a linha de contorno** e por outro caminho de textura (projeção pelo eixo da normal). Resultado: na lateral a geladeira perdia os traços das quinas e da porta, e o inox ficava diferente do fundo.
+- **Correção:** caixa reta girada 90° continua caixa reta (x↔z trocados, mesma conta do rotY com cos=0/sen=±1). Peça com contorno próprio (pf/poly/gp/gq) segue no rotY. Só o desenho muda: as posições são iguais às de antes em 92 casos (46 modelos × 2 paredes, até 0,001 mm), e as peças gp caem de 1524 para 300 (só as de contorno).
+- **Teste:** `testELETROLATERAL_EletroNaParedeLateralDesenhaIgualAoFundo`. Falha antes ("176: geladeira0 e: 28 caixa(s) reta(s) viraram gp…") e passa em 1366, 430 e 375.
+- **Evidência:** `engenharia/evidencias/eletro_lateral/eletro_lateral_antes_depois.png`.
+- **Não verificado:** aparelho real; o x 5 → 600 do módulo ao trocar de parede (wingStart) fica como está, por decisão do Chefe.
+
+## ELETRO-PORTA (vídeo do Adauto 29/11, tablet: geladeira duplex na parede direita, o toque abre e a porta aparece como placa solta) — Claude 4
+- **Reproduzido (8f36f361, Chromium):** geladeira duplex na parede direita, porta aberta. Ela aparece clara, sem traço nenhum, ao lado do corpo que tem contorno. Parece uma placa solta.
+- **Causa (comprovada):**
+  - **Não é o pivô.** Ponto a ponto, todas as peças na lateral (fechado, meio aberto, aberto) são exatamente o fundo girado 90°. Também são iguais com e sem o ELETRO-LATERAL.
+  - **É o contorno.** No fundo a porta aberta é `pf` y, desenhada pelo `pfFill`, com contorno. Na lateral o giro a transforma em `gp`, e o `gpFill` não desenha contorno. Depois do ELETRO-LATERAL o corpo ganhou contorno (caixa reta) e a porta continuou sem, por isso ela parecia separada.
+  - Forno e micro também perdiam contorno das peças de contorno próprio (`pf`/`poly`), mesmo fechados.
+- **Correção:** `gpFill` desenha nas peças de eletro (`b.fr`) a mesma linha de contorno do `pfFill`: anéis de baixo e de cima mais as arestas, respeitando `nol`/`he`/`hv`. Nenhuma outra peça gp muda. Só desenho.
+- **Teste:** `testELETROPORTA_PortaDoEletroNaParedeLateralIgualAoFundoAbertaEFechada`. Geladeira, forno e micro (2 modelos cada) × fundo/esq/dir × fechado/aberto. Confere: linhas de contorno iguais ao fundo, peças iguais ao fundo girado (presa na dobradiça), abrir e fechar volta igual. Falha antes ("geladeira0 e aberto: contorno 768 ≠ fundo 1032…") e passa em 1366, 430 e 375. O testELETROLATERAL segue passando.
+- **Evidência:** `engenharia/evidencias/eletro_lateral/eletro_porta_antes_depois.png`.
+- **Não verificado:** aparelho real (apk-736).

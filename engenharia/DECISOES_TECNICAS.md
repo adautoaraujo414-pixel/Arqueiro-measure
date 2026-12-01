@@ -276,3 +276,39 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
   - fechar o 3D volta montado.
 - **Edição na explodida:** as bolinhas de esticar e o ✥ somem, porque iam grudar nas peças afastadas, que não são a posição real. O toque escolhe a peça e o quadro mostra nome e medida de corte, como sempre.
 - **Evidência:** `engenharia/evidencias/evolucao/p10/`.
+
+## PALMA-NOTAS · rejeição de palma só nas Notas (Adauto, 29/11/2026; substitui a de 27/11 no editor)
+- **Frase do Adauto:** "Deixe igual estava antes, sem a função da palma, somente para notas, para poder escrever com a palma em cima. No projeto deixa o máximo preciso."
+- **Editor de projeto** (2D, 3D, planta, painéis): a rejeição de palma fica DESLIGADA (`window.PALMA.on = false`). Dedo e caneta funcionam sempre, sem bloqueio, encostada ou pairando, como antes do PALMA-CANETA (bc58226).
+- **Notas** (caderno, folha de escrever): a rejeição continua como está. Ela é nativa e não depende do editor: `PalmGuard.kt` no Android e no Windows, `SheetCanvas.swift` no iOS.
+- **Nada some:** o código do PALMA continua no editor e volta a agir se `PALMA.on` for ligado. Continuam no editor:
+  - o CANETA-TOQUE (socorro do click do 2D com caneta, toque da própria caneta);
+  - o PALMA-HOVER (hover não arma).
+- **Testes:** `testPALMACANETA`, `testPALMAHOVER` e `testCANETATOQUE` rodam o cenário 2 vezes.
+  - Com o PALMA desligado (o editor de hoje), o dedo nunca é bloqueado.
+  - Com o PALMA ligado (chaves `lig_`), ficam os valores antigos, iguais aos de antes.
+
+## PEDESTAL-PONTAS · pedestal sem ponta aberta (Adauto 29/11, via Chefe · Claude 6)
+- **Frase do Adauto (29/11):** "Fechar todas as pontas abertas."
+- **Origem:** fotos do tablet (apk-733). No 3D, o canto em L aparecia com "pés soltos" embaixo. Na verdade eram as pontas das réguas do pedestal, que ficava aberto na ponta do fundo e na ponta do lado. 2D, 3D e partsOf concordavam, mas o canto em L era o único da família sem as laterais do pedestal (o balcão comum e o canto cego têm "Rodapé lateral esquerdo/direito (pedestal)").
+- **Decisão:** o canto em L (inferior e guarda-roupa, esquerdo e direito) ganha a mesma peça do balcão comum nas 2 pontas abertas, entre a régua da frente e a de trás, com a mesma regra (finOf → "BRANCO") e a mesma espessura:
+  - "Rodapé lateral direito/esquerdo (pedestal)" na ponta do fundo;
+  - "Rodapé lateral (pedestal) da ponta do lado" na ponta do lado.
+- **Medida:** sai das mesmas variáveis das réguas que já existiam (D, D2, fundo, recuo do rodapé, espessura). Não há fórmula nova.
+- **Projeto salvo:** ganha as peças também (decisão explícita do Adauto). O corte e o R$ de quem tem canto em L mudam.
+- **Respeita a escolha da pessoa:** pedestal desligado (m.rod) ou com pés de metal → não entra. Não existe opção de tirar só uma ponta do rodapé (nem no balcão comum).
+- **§11, família:** varri o catálogo inteiro (110 módulos com pedestal), o módulo vazio, as lava-louças embutidas, a ilha (que monta pelo módulo reto) e as 3 demos. As únicas pontas abertas eram as do canto em L. "Balcão/Torre com laterais até o piso" fecham pela própria lateral, que desce até o piso.
+- **Teste:** `testPEDESTALPONTAS_PedestalSemPontaAbertaCantoEmLCatalogoAntigoDesfazPes`.
+
+## ENGROSSO-SANDUÍCHE · réguas do engrosso só no tamponamento, por fora do móvel (Adauto 29/11, via Chefe · Claude 6)
+- **Frase do Adauto (29/11):** "As réguas são somente no tamponamento, sem colocar régua interna dentro do móvel, mantendo a lógica de móvel real, respeitando os outros módulos. Tamponamentos são externos do móvel."
+- **Origem:** foto do tablet, 3D de cima de um balcão com tamponamento esquerdo de 30. A face do tamponamento aparecia separada da lateral, com vão e topo aberto. Os dados batiam (partsOf = corte = 3D). A causa era a RÉGUA-8 (28/11): no módulo novo, a marca `m.tpSemPe` tirava as réguas em pé da frente e do fundo, que ficam no sanduíche entre a face e a lateral, por FORA do móvel. As réguas de cima e de baixo continuavam com o tamanho de quando ficavam entre as réguas em pé, e por isso o topo ficava aberto nas pontas.
+- **Conferido:** sem a marca, nenhuma régua do engrosso entra no vão interno do móvel, em E/D/cima/baixo × inferior/aéreo/torre. Não existe "régua dentro do móvel" pra tirar.
+- **Decisão:**
+  - as 4 réguas (frente, fundo, cima, baixo) ficam sempre, fechando o sanduíche;
+  - a marca `tpSemPe` não tira mais nada (vale também pros módulos criados desde 28/11, porque é correção de erro);
+  - o módulo novo não ganha mais a marca;
+  - o aviso e o botão "Tirar a régua de dentro / Pôr as réguas em pé de volta" saíram, porque ficariam sem função.
+- **O que continua:** a peça do engrosso apagada pelo 🗑 (m.xp) sai do 3D e do corte, como antes.
+- **Teste:** `testENGROSSO_SanduicheDe4ReguasPorForaENenhumaNoVaoInternoComESemAMarca`. O `testREGUA8_…` foi atualizado com comentário (pedido e data).
+- **Prints antes e depois (tablet 1024×1366, dpr 2):** `engenharia/evidencias/engrosso/`.

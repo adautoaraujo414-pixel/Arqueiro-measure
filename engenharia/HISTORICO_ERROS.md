@@ -4935,3 +4935,22 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Troca revertida (01/12, mesma auditoria):** o receptor de `ACTION_FOUND` tinha passado para "não exportado" em f98eec40 e **voltou para exportado**. Motivo (análise do Code 1, não testada em aparelho): abaixo do Android 13 o `ContextCompat` registra o "não exportado" exigindo a permissão `<pacote>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; o processo do Bluetooth não tem essa permissão, então do Android 8 ao 12 a busca clássica poderia não receber nenhum aparelho. E `ACTION_FOUND` é transmissão protegida do sistema: outro app não consegue enviá-la, o risco de "aparelho falso" não existia.
 - **Risco pré-existente (não mexido):** o `bondReceiver` (`ACTION_BOND_STATE_CHANGED`) já era "não exportado" antes deste ramo. Pelo mesmo motivo, num Android 12 ou anterior o app pode não saber que o pareamento terminou. **Não verificado**: testar o pareamento da trena num aparelho com Android ≤ 12.
 - **Outras plataformas:** iOS e Windows não têm conexão clássica. O caminho BLE já separava tentativas por `gatt === g`.
+
+## P02-375 · camada 📐 em 375: número cortado pela borda do móvel e largura que sumia (Chefe 01/12; achado do Claude 6) — Claude 3
+- **Erros (reproduzidos em a714c31d, 375x812):**
+  1. demoScene: "1200" e "600" (larguras dos balcões, em cima deles) e "630 com tamponamento" ficavam atravessados pela borda de baixo dos aéreos. Na vaga entre o balcão e o aéreo não cabia, e o desvio "1 ou 2 passos pra fora" levava o número para cima da borda.
+  2. demoCloset: a largura "1800" não aparecia. O módulo encosta no alto da tela, a cota de cima sai da tela, e no `testP02_CamadaDeCotas` dava "com a largura na tela 155 (sem: demoCloset)".
+  3. `testP02_Referencia` em 375: "950" (largura interna embaixo do módulo) sumia, porque o texto "total … com tamponamento" do 2D e o fim da tela ficam logo embaixo.
+- **Causa:** o "nada em cima de nada" do `draw2` só olhava textos, linhas de cota, botões e a borda da tela, não o contorno dos móveis. E não havia lugar alternativo quando não cabia por fora.
+- **Correção (só no `draw2`, mesma regra para todas as cotas da camada):**
+  - (a) Obstáculo novo: o contorno do próprio móvel (faixa de ±1,5 px) e o retângulo dos outros móveis, medido só onde os algarismos estão (a caixa do texto sem 20% em cima e embaixo).
+  - (b) Quem não cabe tenta um lugar alternativo, DEPOIS de todos os outros (o que cabia antes fica no mesmo lugar):
+    - largura do módulo e "com tamponamento": por dentro, abaixo da borda de cima (meio, ¼, ¾);
+    - largura interna de baixo: por dentro, acima do rodapé;
+    - largura do vão: ¼, ¾ ou uma linha abaixo;
+    - altura do espaço: ao lado ou mais abaixo, dentro do espaço;
+    - rodapé com móvel à direita: espelhado à esquerda ou logo abaixo do chão.
+  - (c) Sem lugar nenhum: sai, como antes; nunca fica cortado.
+- **Combinado com o Claude 6:** ele mexe em `desviaParede`/`desviaCotaTopo` (cotas do 2D, data-q); isto aqui é só a camada (#cotas2).
+- **Teste:** `testP02_CamadaDeCotas` ganhou "cortados pela borda de móvel 0" (mesma conta do app, nas 6 demos e no catálogo). Falha no a714c31d em 375 (8 cortados, e sem a largura no demoCloset); passa em 1366 nos dois.
+- **Validado:** testP02*/P03/cotas/PuxadorBola (8 testes) passam em 1366, 430x900x3 e 1024x1366. Em 375 passam 7. Só falha "internas" do `testP02_Referencia` (4 de 6), igual no a714c31d. No zoom que o teste usa, o vão tem ~60 px, e a altura do espaço de cima e a largura do vão não cabem juntas: a linha de uma passa no número da outra, e no vão 2 o 🔓 cobre o lugar. Pendente de decisão (não afrouxei).

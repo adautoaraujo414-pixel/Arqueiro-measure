@@ -4742,14 +4742,14 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Entrega:** `window.producao.passadas(plano)` → `{n, cortes, refilos, porChapa, origem:'seq'|'pendente', motivo}`.
   - Monta a sequência guilhotina DEPOIS, só lendo, com `passadasChapa`: decomposição com memória por retângulo, ficando com o menor nº de passadas.
   - Cada corte de ponta a ponta na folga do kerf = 1 passada, quantas peças separar. O corte que solta a peça da sobra conta.
-  - Refilo: `refilosPorChapa` (padrão 2, ou PR.passRef), 0 se o refilo for 0. Ainda espera decisão do Adauto/Chefe se são 2 ou 4 por chapa.
+  - Refilo (decisão do Adauto 01/12, "à escolha do cliente"): NÃO é contado sozinho. É o número que a pessoa informa (`passadas(plano,{refilo:k})`); vazio = 0, `refiloInformado:false` e `refiloTexto` "refilo não informado". O padrão de 2 por chapa do cddd75e9 saiu.
+  - Sobra (decisão aceita 01/12): o corte que separa a sobra é o mesmo que solta a peça vizinha, então sempre conta (não tem chave).
   - Chapa com retângulo de 2+ peças sem corte possível fica 'pendente' com motivo, e o total também.
   - Nunca usa nº de peças, bordas ou linhas.
 - **Teste:** `testA3PASSADAS`.
   - 3 peças soltas por 1 passada = 3 (faixa + 2).
   - Mesma medida em momentos diferentes = 3.
-  - Grade 5×7 = 34 + 2 refilos = 36.
+  - Grade 5×7 = 34 da sequência + 2 de refilo informados = 36; sem informar = 34 e "refilo não informado".
   - Cata-vento = pendente.
-  - Refilo 0 = 34.
   - Catálogo + demos (142 cenas, 548 chapas): plano bit a bit igual em todas, 547 seq e 1 pendente. A pendente é a "Estante torre aberta com gavetas embaixo", plano MaxRects realmente não guilhotinável.
   - Passa em 1366 e 430.

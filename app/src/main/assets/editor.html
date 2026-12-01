@@ -1230,7 +1230,7 @@ function packOnce(P,SW,SH,kf,rot,ms){ms=ms||'opt';var sheets=[],big=[];
    · o corte que solta a peça da sobra é passada (sem ele a peça não sai);
    · entre os cortes possíveis fica o que dá MENOS passadas no total (empate: o paralelo ao lado maior do retângulo, depois a menor posição);
    · retângulo com 2+ peças sem corte de ponta a ponta = chapa NÃO guilhotinável → 'pendente' com o motivo (vale o lançamento manual);
-   · refilo: refilosPorChapa passadas por chapa com refilo > 0 (decisão do Adauto/Chefe).
+   · refilo: NÃO é contado sozinho — é o número que o cliente informa (decisão do Adauto 01/12).
    NUNCA usa nº de peças, de bordas ou de linhas no lugar das passadas. ===== */
 function passadasChapa(used,W,H,kf){var E=0.5,memo={},orc=0,P=used.map(function(u){return {x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h}});
  function dentro(R){return P.filter(function(q){return q.x0>=R.x0-E&&q.y0>=R.y0-E&&q.x1<=R.x1+E&&q.y1<=R.y1+E})}
@@ -1245,9 +1245,12 @@ function passadasChapa(used,W,H,kf){var E=0.5,memo={},orc=0,P=used.map(function(
   memo[k]={n:best.n,motivo:best.motivo};return memo[k]}
  try{var r=resolve({x0:0,y0:0,x1:W,y1:H});return r.n===null?{cortes:null,motivo:r.motivo}:{cortes:r.n}}catch(e){return {cortes:null,motivo:'chapa grande demais pra montar a sequência ('+e.message+')'}}}
 window.producao=window.producao||{};
-window.producao.passadas=function(plano,op){op=op||{};plano=plano||sheetPlan();var kf=+plano.kf||0,ref=+plano.ref||0,rpc=op.refilosPorChapa!==undefined?+op.refilosPorChapa:(PR.passRef!==undefined?+PR.passRef:2),porChapa=[],cortes=0,refilos=0,pend=[];
- (plano.groups||[]).forEach(function(g){(g.sheets||[]).forEach(function(s,i){var sob=i<(g.nSob||0),W=sob&&s.sob&&s.sob.w?s.sob.w-2*ref:plano.SW,H=sob&&s.sob&&s.sob.h?s.sob.h-2*ref:plano.SH,q=passadasChapa(s.used||[],W,H,kf),rf=ref>0?rpc:0,o={grupo:g.key,label:g.label,chapa:i+1,sobra:sob,cortes:q.cortes,refilos:rf,origem:q.cortes===null?'pendente':'seq'};if(q.cortes===null){o.motivo=q.motivo;pend.push((g.label||g.key)+' · chapa '+(i+1)+': '+q.motivo)}else{cortes+=q.cortes;refilos+=rf}porChapa.push(o)})});
- return pend.length?{n:null,cortes:cortes,refilos:refilos,porChapa:porChapa,origem:'pendente',motivo:'sem sequência de corte guilhotina: '+pend.join(' ; ')}:{n:cortes+refilos,cortes:cortes,refilos:refilos,porChapa:porChapa,origem:'seq',motivo:''}};
+window.producao.passadas=function(plano,op){/* refilo (decisão do Adauto 01/12, "à escolha do cliente"): NÃO é contado sozinho; é o número que a pessoa informa (op.refilo, total do plano).
+   Vazio = 0 e refiloInformado=false (a prévia mostra "refilo não informado"). n = cortes da sequência + refilo informado. */
+ op=op||{};plano=plano||sheetPlan();var kf=+plano.kf||0,ref=+plano.ref||0,inf=op.refilo!==undefined&&op.refilo!==null&&op.refilo!=='',rf=inf?Math.max(0,Math.round(+op.refilo)||0):0,porChapa=[],cortes=0,pend=[];
+ (plano.groups||[]).forEach(function(g){(g.sheets||[]).forEach(function(s,i){var sob=i<(g.nSob||0),W=sob&&s.sob&&s.sob.w?s.sob.w-2*ref:plano.SW,H=sob&&s.sob&&s.sob.h?s.sob.h-2*ref:plano.SH,q=passadasChapa(s.used||[],W,H,kf),o={grupo:g.key,label:g.label,chapa:i+1,sobra:sob,cortes:q.cortes,origem:q.cortes===null?'pendente':'seq'};if(q.cortes===null){o.motivo=q.motivo;pend.push((g.label||g.key)+' · chapa '+(i+1)+': '+q.motivo)}else cortes+=q.cortes;porChapa.push(o)})});
+ var base={cortes:cortes,refilos:rf,refiloInformado:inf,refiloTexto:inf?(rf+' de refilo (informado)'):'refilo não informado',porChapa:porChapa};
+ return pend.length?Object.assign(base,{n:null,origem:'pendente',motivo:'sem sequência de corte guilhotina: '+pend.join(' ; ')}):Object.assign(base,{n:cortes+rf,origem:'seq',motivo:''})};
 var SPC={};
 var PCAT=[['Bases',/^Base(?! \(porta tempero)/],['Tamponamentos',/^(Tamponamento|Engrosso(?! cava))/],['Fundos',/^Fundo(?! de gaveta)/],['Laterais',/^Lateral(?! de gaveta)/],['Divisórias e montantes',/^(Divisória|Montante)/],['Prateleiras',/^Prateleira/],['Travessas, réguas e batentes',/^(Travessa|Régua|Batente|Engrosso cava)/],['Portas e frentes',/^(Porta|Frente(?!\/costa)|Folha)/],['Gavetas',/gaveta/i],['Rodapés',/^Rodapé/],['Molduras',/^Moldura/]];
 var PAINRX=/^(Placa do painel|Montante lateral da estrutura|Montante intermediário|Montante que fecha|Travessa da estrutura|Travessa do trilho|Folha da porta|Batente lateral do vão|Batente superior do vão|Batente lateral da porta|Batente superior da porta|Batente em U|Detalhe de rebaixo)/;function pcat(n){n=String(n||'');if(PAINRX.test(n))return PCAT.length+1;for(var i=0;i<PCAT.length;i++)if(PCAT[i][1].test(n))return i;return PCAT.length}

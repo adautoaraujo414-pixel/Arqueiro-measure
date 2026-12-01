@@ -4734,3 +4734,24 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - na poda das sobras, o par de sobras que o corte não tocou não é comparado de novo. Elas já passaram juntas pela poda anterior (nenhuma dentro da outra, sem repetida, mesma ordem), então a comparação não tirava nada.
 - **Prova de plano igual:** hash do sheetPlan igual antes e depois no quarto* (54821:646496970) e em 142 projetos do catálogo (3 modelos cada; hash combinado 535472218).
 - **Números (Chromium 1366, quarto* sem cache, mediana de 7):** 271 → 163 ms (−40%). **Não verificado** no simulador do iPhone (o CI dirá). O limite de 4000 do teste não mudou.
+
+## AUDITORIA GRÁFICA · itens 1, 2 e 5 (decisão do Chefe 01/12: "1 e 2: corrige … 5: corrige se confirmar") — Claude 6
+- **Como foi achado:** a sonda `tools/sondas/aud_textos_2d_claude6.js` desenha cada modelo do catálogo selecionado e as 3 demos (158 cenas) e procura textos do 2D sobrepostos. Em af64250e deu:
+  - "cabideiro 870" × "↕": 24 cenas (torres e guarda-roupas com cabideiro);
+  - "Parede 4000" × "900": 4 (maleiro encostado no teto);
+  - "Ripado 36 ripas · 2400 × 2700" × "placa 1 · 1820": 3 (demoSala).
+- **Causas:**
+  1. O nome do cabideiro sai 12 px acima do tubo, no meio do vão. Com a prateleira logo em cima, cai embaixo da linha dela e da bolinha ↕ de arrastar, que fica no meio da prateleira.
+  2. A cota de largura do módulo encostado no teto fica na mesma altura da cota da parede, e os dois números ficam no meio.
+  5. O nome do ripado que encosta no teto vai pra dentro, 12 px abaixo do topo, que é a mesma faixa das etiquetas "placa N" da divisão da chapa base.
+- **Correções (só desenho do 2D; números, linhas e dados iguais):**
+  1. Com prateleira até 22 px acima do tubo, o nome do cabideiro vai pra baixo do tubo.
+  2. `desviaParede` (junto do AVISO-2D, roda depois do draw): se o "Parede N" bate em outro texto, bolinha ou botão por cima do desenho (8 px de folga dos lados), ele anda ao longo da própria linha, do meio pras pontas, de 2 em 2%. Em 375 os botões 🔓🗑 e "Cotas em mm" tapam boa parte da linha.
+  5. Ripado com placas: o nome vai pra baixo da faixa das placas (y0+31) quando o painel tem mais de 44 px.
+- **Teste:** testAUDGRAF_CabideiroParedeEPlacaDoRipadoSemTextoPorCimaNo2D.
+  - Varre o catálogo e as demos e exige 0 desses pares.
+  - No maleiro do teto, o nome da parede tem que andar e continuar em cima da linha. O partsOf não muda.
+  - Falha em af64250e (24/4/3) e passa em 1366, 430, 375 e 1280×800.
+- **Achado de passagem (não é deste pedido):** o 1º draw de um módulo recém-criado liga o tamponamento automático (tlAuto). É criação e já era assim; o teste tira a foto dos dados depois dele.
+- **Sugestão (C, não feita):** o nome do ripado é difícil de ler em cima das ripas (não tem fundo branco como as placas).
+- **Prints:** `engenharia/evidencias/auditoria_grafica/01_depois_*`, `02_depois_*`, `05_*`.

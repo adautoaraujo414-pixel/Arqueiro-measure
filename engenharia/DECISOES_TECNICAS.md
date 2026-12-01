@@ -417,3 +417,45 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **D6 · Aviso da tela:** o texto antigo fica e ganha a frase "Em trenas de outras marcas e modelos, a medida deve ser conferida com o visor."
 - **D7 · "Última trena":** qualquer conexão grava, com ou sem perfil (e lembra se foi BLE ou clássico).
 - **D8 · Pareamento:** o app nunca pareia só por ter encontrado o aparelho. Quando a pessoa toca em Conectar e o aparelho exige pareamento, o sistema pede (com ou sem perfil). Se falhar, a mensagem manda parear nos Ajustes do aparelho.
+
+- **LOTE NO ORÇAMENTO (decisão do Adauto 01/12, pelo Chefe; Claude 4 no budget/prAuto/quoteData, Code 2 na prévia):**
+  - Só com o lote APLICADO (`S.prod.ap.lote`). `window.loteAplicado()` / `loteMult(m)` / `loteMultIlha()` leem o `S.prod` na hora, sem cache (a prévia troca o `S.prod` e lê de novo). Sem lote, o `budget()` é bit a bit o de antes: hash do catálogo inteiro (142 móveis × sem produção / substituindo / somando) igual ao do 8516a933.
+  - Uma lógica só, dentro do `budget()`: o custo de cada módulo (`mCost`) entra × `loteMult(m)`; as corridas (moldura, rodapé, ripado/frontal, base) × q quando algum módulo delas está no alvo; ilhas × q só com alvo "projeto"; painéis ripados (`rpC`) × q só com alvo "projeto"; tamponamento livre (geo), itens do catálogo/manuais (`catTot`), mão de obra/custo fixo/despesas (`vlExtras`, cfx) × 1.
+  - A chapa segue o "substituir": substituindo, sai (vem do plano do lote, chapas cheias); somando, a chapa por uso × o fator de área de cada tipo (`loteF.B/C/F` = área com lote ÷ área × 1). As linhas do prAuto (chapa por uso e ferragens) usam os mesmos números, então somam o total.
+  - Retorno do `budget()`: `b.lote = {q, alvo, conjunto, itens (×1), itensQ (×q), loteF:{B,C,F}, chapaUso1, chapaUsoQ, subst}` ou `null`; `b.T1` = o T × 1. Pra prévia do Code 2: hoje − chapa + (itensQ − itens) + produção fecha com o `vlFin`.
+  - `quoteData()` (PDF e link do cliente): nota "Lote: N conjuntos (…)" e `q.lote={q, alvo, conjunto}`; com alvo parcial, "só os móveis do conjunto entram × N". O total vem do orçamento.
+  - Teste: `testLOTE_OrcamentoMultiplicaItensDoConjuntoPelaQuantidade` (Balcão 2 portas ×2 no projeto, lote ×40: dobradiças 8 → 320, itens 144,40 × 40, só um móvel 4×40+4 = 164, ↶/↷, reabrir, troca de projeto). Falha no 8516a933 (sem `b.lote`) e passa agora.
+  - **Não verificado / pergunta ao Chefe:** espelhos (`S.fr`), LED dos módulos (`lvlTot`) e usinagem de friso (`estUsiM`) entram no orçamento por fora do `mCost` e ficam × 1 com o lote. LED e friso são dos módulos; espelho é peça livre. Esperando decisão antes de mexer.
+
+## ARRED · arredondamento nas telas NOVAS de produção e lote (Adauto 01/12, "Faça todos os cálculos certos", pelo Chefe) — Code 2
+- **Regra única:** com produção/lote APLICADO, o valor do projeto é a SOMA DAS PARCELAS MOSTRADAS.
+  - Cada parcela é arredondada ao centavo ANTES de multiplicar ou somar.
+  - Toda conta "A × B = C" usa o A e o B como aparecem na tela.
+  - O total é a soma das linhas mostradas, com tolerância zero.
+- **Onde vale (a mesma composição, `budget().prodComp`, função `compor`):**
+  - a prévia de produção/lote;
+  - o orçamento APLICADO: `budget().sale` e `vlFin`, logo Valores, Calcular produção e o resumo;
+  - o orçamento do cliente: `quoteData`, que alimenta o PDF e o link.
+- **Parcelas (f = margem `PR.mult`):**
+  - hoje = valor de hoje antes do desconto, como o orçamento antigo já mostra;
+  - chapa = r2(custo da chapa de hoje) × f, mostrado "custo R$ 245,06 × 3 (margem) = −R$ 735,18 no preço final";
+  - produção = Σ linhas (chapas n × preço; passadas n × preço; fita m com 2 casas × preço). Com margem, cada linha × f, e a prévia mostra "cada linha × 3";
+  - lote: X = r2(itens do conjunto × f), Y = X × q ("X × q = Y"), lote = Y − X;
+  - somando com lote, a chapa por uso: U1 = r2(custo × f); projeto inteiro: UQ = U1 × q; alvo parcial (fator de área): UQ = r2(chapa por uso do lote × f), mostrado sem "×".
+  - **Fórmulas:** substituindo = hoje − chapa + lote + produção · somando = hoje + lote + (UQ − U1) + produção.
+  - O desconto (%) vem depois, pela regra DESC-CENTAVO, e a prévia mostra "→ com desconto de d%: R$ …".
+- **Orçamento ANTIGO (sem produção aplicada):** não muda um centavo.
+  - O wrapper devolve o budget como veio.
+  - Prova: o hash do testCANTOSOMBRA continua 8ebeed10.
+- **Onde o orçamento antigo NÃO fecha à mão:** só listado, nada mudou. Varredura com preços quebrados (287,37; 2,53; 12,49…) nos 142 móveis do catálogo:
+  - em 75 de 142, a soma das linhas mostradas ≠ o "Custo do material" mostrado (1 centavo; o custo é a soma sem arredondar);
+  - em 97 de 142, o "Custo do material" mostrado × 3 ≠ o "Preço sugerido (× 3)" mostrado (1 centavo; o sugerido é o custo sem arredondar × 3);
+  - em 142 de 142, a linha de chapa mostra "% de 1 chapa" com % inteiro e sem o preço da chapa: não dá pra conferir na calculadora;
+  - Valores: a "Mão de obra e lucro" é o resto (valor − material − extras), então fecha por construção.
+- **Testes:**
+  - `testARRED_Parte1..3`: 142 móveis × sem/com margem × substituir/somar × lote 1/10/40 = 1.704 cenários, tolerância 0, conferindo prévia, aplicado e quoteData. Falha antes, no db74fd61; ex.: "R$ 250,14 × 10 = R$ 2.501,38".
+  - Expectativas antigas que mudaram pela regra, todas com comentário datado:
+    - testPRODUCAO_SubstituirTiraSoAChapa: rótulo 735,17 → "245,06 × 3 = 735,18";
+    - testPRODUCAO_PreviaDoLote: tolerância 1 centavo → 0;
+    - testPRODUCAO_A: metragem com 2 casas;
+    - testLOTE_OrcamentoMultiplica… do Claude 4: valor = soma das parcelas.

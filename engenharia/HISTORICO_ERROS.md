@@ -4680,3 +4680,13 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Teste:** `testELETROPORTA_PortaDoEletroNaParedeLateralIgualAoFundoAbertaEFechada`. Geladeira, forno e micro (2 modelos cada) × fundo/esq/dir × fechado/aberto. Confere: linhas de contorno iguais ao fundo, peças iguais ao fundo girado (presa na dobradiça), abrir e fechar volta igual. Falha antes ("geladeira0 e aberto: contorno 768 ≠ fundo 1032…") e passa em 1366, 430 e 375. O testELETROLATERAL segue passando.
 - **Evidência:** `engenharia/evidencias/eletro_lateral/eletro_porta_antes_depois.png`.
 - **Não verificado:** aparelho real (apk-736).
+
+## P04-PLANO (iOS CI 722 e 732: testMontaVariosArmariosSemSobreporECortePreciso "lento", quarto* plano 4147 ms no iPhone) — Claude 4
+- **Log (origin/ci/ios-resultados-claude-etapa-3-planta, log-iphone-final.txt, 7d388ea9):** iteração 1 "quarto* plano 4147 3D 132 2D 35"; a iteração 2 passou. No Chromium o mesmo cômodo dá 307 ms com cache e 271 ms sem cache.
+- **Onde o tempo vai (perfil do sheetPlan sem cache, quarto*):** ~60% no encaixe das chapas (`packMax`/`packOnce` → `fit` e `place`, ~1205–1222). Para cada peça × chapa × sobra × giro, o `fit` criava listas (`[[w,h,0],[h,w,1]]`), funções (`forEach`) e arrays de nota (`sc()`). É trabalho que pesa mais no WebKit do simulador. O algoritmo é o mesmo nos dois motores, então não é uma conta errada; é custo de alocação no laço mais quente.
+- **Correção (resultado igual):**
+  - os 2 `fit` em laço simples, com a mesma ordem de sobras, em pé antes de deitada, o mesmo desempate e as mesmas contas;
+  - o `place` do packMax em laço simples;
+  - na poda das sobras, o par de sobras que o corte não tocou não é comparado de novo. Elas já passaram juntas pela poda anterior (nenhuma dentro da outra, sem repetida, mesma ordem), então a comparação não tirava nada.
+- **Prova de plano igual:** hash do sheetPlan igual antes e depois no quarto* (54821:646496970) e em 142 projetos do catálogo (3 modelos cada; hash combinado 535472218).
+- **Números (Chromium 1366, quarto* sem cache, mediana de 7):** 271 → 163 ms (−40%). **Não verificado** no simulador do iPhone (o CI dirá). O limite de 4000 do teste não mudou.

@@ -4699,6 +4699,81 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - testCANTOSOMBRA: retas 104 → 0 e a chave nova "soDesenho" (dados iguais antes e depois do 3D).
   - Os hashes fixos de 29/11 (dados, venda, vizinhas, cantoSemLinha) estavam velhos desde mudanças aprovadas de outros depois do 482bad08: já falhavam no baff3d3e. Foram refixados no baff3d3e e conferidos iguais antes e depois desta correção.
   - Resultado: 7/7 em 1366 e iPad; no baff3d3e falham só as conferências da linha.
+
+## VAOS-RT · vãos independentes, 2 toques no vão, id e LED por vão (pedido do Adauto 30/11, líder Claude 3)
+- **Decisões do Chefe:**
+  - árvore `m.rt` (editor por vãos) como modelo único, sem segunda lógica;
+  - não converte sozinho: aviso + "Converter mesmo assim" com prévia peça a peça e ↶;
+  - LED por vão entra.
+- **Fase 0 (o que já existia):**
+  - O editor por vãos (`m.rt`, l.~11770-12280) já divide em horizontal e vertical e põe frente em cada folha: porta, basculante, vidro, gavetas internas e externas, tempero, eletro.
+  - 2 toques numa folha já abriam o menu só dela (`rgQuickOpen`).
+  - Faltava:
+    - o módulo de sempre virar vãos (só torre, empilhado ou balcão de pia, pelo "Editar só ele no 2D");
+    - a regra "sem recuo separa as frentes";
+    - id fixo por vão;
+    - LED por vão.
+- **Feito:**
+  - `colNodeX`/`rgFromX`/`rgConvertTry`:
+    - converte também gavetas, basculante, vidro, porta + gavetas e tempero;
+    - compara corte + ferragens peça a peça e só aplica se for igual, ou com "Converter mesmo assim";
+    - o `colNode` do "Editar só ele no 2D" ficou igual.
+  - Varredura de 142 modelos do catálogo:
+    - 38 convertem idênticos;
+    - 67 mudam alguma peça e vão para a prévia;
+    - 26 recusam com o motivo (correr, geladeira, cama, canto/nicho);
+    - nenhum foi aplicado sozinho.
+  - Dividir em cima/embaixo sem recuo (`spi|k`, `rgSplitInd`, e `sp|h` com "Sem recuo"): a frente da parte vai para cada vão novo. Com recuo, a porta continua uma só, como antes.
+  - Menu de 2 toques do vão (editor de sempre): "⬒ Dividir em cima/embaixo · 2 vãos independentes" (`vaoDivideInd`).
+  - `vaoLeafSet(m,path,k)`:
+    - opções gavetão, gavetas, basculante, porta, 2 portas, vidro, tempero, prateleiras, divisórias, nicho, internos, livre e led;
+    - compõe as operações `data-rga` de sempre, sem conta nova.
+  - Id fixo por nó (`rgIds`, `n.id`/`m.rtSeq`), que o `rgPoFollow` passa a usar. Projeto antigo só ganha id quando a pessoa edita.
+  - LED por vão (`n.led`): fita no teto do vão, `ledLen`/orçamento e 3D.
+  - "vão livre" no módulo em vãos mede o vão escolhido. Antes mostrava 870 × 620 em cima da gaveta.
+- **(f) "gaveta externa mostra vão livre" não era o erro 2 (gerada e não desenhada):** a frente é desenhada. O errado era o rótulo do VAO-LIVRE, que media o módulo inteiro.
+- **Pergunta de fórmula aberta (§5):** o editor por vãos e o de sempre fabricam diferente no mesmo vão. Exemplos: frente de gaveta 585 × 584, basculante 396 × 400, "Lateral do meio" × "Divisória". Isso aparece na prévia, e o Chefe decide.
+- **Teste:** `testVAOSRT_VaosIndependentesDoisToquesMatrizDoAdautoPreviaLedProjetoAntigo`.
+  - Falha no 46d7438f e passa em 1366, 430 e 375.
+  - No toque de 375 sem emulação de celular, o 1º toque escolhe o vão e o painel mostra as opções dele. Com toque de celular, abre o quadro do vão.
+- **Decisão B (Chefe 30/11):** o módulo convertido (`m.rgCf`) mantém a conta de sempre, no módulo todo, inclusive nos vãos que a pessoa criar depois. Os módulos que já eram por vãos não têm a marca e não mudam.
+  - Contas (atual × editor por vãos), para o Adauto decidir se unifica:
+    - **Frente de gaveta:** de sempre = vão + sobreposto da gaveta `gS1` (7,5) por lateral → 570 + 15 = **585**. Por vãos = vão + sobreposto da porta `pS1` (7) ou `pSn` (6) → 570 + 14 = **584**, para alinhar com as portas da coluna.
+    - **Fundo da gaveta:** os dois usam caixa − 30 + 2 × rebaixo + 2 × `fsb`. De sempre, `fsb = gfSb(m)` (0 no módulo novo, regra FASE2 do `m.gf6`) → **526**. Por vãos, `fsb = gavFsb()` (1,5, ignora o `gf6`) → **529**.
+    - **Basculante / porta no topo:** de sempre, a porta sem puxador de borda, ou a basculante com cava sem régua, fica `pTop` (4) abaixo do topo → **882 × 396**. Por vãos, sem `pTop` → **882 × 400**.
+  - Catálogo: 48 convertem idênticos (antes 38) e 7 só mudam de nome, que vai para a prévia (decisão A).
+  - O que ainda difere é estrutura da conversão antiga (`colNode`) e vai para a prévia:
+    - caixote × gaveta interna;
+    - prateleiras a mais em sapateira e torre do banheiro;
+    - "Lateral do meio" 690 × "Divisória" 620;
+    - divisória do canto cego 80 × 560.
+- **Regra complementar do Adauto (30/11):**
+  - Peça alinhada (recuo 0) separa os vãos. Na horizontal é preciso escolher "Sem recuo"; a divisória em pé já é rente por padrão.
+  - Peça recuada é interna: a porta cobre tudo, e 2 toques acima ou abaixo dela escolhem o vão inteiro (`rgVaoFech`).
+  - Mudar o recuo não mexe nas frentes: o aviso "Frente × recuo" aparece na aba Divisões, com os botões "Separar" / "Uma frente só" e ↶.
+  - Teste `testVAOSREC_*` com os cenários 1 a 5; prints em `engenharia/evidencias/vaos/`.
+  - ~~Pendente em 430/375~~ → resolvido em 01/12 (ver "VAOS-REC em 430/375" logo abaixo).
+- **Regressão achada pelo Code 1 (b8a68629, `testAjusteCorEPecaApagadaAcompanhamAPecaNoEditorPorVaos`):** com uma divisão nova em cima, o ajuste da régua (+100) não acompanhava a peça.
+  - Causa: o `rgPoFollow` passou a usar `#n.id` como chave quando o nó tinha id. O `rgIds` dá o id no meio do gesto, então a chave do mesmo nó mudava de uid para `#id`, e o ajuste ficava no lugar antigo.
+  - Correção: o `rgPoFollow` volta a usar só a identidade do nó na sessão (`uidOf`). O `n.id` continua guardado no projeto para outros usos.
+  - Validado: passa em 1366, 430 e 375, junto com os testes dos vãos.
+- **Regra do recuo × o que já existia (achado do Claude 7):** no editor por vãos, prateleira sem recuo escolhido já entra recuada (interna). Por isso, nos módulos que já existem (ex.: "Armário alto 2 portas"), os 2 toques passaram a escolher o vão inteiro, e `testEditorPorVaosDoisToquesNoVaoAbreMenuRapido…` e `testMenuRapidoDoVao…` falharam.
+  - Correção pelo §0, para as duas coisas funcionarem: o quadro do vão inteiro ganha "▸ Só a parte tocada (entre as prateleiras de dentro)" (`data-rqsub`). Com ele, a parte tocada fica a 1 toque, como antes.
+  - Os 2 testes tocam nesse botão depois dos 2 toques. O comentário no teste diz o pedido e a data.
+- **Rótulo de medida em vão pequeno (autorizado pelo Chefe, 30/11):** quando o vão escolhido é menor que o rótulo "L × A", o rótulo vai para fora do módulo, à direita, na altura do vão, com um traço até ele. É só desenho, nenhum dado muda, e o rótulo continua tocável para editar a medida.
+  - Resultado em 430: os cenários 1, 2, 3 e 5 do `testVAOSREC` ficam certos e o 4 ainda erra 1 toque.
+  - Resultado em 375: ainda erra vários toques, mesmo aproximando o módulo como a pessoa faz.
+  - Causa restante a investigar: a bolinha azul da divisória fica no meio de vão pequeno, e o desenho pode ser refeito entre os 2 toques.
+  - O teste segue valendo só em 1366, com a pendência escrita nele.
+- **VAOS-REC em 430/375 (reprovado pelo Code 1; Chefe 01/12: "fecha sem afrouxar") — resolvido:**
+  - Reproduzido com toque real (pointerdown/up/click) e rastreio do elemento no ponto: em 375 o 2º toque no vão caía no rótulo de medida do vão (`rgv`), que abria o teclado de número; o teclado (`#qebox`/`#calcbar`) cobria o vão seguinte e os toques seguintes iam nele. No cenário 4, o 1º toque caía na bolinha/faixa da divisória (escolhia a peça, não o vão).
+  - Causas e correções (editor.html):
+    1. faixa de toque da divisória `[data-rgd]` cobria o meio do vão pequeno → limitada a 1/3 do menor vão vizinho, nunca menor que a peça;
+    2. rótulo `rgv` abria a edição no 2º toque do vão → no `pointerup` de `[data-q]`, se o toque anterior (em qualquer elemento, `__rgUpAnt`) foi há menos de 460 ms e a menos de 34 px, é 2º toque e não edita; toque único no rótulo continua abrindo a edição (espera 460 ms).
+  - Achado no teste: aproximar com `setVB()` sem `draw()` deixava a bolinha da divisória no tamanho de antes do zoom (64 px). No app a pinça termina com `draw()` (pointerup do svg), então o teste passou a aproximar igual. **Risco identificado (não corrigido, não pedido):** zoom pela roda do mouse/botões não redesenha até o próximo toque; no computador os vãos são grandes e não reproduzi erro.
+  - Validado: `testVAOSREC_*` com as MESMAS expectativas passa em 1366, 430 e 375 (antes: 430 errava o cenário 4; 375 errava 1, 2 e 4), junto com VAOSRT, VAOSMENU e os 2 testes de 2 toques do Claude 7.
+  - Fora disso: `testP13_AbasComIcone…` falha em 375 já na base c80fb60e (não é deste ramo).
+
 ## CANTOL-LADO (Code 1 + Chefe 29/11: canto em L nas paredes do lado, corte ≠ 3D; já existia) — Claude 7
 - **Sintoma:** Canto em L (aéreo) e Canto L guarda-roupa, E e D, nas paredes e/d.
   - O corte tinha "Lateral do canto (fim do lado)#1" e "Porta#2" sem caixa no 3D.
@@ -4725,6 +4800,8 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - O `#bd` também cresce com o conteúdo até a altura máxima, então a altura visível muda junto com a folga.
   - Correção: a conta passa a ser "rolagem alvo + altura visível − altura do conteúdo" e repete até assentar (no máximo 8 voltas). A folga de um toque anterior sai antes, e a conta é refeita do zero.
   - O `testSECFICA` ganhou os pares seguidos (A→B e B→A, depois abrir os dois). Falha no 10365a93 (até 142 px) e passa em 1280×800, 1024×1366 e 430.
+  - **01/12 (Chefe): `testSECFICA` falhava 3/3 em 430 só por contagem** ("pares conferidos mais de 2: false"): no celular o painel do módulo 0 só dá 2 pares. O comportamento estava certo. O teste agora procura mais pares nos módulos 1 e 2 quando o 0 não dá mais de 2, com a mesma conferência e sem baixar o "mais de 2". Em 430: 29 pares, todos ≤ 2 px, passa. Em 1366 passa (só o módulo 0, mesmo tempo de antes). Em 375 falha por contagem de títulos e de pares, igual na base c80fb60e (fora das janelas do teste).
+  - **Corrigido de novo (Code 1, 01/12, janela 430x900x3):** ainda falhava lá (0 pares em todos os módulos). O meu "29 pares" foi medido em 430x932, onde o módulo 0 já dava 10. Causa real (medida): no celular o painel `#bd` fica embaixo do desenho e quem rola é a PÁGINA. Em 430x900 só 64 px do painel ficavam na tela (96 px em 932), e nenhum título nem par cabia. Agora o teste rola a página até o painel antes de cada conferência, como a pessoa faz; a conferência e as travas ("mais de 20", "mais de 2", ≤ 2 px) não mudaram. Resultado: passa em 375x812, 430x900x3, 440x956x3, 1366, 1280x800 e 1024x1366, com 29–30 pares (todos no módulo 0) e pior ≤ 2 px. O JSON passa a ter `seqPorMod` (pares por módulo).
 ## P04-PLANO (iOS CI 722 e 732: testMontaVariosArmariosSemSobreporECortePreciso "lento", quarto* plano 4147 ms no iPhone) — Claude 4
 - **Log (origin/ci/ios-resultados-claude-etapa-3-planta, log-iphone-final.txt, 7d388ea9):** iteração 1 "quarto* plano 4147 3D 132 2D 35"; a iteração 2 passou. No Chromium o mesmo cômodo dá 307 ms com cache e 271 ms sem cache.
 - **Onde o tempo vai (perfil do sheetPlan sem cache, quarto*):** ~60% no encaixe das chapas (`packMax`/`packOnce` → `fit` e `place`, ~1205–1222). Para cada peça × chapa × sobra × giro, o `fit` criava listas (`[[w,h,0],[h,w,1]]`), funções (`forEach`) e arrays de nota (`sc()`). É trabalho que pesa mais no WebKit do simulador. O algoritmo é o mesmo nos dois motores, então não é uma conta errada; é custo de alocação no laço mais quente.
@@ -4784,3 +4861,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
    - Commit 32dbe6a6: decomposição "hoje − chapa + produção".
    - Commit seguinte: rótulo "custo R$ 245,06 · no preço final −R$ 735,17 (com a margem)".
    - Teste: `testPRODUCAO_SubstituirTiraSoAChapaFerragensEFitaFicam`, que confere parcela a parcela, inclusive o orçamento do cliente. **resolvido**
+## VMENU-CABE (Chefe 01/12, print 02 a 1366 × 900) — Claude 7
+- **Sintoma:** o menu de 2 toques do vão (vmenu, módulo de sempre) passava da borda de baixo. O "⬒ Dividir em cima/embaixo" ficava colado no fim e o "Fechar" ficava fora da tela, sem rolar.
+- **Reproduzido no c1c6dfbe:** com toque perto da borda de baixo, a caixa ia de 348 a 943 com a tela de 900 (1366 × 900). Em 1366 × 768: 216 → 811. Em 430: 380 → 975. O "Fechar" não era alcançável. Em 375 cabia (rolava). A lista de fornos também passava.
+- **Causa:** o `vmenuOpen` calcula o `top` ao abrir (`min(H − altura − 8, cy − 40)`). Os embrulhos que acrescentam botões depois (o ⬒ do Claude 3, a lista de fornos) faziam o menu crescer pra baixo da tela. A altura máxima de 80vh não era atingida, então não rolava.
+- **Correção:** um embrulho final do `vmenuOpen` deixa o menu inteiro na tela (8 px das bordas; maior que a tela rola por dentro). Um MutationObserver repete o ajuste a cada mudança de conteúdo, mais o `resize`. Não muda nenhum item nem o que ele faz.
+- **Teste:** `testVMENUCABE_MenuDeDoisToquesDoVaoInteiroNaTelaTodoItemTocavel` (menu aberto e lista de fornos: inteiro na tela, todo item tocável). Falha no c1c6dfbe e passa depois. 22/22 com os testes do menu do vão e dos 2 toques. Também conferido em 1366 × 900, 430 e 375.
+- **Também conferido no c1c6dfbe (Claude 3):** o menu rápido do editor por vãos (rgqk) com o "O que vai neste vão" cabe e funciona em 1366, 430 e 375 (17 opções, vão fechado, LED).

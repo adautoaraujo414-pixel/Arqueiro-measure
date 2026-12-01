@@ -63,15 +63,15 @@ Nenhum byte foi inventado: o que não tem fonte fica em diagnóstico.
 - iOS não tem Bluetooth clássico serial para acessório comum; Windows continua sem conexão.
 
 ## Repetida e antiga — D3, 01/12
-`TrenaFiltro`: idêntico byte a byte em menos de 1 s do anterior igual → descartado; qualquer quadro até 1,5 s depois de conectar/reconectar → descartado. O diagnóstico mostra a linha com "(ignorada: repetida ou logo depois de conectar)". Android e iOS.
+`TrenaFiltro`: idêntico byte a byte em menos de 1 s do anterior igual → descartado; qualquer quadro até 1,5 s depois de conectar/reconectar → descartado. O diagnóstico mostra a linha com "(ignorada: repetida ou logo depois de conectar)". Android e iOS. Enquanto a conexão está sendo preparada nada vira medida; a janela de 1,5 s conta do último passo da preparação. Relógio monotônico (não muda se acertarem a hora do aparelho).
 
 ## Decisões
 Todas em `engenharia/DECISOES_TECNICAS.md` (TRENA-MULTIMARCA). **D8** (pareamento): só depois do toque em Conectar; se o aparelho exigir, o sistema pede, com ou sem perfil; se falhar, a mensagem manda parear nos Ajustes.
 
 ## Testes
-- Kotlin (app e Windows, iguais): `TrenaPerfilTest` (22) + `BoschProtocolTest` (8, sem mudança).
+- Kotlin (app e Windows, iguais): `TrenaPerfilTest` (23) + `BoschProtocolTest` (8, sem mudança).
 - iOS: `TrenaPerfilTests` em `CoreTests.swift` (9).
-- Em 01/12 rodaram aqui só os de Kotlin puro (perfis, protocolo, filtro, serial, folha, unidades): 57/57 nos dois lados.
+- Em 01/12 rodaram aqui só os de Kotlin puro (perfis, protocolo, filtro, serial, folha, unidades): 58/58 nos dois lados.
   **Não compilados aqui:** `BoschBle.kt` do Android (BLE e clássico), as telas Compose e todo o Swift (o ambiente não baixa o SDK do Android nem tem Xcode). Precisam do CI.
 
 ## Homologação (modelo × plataforma)

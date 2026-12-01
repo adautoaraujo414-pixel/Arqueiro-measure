@@ -235,14 +235,24 @@ class TrenaFiltro(private val janelaIgualMs: Long = 1000L, private val janelaCon
     private var ultimo: ByteArray? = null
     private var ultimoMs = 0L
 
+    private var fechado = false
+
+    /** Marca o instante de referência (em relógio monotônico) a cada passo da preparação da conexão. */
     @Synchronized fun conectou(agoraMs: Long) {
+        fechado = false
         conectouMs = agoraMs
+        ultimo = null
+    }
+
+    /** Começou a conectar (ou desconectou): nada vira medida até o próximo [conectou]. */
+    @Synchronized fun desconectou() {
+        fechado = true
         ultimo = null
     }
 
     /** true = pode virar medida. */
     @Synchronized fun aceita(quadro: ByteArray, agoraMs: Long): Boolean {
-        if (agoraMs - conectouMs < janelaConexaoMs) return false
+        if (fechado || agoraMs - conectouMs < janelaConexaoMs) return false
         val igual = ultimo?.contentEquals(quadro) == true && agoraMs - ultimoMs < janelaIgualMs
         ultimo = quadro.copyOf()
         ultimoMs = agoraMs

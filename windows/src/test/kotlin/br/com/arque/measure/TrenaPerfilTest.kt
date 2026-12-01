@@ -320,4 +320,16 @@ class TrenaPerfilTest {
         // sem perfil: cada bloco recebido é mostrado como chegou
         assertEquals(1, br.com.arque.measure.ble.SerialMontador(PerfilDiagnostico).recebe(byteArrayOf(1, 2, 3)).size)
     }
+
+    @Test fun `enquanto esta conectando nada vira medida - so depois de conectou e da janela`() {
+        val f = br.com.arque.measure.ble.TrenaFiltro()
+        f.conectou(0)
+        assertTrue(f.aceita(bosch(1f), 5_000))
+        f.desconectou() // tocou em Conectar de novo / caiu: a preparação ainda não terminou
+        assertEquals(false, f.aceita(bosch(2f), 50_000))
+        assertEquals(false, f.aceita(bosch(2f), 90_000))
+        f.conectou(100_000)
+        assertEquals(false, f.aceita(bosch(2f), 100_900))
+        assertTrue(f.aceita(bosch(2f), 101_600))
+    }
 }

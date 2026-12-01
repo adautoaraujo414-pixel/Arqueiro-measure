@@ -166,14 +166,27 @@ final class TrenaFiltro {
         self.janelaConexaoMs = janelaConexaoMs
     }
 
+    private var fechado = false
+
+    /// Marca o instante de referência (relógio monotônico) a cada passo da preparação da conexão.
     func conectou(_ agoraMs: Int64) {
+        fechado = false
         conectouMs = agoraMs
         ultimo = nil
     }
 
+    /// Começou a conectar (ou desconectou): nada vira medida até o próximo `conectou`.
+    func desconectou() {
+        fechado = true
+        ultimo = nil
+    }
+
+    /// Relógio monotônico em ms (não muda quando acertam a hora do aparelho).
+    static func agoraMs() -> Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
+
     /// true = pode virar medida.
     func aceita(_ quadro: [UInt8], _ agoraMs: Int64) -> Bool {
-        if agoraMs - conectouMs < janelaConexaoMs { return false }
+        if fechado || agoraMs - conectouMs < janelaConexaoMs { return false }
         let igual = ultimo == quadro && agoraMs - ultimoMs < janelaIgualMs
         ultimo = quadro
         ultimoMs = agoraMs

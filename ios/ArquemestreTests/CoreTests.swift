@@ -830,6 +830,11 @@ final class TrenaPerfilTests: XCTestCase {
         f.conectou(60_000)
         XCTAssertFalse(f.aceita(bosch(0.9), 60_500)) // antiga, reenviada ao reconectar
         XCTAssertTrue(f.aceita(bosch(0.9), 61_600))
+        f.desconectou() // conectando de novo: nada vira medida até o próximo conectou
+        XCTAssertFalse(f.aceita(bosch(2), 90_000))
+        f.conectou(100_000)
+        XCTAssertFalse(f.aceita(bosch(2), 100_900))
+        XCTAssertTrue(f.aceita(bosch(2), 101_600))
     }
 
     func testPerfisDeHojeNoIPhoneSaoHomologados() {

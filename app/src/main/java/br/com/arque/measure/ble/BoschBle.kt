@@ -198,8 +198,8 @@ class BoschBle(private val context: Context) {
         val a = adapter ?: return
         runCatching {
             if (!classicRegistered) {
-                // ACTION_FOUND é transmissão do sistema: o receptor precisa ser exportado para recebê-la
-                ContextCompat.registerReceiver(context, classicReceiver, IntentFilter(BluetoothDevice.ACTION_FOUND), ContextCompat.RECEIVER_EXPORTED)
+                // não exportado (como o bondReceiver): só o sistema entrega ACTION_FOUND; outro app não injeta aparelho falso na lista
+                ContextCompat.registerReceiver(context, classicReceiver, IntentFilter(BluetoothDevice.ACTION_FOUND), ContextCompat.RECEIVER_NOT_EXPORTED)
                 classicRegistered = true
             }
             // já pareadas no tablet (a GLM por clássico costuma estar aqui)
@@ -294,6 +294,7 @@ class BoschBle(private val context: Context) {
         pendingAddress = address
         closeGatt()
         closeSerial()
+        filtro.desconectou() // nada vira medida até a preparação da conexão terminar
         perfil = null
         _fase.value = TrenaFase.NENHUMA
         _lastMm.value = null
@@ -321,12 +322,29 @@ class BoschBle(private val context: Context) {
 
     @Volatile private var serial: BluetoothSocket? = null
 
+    /** Socket de uma tentativa clássica ainda no connect() (para poder cancelar). */
+    @Volatile private var serialTentando: BluetoothSocket? = null
+
+    /**
+     * Número da tentativa de conexão clássica. Cada Conectar, troca de trena ou Desconectar soma 1; a thread de uma
+     * tentativa antiga vê que o número mudou e fecha o socket dela sem tocar em nada (auditoria do Code 1, 01/12/2026:
+     * os perfis são `object`, então comparar o perfil não separa duas tentativas).
+     */
+    @Volatile private var geracao = 0
+
+    /** Fecha a conexão clássica e cancela qualquer tentativa em andamento. */
     private fun closeSerial() {
+        geracao++
         val s = serial
+        val t = serialTentando
         serial = null
+        serialTentando = null
         _podePedirMedida.value = false
         runCatching { s?.close() }
+        runCatching { t?.close() } // destrava o connect() da tentativa antiga
     }
+
+    private fun agora() = android.os.SystemClock.elapsedRealtime()
 
     fun connectClassic(address: String, name: String? = null) {
         if (!checkAvailability()) return
@@ -341,6 +359,8 @@ class BoschBle(private val context: Context) {
         ops.clear()
         closeGatt()
         closeSerial()
+        filtro.desconectou()
+        val g = geracao // closeSerial acabou de abrir uma geração nova: esta tentativa é a dona dela
         val nome = name ?: runCatching { device.name }.getOrNull()
         val prof = TrenaPerfis.doSerial(nome)
         perfil = prof
@@ -360,10 +380,12 @@ class BoschBle(private val context: Context) {
                 "serial sem pareamento" to { device.createInsecureRfcommSocketToServiceRecord(SPP_UUID) },
             )
             for ((rotulo, abre) in tentativas) {
-                if (userDisconnected) return@Thread
+                if (g != geracao) return@Thread
                 var s: BluetoothSocket? = null
                 try {
                     s = abre()
+                    serialTentando = s
+                    if (g != geracao) { runCatching { s.close() }; return@Thread } // cancelaram entre abrir e guardar
                     s.connect()
                     sock = s
                     addLog(tr("Conectado por {0}", rotulo))
@@ -376,17 +398,29 @@ class BoschBle(private val context: Context) {
             val sk = sock
             if (sk == null) {
                 main.post {
-                    if (!userDisconnected && perfil === prof && serial == null && gatt == null) {
+                    if (g == geracao) {
                         setState(BleState.ERROR, tr("Não conectou por Bluetooth clássico. Ligue a trena, pareie nos Ajustes do aparelho se pedir e chegue perto. Veja o diagnóstico."))
                     }
                 }
                 return@Thread
             }
-            if (userDisconnected || perfil !== prof) { runCatching { sk.close() }; return@Thread }
-            serial = sk
+            // Adotar o socket só na thread principal e só se esta ainda for a tentativa atual; senão fecha e sai.
+            // 0 = esperando · 1 = adotado · 2 = abandonado. O disconnect() limpa a fila da thread principal, então o
+            // pedido de adoção pode nunca rodar: por isso a espera tem limite e quem chegar primeiro decide.
+            val estado = java.util.concurrent.atomic.AtomicInteger(0)
+            val pronto = java.util.concurrent.CountDownLatch(1)
             main.post {
-                if (serial !== sk) return@post
-                filtro.conectou(System.currentTimeMillis())
+                if (g == geracao && estado.compareAndSet(0, 1)) {
+                    serialTentando = null
+                    serial = sk
+                }
+                pronto.countDown()
+            }
+            runCatching { pronto.await(5, java.util.concurrent.TimeUnit.SECONDS) }
+            if (estado.compareAndSet(0, 2) || estado.get() != 1) { runCatching { sk.close() }; return@Thread }
+            main.post {
+                if (g != geracao || serial !== sk) return@post
+                filtro.conectou(agora())
                 _fase.value = TrenaLeitor.faseAoConectar(prof, 1)
                 _podePedirMedida.value = prof.comandoMedirSerial != null
                 setState(
@@ -402,12 +436,14 @@ class BoschBle(private val context: Context) {
                 while (true) {
                     val n = inp.read(buf)
                     if (n < 0) break
+                    if (g != geracao) break
                     if (n > 0) montador.recebe(buf.copyOf(n)).forEach { handleFrame("serial", it, nome) }
                 }
             } catch (_: Exception) {
             }
+            runCatching { sk.close() }
             main.post {
-                if (serial === sk) {
+                if (g == geracao && serial === sk) {
                     closeSerial()
                     addLog(tr("Desconectado (Bluetooth clássico)"))
                     _fase.value = TrenaFase.NENHUMA
@@ -433,6 +469,7 @@ class BoschBle(private val context: Context) {
         ops.clear()
         closeGatt()
         closeSerial()
+        filtro.desconectou()
         perfil = null
         _fase.value = TrenaFase.NENHUMA
         _lastMm.value = null
@@ -463,7 +500,7 @@ class BoschBle(private val context: Context) {
         val p = perfil ?: PerfilDiagnostico
         if (p.interpretaMedida) {
             if (notifyEnabled > 0) {
-                filtro.conectou(System.currentTimeMillis())
+                filtro.conectou(agora())
                 _fase.value = TrenaFase.AGUARDANDO_MEDIDA
                 setState(BleState.CONNECTED, tr("Conectada. Meça com a trena."))
             } else {
@@ -471,7 +508,7 @@ class BoschBle(private val context: Context) {
             }
         } else {
             // sem perfil: fica conectada só para diagnóstico; nenhuma medida vai para a folha
-            filtro.conectou(System.currentTimeMillis())
+            filtro.conectou(agora())
             _fase.value = TrenaLeitor.faseAoConectar(p, notifyEnabled)
             setState(BleState.CONNECTED, tr("Esta trena ainda não tem leitura compatível. Meça e veja o diagnóstico abaixo: nada é gravado na folha."))
         }
@@ -628,7 +665,7 @@ class BoschBle(private val context: Context) {
         // quem decide se o quadro vira medida é o perfil; sem perfil nunca vira (TrenaLeitor)
         val q = TrenaLeitor.processa(perfil ?: PerfilDiagnostico, charUuid, bytes, _fase.value)
         // D3: repetida em menos de 1 s, ou recebida até 1,5 s depois de conectar/reconectar, não vira medida
-        val descartada = (q.mm != null || q.lidoMm != null) && !filtro.aceita(bytes, System.currentTimeMillis())
+        val descartada = (q.mm != null || q.lidoMm != null) && !filtro.aceita(bytes, agora())
         val mm = if (descartada) null else q.mm
         main.post {
             _log.value = (listOf(if (descartada) q.linha + tr("  (ignorada: repetida ou logo depois de conectar)") else q.linha) + _log.value).take(LOG_SIZE)

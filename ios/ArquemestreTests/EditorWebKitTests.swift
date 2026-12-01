@@ -28331,6 +28331,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.rotulos=(dl?/\+ 39 conjuntos a mais R\$/.test(dl.textContent)&&!/\+ lote /.test(dl.textContent):false)+' · '+[].some.call(m.querySelectorAll('[data-prodln]'),function(x){return /^Passadas da sequência \(todas\)/.test(x.textContent)})+' · '+!/Passadas informadas no cálculo/.test(m.textContent);
         var avv=av?vals(av):[];R.avisoSomando=!!av&&/cobra a chapa por uso R\$ [\d.]+,\d\d × 40 = R\$/.test(av.textContent)&&avv[0]===U1&&avv[1]===UQ&&r2(avv[0]*40)===avv[1];
         m.querySelector('[data-prodsub]').click();await W(150);m=document.getElementById('prodm');R.avisoSubst=!m.querySelector('[data-prodloteav]');
+        /* 02/12 (Chefe): a prévia lista o b.lote.linhas do Claude 4 (o que entrou × q e o que ficou × 1), recolhido */var dlL=m.querySelector('[data-prodlotel]'),lis=dlL?[].map.call(dlL.querySelectorAll('li'),function(x){return x.textContent}):[];
+        R.linhasLote=(!!dlL&&!dlL.open)+' · '+lis.some(function(t){return /^Ferragens, fita e peças dos móveis do conjunto \(2\) · × 40$/.test(t)})+' · '+lis.some(function(t){return /^Chapa: pelo plano do lote \(substituindo\) · × 1/.test(t)})+' · '+lis.some(function(t){return /^Mão de obra, custo fixo e despesas · × 1 \(custo fixo\)$/.test(t)});
         m.hidden=true;producao.abrir();await W(150);m=document.getElementById('prodm');R.semLote=!m.querySelector('[data-prodlote]')&&/Orçamento hoje .* − chapa .* \+ produção .* \(substituindo\)/.test((m.querySelector('[data-proddec]')||{}).textContent||'')&&!/lote/.test((m.querySelector('[data-proddec]')||{}).textContent||'');
         m.hidden=true;$('cutm').hidden=true;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
         R.errs=__errs.length-e0;return JSON.stringify(R)
@@ -28343,6 +28345,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["rotulos"] as? String, "true · true · true", "\"+ 39 conjuntos a mais\" e \"Passadas da sequência (todas)\" (Chefe 01/12)")
         XCTAssertEqual(o["avisoSomando"] as? Bool, true)
         XCTAssertEqual(o["avisoSubst"] as? Bool, true, "substituindo: sem o aviso")
+        XCTAssertEqual(o["linhasLote"] as? String, "true · true · true · true", "lista recolhida do que entrou × 40 e do que ficou × 1 (b.lote.linhas)")
         XCTAssertEqual(o["semLote"] as? Bool, true, "sem lote: a prévia de antes")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

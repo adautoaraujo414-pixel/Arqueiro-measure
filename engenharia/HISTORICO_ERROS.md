@@ -4770,6 +4770,7 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Causas e correções (editor.html):
     1. faixa de toque da divisória `[data-rgd]` cobria o meio do vão pequeno → limitada a 1/3 do menor vão vizinho, nunca menor que a peça;
     2. rótulo `rgv` abria a edição no 2º toque do vão → no `pointerup` de `[data-q]`, se o toque anterior (em qualquer elemento, `__rgUpAnt`) foi há menos de 460 ms e a menos de 34 px, é 2º toque e não edita; toque único no rótulo continua abrindo a edição (espera 460 ms).
+    - **Regressão minha, achada pela bateria completa (01/12):** a 1ª versão do item 2 esperava 460 ms para abrir a medida, e o `testTocarEmQualquerMedidaDoVaoEDigitar` (toque único abre na hora) falhou em todas as larguras. Pelo §0 as duas coisas têm que funcionar. Ficou assim: toque único na medida abre na hora, como antes. Se vier um 2º toque < 460 ms e < 34 px com a medida ainda aberta, ela fecha sem mudar nada e o duplo toque do vão roda pelo mesmo caminho de sempre (o mesmo `pointerup` no `[data-rgr]`). Um 2º toque logo depois de um toque no vão também não abre a medida. Validado: 25 testes de vãos/medidas/cotas passam em 1366, 430x900x3 e 430x932. Em 375 só falham `testDoisToquesNoVaoDeCima…`, `testP13_…` e `testP02_CamadaDeCotas…`, que falham igual na base c80fb60e.
   - Achado no teste: aproximar com `setVB()` sem `draw()` deixava a bolinha da divisória no tamanho de antes do zoom (64 px). No app a pinça termina com `draw()` (pointerup do svg), então o teste passou a aproximar igual. **Risco identificado (não corrigido, não pedido):** zoom pela roda do mouse/botões não redesenha até o próximo toque; no computador os vãos são grandes e não reproduzi erro.
   - Validado: `testVAOSREC_*` com as MESMAS expectativas passa em 1366, 430 e 375 (antes: 430 errava o cenário 4; 375 errava 1, 2 e 4), junto com VAOSRT, VAOSMENU e os 2 testes de 2 toques do Claude 7.
   - Fora disso: `testP13_AbasComIcone…` falha em 375 já na base c80fb60e (não é deste ramo).
@@ -4918,3 +4919,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Com a correção: módulo 5 0,004%, módulo 4 0,001%.
 - **Diagnóstico do 3D (⋯ Mais → 🔎 Diagnóstico do 3D):** mostra "Profundidade do 3D: N bits" e leva `profBits` e `perto` [near, near antigo] no texto copiado, pro Adauto ler no tablet. O teste confere "24 bits" no PC.
 - **Não verificado:** aparelho real. Confirmar no Tab S9 FE que `GLNF.bits` vem 24 com stencil e que a borda de 15 mm aparece.
+
+## DOISTOQUES-375 · testDoisToquesNoVaoDeCimaAteOTeto falhava em 375 (job iphone375), já na base c80fb60e (Chefe 01/12) — Claude 3
+- **Erro:** em 375x812, passo "noMeioDaParede" (aéreo em x=1000): os 2 toques no vão de cima não abriam o menu e `S.rp[0]` ficava vazio, dando `TypeError: … reading 'id'`. Em 430 e 1366 passava.
+- **Causa (medida com elementFromPoint):** o ponto escolhido pelo ajudante `livre` do teste caía no aviso "⚠ pé-direito não medido" (`<text data-q="mt">`, controle que abre a altura da parede), que fica no meio da faixa entre o aéreo e o teto. O ajudante diz "o 1º livre (o desenho, não um botão)", mas aceitava qualquer elemento do `#svg`, inclusive controles `[data-q]`. O app está certo: tocar no aviso abre a altura da parede.
+- **Correção (só no teste):** o `livre` pula `[data-q]`, como o comentário dele já pedia. Nenhuma expectativa mudou.
+- **Validado:** passa em 375x812, 430x900x3, 1024x1366 e 1366 (3/3 sozinho; 1 falha em 1366 só com 7 navegadores rodando juntos, carga).

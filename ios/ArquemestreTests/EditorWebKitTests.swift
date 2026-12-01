@@ -27559,4 +27559,50 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta igual")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// PRODUZIR EM QUANTIDADE (Parte B, Adauto 01/12, B6): bancada + 2 armários × 40 sem cópias no editor, plano do lote, 40 → 10, ↶/↷, salvar/reabrir, projeto antigo igual
+    func testLOTE_ProduzirEmQuantidadeSemCopiasPlanoDoLoteEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PRODUZIR EM QUANTIDADE (Parte B · pedido do Adauto 01/12/2026 · engenharia/especificacoes/producao-e-lote.md, B6): bancada + 2 armários diferentes × 40.
+           No editor continua 1 conjunto; peças e plano do lote inteiro (todas as peças de uma vez, chapa dividida entre unidades); 40 → 10; ↶/↷; salvar/reabrir; projeto antigo igual */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();['Balcão 2 portas','Gaveteiro 4 gavetas','Aéreo 2 portas'].forEach(function(n){newTpl(tpl(n))});S.mods.forEach(function(m,i){m.x=i*950});S.m=null;draw();await W(300);
+        var M0=JSON.stringify(S.mods),old=JSON.stringify(snapState());open3D();await W(300);re3();var B0=__boxes().length;
+        var G=cutGroups(),u1=0;G.ord.forEach(function(k){u1+=G.map[k].qty});var p1=sheetPlan(true),c1=0;p1.groups.forEach(function(g){c1+=g.n});
+        var L40={alvo:'projeto',uids:[],q:40},P40=lotePlan(L40);
+        R.pecas=(P40.demanda===u1*40&&P40.pecas===u1*40)?'unidade ×40 no plano':'demanda '+P40.demanda+' plano '+P40.pecas+' unidade '+u1;
+        R.chapa=(P40.chapas>=c1&&P40.chapas<c1*40)?'compartilhada':'chapas '+P40.chapas+' (1 unidade '+c1+')';
+        R.resumo=loteResumo(L40).texto;R.completo=P40.incompleto?'INCOMPLETO':'completo';
+        var dob1=(loteMat({alvo:'projeto',uids:[],q:1}).filter(function(x){return x.k==='dob'})[0]||{}).lote,dob40=(P40.mat.filter(function(x){return x.k==='dob'})[0]||{}).lote;R.ferragens=dob40===dob1*40?'×40':'dob '+dob1+' → '+dob40;
+        /* selecionados: só 2 dos 3 */var L2={alvo:'sel',uids:[S.mods[0].uid,S.mods[1].uid],q:40},P2=lotePlan(L2),G2=0;G.ord.forEach(function(k){(G.map[k].src||[]).forEach(function(s){if(s.some(function(e){return e.mi===0||e.mi===1}))G2++})});R.selecao=P2.demanda===G2*40?'só os marcados':'demanda '+P2.demanda+' esperado '+G2*40;
+        /* sem travar: o Worker dá o mesmo plano */SPC={};var PW=await new Promise(function(res){lotePlanAsync(L40,function(r,m){res({r:r,m:m})})});R.worker=(JSON.stringify(PW.r.plan)===JSON.stringify(P40.plan)?'mesmo plano':'diferente')+(PW.m==='worker'?'':' ('+PW.m+')');
+        /* editor intacto */re3();R.editor=(JSON.stringify(S.mods)===M0&&__boxes().length===B0)?'1 conjunto, nada copiado':'mudou';
+        /* salvar 40 → 10, desfazer, refazer, sem duplicar */loteSalva(L40,P40);await W(30);var L10={alvo:'projeto',uids:[],q:10},P10=lotePlan(L10);loteSalva(L10,P10);await W(30);
+        var a=S.lote.q+'/'+S.lote.calc.chapas;document.getElementById('und').click();await W(30);var b=S.lote&&S.lote.q;document.getElementById('red').click();await W(30);var c=S.lote&&S.lote.q;
+        R.desfazer=a+' · ↶ '+b+' · ↷ '+c+' · '+(P10.chapas<P40.chapas&&P10.demanda===u1*10?'10 menor':'10?');
+        /* salvar e reabrir */var snap_=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(snap_));draw();R.reabrir=S.lote&&S.lote.q===10&&S.lote.calc.chapas===P10.chapas?'q 10 e cálculo de volta':'perdeu';
+        /* projeto antigo: abrir e salvar não cria lote nem muda nada (salvar 2× dá o mesmo) */loadState(JSON.parse(old));draw();var sA=JSON.stringify(snapState());loadState(JSON.parse(sA));draw();R.antigo=(!('lote' in snapState())&&JSON.stringify(snapState())===sA)?'igual':'mudou';
+        /* quadro: alvo, quantidade inválida não calcula, válida calcula */openCut();await W(200);var bt=document.querySelector('#cutbody [data-ltopen]');bt.click();await W(60);var pj=document.querySelector('#lotem [data-ltalvo="projeto"]');pj.click();await W(30);
+        var tq=function(v){var i=document.querySelector('#lotem [data-ltq]');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));return document.querySelector('#lotem [data-ltcalc]').disabled};
+        R.invalidos=['0','2,5','abc',''].map(tq).every(Boolean)?'bloqueados':'aceitou inválido';tq('40');document.querySelector('#lotem [data-ltcalc]').click();for(var k=0;k<200&&!document.querySelector('#lotem [data-ltout]');k++)await W(50);
+        var out=document.querySelector('#lotem [data-ltout]');R.quadro=out&&/40 conjuntos/.test(out.textContent)&&/Chapas inteiras: \d+/.test(out.textContent)?'mostra o lote':'sem resultado';document.querySelector('#lotem [data-ltx]').click();
+        R.errs=String(__errs.slice(e0).filter(function(e){return !/ResizeObserver/.test(e)}).length);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["pecas"] as? String, "unidade ×40 no plano")
+        XCTAssertEqual(o["chapa"] as? String, "compartilhada")
+        XCTAssertEqual(o["completo"] as? String, "completo")
+        XCTAssertEqual(o["ferragens"] as? String, "×40")
+        XCTAssertEqual(o["selecao"] as? String, "só os marcados")
+        XCTAssertEqual(o["worker"] as? String, "mesmo plano")
+        XCTAssertEqual(o["editor"] as? String, "1 conjunto, nada copiado")
+        XCTAssertTrue((o["desfazer"] as? String ?? "").hasPrefix("10/") && (o["desfazer"] as? String ?? "").hasSuffix(" · ↶ 40 · ↷ 10 · 10 menor"), "desfazer: \(o["desfazer"] ?? "")")
+        XCTAssertEqual(o["reabrir"] as? String, "q 10 e cálculo de volta")
+        XCTAssertEqual(o["antigo"] as? String, "igual")
+        XCTAssertEqual(o["invalidos"] as? String, "bloqueados")
+        XCTAssertEqual(o["quadro"] as? String, "mostra o lote")
+        XCTAssertTrue((o["resumo"] as? String ?? "").hasPrefix("40 conjuntos · "))
+        XCTAssertEqual(o["errs"] as? String, "0")
+    }
 }

@@ -312,3 +312,29 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
 - **O que continua:** a peça do engrosso apagada pelo 🗑 (m.xp) sai do 3D e do corte, como antes.
 - **Teste:** `testENGROSSO_SanduicheDe4ReguasPorForaENenhumaNoVaoInternoComESemAMarca`. O `testREGUA8_…` foi atualizado com comentário (pedido e data).
 - **Prints antes e depois (tablet 1024×1366, dpr 2):** `engenharia/evidencias/engrosso/`.
+
+## PRODUZIR EM QUANTIDADE (Parte B · pedido do Adauto 01/12/2026 · especificação engenharia/especificacoes/producao-e-lote.md) — Claude 4
+- **Onde:** Plano de corte → "🏭 Produzir em quantidade". O quadro tem:
+  - o alvo: Este móvel / Os marcados (seleção múltipla do Claude 3, `SELM_ids`) / O projeto inteiro;
+  - "Vai repetir" (a lista do que entra);
+  - "Quantidade total a fabricar": inteiro de 1 a 100.000, sem vírgula;
+  - o resumo ("40 conjuntos · 40 balcão 900×820×560 e …": armários de medida ou espessura diferentes ficam separados);
+  - "Calcular o plano do lote".
+- **Sem cópias:** S.mods e o 3D não mudam. O lote é só a quantidade guardada em `S.lote = {alvo, uids, q, calc}`.
+- **Peças do lote:** as linhas do `cutGroups` de hoje (cutLines/partsOf da unidade). Entra a peça cujo `src` é de um módulo escolhido; no projeto, todas. A quantidade e o `src` são multiplicados por q. Mesma chave de agrupamento, então só junta o que já é compatível (medida, material, cor, espessura, fita). Peça de conjunto, como o rodapé contínuo, entra 1 por unidade.
+- **Plano do lote:** o `sheetPlan(true)` de sempre, alimentado pelos grupos do lote, com toda a demanda de uma vez e por tipo de chapa. Peças de unidades diferentes dividem a chapa: 1 conjunto = 4 chapas, 40 = 114. As peças tiradas do plano do projeto (`cutOff`) não valem para o lote.
+- **Sem travar a tela:**
+  - uma passada "de gravação" do sheetPlan anota quais listas ele mandaria encaixar, sem encaixar nada;
+  - o `packSheets` e as 9 funções puras que ele usa rodam num Worker, com o mesmo código, as mesmas constantes (CUTK, CUTK2, CUTKT) e o mesmo PR;
+  - o resultado entra no cache `SPC` com a mesma chave, e aí o sheetPlan monta o plano igual ao calculado na hora (testado: mesmo JSON).
+  - Sem Worker, calcula na hora com "Calculando o lote…".
+  - Medido no Chromium, 40 conjuntos: 740 ms parado → maior parada 32 ms.
+- **INCOMPLETO:** peça que não cabe (`big`) ou plano com menos peças que a demanda mostra "⚠ RESULTADO INCOMPLETO" com quais e quanto.
+- **Fita e ferragens:** `mCost` por módulo × q, as mesmas contas do orçamento de hoje. Só quantidade.
+- **Valor em R$:** fica para a API da Parte A (Code 2), sem conta duplicada aqui. Até ela existir, o quadro não mostra R$ nem botão de aplicar (nenhum botão sem função, §12).
+- **O plano do lote é só para ver:** sem os botões do plano do projeto (método, sobra, tirar peça, marcar cortada).
+- **Salvar:** "Salvar a quantidade N no projeto" grava `S.lote` com o resumo do cálculo; "Tirar a quantidade" remove. Cada um é um passo do ↶/↷. `snapState`/`loadState` só levam `lote` quando existe, então projeto antigo salva igual.
+- **Pendente:**
+  - valor do lote (API do Code 2) e passadas do lote (Claude 5);
+  - exportar plano/lista/orçamento do lote;
+  - homologação em aparelho.

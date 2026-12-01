@@ -4810,3 +4810,11 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - na poda das sobras, o par de sobras que o corte não tocou não é comparado de novo. Elas já passaram juntas pela poda anterior (nenhuma dentro da outra, sem repetida, mesma ordem), então a comparação não tirava nada.
 - **Prova de plano igual:** hash do sheetPlan igual antes e depois no quarto* (54821:646496970) e em 142 projetos do catálogo (3 modelos cada; hash combinado 535472218).
 - **Números (Chromium 1366, quarto* sem cache, mediana de 7):** 271 → 163 ms (−40%). **Não verificado** no simulador do iPhone (o CI dirá). O limite de 4000 do teste não mudou.
+
+## VMENU-CABE (Chefe 01/12, print 02 a 1366 × 900) — Claude 7
+- **Sintoma:** o menu de 2 toques do vão (vmenu, módulo de sempre) passava da borda de baixo. O "⬒ Dividir em cima/embaixo" ficava colado no fim e o "Fechar" ficava fora da tela, sem rolar.
+- **Reproduzido no c1c6dfbe:** com toque perto da borda de baixo, a caixa ia de 348 a 943 com a tela de 900 (1366 × 900). Em 1366 × 768: 216 → 811. Em 430: 380 → 975. O "Fechar" não era alcançável. Em 375 cabia (rolava). A lista de fornos também passava.
+- **Causa:** o `vmenuOpen` calcula o `top` ao abrir (`min(H − altura − 8, cy − 40)`). Os embrulhos que acrescentam botões depois (o ⬒ do Claude 3, a lista de fornos) faziam o menu crescer pra baixo da tela. A altura máxima de 80vh não era atingida, então não rolava.
+- **Correção:** um embrulho final do `vmenuOpen` deixa o menu inteiro na tela (8 px das bordas; maior que a tela rola por dentro). Um MutationObserver repete o ajuste a cada mudança de conteúdo, mais o `resize`. Não muda nenhum item nem o que ele faz.
+- **Teste:** `testVMENUCABE_MenuDeDoisToquesDoVaoInteiroNaTelaTodoItemTocavel` (menu aberto e lista de fornos: inteiro na tela, todo item tocável). Falha no c1c6dfbe e passa depois. 22/22 com os testes do menu do vão e dos 2 toques. Também conferido em 1366 × 900, 430 e 375.
+- **Também conferido no c1c6dfbe (Claude 3):** o menu rápido do editor por vãos (rgqk) com o "O que vai neste vão" cabe e funciona em 1366, 430 e 375 (17 opções, vão fechado, LED).

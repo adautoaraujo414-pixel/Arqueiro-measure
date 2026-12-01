@@ -18453,6 +18453,16 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
     if(ok)try{toast('✓ '+b.textContent.trim().replace(/\s+/g,' ')+' neste vão · ↶ desfaz')}catch(_){}},true)}
   return r};
 })();
+
+/* VMENU-CABE (Chefe 01/12, print 02 a 1366 × 900): o menu de 2 toques do vão calculava a posição ao abrir; os botões que entram depois
+   (ex.: "⬒ Dividir em cima/embaixo") faziam ele passar da borda de baixo e o último item ("Fechar") ficava fora da tela, sem rolar.
+   Depois de tudo montado (e a cada mudança dentro dele), o menu fica inteiro na tela: 8 px da borda; maior que a tela rola por dentro. ===== */
+(function(){
+ var cabe=function(d){try{if(!d||d.hidden)return;var H=window.innerHeight;d.style.maxHeight=Math.max(120,H-16)+'px';d.style.overflowY='auto';var r=d.getBoundingClientRect();if(r.bottom>H-8)d.style.top=Math.max(8,H-r.height-8)+'px';else if(r.top<8)d.style.top='8px'}catch(_){}};
+ var v0=window.vmenuOpen||(typeof vmenuOpen==='function'?vmenuOpen:null);if(!v0)return;
+ window.vmenuOpen=vmenuOpen=function(){var r=v0.apply(this,arguments);var d=document.getElementById('vmenu');if(d){cabe(d);if(!d.__cabe){d.__cabe=1;try{new MutationObserver(function(){cabe(d)}).observe(d,{childList:true,subtree:true})}catch(_){}}}return r};
+ window.addEventListener('resize',function(){cabe(document.getElementById('vmenu'))});
+})();
 </script>
 </body></html>
 

@@ -27710,6 +27710,40 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "demo: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada\nBalcão 2 portas: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // PRODUÇÃO · "Substituir" tira SÓ a chapa de hoje (Chefe 01/12, conta do print 430): ferragens e material da fita continuam, parcela a parcela, com a margem;
+    // a prévia mostra a decomposição no PREÇO (hoje − chapa + produção), porque o R$ da chapa na chave é CUSTO e os totais são preço
+    func testPRODUCAO_SubstituirTiraSoAChapaFerragensEFitaFicam() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR));
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T&&t&&!t.act&&t.n==='Balcão 2 portas')T=t})});
+        PR.mult=3;PR.mdfB=300;PR.mdfC=430;PR.fundo=200;PR.dob=12;PR.pux=25;PR.fitaB=1.2;PR.fitaC=2.5;
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(T)));draw();await W(200);
+        var pl=sheetPlan(1);PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});S.prodRef=2;delete S.prod;
+        var r2=function(v){return Math.round(v*100)/100};
+        var b0=budget(),ch=r2(b0.cB+b0.cC+b0.cF),resto=r2(b0.tot-ch),c=producao.calc(),fin0=r2(vlFin(b0));
+        R.temResto=resto>0&&b0.T.dob>0;
+        producao.aplicar({subst:true,margem:false});await W(100);var b1=budget();
+        R.subst=[r2(b1.cB+b1.cC+b1.cF),r2(b1.tot)===resto,r2(vlFin(b1))===r2(resto*3+c.total)].join(' · ');
+        var q=quoteData(),mod=q.items.filter(function(i){return /Módulos de baixo/.test(i.desc)})[0],pi=q.items.filter(function(i){return i.prod}),sq=r2(q.items.reduce(function(x,i){return x+i.value},0));
+        // 01/12: neste projeto ferragens e fita entram na linha do MÓDULO (o item "Ferragens…" só aparece quando sobra resto, e hoje também não aparece)
+        R.ferragens=!!mod&&mod.value===r2(resto*3)&&pi.length===3&&r2(pi.reduce(function(x,i){return x+i.value},0))===c.total&&sq===r2(vlFin(b1));
+        producao.aplicar({subst:false,margem:false});await W(100);var b2=budget();R.somando=r2(vlFin(b2))===r2(fin0+c.total);
+        producao.aplicar({subst:true,margem:true});await W(100);var b3=budget();R.substMargem=r2(vlFin(b3))===r2((resto+c.total)*3);
+        S.prod=null;draw();openCut();await W(150);producao.abrir();await W(150);var m=document.getElementById('prodm'),d=m.querySelector('[data-proddec]');
+        var sv=r2(fin0-r2(resto*3));R.previa=!!d&&d.textContent.indexOf('− chapa '+brl(sv))>=0&&d.textContent.indexOf('= '+brl(r2(resto*3+c.total))+' (substituindo)')>=0&&m.textContent.indexOf('custo '+brl(ch)+' · no preço '+brl(sv))>=0;
+        m.hidden=true;$('cutm').hidden=true;
+        Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["temResto"] as? Bool, true, "o projeto tem ferragens e fita com preço (senão o teste não prova nada)")
+        XCTAssertEqual(o["subst"] as? String, "0 · true · true", "substituindo: chapa de hoje zerada, ferragens+fita no custo, preço = resto × margem + produção")
+        XCTAssertEqual(o["ferragens"] as? Bool, true, "orçamento do cliente: módulo = (ferragens + fita) × margem, 3 linhas de produção, itens somam o total")
+        XCTAssertEqual(o["somando"] as? Bool, true)
+        XCTAssertEqual(o["substMargem"] as? Bool, true, "com margem: (resto + produção) × margem")
+        XCTAssertEqual(o["previa"] as? Bool, true, "prévia: custo e preço da chapa, e a conta hoje − chapa + produção")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // PRODUÇÃO · todo campo novo é do PROJETO (Code 1/Chefe 01/12): passadas à mão (S.prodPass), refilo (S.prodRef), chave da sobra (S.prodSemSobra) e o aplicado
     // (S.prod.ap com substituir e margem). Para cada um: ↶ desfaz, ↷ refaz, salvar/reabrir mantém, abrir OUTRO projeto não leva o valor junto; projeto antigo = pendente
     func testPRODUCAO_CamposNoProjetoDesfazReabrirETrocaDeProjeto() async throws {

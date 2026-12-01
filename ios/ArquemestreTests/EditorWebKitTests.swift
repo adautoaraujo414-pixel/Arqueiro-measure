@@ -27643,6 +27643,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["abas"] as? Bool, true, "as abas espelhadas do menu continuam")
         XCTAssertEqual(o["fech"] as? String, "só frentes porta1|l,porta1|r,porta2,vidro,basc|up,basc|down,nicho · 2 portas → p.n=2 · prateleiras de dentro iguais", "VAOS-REC (Adauto 30/11): vão com prateleira recuada = vão inteiro; o bloco mostra só as frentes e não mexe no que está dentro")
         XCTAssertEqual(o["led"] as? String, "0 → 1 marcado → 0", "💡 LED no teto do vão liga e tira (ledLen) — API do Claude 3 (6da57989)")
+    }
 
     // CANTOL-LADO (Code 1 + Chefe 29/11, erro comprovado que já existia; regra do Adauto: o app não muda nada sozinho, 2D = 3D = corte, aviso com botão manual).
     // Canto em L (aéreo e guarda-roupa, E e D) numa parede do lado: o 2D, a planta e o 3D desenhavam módulo reto, mas o corte ainda tinha o braço do canto

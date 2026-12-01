@@ -4748,6 +4748,19 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   1. Com prateleira até 22 px acima do tubo, o nome do cabideiro vai pra baixo do tubo.
   2. `desviaParede` (junto do AVISO-2D, roda depois do draw): se o "Parede N" bate em outro texto, bolinha ou botão por cima do desenho (8 px de folga dos lados), ele anda ao longo da própria linha, do meio pras pontas, de 2 em 2%. Em 375 os botões 🔓🗑 e "Cotas em mm" tapam boa parte da linha.
   5. Ripado com placas: o nome vai pra baixo da faixa das placas (y0+31) quando o painel tem mais de 44 px.
+- **Revisão do Chefe (01/12), item 2:** só mover o nome não resolvia: a cota "900" continuava atravessada pela linha azul da parede.
+  - `desviaCotaTopo`: a cota de largura do módulo (data-q mw) cujos algarismos são cortados por outra linha de cota desce pra baixo da própria linha.
+    - Fica onde não bate em móvel, em texto ou em outra linha. Se não couber no mesmo x, anda ao longo da linha.
+    - O número e a linha da cota não mudam.
+  - Linha do contorno do móvel (g#mod) não entra: em 375, o "1200" e o "600" da demoScene cortados pela borda do aéreo são da camada 📐 (P02).
+    - Movê-los fazia o P02_Camada acusar "em cima de texto/linha 4". Ficou como antes, como risco identificado e pré-existente (já em af64250e).
+  - Teste: além de texto × texto, confere texto × linha de cota nos algarismos da cota do módulo e do nome da parede.
+    - Falha em d04e9d08 com 4× "900 cortado por uma linha".
+- **Prova do tlAuto (pedido do Chefe), testTLAUTO_SoNaCriacaoProjetoReabertoEDesenhosSeguintesNaoMudam:**
+  - Igual em af64250e e no novo.
+  - Só no 1º draw depois do newTpl (REG12-CRIACAO, módulo que o app ainda não conhece). Nos 5 draws seguintes, módulo e peças idênticos.
+  - Projeto salvo com o lado exposto sem tamponamento, reaberto (loadState) e redesenhado com e sem seleção: módulo e partsOf idênticos, tl continua desligado.
+  - O print 02 foi refeito com o mesmo estado nos dois lados (o mesmo roteiro rodado em af64250e e no novo).
 - **Teste:** testAUDGRAF_CabideiroParedeEPlacaDoRipadoSemTextoPorCimaNo2D.
   - Varre o catálogo e as demos e exige 0 desses pares.
   - No maleiro do teto, o nome da parede tem que andar e continuar em cima da linha. O partsOf não muda.

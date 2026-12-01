@@ -671,10 +671,9 @@ class BoschBle(private val context: Context) {
         val mm = if (descartada) null else q.mm
         main.post {
             _log.value = (listOf(if (descartada) q.linha + tr("  (ignorada: repetida ou logo depois de conectar)") else q.linha) + _log.value).take(LOG_SIZE)
-            if (_state.value == BleState.CONNECTED && !descartada) {
-                _fase.value = q.fase
-                (q.mm ?: q.lidoMm)?.let { _lastMm.value = it }
-            }
+            val tela = TrenaLeitor.telaDepois(TrenaTela(_fase.value, _lastMm.value), _state.value == BleState.CONNECTED, q, descartada)
+            _fase.value = tela.fase
+            _lastMm.value = tela.mm
         }
         if (mm != null) {
             _readings.tryEmit(

@@ -9,7 +9,7 @@ Objetivo: a tela encontra e conecta trena de qualquer marca; a medida só entra 
 | Conexão (rádio) | busca, conexão, pareamento, reconexão, "Última trena", diagnóstico. **Não sabe de marca.** | Android `ble/BoschBle.kt` · iOS `BLE/BoschBLE.swift` · Windows `ble/BoschBle.kt` (continua sem conexão) |
 | Perfil | reconhece o anúncio, diz o que assinar/escrever e interpreta o quadro | `ble/TrenaPerfil.kt` (app e Windows, mesmo arquivo) · `BLE/TrenaPerfil.swift` |
 | Registro | lista ordenada de perfis | `TrenaPerfis.lista` |
-| Leitor | do quadro até "vira medida ou não" + estado da tela (puro, testável) | `TrenaLeitor` |
+| Leitor | do quadro até "vira medida ou não" + estado da tela (`TrenaTela`, `telaDepois`) — puro, testável | `TrenaLeitor` |
 
 Os nomes de arquivo/classe `BoschBle` ficaram como estavam para não mexer no que funciona.
 
@@ -58,7 +58,7 @@ Nenhum byte foi inventado: o que não tem fonte fica em diagnóstico.
 - Perfil `bosch-serial` (**não homologado**; fonte philipptrenz): resposta `[status][tamanho][uint32 LE × 0,05 mm][checksum]`. O checksum não é conferido (cálculo não documentado).
 - Botão "Pedir uma medida à trena (teste)": manda `C0 40 00 EE` (o laser dispara). Só aparece nessa conexão. É o único momento em que o app escreve no serial.
 - **Não homologado na tela:** "Conectada · leitura ainda não compatível · lido 1235 mm, não aplicado: compare com o visor". Nada vai para a folha, nem para os chips de leituras.
-- Sem perfil pelo clássico: mostra os bytes como chegam; não escreve nada.
+- Sem perfil pelo clássico: perfil `serial-texto` (01/12), **só diagnóstico**. Muitas trenas simples mandam a medida como texto ("1.235m" e fim de linha): o app separa por linha e mostra os bytes e o texto. Nunca vira medida nem "lido" (formato e unidade de cada marca não são conhecidos) e não escreve nada no aparelho. Sem fim de linha, mostra o que chegou na hora, sem segurar bytes.
 - Queda da conexão clássica: avisa e espera "Última trena" (sem nova tentativa automática; a do BLE continua 5×).
 - iOS não tem Bluetooth clássico serial para acessório comum; Windows continua sem conexão.
 
@@ -69,10 +69,12 @@ Nenhum byte foi inventado: o que não tem fonte fica em diagnóstico.
 Todas em `engenharia/DECISOES_TECNICAS.md` (TRENA-MULTIMARCA). **D8** (pareamento): só depois do toque em Conectar; se o aparelho exigir, o sistema pede, com ou sem perfil; se falhar, a mensagem manda parear nos Ajustes.
 
 ## Testes
-- Kotlin (app e Windows, iguais): `TrenaPerfilTest` (26) + `BoschProtocolTest` (8, sem mudança).
-- iOS: `TrenaPerfilTests` em `CoreTests.swift` (9).
-- Em 01/12 rodaram aqui só os de Kotlin puro (perfis, protocolo, filtro, serial, folha, unidades): 61/61 nos dois lados.
+- Kotlin (app e Windows, iguais): `TrenaPerfilTest` (34) + `BoschProtocolTest` (8, sem mudança).
+- iOS: `TrenaPerfilTests` em `CoreTests.swift` (10).
+- Em 01/12 rodaram aqui só os de Kotlin puro (perfis, protocolo, filtro, serial, folha, unidades): 69/69 nos dois lados.
   **Não compilados aqui:** `BoschBle.kt` do Android (BLE e clássico), as telas Compose e todo o Swift (o ambiente não baixa o SDK do Android nem tem Xcode). Precisam do CI.
+
+Testes de volume (01/12, pedido do Chefe), todos com semente fixa: 5000 quadros do serial Bosch partidos em blocos de 1 a 23 bytes; 20 mil blocos de lixo (não trava, não perde byte, nunca guarda mais de 64); 3000 linhas de texto partidas; filtro com 50 mil eventos em relógio simulado contra a regra reescrita no teste; limites exatos de 1000 e 1500 ms; estado da tela por perfil (homologado, não homologado, sem perfil).
 
 ## Homologação (modelo × plataforma)
 "Sim" só com medida real conferida com o visor.

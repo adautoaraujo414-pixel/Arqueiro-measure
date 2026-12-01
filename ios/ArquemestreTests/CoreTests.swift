@@ -841,4 +841,30 @@ final class TrenaPerfilTests: XCTestCase {
         XCTAssertTrue(PerfilBoschMt().homologado)
         XCTAssertFalse(PerfilDiagnostico().homologado)
     }
+
+    // Estado da tela como código puro (Chefe 01/12/2026): aguardando → medida recebida; filtrado e desconectado não mudam
+    func testTelaDepoisDoQuadro() {
+        func passo(_ p: TrenaPerfil, _ t: TrenaTela, _ q: [UInt8], conectada: Bool = true, descartada: Bool = false) -> TrenaTela {
+            TrenaLeitor.telaDepois(t, conectada: conectada, TrenaLeitor.processa(p, charUuid: "x", quadro: q, faseAtual: t.fase), descartada: descartada)
+        }
+        var t = TrenaTela()
+        t = passo(PerfilBoschMt(), t, bosch(1.235), conectada: false)
+        XCTAssertEqual(t, TrenaTela())
+        t = TrenaTela(fase: TrenaLeitor.faseAoConectar(PerfilBoschMt(), recebimentosLigados: 1))
+        XCTAssertEqual(t.fase, .AGUARDANDO_MEDIDA)
+        t = passo(PerfilBoschMt(), t, BoschProtocol.ENABLE_AUTOSYNC)
+        XCTAssertEqual(t.fase, .AGUARDANDO_MEDIDA)
+        t = passo(PerfilBoschMt(), t, bosch(0.777), descartada: true)
+        XCTAssertEqual(t, TrenaTela(fase: .AGUARDANDO_MEDIDA, mm: nil))
+        t = passo(PerfilBoschMt(), t, bosch(1.235))
+        XCTAssertEqual(t, TrenaTela(fase: .MEDIDA_RECEBIDA, mm: 1235))
+        t = passo(PerfilBoschMt(), t, bosch(1.235, status: 0x02))
+        XCTAssertEqual(t, TrenaTela(fase: .MEDIDA_RECEBIDA, mm: 1235))
+        t = passo(PerfilBoschMt(), t, bosch(2.5))
+        XCTAssertEqual(t, TrenaTela(fase: .MEDIDA_RECEBIDA, mm: 2500))
+        // sem perfil: nunca chega a "medida recebida" e não mostra valor
+        var d = TrenaTela(fase: TrenaLeitor.faseAoConectar(PerfilDiagnostico(), recebimentosLigados: 1))
+        d = passo(PerfilDiagnostico(), d, bosch(1.235))
+        XCTAssertEqual(d, TrenaTela(fase: .LEITURA_NAO_COMPATIVEL, mm: nil))
+    }
 }

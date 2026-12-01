@@ -4765,4 +4765,9 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Passa em 1366, 430, 375 e 1280×800 (tablet).
   - Depois: longe 0,023%, zoom 8 0,014%, foco na torre 0,002%.
 - **Varredura extra:** demoScene, demoSala e demoCloset, cada módulo isolado em 6 câmeras (perto, de lado, por baixo e dentro: sp 60–250) e 4 câmeras gerais. Em 90 câmeras, 0 pixels mudaram entre fundo e móvel com o plano antigo × novo.
+- **Pedido do Code 1 (01/12), já no teste:**
+  - o corte é conferido também no quadro de 16 bits;
+  - câmeras novas: balcão com porta aberta e zoom 5, por dentro com porta aberta, aéreo visto de baixo e por dentro;
+  - quando alguma caixa atravessa o plano antigo, o plano de perto tem que ser igual ao antigo: aconteceu em 5 câmeras, todas iguais.
+  - O Code 1 lembrou que o d878e185 também não reproduzia corte no Chromium. Por isso a prova final é no aparelho.
 - **Não verificado:** aparelho real. Confirmar no Tab S9 FE que `GLNF.bits` vem 24 com stencil e que a borda de 15 mm aparece.

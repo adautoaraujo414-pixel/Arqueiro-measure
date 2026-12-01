@@ -3498,6 +3498,8 @@ final class EditorWebKitTests: XCTestCase {
     // precisão no móvel ficava em ~3 mm e a borda de 15 mm da porta e a lateral de dentro disputavam o mesmo pixel. Simulação: o mesmo desenho num quadro
     // com profundidade de 16 bits (DEPTH_COMPONENT16) comparado com 24 bits; câmera de longe, com zoom, zoom máximo, foco na torre e dentro do móvel.
     // Só o desenho: partsOf igual, nenhum pixel de móvel vira fundo com o plano de perto novo (nada cortado) e nenhuma caixa entre o plano velho e o novo.
+    // Pedido do Code 1 (01/12): corte conferido também no quadro de 16 bits; balcão com a porta aberta (zoom 5 e por dentro), aéreo visto de baixo
+    // (de fora e por dentro); caixa que atravessa o plano antigo obriga o de perto a voltar pro antigo, e esse caso tem que aparecer.
     // Falha em af64250e: "longe 16 bits 0.19%", "zoom8 0.23%" e plano de perto sem registro (GLNF).
     func testDEPTH16_TabletProfundidade16BitsPortaComEspessuraNadaCortadoPertoLongeDentro() async throws {
         let web = try await editor()
@@ -3510,20 +3512,21 @@ final class EditorWebKitTests: XCTestCase {
           var shot=function(k,old){var o=fb(k);RED=o.f;window.GLNEAR0=old?1:0;ob(gl.FRAMEBUFFER,o.f);re3();var a=new Uint8Array(o.w*o.h*4);gl.readPixels(0,0,o.w,o.h,gl.RGBA,gl.UNSIGNED_BYTE,a);RED=null;window.GLNEAR0=0;ob(gl.FRAMEBUFFER,null);return a};
           var dif=function(A,B){var n=0;for(var i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>60)n++;return n};
           var fundo=function(a,i){return Math.abs(a[i]-28)<4&&Math.abs(a[i+1]-33)<4&&Math.abs(a[i+2]-41)<4};
-          var torre=S.mods.findIndex(function(m){return m.h>=1800}),bal=S.mods.findIndex(function(m){return !m.sup&&m.h<1200});
-          var cams=[['longe',1,function(){__cam(.6,.35,1)}],['zoom3',1,function(){__cam(.35,.2,3.5)}],['zoom8',1,function(){__cam(.35,.2,8)}],['zoom80',0,function(){__cam(.35,.2,80)}],['foco torre',1,function(){focOn(torre);__cam(.4,.15,1)}],['dentro balcao',0,function(){focOn(bal);FOC3.sp=120;__cam(.3,.05,1)}],['dentro torre',0,function(){focOn(torre);FOC3.sp=90;__cam(-.2,.1,2)}]];
-          for(const c of cams){window.FOC3=null;c[2]();await W(120);var a24=shot('24'),a16=shot('16'),v24=shot('24',1),nf=window.GLNF||{},px=a24.length/4,z16=dif(a24,a16),pct=Math.round(z16/px*1e5)/1e3,cort=0;
-           for(var i=0;i<a24.length;i+=4)if(fundo(a24,i)&&!fundo(v24,i))cort++;
-           var H=window.GLHULL,entre=0;if(H&&nf.n){var w4=PM3.W;for(var j=0;j<H.length;j+=6){var lo=Infinity,hi=-Infinity;for(var q=0;q<8;q++){var v=w4[0]*H[j+(q&1?3:0)]+w4[1]*H[j+1+(q&2?3:0)]+w4[2]*H[j+2+(q&4?3:0)]+w4[3];if(v<lo)lo=v;if(v>hi)hi=v}if(hi>nf.n0+1e-6&&lo>nf.n0+1e-6&&lo<nf.n-1e-3)entre++}}
-           R.med.push(c[0]+' 16 bits '+pct+'% · n '+Math.round(nf.n||0)+'/'+Math.round(nf.n0||0)+' · cortado '+cort+' · entre '+entre);
+          var torre=S.mods.findIndex(function(m){return m.h>=1800}),bal=S.mods.findIndex(function(m){return !m.sup&&m.h<1200&&(m.v||[]).length}),aer=S.mods.findIndex(function(m){return m.sup}),abre=function(x){(S.mods[bal].v||[]).forEach(function(v){v.open=x});window.anim3()};if(bal<0)bal=S.mods.findIndex(function(m){return !m.sup&&m.h<1200});R.fallback=0;
+          var cams=[['longe',1,function(){__cam(.6,.35,1)}],['zoom3',1,function(){__cam(.35,.2,3.5)}],['zoom8',1,function(){__cam(.35,.2,8)}],['zoom80',0,function(){__cam(.35,.2,80)}],['foco torre',1,function(){focOn(torre);__cam(.4,.15,1)}],['dentro balcao',0,function(){focOn(bal);FOC3.sp=120;__cam(.3,.05,1)}],['dentro torre',0,function(){focOn(torre);FOC3.sp=90;__cam(-.2,.1,2)}],['balcao porta aberta z5',0,function(){focOn(bal);__cam(.3,.1,5)},1],['dentro balcao porta aberta',0,function(){focOn(bal);FOC3.sp=100;__cam(.5,.05,5)},1],['aereo de baixo',0,function(){focOn(aer);__cam(.4,-.6,1)}],['dentro aereo de baixo',0,function(){focOn(aer);FOC3.sp=80;__cam(-.3,-.5,3)}]];
+          for(const c of cams){window.FOC3=null;abre(c[3]?1:0);await W(c[3]?1800:0);c[2]();await W(120);var a24=shot('24'),a16=shot('16'),v24=shot('24',1),v16=shot('16',1),nf=window.GLNF||{},px=a24.length/4,z16=dif(a24,a16),pct=Math.round(z16/px*1e5)/1e3,cort=0;
+           for(var i=0;i<a24.length;i+=4){if(fundo(a24,i)!==fundo(v24,i))cort++;if(fundo(a16,i)!==fundo(v16,i))cort++}
+           var H=window.GLHULL,entre=0,atr=0;if(H&&nf.n){var w4=PM3.W;for(var j=0;j<H.length;j+=6){var lo=Infinity,hi=-Infinity;for(var q=0;q<8;q++){var v=w4[0]*H[j+(q&1?3:0)]+w4[1]*H[j+1+(q&2?3:0)]+w4[2]*H[j+2+(q&4?3:0)]+w4[3];if(v<lo)lo=v;if(v>hi)hi=v}if(hi>nf.n0+1e-6&&lo>nf.n0+1e-6&&lo<nf.n-1e-3)entre++;if(hi>nf.n0+1e-6&&lo<=nf.n0+1e-6)atr++}if(atr){R.fallback++;if(Math.abs(nf.n-nf.n0)>1e-6)R.ruim.push(c[0]+' caixa atravessa o plano antigo e o de perto não voltou pro antigo')}}
+           R.med.push(c[0]+' 16 bits '+pct+'% · n '+Math.round(nf.n||0)+'/'+Math.round(nf.n0||0)+' · cortado '+cort+' · entre '+entre+' · atravessa '+atr);
            if(c[1]&&!(pct<=0.08))R.ruim.push(c[0]+' 16 bits '+pct+'%');if(c[1]&&!(nf.n>=4*nf.n0))R.ruim.push(c[0]+' plano de perto '+nf.n+' / '+nf.n0);
            if(cort)R.ruim.push(c[0]+' cortado '+cort+' px');if(entre)R.ruim.push(c[0]+' caixa entre os planos: '+entre);if(!(pct<=0.5))R.ruim.push(c[0]+' 16 bits '+pct+'%')}
-          window.FOC3=null;R.bits=(window.GLNF||{}).bits;R.partsIgual=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}))===P0;
+          abre(0);window.FOC3=null;R.bits=(window.GLNF||{}).bits;R.partsIgual=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}))===P0;
           R.errs=__errs.slice(e0);return JSON.stringify(R);
           """#)
         print("DEPTH16 medidas: \(((o["med"] as? [String]) ?? []).joined(separator: " | "))")
         XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "16 bits sem disputa de pixel, plano de perto colado no desenho, nada cortado")
         XCTAssertEqual((o["partsIgual"] as? Bool), true, "partsOf não muda (só desenho)")
+        XCTAssertGreaterThan((o["fallback"] as? NSNumber)?.intValue ?? 0, 0, "caso da caixa atravessando o plano (volta pro de antes) coberto")
         XCTAssertNotNil(o["bits"] as? NSNumber, "bits de profundidade registrados")
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }

@@ -4987,3 +4987,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Achado de passagem (não é deste pedido):** o 1º draw de um módulo recém-criado liga o tamponamento automático (tlAuto). É criação e já era assim; o teste tira a foto dos dados depois dele.
 - **Sugestão (C, não feita):** o nome do ripado é difícil de ler em cima das ripas (não tem fundo branco como as placas).
 - **Prints:** `engenharia/evidencias/auditoria_grafica/01_depois_*`, `02_depois_*`, `05_*`.
+
+## DEPTH16-375 (Claude 4 viu o testDEPTH16 falhar em 375 no 33f89dc3: "longe 16 bits 0.104%") — Claude 6, 01/12
+- **Onde falha:** só em tela de 375 SEM escala (375×667 densidade 1: "longe 16 bits 0.129%"). Passa em 375×667×2 (0,034%), 375×812×3 (0,025%) e 375×800×2.
+- **É limite mal calibrado, não disputa de profundidade.** Pixels diferentes entre 16 e 24 bits, demoScene de longe:
+  - com a correção ficam quase CONSTANTES, entre 115 e 285 px em qualquer tela (375×1: 201; 375×2: 209; 375×3: 210; 430×1: 115; 1366×1: 285);
+  - em 375×1 o quadro tem só 155 mil px, então a porcentagem sobe 4×;
+  - sem a correção (plano antigo, mesma rodada): 1692 px em 375×1, 2250 em 375×2 e 2432 em 1366.
+  - Onde ficam: nos traços de contorno de 1 px (bordas de gaveta, porta da torre, quina do piso), que empatam diferente com a face. Ampliado, o 16 bits com correção fica igual ao 24 bits; os pontilhados das gavetas aparecem nos dois.
+  - Print: `engenharia/evidencias/depth16/375x667_dpr1_16bits_antes_esq_16bits_depois_meio_24bits_dir.png`.
+- **iOS CI:** iPhone tem densidade 2 ou 3 (o quadro do WebGL usa o devicePixelRatio, até 2), então cai nos casos que passam. O 375 sem escala é só da bateria no Chromium.
+- **Proposta (não aplicada, decisão do Chefe):** trocar "≤ 0,08%" por "≤ 0,08% ou ≤ 300 px, o que for maior" e, de quebra, exigir "≤ 1/3 do plano antigo na mesma rodada".
+  - Pior caso hoje: 29% (430×1, zoom 8).
+  - Sem a correção falha nos dois critérios em todas as telas (longe: 1692 a 2432 px).

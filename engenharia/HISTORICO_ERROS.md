@@ -5000,3 +5000,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Proposta (não aplicada, decisão do Chefe):** trocar "≤ 0,08%" por "≤ 0,08% ou ≤ 300 px, o que for maior" e, de quebra, exigir "≤ 1/3 do plano antigo na mesma rodada".
   - Pior caso hoje: 29% (430×1, zoom 8).
   - Sem a correção falha nos dois critérios em todas as telas (longe: 1692 a 2432 px).
+- **Calibração aprovada pelo Chefe (01/12/2026), aplicada no testDEPTH16:**
+  - Passa se ≤ 0,08% OU (≤ 300 px E ≤ 1/3 do plano antigo na mesma rodada).
+  - Trava extra em todas as telas: nas câmeras de fora, ≤ 1/3 do plano antigo. Nas câmeras de dentro o plano volta pro antigo de propósito, por isso a razão não se aplica.
+  - Passa em 1366, 430×2, 375×800×2, 1280×800×2, 375×812×3 e 375×667×1.
+  - Razão novo/antigo nas câmeras de fora: de 3% a 29% (pior: foco na torre em 375×667×1, 45/157).
+  - O Code 1 decide se a calibração é legítima. Se reprovar, volta como estava.

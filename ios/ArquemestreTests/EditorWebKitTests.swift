@@ -24717,7 +24717,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         await ini();p=porta();await tap(p.x,p.y,'pen');await W(800);R.canetaToque=est();
         /* a palma já arrastava antes da caneta encostar: volta pro lugar */
         await ini();p=porta();z=vazio();pid++;var id=pid;ev('pointerdown',p.x,p.y,id,'touch');for(var i=1;i<=8;i++){await W(16);ev('pointermove',p.x+10*i,p.y,id,'touch',sv())}R.palmaAntes=S.mods[0].x!==600?'andou':'parada';
-        ev('pointerdown',z.x,z.y,8,'pen');await W(50);for(i=9;i<=12;i++){await W(16);ev('pointermove',p.x+10*i,p.y,id,'touch',sv())}ev('pointerup',p.x+120,p.y,id,'touch',sv());ev('pointerup',z.x,z.y,8,'pen');await W(300);R.palmaAntesDepoisCaneta=est();
+        ev('pointerdown',z.x,z.y,8,'pen');await W(50);for(i=9;i<=12;i++){await W(16);ev('pointermove',p.x+10*i,p.y,id,'touch',sv())}ev('pointerup',p.x+120,p.y,id,'touch',sv());ev('pointerup',z.x,z.y,8,'pen');await W(300);R.palmaAntesDepoisCaneta=est();/* IOS-CI-732 (30/11–01/12): só o módulo e a aba — o zoom aqui depende de onde a caneta encosta (no WebKit do iPhone/iPad o ponto vazio cai fora do desenho e a vista não anda; no Chromium anda), não da rejeição de palma */R.dedoSegueArrastando=(JSON.stringify(S.mods)===window.__m0?'parado':'MUDOU')+' · aba '+S.tab;
         /* 3D: com a caneta pairando, o toque da palma não chega no 3D */
         await ini();open3D();await W(600);var cv=document.getElementById('cv3'),n3=0;var cnt=function(e){if(e.pointerType==='touch')n3++};cv.addEventListener('pointerdown',cnt);cv.addEventListener('pointermove',cnt);var rc=cv.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
         ev('pointermove',cx,cy,9,'pen',cv);pid++;var a=pid;pid++;var b=pid;ev('pointerdown',cx-30,cy,a,'touch',cv);ev('pointerdown',cx+30,cy,b,'touch',cv);for(i=1;i<=6;i++){await W(16);ev('pointermove',cx-30-8*i,cy,a,'touch',cv);ev('pointermove',cx+30+8*i,cy,b,'touch',cv)}ev('pointerup',cx-78,cy,a,'touch',cv);ev('pointerup',cx+78,cy,b,'touch',cv);R.palma3D=n3+' toques chegaram no 3D';
@@ -24742,7 +24742,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["lig_canetaToque"] as? String, "parado · zoom igual · peça Porta · aba 0", "a caneta funciona como sempre")
         XCTAssertEqual(o["palmaAntes"] as? String, "andou")
         XCTAssertEqual(o["lig_palmaAntes"] as? String, "andou")
-        /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palmaAntesDepoisCaneta"] as? String, "MUDOU · ZOOM MUDOU · aba 0", "o dedo que arrastava segue arrastando (o quanto anda depende do zoom da tela)")
+        /* PALMA-NOTAS (Adauto 29/11) + IOS-CI-732 (Chefe 01/12, iOS CI 732 falhou no iPhone e no iPad): no editor o dedo que arrastava segue arrastando com a caneta
+           encostada — confere o módulo (MUDOU) e a aba. O "zoom" desse passo saía diferente por motor (WebKit "zoom igual", Chromium "ZOOM MUDOU") porque depende de
+           o ponto vazio da caneta cair dentro do desenho, o que muda com a largura da tela; não é a rejeição de palma. Ligada (lig_), tudo continua conferido como antes. */
+        XCTAssertEqual(o["dedoSegueArrastando"] as? String, "MUDOU · aba 0", "o dedo que arrastava segue arrastando")
+        XCTAssertEqual(o["lig_dedoSegueArrastando"] as? String, "parado · aba 0", "com a rejeição ligada a palma volta pro lugar")
         XCTAssertEqual(o["lig_palmaAntesDepoisCaneta"] as? String, "parado · zoom igual · aba 0", "a palma que arrastava antes da caneta volta pro lugar")
         /* PALMA-NOTAS (Adauto 29/11: "Deixe igual estava antes, sem a função da palma, somente para notas … No projeto deixa o máximo preciso."): no editor a rejeição fica desligada; o valor antigo continua conferido em lig_ (PALMA.on ligado) */ XCTAssertEqual(o["palma3D"] as? String, "14 toques chegaram no 3D")
         XCTAssertEqual(o["lig_palma3D"] as? String, "0 toques chegaram no 3D", "palma não mexe na câmera 3D")

@@ -27635,7 +27635,8 @@ openCut();await W(200);var bd0=document.getElementById('cutbody').innerHTML,pr_=
         var a=S.lote.q+'/'+S.lote.calc.chapas;document.getElementById('und').click();await W(30);var b=S.lote&&S.lote.q;document.getElementById('red').click();await W(30);var c=S.lote&&S.lote.q;
         R.desfazer=a+' · ↶ '+b+' · ↷ '+c+' · '+(P10.chapas<P40.chapas&&P10.demanda===u1*10?'10 menor':'10?');
         /* salvar e reabrir */var snap_=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(snap_));draw();R.reabrir=S.lote&&S.lote.q===10&&S.lote.calc.chapas===P10.chapas?'q 10 e cálculo de volta':'perdeu';
-        /* projeto antigo: abrir e salvar não cria lote nem muda nada (salvar 2× dá o mesmo) */loadState(JSON.parse(old));draw();var sA=JSON.stringify(snapState());loadState(JSON.parse(sA));draw();R.antigo=(!('lote' in snapState())&&JSON.stringify(snapState())===sA)?'igual':'mudou';
+        /* troca de projeto: o lote de A não vaza pro B (sem lote), e volta quando A abre de novo */var A_=JSON.parse(snap_);loadState(initLimpo());draw();R.troca=(S.lote===undefined&&!('lote' in snapState())?'B sem lote':'B herdou '+JSON.stringify(S.lote))+' · '+(loadState(A_),draw(),S.lote&&S.lote.q===10?'A com 10':'A perdeu');
+/* projeto antigo: abrir e salvar não cria lote nem muda nada (salvar 2× dá o mesmo) */loadState(JSON.parse(old));draw();var sA=JSON.stringify(snapState());loadState(JSON.parse(sA));draw();R.antigo=(!('lote' in snapState())&&JSON.stringify(snapState())===sA)?'igual':'mudou';
         /* quadro: alvo, quantidade inválida não calcula, válida calcula */openCut();await W(200);var bt=document.querySelector('#cutbody [data-ltopen]');bt.click();await W(60);var pj=document.querySelector('#lotem [data-ltalvo="projeto"]');pj.click();await W(30);
         var tq=function(v){var i=document.querySelector('#lotem [data-ltq]');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));return document.querySelector('#lotem [data-ltcalc]').disabled};
         R.invalidos=['0','2,5','abc',''].map(tq).every(Boolean)?'bloqueados':'aceitou inválido';tq('40');document.querySelector('#lotem [data-ltcalc]').click();for(var k=0;k<200&&!document.querySelector('#lotem [data-ltout]');k++)await W(50);
@@ -27658,6 +27659,7 @@ openCut();await W(200);var bd0=document.getElementById('cutbody').innerHTML,pr_=
         XCTAssertTrue((o["desfazer"] as? String ?? "").hasPrefix("10/") && (o["desfazer"] as? String ?? "").hasSuffix(" · ↶ 40 · ↷ 10 · 10 menor"), "desfazer: \(o["desfazer"] ?? "")")
         XCTAssertEqual(o["reabrir"] as? String, "q 10 e cálculo de volta")
         XCTAssertEqual(o["antigo"] as? String, "igual")
+        XCTAssertEqual(o["troca"] as? String, "B sem lote · A com 10")
         XCTAssertEqual(o["invalidos"] as? String, "bloqueados")
         XCTAssertEqual(o["quadro"] as? String, "mostra o lote")
         XCTAssertTrue((o["resumo"] as? String ?? "").hasPrefix("40 conjuntos · "))

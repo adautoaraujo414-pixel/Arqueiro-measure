@@ -27802,6 +27802,30 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["led"] as? String, "0 → 1 marcado → 0", "💡 LED no teto do vão liga e tira (ledLen) — API do Claude 3 (6da57989)")
     }
 
+    // CANTOL-LADO-3D (Chefe 01/12/2026, conferência "peças = lista = corte = 3D" do Code 1): canto em L numa parede do lado (projeto antigo) tinha no corte
+    // "Lateral do canto (fim do lado)", "Porta#2" e as peças do lado do canto sem caixa no 3D ("na lista e fora do 3D"). Agora o 3D desenha o MESMO canto do
+    // corte (cornerBoxes) e gira pra parede do lado (wingX). Família: canto inferior (o da demoScene, E e D), aéreo E/D e guarda-roupa E/D, nas 3 paredes:
+    // toda peça do corte tem caixa no 3D, a medida de cada caixa na parede do lado é a mesma da parede do fundo, nada fica fora do cômodo, dados iguais.
+    // Falha em 233c3120: "aéreo E · e falta 6 …", "guarda-roupa E · e falta 11 …".
+    func testCANTOL3D_CantoEmLNaParedeDoLadoTodaPecaDoCorteNo3DNasTresParedes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var R={},e0=(window.__errs||[]).length;
+          var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r&&JSON.parse(JSON.stringify(r))};
+          var falta=function(){var CG=cutGroups(),cut={};CG.ord.forEach(function(k){(CG.map[k].src||[]).flat().forEach(function(s){if(s&&s.mi===0&&s.pk)cut[s.pk]=1})});__build();var tem={};__boxes().forEach(function(q){if(String(q.nm).indexOf('0:')===0&&q.pk)tem[q.pk]=1});return Object.keys(cut).filter(function(k){return !tem[k]&&!/Dobradi|Corredi|Puxador|Pist|Cabideiro|LED|Fecho|Pé |Pés|Rodízio|Articulador|Perfil|Cava|Suporte|Trilho|Roldana|Gancho|Tubo|Varão|Sapata|Regulador/i.test(k)})};
+          var med=function(){var bp={};__boxes().forEach(function(x){if(String(x.nm).indexOf('0:')!==0||!x.pk||x.ft||x.cup||x.hg||x.pf||x.dq||x.poly||x.gp)return;var o=bp[x.pk]||(bp[x.pk]={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9});['x','y','z'].forEach(function(a){o[a+'0']=Math.min(o[a+'0'],x[a+'0']);o[a+'1']=Math.max(o[a+'1'],x[a+'1'])})});return Object.keys(bp).sort().map(function(k){var o=bp[k];return k+':'+[o.x1-o.x0,o.y1-o.y0,o.z1-o.z0].map(function(v){return Math.round(v)}).sort(function(a,b){return a-b}).join('x')}).join('|')};
+          demoScene();await W(300);var ci=JSON.parse(JSON.stringify(S.mods.filter(function(m){return m.corner&&!m.sup})[0])),cd=JSON.parse(JSON.stringify(ci));cd.corner=ci.corner==='e'?'d':'e';
+          var M=[['inferior '+ci.corner.toUpperCase(),ci],['inferior '+cd.corner.toUpperCase(),cd]];['Canto em L (aéreo) · esquerdo','Canto em L (aéreo) · direito','Canto L guarda-roupa · esquerdo','Canto L guarda-roupa · direito'].forEach(function(n){loadState(initLimpo());S.mods=[];newTpl(T(n));M.push([n.replace('Canto em L ','').replace('Canto L ',''),JSON.parse(JSON.stringify(S.mods[0]))])});
+          var A=[],ruim=[];for(const mm of M){var m0=null;for(const wg of ['','e','d']){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.RD=4000;S.H=2700;var mo=JSON.parse(JSON.stringify(mm[1]));delete mo.wing;if(wg){mo.wing=wg;mo.x=1200}else mo.x=mo.corner==='d'?S.W-mo.w:0/* canto direito fica na ponta direita da parede do fundo */;S.mods=[mo];var js=JSON.stringify(snapState());loadState(JSON.parse(js));draw();open3D();
+            var f=falta(),me=med(),fora=__boxes().filter(function(q){return String(q.nm).indexOf('0:')===0&&(q.x0<-1||q.z0<-1||q.x1>S.W+1||q.z1>S.RD+1)}).length,a0_=JSON.parse(js).mods[0],b0_=S.mods[0],dif_=function(k){return !(!a0_[k]&&!b0_[k])&&JSON.stringify(a0_[k])!==JSON.stringify(b0_[k])},dados=!Object.keys(Object.assign({},a0_,b0_)).some(dif_)/* chave a chave: o loadState normaliza a ordem das chaves e grava wing 0 onde não tinha */;if(!wg)m0=me;
+            A.push(mm[0]+' · '+(wg||'f')+' falta '+f.length);if(f.length)ruim.push(mm[0]+' · '+(wg||'f')+' falta '+f.join('+'));if(wg&&me!==m0)ruim.push(mm[0]+' · '+wg+' medida diferente do fundo');if(fora)ruim.push(mm[0]+' · '+(wg||'f')+' fora do cômodo '+fora);if(!dados)ruim.push(mm[0]+' · '+(wg||'f')+' dados mudaram: '+Object.keys(Object.assign({},a0_,b0_)).filter(dif_).map(function(k){return k+' '+JSON.stringify(a0_[k])+'→'+JSON.stringify(b0_[k])}).join(', ').slice(0,200));try{document.getElementById('v3x').click()}catch(_){}}}
+          R.casos=A.length;R.ruim=ruim.slice(0,6);R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+          """#)
+        XCTAssertEqual(o["casos"] as? Int, 18, "6 cantos × 3 paredes")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "toda peça do corte com caixa no 3D, mesma medida do fundo, dentro do cômodo, dados iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // CANTOL-LADO (Code 1 + Chefe 29/11, erro comprovado que já existia; regra do Adauto: o app não muda nada sozinho, 2D = 3D = corte, aviso com botão manual).
     // Canto em L (aéreo e guarda-roupa, E e D) numa parede do lado: o 2D, a planta e o 3D desenhavam módulo reto, mas o corte ainda tinha o braço do canto
     // (Lateral do canto (fim do lado), Porta#2, base/fundo/prateleira do lado do canto) sem caixa no 3D. Agora: o botão de parede avisa e o canto vira reto
@@ -27832,7 +27856,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["nomes"] as? Int, 4, "Canto em L (aéreo) E/D e Canto L guarda-roupa E/D")
         XCTAssertEqual(o["botao"] as? String, "Canto em L (aéreo) · esquerdo: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou | Canto em L (aéreo) · direito: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou | Canto L guarda-roupa · esquerdo: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou | Canto L guarda-roupa · direito: fundo ok, esq ok reto, dir ok, fundo ok L, volta igual · avisou", "toda peça do corte tem caixa no 3D nas 3 paredes; antes: na esquerda/direita faltavam Lateral do canto (fim do lado), Porta#2 e as peças do lado do canto")
         XCTAssertEqual(o["antigoAbre"] as? String, "igual", "projeto antigo não muda ao abrir")
-        XCTAssertEqual(o["antigoFalta"] as? Int, 6, "o antigo continua como estava até a pessoa decidir (6 peças do corte sem desenho)")
+        // expectativa mudada (Chefe 01/12/2026, CANTOL-LADO-3D: "isso não autoriza o 3D a esconder peça que está no corte"): o projeto antigo continua igual
+        // nos dados até a pessoa decidir, mas o 3D desenha o canto inteiro na parede do lado (antes: 6 peças do corte sem caixa no 3D)
+        XCTAssertEqual(o["antigoFalta"] as? Int, 0, "o antigo continua como estava até a pessoa decidir, e o 3D mostra as peças que estão no corte")
         XCTAssertEqual(o["aviso"] as? String, "true true", "aviso com a prévia do que sai do corte")
         XCTAssertEqual(o["usar"] as? String, "reto · falta nada · aviso sumiu", "Usar como reto: corte igual ao desenho")
         XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta igual")

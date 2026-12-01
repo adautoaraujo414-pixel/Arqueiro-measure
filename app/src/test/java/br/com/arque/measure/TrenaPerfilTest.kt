@@ -332,4 +332,49 @@ class TrenaPerfilTest {
         assertEquals(false, f.aceita(bosch(2f), 100_900))
         assertTrue(f.aceita(bosch(2f), 101_600))
     }
+
+    // ---- troca rápida de trena no Bluetooth clássico (auditoria do Code 1, 01/12/2026) ----
+
+    @Test fun `troca rapida - a tentativa antiga deixa de valer e nao adota o socket`() {
+        val t = br.com.arque.measure.ble.TrenaTentativas()
+        val a = t.nova() // Conectar na trena A (ainda no connect)
+        assertTrue(t.vale(a))
+        val b = t.nova() // tocou na trena B antes da A terminar
+        assertEquals(false, t.vale(a))
+        assertTrue(t.vale(b))
+        // a A termina de conectar depois: pede para ser adotada e é recusada, então fecha o socket dela
+        val adA = br.com.arque.measure.ble.AdocaoSocket()
+        assertEquals(false, adA.adota(t.vale(a)))
+        assertTrue(adA.abandona())
+        // a B é adotada e não é abandonada
+        val adB = br.com.arque.measure.ble.AdocaoSocket()
+        assertTrue(adB.adota(t.vale(b)))
+        assertEquals(false, adB.abandona())
+        // Desconectar abre outra geração: a B também deixa de valer (o leitor dela para)
+        t.nova()
+        assertEquals(false, t.vale(b))
+    }
+
+    @Test fun `adocao - quem chega primeiro decide e o socket nunca fica com dois donos nem sem dono`() {
+        // a thread da conexão desistiu primeiro (a fila da thread principal foi limpa pelo Desconectar)
+        val x = br.com.arque.measure.ble.AdocaoSocket()
+        assertTrue(x.abandona())
+        assertEquals(false, x.adota(true)) // a adoção atrasada não pega um socket já fechado
+        assertTrue(x.abandona())
+        // a thread principal adotou primeiro
+        val y = br.com.arque.measure.ble.AdocaoSocket()
+        assertTrue(y.adota(true))
+        assertEquals(false, y.abandona())
+        assertEquals(false, y.adota(true)) // não adota duas vezes
+    }
+
+    @Test fun `tentativas concorrentes - so a ultima vale`() {
+        val t = br.com.arque.measure.ble.TrenaTentativas()
+        val gs = java.util.Collections.synchronizedList(mutableListOf<Int>())
+        val ths = (1..8).map { Thread { repeat(200) { gs += t.nova() } } }
+        ths.forEach { it.start() }
+        ths.forEach { it.join() }
+        assertEquals(1600, gs.toSet().size) // nenhum número repetido
+        assertEquals(1, gs.count { t.vale(it) })
+    }
 }

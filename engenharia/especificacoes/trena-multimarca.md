@@ -69,9 +69,9 @@ Nenhum byte foi inventado: o que não tem fonte fica em diagnóstico.
 Todas em `engenharia/DECISOES_TECNICAS.md` (TRENA-MULTIMARCA). **D8** (pareamento): só depois do toque em Conectar; se o aparelho exigir, o sistema pede, com ou sem perfil; se falhar, a mensagem manda parear nos Ajustes.
 
 ## Testes
-- Kotlin (app e Windows, iguais): `TrenaPerfilTest` (23) + `BoschProtocolTest` (8, sem mudança).
+- Kotlin (app e Windows, iguais): `TrenaPerfilTest` (26) + `BoschProtocolTest` (8, sem mudança).
 - iOS: `TrenaPerfilTests` em `CoreTests.swift` (9).
-- Em 01/12 rodaram aqui só os de Kotlin puro (perfis, protocolo, filtro, serial, folha, unidades): 58/58 nos dois lados.
+- Em 01/12 rodaram aqui só os de Kotlin puro (perfis, protocolo, filtro, serial, folha, unidades): 61/61 nos dois lados.
   **Não compilados aqui:** `BoschBle.kt` do Android (BLE e clássico), as telas Compose e todo o Swift (o ambiente não baixa o SDK do Android nem tem Xcode). Precisam do CI.
 
 ## Homologação (modelo × plataforma)

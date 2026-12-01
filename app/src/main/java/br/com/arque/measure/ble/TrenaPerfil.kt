@@ -282,3 +282,31 @@ class SerialMontador(private val perfil: TrenaPerfil) {
 
     companion object { const val MAX = 64 }
 }
+
+/**
+ * Tentativas de conexão (Bluetooth clássico): cada Conectar, troca de trena ou Desconectar abre uma geração nova.
+ * A thread de uma tentativa antiga confere [vale] e sai sem tocar em nada. Os perfis são `object`, então comparar o
+ * perfil não separa duas tentativas (auditoria do Code 1, 01/12/2026 · HISTORICO_ERROS: TRENA-CLASSICO-TENTATIVA).
+ */
+class TrenaTentativas {
+    private val n = java.util.concurrent.atomic.AtomicInteger(0)
+
+    /** Abre uma geração nova (invalida todas as anteriores) e devolve o número dela. */
+    fun nova(): Int = n.incrementAndGet()
+
+    fun vale(g: Int): Boolean = g == n.get()
+}
+
+/**
+ * Quem fica com o socket que acabou de conectar: a thread principal adota (se a tentativa ainda vale) ou a thread
+ * da conexão desiste (demorou, ou a fila da thread principal foi limpa). Só o primeiro decide; o outro obedece.
+ */
+class AdocaoSocket {
+    private val estado = java.util.concurrent.atomic.AtomicInteger(0) // 0 esperando · 1 adotado · 2 abandonado
+
+    /** Thread principal: true = pode guardar o socket como o atual. */
+    fun adota(aindaVale: Boolean): Boolean = aindaVale && estado.compareAndSet(0, 1)
+
+    /** Thread da conexão, depois de esperar: true = ninguém adotou, feche o socket e saia. */
+    fun abandona(): Boolean = estado.compareAndSet(0, 2) || estado.get() != 1
+}

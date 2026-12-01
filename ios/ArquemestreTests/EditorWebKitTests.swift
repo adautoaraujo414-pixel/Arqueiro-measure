@@ -24466,6 +24466,51 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["lig_errs"] as? Int, 0)
     }
 
+    // A3 PASSADAS DE SERRA (pedido do Adauto 01/12, engenharia/especificacoes/producao-e-lote.md). O plano guarda só a disposição; window.producao.passadas
+    // monta a sequência guilhotina DEPOIS, só lendo (o plano fica bit a bit igual). Casos da spec: 1 passada que solta 3 peças = 1 (faixa + 2 = 3);
+    // mesma medida em momentos diferentes conta cada uma; 34 cortes + 2 refilos = 36; plano sem corte de ponta a ponta (cata-vento) = pendente com motivo.
+    // Catálogo + demos: plano igual em todas as cenas e toda chapa 'seq' ou 'pendente' com motivo (a pendente é encaixe livre MaxRects, de verdade não guilhotinável).
+    func testA3PASSADAS_SequenciaGuilhotinaDoPlanoSemMudarOPlano() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var pl=function(SW,SH,us,ref){return {groups:[{key:'t',label:'teste',sheets:[{used:us.map(function(u){return {x:u[0],y:u[1],w:u[2],h:u[3],r:0}}),free:[],cut:0}],nSob:0}],SW:SW,SH:SH,kf:4,ref:ref===undefined?10:ref}};
+        var ps=function(P,o){var r=producao.passadas(P,o);return r.origem==='seq'?(r.cortes+' cortes · '+r.refiloTexto+' = '+r.n):('pendente · '+r.motivo)};
+        /* 1) uma passada que solta 3 peças de uma vez = 1 (a faixa sai inteira; depois 2 cortes entre elas) */
+        R.tresPecas=ps(pl(1004,600,[[0,0,332,300],[336,0,332,300],[672,0,332,300]]));
+        /* cortes que têm só sobra de um lado: já estão dentro de "cortes" (sempre contam, decisão aceita 01/12); aparecem separados só pra informação */
+        var sp=function(P){var r=producao.passadas(P);return 'total '+r.cortes+' · com sobra de um lado '+r.cortesSobra+' · entre peças '+r.cortesPeca};
+        R.sobraTres=sp(pl(1004,600,[[0,0,332,300],[336,0,332,300],[672,0,332,300]]));
+        /* 2) a mesma medida (x=500) em momentos diferentes: cada uma conta */
+        R.mesmaMedida=ps(pl(1004,604,[[0,0,500,300],[504,0,500,300],[0,304,500,300],[504,304,500,300]]));
+        /* 3) 5 faixas × 7 peças enchendo a chapa: 34 cortes da sequência + 2 de refilo INFORMADOS pelo cliente = 36 (pedido do Adauto, 01/12: refilo lançado à mão) */
+        var G=[];for(var r=0;r<5;r++)for(var c=0;c<7;c++)G.push([c*384,r*364,380,360]);R.grade=ps(pl(2684,1816,G),{refilo:2});
+        /* 4) cata-vento (4 peças em volta do meio): nenhum corte de ponta a ponta → pendente */
+        R.cataVento=ps(pl(1004,1004,[[0,0,600,400],[604,0,400,600],[404,604,600,400],[0,404,400,600]]),{refilo:2}).replace(/:.*$/,'');
+        /* 5) refilo não informado = 0, e a prévia diz "refilo não informado" (pedido do Adauto, 01/12) */
+        R.semRefilo=ps(pl(2684,1816,G));R.sobraGrade=sp(pl(2684,1816,G));
+        /* 6) catálogo + demos: o plano não muda (bit a bit) e toda chapa sai 'seq' ou 'pendente' com motivo */
+        var J=function(P){return JSON.stringify(P.groups.map(function(g){return [g.key,g.n,g.sheets.map(function(s){return s.used.map(function(u){return [u.x,u.y,u.w,u.h,u.r]})}),g.sheets.map(function(s){return s.free.map(function(f){return [f.x,f.y,f.w,f.h]})})]}))};
+        var cenas=0,chapas=0,seq=0,pend=0,mud=[],semMot=0,neg=0,ex='';
+        var roda=function(nome){var P=sheetPlan(),a=J(P),r=producao.passadas(P),b=J(P),c=J(sheetPlan());cenas++;if(a!==b||a!==c)mud.push(nome);r.porChapa.forEach(function(q){chapas++;if(q.origem==='seq'){seq++;if(!(q.cortes>=0))neg++}else{pend++;if(!q.motivo)semMot++;if(!ex)ex=nome+': '+q.motivo}})};
+        for(const fn of ['demoScene','demoSala','demoCloset','demoCores']){loadState(initLimpo());window[fn]();draw();roda(fn)}
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(t)})});
+        for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(_){continue}draw();roda(L[i].n)}
+        R.catalogo='cenas '+cenas+' · plano igual '+(mud.length?'NÃO ('+mud.slice(0,3).join(', ')+')':'em todas')+' · chapas '+chapas+' · seq '+seq+' · pendente '+pend+(semMot?' (sem motivo '+semMot+')':'')+(neg?' · cortes inválidos '+neg:'');R.exPendente=ex||'nenhuma';
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["tresPecas"] as? String, "3 cortes · refilo não informado = 3", "1 passada solta as 3 peças da sobra; depois 2 entre elas")
+        XCTAssertEqual(o["mesmaMedida"] as? String, "3 cortes · refilo não informado = 3", "a mesma medida em momentos diferentes conta cada uma")
+        XCTAssertEqual(o["grade"] as? String, "34 cortes · 2 de refilo (informado) = 36", "exemplo da spec: 34 da sequência + 2 de refilo que o cliente informou (pedido do Adauto, 01/12)")
+        XCTAssertEqual(o["sobraTres"] as? String, "total 3 · com sobra de um lado 1 · entre peças 2", "a faixa sai da sobra (1) e as 3 peças se separam (2); as 3 contam")
+        XCTAssertEqual(o["sobraGrade"] as? String, "total 34 · com sobra de um lado 0 · entre peças 34", "a grade enche a chapa: nenhum corte de sobra")
+        XCTAssertEqual(o["cataVento"] as? String, "pendente · sem sequência de corte guilhotina")
+        XCTAssertEqual(o["semRefilo"] as? String, "34 cortes · refilo não informado = 34", "refilo não é contado sozinho (pedido do Adauto, 01/12)")
+        XCTAssertEqual(o["catalogo"] as? String, "cenas 142 · plano igual em todas · chapas 548 · seq 547 · pendente 1")
+        XCTAssertEqual(o["exPendente"] as? String, "Estante torre aberta com gavetas embaixo: 28 peças sem corte de ponta a ponta em 2722×1012 mm")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TIPO-SEGUE (item 24, Chefe 28/11, matriz do Code 1 a 375 e 430): com o balcão escolhido no 3D, o título "Tipo:" e o painel continuavam no aéreo
     // (informação contraditória). Ao fechar o 3D os dois seguem o módulo escolhido; nos caminhos de sempre (catálogo, toque no 2D) nada muda.
     func testTIPOSEGUE_TituloEPainelSeguemOModuloEscolhidoNo3D() async throws {

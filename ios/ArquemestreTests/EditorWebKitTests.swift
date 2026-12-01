@@ -27967,6 +27967,38 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "demo: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada\nBalcão 2 portas: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // PRODUÇÃO · chapa sem corte de ponta a ponta (Chefe 01/12): o plano em Máximo aproveitamento (MaxRects) pode não ser guilhotina e a sequência fica pendente.
+    // O app NÃO troca o método sozinho: a prévia diz quantas chapas, oferece "Usar Cortes retos" (ação da pessoa) e o ↶ volta o método; o campo à mão continua.
+    // E o "?" recolhido explica passada, corte de sobra e refilo
+    func testPRODUCAO_ChapaSemCorteDePontaAPontaAvisaETrocaComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var MT0=PR.metodo;
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T&&t&&!t.act&&t.n==='Estante torre aberta com gavetas embaixo')T=t})});R.modelo=!!T;
+        PR.metodo='max';loadState(initLimpo());S.env='sala';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(T)));draw();await W(250);
+        var M0=JSON.stringify(S.mods.map(function(m){return [m.w,m.h,m.d]}));
+        var abre=async function(){openCut();await W(200);producao.abrir();await W(150);return document.getElementById('prodm')};
+        var c=producao.calc(),m=await abre(),av=m.querySelector('[data-prodguiav]'),aj=m.querySelector('[data-prodajuda]');
+        R.antes=c.passadas.origem+' · sem guilhotina '+(c.passadas.semGuilh>0)+' · aviso '+(!!av&&/não d(á|ão) corte de ponta a ponta no método atual \(Máximo aproveitamento\)/.test(av.textContent))+' · botão '+!!m.querySelector('[data-prodgui]')+' · à mão '+!!m.querySelector('[data-prodnp]')+' · ajuda fechada '+(!!aj&&!aj.open)+' · itens '+(aj?aj.querySelectorAll('b').length:0);
+        R.metodoNaoMudouSozinho=PR.metodo==='max';
+        m.querySelector('[data-prodgui]').click();await W(250);m=document.getElementById('prodm');var c2=producao.calc();
+        R.depois=PR.metodo+' · '+c2.passadas.origem+' · aviso '+!!m.querySelector('[data-prodguiav]')+' · prévia aberta '+!m.hidden+' · medidas iguais '+(JSON.stringify(S.mods.map(function(m){return [m.w,m.h,m.d]}))===M0);
+        $('und').click();await W(200);var c3=producao.calc();R.desfaz=PR.metodo+' · '+c3.passadas.origem+' · aviso '+!!document.querySelector('#prodm [data-prodguiav]');
+        $('red').click();await W(200);R.refaz=PR.metodo+' · '+producao.calc().passadas.origem;
+        $('und').click();await W(200);
+        /* já em Cortes retos (ou outro guilhotina): sem botão */
+        PR.metodo='opt';var m4=await abre();R.semBotaoEmRetos=!m4.querySelector('[data-prodgui]');m4.hidden=true;$('cutm').hidden=true;
+        PR.metodo=MT0;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["modelo"] as? Bool, true)
+        XCTAssertEqual(o["antes"] as? String, "pendente · sem guilhotina true · aviso true · botão true · à mão true · ajuda fechada true · itens 3")
+        XCTAssertEqual(o["metodoNaoMudouSozinho"] as? Bool, true, "abrir a prévia não troca o método")
+        XCTAssertEqual(o["depois"] as? String, "opt · seq · aviso false · prévia aberta true · medidas iguais true")
+        XCTAssertEqual(o["desfaz"] as? String, "max · pendente · aviso true", "↶ volta pro Máximo aproveitamento")
+        XCTAssertEqual(o["refaz"] as? String, "opt · seq")
+        XCTAssertEqual(o["semBotaoEmRetos"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // PRODUÇÃO · "Substituir" tira SÓ a chapa de hoje (Chefe 01/12, conta do print 430): ferragens e material da fita continuam, parcela a parcela, com a margem;
     // a prévia mostra a decomposição no PREÇO (hoje − chapa + produção), porque o R$ da chapa na chave é CUSTO e os totais são preço
     func testPRODUCAO_SubstituirTiraSoAChapaFerragensEFitaFicam() async throws {

@@ -24543,7 +24543,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(_){continue}draw();roda(L[i].n)}
         R.catalogo='cenas '+cenas+' · plano igual '+(mud.length?'NÃO ('+mud.slice(0,3).join(', ')+')':'em todas')+' · chapas '+chapas+' · seq '+seq+' · pendente '+pend+(semMot?' (sem motivo '+semMot+')':'')+(neg?' · cortes inválidos '+neg:'');R.exPendente=ex||'nenhuma';
         /* PASSADAS-LOTE (desempenho, Chefe 01/12): a versão em pedaços dá o mesmo resultado da direta */
-        loadState(initLimpo());demoScene();draw();var PLd=sheetPlan(),sy=producao.passadas(PLd,{refilo:3}),as=await new Promise(function(res){producao.passadasAsync(PLd,{refilo:3},res)});R.emPedacos=(JSON.stringify(sy)===JSON.stringify(as)?'igual à direta':'DIFERENTE')+' · cortes '+as.cortes;
+        loadState(initLimpo());demoScene();draw();var PLd=sheetPlan(),sy=producao.passadas(PLd,{refilo:3});/* sem o passadasAsync (versão antiga) só esta chave falha: as contagens das outras continuam valendo (Code 1, 01/12) */if(typeof producao.passadasAsync!=='function')R.emPedacos='sem passadasAsync';else{var as=await new Promise(function(res){producao.passadasAsync(PLd,{refilo:3},res)});R.emPedacos=(JSON.stringify(sy)===JSON.stringify(as)?'igual à direta':'DIFERENTE')+' · cortes '+as.cortes}
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["tresPecas"] as? String, "3 cortes · refilo não informado = 3", "1 passada solta as 3 peças da sobra; depois 2 entre elas")

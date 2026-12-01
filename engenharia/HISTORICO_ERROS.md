@@ -4744,6 +4744,7 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Cada corte de ponta a ponta na folga do kerf = 1 passada, quantas peças separar. O corte que solta a peça da sobra conta.
   - Refilo (decisão do Adauto 01/12, "à escolha do cliente"): NÃO é contado sozinho. É o número que a pessoa informa (`passadas(plano,{refilo:k})`); vazio = 0, `refiloInformado:false` e `refiloTexto` "refilo não informado". O padrão de 2 por chapa do cddd75e9 saiu.
   - Sobra (decisão aceita 01/12): o corte que separa a sobra é o mesmo que solta a peça vizinha, então sempre conta (não tem chave).
+  - Pra informação (Code 2 pediu separado): `cortesSobra` = quantos dos cortes têm só sobra de um lado, já DENTRO de `cortes`; `cortesPeca` = cortes − cortesSobra. Ex.: 3 peças numa faixa = total 3 (1 com sobra + 2 entre peças).
   - Chapa com retângulo de 2+ peças sem corte possível fica 'pendente' com motivo, e o total também.
   - Nunca usa nº de peças, bordas ou linhas.
 - **Teste:** `testA3PASSADAS`.

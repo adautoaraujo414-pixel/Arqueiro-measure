@@ -27682,4 +27682,24 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta igual")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // VMENU-CABE (Chefe 01/12, print 02 a 1366 × 900): o menu de 2 toques do vão passava da borda de baixo e o último item ("Fechar") ficava
+    // fora da tela, sem rolar (a posição era calculada antes de entrar o "⬒ Dividir em cima/embaixo"). Agora o menu fica inteiro na tela e todo item
+    // é alcançável e tocável; trocar o conteúdo (lista de fornos) também cabe. Conferido também em 1366 × 900, 430 e 375.
+    func testVMENUCABE_MenuDeDoisToquesDoVaoInteiroNaTelaTodoItemTocavel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var confere=function(M){var r=M.getBoundingClientRect(),bs=[].filter.call(M.querySelectorAll('button'),function(b){return b.getClientRects().length&&!b.closest('[hidden]')}),ruins=[];bs.forEach(function(b){try{b.scrollIntoView({block:'nearest'})}catch(_){}var q=b.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;var h=(y>=0&&y<=innerHeight&&x>=0&&x<=innerWidth)?document.elementFromPoint(x,y):null;if(!(h&&(h===b||b.contains(h))))ruins.push((b.textContent||'').trim().slice(0,24))});var r2=M.getBoundingClientRect();return (bs.length>5?'muitos itens':'poucos itens')+' · '+(r2.top>=7.5&&r2.bottom<=innerHeight-7.5?'inteiro na tela':'PASSA DA TELA '+Math.round(r2.top)+'→'+Math.round(r2.bottom)+'/'+innerHeight)+' · '+(ruins.length?'NÃO ALCANÇA: '+ruins.join(', '):'todos tocáveis')};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));await W(30);S.m=S.mods[0];draw();panel();
+        vmenuOpen(0,0,innerWidth/2,innerHeight-40);await W(80);var V=document.getElementById('vmenu');R.aberto=V&&!V.hidden?confere(V):'não abriu';
+        R.temDividir=!!V.querySelector('[data-vind]');var fo=V.querySelector('[data-vk="oven"]');if(fo){fo.click();await W(80)}V=document.getElementById('vmenu');R.forno=V&&!V.hidden?confere(V):'fechou';
+        try{vmenuClose()}catch(_){}R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["aberto"] as? String, "muitos itens · inteiro na tela · todos tocáveis", "antes: passava 43 px da borda de baixo e o Fechar não era alcançável")
+        XCTAssertEqual(o["temDividir"] as? Bool, true, "o ⬒ Dividir em cima/embaixo do Claude 3 continua no menu")
+        XCTAssertEqual(o["forno"] as? String, "muitos itens · inteiro na tela · todos tocáveis", "trocar o conteúdo (lista de fornos) também cabe")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

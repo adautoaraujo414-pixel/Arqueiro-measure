@@ -28048,4 +28048,22 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["forno"] as? String, "muitos itens · inteiro na tela · todos tocáveis", "trocar o conteúdo (lista de fornos) também cabe")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // LOTE-REF-CABE (Chefe 01/12, revisão de tela das telas novas em 1366/430/375): no "🏭 Produzir em quantidade", o campo "Refilos do lote"
+    // tinha 80 px e o "mm" da unidade ocupa 28 px dentro dele: o texto "opcional" ficava cortado ("opciona") e embaixo do "mm". Agora o texto cabe.
+    func testLOTEREFCABE_CampoRefilosDoLoteMostraOTextoInteiro() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.W=5000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));await W(60);if(window.SOLO2)try{soloOff()}catch(_){}openCut();await W(1200);document.querySelector('[data-ltopen]').click();await W(400);
+        var i=document.querySelector('#lotem [data-ltref]'),cs=getComputedStyle(i),c=document.createElement('canvas').getContext('2d');c.font=cs.fontSize+' '+cs.fontFamily;
+        var util=i.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),prec=c.measureText(i.placeholder).width;R.cabe=util>=prec?'cabe':'CORTADO ('+Math.round(util)+' < '+Math.round(prec)+' px)';
+        var r=i.getBoundingClientRect();R.naTela=r.right<=innerWidth;var M=document.getElementById('lotem');if(M)M.remove();try{var cm=document.getElementById('cutm');if(cm)cm.hidden=true}catch(_){}
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["cabe"] as? String, "cabe", "antes: «opciona» cortado embaixo do mm (80 px − 28 px do mm)")
+        XCTAssertEqual(o["naTela"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

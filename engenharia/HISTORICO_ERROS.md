@@ -4935,3 +4935,13 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Troca revertida (01/12, mesma auditoria):** o receptor de `ACTION_FOUND` tinha passado para "não exportado" em f98eec40 e **voltou para exportado**. Motivo (análise do Code 1, não testada em aparelho): abaixo do Android 13 o `ContextCompat` registra o "não exportado" exigindo a permissão `<pacote>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; o processo do Bluetooth não tem essa permissão, então do Android 8 ao 12 a busca clássica poderia não receber nenhum aparelho. E `ACTION_FOUND` é transmissão protegida do sistema: outro app não consegue enviá-la, o risco de "aparelho falso" não existia.
 - **Risco pré-existente (não mexido):** o `bondReceiver` (`ACTION_BOND_STATE_CHANGED`) já era "não exportado" antes deste ramo. Pelo mesmo motivo, num Android 12 ou anterior o app pode não saber que o pareamento terminou. **Não verificado**: testar o pareamento da trena num aparelho com Android ≤ 12.
 - **Outras plataformas:** iOS e Windows não têm conexão clássica. O caminho BLE já separava tentativas por `gatt === g`.
+## Revisão de tela da integração 33f89dc3 (Chefe 01/12, build de teste) — Claude 7
+- **Telas novas, em 1366 / 430 / 375:** Ajustes → Preços de produção, Plano de corte → 🧮 Calcular produção (prévia), 🏭 Produzir em quantidade (quadro e plano do lote), menu dos vãos (vmenu e rgqk).
+- **Conferido:** quadro dentro da tela ou rolando, cada botão/campo alcançável e tocável (rolar até ele + elementFromPoint), texto cortado, botões sobrepostos e prints.
+- **ERRO COMPROVADO, LOTE-REF-CABE:** no 🏭 Produzir em quantidade, o campo "Refilos do lote (informado)" tinha 80 px. O "mm" da unidade ocupa 28 px dentro do campo e a borda 34: sobravam 16 px, e o texto "opcional" ficava cortado ("opciona") e embaixo do "mm". Corrigido com o campo a 120 px (56 px úteis), na mesma linha do rótulo nas 3 larguras.
+  - Teste `testLOTEREFCABE_CampoRefilosDoLoteMostraOTextoInteiro`: falha no 33f89dc3 e passa depois.
+  - Prints: `engenharia/evidencias/revisao_telas_0112/lote_refilos_antes|depois_375|1366.png`.
+- **Sem problema:**
+  - a prévia do Calcular produção (`#prodm`) e o quadro do lote (`#lotem`) cabem/rolam, e todos os itens são alcançáveis;
+  - a seção Preços de produção (3 controles) está ok;
+  - o vmenu (12 itens, com o VMENU-CABE) e o rgqk ("O que vai neste vão", 17 opções) estão ok nas 3 larguras.

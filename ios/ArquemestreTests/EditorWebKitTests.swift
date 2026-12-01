@@ -27650,4 +27650,45 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertTrue((o["resumo"] as? String ?? "").hasPrefix("40 conjuntos · "))
         XCTAssertEqual(o["errs"] as? String, "0")
     }
+    // PRODUÇÃO · Parte A (pedido do Adauto 01/12, engenharia/especificacoes/producao-e-lote.md): preços de produção em Ajustes (PR.prod) e a conta
+    // window.producao.calc (A1, A2, A3 interface, A4). Exemplo da especificação: 2 chapas × R$ 280,00 + 36 passadas × R$ 2,00 + 12,40 m × R$ 3,50 = R$ 675,40.
+    // Chapas = as do plano de corte (sheetPlan), 1 por chapa mesmo usada em parte; fita = as bordas marcadas do orçamento de hoje (budget().T, sem a perda);
+    // passadas: sequência (Claude 5) ou manual, senão PENDENTE. "Não cadastrado" ≠ R$ 0,00. Calcular não muda o projeto nem o orçamento
+    func testPRODUCAO_A_PrecosDeProducaoChapaInteiraPassadasEColagemPorMetro() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},TL=[];window.MINI3OFF=1;PR.setupDone=1;window.toast=function(t){TL.push(String(t))};var e0=__errs.length;var PR0=JSON.stringify(PR.prod||null);
+        delete PR.prod;
+        /* exemplo da especificação */PR.prod={chapa:{'b|15||2750x1840':280},passada:2,fitaM:3.5,rot:{}};var ex=producao.calc({plan:{groups:[{key:'b|15|',label:'MDF 15 mm branco',n:2}],SW:2750,SH:1840},fitaM:12.4,passadas:{n:36,origem:'seq'}});
+        R.exemplo=ex.chapas.map(function(c){return c.qtd+' × '+c.unit+' = '+c.sub}).join(' + ')+' · '+ex.passadas.n+' × '+ex.passadas.unit+' = '+ex.passadas.sub+' ('+ex.passadas.origemTxt+') · '+ex.fita.m+' m × '+ex.fita.unit+' = '+ex.fita.sub+' · total '+ex.total+' · completo '+ex.completo;
+        /* reais com vírgula; vazio = não cadastrado; inválido não grava */R.leitura=['1,50','R$ 3,75','1.234,56','2','0','','abc'].map(function(t){var v=producao.lerR(t);return v===null?'vazio':(v!==v?'inválido':String(v))}).join(' · ');
+        /* projeto: chapas do plano, fita do orçamento, passadas pendentes → manual */delete PR.prod;loadState(initLimpo());demoScene();await W(400);draw();var b0=JSON.stringify(budget()),s0=JSON.stringify(snapState());
+        var c0=producao.calc(),pl=sheetPlan();R.semPreco='completo '+c0.completo+' · pendentes '+c0.pendentes.length+' · '+c0.pendentes.filter(function(x){return /passadas/.test(x)}).join('');
+        R.chapasDoPlano=c0.chapas.length===pl.groups.filter(function(g){return g.n>0}).length&&c0.chapas.every(function(c,i){return c.qtd===pl.groups.filter(function(g){return g.n>0})[i].n});var T=budget().T;R.fitaDoOrcamento=Math.abs(c0.fita.m-((+T.tB||0)+(+T.tC||0)+(+T.tT||0)))<1e-9;
+        /* preços pelo Ajustes */stdOpen(0);await W(150);R.ajustes=!!document.getElementById('cfg-prod');var put=function(sel,v){var e=document.querySelector('#stdbody '+sel);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
+        [].forEach.call(document.querySelectorAll('#stdbody [data-prodc]'),function(e){e.value='280,00';e.dispatchEvent(new Event('change',{bubbles:true}))});put('[data-prodp="passada"]','0');put('[data-prodp="fitaM"]','3,50');
+        var c1=producao.calc();R.passadaZero='passada '+c1.passadas.unit+' (zero definido, não pendente: '+(c1.pendentes.indexOf('Preço da passada de serra')<0)+') · passadas '+c1.passadas.origemTxt;
+        producao.setPassadasManual(36);var c2=producao.calc();R.manual=c2.passadas.n+' '+c2.passadas.origemTxt+' · completo '+c2.completo+' · total = soma '+(Math.abs(c2.total-(c2.chapas.reduce(function(a,c){return a+c.sub},0)+c2.passadas.sub+c2.fita.sub))<0.001)+' · subtotal fita em centavos '+(Math.round(c2.fita.sub*100)===c2.fita.sub*100);
+        put('[data-prodp="fitaM"]','abc');R.invalido=PR.prod.fitaM===3.5;put('[data-prodp="fitaM"]','');R.apagado=!('fitaM' in PR.prod)&&producao.calc().pendentes.indexOf('Preço do metro de colagem de fita')>=0;
+        /* salvo com os preços (prices.json / backup) */var ls=null;try{ls=JSON.parse(localStorage.getItem(PRK))}catch(_){}R.salvo=!!(ls&&ls.prod&&ls.prod.passada===0);
+        /* mm × cm: a mesma conta */arqueUnidade('cm');var c3=producao.calc();arqueUnidade('mm');R.cm=c3.fita.m===producao.calc().fita.m;
+        /* calcular não muda o projeto nem o orçamento de hoje */producao.setPassadasManual(null);R.semEscrita=JSON.stringify(snapState())===s0&&JSON.stringify(budget())===b0;
+        $('stdm').hidden=true;if(PR0==='null')delete PR.prod;else PR.prod=JSON.parse(PR0);try{prSave()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["exemplo"] as? String, "2 × 280 = 560 · 36 × 2 = 72 (Sequência de corte) · 12.4 m × 3.5 = 43.4 · total 675.4 · completo true")
+        XCTAssertEqual(o["leitura"] as? String, "1.5 · 3.75 · 1234.56 · 2 · 0 · vazio · inválido")
+        XCTAssertEqual(o["semPreco"] as? String, "completo false · pendentes 6 · Quantidade de passadas (gere a sequência de corte ou informe à mão)")
+        XCTAssertEqual(o["chapasDoPlano"] as? Bool, true, "1 por chapa do plano, mesmo usada em parte")
+        XCTAssertEqual(o["fitaDoOrcamento"] as? Bool, true, "as mesmas bordas marcadas do orçamento, sem a perda")
+        XCTAssertEqual(o["ajustes"] as? Bool, true)
+        XCTAssertEqual(o["passadaZero"] as? String, "passada 0 (zero definido, não pendente: true) · passadas Pendente")
+        XCTAssertEqual(o["manual"] as? String, "36 Informado manualmente · completo true · total = soma true · subtotal fita em centavos true")
+        XCTAssertEqual(o["invalido"] as? Bool, true)
+        XCTAssertEqual(o["apagado"] as? Bool, true)
+        XCTAssertEqual(o["salvo"] as? Bool, true)
+        XCTAssertEqual(o["cm"] as? Bool, true)
+        XCTAssertEqual(o["semEscrita"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
 }

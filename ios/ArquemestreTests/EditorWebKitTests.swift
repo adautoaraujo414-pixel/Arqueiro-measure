@@ -27216,7 +27216,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
            }}
           /* 2 seções seguidas (Code 1, 29/11): recolher uma e, sem rolar, a outra (de cima pra baixo e de baixo pra cima); depois abrir as duas */
           var seqN=0,seqPior=0,seqFora=[];
-          for(const mi of [0]){for(const tab of [0,1,2,3,4,6]){S.m=S.mods[mi];S.tab=(tab+1)%7;panel();S.tab=tab;panel();await W(150);var hs2=[].slice.call(bd.querySelectorAll('.sec.secarr')).filter(function(h){return h.offsetParent});
+          /* 430 (Chefe 01/12): o painel do módulo 0 só dá 2 pares no celular → procura mais pares nos módulos 1 e 2 (mesma conferência, o "mais de 2" não baixa) */for(const mi of [0,1,2]){if(mi>0&&seqN>2)break;for(const tab of [0,1,2,3,4,6]){S.m=S.mods[mi];S.tab=(tab+1)%7;panel();S.tab=tab;panel();await W(150);var hs2=[].slice.call(bd.querySelectorAll('.sec.secarr')).filter(function(h){return h.offsetParent});
            for(var i=0;i+1<hs2.length&&i<3;i++){for(const ord of [[i,i+1],[i+1,i]]){S.tab=(tab+1)%7;panel();S.tab=tab;panel();await W(80);hs2=[].slice.call(bd.querySelectorAll('.sec.secarr')).filter(function(h){return h.offsetParent});var A=hs2[ord[0]],B=hs2[ord[1]];if(!A||!B)continue;
             var sc=scr(A),vr=sc.getBoundingClientRect?sc.getBoundingClientRect():{top:0,bottom:innerHeight},vt=Math.max(0,vr.top),vb=Math.min(innerHeight,vr.bottom);sc.scrollTop+=hs2[i].getBoundingClientRect().top-(vt+(vb-vt)*0.12);await W(60);
             var vis2=function(h){var y=h.getBoundingClientRect().top;return y>=vt&&y<=vb-24};if(!vis2(A))continue;var ys=[A,B].map(function(h){return h.getBoundingClientRect().top});
@@ -27224,7 +27224,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
             var yB2=B.getBoundingClientRect().top;clk(B);await W(150);var dB2=B.getBoundingClientRect().top-yB2;var yA2=A.getBoundingClientRect().top;clk(A);await W(150);var dA2=A.getBoundingClientRect().top-yA2;
             seqN++;var mx=Math.max(Math.abs(dA),Math.abs(dB),Math.abs(dB2),Math.abs(dA2));if(mx>seqPior)seqPior=mx;if(mx>2)seqFora.push('mód '+mi+' aba '+tab+' '+ord.join('→')+': '+[dA,dB,dB2,dA2].map(Math.round).join('/'))}}}}
           
-          return JSON.stringify({r:'títulos conferidos mais de 20: '+(n>20)+' · pior ≤ 2 px: '+(pior<=2)+' · projeto igual: '+(histKey(snapState())===K0),seq:'pares conferidos mais de 2: '+(seqN>2)+' · pior ≤ 2 px: '+(seqPior<=2),seqFora:seqFora.join(' ; ')||'nenhum',fora:fora.join(' ; ')||'nenhum',errs:__errs.length-e0})
+          return JSON.stringify({r:'títulos conferidos mais de 20: '+(n>20)+' · pior ≤ 2 px: '+(pior<=2)+' · projeto igual: '+(histKey(snapState())===K0),seqN:seqN,seq:'pares conferidos mais de 2: '+(seqN>2)+' · pior ≤ 2 px: '+(seqPior<=2),seqFora:seqFora.join(' ; ')||'nenhum',fora:fora.join(' ; ')||'nenhum',errs:__errs.length-e0})
           """#)
         XCTAssertEqual(o["r"] as? String, "títulos conferidos mais de 20: true · pior ≤ 2 px: true · projeto igual: true")
         // 2 seções seguidas (Code 1, 29/11, sonda de clique real no 10365a93: recolher a 0 e depois a 1 rolava −124 px no iPad, −149 no 430): cada título fica no lugar

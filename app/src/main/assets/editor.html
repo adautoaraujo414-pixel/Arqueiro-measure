@@ -18320,5 +18320,56 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-cnreto]');if(!b)return;e.stopPropagation();e.preventDefault();var m=S.m;if(window.RO||!orf(m))return;try{snap()}catch(_){}m.cnRetoDe=m.corner;delete m.corner;try{draw();panel();if(window.re3)re3()}catch(_){}try{toast('Canto usado como módulo reto · o corte segue o desenho · ↶ desfaz')}catch(_){}},true);
 })();
 </script>
+<script>
+/* ===== PRODUÇÃO · PARTE A (pedido do Adauto 01/12; engenharia/especificacoes/producao-e-lote.md) — Code 2 =====
+   Cobrança de produção com 3 preços em Ajustes (PR.prod, vai com os preços e o backup):
+   - CHAPA INTEIRA por tipo de chapa do plano (material + cor + espessura + tamanho da chapa = a chave do grupo do sheetPlan + LxA): cada chapa do plano conta 1,
+     mesmo usada em parte; sobra não desconta.
+   - PASSADA de serra: a quantidade vem da sequência de corte (window.producaoSeq, do Claude 5) ou é informada à mão (S.prodPass); sem as duas = PENDENTE.
+     Nunca é contada por peça, borda ou linha desenhada.
+   - COLAGEM de fita por METRO: as bordas marcadas pra fita (as mesmas do orçamento de hoje, budget().T: tB + tC + tT, antes da perda), × quantidade.
+   "Não cadastrado" (campo vazio) é diferente de R$ 0,00. Só o subtotal é arredondado em centavos.
+   API (pública, usada também pelo LOTE da Parte B): window.producao.calc(demanda) → {chapas:[...], passadas:{...}, fita:{...}, total, completo, pendentes:[...]}.
+   demanda (opcional): {plan:{groups:[{key,label,n}],SW,SH}, fitaM:número, passadas:{n,origem}}; sem demanda = o projeto aberto. */
+(function(){
+ var r2=function(v){return Math.round((+v||0)*100)/100};
+ function P(){var p=(PR.prod&&typeof PR.prod==='object')?PR.prod:{};if(!p.chapa||typeof p.chapa!=='object')p.chapa={};if(!p.rot||typeof p.rot!=='object')p.rot={};return p}
+ function tem(o,k){return !!o&&Object.prototype.hasOwnProperty.call(o,k)&&o[k]!==null&&o[k]!==''&&isFinite(+o[k])}
+ /* "1,50" · "R$ 3,75" · "1.234,56" · "2" → número; vazio → null (não cadastrado); inválido → NaN */
+ function lerR(t){t=String(t==null?'':t).trim().replace(/^R\$\s*/i,'').replace(/\s/g,'');if(t==='')return null;if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(',','.');var n=+t;return isFinite(n)&&n>=0?r2(n):NaN}
+ function brl2(v){try{return brl(v)}catch(_){return 'R$ '+(+v).toFixed(2).replace('.',',')}}
+ /* tamanho NOMINAL da chapa (o do Ajustes): o plano trabalha com a área útil (sem o refilo dos dois lados) */function tam(pl){var r=+pl.ref||0;return [Math.round((+pl.SW||0)+2*r),Math.round((+pl.SH||0)+2*r)]}
+ function chave(g,pl){var t=tam(pl);return String(g.key)+'|'+t[0]+'x'+t[1]}
+ function rotulo(g,pl){var t=tam(pl);return String(g.label||g.key)+' · chapa '+t[0]+' × '+t[1]}
+ function passadas(){if(typeof window.producaoSeq==='function'){try{var q=window.producaoSeq();if(q&&isFinite(+q.n)&&+q.n>=0)return {n:Math.round(+q.n),origem:'seq'}}catch(_){}}
+  var s=S.prodPass;if(s&&isFinite(+s.n)&&+s.n>=0)return {n:Math.round(+s.n),origem:'manual'};return {n:null,origem:'pendente'}}
+ function fitaM(){try{var T=budget().T||{};return (+T.tB||0)+(+T.tC||0)+(+T.tT||0)}catch(_){return 0}}
+ var ORIG={seq:'Sequência de corte',manual:'Informado manualmente',pendente:'Pendente'};
+ function calc(dem){dem=dem||{};var p=P(),pl=dem.plan||sheetPlan(),pend=[];
+  var chapas=(pl.groups||[]).filter(function(g){return (+g.n||0)>0}).map(function(g){var k=chave(g,pl),u=tem(p.chapa,k)?r2(p.chapa[k]):null;if(u===null)pend.push('Preço da chapa: '+rotulo(g,pl));return {chave:k,rotulo:rotulo(g,pl),qtd:+g.n,unit:u,sub:u===null?null:r2(u*(+g.n))}});
+  var pa=dem.passadas||passadas(),up=tem(p,'passada')?r2(p.passada):null;if(pa.n===null)pend.push('Quantidade de passadas (gere a sequência de corte ou informe à mão)');if(up===null)pend.push('Preço da passada de serra');
+  var pas={n:pa.n,origem:pa.origem,origemTxt:ORIG[pa.origem]||pa.origem,unit:up,sub:(pa.n===null||up===null)?null:r2(pa.n*up)};
+  var m=dem.fitaM!=null?+dem.fitaM:fitaM(),uf=tem(p,'fitaM')?r2(p.fitaM):null;if(uf===null&&m>0)pend.push('Preço do metro de colagem de fita');
+  var fita={m:m,unit:uf,sub:uf===null?(m>0?null:0):r2(m*uf)};
+  var subs=chapas.map(function(c){return c.sub}).concat([pas.sub,fita.sub]),ok=subs.every(function(v){return v!==null}),total=r2(subs.reduce(function(a,v){return a+(v||0)},0));
+  return {chapas:chapas,passadas:pas,fita:fita,total:total,completo:ok,pendentes:pend}}
+ window.producao={calc:calc,chave:chave,rotulo:rotulo,lerR:lerR,precos:P,get passadas(){return passadas()},
+  /* quantidade de passadas informada à mão neste projeto (null tira) · vai no projeto, com ↶ */
+  setPassadasManual:function(n){try{snap()}catch(_){}if(n===null||n===''||n===undefined)delete S.prodPass;else{var v=Math.round(+n);if(!(v>=0))return false;S.prodPass={n:v}}try{draw()}catch(_){}return true}};
+ /* ===== A1 · Ajustes → "Preços de produção" (só os controles necessários; o resto de Ajustes não muda) ===== */
+ function secaoHtml(){var p=P(),pl=null;try{pl=sheetPlan(true)}catch(_){}var ks={},L=[];(pl&&pl.groups||[]).forEach(function(g){if(!(+g.n>0))return;var k=chave(g,pl);if(ks[k])return;ks[k]=1;L.push([k,rotulo(g,pl),'do projeto'])});
+  Object.keys(p.chapa).concat(Object.keys(p.rot)).forEach(function(k){if(ks[k])return;ks[k]=1;L.push([k,p.rot[k]||k,'cadastrada'])});
+  var inp=function(attr,v,lab,sub){return '<div class="g"><label>'+lab+(sub?'<br><span style="font-size:11px;color:#64748b">'+sub+'</span>':'')+'</label><input type="text" inputmode="decimal" '+attr+' placeholder="não cadastrado" style="text-align:right" value="'+(v===null?'':String(v.toFixed(2)).replace('.',','))+'"></div>'};
+  var h='<div class="sec" id="cfg-prod">Preços de produção<span>⌃</span></div><div class="note">Cobrança de produção: chapa inteira, passada de serra e colagem de fita por metro. Valores em reais com vírgula (ex.: 1,50). Campo vazio = <b>não cadastrado</b> (diferente de R$ 0,00). Vale pro próximo cálculo: orçamento já aplicado só muda quando você manda recalcular.</div>';
+  h+='<div class="note" style="font-weight:700;margin-top:6px">Chapa inteira (por tipo de chapa)</div>'+(L.length?L.map(function(x){return inp('data-prodc="'+x[0].replace(/"/g,'&quot;')+'" data-prodr="'+String(x[1]).replace(/"/g,'&quot;')+'"',tem(p.chapa,x[0])?r2(p.chapa[x[0]]):null,x[1],x[2])}).join(''):'<div class="note">Nenhuma chapa no plano deste projeto ainda.</div>');
+  h+=inp('data-prodp="passada"',tem(p,'passada')?r2(p.passada):null,'Passada de serra (R$ por passada)')+inp('data-prodp="fitaM"',tem(p,'fitaM')?r2(p.fitaM):null,'Colagem de fita (R$ por metro)');
+  return h}
+ if(typeof stdHtml==='function'){var sh0=stdHtml;stdHtml=window.stdHtml=function(){var h=sh0.apply(this,arguments);try{h+=secaoHtml()}catch(_){}return h}}
+ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||(t.dataset.prodc===undefined&&t.dataset.prodp===undefined))return;e.stopPropagation();var v=lerR(t.value),p=P();
+  if(v!==v){try{toast('⚠ Valor inválido: use reais com vírgula (ex.: 1,50). Nada foi alterado.')}catch(_){}t.value='';try{var q0=t.dataset.prodc!==undefined?p.chapa[t.dataset.prodc]:p[t.dataset.prodp];if(tem({x:q0},'x'))t.value=r2(q0).toFixed(2).replace('.',',')}catch(_){}return}
+  if(t.dataset.prodc!==undefined){var k=t.dataset.prodc;if(v===null)delete p.chapa[k];else p.chapa[k]=v;if(t.dataset.prodr)p.rot[k]=t.dataset.prodr}else{var f=t.dataset.prodp;if(v===null)delete p[f];else p[f]=v}
+  PR.prod=p;try{prSave()}catch(_){}t.value=v===null?'':v.toFixed(2).replace('.',',');try{toast(v===null?'Preço apagado: fica "não cadastrado"':'Preço salvo: '+brl2(v))}catch(_){}},true);
+})();
+</script>
 </body></html>
 

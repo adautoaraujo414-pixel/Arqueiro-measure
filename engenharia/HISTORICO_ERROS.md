@@ -4752,7 +4752,7 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Peça recuada é interna: a porta cobre tudo, e 2 toques acima ou abaixo dela escolhem o vão inteiro (`rgVaoFech`).
   - Mudar o recuo não mexe nas frentes: o aviso "Frente × recuo" aparece na aba Divisões, com os botões "Separar" / "Uma frente só" e ↶.
   - Teste `testVAOSREC_*` com os cenários 1 a 5; prints em `engenharia/evidencias/vaos/`.
-  - **Pendente:** em 430/375, o rótulo de medida do vão escolhido (tocável) fica por cima de vão pequeno e o 1º toque cai nele.
+  - ~~Pendente em 430/375~~ → resolvido em 01/12 (ver "VAOS-REC em 430/375" logo abaixo).
 - **Regressão achada pelo Code 1 (b8a68629, `testAjusteCorEPecaApagadaAcompanhamAPecaNoEditorPorVaos`):** com uma divisão nova em cima, o ajuste da régua (+100) não acompanhava a peça.
   - Causa: o `rgPoFollow` passou a usar `#n.id` como chave quando o nó tinha id. O `rgIds` dá o id no meio do gesto, então a chave do mesmo nó mudava de uid para `#id`, e o ajuste ficava no lugar antigo.
   - Correção: o `rgPoFollow` volta a usar só a identidade do nó na sessão (`uidOf`). O `n.id` continua guardado no projeto para outros usos.
@@ -4765,6 +4765,14 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
   - Resultado em 375: ainda erra vários toques, mesmo aproximando o módulo como a pessoa faz.
   - Causa restante a investigar: a bolinha azul da divisória fica no meio de vão pequeno, e o desenho pode ser refeito entre os 2 toques.
   - O teste segue valendo só em 1366, com a pendência escrita nele.
+- **VAOS-REC em 430/375 (reprovado pelo Code 1; Chefe 01/12: "fecha sem afrouxar") — resolvido:**
+  - Reproduzido com toque real (pointerdown/up/click) e rastreio do elemento no ponto: em 375 o 2º toque no vão caía no rótulo de medida do vão (`rgv`), que abria o teclado de número; o teclado (`#qebox`/`#calcbar`) cobria o vão seguinte e os toques seguintes iam nele. No cenário 4, o 1º toque caía na bolinha/faixa da divisória (escolhia a peça, não o vão).
+  - Causas e correções (editor.html):
+    1. faixa de toque da divisória `[data-rgd]` cobria o meio do vão pequeno → limitada a 1/3 do menor vão vizinho, nunca menor que a peça;
+    2. rótulo `rgv` abria a edição no 2º toque do vão → no `pointerup` de `[data-q]`, se o toque anterior (em qualquer elemento, `__rgUpAnt`) foi há menos de 460 ms e a menos de 34 px, é 2º toque e não edita; toque único no rótulo continua abrindo a edição (espera 460 ms).
+  - Achado no teste: aproximar com `setVB()` sem `draw()` deixava a bolinha da divisória no tamanho de antes do zoom (64 px). No app a pinça termina com `draw()` (pointerup do svg), então o teste passou a aproximar igual. **Risco identificado (não corrigido, não pedido):** zoom pela roda do mouse/botões não redesenha até o próximo toque; no computador os vãos são grandes e não reproduzi erro.
+  - Validado: `testVAOSREC_*` com as MESMAS expectativas passa em 1366, 430 e 375 (antes: 430 errava o cenário 4; 375 errava 1, 2 e 4), junto com VAOSRT, VAOSMENU e os 2 testes de 2 toques do Claude 7.
+  - Fora disso: `testP13_AbasComIcone…` falha em 375 já na base c80fb60e (não é deste ramo).
 
 ## CANTOL-LADO (Code 1 + Chefe 29/11: canto em L nas paredes do lado, corte ≠ 3D; já existia) — Claude 7
 - **Sintoma:** Canto em L (aéreo) e Canto L guarda-roupa, E e D, nas paredes e/d.

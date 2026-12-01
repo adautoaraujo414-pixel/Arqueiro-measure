@@ -5006,3 +5006,20 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Passa em 1366, 430×2, 375×800×2, 1280×800×2, 375×812×3 e 375×667×1.
   - Razão novo/antigo nas câmeras de fora: de 3% a 29% (pior: foco na torre em 375×667×1, 45/157).
   - O Code 1 decide se a calibração é legítima. Se reprovar, volta como estava.
+
+## FUNDO61518-OSCILA (Claude 4: testFUNDO61518 passa 1×, falha 1×, com e sem carga) — Claude 6, 01/12
+- **Sintoma:** "Cannot read properties of null (reading 'querySelectorAll')". A escolha da espessura (#fdesp) nunca abria depois dos 3 toques na linha "Fundo" da lista.
+- **Causa 1, a principal (sem carga, ~1 em 3–4 rodadas):** a lista de peças às vezes se redesenha DEPOIS dos 250 ms que o teste esperava após openCut().
+  - A linha guardada (tr) saía da página: isConnected=false, retângulo 0.
+  - O toque caía em (30, 0), no fundo escuro do #cutm, que fecha a lista. Por isso os 3 toques nunca começavam.
+  - Provado registrando o alvo de cada toque: "y=0 · conectada=false · el=<div id=cutm …>".
+- **Causa 2 (com carga):** o teste confiava no relógio da máquina entre as esperas de 100 ms. Uma travada de mais de ~550 ms passa dos 650 ms da regra dos 3 toques.
+  - Provado injetando uma pausa: 500 ms abre; 700 ms (intervalo real de 801 ms) dá o mesmo erro.
+- **O app está certo nos dois casos:** a pessoa toca na linha que está na tela; a regra de 650 ms entre toques não muda.
+- **Correção (só no teste, sem afrouxar):**
+  - `linha()` pega a linha de novo até ela estar na página e parada (mesmo elemento e mesmo topo em duas leituras), e só então mede e toca;
+  - `tres()` faz os 3 toques a 100 ms um do outro no relógio que o app lê (Date.now controlado só durante os toques).
+  - Vale pros dois lugares de 3 toques do teste (linha Fundo do módulo e Chapa base do ripado).
+- **Validação:**
+  - antes: 3 falhas em 12 rodadas sem pausa;
+  - depois: 9/9 com pausas injetadas de 0, 700 e 2000 ms, e 12/12 na bateria (3× cada em 1366, 430×2, 375×800×2 e 375×667×1).

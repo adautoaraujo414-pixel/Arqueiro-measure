@@ -4719,3 +4719,9 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Não verificado:**
   - outros caminhos que mudam a parede (arrastar no 3D, encaixar);
   - "canto L inferior": não existe com esse nome no catálogo. O canto cego não é L.
+
+- **Reaberto pelo Code 1 (sonda de clique real no 10365a93):** uma seção sozinha ficava em 0 px, mas recolher a seção 0 e, depois, a 1 rolava −124 px (iPad 1024×1366 e 1280×800) e −149 px (430).
+  - Causa: a folga era do tamanho do deslocamento do título, não do que faltava de altura para a rolagem chegar.
+  - O `#bd` também cresce com o conteúdo até a altura máxima, então a altura visível muda junto com a folga.
+  - Correção: a conta passa a ser "rolagem alvo + altura visível − altura do conteúdo" e repete até assentar (no máximo 8 voltas). A folga de um toque anterior sai antes, e a conta é refeita do zero.
+  - O `testSECFICA` ganhou os pares seguidos (A→B e B→A, depois abrir os dois). Falha no 10365a93 (até 142 px) e passa em 1280×800, 1024×1366 e 430.

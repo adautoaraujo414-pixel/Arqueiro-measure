@@ -95,3 +95,21 @@ Cada agente é uma sessão do Claude Code com um papel. Quem assumir: leia `CLAU
 
 **Sem resposta nesta rodada** (ramos conhecidos):
 - (todos responderam)
+
+## Pedido novo do Adauto (01/12/2026): Preços de produção + "Produzir em quantidade"
+Especificação: `engenharia/especificacoes/producao-e-lote.md` (ramo `claude/spec-producao` @ `e6036709`).
+| Parte | Dono | O quê |
+|---|---|---|
+| A1, A2, A4, A5 | Code 2 | Preços de produção nos Ajustes ("não cadastrado" ≠ R$ 0,00), chapa inteira, fita por metro linear, orçamento/plano |
+| A3 | Claude 5 | Sequência e passadas de serra (com refilo; sem sequência = pendente/manual) |
+| B1–B6 | Claude 4 | Produzir em quantidade/lote (seleção × quantidade, lista, plano do lote, valor, salvar/recalcular) |
+
+**Auditoria do Code 1, por entrega:**
+- **Contas ao centavo:**
+  - A5: 2 × 280,00 + 36 × 2,00 + 12,40 m × 3,50 = **R$ 675,40**;
+  - B4: 12,40 m × 40 = 496,00 m × 3,50 = **R$ 1.736,00**.
+- **Nada muda sozinho:** projeto, orçamento e backup antigos abrem iguais, sem exigir os preços novos.
+- **Sem linha duplicada ao recalcular;** abrir, ver ou salvar não cria cópia no 3D.
+- **↶/↷** em aplicar, recalcular e editar.
+- **Plano de corte bit a bit igual fora do lote** (sonda de plano: grupos, chapas, uso, posições, R$; o demoSala tem ids variáveis e é ruído conhecido).
+- **No fim:** a conferência "nada ficou de fora", item por item da spec (A1–A6, B1–B6), separando o que o CI cobre (Chromium, simulador iOS, emulador Android, Windows CI) do que depende de aparelho real.

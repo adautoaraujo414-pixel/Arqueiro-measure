@@ -5114,3 +5114,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Botões que leem o campo direto (peça livre, sobra) perguntam antes.
 - **Sem dúvida = como antes:** "1840", "1,84", "3.5", "3.50", "1.840,5". Dinheiro (R$: stdp, vlp, cfxi, data-vlx) ficou com o Code 2 (lerR). Projetos salvos não mudam.
 - **Teste:** `testPONTOAMB_*`. Medida do Ajustes, chapa (PR), desconto na tela Valores de verdade e peça livre (mcOpen), com 1840/1,84/3.5/3.50/1.840,5 e 1.840/2.750/12.345, os 2 botões e ↶. Falha no 233c3120 e passa em 1366, 430x900x3 e 375.
+- **Respostas do Chefe (01/12) aplicadas:**
+  - (1) O que grava a cada tecla no meio da digitação ("1.8", "1.84") é transitório: ao ficar ambíguo volta pro valor do 1º toque. 1 ↶ do app volta ao valor de antes de tocar no campo, e o 2º não para em 1.84 (teste "desfazer").
+  - (2) 2 ou mais pontos sem vírgula ("1.234.567", também "1.840." no meio): não é decimal. Aparece só "Você quis dizer 1234567?" + "Corrigir". Corrigir fecha o aviso e deixa o texto pra arrumar; saindo sem arrumar, o aviso volta e fica o valor de antes.
+  - Dinheiro: os 4 campos de R$ ficam com o Code 2 (combinado; sem invólucro meu neles).
+- **Achado (fora do pedido, avisado ao Chefe):** no desconto (tela Valores), a própria tela troca a vírgula por ponto ("1.840,5" vira "1.840.5") e já gravava 1.84 em 233c3120. Agora, com 2 pontos, o aviso aparece; o valor gravado é o mesmo de antes.

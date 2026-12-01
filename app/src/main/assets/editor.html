@@ -63,19 +63,19 @@ body.ro #bd input,body.ro #bd select,body.ro #bd textarea{pointer-events:none;ba
 (function(){
  var SEL='[data-chn],[data-pxd],#mcw,#mch,#mcq,[data-mcf]:not([data-mcf="mat"]),[data-mci][data-k]:not([data-k="n"]),[data-sobf],[data-stdn],[data-stdq],[data-slci],[data-vzs],[data-pgi],[data-vdesci],[data-fcbp]';
  var ATR=['data-chn','data-pxd','data-mcf','data-sobf','data-stdn','data-stdq','data-slci','data-vzs','data-pgi','data-vdesci','data-fcbp'];
- var amb=function(v){return /^\s*\d+\.\d{3}\s*$/.test(String(v==null?'':v))};
+ var amb1=function(v){return /^\s*\d+\.\d{3}\s*$/.test(String(v==null?'':v))},amb2=function(v){return /^\s*\d+(\.\d+)+\.\d*\s*$/.test(String(v==null?'':v))}/* 2 ou mais pontos sem vírgula ("1.234.567") não é decimal (Chefe 01/12): pergunta só o número */,amb=function(v){return amb1(v)||amb2(v)};
  var guarda=function(t){return !!(t&&t.matches&&t.tagName==='INPUT'&&t.matches(SEL))};
  /* chave pra achar o mesmo campo depois de o painel ser redesenhado */
  var chave=function(t){if(t.id)return '#'+t.id;if(t.dataset.mci!==undefined)return '[data-mci="'+t.dataset.mci+'"][data-k="'+t.dataset.k+'"]';for(var i=0;i<ATR.length;i++){var v=t.getAttribute(ATR[i]);if(v!==null)return '['+ATR[i]+'="'+v+'"]'}return null};
  var acha=function(k){try{return k?document.querySelector(k):null}catch(_){return null}};
  var ANT={},PASSA=0,box=null,cur=null;
  var dispara=function(t,v,comChange){PASSA++;try{t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}));if(comChange)t.dispatchEvent(new Event('change',{bubbles:true}))}finally{PASSA--}};
- var fmt=function(raw){var s=String(raw).trim(),p=s.split('.'),d=p[1].replace(/0+$/,'');return {mil:String(+(p[0]+p[1])),dec:p[0]+(d?','+d:'')}}/* "1.840" → 1840 ou 1,84 · "2.750" → 2750 ou 2,75 */;
+ var fmt=function(raw){var s=String(raw).trim().replace(/\.$/,''),p=s.split('.');if(p.length>2)return {mil:String(+p.join('')),dec:null};var d=p[1].replace(/0+$/,'');return {mil:String(+(p[0]+p[1])),dec:p[0]+(d?','+d:'')}}/* "1.840" → 1840 ou 1,84 · "2.750" → 2750 ou 2,75 */;
  function fecha(){if(box){box.remove();box=null}cur=null}
  function mostra(t,raw){var k=chave(t);if(!k)return;var f=fmt(raw);cur={k:k,raw:String(raw).trim(),ant:ANT[k]!==undefined?ANT[k]:'',f:f};
   if(!box||!box.isConnected){box=document.createElement('div');box.id='ptamb';box.setAttribute('role','status');document.body.appendChild(box)}
   box.style.cssText='position:fixed;z-index:99990;background:#fff8e6;color:#1b1f27;border:2px solid #f59e0b;border-radius:10px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font:600 14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:calc(100vw - 24px)';
-  box.innerHTML='<span>Você quis dizer <b>'+f.mil+'</b> ou <b>'+f.dec+'</b>?</span><button type="button" data-ptamb="mil" style="padding:6px 12px;font-weight:700">'+f.mil+'</button><button type="button" data-ptamb="dec" style="padding:6px 12px;font-weight:700">'+f.dec+'</button>';
+  box.innerHTML=f.dec==null?'<span>Você quis dizer <b>'+f.mil+'</b>?</span><button type="button" data-ptamb="mil" style="padding:6px 12px;font-weight:700">'+f.mil+'</button><button type="button" data-ptamb="corr" style="padding:6px 12px">Corrigir</button>':'<span>Você quis dizer <b>'+f.mil+'</b> ou <b>'+f.dec+'</b>?</span><button type="button" data-ptamb="mil" style="padding:6px 12px;font-weight:700">'+f.mil+'</button><button type="button" data-ptamb="dec" style="padding:6px 12px;font-weight:700">'+f.dec+'</button>';
   posiciona()}
  function posiciona(){if(!box||!cur||!box.isConnected)return;var t=acha(cur.k),r=t&&t.getClientRects().length?t.getBoundingClientRect():null,bw=box.offsetWidth||260,bh=box.offsetHeight||44;
   var x=r?Math.min(Math.max(12,r.left),innerWidth-bw-12):12,y=r?(r.bottom+6+bh<=innerHeight?r.bottom+6:Math.max(6,r.top-bh-6)):Math.max(6,innerHeight-bh-12);box.style.left=x+'px';box.style.top=y+'px'}
@@ -86,7 +86,7 @@ body.ro #bd input,body.ro #bd select,body.ro #bd textarea{pointer-events:none;ba
  ['input','change'].forEach(function(n){document.addEventListener(n,function(e){var t=e.target;if(PASSA||!guarda(t))return;var raw=t.value;if(n==='input')EDT[chave(t)]=Date.now();if(!amb(raw)){if(cur&&cur.k===chave(t))fecha();return}
   e.stopImmediatePropagation();var k=chave(t),ant=ANT[k]!==undefined?ANT[k]:'';if(!(cur&&cur.k===k&&cur.raw===String(raw).trim())){if(n==='input'&&String(ant)!==String(raw)&&!amb(ant)){var pos=t.selectionStart;dispara(t,ant,false);var t2=acha(k)||t;t2.value=raw;try{if(document.activeElement===t2&&pos!=null)t2.setSelectionRange(pos,pos)}catch(_){}}mostra(acha(k)||t,raw)}},true)});
  /* saiu do campo sem escolher: fica o valor de antes; o aviso continua */
- document.addEventListener('focusout',function(e){var t=e.target;if(guarda(t)){var kk=chave(t);setTimeout(function(){var ae=document.activeElement;if(!(ae&&guarda(ae)&&chave(ae)===kk))delete EDT[kk]},0)}/* saiu do campo de verdade (não é o mesmo campo redesenhado e com o foco de volta): a próxima vez é edição nova */;if(!guarda(t)||!cur||cur.k!==chave(t))return;if(amb(t.value)){PASSA++;try{t.value=cur.ant}finally{PASSA--}}setTimeout(posiciona,0)},true);
+ document.addEventListener('focusout',function(e){var t=e.target;if(guarda(t)){var kk=chave(t);setTimeout(function(){var ae=document.activeElement;if(!(ae&&guarda(ae)&&chave(ae)===kk))delete EDT[kk]},0)}/* saiu do campo de verdade (não é o mesmo campo redesenhado e com o foco de volta): a próxima vez é edição nova */;if(!guarda(t))return;var k3=chave(t);if(amb(t.value)){if(!cur||cur.k!==k3)mostra(t,t.value)/* saiu com o texto ainda ambíguo (ex.: depois de "Corrigir"): o aviso volta */;PASSA++;try{t.value=cur?cur.ant:(ANT[k3]||'')}finally{PASSA--}}setTimeout(posiciona,0)},true);
  /* botões que leem os campos direto (peça livre, sobra): com um campo ambíguo, pergunta antes */
  var porBotao=function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-mcadd],[data-mcgo],[data-sobok]');var isEnter=e.type==='keydown'&&e.key==='Enter'&&guarda(e.target);if(!b&&!isEnter)return;var root=b?(b.closest('#mcm,#sobbar')||document):(e.target.closest('#mcm,#sobbar')||document);
   var q=[].filter.call(root.querySelectorAll('#mcw,#mch,#mcq,[data-sobf]'),function(i){return amb(i.value)})[0];if(!q)return;e.stopImmediatePropagation();e.preventDefault();mostra(q,q.value)};
@@ -94,6 +94,7 @@ body.ro #bd input,body.ro #bd select,body.ro #bd textarea{pointer-events:none;ba
  /* a escolha: grava pelo caminho de sempre do campo; ↶ volta pro valor de antes pelo mesmo caminho */
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-ptamb]');if(!b)return;if(b.getAttribute('data-ptamb')!=='volta'&&!cur)return;e.stopImmediatePropagation();e.preventDefault();var op=b.getAttribute('data-ptamb'),k=cur?cur.k:null,t=acha(k);
   if(op==='volta'){var a=box&&box._ant,kv=box&&box._k,tv=acha(kv);fecha();if(tv&&a!=null){dispara(tv,a,true);ANT[kv]=a;delete EDT[kv]}return}
+  if(op==='corr'){/* Corrigir: nada grava (fica o valor de antes); o campo volta com o que foi digitado, pra pessoa arrumar */var raw_=cur.raw;fecha();if(t){PASSA++;try{t.value=raw_}finally{PASSA--}try{t.focus();t.select()}catch(_){}}return}
   if(!t){fecha();return}var v=op==='mil'?cur.f.mil:cur.f.dec,ant=cur.ant;dispara(t,v,true);ANT[k]=v;delete EDT[k]/* a escolha encerra a edição */;var t3=acha(k);
   box.innerHTML='<span>Gravado: <b>'+v+'</b></span><button type="button" data-ptamb="volta" style="padding:6px 12px">↶ Voltar ('+(ant===''?'vazio':ant)+')</button>';box._ant=ant;box._k=k;posiciona();cur=null;/* escolhido: o campo fica livre (a próxima edição guarda o novo "valor de antes"); o ↶ lembra o dele */clearTimeout(box._tm);box._tm=setTimeout(function(){if(box&&box._ant===ant&&!box.querySelector('[data-ptamb="mil"]')){box.remove();box=null}},6000)},true);
  window.__ptAmb={amb:amb,SEL:SEL};

@@ -4937,6 +4937,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Outras plataformas:** iOS e Windows não têm conexão clássica. O caminho BLE já separava tentativas por `gatt === g`.
 
 ## PASSADA-FINA · prova do mínimo das passadas (Chefe 01/12; o Code 1 não conseguiu provar o mínimo) — Claude 5
+- **Nome do registro pedido pelo Chefe (01/12 22:38):** PASSADAS-KERF-SOBRA. São os 2 defeitos abaixo (sobra < kerf; sobra = kerf numa ponta). Correção no `84710382`; auditoria pedida ao Code 1.
 - **Como provei:** busca exaustiva INDEPENDENTE, comparada com `passadasChapa` em todas as chapas do catálogo + demos (547). Ela difere da minha em três pontos:
   - os cortes vêm da varredura das folgas da projeção das peças em cada eixo;
   - não tem regra especial de peça sozinha;
@@ -4950,6 +4951,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Resultado:**
   - 493 de 547 chapas conferidas pelo exaustivo (até 43 peças), 493 iguais e 0 diferentes;
   - 54 chapas passam do limite da busca (4 milhões de nós). Nelas a margem contra a cota inferior (peças − 1 + 1 se tem sobra) vai de 1 a 15. A `passadasChapa` também é exaustiva (memória por retângulo), só não tem a 2ª conferência.
+- **2ª conferência das chapas acima do limite (Chefe 01/12 22:38):** busca com corte por cota (branch and bound). Usa a mesma regra de corte do exaustivo, independente da `passadasChapa`, e só responde "existe sequência com menos passadas?".
+  - Sem a regra antiga de peça sozinha, ela confirma 0 diferença nas 219 que o exaustivo fecha.
+  - Validação da ferramenta na versão antiga (a714c31d): acha passada a mais em 24 das 219 conferidas pelo exaustivo (com o mesmo valor que o exaustivo achou) e em mais 32 das 328 do grupo grande. Ela pega os 2 defeitos.
+  - No 84710382, rodado com limite de 400 mil nós no exaustivo: 219 conferidas pelo exaustivo e 328 provadas pela 2ª ("não existe com menos"). **Chapas sem dupla conferência: 0 de 547.** Pior chapa: 65 ms.
+  - Nos 54 de antes (limite de 4 milhões), a conta também fecha: 547 − 493 = 54, todas no grupo provado pela 2ª.
 - **Desempenho** (plano do lote do Claude 4, demoScene, Chromium deste ambiente):
 
 | Lote | Chapas | passadas() |

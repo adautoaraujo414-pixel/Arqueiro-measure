@@ -27792,6 +27792,57 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta pra parede do lado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // LOTE NO ORÇAMENTO (decisão do Adauto 01/12, Chefe): com o lote APLICADO os itens dos móveis do alvo entram × quantidade (ferragens, fita, chapa por uso
+    // quando soma; a chapa segue o "substituir"). Fora do alvo, catálogo/manuais e custos fixos × 1. Sem lote: igual a hoje. Balcão 2 portas ×40, parcela a parcela
+    func testLOTE_OrcamentoMultiplicaItensDoConjuntoPelaQuantidade() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR)),r2=function(v){return Math.round(v*100)/100};
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T&&t&&!t.act&&t.n==='Balcão 2 portas')T=t})});
+        PR.mult=3;PR.mdfB=300;PR.mdfC=430;PR.fundo=200;PR.dob=12;PR.pux=25;PR.fitaB=1.2;PR.fitaC=2.5;
+        loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(T)));newTpl(JSON.parse(JSON.stringify(T)));S.m=null;draw();await W(200);HIST=[];FUT=[];LASTS=null;
+        var pl=sheetPlan(1);PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});delete S.prod;
+        var sig=function(b){return JSON.stringify(b,function(k,v){return k==='lote'||k==='T1'||k==='em'?undefined:v})};
+        var ext=function(b){return r2(((b.ext&&b.ext.L)||[]).filter(function(x){return !x.prod}).reduce(function(a,x){return a+(+x.v||0)},0))},par=function(b){return JSON.stringify([b.tot,b.cB,b.cC,b.cF,b.T,ext(b)])};var b0=budget(),s0=sig(b0),p0=par(b0),ct0=r2(catTot().t),ex0=ext(b0),it0=r2(b0.tot-b0.cB-b0.cC-b0.cF);R.hoje=b0.T.dob+' dob · itens '+it0.toFixed(2);
+        /* sem lote: aplicar a produção sem lote não muda nada do lote (null) e o resto igual */producao.aplicar({subst:false,margem:false});await W(30);R.semLote=(budget().lote===null&&window.loteMult(S.mods[0])===1)?'sem lote':'mudou';S.prod=null;R.semLoteIgual=sig(budget())===s0;
+        /* projeto inteiro × 40, substituindo: itens × 40, chapa de hoje zerada, preço = itens × margem + produção */var P=lotePlan({alvo:'projeto',uids:[],q:40});producao.aplicar({subst:true,margem:false,dem:P.dem});await W(30);var b=budget(),L=b.lote;
+        R.projSubst=[b.T.dob,r2(L.itens).toFixed(2),r2(L.itensQ)===r2(it0*40),r2(b.cB+b.cC+b.cF),r2(b.tot)===r2(L.itensQ),r2(vlFin(b))===r2(L.itensQ*3+b.prod.total)].join(' · ');
+        var q=quoteData();R.cliente=q.notes.split('\n')[0]+' · '+(q.lote&&q.lote.q)+' · soma '+(r2(q.items.reduce(function(x,i){return x+i.value},0))===r2(q.total));
+        /* somando: a chapa por uso também × 40 (mesmo fator nas linhas do prAuto) */producao.aplicar({subst:false,margem:false,dem:P.dem});await W(30);b=budget();L=b.lote;var pa=prAuto(b),ln=function(k){return (pa.filter(function(l){return l[0]===k})[0]||[])[3]};
+        R.projSoma=[r2(L.loteF.B),r2(L.loteF.C),r2(L.loteF.F),r2(L.chapaUsoQ)===r2(L.chapaUso1*40),r2(b.tot)===r2(L.chapaUsoQ+L.itensQ),r2(vlFin(b))===r2((L.chapaUsoQ+L.itensQ)*3+b.prod.total)].join(' · ');
+        var pa1=prAuto(b0),l1=function(k){return (pa1.filter(function(l){return l[0]===k})[0]||[])[3]};R.linhas=['mdfB','mdfC','fundo','dob'].map(function(k){return r2(ln(k))===r2(l1(k)*40)}).join(' ');
+        /* catálogo/manuais e custos fixos × 1 (fora a linha da produção) */R.fixos=r2(catTot().t)===ct0&&ext(b)===ex0;
+        /* trocar 40 → 10: o mesmo aplicado, sem duplicar */var P10=lotePlan({alvo:'projeto',uids:[],q:10});try{histCorta()}catch(_){}producao.aplicar({subst:false,margem:false,dem:P10.dem});await W(30);b=budget();R.troca10=b.T.dob+' · '+b.lote.q+' · '+r2(b.lote.itensQ/b.lote.itens);producao.aplicar({subst:false,margem:false,dem:P.dem});await W(30);
+        /* os marcados × 40: o outro × 1 (dobradiças 4 × 40 + 4) */var u0=S.mods[0].uid,P1=lotePlan({alvo:'sel',uids:[u0],q:40});try{histCorta()}catch(_){}producao.aplicar({subst:true,margem:false,dem:P1.dem});await W(30);b=budget();var m0=mCost(S.mods[0]),m1=mCost(S.mods[1]);
+        R.movel=[b.T.dob,b.lote.alvo,window.loteMult(S.mods[0]),window.loteMult(S.mods[1]),r2(b.T.tT)===r2(m0.tT*40+m1.tT+(b.T1.tT-m0.tT-m1.tT)*40)].join(' · ');
+        R.notaMovel=/só os móveis do conjunto entram × 40/.test(quoteData().notes);
+        /* ↶ volta ao projeto × 40, ↷ de novo só o móvel; sem duplicar */document.getElementById('und').click();await W(30);var d1=budget().T.dob;document.getElementById('red').click();await W(30);R.desfazer=d1+' → '+budget().T.dob;
+        /* salvar/reabrir e troca de projeto: o lote vem com o projeto, não vaza */var sn=JSON.stringify(snapState());loadState(initLimpo());draw();var bB=budget();R.troca=(bB.lote===null)?'B sem lote':'vazou';loadState(JSON.parse(sn));draw();R.reabrir=budget().T.dob+' · '+budget().lote.q;
+        /* tirou o aplicado: as parcelas voltam às de hoje (o ↶ normaliza wing no módulo, fora do orçamento) */S.prod=null;R.fim=par(budget())===p0;
+        /* catálogo inteiro sem lote: nenhum fator, T1 = T, nada × q (o hash bit a bit contra o 8516a933 está no DECISOES_TECNICAS) */var TS=[],ruim=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act)TS.push(t)})});
+        TS.forEach(function(t){loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];newTpl(JSON.parse(JSON.stringify(t)));S.m=null;var x=budget();if(x.lote!==null||JSON.stringify(x.T1)!==JSON.stringify(x.T))ruim.push(t.n)});R.catalogo=TS.length>=140&&!ruim.length?'≥140 iguais':TS.length+' · '+ruim.slice(0,3).join(', ');
+        Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "≥140 iguais", "sem lote aplicado o orçamento de todo o catálogo fica como hoje")
+        XCTAssertEqual(o["hoje"] as? String, "8 dob · itens 144.40", "2 balcões: 4 dobradiças cada")
+        XCTAssertEqual(o["semLote"] as? String, "sem lote")
+        XCTAssertEqual(o["semLoteIgual"] as? Bool, true, "sem lote aplicado o orçamento é o de hoje")
+        XCTAssertEqual(o["projSubst"] as? String, "320 · 144.40 · true · 0 · true · true", "× 40: dobradiças 320, itens 144,40 × 40, chapa pelo substituir")
+        XCTAssertEqual(o["cliente"] as? String, "Lote: 40 conjuntos (40 conjuntos · 80 balcão 900×820×560) · 40 · soma true", "PDF/link do cliente com a quantidade")
+        XCTAssertEqual(o["projSoma"] as? String, "40 · 40 · 40 · true · true · true", "somando: chapa por uso também × 40")
+        XCTAssertEqual(o["linhas"] as? String, "true true true true", "linhas do orçamento (chapa e ferragem) × 40, iguais ao total")
+        XCTAssertEqual(o["fixos"] as? Bool, true, "catálogo, manuais e custos fixos × 1")
+        XCTAssertEqual(o["troca10"] as? String, "80 · 10 · 10", "40 → 10 troca o aplicado, não soma")
+        XCTAssertEqual(o["movel"] as? String, "164 · sel · 40 · 1 · true", "só o marcado × 40; o vizinho × 1; corrida com ele × 40")
+        XCTAssertEqual(o["notaMovel"] as? Bool, true)
+        XCTAssertEqual(o["desfazer"] as? String, "320 → 164")
+        XCTAssertEqual(o["troca"] as? String, "B sem lote")
+        XCTAssertEqual(o["reabrir"] as? String, "164 · 40")
+        XCTAssertEqual(o["fim"] as? Bool, true, "tirou o aplicado: volta ao de hoje")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     /// PRODUZIR EM QUANTIDADE (Parte B, Adauto 01/12, B6): bancada + 2 armários × 40 sem cópias no editor, plano do lote, 40 → 10, ↶/↷, salvar/reabrir, projeto antigo igual
     func testLOTE_ProduzirEmQuantidadeSemCopiasPlanoDoLoteEDesfazer() async throws {
         let web = try await editor()

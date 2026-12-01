@@ -28021,6 +28021,36 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "demo: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada\nBalcão 2 portas: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // DINHEIRO (Code 1 #5, Chefe 01/12, erro comprovado): em Ajustes → Preços de produção "1.235" gravava R$ 1,24 sem aviso. Em reais: ponto + 3 dígitos sem vírgula = milhar,
+    // ponto + 1–2 dígitos = decimal, vírgula = decimal com milhar em grupos de 3; ambíguo/inválido NÃO grava e avisa; gravado, o campo mostra "R$ 1.235,00".
+    // Quantidades (passadas à mão, refilo): "1.235" = 1235; decimal ou texto não grava
+    func testDINHEIRO_LerReaisMilharDecimalAmbiguoNaoGrava() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(m){TO.push(String(m))};var e0=__errs.length;var PR0=JSON.stringify(PR.prod||null);
+        var L=producao.lerR,f=function(v){return v===null?'vazio':(v!==v?'NÃO':String(v))};
+        R.reais=['1.235','1.235,00','12.345','3.50','3.5','3,5','R$ 1.234,56','1.2345','abc','','1,235','12.345,6'].map(function(x){return '"'+x+'"='+f(L(x))}).join(' ');
+        R.qtd=['1.235','12','','2,5','1.5','abc'].map(function(x){return '"'+x+'"='+f(producao.lerN(x))}).join(' ');
+        /* na tela: Ajustes → Preços de produção, campo da passada */
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();PR.prod={chapa:{},rot:{}};stdOpen(0);await W(250);
+        var cp=function(){return document.querySelector('#stdm [data-prodp="passada"]')},dig=async function(v){var i=cp();i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}));await W(60)};
+        await dig('1.235');R.milhar=PR.prod.passada+' · campo '+cp().value;
+        TO=[];await dig('1.2345');R.ambiguo=PR.prod.passada+' · campo '+cp().value+' · avisou '+TO.some(function(m){return /não é um valor em reais/.test(m)&&/Nada foi alterado/.test(m)});
+        TO=[];await dig('abc');R.texto=PR.prod.passada+' · avisou '+(TO.length>0);
+        await dig('3.50');R.decimal=PR.prod.passada+' · campo '+cp().value;
+        await dig('');R.vazio=(PR.prod.passada===undefined?'não cadastrado':PR.prod.passada)+' · campo "'+cp().value+'"';
+        document.getElementById('stdm').hidden=true;PR.prod=JSON.parse(PR0);if(PR.prod===null)delete PR.prod;
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["reais"] as? String, "\"1.235\"=1235 \"1.235,00\"=1235 \"12.345\"=12345 \"3.50\"=3.5 \"3.5\"=3.5 \"3,5\"=3.5 \"R$ 1.234,56\"=1234.56 \"1.2345\"=NÃO \"abc\"=NÃO \"\"=vazio \"1,235\"=NÃO \"12.345,6\"=12345.6")
+        XCTAssertEqual(o["qtd"] as? String, "\"1.235\"=1235 \"12\"=12 \"\"=vazio \"2,5\"=NÃO \"1.5\"=NÃO \"abc\"=NÃO")
+        XCTAssertEqual(o["milhar"] as? String, "1235 · campo R$ 1.235,00", "antes: 1.24")
+        XCTAssertEqual(o["ambiguo"] as? String, "1235 · campo R$ 1.235,00 · avisou true", "ambíguo não grava, avisa e volta o valor gravado")
+        XCTAssertEqual(o["texto"] as? String, "1235 · avisou true")
+        XCTAssertEqual(o["decimal"] as? String, "3.5 · campo R$ 3,50")
+        XCTAssertEqual(o["vazio"] as? String, "não cadastrado · campo \"\"")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // ARRED · "Faça todos os cálculos certos" (Adauto 01/12, pelo Chefe): nas telas NOVAS (produção e lote) toda conta mostrada "A × B = C" fecha com o A e o B MOSTRADOS
     // e o total = soma das linhas mostradas, com tolerância ZERO. Catálogo inteiro (142) × sem/com margem × substituir/somar × lote 1, 10 e 40 = 1.704 cenários.
     // Confere a prévia (linhas de chapa, passadas e fita; total; "custo × margem = chapa no preço final"; "X × q = Y" do lote; "cada linha × margem"; a decomposição
@@ -28119,6 +28149,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var perto=function(a,b){return a===b};
         R.subst=[perto(d[0],H),perto(d[1],r2(chapa*f)),perto(d[2],lote),perto(d[3],prod),perto(d[4],tS),r2(d[0]-d[1]+d[2]+d[3])===d[4]].join(' ');
         R.soma=[perto(d[5],H),perto(d[6],lote),perto(d[7],uso),perto(d[8],prod),perto(d[9],tM),r2(d[5]+d[6]+d[7]+d[8])===d[9]].join(' ');
+        /* 01/12 (Chefe): "+ lote" virou "+ 39 conjuntos a mais" (433,20 × 39); no lote as passadas da sequência dizem "da sequência", não "informadas" */
+        R.rotulos=(dl?/\+ 39 conjuntos a mais R\$/.test(dl.textContent)&&!/\+ lote /.test(dl.textContent):false)+' · '+[].some.call(m.querySelectorAll('[data-prodln]'),function(x){return /^Passadas da sequência \(todas\)/.test(x.textContent)})+' · '+!/Passadas informadas no cálculo/.test(m.textContent);
         var avv=av?vals(av):[];R.avisoSomando=!!av&&/cobra a chapa por uso R\$ [\d.]+,\d\d × 40 = R\$/.test(av.textContent)&&avv[0]===U1&&avv[1]===UQ&&r2(avv[0]*40)===avv[1];
         m.querySelector('[data-prodsub]').click();await W(150);m=document.getElementById('prodm');R.avisoSubst=!m.querySelector('[data-prodloteav]');
         m.hidden=true;producao.abrir();await W(150);m=document.getElementById('prodm');R.semLote=!m.querySelector('[data-prodlote]')&&/Orçamento hoje .* − chapa .* \+ produção .* \(substituindo\)/.test((m.querySelector('[data-proddec]')||{}).textContent||'')&&!/lote/.test((m.querySelector('[data-proddec]')||{}).textContent||'');
@@ -28129,6 +28161,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["bloco"] as? String, "true · itens true · × 40 true", "Lote: 40 conjuntos · itens do conjunto × 40 no preço final")
         XCTAssertEqual(o["subst"] as? String, "true true true true true true", "substituindo: hoje − chapa + lote + produção, cada parcela e a soma")
         XCTAssertEqual(o["soma"] as? String, "true true true true true true", "somando: hoje + lote + chapa por uso a mais + produção")
+        XCTAssertEqual(o["rotulos"] as? String, "true · true · true", "\"+ 39 conjuntos a mais\" e \"Passadas da sequência (todas)\" (Chefe 01/12)")
         XCTAssertEqual(o["avisoSomando"] as? Bool, true)
         XCTAssertEqual(o["avisoSubst"] as? Bool, true, "substituindo: sem o aviso")
         XCTAssertEqual(o["semLote"] as? Bool, true, "sem lote: a prévia de antes")

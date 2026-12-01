@@ -18320,5 +18320,87 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-cnreto]');if(!b)return;e.stopPropagation();e.preventDefault();var m=S.m;if(window.RO||!orf(m))return;try{snap()}catch(_){}m.cnRetoDe=m.corner;delete m.corner;try{draw();panel();if(window.re3)re3()}catch(_){}try{toast('Canto usado como módulo reto · o corte segue o desenho · ↶ desfaz')}catch(_){}},true);
 })();
 </script>
+<script>
+/* ===== PRODUZIR EM QUANTIDADE (Parte B · pedido do Adauto 01/12/2026 · engenharia/especificacoes/producao-e-lote.md) =====
+   Desenha 1 vez, informa a quantidade total a fabricar e o plano de corte é do LOTE inteiro. Nada é copiado no editor (S.mods e o 3D
+   ficam com 1 conjunto). Peças do lote = as mesmas linhas do cutGroups (cutLines/partsOf da unidade) dos módulos escolhidos × quantidade,
+   na mesma chave de hoje (só junta o que já é compatível). O plano usa o mesmo sheetPlan (regras de hoje), com a demanda inteira de uma vez.
+   A quantidade fica salva no projeto (S.lote) e no backup; mudar é um passo do ↶/↷; abrir e ver não muda nada. */
+(function(){
+ var esc_=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var qInt=function(v){v=String(v==null?'':v).trim();if(!/^\d+$/.test(v))return null;var n=+v;return n>=1&&n<=100000?n:null};
+ /* quem entra no lote: 1 móvel (o escolhido), os marcados (seleção múltipla do Claude 3) ou o projeto inteiro */
+ var marcados=function(){try{if(typeof window.SELM_ids!=='function')return [];return (SELM_ids()||[]).map(function(u){return S.mods.findIndex(function(m){return m.uid===u})}).filter(function(i){return i>=0})}catch(_){return []}};
+ var alvoIdx=function(L){if(!L)return [];if(L.alvo==='projeto')return S.mods.map(function(m,i){return i});return (L.uids||[]).map(function(u){return S.mods.findIndex(function(m){return m.uid===u})}).filter(function(i){return i>=0})};
+ window.loteAlvo=function(alvo){var u=[];if(alvo==='movel'){if(S.m&&S.mods.indexOf(S.m)>=0)u=[S.m.uid]}else if(alvo==='sel'){u=marcados().map(function(i){return S.mods[i].uid})}return {alvo:alvo,uids:u}};
+ var tipoDe=function(m){return m.corner?'canto':m.sup?'aéreo':(+m.h||0)>=1500?'torre':'balcão'};
+ var assin=function(m){return tipoDe(m)+' '+Math.round(+m.w||0)+'×'+Math.round(+m.h||0)+'×'+Math.round(+m.d||0)+(m.esp&&+m.esp!==15?' · MDF '+m.esp:'')};
+ /* o que repete numa unidade: armários iguais (tipo + medida + espessura) juntos, diferentes separados */
+ window.loteResumo=function(L){var I=alvoIdx(L),q=+L.q||1,C={},ord=[];I.forEach(function(i){var k=assin(S.mods[i]);if(!C[k]){C[k]=0;ord.push(k)}C[k]++});
+  var proj=L.alvo==='projeto',extra=proj?[(S.rp||[]).length?'painéis':'',(S.isl||[]).length?'ilhas':''].filter(Boolean):[];
+  return {q:q,porUnidade:ord.map(function(k){return {nome:k,n:C[k]}}),texto:q+' '+(q===1?'conjunto':'conjuntos')+' · '+ord.map(function(k){return (C[k]*q)+' '+k}).join(' e ')+(extra.length?' (com '+extra.join(' e ')+')':''),modulos:I.length}};
+ /* peças do lote: mesmas linhas do cutGroups; entra a peça cujo src é de um módulo escolhido (projeto: todas) */
+ window.loteGroups=function(L,G0){var q=+L.q||1,G=G0||cutGroups(),proj=L.alvo==='projeto',I=alvoIdx(L),set={};I.forEach(function(i){set[i]=1});var map={},ord=[];
+  G.ord.forEach(function(k){var g=G.map[k],inc=(g.src||[]).filter(function(s){if(proj)return true;return (s||[]).some(function(e){return e&&typeof e.mi==='number'&&set[e.mi]})});if(!inc.length)return;var c={};Object.keys(g).forEach(function(x){c[x]=g[x]});
+   c.qty=inc.length*q;c.src=[];for(var r=0;r<q;r++)c.src=c.src.concat(inc);var w={};Object.keys(g.where||{}).forEach(function(t){w[t]=g.where[t]*q*(inc.length/Math.max(1,(g.src||[]).length))});c.where=w;map[k]=c;ord.push(k)});
+  return {map:map,ord:ord}};
+ /* plano do lote: o sheetPlan de sempre com a demanda do lote (sem as peças tiradas do plano do projeto: o lote é tudo o que vai ser fabricado) */
+ window.lotePlan=function(L,G0){var LG=window.loteGroups(L,G0),o=cutGroups,ow=window.cutGroups,r=null;cutGroups=window.cutGroups=function(){return LG};try{r=sheetPlan(true)}finally{cutGroups=o;window.cutGroups=ow}
+  var big=[],n=0,pcs=0,tipos=[];(r.groups||[]).forEach(function(g){n+=g.n||0;pcs+=g.pieces||0;tipos.push({label:g.label,n:g.n||0,key:g.key});(g.big||[]).forEach(function(b){big.push(b)})});
+  var dem=0;LG.ord.forEach(function(k){dem+=LG.map[k].qty});return {plan:r,chapas:n,pecas:pcs,demanda:dem,tipos:tipos,big:big,incompleto:big.length>0||pcs<dem,mat:window.loteMat(L)}};
+ /* fita e ferragens do lote: as mesmas contas do orçamento de hoje (mCost por módulo) × quantidade · só quantidade, sem preço (o valor é da Parte A) */
+ var MATK=[['tB','Fita de borda · caixote','m'],['tC','Fita de borda · cor de fora','m'],['tT','Fita larga · tamponamento','m'],['dob','Dobradiças','un'],['drw','Corrediças telescópicas (par)','par'],['drwO','Corrediças ocultas (par)','par'],['pxE','Puxadores (barra)','un'],['pxC','Puxadores concha','un'],['pxG','Perfil G','m'],['pxP','Cava de perfil','m'],['pxF','Perfil facetado','m'],['pxT','Fechos toque','un'],['pis','Pistões','un'],['pesQ','Pés quadrados','un'],['pesR','Pés redondos','un']];
+ window.loteMat=function(L){var q=+L.q||1,I=alvoIdx(L),T={};I.forEach(function(i){var c=null;try{c=mCost(S.mods[i])}catch(_){}if(!c)return;MATK.forEach(function(k){T[k[0]]=(T[k[0]]||0)+(+c[k[0]]||0)})});
+  return MATK.filter(function(k){return (T[k[0]]||0)>1e-9}).map(function(k){var u=T[k[0]],t=u*q;return {k:k[0],nome:k[1],un:k[2],porUnidade:k[2]==='m'?Math.round(u*100)/100:u,lote:k[2]==='m'?Math.round(t*100)/100:t}})};
+ /* salvar a quantidade (com o resumo do cálculo daquele momento) · um passo do desfazer */
+ window.loteSalva=function(L,R){if(window.RO)return false;try{histCorta()}catch(_){}try{snap()}catch(_){}S.lote={alvo:L.alvo,uids:(L.uids||[]).slice(),q:+L.q,calc:R?{q:+L.q,chapas:R.chapas,pecas:R.pecas,demanda:R.demanda,incompleto:R.incompleto,tipos:R.tipos.map(function(t){return {label:t.label,n:t.n}}),ts:Date.now()}:null};window.__edited=1;try{draw()}catch(_){}return true};
+ window.loteTira=function(){if(window.RO||!S.lote)return false;try{histCorta()}catch(_){}try{snap()}catch(_){}delete S.lote;window.__edited=1;try{draw()}catch(_){}return true};
+ /* salvar/abrir/backup: entra só quando existe (projeto antigo continua igual) */
+ var ss_lt=snapState;snapState=function(){var o=ss_lt.apply(this,arguments);try{if(S.lote)o.lote=JSON.parse(JSON.stringify(S.lote))}catch(_){}return o};window.snapState=snapState;
+ var ls_lt=loadState;loadState=function(o){var r=ls_lt.apply(this,arguments);try{S.lote=o&&o.lote?JSON.parse(JSON.stringify(o.lote)):undefined;if(!S.lote)delete S.lote}catch(_){}return r};window.loadState=loadState;
+ /* ===== quadro "Produzir em quantidade" (no Plano de corte) ===== */
+ var ST={alvo:null,q:'',R:null,busy:0};
+ var fecha=function(){var d=document.getElementById('lotem');if(d)d.remove()};
+ var alvoAtual=function(){var a=ST.alvo||(S.lote&&S.lote.alvo)||(marcados().length?'sel':S.m?'movel':'projeto');if(a==='sel'&&!marcados().length&&!(S.lote&&S.lote.alvo==='sel'))a=S.m?'movel':'projeto';if(a==='movel'&&!S.m&&!(S.lote&&S.lote.alvo==='movel'))a='projeto';return a};
+ var Latual=function(){var a=alvoAtual(),L;if(S.lote&&S.lote.alvo===a&&ST.alvo==null)L={alvo:a,uids:S.lote.uids.slice()};else L=window.loteAlvo(a);L.q=qInt(ST.q===''&&S.lote?S.lote.q:ST.q)||null;return L};
+ var render=function(){var d=document.getElementById('lotem');if(!d){d=document.createElement('div');d.id='lotem';d.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center');document.body.appendChild(d)}
+  var a=alvoAtual(),L=Latual(),I=alvoIdx(L),nm=marcados().length,B=function(k,t,on,dis){return '<button data-ltalvo="'+k+'"'+(dis?' disabled':'')+' style="flex:1;min-width:96px;min-height:40px;padding:6px 8px;border-radius:9px;font-weight:700'+(on?';background:#1f6feb;color:#fff;border-color:#1f6feb':'')+'">'+t+'</button>'};
+  var h='<div style="background:#fff;color:#1b1f27;width:min(760px,100%);max-height:94vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:17px;flex:1">🏭 Produzir em quantidade</b><button data-ltx="1" style="min-height:36px">✕</button></div>'
+   +'<div class="note" style="margin:4px 0 8px">Desenha 1 vez e informa quantas unidades fabricar. O plano de corte e as peças são do lote inteiro; no 3D continua 1 conjunto.</div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+B('movel','Este móvel',a==='movel',!S.m)+B('sel','Os marcados'+(nm?' ('+nm+')':''),a==='sel',!nm)+B('projeto','O projeto inteiro',a==='projeto',false)+'</div>';
+  h+='<div style="margin:8px 0 2px;font-weight:700">Vai repetir:</div><div data-ltrep="1" style="font-size:13px">'+(I.length?I.map(function(i){var m=S.mods[i];return '<div>• '+esc_(modLabel(m,i))+' · '+esc_(assin(m))+'</div>'}).join(''):'<span style="color:#b3261e">Nada escolhido: toque num móvel, marque vários ou escolha o projeto.</span>')+'</div>';
+  h+='<label style="display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-weight:700">Quantidade total a fabricar <input data-ltq="1" type="text" inputmode="numeric" value="'+esc_(ST.q===''&&S.lote?S.lote.q:ST.q)+'" placeholder="ex.: 40" style="width:96px;text-align:center"></label><div class="note">Inteiro, 1 ou mais. 40 = 40 no total, contando a desenhada. Vale só para o que está escolhido acima.</div>';
+  var ok=!!(L.q&&I.length);h+='<div data-ltres="1" style="margin:8px 0;font-weight:700;color:'+(ok?'#1b1f27':'#b3261e')+'">'+(ok?esc_(window.loteResumo(L).texto):(I.length?'Informe a quantidade (número inteiro, 1 ou mais).':''))+'</div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap"><button data-ltcalc="1"'+(ok&&!ST.busy?'':' disabled')+' style="flex:2;min-height:44px;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700">'+(ST.busy?'Calculando o lote…':'Calcular o plano do lote')+'</button>'+(S.lote?'<button data-ltdel="1" style="flex:1;min-height:44px">Tirar a quantidade</button>':'')+'</div>';
+  var R=ST.R;if(R){h+='<div data-ltout="1" style="margin-top:10px;border-top:1px solid #e3e6ea;padding-top:8px">'+(R.incompleto?'<div data-ltinc="1" style="color:#b3261e;font-weight:800;margin:4px 0">⚠ RESULTADO INCOMPLETO · '+(R.big.length?R.big.length+' peça(s) não cabem na chapa ('+R.big.slice(0,4).map(function(b){return esc_((b.lab||'peça')+' '+b.w+'×'+b.h)}).join(', ')+')':'')+(R.pecas<R.demanda?' · '+(R.demanda-R.pecas)+' peça(s) fora do plano':'')+'</div>':'')
+   +'<div><b>Lote:</b> '+esc_(window.loteResumo(R.L).texto)+'</div><div><b>Peças:</b> '+R.demanda+' · <b>Chapas inteiras:</b> '+R.chapas+'</div>'+R.tipos.map(function(t){return '<div style="font-size:13px">• '+esc_(t.label)+': '+t.n+' chapa'+(t.n===1?'':'s')+'</div>'}).join('')
+   +(R.mat&&R.mat.length?'<div style="margin-top:6px;font-weight:700">Fita e ferragens do lote</div>'+R.mat.map(function(x){return '<div style="font-size:13px">• '+esc_(x.nome)+': '+String(x.lote).replace('.',',')+' '+x.un+' <span style="color:#667">('+String(x.porUnidade).replace('.',',')+' por conjunto × '+R.L.q+')</span></div>'}).join(''):'')+'<div class="note" style="margin:4px 0">Plano feito com todas as peças de uma vez: peças de unidades diferentes dividem a mesma chapa. Valores em R$: pelos preços de produção (Ajustes), quando estiverem cadastrados.</div><div style="display:flex;gap:8px;margin:6px 0"><button data-ltsalva="1" style="flex:1;min-height:42px;font-weight:700">Salvar a quantidade '+R.L.q+' no projeto</button></div>'
+   +'<div data-ltplan="1" style="margin-top:6px">'+(typeof planHtml==='function'?planHtml(R.plan):'')+'</div></div>'}
+  else if(S.lote&&S.lote.calc){var c=S.lote.calc;h+='<div class="note" style="margin-top:8px">Salvo no projeto: '+c.q+' · '+c.chapas+' chapas · '+c.demanda+' peças'+(c.incompleto?' · INCOMPLETO':'')+' (toque em Calcular pra ver o plano de novo)</div>'}
+  h+='</div>';d.innerHTML=h;
+  var inp=d.querySelector('[data-ltq]');if(inp&&ST.foco){inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(_){}}};
+ window.loteAbre=function(){ST={alvo:null,q:'',R:null,busy:0};render()};
+ /* sem travar a tela: o encaixe (packSheets, função pura) roda num Worker com o MESMO código; o resultado entra no cache do sheetPlan
+    com a mesma chave e o sheetPlan de sempre monta o plano (resultado igual ao calculado na hora). Sem Worker: calcula na hora com "Calculando…" */
+ var PKF=['packSheets','packTight','packSheets0','packOnce','packG','packMax','packLB','cutCap','cutU','disj'];
+ var pedidos=function(L){var req=[],antes={},o=packSheets;Object.keys(SPC).forEach(function(k){antes[k]=1});packSheets=function(P,SW,SH,kf,rot){req.push([P,SW,SH,kf,rot]);return {sheets:[],big:P.slice(),use:0,last:0,cut:0,ms:'rec'}};try{window.lotePlan(L)}catch(_){}finally{packSheets=o;Object.keys(SPC).forEach(function(k){if(!antes[k])delete SPC[k]})}return req};
+ window.lotePlanAsync=function(L,cb){var req=null;try{req=pedidos(L)}catch(_){}var sync=function(md){var R=null;try{R=window.lotePlan(L)}catch(e){try{console.warn('lote',e)}catch(_){}}cb(R,md||'na hora')};if(!req||!req.length||typeof Worker!=='function'||typeof Blob!=='function'){setTimeout(sync,30);return}
+  var w=null,fim=false,to=null;try{var src='var window=self;var PR='+JSON.stringify(PR)+';self.CUTFAST=0;self.CUTDEEP=0;var CUTK='+CUTK+',CUTK2='+CUTK2+',CUTKT='+CUTKT+';'+PKF.filter(function(n){return typeof window[n]==='function'}).map(function(n){return window[n].toString().replace(/^function\s*[^(]*\(/,'function '+n+'(')}).join('\n')+';onmessage=function(e){var out=e.data.map(function(a){return packSheets(a[0],a[1],a[2],a[3],a[4])});postMessage(out)}';var url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));w=new Worker(url);URL.revokeObjectURL(url)}catch(_){w=null}
+  if(!w){setTimeout(sync,30);return}var acaba=function(){fim=true;clearTimeout(to);try{w.terminate()}catch(_){}};
+  w.onmessage=function(e){if(fim)return;acaba();try{e.data.forEach(function(r,i){var a=req[i],ck=JSON.stringify([a[0],a[1],a[2],a[3],a[4],PR.metodo||'max']);SPC[ck]=r})}catch(_){}sync('worker')};
+  w.onerror=function(){if(fim)return;acaba();sync()};to=setTimeout(function(){if(fim)return;acaba();sync()},120000);try{w.postMessage(req)}catch(_){acaba();sync()}};
+ window.loteCalcula=function(cb){var L=Latual();if(!L.q||!alvoIdx(L).length){if(cb)cb(null);return null}ST.busy=1;render();var Lc=JSON.parse(JSON.stringify(L));window.lotePlanAsync(Lc,function(R,modo){if(R){R.L=Lc;R.modo=modo}ST.busy=0;ST.R=R;render();if(cb)cb(R)});return true};
+ document.addEventListener('input',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#lotem [data-ltq]'))return;ST.q=t.value;ST.R=null;ST.foco=1;render();ST.foco=0},true);
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#lotem button,#lotem,[data-ltopen]');if(!t)return;
+  if(t.matches('[data-ltopen]')){e.preventDefault();e.stopPropagation();window.loteAbre();return}
+  if(t.id==='lotem'){if(e.target.id==='lotem')fecha();return}e.preventDefault();e.stopPropagation();
+  if(t.dataset.ltx){fecha();return}if(t.dataset.ltalvo){ST.alvo=t.dataset.ltalvo;ST.R=null;render();return}
+  if(t.dataset.ltcalc){window.loteCalcula();return}
+  if(t.dataset.ltsalva&&ST.R){var L=ST.R.L;window.loteSalva(L,ST.R);try{toast('✓ Quantidade '+L.q+' salva no projeto · ↶ desfaz')}catch(_){}render();return}
+  if(t.dataset.ltdel){window.loteTira();ST.q='';ST.R=null;try{toast('Quantidade tirada · ↶ desfaz')}catch(_){}render();return}},true);
+ /* botão no Plano de corte (sem mexer no resto do layout) */
+ var oc_lt=window.openCut1||(typeof openCut1==='function'?openCut1:null);if(oc_lt){var w_=function(){var r=oc_lt.apply(this,arguments);try{var b=document.getElementById('cutbody');if(b&&!b.querySelector('[data-ltopen]')){var x=document.createElement('div');x.setAttribute('data-ltbar','1');x.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px';x.innerHTML='<button data-ltopen="1" style="min-height:40px;font-weight:700">🏭 Produzir em quantidade</button>'+(S.lote?'<span class="note" data-ltinfo="1">Lote salvo: '+esc_(window.loteResumo(S.lote).texto)+'</span>':'');b.insertBefore(x,b.firstChild)}}catch(_){}return r};window.openCut1=w_;try{openCut1=w_}catch(_){}}
+})();
+</script>
 </body></html>
 

@@ -28018,6 +28018,44 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "demo: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada\nBalcão 2 portas: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // PRODUÇÃO · LOTE na prévia (Adauto 01/12; budget do Claude 4 com b.lote): a prévia mostra "Lote: q conjuntos", os itens do conjunto × q no preço final,
+    // e a decomposição passa a fechar com o lote: substituindo = hoje − chapa + lote + produção; somando = hoje + lote + chapa por uso a mais + produção.
+    // Somando com lote avisa (em vermelho) que cobra a chapa por uso × q E a chapa inteira; substituindo, o aviso some. Sem lote, a prévia fica como antes
+    func testPRODUCAO_PreviaDoLoteParcelaAParcelaEAvisoDoSomando() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR)),r2=function(v){return Math.round(v*100)/100};
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T&&t&&!t.act&&t.n==='Balcão 2 portas')T=t})});
+        PR.mult=3;PR.mdfB=300;PR.mdfC=430;PR.fundo=200;PR.dob=12;PR.pux=25;PR.fitaB=1.2;PR.fitaC=2.5;PR.metodo='opt';
+        loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(T)));newTpl(JSON.parse(JSON.stringify(T)));S.m=null;draw();await W(200);delete S.prod;
+        var P=lotePlan({alvo:'projeto',uids:[],q:40});PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};[sheetPlan(1),P.dem.plan].forEach(function(pl){pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280})});
+        var num=function(t){return +t.replace(/[^\d,]/g,'').replace(',','.')},vals=function(el){return (el.textContent.match(/R\$\s?[\d.]+,\d\d/g)||[]).map(num)};
+        /* conta independente, pelo budget com o aplicado simulado (sem a prévia) */var sim=function(sub,tot){var s0=S.prod;S.prod={ap:Object.assign({},producao.calc(P.dem),{subst:sub,margem:false,lote:P.dem.lote,total:tot===undefined?producao.calc(P.dem).total:tot})};try{return budget()}finally{S.prod=s0}};
+        var bh=budget(),H=r2(vlFin(bh)),f=bh.sale0/bh.tot,bS=sim(true),bM=sim(false),L=bS.lote,L2=bM.lote,c=producao.calc(P.dem);
+        R.base='q '+L.q+' · completo '+c.completo;
+        openCut();await W(200);producao.abrir(P.dem);await W(200);var m=document.getElementById('prodm'),lb=m.querySelector('[data-prodlote]'),dl=m.querySelector('[data-proddec]'),av=m.querySelector('[data-prodloteav]');
+        var lv=lb?vals(lb):[];R.bloco=(lb?/Lote: 40 conjuntos/.test(lb.textContent):false)+' · itens '+(lv[0]===r2(L.itens*f))+' · × 40 '+(lv[1]===r2(L.itensQ*f));
+        var d=dl?vals(dl):[],tS=r2(vlFin(bS)),tM=r2(vlFin(bM)),chapa=r2(bh.cB+bh.cC+bh.cF),lote=r2((L.itensQ-L.itens)*f),uso=r2((L2.chapaUsoQ-L2.chapaUso1)*f),prod=c.total;
+        /* hoje − chapa + lote + produção = substituindo · hoje + lote + uso a mais + produção = somando (cada parcela confere com a conta independente; 1 centavo de arredondamento) */
+        var perto=function(a,b){return Math.abs(a-b)<=0.011};
+        R.subst=[perto(d[0],H),perto(d[1],r2(chapa*f)),perto(d[2],lote),perto(d[3],prod),perto(d[4],tS),r2(d[0]-d[1]+d[2]+d[3])===d[4]].join(' ');
+        R.soma=[perto(d[5],H),perto(d[6],lote),perto(d[7],uso),perto(d[8],prod),perto(d[9],tM),r2(d[5]+d[6]+d[7]+d[8])===d[9]].join(' ');
+        R.avisoSomando=!!av&&/cobra a chapa por uso × 40/.test(av.textContent);
+        m.querySelector('[data-prodsub]').click();await W(150);m=document.getElementById('prodm');R.avisoSubst=!m.querySelector('[data-prodloteav]');
+        m.hidden=true;producao.abrir();await W(150);m=document.getElementById('prodm');R.semLote=!m.querySelector('[data-prodlote]')&&/Orçamento hoje .* − chapa .* \+ produção .* \(substituindo\)/.test((m.querySelector('[data-proddec]')||{}).textContent||'')&&!/lote/.test((m.querySelector('[data-proddec]')||{}).textContent||'');
+        m.hidden=true;$('cutm').hidden=true;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["base"] as? String, "q 40 · completo true")
+        XCTAssertEqual(o["bloco"] as? String, "true · itens true · × 40 true", "Lote: 40 conjuntos · itens do conjunto × 40 no preço final")
+        XCTAssertEqual(o["subst"] as? String, "true true true true true true", "substituindo: hoje − chapa + lote + produção, cada parcela e a soma")
+        XCTAssertEqual(o["soma"] as? String, "true true true true true true", "somando: hoje + lote + chapa por uso a mais + produção")
+        XCTAssertEqual(o["avisoSomando"] as? Bool, true)
+        XCTAssertEqual(o["avisoSubst"] as? Bool, true, "substituindo: sem o aviso")
+        XCTAssertEqual(o["semLote"] as? Bool, true, "sem lote: a prévia de antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // PRODUÇÃO · chapa sem corte de ponta a ponta (Chefe 01/12): o plano em Máximo aproveitamento (MaxRects) pode não ser guilhotina e a sequência fica pendente.
     // O app NÃO troca o método sozinho: a prévia diz quantas chapas, oferece "Usar Cortes retos" (ação da pessoa) e o ↶ volta o método; o campo à mão continua.
     // E o "?" recolhido explica passada, corte de sobra e refilo

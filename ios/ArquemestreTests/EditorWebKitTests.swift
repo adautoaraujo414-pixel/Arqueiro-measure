@@ -24530,6 +24530,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
            1 + 1 entre elas = 2 (antes 3: uma por peça) */
         R.sobraFina=ps(pl(2730,1820,[[0,0,2300,625],[0,629,2300,575],[0,1208,2300,442],[0,1654,2300,80],[0,1738,2300,80]]));
         R.sobraDoKerf=ps(pl(174,204,[[0,0,100,200],[104,0,70,200]]));
+        /* TIRA-FINA (decisão do Adauto 01/12: "deixa à escolha do cliente"; nasce DESMARCADA): a tira mais fina que o disco vem à parte em cortesTiraFina,
+           fora de cortes e de cortesSobra (um grupo só). As 4 combinações com a caixa da sobra (sobra ✓/✗ · tira fina ✓/✗) = cortes − (sobra?0:cortesSobra) + (fina?cortesTiraFina:0) + refilo */
+        var cb4=function(P){var r=producao.passadas(P),f=function(so,fi){return r.cortes-(so?0:r.cortesSobra)+(fi?r.cortesTiraFina:0)+r.refilos};
+          return 'tira fina '+r.cortesTiraFina+' · sobra '+r.cortesSobra+' · n '+r.n+' · sobra✓fina✗ '+f(1,0)+' · sobra✗fina✗ '+f(0,0)+' · sobra✓fina✓ '+f(1,1)+' · sobra✗fina✓ '+f(0,1)+' · porChapa '+r.porChapa.map(function(c){return c.cortesTiraFina}).join(',')};
+        R.tiraFina=cb4(pl(2730,1820,[[0,0,2300,625],[0,629,2300,575],[0,1208,2300,442],[0,1654,2300,80],[0,1738,2300,80]]));
+        R.tiraFinaKerf=cb4(pl(174,204,[[0,0,100,200],[104,0,70,200]]));
         /* 4) cata-vento (4 peças em volta do meio): nenhum corte de ponta a ponta → pendente */
         R.cataVento=ps(pl(1004,1004,[[0,0,600,400],[604,0,400,600],[404,604,600,400],[0,404,400,600]]),{refilo:2}).replace(/:.*$/,'');
         /* 5) refilo não informado = 0, e a prévia diz "refilo não informado" (pedido do Adauto, 01/12) */
@@ -24553,6 +24559,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["sobraGrade"] as? String, "total 34 · com sobra de um lado 0 · entre peças 34", "a grade enche a chapa: nenhum corte de sobra")
         XCTAssertEqual(o["sobraFina"] as? String, "5 cortes · refilo não informado = 5", "sobra de 2 mm (menor que o kerf) não é passada")
         XCTAssertEqual(o["sobraDoKerf"] as? String, "2 cortes · refilo não informado = 2", "a sobra do tamanho do kerf sai com 1 passada pras duas peças")
+        // TIRA-FINA (Adauto 01/12, à escolha do cliente, nasce desmarcada): marcada 6 / desmarcada 5; sem conta dupla com a sobra
+        XCTAssertEqual(o["tiraFina"] as? String, "tira fina 1 · sobra 1 · n 5 · sobra✓fina✗ 5 · sobra✗fina✗ 4 · sobra✓fina✓ 6 · sobra✗fina✓ 5 · porChapa 1", "tira mais fina que o disco: grupo à parte, 4 combinações com a caixa da sobra")
+        XCTAssertEqual(o["tiraFinaKerf"] as? String, "tira fina 0 · sobra 1 · n 2 · sobra✓fina✗ 2 · sobra✗fina✗ 1 · sobra✓fina✓ 2 · sobra✗fina✓ 1 · porChapa 0", "sobra do tamanho do kerf não é tira fina")
         XCTAssertEqual(o["emPedacos"] as? String, "igual à direta · cortes 228", "passadasAsync (em pedaços, pro lote grande) = passadas")
         XCTAssertEqual(o["cataVento"] as? String, "pendente · sem sequência de corte guilhotina")
         XCTAssertEqual(o["semRefilo"] as? String, "34 cortes · refilo não informado = 34", "refilo não é contado sozinho (pedido do Adauto, 01/12)")

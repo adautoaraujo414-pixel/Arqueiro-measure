@@ -400,3 +400,13 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **D6 · Aviso da tela:** o texto antigo fica e ganha a frase "Em trenas de outras marcas e modelos, a medida deve ser conferida com o visor."
 - **D7 · "Última trena":** qualquer conexão grava, com ou sem perfil (e lembra se foi BLE ou clássico).
 - **D8 · Pareamento:** o app nunca pareia só por ter encontrado o aparelho. Quando a pessoa toca em Conectar e o aparelho exige pareamento, o sistema pede (com ou sem perfil). Se falhar, a mensagem manda parear nos Ajustes do aparelho.
+## TIRA-FINA · tira mais fina que o disco da serra (decisão do Adauto, 01/12/2026, via Chefe · Claude 5)
+- Palavras dele, sobre o caso "sobra menor que o kerf": "deixa à escolha do cliente".
+- **Cálculo:** `producao.passadas()` devolve `cortesTiraFina` (total e por chapa). É a sobra de 0,5 mm até menos que o kerf, num lado de uma peça, na mesma sequência de corte.
+  - Fica FORA de `cortes` e de `cortesSobra`: cada passada entra em um grupo só, sem conta dupla.
+- **Como nasce:** DESMARCADA, com `n` = cortes + refilo. A serra não faz esse corte; é a conta menor e não cobra a mais sem a pessoa pedir.
+- **Marcada:** soma `cortesTiraFina`.
+  - As 4 combinações com a caixa da sobra: cortes − (sobra ? 0 : cortesSobra) + (tira fina ? cortesTiraFina : 0) + refilo.
+- **Sequência:** é a de menos passadas. No empate, vale a que tem menos tiras finas, então a caixa marcada cobra o mínimo dessa sequência.
+- **A correção (b) fica sem chave:** a sobra do tamanho do kerf numa ponta sai com 1 passada pra faixa toda.
+- **Tela:** a caixa "Contar tiras mais finas que o disco da serra (N)" mostra os dois totais e fica salva com o cálculo, com ↶/↷. Fica na prévia do Code 2 (produção e lote).

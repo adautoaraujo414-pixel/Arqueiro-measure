@@ -4936,6 +4936,21 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Risco pré-existente (não mexido):** o `bondReceiver` (`ACTION_BOND_STATE_CHANGED`) já era "não exportado" antes deste ramo. Pelo mesmo motivo, num Android 12 ou anterior o app pode não saber que o pareamento terminou. **Não verificado**: testar o pareamento da trena num aparelho com Android ≤ 12.
 - **Outras plataformas:** iOS e Windows não têm conexão clássica. O caminho BLE já separava tentativas por `gatt === g`.
 
+## TIRA-FINA · a correção (a) do PASSADAS-KERF-SOBRA vira escolha do cliente (Adauto 01/12, via Chefe) — Claude 5
+- **Pedido:** o Code 1 aprovou o 84710382 e perguntou se a sobra menor que o kerf conta. O Adauto respondeu "deixa à escolha do cliente". Decisão em `DECISOES_TECNICAS.md` (TIRA-FINA).
+- **Mudança** (`passadasChapa` / `passadasFim`):
+  - a peça sozinha separa a tira fina (0,5 mm ≤ sobra < kerf) em `tf`, fora de `n` e de `so`;
+  - no empate em `n`, ganha a sequência com menos tiras finas;
+  - o retorno ganha `cortesTiraFina` no total e em `porChapa[]`;
+  - `cortes`, `cortesSobra` e `n` não mudam (os 8 testes A3/LOTE/PRODUCAO passam sem mudar nenhum valor).
+- **Teste:** `testA3PASSADAS`, chaves novas:
+  - `tiraFina`: as 5 peças empilhadas, marcada 6 / desmarcada 5, e as 4 combinações com a caixa da sobra (5 · 4 · 6 · 5);
+  - `tiraFinaKerf`: a sobra do tamanho do kerf não é tira fina (0).
+- **Conferência:** `tools/sondas/p01_passadas_conferencia.js` nas duas contas. Com `&marcada=1` na url, o exaustivo e o bnb cobram cada lado com sobra ≥ 0,5 mm e comparam com cortes + cortesTiraFina.
+  - **Desmarcada:** 547/547 com dupla conferência (219 pelo exaustivo + 328 pelo bnb), 0 diferentes.
+  - **Marcada:** 538 de 547 iguais ao mínimo próprio da conta marcada. Em 9 chapas, outra sequência, com mais cortes reais e menos tiras finas, dá um total marcado menor. Ex.: Armário baixo 2 portas 16 × 13; Cômoda 4 gavetas 40 × 33; Rack 2 portas + 2 gavetas 41 × 39.
+  - **Pendente:** decisão do Chefe/Adauto. (A) tiras da MESMA sequência física do plano (como está) ou (B) mínimo próprio da conta marcada (a sequência pode mudar com a caixa).
+
 ## PASSADA-FINA · prova do mínimo das passadas (Chefe 01/12; o Code 1 não conseguiu provar o mínimo) — Claude 5
 - **Nome do registro pedido pelo Chefe (01/12 22:38):** PASSADAS-KERF-SOBRA. São os 2 defeitos abaixo (sobra < kerf; sobra = kerf numa ponta). Correção no `84710382`; auditoria pedida ao Code 1.
 - **Como provei:** busca exaustiva INDEPENDENTE, comparada com `passadasChapa` em todas as chapas do catálogo + demos (547). Ela difere da minha em três pontos:

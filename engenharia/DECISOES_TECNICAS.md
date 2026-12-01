@@ -312,3 +312,17 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
 - **O que continua:** a peça do engrosso apagada pelo 🗑 (m.xp) sai do 3D e do corte, como antes.
 - **Teste:** `testENGROSSO_SanduicheDe4ReguasPorForaENenhumaNoVaoInternoComESemAMarca`. O `testREGUA8_…` foi atualizado com comentário (pedido e data).
 - **Prints antes e depois (tablet 1024×1366, dpr 2):** `engenharia/evidencias/engrosso/`.
+
+## TRENA-MULTIMARCA · decisões do Adauto (01/12/2026, via Chefe · Claude 8)
+Especificação: `especificacoes/trena-multimarca.md`.
+- **D1 · Bluetooth clássico no Android.** Palavras dele: "Adicione ao Android a busca e a tentativa de conexão por Bluetooth Clássico, mantendo o BLE atual da GLM 50-27 CG. Em 'Mostrar todos', permita selecionar trenas de qualquer marca. Inclua o diagnóstico na mesma build para identificar como a GLM 50 C se comunica. Só marque um modelo como compatível depois de comparar a medida do visor com a medida recebida na folha. Entregue a build para teste no tablet e aguarde minha aprovação antes de publicar."
+  - Clássico (serial RFCOMM) é um segundo transporte atrás dos mesmos perfis; o BLE da CG não mudou.
+  - Perfil serial Bosch entra **não homologado**: a tela e o diagnóstico mostram o valor lido; nada vai para a folha. Homologar = mudar `homologado` no perfil depois da comparação com o visor.
+  - Sem permissão nova no manifesto (as de Bluetooth já existiam para o compartilhamento de projeto).
+- **D2 · "Procura de float" do parser Bosch:** fica como era, só dentro do perfil Bosch BLE. Nunca em marca desconhecida.
+- **D3 · Repetida/antiga:** descarta quadro idêntico byte a byte recebido menos de 1 s depois do anterior igual, e qualquer quadro até 1,5 s depois de conectar ou reconectar. A mesma medida tirada de novo entra.
+- **D4 · Envio direto:** fica como está (cai na cota/segmento selecionado), sem chave nova.
+- **D5 · Windows:** continua sem conexão de trena; leva só perfis e testes.
+- **D6 · Aviso da tela:** o texto antigo fica e ganha a frase "Em trenas de outras marcas e modelos, a medida deve ser conferida com o visor."
+- **D7 · "Última trena":** qualquer conexão grava, com ou sem perfil (e lembra se foi BLE ou clássico).
+- **Ainda sem resposta — D8:** sem perfil conhecido o app não pede pareamento sozinho (escolha conservadora do Claude 8, a confirmar).

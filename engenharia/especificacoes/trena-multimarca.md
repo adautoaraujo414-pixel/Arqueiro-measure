@@ -47,23 +47,32 @@ A conexão não muda.
 | Modelo | Fonte | Transporte | Formato | Situação |
 |---|---|---|---|---|
 | GLM 50-27 CG | uso do Adauto + gist ketan ("GLM 50CG") | BLE | `bosch-mt` | funciona hoje (aparelho do Adauto) |
-| GLM 50 C | philipptrenz/BOSCH-GLM-rangefinder | **Bluetooth clássico (serial)**, comando `C0 40 00 EE`, resposta uint32 LE × 0,05 mm | **não implementado** | PENDENTE: só o aparelho diz se ela também expõe o serviço BLE `02a6c0d0`. Se expuser, o `bosch-mt` já serve; se não, fica "leitura ainda não compatível" e precisa de decisão (D1) |
+| GLM 50 C | philipptrenz/BOSCH-GLM-rangefinder | **Bluetooth clássico (serial)**, comando `C0 40 00 EE`, resposta uint32 LE × 0,05 mm | `bosch-serial`, **não homologado** | PENDENTE DE TESTE REAL: só o aparelho diz se ela fala BLE (`bosch-mt`) ou clássico. Nos dois casos o diagnóstico mostra |
 | Outra marca | nenhuma fonte confiável de bytes | — | — | só diagnóstico |
 
 Nenhum byte foi inventado: o que não tem fonte fica em diagnóstico.
 
-## Pendente de decisão do Adauto (perguntado em 01/12)
-- **D1** Bluetooth clássico para a GLM 50 C (transporte novo no Android).
-- **D3** Regra de duplicada/antiga após reconectar. **Hoje não há filtro** (era assim antes também); ainda não implementado.
-- **D4** Chave "envio direto" (hoje cai direto sempre que há cota/segmento selecionado).
-- **D6** Texto do aviso vermelho da tela (ficou igual).
-- **D8** Sem perfil o app não pede pareamento sozinho; se uma trena de outra marca exigir pareamento, parear pelos Ajustes do aparelho. Confirmar se é assim que ele quer.
+## Bluetooth clássico (Android) — D1, 01/12
+- A busca roda o BLE e o clássico juntos. Do clássico entram: as já pareadas no aparelho e as achadas na descoberta. Em "Procurar de novo" só as de nome Bosch; em "Mostrar todos", todas. A linha diz "· Bluetooth clássico".
+- Conectar tenta o serial padrão (SPP `00001101-…`) com e sem pareamento; cada tentativa e os serviços SDP vão para o diagnóstico.
+- Perfil `bosch-serial` (**não homologado**; fonte philipptrenz): resposta `[status][tamanho][uint32 LE × 0,05 mm][checksum]`. O checksum não é conferido (cálculo não documentado).
+- Botão "Pedir uma medida à trena (teste)": manda `C0 40 00 EE` (o laser dispara). Só aparece nessa conexão. É o único momento em que o app escreve no serial.
+- **Não homologado na tela:** "Conectada · leitura ainda não compatível · lido 1235 mm, não aplicado: compare com o visor". Nada vai para a folha, nem para os chips de leituras.
+- Sem perfil pelo clássico: mostra os bytes como chegam; não escreve nada.
+- Queda da conexão clássica: avisa e espera "Última trena" (sem nova tentativa automática; a do BLE continua 5×).
+- iOS não tem Bluetooth clássico serial para acessório comum; Windows continua sem conexão.
+
+## Repetida e antiga — D3, 01/12
+`TrenaFiltro`: idêntico byte a byte em menos de 1 s do anterior igual → descartado; qualquer quadro até 1,5 s depois de conectar/reconectar → descartado. O diagnóstico mostra a linha com "(ignorada: repetida ou logo depois de conectar)". Android e iOS.
+
+## Decisões
+Todas em `engenharia/DECISOES_TECNICAS.md` (TRENA-MULTIMARCA). Falta só a **D8**: sem perfil o app não pede pareamento sozinho; se a trena exigir, parear pelos Ajustes do aparelho.
 
 ## Testes
-- Kotlin (app e Windows, iguais): `TrenaPerfilTest` (15) + `BoschProtocolTest` (8, sem mudança).
-- iOS: `TrenaPerfilTests` em `CoreTests.swift` (7).
-- Em 01/12 rodaram aqui só os de Kotlin puro (perfis, protocolo, folha, unidades): 50/50 nos dois lados.
-  **Não compilados aqui:** `BoschBle.kt` do Android, as telas Compose e todo o Swift (o ambiente não baixa o SDK do Android nem tem Xcode). Precisam do CI.
+- Kotlin (app e Windows, iguais): `TrenaPerfilTest` (22) + `BoschProtocolTest` (8, sem mudança).
+- iOS: `TrenaPerfilTests` em `CoreTests.swift` (9).
+- Em 01/12 rodaram aqui só os de Kotlin puro (perfis, protocolo, filtro, serial, folha, unidades): 57/57 nos dois lados.
+  **Não compilados aqui:** `BoschBle.kt` do Android (BLE e clássico), as telas Compose e todo o Swift (o ambiente não baixa o SDK do Android nem tem Xcode). Precisam do CI.
 
 ## Homologação (modelo × plataforma)
 "Sim" só com medida real conferida com o visor.

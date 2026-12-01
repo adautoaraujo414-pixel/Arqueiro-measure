@@ -13,7 +13,8 @@ struct BluetoothView: View {
         switch ble.fase {
         case .AGUARDANDO_MEDIDA: return tr("Conectada · aguardando medida")
         case .MEDIDA_RECEBIDA: return tr("Medida recebida") + (ble.lastMm.map { " · " + Units.format($0, app.unitPref ?? .MM) } ?? "")
-        case .LEITURA_NAO_COMPATIVEL: return tr("Conectada · leitura ainda não compatível")
+        case .LEITURA_NAO_COMPATIVEL:
+            return tr("Conectada · leitura ainda não compatível") + (ble.lastMm.map { " · " + tr("lido {0}, não aplicado: compare com o visor", Units.format($0, app.unitPref ?? .MM)) } ?? "")
         case .NENHUMA: return ble.state.text
         }
     }
@@ -27,6 +28,9 @@ struct BluetoothView: View {
                         .frame(height: 4).clipShape(Capsule())
                     if !ble.message.isEmpty { Text(ble.message).font(.footnote).foregroundColor(.secondary) }
                     Text(tr("Protocolo não oficial, testado com a Bosch GLM 50-27 CG. Em outros modelos, confira cada valor com o visor da trena."))
+                        .font(.footnote).foregroundColor(Color(argb: 0xFFFF8A80))
+                    // D6 (Adauto, 01/12/2026): o aviso continua e ganha a frase das outras marcas
+                    Text(tr("Em trenas de outras marcas e modelos, a medida deve ser conferida com o visor."))
                         .font(.footnote).foregroundColor(Color(argb: 0xFFFF8A80))
                 }
                 if ble.state == .CONNECTED {

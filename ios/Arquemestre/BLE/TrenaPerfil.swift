@@ -38,11 +38,18 @@ protocol TrenaPerfil {
     var nome: String { get }
     /// true = tem formato de leitura conhecido e pode entregar medida.
     var interpretaMedida: Bool { get }
+    /// true = modelo homologado (medida comparada com o visor): pode ir para a folha.
+    /// false = mostra o valor lido, mas NÃO aplica (decisão do Adauto, 01/12/2026).
+    var homologado: Bool { get }
     /// Só para destacar a trena na lista.
     func reconheceAnuncio(nome: String?, servicos: [String]) -> Bool
     /// nil = este perfil não serve para este aparelho.
     func plano(_ chars: [GattChar]) -> PlanoGatt?
     func interpreta(charUuid: String, quadro: [UInt8]) -> Leitura
+}
+
+extension TrenaPerfil {
+    var homologado: Bool { interpretaMedida }
 }
 
 /// Perfil Bosch "MT" (o que o app já usava, GLM 50-27 CG): mesmas características, mesmo comando, mesmo parser.
@@ -115,6 +122,8 @@ struct QuadroLido {
     var linha: String
     var mm: Double?
     var fase: TrenaFase
+    /// Valor interpretado por perfil NÃO homologado: só para mostrar; nunca vai para a folha.
+    var lidoMm: Double? = nil
 }
 
 /// Do quadro recebido até a decisão "vira medida ou não". Só `.distancia` de perfil que interpreta medida gera mm.
@@ -125,6 +134,9 @@ enum TrenaLeitor {
         switch l {
         case .distancia:
             let mm = l.mm ?? 0
+            if !perfil.homologado {
+                return QuadroLido(linha: hex + "  → lido \(Int(mm)) mm (modelo não homologado: não vai para a folha)", mm: nil, fase: .LEITURA_NAO_COMPATIVEL, lidoMm: mm)
+            }
             return QuadroLido(linha: hex + "  → \(Int(mm)) mm", mm: mm, fase: .MEDIDA_RECEBIDA)
         case .semMedida:
             return QuadroLido(linha: hex + "  (sem medida)", mm: nil, fase: faseAtual)
@@ -134,6 +146,37 @@ enum TrenaLeitor {
     }
 
     static func faseAoConectar(_ perfil: TrenaPerfil, recebimentosLigados: Int) -> TrenaFase {
-        perfil.interpretaMedida && recebimentosLigados > 0 ? .AGUARDANDO_MEDIDA : .LEITURA_NAO_COMPATIVEL
+        perfil.interpretaMedida && perfil.homologado && recebimentosLigados > 0 ? .AGUARDANDO_MEDIDA : .LEITURA_NAO_COMPATIVEL
+    }
+}
+
+/// Não reaplicar transmissão repetida ou antiga (regra aceita pelo Adauto em 01/12/2026):
+///  (a) quadro idêntico byte a byte recebido menos de 1 s depois do anterior igual → descartado;
+///  (b) qualquer quadro que chegue até 1,5 s depois de conectar ou reconectar → descartado.
+/// A mesma medida tirada de novo (depois de 1 s) entra normalmente.
+final class TrenaFiltro {
+    private let janelaIgualMs: Int64
+    private let janelaConexaoMs: Int64
+    private var conectouMs: Int64 = Int64.min / 2
+    private var ultimo: [UInt8]?
+    private var ultimoMs: Int64 = 0
+
+    init(janelaIgualMs: Int64 = 1000, janelaConexaoMs: Int64 = 1500) {
+        self.janelaIgualMs = janelaIgualMs
+        self.janelaConexaoMs = janelaConexaoMs
+    }
+
+    func conectou(_ agoraMs: Int64) {
+        conectouMs = agoraMs
+        ultimo = nil
+    }
+
+    /// true = pode virar medida.
+    func aceita(_ quadro: [UInt8], _ agoraMs: Int64) -> Bool {
+        if agoraMs - conectouMs < janelaConexaoMs { return false }
+        let igual = ultimo == quadro && agoraMs - ultimoMs < janelaIgualMs
+        ultimo = quadro
+        ultimoMs = agoraMs
+        return !igual
     }
 }

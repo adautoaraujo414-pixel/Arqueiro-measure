@@ -1642,6 +1642,7 @@ internal fun BluetoothScreen(vm: AppViewModel, onDismiss: () -> Unit) {
     val log by ble.log.collectAsStateWithLifecycle()
     val fase by ble.fase.collectAsStateWithLifecycle()
     val lastMm by ble.lastMm.collectAsStateWithLifecycle()
+    val podePedir by ble.podePedirMedida.collectAsStateWithLifecycle()
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         if (res.values.all { it }) ble.startScan() else ble.checkAvailability()
@@ -1664,7 +1665,9 @@ internal fun BluetoothScreen(vm: AppViewModel, onDismiss: () -> Unit) {
                     BleState.CONNECTED -> when (fase) {
                         br.com.arque.measure.ble.TrenaFase.AGUARDANDO_MEDIDA -> tr("Conectada · aguardando medida")
                         br.com.arque.measure.ble.TrenaFase.MEDIDA_RECEBIDA -> tr("Medida recebida") + (lastMm?.let { " · " + br.com.arque.measure.logic.Units.format(it, vm.unitPref ?: br.com.arque.measure.model.LengthUnit.MM) } ?: "")
-                        br.com.arque.measure.ble.TrenaFase.LEITURA_NAO_COMPATIVEL -> tr("Conectada · leitura ainda não compatível")
+                        br.com.arque.measure.ble.TrenaFase.LEITURA_NAO_COMPATIVEL -> tr("Conectada · leitura ainda não compatível") +
+                            // modelo não homologado: mostra o que leu, sem aplicar, para comparar com o visor
+                            (lastMm?.let { " · " + tr("lido {0}, não aplicado: compare com o visor", br.com.arque.measure.logic.Units.format(it, vm.unitPref ?: br.com.arque.measure.model.LengthUnit.MM)) } ?: "")
                         br.com.arque.measure.ble.TrenaFase.NENHUMA -> tr("Pronto")
                     }
                     BleState.CONNECTING -> tr("Conectando…")
@@ -1686,11 +1689,15 @@ internal fun BluetoothScreen(vm: AppViewModel, onDismiss: () -> Unit) {
                     tr("Protocolo não oficial, testado com a Bosch GLM 50-27 CG. Em outros modelos, confira cada valor com o visor da trena."),
                     color = Color(0xFFFF8A80), fontSize = 13.sp,
                 )
+                // D6 (Adauto, 01/12/2026): o aviso continua e ganha a frase das outras marcas
+                Text(tr("Em trenas de outras marcas e modelos, a medida deve ser conferida com o visor."), color = Color(0xFFFF8A80), fontSize = 13.sp)
                 if (ready) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(name ?: tr("Bosch"), color = Ui.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
                         TextButton(onClick = { ble.disconnect() }) { Text(tr("Desconectar")) }
                     }
+                    // Bluetooth clássico com perfil que sabe pedir medida: botão de teste (o laser dispara; em modelo não homologado nada vai para a folha)
+                    if (podePedir) TextButton(onClick = { ble.pedirMedidaSerial() }) { Text(tr("Pedir uma medida à trena (teste)")) }
                 } else {
                     Text(tr("Outras ferramentas"), color = Ui.dim, fontSize = 14.sp)
                     found.forEach { d ->
@@ -1698,9 +1705,12 @@ internal fun BluetoothScreen(vm: AppViewModel, onDismiss: () -> Unit) {
                             Icon(Icons.Filled.Bluetooth, null, tint = Ui.distBlue, modifier = Modifier.size(20.dp))
                             Column(Modifier.padding(start = 10.dp).weight(1f)) {
                                 Text(d.name, color = Ui.text, fontSize = 16.sp)
-                                Text(if (d.known) tr("Encontrada") else tr("Encontrada · sem perfil conhecido (pode tentar conectar)"), color = Ui.dim, fontSize = 12.sp)
+                                Text(
+                                    (if (d.known) tr("Encontrada") else tr("Encontrada · sem perfil conhecido (pode tentar conectar)")) + (if (d.classic) " · " + tr("Bluetooth clássico") else ""),
+                                    color = Ui.dim, fontSize = 12.sp,
+                                )
                             }
-                            TextButton(onClick = { ble.connect(d.address, d.name) }) { Text(tr("Conectar")) }
+                            TextButton(onClick = { ble.connect(d) }) { Text(tr("Conectar")) }
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

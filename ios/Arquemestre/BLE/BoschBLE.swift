@@ -41,6 +41,8 @@ final class BoschBLE: NSObject, ObservableObject {
     /// Última medida recebida nesta conexão, em mm (só para mostrar; não grava nada).
     @Published private(set) var lastMm: Double?
     private var perfil: TrenaPerfil?
+    /// Descarta transmissão repetida e o que chega logo depois de conectar/reconectar (D3, 01/12/2026).
+    private let filtro = TrenaFiltro()
     private var plano: PlanoGatt?
     private var todas: [(GattChar, CBCharacteristic)] = []
 
@@ -152,11 +154,15 @@ final class BoschBLE: NSObject, ObservableObject {
         let hex = BoschProtocol.toHex(bytes)
         // quem decide se o quadro vira medida é o perfil; sem perfil nunca vira (TrenaLeitor)
         let q = TrenaLeitor.processa(perfil ?? PerfilDiagnostico(), charUuid: charUuid, quadro: bytes, faseAtual: fase)
-        addLog(q.linha)
-        if state == .CONNECTED { fase = q.fase }
-        let mm = q.mm
+        // D3: repetida em menos de 1 s, ou recebida até 1,5 s depois de conectar/reconectar, não vira medida
+        let descartada = (q.mm != nil || q.lidoMm != nil) && !filtro.aceita(bytes, Int64(nowMs()))
+        addLog(descartada ? q.linha + tr("  (ignorada: repetida ou logo depois de conectar)") : q.linha)
+        if state == .CONNECTED && !descartada {
+            fase = q.fase
+            if let v = q.mm ?? q.lidoMm { lastMm = v }
+        }
+        let mm = descartada ? nil : q.mm
         if let v = mm {
-            lastMm = v
             onReading?(Reading(mm: v, source: .BLUETOOTH, timeMs: nowMs(), device: deviceName, rawHex: hex))
         }
     }
@@ -173,6 +179,7 @@ final class BoschBLE: NSObject, ObservableObject {
         for ch in notifiers { p.setNotifyValue(true, for: ch) }
         if !prof.interpretaMedida {
             // fica conectada só para diagnóstico; nenhuma medida vai para a folha
+            filtro.conectou(Int64(nowMs()))
             fase = .LEITURA_NAO_COMPATIVEL
             setState(.CONNECTED, tr("Esta trena ainda não tem leitura compatível. Meça e veja o diagnóstico abaixo: nada é gravado na folha."))
         } else if notifiers.isEmpty { setState(.ERROR, tr("Conectou, mas não foi possível ativar o recebimento de medidas")) }
@@ -284,6 +291,7 @@ extension BoschBLE: CBPeripheralDelegate {
         notifyEnabled += 1
         addLog("Recebimento ligado em \(ch.uuid.uuidString)")
         if notifyEnabled == 1 && perfil?.interpretaMedida == true {
+            filtro.conectou(Int64(nowMs()))
             fase = .AGUARDANDO_MEDIDA
             setState(.CONNECTED, tr("Conectada. Meça com a trena."))
             sendAutosync(p)

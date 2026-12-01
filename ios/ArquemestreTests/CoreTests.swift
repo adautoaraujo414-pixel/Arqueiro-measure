@@ -812,4 +812,28 @@ final class TrenaPerfilTests: XCTestCase {
             XCTAssertTrue(q.linha.contains("formato desconhecido"))
         }
     }
+
+    // D3 (Adauto 01/12/2026): transmissão repetida ou antiga não é reaplicada
+    func testFiltroDescartaIdenticoEmMenosDe1sEAntigoAposConectar() {
+        let f = TrenaFiltro()
+        f.conectou(0)
+        let q = bosch(2.345)
+        XCTAssertTrue(f.aceita(q, 5_000))
+        XCTAssertFalse(f.aceita(q, 5_300))
+        XCTAssertFalse(f.aceita(q, 5_900))
+        XCTAssertTrue(f.aceita(q, 7_000)) // mediu de novo a mesma parede: entra
+        XCTAssertTrue(f.aceita(bosch(2.346), 7_100))
+        f.conectou(10_000)
+        XCTAssertFalse(f.aceita(bosch(1.235), 10_200))
+        XCTAssertFalse(f.aceita(bosch(1.235), 11_499))
+        XCTAssertTrue(f.aceita(bosch(1.235), 12_600))
+        f.conectou(60_000)
+        XCTAssertFalse(f.aceita(bosch(0.9), 60_500)) // antiga, reenviada ao reconectar
+        XCTAssertTrue(f.aceita(bosch(0.9), 61_600))
+    }
+
+    func testPerfisDeHojeNoIPhoneSaoHomologados() {
+        XCTAssertTrue(PerfilBoschMt().homologado)
+        XCTAssertFalse(PerfilDiagnostico().homologado)
+    }
 }

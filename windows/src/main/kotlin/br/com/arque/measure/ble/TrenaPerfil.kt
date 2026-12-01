@@ -46,6 +46,22 @@ interface TrenaPerfil {
     /** true = este perfil tem formato de leitura conhecido e pode entregar medida. */
     val interpretaMedida: Boolean
 
+    /**
+     * true = modelo homologado: a medida foi comparada com o visor e pode ir para a folha.
+     * false = o app mostra o valor lido no diagnóstico e na tela, mas NÃO aplica (decisão do Adauto, 01/12/2026:
+     * "só marque um modelo como compatível depois de comparar a medida do visor com a medida recebida na folha").
+     */
+    val homologado: Boolean get() = interpretaMedida
+
+    /** Bluetooth clássico (serial): comando que pede uma medida à trena, se o perfil tiver. Só é enviado pelo botão de teste. */
+    val comandoMedirSerial: ByteArray? get() = null
+
+    /**
+     * Bluetooth clássico (serial): quantos bytes do começo de [buf] formam um quadro inteiro.
+     * 0 = ainda falta chegar. Padrão: cada bloco recebido é um quadro.
+     */
+    fun tamanhoQuadroSerial(buf: ByteArray): Int = buf.size
+
     /** A trena parece ser deste perfil pelo anúncio (nome e serviços)? Serve só para destacar na lista. */
     fun reconheceAnuncio(nome: String?, servicos: List<String>): Boolean
 
@@ -84,6 +100,45 @@ object PerfilBoschMt : TrenaPerfil {
 }
 
 /**
+ * Bosch por Bluetooth CLÁSSICO (serial RFCOMM) — NÃO HOMOLOGADO.
+ * Fonte: philipptrenz/BOSCH-GLM-rangefinder ("GLM 100C ou GLM 50C"), ver engenharia/REFERENCIAS.md:
+ *  - pedir medida: C0 40 00 EE;
+ *  - resposta: [status][tamanho][dados…][checksum]; status 0 = ok;
+ *  - distância = uint32 little-endian nos bytes 2–5, em passos de 0,05 mm.
+ * A fonte não confere o checksum e o app também não (o cálculo não está documentado).
+ * Enquanto [homologado] for false, o valor aparece na tela e no diagnóstico e não vai para a folha.
+ */
+object PerfilBoschSerial : TrenaPerfil {
+    override val id = "bosch-serial"
+    override val nome = "Bosch (Bluetooth clássico)"
+    override val interpretaMedida = true
+    override val homologado = false
+    override val comandoMedirSerial: ByteArray = byteArrayOf(0xC0.toByte(), 0x40, 0x00, 0xEE.toByte())
+
+    /** Perfil de Bluetooth clássico: não participa do anúncio nem do GATT do BLE. */
+    override fun reconheceAnuncio(nome: String?, servicos: List<String>) = false
+    override fun plano(chars: List<GattChar>): PlanoGatt? = null
+
+    fun reconheceNome(nome: String?): Boolean = nome != null && BoschProtocol.NAME_REGEX.containsMatchIn(nome)
+
+    override fun tamanhoQuadroSerial(buf: ByteArray): Int {
+        if (buf.size < 2) return 0
+        val total = (buf[1].toInt() and 0xFF) + 3 // status + tamanho + dados + checksum
+        return if (buf.size >= total) total else 0
+    }
+
+    override fun interpreta(charUuid: String, quadro: ByteArray): Leitura {
+        if (quadro.size < 7) return Leitura.SemMedida // status, tamanho, 4 de distância, checksum
+        if (quadro[0].toInt() != 0) return Leitura.SemMedida // 1 timeout · 3 checksum · 4 comando desconhecido · 8 hardware · 10 não pronta
+        if ((quadro[1].toInt() and 0xFF) < 4) return Leitura.SemMedida
+        var u = 0L
+        for (i in 0..3) u = u or ((quadro[2 + i].toLong() and 0xFF) shl (8 * i))
+        val metros = (u * 0.05 / 1000.0).toFloat()
+        return if (metros.isFinite() && metros in BoschProtocol.MIN_METERS..BoschProtocol.MAX_METERS) Leitura.Distancia(metros) else Leitura.SemMedida
+    }
+}
+
+/**
  * Sem perfil conhecido: conecta mesmo assim, liga o recebimento em tudo que o aparelho avisa e
  * mostra os bytes no diagnóstico. NÃO escreve nada no aparelho e NUNCA entrega medida:
  * não existe "adivinhar" número em quadro de formato desconhecido.
@@ -112,6 +167,9 @@ object TrenaPerfis {
     fun doAnuncio(nome: String?, servicos: List<String>): TrenaPerfil? =
         lista.firstOrNull { it.reconheceAnuncio(nome, servicos) }
 
+    /** Perfil para conexão por Bluetooth clássico (serial). Sem correspondência, diagnóstico. */
+    fun doSerial(nome: String?): TrenaPerfil = if (PerfilBoschSerial.reconheceNome(nome)) PerfilBoschSerial else PerfilDiagnostico
+
     /** Perfil para os serviços do aparelho conectado. Nunca falha: sem correspondência, cai no diagnóstico. */
     fun doGatt(chars: List<GattChar>): Pair<TrenaPerfil, PlanoGatt> {
         for (p in lista) p.plano(chars)?.let { return p to it }
@@ -135,7 +193,13 @@ enum class TrenaFase {
 }
 
 /** Resultado de um quadro: a linha do diagnóstico, a medida em mm (ou null) e a fase que a tela passa a mostrar. */
-class QuadroLido(val linha: String, val mm: Double?, val fase: TrenaFase)
+class QuadroLido(
+    val linha: String,
+    val mm: Double?,
+    val fase: TrenaFase,
+    /** Valor interpretado por perfil NÃO homologado: só para mostrar; nunca vai para a folha. */
+    val lidoMm: Double? = null,
+)
 
 /**
  * Do quadro recebido até a decisão "vira medida ou não". Puro, para testar sem aparelho.
@@ -146,7 +210,9 @@ object TrenaLeitor {
         val hex = BoschProtocol.toHex(quadro)
         val l = if (perfil.interpretaMedida) perfil.interpreta(charUuid, quadro) else Leitura.Desconhecido
         return when (l) {
-            is Leitura.Distancia -> QuadroLido("$hex  → ${l.mm.toLong()} mm", l.mm, TrenaFase.MEDIDA_RECEBIDA)
+            is Leitura.Distancia ->
+                if (perfil.homologado) QuadroLido("$hex  → ${l.mm.toLong()} mm", l.mm, TrenaFase.MEDIDA_RECEBIDA)
+                else QuadroLido("$hex  → lido ${l.mm.toLong()} mm (modelo não homologado: não vai para a folha)", null, TrenaFase.LEITURA_NAO_COMPATIVEL, lidoMm = l.mm)
             Leitura.SemMedida -> QuadroLido("$hex  (sem medida)", null, faseAtual)
             Leitura.Desconhecido -> QuadroLido("$hex  (formato desconhecido · ${charUuid.take(8)})", null, TrenaFase.LEITURA_NAO_COMPATIVEL)
         }
@@ -154,5 +220,55 @@ object TrenaLeitor {
 
     /** Fase logo depois de conectar e ligar o recebimento. */
     fun faseAoConectar(perfil: TrenaPerfil, recebimentosLigados: Int): TrenaFase =
-        if (perfil.interpretaMedida && recebimentosLigados > 0) TrenaFase.AGUARDANDO_MEDIDA else TrenaFase.LEITURA_NAO_COMPATIVEL
+        if (perfil.interpretaMedida && perfil.homologado && recebimentosLigados > 0) TrenaFase.AGUARDANDO_MEDIDA else TrenaFase.LEITURA_NAO_COMPATIVEL
+}
+
+/**
+ * Não reaplicar transmissão repetida ou antiga (regra aceita pelo Adauto em 01/12/2026):
+ *  (a) quadro idêntico byte a byte recebido menos de 1 s depois do anterior igual → descartado;
+ *  (b) qualquer quadro que chegue até 1,5 s depois de conectar ou reconectar → descartado
+ *      (é a trena reenviando a última medida; ninguém mediu de novo).
+ * A mesma medida tirada de novo (depois de 1 s) entra normalmente: duas paredes iguais são duas medidas.
+ */
+class TrenaFiltro(private val janelaIgualMs: Long = 1000L, private val janelaConexaoMs: Long = 1500L) {
+    private var conectouMs = Long.MIN_VALUE / 2
+    private var ultimo: ByteArray? = null
+    private var ultimoMs = 0L
+
+    @Synchronized fun conectou(agoraMs: Long) {
+        conectouMs = agoraMs
+        ultimo = null
+    }
+
+    /** true = pode virar medida. */
+    @Synchronized fun aceita(quadro: ByteArray, agoraMs: Long): Boolean {
+        if (agoraMs - conectouMs < janelaConexaoMs) return false
+        val igual = ultimo?.contentEquals(quadro) == true && agoraMs - ultimoMs < janelaIgualMs
+        ultimo = quadro.copyOf()
+        ultimoMs = agoraMs
+        return !igual
+    }
+}
+
+/** Bluetooth clássico: junta os blocos que chegam do serial em quadros, pelo tamanho que o perfil informa. */
+class SerialMontador(private val perfil: TrenaPerfil) {
+    private var buf = ByteArray(0)
+
+    fun recebe(bloco: ByteArray): List<ByteArray> {
+        buf += bloco
+        val out = mutableListOf<ByteArray>()
+        while (buf.isNotEmpty()) {
+            val n = perfil.tamanhoQuadroSerial(buf)
+            if (n <= 0) {
+                // lixo que nunca fecha quadro não pode travar a leitura: solta tudo como um bloco só (vai para o diagnóstico)
+                if (buf.size > MAX) { out += buf; buf = ByteArray(0) }
+                break
+            }
+            out += buf.copyOfRange(0, n)
+            buf = buf.copyOfRange(n, buf.size)
+        }
+        return out
+    }
+
+    companion object { const val MAX = 64 }
 }

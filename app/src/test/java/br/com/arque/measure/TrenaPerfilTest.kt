@@ -208,4 +208,116 @@ class TrenaPerfilTest {
         assertEquals(900.0, valor(st)!!, 0.0)
         assertEquals(false, st.canUndo)
     }
+
+    // ---- D3 (Adauto 01/12/2026): transmissão repetida ou antiga não é reaplicada ----
+
+    @Test fun `quadro identico em menos de 1 s e descartado e a mesma medida tirada de novo entra`() {
+        val f = br.com.arque.measure.ble.TrenaFiltro()
+        f.conectou(0)
+        val q = bosch(2.345f)
+        assertTrue(f.aceita(q, 5_000))
+        assertEquals(false, f.aceita(q, 5_300)) // reenvio
+        assertEquals(false, f.aceita(q, 5_900)) // ainda dentro de 1 s do anterior igual
+        assertTrue(f.aceita(q, 7_000)) // mediu de novo a mesma parede: entra
+        assertTrue(f.aceita(bosch(2.346f), 7_100)) // medida diferente logo em seguida: entra
+    }
+
+    @Test fun `quadro que chega ate 1,5 s depois de conectar ou reconectar e descartado`() {
+        val f = br.com.arque.measure.ble.TrenaFiltro()
+        f.conectou(10_000)
+        assertEquals(false, f.aceita(bosch(1.235f), 10_200)) // a trena reenviando a última medida
+        assertEquals(false, f.aceita(bosch(1.235f), 11_499))
+        assertTrue(f.aceita(bosch(1.235f), 12_600))
+        // reconectou: a medida antiga não volta, mesmo sendo diferente da última aceita
+        f.conectou(60_000)
+        assertEquals(false, f.aceita(bosch(0.9f), 60_500))
+        assertTrue(f.aceita(bosch(0.9f), 61_600))
+    }
+
+    @Test fun `na folha a duplicada e a antiga apos reconectar nao mexem na cota`() {
+        val st = folha(null)
+        st.select("a")
+        val f = br.com.arque.measure.ble.TrenaFiltro()
+        fun chegaEm(quadro: ByteArray, t: Long) {
+            val q = TrenaLeitor.processa(PerfilBoschMt, MT1, quadro, TrenaFase.AGUARDANDO_MEDIDA)
+            if (q.mm != null && f.aceita(quadro, t)) st.assignReading(br.com.arque.measure.model.Reading(mm = q.mm!!, source = br.com.arque.measure.model.MeasureSource.BLUETOOTH, timeMs = t))
+        }
+        f.conectou(0)
+        chegaEm(bosch(0.777f), 400) // logo depois de conectar: não entra
+        assertNull(valor(st))
+        chegaEm(bosch(1.235f), 5_000)
+        assertEquals(1235.0, valor(st)!!, 0.0)
+        st.select("a")
+        chegaEm(bosch(1.235f), 5_200) // duplicada
+        f.conectou(9_000)
+        chegaEm(bosch(3.0f), 9_300) // antiga, reenviada ao reconectar
+        assertEquals(1235.0, valor(st)!!, 0.0)
+        st.undo()
+        assertNull(valor(st)) // só UMA entrada no desfazer: as descartadas não entraram
+    }
+
+    // ---- D1 (Adauto 01/12/2026): Bluetooth clássico · perfil Bosch serial NÃO homologado ----
+
+    private val SER = br.com.arque.measure.ble.PerfilBoschSerial
+
+    /** Resposta do protocolo serial (fonte: philipptrenz): [status][tamanho][uint32 LE em 0,05 mm][checksum]. */
+    private fun serial(mm: Double, status: Int = 0): ByteArray {
+        val u = Math.round(mm / 0.05)
+        return byteArrayOf(status.toByte(), 0x04) + ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(u.toInt()).array() + byteArrayOf(0x5A)
+    }
+
+    @Test fun `perfil serial e escolhido pelo nome e outra marca cai no diagnostico`() {
+        assertSame(SER, TrenaPerfis.doSerial("Bosch GLM50C x1234"))
+        assertSame(PerfilDiagnostico, TrenaPerfis.doSerial("DISTO D2"))
+        assertSame(PerfilDiagnostico, TrenaPerfis.doSerial(null))
+        assertArrayEquals(byteArrayOf(0xC0.toByte(), 0x40, 0x00, 0xEE.toByte()), SER.comandoMedirSerial)
+        assertNull(PerfilBoschMt.comandoMedirSerial)
+        assertNull(PerfilDiagnostico.comandoMedirSerial) // nada é escrito em aparelho sem perfil
+        // o perfil serial não entra no BLE: a GLM 50-27 CG continua no perfil de antes
+        assertSame(PerfilBoschMt, TrenaPerfis.doGatt(glm).first)
+    }
+
+    @Test fun `serial interpreta uint32 em passos de 0,05 mm`() {
+        assertEquals(1235.0, (SER.interpreta("serial", serial(1235.0)) as Leitura.Distancia).mm, 0.0)
+        assertEquals(50.0, (SER.interpreta("serial", serial(50.0)) as Leitura.Distancia).mm, 0.0)
+        assertEquals(12000.0, (SER.interpreta("serial", serial(12000.0)) as Leitura.Distancia).mm, 0.0)
+        // status diferente de ok, resposta curta e fora da faixa: sem medida
+        for (st in listOf(1, 3, 4, 5, 8, 10)) assertSame(Leitura.SemMedida, SER.interpreta("serial", serial(1235.0, st)))
+        assertSame(Leitura.SemMedida, SER.interpreta("serial", byteArrayOf(0x00, 0x00, 0x5A)))
+        assertSame(Leitura.SemMedida, SER.interpreta("serial", serial(1.0)))
+        assertSame(Leitura.SemMedida, SER.interpreta("serial", serial(400_000.0)))
+    }
+
+    @Test fun `modelo nao homologado mostra o valor lido e nunca aplica na folha`() {
+        assertEquals(false, SER.homologado)
+        val q = TrenaLeitor.processa(SER, "serial", serial(1235.0), TrenaFase.LEITURA_NAO_COMPATIVEL)
+        assertNull(q.mm) // é isto que vai para a folha
+        assertEquals(1235.0, q.lidoMm!!, 0.0) // é isto que aparece na tela para comparar com o visor
+        assertEquals(TrenaFase.LEITURA_NAO_COMPATIVEL, q.fase)
+        assertTrue(q.linha.contains("lido 1235 mm"))
+        assertTrue(q.linha.contains("não homologado"))
+        assertEquals(TrenaFase.LEITURA_NAO_COMPATIVEL, TrenaLeitor.faseAoConectar(SER, 1))
+        val st = folha(900.0)
+        st.select("a")
+        chega(st, SER, serial(1235.0))
+        assertEquals(900.0, valor(st)!!, 0.0)
+        assertEquals(false, st.canUndo)
+    }
+
+    @Test fun `serial junta os blocos em quadros e nao trava com lixo`() {
+        val m = br.com.arque.measure.ble.SerialMontador(SER)
+        val a = serial(1235.0)
+        val b = serial(2345.0)
+        assertTrue(m.recebe(a.copyOfRange(0, 3)).isEmpty()) // chegou pela metade
+        val r = m.recebe(a.copyOfRange(3, a.size) + b) // o resto + outro quadro colado
+        assertEquals(2, r.size)
+        assertArrayEquals(a, r[0])
+        assertArrayEquals(b, r[1])
+        // tamanho absurdo que nunca fecha: depois de 64 bytes solta tudo para o diagnóstico
+        val lixo = br.com.arque.measure.ble.SerialMontador(SER)
+        assertTrue(lixo.recebe(byteArrayOf(0x00, 0xFF.toByte()) + ByteArray(40)).isEmpty())
+        assertEquals(1, lixo.recebe(ByteArray(40)).size)
+        // sem perfil: cada bloco recebido é mostrado como chegou
+        assertEquals(1, br.com.arque.measure.ble.SerialMontador(PerfilDiagnostico).recebe(byteArrayOf(1, 2, 3)).size)
+    }
 }

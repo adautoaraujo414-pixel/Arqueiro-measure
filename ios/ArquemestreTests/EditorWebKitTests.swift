@@ -27623,14 +27623,18 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var dob1=(loteMat({alvo:'projeto',uids:[],q:1}).filter(function(x){return x.k==='dob'})[0]||{}).lote,dob40=(P40.mat.filter(function(x){return x.k==='dob'})[0]||{}).lote;R.ferragens=dob40===dob1*40?'×40':'dob '+dob1+' → '+dob40;
         /* selecionados: só 2 dos 3 */var L2={alvo:'sel',uids:[S.mods[0].uid,S.mods[1].uid],q:40},P2=lotePlan(L2),G2=0;G.ord.forEach(function(k){(G.map[k].src||[]).forEach(function(s){if(s.some(function(e){return e.mi===0||e.mi===1}))G2++})});R.selecao=P2.demanda===G2*40?'só os marcados':'demanda '+P2.demanda+' esperado '+G2*40;
         /* sem travar: o Worker dá o mesmo plano */SPC={};var PW=await new Promise(function(res){lotePlanAsync(L40,function(r,m){res({r:r,m:m})})});R.worker=(JSON.stringify(PW.r.plan)===JSON.stringify(P40.plan)?'mesmo plano':'diferente')+(PW.m==='worker'?'':' ('+PW.m+')');
+/* editor intacto */re3();R.editor=(JSON.stringify(S.mods)===M0&&__boxes().length===B0)?'1 conjunto, nada copiado':'mudou';
 /* sem Worker (WebView que não deixa) e Worker que falha (blob bloqueado em file://): cai sozinho pro cálculo na hora, mesmo plano */var OW=window.Worker,uma=function(){SPC={};return new Promise(function(res){lotePlanAsync(L40,function(r,m){res((r&&JSON.stringify(r.plan)===JSON.stringify(P40.plan)?'mesmo':'diferente')+' '+m)})})};
 window.Worker=undefined;var f1=await uma();window.Worker=function(){throw new Error('SecurityError: blob bloqueado')};var f2=await uma();window.Worker=function(u){var w=new OW(u);setTimeout(function(){try{w.onerror&&w.onerror({message:'falhou'})}catch(_){}},5);return w};var f3=await uma();window.Worker=OW;R.semWorker=[f1,f2,f3].join(' | ');
 /* valor do lote (Parte A, Code 2): sem preço = pendente, nunca R$ 0,00; com preço, total e médio por conjunto; 496,00 m × 3,50 = 1.736,00 */var PR0=PR.prod;delete PR.prod;var V0=lotePlan(L40).valor;R.semPreco=(V0&&V0.completo===false&&V0.pendentes.length>0&&V0.fita.sub===null)?'pendente':'?'+JSON.stringify(V0&&{c:V0.completo,t:V0.total});
 PR.prod={chapa:{},passada:2,fitaM:3.5,rot:{}};P40.plan.groups.forEach(function(g){PR.prod.chapa[producao.chave(g,P40.plan)]=280});var V1=lotePlan(L40).valor;R.comPreco=(V1.completo&&Math.abs(V1.total-(V1.chapas.reduce(function(a,c){return a+c.sub},0)+V1.passadas.sub+V1.fita.sub))<0.005&&V1.medio===Math.round(V1.total/40*100)/100&&V1.chapas.every(function(c){return c.sub===c.qtd*280}))?'total = chapas + passadas + fita; médio = total ÷ 40':JSON.stringify(V1).slice(0,200);
+/* aplicar ao orçamento pela Parte A (Code 2): o MESMO aplicado; 40 → 10 troca, não duplica; ↶/↷; o orçamento traz os 3 itens */var D40=lotePlan(L40),D10=lotePlan({alvo:'projeto',uids:[],q:10});try{histCorta()}catch(_){}var a1=producao.aplicar({subst:false,margem:false,dem:D40.dem});await W(30);try{histCorta()}catch(_){}var a2=producao.aplicar({subst:false,margem:false,dem:D10.dem});await W(30);
+var x1=S.prod.ap.lote.qtd+'/'+(S.prod.ap.total===D10.valor.total?'valor do lote':'valor?');document.getElementById('und').click();await W(30);var x2=S.prod&&S.prod.ap&&S.prod.ap.lote?S.prod.ap.lote.qtd:'nada';document.getElementById('red').click();await W(30);var x3=S.prod.ap.lote.qtd;
+var qi=(quoteData().items||[]).filter(function(it){return /chapa|passad|colag/i.test(JSON.stringify(it))}).length;R.aplicar=(a1.ok&&a2.ok?'ok':'falhou')+' · '+x1+' · ↶ '+x2+' · ↷ '+x3+' · orçamento '+qi+' itens';
 var v4=producao.calc({plan:{groups:[],SW:2750,SH:1840,ref:10},fitaM:Math.round(12.40*40*100)/100,passadas:{n:0,origem:'manual'}});R.fita496=v4.fita.m.toFixed(2)+' m × '+v4.fita.unit.toFixed(2)+' = '+v4.fita.sub.toFixed(2);if(PR0===undefined)delete PR.prod;else PR.prod=PR0;
 /* exportar: CSV do lote com as mesmas colunas e as quantidades do lote; PDF pelo mesmo Imprimir do plano, que volta igual */var cs=loteCsvTexto(L40).split('\r\n').filter(Boolean),c1_=csvTexto().split('\r\n').filter(Boolean),soma=function(L){return L.slice(1).reduce(function(a,l){return a+(+l.split(';')[2]||0)},0)};R.csv=(cs[0]===c1_[0]&&soma(cs)===soma(c1_)*40)?'mesmas colunas, quantidades ×40':'csv '+soma(cs)+' vs '+soma(c1_);
 openCut();await W(200);var bd0=document.getElementById('cutbody').innerHTML,pr_=window.print,impr=0;window.print=function(){impr++};var ok_=loteImprime(P40,true);await W(150);var noPdf=/Lote · 40 conjuntos/.test(document.getElementById('cutbody').textContent)&&/Valor do lote/.test(document.getElementById('cutbody').textContent);window.dispatchEvent(new Event('afterprint'));await W(50);window.print=pr_;R.pdf=(ok_&&impr===1&&noPdf&&document.getElementById('cutbody').innerHTML===bd0)?'imprime o lote e o plano volta igual':'ok '+ok_+' impr '+impr+' lote '+noPdf;
-        /* editor intacto */re3();R.editor=(JSON.stringify(S.mods)===M0&&__boxes().length===B0)?'1 conjunto, nada copiado':'mudou';
+        
         /* salvar 40 → 10, desfazer, refazer, sem duplicar */loteSalva(L40,P40);await W(30);var L10={alvo:'projeto',uids:[],q:10},P10=lotePlan(L10);loteSalva(L10,P10);await W(30);
         var a=S.lote.q+'/'+S.lote.calc.chapas;document.getElementById('und').click();await W(30);var b=S.lote&&S.lote.q;document.getElementById('red').click();await W(30);var c=S.lote&&S.lote.q;
         R.desfazer=a+' · ↶ '+b+' · ↷ '+c+' · '+(P10.chapas<P40.chapas&&P10.demanda===u1*10?'10 menor':'10?');
@@ -27655,6 +27659,7 @@ openCut();await W(200);var bd0=document.getElementById('cutbody').innerHTML,pr_=
         XCTAssertEqual(o["fita496"] as? String, "496.00 m × 3.50 = 1736.00")
         XCTAssertEqual(o["csv"] as? String, "mesmas colunas, quantidades ×40")
         XCTAssertEqual(o["pdf"] as? String, "imprime o lote e o plano volta igual")
+        XCTAssertEqual(o["aplicar"] as? String, "ok · 10/valor do lote · ↶ 40 · ↷ 10 · orçamento 3 itens")
         XCTAssertEqual(o["editor"] as? String, "1 conjunto, nada copiado")
         XCTAssertTrue((o["desfazer"] as? String ?? "").hasPrefix("10/") && (o["desfazer"] as? String ?? "").hasSuffix(" · ↶ 40 · ↷ 10 · 10 menor"), "desfazer: \(o["desfazer"] ?? "")")
         XCTAssertEqual(o["reabrir"] as? String, "q 10 e cálculo de volta")
@@ -27673,12 +27678,13 @@ openCut();await W(200);var bd0=document.getElementById('cutbody').innerHTML,pr_=
         let web = try await editor()
         let o = try await run(web, #"""
         var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},TL=[];window.MINI3OFF=1;PR.setupDone=1;window.toast=function(t){TL.push(String(t))};var e0=__errs.length;var PR0=JSON.stringify(PR.prod||null);
+        /* este teste confere o caminho SEM sequência (pendente / manual); com a sequência do Claude 5 integrada, ela sai durante o teste e volta no fim */var SEQ0=producao.passadas;delete producao.passadas;
         delete PR.prod;
         /* exemplo da especificação */PR.prod={chapa:{'b|15||2750x1840':280},passada:2,fitaM:3.5,rot:{}};var ex=producao.calc({plan:{groups:[{key:'b|15|',label:'MDF 15 mm branco',n:2}],SW:2750,SH:1840},fitaM:12.4,passadas:{n:36,origem:'seq'}});
         R.exemplo=ex.chapas.map(function(c){return c.qtd+' × '+c.unit+' = '+c.sub}).join(' + ')+' · '+ex.passadas.n+' × '+ex.passadas.unit+' = '+ex.passadas.sub+' ('+ex.passadas.origemTxt+') · '+ex.fita.m+' m × '+ex.fita.unit+' = '+ex.fita.sub+' · total '+ex.total+' · completo '+ex.completo;
         /* reais com vírgula; vazio = não cadastrado; inválido não grava */R.leitura=['1,50','R$ 3,75','1.234,56','2','0','','abc'].map(function(t){var v=producao.lerR(t);return v===null?'vazio':(v!==v?'inválido':String(v))}).join(' · ');
         /* projeto: chapas do plano, fita do orçamento, passadas pendentes → manual */delete PR.prod;loadState(initLimpo());demoScene();await W(400);draw();var b0=JSON.stringify(budget()),s0=JSON.stringify(snapState());
-        var c0=producao.calc(),pl=sheetPlan();R.semPreco='completo '+c0.completo+' · pendentes '+c0.pendentes.length+' · '+c0.pendentes.filter(function(x){return /passadas/.test(x)}).join('');
+        /* o plano inteiro (sheetPlan(1)), o mesmo que o orçamento cobra */var c0=producao.calc(),pl=sheetPlan(1);R.semPreco='completo '+c0.completo+' · pendentes '+c0.pendentes.length+' · '+c0.pendentes.filter(function(x){return /passadas/.test(x)}).join('');
         R.chapasDoPlano=c0.chapas.length===pl.groups.filter(function(g){return g.n>0}).length&&c0.chapas.every(function(c,i){return c.qtd===pl.groups.filter(function(g){return g.n>0})[i].n});var T=budget().T;R.fitaDoOrcamento=Math.abs(c0.fita.m-((+T.tB||0)+(+T.tC||0)+(+T.tT||0)))<1e-9;
         /* preços pelo Ajustes */stdOpen(0);await W(150);R.ajustes=!!document.getElementById('cfg-prod');var put=function(sel,v){var e=document.querySelector('#stdbody '+sel);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
         [].forEach.call(document.querySelectorAll('#stdbody [data-prodc]'),function(e){e.value='280,00';e.dispatchEvent(new Event('change',{bubbles:true}))});put('[data-prodp="passada"]','0');put('[data-prodp="fitaM"]','3,50');
@@ -27688,7 +27694,7 @@ openCut();await W(200);var bd0=document.getElementById('cutbody').innerHTML,pr_=
         /* salvo com os preços (prices.json / backup) */var ls=null;try{ls=JSON.parse(localStorage.getItem(PRK))}catch(_){}R.salvo=!!(ls&&ls.prod&&ls.prod.passada===0);
         /* mm × cm: a mesma conta */arqueUnidade('cm');var c3=producao.calc();arqueUnidade('mm');R.cm=c3.fita.m===producao.calc().fita.m;
         /* calcular não muda o projeto nem o orçamento de hoje */producao.setPassadasManual(null);R.semEscrita=JSON.stringify(snapState())===s0&&JSON.stringify(budget())===b0;
-        $('stdm').hidden=true;if(PR0==='null')delete PR.prod;else PR.prod=JSON.parse(PR0);try{prSave()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
+        $('stdm').hidden=true;if(PR0==='null')delete PR.prod;else PR.prod=JSON.parse(PR0);try{prSave()}catch(_){}if(SEQ0)producao.passadas=SEQ0;R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["exemplo"] as? String, "2 × 280 = 560 · 36 × 2 = 72 (Sequência de corte) · 12.4 m × 3.5 = 43.4 · total 675.4 · completo true")
         XCTAssertEqual(o["leitura"] as? String, "1.5 · 3.75 · 1234.56 · 2 · 0 · vazio · inválido")
@@ -27703,6 +27709,99 @@ openCut();await W(200);var bd0=document.getElementById('cutbody').innerHTML,pr_=
         XCTAssertEqual(o["salvo"] as? Bool, true)
         XCTAssertEqual(o["cm"] as? Bool, true)
         XCTAssertEqual(o["semEscrita"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // PRODUÇÃO · A5 (Adauto 01/12 + decisões "à escolha do cliente"): "Calcular produção" no Plano de corte → prévia → "Aplicar ao orçamento" grava o aplicado
+    // (quantidades e preços daquele momento) em S.prod.ap; o orçamento ganha 3 itens discriminados e o total fecha. Escolhas do cliente na prévia: SUBSTITUIR a
+    // cobrança de chapa atual (os dois totais à vista) e MARGEM sobre a produção. Passadas: sequência (Claude 5) + sobra se marcada + refilo à mão; sem sequência,
+    // à mão + refilo. Recalcular atualiza o MESMO aplicado (nunca duplica); mudar preço no Ajustes não mexe no aplicado; ↶/↷; salvo no projeto
+    func testPRODUCAO_A5_AplicarRecalcularEscolhasDoClienteSemDuplicarComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},TL=[];window.MINI3OFF=1;PR.setupDone=1;window.toast=function(t){TL.push(String(t))};var e0=__errs.length,r2=function(v){return Math.round(v*100)/100};
+        var PR0=JSON.stringify({prod:PR.prod||null,mdfB:PR.mdfB,mdfC:PR.mdfC,fundo:PR.fundo,mult:PR.mult});/* o caminho sem sequência (à mão) primeiro; a sequência é conferida adiante pelo formato combinado */var SEQ0=producao.passadas;delete producao.passadas;PR.mdfB=300;PR.mdfC=430;PR.fundo=200;PR.mult=3;delete PR.prod;
+        loadState(initLimpo());demoScene();await W(400);draw();HIST=[];FUT=[];LASTS=null;histTick();await W(800);var pl=sheetPlan();PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});
+        var fin0=vlFin(budget()),hoje=budget().chapaHoje;
+        /* prévia pelo botão; aplicar bloqueado com pendência */openCut();await W(200);document.querySelector('#cutbody [data-prodcalc]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(150);var m=document.getElementById('prodm');R.bloqueado=m.querySelector('[data-prodap]').disabled&&/Quantidade de passadas/.test(m.innerText);
+        var put=function(sel,v){var e=document.querySelector('#prodm '+sel);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};put('[data-prodnp]','34');await W(30);put('[data-prodref]','2');await W(30);
+        R.previa=/36 passadas/.test(m.innerText)&&/Informado manualmente/.test(m.innerText)&&/Orçamento substituindo/.test(m.innerText)&&!m.querySelector('[data-prodap]').disabled;
+        document.querySelector('#prodm [data-prodap]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(250);var P=S.prod.ap.total,q=quoteData(),f1=vlFin(budget());
+        R.aplicado='itens '+q.items.filter(function(i){return i.prod}).length+' · soma = valor '+(Math.abs(q.items.reduce(function(a,i){return a+i.value},0)-f1)<0.02)+' · valor = hoje + produção '+(Math.abs(f1-(fin0+P))<0.02)+' · barra '+/Produção no orçamento/.test(document.getElementById('prodbar').innerText);
+        /* as 4 escolhas do cliente */var esc=[];for(const o_ of [{subst:true,margem:false},{subst:false,margem:true},{subst:true,margem:true}]){await W(800);producao.aplicar(o_);var f=vlFin(budget()),esp=r2(fin0+(o_.subst?-hoje*PR.mult:0)+(o_.margem?P*PR.mult:P));esc.push((Math.abs(f-esp)<0.02)+'/'+quoteData().items.filter(function(i){return i.prod}).length)}R.escolhas=esc.join(' ');
+        /* mudar preço no Ajustes não mexe no aplicado; recalcular atualiza o mesmo (3 itens) */var fA=vlFin(budget());PR.prod.passada=5;R.precoNovoNaoMexe=vlFin(budget())===fA;await W(800);producao.abrir();await W(100);R.diferenca=/Diferença pro que está aplicado/.test(document.getElementById('prodm').innerText);document.querySelector('#prodm [data-prodap]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(250);R.recalc=S.prod.ap.passadas.unit+' · itens '+quoteData().items.filter(function(i){return i.prod}).length;
+        /* salvo no projeto: abrir de novo dá o mesmo valor */var js=JSON.stringify(snapState()),fS=vlFin(budget());loadState(JSON.parse(js));draw();R.salvo=!!(S.prod&&S.prod.ap)&&vlFin(budget())===fS;
+        /* ↶ até antes da produção e ↷ */HIST=[];FUT=[];LASTS=null;histTick();await W(800);producao.aplicar({subst:false,margem:false});await W(800);var fAp=vlFin(budget());$('und').click();await W(250);var fU=vlFin(budget());$('red').click();await W(250);R.desfaz=(fAp!==fU)+' · ↷ '+(vlFin(budget())===fAp);
+        /* sequência do Claude 5 (formato do 4c0e6772: cortes = todas as passadas, cortesSobra já dentro): marcada (padrão) = cortes + refilo; desmarcada = cortes − sobra + refilo */var p0=producao.passadas;producao.passadas=function(){return {origem:'seq',cortes:34,cortesSobra:4,cortesPeca:30}};S.prodRef=2;var a1=producao.passadasEstado().n;S.prodSemSobra=1;var a2=producao.passadasEstado();R.seq=a1+' · sem os de sobra '+a2.n+' · '+producao.calc().passadas.origemTxt;delete S.prodSemSobra;if(p0)producao.passadas=p0;else delete producao.passadas;
+        /* projeto sem produção: orçamento igual a antes */loadState(initLimpo());demoScene();await W(300);draw();R.antigo=vlFin(budget())===fin0;
+        document.getElementById('prodm').hidden=true;$('cutm').hidden=true;var o0=JSON.parse(PR0);['mdfB','mdfC','fundo','mult'].forEach(function(k){PR[k]=o0[k]});if(o0.prod===null)delete PR.prod;else PR.prod=o0.prod;if(SEQ0)producao.passadas=SEQ0;else delete producao.passadas;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["bloqueado"] as? Bool, true, "sem as passadas, diz o que falta e não aplica")
+        XCTAssertEqual(o["previa"] as? Bool, true)
+        XCTAssertEqual(o["aplicado"] as? String, "itens 3 · soma = valor true · valor = hoje + produção true · barra true")
+        XCTAssertEqual(o["escolhas"] as? String, "true/3 true/3 true/3", "substituir/somar e com/sem margem: total certo e 3 itens")
+        XCTAssertEqual(o["precoNovoNaoMexe"] as? Bool, true)
+        XCTAssertEqual(o["diferenca"] as? Bool, true)
+        XCTAssertEqual(o["recalc"] as? String, "5 · itens 3", "recalcular atualiza as mesmas linhas")
+        XCTAssertEqual(o["salvo"] as? Bool, true)
+        XCTAssertEqual(o["desfaz"] as? String, "true · ↷ true")
+        // Decisão final da sobra (Chefe 01/12): a chave nasce marcada e cortesSobra já está dentro de cortes (antes: "32 · com sobra 36", com a sobra somada por fora)
+        XCTAssertEqual(o["seq"] as? String, "36 · sem os de sobra 32 · Sequência de corte", "34 passadas + 2 de refilo; desmarcada tira os 4 de sobra; sem conta dupla")
+        XCTAssertEqual(o["antigo"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // PRODUÇÃO · passadas pela sequência REAL do Claude 5 (Code 1/Chefe 01/12, reprovação do 0fc7a332): sem simulação, num projeto de verdade (demo e um
+    // móvel do catálogo), a origem é "Sequência de corte" e n = producao.passadas(sheetPlan(1)).cortes (+ o refilo que o cliente lança; desmarcando a sobra,
+    // − cortesSobra). A prévia mostra o campo do refilo e a chave da sobra (nasce marcada)
+    func testPRODUCAO_PassadasPelaSequenciaRealDoPlano() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        R.api=typeof producao.passadas==='function'&&typeof producao.calc==='function'&&typeof producao.passadasEstado==='function';
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var L=[];var cena=async function(nome){var q=producao.passadas(sheetPlan(1)),e=producao.passadasEstado(),c=producao.calc();var x=nome+': origem '+c.passadas.origemTxt+' · n = cortes '+(q.origem==='seq'&&e.n===q.cortes&&c.passadas.n===q.cortes);
+          S.prodRef=2;var e2=producao.passadasEstado();S.prodSemSobra=1;var e3=producao.passadasEstado();delete S.prodSemSobra;delete S.prodRef;x+=' · + refilo 2 '+(e2.n===q.cortes+2)+' · sem os de sobra '+(e3.n===q.cortes-q.cortesSobra+2);
+          openCut();await W(200);producao.abrir();await W(150);var m=document.getElementById('prodm');x+=' · prévia: campo do refilo '+!!m.querySelector('[data-prodref]')+', chave da sobra '+(q.cortesSobra>0?(m.querySelector('[data-prodsob]')&&m.querySelector('[data-prodsob]').checked?'marcada':'NÃO marcada'):'sem sobra');m.hidden=true;$('cutm').hidden=true;L.push(x)};
+        loadState(initLimpo());demoScene();await W(400);draw();await cena('demo');
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));draw();await W(200);await cena('Balcão 2 portas');
+        // 01/12 (print 430 da prévia real): o refilo saía com sufixo "mm" — passada é CONTAGEM, nenhum campo da prévia pode ganhar a unidade mm/cm
+        var semMm=async function(){openCut();await W(150);producao.abrir();await W(150);var m=document.getElementById('prodm');var ins=m.querySelectorAll('input[type=text],input[type=number],input:not([type])'),u=0;ins.forEach(function(i){if(i.classList.contains('unlen')||i.hasAttribute('data-un'))u++});m.hidden=true;$('cutm').hidden=true;return ins.length+' campos, '+u+' com mm'};
+        R.mmSeq=await semMm();var SQ=producao.passadas;delete producao.passadas;R.mmMao=await semMm();producao.passadas=SQ;
+        R.r=L.join('\n');R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["api"] as? Bool, true, "um objeto só: passadas (Claude 5) e calc/passadasEstado (Code 2)")
+        XCTAssertEqual(o["mmSeq"] as? String, "1 campos, 0 com mm", "prévia com a sequência: só o refilo, sem unidade de medida")
+        XCTAssertEqual(o["mmMao"] as? String, "2 campos, 0 com mm", "prévia sem sequência: passadas à mão + refilo, sem unidade de medida")
+        XCTAssertEqual(o["r"] as? String, "demo: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada\nBalcão 2 portas: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // PRODUÇÃO · todo campo novo é do PROJETO (Code 1/Chefe 01/12): passadas à mão (S.prodPass), refilo (S.prodRef), chave da sobra (S.prodSemSobra) e o aplicado
+    // (S.prod.ap com substituir e margem). Para cada um: ↶ desfaz, ↷ refaz, salvar/reabrir mantém, abrir OUTRO projeto não leva o valor junto; projeto antigo = pendente
+    func testPRODUCAO_CamposNoProjetoDesfazReabrirETrocaDeProjeto() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.stringify(PR.prod||null);
+        var SEQ0=producao.passadas;var abre=async function(){openCut();await W(150);producao.abrir();await W(120);return document.getElementById('prodm')};
+        var put=function(sel,v){var e=document.querySelector('#prodm '+sel);if(e.type==='checkbox'){if(e.checked!==v)e.click()}else{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}};
+        var fecha=function(){var m=document.getElementById('prodm');if(m)m.hidden=true;$('cutm').hidden=true};
+        var caso=async function(nome,ler,mudar){loadState(initLimpo());demoScene();await W(400);draw();var pl=sheetPlan(1);PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});
+          HIST=[];FUT=[];LASTS=null;histTick();await W(800);var v0=ler();await mudar();fecha();await W(800);var v1=ler();$('und').click();await W(250);var vU=ler();$('red').click();await W(250);var vR=ler();
+          var js=JSON.stringify(snapState());loadState(initLimpo());draw();await W(100);var vOutro=ler();loadState(JSON.parse(js));draw();await W(100);var vReab=ler();
+          L.push(nome+': muda '+(v1!==v0)+' · ↶ '+(vU===v0)+' · ↷ '+(vR===v1)+' · outro projeto sem o valor '+(vOutro===v0)+' · reabrir '+(vReab===v1))};
+        var L=[];
+        /* sem sequência: passadas à mão */delete producao.passadas;
+        await caso('passadas à mão',function(){return JSON.stringify(S.prodPass||null)},async function(){await abre();put('[data-prodnp]','34');await W(60)});
+        if(SEQ0)producao.passadas=SEQ0;
+        await caso('refilo',function(){return JSON.stringify(S.prodRef===undefined?null:S.prodRef)},async function(){await abre();put('[data-prodref]','2');await W(60)});
+        await caso('chave da sobra',function(){return JSON.stringify(!!S.prodSemSobra)},async function(){await abre();put('[data-prodsob]',false);await W(60)});
+        await caso('aplicado (substituir + margem)',function(){var a=S.prod&&S.prod.ap;return a?JSON.stringify([a.total,a.subst,a.margem]):'null'},async function(){await abre();put('[data-prodsub]',true);put('[data-prodmar]',true);await W(60);document.querySelector('#prodm [data-prodap]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(250)});
+        /* projeto antigo, sem nenhum campo: pendente (sem a sequência) e orçamento sem produção */delete producao.passadas;loadState(JSON.parse(JSON.stringify(initLimpo())));R.antigo=producao.passadasEstado().origem+' · aplicado '+!!(S.prod&&S.prod.ap);if(SEQ0)producao.passadas=SEQ0;
+        R.r=L.join('\n');if(PR0==='null')delete PR.prod;else PR.prod=JSON.parse(PR0);R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["r"] as? String, "passadas à mão: muda true · ↶ true · ↷ true · outro projeto sem o valor true · reabrir true\nrefilo: muda true · ↶ true · ↷ true · outro projeto sem o valor true · reabrir true\nchave da sobra: muda true · ↶ true · ↷ true · outro projeto sem o valor true · reabrir true\naplicado (substituir + margem): muda true · ↶ true · ↷ true · outro projeto sem o valor true · reabrir true")
+        XCTAssertEqual(o["antigo"] as? String, "pendente · aplicado false")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

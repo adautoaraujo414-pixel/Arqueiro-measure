@@ -349,3 +349,41 @@ O pedido do Adauto: "atenção à diferença entre BASE ESTRUTURAL e RODAPÉ DE 
     - "🖨 PDF do lote com/sem valores": o mesmo `cutPrint` do plano, com o lote no lugar do conteúdo, que volta igual depois de imprimir.
   - **Worker indisponível ou bloqueado** (sem Worker, construtor que lança, erro do Worker): cai sozinho pro cálculo na hora, com o mesmo plano (testado nos 3 casos).
   - **Fora do lote nada muda:** hash do sheetPlan + orçamento igual com e sem o bloco do lote, em 142 projetos do catálogo + demo.
+
+
+## PRODUÇÃO · Parte A: cobrança de produção (decisões do Adauto, 01/12/2026, via Chefe) — Code 2
+Especificação: `engenharia/especificacoes/producao-e-lote.md`. Regra do Adauto: **"tudo à escolha do cliente"**.
+
+1. **Chapa inteira × a cobrança de chapa de hoje** (MDF por uso, `chUso`): o cliente escolhe na prévia, com a chave "Substituir a cobrança de chapa atual (R$ X)".
+   - A prévia mostra os dois totais do orçamento: substituindo e somando.
+   - A escolha fica salva com o cálculo aplicado, o recalcular a mantém, e tem ↶/↷.
+   - Nada é escolhido em silêncio: a chave começa desligada (somando).
+   - Orçamento sem produção aplicada = igual a antes.
+2. **Margem sobre a produção:** escolha do cliente.
+   - Padrão em Ajustes ("Aplicar margem sobre a produção", começa NÃO); a prévia deixa trocar e a escolha fica salva com o cálculo.
+   - Sem margem, a produção entra depois da margem com o valor exato (o exemplo dá R$ 675,40).
+   - Com margem, entra no custo e recebe o multiplicador.
+3. **Refilo:** número lançado à mão pelo cliente ("Passadas de refilo"), sem padrão automático. A sequência do Claude 5 não soma refilo.
+4. **Corte de sobra** (decisão final do Chefe, 01/12, pela resposta literal do Adauto: "cliente marca, deixar tudo à escolha do cliente"):
+   - Chave "Contar cortes que só separam sobra (N)", que nasce MARCADA.
+   - A sequência do Claude 5 (4c0e6772) traz `cortes` = TODAS as passadas físicas, com `cortesSobra` já dentro, e `cortesPeca` = cortes − cortesSobra.
+   - Marcada: n = cortes + refilo. Desmarcada: n = cortes − cortesSobra + refilo.
+   - A prévia mostra os dois números. Sem conta dupla.
+
+**Como ficou:**
+- **Preços:** `PR.prod` = {chapa:{"<grupo do plano>|LxA nominal": R$}, passada, fitaM, margem}. Vai no prices.json, logo no backup. Vazio = não cadastrado ≠ 0.
+- **Conta:** `window.producao.calc(demanda?)`, usada também pelo LOTE da Parte B.
+  - Chapas = as do `sheetPlan`, 1 por chapa.
+  - Fita = `budget().T` (tB + tC + tT, sem a perda) × R$/m.
+  - Passadas = `producao.passadas(plano)` do Claude 5 (cortes [+ sobra]) + refilo, ou à mão + refilo, senão pendente.
+  - Só os subtotais são arredondados em centavos.
+- **Aplicado:** `S.prod.ap`, no projeto (arquivo, backup, ↶/↷). Guarda as quantidades e os preços daquele momento, as duas escolhas e o total.
+  - O `budget()` lê o aplicado: substituir zera a chapa de hoje; a margem decide antes ou depois do multiplicador.
+  - O `quoteData()` mostra 3 itens discriminados (chapas, passadas, colagem) e tira esse valor do item "Ferragens, acessórios, montagem e instalação", então o total não muda.
+- **Mudanças:** mudar preço em Ajustes vale só pro próximo cálculo. "Recalcular produção" mostra a diferença e atualiza o mesmo aplicado, sem duplicar. Custos e itens manuais não mudam.
+- **Prints:** `engenharia/especificacoes/prints-producao/` — Ajustes, prévia e orçamento com R$ 675,40, em 1366, 430 e 375.
+- **Atualização (01/12, com o e914abf2 do Code 2 · A5):**
+  - O contorno da função guardada saiu. As passadas do lote vêm direto de `window.producao.passadas(planoDoLote,{refilo})`, a função única do Claude 5 (§4).
+  - O lote monta uma DEMANDA `{plan, fitaM, passadas, lote:{qtd, conjunto, alvo}}`. É a mesma que a Parte A recebe.
+  - "💰 Aplicar o lote ao orçamento…" abre a prévia de produção do Code 2 (`producao.abrir(dem)`), que é a mesma tela do Plano de corte, com as escolhas do cliente (substituir chapa, margem). Não existe segunda tela de preço.
+  - Aplicar grava o aplicado único `S.prod.ap`, com `ap.lote`. Aplicar de novo (40 → 10) troca, não duplica, e tem ↶/↷. O orçamento lê o aplicado sozinho (3 itens).

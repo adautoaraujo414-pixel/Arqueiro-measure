@@ -434,3 +434,14 @@ Especificação: `especificacoes/trena-multimarca.md`.
   - A tira fina fica em cortes e nunca em cortesSobra: sem conta dupla.
 - **A correção (b) fica sem chave:** a sobra do tamanho do kerf numa ponta sai com 1 passada pra faixa toda.
 - **Tela** (prévia do Code 2, produção e lote): a caixa mostra os dois totais, "marcada: X passadas · desmarcada: Y". A escolha fica salva com o cálculo, com ↶/↷.
+
+## Saída pra fora sem preço, custo nem margem (Adauto, 01/12/2026 · CLIENTE-CUSTO, Claude 7)
+- **Decisão:** o que sai do aparelho para outra pessoa não leva preço, custo nem margem. Vale para o link do cliente ("Enviar o projeto pro cliente ver em 3D"), o Cliente 3D ao vivo e o link do cortador.
+- **O cortador** recebe só o plano e a lista de corte. A quantidade do lote e as peças ×q continuam indo, porque ele precisa cortar. Não vão `S.prod` (R$ por chapa, passada e fita, total, aplicado e margem) nem o valor do lote.
+- **Do marceneiro:** o projeto, o arquivo, o backup e o ↶ continuam com tudo.
+- **Regra para a frente:** a lista é única, em `editor.html`:
+  - `SAIDA.custo` é o que não vai: preco, vlHide, vlTot, cfx, cfxModo, vlxOff, desc e prod. O valor do lote (`lote.calc.valor`) também não vai.
+  - `SAIDA.ok` é o que pode ir.
+  - `saidaSemCusto(st)` é a única função que limpa. O cliente, o cortador e o ao vivo usam ela.
+- **Chave nova:** o teste `testCLIENTECUSTO_` varre o código do `snapState` (a base e cada camada) e falha quando aparece uma chave que não está em nenhuma das duas listas. Quem cria a chave tem que dizer se ela pode ir pra fora.
+- **Por que não uma lista positiva pura:** filtrar pela `SAIDA.ok` esconderia, sem aviso, uma chave nova que a visão do cliente precisa. A classificação obrigatória com o teste avisa nos dois casos.

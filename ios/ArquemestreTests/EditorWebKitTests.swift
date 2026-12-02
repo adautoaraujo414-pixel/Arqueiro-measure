@@ -28039,6 +28039,7 @@ return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat
     func testSECFICA_RecolherOuAbrirSecaoNaoTiraOTituloDeBaixoDoDedo() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        /* sem a ancoragem de rolagem do Chrome, como no Safari/WebKit (Chefe 02/12, iOS 738: o título pulava 100–141 px no iPhone grande e no iPad) */var sfA=document.createElement('style');sfA.textContent='*{overflow-anchor:none!important}';document.head.appendChild(sfA);
           var e0=__errs.length;PR.setupDone=1;window.MINI3OFF=1;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};loadState(initLimpo());demoScene();await W(500);var v3=document.getElementById('v3x');if(v3&&getComputedStyle(document.getElementById('v3')).display!=='none')v3.click();
           var out=[],pior=0,n=0,K0=histKey(snapState()),fora=[];var bd=document.getElementById('bd');
           var scr=function(el){for(var q=el.parentElement;q&&q!==document.body;q=q.parentElement){var o=getComputedStyle(q).overflowY;if(o==='auto'||o==='scroll')return q}return document.scrollingElement};
@@ -28058,7 +28059,7 @@ return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat
             var yB2=B.getBoundingClientRect().top;clk(B);await W(150);var dB2=B.getBoundingClientRect().top-yB2;var yA2=A.getBoundingClientRect().top;clk(A);await W(150);var dA2=A.getBoundingClientRect().top-yA2;
             seqN++;var mx=Math.max(Math.abs(dA),Math.abs(dB),Math.abs(dB2),Math.abs(dA2));if(mx>seqPior)seqPior=mx;if(mx>2)seqFora.push('mód '+mi+' aba '+tab+' '+ord.join('→')+': '+[dA,dB,dB2,dA2].map(Math.round).join('/'))}}}seqPorMod.push(mi+':'+(seqN-seqN0))}
           
-          return JSON.stringify({r:'títulos conferidos mais de 20: '+(n>20)+' · pior ≤ 2 px: '+(pior<=2)+' · projeto igual: '+(histKey(snapState())===K0),seqN:seqN,seqPorMod:seqPorMod.join(' '),seq:'pares conferidos mais de 2: '+(seqN>2)+' · pior ≤ 2 px: '+(seqPior<=2),seqFora:seqFora.join(' ; ')||'nenhum',fora:fora.join(' ; ')||'nenhum',errs:__errs.length-e0})
+          sfA.remove();return JSON.stringify({r:'títulos conferidos mais de 20: '+(n>20)+' · pior ≤ 2 px: '+(pior<=2)+' · projeto igual: '+(histKey(snapState())===K0),seqN:seqN,seqPorMod:seqPorMod.join(' '),seq:'pares conferidos mais de 2: '+(seqN>2)+' · pior ≤ 2 px: '+(seqPior<=2),seqFora:seqFora.join(' ; ')||'nenhum',fora:fora.join(' ; ')||'nenhum',errs:__errs.length-e0})
           """#)
         XCTAssertEqual(o["r"] as? String, "títulos conferidos mais de 20: true · pior ≤ 2 px: true · projeto igual: true")
         // 2 seções seguidas (Code 1, 29/11, sonda de clique real no 10365a93: recolher a 0 e depois a 1 rolava −124 px no iPad, −149 no 430): cada título fica no lugar

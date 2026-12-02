@@ -5715,3 +5715,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 | 481e6862 (antes das cotas) | 446–492 ms | 451–459 ms |
 | 7f3c8def (base) | 842–1156 ms | 719–821 ms |
 | este commit | 556–663 ms | 505–688 ms |
+## SECFICA-TELAFICA · recolher/abrir seção tirava o título de baixo do dedo no WebKit grande (Chefe 02/12, iOS 738) — Claude 7
+- **Erro:** `testSECFICA_RecolherOuAbrirSecaoNaoTiraOTituloDeBaixoDoDedo` no iPhone grande e no iPad: "mód 0 aba 1 2→3: 0/-100/0/0 ; … aba 2 0→1: -41/-141/0/0". O título da seção pulava 100–141 px.
+- **Reprodução sem WebKit:** a mesma conferência no Chromium com `overflow-anchor:none` a 430x932x3: "-105 … -111 px".
+- **Causa raiz:** o SEC-FICA (`fica`) ajusta a rolagem direto (`scrollTop`) pra manter o título embaixo do dedo. Até 1,2 s depois de um `panel()`, o ResizeObserver do TELA-FICA (Claude 7, 02/12) chamava `segura` com a rolagem do começo do gesto e, se a rolagem tinha ficado menor, devolvia → o título pulava. O TELA-FICA só reconhecia como "de propósito" o `scrollIntoView`/`scrollTo`/`scrollBy`. No Chrome 158 a ancoragem escondia. Vale pro aparelho: trocar de aba e logo recolher uma seção.
+- **Correção (editor.html):** o TELA-FICA expõe `telaFicaPropria()` (marca a rolagem como de propósito e solta o alvo); o `fica` chama antes de mexer na rolagem. Nenhuma função saiu.
+- **Teste:** a conferência do testSECFICA passa a rodar sem a ancoragem (como o TELAFICA e o CUTFICA), expectativa igual. Antes (evo-claude6-txtperf-v2): falha a 430x932x3. Depois: família de seções/tela (13: SECFICA|SECGRUPO|TELAFICA|Setinha|Secao) 13/13 em 800x1280x2 e 430x932x3.
+- **Mesmo mecanismo:** qualquer outro código que mexe em `scrollTop` de propósito até 1,2 s depois de um `panel()` é desfeito pelo TELA-FICA se encolher a rolagem; quem fizer isso deve chamar `telaFicaPropria()`.

@@ -5218,3 +5218,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Nenhuma função saiu.
 - **Abrir já no lugar final** exigiria esperar a busca antes de mostrar a lista, e isso atrasaria a abertura. Por isso a escolha foi ancorar.
 - **Teste:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo`. Falha na base db96087 (-29 px; o fundo fecha) e passa depois.
+## VALOR-CALADO · campo de medida que trocava ou recusava o valor sem avisar (checagem geral do Adauto 02/12, §12) — Claude 8
+- **Achado por:** `tools/sondas/limites_varredura.py` (1 e 99999 em cada campo de número, 23 módulos; lista em `engenharia/evidencias/limites_0212/LISTA.md`, itens 3, 4, 5 e 7). O Chefe aprovou corrigir estes; os outros itens da lista esperam decisão do Adauto.
+- **Reproduzir (ponta 28ebcb52):**
+  - Estrutura › Coordenadas, X = 99999 → fica 20000; Y = 99999 → fica 3000. Sem aviso (22 módulos).
+  - Guarda-roupa 3 vãos, "Da esquerda da parede" = 1 → o projeto continua em 35, o campo fica mostrando 1, sem aviso. No Rack vira 35 sem aviso.
+  - Armário alto livre (editor por vãos): Largura, Altura ou Profundidade = 1 → nada muda, sem aviso; Profundidade = 99999 → 1200 sem aviso.
+- **Causa:** cada campo tem o seu limite (`sanM`: x até 20000 e b até 3000; `confine` na parede; editor por vãos: `mw` ≥ 150, `mh`/`md` ≥ 100) e nenhum desses caminhos avisava. No guarda-roupa o campo nem era redesenhado.
+- **Correção (`editor.html`, bloco VALOR-CALADO; nenhum limite mudou):** um conferidor só, depois do campo confirmado: procura o mesmo campo na tela (ou o dado do módulo, quando o campo não foi redesenhado) e, se o número é outro e nenhum aviso de limite saiu, avisa "⚠ <nome do campo>: você digitou N e ficou M. É o limite deste campo." ou "…e não foi aplicado. O campo continua com M." O campo que mostrava o número errado passa a mostrar o do projeto. Valor aceito continua sem aviso; aviso que já existia continua igual e sai uma vez só.
+- **Mesma família conferida:** largura/altura/profundidade (aviso antigo intacto), X, Y, "Da esquerda da parede", "Do chão", canto em L, armário livre. Vale para todo campo de medida do painel (`data-calc`).
+- **Teste:** `testVALORCALADO_CampoQueNaoFicaComOValorDigitadoAvisaComONomeQueAPessoaLe`. Falha na ponta (6 casos sem aviso e 2 com nome interno) e passa depois em 1366, 430 e 375 (Chromium).
+- **Limites do conferidor (não verificado):** campo que continua com o cursor dentro depois do Enter e não tem dado direto do módulo (ex.: campos do editor por vãos confirmados sem sair do campo); campo que some da tela depois de mudar; com a unidade em cm só confere o campo redesenhado. Não rodou no iOS nem em aparelho.
+## NOME-NO-AVISO · aviso de limite com o nome interno do campo (lista de limites, item 13) — Claude 8
+- **Erro:** "⚠ cw2 1 mm não pode…", "d2…", "x 99999 mm não pode…", "b…", "folga…".
+- **Causa:** o conferidor dos campos `data-r` só tinha nome para 4 campos (`NOME`) e caía no nome da chave.
+- **Correção:** sem nome na tabela, usa o rótulo que está ao lado do campo ("Medida na parede lateral", "Da esquerda da parede", "Do chão", "Folga do topo (sob a pedra)"). Em inglês e espanhol o rótulo já está traduzido na tela.
+- **Teste:** o mesmo `testVALORCALADO_…` (casos do canto em L, da torre e do guarda-roupa).

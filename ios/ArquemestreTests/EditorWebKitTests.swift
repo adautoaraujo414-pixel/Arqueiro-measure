@@ -28648,4 +28648,56 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fundoDepois"] as? String, "fecha")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// VALOR-CALADO e NOME-NO-AVISO (checagem geral do Adauto 02/12, §12; lista de limites do Claude 8, itens 3, 4, 5, 7 e 13, aprovados pelo Chefe 02/12):
+    /// campo de medida que não fica com o número digitado tem que dizer o que aconteceu (nome que a pessoa lê, valor digitado, valor que ficou).
+    /// Nenhum limite muda: X/Y continuam cortados em 20000/3000, o armário livre continua com os mesmos mínimos; só o aviso é novo.
+    /// E o aviso de limite mostra o rótulo do campo, não o nome interno ("cw2", "d2", "x", "b", "folga"). Valor aceito continua sem aviso.
+    @MainActor
+    func testVALORCALADO_CampoQueNaoFicaComOValorDigitadoAvisaComONomeQueAPessoaLe() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,MSG=[];window.toast=function(t){MSG.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var campo=function(sel){return [].filter.call(document.querySelectorAll(sel),function(x){return x.getBoundingClientRect().width>0})[0]};
+        var poe=async function(sel,v){var e=campo(sel);if(!e)return 'sem campo';MSG=[];e.focus();e.value=v;if(!/rgi/.test(sel))e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();await W(220);var e2=campo(sel);return (e2?e2.value:'(sumiu)')+' · '+(MSG.filter(function(t){return !/Projeto salvo|Armário livre: toque/.test(t)}).join(' || ')||'sem aviso')};
+        var monta=async function(amb,nm){loadState(initLimpo());S.env=amb;S.room=amb;S.W=4000;S.H=2700;draw();newTpl(T(nm));await W(250);S.m=S.mods[S.mods.length-1];draw();panel();await W(100);var te=[].filter.call(document.querySelectorAll('#tabs > *'),function(x){return /Estrutura/.test(x.textContent)})[0];if(te){te.click();await W(80)}};
+        await monta('cozinha','Balcão 2 portas');R.x99999=await poe('[data-pfx="x"]','99999');R.xNoProjeto=S.m.x;
+        await monta('cozinha','Balcão 2 portas');R.y99999=await poe('[data-pfx="y"]','99999');R.yNoProjeto=S.m.b;
+        await monta('cozinha','Balcão 2 portas');R.x300=await poe('[data-pfx="x"]','300');
+        await monta('quarto','Guarda-roupa 3 vãos');R.guardaRoupaX1=await poe('[data-r="x"]','1');R.grNoProjeto=S.m.x;
+        await monta('sala','Rack de TV');R.rackX1=await poe('[data-r="x"]','1');
+        await monta('cozinha','Armário alto livre · montar do zero');R.livreLargura1=await poe('[data-rgi="mw"]','1');R.livreW=S.m.w;
+        await monta('cozinha','Armário alto livre · montar do zero');R.livreProf99999=await poe('[data-rgi="md"]','99999');R.livreD=S.m.d;
+        await monta('cozinha','Armário alto livre · montar do zero');R.livreLargura700=await poe('[data-rgi="mw"]','700');
+        await monta('cozinha','Canto em L (aéreo) · esquerdo');R.cantoLateral=await poe('[data-r="cw2"]','1');
+        await monta('cozinha','Canto em L (aéreo) · esquerdo');R.cantoProfLateral=await poe('[data-r="d2"]','99999');
+        await monta('cozinha','Armário alto 2 portas');R.torreFolga=await poe('[data-r="folga"]','5');
+        await monta('quarto','Guarda-roupa 3 vãos');R.guardaRoupaX99999=await poe('[data-r="x"]','99999');
+        await monta('quarto','Guarda-roupa 3 vãos');R.guardaRoupaChao=await poe('[data-r="b"]','99999');
+        await monta('cozinha','Balcão 2 portas');R.largura1=await poe('[data-k="w"]','1');
+        R.toastDeVolta=window.toast.toString().indexOf('MSG.push')>=0;R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["x99999"] as? String, "20000 · ⚠ X · parede esquerda → borda esquerda (com tamponamento): você digitou 99999 mm e ficou 20000 mm. É o limite deste campo.")
+        XCTAssertEqual(o["xNoProjeto"] as? Int, 20000, "o limite não mudou")
+        XCTAssertEqual(o["y99999"] as? String, "3000 · ⚠ Y · piso → base do módulo: você digitou 99999 mm e ficou 3000 mm. É o limite deste campo.")
+        XCTAssertEqual(o["yNoProjeto"] as? Int, 3000, "o limite não mudou")
+        XCTAssertEqual(o["x300"] as? String, "300 · sem aviso", "valor aceito não ganha aviso")
+        XCTAssertEqual(o["guardaRoupaX1"] as? String, "35 · ⚠ Da esquerda da parede: você digitou 1 mm e não foi aplicado. O campo continua com 35 mm.", "o campo volta a mostrar o que está no projeto")
+        XCTAssertEqual(o["grNoProjeto"] as? Int, 35)
+        XCTAssertEqual(o["rackX1"] as? String, "35 · ⚠ Da esquerda da parede: você digitou 1 mm e ficou 35 mm. É o limite deste campo.")
+        XCTAssertEqual(o["livreLargura1"] as? String, "600 · ⚠ Largura: você digitou 1 mm e não foi aplicado. O campo continua com 600 mm.")
+        XCTAssertEqual(o["livreW"] as? Int, 600)
+        XCTAssertEqual(o["livreProf99999"] as? String, "1200 · ⚠ Profundidade: você digitou 99999 mm e ficou 1200 mm. É o limite deste campo.")
+        XCTAssertEqual(o["livreD"] as? Int, 1200)
+        XCTAssertEqual(o["livreLargura700"] as? String, "700 · sem aviso")
+        XCTAssertEqual(o["cantoLateral"] as? String, "700 · ⚠ Medida na parede lateral 1 mm não pode: o mínimo deste módulo é 550 mm. Nada foi alterado.")
+        XCTAssertEqual(o["cantoProfLateral"] as? String, "350 · ⚠ Profundidade na parede lateral 99999 mm não pode: o máximo é 1200 mm. Nada foi alterado.")
+        XCTAssertEqual(o["torreFolga"] as? String, "0 · ⚠ Folga do topo (sob a pedra) 5 mm não pode: o máximo é 0 mm. Nada foi alterado.")
+        XCTAssertEqual(o["guardaRoupaX99999"] as? String, "35 · ⚠ Da esquerda da parede 99999 mm não pode: o máximo é 20000 mm. Nada foi alterado.")
+        XCTAssertEqual(o["guardaRoupaChao"] as? String, "0 · ⚠ Do chão 99999 mm não pode: o máximo é 3000 mm. Nada foi alterado.")
+        XCTAssertEqual(o["largura1"] as? String, "900 · ⚠ Largura 1 mm não pode: o mínimo deste módulo é 100 mm. Nada foi alterado.", "o aviso que já existia continua igual e sai uma vez só")
+        XCTAssertEqual(o["toastDeVolta"] as? Bool, true, "a função de aviso volta a ser a de antes depois da conferência")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

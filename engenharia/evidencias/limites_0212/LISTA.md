@@ -26,3 +26,9 @@
 | 18 | Tamponamento superior "Usar (passa reto em cima, 30 mm)" | Caixa desabilitada em 1 módulo (canto em L aéreo) | Tamponamentos | Igual ao 17 |
 | 19 | Botões vazios | Nenhum nas abas dos 23 módulos | — | Comportamento correto |
 | 20 | Campos que aceitam qualquer valor (ex.: portas sobem 99999, afastamento, "aumentar pra baixo" do tamponamento, altura da caixa da gaveta, largura do corte, régua 99999) | Aceitam sem limite e **sem aviso** | vários | Liberdade ok; falta o aviso técnico de valor que não dá pra fabricar (§12) — risco |
+
+## Depois da lista (02/12)
+
+- **Corrigidos (aprovados pelo Chefe), sem mudar limite:** 3, 4, 5 e 7 agora avisam o que foi feito (VALOR-CALADO) e 13 mostra o rótulo do campo (NOME-NO-AVISO). Teste `testVALORCALADO_…`. Registro no `HISTORICO_ERROS.md`.
+- **9 e 10 medidos com valor comum (Balcão 2 portas, altura 820):** folga do topo 30, 50, 100, 200 e 400 e altura da travessa 100, 150, 200, 400 e 600: só o próprio campo muda. Com folga 600 a **altura do módulo sobe de 820 para 875 sem aviso** (a soma de rodapé, folga, travessa e chapas passa da altura; `sanM`). A travessa só desliga no exagero (99999). Classe: erro comprovado só quando a soma passa da altura do módulo; não corrigido (espera decisão).
+- **Continuam esperando o Adauto:** 1, 2, 6, 12, 14 (decisão de 17/11 × §12) e 8, 11, 15, 17, 18, 20.

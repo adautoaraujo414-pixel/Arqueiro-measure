@@ -29453,4 +29453,26 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desenho"] as? String, "aba Eletrodomésticos parado · aba Estrutura parado · ↶ parado · aba Ambiente parado", "antes: a página encolhia e o desenho descia na tela (até 144 px em 430)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // TELA-FICA-ROLAR (ressalva do Code 2 na aprovação do TELA-FICA, 02/12; importa no Windows): nos 1,2 s depois de um toque o app segura a rolagem se a
+    // página mudar de altura. Se nesse intervalo a pessoa rolar pelo TECLADO (PageUp/PageDown/setas/Home/End/espaço) ou arrastar a página com o botão
+    // apertado, a rolagem dela vale: o app não pode voltar pra rolagem do começo do toque. (Roda e dedo já cancelavam.)
+    func testTELAFICAROLAR_TecladoEArrasteCancelamOSeguraDaRolagem() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();['Balcão 2 portas','Aéreo 2 portas','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.m=S.mods[0];S.tab=0;draw();panel();await W(400);
+        var se=document.scrollingElement,pad=document.createElement('div');pad.style.height='1200px';document.body.insertBefore(pad,document.getElementById('telafica')||null);await W(100);
+        var caso=async function(rola){se.scrollTop=900;await W(150);var tb=document.querySelector('#tabs [data-t="9"]');tb.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'mouse',isPrimary:true,pointerId:2}));tb.click();await W(80);
+         var y0=se.scrollTop;await rola();se.scrollTop=y0-300;await W(60);var ex=document.createElement('div');ex.style.height='7px';document.body.appendChild(ex);await W(200);var y1=Math.round(se.scrollTop);ex.remove();await W(60);
+         return Math.abs(y1-(y0-300))<=2?'a rolagem da pessoa ficou':'VOLTOU pra '+y1+' (a pessoa rolou pra '+Math.round(y0-300)+')'};
+        R.teclado=await caso(async function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'PageUp',bubbles:true}))});
+        R.arraste=await caso(async function(){window.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerType:'mouse',buttons:1,clientX:300,clientY:300}))});
+        pad.remove();se.scrollTop=0;R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["teclado"] as? String, "a rolagem da pessoa ficou", "antes: a página mudava de altura e o app voltava pra rolagem do começo do toque")
+        XCTAssertEqual(o["arraste"] as? String, "a rolagem da pessoa ficou")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

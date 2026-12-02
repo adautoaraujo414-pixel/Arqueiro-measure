@@ -27914,6 +27914,59 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta pra parede do lado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // LOTE · sobra (Claude 5 01/12, conferência cruzada): no lote a caixa "Contar cortes que só separam sobra" era ignorada (o loteValor mandava o n cru da
+    // sequência). Agora a quantidade do lote segue a mesma regra da prévia: n = cortes − (desmarcada ? cortes de sobra : 0) + refilo. Cômoda 4 gavetas ×10, refilo 3
+    func testLOTE_PassadasDoLoteSeguemAChaveDaSobra() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T&&t&&!t.act&&/^Cômoda 4 gavetas/.test(t.n))T=t})});
+        loadState(initLimpo());S.env='quarto';S.W=4000;S.H=2700;S.mods=[];newTpl(JSON.parse(JSON.stringify(T)));S.m=null;draw();await W(200);
+        var L={alvo:'projeto',uids:[],q:10,refilo:3},P=lotePlan(L),cru=window.producao.passadas(P.plan,{refilo:3});delete S.prodSemSobra;var a=lotePlan(L).dem.passadas;S.prodSemSobra=1;var b=lotePlan(L).dem.passadas;delete S.prodSemSobra;
+        R.marcada=[a.n,a.cortes,a.sobra,a.refilo,a.contaSobra,a.n===cru.n].join(' · ');R.desmarcada=[b.n,b.contaSobra,b.n===cru.nSemSobra].join(' · ');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["marcada"] as? String, "506 · 503 · 81 · 3 · true · true", "marcada: cortes + refilo (igual à sequência)")
+        XCTAssertEqual(o["desmarcada"] as? String, "425 · false · true", "desmarcada: tira os 81 cortes que só separam sobra")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // LOTE ×200 (Chefe 01/12): o encaixe do lote roda um Worker por grupo de chapa, em paralelo (mesmo packSheets: resultado igual ao síncrono); progresso por
+    // grupo; Cancelar fecha os Workers e não grava nada; no limite de tempo pergunta (continuar / na tela / cancelar) em vez de cair sozinho na tela;
+    // mudar a quantidade cancela o que está rodando. Medição no demoScene ×200 (Chromium 4 núcleos): 50,5 s → 27,9 s, plano igual, tela travada no máximo 1,2 s
+    func testLOTE200_WorkersEmParaleloProgressoCancelarEPerguntaNoLimite() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        loadState(initLimpo());demoScene();await W(400);draw();var L={alvo:'projeto',uids:[],q:10},lim=function(){try{SPC={}}catch(_){}};
+        var roda=function(o){lim();var pr=[];return new Promise(function(res){var h=window.lotePlanAsync(JSON.parse(JSON.stringify(L)),function(r,m){res({r:r,m:m,pr:pr,h:h})},Object.assign({prog:function(f,t){pr.push(f+'/'+t)}},o||{}));if(o&&o.depois)o.depois(h)})};
+        lim();var S0=window.lotePlan(L),sig=function(r){return r?JSON.stringify(r.plan)+'|'+r.chapas+'|'+JSON.stringify(r.dem)+'|'+JSON.stringify(r.valor):'nada'};
+        /* paralelo (3 Workers) e um só: plano igual ao síncrono; progresso 0 → 3 de 3 */window.LOTE_NW=3;var A=await roda();window.LOTE_NW=1;var B=await roda();delete window.LOTE_NW;
+        R.igual=[A.m,sig(A.r)===sig(S0),B.m,sig(B.r)===sig(S0),A.pr.join(' ')].join(' · ');
+        /* cancelar: volta "cancelado", sem plano */var C=await roda({depois:function(h){setTimeout(function(){h.cancela()},5)}});R.cancela=C.m+' · '+(C.r===null);
+        /* limite: pergunta (lento), continuar esperando rearma, "na tela" calcula igual */window.LOTE_LIM=1;var nl=0;var D=await roda({lento:function(){nl++;if(nl===1)D_h.esperar();else D_h.naTela()},depois:function(h){D_h=h}});var D_h;delete window.LOTE_LIM;
+        R.limite=(nl>=1?'perguntou':'não perguntou')+' · '+D.m+' · '+(sig(D.r)===sig(S0));
+        /* "Usar Cortes retos" (a pessoa escolhe; o lote não muda o método): loteRefaz refaz o plano do lote com o método atual, igual ao síncrono, com passadas */var mt0=PR.metodo;PR.metodo='opt'/* o mesmo que o botão do método do plano grava */;lim();var So=window.lotePlan(L);lim();var E=await new Promise(function(res){window.loteRefaz(S0.dem,function(d,r){res({d:d,r:r})})});
+        R.retos=[PR.metodo,JSON.stringify(E.d)===JSON.stringify(So.dem),E.d&&E.d.passadas&&E.d.passadas.origem,E.d&&E.d.lote.qtd].join(' · ');if(mt0===undefined)delete PR.metodo;else PR.metodo=mt0;
+        /* quadro: Calcular mostra Cancelar; mudar a quantidade cancela; Cancelar para sem resultado */openCut();await W(200);document.querySelector('#cutbody [data-ltopen]').click();await W(60);document.querySelector('#lotem [data-ltalvo="projeto"]').click();await W(30);
+        var qi=document.querySelector('#lotem [data-ltq]');qi.value='10';qi.dispatchEvent(new Event('input',{bubbles:true}));await W(30);lim();document.querySelector('#lotem [data-ltcalc]').click();await W(5);
+        var cb=document.querySelector('#lotem [data-ltcanc]');R.botao=!!cb;qi=document.querySelector('#lotem [data-ltq]');qi.value='12';qi.dispatchEvent(new Event('input',{bubbles:true}));await W(30);
+        R.mudou=!document.querySelector('#lotem [data-ltcanc]')&&!document.querySelector('#lotem [data-ltout]');
+        lim();document.querySelector('#lotem [data-ltcalc]').click();await W(5);document.querySelector('#lotem [data-ltcanc]').click();await W(800);R.cancelou=!document.querySelector('#lotem [data-ltout]')&&!document.querySelector('#lotem [data-ltcalc]').disabled;
+        lim();document.querySelector('#lotem [data-ltcalc]').click();var t0=Date.now();while(!document.querySelector('#lotem [data-ltout]')&&Date.now()-t0<60000)await W(100);R.fim=!!document.querySelector('#lotem [data-ltout]');
+        document.getElementById('lotem').hidden=true;$('cutm').hidden=true;
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["igual"] as? String, "worker · true · worker · true · 0/3 1/3 2/3 3/3", "3 Workers e 1 Worker: plano, demanda (passadas em fatias) e valor iguais ao síncrono; progresso por grupo")
+        XCTAssertEqual(o["cancela"] as? String, "cancelado · true", "Cancelar não entrega plano")
+        XCTAssertEqual(o["limite"] as? String, "perguntou · na hora · true", "no limite pergunta; 'na tela' calcula igual")
+        XCTAssertEqual(o["retos"] as? String, "opt · true · seq · 10", "Cortes retos: método é o escolhido; plano do lote refeito igual ao síncrono, com passadas da sequência")
+        XCTAssertEqual(o["botao"] as? Bool, true, "calculando: botão Cancelar")
+        XCTAssertEqual(o["mudou"] as? Bool, true, "mudar a quantidade cancela o cálculo")
+        XCTAssertEqual(o["cancelou"] as? Bool, true, "Cancelar: sem resultado e Calcular de novo liberado")
+        XCTAssertEqual(o["fim"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // LOTE · fita (Code 1 01/12): o lote arredondava a fita de cada tipo (caixote, cor, tamponamento) a 2 casas e depois somava; o lote de 1 dava 131,01 m
     // e o projeto 131,016 m (demoScene). Agora soma exato e arredonda uma vez: lote de 1 = projeto; × 10 e × 40 continuam iguais
     func testLOTE_FitaDoLoteSomaExataEArredondaUmaVez() async throws {

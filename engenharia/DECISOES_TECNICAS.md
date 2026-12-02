@@ -453,3 +453,13 @@ Especificação: `especificacoes/trena-multimarca.md`.
   - `saidaSemCusto(st)` é a única função que limpa. O cliente, o cortador e o ao vivo usam ela.
 - **Chave nova:** o teste `testCLIENTECUSTO_` varre o código do `snapState` (a base e cada camada) e falha quando aparece uma chave que não está em nenhuma das duas listas. Quem cria a chave tem que dizer se ela pode ir pra fora.
 - **Por que não uma lista positiva pura:** filtrar pela `SAIDA.ok` esconderia, sem aviso, uma chave nova que a visão do cliente precisa. A classificação obrigatória com o teste avisa nos dois casos.
+
+## GUARDA-ROUPA LIVRE e MÓDULO > 2700 mm (decisões do Adauto 02/12/2026, pelo Chefe) — Claude 4
+- **(A) Edição dos outros móveis: "continuar dividindo sozinho".** A divisão automática quando a pessoa aumenta um módulo pra mais de 2700 mm (modMax2700: timer de 400 ms, toast, pedaços cortados na divisória) FICA como está. **Exceção consciente ao §12**, decidida pelo Adauto em 02/12.
+- **(B) Guarda-roupa livre.** Palavras dele: "Mas também permitir que o usuário aumente ou diminua ou faça módulo único, sem ser por módulos, nos guarda-roupa ok, deixar livre e ele fazer como quiser."
+  - **Commit 1 · "Chave em cada móvel":** todo módulo tem a chave "Dividir sozinho ao passar de 2700 mm" (aba Módulo, seção "📏 Módulo maior que a chapa"), com ↶. Campo `m.div2700` (0 = desligada; ausente = ligada = como sempre).
+  - Guarda-roupa novo do catálogo nasce com a marca `m.fam='gr'` e a chave **desligada**, gravadas na criação (mesmo passo do histórico). Família (`window.grFamilia()`): categorias quarto, dArm, dCan e dFec inteiras, e os itens com "guarda-roupa" no nome do painel e da sala (salaT).
+  - Com a chave desligada, o modMax2700 não divide: passou de 2700, só o aviso "passou de 2700 mm: peças maiores que a chapa serão cortadas em 2 partes" (toast uma vez por medida e nota no painel), sem mudar nada. A regra das peças "parte ×" do plano de corte continua.
+  - Projeto salvo (sem os campos) não muda ao abrir: módulo continua com a chave ligada e a divisão de sempre (§3). A marca não muda peças nem orçamento.
+  - Teste: `testGRLIVRE_ChaveDividirSozinhoGuardaRoupaNasceDesligadoEAvisa` (falha no 748680c1). O `testModuloAcimaDe2700ViraContinuacaoCortandoNaDivisoria` liga a chave do guarda-roupa antes de conferir a divisão em altura (comentário datado 02/12; mesmas expectativas).
+

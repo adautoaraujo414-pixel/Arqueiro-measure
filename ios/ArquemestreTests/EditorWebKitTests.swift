@@ -11230,7 +11230,9 @@ final class EditorWebKitTests: XCTestCase {
         /* 3. 6000 de largura: 3 módulos */
         novo();newTpl(T('Balcão 2 portas'));draw();if(window.SOLO2)soloOff();m=S.mods[0];m.x=0;m.w=6000;draw();await W(700);R.largura6000=desc();
         /* 4. armário alto de 3000 de altura: um em cima do outro */
-        novo('quarto');newTpl(T('Guarda-roupa 2 vãos'));draw();if(window.SOLO2)soloOff();m=S.mods[0];m.h=3000;draw();await W(700);R.altura3000=desc()+' · maior peça '+maior();
+        /* 02/12 (decisão do Adauto pelo Chefe, GR-LIVRE): guarda-roupa novo nasce com a chave "Dividir sozinho ao passar de 2700 mm" desligada; aqui a
+           conferência é da divisão em altura, então a chave do móvel é LIGADA como a pessoa faria no painel (o desligado está no testGRLIVRE) */
+        novo('quarto');newTpl(T('Guarda-roupa 2 vãos'));draw();if(window.SOLO2)soloOff();m=S.mods[0];delete m.div2700;m.h=3000;draw();await W(700);R.altura3000=desc()+' · maior peça '+maior();
         /* 5. cada um aumenta e diminui normal (não junta de volta) */
         var m0=S.mods[0];m0.h=1400;draw();await W(700);R.ajustaUm=desc();m0.w=1500;draw();await W(300);R.larguraDoDeBaixo=desc();
         /* 6. projeto antigo aberto com módulo de 3075: não mexe sozinho · mudou a medida, aí divide */
@@ -28091,6 +28093,40 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["troca"] as? String, "B sem lote")
         XCTAssertEqual(o["reabrir"] as? String, "164 · 40")
         XCTAssertEqual(o["fim"] as? Bool, true, "tirou o aplicado: volta ao de hoje")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // GR-LIVRE (decisão do Adauto 02/12, pelo Chefe): "Chave em cada móvel" — todo módulo tem "Dividir sozinho ao passar de 2700 mm". Guarda-roupa novo do
+    // catálogo (quarto, dArm, dCan, dFec e os guarda-roupas do painel/sala) nasce com m.fam='gr' e a chave DESLIGADA: aumentar pra mais de 2700 não divide,
+    // só avisa ("passou de 2700 mm: peças maiores que a chapa serão cortadas em 2 partes"), uma vez por medida. Resto e projeto salvo (campo ausente) = ligada,
+    // a divisão de sempre (decisão A do Adauto: exceção consciente ao §12). Chave com ↶; salvar/reabrir mantém e não avisa de novo; peças e orçamento não mudam
+    func testGRLIVRE_ChaveDividirSozinhoGuardaRoupaNasceDesligadoEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length,R={};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        var F=window.grFamilia();R.familia=F.length>=30&&['Guarda-roupa 2 vãos','Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)','2P 600mm','Canto L guarda-roupa · esquerdo','Fechamento até o teto (maleiro) 900mm','Guarda-roupa correr 3 folhas','Guarda-roupa de sala 2 vãos (cabideiro + prateleiras)'].every(function(n){return F.indexOf(n)>=0})&&F.indexOf('Balcão 2 portas')<0;
+        loadState(initLimpo());S.env='quarto';S.W=8000;S.H=3000;S.mods=[];draw();HIST=[];FUT=[];LASTS=null;try{histTick()}catch(_){}await W(1200);
+        newTpl(achar('Guarda-roupa 2 vãos'));newTpl(achar('Balcão 2 portas'));var g=S.mods[0],b=S.mods[1];R.marca=[g.fam,g.div2700,'fam' in b,'div2700' in b].join(',');
+        /* peças e orçamento: a marca não muda nada */var P1=JSON.stringify(partsOf(g)),B1=JSON.stringify(budget().T);var f_=g.fam,d_=g.div2700;delete g.fam;delete g.div2700;R.mesmo=JSON.stringify(partsOf(g))===P1&&JSON.stringify(budget().T)===B1;g.fam=f_;g.div2700=d_;
+        g.w=3000;b.w=3000;TO=[];draw();await W(1000);R.aumenta=S.mods.map(function(m){return m.w}).join('/')+' · '+TO.filter(function(t){return /peças maiores que a chapa/.test(t)}).length+' aviso';
+        draw();await W(600);R.umaVez=TO.filter(function(t){return /peças maiores que a chapa/.test(t)}).length;
+        S.m=S.mods[0];S.tab=0;panel();var cb=document.querySelector('#bd [data-d27]');R.painel=(!!cb&&!cb.checked)+' · '+!!document.querySelector('#bd [data-d27av]');
+        cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}));await W(1000);R.ligou=S.mods.map(function(m){return m.w}).join('/');
+        document.getElementById('und').click();await W(300);R.desfaz=S.mods.map(function(m){return m.w+(m.div2700===0?'(off)':'')}).join('/');
+        var sn=JSON.stringify(snapState());loadState(initLimpo());draw();TO=[];loadState(JSON.parse(sn));draw();await W(800);R.reabre=S.mods.map(function(m){return m.w+(m.div2700===0?'(off)':'')}).join('/')+' · avisos '+TO.filter(function(t){return /peças maiores/.test(t)}).length;
+        /* projeto antigo (sem os campos): guarda-roupa aumentado divide como sempre */var J=JSON.parse(sn);J.mods.forEach(function(m){delete m.fam;delete m.div2700});J.mods=J.mods.slice(0,1);J.mods[0].w=2400;loadState(J);draw();await W(300);S.mods[0].w=3000;draw();await W(1000);R.antigo=S.mods.map(function(m){return m.w}).join('/');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["familia"] as? Bool, true, "família guarda-roupa: quarto, dArm, dCan, dFec e os guarda-roupas do painel/sala; balcão fora")
+        XCTAssertEqual(o["marca"] as? String, "gr,0,false,false", "guarda-roupa nasce marcado e com a chave desligada; balcão sem campo (ligada)")
+        XCTAssertEqual(o["mesmo"] as? Bool, true, "a marca não muda peças nem orçamento")
+        XCTAssertEqual(o["aumenta"] as? String, "3000/1500/1500 · 1 aviso", "guarda-roupa 3000 fica inteiro com aviso; balcão divide como sempre")
+        XCTAssertEqual(o["umaVez"] as? Int, 1, "aviso uma vez por medida")
+        XCTAssertEqual(o["painel"] as? String, "true · true", "a chave aparece desligada e o aviso no painel")
+        XCTAssertEqual(o["ligou"] as? String, "1508/1492/1500/1500", "ligar a chave: divide como sempre")
+        XCTAssertEqual(o["desfaz"] as? String, "3000(off)/1500/1500", "↶ volta pro inteiro com a chave desligada")
+        XCTAssertEqual(o["reabre"] as? String, "3000(off)/1500/1500 · avisos 0", "reabrir mantém e não avisa de novo")
+        XCTAssertEqual(o["antigo"] as? String, "1508/1492", "projeto salvo sem o campo: divide como sempre")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
     /// PRODUZIR EM QUANTIDADE (Parte B, Adauto 01/12, B6): bancada + 2 armários × 40 sem cópias no editor, plano do lote, 40 → 10, ↶/↷, salvar/reabrir, projeto antigo igual

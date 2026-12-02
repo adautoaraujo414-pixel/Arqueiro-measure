@@ -26863,6 +26863,80 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // COLADOS/RISCADOS (achado do Claude 8 com tools/sondas/desenho2d_sonda.js, Chefe 02/12/2026): número da camada 📐 a menos de 3 px de outro texto (lê como um só,
     // ex. "1000"~"1030", "pedra 1 · 2735"~"870") ou com linha de outro grupo pelo miolo ("900", "1030" a 800×1280). Mesma conta da sonda do Claude 8 (copiada aqui).
     // Cozinha (demoScene) e 1 módulo, com e sem seleção. Rodar em 1366×900, 1280×800, 1024×1366, 800×1280, 430 e 375. Falha antes (699c6309: 7 a 14 colados, 1 a 4 riscados).
+    func testCHECAGEM2D_ParedeEPlantaDoAdautoSemTextoEmCimaColadoRiscadoMiudoOuCortado() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          /* SONDA DOS TEXTOS DO DESENHO 2D (Adauto 02/12: "nomes em cima de nomes"; pedido do Chefe de ampliar a varredura dos cabeçalhos).
+             Só mede; para o print desenha molduras vermelhas por cima da página (não entram no projeto nem no SVG).
+             Uso: __d2Sonda({marca:true}) com o desenho 2D na tela.
+             Dono de cada texto (pra dizer o que sobra por dono):
+               camada  = dentro do grupo #cotas2 (camada 📐 "cotas reais")           → Claude 3
+               dataq   = texto com data-q ou dentro de um grupo [data-cota]          → Claude 6
+               outro   = o resto do desenho (totais roxos, pedra, cuba, nomes…)      → sem dono definido
+             Achados:
+               par        = dois textos cujos retângulos se cruzam em mais de 2 px nos dois sentidos
+               botao      = texto do desenho embaixo de um botão que fica por cima do desenho
+               fora       = texto que passa da borda do desenho
+               colado     = dois textos a menos de 3 px um do outro na mesma faixa (moldura roxa no print)
+               riscado    = linha de cota de outro grupo atravessando o miolo do texto (moldura azul)
+               miudo      = texto com menos de 9 px de altura na tela */
+          window.__d2Sonda=function(op){op=op||{};
+            var sv=document.getElementById('svg');if(!sv)return {erro:'sem #svg'};try{var r0=sv.getBoundingClientRect();if(r0.top<0||r0.bottom>innerHeight)sv.scrollIntoView({block:'center'})}catch(_){}
+            [].forEach.call(document.querySelectorAll('[data-d2m]'),function(x){x.remove()});
+            var S0=sv.getBoundingClientRect(),cam=document.getElementById('cotas2');
+            var dono=function(t){if(cam&&cam.contains(t))return 'camada';if(t.hasAttribute('data-q')||t.closest('[data-cota]'))return 'dataq';return 'outro'};
+            var vis=function(t){for(var p=t;p&&p!==sv.parentElement;p=p.parentElement){var c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false}return true};
+            var T=[];[].forEach.call(sv.querySelectorAll('text'),function(t){var s=t.textContent.replace(/\s+/g,' ').trim();if(!s||!vis(t))return;var r=t.getBoundingClientRect();if(r.width<1||r.height<1)return;
+              /* altura da letra na tela: o tamanho da fonte × a escala do desenho (texto em pé tem a caixa deitada) */
+              var m=t.getCTM?t.getScreenCTM():null,esc=m?Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)):1,fs=parseFloat(getComputedStyle(t).fontSize)||0;
+              T.push({s:s.slice(0,34),d:dono(t),x0:r.left,y0:r.top,x1:r.right,y1:r.bottom,px:Math.round(fs*esc*10)/10,q:t.getAttribute('data-q')||''})});
+            var cruza=function(a,b,f){var ix=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),iy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);return ix>f&&iy>f?[Math.round(ix),Math.round(iy)]:null};
+            var pares=[],cont={};for(var i=0;i<T.length;i++)for(var j=i+1;j<T.length;j++){var c=cruza(T[i],T[j],2);if(!c)continue;var k=[T[i].d,T[j].d].sort().join(' × ');cont[k]=(cont[k]||0)+1;pares.push({a:T[i].s,b:T[j].s,donos:k,px:c[0]+'x'+c[1],i:i,j:j})}
+            /* colado: não se cruzam, mas ficam a menos de 3 px um do outro na mesma faixa (lê-se como um texto só) */
+            var colados=[],contC={};for(var i=0;i<T.length;i++)for(var j=i+1;j<T.length;j++){var a=T[i],b=T[j];if(cruza(a,b,2))continue;var gx=Math.max(a.x0,b.x0)-Math.min(a.x1,b.x1),gy=Math.max(a.y0,b.y0)-Math.min(a.y1,b.y1),sy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),sx=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0);
+              if((gx<3&&sy>Math.min(a.y1-a.y0,b.y1-b.y0)*.5)||(gy<3&&sx>Math.min(a.x1-a.x0,b.x1-b.x0)*.5)){var k=[a.d,b.d].sort().join(' × ');contC[k]=(contC[k]||0)+1;colados.push({a:a.s,b:b.s,donos:k,i:i,j:j})}}
+            /* linha: uma linha de cota de OUTRO grupo atravessa o miolo do texto (o texto fica riscado) */
+            var riscados=[],contL={};var linhas=[];[].forEach.call(sv.querySelectorAll('line'),function(l){if(!vis(l))return;var m=l.getScreenCTM();if(!m)return;var P=function(x,y){return [m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]},p=P(+l.getAttribute('x1'),+l.getAttribute('y1')),q=P(+l.getAttribute('x2'),+l.getAttribute('y2'));if(Math.hypot(q[0]-p[0],q[1]-p[1])<6)return;linhas.push({p:p,q:q,g:l.closest('[data-cota]')||l.parentElement})});
+            var corta=function(p,q,r){/* segmento × retângulo (Liang–Barsky) */var dx=q[0]-p[0],dy=q[1]-p[1],t0=0,t1=1,P_=[-dx,dx,-dy,dy],Q_=[p[0]-r.x0,r.x1-p[0],p[1]-r.y0,r.y1-p[1]];for(var k=0;k<4;k++){if(P_[k]===0){if(Q_[k]<0)return 0}else{var t=Q_[k]/P_[k];if(P_[k]<0){if(t>t1)return 0;if(t>t0)t0=t}else{if(t<t0)return 0;if(t<t1)t1=t}}}return (t1-t0)*Math.hypot(dx,dy)};
+            var els=sv.querySelectorAll('text'),ix=0,mapa=[];[].forEach.call(els,function(t){var s2=t.textContent.replace(/\s+/g,' ').trim();if(!s2||!vis(t))return;var r=t.getBoundingClientRect();if(r.width<1||r.height<1)return;mapa.push(t)});
+            T.forEach(function(t,ti){var el=mapa[ti],g=el?(el.closest('[data-cota]')||el.parentElement):null,mi={x0:t.x0+2,y0:t.y0+(t.y1-t.y0)*.3,x1:t.x1-2,y1:t.y1-(t.y1-t.y0)*.3};if(mi.x1<=mi.x0)return;
+              for(var k=0;k<linhas.length;k++){var L=linhas[k];if(L.g===g)continue;if(corta(L.p,L.q,mi)>4){contL[t.d]=(contL[t.d]||0)+1;riscados.push({texto:t.s,dono:t.d,i:ti});break}}});
+            /* botões por cima do desenho */
+            var B=[].filter.call(document.querySelectorAll('button,[role=button]'),function(b){var r=b.getBoundingClientRect();if(r.width<1||r.height<1)return false;var c=getComputedStyle(b);if(c.display==='none'||c.visibility==='hidden')return false;return r.left<S0.right&&r.right>S0.left&&r.top<S0.bottom&&r.bottom>S0.top});
+            var bot=[],contB={};B.forEach(function(b){var r=b.getBoundingClientRect(),R={x0:r.left,y0:r.top,x1:r.right,y1:r.bottom},nm=b.id?'#'+b.id:(b.title||b.textContent.trim().slice(0,14)||'botão');T.forEach(function(t,ti){var c=cruza(t,R,2);if(c){contB[t.d]=(contB[t.d]||0)+1;bot.push({texto:t.s,dono:t.d,botao:nm,px:c[0]+'x'+c[1],i:ti})}})});
+            var fora=T.filter(function(t){return t.x0<S0.left-1||t.x1>S0.right+1||t.y0<S0.top-1||t.y1>S0.bottom+1}).map(function(t){return {texto:t.s,dono:t.d}});
+            var miudo=T.filter(function(t){return t.px>0&&t.px<9}).map(function(t){return {texto:t.s,dono:t.d,px:t.px}});
+            if(op.marca){var mk=function(t,cor){var d=document.createElement('div');d.setAttribute('data-d2m','1');d.style.cssText='position:fixed;z-index:99999;pointer-events:none;box-sizing:border-box;border:1.5px solid '+cor+';left:'+t.x0+'px;top:'+t.y0+'px;width:'+(t.x1-t.x0)+'px;height:'+(t.y1-t.y0)+'px';document.body.appendChild(d)};
+              var ja={};pares.forEach(function(p){[p.i,p.j].forEach(function(k){if(!ja[k]){ja[k]=1;mk(T[k],'#e11d48')}})});bot.forEach(function(b){if(!ja[b.i]){ja[b.i]=1;mk(T[b.i],'#f59e0b')}});colados.forEach(function(p){[p.i,p.j].forEach(function(k){if(!ja[k]){ja[k]=1;mk(T[k],'#7c3aed')}})});riscados.forEach(function(b){if(!ja[b.i]){ja[b.i]=1;mk(T[b.i],'#0ea5e9')}})}
+            var porDono={};T.forEach(function(t){porDono[t.d]=(porDono[t.d]||0)+1});
+            return {tela:innerWidth+'x'+innerHeight,desenho:[Math.round(S0.left+scrollX),Math.round(S0.top+scrollY),Math.round(S0.width),Math.round(S0.height)],camadaLigada:!!(cam&&cam.querySelector('text')),textos:T.length,porDono:porDono,
+              pares:pares.length,paresPorDono:cont,exemplos:pares.slice(0,40).map(function(p){return {a:p.a,b:p.b,donos:p.donos,px:p.px}}),botoes:bot.length,botoesPorDono:contB,exBotoes:bot.slice(0,20).map(function(b){return {texto:b.texto,dono:b.dono,botao:b.botao,px:b.px}}),colados:colados.length,coladosPorDono:contC,exColados:colados.slice(0,30).map(function(p){return {a:p.a,b:p.b,donos:p.donos}}),riscados:riscados.length,riscadosPorDono:contL,exRiscados:riscados.slice(0,30).map(function(p){return {texto:p.texto,dono:p.dono}}),fora:fora,miudo:miudo};
+          };
+          
+          var cam=function(r){var c=0,ri=0,ex=[];(r.exColados||[]).forEach(function(p){});var C=0,X=[];for(var k in (r.coladosPorDono||{}))if(/camada/.test(k))C+=r.coladosPorDono[k];var Ri=(r.riscadosPorDono||{}).camada||0;(r.exColados||[]).forEach(function(p){if(/camada/.test(p.donos)&&X.length<4)X.push(p.a+'~'+p.b)});(r.exRiscados||[]).forEach(function(p){if(p.dono==='camada'&&X.length<6)X.push('risc '+p.texto)});return {c:C,r:Ri,x:X}};
+          var o=[],tc=0,tr=0,tl=0;PR.cotas={on:1,f:'todas'};
+          /* Checagem geral do Chefe 02/12/2026 (print do Adauto, 375: "Parede do fundo · 3600 × 2700", texto em cima de texto: 1030 verde sobre 970, 900 colado no total,
+             970 e 1200/600 empilhados, 740 cruzando; e a planta 2D). Cena equivalente: a cozinha de exemplo, parede do fundo sem seleção, com a base e com o módulo 6, e a planta.
+             Todos os donos (camada, data-q e o resto): nada em cima, colado (< 3 px), riscado, miúdo (< 9 px), embaixo de botão ou cortado na borda.
+             Prioridade única: módulo > posição > vãos > totais > detalhe; o mais fraco some e volta ao aproximar (zoom); a largura (mw/W) e parede/piso nunca somem. */
+          var o=[],tot=0,falta=[];
+          var mede=function(nome){var r=__d2Sonda({}),n=(r.pares||0)+(r.colados||0)+(r.riscados||0)+((r.miudo||[]).length)+((r.fora||[]).length)+(r.botoes||0);tot+=n;var ex=[];(r.exemplos||[]).slice(0,3).forEach(function(p){ex.push('SOBRE '+p.a+'~'+p.b)});(r.exColados||[]).slice(0,4).forEach(function(p){ex.push('COLA '+p.a+'~'+p.b)});(r.exRiscados||[]).slice(0,3).forEach(function(p){ex.push('RISC '+p.texto)});(r.miudo||[]).slice(0,3).forEach(function(p){ex.push('MIUDO '+p.texto)});(r.fora||[]).slice(0,2).forEach(function(p){ex.push('FORA '+(p.texto||p))});if(n)o.push(nome+': '+n+' ['+ex.join('; ')+']')};
+          var fecha3=function(){var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click()};
+          for(const sel of [null,0,6]){loadState(initLimpo());demoScene();await W(300);fecha3();window.PLV=false;S.m=sel===null?null:S.mods[sel];draw();await W(0);draw();await W(150);mede('parede'+(sel===null?'':' sel '+sel));
+            /* a largura do módulo e da parede nunca somem */[].forEach.call(document.querySelectorAll('#svg text[data-q="mw"],#svg text[data-q="W"]'),function(t){if(t.getAttribute('display')==='none')falta.push('largura '+t.textContent+' sumiu')})}
+          loadState(initLimpo());demoScene();await W(300);fecha3();S.m=null;window.PLV=true;try{PLV=true}catch(_){}draw();await W(0);draw();await W(150);mede('planta');
+          var pl=document.querySelector('#svg #plg');if(!pl)falta.push('sem planta');else{[].forEach.call(pl.querySelectorAll('text'),function(t){if(/^(Parede |Piso )/.test(t.textContent)&&t.getAttribute('display')==='none')falta.push(t.textContent+' sumiu')});
+            /* o que cedeu volta ao aproximar */var ced=[].filter.call(pl.querySelectorAll('text[display="none"]'),function(t){return t.hasAttribute('data-cedeu')&&!/^Vista de cima/.test(t.textContent)})/* a dica do rodapé não cresce com o zoom de forma útil: em tela estreita fica escondida (pendência levada ao Chefe 02/12) */;ced.forEach(function(t,k){t.setAttribute('data-ced-teste',k)});if(ced.length){var v0={x:VB.x,y:VB.y,w:VB.w,h:VB.h},tx_=+ced[0].getAttribute('x'),ty_=+ced[0].getAttribute('y');VB.w=v0.w/4;VB.h=v0.h/4;VB.x=tx_-VB.w/2;VB.y=ty_-VB.h/2;setVB();await W(60);if(ced[0].getAttribute('display')==='none')falta.push('aproximar não trouxe de volta: '+ced[0].textContent);Object.assign(VB,v0);setVB();await W(30)}}
+          window.PLV=false;try{PLV=false}catch(_){}draw();
+          return JSON.stringify({r:'textos com problema '+tot+' · faltando '+falta.length,ex:o.concat(falta).join(' ; '),erros:__errs.length});
+        """#)
+        // Checagem geral do Chefe 02/12/2026 (print do Adauto em 375, parede do fundo e planta 2D)
+        XCTAssertEqual(o["r"] as? String, "textos com problema 0 · faltando 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     func testCOLADOS_CamadaSemNumeroColadoNemRiscadoNasSeisLarguras() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

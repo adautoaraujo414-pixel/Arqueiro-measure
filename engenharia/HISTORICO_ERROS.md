@@ -5255,3 +5255,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Desempenho:** em 375 (demoScene) o draw vai de ~10 ms para ~25 ms (passe + camada refeita). No zoom, o passe custa ~7 ms.
 - **Pendências (Claude 3):** tracinhos da camada sobre texto de hoje ampliado ("← 1255", "980 →" na cozinha 800×1280); número da camada encostado em texto de hoje (ex.: "740" × "total 3060"); colados/riscados camada × camada.
 - **Prints:** `engenharia/evidencias/txt_min/` (antes/depois, 800×1280 e 1280×800).
+
+## CHECAGEM-2D · resto do print do Adauto: data-q × outro, outro × outro e rótulos da planta (Chefe 02/12/2026, passado ao Claude 3) — Claude 3
+- **Erro:** na cozinha de exemplo, o "1030 com tamponamento" (verde) ficava colado no "970" do vão (sel 6, 1366). Na planta 2D, "Sup. 1000" ficava em cima do "Canto 900" e colado no "1200"/"600" e no "porta articulada", os rótulos tinham 4 a 6 px (430/375) e a dica do rodapé era cortada na borda. Medido com a sonda do Claude 8 na versão 069d9c44: 59 achados no total das 4 cenas a 375.
+- **Causa:**
+  - Frente: o passe TXT-MIN (Claude 6, juntado aqui de 9da2a0ad) só tinha 3 níveis (detalhe/total/resto) e só fazia ceder o detalhe. Vão e largura empatavam, e nenhum dos dois cedia. Além disso, o "1030" também é cruzado pela linha vermelha da posição, então nunca ficava "livre" e o 970 voltava.
+  - Planta: não tinha passe nenhum, porque o TXT-MIN sai quando PLV está ligado.
+- **Correção (editor.html, só desenho):**
+  - (1) `pri()` do TXT-MIN com a ordem inteira: módulo (mw/mh/W/H, "com tamponamento") > posição (mt/mb/ml/mr/mp/sT/sR) > vãos/resto > totais > detalhe.
+  - (2) Sem lugar, cede quem é mais fraco (não só o detalhe). O mais fraco continua escondido mesmo se o mais forte segue ruim por outro motivo. A largura (mw/W) e o ⚠ nunca somem.
+  - (3) Novo passe PLANTA-TXT (bloco próprio no fim do arquivo): mínimo de 9 px; o que bate anda pro lugar livre mais perto; sem lugar, o mais fraco some (detalhe < "Sup." < rótulo de baixo). Parede/piso nunca somem. O zoom refaz, e quem cedeu volta ao aproximar. A dica do rodapé encolhe até caber (≥ 9 px).
+  - (4) No bate da camada saíram `corta`/`riscaW` (Claude 6, combinado com ele), porque o `risca_`/`cruzaBase_` já cobre os dois casos.
+- **Teste:** `testCHECAGEM2D_ParedeEPlantaDoAdauto…`. Falha antes (069d9c44: 59 achados a 375). Passa depois nas 6 larguras. Família a 1366/430/375: P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/COLADOS/LARGURA60/TXTMIN, 27/27 a 1366 e 430; a 375 passam 26/27.
+- **Pendência (decisão do Chefe):** a P02 a 375 dá 176 números da camada (espera "mais de 200"). É a soma TXT-MIN (textos ≥ 9 px) + folga de 3 px. Cada um sozinho passa: sem o passe TXT-MIN, passa; só sem o cruzaBase_, 190. O que não cabe aparece ao aproximar. Não mexi na expectativa.
+- **Ainda visível no print e não medido pela sonda:** "970" (vão) encostado na linha vermelha do "865"; bolinha azul de seleção sobre "vão livre 970 × 720"; "pedra 1 · 2735" sobre a borda do módulo. A dica do rodapé da planta fica escondida em tela estreita (não cabe a 9 px).
+- **Evidência:** `engenharia/evidencias/checagem_cotas_0212b/` (antes/depois, parede sel 6 e planta, 375 e 1366). Não verificado em aparelho.

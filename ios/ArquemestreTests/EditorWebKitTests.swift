@@ -29296,4 +29296,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semEs"] as? Int, 0, "sem tradução em espanhol: \(o["quaisEs"] ?? "")")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// I18N-PENDENTE (Chefe 02/12): a chave "Pendente" estava traduzida como luminária (EN "Pendant", ES "Colgante") e a prévia de produção mostrava
+    /// "Passadas de serra · Pendant". No editor "Pendente" sozinho só existe como estado ("falta informar"); as luminárias têm nome composto
+    /// ("Pendente cilindro madeira · Ø 30"), que o tradutor trata como outro pedaço. O teste confere a tradução e que nenhum modelo do catálogo se chama só "Pendente".
+    @MainActor
+    func testI18N_PendenteEEstadoDeEsperaNaoLuminaria() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        R.en=EN['Pendente']+' | '+EN['pendente'];R.es=ES['Pendente']+' | '+ES['pendente'];
+        /* nenhum modelo de nenhum catálogo se chama só "Pendente" (se um dia existir, ele precisa de texto próprio, não desta chave) */
+        var so=[];Object.keys(APM).forEach(function(k){(APM[k].m||[]).forEach(function(m){if(/^\s*pendente\s*$/i.test(String(m[0])))so.push(k)})});CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&/^\s*pendente\s*$/i.test(String(t.n||'')))so.push(c.n||'catálogo')})});R.modeloSoPendente=so.join(',');
+        /* as luminárias pendentes continuam com nome composto: o pedaço que o tradutor procura não é "Pendente" */
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var lum=((APM.luminaria||{}).m||[]).map(function(m){return String(m[0])}).filter(function(n){return /pendente/i.test(n)});R.luminarias=lum.length;R.pedacoSoPendente=lum.filter(function(n){return n.split(DL).some(function(p,i){return i%2===0&&/^pendente$/i.test(p.trim())})}).length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["en"] as? String, "Pending | pending", "em inglês \"Pendente\" é estado de espera, não luminária")
+        XCTAssertEqual(o["es"] as? String, "Pendiente | pendiente")
+        XCTAssertEqual(o["modeloSoPendente"] as? String, "", "nenhum modelo se chama só \"Pendente\"")
+        XCTAssertGreaterThan(o["luminarias"] as? Int ?? 0, 0, "as luminárias pendentes existem no catálogo")
+        XCTAssertEqual(o["pedacoSoPendente"] as? Int, 0, "nenhum nome de luminária vira o pedaço \"Pendente\" sozinho no tradutor")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

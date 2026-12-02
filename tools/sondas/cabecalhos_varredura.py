@@ -30,7 +30,7 @@ CENAS = [
     ('trena', "document.getElementById('lzb').click();await W(500);", '#lzm'),
     ('vmenu', "S.m=S.mods[0];draw();await W(100);try{var sv=document.getElementById('svg').getBoundingClientRect();vmenuOpen(0,0,sv.left+sv.width/2,sv.top+sv.height/2)}catch(e){}await W(400);", '#vmenu'),
     # menu rápido da régua: precisa de uma régua escolhida (RG.sel), como quando a pessoa toca numa régua do módulo
-    ('rgqk', "S.m=S.mods[0];draw();await W(100);try{RG.sel={mi:0,path:'r'};var sv=document.getElementById('svg').getBoundingClientRect();rgQuickOpen(sv.left+sv.width/2,sv.top+sv.height/2)}catch(e){window.__cabErro=String(e)}await W(400);", '#rgqk'),
+    ('rgqk', "loadState(initLimpo());S.env='cozinha';S.room='cozinha';var Tq=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};newTpl(Tq('Balcão 2 portas'));newTpl(Tq('Armário alto livre · montar do zero'));S.m=S.mods[1];S.tab=0;draw();try{panel()}catch(e){}loadState(JSON.parse(JSON.stringify(snapState())));S.m=S.mods[1];draw();try{panel()}catch(e){}await W(200);var rq=document.querySelector('#svg [data-rgr^=\"1|\"]');if(rq){rq.scrollIntoView({block:'center'});await W(100);var rr=rq.getBoundingClientRect(),qx=rr.left+rr.width/2,qy=rr.top+rr.height/2,pq=function(n){(document.elementFromPoint(qx,qy)||rq).dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:71,clientX:qx,clientY:qy,isPrimary:true,pointerType:'touch'}))};pq('pointerdown');pq('pointerup');await W(60);pq('pointerdown');pq('pointerup')}else window.__cabErro='sem data-rgr';await W(500);", '#rgqk'),
 ]
 TELAS = [(1366, 768), (1280, 800), (800, 1280), (430, 900), (375, 812)]
 

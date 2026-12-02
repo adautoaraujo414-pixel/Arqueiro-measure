@@ -1,0 +1,28 @@
+# Limites que impedem ou trocam o que a pessoa digitou (checagem geral do Adauto, 02/12 · §12) — Claude 8
+
+**Como foi medido:** `tools/sondas/limites_varredura.py`. Em 23 módulos (inferiores, superiores, cantos, torres, guarda-roupas, sala, banheiro), em cada aba do painel, digitou 1 e 99999 em cada campo de número visível e comparou o projeto antes e depois. 1366 com os 23; 430 e 375 com 5 módulos (mesmos resultados). Dados em `limites_1366.json`, `limites_430.json`, `limites_375.json`.
+
+**Não foi medido:** campos que só aparecem depois de ligar uma opção, seções fechadas, listas (select), arrastos, Ajustes, pedra, eletrodomésticos, painéis de parede, valores "de verdade" (só os extremos 1 e 99999), opção que desliga outra por clique. Nada foi corrigido.
+
+| # | Campo (aba) | O que acontece | Onde no código | Classe |
+|---|---|---|---|---|
+| 1 | Largura, Altura, Profundidade (Estrutura), 22 módulos | Recusa com aviso: "não pode: o mínimo deste módulo é 100/290/100", "o máximo é 6000/3000/1200. Nada foi alterado." | `sanM` (951), `setv` (2309) | Decisão antiga do Adauto (17/11, F3-MED: recusar com aviso) × §12 (25/11: medida fora do padrão não bloqueia). **Decisão do Adauto.** |
+| 2 | Espessura das chapas (3 a 50), Espessura do fundo (2 a 30) | Recusa com aviso | `sanM`/`setv` | Igual ao 1 |
+| 3 | X · parede esquerda → borda (Estrutura), 22 módulos | 99999 vira 20000, **sem aviso** | linha ~1311/1967 (limite 20000) | **Erro comprovado** (troca calado) |
+| 4 | Y · piso → base (Estrutura), 22 módulos | 99999 vira 3000, **sem aviso** | idem | **Erro comprovado** (troca calado) |
+| 5 | "Da esquerda da parede" (guarda-roupas e sala) | 99999: recusa com aviso (máx. 20000). 1: **não muda e não avisa** (6 módulos); no Rack vira 35 sem aviso | `setv` | **Erro comprovado** no 1 (calado); 99999 é igual ao item 1 |
+| 6 | "Do chão" (guarda-roupas) | 99999: recusa com aviso (máx. 3000) | `setv` | Igual ao 1 |
+| 7 | Armário alto livre (editor por vãos): Largura, Altura, Profundidade | 1: **não muda e não avisa**. 99999: Largura vira 6000 e Altura 3000 com aviso "Atenção…"; Profundidade vira 1200 **sem aviso** | campos do editor por vãos | **Erro comprovado** (calado em 4 dos 6 casos) |
+| 8 | Folga do topo (sob a pedra) em torres e armários altos (9 módulos) | Recusa com aviso "o máximo é 0 mm" (o campo aparece, mas não aceita nada) | `sanM` | Risco: campo sem função nesses módulos |
+| 9 | Folga do topo = 99999 em balcões (8 módulos) | Aceita, e junto **muda a altura do módulo** (820 → 100204) e **desliga a travessa**, sem aviso | `sanM` | **Erro comprovado** com valor exagerado; não medi com valor comum |
+| 10 | Altura da travessa = 99999 (8 módulos) | Aceita, e junto muda a altura pra 3000 e desliga a travessa, sem aviso | `sanM` | Igual ao 9 |
+| 11 | "Do chão" = 1 (alguns módulos) | Aceita, e junto desliga rodapé (e em 1 módulo moldura, travessa e folga), guardando em `_noChao` | suspender do chão | Risco: uma opção desliga outras sem aviso; pode ser regra antiga (não achei decisão escrita) |
+| 12 | Canto cego: profundidade da divisória e da prateleira (30 a 1200), largura das travessas (40 a 300) | Recusa com aviso "Medida entre…" | linhas 17387, 17540, 888 | Igual ao 1 |
+| 13 | Canto em L aéreo: medidas e profundidades nas duas paredes | Recusa com aviso (mínimo 550/100/150, máximo 6000/1200). O aviso mostra o nome interno do campo ("cw2", "d2") | `setv` | Igual ao 1 + **erro de texto** (nome interno no aviso). "x", "b" e "folga" também aparecem assim nos itens 5, 6 e 8 |
+| 14 | Gavetas: batente superior, régua entre gavetas, vão na régua | Recusa com aviso "Não aplicado: a régua bate em … (colisão)" ou "fica só N mm atrás da frente (mínimo 5 mm)" | réguas das gavetas | Colisão bloqueando × §12 (colisão avisa, não bloqueia). **Decisão do Adauto.** |
+| 15 | "Vai até (mm)" da trena (aparece em módulos da sala) | 1 vira 50, sem aviso | `S.trena.x1` | Risco (não é medida de fabricação) |
+| 16 | Painel de parede junto do Rack/Estante: "Quantas placas", "Largura fixa da placa", "Altura do painel" | A sonda não viu mudança nem aviso | — | **Não verificado** (pode ser limitação da sonda) |
+| 17 | Tamponamento inferior "Usar (fica abaixo da base)" | Caixa **desabilitada** em 16 dos 23 módulos | linha 2319, `tbAplica(m)` | Risco: opção desabilitada (§12: nenhuma opção depende de outra) |
+| 18 | Tamponamento superior "Usar (passa reto em cima, 30 mm)" | Caixa desabilitada em 1 módulo (canto em L aéreo) | Tamponamentos | Igual ao 17 |
+| 19 | Botões vazios | Nenhum nas abas dos 23 módulos | — | Comportamento correto |
+| 20 | Campos que aceitam qualquer valor (ex.: portas sobem 99999, afastamento, "aumentar pra baixo" do tamponamento, altura da caixa da gaveta, largura do corte, régua 99999) | Aceitam sem limite e **sem aviso** | vários | Liberdade ok; falta o aviso técnico de valor que não dá pra fabricar (§12) — risco |

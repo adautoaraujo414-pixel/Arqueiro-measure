@@ -29710,6 +29710,32 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // CUTFICA-1PX (iOS CI 738, Chefe 02/12): no iPhone grande e no iPad o testCUTFICA dava "0,0,0,1 px". O WebKit não guarda rolagem fracionária: o
+    // "scrollTop += 0,6" do cutAncoraVolta não andava nada e sobrava a fração. O mesmo teste com a rolagem cortando a fração, pra pegar isso no Chromium.
+    func testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        /* sem a ancoragem de rolagem do Chrome, como no Safari/WebKit (Chefe 02/12, iOS CI 735: 23 px no iPhone grande e no iPad); volta no fim */var cfA=document.createElement('style');cfA.textContent='*{overflow-anchor:none!important}';document.head.appendChild(cfA);
+        /* rolagem sem fração, como no WebKit do iPhone/iPad: a atribuição corta a fração (Chrome guarda a fração e não pegava a sobra de 1 px); volta no fim */var _sd=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');Object.defineProperty(Element.prototype,'scrollTop',{configurable:true,get:_sd.get,set:function(v){_sd.set.call(this,Math.floor(v))}});
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var desl=[],red=0,cm=document.getElementById('cutm');
+        for(var n=2;n<=5;n++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];['Balcão 2 portas','Aéreo 2 portas','Torre quente (forno)','Balcão porta + gavetas','Gaveteiro 4 gavetas'].slice(0,n).forEach(function(x){var t=T(x);if(t)newTpl(t)});S.mods.forEach(function(m,i){m.x=5+i*950});S.m=null;draw();await W(300);SPC={};
+         openCut();await W(120);var L=cm.querySelectorAll('#cutbody [data-cp]'),g=L[L.length-1],k=g.getAttribute('data-cp');g.scrollIntoView({block:'center'});var y0=g.getBoundingClientRect().top;
+         var t0=Date.now();while(Date.now()-t0<3000&&!/✓/.test((document.getElementById('cutopt')||{}).textContent||''))await W(30);if(/trocado/.test(document.getElementById('cutopt').textContent))red++;
+         var g2=[].filter.call(cm.querySelectorAll('#cutbody [data-cp]'),function(e){return e.getAttribute('data-cp')===k})[0];desl.push(g2?Math.round(g2.getBoundingClientRect().top-y0):'sumiu');
+         if(n===5){/* fundo logo depois do redesenho: não fecha; depois de 600 ms fecha */var rr=Date.now()-(window.CUTRR||0);cm.dispatchEvent(new MouseEvent('click',{bubbles:true}));R.fundoLogo=(rr<600?(cm.hidden?'fechou':'fica aberta'):'sem redesenho recente ('+rr+' ms)');await W(650);cm.dispatchEvent(new MouseEvent('click',{bubbles:true}));R.fundoDepois=cm.hidden?'fecha':'não fecha'}
+         cm.hidden=true;await W(100)}
+        R.redesenhos=red>=3?'plano melhor redesenhou':'só '+red;R.deslocamento=desl.every(function(v){return v===0})?'0 px':desl.join(',')+' px';
+        cfA.remove();Object.defineProperty(Element.prototype,'scrollTop',_sd);R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["redesenhos"] as? String, "plano melhor redesenhou")
+        XCTAssertEqual(o["deslocamento"] as? String, "0 px", "antes (iOS CI 738): sobrava 1 px no fim do plano com a rolagem sem fração do WebKit")
+        XCTAssertEqual(o["fundoLogo"] as? String, "fica aberta", "antes: o toque que caía no fundo logo depois do redesenho fechava a lista")
+        XCTAssertEqual(o["fundoDepois"] as? String, "fecha")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

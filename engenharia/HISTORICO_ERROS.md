@@ -5715,3 +5715,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 | 481e6862 (antes das cotas) | 446–492 ms | 451–459 ms |
 | 7f3c8def (base) | 842–1156 ms | 719–821 ms |
 | este commit | 556–663 ms | 505–688 ms |
+
+## CUTFICA-1PX · sobra de 1 px na peça do fim do plano depois do redesenho do plano melhor (iOS CI 738, iPhone grande e iPad, 02/12/2026)
+- **Erro:** o testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo dava "0,0,0,1 px" no WebKit. O c11c0064 já segurava a peça no lugar, mas sobrava 1 px na 4ª cena.
+- **Reproduzir:** no Chromium a 430x900x3, com a atribuição de scrollTop cortando a fração como no WebKit. Dá exatamente "0,0,0,1 px". Sem o corte, passa.
+- **Causa raiz:** `cutAncoraVolta` fazia `sc.scrollTop += delta`. O delta é fracionário, porque as alturas de texto e do aviso não são inteiras. O WebKit não guarda rolagem fracionária e corta a fração (0,6 px não anda nada). O Chrome guarda a fração, por isso não aparecia.
+- **Correção:** o alvo vai arredondado pro inteiro mais perto, `sc.scrollTop = Math.round(sc.scrollTop + delta)`. Sobra no máximo meio pixel. Só o cutAncoraVolta mudou; quem chama (fim do plano melhor e cutBadge) ficou igual.
+- **Teste:** testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo, o mesmo cenário com a rolagem sem fração. Falha antes a 430x900x3 ("0,0,0,1 px") e passa depois. Com a rolagem arredondando em vez de cortar, também passa a 430x900x3, 1024x1366x2 e 375x812x3. O testCUTFICA original não mudou.

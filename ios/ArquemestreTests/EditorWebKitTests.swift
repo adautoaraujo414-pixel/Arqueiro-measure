@@ -28395,6 +28395,45 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["foraLote"] as? String, "false · false", "no lote também")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // TIRA-FINA na prévia (Claude 5 de251e93, Chefe 02/12): caixa "Contar tiras mais finas que o disco da serra", nasce DESMARCADA, só aparece quando muda o total,
+    // usa os totais prontos (n · nSemSobra · nComTiraFina · nComTiraFinaSemSobra; nunca cortes + tiras) e mostra os 2 totais seguindo a caixa da sobra.
+    // Escolha do projeto: ↶/↷, salvar/reabrir, não vaza pra outro projeto; vai no aplicado. Gaveteiro 3 gavetas: 55 · 34 · 56 · 35
+    func testPRODUCAO_CaixaDaTiraFinaComOsTotaisProntos() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR));
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        PR.metodo='opt';loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(T('Gaveteiro 3 gavetas'));S.m=null;draw();await W(100);
+        var pl=sheetPlan(1);PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});
+        var q=producao.passadas(pl);R.totais=[q.n,q.nSemSobra,q.nComTiraFina,q.nComTiraFinaSemSobra].join(' · ');
+        var abre=async function(){openCut();await W(120);producao.abrir();await W(120);return document.getElementById('prodm')},txt=function(m,sel){var e=m.querySelector(sel);return e?e.closest('label').innerText.replace(/\s+/g,' ').trim():'—'},passo=function(){try{histCorta()}catch(_){}}/* cada ação um passo do ↶ (o histórico junta o que vem em menos de 700 ms) */;
+        var m=await abre(),tb=m.querySelector('[data-prodtira]');R.nasce=(!!tb&&!tb.checked)+' · '+producao.passadasEstado().n+' · '+txt(m,'[data-prodtira]')+' · '+txt(m,'[data-prodsob]');
+        passo();tb.click();await W(120);passo();m=document.getElementById('prodm');R.marca=producao.passadasEstado().n+' · '+txt(m,'[data-prodsob]');
+        m.querySelector('[data-prodsob]').click();await W(120);passo();m=document.getElementById('prodm');R.semSobra=producao.passadasEstado().n+' · '+txt(m,'[data-prodtira]');
+        var i=m.querySelector('[data-prodref]');i.value='2';i.dispatchEvent(new Event('change',{bubbles:true}));await W(120);passo();R.refilo=producao.passadasEstado().n;
+        R.aplicado=producao.aplicar({subst:false,margem:false}).ok+' · '+S.prod.ap.passadas.n;passo();
+        /* ↶ volta a caixa (passo a passo), ↷ refaz */$('und').click();await W(80);$('und').click();await W(80);$('und').click();await W(80);R.desfaz=producao.passadasEstado().n+' · tira '+!!S.prodTiraFina;
+        $('red').click();await W(80);R.refaz=producao.passadasEstado().n+' · tira '+!!S.prodTiraFina;
+        /* salvar/reabrir e outro projeto */var sn=JSON.stringify(snapState());loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];newTpl(T('Gaveteiro 3 gavetas'));S.m=null;draw();R.outro=producao.passadasEstado().n+' · tira '+!!S.prodTiraFina;
+        loadState(JSON.parse(sn));draw();R.reabre=producao.passadasEstado().n+' · tira '+!!S.prodTiraFina;
+        /* móvel sem tira fina: a caixa não aparece */S.prod=null;loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));S.m=null;draw();var q2=producao.passadas(sheetPlan(1));m=await abre();R.semTira=(q2.nComTiraFina===q2.n)+' · '+!m.querySelector('[data-prodtira]');
+        m.hidden=true;$('cutm').hidden=true;S.prod=null;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["totais"] as? String, "55 · 34 · 56 · 35", "os totais prontos do Claude 5")
+        XCTAssertEqual(o["nasce"] as? String, "true · 55 · Contar tiras mais finas que o disco da serra marcada: 56 passadas · desmarcada: 55 · Contar cortes que só separam sobra (21) marcado: 55 passadas · desmarcado: 34", "nasce desmarcada; os 2 totais")
+        XCTAssertEqual(o["marca"] as? String, "56 · Contar cortes que só separam sobra (21) marcado: 56 passadas · desmarcado: 35", "com a tira: a caixa da sobra mostra 56 / 35")
+        XCTAssertEqual(o["semSobra"] as? String, "35 · Contar tiras mais finas que o disco da serra marcada: 35 passadas · desmarcada: 34", "sem a sobra: a da tira mostra 35 / 34")
+        XCTAssertEqual(o["refilo"] as? Int, 37, "+ 2 de refilo")
+        XCTAssertEqual(o["aplicado"] as? String, "true · 37")
+        XCTAssertEqual(o["desfaz"] as? String, "56 · tira true", "3 × ↶: aplicar, refilo, sobra")
+        XCTAssertEqual(o["refaz"] as? String, "35 · tira true")
+        XCTAssertEqual(o["outro"] as? String, "55 · tira false", "outro projeto: não vaza")
+        XCTAssertEqual(o["reabre"] as? String, "35 · tira true", "reabrir: volta o estado salvo (tira marcada, sobra desmarcada, sem o refilo que o ↶ tirou)")
+        XCTAssertEqual(o["semTira"] as? String, "true · true", "sem diferença: a caixa não aparece")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // PRODUÇÃO · chapa sem corte de ponta a ponta (Chefe 01/12): o plano em Máximo aproveitamento (MaxRects) pode não ser guilhotina e a sequência fica pendente.
     // O app NÃO troca o método sozinho: a prévia diz quantas chapas, oferece "Usar Cortes retos" (ação da pessoa) e o ↶ volta o método; o campo à mão continua.
     // E o "?" recolhido explica passada, corte de sobra e refilo

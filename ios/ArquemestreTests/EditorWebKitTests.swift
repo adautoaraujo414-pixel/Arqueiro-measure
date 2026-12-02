@@ -27467,10 +27467,33 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           for(var i=0;i<3;i++){sv.dispatchEvent(new WheelEvent('wheel',{deltaY:-120,clientX:cx,clientY:cy,bubbles:true,cancelable:true}));await W(60)}o.push('roda '+difer());
           /* pan: um dedo no fundo (com zoom), mede no meio do gesto */var fx=r0.left+8,fy=r0.top+r0.height-8;pe('pointerdown',1,fx,fy,1);for(var k=1;k<=4;k++){pe('pointermove',1,fx+k*10,fy-k*6,1);await W(20)}await W(60);o.push('pan (dedo ainda na tela) '+difer());pe('pointerup',1,fx+40,fy-24,1);await W(60);o.push('pan (soltou) '+difer());
           /* pinça: 2 dedos se afastando, mede no meio do gesto */pe('pointerdown',1,cx-30,cy,1);pe('pointerdown',2,cx+30,cy,0);for(var k=1;k<=4;k++){pe('pointermove',2,cx+30+k*12,cy,0);pe('pointermove',1,cx-30-k*12,cy,1);await W(20)}await W(60);o.push('pinça (dedos na tela) '+difer());pe('pointerup',2,cx+78,cy,0);pe('pointerup',1,cx-78,cy,1);await W(60);o.push('pinça (soltou) '+difer());
-          R.r=o.join(' | ');R.VBw=Math.round(VB.w);R.erros=__errs.length-e0;return JSON.stringify(R);
+          /* ZOOM-ROLADA (do fee58be do Claude 7): com a página rolada e a marcação de vãos na tela, o + e o redesenho não rolam a página */var se=document.scrollingElement;document.body.style.paddingBottom='2000px';se.scrollTop=300;await W(60);var y0=se.scrollTop;document.getElementById('zi').click();await W(80);R.rolagem='antes '+y0+' · depois do + '+se.scrollTop;document.body.style.paddingBottom='';R.r=o.join(' | ');R.VBw=Math.round(VB.w);R.erros=__errs.length-e0;return JSON.stringify(R);
           """#)
         XCTAssertEqual(o["r"] as? String, "botão + 0 | botão + 0 | botão − 0 | roda 0 | pan (dedo ainda na tela) 0 | pan (soltou) 0 | pinça (dedos na tela) 0 | pinça (soltou) 0", "diferença máxima (px) entre a marcação e um desenho novo, depois de cada gesto")
+        XCTAssertEqual(o["rolagem"] as? String, "antes 300 · depois do + 300", "a página rolada não pula com o zoom + redesenho")
         XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    // TEMPO-TOQUE (teste do Claude 7, trazido do fee58be pro ZOOM-VAOS do Claude 3 por ordem do Chefe 02/12/2026; inventário de gestos do Claude 7, pedido do Chefe): o toque único no módulo escolhe e redesenha em menos de 100 ms (medido com o
+    // relógio da página, do soltar até o desenho mudar), sem espera artificial no caminho; arrastar o fundo e a roda não mexem em medida nem posição.
+    func testTEMPOTOQUE_ToqueUnicoRespondeEmMenosDe100msEZoomNaoMexeNoProjeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();['Balcão 2 portas','Aéreo 2 portas','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods[1].x=S.mods[0].x+1200;S.mods[2].x=S.mods[0].x+2400;S.m=S.mods[2];draw();await W(400);
+        var sv=document.getElementById('svg'),geo=function(){return JSON.stringify(S.mods.map(function(m){return [m.x,m.w,m.h,m.b||0,m.d]}))},g0=geo();
+        var ponto=function(i){var r=sv.querySelector('#mod[data-mi="'+i+'"] rect[data-mi]').getBoundingClientRect();return [r.left+r.width*0.3,r.top+r.height*0.5]};
+        var pe=function(t,x,y){(document.elementFromPoint(x,y)||sv).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:4,clientX:x,clientY:y,isPrimary:true,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        var L=[];for(const i of [0,1,0]){await W(420);var p=ponto(i),t0=0,t1=-1;var mo=new MutationObserver(function(){if(t1<0)t1=performance.now()});mo.observe(sv,{subtree:true,childList:true,attributes:true});pe('pointerdown',p[0],p[1]);t0=performance.now();pe('pointerup',p[0],p[1]);(document.elementFromPoint(p[0],p[1])||sv).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:p[0],clientY:p[1]}));await W(150);mo.disconnect();
+         var ms=t1<0?9999:Math.max(0,t1-t0);L.push((S.m===S.mods[i]?'escolheu':'NÃO escolheu')+(ms<100?' <100ms':' '+Math.round(ms)+'ms'))}
+        R.toque=L.join(' | ');
+        var r=sv.getBoundingClientRect();sv.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,deltaY:-300}));await W(60);document.getElementById('zi').click();await W(60);document.getElementById('zo').click();await W(60);
+        R.zoomNaoMexe=geo()===g0?'medidas e posições iguais':'MUDOU';R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["toque"] as? String, "escolheu <100ms | escolheu <100ms | escolheu <100ms")
+        XCTAssertEqual(o["zoomNaoMexe"] as? String, "medidas e posições iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
     // VAOS-REC (regra complementar do Adauto 30/11, pelo Chefe): peça ALINHADA (recuo 0) = divisão de fechamento, vãos independentes, 2 toques em cada um = só ele;

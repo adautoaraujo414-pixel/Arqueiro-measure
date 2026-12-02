@@ -5140,3 +5140,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Causa:** os tamanhos da marcação são em px de tela, calculados no desenho (`rgOverlay`, dentro do `draw`). O `zoom()` (botões e roda) e a pinça só trocam o viewBox (`setVB`); a pinça só redesenhava ao soltar.
 - **Correção:** `setVB` (um lugar só, todo zoom e pan passa por ele) agenda um `draw()` no quadro seguinte (requestAnimationFrame; várias trocas no mesmo quadro = um desenho) só quando há marcação de vãos na tela. Sem vãos na tela, nada muda. Custo: um desenho de ~7 ms (57 ms com CPU 6×) por quadro, só no editor por vãos; na demoScene sem marcação, zero.
 - **Teste:** `testZOOMVAOS_*` (≤ 1 px depois de cada gesto; pinça e pan medidos com o dedo na tela). Falha no 699c6309 e passa. Família de vãos/zoom/2 toques (49 testes): 49/49 em 1366, 430x900x3 e 800×1280.
+- **Unificação com o fee58be do Claude 7 (ordem do Chefe 02/12/2026: dono único Claude 3, um lugar só, o fee58be fica descartado):**
+  - (1) Rolagem da página: o `setVB` guarda a rolagem ANTES de trocar a vista e devolve depois do redesenho (`void scrollHeight` força o layout). Na minha versão o salto 300 → 413 do Claude 7 NÃO se reproduziu (o caso novo no `testZOOMVAOS_`, página rolada 300 + botão +, passa antes e depois); fica como proteção, sem segunda lógica.
+  - (2) O ⌂ também redesenha: ele passa pelo `setVB` (já coberto).
+  - (3) `testTEMPOTOQUE_` (do Claude 7, com crédito no comentário) entrou neste ramo.
+  - Um redesenho por quadro (rAF com trava).
+  - Família vãos/zoom/2 toques + ZOOMROLADA + TEMPOTOQUE: 50/50 em 1366, 430x900x3 e 800×1280.

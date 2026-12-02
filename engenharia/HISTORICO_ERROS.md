@@ -5587,3 +5587,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Prevenção:** quem mexe em tratador global de clique ou troca `window.toast` inclui **todos os `testNadaDeEnfeite*`** na família (lição do Chefe).
 - **Herdado:** o `claude/efeito-perguntas` usa o mesmo bloco; só entra rebaseado em cima desta correção.
 
+## SETINHA-PAREDES · "🧱 Paredes (modo fácil)" nos Ajustes piscava aberta depois de fechar (Chefe 02/12, iOS CI 735) — Claude 7
+- **Erro:** `testSetinhaDoTituloDaSecaoFechaEAbreEmTodasAsAbas` caiu 1× no iPhone grande: "Ajustes · 🧱 Paredes (modo fácil) não fechou".
+- **Causa raiz:** a seção fica em ⚙ Ajustes › Paredes da obra (`#cfgobra`). Todo clique dentro de `#cfgobra` agenda `reObra` em 60 ms, que reescreve o `innerHTML` com as seções abertas. O fechado só voltava na tarefa seguinte (o vigia das seções: MutationObserver → setTimeout 0 → `aplica`). Nessa janela a seção que a pessoa fechou aparecia aberta. Com a CPU lenta o próprio clique passa de 10 ms, o `reObra` dispara antes da espera de 50 ms do teste e o teste lê dentro da janela. O estado final sempre ficou certo (fechada aos 300 ms).
+- **Correção (editor.html, `reObra`):** depois de reescrever, reaplica na hora o aberto/fechado das seções (`secAplica(b)`). Nada do teste nem das contagens mudou.
+- **Teste:** `testSETINHAPAREDES_SecaoFechadaNosAjustesNaoPiscaAbertaNoRedesenho` lê o estado no instante do redesenho (MutationObserver em `#cfgobra`). Falha na ponta 443a6f7 ("aberta no redesenho") e passa depois. Com CPU 4× mais lenta em 430x900x3, o teste antigo caiu 1 em 20 na ponta e 0 em 20 com a correção. Família das seções (13 testes) em 1366, 430x900x3 e 375x667x2: só a contagem 56/Estrutura 12 do gr-livre (já conhecida, Claude 4 atualizando).
+- **Mesmo mecanismo:** outros redesenhos de janela (Clientes, Ajustes) que reescrevem seções passam pelo mesmo vigia; ficam como risco se tiverem atraso parecido.

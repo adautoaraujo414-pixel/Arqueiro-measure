@@ -26710,6 +26710,30 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // EX-MILHAR / EX-AVISA (Chefe 02/12/2026, achado ao conferir o ponto ambíguo com tecla de verdade): o teclado do app (todo campo de número) aplica no Enter/OK
+    // pelo ex(), que não lia "1.840,5" (ponto de milhar + vírgula decimal) e calava: não gravava nada e não avisava. Agora "1.840,5" = 1840,5 e o que ele não
+    // entende avisa junto do campo e mantém o valor gravado. O que ele já aceitava fica idêntico. Falha antes (f215cd8b: "1.840,5" e "abc" não gravam e não avisam).
+    func testEXMILHAR_TecladoDoAppLeMilharComVirgulaEAvisaOQueNaoEntende() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+          vlOpen();vlRender();await W(50);var f=function(){return document.querySelector('#vlm [data-vdesci]')};
+          var aviso=function(){var b=document.getElementById('ptamb');return b&&b.isConnected?b.textContent.replace(/\s+/g,' ').trim():'sem aviso'};
+          /* como o teclado físico: o texto fica no campo (segurado pelo teclado do app) e o Enter aplica */
+          var enter=async function(s){var b=document.getElementById('ptamb');if(b)b.remove();var t=f();t.focus();await W(10);t.value=s;t.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await W(80);return (+S.desc||0)+' (campo '+(f()||{}).value+')'+(aviso()==='sem aviso'?'':' ⚠ '+aviso())};
+          var L=[];for(const s of ['10,5','7','0,25','1,84','10+5','10,5+2','50-3']){L.push(s+' → '+await enter(s))}R.deSempre=L.join(' | ');
+          R.milhar='1.840,5 → '+await enter('1.840,5')+' | 1.234,56 → '+await enter('1.234,56');
+          await enter('7');R.naoEntende='abc → '+await enter('abc')+' | 1,2,3 → '+await enter('1,2,3');
+          var b=document.querySelector('#ptamb [data-ptamb="corr"]');if(b){b.click();await W(30)}R.corrigir='Corrigir: campo '+f().value+' · grava '+(+S.desc||0);
+          var bb=document.getElementById('ptamb');if(bb)bb.remove();R.erros=__errs.length-e0;return JSON.stringify(R)
+          """#)
+        XCTAssertEqual(o["deSempre"] as? String, "10,5 → 10.5 (campo 10,5) | 7 → 7 (campo 7) | 0,25 → 0.25 (campo 0,25) | 1,84 → 1.84 (campo 1,84) | 10+5 → 15 (campo 15) | 10,5+2 → 12.5 (campo 12,5) | 50-3 → 47 (campo 47)", "o que o teclado do app já aceitava fica idêntico (conferido no f215cd8b)")
+        XCTAssertEqual(o["milhar"] as? String, "1.840,5 → 90 (campo 90) | 1.234,56 → 90 (campo 90)", "1840,5 e 1234,56 lidos certos; o desconto continua limitado a 90 (regra de antes)")
+        XCTAssertEqual(o["naoEntende"] as? String, "abc → 7 (campo 7) ⚠ Não entendi abc · ficou o valor gravadoCorrigir | 1,2,3 → 7 (campo 7) ⚠ Não entendi 1,2,3 · ficou o valor gravadoCorrigir")
+        XCTAssertEqual(o["corrigir"] as? String, "Corrigir: campo 1,2,3 · grava 7")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     // PONTO-AMB (decisão do Adauto 01/12/2026, achado #6 do Code 1: o pnum lia "1.840" como 1,84 desde 27/10). Nos campos de medida, porcentagem e
     // quantidade, ponto seguido de EXATAMENTE 3 algarismos e sem vírgula não grava direto: aparece "Você quis dizer 1840 ou 1,84?" junto do campo, os 2 botões
     // gravam pelo caminho de sempre e ↶ volta; saiu sem escolher = fica o valor de antes e o aviso continua. Sem dúvida = como antes. Dinheiro (R$) é do Code 2.

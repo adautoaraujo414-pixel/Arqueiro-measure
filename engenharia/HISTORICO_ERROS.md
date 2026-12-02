@@ -5124,3 +5124,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Teste: parte "enter" do `testPONTOAMB_` (sem a correção: "grava 1.84 · sem aviso").
   - Validado: família de 48 testes 48/48 em 1366, 430x900x3 e 375. Com teclado real: 1.840 + Tab/Enter, as 2 escolhas, ↶, "1.234.567" + Corrigir.
 - **Correção do meu achado do desconto:** com teclado de verdade, o desconto NÃO vira 1,84 com "1.840,5". A troca de vírgula por ponto só acontece com evento sintético (o teclado do app troca no input não confiável). Com tecla real, "1.840,5" não grava nada, calado, igual a todo campo do teclado do app: o `ex()` do teclado não lê ponto + vírgula. Mudar o `ex()` mexe em todos esses campos; levado ao Chefe antes de mexer.
+
+## EX-MILHAR / EX-AVISA · o teclado do app não lia "1.840,5" e calava o que não entendia (Chefe 02/12/2026) — Claude 3
+- **Erro (reproduzido com tecla de verdade em f215cd8b):** todo campo de número passa pelo teclado do app (`numNorm` marca data-calc). O Enter/OK/sair aplica pelo `commit` → `ex()`, que trocava toda vírgula por ponto. "1.840,5" virava "1.840.5" e não gravava nada, e "abc"/"1,2,3" também não, tudo sem aviso (o campo ficava com o texto e o valor gravado era outro).
+- **Correção:** no `ex()`, número com ponto de milhar + vírgula decimal ("1.840,5", "1.234,56") tira os pontos antes de ler. No `commit`, o que o `ex()` não entende volta o valor gravado (kpv) e mostra junto do campo "Não entendi X · ficou o valor gravado" com Corrigir (mesma caixa do ponto ambíguo).
+- **O que já funcionava fica idêntico** (conferido antes/depois, com tecla real e no teste): "10,5", "7", "0,25", "1,84", "10+5", "10,5+2", "50-3". "1.840" sem vírgula continua com a pergunta do ponto ambíguo.
+- **Teste:** `testEXMILHAR_*`. Falha no f215cd8b; família dos campos do teclado (48 testes) 48/48 em 1366, 430x900x3 e 375.

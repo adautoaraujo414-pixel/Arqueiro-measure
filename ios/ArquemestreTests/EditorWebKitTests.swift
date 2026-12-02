@@ -28431,4 +28431,56 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["toqueUnico"] as? String, "escolhe")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// I18N-SEM-TRADUCAO (pedido do Adauto 02/12/2026: "textos sem tradução em inglês e espanhol"): todo texto visível das telas do editor
+    /// (topo, painel e abas, menu do vão, Lista/Plano de corte, Produção · prévia, Produzir em quantidade, Valores, Ajustes, ArqueCut, Clientes,
+    /// Trena e 3D) tem que ter chave nos dois dicionários (i18n/en.json e i18n/es.json), que é por onde o tradutor do editor troca o texto.
+    /// O teste segue a mesma ordem do tradutor (texto inteiro; senão pedaço entre separadores; senão frase) e confere a chave. Fica de fora só nome de cor, marca e linha
+    /// do catálogo MAT (nome comercial) e o nome da marcenaria/usuário. Antes da correção (ponta 748680c1): 608 textos sem chave em cada idioma.
+    @MainActor
+    func testI18N_TextoVisivelDasTelasTemTraducaoEmInglesEEspanhol() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        /* os mesmos separadores do tradutor (DL no começo do editor.html) e o mesmo corte por frase (sent) */
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var cat={};MAT.forEach(function(c){[c.n,c.f,c.t,c.f+' '+c.t].forEach(function(x){if(x)cat[String(x).trim()]=1})});
+        var vis=function(e){for(var p=e;p&&p.nodeType===1;p=p.parentElement){if(p.hidden)return false;var c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden')return false}return true};
+        /* mesma ordem do tradutor (tx): o texto inteiro; senão cada pedaço entre separadores; senão cada frase do pedaço. Devolve o que ficou sem chave. */
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||cat[q]||D[q]!=null)return;
+          if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}
+          for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var visto={},nTxt=0,nTelas=0,fEn=[],fEs=[],onde={},tela='';
+        var poe=function(s){if(!s||visto[s])return;visto[s]=1;if(/[A-Za-zÀ-ÿ]{3}/.test(s))nTxt++;
+          falta(EN,s,[]).forEach(function(q){if(fEn.indexOf(q)<0){fEn.push(q);onde[q]=onde[q]||tela}});falta(ES,s,[]).forEach(function(q){if(fEs.indexOf(q)<0){fEs.push(q);onde[q]=onde[q]||tela}})};
+        var colhe=function(nome){tela=nome;nTelas++;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;
+          while((n=w.nextNode())){var pa=n.parentElement;if(!pa||/^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.nodeName))continue;if(!n.nodeValue.trim()||!vis(pa))continue;poe(n.nodeValue)}
+          [].forEach.call(document.querySelectorAll('[title],[placeholder],[aria-label]'),function(e){if(!vis(e))return;['title','placeholder','aria-label'].forEach(function(a){poe(e.getAttribute(a))})})};
+        var clica=function(sel){var b=document.querySelector(sel);if(b)b.click();return !!b};
+        try{demoScene()}catch(e){}draw();await W(300);
+        S.m=null;draw();await W(150);colhe('topo');
+        S.m=S.mods[0];draw();await W(150);colhe('painel e abas');
+        try{var sv=document.getElementById('svg').getBoundingClientRect();vmenuOpen(0,0,sv.left+sv.width/2,sv.top+sv.height/2)}catch(e){}await W(300);colhe('menu do vão');
+        openCut();await W(600);colhe('plano de corte');
+        var okP=clica('[data-prodcalc]');await W(500);colhe('produção · prévia');clica('[data-prodx]');await W(100);
+        var okL=clica('[data-ltopen]');await W(500);colhe('produzir em quantidade');clica('[data-ltx]');await W(100);
+        clica('#vlb');await W(600);colhe('valores');
+        stdOpen(0);await W(600);colhe('ajustes');
+        clica('#mcb');await W(500);colhe('arquecut');
+        clica('#clb');await W(500);colhe('clientes');
+        clica('#lzb');await W(500);colhe('trena');
+        open3D();await W(900);colhe('3D');
+        var mostra=function(a){return a.slice(0,15).map(function(k){return '['+onde[k]+'] '+k}).join(' | ')};
+        return JSON.stringify({pedacos:nTxt,telas:nTelas,previa:okP,lote:okL,semEn:fEn.length,semEs:fEs.length,quaisEn:mostra(fEn),quaisEs:mostra(fEs),
+          chavesEn:Object.keys(EN).length,chavesEs:Object.keys(ES).length,errs:__errs.length-e0});
+        """#)
+        XCTAssertGreaterThan(o["pedacos"] as? Int ?? 0, 900, "as telas abriram e o texto foi lido (se cair muito, alguma tela não abriu)")
+        XCTAssertEqual(o["previa"] as? Bool, true, "abriu a Produção · prévia")
+        XCTAssertEqual(o["lote"] as? Bool, true, "abriu o Produzir em quantidade")
+        XCTAssertEqual(o["semEn"] as? Int, 0, "texto visível sem chave no inglês: \(o["quaisEn"] ?? "")")
+        XCTAssertEqual(o["semEs"] as? Int, 0, "texto visível sem chave no espanhol: \(o["quaisEs"] ?? "")")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

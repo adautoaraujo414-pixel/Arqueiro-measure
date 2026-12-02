@@ -118,3 +118,7 @@ Aprovado pelo Chefe: **só o aviso**, comportamento idêntico. Tocar na altura d
 - **Eletrodoméstico selecionado** (`selecionado_sonda.js`, `QUAL='eletro'`; geladeira com outra geladeira, 2 módulos e 2 painéis na cena): 11 controles do quadro. Só "Remover" muda algo fora (tira o próprio eletro). Módulos, o outro eletro e os painéis ficam iguais. **Correto.**
 - **Painel de parede selecionado** (`QUAL='painel'`): 23 controles clicados. "＋ Mais uma" (dos dois lados), "Copiar", "Completar acima até o teto" e "Remover" criam ou tiram o que dizem; os módulos, os eletros e o outro painel ficam iguais. **Correto.** A sonda viu 264 controles com o painel selecionado e só achou 23 de novo depois de recarregar (os outros dependem de sub-estado): os 241 restantes **não foram medidos**.
 - **Ainda não medido:** botões que abrem outra tela ou pedem confirmação, gestos e arrastos, pedra com item (cuba, cooktop) selecionado.
+
+## Ressalva do Code 1 (02/12): travessa 99999
+
+O aviso agora diz o estado final: altura 820 → 1500, travessa desligada, projeto de 1 para 2 módulos (antes dizia 3000, o valor do meio do caminho). **Risco pro Adauto decidir (item 10, anterior a este pedido):** o app sobe a altura, desliga a travessa e divide o módulo sozinho; hoje só avisa.

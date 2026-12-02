@@ -5715,3 +5715,14 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 | 481e6862 (antes das cotas) | 446–492 ms | 451–459 ms |
 | 7f3c8def (base) | 842–1156 ms | 719–821 ms |
 | este commit | 556–663 ms | 505–688 ms |
+## UNIDADE-DESVIOS · testUNIDADE_CatalogoInteiroDesenho ainda falhava a 375x812x3 na bateria ("palavras 204"; o Chefe viu no 7f3c8def) — Claude 3
+- **Por que a minha sonda não pegava:** a bateria emula a tela com mobile=false, e a sonda usava mobile=true. Com MOB=0 a sonda reproduz.
+- **Causas (comprovadas por sonda, comparando o que cada passe recebe em mm e em cm):**
+  1. O wrapper de draw do AVISO-PD/COTA-BOTAO chamava desvia(), desviaCotaTopo() e desviaParede() fora da conversão para mm. Em cm, o "Parede 500" e a largura "80" (texto mais curto) iam para outro lugar (x 388 contra 419/326; y 29 contra 13), e a camada decidia diferente (cozinha: tamp 930 e 870 em módulos trocados, mais um número em cm).
+  2. O __textoMM pulava os números da camada (#cotas2). O TXT-MIN e os desvios, que rodam depois da camada, mediam as colisões com os números em cm.
+  3. O __textoMM não aguentava chamada aninhada: a 2ª conversão multiplicaria de novo o texto já em mm. Agora só a chamada de fora converte e devolve; a de dentro só pega texto novo (ex.: camada refeita no meio do passe).
+  4. O selo "Cotas em mm/cm" (#untag, absoluto, por cima do desenho) é obstáculo para o desviaParede e o COTA-BOTAO, e "mm" é mais largo que "cm" (86,88 contra 86,31 px). No livre, o "Parede 5000" cedia de um jeito em mm e de outro em cm.
+- **Correção:** (1) os três desvios desse wrapper rodam dentro de __textoMM(svg); (2) e (3) o __textoMM converte também a camada, com uma devolução só por passe de fora, e a camada refeita dentro de um passe volta para mm até ele acabar; (4) a unidade no selo é um span de largura mínima 2em: o selo tem 89,06 px nas duas unidades e o texto continua "Cotas em mm/cm".
+- **Testes:**
+  - testUNIDADE_CatalogoInteiroDesenho: antes (ccdc6fe1) falha com 204 em 375x812x3 no runner; depois passa.
+  - Sonda MOB=0 nos 7 ambientes: desenho igual em mm e em cm.

@@ -8,12 +8,12 @@ import limites_varredura as L
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('lista'); ap.add_argument('saida')
-    ap.add_argument('--cdp', default='http://localhost:9704'); ap.add_argument('--url', default='http://localhost:8705/editor.html'); ap.add_argument('--seg', action='store_true', help='em vez das caixas de marcar, os botões de segmento (.stc) e as listas')
+    ap.add_argument('--cdp', default='http://localhost:9704'); ap.add_argument('--url', default='http://localhost:8705/editor.html'); ap.add_argument('--seg', action='store_true', help='em vez das caixas de marcar, os botões de segmento (.stc) e as listas'); ap.add_argument('--botoes', action='store_true', help='todos os outros botões do painel (escolhas: tipo de porta, puxador, dobradiça…)')
     a = ap.parse_args(); js = open(os.path.join(AQUI, 'opcoes_sonda.js'), encoding='utf-8').read(); res = []
     for amb, nome in [x.split('|') for x in open(a.lista, encoding='utf-8').read().strip().splitlines()]:
-        o = L.roda('var NOME=%s,AMB=%s,SEG=%d;' % (json.dumps(nome), json.dumps(amb), 1 if a.seg else 0) + js, 1366, 900, a.cdp, a.url); res.append(o)
+        o = L.roda('var NOME=%s,AMB=%s,SEG=%d;' % (json.dumps(nome), json.dumps(amb), 2 if a.botoes else 1 if a.seg else 0) + js, 1366, 900, a.cdp, a.url); res.append(o)
         print(nome, '| cliques', o.get('n'), '| com efeito além da opção', len(o.get('opcoes', [])), '| suspeitos', len([x for x in o.get('opcoes', []) if x['sus']]), '| erros', len(o.get('erros', [])), o.get('ERRO', '')[:200], flush=True)
-        json.dump(res, open(a.saida, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        json.dump(res, open(a.saida, 'w', encoding='utf-8', errors='replace'), ensure_ascii=False, indent=1)
 
 if __name__ == '__main__':
     main()

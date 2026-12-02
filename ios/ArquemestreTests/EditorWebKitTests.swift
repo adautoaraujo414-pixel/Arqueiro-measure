@@ -8798,6 +8798,33 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // SETINHA-PAREDES (Chefe 02/12, iOS CI 735: "🧱 Paredes (modo fácil) não fechou" 1× no iPhone grande): nos Ajustes, o toque dentro de Paredes da obra
+    // redesenha a seção 60 ms depois e ela voltava aberta até a tarefa seguinte. Aqui o clique segura a página 80 ms (como um aparelho lento) e lê logo
+    // depois do redesenho: a seção fechada continua fechada, e reabre no toque do título.
+    func testSETINHAPAREDES_SecaoFechadaNosAjustesNaoPiscaAbertaNoRedesenho() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var vis=function(e){return e.getClientRects().length>0},seta=function(h){var sp=h&&h.lastElementChild;return sp&&sp.tagName==='SPAN'&&/^[⌃⌄]$/.test(sp.textContent.trim())?sp:null};
+        var PH=function(){return [].slice.call(document.querySelectorAll('#cfgobra .sec')).filter(function(h){return /Paredes \(modo f/.test(h.textContent)})[0]};
+        var aberto=function(){var h=PH(),n=h&&h.nextElementSibling,c=0;while(n&&!n.classList.contains('sec')){if(vis(n))c++;n=n.nextElementSibling}return h?c:-1};
+        var segura=function(ms){var t=Date.now();while(Date.now()-t<ms){}};
+        stdOpen(0);await W(250);R.achou=!!PH()&&!!seta(PH());R.antes=aberto()>0?'aberta':'fechada';
+        /* lê no mesmo instante em que a seção é redesenhada (antes de a página desenhar a tela de novo) */var lido=[],mo=new MutationObserver(function(){if(PH())lido.push(aberto()>0?'aberta':'fechada')});mo.observe(document.getElementById('cfgobra'),{childList:true,subtree:true});
+        seta(PH()).click();segura(80);await W(300);R.redesenhou=lido.length>0;R.logoDepois=lido.indexOf('aberta')<0?'fechada':'aberta no redesenho';R.depois=aberto()===0?'fechada':'aberta';lido=[];
+        PH().click();segura(80);await W(300);R.reabreLogo=lido.indexOf('fechada')<0?'aberta':'fechada no redesenho';R.reabre=aberto()>0?'aberta':'fechada';mo.disconnect();
+        document.getElementById('stdm').hidden=true;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["achou"] as? Bool, true, "a seção Paredes (modo fácil) com setinha nos Ajustes")
+        XCTAssertEqual(o["antes"] as? String, "aberta")
+        XCTAssertEqual(o["redesenhou"] as? Bool, true, "o toque redesenhou a seção (é o caso que piscava)")
+        XCTAssertEqual(o["logoDepois"] as? String, "fechada", "antes: logo depois do redesenho de 60 ms a seção aparecia aberta")
+        XCTAssertEqual(o["depois"] as? String, "fechada")
+        XCTAssertEqual(o["reabreLogo"] as? String, "aberta")
+        XCTAssertEqual(o["reabre"] as? String, "aberta")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     func testSetinhaDoTituloDaSecaoFechaEAbreEmTodasAsAbas() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

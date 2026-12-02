@@ -5104,3 +5104,17 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** `testA3PASSADAS`.
   - Casos novos: sobraFina = 5 e sobraDoKerf = 2 (falham no a714c31d com 6 e 3); emPedacos igual à direta.
   - Os testes LOTE/PRODUCAO passam 8/8.
+
+## COTA-BOTAO (Chefe 02/12, cotas do 2D escondidas atrás dos botões em 430/375; a camada #cotas2 é do Claude 3) — Claude 6
+- **Erro:** cotas data-q mr, ml, mt e mw, e o "⚠ pé-direito não medido", ficavam EMBAIXO dos botões que ficam por cima do desenho (🔓 lockAll, 🗑 delMod, 🧮 cutc, "Cotas em mm" untag).
+  - Catálogo + 3 demos: 23 casos em 430 e 46 em 375. Em 1366, 0.
+- **Causa:** o desvio do AVISO-2D só olhava os textos com ⚠. As cotas comuns nunca saíam do lugar. O ⚠ do guarda-roupa largo em 430 passava da borda do desenho e não achava lugar na linha.
+- **Correção (só desenho):**
+  - o desvio pega também a cota mr/ml/mt/mw que está embaixo de botão; as que estão visíveis não mexem;
+  - sem lugar na linha, procura em anéis o lugar livre mais perto, dentro do desenho;
+  - cota mw desviada guarda a folga de 8/3 px do móvel (a regra do item 2 da auditoria).
+- **Teste:** testCOTABTN_CotaDo2DNaoFicaEmbaixoDeBotaoNoCatalogoEDemos. Falha em f215cd8b (430 e 375) e passa depois.
+- **Família:** COTABTN, AVISO2D, AUDGRAF, TLAUTO, P02*, P02b, CAMPONUM, DigitarETocar, LARGURAESQ.
+  - 430: 13/13.
+  - 375: 12/13 antes do ajuste do mw (AUDGRAF "2700" a menos de 8 px), e depois COTABTN, AUDGRAF e AVISO2D verdes.
+  - 1366: 12/13, só ParedeEsquerdaAviso, que já falha nesta máquina.

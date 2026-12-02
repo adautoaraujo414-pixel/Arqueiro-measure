@@ -3600,6 +3600,28 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 
+    // COTA-BOTAO (Chefe 02/12/2026, combinado com o Claude 3: ele faz a camada #cotas2, eu as cotas data-q do 2D): em 430/375 as cotas de distância e largura
+    // (mr, ml, mt, mw) e o "⚠ pé-direito não medido" ficavam EMBAIXO dos botões que ficam por cima do desenho (🔓 🗑 🧮 "Cotas em mm"): 23 casos em 430 e 46 em 375
+    // no catálogo + 3 demos. Agora a cota que está embaixo de botão anda pela própria linha (e, sem lugar, vai pro lugar livre mais perto dentro do desenho);
+    // a que já está visível não mexe. Só desenho: número e dados iguais. Falha em f215cd8b (em 430 e 375; em 1366 não havia caso).
+    func testCOTABTN_CotaDo2DNaoFicaEmbaixoDeBotaoNoCatalogoEDemos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+          var rc=function(e){var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}},ov=function(a,b){return Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>1&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>1};
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&lista.indexOf(t)<0)lista.push(t)})});var ruim=[],n=0,num=0;
+          var olha=function(rot){var sv=document.getElementById('svg');if(!sv)return;n++;var B=[];[].forEach.call(sv.parentElement.children,function(e){if(e===sv||!e.getClientRects().length)return;var st=getComputedStyle(e);if(st.position==='absolute'||st.position==='fixed')B.push([e.id||e.tagName,rc(e)])});
+           [].forEach.call(sv.querySelectorAll('text[data-q]'),function(t){if(!t.getClientRects().length)return;var r=rc(t);B.forEach(function(b){if(ov(r,b[1]))ruim.push(rot+': '+t.getAttribute('data-q')+' "'+t.textContent+'" × '+b[0])})});
+           [].forEach.call(sv.querySelectorAll('text[data-desviou]'),function(t){if(/^\d/.test(t.textContent))num++})};
+          for(var g=0;g<lista.length;g++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2600;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(lista[g])))}catch(_){continue}if(window.SOLO2)try{soloOff()}catch(_){}if(!S.mods.length)continue;S.mods[0].x=1500;S.m=S.mods[0];draw();await W(5);var d0=JSON.stringify(S.mods);draw();if(JSON.stringify(S.mods)!==d0)ruim.push(lista[g].n+': dados mudaram no desenho');olha(lista[g].n)}
+          for(const d of ['demoScene','demoSala','demoCloset']){try{window[d]()}catch(_){continue}await W(300);try{document.getElementById('v3x').click()}catch(_){}await W(80);for(var i=0;i<S.mods.length;i++){S.m=S.mods[i];draw();olha(d+' mód '+i)}S.m=null;draw();olha(d+' nenhum')}
+          R.cenas=n;R.ruim=ruim.slice(0,6);R.nRuim=ruim.length;R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        XCTAssertGreaterThan((o["cenas"] as? NSNumber)?.intValue ?? 0, 100, "catálogo e 3 demos")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "nenhuma cota do 2D embaixo de botão (🔓 🗑 🧮 Cotas em mm); desenho não muda dados")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
     // PEDESTAL-PONTAS · decisão do Adauto (29/11/2026, pelo Chefe): "Fechar todas as pontas abertas." O pedestal do canto em L (inferior e guarda-roupa,
     // esquerdo e direito) ficava aberto na ponta do fundo e na ponta do lado; no 3D as pontas das réguas pareciam pés soltos. Agora entra a mesma peça do
     // balcão comum ("Rodapé lateral … (pedestal)"), entre a régua da frente e a de trás. Vale pra projeto salvo também. Pedestal desligado ou com pés: não entra.

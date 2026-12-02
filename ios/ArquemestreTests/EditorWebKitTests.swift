@@ -28061,7 +28061,7 @@ return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat
     func testSECFICA_RecolherOuAbrirSecaoNaoTiraOTituloDeBaixoDoDedo() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        /* sem a ancoragem de rolagem do Chrome, como no Safari/WebKit (Chefe 02/12, iOS 738: o título pulava 100–141 px no iPhone grande e no iPad) */var sfA=document.createElement('style');sfA.textContent='*{overflow-anchor:none!important}';document.head.appendChild(sfA);
+           /* sem a ancoragem de rolagem do Chrome, como no Safari/WebKit (Chefe 02/12, iOS 738: o título pulava 100–141 px no iPhone grande e no iPad) */var sfA=document.createElement('style');sfA.textContent='*{overflow-anchor:none!important}';document.head.appendChild(sfA);
           var e0=__errs.length;PR.setupDone=1;window.MINI3OFF=1;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};loadState(initLimpo());demoScene();await W(500);var v3=document.getElementById('v3x');if(v3&&getComputedStyle(document.getElementById('v3')).display!=='none')v3.click();
           var out=[],pior=0,n=0,K0=histKey(snapState()),fora=[];var bd=document.getElementById('bd');
           var scr=function(el){for(var q=el.parentElement;q&&q!==document.body;q=q.parentElement){var o=getComputedStyle(q).overflowY;if(o==='auto'||o==='scroll')return q}return document.scrollingElement};

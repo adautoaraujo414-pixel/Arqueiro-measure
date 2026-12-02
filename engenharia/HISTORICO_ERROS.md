@@ -5055,6 +5055,20 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Teste novo no `testP02_CamadaDeCotas`: "linha interna fora do móvel 0". Falha no 6ca9f42a (375: 3) e passa agora.
   - Validado: os 8 testes de cotas passam em 1366, 430x900x3, 375x812 e 1024x1366. Os prints `*_depois.png` foram refeitos com esta versão.
 
+## PASSADAS-PREGUICA · a conta marcada dobrava o tempo das passadas (Chefe 01/12) — Claude 5
+- **Medida antes** (Chromium deste ambiente, `passadas()` inteira):
+
+| Plano | Chapas | Antes | Depois |
+|---|---|---|---|
+| catálogo ×1 | 509 | 297 ms | 153 ms |
+| demoScene ×1 | 10 | 18 ms | 5 ms |
+| lote ×40 | 342 | 216 ms | 137 ms |
+| lote ×200 | 1.702 | 1.106 ms | 822 ms |
+
+  - A causa era que cada chapa era resolvida 2 vezes, mesmo sem ninguém ler a conta marcada. A prévia e o lote só leem `cortes`/`cortesSobra`.
+- **Correção:** os campos `cortesComTiraFina`, `cortesSobraComTiraFina`, `nComTiraFina` e `nComTiraFinaSemSobra` (total e por chapa) viraram getters. A conta marcada roda na 1ª leitura, uma vez por resultado, com cache por chapa (`passadasMarcada`, WeakMap). Mesma ordem de chaves, mesmos valores.
+- **Teste:** `testA3PASSADAS`, chave `preguica` no demoScene. Antes de ler: 0 contas marcadas; ao ler: 10 de 10; 2º resultado do mesmo plano: 0 (cache). O valor é igual à conta direta chapa por chapa (234/153). As outras chaves (`noveCasos`, `tiraFina`, `emPedacos`) não mudaram; A3/LOTE/PRODUCAO passam 13/13.
+
 ## TIRA-FINA · a correção (a) do PASSADAS-KERF-SOBRA vira escolha do cliente (Adauto 01/12, via Chefe) — Claude 5
 - **Pedido:** o Code 1 aprovou o 84710382 e perguntou se a sobra menor que o kerf conta. O Adauto respondeu "deixa à escolha do cliente". Decisão em `DECISOES_TECNICAS.md` (TIRA-FINA).
 - **1ª versão (c3aa4e7b), REPROVADA pelo Code 1:** a caixa marcada somava as tiras finas da sequência mínima sem tira. Em 9 chapas isso dava MAIS que o mínimo contando a tira (Cômoda 4 gavetas 68 × 61 etc.).

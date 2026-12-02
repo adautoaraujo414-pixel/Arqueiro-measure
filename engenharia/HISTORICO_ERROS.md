@@ -5859,3 +5859,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
     - tamponamento de baixo × geladeira (15 mm).
     - O modelo da caixa não traz o eletro; falta saber como ele monta.
 - **Validado em:** Chromium, 1366. Não testado em aparelho.
+- **Regressão achada na família 3D (FRENTE-6MM × `testFASE3_PlantaAngulo…`, 02/12):**
+  - Na base f19cb932 passa. Desde 58b5a0a6 o v1 dá "frente atrás da lateral 3".
+  - **Causa:** no gaveteiro livre a 45° a frente de gaveta também estava 6 mm dentro do corpo (z 1280…1704). Agora ela fica alinhada com as laterais (1284,5…1708,8), o que é o certo.
+  - Com isso as tirinhas de fita da lateral entre as gavetas (y 323…348 e 567…592) passaram a ser desenhadas depois das contra-frentes internas (y 374…473 e 614…713).
+  - As peças estão em alturas diferentes e o `plDepthSort` já as trata como "não se cobrem" (o par fica sem ordem). O teste as conta porque usa o centro da peça e a caixa da tela.
+  - **Tela:** Planta Ângulo igual antes e depois (`evidencias/frente6mm/planta_angulo_gaveteiro_45_antes_depois.png`); só a frente ficou 4 mm mais pra fora.
+  - **Teste não foi mudado:** a expectativa só muda com aprovação do Chefe (§6).

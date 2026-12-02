@@ -30000,6 +30000,47 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // ESP-PECA (pedido do Adauto 02/12/2026, "qualquer peça deve ser editável"; travados, itens 2 e 3): a espessura de qualquer peça (o eixo de 40 mm
+    // ou menos; na porta e na frente, a Prof.) vira o campo "Esp." (lista 3/6/15/18/25 ou valor livre). A peça vai pra chapa dessa espessura na lista,
+    // no plano de corte e no orçamento; o desenho e o 3D crescem pra FORA do móvel. Espessura sem chapa cadastrada: aviso. Porta/frente com Larg./Alt.
+    // própria: aviso de folga fora do padrão (a folga do vão vale enquanto a peça não é editada). ↶ volta; salvar e reabrir guarda.
+    func testESPPECA_EspessuraPorPecaEPortaComMedidaPropriaNoQuadroDaPeca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(x){TL.push(String(x))};var am0=window.ambMsg;window.ambMsg=function(x){TL.push(String(x));try{return am0.apply(this,arguments)}catch(_){}};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));var m=S.mods[0];m.x=800;draw();open3D();await W(250);window.T3MODE='peca';
+        var campos=function(){return [].map.call(document.querySelectorAll('[data-e3d]'),function(i){return i.value+(i.readOnly?'r':'')+(i.dataset.e3esp?'E':'')}).join('/')};
+        var amsg=function(){var a=TL.join(' ¦ ')+' ¦ '+((document.getElementById('amsg')||{}).textContent||'');TL=[];return a};
+        var esp=async function(v){var i=document.querySelector('[data-e3esp]');if(!i)return 'sem Esp.';i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}));await W(80);return 'ok'};
+        var dig=async function(a,v){var i=document.querySelector('[data-e3d="'+a+'"]');if(!i||i.readOnly)return 'travado';i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}));await W(80);return 'ok'};
+        var pp=function(pk){var p=partsOf(S.mods[0]).filter(function(q){return q.pk===pk})[0];return p?Math.round(p.x)+' '+Math.round(p.w)+'x'+Math.round(p.h)+' cl'+p.cl+' cw'+p.cw+' mat'+(p.mat||S.mods[0].esp):'?'};
+        var bx=function(pk){__build();var lo=1e9,hi=-1e9;__boxes().forEach(function(b){if(b.pk!==pk||String(b.nm||'').split(':')[0]!=='0')return;lo=Math.min(lo,b.x0);hi=Math.max(hi,b.x1)});return Math.round(hi-lo)+'@'+Math.round(lo)};
+        var lst=function(re){var a=[];cutLines(S.mods[0]).forEach(function(l){if(re.test(String(l.names||l.name)))a.push(l.qty+'×'+l.L+'x'+l.W+' m'+l.mat)});return a.join('|')};
+        var L='Lateral esquerda#1';__e3open(0,L);await W(100);R.latQ=campos();R.latAntes=pp(L)+' · 3D '+bx(L);await W(900);
+        R.lat18=(await esp(18))+' · '+pp(L)+' · 3D '+bx(L)+' · lista '+lst(/^Lateral/);
+        R.plano=(sheetPlan(true).groups||[]).some(function(g){return +g.mat===18})?'plano com chapa de 18':'sem chapa de 18 no plano';
+        if(/^ok/.test(R.lat18)){await W(900);document.getElementById('v3und').click();await W(250);m=S.mods[0];R.desfez=pp(L)+' · pe '+JSON.stringify(m.pe||null)}else{R.desfez='não editou';R.errs=__errs.length-e0;return JSON.stringify(R)}
+        var Pr='Base inferior#1';__e3open(0,Pr);await W(100);await W(900);amsg();R.pra20=(await esp(20))+' · '+pp(Pr)+' · '+(/sem chapa cadastrada/.test(amsg())?'avisou':'sem aviso: '+amsg());
+        __e3open(0,'Porta#1');await W(100);R.porQ=campos();R.por18=(await esp(18))+' · '+pp('Porta#1')+' · lista '+lst(/^Porta/)+' · quadro '+campos();
+        amsg();R.porLarg=(await dig(0,430))+' · '+pp('Porta#1')+' · '+(/fora do padrão/.test(amsg())?'avisou':'sem aviso: '+amsg())+' · outra porta '+pp('Porta#2');
+        try{var bo=budget();R.orc=JSON.stringify(bo.T,function(k,v){return typeof v==='number'?(isFinite(v)?'n':'NaN'):v}).indexOf('NaN')<0?'orçamento sem NaN':'orçamento com NaN'}catch(e){R.orc='erro '+e}var z=JSON.stringify(snapState());loadState(JSON.parse(z));draw();R.reabriu=pp('Porta#1')+' · '+pp(Pr);
+        try{document.getElementById('v3x').click()}catch(_){}window.T3MODE='';R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["latQ"] as? String, "15E/690/560", "antes: 15r (espessura travada)")
+        XCTAssertEqual(o["latAntes"] as? String, "0 15x690 cl690 cw560 mat15 · 3D 15@800")
+        XCTAssertEqual(o["lat18"] as? String, "ok · -3 18x690 cl690 cw560 mat18 · 3D 18@797 · lista 1×690x560 m18|1×690x560 m15", "cresce pra fora; lista na chapa de 18")
+        XCTAssertEqual(o["plano"] as? String, "plano com chapa de 18")
+        XCTAssertEqual(o["desfez"] as? String, "0 15x690 cl690 cw560 mat15 · pe null")
+        XCTAssertEqual(o["pra20"] as? String, "ok · 0 900x20 cl900 cw560 mat20 · avisou", "espessura sem chapa cadastrada: aviso, não bloqueia (§12)")
+        XCTAssertEqual(o["porQ"] as? String, "440/705/15E", "antes: 15r (profundidade da porta travada)")
+        XCTAssertEqual(o["por18"] as? String, "ok · 9 440x705 cl440 cw705 mat18 · lista 1×440x705 m18|1×440x705 m15 · quadro 440/705/18E")
+        XCTAssertEqual(o["porLarg"] as? String, "ok · 9 430x705 cl430 cw705 mat18 · avisou · outra porta 451 440x705 cl440 cw705 mat15", "medida própria só nessa porta, com aviso de folga")
+        XCTAssertEqual(o["reabriu"] as? String, "9 430x705 cl430 cw705 mat18 · 0 900x20 cl900 cw560 mat20", "salvar e reabrir guarda")
+        XCTAssertEqual(o["orc"] as? String, "orçamento sem NaN", "chapa de 18 e de 20 (sem preço) no orçamento sem quebrar a conta")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TEMPERO-FOLGA (Adauto 02/12/2026, pelo Chefe: "1,5 mais alta = folga de 1,5, não colada na peça deitada"): a grade lateral do porta-tempero
     // sobe a folga (v.rG) e fica com vão entre ela e a base; a peça e o corte não mudam. Porta-tempero novo nasce com 15; projeto salvo sem o
     // campo abre colado (0), igual a antes (§3/§12). Campo no vão; salvar e reabrir; aviso (sem bloquear) se a grade passar da base de cima.

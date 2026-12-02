@@ -7958,5 +7958,9 @@
 "sem chapa cadastrada": "no board registered",
 "fora do tubo oblongo de 50 × 32 · confira a ferragem": "outside the 50 × 32 oval tube · check the hardware",
 "altura da prateleira inclinada": "tilted shelf height",
-"o ângulo mudou; o corte da prateleira não muda, confira": "the angle changed; the shelf cut does not change, check it"
+"o ângulo mudou; o corte da prateleira não muda, confira": "the angle changed; the shelf cut does not change, check it",
+"Medida própria na peça": "Custom size on the part",
+"em relação ao vão · a folga entre as frentes fica fora do padrão": "relative to the opening · the gap between fronts is outside the standard",
+"em relação ao vão": "relative to the opening",
+"a folga entre as frentes fica fora do padrão": "the gap between fronts is outside the standard"
 }

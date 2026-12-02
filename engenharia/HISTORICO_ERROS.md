@@ -5260,3 +5260,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** os dois chamam a mesma `folgaSug()` (a conta de antes vira a sugestão "Mover pra dentro da folga"). A frase passou a mostrar as duas mudanças do mesmo módulo ("x 5 → 60 e do chão 1950 → 1900").
 - **Teste:** caso novo no `testFOLGASUGESTAO_…` (digitar 60 e 50: nada anda; o botão chega ao mesmo lugar medido na ponta; desfazer volta). Família de 15 testes passa em 1366, 430 e 375 (Chromium).
 - **Observação:** depois do botão, o balcão sozinho ainda ganha no desenho os 5 mm do limite da parede (60 → 65), como já ganhava antes.
+## VALOR-CALADO (complemento) · Ajustes › Paredes da obra cortava a medida sem avisar — Claude 8, 02/12
+- **Achado por:** `tools/sondas/ajustes_varredura.py` (130 campos; só as medidas da parede cortam caladas; nenhum campo dos Ajustes mexe em módulo).
+- **Reproduzir (ponta 28ebcb52):** Ajustes › Paredes da obra, Largura 99999 → 12000, Altura 99999 → 4500, Comprimento 1 → 300, sem aviso.
+- **Causa do conferidor não pegar:** os Ajustes redesenham o campo depois de 60 ms; o conferidor olhava cedo e via o número digitado.
+- **Correção:** a conferência passou para 250 ms; e se o mesmo campo é confirmado de novo antes dela, só a última confere (antes uma conferência atrasada podia falar do valor já trocado).
+- **Teste:** caso novo no `testVALORCALADO_…` ("⚠ Largura: você digitou 99999 mm e ficou 12000 mm. É o limite deste campo."). Família de 22 testes passa em 1366, 430 e 375 (Chromium).
+- **Achado de ferramenta:** o Chromium chegou a servir o `editor.html` antigo do cache logo depois de uma edição (um "antes" saiu passando). As sondas novas desligam o cache; a `bateria_editor.py` não desliga (não mexi nela).

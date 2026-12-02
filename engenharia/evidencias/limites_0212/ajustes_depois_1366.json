@@ -1,0 +1,119 @@
+{
+ "campos": [
+  {
+   "campo": "data-pf=F|w",
+   "rot": "Largura (mm)",
+   "de": "3600",
+   "dig": "1",
+   "ficou": "1000",
+   "cls": "trocou com aviso",
+   "msg": "Atenção: Base 1200 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 900 mm · a largu"
+  },
+  {
+   "campo": "data-pf=F|w",
+   "rot": "Largura (mm)",
+   "de": "3600",
+   "dig": "99999",
+   "ficou": "12000",
+   "cls": "trocou com aviso",
+   "msg": "⚠ Largura: você digitou 99999 mm e ficou 12000 mm. É o limite deste campo."
+  },
+  {
+   "campo": "data-pf=F|h",
+   "rot": "Altura · pé-direito (mm)",
+   "de": "2700",
+   "dig": "1",
+   "ficou": "1800",
+   "cls": "trocou com aviso",
+   "msg": "Atenção: Base 800 × 2400: a altura é 2.400 mm, mas o ambiente permite apenas 1.800 mm. Diferença: 600 mm. Nenh"
+  },
+  {
+   "campo": "data-pf=F|h",
+   "rot": "Altura · pé-direito (mm)",
+   "de": "2700",
+   "dig": "99999",
+   "ficou": "4500",
+   "cls": "trocou com aviso",
+   "msg": "⚠ Altura · pé-direito: você digitou 99999 mm e ficou 4500 mm. É o limite deste campo."
+  },
+  {
+   "campo": "data-pf=L|len",
+   "rot": "Comprimento (mm)",
+   "de": "2920",
+   "dig": "1",
+   "ficou": "300",
+   "cls": "trocou com aviso",
+   "msg": "⚠ Comprimento: você digitou 1 mm e ficou 300 mm. É o limite deste campo."
+  },
+  {
+   "campo": "data-pf=L|len",
+   "rot": "Comprimento (mm)",
+   "de": "2920",
+   "dig": "99999",
+   "ficou": "12000",
+   "cls": "trocou com aviso",
+   "msg": "⚠ Comprimento: você digitou 99999 mm e ficou 12000 mm. É o limite deste campo."
+  },
+  {
+   "campo": "data-pf=L|h",
+   "rot": "Altura (mm)",
+   "de": "2700",
+   "dig": "1",
+   "ficou": "1800",
+   "cls": "trocou com aviso",
+   "msg": "Atenção: Base 800 × 2400: a altura é 2.400 mm, mas o ambiente permite apenas 1.800 mm. Diferença: 600 mm. Nenh"
+  },
+  {
+   "campo": "data-pf=L|h",
+   "rot": "Altura (mm)",
+   "de": "2700",
+   "dig": "99999",
+   "ficou": "4500",
+   "cls": "trocou com aviso",
+   "msg": "⚠ Altura: você digitou 99999 mm e ficou 4500 mm. É o limite deste campo."
+  },
+  {
+   "campo": "data-pf=R|len",
+   "rot": "Comprimento (mm)",
+   "de": "2920",
+   "dig": "1",
+   "ficou": "300",
+   "cls": "trocou com aviso",
+   "msg": "⚠ Comprimento: você digitou 1 mm e ficou 300 mm. É o limite deste campo."
+  },
+  {
+   "campo": "data-pf=R|len",
+   "rot": "Comprimento (mm)",
+   "de": "2920",
+   "dig": "99999",
+   "ficou": "12000",
+   "cls": "trocou com aviso",
+   "msg": "⚠ Comprimento: você digitou 99999 mm e ficou 12000 mm. É o limite deste campo."
+  },
+  {
+   "campo": "data-pf=R|h",
+   "rot": "Altura (mm)",
+   "de": "2700",
+   "dig": "1",
+   "ficou": "1800",
+   "cls": "trocou com aviso",
+   "msg": "Atenção: Base 800 × 2400: a altura é 2.400 mm, mas o ambiente permite apenas 1.800 mm. Diferença: 600 mm. Nenh"
+  },
+  {
+   "campo": "data-pf=R|h",
+   "rot": "Altura (mm)",
+   "de": "2700",
+   "dig": "99999",
+   "ficou": "4500",
+   "cls": "trocou com aviso",
+   "msg": "⚠ Altura: você digitou 99999 mm e ficou 4500 mm. É o limite deste campo."
+  }
+ ],
+ "ok": 226,
+ "mexeuProjeto": [],
+ "naoVoltou": [
+  "Frente de gaveta sobe embaixo (mm) · vazio = igual às po: era , ficou 0"
+ ],
+ "erros": [],
+ "n": 130
+}

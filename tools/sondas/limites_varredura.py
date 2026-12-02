@@ -10,6 +10,8 @@ import bateria_editor as B
 def roda(js, w, h, cdp, url, t=900):
     a = B.pagina(cdp); c = B.Cdp(a['webSocketDebuggerUrl']); c.chama('Page.enable'); c.chama('Runtime.enable')
     c.chama('Page.addScriptToEvaluateOnNewDocument', {'source': B.PONTE})
+    # sem cache: o servidor local não manda validade e o navegador chegou a servir o editor antigo depois de uma edição (02/12)
+    c.chama('Network.enable'); c.chama('Network.setCacheDisabled', {'cacheDisabled': True})
     c.chama('Emulation.setDeviceMetricsOverride', {'width': w, 'height': h, 'deviceScaleFactor': 1, 'mobile': False}, 20)
     c.eventos = []; c.chama('Page.navigate', {'url': url + '?lang=pt'}, 60); c.espera_evento('Page.loadEventFired', 90); time.sleep(1.2)
     r = c.chama('Runtime.evaluate', {'expression': '(async()=>{' + js + '})()', 'awaitPromise': True, 'returnByValue': True}, t)

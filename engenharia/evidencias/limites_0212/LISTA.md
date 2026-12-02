@@ -67,3 +67,15 @@ A sonda liga cada caixa desmarcada e testa 1 e 99999 só nos campos que aparecem
 Nenhum campo destes troca ou recusa calado.
 
 **Sobre o botão "Mover pra dentro da folga":** a frase mostra a conta da folga (ex.: x 5 → 60). No balcão sozinho o desenho ainda acomoda 5 mm do limite da parede depois do botão (fica em 65), igual ao que o app já fazia; o resultado final é o mesmo de antes (medido na ponta). Fica como observação pra decisão.
+
+## Ajustes (`tools/sondas/ajustes_varredura.py`, 130 campos de número, 1366) — `ajustes_1366.json` (antes) e `ajustes_depois_1366.json`
+
+| # | Campo | O que acontece | Classe |
+|---|---|---|---|
+| 30 | Paredes da obra: Largura (1000 a 12000), Altura · pé-direito (1800 a 4500), Comprimento das laterais (300 a 12000) | Cortavam no limite **sem aviso** (8 dos 12 casos) | **Erro comprovado · corrigido** pelo mesmo conferidor do VALOR-CALADO (o limite não mudou) |
+| 31 | Largura = 1 e Altura = 1 | Cortam em 1000/1800 e sai o aviso "Atenção: … não cabe onde está" dos móveis, que não fala do corte | Risco: o aviso que sai não explica o corte (o conferidor fica calado porque já saiu um alerta) |
+| 32 | Os outros 116 campos (folgas, recuos, espessuras, preços…) | Aceitam 1 e 99999 sem aviso | Igual ao item 20 |
+| 33 | Qualquer campo dos Ajustes | Nenhum módulo do projeto de exemplo mudou | Comportamento correto (bate com a varredura do Code 2 de 28/11, A11) |
+| 34 | "Frente de gaveta sobe embaixo (mm) · vazio = igual às portas" | Depois de digitar um número, apagar o campo deixa 0 e não "vazio" | **Não verificado** (pode ser limite da sonda): se confirmado, não dá pra voltar ao "igual às portas" |
+
+**Ainda não medido:** botões de segmento e listas (tipo de porta, dobradiça, cor…), seções fechadas dentro das abas, pedra, eletrodomésticos e painéis de parede.

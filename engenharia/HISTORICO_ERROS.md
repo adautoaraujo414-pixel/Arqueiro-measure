@@ -5218,3 +5218,17 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Nenhuma função saiu.
 - **Abrir já no lugar final** exigiria esperar a busca antes de mostrar a lista, e isso atrasaria a abertura. Por isso a escolha foi ancorar.
 - **Teste:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo`. Falha na base db96087 (-29 px; o fundo fecha) e passa depois.
+## PORTA-165 · menu do 3D marcava 165° com a folha do canto parada em 90°/70° (Chefe 02/12, relato do Adauto: "porta só abre em 165 e depois não abre 165 de novo") — Claude 6
+- **Erro comprovado:** no canto em L com obstáculo (ex.: Canto L guarda-roupa, tamponamento que avança 9 mm na frente da porta), a folha abre 90°/69° e o aviso diz "abre até 69° (não 165°)". Mesmo assim, o botão "165°" do menu da porta aparecia marcado.
+- **Reproduzir:** 3D → Canto L guarda-roupa · esquerdo → tocar na folha do lado → "Abrir esta". O menu mostra 165° selecionado e a folha fica em ~70°.
+- **Causa:** em `e3Render_x`, o botão marcado era `v.oa || (m.corner ? 165 : cgAng)`, um valor fixo de 165 para o canto em L. Ele não lia o ângulo de verdade (`cnAng_`, alvo `ANT` da animação). O canto cego já usava `cgAng` e estava certo.
+- **Correção:** o botão marcado agora é o ângulo-alvo da animação (`ANT`, depois de um `build()`). Quando a porta para num ângulo que não tem botão (70°), nenhum botão fica marcado. O aviso técnico continua igual, e o ângulo escolhido no botão continua valendo, como antes.
+- **O que não se reproduziu (porta, toque e menu, 375 e 1366):** abrir → fechar → abrir; 120 → 165; 90 → 165; fechar todas → abrir todas; salvar → reabrir. Testado em 6 cantos em L (baixo, aéreo e guarda-roupa, E e D) e no canto cego, nas duas folhas. Em todos o 165 volta.
+- **Teste:** `testPORTA165_MenuMarcaOAnguloRealEAbre165DeNovo`. Falha em 28ebcb52 (guarda-roupa: "70/165") e passa depois.
+- **Varredura 3D (Chefe 02/12):** 150 cenas (catálogo sozinho, catálogo com tamponamento + portas abertas, demos fechadas e abertas), ângulos assentados.
+  - 0 peças com medida inválida ou esticada (> 6 m);
+  - 0 faces coplanares de cores diferentes (z-fighting) entre painéis;
+  - 0 painéis atravessando outro;
+  - risco: na demoScene/demoCores, a porta fechada e uma faixa de 0,8 mm na frente da base e da lateral ocupam os mesmos 0,8 mm. Pode ser a fita de borda; não confirmado. Não aparece com porta opaca.
+  - Durante a animação, a porta passa por dentro do tamponamento: é quadro intermediário e some no ângulo final.
+- **Prints:** `engenharia/evidencias/porta165/` (antes/depois, 375).

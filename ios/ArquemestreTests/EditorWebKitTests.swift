@@ -16078,6 +16078,37 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // FIM-PAREDE (Chefe 02/12, achado do Claude 7; §4 e §12): o móvel continua dentro da parede/pedra (LIB-COMP), mas o app não troca o número da
+    // pessoa calado. Posição digitada que passa do fim: fica como estava e pergunta "Usar N mm (encosta no fim)" / "Cancelar". Arrasto que parou
+    // no fim: aviso ao soltar, com quanto passaria (sem diálogo no gesto). Antes: 2600 digitado virava 2095 sem aviso; o arrasto parava calado.
+    func testFIMPAREDE_PosicaoDigitadaPerguntaEArrastoAvisaNoFimDaParede() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length,msgs=[],tw=window.toast;window.toast=function(t){msgs.push(String(t));return tw&&tw(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var svg=document.getElementById('svg'),pe=function(t,el,x,y){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,isPrimary:true,pointerType:'mouse',buttons:t==='pointerup'?0:1}))};
+        var aberto=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)},usar=function(){var q=document.getElementById('fitq'),b=q&&!q.hidden&&q.querySelector('[data-fitqfp]');return b?b.textContent:''};
+        var arrasta=async function(mi,dxmm,passos){passos=passos||10;if(S.mods[mi]!==S.m){S.m=S.mods[mi];draw();panel();await W(60)}var re=document.querySelector('#mod[data-mi="'+mi+'"] rect[data-mi]'),rc=re.getBoundingClientRect(),y=rc.top+rc.height*.6,x=rc.left+rc.width*.5;var k=rc.width/S.mods[mi].w;pe('pointerdown',re,x,y);await W(30);for(var i=1;i<=passos;i++){pe('pointermove',svg,x+dxmm*k*i/passos,y);await W(15)}pe('pointerup',svg,x+dxmm*k,y);await W(500)};
+        var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));S.mods[0].x=1000;S.m=null;draw()};
+        var fim=function(){return msgs.filter(function(t){return /Fim da parede/.test(t)}).length?'avisa':'sem aviso'};
+        cena();await W(100);msgs=[];await arrasta(0,2500);R.arrasto=(S.mods[0].x+S.mods[0].w+rt(S.mods[0])>=limX(S.mods[0])[1]-1?'no fim':'longe do fim')+' · '+fim();
+        cena();await W(100);msgs=[];await arrasta(0,300);R.arrastoCurto=(S.mods[0].x>1100?'andou':'parado')+' · '+fim();
+        cena();await W(100);S.m=S.mods[0];draw();/* o histórico junta mudanças a menos de 700 ms: espera pra o ↶ voltar só a posição */await W(800);setv('x',2600);await W(200);var L=limX(S.mods[0]),xd=Math.round(L[1]-rt(S.mods[0])-S.mods[0].w);R.digitado='x '+Math.round(S.mods[0].x)+' · '+(aberto()?'pergunta':'sem pergunta')+' · '+(usar()==='Usar '+xd+' mm (encosta no fim)'?'oferece o fim':'botão '+usar());
+        var b=document.querySelector('#fitq [data-fitqfp]');if(b)b.click();await W(200);R.usar=(Math.abs(S.mods[0].x-xd)<1?'no fim':'x '+Math.round(S.mods[0].x));document.getElementById('und').click();await W(200);draw();R.desfazer=S.mods[0]?'x '+Math.round(S.mods[0].x):'sem módulo';
+        cena();await W(100);S.m=S.mods[0];draw();setv('x',2600);await W(200);var c=document.querySelector('#fitq [data-fitq="nao"]');if(c)c.click();await W(200);R.cancelar='x '+Math.round(S.mods[0].x)+' · '+(aberto()?'aberto':'fechado');
+        cena();await W(100);S.m=S.mods[0];draw();setv('x',1500);await W(200);R.dentro='x '+Math.round(S.mods[0].x)+' · '+(aberto()?'pergunta':'sem pergunta');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["arrasto"] as? String, "no fim · avisa", "arrasto que parou no fim da parede avisa ao soltar")
+        XCTAssertEqual(o["arrastoCurto"] as? String, "andou · sem aviso")
+        XCTAssertEqual(o["digitado"] as? String, "x 1000 · pergunta · oferece o fim", "posição digitada além do fim: não muda calado, pergunta")
+        XCTAssertEqual(o["usar"] as? String, "no fim")
+        XCTAssertEqual(o["desfazer"] as? String, "x 1000", "↶ volta pra onde estava")
+        XCTAssertEqual(o["cancelar"] as? String, "x 1000 · fechado")
+        XCTAssertEqual(o["dentro"] as? String, "x 1500 · sem pergunta", "dentro da parede: igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // LIB-COMP · arrasto (regras do Adauto 25/11): o encosto no vizinho continua ajudando; passando dele (mais que 60% da largura, mín. 450 mm)
     // a pessoa atravessa. Durante o gesto nenhum diálogo (só o sinal "sobreposto"); ao soltar pergunta uma vez. Par aceito (móvel × vizinho,
     // pelos ids D23) fica guardado no projeto e no desfazer: não pergunta de novo; só com outro móvel.

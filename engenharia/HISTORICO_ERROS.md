@@ -5218,3 +5218,22 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Nenhuma função saiu.
 - **Abrir já no lugar final** exigiria esperar a busca antes de mostrar a lista, e isso atrasaria a abertura. Por isso a escolha foi ancorar.
 - **Teste:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo`. Falha na base db96087 (-29 px; o fundo fecha) e passa depois.
+
+## FIM-PAREDE · posição digitada além do fim da parede era trocada calada; arrasto parava no fim sem aviso (Chefe 02/12, achados (a) e (c) do Claude 7) — Claude 5
+- **(a) "Arrastar pra cima do vizinho para no encosto (x 965)": COMPORTAMENTO CORRETO pela decisão LIB-COMP · arrasto (Adauto 25/11).**
+  - O encosto ajuda no arrasto curto. Passando dele mais de 60% da largura (mín. 450 mm), o módulo atravessa e pergunta ao soltar.
+  - Há 4 caminhos pra sobrepor de propósito: arrasto longo, mover no 3D, posição digitada ("Aplicar mesmo assim") e catálogo ("Colocar mesmo assim").
+  - `testLiberdadeDeComposicao…` (3 testes) e `testMOV3D_Sobreposicao…` passam em 1366, 430x900x2 e 375x812x3 na 28ebcb5.
+  - Risco (não é erro): a pessoa pode não saber que é só arrastar mais.
+- **(c) Passar do fim da parede: ERRO COMPROVADO contra o §4/§12 (sem decisão que proteja o "calado").**
+  - A LIB-COMP decidiu que o móvel fica dentro da parede/pedra (`limX`, "traz pra dentro como no arrasto"); isso fica.
+  - Reproduzir (28ebcb5): parede 3000, balcão 900 em x 1000.
+    - Digitar x = 2600: vira 2095 sem pergunta nem aviso. O app trocou o número da pessoa.
+    - Arrastar +2500: para em 2065 sem aviso.
+- **Correção (camada FIM-PAREDE, por fora; RAMO SEPARADO, não integra sem o sim do Adauto):**
+  - posição digitada (`setv('x')`, não quieto) que o app mudaria: fica onde estava e pergunta "Usar N mm (encosta no fim)" / "Cancelar". O Usar é 1 passo de ↶;
+  - arrasto que parou no fim: aviso ao soltar ("Fim da parede (ou da pedra): o módulo parou em N mm · o arrasto passaria M mm do fim"), sem diálogo no gesto;
+  - dentro da parede, igual a antes; projeto salvo sem mudança.
+- **Não coberto (risco):** a edição em lote (`setv` quieto) continua trazendo pra dentro da parede sem pergunta; idem o mover no 3D (não verificado).
+- **Teste:** `testFIMPAREDE_PosicaoDigitadaPerguntaEArrastoAvisaNoFimDaParede`. Falha na 28ebcb5 (2095 calado, arrasto sem aviso) e passa depois em 1366, 430x900x2 e 375x812x3.
+

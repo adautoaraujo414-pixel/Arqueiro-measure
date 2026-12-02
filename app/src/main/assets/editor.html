@@ -1261,25 +1261,32 @@ function passadasChapa(used,W,H,kf,fina){var E=0.5,memo={},orc=0,P=used.map(func
 window.producao=window.producao||{};
 /* TIRA-FINA (Chefe 01/12, opção B): cada estado da caixa "Contar tiras mais finas que o disco" tem o SEU mínimo. Desmarcada = sem contar tira fina; marcada = contando desde o começo da busca.
    O plano (disposição) é o mesmo; só o número de passadas muda. */
-function passadasDupla(x,kf){var d=passadasChapa(x.s.used||[],x.W,x.H,kf,false);if(d.cortes===null)return d;var m=passadasChapa(x.s.used||[],x.W,x.H,kf,true);
- if(m.cortes===null)return {cortes:null,motivo:m.motivo};d.comTiraFina={cortes:m.cortes,cortesSobra:m.cortesSobra};return d}
+/* PASSADAS-PREGUICA (desempenho, Chefe 01/12): a conta marcada só roda quando alguém LÊ um campo dela (getter), uma vez por resultado, com cache por chapa
+   (o mesmo plano lido de novo não refaz a busca). Mesmo número: a busca é a mesma e o orçamento de nós também (a memória é por retângulo, igual nas duas contas). */
+var passadasMCache=typeof WeakMap==='function'?new WeakMap():null;
+function passadasMarcada(x,kf){var k=x.W+','+x.H+','+kf,c=passadasMCache&&passadasMCache.get(x.s);if(c&&c.k===k&&c.used===x.s.used)return c.r;var r=passadasChapa(x.s.used||[],x.W,x.H,kf,true);if(passadasMCache)passadasMCache.set(x.s,{k:k,used:x.s.used,r:r});return r}
 function passadasLista(plano){var L=[],ref=+plano.ref||0;(plano.groups||[]).forEach(function(g){(g.sheets||[]).forEach(function(s,i){var sob=i<(g.nSob||0);L.push({g:g,s:s,i:i,sob:sob,W:sob&&s.sob&&s.sob.w?s.sob.w-2*ref:plano.SW,H:sob&&s.sob&&s.sob.h?s.sob.h-2*ref:plano.SH})})});return L}
-function passadasFim(L,res,op,kf){var inf=op.refilo!==undefined&&op.refilo!==null&&op.refilo!=='',rf=inf?Math.max(0,Math.round(+op.refilo)||0):0,porChapa=[],cortes=0,cSob=0,cTf=0,cTfSob=0,pend=[];
- L.forEach(function(x,k){var q=res[k],g=x.g,o={grupo:g.key,label:g.label,chapa:x.i+1,sobra:x.sob,cortes:q.cortes,cortesSobra:q.cortes===null?null:q.cortesSobra,cortesComTiraFina:q.cortes===null?null:q.comTiraFina.cortes,cortesSobraComTiraFina:q.cortes===null?null:q.comTiraFina.cortesSobra,origem:q.cortes===null?'pendente':'seq'};if(q.cortes===null){o.motivo=q.motivo;pend.push((g.label||g.key)+' · chapa '+(x.i+1)+': '+q.motivo)}else{cortes+=q.cortes;cSob+=q.cortesSobra;cTf+=q.comTiraFina.cortes;cTfSob+=q.comTiraFina.cortesSobra}porChapa.push(o)});
+function passadasFim(L,res,op,kf){var inf=op.refilo!==undefined&&op.refilo!==null&&op.refilo!=='',rf=inf?Math.max(0,Math.round(+op.refilo)||0):0,porChapa=[],cortes=0,cSob=0,pend=[],Mc=null;
+ var M=function(){if(!Mc){Mc=L.map(function(x,k){return res[k].cortes===null?null:passadasMarcada(x,kf)});Mc.cTf=0;Mc.cTfSob=0;Mc.forEach(function(m){if(m&&m.cortes!==null){Mc.cTf+=m.cortes;Mc.cTfSob+=m.cortesSobra}})}return Mc};
+ L.forEach(function(x,k){var q=res[k],g=x.g,o={grupo:g.key,label:g.label,chapa:x.i+1,sobra:x.sob,cortes:q.cortes,cortesSobra:q.cortes===null?null:q.cortesSobra,
+   get cortesComTiraFina(){var m=M()[k];return m?m.cortes:null},get cortesSobraComTiraFina(){var m=M()[k];return m?m.cortesSobra:null},origem:q.cortes===null?'pendente':'seq'};
+  if(q.cortes===null){o.motivo=q.motivo;pend.push((g.label||g.key)+' · chapa '+(x.i+1)+': '+q.motivo)}else{cortes+=q.cortes;cSob+=q.cortesSobra}porChapa.push(o)});
  /* cortes = TODOS os cortes da sequência (o que separa a sobra também solta a peça vizinha: sempre conta, decisão aceita pelo Chefe 01/12);
    cortesSobra = quantos desses têm só sobra de um lado (já estão dentro de cortes, só informação); cortesPeca = cortes − cortesSobra;
    Tira mais fina que o disco (sobra < kerf): contar ou não é escolha do cliente (Adauto 01/12), nasce DESMARCADA. Cada estado tem o seu mínimo (Chefe 01/12, opção B):
    cortes/cortesSobra = sem contar tira fina; cortesComTiraFina/cortesSobraComTiraFina = contando (a tira fina fica em cortes, nunca em cortesSobra).
-   Totais prontos (com o refilo), as 4 combinações com a caixa da sobra: n (sobra ✓, tira fina ✗) · nSemSobra · nComTiraFina · nComTiraFinaSemSobra. */
- var base={cortes:cortes,cortesSobra:cSob,cortesPeca:cortes-cSob,cortesComTiraFina:cTf,cortesSobraComTiraFina:cTfSob,refilos:rf,refiloInformado:inf,refiloTexto:inf?(rf+' de refilo (informado)'):'refilo não informado',porChapa:porChapa,chapasPendentes:pend.length};
- return pend.length?Object.assign(base,{n:null,nSemSobra:null,nComTiraFina:null,nComTiraFinaSemSobra:null,origem:'pendente',motivo:'sem sequência de corte guilhotina: '+pend.join(' ; ')}):Object.assign(base,{n:cortes+rf,nSemSobra:cortes-cSob+rf,nComTiraFina:cTf+rf,nComTiraFinaSemSobra:cTf-cTfSob+rf,origem:'seq',motivo:''})}
+   Totais prontos (com o refilo), as 4 combinações com a caixa da sobra: n (sobra ✓, tira fina ✗) · nSemSobra · nComTiraFina · nComTiraFinaSemSobra.
+   Os campos ComTiraFina são calculados só quando lidos (PASSADAS-PREGUICA); a ordem das chaves e os valores são os mesmos. */
+ var ok=!pend.length;
+ return {cortes:cortes,cortesSobra:cSob,cortesPeca:cortes-cSob,get cortesComTiraFina(){return M().cTf},get cortesSobraComTiraFina(){return M().cTfSob},refilos:rf,refiloInformado:inf,refiloTexto:inf?(rf+' de refilo (informado)'):'refilo não informado',porChapa:porChapa,chapasPendentes:pend.length,
+  n:ok?cortes+rf:null,nSemSobra:ok?cortes-cSob+rf:null,get nComTiraFina(){return ok?M().cTf+rf:null},get nComTiraFinaSemSobra(){return ok?M().cTf-M().cTfSob+rf:null},origem:ok?'seq':'pendente',motivo:ok?'':'sem sequência de corte guilhotina: '+pend.join(' ; ')}}
 window.producao.passadas=function(plano,op){/* refilo (decisão do Adauto 01/12, "à escolha do cliente"): NÃO é contado sozinho; é o número que a pessoa informa (op.refilo, total do plano).
    Vazio = 0 e refiloInformado=false (a prévia mostra "refilo não informado"). n = cortes da sequência + refilo informado. */
- op=op||{};plano=plano||sheetPlan();var kf=+plano.kf||0,L=passadasLista(plano);return passadasFim(L,L.map(function(x){return passadasDupla(x,kf)}),op,kf)};
+ op=op||{};plano=plano||sheetPlan();var kf=+plano.kf||0,L=passadasLista(plano);return passadasFim(L,L.map(function(x){return passadasChapa(x.s.used||[],x.W,x.H,kf,false)}),op,kf)};
 /* PASSADAS-LOTE (desempenho, Chefe 01/12): no lote grande (×200 = 1.700 chapas, ~0,8 s no Chromium, mais no iPhone) a conta vai em pedaços de ~12 ms entre um quadro
    e outro (a tela não trava). Mesmo resultado da síncrona, chapa por chapa. cb(resultado); devolve {cancela()} pra parar se o lote mudar. */
 window.producao.passadasAsync=function(plano,op,cb){op=op||{};plano=plano||sheetPlan();var kf=+plano.kf||0,L=passadasLista(plano),res=[],k=0,parou=false;
- var passo=function(){if(parou)return;var t0=Date.now();while(k<L.length&&Date.now()-t0<12){var x=L[k];res.push(passadasDupla(x,kf));k++}if(k<L.length){setTimeout(passo,0);return}try{cb(passadasFim(L,res,op,kf))}catch(e){try{console.warn('passadas',e)}catch(_){}}};
+ var passo=function(){if(parou)return;var t0=Date.now();while(k<L.length&&Date.now()-t0<12){var x=L[k];res.push(passadasChapa(x.s.used||[],x.W,x.H,kf,false));k++}if(k<L.length){setTimeout(passo,0);return}try{cb(passadasFim(L,res,op,kf))}catch(e){try{console.warn('passadas',e)}catch(_){}}};
  setTimeout(passo,0);return {cancela:function(){parou=true}}};
 var SPC={};
 var PCAT=[['Bases',/^Base(?! \(porta tempero)/],['Tamponamentos',/^(Tamponamento|Engrosso(?! cava))/],['Fundos',/^Fundo(?! de gaveta)/],['Laterais',/^Lateral(?! de gaveta)/],['Divisórias e montantes',/^(Divisória|Montante)/],['Prateleiras',/^Prateleira/],['Travessas, réguas e batentes',/^(Travessa|Régua|Batente|Engrosso cava)/],['Portas e frentes',/^(Porta|Frente(?!\/costa)|Folha)/],['Gavetas',/gaveta/i],['Rodapés',/^Rodapé/],['Molduras',/^Moldura/]];

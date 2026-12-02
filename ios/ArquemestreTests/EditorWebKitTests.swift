@@ -24609,6 +24609,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* os 9 casos do Code 1 (01/12) em que "sequência mínima sem tira + as tiras dela" cobrava a mais: marcada = mínimo contando a tira fina desde o começo */
         var nove=['Cômoda 4 gavetas','Gaveteiro com caixote (4 gavetas dentro)','Armário baixo 2 portas','Rack 2 portas + 2 gavetas','Guarda-roupa de correr com torre por dentro','Sapateira torre 1 porta','Escrivaninha do quarto com gavetas','Rack de TV','Rack suspenso'],LT=[];
         CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&nove.indexOf(t.n)>=0&&LT.map(function(x){return x.n}).indexOf(t.n)<0)LT.push(t)})});
+        /* PASSADAS-PREGUICA (Chefe 01/12): a conta marcada só roda quando um campo dela é lido; cache por chapa; mesmo número da conta direta, chapa por chapa */
+        loadState(initLimpo());demoScene();draw();var PLz=sheetPlan(),orig=window.passadasChapa,nM=0;window.passadasChapa=function(u,W,H,kf,fi){if(fi)nM++;return orig.apply(this,arguments)};
+        try{var rz=producao.passadas(PLz),antes=nM,v1=rz.nComTiraFina,depois=nM,rz2=producao.passadas(PLz),v2=rz2.nComTiraFinaSemSobra,cache=nM-depois;
+          var Lz=passadasLista(PLz),dir=0,dirS=0,igual=true;Lz.forEach(function(x,k){var m=orig(x.s.used||[],x.W,x.H,+PLz.kf||0,true);dir+=m.cortes;dirS+=m.cortesSobra;if(rz.porChapa[k].cortesComTiraFina!==m.cortes||rz.porChapa[k].cortesSobraComTiraFina!==m.cortesSobra)igual=false});
+          R.preguica='antes de ler '+antes+' · ao ler '+depois+' de '+Lz.length+' chapas · 2º resultado do mesmo plano '+cache+' (cache) · direta '+(dir+rz.refilos)+'/'+(dir-dirS+rz.refilos)+' = '+v1+'/'+v2+' · por chapa '+(igual?'igual':'DIFERENTE')}finally{window.passadasChapa=orig}
         R.noveCasos=nove.map(function(nm){var t=LT.filter(function(x){return x.n===nm})[0];if(!t)return nm+' ?';loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(t)));draw();
           var r=producao.passadas(sheetPlan());return nm+' '+r.cortes+'/'+r.cortesComTiraFina}).join(' | ');
         /* 4) cata-vento (4 peças em volta do meio): nenhum corte de ponta a ponta → pendente */
@@ -24638,6 +24643,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         // TIRA-FINA (Adauto 01/12, à escolha do cliente, nasce desmarcada; Chefe 01/12 opção B: cada estado com o seu mínimo, totais prontos)
         XCTAssertEqual(o["tiraFina"] as? String, "n 5 · semSobra 4 · comTiraFina 6 · comTiraFinaSemSobra 5 · porChapa 5/6", "tira mais fina que o disco: desmarcada 5 / marcada 6, com e sem a caixa da sobra")
         XCTAssertEqual(o["tiraFinaKerf"] as? String, "n 2 · semSobra 1 · comTiraFina 2 · comTiraFinaSemSobra 1 · porChapa 2/2", "sobra do tamanho do kerf não é tira fina")
+        XCTAssertEqual(o["preguica"] as? String, "antes de ler 0 · ao ler 10 de 10 chapas · 2º resultado do mesmo plano 0 (cache) · direta 234/153 = 234/153 · por chapa igual", "conta marcada só quando lida, com cache por chapa e o mesmo número")
         XCTAssertEqual(o["noveCasos"] as? String, "Cômoda 4 gavetas 59/61 | Gaveteiro com caixote (4 gavetas dentro) 82/84 | Armário baixo 2 portas 29/30 | Rack 2 portas + 2 gavetas 85/88 | Guarda-roupa de correr com torre por dentro 85/88 | Sapateira torre 1 porta 48/49 | Escrivaninha do quarto com gavetas 62/63 | Rack de TV 43/44 | Rack suspenso 37/38", "os 9 casos do Code 1: marcada = mínimo contando a tira fina")
         XCTAssertEqual(o["emPedacos"] as? String, "igual à direta · cortes 228", "passadasAsync (em pedaços, pro lote grande) = passadas")
         XCTAssertEqual(o["cataVento"] as? String, "pendente · sem sequência de corte guilhotina")

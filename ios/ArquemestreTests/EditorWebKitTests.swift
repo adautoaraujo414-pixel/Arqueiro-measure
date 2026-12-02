@@ -29914,6 +29914,37 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // GAV-PECA (pedido do Adauto 02/12/2026, "qualquer peça deve ser editável"; travados, item 5, opção b): na caixa da gaveta o quadro do ✏️ tem
+    // "Caixa inteira" (padrão, como sempre: muda as peças da caixa juntas) e "Só esta peça" (medida própria só dela, m.pg). Lateral com comprimento
+    // diferente da corrediça calculada ou da outra lateral: aviso, não bloqueia. Voltar pra caixa inteira desfaz a medida própria (aviso). Reabrir guarda.
+    func testGAVPECA_PecaDaCaixaDaGavetaEditavelSozinhaOuACaixaInteira() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var am0=window.ambMsg;window.ambMsg=function(t){TL.push(String(t));try{return am0.apply(this,arguments)}catch(_){}};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];newTpl(T('Gaveteiro 4 gavetas'));var m=S.mods[0];m.x=800;draw();open3D();await W(250);window.T3MODE='peca';
+        var FC='Frente/costa de gaveta (contra-frente e traseira)#1',FC2='Frente/costa de gaveta (contra-frente e traseira)#2',LT='Lateral de gaveta#1',LT2='Lateral de gaveta#2';
+        var pp=function(pk){var p=partsOf(S.mods[0]).filter(function(q){return q.pk===pk})[0];return p?p.cl+'x'+p.cw:'?'};
+        var bx=function(pk){__build();var lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9],K=[['x0','x1'],['y0','y1'],['z0','z1']];__boxes().forEach(function(b){if(b.pk!==pk||String(b.nm||'').split(':')[0]!=='0')return;for(var i=0;i<3;i++){lo[i]=Math.min(lo[i],b[K[i][0]]);hi[i]=Math.max(hi[i],b[K[i][1]])}});return [0,1,2].map(function(i){return Math.round(hi[i]-lo[i])}).join('x')};
+        var dig=async function(a,d){var i=document.querySelector('[data-e3d="'+a+'"]');if(!i||i.readOnly)return 'travado';i.value=String(+i.value+d);i.dispatchEvent(new Event('change',{bubbles:true}));await W(100);return 'ok'};
+        var avisou=function(re){var r=TL.some(function(t){return re.test(t)});TL=[];return r};
+        __e3open(0,FC);await W(100);R.botoes=[].map.call(document.querySelectorAll('[data-e3gv]'),function(b){return b.textContent+(b.style.background?'*':'')}).join('|');
+        if(!document.querySelector('[data-e3gv]')){R.errs=__errs.length-e0;return JSON.stringify(R)}await W(900);document.querySelector('[data-e3gv="so"]').click();await W(100);TL=[];R.soFC=(await dig(1,20))+' · #1 '+pp(FC)+' · #2 '+pp(FC2)+' · 3D #1 '+bx(FC);
+        var L=[];cutLines(m).forEach(function(l){if(/Frente\/costa de gaveta/.test(String(l.names||l.name)))L.push(l.qty+'×'+l.L+'x'+l.W)});R.lista=L.join('|');
+        __e3open(0,LT);await W(100);document.querySelector('[data-e3gv="so"]').click();await W(100);TL=[];R.soLT=(await dig(2,10))+' · #1 '+pp(LT)+' · #2 '+pp(LT2)+' · 3D #1 '+bx(LT)+' · aviso '+avisou(/corrediça incompatível/);
+        var z=JSON.stringify(snapState());loadState(JSON.parse(z));draw();m=S.mods[0];R.reabriu=pp(FC)+' · '+pp(LT)+' · '+Object.keys(m.pg||{}).length+' peças com medida própria';
+        __e3open(0,FC);await W(100);TL=[];document.querySelector('[data-e3gv="cx"]').click();await W(100);R.volta='#1 '+pp(FC)+' · aviso '+avisou(/foi desfeita/)+' · pg '+Object.keys(m.pg||{}).length;
+        try{document.getElementById('v3x').click()}catch(_){}window.T3MODE='';R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["botoes"] as? String, "Caixa inteira*|Só esta peça", "padrão: a caixa inteira, como sempre")
+        XCTAssertEqual(o["soFC"] as? String, "ok · #1 714x62 · #2 714x42 · 3D #1 714x62x15", "só esta peça: a outra fica")
+        XCTAssertEqual(o["lista"] as? String, "1×714x62|7×714x42")
+        XCTAssertEqual(o["soLT"] as? String, "ok · #1 470x57 · #2 460x57 · 3D #1 15x57x470 · aviso true", "lateral diferente: aviso de corrediça, não bloqueia (§12)")
+        XCTAssertEqual(o["reabriu"] as? String, "714x62 · 470x57 · 2 peças com medida própria")
+        XCTAssertEqual(o["volta"] as? String, "#1 714x42 · aviso true · pg 1", "voltar pra caixa inteira desfaz a medida própria daquela peça, com aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TEMPERO-FOLGA (Adauto 02/12/2026, pelo Chefe: "1,5 mais alta = folga de 1,5, não colada na peça deitada"): a grade lateral do porta-tempero
     // sobe a folga (v.rG) e fica com vão entre ela e a base; a peça e o corte não mudam. Porta-tempero novo nasce com 15; projeto salvo sem o
     // campo abre colado (0), igual a antes (§3/§12). Campo no vão; salvar e reabrir; aviso (sem bloquear) se a grade passar da base de cima.

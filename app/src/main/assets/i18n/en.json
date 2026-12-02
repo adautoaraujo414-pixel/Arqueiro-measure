@@ -7962,5 +7962,16 @@
 "Medida própria na peça": "Custom size on the part",
 "em relação ao vão · a folga entre as frentes fica fora do padrão": "relative to the opening · the gap between fronts is outside the standard",
 "em relação ao vão": "relative to the opening",
-"a folga entre as frentes fica fora do padrão": "the gap between fronts is outside the standard"
+"a folga entre as frentes fica fora do padrão": "the gap between fronts is outside the standard",
+"Caixa inteira": "Whole box",
+"Só esta peça": "This part only",
+"só esta peça": "this part only",
+"muda a caixa inteira da gaveta (laterais, frente/costa e fundo)": "changes the whole drawer box (sides, front/back and bottom)",
+"Lateral da gaveta": "Drawer side",
+"a corrediça foi calculada pra": "the slide was sized for",
+"as duas laterais ficaram diferentes": "the two sides are now different",
+"corrediça incompatível, confira": "slide not compatible, check it",
+"Medida só desta peça da gaveta": "Size of this drawer part only",
+"A medida própria desta peça foi desfeita: ela volta a seguir a caixa · ↶ desfaz": "This part custom size was undone: it follows the box again · ↶ undoes",
+"A medida própria desta peça foi desfeita: ela volta a seguir a caixa": "This part custom size was undone: it follows the box again"
 }

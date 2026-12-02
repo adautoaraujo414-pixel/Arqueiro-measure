@@ -28129,6 +28129,31 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["antigo"] as? String, "1508/1492", "projeto salvo sem o campo: divide como sempre")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // GR-LIVRE 2/3 (decisão do Adauto 02/12, pelo Chefe): o "Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)" nasce em 4 no mesmo passo da criação:
+    // 2 de baixo 1608/1592 × 2100 (a divisão de sempre, sem o maleiro interno de 400) + 2 maleiros × 550 no chão 2100 (2 portas com cava, como o do catálogo).
+    // Nenhum 3200 visível; 1 passo no ↶ (↶ = nada, ↷ = os 4); uids, peças e orçamento iguais logo depois e 1 s depois; os outros modelos do catálogo iguais
+    func testGRLIVRE_GuardaRoupa4VaosNasceEm4ComMaleiros() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length,R={};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=5000;S.H=2800;S.mods=[];draw();HIST=[];FUT=[];LASTS=null;try{histTick()}catch(_){}await W(1200);
+        var d=function(){return S.mods.map(function(m){return [Math.round(m.x),m.w+'×'+m.h+'×'+m.d,'b'+(m.b||0),m.sup?'aéreo':'',m.fam,m.div2700,m.tl?'tl':'',m.tr?'tr':'','['+m.v.map(function(v){return v.k+(v.n||'')+(v.int?'{'+v.int.map(function(q){return q.t+(q.h||'')}).join(',')+'}':'')}).join(' ')+']'].filter(function(x){return x!==''}).join(' ')}).join(' | ')};
+        var tot=function(){return JSON.stringify(budget().T)},pc=function(){return S.mods.reduce(function(a,m){return a+partsOf(m).length},0)};
+        var h0=HIST.length;newTpl(achar('Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)'));R.logo=d();R.maior=Math.max.apply(null,S.mods.map(function(m){return +m.w}));
+        var U=S.mods.map(function(m){return m.uid}).join(','),P0=pc(),T0=tot();await W(1200);R.depois=(d()===R.logo)+' · uids '+(S.mods.map(function(m){return m.uid}).join(',')===U)+' · peças '+(pc()===P0)+' · orçamento '+(tot()===T0)+' · passos '+(HIST.length-h0);
+        document.getElementById('und').click();await W(300);R.desfaz=S.mods.length;document.getElementById('red').click();await W(300);R.refaz=S.mods.length+' · '+(S.mods.map(function(m){return m.uid}).join(',')===U);
+        var sn=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(sn));draw();await W(600);R.reabre=d()===R.logo;
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["logo"] as? String, "35 1608×2100×550 b0 gr 0 tl [door2{cab1870} door2{cabl1870}] | 1643 1592×2100×550 b0 gr 0 tr [door2{nic350,nic350,nic340,cxg830} door2{cab1040,cxg830}] | 35 1608×550×550 b2100 aéreo gr 0 tl [door2] | 1643 1592×550×550 b2100 aéreo gr 0 tr [door2]", "4 módulos no mesmo passo, sem maleiro interno; maleiros 550 com 2 portas")
+        XCTAssertEqual(o["maior"] as? Int, 1608, "nenhum módulo de 3200 em momento nenhum")
+        XCTAssertEqual(o["depois"] as? String, "true · uids true · peças true · orçamento true · passos 1", "1 s depois nada mudou; 1 passo no histórico")
+        XCTAssertEqual(o["desfaz"] as? Int, 0, "↶ = nada")
+        XCTAssertEqual(o["refaz"] as? String, "4 · true", "↷ = os 4 com os mesmos uids")
+        XCTAssertEqual(o["reabre"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     /// PRODUZIR EM QUANTIDADE (Parte B, Adauto 01/12, B6): bancada + 2 armários × 40 sem cópias no editor, plano do lote, 40 → 10, ↶/↷, salvar/reabrir, projeto antigo igual
     func testLOTE_ProduzirEmQuantidadeSemCopiasPlanoDoLoteEDesfazer() async throws {
         let web = try await editor()

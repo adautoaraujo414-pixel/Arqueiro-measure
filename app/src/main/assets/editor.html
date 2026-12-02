@@ -14061,7 +14061,7 @@ window.hgInfo=function(m,p){try{if(!m||!p||(p.hinge!=='l'&&p.hinge!=='r'))return
    if(tipo==='L'){var ps2=[];ps.forEach(function(q){if(+q.h>MAXM+0.5){var a=divideA(q);if(a)ps2=ps2.concat(a);else ps2.push(q)}else ps2.push(q)});ps=ps2}
    var i=S.mods.indexOf(m);if(i<0)return;Array.prototype.splice.apply(S.mods,[i,1].concat(ps));if(S.m===m)S.m=ps[0];feito.push((tipo==='L'?m.w:m.h)+' → '+ps.length+' módulos ('+ps.map(function(q){return tipo==='L'?q.w:q.h}).join(' + ')+')')});
   if(feito.length){try{draw();panel()}catch(_){}try{if(window.re3)window.re3()}catch(_){}try{toast('📏 Módulo passou de 2700 mm (tamanho da chapa): '+feito.join(' · ')+' · cada um aumenta e diminui normal')}catch(_){}}}finally{busy=false}return feito}
- window.modMax2700=rodar;
+ window.modMax2700=rodar;window.modDivideL=divideL/* GR-LIVRE 2/3: a mesma regra de corte na divisória, pro guarda-roupa de 4 vãos nascer dividido */;
  /* GR-LIVRE (Adauto 02/12): com a chave desligada o app não divide; passou de 2700 = só o aviso (uma vez por medida), nada muda */
  var AV={},AVK=function(m){return m.uid||''},AVTXT='passou de 2700 mm: peças maiores que a chapa serão cortadas em 2 partes';window.div2700Aviso=AVTXT;
  function avisa(){try{(S.mods||[]).forEach(function(m){if(!m||m.div2700!==0)return;var k=m.w+'x'+m.h,u=AVK(m);if(!(+m.w>MAXM+0.5||+m.h>MAXM+0.5)){delete AV[u];return}if(AV[u]===k)return;AV[u]=k;try{toast('📏 Módulo '+AVTXT)}catch(_){}})}catch(_){}}
@@ -18861,6 +18861,24 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var v0=window.vmenuOpen||(typeof vmenuOpen==='function'?vmenuOpen:null);if(!v0)return;
  window.vmenuOpen=vmenuOpen=function(){var r=v0.apply(this,arguments);var d=document.getElementById('vmenu');if(d){cabe(d);if(!d.__cabe){d.__cabe=1;try{new MutationObserver(function(){cabe(d)}).observe(d,{childList:true,subtree:true})}catch(_){}}}return r};
  window.addEventListener('resize',function(){cabe(document.getElementById('vmenu'))});
+})();
+</script>
+<script>
+/* ===== GR-LIVRE 2/3 (decisão do Adauto 02/12, pelo Chefe): o "Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)" NASCE em 4 módulos, no mesmo passo da criação:
+   2 de baixo (a divisão de sempre, cortando na divisória do meio: 1608 e 1592) com 2100 de altura e SEM o maleiro interno de 400 (cabideiros, nichos e gavetas
+   com as medidas de hoje) + 2 maleiros em cima (as mesmas larguras × 550, no chão 2100, fundo igual ao de baixo) feitos pelo "Maleiro (sobre o armário)" do
+   catálogo (2 portas com cava, como o do catálogo) e os tamponamentos laterais do módulo de baixo. Palavras dele: "Nasce dividido em 2, parte de baixo 210 de altura e maleiro 55 cm de altura"; "sim, 2100 + 550 = 2650".
+   Roda no fim da cadeia do newTpl (depois de posicionar o módulo como sempre) e no mesmo tick: nenhum módulo de 3200 fica visível, 1 passo no ↶ ===== */
+(function(){var NOME4='Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)',NOMEM='Maleiro (sobre o armário)',HB=2100,HM=550;
+ var tpl=function(nm){var it=null;try{CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})})}catch(_){}return it};
+ var nt=window.newTpl;if(typeof nt!=='function')return;
+ newTpl=window.newTpl=function(i){var t=typeof i==='object'?i:TPL[i],antes=new Set(S.mods||[]),r=nt.apply(this,arguments);
+  try{if(!t||t.n!==NOME4||typeof window.modDivideL!=='function')return r;var novos=(S.mods||[]).filter(function(m){return !antes.has(m)});if(novos.length!==1)return r;var M=novos[0];
+   M.h=HB;(M.v||[]).forEach(function(v){if(v&&Array.isArray(v.int))v.int=v.int.filter(function(q){return !(q&&q.t==='mal')})});
+   var ps=window.modDivideL(M);if(!ps||ps.length<2)return r;var i0=S.mods.indexOf(M);Array.prototype.splice.apply(S.mods,[i0,1].concat(ps));
+   ps.forEach(function(p){p.fam='gr';p.div2700=0;try{p.uid=window.uidNovo?uidNovo():p.uid}catch(_){}});
+   var Tm=tpl(NOMEM),fe=window.FITENCOLHE;if(Tm){window.FITENCOLHE=1;try{ps.forEach(function(p){/* nasce como o do catálogo (2 portas com cava: cria na largura dele e depois estica, como a pessoa faria) e com os tamponamentos laterais do módulo de baixo (a coluna fica como o 3200 era) */var q=JSON.parse(JSON.stringify(Tm));q.h=HM;q.d=p.d;q.b=(+p.b||0)+HB;var a2=new Set(S.mods);nt(q);var mm=(S.mods||[]).filter(function(m){return !a2.has(m)})[0];if(!mm)return;mm.x=p.x;mm.w=p.w;mm.h=HM;mm.d=p.d;mm.b=(+p.b||0)+HB;mm.tl=!!p.tl;mm.tr=!!p.tr;if(p.wall!==undefined)mm.wall=p.wall;mm.fam='gr';mm.div2700=0})}finally{window.FITENCOLHE=fe}}
+   S.m=ps[0];try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}}catch(e){try{console.warn('gr4',e)}catch(_){}}return r};
 })();
 </script>
 </body></html>

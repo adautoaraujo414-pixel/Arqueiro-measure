@@ -462,3 +462,14 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **Sem o 2º dedo:** o toque único continua igual.
 - **Alcance:** só toque de dedo. Caneta e mouse não mudam. A medida e a posição nunca mudam.
 - **Limite conhecido:** a escolha de enfeite (`OPSEL`) e a de ilha (`ISEL`) ficam dentro de outro bloco de código e não são vistas por aqui. No 2D a pinça em cima deles não foi testada.
+
+## P02 em tela estreita: menos números da camada 📐, e o que não coube volta ao aproximar (Chefe 02/12/2026 · decisão do Chefe, sujeita ao sim do Adauto)
+- **Contexto:** pedido do Adauto de 02/12 (print da parede do fundo a 375: "nomes em cima de nomes atrapalhando") e a prioridade única já decidida: módulo > posição > vãos > totais > detalhe; o mais fraco some e volta ao aproximar.
+- **Efeito:** com os textos do 2D a 9 px no mínimo (TXT-MIN) e a camada a 3 px de tudo (COLADOS), cabem menos números da camada em tela estreita: 176 nas 144 cenas da P02 a 375, contra mais de 200 antes.
+- **Escolha: opção A.**
+  - Telas largas continuam com "mais de 200".
+  - Em tela estreita (abaixo de 400 px) o piso é o medido (176), e todo número que a camada quis pôr e não coube tem de voltar ao aproximar (zoom). Nenhum some pra sempre.
+  - Não conta o repetido: mesmo tipo e valor já na tela, ou o valor já escrito no 2D de hoje.
+- **Rejeitada: opção B**, afrouxar a folga a 375. Voltaria a ter números encostados, que é a reclamação do Adauto.
+- **Teste:** `testP02_CamadaDeCotas…`, com comentário datado.
+- **Pendente:** o "sim" do Adauto.

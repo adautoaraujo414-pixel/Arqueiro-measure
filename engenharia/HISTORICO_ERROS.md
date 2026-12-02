@@ -5270,3 +5270,24 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Pendência (decisão do Chefe):** a P02 a 375 dá 176 números da camada (espera "mais de 200"). É a soma TXT-MIN (textos ≥ 9 px) + folga de 3 px. Cada um sozinho passa: sem o passe TXT-MIN, passa; só sem o cruzaBase_, 190. O que não cabe aparece ao aproximar. Não mexi na expectativa.
 - **Ainda visível no print e não medido pela sonda:** "970" (vão) encostado na linha vermelha do "865"; bolinha azul de seleção sobre "vão livre 970 × 720"; "pedra 1 · 2735" sobre a borda do módulo. A dica do rodapé da planta fica escondida em tela estreita (não cabe a 9 px).
 - **Evidência:** `engenharia/evidencias/checagem_cotas_0212b/` (antes/depois, parede sel 6 e planta, 375 e 1366). Não verificado em aparelho.
+
+## P02-375 / CEDEU-ZOOM / HOJE-COM-CAMADA / DICA-PLANTA (Chefe 02/12/2026, opção A da P02) — Claude 3
+- **P02 a 375:** expectativa mudada pela decisão do Chefe (ver DECISOES_TECNICAS).
+  - Larga: "mais de 200".
+  - Estreita: piso 176, e cada número que não coube volta ao aproximar. A prova faz zoom centrado nele, depois no módulo, depois varre a parede.
+  - A camada guarda o que quis pôr em `G.__pedidas` (só leitura).
+- **Erros comprovados no caminho:**
+  - (1) **HOJE-COM-CAMADA:** a 375 o "2D de hoje mudou 2" (demoScene e demoCores). A camada escondia um texto de detalhe antes do passe TXT-MIN, e o passe arrumava os outros textos sem ele. O 2D de hoje ficava diferente com a camada ligada e desligada. Fora isso, o navegador reescrevia o `style` ("cursor: pointer;").
+    - Correção: durante o passe TXT-MIN, o texto que cedeu conta como presente. O texto que cede guarda o `style` original em `data-cedeu-st`, e a P02 o devolve letra por letra.
+  - (2) **CEDEU-ZOOM:** o texto que cedeu pra camada não voltava com zoom/arrasto sem redesenho, porque o draw2 não restaurava. Agora restaura no início de cada draw2.
+  - (3) **AMB-740:** a cota de posição "até o móvel de cima" (740) nunca cabia a 375, nem com zoom, porque a linha dela cruza o "total 3060". Pela prioridade única, total e detalhe cedem pra ela.
+  - (4) **DICA-PLANTA:** a dica do rodapé da planta não some mais. A 9 px ela quebra em linhas (nos " · ") e sobe o que precisa. A 375 ficou em 4 linhas.
+- **Testes:**
+  - `testP02_` na versão nova falha no 33558849: "2D de hoje mudou 2" e sem prova de zoom.
+  - `testCHECAGEM2D_` exige a dica visível; falha no 33558849 com "dica sumiu".
+  - CHECAGEM2D/COLADOS/LARGURA60/TXTMIN: 6 larguras, 4/4 em cada.
+  - Família P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima a 1366/430/375: 24/24 em cada.
+- **Listados, sem correção (outro mecanismo):**
+  - "970" encostado na linha vermelha do "865": linha ao lado do texto, que nenhuma regra mede (só o miolo);
+  - bolinha azul de seleção sobre "vão livre 970 × 720": alça de arrasto do editor, que não é texto nem cota.
+- **Evidência:** `engenharia/evidencias/checagem_cotas_0212c/` (antes 33558849 × depois, planta e parede sel 6, 375).

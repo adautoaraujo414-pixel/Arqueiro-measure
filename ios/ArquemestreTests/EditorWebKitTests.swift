@@ -29911,6 +29911,73 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // TEMPERO-FOLGA (Adauto 02/12/2026, pelo Chefe: "1,5 mais alta = folga de 1,5, não colada na peça deitada"): a grade lateral do porta-tempero
+    // sobe a folga (v.rG) e fica com vão entre ela e a base; a peça e o corte não mudam. Porta-tempero novo nasce com 15; projeto salvo sem o
+    // campo abre colado (0), igual a antes (§3/§12). Campo no vão; salvar e reabrir; aviso (sem bloquear) se a grade passar da base de cima.
+    func testTEMPEROFOLGA_GradeDoPortaTemperoSobeComFolgaSemMudarAPecaEProjetoAntigoIgual() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];newTpl(T('Porta-tempero'));draw();return S.mods[0]};
+        /* folga medida no partsOf: base de cada bandeja × as 2 grades dela (y de cima da peça no desenho do vão) */
+        var folga=function(m){var P=partsOf(m),r=[];[0,1].forEach(function(q){var b=P.filter(function(p){return p.name==='Base (porta tempero)'&&p.tq===q})[0];P.filter(function(p){return p.name==='Régua (porta tempero)'&&p.tq===q}).forEach(function(g){r.push(Math.round((b.y-g.y)*10)/10)})});return r.join(',')};
+        var med=function(m){return partsOf(m).filter(function(p){return /porta tempero/.test(p.name)&&!p.noCut}).map(function(p){return p.name.replace(' (porta tempero)','')+' '+p.cl+'x'+p.cw}).join('|')};
+        var lista=function(m){var a=[];cutLines(m).forEach(function(l){if(/Régua \(porta tempero\)/.test((l.names||[l.name]).join()))a.push((l.qty||0)+'×'+String(l.name).replace(/ \(porta tempero\)/,''))});return a.join('|')};
+        /* 1. novo do catálogo: nasce com 15 */
+        var m=cena();R.novo='rG '+m.v[0].rG+' · folga '+folga(m);var med15=med(m),li15=lista(m);
+        /* 2. a peça e o corte não mudam com a folga */
+        m.v[0].rG=0;draw();R.colada='folga '+folga(m)+' · peças iguais '+(med(m)===med15)+' · lista igual '+(lista(m)===li15);m.v[0].rG=15;draw();R.lista=li15;
+        /* 3. projeto antigo (salvo sem o campo): abre colado e não ganha o campo sozinho */
+        var z=JSON.parse(JSON.stringify(snapState()));delete z.mods[0].v[0].rG;loadState(z);draw();m=S.mods[0];R.antigo='rG '+(m.v[0].rG===undefined?'ausente':m.v[0].rG)+' · folga '+folga(m);
+        /* 4. campo do vão: digitar 30 */
+        S.m=m;S.sv=0;S.tab=2;draw();panel();await W(40);var inp=document.querySelector('#bd [data-ov="rG"]');R.campo=inp?'tem campo':'sem campo';if(inp){inp.value='30';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));await W(40)}R.digitou='rG '+m.v[0].rG+' · folga '+folga(m);
+        /* 5. salvar e reabrir */
+        var z2=JSON.stringify(snapState());loadState(JSON.parse(z2));draw();m=S.mods[0];R.reabriu='rG '+m.v[0].rG+' · folga '+folga(m)+' · peças iguais '+(med(m)===med15);
+        /* 6. folga grande demais: aviso, sem bloquear */
+        m.v[0].rG=400;draw();var tw_=temp(m.v[0],m.w-2*(+m.esp||15),+m.d||560).warn.join(' ');R.aviso=(/grade com folga de 400/.test(tw_)?'avisou':'sem aviso: '+tw_)+' · ficou '+m.v[0].rG;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["novo"] as? String, "rG 15 · folga 15,15,15,15", "porta-tempero novo nasce com folga de 15 nas 4 grades")
+        XCTAssertEqual(o["colada"] as? String, "folga 0,0,0,0 · peças iguais true · lista igual true", "a folga é posição: peça e corte iguais")
+        XCTAssertEqual(o["lista"] as? String, "4×Régua · BRANCO")
+        XCTAssertEqual(o["antigo"] as? String, "rG ausente · folga 0,0,0,0", "projeto salvo sem o campo abre colado, como antes (§3)")
+        XCTAssertEqual(o["campo"] as? String, "tem campo")
+        XCTAssertEqual(o["digitou"] as? String, "rG 30 · folga 30,30,30,30")
+        XCTAssertEqual(o["reabriu"] as? String, "rG 30 · folga 30,30,30,30 · peças iguais true")
+        XCTAssertEqual(o["aviso"] as? String, "avisou · ficou 400", "passa da base de cima: aviso, não bloqueia (§12)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // TEMPERO-PECA e TEMPERO-BRANCO (Adauto 02/12/2026: "qualquer peça deve ser editável" e "porta tempero por dentro é tudo branco"):
+    // no ✏️ Editar peça, com a folha aberta, o toque escolhe a grade (antes ia sempre pra frente); a altura digitada vale em partsOf, lista e corte.
+    // No 3D a grade sai branca como as bases (antes pegava a cor da frente; na lista ela já era chapa branca).
+    func testTEMPEROPECA_EditarPecaEscolheAGradeDoPortaTemperoEElaSaiBrancaNo3D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];newTpl(T('Porta-tempero'));var m=S.mods[0];m.v[0].open=true;draw();open3D();await W(300);__cam(0,1.3,1);__build();
+        var cx=function(re){return __boxes().filter(function(q){return re.test(q.nm||'')})};
+        var g=cx(/^0:Régua \(porta tempero\)/)[0],b=cx(/^0:Base \(porta tempero\)/)[0];R.cor=String(g.c)===String(b.c)?'grade na cor da base':'grade '+g.c+' · base '+b.c;
+        var p=__p3((g.x0+g.x1)/2,g.y1-3,(g.z0+g.z1)/2);
+        window.T3MODE='';SEL3=null;__sel3(p[0],p[1]);R.normal=SEL3?String(SEL3.pk):'nada';
+        window.T3MODE='peca';SEL3=null;__sel3(p[0],p[1]);R.peca=SEL3?String(SEL3.pk):'nada';await W(60);
+        var inp=document.querySelector('[data-e3d="1"]');R.alt=inp?inp.value+(inp.readOnly?' travado':''):'sem campo';
+        if(inp&&!inp.readOnly){inp.value='75';inp.dispatchEvent(new Event('change',{bubbles:true}));await W(60)}
+        var P=partsOf(m).filter(function(q){return q.name==='Régua (porta tempero)'}).map(function(q){return q.cl+'x'+q.cw});R.pecas=P.join(',');
+        var L=[];cutLines(m).forEach(function(l){if(/Régua \(porta tempero\)/.test(String(l.name)))L.push((l.qty||0)+'×'+(l.l||l.cl||'')+'x'+(l.w||l.cw||''))});R.lista=L.sort().join(',');
+        window.T3MODE='';m.v[0].open=false;draw();__build();SEL3=null;__sel3(p[0],p[1]);R.fechada=SEL3?String(SEL3.pk):'nada';
+        try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cor"] as? String, "grade na cor da base", "porta tempero por dentro é tudo branco (no 3D a grade pegava a cor da frente)")
+        XCTAssertEqual(o["normal"] as? String, "Frente (porta tempero)#1", "fora do ✏️ o toque continua indo pra frente")
+        XCTAssertEqual(o["peca"] as? String, "Régua (porta tempero)#1", "no ✏️ com a folha aberta o toque escolhe a grade")
+        XCTAssertEqual(o["alt"] as? String, "60")
+        XCTAssertEqual(o["pecas"] as? String, "460x75,460x60,460x60,460x60", "só a grade escolhida muda")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

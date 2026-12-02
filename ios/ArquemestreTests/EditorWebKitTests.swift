@@ -15038,7 +15038,9 @@ final class EditorWebKitTests: XCTestCase {
         abre('pAb');await W(900);draw();draw();await W(900);R.soAbrir='updated '+up('pAb')+' · gravações '+(C.lib+C.cur);
         abre('pAc');await W(900);R.abrirOutro='updated '+up('pAc')+' · gravações '+(C.lib+C.cur);
         /* mexeu: grava */
-        S.m=S.mods[0];setv('w',S.m.w+50);await W(900);R.mexeu='mudou a data '+(up('pAc')>1001)+' · gravou '+((C.lib+C.cur)>0);
+        /* MEDIDA-SOLTA (pedido do Adauto 02/12, via Chefe): a largura +50 entra no vizinho; antes o balcão pulava calado de 5 pra 1385 (do outro lado
+           do vizinho) e gravava; agora vem a pergunta "Aplicar mesmo assim". A pessoa aplica e aí grava (a expectativa deste teste não muda). */
+        S.m=S.mods[0];setv('w',S.m.w+50);await W(200);var ap_=document.querySelector('#fitq:not([hidden]) [data-fitqs]');if(ap_)ap_.click();await W(900);R.mexeu='mudou a data '+(up('pAc')>1001)+' · gravou '+((C.lib+C.cur)>0);
         ArqueApp.putFile=pf0;pSaveAll(pLoadAll().filter(function(q){return q.id!=='pAb'&&q.id!=='pAc'}));
         return JSON.stringify(R);
         """#)
@@ -16236,6 +16238,53 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["paredeCancelar"] as? String, "fundo 2400")
         XCTAssertEqual(o["livre"] as? String, "e 1050 · sem pergunta")
         XCTAssertEqual(o["encosto"] as? String, "encostado · sem pergunta")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDA-SOLTA (pedido do Adauto 02/12, móvel que vai sozinho pra outro lugar; LIB-COMP 25/11 item 3): largura digitada que entra no vizinho
+    // fazia o próprio móvel pular calado pro lugar livre (500 → 2960, do outro lado do vizinho) e o aviso dizia "Nenhuma medida foi alterada".
+    // Agora vem "Aplicar mesmo assim" / "Cancelar" (igual à posição e à altura digitadas), sem o aviso falso; inferior, superior, torre,
+    // guarda-roupa e canto; ↶/↷ e salvar/reabrir. Cabe no espaço: igual a antes. Altura que entra no aéreo de cima: já perguntava (continua).
+    func testMEDIDASOLTA_LarguraDigitadaQueEntraNoVizinhoPerguntaEmVezDeMudarDeLugar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var TOV=[];new MutationObserver(function(){var e=document.getElementById('toast');if(e&&!e.hidden)TOV.push(e.textContent)}).observe(document.getElementById('toast'),{childList:true,characterData:true,subtree:true,attributes:true});
+        var q=function(){var f=document.getElementById('fitq');return f&&!f.hidden&&/Aplicar mesmo assim/.test(f.textContent)?f:null},bt=function(s){var f=q(),b=f&&f.querySelector(s);if(b)b.click();return !!b};
+        var st=function(m){return 'x '+Math.round(m.x)+' w '+Math.round(m.w)};
+        var nova=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.stones=[];draw()};
+        var add=function(n){newTpl(T(n));var f=document.getElementById('fitq');if(f)f.hidden=true;return S.mods[S.mods.length-1]};
+        var cena=async function(n){nova();var o=add(n),m=add(n);o.x=2000;m.x=500;draw();S.m=m;draw();panel();await W(900);TOV=[];return {o:o,m:m}};
+        var fams=[['inferior','Balcão 2 portas'],['superior','Aéreo 2 portas'],['torre','Torre quente (forno)'],['guardaRoupa','Guarda-roupa 2 vãos'],['canto','Balcão canto cego · cego na direita (porta na esquerda)']];
+        for(const f of fams){var c=await cena(f[1]),o=c.o,m=c.m,s0=st(m),os=JSON.stringify(o);setv('w',2000);await W(1200);
+         R[f[0]]=(q()?'pergunta':'sem pergunta')+' · '+(st(m)===s0?'igual':st(m))+' · vizinho '+(JSON.stringify(o)===os?'igual':'mudou')+(TOV.some(function(t){return /Nenhuma medida foi alterada/.test(t)})?' · aviso falso':'');
+         bt('[data-fitqs]');await W(250);var xa=Math.round(m.x),mi=S.mods.indexOf(m);R[f[0]+'Aplicar']=(Math.round(m.w)===2000&&Math.abs(m.x-xa)<1?'w 2000 no mesmo lugar':st(m))+(m.lvok&&m.lvok.length?' · par':' · sem par')+' · vizinho '+(JSON.stringify(o)===os?'igual':'mudou');
+         await W(800);document.getElementById('und').click();await W(250);draw();var a=st(S.mods[mi]);document.getElementById('red').click();await W(250);draw();var b=st(S.mods[mi]);var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();var m2=S.mods[mi];R[f[0]+'Hist']='↶ '+(a===s0?'volta':a)+' · ↷ '+(b==='x '+xa+' w 2000'?'refaz':b)+' · reabrir '+(st(m2)==='x '+xa+' w 2000'&&m2.lvok&&m2.lvok.length?'igual':st(m2))}
+        var c=await cena('Balcão 2 portas'),m=c.m;setv('w',2000);await W(300);bt('[data-fitq="nao"]');await W(200);R.cancelar=st(m)+' · '+(q()?'aberto':'fechado');
+        c=await cena('Balcão 2 portas');m=c.m;setv('w',1400);await W(300);R.cabe=st(m)+' · '+(q()?'pergunta':'sem pergunta');
+        /* altura que entra no aéreo de cima: já perguntava (continua) */
+        nova();var ae=add('Aéreo 2 portas'),bb=add('Balcão 2 portas');ae.x=500;bb.x=500;draw();S.m=bb;draw();panel();await W(900);setv('h',ae.b+200);await W(300);R.altura=(q()?'pergunta':'sem pergunta')+' · h '+Math.round(bb.h);bt('[data-fitq="nao"]');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["inferior"] as? String, "pergunta · igual · vizinho igual")
+        XCTAssertEqual(o["inferiorAplicar"] as? String, "w 2000 no mesmo lugar · par · vizinho igual")
+        XCTAssertEqual(o["inferiorHist"] as? String, "↶ volta · ↷ refaz · reabrir igual")
+        XCTAssertEqual(o["superior"] as? String, "pergunta · igual · vizinho igual")
+        XCTAssertEqual(o["superiorAplicar"] as? String, "w 2000 no mesmo lugar · par · vizinho igual")
+        XCTAssertEqual(o["superiorHist"] as? String, "↶ volta · ↷ refaz · reabrir igual")
+        XCTAssertEqual(o["torre"] as? String, "pergunta · igual · vizinho igual")
+        XCTAssertEqual(o["torreAplicar"] as? String, "w 2000 no mesmo lugar · par · vizinho igual")
+        XCTAssertEqual(o["torreHist"] as? String, "↶ volta · ↷ refaz · reabrir igual")
+        XCTAssertEqual(o["guardaRoupa"] as? String, "pergunta · igual · vizinho igual")
+        XCTAssertEqual(o["guardaRoupaAplicar"] as? String, "w 2000 no mesmo lugar · par · vizinho igual")
+        XCTAssertEqual(o["guardaRoupaHist"] as? String, "↶ volta · ↷ refaz · reabrir igual")
+        XCTAssertEqual(o["canto"] as? String, "pergunta · igual · vizinho igual")
+        XCTAssertEqual(o["cantoAplicar"] as? String, "w 2000 no mesmo lugar · par · vizinho igual")
+        XCTAssertEqual(o["cantoHist"] as? String, "↶ volta · ↷ refaz · reabrir igual")
+        XCTAssertEqual(o["cancelar"] as? String, "x 500 w 900 · fechado")
+        XCTAssertEqual(o["cabe"] as? String, "x 500 w 1400 · sem pergunta")
+        XCTAssertEqual(o["altura"] as? String, "pergunta · h 820")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

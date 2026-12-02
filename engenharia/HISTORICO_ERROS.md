@@ -5587,3 +5587,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Prevenção:** quem mexe em tratador global de clique ou troca `window.toast` inclui **todos os `testNadaDeEnfeite*`** na família (lição do Chefe).
 - **Herdado:** o `claude/efeito-perguntas` usa o mesmo bloco; só entra rebaseado em cima desta correção.
 
+## MEDIDA-SOLTA · largura digitada que entra no vizinho mudava o móvel de lugar sem perguntar e o aviso dizia "Nenhuma medida foi alterada" (pedido do Adauto 02/12, móvel que vai sozinho pra outro lugar; via Chefe) — Claude 5
+- **Erro (comprovado):** um módulo em 500 e o vizinho em 2000. Digitar a largura 2000 levava o próprio módulo, sem pergunta, para o outro lado do vizinho. Na 53da13fb:
+  - inferior 500 → 2960;
+  - aéreo 500 → 3060;
+  - torre 500 → 2660;
+  - guarda-roupa 140 → 3860;
+  - canto cego 500 → 3060.
+
+  Na tela aparecia "Atenção: … não cabe onde está: precisaria andar N mm. Nenhuma medida foi alterada.", o que era falso: a posição tinha mudado. A LIB-COMP (25/11, item 3) manda perguntar "Aplicar mesmo assim" / "Cancelar" quando a medida digitada põe o móvel dentro do vizinho. Contraria o §4 e o §12.
+- **Módulo:** medida digitada no quadro (`setv` com a camada `svw` da LIB-COMP), em `app/src/main/assets/editor.html`. Vale para todas as famílias.
+- **Causa raiz:** a `svw` só perguntava quando o `setv` antigo dava "entra dentro do vizinho · medida não aplicada", ou quando a medida voltava sozinha. Na largura, o `setv` aplicava a medida e o desenho (`confineAll` → `placeFree`) levava o módulo ao primeiro lugar livre. Como a medida "coube", não vinha pergunta. O aviso de conflito (`fgConflitos`) saía no meio da conta, com o móvel fora do lugar.
+- **Correção (MEDIDA-SOLTA):** na `svw`, para largura, altura ou base digitada, o código confere duas coisas: se o próprio móvel andou (x, base ou parede), e se, no lugar de antes, a medida nova entra num vizinho. Quando as duas acontecem, tudo volta como estava e vem a mesma pergunta da LIB-COMP. O aviso "não cabe onde está", calculado no meio dessa conta, não aparece; quem fala é a pergunta. Se não vira pergunta, o aviso sai como antes. Se a medida cabe, nada muda. O passo que a conta tinha gravado no histórico também é descartado. Sem isso, sobrava um passo igual ao estado atual e um ↶ não fazia nada (pego pelo `testDesfazerERefazerDevolvemOProjetoIgualPassoAPasso` na bateria completa).
+- **Profundidade (não coberta nesta correção):** a profundidade digitada que invade o módulo da parede lateral (base no canto do fundo com d 1200 e um módulo na lateral esquerda) entra sem pergunta e sem aviso, porque a colisão entre paredes diferentes não é conferida (`modOv` só vê a mesma parede). O próprio módulo não muda de lugar, então é outro mecanismo: fica registrado como **risco/erro a tratar à parte**.
+- **Teste:** `testMEDIDASOLTA_LarguraDigitadaQueEntraNoVizinhoPerguntaEmVezDeMudarDeLugar`, nas 5 famílias. Cobre pergunta, sem aviso falso, Aplicar (mesmo lugar, par), ↶, ↷, reabrir, Cancelar, cabe e altura. Falha na 53da13fb e passa depois em 1366, 430x900x2 e 375x812x3.
+- **Família:** testes de LIB-COMP, `fitq`, medida digitada, avisos de conflito, planta e arrasto, nas 3 larguras.

@@ -245,3 +245,7 @@
 • Ferramentas Bluetooth: a busca também procura trenas por Bluetooth clássico. Modelo ainda não homologado mostra a medida lida na tela, sem aplicar, pra comparar com o visor.
 • Trena: medida repetida em menos de 1 segundo, ou reenviada logo depois de conectar de novo, não entra na cota.
 • Inglês e espanhol: mais de 600 textos que ainda apareciam em português agora saem traduzidos (Ajustes, plano de corte, produção, valores, 3D, mover e alinhar, menu do vão). Em português nada mudou.
+• Campo de medida que não aceita o número digitado agora avisa o que aconteceu: o nome do campo, o que você digitou e o que ficou (posição X e Y, "Da esquerda da parede", medidas do armário livre). Nenhum limite mudou.
+• Ligar a folga da parede não move mais nenhum móvel sozinho: aparece a sugestão "Mover pra dentro da folga", com desfazer.
+• Quando uma medida digitada muda outra junto (por exemplo, a folga do topo que faz a altura do módulo subir), o app agora avisa o que mudou e quanto. Desfazer volta tudo.
+• Tocar na altura da saia da pedra, no tipo do módulo ou na espessura do tamponamento agora avisa o que mudou no móvel e quanto (altura, profundidade, posição). O comportamento é o mesmo; desfazer volta tudo.

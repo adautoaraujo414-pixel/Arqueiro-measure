@@ -494,3 +494,50 @@ Especificação: `especificacoes/trena-multimarca.md`.
     - testPRODUCAO_PreviaDoLote: tolerância 1 centavo → 0;
     - testPRODUCAO_A: metragem com 2 casas;
     - testLOTE_OrcamentoMultiplica… do Claude 4: valor = soma das parcelas.
+
+## P02 em tela estreita: menos números da camada 📐, e o que não coube volta ao aproximar (Chefe 02/12/2026 · decisão do Chefe, sujeita ao sim do Adauto)
+- **Contexto:** pedido do Adauto de 02/12 (print da parede do fundo a 375: "nomes em cima de nomes atrapalhando") e a prioridade única já decidida: módulo > posição > vãos > totais > detalhe; o mais fraco some e volta ao aproximar.
+- **Efeito:** com os textos do 2D a 9 px no mínimo (TXT-MIN) e a camada a 3 px de tudo (COLADOS), cabem menos números da camada em tela estreita: 176 nas 144 cenas da P02 a 375, contra mais de 200 antes.
+- **Escolha: opção A.**
+  - Telas largas continuam com "mais de 200".
+  - Em tela estreita (abaixo de 400 px) o piso é o medido (176), e todo número que a camada quis pôr e não coube tem de voltar ao aproximar (zoom). Nenhum some pra sempre.
+  - Não conta o repetido: mesmo tipo e valor já na tela, ou o valor já escrito no 2D de hoje.
+- **Rejeitada: opção B**, afrouxar a folga a 375. Voltaria a ter números encostados, que é a reclamação do Adauto.
+- **Teste:** `testP02_CamadaDeCotas…`, com comentário datado.
+- **Pendente:** o "sim" do Adauto.
+
+## Lugar próprio do "N com tamponamento" na camada 📐 (Chefe 02/12/2026 · decisão do Chefe, sujeita ao sim do Adauto)
+- **Contexto:** reprovação do Code 1 no 2add9461. O testP02_Referencia a 375 ficava sem a cota do tamponamento.
+  - Na base 28ebcb52 ele aparecia acima da largura do módulo e o teste passava.
+  - Com os textos do 2D a 9 px (TXT-MIN), a largura interna "970" do aéreo foi parar nesse lugar.
+- **Decisão:** opção A, com limite.
+  - O lugar próprio do tamponamento (acima da largura do módulo, com a folga de 3 px) é dele.
+  - Nenhum outro número da camada ocupa esse lugar, salvo a largura do módulo. Procura outro e, sem lugar, cede e volta ao aproximar; a prova de zoom da P02 a 375 passa.
+  - Fora desse lugar, a prioridade é a de sempre (vão interno > total com tamponamento).
+  - A expectativa do P02_Referencia e o piso 176 não mudaram.
+- **Como ficou:** o lugar fica reservado até o tamponamento ser decidido, sempre na 2ª fase. Ali ele pode fazer cederem os textos do 2D mais fracos (total/detalhe/parede), nunca número da camada.
+- **Pendente:** o "sim" do Adauto.
+## GUARDA-ROUPA LIVRE e MÓDULO > 2700 mm (decisões do Adauto 02/12/2026, pelo Chefe) — Claude 4
+- **(A) Edição dos outros móveis: "continuar dividindo sozinho".** A divisão automática quando a pessoa aumenta um módulo pra mais de 2700 mm (modMax2700: timer de 400 ms, toast, pedaços cortados na divisória) FICA como está. **Exceção consciente ao §12**, decidida pelo Adauto em 02/12.
+- **(B) Guarda-roupa livre.** Palavras dele: "Mas também permitir que o usuário aumente ou diminua ou faça módulo único, sem ser por módulos, nos guarda-roupa ok, deixar livre e ele fazer como quiser."
+  - **Commit 1 · "Chave em cada móvel":** todo módulo tem a chave "Dividir sozinho ao passar de 2700 mm" (aba Módulo, seção "📏 Módulo maior que a chapa"), com ↶. Campo `m.div2700` (0 = desligada; ausente = ligada = como sempre).
+  - Guarda-roupa novo do catálogo nasce com a marca `m.fam='gr'` e a chave **desligada**, gravadas na criação (mesmo passo do histórico). Família (`window.grFamilia()`): categorias quarto, dArm, dCan e dFec inteiras, e os itens com "guarda-roupa" no nome do painel e da sala (salaT).
+  - Com a chave desligada, o modMax2700 não divide: passou de 2700, só o aviso "passou de 2700 mm: peças maiores que a chapa serão cortadas em 2 partes" (toast uma vez por medida e nota no painel), sem mudar nada. A regra das peças "parte ×" do plano de corte continua.
+  - Projeto salvo (sem os campos) não muda ao abrir: módulo continua com a chave ligada e a divisão de sempre (§3). A marca não muda peças nem orçamento.
+  - Teste: `testGRLIVRE_ChaveDividirSozinhoGuardaRoupaNasceDesligadoEAvisa` (falha no 748680c1). O `testModuloAcimaDe2700ViraContinuacaoCortandoNaDivisoria` liga a chave do guarda-roupa antes de conferir a divisão em altura (comentário datado 02/12; mesmas expectativas).
+  - **Commit 2 · "Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)" nasce em 4.** Palavras dele: "Nasce dividido em 2, parte de baixo 210 de altura e maleiro 55 cm de altura"; "dividir também na largura"; "sim, 2100 + 550 = 2650"; e sobre o maleiro: "Tirar o maleiro interno".
+    - No fim da cadeia do `newTpl` (depois de posicionar como sempre) e no mesmo tick: o módulo de 3200 vira os 2 de baixo pela MESMA regra da divisão automática (`modDivideL`: corte na divisória do meio → 1608 com os vãos 1+2 e 1592 com os vãos 3+4), com 2100 de altura e sem o maleiro interno (`int` t:'mal'); cabideiros 1870, nichos 350/350/340 e gavetas 830 com as medidas de hoje.
+    - Em cima, 2 maleiros pelo "Maleiro (sobre o armário)" do catálogo: 1608 e 1592 × 550, no chão 2100, fundo 550 (igual ao de baixo), 2 portas com cava (criado na largura do catálogo e esticado, como a pessoa faria: criado direto em 1608, a regra de largura de porta daria 3) e os tamponamentos laterais do módulo de baixo (a coluna fica como o 3200 era).
+    - Os 4 com `fam='gr'` e a chave desligada. Nenhum módulo de 3200 aparece; 1 passo no histórico (↶ = nada, ↷ = os 4); uids, peças e orçamento iguais logo depois e 1 s depois; salvar/reabrir igual. Os outros 141 modelos do catálogo: hash igual ao commit 1. Projeto salvo com o modelo antigo não muda (§3).
+    - Portas (P3, palavras dele: "Opção de ficar livre; se for porta de correr fica tudo embutido, mas também opção de o usuário colocar portas de correr embaixo e portas de abrir e fechar em cima; o usuário faz como quiser"): os menus de hoje já deixam cada vão de cada um dos 4 módulos com 1 a 4 portas de abrir, sem porta, ou correr 2/3 folhas (aba Divisões/Portas do vão), cada módulo independente. Correr no módulo de baixo inteiro (atravessando a divisória) só tirando a divisória. Correr "tudo embutido" (baixo + maleiro num corpo só) hoje é o modelo de módulo único do catálogo ("Guarda-roupa porta de correr" / "de correr com torre por dentro") com a altura ajustada; juntar os módulos de baixo e de cima num só não existe (ver commit 3).
+    - Teste: `testGRLIVRE_GuardaRoupa4VaosNasceEm4ComMaleiros`. Evidência: `engenharia/evidencias/gr_livre/gr4_2d_antes_depois.png` e `gr4_3d_antes_depois.png`.
+  - **Commit 3 · "Dividir em módulos" e "Unir em módulo único"** (aba Módulo, seção "🧩 Guarda-roupa: módulos", só em módulo com `fam='gr'`). Nada automático: o botão abre a prévia (larguras antes/depois, vãos antes/depois, avisos) e só "Aplicar" muda; "Cancelar" e só olhar não mudam nada; cada um é 1 passo no ↶.
+    - Dividir: corta logo depois da divisória mais perto do meio (pelo menos 300 mm de cada lado), pela mesma `pedaco` da divisão automática; a divisória vira a lateral do da esquerda e o da direita ganha lateral própria (o 1º vão dele perde 15 mm). O da esquerda fica com o uid.
+    - Unir (com o vizinho encostado à direita, mesmo chão e mesmo tipo de módulo): a lateral do da esquerda vira divisória, a lateral esquerda do da direita sai (o 1º vão dele ganha 15 mm), vãos e conteúdo na mesma ordem, tamponamento direito do da direita. É o inverso exato do dividir (mesmas peças e vãos na ida e volta). Fica o uid do da esquerda.
+    - Não une (aviso, nada muda): altura, profundidade ou espessura diferentes; canto, asa, por vãos ou continuação. Rodapé/base/moldura/travessas/fundo/tampo diferentes: aviso na prévia "fica do módulo da esquerda". Lote apontando pro da direita: aviso na prévia. Passou de 2700 depois de unir: o aviso de sempre.
+    - **Decisões do Adauto (02/12, respostas à Fase 0):** (1) "Unir em módulo único" une NOS DOIS SENTIDOS: lado a lado e também na vertical (maleiro + baixo), pra permitir correr tudo embutido. (2) Maleiro de 1608 nasce com 2 portas (como o commit 2 deixou).
+    - **Unir na vertical** (botão "Unir em módulo único · maleiro + baixo", do módulo de baixo ou do maleiro): maleiro aéreo sentado em cima do de baixo (mesma posição e largura ±1 mm, profundidade e espessura iguais, maleiro sem divisória) → um módulo só com a soma das alturas (2100 + 550 = 2650), uid do de baixo. O maleiro vira o maleiro interno de cada vão (a mesma peça `t:'mal'` do catálogo, prateleira na altura da junta) e a frente de cada vão é a de baixo, indo até em cima: porta de abrir inteira (2550, cabe na chapa) ou porta de correr na altura toda (correr tudo embutido). Prévia avisa: as portas do maleiro saem, o que estava dentro do maleiro sai, as divisórias de baixo sobem até o teto, moldura/tampo diferentes ficam do de baixo, lote apontando pro maleiro. 1 passo no ↶/↷. Não une (aviso): largura, profundidade ou espessura diferentes, maleiro com divisória, canto/asa/por vãos/empilhado/continuação.
+    - Fica pra depois: dividir na vertical (separar o maleiro de volta: hoje o ↶ desfaz); unir 3 ou mais de uma vez; escolher a divisória do corte.
+    - Teste: `testGRLIVRE_UnirNaVerticalMaleiroEBaixoCorrerTudoEmbutido`.
+    - Teste: `testGRLIVRE_DividirEUnirGuardaRoupaComPreviaEDesfazer`. Evidência: `engenharia/evidencias/gr_livre/gr_unir_previa_1366.png`.
+

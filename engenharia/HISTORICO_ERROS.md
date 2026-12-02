@@ -5615,3 +5615,29 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Conferido:** hash igual antes e depois em 142 cenas do catálogo × 2 métricas (Chromium e WebKit), 1048 chapas: sheetPlan, desenho sem as linhas e coordenadas das linhas.
 - **Teste:** testETIQLINHA_LinhaDaEtiquetaNuncaPassaPorCimaDoTextoDeOutraEtiquetaComAMetricaDoIPhone (catálogo inteiro com a métrica do iPhone). Falha antes: 1 linha, no GR 4 vãos. Passa depois, em 375x812x3 e 375x667x2.
 - **Outros módulos:** a regra é a mesma pra toda etiqueta do plano. O teste confere o catálogo inteiro.
+
+## FILTROS-375 e LARGURA-WEBKIT (Chefe 02/12/2026; achado da bateria e iOS CI 735) — Claude 3
+- **Filtros do testP02_Referencia a 375 no Chromium:** o assert "filtros" é string crua (#"…"#) e a ferramenta não confere. O valor real era {"ext":"ext","amb":"","todas":"ext,int"}.
+  - Cena: Armário alto 2 portas 1000×1120; o teste aproxima com o chão a 92% da vista (área do 2D com 202 px de altura no Chromium a 375).
+  - **ext sem tamp — ERRO COMPROVADO, corrigido:**
+    - o lugar próprio do tamponamento está na tela, mas a largura "1000" fica 16 px abaixo e, com a folga de 3 px, encosta;
+    - por dentro, "1060 com tamponamento" (133 px) não cabe num módulo de 120 px (borda);
+    - a 2ª fase recusava lugar "sem ninguém no caminho" (achava que já tinha sido tentado), então o "só o número" e os lugares acima nunca valiam.
+    - Correção: a 2ª fase aceita lugar livre, e o tamponamento sem lugar tenta só o número, pela regra de sempre (o verde já diz que é com tamponamento).
+    - Agora ext = "ext,tamp" a 375x812x3 e 375x667x2.
+  - **amb e tamp em "todas" — COMPORTAMENTO CORRETO pela geometria:**
+    - a cota "até o teto" (1580) vai do topo do armário ao teto; com esse zoom o número fica fora da área visível (fora da tela), e descendo a vista 40 px ainda não cabe;
+    - em "todas", as internas (vão) ocupam os lugares por dentro, e por prioridade o vão vem antes do total com tamponamento;
+    - aparece ao arrastar a vista; a 1366 aparece; no iOS (WKWebView 430×900) a área do 2D é mais alta.
+    - Não mexi na expectativa.
+- **Largura fora no WebKit (iOS CI 735, f013a090, iPhone 17 Pro Max e iPad Pro 13; P02: "largura na tela 154 (sem: demoScene, demoCores)"):**
+  - O WKWebView do teste é sempre 430×900 (EditorWebKitTests linha 61). Muda só a densidade e a métrica do WebKit.
+  - **NÃO REPRODUZ no Chromium** a 430×900 (dpr 2 e 3), nem com:
+    - fonte de todo texto do 2D ×0,85 a ×1,3;
+    - letter-spacing de 0,5 a 1,5 px;
+    - caixa do texto 15% e 25% mais alta (a métrica do NOME-IPAD);
+  - isso em f013a090 e em ad9bc000.
+  - Folga do "cabe" (número × linha) ≥ 154%: não é essa regra.
+  - Nas duas demos, as larguras 900/1200/600 dos módulos de baixo têm UM texto só na tela (o da camada). Se o WebKit tirar um deles, o módulo fica sem largura. Os aéreos de 1000 dividem o mesmo valor.
+  - **Diagnóstico pro próximo iOS CI (só leitura, expectativa igual):** a camada guarda em G.__largFora por que tirou cada largura (fora da tela, mais largo que a linha, borda, riscado, linha risca texto, texto X, botão/selo/trena, número Y). A P02, quando falta largura, escreve "demo mód N largura [caixa, altura e motivo] tela L×A dpr". Conferido forçando a saída do 600 no Chromium.
+- **Testes:** família de 35 (cotas + VAOSTOQUE) a 1366, 430x900x3 e 375x667x2: 35/35. Família de 35 a 6 telas antes do diagnóstico: 35/35. Estrutura do Swift: 846 testes, 0 erros.

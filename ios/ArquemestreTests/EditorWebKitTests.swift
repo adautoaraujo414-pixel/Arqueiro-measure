@@ -30174,4 +30174,29 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["item"] as? String, "item tocado de propósito: door1")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // 2TOQUES-JANELA (Chefe 02/12): numa rodada com a máquina ocupada, 3 toques a 300 ms deram "sem menu · solto · slide2": o 3º toque chegou depois dos
+    // 350 ms da guarda e acionou um item do menu (trocou o tipo de porta). Agora a guarda vale 700 ms (2×SEL.dt) desde a abertura, no mesmo lugar (até
+    // SEL.dd px). Aqui o 3º toque é atrasado de propósito de 250 a 600 ms depois de abrir (100 ms de margem pra borda): o menu só fecha, o projeto não muda. Item fora do raio
+    // continua funcionando.
+    func testDOISTOQUESJANELA_TerceiroToqueAtrasadoNuncaAcionaItem() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var cena=async function(){try{vmenuClose()}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(30);if(window.SOLO2)try{soloOff()}catch(_){}S.m=null;draw();await W(380)};
+        var ponto=function(){var rc=document.querySelector('#svg rect[data-mi="0"]');rc.scrollIntoView({block:'center'});var r=rc.getBoundingClientRect();return [r.left+r.width*0.3,r.top+r.height*0.5]};
+        /* um toque como o navegador faz: encosta, solta e, depois de soltar, o click no que estiver embaixo do dedo naquela hora */
+        var toque=function(x,y){var a=document.elementFromPoint(x,y),o={bubbles:true,cancelable:true,pointerId:7,clientX:x,clientY:y,isPrimary:true,pointerType:'touch',button:0,buttons:1};a.dispatchEvent(new PointerEvent('pointerdown',o));var b=document.elementFromPoint(x,y)||a;o.buttons=0;b.dispatchEvent(new PointerEvent('pointerup',o));var t1=performance.now(),vm=!!document.getElementById('vmenu');var c=document.elementFromPoint(x,y)||b;c.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));return {vm:vm,t:t1}};
+        var est=function(){var m=S.mods[0];return (document.getElementById('vmenu')?'menu':'sem menu')+' · '+(m.lock?'travado':'solto')+' · '+m.v.map(function(v){return v.k+(v.n||'')}).join(',')};
+        var L=[],mud=[];for(var d=250;d<=600;d+=50){await cena();p=ponto();var k1=est();toque(p[0],p[1]);await W(120);var b=toque(p[0],p[1]);var t0=b.t;while(performance.now()-t0<d)await W(5);toque(p[0],p[1]);await W(450);var e=est();L.push(e);if(e.split(' · ')[2]!==k1.split(' · ')[2])mud.push(d+' ms: '+e)}
+        var p;R.atrasados=mud.length?'mudou: '+mud.join(' | '):'nada mudou em '+L.length;R.fechou=L.every(function(e){return /^sem menu/.test(e)})?'fechou em todos':L.join(' | ');
+        await cena();p=ponto();toque(p[0],p[1]);await W(120);toque(p[0],p[1]);await W(200);var it=document.querySelector('#vmenu [data-vk="door1"]');if(it){var r=it.getBoundingClientRect();toque(r.left+r.width/2,r.top+r.height/2);await W(200)}R.item=it?'item tocado de propósito: '+S.mods[0].v[0].k+S.mods[0].v[0].n:'sem menu';
+        try{vmenuClose()}catch(_){}R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["atrasados"] as? String, "nada mudou em 8", "antes: o 3º toque depois de 350 ms caía num item e trocava a porta")
+        XCTAssertEqual(o["fechou"] as? String, "fechou em todos")
+        XCTAssertEqual(o["item"] as? String, "item tocado de propósito: door1")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
 }

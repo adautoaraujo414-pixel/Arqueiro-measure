@@ -5687,3 +5687,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - novo testFITQVELHA_PerguntaNaoCoubeAbertaDeAntesNaoMudaACriacaoSeguinte (ambiente livre, 8 itens do catálogo, com e sem pergunta velha);
   - antes (e24d0171): "igual" falha em 1366 e 375x812x3; depois: passa;
   - testUNIDADE_CatalogoInteiro passa em 375x812x3.
+## 2TOQUES-JANELA · com a página ocupada, o 3º toque caía num item do menu e trocava a porta (Chefe 02/12, rodada de 41 testes a 430x900x3) — Claude 7
+- **Erro:** `testDOISTOQUESNAHORA` deu "3×300: sem menu · solto · slide2" (esperado door2) com outra bateria rodando junto. O 3º toque a 300 ms acionou um item do menu aberto pelo 2º e mudou o projeto (§12). Isolado passava.
+- **Causa raiz:** a guarda do 3º toque (pointerdown capturado fecha o menu e passa o toque pro desenho) valia só SEL.dt (350 ms) desde a abertura, medido quando o pointerdown é tratado. Com a página ocupada, o toque no ritmo de 300 ms é tratado depois de 350 ms; a guarda já tinha expirado e o toque caía no item que estava embaixo do dedo.
+- **Correção (editor.html, guarda do pointerdown):** a guarda vale 2×SEL.dt = 700 ms desde a abertura (350 ms do ritmo dos toques + até 350 ms de atraso da página). Toque que começa no mesmo lugar (até SEL.dd = 40 px) nessa janela só fecha; item só aciona fora desse raio ou depois dela. Nada mais mudou (o click do próprio toque que abriu e o click depois de fechar continuam barrados como antes).
+- **Teste:** `testDOISTOQUESJANELA_TerceiroToqueAtrasadoNuncaAcionaItem` atrasa o 3º toque de 250 a 600 ms (passo 50; 100 ms de margem pra borda de 700). Na ponta 413c52d troca a porta de 350 a 600 ms; com a correção nada muda nos 8 e o item tocado de propósito (door1) continua funcionando.

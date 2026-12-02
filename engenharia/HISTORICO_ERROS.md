@@ -5777,3 +5777,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (editor.html):** o TELA-FICA expõe `telaFicaPropria()` (marca a rolagem como de propósito e solta o alvo); o `fica` chama antes de mexer na rolagem. Nenhuma função saiu.
 - **Teste:** a conferência do testSECFICA passa a rodar sem a ancoragem (como o TELAFICA e o CUTFICA), expectativa igual. Antes (evo-claude6-txtperf-v2): falha a 430x932x3. Depois: família de seções/tela (13: SECFICA|SECGRUPO|TELAFICA|Setinha|Secao) 13/13 em 800x1280x2 e 430x932x3.
 - **Mesmo mecanismo:** qualquer outro código que mexe em `scrollTop` de propósito até 1,2 s depois de um `panel()` é desfeito pelo TELA-FICA se encolher a rolagem; quem fizer isso deve chamar `telaFicaPropria()`.
+
+## SELO-I18N — selo "Cotas em mm/cm" do 2D ficava em português no inglês e no espanhol (02/12/2026)
+- **Erro:** em EN/ES o selo do topo do 2D aparecia "Cotas em mm" em português.
+- **Como reproduzir:** bateria completa a 1366, `testI18N_TextoVisivelDasTelasTemTraducaoEmInglesEEspanhol` → semEn 1, semEs 1, "[topo] Cotas em" (Code 2, isolado, determinístico).
+- **Causa raiz:** o UNIDADE-SELO (217568a9) passou o selo para `Cotas em <span>mm</span>` (mesma largura em mm e cm); o texto virou dois pedaços e o dicionário só tinha a frase inteira "Cotas em mm".
+- **Correção:** chave "Cotas em" em `i18n/en.json` ("Dimensions in") e `i18n/es.json` ("Cotas en"). Editor sem mudança; a chave antiga fica.
+- **Família:** rodei I18N, TEXTOINTERNO e UNIDADE a 1366: 11/11.
+- **Lição:** texto novo ou texto partido em pedaços → rodar testI18N_* antes do SHA (regra de família que já existia; não foi rodada no 217568a9).

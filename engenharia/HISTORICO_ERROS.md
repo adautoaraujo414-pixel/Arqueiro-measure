@@ -5799,3 +5799,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Diagnóstico só de leitura em #cotas2.__largUlt[mi]: o fim (limpo / encosta na aresta / na tela / saiu) e cada lugar tentado (d dentro, p botão, r risca, k corta, w riscaW, b borda, c caixa).
 - **Testes:** no Chromium, LARGULTIMO, LARGURA60, P02*, P03, AUDGRAF, DesenhoSemTexto, LARGEMP, LUGARNOVO, CHECAGEM2D, TXTMIN, COLADOS, UNIDADE_CatalogoInteiroDesenho, MEDIDASCACHE, COTABTN e CAMPONUM deram 18/18 em 1366, 430x900x3, 375x667x2, 375x812x3 e 800x1280x2. A confirmação no WebKit é do CI.
 - **Pendente:** o iPad tem "2D de hoje mudou 1 · Guarda-roupa 4 vãos" no P02 (o 2D sem a camada muda com a camada ligada). Não reproduz no Chromium; o diagnóstico do teste (Claude 6) deve mostrar qual elemento muda.
+
+## LARG-AUD · regressão do LARG-WEBKIT (0044b874) a 820x1180x2: testAUDGRAF "1592 cortado por uma linha" no Guarda-roupa 4 vãos (Chefe 02/12/2026) — Claude 3
+- **Erro:** testAUDGRAF_CabideiroParedeEPlacaDoRipadoSemTextoPorCimaNo2D a 820x1180x2 falha 3/3: o "1592" do GR 4 vãos aparece cortado por uma linha. O dfb7461a passa.
+- **Causa (sonda no catálogo, GR 4 vãos em x=1500, escolhido):**
+  - No dfb7461a a largura do mód 1 (1592) não aparecia: o LARG-ULTIMO a tirava, por não haver lugar limpo.
+  - No 0044b874 o fallback "encosta na aresta" põe a largura dela em @273,269. O número fica limpo, mas a LINHA da cota dela (y 283) atravessa o "1592" do mód 3, já posto.
+  - A conferência de lugar do LARG-ULTIMO olhava a linha passando no número novo (risca_/corta/riscaW), mas não a linha nova passando nos números já postos, o que a fase normal confere em bate() com Ls.some(ok).
+- **Correção:** todo lugar do LARG-ULTIMO (limpo, encosta na aresta e na tela) também exige que as linhas da própria cota não atravessem a largura de outro módulo já posta (f_.o no __largUlt). Número mais fraco atravessado por elas cede, como os que encostam no número. Com isso a largura do mód 1 vai para @240,302, dentro do móvel, sem cruzar nada, e o mód 7 da demo (1000) a 820, que ficava sem lugar por causa do "970" interno, mantém a largura.
+- **Testes:** testAUDGRAF a 820x1180x2 falha no 3e4c1021 e passa depois. A família de cotas/toque com LARGULTIMO, LARGURA60, P02, LARGWEBKIT e COTABTN rodou em 7 telas.

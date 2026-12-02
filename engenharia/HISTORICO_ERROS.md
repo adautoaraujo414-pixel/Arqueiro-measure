@@ -5594,3 +5594,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Prevenção:** texto visível novo leva os `testI18N*` na família, e tela que o teste geral não abre ganha o seu estado no teste.
 - **Não verificado:** a qualidade das traduções por alguém nativo (termos de marcenaria: "altillo", "top cabinet"); iOS e aparelho.
 
+## CUT-FICA no WebKit · a peça do plano ainda pulava 23 px no iPhone grande e no iPad (Chefe 02/12, iOS CI 735) — Claude 7
+- **Erro:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo` deu "23,23,23,24 px" no WebKit do iPhone grande e do iPad (no iphone375 e no Chromium passava).
+- **Causa raiz:** o aviso `#cutopt` fica entre a lista e o plano. Ele troca de "⏳ Procurando o melhor aproveitamento… (pode rolar a tela)" (2 linhas) para "✓ Plano trocado…" (1 linha) DEPOIS que a âncora do CUT-FICA devolveu a rolagem. O plano sobe uma linha (23 px) e, com a peça do fim da lista no fim da rolagem, o navegador corrige o topo. O Chrome escondia isso pela ancoragem da rolagem (`overflow-anchor`); o Safari não tem. Em 375 as duas frases já ocupam 2 linhas, por isso passava.
+- **Como reproduzir sem WebKit:** a mesma conferência com `overflow-anchor:none` no Chromium dá exatamente 23,23,23,23 px em 430x900x3 e 820x1180x2.
+- **Correção (editor.html):** `cutBadge` guarda a âncora do meio da tela e a devolve depois de trocar o texto. Com a lista aberta, o aviso não encolhe (mínimo da altura de antes). Em `fim()`, o aviso novo do redesenho começa com o texto e a altura do antigo antes de devolver a rolagem. Nenhuma função saiu; nada do projeto muda.
+- **Teste:** a conferência do testCUTFICA passa a rodar sem a ancoragem (como o TELAFICA), expectativa igual. Falha antes (23 px em 430 e 820) e passa depois em 1366, 430x900x3, 820x1180x2, 375x812x3 e 375x667x2.
+- **Mesmo mecanismo:** outros avisos que trocam de texto no meio de lista rolável sem ancoragem ficam como risco a conferir no próximo iOS CI.

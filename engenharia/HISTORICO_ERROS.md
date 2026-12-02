@@ -5705,3 +5705,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Família:** o mesmo `arr()` estava em `testCANETATOQUE_…`, `testPALMACANETA_…` e nos dois `testTOQUEALCA_…`; corrigidos igual.
 - **Teste:** PALMAHOVER com CPU 4× lenta a 375x667x2: 3 de 3 falhavam antes; depois passa 5 de 5 (e 3 de 3 na rodada da família). Família (5 testes) sem lentidão: 5/5 em 1366 e 430x900x3; a 375x667x2 só `testTOQUEALCA_EletroPainelEFornoNaoAndamComTremida` ("arrasto na alça muda a medida"), que falha igual antes e depois (já existia na 413c52d).
 - **Não verificado / risco:** com CPU 4× lenta, `testCANETATOQUE_…` e `testTOQUEALCA_TremidaPinca…` oscilam nas duas versões (antes 2 de 6; depois 0 de 6 numa rodada e 1 queda de cada em outra). Não é desta correção; fica pra investigar.
+
+## TOQUEALCA-TEXTO · a 375x667x2 o arrasto na alça da geladeira não mudava mais a medida (Code 2 / Chefe 02/12/2026; desde o merge das cotas 6d6dc8ae) — Claude 3
+- **Erro:** testTOQUEALCA_EletroPainelEFornoNaoAndamComTremida, alcaGeladeiraArrasto ficava no valor do início ("geladeira 300/700 · painel 1500/700"). Passa em 481e6862 e falha de 6d6dc8ae em diante, só a 375x667x2.
+- **Causa (sonda elementsFromPoint no centro da alça):** o passe TXT-MIN aumenta e move o texto "300 mm · parede" (data-tmin, data-tmin-mov, sem pointer-events none) para cima da alça [data-aph="w"] da geladeira. O pointerdown cai no texto, e a alça não recebe o gesto.
+- **Correção (no toque, fora do bloco TXT-MIN, combinado com o Claude 6, que está otimizando o passe):**
+  - Um listener de pointerdown em captura, registrado antes do CAMPO-NUM: se o alvo é um texto do #svg que não é alvo de toque (sem data-q/data-tmin-alvo via __qDe, sem data-qe/data-ed) e há uma alça embaixo (ALCA_ = data-h, data-aph, data-rph, data-trh, data-emh, data-plh, data-pxg), o evento é reenviado pra alça, como se o texto não estivesse ali.
+  - O número de medida (data-q) continua com a regra da CAMPO-NUM e da VAOS-REC. Testei redirecionar ele também: o testTocarEmQualquerMedidaDoVaoEDigitar passou a abrir o vão vizinho (o primeiro data-q embaixo), e o toque duplo do vão mudaria. Por isso ficou de fora.
+- **Testes:** testTOQUEALCA (já existia e falhava antes) passa nas 4 telas, junto com a família de toque/alça/vãos.

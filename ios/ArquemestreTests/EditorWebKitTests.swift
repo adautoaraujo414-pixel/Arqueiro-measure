@@ -30074,6 +30074,10 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var c3=await canto('Gaveteiro 3 gavetas','cozinha','d',0);R.gaveteiro=c3.msg;R.gaveteiroFalta=c3.falta;
         var FAM=[['cozinha','Balcão 2 portas'],['cozinha','Balcão da pia (cuba)'],['cozinha','Porta-tempero'],['cozinha','Balcão aberto (prateleira)'],['cozinha','Aéreo 2 portas'],['cozinha','Aéreo basculante'],['cozinha','Armário alto 2 portas'],['cozinha','Torre quente (forno)'],['cozinha','Despenseiro'],['quarto','Guarda-roupa 3 vãos'],['quarto','Cômoda 4 gavetas'],['sala','Rack de TV'],['sala','Estante aberta'],['banheiro','Gabinete 2 portas']],ff=[];
         for(var fi=0;fi<FAM.length;fi++){for(var cv=0;cv<2;cv++){var r=await canto(FAM[fi][1],FAM[fi][0],fi%2?'d':'e',cv);if(r==='sem botão')continue;if(r.falta)ff.push(FAM[fi][1]+(cv?' (com vizinho)':'')+': '+r.falta)}}R.familia=ff.join(' | ');
+        /* 3 · escolher uma cuba larga que fica em cima de um balcão que já existia e tinha fundo (achado da sonda das telas, 02/12): o fundo dele sai pela mesma regra e o app avisa qual */
+        try{demoScene()}catch(e){}draw();await W(1300);S.m=S.mods.filter(function(m){return !m.sup&&!m.corner})[0];draw();panel();await W(150);var fd=function(){return S.mods.map(function(m){return m.fundo?1:0}).join('')},f0=fd(),n0=S.mods.length;
+        await aba(/Pedra/);MSG=[];var ac=bot('[data-additem="cuba"]');if(ac){ac.click();await W(300)}var cx=document.getElementById('cbpk'),cb2=cx&&[].filter.call(cx.querySelectorAll('button'),function(x){return /Marea 2\.5C/.test(x.textContent)})[0];R.temCuba=!!cb2;if(cb2){cb2.click();await W(900)}
+        var f1=fd(),mud=0;for(var ci=0;ci<f0.length;ci++)if(f0[ci]!==f1[ci])mud++;R.cuba='módulos '+n0+'→'+S.mods.length+' · fundos mudados '+mud+' · '+av();
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["criar"] as? String, "fundo0 pia1 peças0 · sem aviso", "criar o balcão da pia é criação: sem fundo e sem aviso")
@@ -30092,6 +30096,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["gaveteiro"] as? String, "⚠ Canto direito: a largura do módulo passou de 600 para 760 mm; a posição na parede passou de 5 para 3395 mm; a moldura foi desligada; o tamponamento direito foi desligado; as frentes e divisões foram trocadas (antes: 3 gavetas; agora: 2 portas).")
         XCTAssertEqual(o["gaveteiroFalta"] as? String, "")
         XCTAssertEqual(o["familia"] as? String, "", "em toda a família: frente trocada ou tamponamento desligado sempre com aviso, e desfazer volta")
+        XCTAssertEqual(o["temCuba"] as? Bool, true)
+        XCTAssertEqual(o["cuba"] as? String, "módulos 9→9 · fundos mudados 1 · ⚠ Base 900 × 820: ficou embaixo da pia e o fundo foi tirado. Pra manter o fundo, marque Fundo na aba Fundos.")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 }

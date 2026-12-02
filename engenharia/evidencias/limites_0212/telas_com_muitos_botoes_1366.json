@@ -1,0 +1,416 @@
+[
+ {
+  "tela": "tzbox",
+  "botoes": [
+   {
+    "i": 1,
+    "botao": "−10",
+    "partes": "tz",
+    "mods": "",
+    "msg": ""
+   },
+   {
+    "i": 2,
+    "botao": "+10",
+    "partes": "tz",
+    "mods": "",
+    "msg": ""
+   },
+   {
+    "i": 5,
+    "botao": "Esquerda",
+    "partes": "tz",
+    "mods": "",
+    "msg": ""
+   },
+   {
+    "i": 6,
+    "botao": "Direita",
+    "partes": "tz",
+    "mods": "",
+    "msg": ""
+   },
+   {
+    "i": 7,
+    "botao": "▟ ＋ Dente (degrau do lado)",
+    "partes": "tz",
+    "mods": "",
+    "msg": "▟ Dente criado do lado · 600 de largura · 2600 do chão"
+   },
+   {
+    "i": 9,
+    "botao": "🗑 Apagar",
+    "partes": "tz (saiu)",
+    "mods": "",
+    "msg": "Rebaixo do teto apagado"
+   }
+  ],
+  "erros": [],
+  "n": 11,
+  "total": 11,
+  "sub": 0
+ },
+ {
+  "tela": "cbpk",
+  "botoes": [
+   {
+    "i": 4,
+    "botao": "Marea 2.5C 34 (2 cubas + 1 pequena)94 × ",
+    "partes": "stones, mods",
+    "mods": "m0.fundo: true→false ; m0.fundoPia: undefined→1",
+    "msg": "Cuba Marea 2.5C 34 (2 cubas + 1 pequena) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 5,
+    "botao": "Marea 1.5C 34 Plus58 × 44 cm · fundo 18 ",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Marea 1.5C 34 Plus na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 6,
+    "botao": "Marea 1C 3440 × 44 cm · fundo 17 cm",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Marea 1C 34 na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 7,
+    "botao": "Marea 2C 34 Plus78 × 44 cm · fundo 18 cm",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Marea 2C 34 Plus na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 8,
+    "botao": "Marea 2C 3476 × 44 cm · fundo 17 cm",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Marea 2C 34 na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 9,
+    "botao": "Marea 1.5C 3456 × 44 cm · fundo 17 cm",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Marea 1.5C 34 na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 10,
+    "botao": "Morgana 60 FX (polida)69 × 49 cm · fundo",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Morgana 60 FX (polida) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 11,
+    "botao": "Redonda 38 FX47 × 47 cm · fundo 18 cm",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Redonda 38 FX na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 12,
+    "botao": "Morgana Maxi86 × 49 cm · fundo 22 cm",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Morgana Maxi na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 13,
+    "botao": "Morgana Undermount (por baixo da pedra)6",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Morgana Undermount (por baixo da pedra) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": 14,
+    "botao": "Morgana 60 FX (acetinada)69 × 49 cm · fu",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Morgana 60 FX (acetinada) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s0",
+    "botao": "De embutir / esculpida › Cuba de embutir 50 × 4050 × 40 cm · fund",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Cuba de embutir 50 × 40 na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s1",
+    "botao": "De embutir / esculpida › Cuba de embutir 56 × 3456 × 34 cm · fund",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Cuba de embutir 56 × 34 na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s2",
+    "botao": "De embutir / esculpida › Cuba dupla de embutir 80 × 4080 × 40 cm ",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Cuba dupla de embutir 80 × 40 na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s3",
+    "botao": "De embutir / esculpida › Cuba esculpida na pedra 60 × 40 (rampa)6",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Cuba esculpida na pedra 60 × 40 (rampa) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s4",
+    "botao": "De embutir / esculpida › Cuba esculpida na pedra 80 × 40 (rampa)8",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Cuba esculpida na pedra 80 × 40 (rampa) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s5",
+    "botao": "Tanque › Tanque inox de sobrepor 50 × 50 (fundo 3",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Tanque inox de sobrepor 50 × 50 (fundo 30) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s6",
+    "botao": "Tanque › Tanque inox de sobrepor 60 × 50 com esfr",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Tanque inox de sobrepor 60 × 50 com esfregador na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s7",
+    "botao": "Tanque › Tanque de embutir 50 × 40 (fundo 30)50 ×",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cuba Tanque de embutir 50 × 40 (fundo 30) na pedra · arraste pra mudar de lugar"
+   }
+  ],
+  "erros": [],
+  "n": 23,
+  "total": 15,
+  "sub": 8
+ },
+ {
+  "tela": "ckpk",
+  "botoes": [
+   {
+    "i": "s0",
+    "botao": "1 boca › Fit Line 1 boca tripla chama (tipo Fisch",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Fit Line 1 boca tripla chama (tipo Fischer) na pedra · arraste pra mudar de lugar · recorte 260 × 470 mm"
+   },
+   {
+    "i": "s1",
+    "botao": "1 boca › Indução 1 zona (tipo Fischer)29,5 × 38 c",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Indução 1 zona (tipo Fischer) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s2",
+    "botao": "2 bocas › Fit Line 2 bocas a gás (tipo Fischer)30,",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Fit Line 2 bocas a gás (tipo Fischer) na pedra · arraste pra mudar de lugar · recorte 260 × 470 mm"
+   },
+   {
+    "i": "s3",
+    "botao": "2 bocas › Indução 2 zonas dominó IE3LP (tipo Elect",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Indução 2 zonas dominó IE3LP (tipo Electrolux) na pedra · arraste pra mudar de lugar · recorte 268 × 500 mm"
+   },
+   {
+    "i": "s4",
+    "botao": "4 bocas › Ative BDD61 4 bocas (tipo Brastemp)56,5 ",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Ative BDD61 4 bocas (tipo Brastemp) na pedra · arraste pra mudar de lugar · recorte 530 × 350 mm"
+   },
+   {
+    "i": "s5",
+    "botao": "4 bocas › Ative BDS62 / BDD62 4 bocas com megacham",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Ative BDS62 / BDD62 4 bocas com megachama (tipo Brastemp) na pedra · arraste pra mudar de lugar · recorte 530 × 350 mm"
+   },
+   {
+    "i": "s6",
+    "botao": "4 bocas › Facilite CD060 4 bocas (tipo Consul)56,5",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Facilite CD060 4 bocas (tipo Consul) na pedra · arraste pra mudar de lugar · recorte 530 × 350 mm"
+   },
+   {
+    "i": "s7",
+    "botao": "4 bocas › KE4GP 4 bocas (tipo Electrolux)55,4 × 44",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop KE4GP 4 bocas (tipo Electrolux) na pedra · arraste pra mudar de lugar · recorte 520 × 390 mm"
+   },
+   {
+    "i": "s8",
+    "botao": "4 bocas › Fit Line 4 bocas (tipo Fischer)55 × 46 c",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Fit Line 4 bocas (tipo Fischer) na pedra · arraste pra mudar de lugar · recorte 510 × 360 mm"
+   },
+   {
+    "i": "s9",
+    "botao": "4 bocas › Platinium 4 bocas (tipo Fischer)59 × 52,",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Platinium 4 bocas (tipo Fischer) na pedra · arraste pra mudar de lugar · recorte 555 × 485 mm"
+   },
+   {
+    "i": "s10",
+    "botao": "4 bocas › KC4GR 4 bocas (tipo Continental)55,5 × 4",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop KC4GR 4 bocas (tipo Continental) na pedra · arraste pra mudar de lugar · recorte 540 × 390 mm"
+   },
+   {
+    "i": "s11",
+    "botao": "4 bocas › Gourmand BDK60 4 bocas inox, grade de fe",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Gourmand BDK60 4 bocas inox, grade de ferro fundido (tipo Brastemp) na pedra · arraste pra mudar de lugar · recorte 560 × 480 mm"
+   },
+   {
+    "i": "s12",
+    "botao": "4 bocas › Brasil 4GG 55 · 4 bocas (tipo Tramontina",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Brasil 4GG 55 · 4 bocas (tipo Tramontina) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s13",
+    "botao": "4 bocas › Cooktop 4 bocas 58 (padrão)58 × 51 cm · ",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Cooktop 4 bocas 58 (padrão) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s14",
+    "botao": "4 bocas › Indução IE60P 4 zonas (tipo Electrolux)5",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Indução IE60P 4 zonas (tipo Electrolux) na pedra · arraste pra mudar de lugar · recorte 560 × 490 mm"
+   },
+   {
+    "i": "s15",
+    "botao": "4 bocas › Indução IE80P 4 zonas (tipo Electrolux)7",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Indução IE80P 4 zonas (tipo Electrolux) na pedra · arraste pra mudar de lugar · recorte 750 × 490 mm"
+   },
+   {
+    "i": "s16",
+    "botao": "5 bocas › Ative BDD75 / BDS75 5 bocas (tipo Braste",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Ative BDD75 / BDS75 5 bocas (tipo Brastemp) na pedra · arraste pra mudar de lugar · recorte 635 × 350 mm"
+   },
+   {
+    "i": "s17",
+    "botao": "5 bocas › Facilite CD075 5 bocas (tipo Consul)73 ×",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Facilite CD075 5 bocas (tipo Consul) na pedra · arraste pra mudar de lugar · recorte 635 × 350 mm"
+   },
+   {
+    "i": "s18",
+    "botao": "5 bocas › KE5GP 5 bocas (tipo Electrolux)73,8 × 44",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop KE5GP 5 bocas (tipo Electrolux) na pedra · arraste pra mudar de lugar · recorte 660 × 390 mm"
+   },
+   {
+    "i": "s19",
+    "botao": "5 bocas › Fit Line 5 bocas tripla chama (tipo Fisc",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Fit Line 5 bocas tripla chama (tipo Fischer) na pedra · arraste pra mudar de lugar · recorte 620 × 360 mm"
+   },
+   {
+    "i": "s20",
+    "botao": "5 bocas › KC5GR 5 bocas (tipo Continental)71,5 × 4",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop KC5GR 5 bocas (tipo Continental) na pedra · arraste pra mudar de lugar · recorte 650 × 390 mm"
+   },
+   {
+    "i": "s21",
+    "botao": "5 bocas › Brasil 5GG 70 · 5 bocas (tipo Tramontina",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Brasil 5GG 70 · 5 bocas (tipo Tramontina) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s22",
+    "botao": "5 bocas › Brasil 5GG Tri 70 · 5 bocas tripla chama",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Brasil 5GG Tri 70 · 5 bocas tripla chama (tipo Tramontina) na pedra · arraste pra mudar de lugar"
+   },
+   {
+    "i": "s23",
+    "botao": "5 bocas › Ative BDD85 / BDS85 5 bocas, quadrichama",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Ative BDD85 / BDS85 5 bocas, quadrichama do lado (tipo Brastemp) na pedra · arraste pra mudar de lugar · recorte 815 × 405 mm"
+   },
+   {
+    "i": "s24",
+    "botao": "5 bocas › Platinium Prime 5 bocas tripla chama (ti",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Platinium Prime 5 bocas tripla chama (tipo Fischer) na pedra · arraste pra mudar de lugar · recorte 825 × 485 mm"
+   },
+   {
+    "i": "s25",
+    "botao": "5 bocas › Diplomata 5 bocas tripla chama (tipo Dak",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Diplomata 5 bocas tripla chama (tipo Dako) na pedra · arraste pra mudar de lugar · recorte 805 × 400 mm"
+   },
+   {
+    "i": "s26",
+    "botao": "5 bocas › Gourmand BDK90 5 bocas inox, grade de fe",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Gourmand BDK90 5 bocas inox, grade de ferro fundido (tipo Brastemp) na pedra · arraste pra mudar de lugar · recorte 840 × 480 mm"
+   },
+   {
+    "i": "s27",
+    "botao": "5 bocas › Indução Supreme 5 zonas (tipo Dako)77 × ",
+    "partes": "stones",
+    "mods": "",
+    "msg": "Cooktop Indução Supreme 5 zonas (tipo Dako) na pedra · arraste pra mudar de lugar · recorte 740 × 490 mm"
+   }
+  ],
+  "erros": [],
+  "n": 33,
+  "total": 5,
+  "sub": 28
+ },
+ {
+  "tela": "v3",
+  "botoes": [
+   {
+    "i": "s15",
+    "botao": "🖌 Pintar › 🚪",
+    "partes": "mods, m",
+    "mods": "m0.v.0.od.0: undefined→1 ; m0.v.0.od.1: undefined→1 ; m1.v.0.od.0: undefined→1 ; m1.v.0.od.1: undefined→1 ; m2.v.0.dop.0: undefined→450 ; m2.v.0.dop.1: undefined→450 ; m2.v.0.dop.2: undefined→450 ; m3.v.0.od.0: undefined→1 ; m3.v.0.od.1: undefined→1 ; m4.v.0.od.0: undefined→1",
+    "msg": ""
+   }
+  ],
+  "erros": [],
+  "n": 66,
+  "total": 14,
+  "sub": 52
+ }
+]

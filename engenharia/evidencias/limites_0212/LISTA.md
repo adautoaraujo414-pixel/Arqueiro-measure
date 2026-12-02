@@ -143,3 +143,17 @@ O aviso agora diz o estado final: altura 820 → 1500, travessa desligada, proje
 
 **Ainda não medido:** gestos e arrastos, pedra com cuba/cooktop selecionado, o lado de dentro das telas do item 53, 430/375 nesta rodada com "sim" (em 375 os botões sem pergunta já deram igual a 1366).
 
+## "Sim" em 375 e as telas com muitos botões (Chefe 02/12, segunda parte)
+
+- **"Sim" em 375 × 812**, os mesmos 8 cenários (`botoes_com_sim_8_cenarios_375.json`): 3.505 cliques e 174 perguntas, **iguais a 1366** cenário por cenário (mesmos botões, mesmos efeitos, mesmas perguntas). As únicas diferenças são identificadores aleatórios ("Unir", sobreposição confirmada) e os avisos novos, porque a rodada de 375 já foi com a correção.
+- **Telas com muitos botões** (`telas_varredura.py`, cena de exemplo, 1366, `telas_com_muitos_botoes_1366.json`): a sonda clica em cada botão da tela e, quando ele só abre mais botões (menu ou aba), clica nesses também.
+
+| # | Tela | Botões clicados | O que mudou | Classe |
+|---|---|---|---|---|
+| 54 | Rebaixo do teto | 11 | "−10 / +10", "Esquerda / Direita", "＋ Dente" e "🗑 Apagar" mudam só o rebaixo; os outros nada | Correto |
+| 55 | Escolha de cuba | 15 + 8 das abas | Cada modelo põe a cuba na pedra. A "Marea 2.5C" (94 cm) fica em cima de um balcão vizinho que tinha fundo e **o fundo dele sai** pela regra da pia | Mesmo erro do item 45; **já sai com aviso** ("⚠ Base 900 × 820: ficou embaixo da pia e o fundo foi tirado…"), caso novo no teste |
+| 56 | Escolha de cooktop | 5 + 28 modelos | Só a pedra (o cooktop escolhido) | Correto |
+| 57 | Edição ambiente 3D | 14 + 52 dos menus | Nenhum muda medida, posição ou peça. Um só grava algo: o "🚪" (abrir portas no 3D) marca portas e gavetas como abertas em todos os módulos | Correto (é o estado de visualização que o projeto guarda; não muda peça). **Observação:** não conferi se isso deveria ficar fora do projeto salvo |
+
+**Ainda não medido:** gestos e arrastos (inclusive dentro da Edição ambiente 3D, onde quase tudo é gesto), pedra com cuba/cooktop selecionado, Ajustes por dentro nesta rodada (medidos antes pela `ajustes_varredura.py`), terceiro nível de menus.
+

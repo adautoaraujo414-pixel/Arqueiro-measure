@@ -29784,6 +29784,33 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // ABERTA-MEDE (pedido do Adauto 02/12/2026, "qualquer peça deve ser editável"; decisão dos travados, item 7): com a porta ou a frente de
+    // gaveta aberta, o ✏️ Editar peça mostra o quadro Larg./Alt./Prof. igual ao da peça fechada (antes sumia), e digitar nele dá o mesmo resultado.
+    func testABERTAMEDE_QuadroDeMedidasDaPortaEDaGavetaAbertaIgualAoDaFechada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var cena=async function(n,ab){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];newTpl(T(n));var m=S.mods[0];m.v.forEach(function(v){if(ab)v.open=true});draw();open3D();await W(250);__cam(0.25,0.2,1.2);__build();return m};
+        var pega=async function(re){var q=__boxes().filter(function(b){return re.test(b.nm||'')})[0];if(!q)return 'sem peça';var p=__p3((q.x0+q.x1)/2,(q.y0+q.y1)/2,q.z1);window.T3MODE='peca';SEL3=null;__sel3(p[0],p[1]);await W(80);window.T3MODE='';return SEL3?String(SEL3.pk):'nada'};
+        var campos=function(){return [].map.call(document.querySelectorAll('[data-e3d]'),function(i){return i.value+(i.readOnly?'r':'')}).join('/')||'sem quadro'};
+        var digita=async function(a,v){var i=document.querySelector('[data-e3d="'+a+'"]');if(!i||i.readOnly)return 'sem campo';i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}));await W(80);return 'ok'};
+        var res={};
+        for(var k=0;k<2;k++){var ab=!!k;
+          var m=await cena('Balcão 2 portas',ab);var pk=await pega(/^0:Porta/);var c=campos();var d=await digita(1,600);
+          var pt=partsOf(m).filter(function(q){return q.pk===pk})[0];res[(ab?'aberta':'fechada')+'P']=pk.replace(/#\d+$/,'')+' '+c+' → '+d+' '+(pt?Math.round(pt.w)+'x'+Math.round(pt.h):'?');
+          try{document.getElementById('v3x').click()}catch(_){}
+          m=await cena('Gaveteiro 4 gavetas',ab);pk=await pega(/^0:Frente de gaveta/);res[(ab?'aberta':'fechada')+'G']=pk.replace(/#\d+$/,'')+' '+campos();try{document.getElementById('v3x').click()}catch(_){}}
+        R.porta=res.abertaP===res.fechadaP?'igual: '+res.fechadaP:'aberta '+res.abertaP+' · fechada '+res.fechadaP;
+        R.gaveta=res.abertaG===res.fechadaG?'igual':'aberta '+res.abertaG+' · fechada '+res.fechadaG;R.temQuadro=!/sem quadro|nada|sem peça/.test(res.abertaP+res.abertaG);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["temQuadro"] as? Bool, true, "aberta: o quadro de medidas aparece (antes sumia)")
+        XCTAssertEqual(o["porta"] as? String, "igual: Porta 440/705/15r → ok 440x600", "porta aberta: mesmo quadro e mesmo resultado da fechada")
+        XCTAssertEqual(o["gaveta"] as? String, "igual", "frente de gaveta aberta: mesmo quadro da fechada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TEMPERO-FOLGA (Adauto 02/12/2026, pelo Chefe: "1,5 mais alta = folga de 1,5, não colada na peça deitada"): a grade lateral do porta-tempero
     // sobe a folga (v.rG) e fica com vão entre ela e a base; a peça e o corte não mudam. Porta-tempero novo nasce com 15; projeto salvo sem o
     // campo abre colado (0), igual a antes (§3/§12). Campo no vão; salvar e reabrir; aviso (sem bloquear) se a grade passar da base de cima.

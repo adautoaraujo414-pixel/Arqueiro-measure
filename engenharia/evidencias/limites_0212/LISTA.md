@@ -66,7 +66,7 @@ A sonda liga cada caixa desmarcada e testa 1 e 99999 só nos campos que aparecem
 
 Nenhum campo destes troca ou recusa calado.
 
-**Sobre o botão "Mover pra dentro da folga":** a frase mostra a conta da folga (ex.: x 5 → 60). No balcão sozinho o desenho ainda acomoda 5 mm do limite da parede depois do botão (fica em 65), igual ao que o app já fazia; o resultado final é o mesmo de antes (medido na ponta). Fica como observação pra decisão.
+**Sobre o botão "Mover pra dentro da folga":** a frase passou a dizer quanto cada móvel passa da folga ("55 mm na largura"), sem prometer lugar de destino (ajuste do Chefe, 02/12). O resultado do botão é o mesmo de antes; no balcão sozinho o desenho ainda acomoda 5 mm do limite da parede.
 
 ## Ajustes (`tools/sondas/ajustes_varredura.py`, 130 campos de número, 1366) — `ajustes_1366.json` (antes) e `ajustes_depois_1366.json`
 

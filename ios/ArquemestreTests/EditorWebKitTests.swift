@@ -28750,28 +28750,31 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* o VALOR da folga ("Folga por lado", "Folga no teto") fazia o mesmo a cada tecla (achado da sonda com as opções ligadas: 99999 levava o módulo pra x 20000 e o aéreo pro chão) */
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));await W(200);newTpl(T('Aéreo 2 portas'));await W(300);S.mods[1].b=S.H-S.mods[1].h;S.m=S.mods[0];draw();panel();await W(100);document.querySelectorAll('#tabs > *')[0].click();await W(80);
         var cp=function(sel){return [].filter.call(document.querySelectorAll(sel),function(x){return x.getBoundingClientRect().width>0})[0]},e2=function(){return S.mods.map(function(m,i){return (i+1)+': x'+m.x+' b'+m.b}).join(' | ')};
+        var semFolga=function(){var o=snapState();delete o.fw;delete o.fvw;delete o.fh;delete o.fvh;return JSON.stringify(o)},proj0=semFolga();
         R.valorAntes=e2();cp('input[data-fw]').click();await W(200);cp('input[data-fh]').click();await W(200);
         var dig=async function(sel,vals){var e=cp(sel);e.focus();for(var i=0;i<vals.length;i++){e=cp(sel);e.value=vals[i];e.dispatchEvent(new Event('input',{bubbles:true}));await W(30)}e=cp(sel);e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();await W(250)};
         await dig('input[data-fvw]',['6','60']);await dig('input[data-fvh]',['5','50']);R.valorGravado='largura '+S.fvw+' · teto '+S.fvh;R.valorDepois=e2();R.barraValor=barra();
-        HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);document.querySelector('#libsug [data-libsug="ok"]').click();await W(250);R.valorAplicou=e2();document.getElementById('und').click();await W(250);R.valorDesfez=e2();
-        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        draw();panel();await W(60);R.projetoIgualComASugestao=semFolga()===proj0;
+        HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);document.querySelector('#libsug [data-libsug="ok"]').click();await W(250);R.valorAplicou=e2();/* depois do botão ninguém passa mais da folga: mexer de novo no valor (mesmo número) não traz sugestão */await dig('input[data-fvw]',['61']);await dig('input[data-fvw]',['60']);R.barraDepoisDoBotao=barra();R.depoisDoBotaoParado=e2();R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["valorGravado"] as? String, "largura 60 · teto 50", "o valor da folga é gravado como antes")
         XCTAssertEqual(o["valorDepois"] as? String, o["valorAntes"] as? String, "digitar o valor da folga não anda com nenhum móvel")
-        XCTAssertEqual(o["barraValor"] as? String, "🔧 Folga da parede: 2 módulos passam dela (x 5 → 60, x 5 → 60 e do chão 1950 → 1900 mm). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
+        XCTAssertEqual(o["barraValor"] as? String, "🔧 Folga da parede: 2 módulos passam dela (55 mm na largura; 55 mm na largura e 50 mm no teto). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕", "a frase diz quanto passa hoje; não promete lugar de destino (Chefe 02/12)")
         XCTAssertEqual(o["valorAplicou"] as? String, "1: x65 b0 | 2: x60 b1900", "o botão chega ao mesmo lugar de antes (medido na ponta 28ebcb52: balcão 65, aéreo 60 e 1900; o balcão sozinho ganha os 5 mm do limite da parede no desenho, como já ganhava)")
-        XCTAssertEqual(o["valorDesfez"] as? String, o["valorAntes"] as? String)
+        XCTAssertEqual(o["projetoIgualComASugestao"] as? Bool, true, "com só a sugestão na tela o projeto é idêntico (tudo menos os 4 campos da folga), mesmo depois de redesenhar")
+        XCTAssertEqual(o["barraDepoisDoBotao"] as? String, "sem barra", "depois do botão ninguém passa da folga")
+        XCTAssertEqual(o["depoisDoBotaoParado"] as? String, o["valorAplicou"] as? String)
         XCTAssertEqual(o["temCaixaAltura"] as? Bool, true)
         XCTAssertEqual(o["folgaAlturaLigada"] as? Bool, true)
         XCTAssertEqual(o["aereoDepois"] as? String, o["aereoAntes"] as? String, "o aéreo encostado no teto não desce sozinho quando a folga do teto liga")
-        XCTAssertEqual(o["barraAereo"] as? String, "🔧 Folga da parede: N módulo passa dela (do chão N → N mm). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
+        XCTAssertEqual(o["barraAereo"] as? String, "🔧 Folga da parede: N módulo passa dela (N mm no teto). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
         XCTAssertEqual(o["aereoAplicou"] as? String, "desceu a folga", "o botão faz a conta de antes")
         XCTAssertEqual(o["aereoDesfez"] as? String, o["aereoAntes"] as? String)
         XCTAssertEqual(o["temCaixa"] as? Bool, true)
         XCTAssertEqual(o["antes"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1")
         XCTAssertEqual(o["folgaLigada"] as? Bool, true)
         XCTAssertEqual(o["depoisDeLigar"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1", "nenhum móvel anda quando a folga da parede liga")
-        XCTAssertEqual(o["barra"] as? String, "🔧 Folga da parede: 1 módulo passa dela (x 5 → 10 mm). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
+        XCTAssertEqual(o["barra"] as? String, "🔧 Folga da parede: 1 módulo passa dela (5 mm na largura). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
         XCTAssertEqual(o["aplicou"] as? String, "1: x10 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1", "o botão faz a mesma conta de antes")
         XCTAssertEqual(o["barraDepois"] as? String, "sem barra")
         XCTAssertEqual(o["pecasIguais"] as? Bool, true, "as peças não mudam")

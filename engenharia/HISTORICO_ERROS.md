@@ -5267,3 +5267,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** a conferência passou para 250 ms; e se o mesmo campo é confirmado de novo antes dela, só a última confere (antes uma conferência atrasada podia falar do valor já trocado).
 - **Teste:** caso novo no `testVALORCALADO_…` ("⚠ Largura: você digitou 99999 mm e ficou 12000 mm. É o limite deste campo."). Família de 22 testes passa em 1366, 430 e 375 (Chromium).
 - **Achado de ferramenta:** o Chromium chegou a servir o `editor.html` antigo do cache logo depois de uma edição (um "antes" saiu passando). As sondas novas desligam o cache; a `bateria_editor.py` não desliga (não mexi nela).
+## FOLGA-SUGESTAO (ajuste do Chefe, 02/12) · a frase prometia um lugar e o botão deixava em outro — Claude 8
+- **Problema:** a sugestão dizia "x 5 → 60" e, depois do botão, o balcão sozinho ficava em 65 (o desenho ainda acomoda o móvel mexido no limite da parede, como já fazia). Prévia tem que ser o que acontece (§12).
+- **Tentado e descartado:** calcular o destino passando pelo desenho ou pelo `confine`: o primeiro mexia de verdade no projeto e o segundo dava número diferente do que o app faz (aéreo 65 em vez de 60).
+- **Correção:** a frase não promete destino; diz quanto cada móvel passa da folga hoje: "Folga da parede: 2 módulos passam dela (55 mm na largura; 55 mm na largura e 50 mm no teto)". O botão e o resultado são os mesmos.
+- **Teste (`testFOLGASUGESTAO_…`):** com só a sugestão na tela o projeto é idêntico (tudo menos os 4 campos da folga), mesmo depois de redesenhar; depois do botão ninguém passa mais da folga (mexer no valor de novo não traz sugestão). Também conferido à mão: novos desenhos, troca de aba, 3D e salvar/reabrir não movem nada com a sugestão aberta.

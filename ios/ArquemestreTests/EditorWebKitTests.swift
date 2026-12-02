@@ -28259,6 +28259,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         cena('d');R.direita=confere();var D=S.mods.map(function(m){return m.w+'['+m.v.map(function(v){return (v.int||[]).map(function(q){return q.t}).join(',')}).join('/')+']'}).join(' ');
         cena('e');R.esquerda=confere();var E=S.mods.map(function(m){return m.w+'['+m.v.map(function(v){return (v.int||[]).map(function(q){return q.t}).join(',')}).join('/')+']'}).join(' ');window.grUnir(S.mods[0],true);R.esquerdaUnido=confere();window.grDividir(S.mods[0],true);R.esquerdaDividido=confere()+' · '+S.mods.slice(0,2).map(function(m){return m.w}).join('+');
         R.espelho=D+' || '+E;
+        /* ↔ Espelhar (espM) só troca o lado de dobradiça/puxador, não a geometria: a divisão automática de um balcão espelhado de 3075 corta igual a antes (1591 + 1484) */
+        loadState(initLimpo());S.env='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(achar('Balcão 2 portas'));var bm=S.mods[0];bm.x=10;bm.espM=1;bm.div=[0.164,0.255,0.515,0.739];bm.v=[{k:'drawers',n:3},{k:'tempero',n:1},{k:'door',n:1},{k:'door',n:1},{k:'door',n:1}];bm.w=3075;draw();await W(900);R.espM=S.mods.map(function(q){return q.w}).join('+')+' · '+confere();
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["fundo"] as? String, "ok", "nascido em 4: 3D = corte em cada módulo")
@@ -28270,6 +28272,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["esquerdaUnido"] as? String, "ok")
         XCTAssertEqual(o["esquerdaDividido"] as? String, "ok · 1592+1608", "parede esquerda: o corte espelhado volta igual")
         XCTAssertEqual(o["espelho"] as? String, "1608[cab/cabl] 1592[nic,nic,nic,cxg/cab,cxg] 1608[] 1592[] || 1592[cab,cxg/nic,nic,nic,cxg] 1608[cabl/cab] 1592[] 1608[]", "a esquerda é o espelho da direita")
+        XCTAssertEqual(o["espM"] as? String, "1591+1484 · ok", "espM: divisão automática igual a antes (não é espelho de geometria)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
     /// PRODUZIR EM QUANTIDADE (Parte B, Adauto 01/12, B6): bancada + 2 armários × 40 sem cópias no editor, plano do lote, 40 → 10, ↶/↷, salvar/reabrir, projeto antigo igual

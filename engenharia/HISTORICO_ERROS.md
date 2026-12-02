@@ -5341,3 +5341,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - 430: 32/32.
   - 375: 31/32. A P02 dá "cotas 174" e o piso é 176.
 - **Pendente (decisão do Chefe):** com o COTA-BOTAO, as cotas de hoje que ficavam embaixo dos botões voltam pra tela e ocupam lugar. A 375 a camada põe 174 (eram 176), e as 46 que não couberam voltam ao aproximar. Não baixei o piso sem autorização.
+
+## P02-375-OPCAO-B · os 2 números que faltavam a 375 depois do COTA-BOTAO (Chefe 02/12/2026, opção B, sem mexer no piso) — Claude 3
+- **Medido (375, dpr 1), conjunto de cotas da camada antes (2fb257e8) × depois do merge (8da9147f):**
+  - saíram "int|0|877.5" (Guarda-roupa 2 vãos), "int|0|1770" (Guarda-roupa porta de correr) e "int|0|2370" (Guarda-roupa correr 3 folhas);
+  - entrou 1. Total: 176 → 174.
+- **Causa:** o COTA-BOTAO trouxe a largura de hoje (ex.: "1800") de baixo do selo "Cotas em mm" pra dentro do desenho. O "vão livre N × 2270" desceu uma linha e ocupou o lugar alternativo da largura interna da camada (`mvH_`, só 2 linhas: acima e abaixo da linha da cota).
+- **Correção (draw2):** mais lugares, testados por último, então o que já cabia não muda.
+  - largura interna do vão: uma linha mais abaixo (`mvH_(…,2)`);
+  - cota interna vertical: 2 linhas abaixo/acima.
+- **Resultado:** 179 a 375 (piso 176, sem mexer), e as 3 voltaram.
+- **Testes:**
+  - P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito: 32/32 a 1366, 430 e 375;
+  - LARGEMP/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN: 5/5 a 1280x800, 1024x1366 e 800x1280.

@@ -27654,6 +27654,34 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // do vão pequeno (limitada a 1/3 do menor vão vizinho); o 2º toque caía no rótulo de medida do vão e abria o teclado (o rótulo só edita se não for 2º toque).
     // No celular o teste aproxima o módulo como a pinça faz (setVB + draw no fim do gesto). Antes destas correções: 430 errava o cenário 4, 375 errava 1, 2 e 4.
     // Prints: engenharia/evidencias/vaos/regra_cenario1..5.png. Falha antes (b8a68629: sem rgVaoFech, o toque escolhe a parte e não o vão; sem aviso).
+    // VAOS-TOQUE (Code 1/Chefe 02/12/2026, testVAOSREC a 375x667x2): o duplo toque no meio do vão (onde fica o número da medida) escolhe aquele vão e não
+    // muda o projeto em nenhuma tela. Em tela baixa o teclado da medida abria embaixo do dedo e o 2º toque digitava "8" (vão de 8 mm, e o toque à esquerda
+    // escolhia o vão da direita). Família: 2, 3 e 4 vãos, lado a lado e um em cima do outro, alinhados (cada vão o seu) e recuados (interna: o vão inteiro).
+    // Falha antes (86e53122 a 375x667x2).
+    func testVAOSTOQUE_DuploToqueNoMeioDoVaoEscolheEleSemMudarOProjeto() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={};
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var K=function(){return histKey(snapState())};
+          var fr=function(m){return partsOf(m).filter(function(p){return /^(Porta|Frente de gaveta)$/.test(p.name)}).map(function(p){return (p.name==='Porta'?'P':'Gav')+' '+Math.round(p.w)+'×'+Math.round(p.h)}).join(', ')};
+          var pr=function(m){return partsOf(m).filter(function(p){return /^(Prateleira|Prateleira fixa|Divisória)( \d+)?$/.test(p.name)}).map(function(p){return p.name.replace(/ \d+$/,'')+' '+Math.round(p.w)+'×'+Math.round(p.h)+' prof '+Math.round(p.cw||0)}).join(', ')};
+          var novo=function(nm){var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click();var q=document.getElementById('rgqk');if(q)q.hidden=true;loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];newTpl(achar(nm));S.mods[0].x=300;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();var m=S.mods[0];rgConvertTry(m,true);draw();histCorta();return S.mods[0]};
+          var op=async function(m,path,o,tab){histCorta();S.m=m;RG.sel={mi:0,path:path};RG.dsel=null;RG.tab=tab||'div';panel();await W(30);var b=document.querySelector('#bd [data-rga="'+o+'"]');if(!b)return 'SEM '+o;b.click();await W(60);return 'ok'};
+          var toca2=async function(path,yf){draw();await W(60);/* celular (tela estreita): como a pessoa faz, aproxima o módulo antes de tocar num vão pequeno (regra 6 do Adauto: mais zoom = mais precisão) */try{var sr=document.getElementById('svg').getBoundingClientRect();if(sr.width<700){var gs=[].slice.call(document.querySelectorAll('#svg [data-rgr^="0|"]')),bx=null;gs.forEach(function(e){var b=e.getBBox();bx=bx?{x0:Math.min(bx.x0,b.x),y0:Math.min(bx.y0,b.y),x1:Math.max(bx.x1,b.x+b.width),y1:Math.max(bx.y1,b.y+b.height)}:{x0:b.x,y0:b.y,x1:b.x+b.width,y1:b.y+b.height}});if(bx){var nw=Math.max(150,(bx.x1-bx.x0)*1.25);VB={x:(bx.x0+bx.x1)/2-nw/2,y:(bx.y0+bx.y1)/2-nw*560/900/2,w:nw,h:nw*560/900};setVB();/* como no fim da pinça (pointerup do svg chama draw), a sobreposição dos vãos é redesenhada na escala nova */draw();await W(60)}}}catch(_){}var g=document.querySelector('#svg [data-rgr="0|'+path+'"]');if(!g)return 'sem folha '+path;var b=g.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height*(yf||.5);var ev=function(n){var e=document.elementFromPoint(x,y);if(!e)return;var P={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,pointerType:'touch',isPrimary:true,button:0,buttons:n==='pointerdown'?1:0};e.dispatchEvent(n==='click'?new MouseEvent('click',P):new PointerEvent(n,P))};for(var q=0;q<2;q++){ev('pointerdown');ev('pointerup');ev('click');await W(90)}await W(300);var qk=document.getElementById('rgqk');var r='vão '+(RG.sel&&RG.sel.path);if(qk)qk.hidden=true;return r};
+          var o=[],erro=[];
+          /* [ação, recuada, o que o duplo toque escolhe]: lado a lado alinhados e vãos independentes (spi/spiv) = cada vão o seu; prateleira (sp|h) e recuada (interna) = a porta cobre tudo, o vão inteiro (r), como no testVAOSREC */
+          for(const cfg of [['sp|v|2',0,1],['sp|v|3',0,1],['sp|v|4',0,1],['spi|2',0,1],['spi|3',0,1],['spi|4',0,1],['spiv|3',0,1],['sp|h|2',0,0],['sp|h|3',0,0],['sp|v|2',1,0],['sp|v|3',1,0],['sp|h|3',1,0]]){
+            var m=novo('Balcão 2 portas');RG.rcN=cfg[1]?1:undefined;await op(m,'r',cfg[0]);RG.rcN=undefined;var pp=cfg[0].split('|'),n=+pp[pp.length-1],k0=K();
+            for(var f=0;f<n;f++){var r=await toca2('r.'+f);var esp=cfg[2]?'vão r.'+f:'vão r';if(r!==esp)erro.push(cfg[0]+(cfg[1]?' recuada':' alinhada')+' toque '+f+' → '+r+' (esperado '+esp+')');if(K()!==k0){erro.push(cfg[0]+(cfg[1]?' recuada':' alinhada')+' toque '+f+': o projeto mudou');k0=K()}}
+            o.push(cfg[0]+(cfg[1]?'R':'A'))}
+          return JSON.stringify({r:'erros '+erro.length,ex:erro.slice(0,8).join(' ; ')+' | '+o.join(','),erros:__errs.length});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "erros 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     func testVAOSREC_RecuoZeroSeparaRecuadaEInternaDoisToquesEAvisoAoMudar() async throws {
         executionTimeAllowance = 240
         let web = try await editor()

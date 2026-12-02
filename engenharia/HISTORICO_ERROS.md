@@ -5386,3 +5386,20 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - O teste ficou mais rigoroso: desliga o ajuste automático durante a conferência, para pegar o defeito em qualquer navegador. Reproduzido aqui com `overflow-anchor:none`: 24 px na Estrutura antes; parado depois, em 430, 375 e 1366.
 - **Teste:** `testTELAFICA_DesfazerETrocarDeAbaNaoMexemODesenhoNaTela` (aba Eletrodomésticos, Estrutura, ↶, Ambiente; tolerância de 2 px). Falha na ponta em 1366, 430 e 375 e passa depois.
 - **Prints (375):** `engenharia/evidencias/tela_fica_0212/telafica_ponta_*` × `telafica_correcao_*`. Depois do ↶, na ponta a tela pulou 336 px; na correção ficou parada, com o espaço vazio embaixo.
+
+## VAOS-TOQUE · duplo toque no meio do vão digitava "8" no teclado da medida (Code 1/Chefe 02/12/2026; testVAOSREC a 375x667x2) — Claude 3
+- **Erro:** a 375x667x2 (iPhone SE), Balcão 2 portas dividido lado a lado (alinhado ou recuado). O duplo toque no vão da esquerda escolhia o da direita, e o PROJETO MUDAVA: o vão r.0 virava 8 mm. Determinístico, também em 86e53122, fb12403e e 28ebcb52. Passava em 375x812, 390x844 e 430x900.
+- **Prova (toque × retângulos na tela):**
+  - o toque do teste (114,474) está dentro do vão r.0 (50–178 × 382–567), então a coordenada está certa e não é defeito do teste;
+  - embaixo do dedo fica o número da medida do vão (`data-q="rgv|0;r.0;;W"`), que é o meio do vão;
+  - 1º toque: abre a medida (qein = 428), e em tela baixa o teclado abre com a tecla "8" exatamente embaixo do dedo;
+  - 2º toque: o pointerdown digita "8"; ao sair do campo a medida grava 8 mm. O vão r.0 fica com 12 px e o r.1 ocupa o resto, por isso o toque seguinte "escolhia o da direita".
+- **Causa:** a regra VAOS-REC (01/12) já tratava o 2º toque logo depois (< 460 ms, < 34 px) como duplo toque do vão, mas só no pointerup. A tecla do teclado age no pointerdown.
+- **Correção (editor.html, só toque):** o mesmo critério (< 460 ms, < 34 px do 1º toque, com a medida aberta) segura o pointerdown e o click do 2º toque em cima do teclado/caixa da medida. O pointerup segue o caminho de sempre: fecha a medida sem mudar nada e faz o duplo toque do vão. É a mesma regra em todas as telas. Toque único continua editando na hora.
+- **Teste:** `testVAOSTOQUE_`: Balcão 2 portas com 2, 3 e 4 vãos (lado a lado, independentes spi/spiv, prateleira sp|h, recuados). Duplo toque no meio de cada vão: escolhe o vão certo (r.N; ou r quando a porta cobre tudo) e o projeto (histKey) não muda.
+  - Falha antes: 86e53122 a 375x667x2, 8 erros, incluindo "o projeto mudou".
+  - Passa a 375x667x2, 375x812x3, 360x740x3, 320x568x2, 430x900x3 e 1366.
+  - Família do toque nos vãos (VAOSREC, VAOSRT, VAOSMENU, VMENUCABE, TocarEmQualquerMedida, ToqueNoVaoComoNoIPhone, EditorPorVaosDoisToques, F3SelecaoDivisoria, CAMPONUM, DigitarETocar, PONTOAMB, VaoEscolhidoMostra, DoisToquesNoVaoDeCima, P05_Alinhar): 20/20 nas mesmas telas, menos 320x568x2.
+- **Risco, anterior e igual na base, a 320x568x2:**
+  - testTocarEmQualquerMedida ("medida B tapada por lockAll");
+  - testF3SelecaoDivisoria (divisória de 225 a 6 px vira vão).

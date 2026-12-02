@@ -19039,6 +19039,17 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  window.vmenuOpen=vmenuOpen=function(){var r=v0.apply(this,arguments);var d=document.getElementById('vmenu');if(d){cabe(d);if(!d.__cabe){d.__cabe=1;try{new MutationObserver(function(){cabe(d)}).observe(d,{childList:true,subtree:true})}catch(_){}}}return r};
  window.addEventListener('resize',function(){cabe(document.getElementById('vmenu'))});
 })();
+/* TELA-FICA (pedido do Adauto 02/12, "tela mexendo/subindo sem clicar"; checagem do Claude 7): ↶ ou trocar pra uma aba mais curta deixava a página menor e o
+   navegador puxava a rolagem pro novo fim: o desenho descia até 144 px na tela (430). Agora, quando o painel é refeito e a página fica menor que a rolagem de
+   antes, um espaço vazio no fim da página (#telafica) segura a rolagem e o desenho fica parado; o espaço some sozinho conforme a pessoa rola pra cima.
+   Não mexe no foco de campo (rolar até o campo digitado continua igual) e não tira nada da tela */
+(function(){var sp=null,ESP=function(){if(!sp){sp=document.createElement('div');sp.id='telafica';sp.setAttribute('aria-hidden','true');sp.style.cssText='height:0;pointer-events:none';document.body.appendChild(sp)}return sp};
+ var se=function(){return document.scrollingElement||document.documentElement};
+ var segura=function(y){var e=se(),s=ESP(),h=parseFloat(s.style.height)||0,base=e.scrollHeight-h,falta=Math.ceil(y+innerHeight-base);if(falta>0){s.style.height=falta+'px';if(Math.abs(e.scrollTop-y)>0.5)e.scrollTop=y}};
+ window.addEventListener('scroll',function(){if(!sp)return;var h=parseFloat(sp.style.height)||0;if(!h)return;var e=se(),base=e.scrollHeight-h,falta=Math.max(0,Math.ceil(e.scrollTop+innerHeight-base));if(falta<h)sp.style.height=falta+'px'},{passive:true});
+ /* a rolagem do começo do gesto (o redesenho do 2D pode encolher a página antes do painel ser refeito) */var G0=null;['pointerdown','click','keydown'].forEach(function(t){window.addEventListener(t,function(){G0={y:se().scrollTop,t:Date.now()}},true)});
+ if(typeof panel==='function'){var p0=panel;window.panel=panel=function(){var y=G0&&Date.now()-G0.t<1500?Math.max(G0.y,se().scrollTop):se().scrollTop,ae=document.activeElement,r=p0.apply(this,arguments);try{/* campo com foco: o navegador cuida (rolar até o campo é o certo) */if(!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&document.activeElement===ae))segura(y)}catch(_){}return r}}
+})();
 </script>
 </body></html>
 

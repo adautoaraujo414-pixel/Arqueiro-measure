@@ -29320,4 +29320,25 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["pedacoSoPendente"] as? Int, 0, "nenhum nome de luminária vira o pedaço \"Pendente\" sozinho no tradutor")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // TELA-FICA (pedido do Adauto 02/12, "tela mexendo/subindo sem clicar"; checagem do Claude 7): com a página rolada, ↶ ou trocar pra uma aba mais curta
+    // deixava a página menor e o navegador puxava a rolagem pro novo fim; o desenho 2D descia na tela (144 px em 430, 42 px em 1366). Agora o desenho fica
+    // no mesmo lugar da tela (tolerância 2 px). Rolar até o campo que a pessoa vai digitar continua como sempre.
+    func testTELAFICA_DesfazerETrocarDeAbaNaoMexemODesenhoNaTela() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();['Balcão 2 portas','Aéreo 2 portas','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.m=S.mods[0];S.tab=0;draw();panel();await W(400);
+        var cv=document.querySelector('.main .cv')||document.getElementById('svg'),topo=function(){return cv.getBoundingClientRect().top},clk=function(el){el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',isPrimary:true,pointerId:3}));el.click()};
+        var L=[];var acao=async function(nome,fn){window.scrollTo(0,99999);await W(150);var a=topo();await fn();await W(400);var d=Math.round(topo()-a);L.push(nome+(Math.abs(d)<=2?' parado':' MEXEU '+d+' px'))};
+        await acao('aba Eletrodomésticos',async function(){clk(document.querySelector('#tabs [data-t="7"]'))});
+        await acao('aba Estrutura',async function(){clk(document.querySelector('#tabs [data-t="0"]'))});
+        await acao('↶',async function(){clk(document.getElementById('und'))});
+        await acao('aba Ambiente',async function(){clk(document.querySelector('#tabs [data-t="9"]'))});
+        R.desenho=L.join(' · ');window.scrollTo(0,0);R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["desenho"] as? String, "aba Eletrodomésticos parado · aba Estrutura parado · ↶ parado · aba Ambiente parado", "antes: a página encolhia e o desenho descia na tela (até 144 px em 430)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

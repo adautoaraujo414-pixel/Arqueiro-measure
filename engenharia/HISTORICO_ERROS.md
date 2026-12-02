@@ -5331,3 +5331,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** "Pendente" → "Pending" / "Pendiente". Só os dicionários; o português não mudou. A chave minúscula "pendente" já estava certa.
 - **Teste:** `testI18N_PendenteEEstadoDeEsperaNaoLuminaria` (tradução das duas chaves; nenhum modelo do catálogo se chama só "Pendente"; nenhum nome de luminária vira o pedaço "Pendente"). Falha antes ("Pendant"/"Colgante"), passa depois em 1366, 430 e 375 (Chromium). Não rodou no iOS.
 - **Observação:** os nomes compostos das luminárias ("Pendente cilindro madeira"…) não têm chave nos dicionários; ficam em português em inglês e espanhol. Não entraram neste pedido.
+
+## TELA-FICA · ↶ ou aba mais curta faziam a tela pular sem a pessoa rolar (pedido do Adauto 02/12, "tela mexendo/subindo sem clicar"; checagem do Claude 7)
+- **Erro:** com a página rolada, ↶ ou a troca pra uma aba de painel mais curta deixavam a página menor, e o navegador puxava a rolagem pro novo fim. O desenho 2D e o painel mudavam de lugar na tela sem gesto de rolar. Medido na ponta 28ebcb5: ↶ 336 px em 375, 144 px em 430 e 42 px em 1366; aba Ambiente −294 px em 375.
+- **Causa:** a altura da página cai quando o painel (ou o desenho, no ↶) é refeito. O navegador limita a rolagem à nova altura. O app não segurava nada.
+- **Correção (no fim do editor.html):**
+  - Guarda a rolagem no começo do gesto: encostar, clique ou tecla.
+  - Depois que o painel é refeito, se a página ficou menor, um espaço vazio no fim (`#telafica`) mantém a mesma rolagem. O desenho e o painel ficam parados.
+  - O espaço diminui sozinho conforme a pessoa rola pra cima.
+  - Campo com foco não entra: rolar até o campo digitado continua como antes.
+  - Nada foi tirado da tela.
+- **Teste:** `testTELAFICA_DesfazerETrocarDeAbaNaoMexemODesenhoNaTela` (aba Eletrodomésticos, Estrutura, ↶, Ambiente; tolerância de 2 px). Falha na ponta em 1366, 430 e 375 e passa depois.
+- **Prints (375):** `engenharia/evidencias/tela_fica_0212/telafica_ponta_*` × `telafica_correcao_*`. Depois do ↶, na ponta a tela pulou 336 px; na correção ficou parada, com o espaço vazio embaixo.

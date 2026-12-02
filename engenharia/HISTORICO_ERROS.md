@@ -5878,3 +5878,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - A conferência do `e3Type` passa a ler a peça depois da conta.
 - **Projeto antigo:** sem `m.pe`, nada muda.
 - **Teste:** testESPPECA_EspessuraPorPecaEPortaComMedidaPropriaNoQuadroDaPeca. Cobre: lateral 18 (2D −3, 3D 18 pra fora, lista m18, plano com chapa de 18); ↶; base 20 (sem chapa, avisa); porta 18 (lista m18, quadro 18E); porta Larg. 430 com aviso e a outra porta igual; orçamento sem NaN; salvar e reabrir. Falha antes ("15r", sem Esp.) e passa depois.
+
+## GAV-PECA · peça da caixa de gaveta não editável sozinha (pedido do Adauto 02/12/2026; travados, item 5, opção b)
+- **Antes:** no ✏️ Editar peça, qualquer número digitado numa peça da caixa de gaveta (lateral, frente/costa, fundo) mudava a caixa inteira. O `gbOv` somava o `m.po` das 5 peças, e o `poOne` não aplicava medida individual (`GBK_`).
+- **Correção:**
+  - O quadro ganha "Caixa inteira" (padrão: exatamente o comportamento de antes, no `m.po`) e "Só esta peça".
+  - "Só esta peça" grava `m.pg[pk]`, e o `poOne` aplica a medida só àquela peça. O `gbOv` não vê o `m.pg`.
+  - A lateral é desenhada com o comprimento na largura, então a Prof. do 3D vira `er` nela.
+  - Lateral com comprimento diferente do calculado pra corrediça, ou diferente da outra lateral: aviso de corrediça incompatível, sem bloquear.
+  - Voltar pra "Caixa inteira" desfaz a medida própria daquela peça, com aviso (↶ volta).
+- **Projeto antigo:** sem `m.pg`, igual.
+- **Teste:** testGAVPECA_PecaDaCaixaDaGavetaEditavelSozinhaOuACaixaInteira, cobrindo: botões com a caixa como padrão; frente/costa #1 +20 só nela (#2 igual, 3D e lista); lateral +10 com aviso; reabrir; voltar pra caixa. Falha antes (sem botões) e passa depois.
+- **Achados da família (não são deste item):** testDEPTH16_… e testAUDGRAF_… falham igual na 3e4c1021 a 430x900x2.

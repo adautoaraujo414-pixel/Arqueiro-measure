@@ -7962,5 +7962,16 @@
 "Medida própria na peça": "Medida propia en la pieza",
 "em relação ao vão · a folga entre as frentes fica fora do padrão": "respecto al hueco · la holgura entre frentes queda fuera del estándar",
 "em relação ao vão": "respecto al hueco",
-"a folga entre as frentes fica fora do padrão": "la holgura entre frentes queda fuera del estándar"
+"a folga entre as frentes fica fora do padrão": "la holgura entre frentes queda fuera del estándar",
+"Caixa inteira": "Caja entera",
+"Só esta peça": "Solo esta pieza",
+"só esta peça": "solo esta pieza",
+"muda a caixa inteira da gaveta (laterais, frente/costa e fundo)": "cambia la caja entera del cajón (laterales, frente/trasera y fondo)",
+"Lateral da gaveta": "Lateral del cajón",
+"a corrediça foi calculada pra": "la corredera se calculó para",
+"as duas laterais ficaram diferentes": "los dos laterales quedaron diferentes",
+"corrediça incompatível, confira": "corredera incompatible, revísela",
+"Medida só desta peça da gaveta": "Medida solo de esta pieza del cajón",
+"A medida própria desta peça foi desfeita: ela volta a seguir a caixa · ↶ desfaz": "La medida propia de esta pieza se deshizo: vuelve a seguir la caja · ↶ deshace",
+"A medida própria desta peça foi desfeita: ela volta a seguir a caixa": "La medida propia de esta pieza se deshizo: vuelve a seguir la caja"
 }

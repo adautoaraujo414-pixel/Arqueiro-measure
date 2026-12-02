@@ -5601,3 +5601,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (editor.html):** `cutBadge` guarda a âncora do meio da tela e a devolve depois de trocar o texto. Com a lista aberta, o aviso não encolhe (mínimo da altura de antes). Em `fim()`, o aviso novo do redesenho começa com o texto e a altura do antigo antes de devolver a rolagem. Nenhuma função saiu; nada do projeto muda.
 - **Teste:** a conferência do testCUTFICA passa a rodar sem a ancoragem (como o TELAFICA), expectativa igual. Falha antes (23 px em 430 e 820) e passa depois em 1366, 430x900x3, 820x1180x2, 375x812x3 e 375x667x2.
 - **Mesmo mecanismo:** outros avisos que trocam de texto no meio de lista rolável sem ancoragem ficam como risco a conferir no próximo iOS CI.
+## 2TOQUES-NA-HORA · menu dos 2 toques só aparecia ~335 ms depois (auditoria de gestos do Claude 7, 01/12; decisão do Adauto "abrir na hora")
+- **Antes:** do 2º soltar até o menu na tela, 334 a 340 ms, por causa de um `setTimeout` de 330 ms que existia para separar 2 de 4 toques. Na ponta, 3 toques a 80 ms deixavam o menu aberto.
+- **Correção:** abre no 2º soltar (3 a 10 ms medidos em 5 larguras, dedo e caneta). O 3º toque fecha e o 4º trava. Ver `DECISOES_TECNICAS.md`.
+- **Achado durante a correção:** abrindo na hora, o click do próprio 2º toque caía num item do menu sob o dedo em 1280, 430 e 375, e o vão virava porta de correr, tempero ou livre. Corrigido no mesmo commit: o click é engolido só quando é do mesmo toque e no mesmo ponto.
+- **Teste:** `testDOISTOQUESNAHORA_MenuAbreAoSoltarETerceiroToqueSoFecha`. Falha na ponta 699c630 (não abre ao soltar; 3×80 deixa o menu aberto) e passa depois em 1366 e 375. Família de 2 toques/menus (117 testes) ok.

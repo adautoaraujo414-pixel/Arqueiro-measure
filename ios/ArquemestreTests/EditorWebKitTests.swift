@@ -28154,6 +28154,38 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["reabre"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // GR-LIVRE 3/3 (Adauto 02/12): no guarda-roupa, "Dividir em módulos" e "Unir em módulo único" (com o vizinho da direita), só no botão e depois da prévia.
+    // Unir: a lateral do da esquerda vira divisória e a lateral esquerda do da direita sai (o 1º vão dele ganha 15 mm); dividir é o inverso exato (mesmas peças).
+    // Bloqueia altura/profundidade/espessura diferentes (aviso, nada muda); diferença de rodapé/base/fundo vira aviso na prévia; cada um é 1 passo no ↶
+    func testGRLIVRE_DividirEUnirGuardaRoupaComPreviaEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length,R={};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=5000;S.H=2800;S.mods=[];draw();HIST=[];FUT=[];LASTS=null;try{histTick()}catch(_){}await W(1200);
+        newTpl(achar('Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)'));await W(300);
+        var pcs=function(ms){return ms.map(function(m){return partsOf(m).map(function(p){return p.name+':'+p.cl+'x'+p.cw}).sort().join(',')}).join('||')},vt=function(m){return vaoRanges(m).map(function(r){return Math.round(r[1]-r[0])}).join('/')};
+        var A=S.mods[0],B=S.mods[1],P0=pcs([A,B]),V0=vt(A)+' | '+vt(B),uA=A.uid,J0=JSON.stringify(S.mods);
+        /* prévia: só olhar não muda nada */S.m=A;S.tab=0;panel();var b=document.querySelector('#bd [data-grop="uni"]');b.click();await W(50);var pv=document.querySelector('#bd [data-grprev="uni"]');R.previa=(!!pv&&/1608 \+ 1592 → 3200/.test(pv.textContent)&&/passou de 2700 mm/.test(pv.textContent))+' · nada mudou '+(JSON.stringify(S.mods)===J0);
+        document.querySelector('#bd [data-grcan]').click();await W(50);R.cancela=!document.querySelector('#bd [data-grprev]')&&JSON.stringify(S.mods)===J0;
+        document.querySelector('#bd [data-grop="uni"]').click();await W(50);document.querySelector('#bd [data-grap]').click();await W(300);var N=S.mods[0];R.unido=[S.mods.length,N.w,vt(N),N.uid===uA,N.fam,N.div2700].join(' · ');
+        window.grDividir(N,true);await W(300);var A2=S.mods[0],B2=S.mods[1];R.idaVolta=[pcs([A2,B2])===P0,vt(A2)+' | '+vt(B2)===V0,A2.w+'+'+B2.w,A2.uid===uA].join(' · ');
+        document.getElementById('und').click();await W(300);R.und1=S.mods.length+' '+S.mods[0].w;document.getElementById('und').click();await W(300);R.und2=S.mods.length+' '+S.mods[0].w;
+        /* bloqueio e avisos */var C=S.mods[0],D=S.mods[1];var h0=D.h;D.h=2000;R.bloqueia=window.grUnir(C,false).erro||'';D.h=h0;D.rod=!C.rod;R.aviso=(window.grUnir(C,false).avisos||[]).join(' | ');D.rod=C.rod;
+        /* fora do guarda-roupa não aparece */newTpl(achar('Balcão 2 portas'));var bal=S.mods[S.mods.length-1];S.m=bal;panel();R.balcao=!document.querySelector('#bd [data-grop]')&&!!window.grUnir(bal,false).erro;
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["previa"] as? String, "true · nada mudou true", "prévia com as larguras e o aviso dos 2700; só olhar não muda")
+        XCTAssertEqual(o["cancela"] as? Bool, true)
+        XCTAssertEqual(o["unido"] as? String, "3 · 3200 · 785/778/777/785 · true · gr · 0", "unido: 4 vãos, o 3º ganha os 15 mm da lateral que saiu, uid do da esquerda")
+        XCTAssertEqual(o["idaVolta"] as? String, "true · true · 1608+1592 · true", "dividir de volta: mesmas peças e vãos")
+        XCTAssertEqual(o["und1"] as? String, "3 3200", "↶ desfaz o dividir")
+        XCTAssertEqual(o["und2"] as? String, "4 1608", "↶ desfaz o unir")
+        XCTAssertEqual(o["bloqueia"] as? String, "não une: altura 2100 × 2000")
+        XCTAssertEqual(o["aviso"] as? String, "fica do módulo da esquerda: rodapé")
+        XCTAssertEqual(o["balcao"] as? Bool, true, "fora do guarda-roupa: sem os botões")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     /// PRODUZIR EM QUANTIDADE (Parte B, Adauto 01/12, B6): bancada + 2 armários × 40 sem cópias no editor, plano do lote, 40 → 10, ↶/↷, salvar/reabrir, projeto antigo igual
     func testLOTE_ProduzirEmQuantidadeSemCopiasPlanoDoLoteEDesfazer() async throws {
         let web = try await editor()

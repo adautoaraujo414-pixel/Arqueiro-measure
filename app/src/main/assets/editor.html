@@ -19045,10 +19045,18 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    Não mexe no foco de campo (rolar até o campo digitado continua igual) e não tira nada da tela */
 (function(){var sp=null,ESP=function(){if(!sp){sp=document.createElement('div');sp.id='telafica';sp.setAttribute('aria-hidden','true');sp.style.cssText='height:0;pointer-events:none';document.body.appendChild(sp)}return sp};
  var se=function(){return document.scrollingElement||document.documentElement};
- var segura=function(y){var e=se(),s=ESP(),h=parseFloat(s.style.height)||0,base=e.scrollHeight-h,falta=Math.ceil(y+innerHeight-base);if(falta>0){s.style.height=falta+'px';if(Math.abs(e.scrollTop-y)>0.5)e.scrollTop=y}};
+ /* rolagem pedida de propósito (scrollIntoView/scrollTo/scrollBy, ex.: abrir uma seção e rolar até ela) vale: depois dela não seguramos nada */var PROP=0;
+ try{var siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){PROP=Date.now();return siv.apply(this,arguments)};['scrollTo','scrollBy'].forEach(function(f){var o=window[f];if(typeof o==='function')window[f]=function(){PROP=Date.now();return o.apply(this,arguments)}})}catch(_){}
+ var segura=function(y,t0){var e=se();if(t0&&PROP>=t0)return;var s=ESP(),h=parseFloat(s.style.height)||0,base=e.scrollHeight-h,falta=Math.ceil(y+innerHeight-base);if(falta>0)s.style.height=falta+'px';
+  /* o painel some e volta no mesmo instante: no meio o navegador já limitou a rolagem (24 px a 430/375 sem o ajuste automático do Chrome 158). Se ela ficou menor que a do começo do gesto, volta */
+  if(e.scrollTop<y-0.5)e.scrollTop=y};
  window.addEventListener('scroll',function(){if(!sp)return;var h=parseFloat(sp.style.height)||0;if(!h)return;var e=se(),base=e.scrollHeight-h,falta=Math.max(0,Math.ceil(e.scrollTop+innerHeight-base));if(falta<h)sp.style.height=falta+'px'},{passive:true});
  /* a rolagem do começo do gesto (o redesenho do 2D pode encolher a página antes do painel ser refeito) */var G0=null;['pointerdown','click','keydown'].forEach(function(t){window.addEventListener(t,function(){G0={y:se().scrollTop,t:Date.now()}},true)});
- if(typeof panel==='function'){var p0=panel;window.panel=panel=function(){var y=G0&&Date.now()-G0.t<1500?Math.max(G0.y,se().scrollTop):se().scrollTop,ae=document.activeElement,r=p0.apply(this,arguments);try{/* campo com foco: o navegador cuida (rolar até o campo é o certo) */if(!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&document.activeElement===ae))segura(y)}catch(_){}return r}}
+ if(typeof panel==='function'){var p0=panel;window.panel=panel=function(){var y=G0&&Date.now()-G0.t<1500?Math.max(G0.y,se().scrollTop):se().scrollTop,ae=document.activeElement,r=p0.apply(this,arguments);try{/* campo com foco: o navegador cuida (rolar até o campo é o certo) */if(!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&document.activeElement===ae)){segura(y,G0?G0.t:0);ALVO={y:y,t:Date.now(),t0:G0?G0.t:0}}}catch(_){}return r}}
+ /* a página ainda pode encolher depois do painel (redesenho adiado, 24 px a 430/375): até 1,2 s depois do gesto, segura a mesma rolagem; o ajuste automático do
+    navegador às vezes compensa (Chrome 158) e às vezes não (Chrome 153), então não dependemos dele */var ALVO=null;
+ /* a mudança fica pro quadro seguinte (mudar altura dentro do próprio aviso de tamanho gera o erro "ResizeObserver loop") */var RAF=0;try{new ResizeObserver(function(){if(RAF||!ALVO)return;RAF=requestAnimationFrame(function(){RAF=0;var a=ALVO;if(!a)return;if(Date.now()-a.t>1200){ALVO=null;return}var ae2=document.activeElement;if(ae2&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae2.tagName))return;segura(a.y,a.t0)})}).observe(document.body)}catch(_){}
+ ['wheel','touchmove'].forEach(function(t){window.addEventListener(t,function(){ALVO=null},{passive:true,capture:true})});
 })();
 </script>
 </body></html>

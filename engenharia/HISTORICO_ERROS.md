@@ -5341,5 +5341,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - O espaço diminui sozinho conforme a pessoa rola pra cima.
   - Campo com foco não entra: rolar até o campo digitado continua como antes.
   - Nada foi tirado da tela.
+- **Reprovação do Code 2 (b7cfedb, 02/12) e correção:** em 430/375, no Chrome 153 dele, a troca Eletrodomésticos→Estrutura ainda puxava 24 px. Causa: o painel some e volta na mesma hora, e no meio o navegador limita a rolagem. O Chrome 158 compensava com o ajuste automático de rolagem (scroll anchoring); o Chrome 153 não compensava, e o Safari do iPhone não tem esse ajuste. Agora a rolagem do começo do gesto volta sempre que ficou menor, em vez de só quando a página encolheu. Isso vale também até 1,2 s depois, por ResizeObserver. Rolagem pedida de propósito (scrollIntoView/scrollTo/scrollBy) não é desfeita.
+  - O teste ficou mais rigoroso: desliga o ajuste automático durante a conferência, para pegar o defeito em qualquer navegador. Reproduzido aqui com `overflow-anchor:none`: 24 px na Estrutura antes; parado depois, em 430, 375 e 1366.
 - **Teste:** `testTELAFICA_DesfazerETrocarDeAbaNaoMexemODesenhoNaTela` (aba Eletrodomésticos, Estrutura, ↶, Ambiente; tolerância de 2 px). Falha na ponta em 1366, 430 e 375 e passa depois.
 - **Prints (375):** `engenharia/evidencias/tela_fica_0212/telafica_ponta_*` × `telafica_correcao_*`. Depois do ↶, na ponta a tela pulou 336 px; na correção ficou parada, com o espaço vazio embaixo.

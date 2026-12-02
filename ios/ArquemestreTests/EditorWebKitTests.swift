@@ -24451,7 +24451,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var H=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16)};
         /* 01/12 (Code 2, Preços de produção Parte A): o budget() ganhou 2 chaves NOVAS no retorno (prod: produção aplicada, null sem ela; chapaHoje: a chapa de hoje pra prévia).
            Ficam fora do resumo só ELAS (no objeto do budget, que é o que tem chapaHoje); todo o resto é comparado igual e o hash continua o de antes (8ebeed10) */
-        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'||(this&&this.chapaHoje!==undefined&&(k==='prod'||k==='chapaHoje'))?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
+        /* 01/12 (Code 2, merge do lote do Claude 4 947e2fa8 + ARRED): mais 3 chaves NOVAS do budget — lote (null sem lote), T1 (o T × 1) e prodComp (só com produção
+           aplicada) — saem do resumo pelo mesmo motivo; o hash continua o de antes (8ebeed10), prova de que peças, corte e valores não mudaram */
+        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'||(this&&this.chapaHoje!==undefined&&(k==='prod'||k==='chapaHoje'||k==='lote'||k==='T1'||k==='prodComp'))?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
         var NOMES=['Canto em L (aéreo) · esquerdo','Canto em L (aéreo) · direito','Balcão canto cego · cego na direita (porta na esquerda)','Balcão canto cego · cego na esquerda (porta na direita)','Aéreo canto cego · cego na direita','Aéreo canto cego · cego na esquerda','Canto reto (CR) · esquerdo · 1 porta 1000mm (cego na esquerda)','Canto reto (CR) · direito · 2 portas 1416mm (cego na direita)','Canto L guarda-roupa · esquerdo','Canto L guarda-roupa · direito'];
         var cenas=[{n:'demoScene'},{n:'demoCores'}].concat(NOMES.map(function(n){return {n:n,t:1}})).concat([{n:'demoScene',enc:1},{n:'Balcão 2 portas',t:1,enc:1}]);var enc=0,encFace=0;
         var DMUD=[],lin=[],DADOS=[],VIZ=[],CAN=[],LSO=[],linhasL=0,linhasReta=0,soLinha=0;
@@ -28135,9 +28137,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var pl=sheetPlan(1);PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});S.prodRef=2;delete S.prod;
         var b0=budget(),ch=b0.cB+b0.cC+b0.cF,it=b0.tot-ch,P=lotePlan({alvo:'projeto',uids:[],q:40}),c=producao.calc(P.dem);
         /* lote novo: a chave nasce marcada; Aplicar grava substituindo = itens × 40 × margem + produção do lote */openCut();await W(150);producao.abrir(P.dem);await W(100);var m=document.getElementById('prodm'),cb=m.querySelector('[data-prodsub]');R.nasce=!!cb&&cb.checked;
-        m.querySelector('[data-prodap]').click();await W(100);var b=budget();R.subst=[S.prod.ap.subst,r2(vlFin(b))===r2(it*40*3+c.total),r2(vlFin(b))].join(' · ');
+        m.querySelector('[data-prodap]').click();await W(100);var b=budget();/* 01/12 (ARRED, Code 2, pedido do Adauto "todos os cálculos certos"): o valor é a soma das parcelas MOSTRADAS: hoje − r2(chapa)×3 + (X×40 − X) + produção, X = r2(itens×3)
+          (antes: r2(itens × 40 × 3 + produção) = 21249,40, que não fecha com o que a tela mostra) */var c2=function(v){return Math.round(v*100)/100},H=c2(vlFin(b0)),CH=c2(c2(ch)*3),X=c2(it*3),D=c2(c2(X*40)-X),U1=CH,UD=c2(c2(U1*40)-U1);
+        R.subst=[S.prod.ap.subst,r2(vlFin(b))===r2(H-CH+D+c.total),r2(vlFin(b))].join(' · ');
         /* desmarcar: soma a chapa por uso × 40 */producao.abrir(P.dem);await W(80);m=document.getElementById('prodm');cb=m.querySelector('[data-prodsub]');R.salva=cb.checked;cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}));await W(50);m.querySelector('[data-prodap]').click();await W(100);b=budget();
-        R.soma=[S.prod.ap.subst,r2(vlFin(b))===r2((it+ch)*40*3+c.total),r2(vlFin(b))].join(' · ');
+        /* ARRED 01/12: somando = hoje + (X×40 − X) + (U1×40 − U1) + produção, U1 = r2(chapa por uso × 3) (antes r2((itens+chapa) × 40 × 3 + produção) = 50656,33) */R.soma=[S.prod.ap.subst,r2(vlFin(b))===r2(H+D+UD+c.total),r2(vlFin(b))].join(' · ');
         /* reabrir a prévia com o aplicado desmarcado: vale a escolha salva */producao.abrir(P.dem);await W(80);R.salvaDesmarcada=document.getElementById('prodm').querySelector('[data-prodsub]').checked;
         /* produção sem lote: nasce desmarcada como sempre */S.prod=null;producao.abrir();await W(80);R.semLote=document.getElementById('prodm').querySelector('[data-prodsub]').checked;
         document.getElementById('prodm').hidden=true;$('cutm').hidden=true;S.prod=null;
@@ -28145,9 +28149,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["nasce"] as? Bool, true, "lote novo: Substituir nasce marcado")
-        XCTAssertEqual(o["subst"] as? String, "true · true · 21249.40", "substituindo: itens 72,20 × 40 × 3 + produção do lote")
+        // 01/12 (ARRED, Code 2): 21249,40 → 21249,39 = soma das parcelas mostradas (hoje 951,77 − chapa 735,18 + 39 conjuntos a mais 8.447,40 + produção); a conta sem arredondar dava 1 centavo a mais
+        XCTAssertEqual(o["subst"] as? String, "true · true · 21249.39", "substituindo: hoje − chapa + conjuntos a mais + produção do lote")
         XCTAssertEqual(o["salva"] as? Bool, true)
-        XCTAssertEqual(o["soma"] as? String, "false · true · 50656.33", "desmarcado: + chapa por uso 245,06 × 40 × 3")
+        // 01/12 (ARRED, Code 2): 50656,33 → 50656,59 = soma das parcelas mostradas: hoje 951,77 + 39 conjuntos a mais 8.447,40 + chapa por uso a mais
+        // (735,18 × 40 − 735,18 = 28.672,02; a chapa no preço é r2(245,06) × 3, igual à do "Substituir") + produção. Antes: 245,0566 × 40 × 3 sem arredondar
+        XCTAssertEqual(o["soma"] as? String, "false · true · 50656.59", "desmarcado: + chapa por uso a mais (735,18 × 40 − 735,18)")
         XCTAssertEqual(o["salvaDesmarcada"] as? Bool, false, "aplicado existente: vale a escolha salva")
         XCTAssertEqual(o["semLote"] as? Bool, false, "produção sem lote nasce desmarcada como hoje")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -28198,10 +28205,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var ext=function(b){return r2(((b.ext&&b.ext.L)||[]).filter(function(x){return !x.prod}).reduce(function(a,x){return a+(+x.v||0)},0))},par=function(b){return JSON.stringify([b.tot,b.cB,b.cC,b.cF,b.T,ext(b)])};var b0=budget(),s0=sig(b0),p0=par(b0),ct0=r2(catTot().t),ex0=ext(b0),it0=r2(b0.tot-b0.cB-b0.cC-b0.cF);R.hoje=b0.T.dob+' dob · itens '+it0.toFixed(2);
         /* sem lote: aplicar a produção sem lote não muda nada do lote (null) e o resto igual */producao.aplicar({subst:false,margem:false});await W(30);R.semLote=(!('lote' in budget())&&!('T1' in budget())&&window.loteMult(S.mods[0])===1)?'sem lote':'mudou';S.prod=null;R.semLoteIgual=sig(budget())===s0;
         /* projeto inteiro × 40, substituindo: itens × 40, chapa de hoje zerada, preço = itens × margem + produção */var P=lotePlan({alvo:'projeto',uids:[],q:40});producao.aplicar({subst:true,margem:false,dem:P.dem});await W(30);var b=budget(),L=b.lote;
-        R.projSubst=[b.T.dob,r2(L.itens).toFixed(2),r2(L.itensQ)===r2(it0*40),r2(b.cB+b.cC+b.cF),r2(b.tot)===r2(L.itensQ),r2(vlFin(b))===r2(L.itensQ*3+b.prod.total)].join(' · ');
+        R.projSubst=[b.T.dob,r2(L.itens).toFixed(2),r2(L.itensQ)===r2(it0*40),r2(b.cB+b.cC+b.cF),r2(b.tot)===r2(L.itensQ),/* 01/12 (ARRED, Code 2, pedido do Adauto "todos os cálculos certos"): o valor é a soma das parcelas MOSTRADAS: hoje − r2(chapa)×3 + (X×40 − X) + produção,
+          X = r2(itens × 3) (antes: r2(itensQ × 3 + produção), que podia diferir 1 centavo da tela) */r2(vlFin(b))===r2(r2(vlFin(b0))-r2(r2(b0.cB+b0.cC+b0.cF)*3)+(r2(r2(L.itens*3)*40)-r2(L.itens*3))+b.prod.total)].join(' · ');
         var q=quoteData();R.cliente=q.notes.split('\n')[0]+' · '+(q.lote&&q.lote.q)+' · soma '+(r2(q.items.reduce(function(x,i){return x+i.value},0))===r2(q.total));
         /* somando: a chapa por uso também × 40 (mesmo fator nas linhas do prAuto) */producao.aplicar({subst:false,margem:false,dem:P.dem});await W(30);b=budget();L=b.lote;var pa=prAuto(b),ln=function(k){return (pa.filter(function(l){return l[0]===k})[0]||[])[3]};
-        R.projSoma=[r2(L.loteF.B),r2(L.loteF.C),r2(L.loteF.F),r2(L.chapaUsoQ)===r2(L.chapaUso1*40),r2(b.tot)===r2(L.chapaUsoQ+L.itensQ),r2(vlFin(b))===r2((L.chapaUsoQ+L.itensQ)*3+b.prod.total)].join(' · ');
+        R.projSoma=[r2(L.loteF.B),r2(L.loteF.C),r2(L.loteF.F),r2(L.chapaUsoQ)===r2(L.chapaUso1*40),r2(b.tot)===r2(L.chapaUsoQ+L.itensQ),/* 01/12 (ARRED): somando = hoje + (X×40 − X) + (U1×40 − U1) + produção, U1 = r2(chapa por uso × 3) (antes: r2((chapaUsoQ + itensQ) × 3 + produção)) */r2(vlFin(b))===r2(r2(vlFin(b0))+(r2(r2(L.itens*3)*40)-r2(L.itens*3))+(r2(r2(r2(L.chapaUso1)*3)*40)-r2(r2(L.chapaUso1)*3))+b.prod.total)].join(' · ');
         var pa1=prAuto(b0),l1=function(k){return (pa1.filter(function(l){return l[0]===k})[0]||[])[3]};R.linhas=['mdfB','mdfC','fundo','dob'].map(function(k){return r2(ln(k))===r2(l1(k)*40)}).join(' ');
         /* catálogo/manuais e custos fixos × 1 (fora a linha da produção) */R.fixos=r2(catTot().t)===ct0&&ext(b)===ex0;
         /* trocar 40 → 10: o mesmo aplicado, sem duplicar */var P10=lotePlan({alvo:'projeto',uids:[],q:10});try{histCorta()}catch(_){}producao.aplicar({subst:false,margem:false,dem:P10.dem});await W(30);b=budget();R.troca10=b.T.dob+' · '+b.lote.q+' · '+r2(b.lote.itensQ/b.lote.itens);producao.aplicar({subst:false,margem:false,dem:P.dem});await W(30);
@@ -28314,7 +28322,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* reais com vírgula; vazio = não cadastrado; inválido não grava */R.leitura=['1,50','R$ 3,75','1.234,56','2','0','','abc'].map(function(t){var v=producao.lerR(t);return v===null?'vazio':(v!==v?'inválido':String(v))}).join(' · ');
         /* projeto: chapas do plano, fita do orçamento, passadas pendentes → manual */delete PR.prod;loadState(initLimpo());demoScene();await W(400);draw();var b0=JSON.stringify(budget()),s0=JSON.stringify(snapState());
         /* o plano inteiro (sheetPlan(1)), o mesmo que o orçamento cobra */var c0=producao.calc(),pl=sheetPlan(1);R.semPreco='completo '+c0.completo+' · pendentes '+c0.pendentes.length+' · '+c0.pendentes.filter(function(x){return /passadas/.test(x)}).join('');
-        R.chapasDoPlano=c0.chapas.length===pl.groups.filter(function(g){return g.n>0}).length&&c0.chapas.every(function(c,i){return c.qtd===pl.groups.filter(function(g){return g.n>0})[i].n});var T=budget().T;R.fitaDoOrcamento=Math.abs(c0.fita.m-((+T.tB||0)+(+T.tC||0)+(+T.tT||0)))<1e-9;
+        R.chapasDoPlano=c0.chapas.length===pl.groups.filter(function(g){return g.n>0}).length&&c0.chapas.every(function(c,i){return c.qtd===pl.groups.filter(function(g){return g.n>0})[i].n});var T=budget().T;/* 01/12 (ARRED, Adauto "todos os cálculos certos"): a metragem é a do orçamento arredondada às 2 casas que a tela mostra (antes: sem arredondar) */R.fitaDoOrcamento=c0.fita.m===Math.round(((+T.tB||0)+(+T.tC||0)+(+T.tT||0))*100)/100;
         /* preços pelo Ajustes */stdOpen(0);await W(150);R.ajustes=!!document.getElementById('cfg-prod');var put=function(sel,v){var e=document.querySelector('#stdbody '+sel);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
         [].forEach.call(document.querySelectorAll('#stdbody [data-prodc]'),function(e){e.value='280,00';e.dispatchEvent(new Event('change',{bubbles:true}))});put('[data-prodp="passada"]','0');put('[data-prodp="fitaM"]','3,50');
         var c1=producao.calc();R.passadaZero='passada '+c1.passadas.unit+' (zero definido, não pendente: '+(c1.pendentes.indexOf('Preço da passada de serra')<0)+') · passadas '+c1.passadas.origemTxt;
@@ -28405,6 +28413,320 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "demo: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada\nBalcão 2 portas: origem Sequência de corte · n = cortes true · + refilo 2 true · sem os de sobra true · prévia: campo do refilo true, chave da sobra marcada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // DINHEIRO (Code 1 #5, Chefe 01/12, erro comprovado): em Ajustes → Preços de produção "1.235" gravava R$ 1,24 sem aviso. Em reais: ponto + 3 dígitos sem vírgula = milhar,
+    // ponto + 1–2 dígitos = decimal, vírgula = decimal com milhar em grupos de 3; ambíguo/inválido NÃO grava e avisa; gravado, o campo mostra "R$ 1.235,00".
+    // Quantidades (passadas à mão, refilo): "1.235" = 1235; decimal ou texto não grava
+    func testDINHEIRO_LerReaisMilharDecimalAmbiguoNaoGrava() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(m){TO.push(String(m))};var e0=__errs.length;var PR0=JSON.stringify(PR.prod||null);
+        var L=producao.lerR,f=function(v){return v===null?'vazio':(v!==v?'NÃO':String(v))};
+        R.reais=['1.235','1.235,00','12.345','3.50','3.5','3,5','R$ 1.234,56','1.2345','abc','','1,235','12.345,6'].map(function(x){return '"'+x+'"='+f(L(x))}).join(' ');
+        R.qtd=['1.235','12','','2,5','1.5','abc'].map(function(x){return '"'+x+'"='+f(producao.lerN(x))}).join(' ');
+        /* na tela: Ajustes → Preços de produção, campo da passada */
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();PR.prod={chapa:{},rot:{}};stdOpen(0);await W(250);
+        var cp=function(){return document.querySelector('#stdm [data-prodp="passada"]')},dig=async function(v){var i=cp();i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}));await W(60)};
+        await dig('1.235');R.milhar=PR.prod.passada+' · campo '+cp().value;
+        TO=[];await dig('1.2345');R.ambiguo=PR.prod.passada+' · campo '+cp().value+' · avisou '+TO.some(function(m){return /não é um valor em reais/.test(m)&&/Nada foi alterado/.test(m)});
+        TO=[];await dig('abc');R.texto=PR.prod.passada+' · avisou '+(TO.length>0);
+        await dig('3.50');R.decimal=PR.prod.passada+' · campo '+cp().value;
+        await dig('');R.vazio=(PR.prod.passada===undefined?'não cadastrado':PR.prod.passada)+' · campo "'+cp().value+'"';
+        document.getElementById('stdm').hidden=true;PR.prod=JSON.parse(PR0);if(PR.prod===null)delete PR.prod;
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["reais"] as? String, "\"1.235\"=1235 \"1.235,00\"=1235 \"12.345\"=12345 \"3.50\"=3.5 \"3.5\"=3.5 \"3,5\"=3.5 \"R$ 1.234,56\"=1234.56 \"1.2345\"=NÃO \"abc\"=NÃO \"\"=vazio \"1,235\"=NÃO \"12.345,6\"=12345.6")
+        XCTAssertEqual(o["qtd"] as? String, "\"1.235\"=1235 \"12\"=12 \"\"=vazio \"2,5\"=NÃO \"1.5\"=NÃO \"abc\"=NÃO")
+        XCTAssertEqual(o["milhar"] as? String, "1235 · campo R$ 1.235,00", "antes: 1.24")
+        XCTAssertEqual(o["ambiguo"] as? String, "1235 · campo R$ 1.235,00 · avisou true", "ambíguo não grava, avisa e volta o valor gravado")
+        XCTAssertEqual(o["texto"] as? String, "1235 · avisou true")
+        XCTAssertEqual(o["decimal"] as? String, "3.5 · campo R$ 3,50")
+        XCTAssertEqual(o["vazio"] as? String, "não cadastrado · campo \"\"")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // ARRED · "Faça todos os cálculos certos" (Adauto 01/12, pelo Chefe): nas telas NOVAS (produção e lote) toda conta mostrada "A × B = C" fecha com o A e o B MOSTRADOS
+    // e o total = soma das linhas mostradas, com tolerância ZERO. Catálogo inteiro (142) × sem/com margem × substituir/somar × lote 1, 10 e 40 = 1.704 cenários.
+    // Confere a prévia (linhas de chapa, passadas e fita; total; "custo × margem = chapa no preço final"; "X × q = Y" do lote; "cada linha × margem"; a decomposição
+    // substituindo/somando; o aviso "chapa por uso U1 × q = UQ"), o APLICADO (vlFin = total da prévia) e o orçamento do cliente (quoteData: itens somam o total e
+    // cada linha da produção fecha). Preços quebrados de propósito (279,99; 1,97; 3,53; 2,53…) pra pegar arredondamento. Em 3 partes por causa do limite do iOS.
+    private static let arredMatriz = #"""
+/* ARRED · matriz: catálogo × margem × substituir × lote (1,10,40). Toda conta mostrada fecha com os números mostrados e o total = soma das linhas (tolerância 0) */
+window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+ var r2=function(v){return Math.round(v*100)/100},num=function(t){return +String(t).replace(/[^\d,]/g,'').replace(',','.')},RS=/R\$\s?([\d.]+,\d\d)/g,vals=function(t){var o=[],m;RS.lastIndex=0;while((m=RS.exec(t)))o.push(num(m[1]));return o};
+ var PR0=JSON.parse(JSON.stringify(PR));Object.assign(PR,{mult:3,mdfB:287.37,mdfC:431.19,mdfM:433.33,fundo:201.47,fitaB:1.37,fitaC:2.53,fitaT:3.11,dob:12.49,cor:31.77,coro:41.13,pux:25.03,concha:9.99,perfil:40.07,perfilG:45.01,pesQ:10.03,pesR:14.07,pistao:20.11,metodo:'opt'});
+ var TS=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act)TS.push(t)})});
+ var ok=0,ruins=[],cen=0,nT=TS.length,ruim=function(x){if(ruins.length<12)ruins.push(x)};
+ for(var i=i0;i<Math.min(i1,nT);i++){var t=TS[i];loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(t)))}catch(e){ruim(t.n+': newTpl '+e);continue}S.m=null;draw();delete S.prod;
+  var bh=budget(),H=r2(vlFin(bh)),cC=r2(bh.cB+bh.cC+bh.cF);
+  for(const q of [1,10,40]){var dem=undefined;if(q>1){try{dem=lotePlan({alvo:'projeto',uids:[],q:q}).dem}catch(e){ruim(t.n+' ×'+q+': lotePlan '+e);continue}}
+   PR.prod={chapa:{},rot:{},passada:1.97,fitaM:3.53,margem:0};[sheetPlan(1)].concat(dem?[dem.plan]:[]).forEach(function(pl){pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=279.99})});
+   var c=producao.calc(dem);if(!c.completo){if(c.passadas.n===null){/* sem sequência: passadas à mão pra completar */S.prodPass={n:7};c=producao.calc(dem)}}if(!c.completo){ruim(t.n+' ×'+q+': incompleto '+c.pendentes.join(';'));continue}
+   for(const mg of [false,true])for(const sb of [false,true]){cen++;var tag=t.n+' ×'+q+(mg?' margem':'')+(sb?' subst':' soma'),bad=[];
+    producao.abrir(dem);var m=document.getElementById('prodm');var cbS=m.querySelector('[data-prodsub]');if(cbS.checked!==sb){cbS.click();m=document.getElementById('prodm')}var cbM=m.querySelector('[data-prodmar]');if(cbM.checked!==mg){cbM.click();m=document.getElementById('prodm')}
+    /* linhas da produção: A × B = C e o total = soma */var soma=0,tot=null;[].forEach.call(m.querySelectorAll('[data-prodln]'),function(ln){var L=ln.firstElementChild.textContent,Rt=ln.lastElementChild.textContent,v=vals(Rt)[0],mm;
+      if(/Total (PARCIAL )?da produção/.test(L)){tot=v;return}
+      if((mm=/^(\d+) × .* × R\$\s?([\d.]+,\d\d)$/.exec(L))&&!/passadas/.test(L)){if(r2(+mm[1]*num(mm[2]))!==v)bad.push('chapa '+L+' = '+Rt);soma=r2(soma+v);return}
+      if((mm=/^(\d+) passadas × R\$\s?([\d.]+,\d\d)$/.exec(L))){if(r2(+mm[1]*num(mm[2]))!==v)bad.push('passadas '+L+' = '+Rt);soma=r2(soma+v);return}
+      if((mm=/^([\d.]+,\d\d) m × R\$\s?([\d.]+,\d\d)$/.exec(L))){if(r2(num(mm[1])*num(mm[2]))!==v)bad.push('fita '+L+' = '+Rt);soma=r2(soma+v);return}});
+    if(tot!==soma)bad.push('total '+tot+' ≠ soma '+soma);
+    var f=3,chv=m.querySelector('[data-prodchv]'),cv=chv?vals(chv.textContent):[];if(!(cv.length===2&&cv[0]===cC&&r2(cv[0]*f)===cv[1]))bad.push('rótulo da chapa '+(chv&&chv.textContent));
+    var lb=m.querySelector('[data-prodlote]');if(q>1){var lv=lb?vals(lb.textContent):[];if(!(lb&&new RegExp('Lote: '+q+' conjuntos').test(lb.textContent)&&r2(lv[0]*q)===lv[1]))bad.push('lote '+(lb&&lb.textContent))}else if(lb)bad.push('bloco de lote sem lote');
+    var mv=m.querySelector('[data-prodmarv]'),P=null;if(mg){var t2=mv?mv.textContent:'',pr=t2.split(' + '),sP=0;pr.forEach(function(x,k){var v2=vals(x);if(k===pr.length-1&&v2.length===3){if(r2(v2[0]*f)!==v2[1])bad.push('margem '+x);sP=r2(sP+v2[1]);P=v2[2]}else if(v2.length===2){if(r2(v2[0]*f)!==v2[1])bad.push('margem '+x);sP=r2(sP+v2[1])}});if(P===null||sP!==P)bad.push('margem soma '+t2)}else{if(mv)bad.push('margem sem margem');P=c.total}
+    var dl=m.querySelector('[data-proddec]'),d=dl?vals(dl.textContent):[],tt=vals(m.textContent.split('Orçamento substituindo:')[1]||'').slice(0,2);
+    /* substituindo: hoje − chapa (+ lote) + produção = S · somando: hoje (+ lote + uso a mais) + produção = M */var S_,M_;
+    if(q>1){S_=d.slice(0,5);M_=d.slice(5,11);var okS=S_.length===5&&r2(S_[0]-S_[1]+S_[2]+S_[3])===S_[4],okM=M_.length===5&&r2(M_[0]+M_[1]+M_[2]+M_[3])===M_[4];if(!okS)bad.push('dec subst '+S_);if(!okM)bad.push('dec soma '+M_);if(!(S_[0]===H&&M_[0]===H&&S_[1]===r2(cC*f)&&S_[3]===P&&M_[3]===P))bad.push('parcelas '+[S_[0],S_[1],S_[3],M_[3],H,cC,P])}
+    else{S_=d.slice(0,4);M_=d.slice(4,7);if(!(S_.length===4&&r2(S_[0]-S_[1]+S_[2])===S_[3]))bad.push('dec subst '+S_);if(!(M_.length===3&&r2(M_[0]+M_[1])===M_[2]))bad.push('dec soma '+M_);if(!(S_[0]===H&&S_[1]===r2(cC*f)&&S_[2]===P&&M_[1]===P))bad.push('parcelas '+[S_[0],S_[1],S_[2],M_[1],H,P])}
+    if(tt[0]!==S_[S_.length-1]||tt[1]!==(q>1?M_[4]:M_[2]))bad.push('totais '+tt+' × '+S_+' / '+M_);
+    if(!sb&&q>1){var av=m.querySelector('[data-prodloteav]'),avv=av?vals(av.textContent):[];if(M_[2]>0&&!(av&&r2(avv[0]*q)===avv[1]&&r2(avv[1]-avv[0])===M_[2]))bad.push('aviso uso '+(av&&av.textContent))}
+    /* aplicado = o total da prévia; o orçamento do cliente soma o total, e cada linha da produção fecha */
+    producao.aplicar({subst:sb,margem:mg,dem:dem});m.hidden=true;var b=budget(),fin=r2(vlFin(b)),alvo=sb?tt[0]:tt[1];if(fin!==alvo)bad.push('aplicado '+fin+' ≠ prévia '+alvo);
+    var qd=quoteData(),sq=r2(qd.items.reduce(function(x,it){return x+it.value},0));if(sq!==r2(qd.total)||r2(qd.total)!==fin)bad.push('quote soma '+sq+' total '+qd.total+' fin '+fin);
+    qd.items.filter(function(it){return it.prod}).forEach(function(it){var vv=vals(it.desc),v=it.value,mm;if(mg){mm=/= R\$\s?([\d.]+,\d\d) × 3 \(margem\)$/.exec(it.desc);if(!mm||r2(num(mm[1])*3)!==v)bad.push('quote margem '+it.desc+' = '+v);var base=num(mm?mm[1]:0),d2=it.desc.replace(/ = R\$.*$/,'');chk(d2,base)}else chk(it.desc,v);
+      function chk(ds,val){var s2=0,ok2=true;if(it.prod==='chapas'){ds.replace(/(?:· |\+ )(\d+) × .*?\(R\$\s?([\d.]+,\d\d)\)/g,function(_,n,u){s2=r2(s2+r2(+n*num(u)))});}else if(it.prod==='passadas'){var p=/· (\d+) × R\$\s?([\d.]+,\d\d)/.exec(ds);s2=p?r2(+p[1]*num(p[2])):NaN}else{var p2=/· ([\d.]+,\d\d) m × R\$\s?([\d.]+,\d\d)/.exec(ds);s2=p2?r2(num(p2[1])*num(p2[2])):NaN}if(s2!==val)bad.push('quote linha '+ds+' = '+val+' (conta '+s2+')')}});
+    S.prod=null;if(bad.length)ruim(tag+': '+bad.slice(0,3).join(' | '));else ok++}
+   delete S.prodPass}}
+ $('cutm').hidden=true;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+ return {nT:nT,cen:cen,ok:ok,ruins:ruins}};
+        """#
+    private static let arredRoda = #"""
+        var e0=__errs.length,r=await window.__arrMatriz(I0,I1),R={};R.cen=r.cen+' cenários · '+r.ok+' ok';R.ruins=r.ruins.length+(r.ruins.length?': '+r.ruins.slice(0,4).join(' || '):'');R.catalogo=r.nT>=142;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#
+    func testARRED_Parte1_TodaContaDaProducaoELoteFechaComOMostrado() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, Self.arredMatriz + "var I0=0,I1=48;\n" + Self.arredRoda)
+        XCTAssertEqual(o["catalogo"] as? Bool, true)
+        XCTAssertEqual(o["cen"] as? String, "576 cenários · 576 ok", "48 móveis × 2 margens × 2 modos × 3 lotes")
+        XCTAssertEqual(o["ruins"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    func testARRED_Parte2_TodaContaDaProducaoELoteFechaComOMostrado() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, Self.arredMatriz + "var I0=48,I1=96;\n" + Self.arredRoda)
+        XCTAssertEqual(o["catalogo"] as? Bool, true)
+        XCTAssertEqual(o["cen"] as? String, "576 cenários · 576 ok", "48 móveis × 2 margens × 2 modos × 3 lotes")
+        XCTAssertEqual(o["ruins"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    func testARRED_Parte3_TodaContaDaProducaoELoteFechaComOMostrado() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, Self.arredMatriz + "var I0=96,I1=142;\n" + Self.arredRoda)
+        XCTAssertEqual(o["catalogo"] as? Bool, true)
+        XCTAssertEqual(o["cen"] as? String, "552 cenários · 552 ok", "46 móveis × 2 margens × 2 modos × 3 lotes (as 3 partes = 142 móveis, 1.704 cenários)")
+        XCTAssertEqual(o["ruins"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // PRODUÇÃO · LOTE na prévia (Adauto 01/12; budget do Claude 4 com b.lote): a prévia mostra "Lote: q conjuntos", os itens do conjunto × q no preço final,
+    // e a decomposição passa a fechar com o lote: substituindo = hoje − chapa + lote + produção; somando = hoje + lote + chapa por uso a mais + produção.
+    // Somando com lote avisa (em vermelho) que cobra a chapa por uso × q E a chapa inteira; substituindo, o aviso some. Sem lote, a prévia fica como antes
+    func testPRODUCAO_PreviaDoLoteParcelaAParcelaEAvisoDoSomando() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR)),r2=function(v){return Math.round(v*100)/100};
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T&&t&&!t.act&&t.n==='Balcão 2 portas')T=t})});
+        PR.mult=3;PR.mdfB=300;PR.mdfC=430;PR.fundo=200;PR.dob=12;PR.pux=25;PR.fitaB=1.2;PR.fitaC=2.5;PR.metodo='opt';
+        loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(T)));newTpl(JSON.parse(JSON.stringify(T)));S.m=null;draw();await W(200);delete S.prod;
+        var P=lotePlan({alvo:'projeto',uids:[],q:40});PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};[sheetPlan(1),P.dem.plan].forEach(function(pl){pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280})});
+        var num=function(t){return +t.replace(/[^\d,]/g,'').replace(',','.')},vals=function(el){return (el.textContent.match(/R\$\s?[\d.]+,\d\d/g)||[]).map(num)};
+        /* conta independente, pelo budget com o aplicado simulado (sem a prévia) */var sim=function(sub,tot){var s0=S.prod;S.prod={ap:Object.assign({},producao.calc(P.dem),{subst:sub,margem:false,lote:P.dem.lote,total:tot===undefined?producao.calc(P.dem).total:tot})};try{return budget()}finally{S.prod=s0}};
+        var bh=budget(),H=r2(vlFin(bh)),f=bh.sale0/bh.tot,bS=sim(true),bM=sim(false),L=bS.lote,L2=bM.lote,c=producao.calc(P.dem);
+        R.base='q '+L.q+' · completo '+c.completo;
+        /* 01/12 (decisão do Adauto pelo Chefe, Claude 4 d283d911): no lote "Substituir" nasce MARCADO; aqui desmarca primeiro pra conferir o somando e o aviso */
+        openCut();await W(200);producao.abrir(P.dem);await W(200);var m0_=document.getElementById('prodm').querySelector('[data-prodsub]');R.nasceMarcado=!!m0_&&m0_.checked;if(R.nasceMarcado){m0_.click();await W(150)}
+        var m=document.getElementById('prodm'),lb=m.querySelector('[data-prodlote]'),dl=m.querySelector('[data-proddec]'),av=m.querySelector('[data-prodloteav]');
+        var lv=lb?vals(lb):[];/* 01/12 (ARRED): "X × 40 = Y" fecha com o X mostrado (antes Y era itensQ × margem sem arredondar o X) */var X=r2(L.itens*f),Y=r2(X*40);R.bloco=(lb?/Lote: 40 conjuntos/.test(lb.textContent):false)+' · itens '+(lv[0]===X)+' · × 40 '+(lv[1]===Y);
+        /* 01/12 (ARRED, Adauto "todos os cálculos certos"): tolerância ZERO (antes 1 centavo). Cada parcela é a do número mostrado: chapa = r2(custo) × 3, lote = Y − X,
+           chapa por uso: U1 = r2(custo × 3), UQ = U1 × 40; o total da tela = soma das parcelas = valor do orçamento aplicado */
+        var U1=r2(r2(L2.chapaUso1)*f),UQ=r2(U1*40),d=dl?vals(dl):[],tS=r2(vlFin(bS)),tM=r2(vlFin(bM)),chapa=r2(bh.cB+bh.cC+bh.cF),lote=r2(Y-X),uso=r2(UQ-U1),prod=c.total;
+        var perto=function(a,b){return a===b};
+        R.subst=[perto(d[0],H),perto(d[1],r2(chapa*f)),perto(d[2],lote),perto(d[3],prod),perto(d[4],tS),r2(d[0]-d[1]+d[2]+d[3])===d[4]].join(' ');
+        R.soma=[perto(d[5],H),perto(d[6],lote),perto(d[7],uso),perto(d[8],prod),perto(d[9],tM),r2(d[5]+d[6]+d[7]+d[8])===d[9]].join(' ');
+        /* 01/12 (Chefe): "+ lote" virou "+ 39 conjuntos a mais" (433,20 × 39); no lote as passadas da sequência dizem "da sequência", não "informadas" */
+        R.rotulos=(dl?/\+ 39 conjuntos a mais R\$/.test(dl.textContent)&&!/\+ lote /.test(dl.textContent):false)+' · '+[].some.call(m.querySelectorAll('[data-prodln]'),function(x){return /^Passadas da sequência \(todas\)/.test(x.textContent)})+' · '+!/Passadas informadas no cálculo/.test(m.textContent);
+        var avv=av?vals(av):[];R.avisoSomando=!!av&&/cobra a chapa por uso R\$ [\d.]+,\d\d × 40 = R\$/.test(av.textContent)&&avv[0]===U1&&avv[1]===UQ&&r2(avv[0]*40)===avv[1];
+        m.querySelector('[data-prodsub]').click();await W(150);m=document.getElementById('prodm');R.avisoSubst=!m.querySelector('[data-prodloteav]');
+        /* 02/12 (Chefe): a prévia lista o b.lote.linhas do Claude 4 (o que entrou × q e o que ficou × 1), recolhido */var dlL=m.querySelector('[data-prodlotel]'),lis=dlL?[].map.call(dlL.querySelectorAll('li'),function(x){return x.textContent}):[];
+        R.linhasLote=(!!dlL&&!dlL.open)+' · '+lis.some(function(t){return /^Ferragens, fita e peças dos móveis do conjunto \(2\) · × 40$/.test(t)})+' · '+lis.some(function(t){return /^Chapa: pelo plano do lote \(substituindo\) · × 1/.test(t)})+' · '+lis.some(function(t){return /^Mão de obra, custo fixo e despesas · × 1 \(custo fixo\)$/.test(t)});
+        m.hidden=true;producao.abrir();await W(150);m=document.getElementById('prodm');R.semLote=!m.querySelector('[data-prodlote]')&&/Orçamento hoje .* − chapa .* \+ produção .* \(substituindo\)/.test((m.querySelector('[data-proddec]')||{}).textContent||'')&&!/lote/.test((m.querySelector('[data-proddec]')||{}).textContent||'');
+        m.hidden=true;$('cutm').hidden=true;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["base"] as? String, "q 40 · completo true")
+        XCTAssertEqual(o["bloco"] as? String, "true · itens true · × 40 true", "Lote: 40 conjuntos · itens do conjunto × 40 no preço final")
+        XCTAssertEqual(o["subst"] as? String, "true true true true true true", "substituindo: hoje − chapa + lote + produção, cada parcela e a soma")
+        XCTAssertEqual(o["soma"] as? String, "true true true true true true", "somando: hoje + lote + chapa por uso a mais + produção")
+        XCTAssertEqual(o["nasceMarcado"] as? Bool, true, "lote: Substituir nasce marcado (Adauto 01/12)")
+        XCTAssertEqual(o["rotulos"] as? String, "true · true · true", "\"+ 39 conjuntos a mais\" e \"Passadas da sequência (todas)\" (Chefe 01/12)")
+        XCTAssertEqual(o["avisoSomando"] as? Bool, true)
+        XCTAssertEqual(o["avisoSubst"] as? Bool, true, "substituindo: sem o aviso")
+        XCTAssertEqual(o["linhasLote"] as? String, "true · true · true · true", "lista recolhida do que entrou × 40 e do que ficou × 1 (b.lote.linhas)")
+        XCTAssertEqual(o["semLote"] as? Bool, true, "sem lote: a prévia de antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // LOTE-SAÍDA + FORA-DO-PLANO (Claude 7 / Chefe 02/12, 2 defeitos comprovados na prévia com lote):
+    // (1) Balcão 2 portas + Aéreo 2 portas, lote ×10 (e 5 móveis ×200), plano em Máximo aproveitamento: as passadas do lote ficavam "Pendente" SEM aviso, SEM botão e SEM
+    //     campo à mão, com Aplicar desligado (sem saída). Agora: aviso "N chapas não dão corte de ponta a ponta" + "Usar Cortes retos" (refaz o plano DO LOTE; ↶ volta)
+    //     e o campo "Passadas do lote (informar à mão)"; com qualquer um dos dois o Aplicar libera.
+    // (2) Torre quente + Balcão 2 portas com o fundo 600×2200 de veio travado: a peça ficava fora do plano e o total saía completo, com Aplicar liberado.
+    //     Agora: pendente com nome e medida, "Total PARCIAL", Aplicar bloqueado (projeto e lote); o app não muda o veio sozinho
+    func testPRODUCAO_LoteSemSaidaEPecaForaDoPlanoBloqueiam() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR));
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var precos=function(pls){PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pls.forEach(function(pl){pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280})})};
+        var cena=function(ns){loadState(initLimpo());S.env='cozinha';S.W=9000;S.H=2700;S.mods=[];draw();ns.forEach(function(n){newTpl(T(n))});S.m=null;draw()};
+        var prev=function(){return document.getElementById('prodm')},ap=function(){var b=prev().querySelector('[data-prodap]');return !!b&&!b.disabled};
+        /* (1) lote ×10 em Máximo aproveitamento */
+        PR.metodo='max';cena(['Balcão 2 portas','Aéreo 2 portas']);openCut();await W(150);var P=lotePlan({alvo:'projeto',uids:[],q:10});precos([sheetPlan(1),P.dem.plan]);
+        producao.abrir(P.dem);await W(150);var m=prev();var pend=producao.calc(P.dem).passadas.origem==='pendente';
+        R.lote10=[pend,!!m.querySelector('[data-prodguiav]'),!!m.querySelector('[data-prodgui]'),!!m.querySelector('[data-prodnpl]'),ap()].join(' · ');
+        /* saída A: campo à mão do lote libera o Aplicar (↶ desfaz) */var i=m.querySelector('[data-prodnpl]');i.value='120';i.dispatchEvent(new Event('change',{bubbles:true}));await W(80);R.mao=[S.prodPassLote&&S.prodPassLote.n,ap()].join(' · ');
+        $('und').click();await W(120);R.maoDesfaz=!S.prodPassLote;
+        /* saída B: "Usar Cortes retos" refaz o plano do lote e a sequência conta as passadas; ↶ volta ao Máximo aproveitamento */
+        producao.abrir(P.dem);await W(120);prev().querySelector('[data-prodgui]').click();
+        /* 02/12 (Code 1): o plano do lote agora é refeito em segundo plano (loteRefaz/Workers, ~1 s); em vez de 300 ms fixos, espera sumir o aviso e o Aplicar habilitar (até 10 s). Mesma expectativa */
+        for(var k_=0;k_<100;k_++){m=prev();if(m&&!m.querySelector('[data-prodguiav]')&&!m.querySelector('[data-prodcalcando]')&&ap())break;await W(100)}m=prev();R.retos=[PR.metodo,!m.querySelector('[data-prodguiav]'),ap(),!m.hidden].join(' · ');
+        $('und').click();await W(300);R.retosDesfaz=PR.metodo;m=prev();m.hidden=true;
+        /* 5 móveis × 200: também tem saída (campo à mão e, se há chapa sem corte de ponta a ponta, o aviso) */
+        PR.metodo='max';cena(['Balcão 2 portas','Aéreo 2 portas','Gaveteiro 3 gavetas','Balcão porta + gavetas','Aéreo basculante']);var P2=lotePlan({alvo:'projeto',uids:[],q:200});precos([sheetPlan(1),P2.dem.plan]);
+        producao.abrir(P2.dem);await W(200);m=prev();var c2=producao.calc(P2.dem);R.lote200=c2.passadas.origem==='pendente'?(!!m.querySelector('[data-prodnpl]')+' · '+(c2.passadas.semGuilh>0?!!m.querySelector('[data-prodgui]'):'sem chapa pendente')):'sequência ok';m.hidden=true;
+        /* (2) fundo 600×2200 de veio travado: peça fora do plano */
+        PR.metodo='opt';cena(['Torre quente (forno)','Balcão 2 portas']);S.veioP={'600|2200|6|b|':'c'};draw();var pl=sheetPlan(1),big=0;pl.groups.forEach(function(g){big+=(g.big||[]).length});precos([pl]);
+        var c=producao.calc();R.fora=[big>0,c.completo,c.pendentes.some(function(t){return /fora do plano de corte/.test(t)&&/600 × 2200/.test(t)})].join(' · ');
+        producao.abrir();await W(150);m=prev();R.foraTela=[/Total PARCIAL da produção/.test(m.textContent),/fora do plano de corte/.test(m.textContent),ap(),producao.aplicar({subst:false,margem:false}).ok].join(' · ');m.hidden=true;
+        var P3=lotePlan({alvo:'projeto',uids:[],q:10});precos([sheetPlan(1),P3.dem.plan]);var c3=producao.calc(P3.dem);R.foraLote=[c3.completo,producao.aplicar({subst:true,margem:false,dem:P3.dem}).ok].join(' · ');
+        $('cutm').hidden=true;S.prod=null;delete S.veioP;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["lote10"] as? String, "true · true · true · true · false", "pendente, com aviso, botão e campo à mão (antes: nenhum dos três)")
+        XCTAssertEqual(o["mao"] as? String, "120 · true", "passadas à mão do lote liberam o Aplicar")
+        XCTAssertEqual(o["maoDesfaz"] as? Bool, true)
+        XCTAssertEqual(o["retos"] as? String, "opt · true · true · true", "Cortes retos: plano do lote refeito, sequência conta, Aplicar libera")
+        XCTAssertEqual(o["retosDesfaz"] as? String, "max", "↶ volta o método")
+        XCTAssertEqual(o["lote200"] as? String, "true · true", "5 móveis × 200: há saída (campo e botão)")
+        XCTAssertEqual(o["fora"] as? String, "true · false · true", "peça fora do plano = incompleto, com nome e medida (antes: completo)")
+        XCTAssertEqual(o["foraTela"] as? String, "true · true · false · false", "Total PARCIAL, diz a peça, Aplicar bloqueado e aplicar recusa")
+        XCTAssertEqual(o["foraLote"] as? String, "false · false", "no lote também")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // TIRA-FINA na prévia (Claude 5 de251e93, Chefe 02/12): caixa "Contar tiras mais finas que o disco da serra", nasce DESMARCADA, só aparece quando muda o total,
+    // usa os totais prontos (n · nSemSobra · nComTiraFina · nComTiraFinaSemSobra; nunca cortes + tiras) e mostra os 2 totais seguindo a caixa da sobra.
+    // Escolha do projeto: ↶/↷, salvar/reabrir, não vaza pra outro projeto; vai no aplicado. Gaveteiro 3 gavetas: 55 · 34 · 56 · 35
+    func testPRODUCAO_CaixaDaTiraFinaComOsTotaisProntos() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR));
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        PR.metodo='opt';loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(T('Gaveteiro 3 gavetas'));S.m=null;draw();await W(100);
+        var pl=sheetPlan(1);PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280});
+        var q=producao.passadas(pl);R.totais=[q.n,q.nSemSobra,q.nComTiraFina,q.nComTiraFinaSemSobra].join(' · ');
+        var abre=async function(){openCut();await W(120);producao.abrir();await W(120);return document.getElementById('prodm')},txt=function(m,sel){var e=m.querySelector(sel);return e?e.closest('label').innerText.replace(/\s+/g,' ').trim():'—'},passo=function(){try{histCorta()}catch(_){}}/* cada ação um passo do ↶ (o histórico junta o que vem em menos de 700 ms) */;
+        var m=await abre(),tb=m.querySelector('[data-prodtira]');R.nasce=(!!tb&&!tb.checked)+' · '+producao.passadasEstado().n+' · '+txt(m,'[data-prodtira]')+' · '+txt(m,'[data-prodsob]');
+        passo();tb.click();await W(120);passo();m=document.getElementById('prodm');R.marca=producao.passadasEstado().n+' · '+txt(m,'[data-prodsob]');
+        m.querySelector('[data-prodsob]').click();await W(120);passo();m=document.getElementById('prodm');R.semSobra=producao.passadasEstado().n+' · '+txt(m,'[data-prodtira]');
+        var i=m.querySelector('[data-prodref]');i.value='2';i.dispatchEvent(new Event('change',{bubbles:true}));await W(120);passo();R.refilo=producao.passadasEstado().n;
+        R.aplicado=producao.aplicar({subst:false,margem:false}).ok+' · '+S.prod.ap.passadas.n;passo();
+        /* ↶ volta a caixa (passo a passo), ↷ refaz */$('und').click();await W(80);$('und').click();await W(80);$('und').click();await W(80);R.desfaz=producao.passadasEstado().n+' · tira '+!!S.prodTiraFina;
+        $('red').click();await W(80);R.refaz=producao.passadasEstado().n+' · tira '+!!S.prodTiraFina;
+        /* salvar/reabrir e outro projeto */var sn=JSON.stringify(snapState());loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];newTpl(T('Gaveteiro 3 gavetas'));S.m=null;draw();R.outro=producao.passadasEstado().n+' · tira '+!!S.prodTiraFina;
+        loadState(JSON.parse(sn));draw();R.reabre=producao.passadasEstado().n+' · tira '+!!S.prodTiraFina;
+        /* móvel sem tira fina: a caixa não aparece */S.prod=null;loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));S.m=null;draw();var q2=producao.passadas(sheetPlan(1));m=await abre();R.semTira=(q2.nComTiraFina===q2.n)+' · '+!m.querySelector('[data-prodtira]');
+        m.hidden=true;$('cutm').hidden=true;S.prod=null;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["totais"] as? String, "55 · 34 · 56 · 35", "os totais prontos do Claude 5")
+        XCTAssertEqual(o["nasce"] as? String, "true · 55 · Contar tiras mais finas que o disco da serra marcada: 56 passadas · desmarcada: 55 · Contar cortes que só separam sobra (21) marcado: 55 passadas · desmarcado: 34", "nasce desmarcada; os 2 totais")
+        XCTAssertEqual(o["marca"] as? String, "56 · Contar cortes que só separam sobra (21) marcado: 56 passadas · desmarcado: 35", "com a tira: a caixa da sobra mostra 56 / 35")
+        XCTAssertEqual(o["semSobra"] as? String, "35 · Contar tiras mais finas que o disco da serra marcada: 35 passadas · desmarcada: 34", "sem a sobra: a da tira mostra 35 / 34")
+        XCTAssertEqual(o["refilo"] as? Int, 37, "+ 2 de refilo")
+        XCTAssertEqual(o["aplicado"] as? String, "true · 37")
+        XCTAssertEqual(o["desfaz"] as? String, "56 · tira true", "3 × ↶: aplicar, refilo, sobra")
+        XCTAssertEqual(o["refaz"] as? String, "35 · tira true")
+        XCTAssertEqual(o["outro"] as? String, "55 · tira false", "outro projeto: não vaza")
+        XCTAssertEqual(o["reabre"] as? String, "35 · tira true", "reabrir: volta o estado salvo (tira marcada, sobra desmarcada, sem o refilo que o ↶ tirou)")
+        XCTAssertEqual(o["semTira"] as? String, "true · true", "sem diferença: a caixa não aparece")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // LOTE = PROJETO nas passadas (Chefe 02/12, achados do Claude 5 na junção): no lote a caixa da sobra não existia e a sobra sempre contava, e o número à mão era
+    // ignorado com a sequência pendente. Agora a regra fica num lugar só (producao.passadasMontar): o loteValor do Claude 4 passa a sequência CRUA (dem.passadasSeq)
+    // e a prévia do lote tem as mesmas caixas (sobra, tira fina), o campo à mão e o refilo do lote. "Usar Cortes retos" no lote chama o loteRefaz (Workers)
+    func testLOTE_PassadasPelaMesmaRegraDaPreviaCaixasManualERefilo() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR));
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var precos=function(pls){PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pls.forEach(function(pl){pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280})})};
+        loadState(initLimpo());S.env='quarto';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(T('Cômoda 4 gavetas'));S.m=null;draw();openCut();await W(150);
+        /* Cômoda ×10, refilo 3, Cortes retos: 506 com a sobra, 425 sem */
+        PR.metodo='opt';var P=lotePlan({alvo:'projeto',uids:[],q:10,refilo:3});precos([sheetPlan(1),P.dem.plan]);
+        R.umaRegra=(P.dem.passadasSeq!==undefined)+' · '+(P.dem.passadas.n===producao.calc(P.dem).passadas.n);
+        producao.abrir(P.dem);await W(150);var m=document.getElementById('prodm'),sb=m.querySelector('[data-prodsob]');
+        R.caixa=(!!sb&&sb.checked)+' · '+producao.calc(P.dem).passadas.n+' · refilo '+[].some.call(m.querySelectorAll('[data-prodln]'),function(x){return /^Passadas de refilo \(informadas no lote\)\s*3$/.test(x.textContent.trim())});
+        try{histCorta()}catch(_){}sb.click();await W(150);try{histCorta()}catch(_){}R.semSobra=producao.calc(P.dem).passadas.n+' · '+!document.getElementById('prodm').querySelector('[data-prodsob]').checked;
+        $('und').click();await W(150);R.desfaz=producao.calc(P.dem).passadas.n+' · sobra '+!S.prodSemSobra;document.getElementById('prodm').hidden=true;
+        /* Cômoda ×40 em Máximo aproveitamento: pendente → à mão 500 + refilo 3 = 503 (o S.prodPass vale no lote; o campo do lote também) */
+        PR.metodo='max';var P4=lotePlan({alvo:'projeto',uids:[],q:40,refilo:3});precos([sheetPlan(1),P4.dem.plan]);var c4=producao.calc(P4.dem).passadas;R.pendente=c4.origem+' · '+c4.n;
+        S.prodPass={n:500};R.manualProjeto=producao.calc(P4.dem).passadas.n;delete S.prodPass;
+        producao.abrir(P4.dem);await W(150);m=document.getElementById('prodm');var i=m.querySelector('[data-prodnpl]');i.value='500';i.dispatchEvent(new Event('change',{bubbles:true}));await W(150);m=document.getElementById('prodm');
+        var ap=m.querySelector('[data-prodap]');R.manualLote=producao.calc(P4.dem).passadas.n+' · aplicar '+(!!ap&&!ap.disabled);delete S.prodPassLote;
+        /* "Usar Cortes retos" no lote chama o loteRefaz e a prévia volta com a sequência */
+        var lr=window.loteRefaz,nr=0;window.loteRefaz=function(){nr++;return lr.apply(this,arguments)};producao.abrir(P4.dem);await W(150);document.getElementById('prodm').querySelector('[data-prodgui]').click();
+        for(var k=0;k<60&&!(document.getElementById('prodm')&&!document.querySelector('#prodm [data-prodcalcando]')&&producao.calc&&nr>0);k++)await W(100);await W(200);window.loteRefaz=lr;
+        m=document.getElementById('prodm');R.retos=PR.metodo+' · loteRefaz '+(nr>0)+' · '+!m.querySelector('[data-prodguiav]')+' · '+(!!m.querySelector('[data-prodsob]')||/Passadas da sequência/.test(m.textContent));
+        m.hidden=true;$('cutm').hidden=true;S.prod=null;delete S.prodSemSobra;delete S.prodPassLote;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["umaRegra"] as? String, "true · true", "o lote passa a sequência crua e o n é o da prévia (uma regra só)")
+        XCTAssertEqual(o["caixa"] as? String, "true · 506 · refilo true", "a caixa da sobra existe no lote; refilo do lote 3")
+        XCTAssertEqual(o["semSobra"] as? String, "425 · true", "Claude 5: desmarcada = cortes − cortesSobra + 3 = 425 (antes 508)")
+        XCTAssertEqual(o["desfaz"] as? String, "506 · sobra true")
+        XCTAssertEqual(o["pendente"] as? String, "pendente · null")
+        XCTAssertEqual(o["manualProjeto"] as? Int, 503, "Claude 5: 500 à mão + refilo 3 = 503 (antes null)")
+        XCTAssertEqual(o["manualLote"] as? String, "503 · aplicar true", "o campo à mão do lote também")
+        XCTAssertEqual(o["retos"] as? String, "opt · loteRefaz true · true · true", "Cortes retos no lote: loteRefaz, sem aviso, sequência")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // PRODUÇÃO · chapa sem corte de ponta a ponta (Chefe 01/12): o plano em Máximo aproveitamento (MaxRects) pode não ser guilhotina e a sequência fica pendente.
+    // O app NÃO troca o método sozinho: a prévia diz quantas chapas, oferece "Usar Cortes retos" (ação da pessoa) e o ↶ volta o método; o campo à mão continua.
+    // E o "?" recolhido explica passada, corte de sobra e refilo
+    func testPRODUCAO_ChapaSemCorteDePontaAPontaAvisaETrocaComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var MT0=PR.metodo;
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T&&t&&!t.act&&t.n==='Estante torre aberta com gavetas embaixo')T=t})});R.modelo=!!T;
+        PR.metodo='max';loadState(initLimpo());S.env='sala';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(T)));draw();await W(250);
+        var M0=JSON.stringify(S.mods.map(function(m){return [m.w,m.h,m.d]}));
+        var abre=async function(){openCut();await W(200);producao.abrir();await W(150);return document.getElementById('prodm')};
+        var c=producao.calc(),m=await abre(),av=m.querySelector('[data-prodguiav]'),aj=m.querySelector('[data-prodajuda]');
+        R.antes=c.passadas.origem+' · sem guilhotina '+(c.passadas.semGuilh>0)+' · aviso '+(!!av&&/não d(á|ão) corte de ponta a ponta no método atual \(Máximo aproveitamento\)/.test(av.textContent))+' · botão '+!!m.querySelector('[data-prodgui]')+' · à mão '+!!m.querySelector('[data-prodnp]')+' · ajuda fechada '+(!!aj&&!aj.open)+' · itens '+(aj?aj.querySelectorAll('b').length:0);
+        /* texto do Claude 5 (01/12): o item da sobra bate com a caixa que o cliente marca */
+        R.ajuda=aj?[].map.call(aj.querySelectorAll('b'),function(b){return b.textContent}).join('|')+' · caixa '+/Com a caixa "Contar cortes que só separam sobra" marcada, conta; desmarcada, não conta\./.test(aj.textContent)+' · 3 peças conta 1 '+/Um corte que solta 3 peças de uma vez conta 1\./.test(aj.textContent):'';
+        R.metodoNaoMudouSozinho=PR.metodo==='max';
+        m.querySelector('[data-prodgui]').click();await W(250);m=document.getElementById('prodm');var c2=producao.calc();
+        R.depois=PR.metodo+' · '+c2.passadas.origem+' · aviso '+!!m.querySelector('[data-prodguiav]')+' · prévia aberta '+!m.hidden+' · medidas iguais '+(JSON.stringify(S.mods.map(function(m){return [m.w,m.h,m.d]}))===M0);
+        $('und').click();await W(200);var c3=producao.calc();R.desfaz=PR.metodo+' · '+c3.passadas.origem+' · aviso '+!!document.querySelector('#prodm [data-prodguiav]');
+        $('red').click();await W(200);R.refaz=PR.metodo+' · '+producao.calc().passadas.origem;
+        $('und').click();await W(200);
+        /* já em Cortes retos (ou outro guilhotina): sem botão */
+        PR.metodo='opt';var m4=await abre();R.semBotaoEmRetos=!m4.querySelector('[data-prodgui]');m4.hidden=true;$('cutm').hidden=true;
+        PR.metodo=MT0;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["modelo"] as? Bool, true)
+        XCTAssertEqual(o["antes"] as? String, "pendente · sem guilhotina true · aviso true · botão true · à mão true · ajuda fechada true · itens 3")
+        XCTAssertEqual(o["ajuda"] as? String, "Passada|Corte de sobra|Refilo · caixa true · 3 peças conta 1 true", "texto final do Claude 5 (01/12)")
+        XCTAssertEqual(o["metodoNaoMudouSozinho"] as? Bool, true, "abrir a prévia não troca o método")
+        XCTAssertEqual(o["depois"] as? String, "opt · seq · aviso false · prévia aberta true · medidas iguais true")
+        XCTAssertEqual(o["desfaz"] as? String, "max · pendente · aviso true", "↶ volta pro Máximo aproveitamento")
+        XCTAssertEqual(o["refaz"] as? String, "opt · seq")
+        XCTAssertEqual(o["semBotaoEmRetos"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // PRODUÇÃO · "Substituir" tira SÓ a chapa de hoje (Chefe 01/12, conta do print 430): ferragens e material da fita continuam, parcela a parcela, com a margem;
     // a prévia mostra a decomposição no PREÇO (hoje − chapa + produção), porque o R$ da chapa na chave é CUSTO e os totais são preço
     func testPRODUCAO_SubstituirTiraSoAChapaFerragensEFitaFicam() async throws {
@@ -28419,14 +28741,17 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var b0=budget(),ch=r2(b0.cB+b0.cC+b0.cF),resto=r2(b0.tot-ch),c=producao.calc(),fin0=r2(vlFin(b0));
         R.temResto=resto>0&&b0.T.dob>0;
         producao.aplicar({subst:true,margem:false});await W(100);var b1=budget();
-        R.subst=[r2(b1.cB+b1.cC+b1.cF),r2(b1.tot)===resto,r2(vlFin(b1))===r2(resto*3+c.total)].join(' · ');
+        /* 01/12 (ARRED, Adauto "todos os cálculos certos"): o valor é a soma das parcelas MOSTRADAS: hoje − r2(chapa × 3) + produção (antes: r2(resto × 3 + produção),
+           que podia diferir 1 centavo do que a tela mostra) */var CH=r2(ch*3);
+        R.subst=[r2(b1.cB+b1.cC+b1.cF),r2(b1.tot)===resto,r2(vlFin(b1))===r2(fin0-CH+c.total)].join(' · ');
         var q=quoteData(),mod=q.items.filter(function(i){return /Módulos de baixo/.test(i.desc)})[0],pi=q.items.filter(function(i){return i.prod}),sq=r2(q.items.reduce(function(x,i){return x+i.value},0));
         // 01/12: neste projeto ferragens e fita entram na linha do MÓDULO (o item "Ferragens…" só aparece quando sobra resto, e hoje também não aparece)
-        R.ferragens=!!mod&&mod.value===r2(resto*3)&&pi.length===3&&r2(pi.reduce(function(x,i){return x+i.value},0))===c.total&&sq===r2(vlFin(b1));
+        /* ARRED 01/12: módulo = hoje − chapa (as parcelas mostradas) */R.ferragens=!!mod&&mod.value===r2(fin0-CH)&&pi.length===3&&r2(pi.reduce(function(x,i){return x+i.value},0))===c.total&&sq===r2(vlFin(b1));
         producao.aplicar({subst:false,margem:false});await W(100);var b2=budget();R.somando=r2(vlFin(b2))===r2(fin0+c.total);
-        producao.aplicar({subst:true,margem:true});await W(100);var b3=budget();R.substMargem=r2(vlFin(b3))===r2((resto+c.total)*3);
+        producao.aplicar({subst:true,margem:true});await W(100);var b3=budget();/* ARRED 01/12: com margem cada linha da produção × 3 ao centavo */var pm=r2(r2(c.chapas.reduce(function(x,k){return x+k.sub},0)*3)+r2(c.passadas.sub*3)+r2(c.fita.sub*3));R.substMargem=r2(vlFin(b3))===r2(fin0-CH+pm);
         S.prod=null;draw();openCut();await W(150);producao.abrir();await W(150);var m=document.getElementById('prodm'),d=m.querySelector('[data-proddec]');
-        var sv=r2(fin0-r2(resto*3));R.previa=!!d&&d.textContent.indexOf('− chapa '+brl(sv))>=0&&d.textContent.indexOf('= '+brl(r2(resto*3+c.total))+' (substituindo)')>=0&&m.textContent.indexOf('Substituir a cobrança de chapa atual: custo '+brl(ch)+' · no preço final −'+brl(sv)+' (com a margem)Orçamento')>=0;
+        /* ARRED 01/12: o rótulo mostra a conta inteira (custo × margem = valor no preço final), que fecha na calculadora */
+        R.previa=!!d&&d.textContent.indexOf('− chapa '+brl(CH))>=0&&d.textContent.indexOf('= '+brl(r2(fin0-CH+c.total))+' (substituindo)')>=0&&m.textContent.indexOf('Substituir a cobrança de chapa atual: custo '+brl(ch)+' · '+brl(ch)+' × 3 (margem) = −'+brl(CH)+' no preço finalOrçamento')>=0;
         // 01/12 (Chefe): rótulo com o efeito no PREÇO FINAL e o sinal, pra não ler como subtração simples do custo
         var cv=m.querySelector('[data-prodchv]');R.rotulo=cv?cv.textContent:'';
         m.hidden=true;$('cutm').hidden=true;
@@ -28439,7 +28764,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["somando"] as? Bool, true)
         XCTAssertEqual(o["substMargem"] as? Bool, true, "com margem: (resto + produção) × margem")
         XCTAssertEqual(o["previa"] as? Bool, true, "prévia: custo e preço da chapa, e a conta hoje − chapa + produção")
-        XCTAssertEqual(o["rotulo"] as? String, "no preço final −R$ 735,17 (com a margem)", "Balcão 2 portas: chapa de custo 245,06 × margem 3")
+        // 01/12 (ARRED, pedido do Adauto; o Chefe citou este caso): 245,06 × 3 = 735,18 na calculadora; antes a tela dava 735,17 (diferença de dois totais sem arredondar)
+        XCTAssertEqual(o["rotulo"] as? String, "R$ 245,06 × 3 (margem) = −R$ 735,18 no preço final", "Balcão 2 portas: chapa de custo 245,06 × margem 3")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
     // PRODUÇÃO · todo campo novo é do PROJETO (Code 1/Chefe 01/12): passadas à mão (S.prodPass), refilo (S.prodRef), chave da sobra (S.prodSemSobra) e o aplicado

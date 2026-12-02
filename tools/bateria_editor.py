@@ -269,7 +269,9 @@ def main():
     c.chama('Page.enable'); c.chama('Runtime.enable')
     # Sem cache: logo depois de uma edição o Chromium podia servir o editor.html antigo (achado do Claude 8, 02/12/2026),
     # e um teste rodava contra a versão anterior. Com o cache desligado, cada Page.navigate busca o arquivo de novo.
-    c.chama('Network.setCacheDisabled', {'cacheDisabled': True})
+    # Network.enable antes: sem ele o setCacheDisabled não valeu na 1ª carga (02/12: 1ª rodada depois de um merge leu o editor antigo).
+    # clearBrowserCache apaga também o que ficou guardado de rodadas anteriores.
+    c.chama('Network.enable'); c.chama('Network.setCacheDisabled', {'cacheDisabled': True}); c.chama('Network.clearBrowserCache')
     # ESTAVEL (28/11): página sempre "com foco" — sem isso, outra conexão no mesmo navegador tira o foco da janela, o focus() dos testes não dispara focusin e o teclado do app não abre (PesDeMetal passava ou falhava conforme a rodada)
     try:
         c.chama('Emulation.setFocusEmulationEnabled', {'enabled': True})

@@ -5647,3 +5647,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (editor.html, `reObra`):** depois de reescrever, reaplica na hora o aberto/fechado das seções (`secAplica(b)`). Nada do teste nem das contagens mudou.
 - **Teste:** `testSETINHAPAREDES_SecaoFechadaNosAjustesNaoPiscaAbertaNoRedesenho` lê o estado no instante do redesenho (MutationObserver em `#cfgobra`). Falha na ponta 443a6f7 ("aberta no redesenho") e passa depois. Com CPU 4× mais lenta em 430x900x3, o teste antigo caiu 1 em 20 na ponta e 0 em 20 com a correção. Família das seções (13 testes) em 1366, 430x900x3 e 375x667x2: só a contagem 56/Estrutura 12 do gr-livre (já conhecida, Claude 4 atualizando).
 - **Mesmo mecanismo:** outros redesenhos de janela (Clientes, Ajustes) que reescrevem seções passam pelo mesmo vigia; ficam como risco se tiverem atraso parecido.
+
+## UNIDADE-COTAS e MEDIDASCACHE-TXTMIN (Chefe 02/12/2026; bateria completa do Claude 4 a 1366 na 413c52d2, desde o merge das cotas 6d6dc8ae) — Claude 3
+- **testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm (mm e cm têm de mostrar as MESMAS cotas):**
+  - Causa: a camada mede os números dela em mm (num()), mas os textos de medida do 2D de hoje já estão em cm, mais curtos. Em cm cabia um número a mais: na cozinha do teste, 86 textos em mm × 87 em cm, o "80" a mais.
+  - O passe TXT-MIN também decidia com o texto da unidade: o "70" andava em mm e o "7" não andava em cm.
+  - Correção (`window.__textoMM`): na camada (draw2), no passe TXT-MIN/COTA-BOTAO e no passe da planta, em cm os textos de medida do 2D voltam a mm só enquanto se decide, e voltam a cm no mesmo lugar no fim.
+  - Não mudam: número que não é medida (#, módulos, °, %, L) e texto com tspan.
+  - Na cena do teste: mm = cm = 86, mesma ordem e mesmo estado.
+- **testMEDIDASCACHE_CamadaNaoMultiplicaAsContasEAbrirNaoFicaLento (partsOf a mais 44, limite 20):**
+  - Causa, por exclusão: com o passe TXT-MIN desligado, dá 6. Depois de cada draw() o passe refaz a camada (cotasDesenha). A assinatura do cache das medidas (sigProj inclui todo o S) já mudou dentro do mesmo draw, então os 11 medidas() da camada erravam o cache.
+  - Correção (cache por draw): a camada refeita pelo passe no mesmo draw reaproveita a conta por módulo (`window.__camadaMed`, só durante essa chamada).
+  - Resultado: 44 → 6.

@@ -5600,6 +5600,13 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** dois casos novos no `testEFEITOBOTAO_…`: `pilha` (12 toques na opção já escolhida; depois de cada um, um aviso de outra parte do app chega; no máximo 3 camadas; projeto igual) e `ripado` (botões da aba Ripado não lançam erro, o conferidor não fala, módulos iguais). Falha na ad9bc000 (estouros 12, chegou 0 de 12) e passa depois.
 - **Prevenção:** quem mexe em tratador global de clique ou troca `window.toast` inclui **todos os `testNadaDeEnfeite*`** na família (lição do Chefe).
 - **Herdado:** o `claude/efeito-perguntas` usa o mesmo bloco; só entra rebaseado em cima desta correção.
+## I18N-GRLIVRE · textos do guarda-roupa livre sem inglês/espanhol (Chefe 02/12) — Claude 8
+- **Erro:** `testI18N_TextoVisivelDasTelas…` vermelho na ponta com 4 textos em português ("Módulo maior que a chapa", "Dividir sozinho ao passar de", "vira módulos de continuação", "como sempre"), vindos do GR-LIVRE (44534c12).
+- **Levantamento:** o teste geral só abre a aba Estrutura de um módulo comum. Abrindo a seção "🧩 Guarda-roupa: módulos", a chave nas duas posições, o aviso de módulo maior que a chapa, as três prévias (Dividir, Unir lado a lado, Unir maleiro + baixo), os avisos de aplicar e os motivos de "não une", faltavam **50 pedaços** em cada idioma; mais **7** em textos de estados raros (maleiro com coisa dentro, "não deu", nomes do que "fica do módulo…"), conferidos pelo texto.
+- **Correção:** 57 chaves em `i18n/en.json` e `i18n/es.json`. Só dicionários; o português e o editor não mudaram.
+- **Teste:** `testI18N_GuardaRoupaLivreSecaoPreviasEMotivosTemTraducao` (8 telas + 13 motivos). Antes das chaves: 50 sem tradução em cada idioma; depois: 0. Os 4 testI18N + TEXTOINTERNO passam em 1366, 430 e 375.
+- **Prevenção:** texto visível novo leva os `testI18N*` na família, e tela que o teste geral não abre ganha o seu estado no teste.
+- **Não verificado:** a qualidade das traduções por alguém nativo (termos de marcenaria: "altillo", "top cabinet"); iOS e aparelho.
 
 ## MEDIDA-SOLTA · largura digitada que entra no vizinho mudava o móvel de lugar sem perguntar e o aviso dizia "Nenhuma medida foi alterada" (pedido do Adauto 02/12, móvel que vai sozinho pra outro lugar; via Chefe) — Claude 5
 - **Erro (comprovado):** um módulo em 500 e o vizinho em 2000. Digitar a largura 2000 levava o próprio módulo, sem pergunta, para o outro lado do vizinho. Na 53da13fb:
@@ -5640,6 +5647,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - **Profundidade truncada pelo limite máximo:** não entra na conferência "a medida voltou", porque esse caso não é colisão.
 - **Teste:** `testPROFCANTO_ProfundidadeQueEntraNoModuloDaParedeVizinhaPergunta`. Cobre base, aéreo e torre no canto; Aplicar (par), ↶, ↷, reabrir sem pergunta e Cancelar; profundidade que não cruza; projeto antigo (abrir e mexer); canto em L. Falha na base (LADO-SOLTO, commit anterior) e passa depois em 1366, 430x900x2 e 375x812x3.
 
+## CUT-FICA no WebKit · a peça do plano ainda pulava 23 px no iPhone grande e no iPad (Chefe 02/12, iOS CI 735) — Claude 7
+- **Erro:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo` deu "23,23,23,24 px" no WebKit do iPhone grande e do iPad (no iphone375 e no Chromium passava).
+- **Causa raiz:** o aviso `#cutopt` fica entre a lista e o plano. Ele troca de "⏳ Procurando o melhor aproveitamento… (pode rolar a tela)" (2 linhas) para "✓ Plano trocado…" (1 linha) DEPOIS que a âncora do CUT-FICA devolveu a rolagem. O plano sobe uma linha (23 px) e, com a peça do fim da lista no fim da rolagem, o navegador corrige o topo. O Chrome escondia isso pela ancoragem da rolagem (`overflow-anchor`); o Safari não tem. Em 375 as duas frases já ocupam 2 linhas, por isso passava.
+- **Como reproduzir sem WebKit:** a mesma conferência com `overflow-anchor:none` no Chromium dá exatamente 23,23,23,23 px em 430x900x3 e 820x1180x2.
+- **Correção (editor.html):** `cutBadge` guarda a âncora do meio da tela e a devolve depois de trocar o texto. Com a lista aberta, o aviso não encolhe (mínimo da altura de antes). Em `fim()`, o aviso novo do redesenho começa com o texto e a altura do antigo antes de devolver a rolagem. Nenhuma função saiu; nada do projeto muda.
+- **Teste:** a conferência do testCUTFICA passa a rodar sem a ancoragem (como o TELAFICA), expectativa igual. Falha antes (23 px em 430 e 820) e passa depois em 1366, 430x900x3, 820x1180x2, 375x812x3 e 375x667x2.
+- **Mesmo mecanismo:** outros avisos que trocam de texto no meio de lista rolável sem ancoragem ficam como risco a conferir no próximo iOS CI.
+## 2TOQUES-NA-HORA · menu dos 2 toques só aparecia ~335 ms depois (auditoria de gestos do Claude 7, 01/12; decisão do Adauto "abrir na hora")
+- **Antes:** do 2º soltar até o menu na tela, 334 a 340 ms, por causa de um `setTimeout` de 330 ms que existia para separar 2 de 4 toques. Na ponta, 3 toques a 80 ms deixavam o menu aberto.
+- **Correção:** abre no 2º soltar (3 a 10 ms medidos em 5 larguras, dedo e caneta). O 3º toque fecha e o 4º trava. Ver `DECISOES_TECNICAS.md`.
+- **Achado durante a correção:** abrindo na hora, o click do próprio 2º toque caía num item do menu sob o dedo em 1280, 430 e 375, e o vão virava porta de correr, tempero ou livre. Corrigido no mesmo commit: o click é engolido só quando é do mesmo toque e no mesmo ponto.
+- **Teste:** `testDOISTOQUESNAHORA_MenuAbreAoSoltarETerceiroToqueSoFecha`. Falha na ponta 699c630 (não abre ao soltar; 3×80 deixa o menu aberto) e passa depois em 1366 e 375. Família de 2 toques/menus (117 testes) ok.
 
 ## ETIQ-LINHA · linha da etiqueta por cima do texto de outra etiqueta no plano de corte (iOS CI 736, iphone375, 02/12/2026)
 - **Erro:** no guarda-roupa de 4 vãos (2 cabideiros + torre de gavetas), na chapa das réguas espaçadoras, a linha tracejada da etiqueta "#25 30×815" passava por cima do texto da etiqueta "#25 30×815 · Caixote" de outra régua. Falhavam testPlanoDeCorteLegivel…SegundoTerco e …SegundoTercoEmCm só no WebKit do iPhone 375 (métrica do texto AS 1.13 / DS 0.26).
@@ -5649,3 +5668,112 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Conferido:** hash igual antes e depois em 142 cenas do catálogo × 2 métricas (Chromium e WebKit), 1048 chapas: sheetPlan, desenho sem as linhas e coordenadas das linhas.
 - **Teste:** testETIQLINHA_LinhaDaEtiquetaNuncaPassaPorCimaDoTextoDeOutraEtiquetaComAMetricaDoIPhone (catálogo inteiro com a métrica do iPhone). Falha antes: 1 linha, no GR 4 vãos. Passa depois, em 375x812x3 e 375x667x2.
 - **Outros módulos:** a regra é a mesma pra toda etiqueta do plano. O teste confere o catálogo inteiro.
+
+
+
+## FILTROS-375 e LARGURA-WEBKIT (Chefe 02/12/2026; achado da bateria e iOS CI 735) — Claude 3
+- **Filtros do testP02_Referencia a 375 no Chromium:** o assert "filtros" é string crua (#"…"#) e a ferramenta não confere. O valor real era {"ext":"ext","amb":"","todas":"ext,int"}.
+  - Cena: Armário alto 2 portas 1000×1120; o teste aproxima com o chão a 92% da vista (área do 2D com 202 px de altura no Chromium a 375).
+  - **ext sem tamp — ERRO COMPROVADO, corrigido:**
+    - o lugar próprio do tamponamento está na tela, mas a largura "1000" fica 16 px abaixo e, com a folga de 3 px, encosta;
+    - por dentro, "1060 com tamponamento" (133 px) não cabe num módulo de 120 px (borda);
+    - a 2ª fase recusava lugar "sem ninguém no caminho" (achava que já tinha sido tentado), então o "só o número" e os lugares acima nunca valiam.
+    - Correção: a 2ª fase aceita lugar livre, e o tamponamento sem lugar tenta só o número, pela regra de sempre (o verde já diz que é com tamponamento).
+    - Agora ext = "ext,tamp" a 375x812x3 e 375x667x2.
+  - **amb e tamp em "todas" — COMPORTAMENTO CORRETO pela geometria:**
+    - a cota "até o teto" (1580) vai do topo do armário ao teto; com esse zoom o número fica fora da área visível (fora da tela), e descendo a vista 40 px ainda não cabe;
+    - em "todas", as internas (vão) ocupam os lugares por dentro, e por prioridade o vão vem antes do total com tamponamento;
+    - aparece ao arrastar a vista; a 1366 aparece; no iOS (WKWebView 430×900) a área do 2D é mais alta.
+    - Não mexi na expectativa.
+- **Largura fora no WebKit (iOS CI 735, f013a090, iPhone 17 Pro Max e iPad Pro 13; P02: "largura na tela 154 (sem: demoScene, demoCores)"):**
+  - O WKWebView do teste é sempre 430×900 (EditorWebKitTests linha 61). Muda só a densidade e a métrica do WebKit.
+  - **NÃO REPRODUZ no Chromium** a 430×900 (dpr 2 e 3), nem com:
+    - fonte de todo texto do 2D ×0,85 a ×1,3;
+    - letter-spacing de 0,5 a 1,5 px;
+    - caixa do texto 15% e 25% mais alta (a métrica do NOME-IPAD);
+  - isso em f013a090 e em ad9bc000.
+  - Folga do "cabe" (número × linha) ≥ 154%: não é essa regra.
+  - Nas duas demos, as larguras 900/1200/600 dos módulos de baixo têm UM texto só na tela (o da camada). Se o WebKit tirar um deles, o módulo fica sem largura. Os aéreos de 1000 dividem o mesmo valor.
+  - **Diagnóstico pro próximo iOS CI (só leitura, expectativa igual):** a camada guarda em G.__largFora por que tirou cada largura (fora da tela, mais largo que a linha, borda, riscado, linha risca texto, texto X, botão/selo/trena, número Y). A P02, quando falta largura, escreve "demo mód N largura [caixa, altura e motivo] tela L×A dpr". Conferido forçando a saída do 600 no Chromium.
+- **Testes:** família de 35 (cotas + VAOSTOQUE) a 1366, 430x900x3 e 375x667x2: 35/35. Família de 35 a 6 telas antes do diagnóstico: 35/35. Estrutura do Swift: 846 testes, 0 erros.
+## SETINHA-PAREDES · "🧱 Paredes (modo fácil)" nos Ajustes piscava aberta depois de fechar (Chefe 02/12, iOS CI 735) — Claude 7
+- **Erro:** `testSetinhaDoTituloDaSecaoFechaEAbreEmTodasAsAbas` caiu 1× no iPhone grande: "Ajustes · 🧱 Paredes (modo fácil) não fechou".
+- **Causa raiz:** a seção fica em ⚙ Ajustes › Paredes da obra (`#cfgobra`). Todo clique dentro de `#cfgobra` agenda `reObra` em 60 ms, que reescreve o `innerHTML` com as seções abertas. O fechado só voltava na tarefa seguinte (o vigia das seções: MutationObserver → setTimeout 0 → `aplica`). Nessa janela a seção que a pessoa fechou aparecia aberta. Com a CPU lenta o próprio clique passa de 10 ms, o `reObra` dispara antes da espera de 50 ms do teste e o teste lê dentro da janela. O estado final sempre ficou certo (fechada aos 300 ms).
+- **Correção (editor.html, `reObra`):** depois de reescrever, reaplica na hora o aberto/fechado das seções (`secAplica(b)`). Nada do teste nem das contagens mudou.
+- **Teste:** `testSETINHAPAREDES_SecaoFechadaNosAjustesNaoPiscaAbertaNoRedesenho` lê o estado no instante do redesenho (MutationObserver em `#cfgobra`). Falha na ponta 443a6f7 ("aberta no redesenho") e passa depois. Com CPU 4× mais lenta em 430x900x3, o teste antigo caiu 1 em 20 na ponta e 0 em 20 com a correção. Família das seções (13 testes) em 1366, 430x900x3 e 375x667x2: só a contagem 56/Estrutura 12 do gr-livre (já conhecida, Claude 4 atualizando).
+- **Mesmo mecanismo:** outros redesenhos de janela (Clientes, Ajustes) que reescrevem seções passam pelo mesmo vigia; ficam como risco se tiverem atraso parecido.
+
+## UNIDADE-COTAS e MEDIDASCACHE-TXTMIN (Chefe 02/12/2026; bateria completa do Claude 4 a 1366 na 413c52d2, desde o merge das cotas 6d6dc8ae) — Claude 3
+- **testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm (mm e cm têm de mostrar as MESMAS cotas):**
+  - Causa: a camada mede os números dela em mm (num()), mas os textos de medida do 2D de hoje já estão em cm, mais curtos. Em cm cabia um número a mais: na cozinha do teste, 86 textos em mm × 87 em cm, o "80" a mais.
+  - O passe TXT-MIN também decidia com o texto da unidade: o "70" andava em mm e o "7" não andava em cm.
+  - Correção (`window.__textoMM`): na camada (draw2), no passe TXT-MIN/COTA-BOTAO e no passe da planta, em cm os textos de medida do 2D voltam a mm só enquanto se decide, e voltam a cm no mesmo lugar no fim.
+  - Não mudam: número que não é medida (#, módulos, °, %, L) e texto com tspan.
+  - Na cena do teste: mm = cm = 86, mesma ordem e mesmo estado.
+- **testMEDIDASCACHE_CamadaNaoMultiplicaAsContasEAbrirNaoFicaLento (partsOf a mais 44, limite 20):**
+  - Causa, por exclusão: com o passe TXT-MIN desligado, dá 6. Depois de cada draw() o passe refaz a camada (cotasDesenha). A assinatura do cache das medidas (sigProj inclui todo o S) já mudou dentro do mesmo draw, então os 11 medidas() da camada erravam o cache.
+  - Correção (cache por draw): a camada refeita pelo passe no mesmo draw reaproveita a conta por módulo (`window.__camadaMed`, só durante essa chamada).
+  - Resultado: 44 → 6.
+
+## CAMPONUM-ALVO · o toque no número do vão único não avisava mais a 430 (Code 2/Chefe 02/12/2026; desde o merge das cotas 6d6dc8ae) — Claude 3
+- **Erro:** testCAMPONUM_MedidaEmbaixoDaAlcaAbreComToqueEArrastoContinua a 430x900x3 dava vaoUnico "calado:". O teste toca no meio do "970" do vão único do aéreo; o app tem que avisar de onde vem a largura.
+- **Causa:** o "970" (data-q="vao|0", alvo de toque) tem 6 px na tela. O passe TXT-MIN aumenta pra 9 px e, sem lugar, esconde o texto ampliado (display:none). Escondido, o toque cai no fundo.
+- **Correção (regra do Chefe: alvo de toque não some; se cede, o toque no lugar continua valendo):**
+  - No TXT-MIN, alvo de toque (data-q) que não cabe a 9 px volta ao tamanho e ao lugar de hoje, mas TRANSPARENTE (opacity 0, data-tmin-op). Some da vista, e o toque nele vale. A largura (mw/W) e o ⚠ ficam como antes, visíveis.
+  - Quando cede pra um mais forte, o alvo de toque também fica transparente em vez de display:none.
+  - Na camada, texto com data-q não cede (nem pra largura, nem pra tamponamento, nem pra "até o teto").
+  - Tudo volta no próximo passe/zoom.
+- **Testes:** testCAMPONUM, LARGEMP, CHECAGEM2D, TXTMIN e P02_Camada a 1366, 430x900x3, 375x812x3 e 375x667x2: 6/6 em cada.
+- **Ajuste (a8155fb0 → seguinte):** na família ampla, o texto transparente (opacity 0) ainda tinha tamanho e contava como texto em cima de texto. Falharam testDesenhoSemTextoEmCimaDeTexto (430, 375x667, 375x812) e testAUDGRAF (375x667, 375x812). Em 6720abc2 os dois passavam, então a causa era o opacity 0. Correção: o alvo que cede fica invisível e sem tamanho (font-size 0.1, opacity 0). Um retângulo transparente com o MESMO data-q entra no lugar e com o mesmo tamanho do texto, e o toque no lugar continua abrindo a medida. O retângulo sai e o texto volta no próximo passe/zoom. Nenhum teste foi mudado. Validado: DesenhoSemTexto, AUDGRAF, CAMPONUM, CHECAGEM2D, TXTMIN e LARGEMP, 7/7 em 1366, 430x900x3, 375x667x2 e 375x812x3.
+- **Ajuste 2 (618405a8 → seguinte):** com data-q no retângulo, testPeDireitoNaoMedido (375x667, 375x812) leu `[data-q="mt"]` 2 vezes ("…|"). O retângulo passou a ter só data-tmin-alvo. `window.__qDe(n)` (data-q, ou o texto logo antes do retângulo) substitui `closest('[data-q]')` nos 3 pontos do toque, e as listas de "toque em alvo" ganharam [data-tmin-alvo]. Validado em 13 testes (DesenhoSemTexto, AUDGRAF, CAMPONUM, CHECAGEM2D, TXTMIN, LARGEMP, PeDireito, ToqueNoVao, TocarEmQualquerMedida, DigitarETocar): 13/13 em 1366, 430x900x3, 375x667x2 e 375x812x3.
+
+## FITQ-VELHA e UNIDADE-TRENA · testUNIDADE_CatalogoInteiroDesenho falhava só a 375x812x3 ("palavras 84") (Chefe 02/12/2026; já falhava em 6720abc2) — Claude 3
+- **Erro:** a varredura compara o desenho em mm e em cm texto a texto, e a 375x812x3 os dois saíam desalinhados (sala e livre).
+- **Causa 1 (FITQ-VELHA, criação de módulo, sem relação com unidade):**
+  - A pergunta "Não tem espaço livre pra esse módulo" (#fitq) da rodada em mm ficou aberta. Nem o loadState nem o arqueUnidade fecham essa pergunta, e isso está certo: nada fecha sozinho.
+  - Na rodada em cm, o wrapper CANCELAR-TAMP do newTpl só olhava "#fitq visível". Por isso tratava a Torre forno + nicho (que cabia) como "não coube" e rodava o semCria: draw extra, autoTamp ligando o tamponamento direito do vizinho (3235) e o placeFree empurrando o novo de 4135 para 4165.
+  - Prova: confineAll/placeFree com pilha completa; o estado antes da criação era idêntico nas duas unidades.
+- **Causa 2 (UNIDADE-TRENA):** o __textoMM convertia os metros da trena ("1".."4", m/1000, iguais em mm e em cm) para "10".."40". O texto ficava mais largo e o TXT-MIN decidia diferente.
+- **Correção:**
+  - newTpl (FITQ-VELHA): a pergunta que já estava aberta antes da criação some só enquanto esta cria e volta igual se esta não abrir pergunta. Só pergunta aberta POR ESTA criação conta como "não coube".
+  - trSvg: o texto dos metros ganhou data-unfixo, e o __textoMM não converte texto com data-unfixo.
+- **Família investigada:** os outros pontos que leem #fitq usam _arr/_cola/_tpl da própria pergunta e não foram afetados. A sonda com os 7 ambientes do catálogo mostrou o projeto (mods, pedras, fr) idêntico em mm e em cm.
+- **Testes:**
+  - novo testFITQVELHA_PerguntaNaoCoubeAbertaDeAntesNaoMudaACriacaoSeguinte (ambiente livre, 8 itens do catálogo, com e sem pergunta velha);
+  - antes (e24d0171): "igual" falha em 1366 e 375x812x3; depois: passa;
+  - testUNIDADE_CatalogoInteiro passa em 375x812x3.
+
+## TOQUEALCA-TEXTO · a 375x667x2 o arrasto na alça da geladeira não mudava mais a medida (Code 2 / Chefe 02/12/2026; desde o merge das cotas 6d6dc8ae) — Claude 3
+- **Erro:** testTOQUEALCA_EletroPainelEFornoNaoAndamComTremida, alcaGeladeiraArrasto ficava no valor do início ("geladeira 300/700 · painel 1500/700"). Passa em 481e6862 e falha de 6d6dc8ae em diante, só a 375x667x2.
+- **Causa (sonda elementsFromPoint no centro da alça):** o passe TXT-MIN aumenta e move o texto "300 mm · parede" (data-tmin, data-tmin-mov, sem pointer-events none) para cima da alça [data-aph="w"] da geladeira. O pointerdown cai no texto, e a alça não recebe o gesto.
+- **Correção (no toque, fora do bloco TXT-MIN, combinado com o Claude 6, que está otimizando o passe):**
+  - Um listener de pointerdown em captura, registrado antes do CAMPO-NUM: se o alvo é um texto do #svg que não é alvo de toque (sem data-q/data-tmin-alvo via __qDe, sem data-qe/data-ed) e há uma alça embaixo (ALCA_ = data-h, data-aph, data-rph, data-trh, data-emh, data-plh, data-pxg), o evento é reenviado pra alça, como se o texto não estivesse ali.
+  - O número de medida (data-q) continua com a regra da CAMPO-NUM e da VAOS-REC. Testei redirecionar ele também: o testTocarEmQualquerMedidaDoVaoEDigitar passou a abrir o vão vizinho (o primeiro data-q embaixo), e o toque duplo do vão mudaria. Por isso ficou de fora.
+- **Testes:** testTOQUEALCA (já existia e falhava antes) passa nas 4 telas, junto com a família de toque/alça/vãos.
+
+## TXT-PERF · o passe de texto do 2D deixava o desenho ~2× mais lento (Chefe 02/12, bloqueio da versão) — Claude 6
+- **Erro:** desde as cotas (TXT-MIN e os desvios), "abrir a demo" a 430 foi de ~450 ms para ~900–1150 ms com a camada e ~720–820 ms sem ela (medido pelo Chefe e aqui).
+- **Causa (perfil do Chromium):**
+  - o passe TXT-MIN, no laço de posições candidatas, escrevia x/y e lia de novo as caixas de todos os textos: O(n²) leituras, cada uma com layout recalculado (~1,2 s a cada 3 aberturas);
+  - o wrapper do draw refazia a camada 📐 depois de cada draw em que o passe mudava algo: 31× ao abrir a demo a 430 (~200 ms), mesmo com a camada já pendente para o fim da tarefa;
+  - os desvios de aviso/parede/cota do topo rodavam de novo em todo passe.
+- **Correção (só a maneira de rodar, mesmo resultado):**
+  - caixas e estilos lidos uma vez por passe (RC/CS); a posição candidata é calculada por conta (translação × matriz da tela do pai, ou do próprio texto quando o giro não anda junto); só a posição final é escrita;
+  - a camada só é refeita depois do passe se desenhou neste draw;
+  - os desvios só rodam de novo se o passe ampliou texto ou desfez um passe anterior;
+  - o filtro de texto desenhado usa a caixa guardada.
+- **Mesmo resultado:** hash do SVG final (ids de hora normalizados) igual em 46 cenas isoladas (3 demos com e sem seleção + 20 modelos, camada on e off), a 1366 e a 430. Duas cenas a 430 (demoSala/demoCloset selecionadas) já variam entre rodadas na própria base.
+- **Tempo** ("abrir a demo", 430×900×3, mediana de 5, versões alternadas na mesma máquina):
+
+| versão | com a camada | sem a camada |
+|---|---|---|
+| 481e6862 (antes das cotas) | 446–492 ms | 451–459 ms |
+| 7f3c8def (base) | 842–1156 ms | 719–821 ms |
+| este commit | 556–663 ms | 505–688 ms |
+
+## CUTFICA-1PX · sobra de 1 px na peça do fim do plano depois do redesenho do plano melhor (iOS CI 738, iPhone grande e iPad, 02/12/2026)
+- **Erro:** o testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo dava "0,0,0,1 px" no WebKit. O c11c0064 já segurava a peça no lugar, mas sobrava 1 px na 4ª cena.
+- **Reproduzir:** no Chromium a 430x900x3, com a atribuição de scrollTop cortando a fração como no WebKit. Dá exatamente "0,0,0,1 px". Sem o corte, passa.
+- **Causa raiz:** `cutAncoraVolta` fazia `sc.scrollTop += delta`. O delta é fracionário, porque as alturas de texto e do aviso não são inteiras. O WebKit não guarda rolagem fracionária e corta a fração (0,6 px não anda nada). O Chrome guarda a fração, por isso não aparecia.
+- **Correção:** o alvo vai arredondado pro inteiro mais perto, `sc.scrollTop = Math.round(sc.scrollTop + delta)`. Sobra no máximo meio pixel. Só o cutAncoraVolta mudou; quem chama (fim do plano melhor e cutBadge) ficou igual.
+- **Teste:** testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo, o mesmo cenário com a rolagem sem fração. Falha antes a 430x900x3 ("0,0,0,1 px") e passa depois. Com a rolagem arredondando em vez de cortar, também passa a 430x900x3, 1024x1366x2 e 375x812x3. O testCUTFICA original não mudou.

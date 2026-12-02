@@ -28308,4 +28308,40 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["naTela"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // CLIENTE-CUSTO (Chefe 01/12, revisão do orçamento do cliente com a produção aplicada · decisão do Adauto 01/12 pro cortador): o link do cliente
+    // ("Enviar o projeto pro cliente ver em 3D") levava S.prod inteiro (preço por chapa, por passada, por metro de fita e o total da produção) e o valor
+    // do lote salvo; o link do cortador levava tudo isso e mais custos fixos, desconto e valor fechado. Regra: saída pra fora não leva preço/custo/margem.
+    // A lista é única (SAIDA.custo / SAIDA.ok); chave nova do snapState sem classificação faz este teste falhar. O projeto, o arquivo e o backup ficam com tudo.
+    func testCLIENTECUSTO_LinkDoClienteSemCustoDaProducaoNemDoLote() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;draw();['Balcão 2 portas','Aéreo 2 portas'].forEach(function(n){newTpl(T(n))});await W(60);if(window.SOLO2)try{soloOff()}catch(_){}S.m=null;draw();
+        var PR0=PR.prod;var L={alvo:'projeto',uids:[],q:4},P=lotePlan(L);PR.prod={chapa:{},passada:2,fitaM:3.5,rot:{}};P.plan.groups.forEach(function(g){PR.prod.chapa[producao.chave(g,P.plan)]=280});P=lotePlan(L);
+        try{histCorta()}catch(_){}var ap=producao.aplicar({subst:false,margem:false,dem:P.dem});await W(30);loteSalva(L,P);await W(30);S.preco=9999;S.desc=5;S.vlTot=1;S.cfx=[{n:'Frete',v:150}];S.cfxModo='disc';S.vlxOff={x:1};S.vlHide=1;
+        R.preparo=(ap&&ap.ok&&S.prod&&S.prod.ap&&S.prod.ap.total>0&&S.lote&&S.lote.calc&&S.lote.calc.valor&&S.lote.calc.valor.total>0)?'produção aplicada e lote com valor':'preparo falhou';
+        var antes=JSON.stringify(S),tot=String(S.prod.ap.total);var SA=window.SAIDA||{custo:['preco','vlHide','vlTot','cfx','cfxModo','vlxOff','desc','prod'],ok:[]};
+        var conf=function(nome,o){var st=o.st,js=JSON.stringify(o),leva=SA.custo.filter(function(k){return k in st});if(st.lote&&st.lote.calc&&'valor' in st.lote.calc)leva.push('lote.calc.valor');if(js.indexOf('"unit":280')>=0)leva.push('preço 280');if(js.indexOf(tot)>=0)leva.push('total '+tot);
+         var plano=st.mods&&st.mods.length===2&&st.lote&&st.lote.q===4&&st.lote.calc&&st.lote.calc.chapas===P.chapas;return (leva.length?'LEVA '+leva.join(', '):'sem custo')+' · '+(plano?'móveis e lote ×4 vão':'faltou plano/quantidade')};
+        R.cliente=conf('cliente',clientPayload());R.cortador=conf('cortador',cutPayload());
+        R.projetoIgual=JSON.stringify(S)===antes&&S.prod.ap.total>0&&S.lote.calc.valor.total>0&&S.preco===9999?'igual':'mudou';
+        var sv=snapState();R.salvaTudo=sv.prod&&sv.prod.ap&&sv.lote&&sv.lote.calc&&sv.lote.calc.valor&&sv.preco===9999&&sv.cfx?'arquivo com tudo':'arquivo perdeu';
+        /* toda chave que o snapState pode gravar (a base e as que cada camada acrescenta) tem que estar classificada: SAIDA.ok ou SAIDA.custo */
+        var src=[].map.call(document.querySelectorAll('script'),function(x){return x.textContent}).join('\n'),K={},re=/snapState\s*=\s*(?:window\.snapState\s*=\s*)?function\s*\([^)]*\)\s*\{/g,mt;
+        var corpo=function(i){var d=1,j=i;while(d&&j<src.length){var c=src[j];if(c==='{')d++;else if(c==='}')d--;j++}return src.slice(i,j)};
+        while((mt=re.exec(src))){var b=corpo(mt.index+mt[0].length),x;var r1=/\b[or]\.(\w+)\s*=/g;while((x=r1.exec(b)))K[x[1]]=1;var pre=src.slice(Math.max(0,mt.index-400),mt.index),r2=/\[((?:'\w+',?)+)\]/g;while((x=r2.exec(pre)))x[1].replace(/'(\w+)'/g,function(_,k){K[k]=1})}
+        var bi=src.indexOf('function snapState(){');var bb=corpo(bi+'function snapState(){'.length),y,r3=/[,{](\w+):S\./g;while((y=r3.exec(bb)))K[y[1]]=1;Object.keys(snapState()).forEach(function(k){K[k]=1});
+        var sem=Object.keys(K).filter(function(k){return SA.ok.indexOf(k)<0&&SA.custo.indexOf(k)<0});R.classificadas=Object.keys(K).length>40&&!sem.length?'todas':'sem classificação: '+sem.join(',')+' (de '+Object.keys(K).length+')';
+        if(PR0===undefined)delete PR.prod;else PR.prod=PR0;R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["preparo"] as? String, "produção aplicada e lote com valor")
+        XCTAssertEqual(o["cliente"] as? String, "sem custo · móveis e lote ×4 vão", "antes: o link do cliente levava prod (R$/chapa, passada, fita, total) e o valor do lote")
+        XCTAssertEqual(o["cortador"] as? String, "sem custo · móveis e lote ×4 vão", "antes: o link do cortador levava prod, valor do lote, custos fixos, desconto e valor fechado")
+        XCTAssertEqual(o["projetoIgual"] as? String, "igual")
+        XCTAssertEqual(o["salvaTudo"] as? String, "arquivo com tudo")
+        XCTAssertEqual(o["classificadas"] as? String, "todas", "chave nova no snapState: classificar em SAIDA.ok (pode ir pra fora) ou SAIDA.custo (não vai)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

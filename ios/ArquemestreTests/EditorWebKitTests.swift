@@ -30039,4 +30039,59 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semEs"] as? Int, 0, "sem tradução em espanhol: \(o["quaisEs"] ?? "")")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* EFEITO-PERGUNTA (Chefe 02/12: botões que abrem pergunta, respondendo "sim" — "nada muda fora do que o botão diz, sem aviso"):
+       1) a regra do fundo embaixo da pia ligava ou tirava o Fundo de um módulo que já existia (subir, alinhar, mover) sem dizer nada: agora avisa qual módulo e o quê;
+          criar não avisa, desfazer volta, fundo escolhido à mão não é mexido nem avisado;
+       2) virar canto trocava as frentes (forno, gavetas) por 2 portas e desligava tamponamentos sem dizer: o aviso do botão agora diz, também quando a resposta vem da
+          pergunta "não tem espaço pro canto" (Colocar mesmo assim). Conferido na família de módulos. O comportamento não mudou, só o aviso. */
+    func testEFEITOPERGUNTA_FundoDaPiaECantoAvisamOQueMudouAlemDoBotaoEDesfazVolta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,MSG=[];window.toast=function(t){MSG.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var aba=async function(re){var te=[].filter.call(document.querySelectorAll('#tabs > *'),function(x){return re.test(x.textContent)})[0];te.click();await W(120)};
+        var bot=function(sel,re){return [].filter.call(document.querySelectorAll(sel),function(x){return x.getBoundingClientRect().width>0&&(!re||re.test(x.textContent))})[0]};
+        var av=function(){return MSG.filter(function(t){return /^⚠/.test(t)}).join(' || ')||'sem aviso'};
+        var fundoNaLista=function(m){return cutLines(m).filter(function(l){return /^Fundo/.test(l.name||'')}).length?1:0};
+        var alinha=async function(k){S.m=S.mods[1];draw();panel();await W(80);await aba(/Estrutura/);MSG=[];var b=bot('[data-pfa="'+k+'"]');if(!b)return 'sem botão';b.click();await W(200);var c=bot('button',/Confirmar|Aplicar mesmo assim/);if(c){c.click()}await W(800);var m=S.mods[1];return 'b'+(m.b||0)+' fundo'+(m.fundo?1:0)+' pia'+(m.fundoPia?1:0)+' peças'+fundoNaLista(m)+' · '+av()};
+        /* 1 · balcão da pia: criar não avisa; subir pro teto liga o fundo e avisa; desfazer volta sem aviso; descer de novo tira e avisa */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();MSG=[];newTpl(T('Balcão 2 portas'));await W(200);newTpl(T('Balcão da pia (cuba)'));await W(700);
+        R.criar='fundo'+(S.mods[1].fundo?1:0)+' pia'+(S.mods[1].fundoPia?1:0)+' peças'+fundoNaLista(S.mods[1])+' · '+av();await W(1100);
+        HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);
+        R.teto=await alinha('te');MSG=[];document.getElementById('und').click();await W(800);R.desfaz='b'+(S.mods[1].b||0)+' fundo'+(S.mods[1].fundo?1:0)+' pia'+(S.mods[1].fundoPia?1:0)+' · '+av();
+        R.tetoDeNovo=await alinha('te');R.piso=await alinha('pi');
+        /* fundo escolhido à mão: a regra não mexe e não avisa */
+        S.m=S.mods[1];draw();panel();await W(80);await aba(/Fundos/);var cb=bot('input[data-c="fundo"]');R.temCaixa=!!cb;if(cb){cb.click();await W(300)}R.aMao='fundo'+(S.mods[1].fundo?1:0)+' man'+(S.mods[1].fundoMan?1:0);R.tetoAMao=await alinha('te');
+
+        /* 2 · virar canto: o aviso diz as frentes trocadas e os tamponamentos desligados; família de módulos; desfazer volta tudo */
+        var canto=async function(NOME,amb,lado,comVizinho){loadState(initLimpo());S.env=amb;S.room=amb;S.W=4000;S.H=2700;draw();if(comVizinho){newTpl(T('Balcão 2 portas'));await W(200)}newTpl(T(NOME));await W(300);var m=S.mods[S.mods.length-1],mi=S.mods.length-1;S.m=m;draw();panel();await W(80);await aba(/Estrutura/);
+         HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var fab=function(x){return JSON.stringify(['x','w','h','d','b','v','div','tl','tr','tt','tb','mold','trav','rod','corner','cw2','fundo'].map(function(k){return x[k]===undefined?null:x[k]}))},j0=fab(m),den=function(x){return (x.v||[]).map(function(v){return (v.k||'door')+(v.n||'')}).join('+')+'|'+(x.div||[]).length},a={v:den(m),tl:!!m.tl,tr:!!m.tr};MSG=[];var b=bot('[data-corner="'+lado+'"]');if(!b)return 'sem botão';b.click();await W(500);
+         var q=document.getElementById('cnq'),perg=q&&!q.hidden;if(perg){var c=[].filter.call(q.querySelectorAll('button'),function(x){return /Colocar mesmo assim/.test(x.textContent)})[0];if(c){c.click();await W(600)}}
+         m=S.mods[mi];var msg=av(),falta=[];if(!m.corner)falta.push('não virou canto');if(den(m)!==a.v&&msg.indexOf('as frentes e divisões foram trocadas (antes: ')<0)falta.push('frentes trocadas sem aviso');if(a.tl&&!m.tl&&msg.indexOf('o tamponamento esquerdo foi desligado')<0)falta.push('tamponamento esquerdo sem aviso');if(a.tr&&!m.tr&&msg.indexOf('o tamponamento direito foi desligado')<0)falta.push('tamponamento direito sem aviso');
+         document.getElementById('und').click();await W(300);if(!S.mods[mi]||fab(S.mods[mi])!==j0)falta.push('desfazer não voltou igual');return {perg:!!perg,msg:msg,falta:falta.join(', ')}};
+        var c1=await canto('Torre forno + micro-ondas (embutir)','cozinha','e',0);R.torre=c1.msg;R.torreFalta=c1.falta;var c2=await canto('Torre forno + micro-ondas (embutir)','cozinha','e',1);R.torrePergunta=c2.perg;R.torreNaPergunta=c2.msg;R.torreNaPerguntaFalta=c2.falta;
+        var c3=await canto('Gaveteiro 3 gavetas','cozinha','d',0);R.gaveteiro=c3.msg;R.gaveteiroFalta=c3.falta;
+        var FAM=[['cozinha','Balcão 2 portas'],['cozinha','Balcão da pia (cuba)'],['cozinha','Porta-tempero'],['cozinha','Balcão aberto (prateleira)'],['cozinha','Aéreo 2 portas'],['cozinha','Aéreo basculante'],['cozinha','Armário alto 2 portas'],['cozinha','Torre quente (forno)'],['cozinha','Despenseiro'],['quarto','Guarda-roupa 3 vãos'],['quarto','Cômoda 4 gavetas'],['sala','Rack de TV'],['sala','Estante aberta'],['banheiro','Gabinete 2 portas']],ff=[];
+        for(var fi=0;fi<FAM.length;fi++){for(var cv=0;cv<2;cv++){var r=await canto(FAM[fi][1],FAM[fi][0],fi%2?'d':'e',cv);if(r==='sem botão')continue;if(r.falta)ff.push(FAM[fi][1]+(cv?' (com vizinho)':'')+': '+r.falta)}}R.familia=ff.join(' | ');
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["criar"] as? String, "fundo0 pia1 peças0 · sem aviso", "criar o balcão da pia é criação: sem fundo e sem aviso")
+        XCTAssertEqual(o["teto"] as? String, "b1880 fundo1 pia0 peças1 · ⚠ Base 1200 × 820: saiu de baixo da pia e o fundo voltou. Pra ficar sem fundo, desmarque Fundo na aba Fundos.")
+        XCTAssertEqual(o["desfaz"] as? String, "b0 fundo0 pia1 · sem aviso")
+        XCTAssertEqual(o["tetoDeNovo"] as? String, "b1880 fundo1 pia0 peças1 · ⚠ Base 1200 × 820: saiu de baixo da pia e o fundo voltou. Pra ficar sem fundo, desmarque Fundo na aba Fundos.")
+        XCTAssertEqual(o["piso"] as? String, "b0 fundo0 pia1 peças0 · ⚠ Base 1200 × 820: ficou embaixo da pia e o fundo foi tirado. Pra manter o fundo, marque Fundo na aba Fundos.")
+        XCTAssertEqual(o["temCaixa"] as? Bool, true)
+        XCTAssertEqual(o["aMao"] as? String, "fundo1 man1")
+        XCTAssertEqual(o["tetoAMao"] as? String, "b1880 fundo1 pia0 peças1 · sem aviso", "fundo escolhido à mão: a regra não mexe e não avisa")
+        XCTAssertEqual(o["torre"] as? String, "⚠ Canto esquerdo: a largura do módulo passou de 635 para 760 mm; a posição na parede passou de 35 para 5 mm; o tamponamento esquerdo foi desligado; o tamponamento direito foi desligado; as frentes e divisões foram trocadas (antes: forno; agora: 2 portas).")
+        XCTAssertEqual(o["torreFalta"] as? String, "")
+        XCTAssertEqual(o["torrePergunta"] as? Bool, true, "com vizinho não tem espaço: o app pergunta")
+        XCTAssertEqual(o["torreNaPergunta"] as? String, "⚠ Canto · Colocar mesmo assim: a largura do módulo passou de 635 para 760 mm; a posição na parede passou de 965 para 5 mm; o tamponamento esquerdo foi desligado; o tamponamento direito foi desligado; as frentes e divisões foram trocadas (antes: forno; agora: 2 portas).")
+        XCTAssertEqual(o["torreNaPerguntaFalta"] as? String, "")
+        XCTAssertEqual(o["gaveteiro"] as? String, "⚠ Canto direito: a largura do módulo passou de 600 para 760 mm; a posição na parede passou de 5 para 3395 mm; a moldura foi desligada; o tamponamento direito foi desligado; as frentes e divisões foram trocadas (antes: 3 gavetas; agora: 2 portas).")
+        XCTAssertEqual(o["gaveteiroFalta"] as? String, "")
+        XCTAssertEqual(o["familia"] as? String, "", "em toda a família: frente trocada ou tamponamento desligado sempre com aviso, e desfazer volta")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

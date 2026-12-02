@@ -249,3 +249,6 @@
 • Ligar a folga da parede não move mais nenhum móvel sozinho: aparece a sugestão "Mover pra dentro da folga", com desfazer.
 • Quando uma medida digitada muda outra junto (por exemplo, a folga do topo que faz a altura do módulo subir), o app agora avisa o que mudou e quanto. Desfazer volta tudo.
 • Tocar na altura da saia da pedra, no tipo do módulo ou na espessura do tamponamento agora avisa o que mudou no móvel e quanto (altura, profundidade, posição). O comportamento é o mesmo; desfazer volta tudo.
+• Balcão da pia: quando mover o móvel faz o fundo voltar (saiu de baixo da pia) ou sair (ficou embaixo), o app agora avisa. A regra é a mesma.
+• Virar um módulo em canto agora avisa também que as frentes foram trocadas (por exemplo, forno ou gavetas por 2 portas) e quais tamponamentos desligaram. Desfazer volta tudo.
+

@@ -25379,6 +25379,31 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // PEDRA-TOQUE (achado do Claude 8 a 820x1180; opção 2 aprovada pelo Chefe 02/12/2026 para a próxima versão, depende do "sim" do Adauto porque muda gesto):
+    // a medida da pedra (sT/sR/sB/sL) desenhada em cima do corpo do módulo escolhido não pode prender o móvel. Arrastar começando no número
+    // move o móvel (como se o número não estivesse ali); toque parado continua abrindo a medida da pedra.
+    func testPEDRATOQUE_MedidaDaPedraEmCimaDoModuloArrastoPegaOMovelToqueAbre() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var sv=function(){return document.getElementById('svg')},pid=400,kp=function(){return document.getElementById('calcbar')};
+        var ev=function(tp,x,y,id,el){el=el||document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',width:16,height:16,pressure:tp==='pointerup'?0:0.5}))};
+        var tap=async function(x,y){pid++;var el=document.elementFromPoint(x,y);ev('pointerdown',x,y,pid,el);await W(50);ev('pointerup',x,y,pid,el);el.dispatchEvent(new MouseEvent('click',{clientX:x,clientY:y,bubbles:true,cancelable:true}))};
+        var arr=async function(x,y,dy){pid++;var id=pid,el=document.elementFromPoint(x,y);ev('pointerdown',x,y,id,el);for(var i=1;i<=8;i++){await W(16);ev('pointermove',x,y+dy*i/8,id,sv())}ev('pointerup',x,y+dy,id,sv())};
+        demoScene();draw();await W(300);var Z=JSON.stringify(snapState());
+        /* acha o caso: medida da pedra (sT/sR/sB/sL) com o corpo do módulo escolhido logo embaixo */
+        var acha=async function(){for(var mi=0;mi<S.mods.length;mi++){try{kp().hidden=true}catch(_){}loadState(JSON.parse(Z));S.m=S.mods[mi];S.tab=0;draw();panel();await W(400);var c=null;[].some.call(document.querySelectorAll('#svg text[data-q]'),function(t){if(!/^s[TRBL]\|/.test(t.getAttribute('data-q')))return false;var r=t.getBoundingClientRect();if(!r.width)return false;var x=r.x+r.width/2,y=r.y+r.height/2;if(document.elementFromPoint(x,y)!==t)return false;var b=document.elementsFromPoint(x,y).filter(function(e){return e!==t&&e.closest&&e.closest('[data-mi]')})[0];if(b&&+b.closest('[data-mi]').getAttribute('data-mi')===mi){c={mi:mi,q:t.getAttribute('data-q'),x:x,y:y};return true}return false});if(c)return c}return null};
+        var c=await acha();R.caso=c?'medida da pedra em cima do módulo escolhido':'sem caso';
+        if(c){var m=S.mods[c.mi],b1=m.b||0;await arr(c.x,c.y,-60);await W(500);R.arrasto=((m.b||0)!==b1?'o móvel andou':'o móvel parado')+' · '+(kp().hidden?'sem teclado':'TECLADO ABRIU');
+         var c2=await acha();if(!c2)R.toque='sem caso no 2º desenho';else{var b0=S.mods[c2.mi].b||0;await tap(c2.x,c2.y);await W(400);R.toque=(!kp().hidden?'abriu '+document.getElementById('kplab').textContent:'não abriu')+' · módulo '+((S.mods[c2.mi].b||0)===b0?'parado':'andou')}}
+        try{kp().hidden=true}catch(_){}S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["caso"] as? String, "medida da pedra em cima do módulo escolhido", "cenário da demo: o número da pedra por cima do móvel")
+        XCTAssertEqual(o["arrasto"] as? String, "o móvel andou · sem teclado", "arrastar no número da pedra move o móvel e não abre o teclado")
+        XCTAssertEqual(o["toque"] as? String, "abriu Altura da pedra (do chão) · módulo parado", "toque parado no número continua abrindo a medida da pedra")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TOQUE-JANELA (Adauto 27/11, ETAPA 2 item 25): janela (e porta/abertura/vão da parede) no desenho de frente, com eventos de DEDO (pointerType touch):
     // 1 toque só seleciona (contorno), não move e não grava desfazer; 2 toques abrem a configuração dela (aba Ambiente, no quadro dela); arrastar só com
     // ela selecionada e depois do limite de toque (SEL.mov); tremida, pinça e arrasto sem selecionar não movem nem selecionam; tocar fora tira a seleção.

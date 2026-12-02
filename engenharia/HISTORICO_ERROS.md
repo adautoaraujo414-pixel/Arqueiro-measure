@@ -5785,3 +5785,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** chave "Cotas em" em `i18n/en.json` ("Dimensions in") e `i18n/es.json` ("Cotas en"). Editor sem mudança; a chave antiga fica.
 - **Família:** rodei I18N, TEXTOINTERNO e UNIDADE a 1366: 11/11.
 - **Lição:** texto novo ou texto partido em pedaços → rodar testI18N_* antes do SHA (regra de família que já existia; não foi rodada no 217568a9).
+
+## PEDRA-TOQUE · a medida da pedra em cima do módulo prendia o móvel (achado do Claude 8 a 820x1180; opção 2 aprovada pelo Chefe 02/12/2026 para a PRÓXIMA versão; muda gesto, depende do "sim" do Adauto) — Claude 3
+- **Erro:**
+  - Na demo, com o módulo escolhido, a medida vermelha da pedra (text data-q="sT|2", "820") fica desenhada por cima do corpo dele.
+  - Tocar ali abre "Altura da pedra (do chão)". Até aí está certo.
+  - Arrastar começando no número não move o móvel: o número pega o pointerdown (CAMPO-NUM: stopPropagation + preventDefault).
+- **Reproduzido:** sonda e teste novo em dfb7461a. O arrasto vertical de 60 px deixa o móvel parado em 1366, 430x900x3, 375x667x2, 375x812x3, 800x1280x2 e 820x1180x2. Arrastar pelo meio do corpo, longe do número, move.
+- **Correção (no toque, sem mudar o desenho):**
+  - No pointerdown da CAMPO-NUM, se o alvo é medida da pedra (sT/sR/sB/sL) e embaixo há corpo de módulo ([data-mi]), o tapR guarda esse corpo.
+  - Um pointermove em captura: se o dedo andar mais de 12 px (a mesma tolerância do toque), o gesto vira o do móvel. Um pointerdown sintético vai para o corpo do módulo, no ponto de início, marcado __alca para os redirecionadores ignorarem. A medida não abre.
+  - Toque parado continua abrindo a medida, como antes.
+- **Testes:** novo testPEDRATOQUE_MedidaDaPedraEmCimaDoModuloArrastoPegaOMovelToqueAbre. Falha em dfb7461a ("o móvel parado") e passa depois. A família de toque foi rodada junto nas 6 telas.

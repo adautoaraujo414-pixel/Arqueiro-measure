@@ -19073,7 +19073,10 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  /* a página ainda pode encolher depois do painel (redesenho adiado, 24 px a 430/375): até 1,2 s depois do gesto, segura a mesma rolagem; o ajuste automático do
     navegador às vezes compensa (Chrome 158) e às vezes não (Chrome 153), então não dependemos dele */var ALVO=null;
  /* a mudança fica pro quadro seguinte (mudar altura dentro do próprio aviso de tamanho gera o erro "ResizeObserver loop") */var RAF=0;try{new ResizeObserver(function(){if(RAF||!ALVO)return;RAF=requestAnimationFrame(function(){RAF=0;var a=ALVO;if(!a)return;if(Date.now()-a.t>1200){ALVO=null;return}var ae2=document.activeElement;if(ae2&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae2.tagName))return;segura(a.y,a.t0)})}).observe(document.body)}catch(_){}
+ /* a pessoa rolando por conta própria cancela a proteção: roda, dedo arrastando, arraste com o botão apertado e teclas de rolagem (ressalva do Code 2, 02/12) */
  ['wheel','touchmove'].forEach(function(t){window.addEventListener(t,function(){ALVO=null},{passive:true,capture:true})});
+ window.addEventListener('pointermove',function(e){if(e.buttons)ALVO=null},{passive:true,capture:true});
+ window.addEventListener('keydown',function(e){if(/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End| |Spacebar)$/.test(e.key))ALVO=null},true);
 })();
 </script>
 </body></html>

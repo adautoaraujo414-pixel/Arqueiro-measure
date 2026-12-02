@@ -551,3 +551,10 @@ Especificação: `especificacoes/trena-multimarca.md`.
   - o click que o navegador manda depois de soltar o 2º toque não aciona item do menu que acabou de abrir embaixo do dedo. Só é barrado o click do mesmo ponto, sem nenhum toque novo depois da abertura;
   - clique de teclado ou acessibilidade passa;
   - o 3º toque que cai no menu fecha o menu e segue pro desenho, então conta e arrasta como se o menu não estivesse ali.
+
+## Travados do ✏️ Editar peça: liberar tudo com aviso (Adauto 02/12/2026, pelo Chefe: "Cliente escolhe e veja de acordo com o que já pedi") — Claude 5
+- Vale o §12: toda peça de corte editável. Fora do padrão = aviso técnico, sem bloquear e sem pergunta.
+- **Tamponamento (item 1):** a espessura escolhida no quadro grava o campo do módulo daquele lado (`tlW`/`trW`/`tbW`), o mesmo dos botões 15/25/30. Assim a construção (engrosso = face + réguas) continua a de sempre.
+  - O `sanM` deixou de trocar valor fora de 15/25/30 por 30: aceita de 3 a 200, com aviso na edição.
+  - Decidido sem perguntar, porque não envolve perda de dado: valor que antes virava 30 calado agora fica o que a pessoa escolheu.
+- **Espessura por peça (itens 2 e 3):** `m.pe[pk] = {v, a, t0}`. O material da peça (`p.mat`) vai pra chapa dessa espessura na lista, no corte e no orçamento. A peça cresce pra FORA do móvel (a face de dentro fica, pra não entrar no que está dentro). Sem chapa cadastrada da espessura: aviso.

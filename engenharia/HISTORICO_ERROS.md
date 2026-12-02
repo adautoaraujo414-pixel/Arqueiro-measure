@@ -5839,3 +5839,17 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Causa:** a trava existia por causa das bolinhas de arrastar. A peça aberta está girada no 3D, e as bolinhas não acompanham. Os campos digitados, porém, usam a medida da peça (`e3DimsOf` lê `p.w`/`p.h` da porta), que é a mesma aberta ou fechada.
 - **Correção:** o quadro aparece também com a peça aberta, com a nota "Aberta: digite a medida aqui. Pra arrastar as bolinhas, feche a peça." As bolinhas e o ajuste fino continuam escondidos com a peça aberta.
 - **Teste:** testABERTAMEDE_QuadroDeMedidasDaPortaEDaGavetaAbertaIgualAoDaFechada. Porta aberta e fechada dão o mesmo quadro (440/705/15) e o mesmo resultado ao digitar Alt. 600 (440x600). A frente de gaveta também. Falha na f57739bc (sem quadro com a peça aberta) e passa depois.
+
+## TAMP-LIVRE · espessura do tamponamento travada no quadro da peça e trocada sozinha por 30 (pedido do Adauto 02/12/2026; travados, item 1)
+- **Erro:**
+  - (1) no ✏️ Editar peça, o eixo da espessura do tamponamento ficava cinza (`tampLock`/`lockAx` no `e3Dims`), e a largura do tamponamento de baixo do aéreo também (`tb&&a===0`);
+  - (2) o `sanM` trocava sozinho qualquer espessura de tamponamento fora de 15/25/30 por 30.
+- **Causa:** regra de interface antiga. A espessura do tamponamento sempre foi campo do módulo (`tlW` esquerdo, `trW` direito, `tbW` de cima/de baixo), e o `sanM` limitava esse campo aos três botões do painel.
+- **Correção:**
+  - O eixo da espessura vira o campo "Esp." (com a lista 3/6/15/18/25) e grava no campo do lado escolhido, pelo mesmo caminho do painel: 2D, 3D e lista com a construção de sempre (30 = face + réguas do engrosso, 25 = uma chapa).
+  - Fora de 15/25/30: aviso "fora do padrão", sem bloquear.
+  - O `sanM` aceita de 3 a 200 mm; vazio ou absurdo continua 30.
+  - A largura do tamponamento de baixo do aéreo fica livre. O `poOne` continua zerando o eixo da espessura no `m.po`, porque a espessura vai pelo campo e não pelo arrasto, o que protege projetos antigos com sobra no `m.po`.
+- **Base para o item 2:** o mesmo módulo traz o `m.pe[pk]` (espessura por peça: `p.mat` na lista, no corte e no orçamento; 2D e 3D crescendo pra fora). Neste commit ele ainda não é usado; entra no item 2.
+- **Projeto antigo:** igual. Ninguém tinha valor fora de 15/25/30, porque o `sanM` trocava antes de salvar.
+- **Teste:** testTAMPLIVRE_EspessuraDoTamponamentoEditavelNoQuadroDaPeca, com quadro, 25 em 2D/3D/lista, ↶, 18 com aviso e aéreo. Falha na f57739bc/3e4c1021 ("30r", "travado") e passa depois.

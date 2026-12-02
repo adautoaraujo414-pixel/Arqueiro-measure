@@ -29811,6 +29811,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // TAMP-LIVRE (pedido do Adauto 02/12/2026, "qualquer peça deve ser editável"; travados, item 1): no ✏️ Editar peça o eixo do tamponamento que era
+    // travado (a espessura) vira o campo "Esp.", que grava a espessura do tamponamento daquele lado (o mesmo campo do módulo: 2D, 3D e lista com a
+    // construção de sempre); fora de 15/25/30 avisa e não bloqueia; ↶ volta. A largura do tamponamento de baixo do aéreo também deixa de ser travada.
+    func testTAMPLIVRE_EspessuraDoTamponamentoEditavelNoQuadroDaPeca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var am0=window.ambMsg;window.ambMsg=function(t){TL.push(String(t));try{return am0.apply(this,arguments)}catch(_){}};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));var m=S.mods[0];m.x=800;m.tl=true;m.tr=true;draw();open3D();await W(250);window.T3MODE='peca';
+        var campos=function(){return [].map.call(document.querySelectorAll('[data-e3d]'),function(i){return i.value+(i.readOnly?'r':'')}).join('/')};
+        var esp=async function(v){var i=document.querySelector('[data-e3esp]')||document.querySelector('[data-e3d="0"]');if(!i||i.readOnly)return 'travado';i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}));await W(80);return 'ok'};
+        var tE=function(){var t=partsOf(m).filter(function(p){return p.pk==='Tamponamento esquerdo#1'})[0];return t.x+' '+t.w+'x'+t.h+' mat'+t.mat};
+        var box=function(){__build();var q=__boxes().filter(function(b){return /^0:Tamponamento esquerdo/.test(b.nm||'')}).sort(function(a,b){return a.x0-b.x0})[0];var x0=1e9,x1=-1e9;__boxes().forEach(function(b){if(/^0:Tamponamento esquerdo/.test(b.nm||'')){x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1)}});return Math.round(x1-x0)};
+        var lista=function(){var L=[];cutLines(m).forEach(function(l){if(/Tamponamento esquerdo/.test(String(l.names||l.name)))L.push(l.qty+'×'+l.L+'x'+l.W+' mat'+l.mat)});return L.join('|')};
+        __e3open(0,'Tamponamento esquerdo#1');await W(80);R.quadro=campos();
+        R.antes=tE()+' · 3D '+box();await W(900);var r1=await esp(25);R.digitou25=r1+' · tlW '+m.tlW+' · trW '+m.trW+' · '+tE()+' · 3D '+box()+' · lista '+lista();
+        await W(900);if(r1==='ok'){document.getElementById('v3und').click();await W(250);m=S.mods[0]/* o ↶ devolve o módulo de antes (objeto novo) */;R.desfez='tlW '+m.tlW+' · '+tE();await W(900)}else R.desfez='não editou';
+        __e3open(0,'Tamponamento esquerdo#1');await W(80);TL=[];await esp(18);R.foraDoPadrao='tlW '+m.tlW+' · aviso '+TL.some(function(t){return /fora do padrão/.test(t)});
+        try{document.getElementById('v3x').click()}catch(_){}
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];newTpl(T('Aéreo 2 portas'));m=S.mods[0];m.x=800;m.tb=true;draw();open3D();await W(250);
+        var pkB=(partsOf(m).filter(function(p){return /^Tamponamento de baixo/.test(p.name)})[0]||{}).pk;R.aereo=pkB?(__e3open(0,pkB),await W(80),'largura '+(campos().split('/')[0].indexOf('r')<0?'livre':'travada')):'sem tamponamento de baixo';
+        try{document.getElementById('v3x').click()}catch(_){}window.T3MODE='';R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["quadro"] as? String, "30/720/585", "a espessura do tamponamento era travada (30r); agora é campo")
+        XCTAssertEqual(o["antes"] as? String, "-30 30x720 mat30 · 3D 30")
+        XCTAssertEqual(o["digitou25"] as? String, "ok · tlW 25 · trW 30 · -25 25x720 mat25 · 3D 25 · lista 1×720x585 mat25", "só o lado escolhido; 2D, 3D e lista juntos")
+        XCTAssertEqual(o["desfez"] as? String, "tlW 30 · -30 30x720 mat30")
+        XCTAssertEqual(o["foraDoPadrao"] as? String, "tlW 18 · aviso true", "fora de 15/25/30: avisa e não bloqueia (§12)")
+        XCTAssertEqual(o["aereo"] as? String, "largura livre", "a largura do tamponamento de baixo do aéreo era travada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TEMPERO-FOLGA (Adauto 02/12/2026, pelo Chefe: "1,5 mais alta = folga de 1,5, não colada na peça deitada"): a grade lateral do porta-tempero
     // sobe a folga (v.rG) e fica com vão entre ela e a base; a peça e o corte não mudam. Porta-tempero novo nasce com 15; projeto salvo sem o
     // campo abre colado (0), igual a antes (§3/§12). Campo no vão; salvar e reabrir; aviso (sem bloquear) se a grade passar da base de cima.

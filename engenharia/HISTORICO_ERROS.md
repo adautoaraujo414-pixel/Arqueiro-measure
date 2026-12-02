@@ -5833,3 +5833,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - testTEMPEROFOLGA_GradeDoPortaTemperoSobeComFolgaSemMudarAPecaEProjetoAntigoIgual: novo com 15; peça e lista iguais; antigo colado; campo; salvar e reabrir; aviso.
   - testTEMPEROPECA_EditarPecaEscolheAGradeDoPortaTemperoEElaSaiBrancaNo3D: cor; toque fora e dentro do ✏️; Alt. 75 numa grade só.
   - Os dois falham na 3e4c1021 e passam depois.
+
+## ABERTA-MEDE · quadro de medidas da peça some com a porta/frente aberta (pedido do Adauto 02/12/2026: "qualquer peça deve ser editável"; travados, item 7)
+- **Erro:** no ✏️ Editar peça, com a porta ou a frente de gaveta aberta, o quadro Larg./Alt./Prof. não aparecia: `e3Dims` saía cedo com `if(e3IsOpen())return`.
+- **Causa:** a trava existia por causa das bolinhas de arrastar. A peça aberta está girada no 3D, e as bolinhas não acompanham. Os campos digitados, porém, usam a medida da peça (`e3DimsOf` lê `p.w`/`p.h` da porta), que é a mesma aberta ou fechada.
+- **Correção:** o quadro aparece também com a peça aberta, com a nota "Aberta: digite a medida aqui. Pra arrastar as bolinhas, feche a peça." As bolinhas e o ajuste fino continuam escondidos com a peça aberta.
+- **Teste:** testABERTAMEDE_QuadroDeMedidasDaPortaEDaGavetaAbertaIgualAoDaFechada. Porta aberta e fechada dão o mesmo quadro (440/705/15) e o mesmo resultado ao digitar Alt. 600 (440x600). A frente de gaveta também. Falha na f57739bc (sem quadro com a peça aberta) e passa depois.

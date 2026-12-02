@@ -5785,3 +5785,17 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** chave "Cotas em" em `i18n/en.json` ("Dimensions in") e `i18n/es.json` ("Cotas en"). Editor sem mudança; a chave antiga fica.
 - **Família:** rodei I18N, TEXTOINTERNO e UNIDADE a 1366: 11/11.
 - **Lição:** texto novo ou texto partido em pedaços → rodar testI18N_* antes do SHA (regra de família que já existia; não foi rodada no 217568a9).
+
+## LARG-WEBKIT · iOS 742 (dfb7461a): largura do mód 1 (1200) e do mód 2 (600) da demoScene/demoCores fora da tela, mesmo com o LARG-ULTIMO (Chefe 02/12/2026) — Claude 3
+- **Erro (iPhone grande e iPad, 2 vezes cada):** testLARGULTIMO "sem a largura 4", testLARGURA60 "sem a largura na tela 4" e testP02 "155/159". O motivo no P02 é "borda do móvel + texto cuba + texto fundo", no lugar padrão @162,459 (h13.3).
+- **Causa (pelo código e pelo diagnóstico do P02; não reproduz no Chromium, nem trocando a fonte da camada):**
+  - O testLARGULTIMO confere logo depois do cotasDesenha(), sem TXT-MIN. Então é o próprio LARG-ULTIMO que não põe a largura.
+  - Ele só aceitava lugar "limpo": na tela, sem risca_, corta ou riscaW, e sem borda(). Sem nenhum lugar limpo, a largura saía.
+  - No WebKit o lugar padrão fica uns 19 px mais baixo que no Chromium (y 459 contra 440) e a caixa é mais alta. Todo lugar desses dois módulos encosta na aresta (borda), e no Chromium um deles fica limpo.
+- **Correção:** a largura nunca sai (regra nº 1).
+  - Sem lugar limpo, ela vai ao 1º lugar na tela sem linha nos algarismos, mesmo encostando na aresta.
+  - Sem nem isso, vai ao 1º lugar na tela.
+  - Embaixo de botão, selo ou trena nunca. A 1ª versão do fallback punha a largura do "Guarda-roupa 4 vãos" embaixo do 🔓 a 375, e o testCOTABTN pegou.
+  - Diagnóstico só de leitura em #cotas2.__largUlt[mi]: o fim (limpo / encosta na aresta / na tela / saiu) e cada lugar tentado (d dentro, p botão, r risca, k corta, w riscaW, b borda, c caixa).
+- **Testes:** no Chromium, LARGULTIMO, LARGURA60, P02*, P03, AUDGRAF, DesenhoSemTexto, LARGEMP, LUGARNOVO, CHECAGEM2D, TXTMIN, COLADOS, UNIDADE_CatalogoInteiroDesenho, MEDIDASCACHE, COTABTN e CAMPONUM deram 18/18 em 1366, 430x900x3, 375x667x2, 375x812x3 e 800x1280x2. A confirmação no WebKit é do CI.
+- **Pendente:** o iPad tem "2D de hoje mudou 1 · Guarda-roupa 4 vãos" no P02 (o 2D sem a camada muda com a camada ligada). Não reproduz no Chromium; o diagnóstico do teste (Claude 6) deve mostrar qual elemento muda.

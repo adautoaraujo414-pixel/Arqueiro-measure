@@ -1,0 +1,4205 @@
+[
+ {
+  "tela": "1366x768",
+  "desenho": [
+   17,
+   160,
+   977,
+   608
+  ],
+  "camadaLigada": true,
+  "textos": 43,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6,
+   "camada": 32
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 5,
+  "coladosPorDono": {
+   "dataq × outro": 1,
+   "camada × dataq": 1,
+   "camada × camada": 3
+  },
+  "exColados": [
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "600",
+    "b": "630",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030 com tamponamento",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030 com tamponamento",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 2,
+  "riscadosPorDono": {
+   "outro": 2
+  },
+  "exRiscados": [
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro"
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro"
+   }
+  ],
+  "fora": [],
+  "miudo": [],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "1366x768",
+  "print": "cozinha_camada_ligada_nada_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "desenho": [
+   17,
+   160,
+   977,
+   608
+  ],
+  "camadaLigada": true,
+  "textos": 47,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11,
+   "camada": 30
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 5,
+  "coladosPorDono": {
+   "dataq × outro": 1,
+   "camada × dataq": 1,
+   "camada × camada": 3
+  },
+  "exColados": [
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "600",
+    "b": "630",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030 com tamponamento",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030 com tamponamento",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 6,
+  "riscadosPorDono": {
+   "outro": 3,
+   "dataq": 1,
+   "camada": 2
+  },
+  "exRiscados": [
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro"
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro"
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro"
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq"
+   },
+   {
+    "texto": "100",
+    "dono": "camada"
+   },
+   {
+    "texto": "390",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "1366x768",
+  "print": "cozinha_camada_ligada_modulo_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "desenho": [
+   17,
+   160,
+   977,
+   608
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 2,
+  "riscadosPorDono": {
+   "outro": 2
+  },
+  "exRiscados": [
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro"
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro"
+   }
+  ],
+  "fora": [],
+  "miudo": [],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "1366x768",
+  "print": "cozinha_camada_desligada_nada_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "desenho": [
+   17,
+   160,
+   977,
+   608
+  ],
+  "camadaLigada": false,
+  "textos": 17,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 3,
+  "riscadosPorDono": {
+   "outro": 3
+  },
+  "exRiscados": [
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro"
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro"
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro"
+   }
+  ],
+  "fora": [],
+  "miudo": [],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "1366x768",
+  "print": "cozinha_camada_desligada_modulo_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "desenho": [
+   17,
+   160,
+   977,
+   608
+  ],
+  "camadaLigada": true,
+  "textos": 11,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1,
+   "camada": 8
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "900",
+    "b": "930 com tamponamento",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "1366x768",
+  "print": "um_modulo_camada_ligada_nada_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "desenho": [
+   17,
+   160,
+   977,
+   608
+  ],
+  "camadaLigada": true,
+  "textos": 13,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9,
+   "camada": 2
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "1366x768",
+  "print": "um_modulo_camada_ligada_modulo_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "desenho": [
+   17,
+   160,
+   977,
+   608
+  ],
+  "camadaLigada": false,
+  "textos": 3,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 0,
+  "coladosPorDono": {},
+  "exColados": [],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "desenho": [
+   17,
+   160,
+   977,
+   608
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "1366x768",
+  "print": "um_modulo_camada_desligada_modulo_1366x768.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "desenho": [
+   17,
+   160,
+   891,
+   554
+  ],
+  "camadaLigada": true,
+  "textos": 43,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6,
+   "camada": 32
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 6,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × dataq": 1,
+   "camada × camada": 3
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "600",
+    "b": "630",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030 com tamponamento",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030 com tamponamento",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 2,
+  "riscadosPorDono": {
+   "outro": 2
+  },
+  "exRiscados": [
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro"
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 8.9
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "1280x800",
+  "print": "cozinha_camada_ligada_nada_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "desenho": [
+   17,
+   160,
+   891,
+   554
+  ],
+  "camadaLigada": true,
+  "textos": 47,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11,
+   "camada": 30
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 6,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × dataq": 1,
+   "camada × camada": 3
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "600",
+    "b": "630",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030 com tamponamento",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030 com tamponamento",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 6,
+  "riscadosPorDono": {
+   "outro": 3,
+   "dataq": 1,
+   "camada": 2
+  },
+  "exRiscados": [
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro"
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro"
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro"
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq"
+   },
+   {
+    "texto": "100",
+    "dono": "camada"
+   },
+   {
+    "texto": "390",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 8.9
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "1280x800",
+  "print": "cozinha_camada_ligada_modulo_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "desenho": [
+   17,
+   160,
+   891,
+   554
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 2,
+  "riscadosPorDono": {
+   "outro": 2
+  },
+  "exRiscados": [
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro"
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 8.9
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "1280x800",
+  "print": "cozinha_camada_desligada_nada_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "desenho": [
+   17,
+   160,
+   891,
+   554
+  ],
+  "camadaLigada": false,
+  "textos": 17,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 3,
+  "riscadosPorDono": {
+   "outro": 3
+  },
+  "exRiscados": [
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro"
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro"
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 8.9
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "1280x800",
+  "print": "cozinha_camada_desligada_modulo_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "desenho": [
+   17,
+   160,
+   891,
+   554
+  ],
+  "camadaLigada": true,
+  "textos": 11,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1,
+   "camada": 8
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "900",
+    "b": "930 com tamponamento",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "1280x800",
+  "print": "um_modulo_camada_ligada_nada_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "desenho": [
+   17,
+   160,
+   891,
+   554
+  ],
+  "camadaLigada": true,
+  "textos": 13,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9,
+   "camada": 2
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "1280x800",
+  "print": "um_modulo_camada_ligada_modulo_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "desenho": [
+   17,
+   160,
+   891,
+   554
+  ],
+  "camadaLigada": false,
+  "textos": 3,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 0,
+  "coladosPorDono": {},
+  "exColados": [],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "desenho": [
+   17,
+   160,
+   891,
+   554
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "1280x800",
+  "print": "um_modulo_camada_desligada_modulo_1280x800.jpg"
+ },
+ {
+  "tela": "1024x1366",
+  "desenho": [
+   17,
+   212,
+   650,
+   404
+  ],
+  "camadaLigada": true,
+  "textos": 42,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6,
+   "camada": 31
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 7,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × dataq": 1,
+   "camada × outro": 1,
+   "camada × camada": 3
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "total 3060 com tamponamento · 3 mó",
+    "b": "630",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "600",
+    "b": "630",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 2,
+  "riscadosPorDono": {
+   "camada": 2
+  },
+  "exRiscados": [
+   {
+    "texto": "820",
+    "dono": "camada"
+   },
+   {
+    "texto": "750",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 6.5
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 7.9
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 8.7
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 8.7
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "1024x1366",
+  "print": "cozinha_camada_ligada_nada_1024x1366.jpg"
+ },
+ {
+  "tela": "1024x1366",
+  "desenho": [
+   17,
+   212,
+   650,
+   404
+  ],
+  "camadaLigada": true,
+  "textos": 46,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11,
+   "camada": 29
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 9,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × outro": 1,
+   "camada × dataq": 3,
+   "camada × camada": 3
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "total 3060 com tamponamento · 3 mó",
+    "b": "630",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "1880 até o teto (pé-direito 2700)",
+    "b": "720",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "1880 até o teto (pé-direito 2700)",
+    "b": "720",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "600",
+    "b": "630",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 3,
+  "riscadosPorDono": {
+   "outro": 1,
+   "dataq": 1,
+   "camada": 1
+  },
+  "exRiscados": [
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro"
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq"
+   },
+   {
+    "texto": "750",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 6.5
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 8.7
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 8.7
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 7.9
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 8.7
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "1024x1366",
+  "print": "cozinha_camada_ligada_modulo_1024x1366.jpg"
+ },
+ {
+  "tela": "1024x1366",
+  "desenho": [
+   17,
+   212,
+   650,
+   404
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 6.5
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 7.9
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 8.7
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 8.7
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "1024x1366",
+  "print": "cozinha_camada_desligada_nada_1024x1366.jpg"
+ },
+ {
+  "tela": "1024x1366",
+  "desenho": [
+   17,
+   212,
+   650,
+   404
+  ],
+  "camadaLigada": false,
+  "textos": 17,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 1,
+  "riscadosPorDono": {
+   "outro": 1
+  },
+  "exRiscados": [
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 7.2
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 6.5
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 8.7
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 8.7
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 7.9
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 8.7
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "1024x1366",
+  "print": "cozinha_camada_desligada_modulo_1024x1366.jpg"
+ },
+ {
+  "tela": "1024x1366",
+  "desenho": [
+   17,
+   160,
+   650,
+   404
+  ],
+  "camadaLigada": true,
+  "textos": 11,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1,
+   "camada": 8
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "900",
+    "b": "930",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 1,
+  "riscadosPorDono": {
+   "camada": 1
+  },
+  "exRiscados": [
+   {
+    "texto": "820",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "total 930 com tamponamento",
+    "dono": "outro",
+    "px": 8.7
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "1024x1366",
+  "print": "um_modulo_camada_ligada_nada_1024x1366.jpg"
+ },
+ {
+  "tela": "1024x1366",
+  "desenho": [
+   17,
+   160,
+   650,
+   404
+  ],
+  "camadaLigada": true,
+  "textos": 14,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9,
+   "camada": 3
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "dataq × outro": 1,
+   "camada × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "vão livre 870 × 620",
+    "b": "870",
+    "donos": "camada × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "930 com tamponamento",
+    "dono": "outro",
+    "px": 8.7
+   },
+   {
+    "texto": "vão livre 870 × 620",
+    "dono": "outro",
+    "px": 7.6
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "2065",
+    "dono": "dataq",
+    "px": 8.7
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "1024x1366",
+  "print": "um_modulo_camada_ligada_modulo_1024x1366.jpg"
+ },
+ {
+  "tela": "1024x1366",
+  "desenho": [
+   17,
+   160,
+   650,
+   404
+  ],
+  "camadaLigada": false,
+  "textos": 3,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 0,
+  "coladosPorDono": {},
+  "exColados": [],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "total 930 com tamponamento",
+    "dono": "outro",
+    "px": 8.7
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "1024x1366",
+  "print": ""
+ },
+ {
+  "tela": "1024x1366",
+  "desenho": [
+   17,
+   160,
+   650,
+   404
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "930 com tamponamento",
+    "dono": "outro",
+    "px": 8.7
+   },
+   {
+    "texto": "vão livre 870 × 620",
+    "dono": "outro",
+    "px": 7.6
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 8.7
+   },
+   {
+    "texto": "2065",
+    "dono": "dataq",
+    "px": 8.7
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "1024x1366",
+  "print": "um_modulo_camada_desligada_modulo_1024x1366.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "desenho": [
+   17,
+   214,
+   426,
+   265
+  ],
+  "camadaLigada": true,
+  "textos": 35,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6,
+   "camada": 24
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 8,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × outro": 3,
+   "camada × dataq": 2,
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "1170",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "820",
+    "b": "1170",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "total 3060 com tamponamento · 3 mó",
+    "b": "1200",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "total 3060 com tamponamento · 3 mó",
+    "b": "970",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 2,
+  "riscadosPorDono": {
+   "camada": 2
+  },
+  "exRiscados": [
+   {
+    "texto": "900",
+    "dono": "camada"
+   },
+   {
+    "texto": "1030",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 5.2
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 6.6
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 5.7
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 5.7
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "800x1280",
+  "print": "cozinha_camada_ligada_nada_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "desenho": [
+   17,
+   214,
+   426,
+   265
+  ],
+  "camadaLigada": true,
+  "textos": 38,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11,
+   "camada": 21
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 8,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × outro": 3,
+   "camada × dataq": 2,
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "1170",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "total 3060 com tamponamento · 3 mó",
+    "b": "1200",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "total 3060 com tamponamento · 3 mó",
+    "b": "970",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "820",
+    "b": "1170",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 1,
+  "riscadosPorDono": {
+   "camada": 1
+  },
+  "exRiscados": [
+   {
+    "texto": "1030",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 5.7
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 5.7
+   },
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 5.2
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 6.6
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 5.7
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "800x1280",
+  "print": "cozinha_camada_ligada_modulo_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "desenho": [
+   17,
+   214,
+   426,
+   265
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 5.2
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 6.6
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 5.7
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 5.7
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "800x1280",
+  "print": "cozinha_camada_desligada_nada_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "desenho": [
+   17,
+   214,
+   426,
+   265
+  ],
+  "camadaLigada": false,
+  "textos": 17,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 4.7
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 5.7
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 5.7
+   },
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 5.2
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 6.6
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 5.7
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "800x1280",
+  "print": "cozinha_camada_desligada_modulo_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "desenho": [
+   17,
+   214,
+   426,
+   265
+  ],
+  "camadaLigada": true,
+  "textos": 10,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1,
+   "camada": 7
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "camada × outro": 1,
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "total 930 com tamponamento",
+    "b": "870",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "900",
+    "b": "930",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "total 930 com tamponamento",
+    "dono": "outro",
+    "px": 5.7
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "800x1280",
+  "print": "um_modulo_camada_ligada_nada_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "desenho": [
+   17,
+   214,
+   426,
+   265
+  ],
+  "camadaLigada": true,
+  "textos": 13,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9,
+   "camada": 2
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "930 com tamponamento",
+    "dono": "outro",
+    "px": 5.7
+   },
+   {
+    "texto": "vão livre 870 × 620",
+    "dono": "outro",
+    "px": 5
+   },
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "2065",
+    "dono": "dataq",
+    "px": 5.7
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "800x1280",
+  "print": "um_modulo_camada_ligada_modulo_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "desenho": [
+   17,
+   214,
+   426,
+   265
+  ],
+  "camadaLigada": false,
+  "textos": 3,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 0,
+  "coladosPorDono": {},
+  "exColados": [],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "total 930 com tamponamento",
+    "dono": "outro",
+    "px": 5.7
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "desenho": [
+   17,
+   214,
+   426,
+   265
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "930 com tamponamento",
+    "dono": "outro",
+    "px": 5.7
+   },
+   {
+    "texto": "vão livre 870 × 620",
+    "dono": "outro",
+    "px": 5
+   },
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 6.2
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 5.7
+   },
+   {
+    "texto": "2065",
+    "dono": "dataq",
+    "px": 5.7
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "800x1280",
+  "print": "um_modulo_camada_desligada_modulo_800x1280.jpg"
+ },
+ {
+  "tela": "430x900",
+  "desenho": [
+   17,
+   302,
+   381,
+   237
+  ],
+  "camadaLigada": true,
+  "textos": 33,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6,
+   "camada": 22
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 5,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × outro": 1,
+   "camada × dataq": 1,
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "1170",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 1,
+  "riscadosPorDono": {
+   "camada": 1
+  },
+  "exRiscados": [
+   {
+    "texto": "900",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 3.8
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.9
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 5.1
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 5.1
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "430x900",
+  "print": "cozinha_camada_ligada_nada_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "desenho": [
+   17,
+   302,
+   381,
+   237
+  ],
+  "camadaLigada": true,
+  "textos": 36,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11,
+   "camada": 19
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 5,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × outro": 1,
+   "camada × dataq": 1,
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "1170",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "pedra 1 · 2735",
+    "b": "870",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 3.8
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 5.1
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 5.1
+   },
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.9
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 5.1
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "430x900",
+  "print": "cozinha_camada_ligada_modulo_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "desenho": [
+   17,
+   302,
+   381,
+   237
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 3.8
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.9
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 5.1
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 5.1
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "430x900",
+  "print": "cozinha_camada_desligada_nada_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "desenho": [
+   17,
+   302,
+   381,
+   237
+  ],
+  "camadaLigada": false,
+  "textos": 17,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 4.2
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 3.8
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 5.1
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 5.1
+   },
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.9
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 5.1
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "430x900",
+  "print": "cozinha_camada_desligada_modulo_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "desenho": [
+   17,
+   302,
+   381,
+   237
+  ],
+  "camadaLigada": true,
+  "textos": 10,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1,
+   "camada": 7
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "camada × outro": 1,
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "total 930 com tamponamento",
+    "b": "870",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "900",
+    "b": "930",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "total 930 com tamponamento",
+    "dono": "outro",
+    "px": 5.1
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "430x900",
+  "print": "um_modulo_camada_ligada_nada_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "desenho": [
+   17,
+   302,
+   381,
+   237
+  ],
+  "camadaLigada": true,
+  "textos": 13,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9,
+   "camada": 2
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 3,
+  "coladosPorDono": {
+   "dataq × outro": 1,
+   "camada × outro": 1,
+   "camada × dataq": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "vão livre 870 × 620",
+    "b": "620",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "0",
+    "b": "100",
+    "donos": "camada × dataq"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "930 com tamponamento",
+    "dono": "outro",
+    "px": 5.1
+   },
+   {
+    "texto": "vão livre 870 × 620",
+    "dono": "outro",
+    "px": 4.4
+   },
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "2065",
+    "dono": "dataq",
+    "px": 5.1
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "430x900",
+  "print": "um_modulo_camada_ligada_modulo_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "desenho": [
+   17,
+   302,
+   381,
+   237
+  ],
+  "camadaLigada": false,
+  "textos": 3,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 0,
+  "coladosPorDono": {},
+  "exColados": [],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "total 930 com tamponamento",
+    "dono": "outro",
+    "px": 5.1
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "desenho": [
+   17,
+   302,
+   381,
+   237
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "930 com tamponamento",
+    "dono": "outro",
+    "px": 5.1
+   },
+   {
+    "texto": "vão livre 870 × 620",
+    "dono": "outro",
+    "px": 4.4
+   },
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 5.5
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "2065",
+    "dono": "dataq",
+    "px": 5.1
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "430x900",
+  "print": "um_modulo_camada_desligada_modulo_430x900.jpg"
+ },
+ {
+  "tela": "375x812",
+  "desenho": [
+   17,
+   389,
+   326,
+   203
+  ],
+  "camadaLigada": true,
+  "textos": 28,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6,
+   "camada": 17
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 4,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × outro": 1,
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "total 3060 com tamponamento · 3 mó",
+    "b": "600",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 1,
+  "riscadosPorDono": {
+   "camada": 1
+  },
+  "exRiscados": [
+   {
+    "texto": "630",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 3.3
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 4
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 4.3
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "375x812",
+  "print": "cozinha_camada_ligada_nada_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "desenho": [
+   17,
+   389,
+   326,
+   203
+  ],
+  "camadaLigada": true,
+  "textos": 32,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11,
+   "camada": 15
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 5,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1,
+   "camada × outro": 1,
+   "camada × dataq": 1,
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "total 3060 com tamponamento · 3 mó",
+    "b": "600",
+    "donos": "camada × outro"
+   },
+   {
+    "a": "1880 até o teto (pé-direito 2700)",
+    "b": "1030",
+    "donos": "camada × dataq"
+   },
+   {
+    "a": "1000",
+    "b": "1030",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 1,
+  "riscadosPorDono": {
+   "camada": 1
+  },
+  "exRiscados": [
+   {
+    "texto": "630",
+    "dono": "camada"
+   }
+  ],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 3.3
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 4
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 4.3
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "375x812",
+  "print": "cozinha_camada_ligada_modulo_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "desenho": [
+   17,
+   389,
+   326,
+   203
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "dataq": 5,
+   "outro": 6
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 3.3
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 4
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 4.3
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "375x812",
+  "print": "cozinha_camada_desligada_nada_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "desenho": [
+   17,
+   389,
+   326,
+   203
+  ],
+  "camadaLigada": false,
+  "textos": 17,
+  "porDono": {
+   "outro": 6,
+   "dataq": 11
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "outro × outro": 1,
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "cuba 500 × 400",
+    "b": "fundo 100 · frente 106",
+    "donos": "outro × outro"
+   },
+   {
+    "a": "fundo 100 · frente 106",
+    "b": "820",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "← 1255",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "980 →",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "cuba 500 × 400",
+    "dono": "outro",
+    "px": 3.6
+   },
+   {
+    "texto": "fundo 100 · frente 106",
+    "dono": "outro",
+    "px": 3.3
+   },
+   {
+    "texto": "total 3060 com tamponamento · 3 mó",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "total 1830 com tamponamento · 2 mó",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "Parede 3600",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "pedra 1 · 2735",
+    "dono": "dataq",
+    "px": 4
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 5.1
+   },
+   {
+    "texto": "865",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 4.3
+   }
+  ],
+  "cena": "cozinha",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "375x812",
+  "print": "cozinha_camada_desligada_modulo_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "desenho": [
+   17,
+   389,
+   326,
+   203
+  ],
+  "camadaLigada": true,
+  "textos": 9,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1,
+   "camada": 6
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "camada × camada": 1
+  },
+  "exColados": [
+   {
+    "a": "900",
+    "b": "930",
+    "donos": "camada × camada"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "total 930 com tamponamento",
+    "dono": "outro",
+    "px": 4.3
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "nada",
+  "largura": "375x812",
+  "print": "um_modulo_camada_ligada_nada_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "desenho": [
+   17,
+   389,
+   326,
+   203
+  ],
+  "camadaLigada": true,
+  "textos": 12,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9,
+   "camada": 1
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 2,
+  "coladosPorDono": {
+   "dataq × outro": 1,
+   "camada × dataq": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   },
+   {
+    "a": "0",
+    "b": "100",
+    "donos": "camada × dataq"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "930 com tamponamento",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "vão livre 870 × 620",
+    "dono": "outro",
+    "px": 3.8
+   },
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "2065",
+    "dono": "dataq",
+    "px": 4.3
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_ligada",
+  "selecao": "modulo",
+  "largura": "375x812",
+  "print": "um_modulo_camada_ligada_modulo_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "desenho": [
+   17,
+   389,
+   326,
+   203
+  ],
+  "camadaLigada": false,
+  "textos": 3,
+  "porDono": {
+   "dataq": 2,
+   "outro": 1
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 0,
+  "coladosPorDono": {},
+  "exColados": [],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "total 930 com tamponamento",
+    "dono": "outro",
+    "px": 4.3
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "nada",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "desenho": [
+   17,
+   389,
+   326,
+   203
+  ],
+  "camadaLigada": false,
+  "textos": 11,
+  "porDono": {
+   "outro": 2,
+   "dataq": 9
+  },
+  "pares": 0,
+  "paresPorDono": {},
+  "exemplos": [],
+  "botoes": 0,
+  "botoesPorDono": {},
+  "exBotoes": [],
+  "colados": 1,
+  "coladosPorDono": {
+   "dataq × outro": 1
+  },
+  "exColados": [
+   {
+    "a": "930 com tamponamento",
+    "b": "870",
+    "donos": "dataq × outro"
+   }
+  ],
+  "riscados": 0,
+  "riscadosPorDono": {},
+  "exRiscados": [],
+  "fora": [],
+  "miudo": [
+   {
+    "texto": "930 com tamponamento",
+    "dono": "outro",
+    "px": 4.3
+   },
+   {
+    "texto": "vão livre 870 × 620",
+    "dono": "outro",
+    "px": 3.8
+   },
+   {
+    "texto": "Parede 3000",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "Parede 2700",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "900",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "820",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "870",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "0",
+    "dono": "dataq",
+    "px": 4.7
+   },
+   {
+    "texto": "1880 até o teto (pé-direito 2700)",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "5",
+    "dono": "dataq",
+    "px": 4.3
+   },
+   {
+    "texto": "2065",
+    "dono": "dataq",
+    "px": 4.3
+   }
+  ],
+  "cena": "um_modulo",
+  "camada": "camada_desligada",
+  "selecao": "modulo",
+  "largura": "375x812",
+  "print": "um_modulo_camada_desligada_modulo_375x812.jpg"
+ }
+]

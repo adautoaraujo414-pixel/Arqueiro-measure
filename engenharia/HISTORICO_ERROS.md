@@ -5659,3 +5659,13 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Causa, por exclusão: com o passe TXT-MIN desligado, dá 6. Depois de cada draw() o passe refaz a camada (cotasDesenha). A assinatura do cache das medidas (sigProj inclui todo o S) já mudou dentro do mesmo draw, então os 11 medidas() da camada erravam o cache.
   - Correção (cache por draw): a camada refeita pelo passe no mesmo draw reaproveita a conta por módulo (`window.__camadaMed`, só durante essa chamada).
   - Resultado: 44 → 6.
+
+## CAMPONUM-ALVO · o toque no número do vão único não avisava mais a 430 (Code 2/Chefe 02/12/2026; desde o merge das cotas 6d6dc8ae) — Claude 3
+- **Erro:** testCAMPONUM_MedidaEmbaixoDaAlcaAbreComToqueEArrastoContinua a 430x900x3 dava vaoUnico "calado:". O teste toca no meio do "970" do vão único do aéreo; o app tem que avisar de onde vem a largura.
+- **Causa:** o "970" (data-q="vao|0", alvo de toque) tem 6 px na tela. O passe TXT-MIN aumenta pra 9 px e, sem lugar, esconde o texto ampliado (display:none). Escondido, o toque cai no fundo.
+- **Correção (regra do Chefe: alvo de toque não some; se cede, o toque no lugar continua valendo):**
+  - No TXT-MIN, alvo de toque (data-q) que não cabe a 9 px volta ao tamanho e ao lugar de hoje, mas TRANSPARENTE (opacity 0, data-tmin-op). Some da vista, e o toque nele vale. A largura (mw/W) e o ⚠ ficam como antes, visíveis.
+  - Quando cede pra um mais forte, o alvo de toque também fica transparente em vez de display:none.
+  - Na camada, texto com data-q não cede (nem pra largura, nem pra tamponamento, nem pra "até o teto").
+  - Tudo volta no próximo passe/zoom.
+- **Testes:** testCAMPONUM, LARGEMP, CHECAGEM2D, TXTMIN e P02_Camada a 1366, 430x900x3, 375x812x3 e 375x667x2: 6/6 em cada.

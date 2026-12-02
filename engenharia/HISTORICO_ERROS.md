@@ -5150,3 +5150,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** a nota virou "Padrão editável: 1:1:2 …". O resto do texto e o sentido ficaram iguais. Saiu a chave "Adauto" dos dicionários (era do commit 6d3d89de).
 - **Teste:** `testTEXTOINTERNO_NenhumTextoVisivelComNomeDataOuTarefaInterna` (mesmas telas do teste de tradução + os dois dicionários inteiros). Falha no 6d3d89de, passa depois, em 1366/430/375 (Chromium). Data solta não conta: é dado do projeto ("Projeto 02/12 01:28").
 - **Não verificado:** telas fora da varredura (toasts, diálogos, outros tipos de módulo) só pela busca no arquivo, não na tela. Telas nativas (Kotlin/Swift) não foram varridas.
+## I18N-CAIXOTE · "Caixote" traduzido como gaveteiro (Chefe 02/12) — Claude 8
+- **Erro:** a chave "Caixote" estava como "Drawer unit"/"Cajonera". No app, caixote é a caixa do móvel (aparece no cabeçalho do plano: "Material cor · Caixote").
+- **Correção:** "Caixote" → "Box"/"Caja", o termo que o dicionário já usava nas outras chaves de caixote ("Cor do caixote (por dentro)" = "Box color (inside)"/"Color de la caja"). As chaves novas do 6d3d89de saíram de "carcass"/"casco" pra esse mesmo termo. No espanhol, "Armário superior (caixote)" estava "(cajón)" e virou "(caja)". "Interna (caixote)" e "Fita de borda · caixote" saem pelos pedaços ("caixote" = "box"/"caja").
+- **Não mexi:** "Caixote de gavetas", "caixote com espaçadores", "laterais do caixote", "Gaveteiro com caixote", "Gavetas no caixote" e "Caixote de guarda-roupa" falam do caixote das gavetas e ficaram como estavam.
+- **Teste:** os dois testes de texto passam em 1366/430/375 (Chromium). Não há teste que confira o sentido da tradução.

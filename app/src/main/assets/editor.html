@@ -13883,7 +13883,7 @@ window.hgInfo=function(m,p){try{if(!m||!p||(p.hinge!=='l'&&p.hinge!=='r'))return
   /* o painel cresce com o conteúdo até a altura máxima dele: a folga muda a altura visível também, então a conta repete até assentar (poucas voltas) */for(var it=0;it<8;it++){var d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return;var T=Math.max(0,sc.scrollTop+d),ch=doc?window.innerHeight:sc.clientHeight,falta=Math.ceil(T+ch-sc.scrollHeight);
    /* a rolagem não chega onde precisa (conteúdo encolheu no fim): folga embaixo da área que rola (padding, sem elemento novo no painel), do tamanho que falta; sai ao trocar de módulo ou de aba */
    if(falta>0){if(el.dataset.secpad===undefined){el.dataset.secpad0=el.style.paddingBottom||'';el.dataset.secpadc=getComputedStyle(el).paddingBottom||'0px';el.dataset.secpad='0'}var tot=(+el.dataset.secpad||0)+falta;el.dataset.secpad=String(tot);el.style.paddingBottom='calc('+el.dataset.secpadc+' + '+tot+'px)'}
-   sc.scrollTop=T}}
+   /* SECFICA-TELAFICA: rolagem de propósito; o TELA-FICA não pode devolver pra rolagem do começo do gesto (o título pulava 100–141 px no WebKit) */try{if(window.telaFicaPropria)telaFicaPropria()}catch(_){}sc.scrollTop=T}}
  window.secFica=fica;
  function vigia(c){try{if(!c||!VIG||VIG.has(c)||typeof MutationObserver!=='function')return;var t=0,mo=new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;aplica(c)},0)});mo.observe(c,{childList:true,subtree:true});VIG.set(c,mo)}catch(_){}}
  window.secFech=function(){return Object.keys(FECH).filter(function(k){return !!FECH[k]})};window.secAplica=aplica;window.secAbreTudo=function(){FECH={};try{[].forEach.call(document.querySelectorAll('.sec[data-secdef="f"]'),function(h){FECH[chave(h)]=0})}catch(_){}ABRE=1;aplica(document)};
@@ -19160,6 +19160,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var se=function(){return document.scrollingElement||document.documentElement};
  /* rolagem pedida de propósito (scrollIntoView/scrollTo/scrollBy, ex.: abrir uma seção e rolar até ela) vale: depois dela não seguramos nada */var PROP=0;
  try{var siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){PROP=Date.now();return siv.apply(this,arguments)};['scrollTo','scrollBy'].forEach(function(f){var o=window[f];if(typeof o==='function')window[f]=function(){PROP=Date.now();return o.apply(this,arguments)}})}catch(_){}
+ /* SECFICA-TELAFICA (Chefe 02/12, iOS 738): quem ajusta a rolagem de propósito sem scrollIntoView/scrollTo (ex.: o título da seção recolhida que fica embaixo do dedo) avisa aqui, e a rolagem dele não é desfeita */window.telaFicaPropria=function(){PROP=Date.now();ALVO=null};
  var segura=function(y,t0){var e=se();if(t0&&PROP>=t0)return;var s=ESP(),h=parseFloat(s.style.height)||0,base=e.scrollHeight-h,falta=Math.ceil(y+innerHeight-base);if(falta>0)s.style.height=falta+'px';
   /* o painel some e volta no mesmo instante: no meio o navegador já limitou a rolagem (24 px a 430/375 sem o ajuste automático do Chrome 158). Se ela ficou menor que a do começo do gesto, volta */
   if(e.scrollTop<y-0.5)e.scrollTop=y};

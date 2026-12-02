@@ -16078,6 +16078,78 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // REFAZ-NOVO (Chefe 02/12, checagem de arraste entre paredes; Claude 5): a 1ª edição de um módulo recém-criado não refazia (↷ "Nada pra refazer").
+    // O loadState do ↶ normaliza o módulo (wing: 0) e a referência do histórico ficava no texto gravado: o próximo desenho achava que era edição nova
+    // e apagava o ↷. Confere a 1ª edição (posição, largura, porta) e a troca de parede pelo 3D (fundo → esquerda → direita → fundo): parede certa,
+    // peças iguais (partsOf), ↶ em 1 passo, ↷ refaz, salvar/reabrir igual. Inferior, superior, torre, guarda-roupa e rack.
+    func testREFAZNOVO_PrimeiraEdicaoETrocaDeParedeDesfazERefazEmUmPasso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var cena=async function(n){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T(n));S.m=S.mods[0];draw();await W(900)};
+        var cmp=function(m){return JSON.stringify([m.x,m.w,m.v,m.wing||0])},und=function(){document.getElementById('und').click()},red=function(){document.getElementById('red').click()};
+        var ed=[];for(const caso of ['posição','largura','porta']){await cena('Balcão 2 portas');var a0=cmp(S.mods[0]);if(caso==='posição')setv('x',800);else if(caso==='largura')setv('w',700);else{S.mods[0].v[0].n=1;draw()}await W(900);var dep=cmp(S.mods[0]);
+         und();await W(250);draw();var vt=cmp(S.mods[0])===a0;red();await W(250);draw();ed.push(caso+' '+(vt?'↶':'↶ NÃO')+' '+(cmp(S.mods[0])===dep?'↷':'↷ NÃO'))}R.primeiraEdicao=ed.join(' · ');
+        var pk=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.name,Math.round(p.cl||0),Math.round(p.cw||0),p.qty||1]}).sort())};
+        open3D();await W(300);var nomes=['Balcão 2 portas','Aéreo 2 portas','Torre quente (forno)','Guarda-roupa 2 vãos','Rack de TV'],res=[];
+        for(const n of nomes){if(!T(n)){res.push(n+' ?');continue}await cena(n);var m=S.mods[0],P0=pk(m),pr=[];
+         for(const s of [['e','esquerda'],['d','direita'],['','fundo']]){var an={w:m.wing||'',x:m.x};S.m=m;window.mz3Open();await W(120);var b=document.querySelector('#mz3 button[data-mzw="'+s[0]+'"]');if(!b){pr.push('sem botão '+s[1]);break}b.click();await W(250);draw();var xm=m.x,ch=(m.wing||'')===s[0],pe=pk(m)===P0;
+          await W(800);und();await W(250);draw();var mu=S.mods[0],vt=(mu.wing||'')===an.w&&Math.abs(mu.x-an.x)<.5;red();await W(250);draw();var mr=S.mods[0],rf=(mr.wing||'')===s[0]&&Math.abs(mr.x-xm)<.5;
+          var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();var m2=S.mods[0],ra=(m2.wing||'')===s[0]&&Math.abs(m2.x-xm)<.5&&pk(m2)===P0;m=m2;S.m=m;
+          var q=[ch?'':'parede',pe?'':'peças',vt?'':'↶',rf?'':'↷',ra?'':'reabrir'].filter(Boolean);if(q.length)pr.push(s[1]+': '+q.join(','));await W(800)}
+         res.push(n+(pr.length?' ✗ '+pr.join('; '):' ok'))}
+        R.trocaDeParede=res.join(' · ');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["primeiraEdicao"] as? String, "posição ↶ ↷ · largura ↶ ↷ · porta ↶ ↷", "a 1ª edição do módulo novo desfaz e refaz")
+        XCTAssertEqual(o["trocaDeParede"] as? String, "Balcão 2 portas ok · Aéreo 2 portas ok · Torre quente (forno) ok · Guarda-roupa 2 vãos ok · Rack de TV ok", "parede certa, peças iguais, ↶/↷ em 1 passo, reabrir igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // PLANTA-SOLTA (pedido do Adauto 02/12: "armário ao adicionar em um lugar e ele voltar pro outro sozinho"; regra LIB-COMP 25/11): na planta,
+    // adicionar pelo catálogo e arrastar (na mesma parede ou trocando de parede) e soltar em cima de outro móvel ia calado pro primeiro lugar livre
+    // (soltou em 1000, foi pra 1960/2830; na lateral, 1050 → 140). Agora passa pela mesma guarda e pela mesma pergunta do arrasto da frente:
+    // fica onde soltou + "Colocar mesmo assim" / "Cancelar"; par aceito guardado; ↶/↷ e salvar/reabrir iguais. Inferior, superior, torre, guarda-roupa, canto.
+    func testPLANTASOLTA_SoltarNaPlantaEmCimaDeOutroFicaOndeSoltouEPergunta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length,msgs=[],tw=window.toast;window.toast=function(t){msgs.push(String(t));return tw&&tw(t)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var svg=document.getElementById('svg'),cl=function(x,y){var r=svg.getBoundingClientRect(),f=VB.w/r.width;return {cx:r.left+(x-VB.x)/f,cy:r.top+(y-VB.y)/f}},P=function(X,Y){return cl(OX+X*PLK,OY+10+Y*PLK)};
+        var pe=function(el,t,c){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:c.cx,clientY:c.cy,pointerId:7,isPrimary:true,pointerType:'mouse',buttons:t==='pointerup'?0:1}))};
+        var arrasta=async function(m,X,Y){draw();await W(50);var g=document.querySelector('[data-pm="'+S.mods.indexOf(m)+'"]');if(!g)return 'sem alça';var bb=g.getBoundingClientRect(),c0={cx:bb.left+bb.width/2,cy:bb.top+bb.height/2},c1=P(X,Y);pe(g,'pointerdown',c0);await W(30);for(var k=1;k<=10;k++){pe(svg,'pointermove',{cx:c0.cx+(c1.cx-c0.cx)*k/10,cy:c0.cy+(c1.cy-c0.cy)*k/10});await W(20)}pe(svg,'pointerup',c1);window.dispatchEvent(new PointerEvent('pointerup',{pointerId:7}));await W(150);draw();return ''};
+        var q=function(){var f=document.getElementById('fitq');return f&&!f.hidden&&/Colocar mesmo assim/.test(f.textContent)?f:null},bt=function(v){var f=q(),b=f&&f.querySelector('[data-fitqa="'+v+'"]');if(b)b.click();return !!b};
+        var cena=function(sem){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.stones=[{id:1,x:0,w:5000,d:600,t:820,e:30,shape:'U',lenA:2400,widA:600,lenB:2400,widB:600,items:[]}];S.st=S.stones[0];if(sem){S.stones=[];S.st=null}PLV=true;draw()};
+        var pk=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.name,Math.round(p.cl||0),Math.round(p.cw||0),p.qty||1]}).sort())};
+        var pos=function(m){return (m.wing||'fundo')+' '+Math.round(m.x)};
+        var ciclo=async function(m,alvo){/* Colocar → ↶ → ↷ → salvar/reabrir */var mi=S.mods.indexOf(m),P0=pk(m),r=[];bt(1);await W(150);var xc=pos(m),ok=m.lvok&&m.lvok.length;r.push('colocar '+xc+(ok?' par':' SEM PAR')+(pk(m)===P0?'':' PEÇAS MUDARAM'));await W(800);document.getElementById('und').click();await W(250);draw();r.push('↶ '+pos(S.mods[mi]));document.getElementById('red').click();await W(250);draw();r.push('↷ '+pos(S.mods[mi]));var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));PLV=true;draw();await W(100);var m2=S.mods[mi];r.push('reabrir '+pos(m2)+(m2.lvok&&m2.lvok.length?' par':' SEM PAR')+(pk(m2)===P0?'':' PEÇAS'));msgs=[];return r.join(' · ')};
+        var out={};
+        /* 1. adicionar pelo catálogo com a planta aberta, depois arrastar na mesma parede pra cima do vizinho */
+        var fam=[['inferior','Balcão 2 portas'],['superior','Aéreo 2 portas'],['torre','Torre quente (forno)'],['guarda-roupa','Guarda-roupa 2 vãos'],['canto','Balcão canto cego · cego na direita (porta na esquerda)']];
+        for(const f of fam){var t=T(f[1]);if(!t){out[f[0]]='sem '+f[1];continue}
+         cena(f[0]==='torre'||f[0]==='guarda-roupa');var fq0=document.getElementById('fitq');if(fq0)fq0.hidden=true;newTpl(JSON.parse(JSON.stringify(t)));var o=S.mods[S.mods.length-1];if(!o){out[f[0]]='não criou com a planta aberta · msgs '+msgs.slice(-2).join('/')+' · fitq '+(fq0&&fq0.textContent.slice(0,80));continue}o.x=1000;draw();await W(300);var x0q=document.getElementById('fitq');if(x0q)x0q.hidden=true;newTpl(JSON.parse(JSON.stringify(t)));var m=S.mods[S.mods.length-1];m.x=3000;draw();await W(800);
+         var alvo=o.x+o.w/2;msgs=[];var e=await arrasta(m,alvo,300);var ped=Math.round(alvo-m.w/2);var r=f[0]+' ('+f[1]+'): '+(e||'')+(q()?'pergunta':'sem pergunta, '+pos(m)+' (soltou em ~'+ped+')')+' · vizinho '+pos(o);if(q())r+=' · '+(await ciclo(m));out[f[0]]=r;var qq=document.getElementById('fitq');if(qq)qq.hidden=true}
+        /* 2. inferior: trocar de parede pela planta e soltar em cima de outro na lateral */
+        cena();newTpl(T('Balcão 2 portas'));var o=S.mods[S.mods.length-1];o.wing='e';o.x=1100;newTpl(T('Balcão 2 portas'));var m=S.mods[S.mods.length-1];m.x=2400;draw();await W(800);await arrasta(m,300,1500);out.parede=(q()?'pergunta':'sem pergunta, '+pos(m))+' · outro '+pos(o);if(q())out.parede+=' · '+(await ciclo(m));
+        cena();newTpl(T('Balcão 2 portas'));var o=S.mods[S.mods.length-1];o.wing='e';o.x=1100;newTpl(T('Balcão 2 portas'));var m=S.mods[S.mods.length-1];m.x=2400;draw();await W(800);await arrasta(m,300,1500);bt(0);await W(150);out.paredeCancelar=pos(m);
+        /* 3. sem ninguém: troca de parede chega onde soltou, sem pergunta */
+        cena();newTpl(T('Balcão 2 portas'));var m=S.mods[S.mods.length-1];m.x=2400;draw();await W(800);await arrasta(m,300,1500);out.livre=pos(m)+' · '+(q()?'pergunta':'sem pergunta');
+        /* 5. encosto curto na mesma parede: encosta, sem pergunta */
+        cena();newTpl(T('Balcão 2 portas'));var o=S.mods[S.mods.length-1];o.x=1000;newTpl(T('Balcão 2 portas'));var m=S.mods[S.mods.length-1];m.x=2400;draw();await W(800);await arrasta(m,o.x+o.w+m.w/2+150-200,300);out.encosto=(m.x>=o.x+o.w-1?'encostado':'x '+Math.round(m.x))+' · '+(q()?'pergunta':'sem pergunta');
+        PLV=false;draw();R=out;R.errs=__errs.length-e0;R.errTxt=__errs.slice(e0).join('|').slice(0,200);return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["inferior"] as? String, "inferior (Balcão 2 portas): pergunta · vizinho fundo 1000 · colocar fundo 1000 par · ↶ fundo 3000 · ↷ fundo 1000 · reabrir fundo 1000 par")
+        XCTAssertEqual(o["superior"] as? String, "superior (Aéreo 2 portas): pergunta · vizinho fundo 1000 · colocar fundo 1000 par · ↶ fundo 3000 · ↷ fundo 1000 · reabrir fundo 1000 par")
+        XCTAssertEqual(o["torre"] as? String, "torre (Torre quente (forno)): pergunta · vizinho fundo 1000 · colocar fundo 1000 par · ↶ fundo 3000 · ↷ fundo 1000 · reabrir fundo 1000 par")
+        XCTAssertEqual(o["guarda-roupa"] as? String, "guarda-roupa (Guarda-roupa 2 vãos): pergunta · vizinho fundo 1000 · colocar fundo 1000 par · ↶ fundo 3000 · ↷ fundo 1000 · reabrir fundo 1000 par")
+        XCTAssertEqual(o["canto"] as? String, "canto (Balcão canto cego · cego na direita (porta na esquerda)): pergunta · vizinho fundo 1000 · colocar fundo 1000 par · ↶ fundo 3000 · ↷ fundo 1000 · reabrir fundo 1000 par")
+        XCTAssertEqual(o["parede"] as? String, "pergunta · outro e 1100 · colocar e 1050 par · ↶ fundo 2400 · ↷ e 1050 · reabrir e 1050 par")
+        XCTAssertEqual(o["paredeCancelar"] as? String, "fundo 2400")
+        XCTAssertEqual(o["livre"] as? String, "e 1050 · sem pergunta")
+        XCTAssertEqual(o["encosto"] as? String, "encostado · sem pergunta")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // LIB-COMP · arrasto (regras do Adauto 25/11): o encosto no vizinho continua ajudando; passando dele (mais que 60% da largura, mín. 450 mm)
     // a pessoa atravessa. Durante o gesto nenhum diálogo (só o sinal "sobreposto"); ao soltar pergunta uma vez. Par aceito (móvel × vizinho,
     // pelos ids D23) fica guardado no projeto e no desfazer: não pergunta de novo; só com outro móvel.

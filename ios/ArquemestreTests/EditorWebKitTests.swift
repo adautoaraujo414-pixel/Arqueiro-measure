@@ -28186,6 +28186,36 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["balcao"] as? Bool, true, "fora do guarda-roupa: sem os botões")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // GR-LIVRE 3/3 · UNIR NA VERTICAL (Adauto 02/12: "une nos dois sentidos", pra correr tudo embutido): maleiro sentado em cima do módulo de baixo vira um
+    // módulo só (2100 + 550 = 2650); o maleiro vira o maleiro interno de cada vão (t:'mal' 550) e a frente de cada vão vai até em cima (porta inteira / correr na
+    // altura toda); prévia com os avisos; 1 passo no ↶; partsOf = lista de corte; largura diferente não une
+    func testGRLIVRE_UnirNaVerticalMaleiroEBaixoCorrerTudoEmbutido() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};var e0=__errs.length,R={};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=5000;S.H=2800;S.mods=[];draw();HIST=[];FUT=[];LASTS=null;try{histTick()}catch(_){}await W(1200);
+        newTpl(achar('Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)'));await W(300);var A=S.mods[0],uA=A.uid,J0=JSON.stringify(S.mods);
+        /* prévia pelo botão, de baixo e do maleiro: só olhar não muda */S.m=A;S.tab=0;panel();document.querySelector('#bd [data-grop="univ"]').click();await W(50);var pv=document.querySelector('#bd [data-grprev="univ"]');
+        R.previa=(!!pv&&/2100 \+ 550 → 2650/.test(pv.textContent)&&/portas do maleiro saem/.test(pv.textContent))+' · '+(JSON.stringify(S.mods)===J0)+' · do maleiro '+JSON.stringify(window.grUnirV(S.mods[2],false).alt);
+        document.querySelector('#bd [data-grap]').click();await W(300);var N=S.mods.filter(function(m){return m.uid===uA})[0];
+        R.unido=S.mods.length+' · '+N.w+'×'+N.h+' · '+N.v.map(function(v){return v.k+v.n+'{'+(v.int||[]).map(function(q){return q.t+(q.h||'')}).join(',')+'}'}).join(' ');
+        var por=function(m,re){return partsOf(m).filter(function(p){return re.test(p.name)}).map(function(p){return Math.round(p.w)+'×'+Math.round(p.h)}).join(' ')};R.portas=por(N,/^Porta$/);
+        document.getElementById('und').click();await W(300);R.desfaz=S.mods.length+' · '+S.mods.map(function(m){return m.h}).join('/');document.getElementById('red').click();await W(300);N=S.mods.filter(function(m){return m.uid===uA})[0];R.refaz=S.mods.length+' · '+(N&&N.h);
+        N.v[0].k='slide';N.v[0].n=2;draw();var G=cutGroups(),lc=G.ord.filter(function(k){return G.map[k].names.some(function(n){return /correr/.test(n)})}).map(function(k){return G.map[k].L+'×'+G.map[k].W+' q'+G.map[k].qty}).join(' ');
+        R.correr=por(N,/correr/)+' · corte '+lc;
+        /* largura diferente: não une */var M2=S.mods.filter(function(m){return m.sup})[0],B2=S.mods.filter(function(m){return !m.sup&&Math.abs(m.x-M2.x)<=1})[0];M2.w=1500;R.bloqueia=(window.grUnirV(B2,false).erro||'').replace(/\d+ × /,'L × ');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["previa"] as? String, "true · true · do maleiro [2100,550,2650]", "prévia com as alturas e os avisos; do maleiro também acha o de baixo")
+        XCTAssertEqual(o["unido"] as? String, "3 · 1608×2650 · door2{mal550,cab1870} door2{mal550,cabl1870}", "um módulo de 2650; maleiro interno de 550 em cada vão")
+        XCTAssertEqual(o["portas"] as? String, "397×2550 397×2550 394×2550 394×2550", "portas de abrir até em cima (cabem na chapa)")
+        XCTAssertEqual(o["correr"] as? String, "414×2550 414×2550 · corte 413×2550 q2", "porta de correr na altura toda, a mesma na lista de corte")
+        XCTAssertEqual(o["desfaz"] as? String, "4 · 2100/2100/550/550", "↶ volta pros 4 módulos")
+        XCTAssertEqual(o["refaz"] as? String, "3 · 2650", "↷ une de novo")
+        XCTAssertEqual(o["bloqueia"] as? String, "não une na vertical: largura L × 1500")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     /// PRODUZIR EM QUANTIDADE (Parte B, Adauto 01/12, B6): bancada + 2 armários × 40 sem cópias no editor, plano do lote, 40 → 10, ↶/↷, salvar/reabrir, projeto antigo igual
     func testLOTE_ProduzirEmQuantidadeSemCopiasPlanoDoLoteEDesfazer() async throws {
         let web = try await editor()

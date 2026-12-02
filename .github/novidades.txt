@@ -249,3 +249,14 @@
 • Ligar a folga da parede não move mais nenhum móvel sozinho: aparece a sugestão "Mover pra dentro da folga", com desfazer.
 • Quando uma medida digitada muda outra junto (por exemplo, a folga do topo que faz a altura do módulo subir), o app agora avisa o que mudou e quanto. Desfazer volta tudo.
 • Tocar na altura da saia da pedra, no tipo do módulo ou na espessura do tamponamento agora avisa o que mudou no móvel e quanto (altura, profundidade, posição). O comportamento é o mesmo; desfazer volta tudo.
+• Planta: soltar um móvel em cima de outro não manda mais ele sozinho pra outro lugar. O app pergunta "Colocar mesmo assim" ou "Cancelar"; sem sobreposição nada muda.
+• Desfazer ou trocar de aba não faz mais a tela pular: o desenho fica no mesmo lugar. Rolar pelo teclado ou arrastar a página continua funcionando normal.
+• Refazer (↷) volta a funcionar na primeira edição do projeto e na primeira troca de parede pelo 3D.
+• Desenho 2D e planta: medidas não ficam mais uma em cima da outra, riscadas por linha nem embaixo dos botões, e nenhum texto fica menor que o legível. No celular, a medida que não cabe some e volta ao aproximar.
+• Abas do painel e cabeçalho da Lista de corte: nomes inteiros, sem um por cima do outro, também em inglês e espanhol.
+• Guarda-roupa 4 vãos: nasce em 4 módulos (dois de baixo com 2100 de altura e dois maleiros de 550). Na aba Módulo, "Dividir em módulos" e "Unir em módulo único" (lado a lado ou maleiro + baixo) mostram uma prévia antes de aplicar e dá pra desfazer. Os guarda-roupas que você já tem não mudam.
+• "Dividir sozinho ao passar de 2700 mm": chave em cada móvel. Desligada, o móvel fica inteiro e o app só avisa.
+• Porta de canto que só abre até certo ângulo: o menu marca o ângulo real em vez de 165°.
+• 2 toques no móvel abrem o menu do vão na hora. No celular pequeno, o segundo toque não digita mais número sozinho na medida.
+• Lista de corte: o plano não pula mais depois de abrir. No plano, a linha da etiqueta não passa por cima do nome de outra peça.
+• Produção e "Produzir em quantidade": prévia com as contas do lote completas (passadas, sobra, tira fina, refilo), em português, inglês e espanhol.

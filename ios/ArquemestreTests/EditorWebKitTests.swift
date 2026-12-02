@@ -29945,6 +29945,36 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // E3FIX-LIVRE (pedido do Adauto 02/12/2026, "qualquer peça deve ser editável"; travados, item 6): no ✏️ Editar peça a prateleira fixa do depurador
+    // (peça de corte) e o pé de metal (item da lista) só mostravam o aviso de onde mudar. Agora a prateleira tem o quadro de medidas como qualquer peça
+    // (lista e corte acompanham) e o pé tem lado e altura (são do móvel: muda todos os pés dele, com aviso). Corte/nicho do forno e corrediça visual seguem com o aviso.
+    func testE3FIXLIVRE_PrateleiraDoDepuradorEPeDeMetalEditaveisNoQuadroDaPeca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var am0=window.ambMsg;window.ambMsg=function(t){TL.push(String(t));try{return am0.apply(this,arguments)}catch(_){}};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        S.room='cozinha';S.env='livre';S.W=3000;S.mods=[];S.stones=[];S.m=null;
+        var campos=function(){return [].map.call(document.querySelectorAll('[data-e3d]'),function(i){return i.value+(i.readOnly?'r':'')}).join('/')||'sem quadro: '+((document.querySelector('[data-e3dim]')||{}).textContent||'').slice(0,40)};
+        var dig=async function(a,v){var i=document.querySelector('[data-e3d="'+a+'"]');if(!i||i.readOnly)return 'travado';i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}));await W(100);return 'ok'};
+        newTpl(CATS[1].it[2]);var m=S.mods[0];m.x=900;S.m=m;draw();dpSet(m,'on',1);dpSet(m,'cw',600);dpSet(m,'ch',175);dpSet(m,'cd',280);draw();
+        var DP='Prateleira fixa do depurador#1',dp=function(){var p=partsOf(S.mods[0]).filter(function(q){return q.pk===DP})[0];return p?p.cl+'x'+p.cw:'sem prateleira'};R.dpAntes=dp();
+        open3D();await W(250);window.T3MODE='peca';var z3=function(){__build();var bz=__boxes().filter(function(b){return b.pk===DP});return bz.length?Math.round(Math.max.apply(null,bz.map(function(b){return b.z1}))-Math.min.apply(null,bz.map(function(b){return b.z0}))):'sem 3D'};R.dp3D0=z3();__e3open(0,DP);await W(100);R.dpQuadro=/^sem quadro/.test(campos())?campos():'tem quadro';
+        R.dpProf=(await dig(2,250))+' · '+dp()+' · lista '+(cutLines(S.mods[0]).filter(function(l){return /depurador/.test(String(l.names||l.name))}).map(function(l){return l.L+'x'+l.W}).join('|'));R.dp3D=R.dp3D0+' → '+z3();
+        try{document.getElementById('v3x').click()}catch(_){}
+        S.mods=[];newTpl(CATS[0].it[0]);m=S.mods[0];m.x=900;m.pes={t:'q'};draw();var nP=pesLista(m).L.length;open3D();await W(250);window.T3MODE='peca';
+        var PE=partsOf(m).filter(function(p){return /^Pé de metal/.test(p.name)})[0].pk;__e3open(0,PE);await W(100);R.peQuadro=/^sem quadro/.test(campos())?campos():'tem quadro';
+        TL=[];R.peAlt=(await dig(1,120))+' · rodMm '+m.rodMm+' · aviso '+TL.some(function(t){return new RegExp('muda os '+nP+' pés').test(t)});
+        __e3open(0,PE);await W(100);R.peLado=(await dig(0,60))+' · l '+(m.pes||{}).l+' · lista '+Object.keys(hwOf(m)).filter(function(k){return /^Pé de metal/.test(k)}).join('|');
+        try{document.getElementById('v3x').click()}catch(_){}window.T3MODE='';R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["dpQuadro"] as? String, "tem quadro", "antes: só o aviso 'o lugar e o tamanho vêm das medidas do depurador'")
+        XCTAssertEqual(o["dpProf"] as? String, "ok · 970x250 · lista 970x250", "a medida digitada vale na peça e na lista")
+        XCTAssertEqual(o["dp3D"] as? String, "351 → 251", "e no 3D (antes o ajuste nunca chegava nela)")
+        XCTAssertEqual(o["peQuadro"] as? String, "tem quadro", "antes: só o aviso 'Pé de metal: ... aba Estrutura'")
+        XCTAssertEqual(o["peAlt"] as? String, "ok · rodMm 120 · aviso true", "altura dos pés é do móvel: muda todos, com aviso")
+        XCTAssertEqual(o["peLado"] as? String, "ok · l 60 · lista Pé de metal quadrado · 60 × 60 mm · altura 120 mm · Preto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TEMPERO-FOLGA (Adauto 02/12/2026, pelo Chefe: "1,5 mais alta = folga de 1,5, não colada na peça deitada"): a grade lateral do porta-tempero
     // sobe a folga (v.rG) e fica com vão entre ela e a base; a peça e o corte não mudam. Porta-tempero novo nasce com 15; projeto salvo sem o
     // campo abre colado (0), igual a antes (§3/§12). Campo no vão; salvar e reabrir; aviso (sem bloquear) se a grade passar da base de cima.

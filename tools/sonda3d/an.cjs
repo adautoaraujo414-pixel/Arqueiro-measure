@@ -1,0 +1,11 @@
+const fs=require('fs');let P=[],G=[],E=[],PE=[],C=[];for(const f of ['a','b','c','d','demo']){const r=JSON.parse(fs.readFileSync(process.argv[2]+'/r_'+f+'.json'));P.push(...r.pares);G.push(...r.maior);E.push(...r.err);PE.push(...r.pageerr);C.push(...r.cfgs)}
+console.log('cenas',C.length,'pares brutos',P.length,'maior brutos',G.length,'err',E.length,[...new Set(E.map(e=>e.slice(0,60)))],'pageerr',PE.length);
+const tp=C.filter(c=>Array.isArray(c[2])).flatMap(c=>c[2].filter(x=>x[0]==='tamp'&&x[5]).map(x=>x[5]));console.log('tamp UI ok/recusado',tp.reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]));
+const pn=s=>s.split(':').slice(1).join(':').replace(/ \[(pf|ferr)\]$/,'');
+const k={};P.forEach(q=>{const pp=q.cfg.split(' · ');const viz=/vizinhos/.test(q.cfg);const mod=pp[0];const cfg=pp.slice(1).join(' · ').replace(/ · realista$/,'');const t=[q.hw?'FERRAGEM':'PEÇA',mod,(q.miA===q.miB?'mesmo módulo':'vizinhos m'+q.miA+'×m'+q.miB),q.nA.split(':').slice(1).join(':'),q.nB.split(':').slice(1).join(':')].join(' | ');const o=k[t]=k[t]||{n:0,mm:0,cf:new Set(),aq:new Set()};o.n++;o.mm=Math.max(o.mm,q.mm);o.cf.add(cfg);o.aq.add(/realista$/.test(q.cfg)?'on':'off')});
+const rows=Object.entries(k).map(([t,o])=>({t,mm:o.mm,n:o.n,cf:[...o.cf],aq:[...o.aq].sort().join('/')})).sort((a,b)=>b.mm-a.mm);
+fs.writeFileSync(process.argv[2]+'/pares.txt',rows.map(r=>r.mm.toFixed(1)+' mm | '+r.t+' | AQ '+r.aq+' | '+r.cf.join(' ; ')).join('\n'));console.log('linhas pares',rows.length);
+const g={};G.forEach(q=>{const pp=q.cfg.split(' · ');const t=pp[0]+' | '+q.pk.replace(/#\d+$/,'');const o=g[t]=g[t]||{exc:0,ex:null,cf:new Set(),n:0};o.n++;if(q.exc>o.exc){o.exc=q.exc;o.ex=q}o.cf.add(pp.slice(1).join(' · ').replace(/ · realista$/,''))});
+const gr=Object.entries(g).map(([t,o])=>({t,exc:o.exc,ex:o.ex,cf:[...o.cf]})).sort((a,b)=>b.exc-a.exc);
+fs.writeFileSync(process.argv[2]+'/maior.txt',gr.map(r=>'+'+r.exc.toFixed(1)+' mm | '+r.t+' | 3D '+r.ex.d3.join('×')+' vs corte '+r.ex.cut.join('×')+' | '+r.cf.length+' cfgs: '+r.cf.slice(0,4).join(' ; ')).join('\n'));console.log('linhas maior',gr.length);
+const h={};gr.forEach(r=>{const b=r.exc<=1?'<=1':r.exc<=3?'1-3':r.exc<=10?'3-10':'>10';h[b]=(h[b]||0)+1});console.log(h);

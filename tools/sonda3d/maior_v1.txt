@@ -1,0 +1,49 @@
++860.0 mm | demoScene | Rodapé (pedestal) | 3D 15×100×1720 vs corte 100×860 | 6 cfgs: padrão · fechado ; padrão · aberto ; gola-h · fechado ; gola-h · aberto
++860.0 mm | demoCores | Rodapé (pedestal) | 3D 15×100×1720 vs corte 100×860 | 6 cfgs: padrão · fechado ; padrão · aberto ; gola-h · fechado ; gola-h · aberto
++860.0 mm | demoCorte | Rodapé (pedestal) | 3D 15×100×1720 vs corte 100×860 | 6 cfgs: padrão · fechado ; padrão · aberto ; gola-h · fechado ; gola-h · aberto
++270.0 mm | Porta-tempero | Corrediça do porta tempero (visual) | 3D 11×310×460 vs corte 40×460 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Torre do guarda-roupa | Cabideiro (tubo oblongo) | 3D 32×50×870 vs corte 20×870 | 10 cfgs: maleiro, cabideiro e gavetas · fechado · fechado ; maleiro, cabideiro e gavetas · fechado · aberto ; maleiro, cabideiro e gavetas · tamp · fechado ; maleiro, cabideiro e gavetas · tamp · aberto
++30.0 mm | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | Cabideiro (tubo oblongo) | 3D 32×50×785 vs corte 20×785 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Guarda-roupa casal 3 vãos com gaveteiro (caixote) | Cabideiro (tubo oblongo) | 3D 32×50×782.5 vs corte 20×782 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Guarda-roupa de correr com torre por dentro | Cabideiro (tubo oblongo) | 3D 32×50×1970 vs corte 20×1970 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Closet aberto | Cabideiro (tubo oblongo) | 3D 32×50×577.5 vs corte 20×577 | 10 cfgs: cabideiro + prateleiras (sem porta) · fechado · fechado ; cabideiro + prateleiras (sem porta) · fechado · aberto ; cabideiro + prateleiras (sem porta) · tamp · fechado ; cabideiro + prateleiras (sem porta) · tamp · aberto
++30.0 mm | 2P c/ Cab 600mm | Cabideiro (tubo oblongo) | 3D 32×50×570 vs corte 20×570 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | 2P c/ Cab+Gav Int 600mm | Cabideiro (tubo oblongo) | 3D 32×50×570 vs corte 20×570 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | 2P+Gav Ext 600mm | Cabideiro (tubo oblongo) | 3D 32×50×570 vs corte 20×570 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Bifold 2F 700mm | Cabideiro (tubo oblongo) | 3D 32×50×670 vs corte 20×670 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Bifold 3F 1000mm | Cabideiro (tubo oblongo) | 3D 32×50×970 vs corte 20×970 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | 1 Vão 600mm | Cabideiro (tubo oblongo) | 3D 32×50×570 vs corte 20×570 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | 2 Vãos 1600mm | Cabideiro (tubo oblongo) | 3D 32×50×777.5 vs corte 20×777 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | 3 Vãos 2400mm | Cabideiro (tubo oblongo) | 3D 32×50×782.5 vs corte 20×782 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Armário sem lateral direita (usa a do vizinho) | Cabideiro (tubo oblongo) | 3D 32×50×885 vs corte 20×885 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Armário sem laterais (entre dois armários) | Cabideiro (tubo oblongo) | 3D 32×50×900 vs corte 20×900 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Canto reto (CR) | Cabideiro (tubo oblongo) | 3D 32×50×429 vs corte 20×429 | 40 cfgs: esquerdo · 1 porta 1000mm (cego na esquerda) · fechado · fechado ; esquerdo · 1 porta 1000mm (cego na esquerda) · fechado · aberto ; esquerdo · 1 porta 1000mm (cego na esquerda) · tamp · fechado ; esquerdo · 1 porta 1000mm (cego na esquerda) · tamp · aberto
++30.0 mm | Gaveteiro interno 2P 800mm | Cabideiro (tubo oblongo) | 3D 32×50×770 vs corte 20×770 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Porta de correr 2F 1800mm | Cabideiro (tubo oblongo) | 3D 32×50×1770 vs corte 20×1770 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Gaveteiro com caixote (4 gavetas dentro) | Cabideiro (tubo oblongo) | 3D 32×50×970 vs corte 20×970 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++30.0 mm | Armário de casacos da sala | Cabideiro (tubo oblongo) | 3D 32×50×870 vs corte 20×870 | 10 cfgs: maleiro, cabideiro e sapateira · fechado · fechado ; maleiro, cabideiro e sapateira · fechado · aberto ; maleiro, cabideiro e sapateira · tamp · fechado ; maleiro, cabideiro e sapateira · tamp · aberto
++30.0 mm | Guarda-roupa de sala 2 vãos (cabideiro + prateleiras) | Cabideiro (tubo oblongo) | 3D 32×50×777.5 vs corte 20×777 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Torre do guarda-roupa | Frente de gaveta (caixote) | 3D 15×178.8×842 vs corte 178×842 | 10 cfgs: maleiro, cabideiro e gavetas · fechado · fechado ; maleiro, cabideiro e gavetas · fechado · aberto ; maleiro, cabideiro e gavetas · tamp · fechado ; maleiro, cabideiro e gavetas · tamp · aberto
++0.8 mm | Torre de prateleiras do guarda-roupa | Caixote · gaveta · lateral | 3D 15×137.8×450 vs corte 137×450 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Torre de prateleiras do guarda-roupa | Caixote · gaveta · contra-frente/traseira | 3D 15×122.8×434 vs corte 122×434 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | Porta | 3D 15×393.8×2000 vs corte 393×2000 | 8 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | Frente de gaveta (caixote) | 3D 15×178.8×734 vs corte 178×734 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Guarda-roupa casal 3 vãos com gaveteiro (caixote) | Frente de gaveta (caixote) | 3D 15×178.8×747 vs corte 178×747 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Guarda-roupa de correr com torre por dentro | Frente de gaveta (caixote) | 3D 15×178.8×1942 vs corte 178×1942 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Closet aberto | Frente de gaveta (caixote) | 3D 15×178.8×549.5 vs corte 178×549 | 10 cfgs: cabideiro + prateleiras (sem porta) · fechado · fechado ; cabideiro + prateleiras (sem porta) · fechado · aberto ; cabideiro + prateleiras (sem porta) · tamp · fechado ; cabideiro + prateleiras (sem porta) · tamp · aberto
++0.8 mm | Rack suspenso basculante | Prateleira | 3D 15×390×409.8 vs corte 390×409 | 8 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Gaveteiro com caixote (4 gavetas dentro) | Frente de gaveta (caixote) | 3D 15×143.8×942 vs corte 143×942 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Torre da sala | Frente de gaveta (caixote) | 3D 15×178.8×742 vs corte 178×742 | 20 cfgs: prateleiras + gavetas (2 portas) · fechado · fechado ; prateleiras + gavetas (2 portas) · fechado · aberto ; prateleiras + gavetas (2 portas) · tamp · fechado ; prateleiras + gavetas (2 portas) · tamp · aberto
++0.8 mm | Guarda-roupa de sala 2 vãos (cabideiro + prateleiras) | Frente de gaveta (caixote) | 3D 15×178.8×749.5 vs corte 178×749 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | Armário alto de correr da sala (2 folhas) | Frente de gaveta (caixote) | 3D 15×178.8×1542 vs corte 178×1542 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | demoSala | Prateleira | 3D 15×361.8×390 vs corte 361×390 | 8 cfgs: padrão · fechado ; padrão · aberto ; tamp · fechado ; tamp · aberto
++0.8 mm | demoLed | Prateleira | 3D 15×361.8×390 vs corte 361×390 | 8 cfgs: padrão · fechado ; padrão · aberto ; tamp · fechado ; tamp · aberto
++0.7 mm | Balcão 2 portas + 4 gavetas | Porta | 3D 15×387.7×705 vs corte 387×705 | 2 cfgs: pedra · fechado ; pedra · aberto
++0.7 mm | Gabinete 1 porta + gavetas | Frente de gaveta | 3D 15×166.7×440.5 vs corte 166×440 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.7 mm | Buffet 3 portas | Porta | 3D 15×591.7×685 vs corte 591×685 | 2 cfgs: pedra · fechado ; pedra · aberto
++0.7 mm | Canto reto (CR) | Porta | 3D 15×423.7×2300 vs corte 423×2300 | 16 cfgs: esquerdo · 2 portas 1416mm (cego na esquerda) · fechado · fechado ; esquerdo · 2 portas 1416mm (cego na esquerda) · fechado · aberto ; esquerdo · 2 portas 1416mm (cego na esquerda) · tamp · fechado ; esquerdo · 2 portas 1416mm (cego na esquerda) · tamp · aberto
++0.6 mm | Rack suspenso basculante | Porta | 3D 15×391×677.6 vs corte 391×677 | 4 cfgs: fechado · fechado ; tamp · fechado ; gola-h · fechado ; gola-v · fechado
++0.6 mm | demoSala | Porta | 3D 15×391×601.6 vs corte 391×601 | 4 cfgs: padrão · fechado ; tamp · fechado ; gola-h · fechado ; gola-v · fechado
++0.6 mm | demoLed | Porta | 3D 15×391×601.6 vs corte 391×601 | 4 cfgs: padrão · fechado ; tamp · fechado ; gola-h · fechado ; gola-v · fechado
++0.5 mm | Escrivaninha com gaveteiro | Batente (cava) | 3D 15×55×403.5 vs corte 55×403 | 8 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto
++0.5 mm | Escrivaninha com gaveteiro | Frente de gaveta | 3D 15×195×416.5 vs corte 195×416 | 10 cfgs: fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto

@@ -1,0 +1,126 @@
+25.8 mm | PEÇA | Canto reto (CR) | vizinhos m0×m1 | Porta | Porta | AQ off | esquerdo · 1 porta 1000mm (cego na esquerda) + Canto reto (CR) · direito · 1 porta 1000mm (cego na direita) · vizinhos · aberto ; esquerdo · 2 portas 1416mm (cego na esquerda) + Canto reto (CR) · direito · 2 portas 1416mm (cego na direita) · vizinhos · aberto ; direito · 2 portas 1416mm (cego na direita) + Fechamento até o teto (maleiro) 600mm · vizinhos · fechado
+15.0 mm | PEÇA | Caixa da geladeira side by side (laterais + aéreo) | vizinhos m-×m0 | eletro aparelho | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Caixa da geladeira duplex / inverse (laterais + aéreo) | vizinhos m-×m0 | eletro aparelho | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m0×m2 | Lateral esquerda | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m0×m2 | Lateral direita | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m0×m2 | Base superior | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m0×m2 | Divisória 1 | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m0×m2 | Porta | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m1×m3 | Lateral esquerda | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m1×m3 | Lateral direita | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m1×m3 | Base superior | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m1×m3 | Divisória 1 | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m1×m3 | Porta | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m0×m2 | Tamponamento esquerdo | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m0×m2 | Tamponamento direito | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m1×m3 | Tamponamento esquerdo | Tamponamento de baixo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m1×m3 | Tamponamento direito | Tamponamento direito | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m1×m3 | Porta | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m5×m8 | Porta | Porta | AQ off/on | padrão · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m8×m5 | Porta | Tamponamento esquerdo | AQ off/on | padrão · aberto ; tamp · aberto
+15.0 mm | FERRAGEM | demoScene | vizinhos m0×m1 | Porta [pf] | Porta | AQ off/on | padrão · aberto
+15.0 mm | FERRAGEM | demoScene | vizinhos m0×m3 | Porta [pf] | Porta | AQ off/on | padrão · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m0×m3 | Base inferior | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m0×m3 | Travessa frontal | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m0×m3 | Lateral | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m0×m3 | Prateleira | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m3×m0 | Base inferior | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m3×m0 | Lateral esquerda | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m3×m0 | Travessa frontal | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m3×m0 | Rodapé (pedestal) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m3×m0 | Rodapé traseiro (pedestal) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m3×m0 | Rodapé lateral esquerdo (pedestal) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m3×m0 | Travessa deitada do pedestal (fixação) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | FERRAGEM | demoScene | vizinhos m0×m3 | Porta [pf] | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | FERRAGEM | demoScene | vizinhos m3×m0 | Porta [pf] | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoScene | vizinhos m5×m8 | Lateral esquerda | Porta | AQ off/on | tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m1×m3 | Porta | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m5×m8 | Porta | Porta | AQ off/on | padrão · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m8×m5 | Porta | Tamponamento esquerdo | AQ off/on | padrão · aberto ; tamp · aberto
+15.0 mm | FERRAGEM | demoCores | vizinhos m0×m1 | Porta [pf] | Porta | AQ off/on | padrão · aberto
+15.0 mm | FERRAGEM | demoCores | vizinhos m0×m3 | Porta [pf] | Porta | AQ off/on | padrão · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m0×m3 | Base inferior | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m0×m3 | Travessa frontal | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m0×m3 | Lateral | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m0×m3 | Prateleira | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m3×m0 | Base inferior | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m3×m0 | Lateral esquerda | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m3×m0 | Travessa frontal | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m3×m0 | Rodapé (pedestal) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m3×m0 | Rodapé traseiro (pedestal) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m3×m0 | Rodapé lateral esquerdo (pedestal) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m3×m0 | Travessa deitada do pedestal (fixação) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | FERRAGEM | demoCores | vizinhos m0×m3 | Porta [pf] | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | FERRAGEM | demoCores | vizinhos m3×m0 | Porta [pf] | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCores | vizinhos m5×m8 | Lateral esquerda | Porta | AQ off/on | tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m1×m3 | Porta | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m5×m8 | Porta | Porta | AQ off/on | padrão · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m8×m5 | Porta | Tamponamento esquerdo | AQ off/on | padrão · aberto ; tamp · aberto
+15.0 mm | FERRAGEM | demoCorte | vizinhos m0×m1 | Porta [pf] | Porta | AQ off/on | padrão · aberto
+15.0 mm | FERRAGEM | demoCorte | vizinhos m0×m3 | Porta [pf] | Porta | AQ off/on | padrão · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m0×m3 | Base inferior | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m0×m3 | Travessa frontal | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m0×m3 | Lateral | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m0×m3 | Prateleira | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m3×m0 | Base inferior | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m3×m0 | Lateral esquerda | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m3×m0 | Travessa frontal | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m3×m0 | Rodapé (pedestal) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m3×m0 | Rodapé traseiro (pedestal) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m3×m0 | Rodapé lateral esquerdo (pedestal) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m3×m0 | Travessa deitada do pedestal (fixação) | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | FERRAGEM | demoCorte | vizinhos m0×m3 | Porta [pf] | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | FERRAGEM | demoCorte | vizinhos m3×m0 | Porta [pf] | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+15.0 mm | PEÇA | demoCorte | vizinhos m5×m8 | Lateral esquerda | Porta | AQ off/on | tamp · aberto
+12.1 mm | FERRAGEM | Canto reto (CR) | vizinhos m0×m1 | Porta [pf] | Porta | AQ off | esquerdo · 1 porta 1000mm (cego na esquerda) + Canto reto (CR) · direito · 1 porta 1000mm (cego na direita) · vizinhos · aberto ; esquerdo · 2 portas 1416mm (cego na esquerda) + Canto reto (CR) · direito · 2 portas 1416mm (cego na direita) · vizinhos · aberto
+12.1 mm | FERRAGEM | Canto reto (CR) | vizinhos m1×m0 | Porta [pf] | Porta | AQ off | esquerdo · 1 porta 1000mm (cego na esquerda) + Canto reto (CR) · direito · 1 porta 1000mm (cego na direita) · vizinhos · aberto ; esquerdo · 2 portas 1416mm (cego na esquerda) + Canto reto (CR) · direito · 2 portas 1416mm (cego na direita) · vizinhos · aberto
+12.0 mm | FERRAGEM | Canto reto (CR) | vizinhos m0×m1 | Porta [pf] | Lateral esquerda | AQ off | esquerdo · 1 porta 1000mm (cego na esquerda) + Canto reto (CR) · direito · 1 porta 1000mm (cego na direita) · vizinhos · aberto ; esquerdo · 2 portas 1416mm (cego na esquerda) + Canto reto (CR) · direito · 2 portas 1416mm (cego na direita) · vizinhos · aberto
+12.0 mm | FERRAGEM | Canto reto (CR) | vizinhos m1×m0 | Porta [pf] | Lateral direita | AQ off | esquerdo · 1 porta 1000mm (cego na esquerda) + Canto reto (CR) · direito · 1 porta 1000mm (cego na direita) · vizinhos · aberto ; esquerdo · 2 portas 1416mm (cego na esquerda) + Canto reto (CR) · direito · 2 portas 1416mm (cego na direita) · vizinhos · aberto
+12.0 mm | FERRAGEM | demoScene | vizinhos m5×m8 | Porta [pf] | Porta | AQ off/on | padrão · aberto
+12.0 mm | FERRAGEM | demoScene | vizinhos m3×m0 | Porta [ferr] | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+12.0 mm | FERRAGEM | demoCores | vizinhos m5×m8 | Porta [pf] | Porta | AQ off/on | padrão · aberto
+12.0 mm | FERRAGEM | demoCores | vizinhos m3×m0 | Porta [ferr] | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+12.0 mm | FERRAGEM | demoCorte | vizinhos m5×m8 | Porta [pf] | Porta | AQ off/on | padrão · aberto
+12.0 mm | FERRAGEM | demoCorte | vizinhos m3×m0 | Porta [ferr] | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+10.0 mm | PEÇA | Sapateira + Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m1×m3 | Porta | Porta | AQ off | vizinhos · fechado ; vizinhos · aberto
+10.0 mm | PEÇA | Sapateira + Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m2×m4 | Porta | Porta | AQ off | vizinhos · fechado ; vizinhos · aberto
+10.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m0×m2 | Porta | Porta | AQ off/on | fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto ; gola-h · fechado ; pedra · fechado ; pedra · aberto
+10.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) | vizinhos m1×m3 | Porta | Porta | AQ off/on | fechado · fechado ; fechado · aberto ; tamp · fechado ; tamp · aberto ; gola-h · fechado ; pedra · fechado ; pedra · aberto
+10.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) + Guarda-roupa casal 3 vãos com gaveteiro (caixote) | vizinhos m0×m2 | Porta | Porta | AQ off | vizinhos · fechado ; vizinhos · aberto
+10.0 mm | PEÇA | Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas) + Guarda-roupa casal 3 vãos com gaveteiro (caixote) | vizinhos m1×m3 | Porta | Porta | AQ off | vizinhos · fechado ; vizinhos · aberto
+10.0 mm | PEÇA | Canto reto (CR) | vizinhos m0×m1 | Porta | Tamponamento direito | AQ off | direito · 2 portas 1416mm (cego na direita) + Fechamento até o teto (maleiro) 600mm · vizinhos · fechado
+10.0 mm | PEÇA | Fechamento livre | vizinhos m1×m0 | Porta | Tamponamento direito | AQ off | montar do zero + Sapateira 2P 600mm · vizinhos · fechado ; montar do zero + Sapateira 2P 600mm · vizinhos · aberto
+9.0 mm | PEÇA | demoScene | vizinhos m2×m5 | Lateral de gaveta | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+9.0 mm | PEÇA | demoScene | vizinhos m3×m0 | Porta | Tamponamento do lado do canto | AQ off/on | tamp · aberto
+9.0 mm | FERRAGEM | demoScene | vizinhos m5×m2 | Porta [pf] | Lateral de gaveta | AQ off/on | gola-h · aberto ; gola-v · aberto
+9.0 mm | PEÇA | demoCores | vizinhos m2×m5 | Lateral de gaveta | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+9.0 mm | PEÇA | demoCores | vizinhos m3×m0 | Porta | Tamponamento do lado do canto | AQ off/on | tamp · aberto
+9.0 mm | FERRAGEM | demoCores | vizinhos m5×m2 | Porta [pf] | Lateral de gaveta | AQ off/on | gola-h · aberto ; gola-v · aberto
+9.0 mm | PEÇA | demoCorte | vizinhos m2×m5 | Lateral de gaveta | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+9.0 mm | PEÇA | demoCorte | vizinhos m3×m0 | Porta | Tamponamento do lado do canto | AQ off/on | tamp · aberto
+9.0 mm | FERRAGEM | demoCorte | vizinhos m5×m2 | Porta [pf] | Lateral de gaveta | AQ off/on | gola-h · aberto ; gola-v · aberto
+7.0 mm | FERRAGEM | demoScene | vizinhos m8×m5 | Porta [pf] | Tamponamento esquerdo | AQ off/on | gola-h · aberto ; gola-v · aberto
+7.0 mm | FERRAGEM | demoCores | vizinhos m8×m5 | Porta [pf] | Tamponamento esquerdo | AQ off/on | gola-h · aberto ; gola-v · aberto
+7.0 mm | FERRAGEM | demoCorte | vizinhos m8×m5 | Porta [pf] | Tamponamento esquerdo | AQ off/on | gola-h · aberto ; gola-v · aberto
+6.0 mm | PEÇA | Torre só os nichos (forno e micro-ondas) + Caixa da geladeira side by side (laterais + aéreo) | vizinhos m-×m1 | eletro inox-escovado | Tamponamento esquerdo | AQ off | vizinhos · fechado ; vizinhos · aberto
+6.0 mm | PEÇA | demoScene | vizinhos m2×m5 | Fundo de gaveta (6 mm) | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+6.0 mm | FERRAGEM | demoScene | vizinhos m5×m2 | Porta [pf] | Fundo de gaveta (6 mm) | AQ off/on | gola-h · aberto ; gola-v · aberto
+6.0 mm | PEÇA | demoCores | vizinhos m2×m5 | Fundo de gaveta (6 mm) | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+6.0 mm | FERRAGEM | demoCores | vizinhos m5×m2 | Porta [pf] | Fundo de gaveta (6 mm) | AQ off/on | gola-h · aberto ; gola-v · aberto
+6.0 mm | PEÇA | demoCorte | vizinhos m2×m5 | Fundo de gaveta (6 mm) | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+6.0 mm | FERRAGEM | demoCorte | vizinhos m5×m2 | Porta [pf] | Fundo de gaveta (6 mm) | AQ off/on | gola-h · aberto ; gola-v · aberto
+5.0 mm | PEÇA | demoScene | vizinhos m0×m3 | Fundo | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+5.0 mm | PEÇA | demoCores | vizinhos m0×m3 | Fundo | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+5.0 mm | PEÇA | demoCorte | vizinhos m0×m3 | Fundo | Tamponamento esquerdo | AQ off/on | tamp · fechado ; tamp · aberto
+3.0 mm | FERRAGEM | demoScene | vizinhos m2×m5 | Corrediça telescópica [ferr] | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+3.0 mm | FERRAGEM | demoCores | vizinhos m2×m5 | Corrediça telescópica [ferr] | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+3.0 mm | FERRAGEM | demoCorte | vizinhos m2×m5 | Corrediça telescópica [ferr] | Porta | AQ off/on | padrão · aberto ; tamp · aberto
+1.0 mm | PEÇA | demoScene | vizinhos m3×m0 | Fundo | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+1.0 mm | PEÇA | demoCores | vizinhos m3×m0 | Fundo | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+1.0 mm | PEÇA | demoCorte | vizinhos m3×m0 | Fundo | Tamponamento do lado do canto | AQ off/on | tamp · fechado ; tamp · aberto
+0.8 mm | PEÇA | Torre por vãos | mesmo módulo | Frente com recorte do micro-ondas | Lateral esquerda (fita) | AQ off/on | forno + micro com porta de recorte · fechado · fechado ; forno + micro com porta de recorte · fechado · aberto ; forno + micro com porta de recorte · tamp · fechado ; forno + micro com porta de recorte · tamp · aberto ; forno + micro com porta de recorte · gola-h · fechado ; forno + micro com porta de recorte · gola-h · aberto ; forno + micro com porta de recorte · gola-v · fechado ; forno + micro com porta de recorte · gola-v · aberto ; forno + micro com porta de recorte · pedra · fechado ; forno + micro com porta de recorte · pedra · aberto
+0.8 mm | PEÇA | Torre por vãos | mesmo módulo | Frente com recorte do micro-ondas | Lateral direita (fita) | AQ off/on | forno + micro com porta de recorte · fechado · fechado ; forno + micro com porta de recorte · fechado · aberto ; forno + micro com porta de recorte · tamp · fechado ; forno + micro com porta de recorte · tamp · aberto ; forno + micro com porta de recorte · gola-h · fechado ; forno + micro com porta de recorte · gola-h · aberto ; forno + micro com porta de recorte · gola-v · fechado ; forno + micro com porta de recorte · gola-v · aberto ; forno + micro com porta de recorte · pedra · fechado ; forno + micro com porta de recorte · pedra · aberto
+0.8 mm | PEÇA | Torre por vãos | mesmo módulo | Frente com recorte do forno | Lateral esquerda (fita) | AQ off/on | forno + micro com porta de recorte · fechado · fechado ; forno + micro com porta de recorte · fechado · aberto ; forno + micro com porta de recorte · tamp · fechado ; forno + micro com porta de recorte · tamp · aberto ; forno + micro com porta de recorte · gola-h · fechado ; forno + micro com porta de recorte · gola-h · aberto ; forno + micro com porta de recorte · gola-v · fechado ; forno + micro com porta de recorte · gola-v · aberto ; forno + micro com porta de recorte · pedra · fechado ; forno + micro com porta de recorte · pedra · aberto
+0.8 mm | PEÇA | Torre por vãos | mesmo módulo | Frente com recorte do forno | Lateral direita (fita) | AQ off/on | forno + micro com porta de recorte · fechado · fechado ; forno + micro com porta de recorte · fechado · aberto ; forno + micro com porta de recorte · tamp · fechado ; forno + micro com porta de recorte · tamp · aberto ; forno + micro com porta de recorte · gola-h · fechado ; forno + micro com porta de recorte · gola-h · aberto ; forno + micro com porta de recorte · gola-v · fechado ; forno + micro com porta de recorte · gola-v · aberto ; forno + micro com porta de recorte · pedra · fechado ; forno + micro com porta de recorte · pedra · aberto
+0.8 mm | FERRAGEM | Canto reto (CR) | vizinhos m0×m1 | Porta [pf] | Lateral esquerda (fita) | AQ off | esquerdo · 1 porta 1000mm (cego na esquerda) + Canto reto (CR) · direito · 1 porta 1000mm (cego na direita) · vizinhos · aberto ; esquerdo · 2 portas 1416mm (cego na esquerda) + Canto reto (CR) · direito · 2 portas 1416mm (cego na direita) · vizinhos · aberto
+0.8 mm | FERRAGEM | Canto reto (CR) | vizinhos m1×m0 | Porta [pf] | Lateral direita (fita) | AQ off | esquerdo · 1 porta 1000mm (cego na esquerda) + Canto reto (CR) · direito · 1 porta 1000mm (cego na direita) · vizinhos · aberto ; esquerdo · 2 portas 1416mm (cego na esquerda) + Canto reto (CR) · direito · 2 portas 1416mm (cego na direita) · vizinhos · aberto

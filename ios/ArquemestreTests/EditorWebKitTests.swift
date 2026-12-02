@@ -27441,6 +27441,38 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // ZOOM-VAOS (Chefe 02/12/2026, erro comprovado): a marcação do editor por vãos (folhas, divisórias, bolinhas, rótulos) tem tamanho em px de tela calculado no desenho;
+    // zoom pelos botões +/−, roda e pinça só mudava o viewBox e a marcação ficava do tamanho velho (bolinha 12 → 33 px) até o próximo toque. Agora redesenha no quadro
+    // seguinte a cada troca de vista (só com marcação de vãos na tela). Depois de cada zoom/pan (pinça e pan medidos COM o dedo na tela), cada elemento da marcação fica
+    // a ≤ 1 px do que um desenho novo daria. Falha antes (699c6309: botão + 3,6 px, roda 5 px, pinça 11,7 px em 1366). Rodar em 1366, 430 e 800×1280.
+    func testZOOMVAOS_MarcacaoDosVaosAcompanhaZoomBotaoRodaPincaEPan() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          var K=function(){return histKey(snapState())};
+          var fr=function(m){return partsOf(m).filter(function(p){return /^(Porta|Frente de gaveta)$/.test(p.name)}).map(function(p){return (p.name==='Porta'?'P':'Gav')+' '+Math.round(p.w)+'×'+Math.round(p.h)}).join(', ')};
+          var pr=function(m){return partsOf(m).filter(function(p){return /^(Prateleira|Prateleira fixa|Divisória)( \d+)?$/.test(p.name)}).map(function(p){return p.name.replace(/ \d+$/,'')+' '+Math.round(p.w)+'×'+Math.round(p.h)+' prof '+Math.round(p.cw||0)}).join(', ')};
+          var novo=function(nm){var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click();var q=document.getElementById('rgqk');if(q)q.hidden=true;loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];newTpl(achar(nm));S.mods[0].x=300;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();var m=S.mods[0];rgConvertTry(m,true);draw();histCorta();return S.mods[0]};
+          var op=async function(m,path,o,tab){histCorta();S.m=m;RG.sel={mi:0,path:path};RG.dsel=null;RG.tab=tab||'div';panel();await W(30);var b=document.querySelector('#bd [data-rga="'+o+'"]');if(!b)return 'SEM '+o;b.click();await W(60);return 'ok'};
+          var toca2=async function(path,yf){draw();await W(60);/* celular (tela estreita): como a pessoa faz, aproxima o módulo antes de tocar num vão pequeno (regra 6 do Adauto: mais zoom = mais precisão) */try{var sr=document.getElementById('svg').getBoundingClientRect();if(sr.width<700){var gs=[].slice.call(document.querySelectorAll('#svg [data-rgr^="0|"]')),bx=null;gs.forEach(function(e){var b=e.getBBox();bx=bx?{x0:Math.min(bx.x0,b.x),y0:Math.min(bx.y0,b.y),x1:Math.max(bx.x1,b.x+b.width),y1:Math.max(bx.y1,b.y+b.height)}:{x0:b.x,y0:b.y,x1:b.x+b.width,y1:b.y+b.height}});if(bx){var nw=Math.max(150,(bx.x1-bx.x0)*1.25);VB={x:(bx.x0+bx.x1)/2-nw/2,y:(bx.y0+bx.y1)/2-nw*560/900/2,w:nw,h:nw*560/900};setVB();/* como no fim da pinça (pointerup do svg chama draw), a sobreposição dos vãos é redesenhada na escala nova */draw();await W(60)}}}catch(_){}var g=document.querySelector('#svg [data-rgr="0|'+path+'"]');if(!g)return 'sem folha '+path;var b=g.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height*(yf||.5);var ev=function(n){var e=document.elementFromPoint(x,y);if(!e)return;var P={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,pointerType:'touch',isPrimary:true,button:0,buttons:n==='pointerdown'?1:0};e.dispatchEvent(n==='click'?new MouseEvent('click',P):new PointerEvent(n,P))};for(var q=0;q<2;q++){ev('pointerdown');ev('pointerup');ev('click');await W(90)}await W(300);var qk=document.getElementById('rgqk');var r='vão '+(RG.sel&&RG.sel.path);if(qk)qk.hidden=true;return r};
+          // 1) alinhada (recuo 0): 2 vãos independentes; 2 toques em cada um = só ele
+          var R={};var m=novo('Balcão 2 portas');await op(m,'r','spi|2');RG.rcN=1;await op(m,'r.0','sp|h|2');RG.rcN=undefined;S.m=m;draw();await W(150);
+          var snap=function(){return [].map.call(document.querySelectorAll('#svg [data-rgr],#svg [data-rgd]'),function(e){var b=e.getBoundingClientRect();return {k:e.tagName+(e.getAttribute('data-rgr')||e.getAttribute('data-rgd')),x0:b.left,y0:b.top,x1:b.right,y1:b.bottom}})};
+          var difer=function(){var a=snap();draw();var b=snap(),mx=0,n=0;a.forEach(function(p){var q=b.filter(function(x){return x.k===p.k})[0];if(!q){mx=999;return}n++;mx=Math.max(mx,Math.abs(p.x0-q.x0),Math.abs(p.y0-q.y0),Math.abs(p.x1-q.x1),Math.abs(p.y1-q.y1))});if(b.length!==a.length)mx=Math.max(mx,999);return Math.round(mx*10)/10+(n?'':' (vazio)')};
+          var sv=document.getElementById('svg'),r0=sv.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;
+          var pe=function(t,id,x,y,prim){sv.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',isPrimary:!!prim,clientX:x,clientY:y,buttons:t==='pointerup'?0:1}))};
+          var o=[];
+          for(const a of ['+','+','−']){document.getElementById(a==='+'?'zi':'zo').click();await W(60);o.push('botão '+a+' '+difer())}
+          for(var i=0;i<3;i++){sv.dispatchEvent(new WheelEvent('wheel',{deltaY:-120,clientX:cx,clientY:cy,bubbles:true,cancelable:true}));await W(60)}o.push('roda '+difer());
+          /* pan: um dedo no fundo (com zoom), mede no meio do gesto */var fx=r0.left+8,fy=r0.top+r0.height-8;pe('pointerdown',1,fx,fy,1);for(var k=1;k<=4;k++){pe('pointermove',1,fx+k*10,fy-k*6,1);await W(20)}await W(60);o.push('pan (dedo ainda na tela) '+difer());pe('pointerup',1,fx+40,fy-24,1);await W(60);o.push('pan (soltou) '+difer());
+          /* pinça: 2 dedos se afastando, mede no meio do gesto */pe('pointerdown',1,cx-30,cy,1);pe('pointerdown',2,cx+30,cy,0);for(var k=1;k<=4;k++){pe('pointermove',2,cx+30+k*12,cy,0);pe('pointermove',1,cx-30-k*12,cy,1);await W(20)}await W(60);o.push('pinça (dedos na tela) '+difer());pe('pointerup',2,cx+78,cy,0);pe('pointerup',1,cx-78,cy,1);await W(60);o.push('pinça (soltou) '+difer());
+          R.r=o.join(' | ');R.VBw=Math.round(VB.w);R.erros=__errs.length-e0;return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["r"] as? String, "botão + 0 | botão + 0 | botão − 0 | roda 0 | pan (dedo ainda na tela) 0 | pan (soltou) 0 | pinça (dedos na tela) 0 | pinça (soltou) 0", "diferença máxima (px) entre a marcação e um desenho novo, depois de cada gesto")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     // VAOS-REC (regra complementar do Adauto 30/11, pelo Chefe): peça ALINHADA (recuo 0) = divisão de fechamento, vãos independentes, 2 toques em cada um = só ele;
     // peça RECUADA = interna, a porta cobre a altura toda e 2 toques acima ou abaixo dela escolhem o vão inteiro; o mesmo pra divisória em pé; combinações sem limite;
     // mudou o recuo depois: as frentes NÃO mudam sozinhas, aviso "Frente × recuo" com o botão de ajuste (Separar / Uma frente só) e ↶. Cenários 1 a 5 com 2 toques reais.

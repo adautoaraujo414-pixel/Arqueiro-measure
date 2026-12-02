@@ -5230,3 +5230,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - `testLARGURA60_*`, em 375/430, catálogo + 6 demos: falha antes (375: 10).
   - Expectativas mudadas por decisão do Chefe, com comentário: (1) `testP02_Referencia`: a aproximação vale também em 430 (< 400 px) e o "soSelecao" aproxima quando nada coube; (2) `testP02_CamadaDeCotas`: o "2D de hoje" ignora só os textos de detalhe que cederam (`data-cedeu`).
 - **Validado:** família de cotas/avisos/botões (9 testes) em 1366/430/375; `testP02_Camada` também em 1024×1366.
+
+## CHECAGEM-COTAS · a linha da camada 📐 riscava texto do 2D (checagem geral do Chefe 02/12/2026, print da parede do fundo em 375) — Claude 3
+- **Erro:** além do número, a LINHA de uma cota da camada 📐 atravessava texto do desenho (ex.: "1880 até o teto", dataq; "1880/100/390" na sonda, sel 0 a 1366).
+- **Reproduzir:** demoScene, parede do fundo, base selecionada, 1366; `__d2Sonda` com e sem `#cotas2`: riscados 4 com a camada × 3 sem.
+- **Causa:** o `bate()` do draw2 só olhava o retângulo do número; as linhas da cota não eram conferidas contra o miolo dos textos já no desenho.
+- **Correção (editor.html, draw2):** `cruzaBase_(g)` = linhas da cota (Liang–Barsky) cruzando o miolo de texto da base (> 4 px). Entra nos dois `bate()` (procura outra posição); no passo de ceder, o texto de detalhe cruzado entra na lista de bloqueio. Nada de medida/peça muda.
+- **Teste:** `testCOLADOS_` ganhou "textos do 2D riscados pela camada 0". Falha antes (28ebcb52 + aaa9e8bf: 1), passa depois nas 6 larguras. Família: testCOLADOS/LARGURA60 (6 larguras) e P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF a 1366/430/375: 9/9 cada.
+- **Ficou (não é da camada):** colados outro×outro ("cuba"~"fundo · frente"), dataq×outro, miúdos < 9 px, linha própria do "1880 até o teto" passando no texto (dataq) e rótulos da planta → Claude 6 / sem dono.
+- **Evidência:** `engenharia/evidencias/checagem_cotas_0212/` (antes/depois 1366 e 375). Não verificado em aparelho.

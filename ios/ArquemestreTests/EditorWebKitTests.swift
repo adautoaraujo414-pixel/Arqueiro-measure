@@ -26888,13 +26888,14 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           };
           
           var cam=function(r){var c=0,ri=0,ex=[];(r.exColados||[]).forEach(function(p){});var C=0,X=[];for(var k in (r.coladosPorDono||{}))if(/camada/.test(k))C+=r.coladosPorDono[k];var Ri=(r.riscadosPorDono||{}).camada||0;(r.exColados||[]).forEach(function(p){if(/camada/.test(p.donos)&&X.length<4)X.push(p.a+'~'+p.b)});(r.exRiscados||[]).forEach(function(p){if(p.dono==='camada'&&X.length<6)X.push('risc '+p.texto)});return {c:C,r:Ri,x:X}};
-          var o=[],tc=0,tr=0;PR.cotas={on:1,f:'todas'};
-          var cena=async function(nome,mk){for(const sel of [null,0]){mk();var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click();S.m=sel===null?null:S.mods[sel];draw();await W(0);draw();await W(120);var q=cam(__d2Sonda({}));tc+=q.c;tr+=q.r;o.push(nome+(sel===null?'':' sel')+': colados '+q.c+' riscados '+q.r+(q.x.length?' ['+q.x.join(', ')+']':''))}};
+          var o=[],tc=0,tr=0,tl=0;PR.cotas={on:1,f:'todas'};
+          var cena=async function(nome,mk){for(const sel of [null,0]){mk();var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click();S.m=sel===null?null:S.mods[sel];draw();await W(0);draw();await W(120);var q=cam(__d2Sonda({}));tc+=q.c;tr+=q.r;/* Adauto 02/12 (checagem geral): a LINHA do número da camada também não risca texto do 2D: riscados com a camada − sem a camada = 0 */var ra_=__d2Sonda({}).riscados,gC_=document.getElementById('cotas2');if(gC_)gC_.style.display='none';var rb_=__d2Sonda({}).riscados;if(gC_)gC_.style.display='';tl+=Math.max(0,ra_-rb_);o.push(nome+(sel===null?'':' sel')+': colados '+q.c+' riscados '+q.r+(q.x.length?' ['+q.x.join(', ')+']':''))}};
           await cena('cozinha',function(){loadState(initLimpo());demoScene()});
           await cena('1 módulo',function(){loadState(initLimpo());S.env='cozinha';S.W=3200;S.H=2600;S.mods=[];newTpl(achar('Balcão 2 portas'));if(window.SOLO2)soloOff()});
-          return JSON.stringify({r:'colados '+tc+' · riscados '+tr,ex:o.join(' ; '),erros:__errs.length});
+          return JSON.stringify({r:'colados '+tc+' · riscados '+tr+' · textos do 2D riscados pela camada '+tl,ex:o.join(' ; '),erros:__errs.length});
           """#)
-        XCTAssertEqual(o["r"] as? String, "colados 0 · riscados 0", (o["ex"] as? String) ?? "")
+        // Adauto 02/12/2026 (checagem geral, print da parede do fundo em 375): a linha da camada também não risca texto do 2D (falha antes: 28ebcb52 + aaa9e8bf dava 1 a 1366)
+        XCTAssertEqual(o["r"] as? String, "colados 0 · riscados 0 · textos do 2D riscados pela camada 0", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 

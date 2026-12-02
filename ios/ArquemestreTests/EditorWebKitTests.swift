@@ -20914,6 +20914,34 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual((o["errs"] as? [Any])?.count ?? 0, 0, "sem erros: \(o["errs"] ?? "")")
     }
 
+    // PORTA-165 (Chefe 02/12/2026, relato do Adauto: "porta só abre em 165 e depois não abre 165 de novo"). Reproduzido no 3D: no canto em L com obstáculo
+    // (guarda-roupa, tamponamento que avança 9 mm), a folha abre 90°/70° com aviso, mas o menu marcava "165°" como escolhido. O botão marcado agora é o
+    // ângulo que a porta abre de verdade (alvo da animação). Também confere: abre/fecha/abre, 120 → 165, fechar todas/abrir todas e salvar/reabrir voltam a 165.
+    // Falha em 28ebcb52 (guarda-roupa: menu "165" com a folha em 70).
+    func testPORTA165_MenuMarcaOAnguloRealEAbre165DeNovo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+          var T=function(n){var cb=/^Canto em L \(baixo\) · (esquerdo|direito)$/.exec(n);if(cb){var t0=JSON.parse(JSON.stringify(TPL[7]));t0.corner=cb[1]==='esquerdo'?'e':'d';return t0}var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+          open3D();await W(300);
+          var caso=async function(nome,pi){S.stones=[];S.rp=[];S.W=4000;S.H=2700;S.mods=[];newTpl(T(nome));var m=S.mods[0];m.x=1200;draw();re3();var P=partsOf(m).filter(function(p){return /^Porta/.test(p.name)}),p0=P[pi],out=[];
+           var alvo=function(){var t=__ang().t,k=Object.keys(t).filter(function(k){return k.indexOf('p0|')===0&&t[k]>0});return k.map(function(x){return t[x]}).join('+')||'0'};
+           var bt=async function(sel){__e3open(0,p0.pk);document.querySelector('#e3 '+sel).click();await W(60);__e3open(0,p0.pk);var s_=[].map.call(document.querySelectorAll('#e3 [data-oa].sel'),function(b){return b.dataset.oa}).join(',')||'-';out.push(alvo()+'/'+s_)};
+           await bt('[data-op="one"]');await bt('[data-op="one"]');await bt('[data-op="one"]');await bt('[data-oa="120"]');await bt('[data-oa="165"]');await bt('[data-op="one"]');await bt('[data-op="one"]');
+           var st=JSON.stringify(snapState());loadState(JSON.parse(st));draw();re3();__e3open(0,p0.pk);out.push('reabriu '+alvo()+'/'+([].map.call(document.querySelectorAll('#e3 [data-oa].sel'),function(b){return b.dataset.oa}).join(',')||'-'));
+           return out.join(' ')};
+          R.gr=await caso('Canto L guarda-roupa · esquerdo',1);
+          R.L=await caso('Canto em L (baixo) · esquerdo',0);
+          R.cego=await caso('Aéreo canto cego · cego na esquerda',1);
+          document.getElementById('v3x').click();R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        // alvo da animação / botão marcado: abre · fecha · abre · 120 · 165 · fecha · abre · salvou e reabriu
+        XCTAssertEqual(o["gr"] as? String, "70/- 0/- 70/- 120/120 165/165 0/- 165/165 reabriu 165/165", "guarda-roupa com tamponamento que avança: folha em 70 não marca 165")
+        XCTAssertEqual(o["L"] as? String, "165/165 0/- 165/165 120/120 165/165 0/- 165/165 reabriu 165/165", "canto em L livre: 165 de novo depois de fechar, trocar e reabrir")
+        XCTAssertEqual(o["cego"] as? String, "90/90 0/- 90/90 120/120 165/165 0/- 165/165 reabriu 165/165", "canto cego (tamponamento avança): 90 marcado; 165 escolhido volta")
+        XCTAssertEqual((o["errs"] as? [Any])?.count ?? 0, 0, "sem erros: \(o["errs"] ?? "")")
+    }
+
     /// ETAPA 2 · item 5 (pedido do Adauto 26/11): portas do canto abrem 165° — canto em L esquerdo e direito (baixo, aéreo, guarda-roupa)
     /// e canto cego na esquerda e na direita (balcão e aéreo). Cada folha abre sozinha e as duas juntas, sem entrar em nada.
     /// Vizinho ou tamponamento faceado com a frente não segura; tamponamento que avança na frente da porta segura em 90° e mostra aviso técnico.

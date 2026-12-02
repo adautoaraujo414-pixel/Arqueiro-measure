@@ -5218,3 +5218,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Nenhuma função saiu.
 - **Abrir já no lugar final** exigiria esperar a busca antes de mostrar a lista, e isso atrasaria a abertura. Por isso a escolha foi ancorar.
 - **Teste:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo`. Falha na base db96087 (-29 px; o fundo fecha) e passa depois.
+## SETAS-QUADRO · testSetasDo3DNaParedeLateral… oscilava com a máquina carregada (achado do Code 1, 02/12) — Claude 8
+- **Sintoma:** em 430x900x3, sozinho, falhava cerca de 1 em 2 no ambiente do Code 1: `esquerdaTamponamentoProfundidade` = "sem rótulo · mudou profundidade". Os outros casos passavam.
+- **Não reproduzido direto:** na ponta 9b42afa2, 20/20 em 430, 1366 e 375; 5/5 com a CPU do navegador 4× mais lenta; 6/6 com 6 processos ocupando a CPU.
+- **Cenário da falha (Code 1):** outros Chromium rodando outras baterias na mesma máquina, carga 15–25 em 4 núcleos.
+- **Causa (do teste, não do app):** no arrasto da seta a medida muda na hora, no `pointermove`; o rótulo é desenhado no quadro seguinte (`requestAnimationFrame` → `build` + `render` → `e3Handles`). O teste lia o rótulo em tempos fixos (10 passos de 20 ms + 300 ms). Sem nenhum quadro nesse intervalo, lia "sem rótulo" com a medida já mudada. A seta e a medida eram as certas.
+- **Prova do mecanismo:** atrasando cada quadro em 1,5 s, o teste antigo falha com o mesmo texto ("sem rótulo · mudou profundidade") e o novo passa.
+- **Correção (só no teste, sem afrouxar):** depois do último passo o teste espera o quadro de verdade (um `requestAnimationFrame` pedido depois do do app; limite de 10 s) e só então lê o rótulo. A conferência é a mesma: o rótulo tem que existir e bater com a peça.
+- **Depois:** 20/20 em 430x900x3 (Chromium, máquina sem carga). No ambiente carregado do Code 1 ainda não rodou.
+- **App:** classificado como comportamento correto. Com a tela visível o quadro sai; aqui saíram cerca de 20 quadros durante o arrasto.

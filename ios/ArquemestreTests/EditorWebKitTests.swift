@@ -24248,6 +24248,34 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // CORTE-ANDROID (Chefe 02/12; diagnóstico do Claude 4, causa confirmada pelo Claude 5): no Chromium com densidade ≥ 2 (celular Android) o texto do SVG
+    // saía com a fonte arredondada pro pixel inteiro de tela; no plano pequeno a caixa real ficava até 1,6× a reservada e a medida encostava no nome
+    // ("514" em cima de "Frente/costa gav.", "2300" em cima de "Tamponamento"). Correção: text-rendering geometricPrecision só no Chromium com densidade ≥ 2
+    // (classe cp-gp). Confere: a classe só liga onde deve; com ela, a caixa real de cada texto cabe na reservada; com zoom nenhum texto some.
+    func testCORTEANDROID_TextoDoPlanoCabeNoEspacoReservadoNoCelularAndroid() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var ua=navigator.userAgent||'',dev=(window.devicePixelRatio||1)>=2&&/Chrome\//.test(ua)&&!/CriOS|EdgiOS|FxiOS/.test(ua);
+        var TP={};CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!TP[t.n])TP[t.n]=t})});
+        var nomes=['Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)','Balcão 2 portas','Guarda-roupa porta de correr','Nicho (caixa aberta)'],pior=0,piorEx='',nt=0,classe=[],zoom=[];
+        var confere=async function(nome){openCut();await W(30);var on=document.documentElement.classList.contains('cp-gp');classe.push(on===dev);var MT=cpMet(),HH=MT.AS+MT.DS,sv=[].slice.call(document.querySelectorAll('#cutm svg[data-czs]'));
+          sv.forEach(function(s){[].forEach.call(s.querySelectorAll('g[data-cp] > text'),function(t){var f=+t.getAttribute('font-size'),b=t.getBBox();nt++;var r=b.height/(HH*f);if(dev&&r>pior){pior=r;piorEx=nome+' "'+String(t.textContent).slice(0,20)+'" '+(Math.round(r*100)/100)+'×'}})});
+          var n0=document.querySelectorAll('#cutm svg[data-czs] text').length;sv.forEach(function(s){if(window.cutZoom){var B=s.getBoundingClientRect();cutZoom.zoomAt(s,B.left+B.width*.35,B.top+B.height*.4,4)}});await W(20);
+          var vis=[].filter.call(document.querySelectorAll('#cutm svg[data-czs] text'),function(t){return getComputedStyle(t).display!=='none'&&getComputedStyle(t).visibility!=='hidden'}).length;zoom.push(vis===n0);document.getElementById('cutm').hidden=true};
+        for(var i=0;i<nomes.length;i++){if(!TP[nomes[i]])continue;loadState(initLimpo());S.env='livre';S.room='livre';S.W=6000;S.H=3000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(TP[nomes[i]])));draw();await confere(nomes[i])}
+        loadState(initLimpo());demoScene();await W(300);draw();await confere('cozinha de exemplo');
+        R.cenas=classe.length;R.classe=typeof window.cpGP!=='function'?'sem cpGP':classe.every(Boolean)?'só no Chromium com densidade ≥ 2':'errada';
+        R.caixa=pior<=1?'cabe':'caixa real maior que a reservada: '+piorEx;R.textos=nt>500;R.zoom=zoom.every(Boolean)?'nenhum texto some':'texto sumiu com zoom';R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cenas"] as? Int, 5)
+        XCTAssertEqual(o["classe"] as? String, "só no Chromium com densidade ≥ 2", "a regra só liga no Android (Chromium, densidade ≥ 2); WebKit e densidade 1 ficam como antes")
+        XCTAssertEqual(o["caixa"] as? String, "cabe", "no Chromium com densidade ≥ 2 a caixa real do texto cabe no espaço reservado (antes: até 1,6×)")
+        XCTAssertEqual(o["textos"] as? Bool, true)
+        XCTAssertEqual(o["zoom"] as? String, "nenhum texto some")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // CORTE-PRIORIDADE (Chefe 25/11; achado do Claude 3 no merge 47324009): com a métrica do iPad (subida 1,16), a etiqueta de medida da sobra
     // crescia e tirava o lugar do callout da peça: a régua 815×30 #2 do "Guarda-roupa de sala 2 vãos" ficava sem identificação. Regra: a
     // identificação da peça é obrigatória e a etiqueta da sobra é opcional (sai a que ficaria embaixo do callout). Um retrato só da métrica por chapa.

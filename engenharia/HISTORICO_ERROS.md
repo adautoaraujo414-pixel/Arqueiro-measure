@@ -5233,3 +5233,17 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - falha na 28ebcb5 (↷ NÃO nos 3 casos e na 1ª troca de parede dos 5) e passa depois em 1366, 430x900x2 e 375x812x3.
 - **Família:** todos os testes que usam ↶/↷ (`und`, `red`, `histGo`, `HIST`), nas 3 larguras: ver o resultado no commit.
 
+## CORTE-ANDROID · no celular Android, a medida da peça ficava em cima do nome no plano de corte (Chefe 02/12; diagnóstico do Claude 4) — Claude 5
+- **Erro:** plano de corte em Android (Chromium, largura 360–412, densidade ≥ 2), sem zoom. Textos de medida em cima do nome: "641" em "Caixote", "2300" em "Tamponamento", "900" em "Rodapé", "514" em "Frente/costa gav.". Fazia os testes `testPlanoDeCorteLegivel…Terco` (mm e cm) falharem. No WebKit (iPhone/iPad) não acontecia.
+- **Reprodução** (0d36bebc, bateria com `--janela`): falha em 360x740x3, 360x800x2, 412x915x2,6, 393x873x2,75, 375x812x2 e 375x667x2. Os mesmos casos de cima.
+- **Causa raiz (medida):** o Chromium desenha o texto do SVG com o tamanho da fonte ARREDONDADO pro pixel inteiro de tela, com um mínimo.
+  - No plano pequeno (chapa de 2810 em ~316 px, k ≈ 0,11), a caixa real do texto fica constante (3,1 px) de 1,5 a 2,8 px de fonte e pula em degraus. Chega a 1,6× a altura reservada (`HH × fs`). Ex.: "Frente/costa gav." fs 14 = 1,6 px na tela, 18,2 reservados × 26,7 reais.
+  - Com `text-rendering: geometricPrecision` o arredondamento sai: a caixa real fica ≤ 0,89× a reservada em todos os tamanhos medidos.
+  - Tentativa descartada: reservar o espaço pela fonte arredondada (`fsEf`) empurrava muitos textos pro callout, e o callout lotava (peças sem identificação, linha de etiqueta sobre texto). Pior que o defeito.
+- **Correção:** `cpGP()` em `planHtml`. Liga a classe `cp-gp` no `<html>` (com a regra `svg[data-czs] text{text-rendering:geometricPrecision}`) só no Chromium com densidade ≥ 2 (UA `Chrome/`, fora do iOS). Só CSS. O desenho não muda em nenhuma plataforma.
+- **Prova de que nada mais mudou:** hash do `sheetPlan` e da marcação de todas as 562 chapas (catálogo + 4 demos; o id com hora `rp|…` normalizado), antes × depois, iguais em 1366x768x1, 360x800x2 e 412x915x2,6. É o mesmo lugar e tamanho de cada um dos 17.989/18.654 textos. WebKit: não verificado aqui (sem WebKit no ambiente); por construção a regra não liga e a marcação é a mesma.
+- **Teste:**
+  - os 6 terços (mm e cm) passam em 360x740x3, 360x800x2, 412x915x2,6, 393x873x2,75, 375x812x2, 375x667x2, 1366x768, 430x900x2 e 375x812x3 (54/54);
+  - novo `testCORTEANDROID_TextoDoPlanoCabeNoEspacoReservadoNoCelularAndroid`: a classe só no Chromium densidade ≥ 2; a caixa real ≤ a reservada (falha antes em 430x900x2 com 1,43× e em 375x812x3 com 1,51×); com zoom nenhum texto some.
+- **Família investigada:** todos os textos do plano usam o mesmo `<text>` do SVG (medida, nome, #n, callouts, sobras, furos), por isso a regra é no SVG da chapa inteiro. O 🔍 Ampliar usa o mesmo `svg[data-czs]`.
+

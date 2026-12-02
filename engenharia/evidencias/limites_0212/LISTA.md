@@ -47,3 +47,9 @@ Cada caixa de cada aba foi clicada com um vizinho encostado; o projeto volta ao 
 | 26 | "Mostrar decoração no 3D" | Nada no projeto | Comportamento correto |
 
 **Não medido:** botões que não são caixa de marcar (segmentos, listas, "tipo de porta"…), opções dentro de seção fechada, Ajustes, e as outras larguras (a lógica é a mesma; só 1366 rodou).
+
+## Fechamento de 02/12 (madrugada)
+
+- **9 e 10:** agora avisam o quê e quanto ("a altura do módulo passou de 820 para 875 mm"; "a travessa foi desligada"). O comportamento não mudou: se a altura deve subir sozinha é decisão do Adauto.
+- **22:** medido. Aéreo encostado no teto + "Folga na altura (teto)": descia sozinho; agora vira a mesma sugestão da folga. Está no teste.
+- **Tamponamento automático na junta (achado do Claude 7):** alarme falso, comportamento correto (registro TAMP-JUNTA-AVISO).

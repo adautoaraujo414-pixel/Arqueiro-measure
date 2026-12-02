@@ -28676,6 +28676,15 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         await monta('quarto','Guarda-roupa 3 vãos');R.guardaRoupaX99999=await poe('[data-r="x"]','99999');
         await monta('quarto','Guarda-roupa 3 vãos');R.guardaRoupaChao=await poe('[data-r="b"]','99999');
         await monta('cozinha','Balcão 2 portas');R.largura1=await poe('[data-k="w"]','1');
+        /* dois campos confirmados com 10 ms de diferença (pedido do Code 1, 02/12): no fim a função de aviso é a mesma de antes, não um invólucro esquecido */
+        await monta('cozinha','Balcão 2 portas');var tAntes=window.toast,cx=campo('[data-pfx="x"]'),cy=campo('[data-pfx="y"]');MSG=[];cx.value='99999';cx.dispatchEvent(new Event('change',{bubbles:true}));await W(10);cy=campo('[data-pfx="y"]');if(cy){cy.value='99999';cy.dispatchEvent(new Event('change',{bubbles:true}))}R.trocadoNoMeio=window.toast!==tAntes;await W(300);R.doisSeguidosDevolve=window.toast===tAntes;R.doisSeguidosAvisos=MSG.filter(function(t){return /você digitou/.test(t)}).length;
+        /* EFEITO-JUNTO (lista de limites itens 9 e 10; Chefe 02/12): campo confirmado que muda OUTRA medida do módulo diz o quê e quanto; o comportamento é o de antes e um desfazer volta tudo */
+        var q=function(){var m=S.m;return 'h'+m.h+' folga'+m.folga+' trav'+(m.trav?1:0)};
+        var digita=async function(sel,vals){HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var a=q(),e=campo(sel);if(!e)return 'sem campo';MSG=[];e.focus();e.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));for(var i=0;i<vals.length;i++){e=campo(sel);e.value=vals[i];e.dispatchEvent(new Event('input',{bubbles:true}));await W(15)}e=campo(sel);e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();await W(250);var d=q(),msg=MSG.filter(function(t){return !/Projeto salvo/.test(t)}).join(' || ')||'sem aviso';document.getElementById('und').click();await W(250);return a+' → '+d+' · '+msg+' · ↶ '+q()};
+        await monta('cozinha','Balcão 2 portas');R.folga600=await digita('[data-r="folga"]',['6','60','600']);
+        await monta('cozinha','Balcão 2 portas');R.folga100=await digita('[data-r="folga"]',['1','10','100']);
+        await monta('cozinha','Balcão 2 portas');R.travessaExagerada=await digita('[data-r="travMm"]',['99999']);
+        await monta('cozinha','Balcão 2 portas');R.altura900=await digita('[data-k="h"]',['9','90','900']);
         R.toastDeVolta=window.toast.toString().indexOf('MSG.push')>=0;R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["x99999"] as? String, "20000 · ⚠ X · parede esquerda → borda esquerda (com tamponamento): você digitou 99999 mm e ficou 20000 mm. É o limite deste campo.")
@@ -28697,6 +28706,13 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["guardaRoupaX99999"] as? String, "35 · ⚠ Da esquerda da parede 99999 mm não pode: o máximo é 20000 mm. Nada foi alterado.")
         XCTAssertEqual(o["guardaRoupaChao"] as? String, "0 · ⚠ Do chão 99999 mm não pode: o máximo é 3000 mm. Nada foi alterado.")
         XCTAssertEqual(o["largura1"] as? String, "900 · ⚠ Largura 1 mm não pode: o mínimo deste módulo é 100 mm. Nada foi alterado.", "o aviso que já existia continua igual e sai uma vez só")
+        XCTAssertEqual(o["trocadoNoMeio"] as? Bool, true, "durante a conferência os avisos são contados")
+        XCTAssertEqual(o["doisSeguidosDevolve"] as? Bool, true, "dois campos seguidos: a função de aviso volta a ser exatamente a de antes")
+        XCTAssertEqual(o["doisSeguidosAvisos"] as? Int, 2, "os dois campos avisam")
+        XCTAssertEqual(o["folga600"] as? String, "h820 folga15 trav1 → h875 folga600 trav1 · ⚠ Folga do topo (sob a pedra) 600 mm: a altura do módulo passou de 820 para 875 mm. · ↶ h820 folga15 trav1", "a altura sobe como antes (decisão pendente), mas agora avisa; um desfazer volta tudo")
+        XCTAssertEqual(o["folga100"] as? String, "h820 folga15 trav1 → h820 folga100 trav1 · sem aviso · ↶ h820 folga15 trav1", "só o próprio campo mudou: sem aviso")
+        XCTAssertEqual(o["travessaExagerada"] as? String, "h820 folga15 trav1 → h3000 folga15 trav0 · ⚠ Altura da travessa 99999 mm: a altura do módulo passou de 820 para 3000 mm; a travessa foi desligada. · ↶ h820 folga15 trav1")
+        XCTAssertEqual(o["altura900"] as? String, "h820 folga15 trav1 → h900 folga15 trav1 · sem aviso · ↶ h820 folga15 trav1", "mudar a própria altura não é efeito junto")
         XCTAssertEqual(o["toastDeVolta"] as? Bool, true, "a função de aviso volta a ser a de antes depois da conferência")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -28722,8 +28738,19 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         document.getElementById('und').click();await W(250);R.desfez=est();
         /* desligar a folga com a sugestão aberta: a sugestão sai e nada anda */
         var c2=caixa();if(c2&&c2.checked){c2.click();await W(250)}R.desligada=!S.fw;R.depoisDeDesligar=est();R.barraDesligada=barra();
+        /* aéreo encostado no teto + "Folga na altura (teto)": era o mesmo trecho (o aéreo descia sozinho) */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Aéreo 2 portas'));await W(300);var ae=S.mods[0];ae.b=S.H-ae.h;S.m=ae;draw();panel();await W(100);document.querySelectorAll('#tabs > *')[0].click();await W(80);
+        var cxh=function(){return [].filter.call(document.querySelectorAll('input[data-fh]'),function(e){return e.getBoundingClientRect().width>0})[0]};R.temCaixaAltura=!!cxh();R.aereoAntes='b'+S.mods[0].b+' h'+S.mods[0].h;R.folgaAltura=+S.fvh||0;
+        cxh().click();await W(300);R.folgaAlturaLigada=!!S.fh;R.aereoDepois='b'+S.mods[0].b+' h'+S.mods[0].h;R.barraAereo=barra().replace(/\d+(?:[.,]\d+)?/g,'N');
+        HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var bo=document.querySelector('#libsug [data-libsug="ok"]');if(bo){bo.click();await W(250)}R.aereoAplicou=(S.mods[0].b===S.H-S.mods[0].h-R.folgaAltura)?'desceu a folga':'b'+S.mods[0].b;document.getElementById('und').click();await W(250);R.aereoDesfez='b'+S.mods[0].b+' h'+S.mods[0].h;
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
+        XCTAssertEqual(o["temCaixaAltura"] as? Bool, true)
+        XCTAssertEqual(o["folgaAlturaLigada"] as? Bool, true)
+        XCTAssertEqual(o["aereoDepois"] as? String, o["aereoAntes"] as? String, "o aéreo encostado no teto não desce sozinho quando a folga do teto liga")
+        XCTAssertEqual(o["barraAereo"] as? String, "🔧 Folga da parede: N módulo passa dela (do chão N → N mm). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
+        XCTAssertEqual(o["aereoAplicou"] as? String, "desceu a folga", "o botão faz a conta de antes")
+        XCTAssertEqual(o["aereoDesfez"] as? String, o["aereoAntes"] as? String)
         XCTAssertEqual(o["temCaixa"] as? Bool, true)
         XCTAssertEqual(o["antes"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1")
         XCTAssertEqual(o["folgaLigada"] as? Bool, true)

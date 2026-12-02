@@ -7778,5 +7778,21 @@
 "módulos passam dela": "modules go past it",
 "Mova só se você quiser": "Move them only if you want",
 "nada mudou sozinho": "nothing changed by itself",
-"Mover pra dentro da folga": "Move inside the gap"
+"Mover pra dentro da folga": "Move inside the gap",
+"a altura do módulo passou de": "the module height went from",
+"a largura do módulo passou de": "the module width went from",
+"a profundidade do módulo passou de": "the module depth went from",
+"para": "to",
+"a travessa foi desligada": "the rail was turned off",
+"a travessa foi ligada": "the rail was turned on",
+"a moldura foi desligada": "the molding was turned off",
+"a moldura foi ligada": "the molding was turned on",
+"o rodapé foi desligado": "the toe kick was turned off",
+"o rodapé foi ligado": "the toe kick was turned on",
+"a travessa foi desligada.": "the rail was turned off.",
+"a travessa foi ligada.": "the rail was turned on.",
+"a moldura foi desligada.": "the molding was turned off.",
+"a moldura foi ligada.": "the molding was turned on.",
+"o rodapé foi desligado.": "the toe kick was turned off.",
+"o rodapé foi ligado.": "the toe kick was turned on."
 }

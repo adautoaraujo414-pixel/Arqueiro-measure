@@ -7862,5 +7862,11 @@
 "peça fora do plano de corte": "part outside the cutting plan",
 "Resolva a peça": "Fix the part",
 "medida ou chapa": "size or board",
-"o app não muda sozinho": "the app doesn't change it by itself"
+"o app não muda sozinho": "the app doesn't change it by itself",
+"a distância do chão passou de": "the distance from the floor went from",
+"a posição na parede passou de": "the position on the wall went from",
+"módulos também mudaram.": "modules also changed.",
+"módulo também mudou.": "module also changed.",
+"módulos também mudaram": "modules also changed",
+"módulo também mudou": "module also changed"
 }

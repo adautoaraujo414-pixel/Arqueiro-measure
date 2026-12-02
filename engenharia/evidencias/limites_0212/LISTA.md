@@ -107,3 +107,7 @@ Cada botão visível de cada aba foi clicado e o projeto comparado (o módulo, o
 **Nenhum botão mudou outro módulo, pedra, eletrodoméstico ou painel existente sem avisar**, fora o 38 (saia → altura do módulo, regra de 16/11).
 
 **Não medido:** botões que abrem outra tela ou pedem confirmação (a sonda responde "não"), gestos e arrastos, 430/375 nesta sonda, e a escolha de eletrodoméstico/painel com esses itens selecionados (a sonda clica a partir de um módulo).
+
+## Fechamento dos itens 38, 39 e 40 (02/12)
+
+Aprovado pelo Chefe: **só o aviso**, comportamento idêntico. Tocar na altura da saia, no tipo do módulo (também canto e lateral) ou na espessura do tamponamento agora diz o quê e quanto mudou no módulo e quantos outros mudaram junto; um desfazer volta tudo. Teste `testEFEITOBOTAO_…`. Se a saia, a troca de tipo e o tamponamento devem deixar de mexer sozinhos continua sendo decisão do Adauto.

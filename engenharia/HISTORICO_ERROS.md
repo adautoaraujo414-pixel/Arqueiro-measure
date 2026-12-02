@@ -5726,3 +5726,14 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Testes:**
   - testUNIDADE_CatalogoInteiroDesenho: antes (ccdc6fe1) falha com 204 em 375x812x3 no runner; depois passa.
   - Sonda MOB=0 nos 7 ambientes: desenho igual em mm e em cm.
+
+## LARG-ULTIMO · a largura do módulo podia sair quando nenhum lugar "cabia" (Chefe 02/12/2026; iOS CI 735 no WebKit) — Claude 3
+- **Antes:** no draw2, na 2ª fase da camada (pendFn_), a largura sem lugar fazia `c.g.remove()`.
+- **Agora:** sem lugar, a largura vai pro lugar padrão dela, ou pra 1ª linha por dentro se o padrão estiver fora da tela.
+  - Só vale lugar LIMPO: sem linha no número e sem borda (a regra do testAUDGRAF).
+  - Ali cedem os números da camada que não são largura e os textos de detalhe/total/parede/cabideiro.
+  - Sem lugar limpo, fica como antes.
+  - A 1ª versão sem essa condição riscava o "1592" do maleiro do GR 4 vãos a 1366 (testAUDGRAF).
+- **Teste:** `testLARGULTIMO_`. A chave só de teste `window.__cotasSemLugar` tira todos os lugares das larguras. Cada módulo inteiro na tela, que a camada quis medir, tem a largura dele.
+  - Sem a correção: 126 sem largura (430x900x3).
+  - Com: 0 a 1366 (149), 430 (126) e 375x667 (31).

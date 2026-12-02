@@ -27134,6 +27134,25 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // LARGURA60 (decisão do Chefe 02/12/2026: prioridade das cotas; a largura do módulo nunca some antes dos textos de detalhe): em 375 e 430, todo módulo com ≥ 60 px
     // de largura na tela mostra a largura (na camada 📐, ou a cota azul do módulo escolhido). Quem cede lugar: os textos de detalhe do 2D (cuba, fundo/frente, setas, pedra)
     // e os números da camada de prioridade menor. 6 demos e o catálogo, com e sem seleção. Falha antes (699c6309: 26 sem a largura em 430, 10 em 375).
+    // LARG-ULTIMO (Chefe 02/12/2026, iOS CI 735: "com a largura na tela 154 de 156" no WebKit): a largura do módulo é prioridade nº 1 POR CONSTRUÇÃO.
+    // Com nenhum lugar "cabendo" (window.__cotasSemLugar, só teste: simula a medida de texto do WebKit tirando todos os lugares), a largura fica no lugar
+    // padrão dela e os mais fracos cedem; ela nunca é a que sai. Demos e catálogo, sem módulo escolhido; conta os módulos que estão inteiros na tela.
+    func testLARGULTIMO_LarguraDoModuloNuncaSaiMesmoSemLugar() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
+          var N=0,falta=[];
+          var confere=function(nome){window.__cotasSemLugar=1;cotasDesenha();var sv=document.getElementById('svg').getBoundingClientRect(),G=document.querySelector('#cotas2');S.mods.forEach(function(m,i){if(m.wing)return;var rc=document.querySelector('#svg #mod[data-mi="'+i+'"] rect[data-mi]');if(!rc||!rc.getClientRects().length)return;var b=rc.getBoundingClientRect();if(b.left<sv.left+20||b.right>sv.right-20||b.top<sv.top+40||b.bottom>sv.bottom-20)return;/* só quem a camada quis pôr a largura (módulo aberto noutro modo não pede) */if(!((G&&G.__pedidas)||[]).some(function(p){return p.k==='ext|'+i+'|'+m.w}))return;N++;var tem=G&&[].some.call(G.querySelectorAll('[data-cota="ext"][data-mi="'+i+'"]'),function(g){var t=g.querySelector('text');return t&&t.getAttribute('data-q')==='mw'&&t.getClientRects().length&&g.style.display!=='none'});if(!tem)falta.push(nome+' mód '+i+' ('+m.w+')')});window.__cotasSemLugar=0;cotasDesenha()};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(30);confere(fn)}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}S.m=null;draw();await W(30);confere(L[i].n)}
+          return JSON.stringify({r:'módulos conferidos mais de 20: '+(N>20)+' · sem a largura '+falta.length,ex:falta.slice(0,8).join(', ')+' · conferidos '+N,erros:__errs.length});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "módulos conferidos mais de 20: true · sem a largura 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     // Chefe 02/12/2026 (reprovação do Code 1 no 2add9461: P02_Referencia a 375 sem a cota do tamponamento): lugar novo de cota (LARG-EMP, opção B da P02,
     // tamponamento que faz os mais fracos cederem) nunca tira da tela uma cota da camada que já cabia sem ele. Mesma cena desenhada com e sem os lugares novos
     // (window.__cotasSemNovos, só teste), filtros "todas" e "ext", demos e catálogo; conta por tipo o que estava sem e sumiu com. Falha numa versão em que o

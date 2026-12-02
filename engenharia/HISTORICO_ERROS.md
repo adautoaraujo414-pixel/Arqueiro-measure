@@ -5579,3 +5579,29 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Testes:** os 9 testes do catálogo passam a conferir TODO módulo criado pelo modelo (com comentário datado; contagens mudadas com o motivo: 110 → 111 pedestal, 162 → 165 / 156 → 159 módulos, 709 → 716 peças com fita, 120 → 122 toques, 400 → 407 invertidos). O ToqueNoVao "caía" pra 50/117 porque olhava só o último módulo, agora o maleiro de 1 vão (sem editor por vãos); conferindo todos, 51 modelos e 122/122 toques. Novo: `testGRLIVRE_Corte3DIgualEmCadaEstadoEEspelhoNaParedeEsquerda` (3D × corte em cada estado: nascido em 4 no fundo/direita/esquerda, unido lado a lado, dividido de volta, unido na vertical; esquerda = espelho da direita).
 - **Validação:** sonda `tools/sondas/geometria_3d_code1.js` (catálogo inteiro × 3 paredes): igual ao 748680c1 (414 casos; nada novo).
 
+
+## FILTROS-375 e LARGURA-WEBKIT (Chefe 02/12/2026; achado da bateria e iOS CI 735) — Claude 3
+- **Filtros do testP02_Referencia a 375 no Chromium:** o assert "filtros" é string crua (#"…"#) e a ferramenta não confere. O valor real era {"ext":"ext","amb":"","todas":"ext,int"}.
+  - Cena: Armário alto 2 portas 1000×1120; o teste aproxima com o chão a 92% da vista (área do 2D com 202 px de altura no Chromium a 375).
+  - **ext sem tamp — ERRO COMPROVADO, corrigido:**
+    - o lugar próprio do tamponamento está na tela, mas a largura "1000" fica 16 px abaixo e, com a folga de 3 px, encosta;
+    - por dentro, "1060 com tamponamento" (133 px) não cabe num módulo de 120 px (borda);
+    - a 2ª fase recusava lugar "sem ninguém no caminho" (achava que já tinha sido tentado), então o "só o número" e os lugares acima nunca valiam.
+    - Correção: a 2ª fase aceita lugar livre, e o tamponamento sem lugar tenta só o número, pela regra de sempre (o verde já diz que é com tamponamento).
+    - Agora ext = "ext,tamp" a 375x812x3 e 375x667x2.
+  - **amb e tamp em "todas" — COMPORTAMENTO CORRETO pela geometria:**
+    - a cota "até o teto" (1580) vai do topo do armário ao teto; com esse zoom o número fica fora da área visível (fora da tela), e descendo a vista 40 px ainda não cabe;
+    - em "todas", as internas (vão) ocupam os lugares por dentro, e por prioridade o vão vem antes do total com tamponamento;
+    - aparece ao arrastar a vista; a 1366 aparece; no iOS (WKWebView 430×900) a área do 2D é mais alta.
+    - Não mexi na expectativa.
+- **Largura fora no WebKit (iOS CI 735, f013a090, iPhone 17 Pro Max e iPad Pro 13; P02: "largura na tela 154 (sem: demoScene, demoCores)"):**
+  - O WKWebView do teste é sempre 430×900 (EditorWebKitTests linha 61). Muda só a densidade e a métrica do WebKit.
+  - **NÃO REPRODUZ no Chromium** a 430×900 (dpr 2 e 3), nem com:
+    - fonte de todo texto do 2D ×0,85 a ×1,3;
+    - letter-spacing de 0,5 a 1,5 px;
+    - caixa do texto 15% e 25% mais alta (a métrica do NOME-IPAD);
+  - isso em f013a090 e em ad9bc000.
+  - Folga do "cabe" (número × linha) ≥ 154%: não é essa regra.
+  - Nas duas demos, as larguras 900/1200/600 dos módulos de baixo têm UM texto só na tela (o da camada). Se o WebKit tirar um deles, o módulo fica sem largura. Os aéreos de 1000 dividem o mesmo valor.
+  - **Diagnóstico pro próximo iOS CI (só leitura, expectativa igual):** a camada guarda em G.__largFora por que tirou cada largura (fora da tela, mais largo que a linha, borda, riscado, linha risca texto, texto X, botão/selo/trena, número Y). A P02, quando falta largura, escreve "demo mód N largura [caixa, altura e motivo] tela L×A dpr". Conferido forçando a saída do 600 no Chromium.
+- **Testes:** família de 35 (cotas + VAOSTOQUE) a 1366, 430x900x3 e 375x667x2: 35/35. Família de 35 a 6 telas antes do diagnóstico: 35/35. Estrutura do Swift: 846 testes, 0 erros.

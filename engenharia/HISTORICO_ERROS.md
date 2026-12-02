@@ -5207,3 +5207,14 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** no `ex()`, número com ponto de milhar + vírgula decimal ("1.840,5", "1.234,56") tira os pontos antes de ler. No `commit`, o que o `ex()` não entende volta o valor gravado (kpv) e mostra junto do campo "Não entendi X · ficou o valor gravado" com Corrigir (mesma caixa do ponto ambíguo).
 - **O que já funcionava fica idêntico** (conferido antes/depois, com tecla real e no teste): "10,5", "7", "0,25", "1,84", "10+5", "10,5+2", "50-3". "1.840" sem vírgula continua com a pergunta do ponto ambíguo.
 - **Teste:** `testEXMILHAR_*`. Falha no f215cd8b; família dos campos do teclado (48 testes) 48/48 em 1366, 430x900x3 e 375.
+## CUT-FICA · o plano melhor redesenha a lista e a peça sai de baixo do dedo (Chefe 01/12, achado do Claude 6 e do Code 1; gestos e tempo de resposta) — Claude 7
+- **Erro:** a Lista/Plano de corte se redesenha 250 a 450 ms depois de abrir. As peças do PLANO pulam 15 a 31 px (medido de 2 a 6 móveis, em 375). Um toque rápido nelas (2 toques marcam cortada, 3 toques abrem a espessura do fundo) cai em outro lugar. Um toque que cai no fundo escuro fecha a lista.
+- **Quem dispara:** o `cutDeepRun`, a busca do melhor aproveitamento. Quando acha um plano melhor, `fim()` chama `openCut()` de novo e devolve o mesmo `scrollTop`. Mas o plano muda de altura, e o que está abaixo dele muda de lugar na tela. As linhas da LISTA, que ficam acima do plano, não se mexem (0 px). Isso existe desde antes do publicado 7d388ea9.
+- **testFUNDO61518 oscilava** (5 em 20 na base, sem carga) por outra causa, do próprio teste: ele guardava a linha e media 30 ms depois. Se o redesenho caía nesse intervalo, a medida dava 0,0 e o clique ia em y=0, no fundo, que fecha a lista.
+- **Correção:**
+  - `cutAncora`/`cutAncoraVolta`: o elemento do meio da tela (linha da lista, peça do plano ou título) volta pro mesmo lugar depois do redesenho.
+  - O toque no fundo até 600 ms depois do redesenho não fecha a lista (`window.CUTRR`); depois fecha como sempre.
+  - O testFUNDO61518 já tinha sido estabilizado pelo Claude 6 (58046128: mede a linha de novo e faz os 3 toques a 100 ms no relógio do app). Ele não foi mexido aqui, só conferido com a correção.
+  - Nenhuma função saiu.
+- **Abrir já no lugar final** exigiria esperar a busca antes de mostrar a lista, e isso atrasaria a abertura. Por isso a escolha foi ancorar.
+- **Teste:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo`. Falha na base db96087 (-29 px; o fundo fecha) e passa depois.

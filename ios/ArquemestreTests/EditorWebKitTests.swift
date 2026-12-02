@@ -29582,9 +29582,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     // (cutDeepRun) redesenha tudo. A rolagem voltava igual, mas o plano muda de altura e a peça do plano que a pessoa ia tocar pulava 15-31 px (2 toques
     // marcam cortada; 3 toques no fundo abrem a espessura). Agora o que estava no meio da tela volta pro mesmo lugar, e o toque no fundo nos 600 ms depois do
     // redesenho não fecha a lista (depois disso fecha como sempre).
+    // CUT-FICA no WebKit (Chefe 02/12, iOS CI 735): a troca do texto do aviso (2 linhas → 1) entre a lista e o plano ainda puxava a peça 23 px no
+    // iPhone grande e no iPad; o Chrome escondia pela ancoragem da rolagem. A conferência agora roda sem a ancoragem (expectativa igual).
     func testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
+        /* sem a ancoragem de rolagem do Chrome, como no Safari/WebKit (Chefe 02/12, iOS CI 735: 23 px no iPhone grande e no iPad); volta no fim */var cfA=document.createElement('style');cfA.textContent='*{overflow-anchor:none!important}';document.head.appendChild(cfA);
         var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
         var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
         var desl=[],red=0,cm=document.getElementById('cutm');
@@ -29595,7 +29598,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
          if(n===5){/* fundo logo depois do redesenho: não fecha; depois de 600 ms fecha */var rr=Date.now()-(window.CUTRR||0);cm.dispatchEvent(new MouseEvent('click',{bubbles:true}));R.fundoLogo=(rr<600?(cm.hidden?'fechou':'fica aberta'):'sem redesenho recente ('+rr+' ms)');await W(650);cm.dispatchEvent(new MouseEvent('click',{bubbles:true}));R.fundoDepois=cm.hidden?'fecha':'não fecha'}
          cm.hidden=true;await W(100)}
         R.redesenhos=red>=3?'plano melhor redesenhou':'só '+red;R.deslocamento=desl.every(function(v){return v===0})?'0 px':desl.join(',')+' px';
-        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        cfA.remove();R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["redesenhos"] as? String, "plano melhor redesenhou")
         XCTAssertEqual(o["deslocamento"] as? String, "0 px", "antes: a peça do fim do plano pulava 15-31 px depois do redesenho do plano melhor")

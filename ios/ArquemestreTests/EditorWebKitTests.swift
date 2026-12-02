@@ -26740,6 +26740,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           try{await limpa();loadState(initLimpo());demoScene();await W(300);S.desc=0;snap();await W(800);vlOpen();vlRender();var sd='#vlm [data-vdesci]',cd=function(){return document.querySelector(sd)};cd().focus();cd().value='';for(const s of ['1','1.','1.8','1.84','1.840']){var e1=cd();e1.value=s;e1.dispatchEvent(new Event('input',{bubbles:true}));await W(120)}await W(900);await bt('mil');await W(900);var g1=+S.desc||0;document.getElementById('und').click();await W(300);var u1=+S.desc||0;document.getElementById('und').click();await W(300);var u2=+S.desc||0;R.desfazer='escolheu '+g1+' · 1 ↶ '+u1+' · 2º ↶ '+u2}catch(e){R.desfazer='ERRO '+e.message}
           /* Chefe 01/12 (2): 2 ou mais pontos sem vírgula não é decimal: uma opção só de número + Corrigir; nada grava calado */
           try{await limpa();S.desc=0;vlRender();cd().focus();cd().value='';for(const s of ['1','1.','1.2','1.23','1.234','1.234.','1.234.5','1.234.56','1.234.567']){var e2=cd();e2.value=s;e2.dispatchEvent(new Event('input',{bubbles:true}));await W(40)}var av3=aviso(),d3=+S.desc||0;await bt('corr');var c3=cd().value,a3=aviso();cd().blur();await W(30);R.doisPontos=av3.replace(/\s+/g,' ')+' · grava '+d3+' · Corrigir: campo '+c3+' e '+(a3==='sem aviso'?'aviso fecha':'aviso fica')+' · saiu sem arrumar: '+aviso().replace(/\s+/g,' ')+' e grava '+(+S.desc||0)}catch(e){R.doisPontos='ERRO '+e.message}
+          /* teclado físico (Code 1/Chefe 02/12, achado ao conferir com teclas de verdade): o teclado do app segura o texto e aplica no Enter lendo o ponto como vírgula ("1.840" virava 1,84 sem passar pelo aviso). O Enter também pergunta */
+          try{await limpa();var dE=document.querySelector('#vlm [data-vdesci]');if(!dE||document.getElementById('vlm').hidden){vlOpen();vlRender();dE=document.querySelector('#vlm [data-vdesci]')}var d0=+S.desc||0;dE.focus();dE.value='1.840';dE.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await W(60);R.enter='Enter com 1.840: grava '+((+S.desc||0)===d0?'nada':(+S.desc||0))+' · '+aviso().replace(/\?.*/,'?')}catch(e){R.enter='ERRO '+e.message}
           await limpa();R.erros=__errs.length-e0;return JSON.stringify(R)
           """#)
         let doc = "1840=1840 | 1,84=1.84 | 3.5=3.5 | 3.50=3.5 | 1.840,5=1840.5"
@@ -26751,6 +26753,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["pecaLivre"] as? String, "com 1.840: juntou 0 · 1840 ou 1,84? · escolheu 1840 e juntou 1 de 1840 × 600")
         // Chefe 01/12 (1): os valores do meio da digitação não deixam passos lixo no desfazer
         XCTAssertEqual(o["desfazer"] as? String, "escolheu 90 · 1 ↶ 0 · 2º ↶ 0")
+        // teclado físico (02/12): o Enter do teclado do app aplicava "1.840" como 1,84 sem o aviso; agora pergunta e não grava
+        XCTAssertEqual(o["enter"] as? String, "Enter com 1.840: grava nada · Você quis dizer 1840 ou 1,84?")
         // Chefe 01/12 (2): "1.234.567" (2+ pontos, sem vírgula) pergunta só o número, com Corrigir; não grava 1,234 calado
         XCTAssertEqual(o["doisPontos"] as? String, "Você quis dizer 1234567?1234567Corrigir · grava 0 · Corrigir: campo 1.234.567 e aviso fecha · saiu sem arrumar: Você quis dizer 1234567?1234567Corrigir e grava 0")
         XCTAssertEqual(o["erros"] as? Int, 0)

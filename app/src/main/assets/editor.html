@@ -6078,7 +6078,7 @@ function ftClipAll(){var AX=[['x0','x1'],['y0','y1'],['z0','z1']],ex=function(o,
       é tirado dela), em vez de o fundo ficar dentro da lateral com a face de baixo coplanar. */
 (function(){
  var AX=[['x0','x1'],['y0','y1'],['z0','z1']],ex=function(o,a){return o[AX[a][1]]-o[AX[a][0]]};
- var cobre=function(o){return !o.ft&&!o.nol&&!o.cvl&&!o.pf&&!o.gp&&!o.gq&&!o.em&&o.g!=='sh'&&o.g!=='lo'&&(o.a||0)>=.3&&/^\d+:/.test(String(o.nm||''))};
+ var cobre=function(o){return !o.ft&&(!o.nol||o.rec1/* FT-RECORTE (Code 2, 02/12): a chapa da frente com recorte do forno/micro é desenhada sem contorno (nol), mas é sólida: a fita da lateral atrás dela é recortada como nas outras portas */)&&!o.cvl&&!o.pf&&!o.gp&&!o.gq&&!o.em&&o.g!=='sh'&&o.g!=='lo'&&(o.a||0)>=.3&&/^\d+:/.test(String(o.nm||''))};
  var corta=function(t,L,thAx){var th=thAx,pl=[0,1,2].filter(function(a){return a!==th}),a0=AX[pl[0]][0],a1=AX[pl[0]][1],b0=AX[pl[1]][0],b1=AX[pl[1]][1],t0=AX[th][0],t1=AX[th][1],parts=[t];
   L.forEach(function(o){if(Math.min(o[t1],t[t1])-Math.max(o[t0],t[t0])<=.05)return;var nx=[];parts.forEach(function(q){
    if(Math.min(o[a1],q[a1])-Math.max(o[a0],q[a0])<=.05||Math.min(o[b1],q[b1])-Math.max(o[b0],q[b0])<=.05){nx.push(q);return}

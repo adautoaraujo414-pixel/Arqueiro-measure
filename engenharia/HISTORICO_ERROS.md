@@ -5833,3 +5833,29 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   Falha em 3e4c1021 (298 perfis fora da peça, 93 frentes afundadas) e passa depois a 1366 e a 430.
 - **Relação com o relato do Adauto:** é o mesmo sintoma (frente com menos de 15 mm para fora). Ainda não conferido em aparelho.
 - **Correção de uma afirmação anterior:** a tira de fita de borda atrás da frente fechada já é recortada (FT-PORTA, 17/11). Ela não causa sobreposição na frente fechada.
+
+## FT-RECORTE + contraprova do Code 2 (3D-SÓLIDO, Chefe 02/12) — Claude 6
+- **Erro (comprovado):** na "Torre por vãos · forno + micro com porta de recorte", a tira de fita (0,8 mm) da frente das laterais ficava desenhada **dentro** da chapa da frente com recorte (12 sobreposições de 7 × 6…582 × 0,8 mm).
+- **Módulo:** 3D (`ftClipGlobal`, bloco 3D-ACABAMENTO). Partes, lista, corte e DXF não mudam.
+- **Causa raiz:** a chapa da frente com recorte é desenhada em 4 tiras sem contorno (`nol`, marcadas `rec1`). O `cobre()` do FT-GLOBAL pulava toda caixa `nol`, e o FT-PORTA só pega caixa ≥ 50 mm nos dois sentidos (as tiras têm 6–12 mm). Nenhum dos dois recortava a fita.
+- **Correção:** `cobre()` aceita a caixa `nol` quando ela é `rec1` (a chapa da frente com recorte do forno/micro: balcão e torre). As linhas de contorno do recorte (`recLn`) continuam de fora. A fita continua aparecendo nas folgas de 3 mm entre as frentes e acima e abaixo delas.
+- **Teste:** `test3DSOLIDO_…`, nova linha `rec`.
+  - Antes (HEAD 1d34f12e): "fita dentro dela 12" (falha).
+  - Depois: "chapas da frente com recorte: true · fita dentro dela 0" (passa).
+- **Contraprova do Code 2, classificação** (medida pela geometria desenhada: pf/poly/caixa):
+  - **Erro do 3D:** só a fita × frente com recorte (corrigido acima).
+  - **Composição/decisão do cliente:**
+    - Canto reto direito 2P + Fechamento 600, e Fechamento livre + Sapateira 2P 600: a porta do módulo de baixo passa 10 mm acima do topo dele (y 110…2410 no módulo de 2400). Por isso entra 10 mm na porta e no tamponamento direito (avanço 25) do módulo de cima. É o mesmo caso do GR 4 vãos (porta de baixo passa 10). O 3D desenha a porta do partsOf.
+    - GR 4 vãos com tamponamento de baixo no maleiro: o tamponamento (15 + engrosso) desce 30 mm dentro do módulo de baixo (base superior, laterais, divisória, portas).
+    - demoScene com tamponamentos ligados: o tamponamento esquerdo dos módulos 1 e 3 entra 15 mm no canto (m0).
+    - Nesses casos falta aviso: `modOv` olha só o corpo do módulo e pula o canto.
+  - **Decisão pendente (abrir tudo):**
+    - Canto reto esquerdo + direito lado a lado: as duas portas da junta abrem pro mesmo lugar e se cruzam (25,8 mm).
+    - demoScene: porta × porta.
+    - Na marcenaria real não abrem juntas.
+  - **Intencional e documentado:** rodapé contínuo da demoScene. O 3D desenha 1800/1720 e a lista/corte (`cutGroups`) também têm "Rodapé (pedestal) contínuo · frente" 1800 e 1720. O 1200+600 / 860+860 é a linha de cada módulo no `partsOf`, que o corte troca pelo trecho (`rodSkip`). Ver DECISOES_TECNICAS 28/11.
+  - **Não reproduzido sem a sonda do Code 2:**
+    - geladeira × tamponamento esquerdo engrosso 80 (3–6 mm);
+    - tamponamento de baixo × geladeira (15 mm).
+    - O modelo da caixa não traz o eletro; falta saber como ele monta.
+- **Validado em:** Chromium, 1366. Não testado em aparelho.

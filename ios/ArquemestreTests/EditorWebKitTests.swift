@@ -28403,4 +28403,48 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["classificadas"] as? String, "todas", "chave nova no snapState: classificar em SAIDA.ok (pode ir pra fora) ou SAIDA.custo (não vai)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // ZOOM-VAOS (risco do Claude 3, auditoria de gestos do Claude 7, 02/12): no editor por vãos, as bolinhas das divisórias e os rótulos de medida têm o
+    // tamanho calculado na hora do desenho. Os botões + / − / ⌂ e a roda só trocavam o viewBox: depois de 3 cliques no + a bolinha ia de 12 px pra 33 px
+    // (área de toque maior que a regra F3-SEL, "limites de toque iguais em qualquer zoom") até o próximo desenho. Agora o zoom redesenha uma vez por quadro.
+    func testZOOMVAOS_BotoesERodaRedesenhamAsMarcasDoEditorPorVaos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        S.mods=[];S.stones=[];S.fr=[];S.env='quarto';S.room='quarto';S.W=3200;S.H=2700;draw();var c=CATS.filter(function(x){return x.id==='quarto'})[0];newTpl(JSON.parse(JSON.stringify(c.it.filter(function(q){return /Armário livre/.test(q.n)})[0])));soloOn(S.m);await W(100);
+        document.querySelector('#svg [data-rgr]').dispatchEvent(new MouseEvent('click',{bubbles:true}));document.querySelector('[data-rga="sp|h|2"]').click();await W(100);
+        var bol=function(){var h=document.querySelector('#svg circle[data-rgd]');return h?Math.round(h.getBoundingClientRect().width):-1},b0=bol();
+        var L=[];for(var i=1;i<=3;i++){document.getElementById('zi').click();await W(80);var a=bol();draw();await W(30);L.push(a===bol()?'igual':a+' em vez de '+bol())}R.botaoMais=L.join(',');
+        VB={x:0,y:0,w:900,h:560};setVB();draw();await W(50);var sv=document.getElementById('svg'),r=sv.getBoundingClientRect();L=[];
+        for(var k=0;k<3;k++){sv.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,deltaY:-200}));await W(80);var a2=bol();draw();await W(30);L.push(a2===bol()?'igual':a2+' em vez de '+bol())}R.roda=L.join(',');
+        document.getElementById('zo').click();await W(80);var a3=bol();draw();await W(30);R.botaoMenos=a3===bol()?'igual':a3+' em vez de '+bol();
+        R.inicio=b0>0?'bolinha '+b0+' px':'sem bolinha';R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["botaoMais"] as? String, "igual,igual,igual", "antes: a bolinha crescia com o zoom (17, 23, 33 px) até o próximo desenho")
+        XCTAssertEqual(o["roda"] as? String, "igual,igual,igual")
+        XCTAssertEqual(o["botaoMenos"] as? String, "igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // TEMPO-TOQUE (inventário de gestos do Claude 7, 02/12, pedido do Chefe): o toque único no módulo escolhe e redesenha em menos de 100 ms (medido com o
+    // relógio da página, do soltar até o desenho mudar), sem espera artificial no caminho; arrastar o fundo e a roda não mexem em medida nem posição.
+    func testTEMPOTOQUE_ToqueUnicoRespondeEmMenosDe100msEZoomNaoMexeNoProjeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();['Balcão 2 portas','Aéreo 2 portas','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods[1].x=S.mods[0].x+1200;S.mods[2].x=S.mods[0].x+2400;S.m=S.mods[2];draw();await W(400);
+        var sv=document.getElementById('svg'),geo=function(){return JSON.stringify(S.mods.map(function(m){return [m.x,m.w,m.h,m.b||0,m.d]}))},g0=geo();
+        var ponto=function(i){var r=sv.querySelector('#mod[data-mi="'+i+'"] rect[data-mi]').getBoundingClientRect();return [r.left+r.width*0.3,r.top+r.height*0.5]};
+        var pe=function(t,x,y){(document.elementFromPoint(x,y)||sv).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:4,clientX:x,clientY:y,isPrimary:true,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        var L=[];for(const i of [0,1,0]){await W(420);var p=ponto(i),t0=0,t1=-1;var mo=new MutationObserver(function(){if(t1<0)t1=performance.now()});mo.observe(sv,{subtree:true,childList:true,attributes:true});pe('pointerdown',p[0],p[1]);t0=performance.now();pe('pointerup',p[0],p[1]);(document.elementFromPoint(p[0],p[1])||sv).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:p[0],clientY:p[1]}));await W(150);mo.disconnect();
+         var ms=t1<0?9999:Math.max(0,t1-t0);L.push((S.m===S.mods[i]?'escolheu':'NÃO escolheu')+(ms<100?' <100ms':' '+Math.round(ms)+'ms'))}
+        R.toque=L.join(' | ');
+        var r=sv.getBoundingClientRect();sv.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,deltaY:-300}));await W(60);document.getElementById('zi').click();await W(60);document.getElementById('zo').click();await W(60);
+        R.zoomNaoMexe=geo()===g0?'medidas e posições iguais':'MUDOU';R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["toque"] as? String, "escolheu <100ms | escolheu <100ms | escolheu <100ms")
+        XCTAssertEqual(o["zoomNaoMexe"] as? String, "medidas e posições iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

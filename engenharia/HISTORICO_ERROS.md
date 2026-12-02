@@ -5757,3 +5757,5 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Testes:**
   - testUNIDADE_CatalogoInteiroDesenho: antes (ccdc6fe1) falha com 204 em 375x812x3 no runner; depois passa.
   - Sonda MOB=0 nos 7 ambientes: desenho igual em mm e em cm.
+- **Teste:** testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo, o mesmo cenário com a rolagem sem fração.
+- **Teste reforçado (Code 2 auditou: em outra máquina o cenário dava deslocamento inteiro e o teste passava antes):** o redesenho ganha 0,6 px em cima da lista, como um aviso de 23,6 px no WebKit, e a fração não depende mais da fonte da máquina. Antes falha em 430x900x3, 1366 e 820x1180x2 ("1,1,1,x px"); depois passa. Falha antes a 430x900x3 ("0,0,0,1 px") e passa depois. Com a rolagem arredondando em vez de cortar, também passa a 430x900x3, 1024x1366x2 e 375x812x3. O testCUTFICA original não mudou.

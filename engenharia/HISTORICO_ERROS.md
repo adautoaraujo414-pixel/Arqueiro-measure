@@ -5218,6 +5218,43 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Nenhuma função saiu.
 - **Abrir já no lugar final** exigiria esperar a busca antes de mostrar a lista, e isso atrasaria a abertura. Por isso a escolha foi ancorar.
 - **Teste:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo`. Falha na base db96087 (-29 px; o fundo fecha) e passa depois.
+## TEXTO-INTERNO · nota dos Ajustes mostrava nome e data de pedido pro usuário (Chefe 02/12, achado da varredura de tradução) — Claude 8
+- **Erro:** nos Ajustes (proporção das frentes) a nota dizia "Padrão editável (Adauto 26/11): 1:1:2 …". Nome de quem pediu e data de pedido não são texto de interface.
+- **Varredura:** `editor.html` sem os comentários, procurando Adauto, Chefe, Claude, Code 1/2, datas de pedido e nomes de tarefa em texto que vai pra tela. **Erro comprovado:** só esse (linha 4072). **Comportamento correto:** os outros achados são comentário dentro de texto que não aparece (GLSL na linha 4392; comentário entre atributos na 18553), modelo de eletrodoméstico (AFN-40, AGE-04…), "SEJA BEM-VINDO" e o formato do código de recuperação. Novidades (`.github/novidades.txt`) e os dois dicionários: nada.
+- **Correção:** a nota virou "Padrão editável: 1:1:2 …". O resto do texto e o sentido ficaram iguais. Saiu a chave "Adauto" dos dicionários (era do commit 6d3d89de).
+- **Teste:** `testTEXTOINTERNO_NenhumTextoVisivelComNomeDataOuTarefaInterna` (mesmas telas do teste de tradução + os dois dicionários inteiros). Falha no 6d3d89de, passa depois, em 1366/430/375 (Chromium). Data solta não conta: é dado do projeto ("Projeto 02/12 01:28").
+- **Não verificado:** telas fora da varredura (toasts, diálogos, outros tipos de módulo) só pela busca no arquivo, não na tela. Telas nativas (Kotlin/Swift) não foram varridas.
+## SETAS-QUADRO · testSetasDo3DNaParedeLateral… oscilava com a máquina carregada (achado do Code 1, 02/12) — Claude 8
+- **Sintoma:** em 430x900x3, sozinho, falhava cerca de 1 em 2 no ambiente do Code 1: `esquerdaTamponamentoProfundidade` = "sem rótulo · mudou profundidade". Os outros casos passavam.
+- **Não reproduzido direto:** na ponta 9b42afa2, 20/20 em 430, 1366 e 375; 5/5 com a CPU do navegador 4× mais lenta; 6/6 com 6 processos ocupando a CPU.
+- **Cenário da falha (Code 1):** outros Chromium rodando outras baterias na mesma máquina, carga 15–25 em 4 núcleos.
+- **Causa (do teste, não do app):** no arrasto da seta a medida muda na hora, no `pointermove`; o rótulo é desenhado no quadro seguinte (`requestAnimationFrame` → `build` + `render` → `e3Handles`). O teste lia o rótulo em tempos fixos (10 passos de 20 ms + 300 ms). Sem nenhum quadro nesse intervalo, lia "sem rótulo" com a medida já mudada. A seta e a medida eram as certas.
+- **Prova do mecanismo:** atrasando cada quadro em 1,5 s, o teste antigo falha com o mesmo texto ("sem rótulo · mudou profundidade") e o novo passa.
+- **Correção (só no teste, sem afrouxar):** depois do último passo o teste espera o quadro de verdade (um `requestAnimationFrame` pedido depois do do app; limite de 10 s) e só então lê o rótulo. A conferência é a mesma: o rótulo tem que existir e bater com a peça.
+- **Depois:** 20/20 em 430x900x3 (Chromium, máquina sem carga). No ambiente carregado do Code 1 ainda não rodou.
+- **App:** classificado como comportamento correto. Com a tela visível o quadro sai; aqui saíram cerca de 20 quadros durante o arrasto.
+
+## ABAS-NOME + CUT-CAB + WVBAR-MM · nomes em cima de nomes e escondidos nos cabeçalhos (pedido do Adauto 02/12; varredura do Claude 8) — Claude 7
+- **Abas do painel (todas as larguras):** a aba encolhia até 64 px (`min-width:64px`, `flex:0 1 auto`), mas o nome tinha até 98 px: "Tamponamentos" e "Eletrodomésticos", e em espanhol "Paneles de cierre" e "Electrodomésticos". O nome passava por cima das abas vizinhas. A aba escolhida podia ficar fora da vista, e a barra de rolagem aparecia. **Correção:** cada aba tem a largura do próprio nome (`flex:0 0 auto`). A fileira rola de lado sem barra aparente e esmaece na ponta onde há mais abas escondidas. A aba escolhida é rolada pra dentro da vista. Nenhuma aba saiu; a ordem e os textos ficam iguais.
+- **Cabeçalho da Lista de corte (375/430):** o título "Lista de corte" e os botões Imprimir/PDF, Lista em CSV e Enviar projeto quebravam em 3–4 linhas, e o texto passava da borda do botão. **Correção:** o título fica numa linha e os botões, cada um numa linha, descem pra linha de baixo alinhados. Em 1366 fica tudo numa linha só.
+- **Barra da parede (430/800):** "Parede do fundo · 3600 × 2700 mm" deixava o "mm" sozinho. **Correção:** o nome fica numa linha. Em tela estreita (barra < 580 px) os 3 botões (Esquerda, Direita, —) ficam juntos na linha de baixo.
+- **Proposta para o Adauto decidir (não aplicada):** abas em 2–3 fileiras, com todas à vista e sem rolar. Ganha visibilidade, mas ocupa altura no painel. Prints `proposta_fileiras_*.png`.
+- **Teste:** `testCABECALHOS_AbasEListaDeCorteSemNomeEmCimaDeNomeNemCortado`, com PT e os nomes de EN e ES do dicionário do app. Falha na ponta (abas cruzadas, aba ativa fora da vista, cabeçalho em 3 linhas, "mm" sozinho) e passa depois em 1366, 1280, 800×1280, 430 e 375. Família de abas, cabeçalho e barra da parede: 65/65. Na sonda do Claude 8, `vaza`, `sobre` e `linhas3` zeraram em PT, EN e ES; sobra só o aviso "rolar" (há abas fora da vista, que é a rolagem).
+- **Prints:** `engenharia/evidencias/cabecalhos_0212/claude7_correcao/`.
+## PORTA-165 · menu do 3D marcava 165° com a folha do canto parada em 90°/70° (Chefe 02/12, relato do Adauto: "porta só abre em 165 e depois não abre 165 de novo") — Claude 6
+- **Erro comprovado:** no canto em L com obstáculo (ex.: Canto L guarda-roupa, tamponamento que avança 9 mm na frente da porta), a folha abre 90°/69° e o aviso diz "abre até 69° (não 165°)". Mesmo assim, o botão "165°" do menu da porta aparecia marcado.
+- **Reproduzir:** 3D → Canto L guarda-roupa · esquerdo → tocar na folha do lado → "Abrir esta". O menu mostra 165° selecionado e a folha fica em ~70°.
+- **Causa:** em `e3Render_x`, o botão marcado era `v.oa || (m.corner ? 165 : cgAng)`, um valor fixo de 165 para o canto em L. Ele não lia o ângulo de verdade (`cnAng_`, alvo `ANT` da animação). O canto cego já usava `cgAng` e estava certo.
+- **Correção:** o botão marcado agora é o ângulo-alvo da animação (`ANT`, depois de um `build()`). Quando a porta para num ângulo que não tem botão (70°), nenhum botão fica marcado. O aviso técnico continua igual, e o ângulo escolhido no botão continua valendo, como antes.
+- **O que não se reproduziu (porta, toque e menu, 375 e 1366):** abrir → fechar → abrir; 120 → 165; 90 → 165; fechar todas → abrir todas; salvar → reabrir. Testado em 6 cantos em L (baixo, aéreo e guarda-roupa, E e D) e no canto cego, nas duas folhas. Em todos o 165 volta.
+- **Teste:** `testPORTA165_MenuMarcaOAnguloRealEAbre165DeNovo`. Falha em 28ebcb52 (guarda-roupa: "70/165") e passa depois.
+- **Varredura 3D (Chefe 02/12):** 150 cenas (catálogo sozinho, catálogo com tamponamento + portas abertas, demos fechadas e abertas), ângulos assentados.
+  - 0 peças com medida inválida ou esticada (> 6 m);
+  - 0 faces coplanares de cores diferentes (z-fighting) entre painéis;
+  - 0 painéis atravessando outro;
+  - risco: na demoScene/demoCores, a porta fechada e uma faixa de 0,8 mm na frente da base e da lateral ocupam os mesmos 0,8 mm. Pode ser a fita de borda; não confirmado. Não aparece com porta opaca.
+  - Durante a animação, a porta passa por dentro do tamponamento: é quadro intermediário e some no ângulo final.
+- **Prints:** `engenharia/evidencias/porta165/` (antes/depois, 375).
 
 ## REFAZ-NOVO · a 1ª edição de um módulo recém-criado não refazia (↷ "Nada pra refazer") (Chefe 02/12, checagem de arraste entre paredes) — Claude 5
 - **Achado:** na checagem "arrastar módulo de uma parede pra outra" (3D, menu de 3 toques, botões de parede).
@@ -5247,3 +5284,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - novo `testCORTEANDROID_TextoDoPlanoCabeNoEspacoReservadoNoCelularAndroid`: a classe só no Chromium densidade ≥ 2; a caixa real ≤ a reservada (falha antes em 430x900x2 com 1,43× e em 375x812x3 com 1,51×); com zoom nenhum texto some.
 - **Família investigada:** todos os textos do plano usam o mesmo `<text>` do SVG (medida, nome, #n, callouts, sobras, furos), por isso a regra é no SVG da chapa inteiro. O 🔍 Ampliar usa o mesmo `svg[data-czs]`.
 
+
+## PLANTA-SOLTA · na planta, o móvel solto em cima de outro voltava sozinho pra outro lugar (pedido do Adauto 02/12: "armário ao adicionar em um lugar e ele voltar pro outro sozinho"; achado na checagem geral) — Claude 5
+- **Erro (comprovado):** na planta (vista de cima), depois de adicionar pelo catálogo com a planta aberta, arrastar o móvel, na mesma parede ou trocando de parede (fundo ↔ esquerda ↔ direita), e soltar em cima de outro mandava o móvel sem aviso para o primeiro lugar livre. Exemplos na 1ba1430d: soltou em 1000 e o balcão foi para 1960, o aéreo para 2060, a torre para 1630, o guarda-roupa para 2830; na lateral esquerda, 1050 → 140. Cancelar não existia e o ↶ não tinha o que desfazer da pessoa. Na vista de frente, o mesmo gesto já segue a LIB-COMP (25/11): fica onde soltou + "Colocar mesmo assim" / "Cancelar".
+- **Módulo:** planta do editor (`app/src/main/assets/editor.html`), arrasto `PLD` (`pointermove`/`pointerup` da planta) e troca de parede `plWingSwap`. Famílias conferidas: inferior, superior, torre, guarda-roupa e canto (canto cego). O canto em L não anda na planta (como antes).
+- **Reprodução:** cozinha com pedra em U e planta aberta; adicionar dois "Balcão 2 portas"; o 1º em 1000, o 2º em 3000; arrastar o 2º até o meio do 1º e soltar.
+- **Causa raiz:** o desenho (`draw` → `confineAll` → `placeFree`) roda a cada passo do arrasto da planta. A guarda da LIB-COMP no `placeFree` só reconhece o arrasto da frente (`drag.t==='m'`) ou o soltar do 3D (`window.__ARR`). Na planta valia o `placeFree` original: primeiro encosta e, passando, pula para o outro lado do vizinho. Além disso, o `pointerup` da planta para a propagação, e a pergunta do soltar (`aoSoltar`, no `window`) nunca rodava.
+- **Correção (um caminho só, §4):** a planta usa a mesma guarda e a mesma pergunta do 2D/3D. No `pointermove` da planta, o `draw()` roda com `window.__ARR=m`; no `pointerup`, `tidy`/`gapJoinDir` também, e depois vem `window.libSoltar()`, que a LIB-COMP passa a expor (é o próprio `aoSoltar`). Sem sobreposição, nada muda; o encosto curto continua ajudando.
+- **Teste:** `testPLANTASOLTA_SoltarNaPlantaEmCimaDeOutroFicaOndeSoltouEPergunta`. Cobre adicionar pelo catálogo com a planta aberta; mesma parede nas 5 famílias; troca para a lateral; Colocar, Cancelar, ↶, ↷ e salvar/reabrir (posição e par); soltar sem ninguém; encosto curto. Falha na 1ba1430d e passa depois em 1366, 430x900x2 e 375x812x3. O ↷ depende do REFAZ-NOVO (commit logo abaixo deste).
+- **Família:** testes de planta, LIB-COMP, arrasto e encosto (`PLV`, `data-pm`, `__ARR`, `lvok`, `fitq`, `placeFree`, `confineAll`, `noOverlap`), nas 3 larguras.

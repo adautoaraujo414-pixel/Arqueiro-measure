@@ -5586,4 +5586,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** dois casos novos no `testEFEITOBOTAO_…`: `pilha` (12 toques na opção já escolhida; depois de cada um, um aviso de outra parte do app chega; no máximo 3 camadas; projeto igual) e `ripado` (botões da aba Ripado não lançam erro, o conferidor não fala, módulos iguais). Falha na ad9bc000 (estouros 12, chegou 0 de 12) e passa depois.
 - **Prevenção:** quem mexe em tratador global de clique ou troca `window.toast` inclui **todos os `testNadaDeEnfeite*`** na família (lição do Chefe).
 - **Herdado:** o `claude/efeito-perguntas` usa o mesmo bloco; só entra rebaseado em cima desta correção.
+## I18N-GRLIVRE · textos do guarda-roupa livre sem inglês/espanhol (Chefe 02/12) — Claude 8
+- **Erro:** `testI18N_TextoVisivelDasTelas…` vermelho na ponta com 4 textos em português ("Módulo maior que a chapa", "Dividir sozinho ao passar de", "vira módulos de continuação", "como sempre"), vindos do GR-LIVRE (44534c12).
+- **Levantamento:** o teste geral só abre a aba Estrutura de um módulo comum. Abrindo a seção "🧩 Guarda-roupa: módulos", a chave nas duas posições, o aviso de módulo maior que a chapa, as três prévias (Dividir, Unir lado a lado, Unir maleiro + baixo), os avisos de aplicar e os motivos de "não une", faltavam **50 pedaços** em cada idioma.
+- **Correção:** 50 chaves em `i18n/en.json` e `i18n/es.json`. Só dicionários; o português e o editor não mudaram.
+- **Teste:** `testI18N_GuardaRoupaLivreSecaoPreviasEMotivosTemTraducao` (8 telas + 13 motivos). Antes das chaves: 50 sem tradução em cada idioma; depois: 0. Os 4 testI18N + TEXTOINTERNO passam em 1366, 430 e 375.
+- **Prevenção:** texto visível novo leva os `testI18N*` na família, e tela que o teste geral não abre ganha o seu estado no teste.
+- **Não verificado:** a qualidade das traduções por alguém nativo (termos de marcenaria: "altillo", "top cabinet"); iOS e aparelho.
 

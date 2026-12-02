@@ -5853,3 +5853,13 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Base para o item 2:** o mesmo módulo traz o `m.pe[pk]` (espessura por peça: `p.mat` na lista, no corte e no orçamento; 2D e 3D crescendo pra fora). Neste commit ele ainda não é usado; entra no item 2.
 - **Projeto antigo:** igual. Ninguém tinha valor fora de 15/25/30, porque o `sanM` trocava antes de salvar.
 - **Teste:** testTAMPLIVRE_EspessuraDoTamponamentoEditavelNoQuadroDaPeca, com quadro, 25 em 2D/3D/lista, ↶, 18 com aviso e aéreo. Falha na f57739bc/3e4c1021 ("30r", "travado") e passa depois.
+
+## CAB-LIVRE / SAP-LIVRE · cabideiro e prateleira inclinada da sapateira travados no quadro da peça (pedido do Adauto 02/12/2026; travados, item 4)
+- **Erro:** no ✏️ Editar peça, o cabideiro tinha Alt. e Prof. cinza (`lockAx` e a regra da espessura, ≤ 40). A prateleira inclinada da sapateira tinha Alt. cinza.
+- **Causa:** o 3D desenhava o tubo e o suporte com medida fixa (50 × 32) e a sapateira com subida fixa (130). Digitar no quadro não teria efeito, então o campo era travado.
+- **Correção:**
+  - Cabideiro: Alt./Prof. gravam `m.cabP[pk] = {h, d}` e o 3D escala o tubo e o suporte juntos. Fora de 50 × 32: aviso "fora do tubo oblongo · confira a ferragem". É ferragem (`noCut`): o corte não muda.
+  - A posição (altura e distância do fundo) já era livre pelo ✥ Movimentar (`my`/`mz`): conferido, o 3D anda.
+  - Sapateira: Alt. grava a subida `m.sapR[pk]` (Alt. − 15 da chapa) e muda o ângulo no 3D. O corte da prateleira (320) não muda, e o aviso diz isso.
+  - Sem escolha: 50 × 32 e 130 como sempre; projeto antigo igual.
+- **Teste:** testCABSAPLIVRE_CabideiroESapateiraInclinadaEditaveisNoQuadroDaPeca. Cobre: quadro livre; Alt. 60/Prof. 40 → 3D 60x40 com aviso; sapateira 200 → 3D 200 com aviso; corte igual; salvar e reabrir. Falha antes ("577/50r/32r", travado) e passa depois.

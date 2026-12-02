@@ -5739,3 +5739,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (só teste):** o ritmo é contado do começo de cada toque (o k-ésimo toque encosta em k×g ms). O que o teste exige não mudou.
 - **Validação:** casos 3×/4× × 80/150/300 separados, 8× cada, isolado a 430x900x3: 8/8 na ponta a8155fb e 8/8 com o 931a11f. testDOISTOQUESNAHORA 3× em 1366, 430x900x3, 375x812x3 e 375x667x2: 12/12.
 - **Fica:** em aparelho lento o ritmo do dedo continua contado pela hora em que a página trata o toque (tapCount e a guarda); a correção pela hora do encostar segue pra próxima versão.
+
+## CUTFICA-1PX · sobra de 1 px na peça do fim do plano depois do redesenho do plano melhor (iOS CI 738, iPhone grande e iPad, 02/12/2026)
+- **Erro:** o testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo dava "0,0,0,1 px" no WebKit. O c11c0064 já segurava a peça no lugar, mas sobrava 1 px na 4ª cena.
+- **Reproduzir:** no Chromium a 430x900x3, com a atribuição de scrollTop cortando a fração como no WebKit. Dá exatamente "0,0,0,1 px". Sem o corte, passa.
+- **Causa raiz:** `cutAncoraVolta` fazia `sc.scrollTop += delta`. O delta é fracionário, porque as alturas de texto e do aviso não são inteiras. O WebKit não guarda rolagem fracionária e corta a fração (0,6 px não anda nada). O Chrome guarda a fração, por isso não aparecia.
+- **Correção:** o alvo vai arredondado pro inteiro mais perto, `sc.scrollTop = Math.round(sc.scrollTop + delta)`. Sobra no máximo meio pixel. Só o cutAncoraVolta mudou; quem chama (fim do plano melhor e cutBadge) ficou igual.
+- **Teste:** testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo, o mesmo cenário com a rolagem sem fração. Falha antes a 430x900x3 ("0,0,0,1 px") e passa depois. Com a rolagem arredondando em vez de cortar, também passa a 430x900x3, 1024x1366x2 e 375x812x3. O testCUTFICA original não mudou.

@@ -53,3 +53,17 @@ Cada caixa de cada aba foi clicada com um vizinho encostado; o projeto volta ao 
 - **9 e 10:** agora avisam o quê e quanto ("a altura do módulo passou de 820 para 875 mm"; "a travessa foi desligada"). O comportamento não mudou: se a altura deve subir sozinha é decisão do Adauto.
 - **22:** medido. Aéreo encostado no teto + "Folga na altura (teto)": descia sozinho; agora vira a mesma sugestão da folga. Está no teste.
 - **Tamponamento automático na junta (achado do Claude 7):** alarme falso, comportamento correto (registro TAMP-JUNTA-AVISO).
+
+## Campos que só aparecem com uma opção ligada (`limites_varredura.py --liga`, 23 módulos, 1366) — dados em `limites_opcoes_ligadas_1366.json`
+
+A sonda liga cada caixa desmarcada e testa 1 e 99999 só nos campos que aparecem com ela.
+
+| # | Campo | O que acontece | Classe |
+|---|---|---|---|
+| 27 | "Folga por lado" e "Folga no teto" (Ambiente, com a folga ligada) | O VALOR também andava com os móveis a cada tecla (99999 levava o módulo pra x 20000 e o aéreo pro chão; 60 levava o balcão pra 65) | **Erro comprovado · corrigido** junto do FOLGA-SUGESTAO (mesma função `folgaSug`) |
+| 28 | Largura das réguas deitadas (30 a 450/500/560), espessura do fundo, réguas por lado (1 a 3) | Recusam com aviso | Igual ao item 1 (decisão do Adauto) |
+| 29 | Altura da moldura, altura da travessa, largura da régua do cava, "aumentar pra baixo/à esquerda/à direita" do tamponamento, embutir do fechamento, profundidade da faixa, altura do roda-teto | Aceitam 1 e 99999 sem aviso | Igual ao item 20 (liberdade ok; falta aviso técnico) |
+
+Nenhum campo destes troca ou recusa calado.
+
+**Sobre o botão "Mover pra dentro da folga":** a frase mostra a conta da folga (ex.: x 5 → 60). No balcão sozinho o desenho ainda acomoda 5 mm do limite da parede depois do botão (fica em 65), igual ao que o app já fazia; o resultado final é o mesmo de antes (medido na ponta). Fica como observação pra decisão.

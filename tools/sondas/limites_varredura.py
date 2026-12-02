@@ -18,10 +18,10 @@ def roda(js, w, h, cdp, url, t=900):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('w', type=int); ap.add_argument('h', type=int); ap.add_argument('lista'); ap.add_argument('saida')
-    ap.add_argument('--cdp', default='http://localhost:9704'); ap.add_argument('--url', default='http://localhost:8705/editor.html')
+    ap.add_argument('--cdp', default='http://localhost:9704'); ap.add_argument('--url', default='http://localhost:8705/editor.html'); ap.add_argument('--liga', action='store_true', help='liga cada caixa desmarcada e testa só os campos que aparecem com ela')
     a = ap.parse_args(); js = open(os.path.join(AQUI, 'limites_sonda.js'), encoding='utf-8').read(); res = []
     for amb, nome in [x.split('|') for x in open(a.lista, encoding='utf-8').read().strip().splitlines()]:
-        o = roda('var NOME=%s,AMB=%s,VALS=["1","99999"];' % (json.dumps(nome), json.dumps(amb)) + js, a.w, a.h, a.cdp, a.url); res.append(o)
+        o = roda('var NOME=%s,AMB=%s,VALS=["1","99999"],LIGA=%d;' % (json.dumps(nome), json.dumps(amb), 1 if a.liga else 0) + js, a.w, a.h, a.cdp, a.url); res.append(o)
         c = collections.Counter(x['cls'] for x in o.get('campos', []))
         print(nome, '| abas', o.get('nAbas'), '| aceitou', o.get('ok'), dict(c), '| desabilitados', len(o.get('desab', [])), '| vazios', len(o.get('vazios', [])), '| erros', len(o.get('erros', [])), o.get('ERRO', '')[:200], flush=True)
         json.dump(res, open(a.saida, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

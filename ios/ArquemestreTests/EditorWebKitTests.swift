@@ -28743,8 +28743,20 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var cxh=function(){return [].filter.call(document.querySelectorAll('input[data-fh]'),function(e){return e.getBoundingClientRect().width>0})[0]};R.temCaixaAltura=!!cxh();R.aereoAntes='b'+S.mods[0].b+' h'+S.mods[0].h;R.folgaAltura=+S.fvh||0;
         cxh().click();await W(300);R.folgaAlturaLigada=!!S.fh;R.aereoDepois='b'+S.mods[0].b+' h'+S.mods[0].h;R.barraAereo=barra().replace(/\d+(?:[.,]\d+)?/g,'N');
         HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var bo=document.querySelector('#libsug [data-libsug="ok"]');if(bo){bo.click();await W(250)}R.aereoAplicou=(S.mods[0].b===S.H-S.mods[0].h-R.folgaAltura)?'desceu a folga':'b'+S.mods[0].b;document.getElementById('und').click();await W(250);R.aereoDesfez='b'+S.mods[0].b+' h'+S.mods[0].h;
+        /* o VALOR da folga ("Folga por lado", "Folga no teto") fazia o mesmo a cada tecla (achado da sonda com as opções ligadas: 99999 levava o módulo pra x 20000 e o aéreo pro chão) */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));await W(200);newTpl(T('Aéreo 2 portas'));await W(300);S.mods[1].b=S.H-S.mods[1].h;S.m=S.mods[0];draw();panel();await W(100);document.querySelectorAll('#tabs > *')[0].click();await W(80);
+        var cp=function(sel){return [].filter.call(document.querySelectorAll(sel),function(x){return x.getBoundingClientRect().width>0})[0]},e2=function(){return S.mods.map(function(m,i){return (i+1)+': x'+m.x+' b'+m.b}).join(' | ')};
+        R.valorAntes=e2();cp('input[data-fw]').click();await W(200);cp('input[data-fh]').click();await W(200);
+        var dig=async function(sel,vals){var e=cp(sel);e.focus();for(var i=0;i<vals.length;i++){e=cp(sel);e.value=vals[i];e.dispatchEvent(new Event('input',{bubbles:true}));await W(30)}e=cp(sel);e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();await W(250)};
+        await dig('input[data-fvw]',['6','60']);await dig('input[data-fvh]',['5','50']);R.valorGravado='largura '+S.fvw+' · teto '+S.fvh;R.valorDepois=e2();R.barraValor=barra();
+        HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);document.querySelector('#libsug [data-libsug="ok"]').click();await W(250);R.valorAplicou=e2();document.getElementById('und').click();await W(250);R.valorDesfez=e2();
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
+        XCTAssertEqual(o["valorGravado"] as? String, "largura 60 · teto 50", "o valor da folga é gravado como antes")
+        XCTAssertEqual(o["valorDepois"] as? String, o["valorAntes"] as? String, "digitar o valor da folga não anda com nenhum móvel")
+        XCTAssertEqual(o["barraValor"] as? String, "🔧 Folga da parede: 2 módulos passam dela (x 5 → 60, x 5 → 60 e do chão 1950 → 1900 mm). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
+        XCTAssertEqual(o["valorAplicou"] as? String, "1: x65 b0 | 2: x60 b1900", "o botão chega ao mesmo lugar de antes (medido na ponta 28ebcb52: balcão 65, aéreo 60 e 1900; o balcão sozinho ganha os 5 mm do limite da parede no desenho, como já ganhava)")
+        XCTAssertEqual(o["valorDesfez"] as? String, o["valorAntes"] as? String)
         XCTAssertEqual(o["temCaixaAltura"] as? Bool, true)
         XCTAssertEqual(o["folgaAlturaLigada"] as? Bool, true)
         XCTAssertEqual(o["aereoDepois"] as? String, o["aereoAntes"] as? String, "o aéreo encostado no teto não desce sozinho quando a folga do teto liga")

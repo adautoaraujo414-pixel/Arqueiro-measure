@@ -5253,3 +5253,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Não verificado:** iOS e aparelho; EN/ES só pelas chaves.
 ## TAMP-JUNTA-AVISO · "Tamponamento automático tirado da junta" (achado do Claude 7, 02/12) — comportamento correto
 - A frase só apareceu num roteiro que trocava `window.toast` e passava por cima do embrulho do §12. Na tela real (Claude 7, ponta 28ebcb52, 1366 e 430): `tl`/`tr`/`tlAuto`/`trAuto` iguais antes e depois, nenhum aviso e nenhuma barra. Aqui também: 2 balcões na parede do fundo, arrastar no 2D até encostar, nada muda. Fechado pelo Chefe como alarme falso.
+## FOLGA-SUGESTAO (complemento) · o VALOR da folga também andava com os móveis — Claude 8, 02/12
+- **Achado por:** `limites_varredura.py --liga` (campos que aparecem com a opção ligada).
+- **Reproduzir (ponta 28ebcb52):** com "Folga na largura" ligada, digitar "Folga por lado" 60 → o balcão vai de x 5 pra 65 e o aéreo pra 60, a cada tecla; "Folga no teto" 50 → o aéreo encostado no teto desce 50. Com 99999, x 20000 e aéreo no chão.
+- **Causa:** o tratador do valor (`data-fvw`/`data-fvh`) tinha a mesma linha do tratador da caixa.
+- **Correção:** os dois chamam a mesma `folgaSug()` (a conta de antes vira a sugestão "Mover pra dentro da folga"). A frase passou a mostrar as duas mudanças do mesmo módulo ("x 5 → 60 e do chão 1950 → 1900").
+- **Teste:** caso novo no `testFOLGASUGESTAO_…` (digitar 60 e 50: nada anda; o botão chega ao mesmo lugar medido na ponta; desfazer volta). Família de 15 testes passa em 1366, 430 e 375 (Chromium).
+- **Observação:** depois do botão, o balcão sozinho ainda ganha no desenho os 5 mm do limite da parede (60 → 65), como já ganhava antes.

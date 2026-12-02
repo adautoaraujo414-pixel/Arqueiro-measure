@@ -5372,3 +5372,17 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (um caminho só, §4):** a planta usa a mesma guarda e a mesma pergunta do 2D/3D. No `pointermove` da planta, o `draw()` roda com `window.__ARR=m`; no `pointerup`, `tidy`/`gapJoinDir` também, e depois vem `window.libSoltar()`, que a LIB-COMP passa a expor (é o próprio `aoSoltar`). Sem sobreposição, nada muda; o encosto curto continua ajudando.
 - **Teste:** `testPLANTASOLTA_SoltarNaPlantaEmCimaDeOutroFicaOndeSoltouEPergunta`. Cobre adicionar pelo catálogo com a planta aberta; mesma parede nas 5 famílias; troca para a lateral; Colocar, Cancelar, ↶, ↷ e salvar/reabrir (posição e par); soltar sem ninguém; encosto curto. Falha na 1ba1430d e passa depois em 1366, 430x900x2 e 375x812x3. O ↷ depende do REFAZ-NOVO (commit logo abaixo deste).
 - **Família:** testes de planta, LIB-COMP, arrasto e encosto (`PLV`, `data-pm`, `__ARR`, `lvok`, `fitq`, `placeFree`, `confineAll`, `noOverlap`), nas 3 larguras.
+
+## TELA-FICA · ↶ ou aba mais curta faziam a tela pular sem a pessoa rolar (pedido do Adauto 02/12, "tela mexendo/subindo sem clicar"; checagem do Claude 7)
+- **Erro:** com a página rolada, ↶ ou a troca pra uma aba de painel mais curta deixavam a página menor, e o navegador puxava a rolagem pro novo fim. O desenho 2D e o painel mudavam de lugar na tela sem gesto de rolar. Medido na ponta 28ebcb5: ↶ 336 px em 375, 144 px em 430 e 42 px em 1366; aba Ambiente −294 px em 375.
+- **Causa:** a altura da página cai quando o painel (ou o desenho, no ↶) é refeito. O navegador limita a rolagem à nova altura. O app não segurava nada.
+- **Correção (no fim do editor.html):**
+  - Guarda a rolagem no começo do gesto: encostar, clique ou tecla.
+  - Depois que o painel é refeito, se a página ficou menor, um espaço vazio no fim (`#telafica`) mantém a mesma rolagem. O desenho e o painel ficam parados.
+  - O espaço diminui sozinho conforme a pessoa rola pra cima.
+  - Campo com foco não entra: rolar até o campo digitado continua como antes.
+  - Nada foi tirado da tela.
+- **Reprovação do Code 2 (b7cfedb, 02/12) e correção:** em 430/375, no Chrome 153 dele, a troca Eletrodomésticos→Estrutura ainda puxava 24 px. Causa: o painel some e volta na mesma hora, e no meio o navegador limita a rolagem. O Chrome 158 compensava com o ajuste automático de rolagem (scroll anchoring); o Chrome 153 não compensava, e o Safari do iPhone não tem esse ajuste. Agora a rolagem do começo do gesto volta sempre que ficou menor, em vez de só quando a página encolheu. Isso vale também até 1,2 s depois, por ResizeObserver. Rolagem pedida de propósito (scrollIntoView/scrollTo/scrollBy) não é desfeita.
+  - O teste ficou mais rigoroso: desliga o ajuste automático durante a conferência, para pegar o defeito em qualquer navegador. Reproduzido aqui com `overflow-anchor:none`: 24 px na Estrutura antes; parado depois, em 430, 375 e 1366.
+- **Teste:** `testTELAFICA_DesfazerETrocarDeAbaNaoMexemODesenhoNaTela` (aba Eletrodomésticos, Estrutura, ↶, Ambiente; tolerância de 2 px). Falha na ponta em 1366, 430 e 375 e passa depois.
+- **Prints (375):** `engenharia/evidencias/tela_fica_0212/telafica_ponta_*` × `telafica_correcao_*`. Depois do ↶, na ponta a tela pulou 336 px; na correção ficou parada, com o espaço vazio embaixo.

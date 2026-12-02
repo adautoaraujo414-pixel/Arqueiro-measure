@@ -16321,6 +16321,51 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // PROF-CANTO (Chefe 02/12, §4: nada entra dentro de outra coisa sem a pessoa confirmar; achado da checagem geral): profundidade digitada que faz o
+    // módulo do canto entrar no módulo da parede vizinha entrava sem pergunta nem aviso (base d 554 → 1200 cruzando o balcão da parede da esquerda).
+    // Agora volta e vem "Aplicar mesmo assim" / "Cancelar" (Aplicar grava o par). Base, aéreo e torre; canto em L nunca pergunta (é a construção
+    // dele); profundidade que não cruza ninguém, igual a antes; reabrir não pergunta; projeto que já tinha sobreposição não pergunta por ela.
+    func testPROFCANTO_ProfundidadeQueEntraNoModuloDaParedeVizinhaPergunta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var q=function(){var f=document.getElementById('fitq');return f&&!f.hidden&&/Aplicar mesmo assim/.test(f.textContent)?f:null},fecha=function(){var f=document.getElementById('fitq');if(f)f.hidden=true},bt=function(s){var f=q(),b=f&&f.querySelector(s);if(b)b.click();return !!b};
+        var amb=function(pedra){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.stones=pedra?[{id:1,x:0,w:5000,d:600,t:820,e:30,shape:'Le',lenA:2400,widA:600,items:[]}]:[];S.st=S.stones[0]||null;draw()};
+        var add=function(n){newTpl(T(n));fecha();return S.mods[S.mods.length-1]};
+        var cruza=function(a,b){return modOv(a,b)?'cruza':'não cruza'};
+        var canto=async function(n,pedra,dn){amb(pedra);var e=add(n);e.wing='e';e.x=600;var m=add(n);m.x=0;delete m.wing;draw();S.m=m;draw();panel();await W(900);var d0=m.d,mi=S.mods.indexOf(m);setv('d',dn);await W(300);var r=(q()?'pergunta':'sem pergunta')+' · '+(Math.round(m.d)===Math.round(d0)?'medida igual':'d '+Math.round(m.d))+' · '+cruza(m,e);return {r:r,m:m,e:e,mi:mi,d0:d0}};
+        /* base no canto: profundidade que entra no módulo da parede da esquerda */
+        var c=await canto('Balcão 2 portas',true,1200);R.base=c.r;bt('[data-fitqs]');await W(250);R.baseAplicar='d '+Math.round(c.m.d)+' · '+cruza(c.m,c.e)+' · par '+(c.m.lvok&&c.m.lvok.length?'guardado':'não');
+        await W(800);document.getElementById('und').click();await W(250);draw();R.baseDesfaz='d '+Math.round(S.mods[c.mi].d);document.getElementById('red').click();await W(250);draw();R.baseRefaz='d '+Math.round(S.mods[c.mi].d);
+        fecha();var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(400);R.baseReabrir='d '+Math.round(S.mods[c.mi].d)+' · '+(q()?'pergunta':'sem pergunta');
+        c=await canto('Balcão 2 portas',true,1200);bt('[data-fitq="nao"]');await W(200);R.baseCancelar='d '+Math.round(c.m.d)+' · '+cruza(c.m,c.e);
+        /* aéreo e torre no canto */
+        c=await canto('Aéreo 2 portas',true,900);R.aereo=c.r;fecha();
+        c=await canto('Torre quente (forno)',false,1000);R.torre=c.r;fecha();
+        /* profundidade que não cruza ninguém: aplica sem pergunta (igual a antes) */
+        amb(true);var e=add('Balcão 2 portas');e.wing='e';e.x=600;var m=add('Balcão 2 portas');m.x=2500;delete m.wing;draw();S.m=m;draw();panel();await W(900);setv('d',700);await W(300);R.semCruzar=(q()?'pergunta':'sem pergunta')+' · d '+Math.round(m.d);fecha();
+        /* projeto que já tinha sobreposição (salvo assim): abrir não pergunta; mexer na profundidade sem cruzar outro novo também não */
+        amb(true);var e=add('Balcão 2 portas');e.wing='e';e.x=600;var m=add('Balcão 2 portas');m.x=0;delete m.wing;m.d=1200;var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(400);R.antigoAbrir=(q()?'pergunta':'sem pergunta')+' · d '+Math.round(S.mods[1].d);S.m=S.mods[1];draw();panel();await W(800);setv('d',1100);await W(300);R.antigoMexer=(q()?'pergunta':'sem pergunta')+' · d '+Math.round(S.mods[1].d);fecha();
+        /* canto em L: a sobreposição é a construção do canto, nunca pergunta */
+        amb(true);var cl=add('Canto em L (aéreo) · esquerdo');var a=add('Aéreo 2 portas');draw();S.m=cl;draw();panel();await W(900);var dc=cl.d;setv('d',(+cl.d||350)+300);await W(300);R.cantoL=(cl.corner?'canto':'não é canto')+' · '+(q()?'pergunta':'sem pergunta');fecha();
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["base"] as? String, "pergunta · medida igual · não cruza")
+        XCTAssertEqual(o["baseAplicar"] as? String, "d 1200 · cruza · par guardado")
+        XCTAssertEqual(o["baseDesfaz"] as? String, "d 554")
+        XCTAssertEqual(o["baseRefaz"] as? String, "d 1200")
+        XCTAssertEqual(o["baseReabrir"] as? String, "d 1200 · sem pergunta")
+        XCTAssertEqual(o["baseCancelar"] as? String, "d 554 · não cruza")
+        XCTAssertEqual(o["aereo"] as? String, "pergunta · medida igual · não cruza")
+        XCTAssertEqual(o["torre"] as? String, "pergunta · medida igual · não cruza")
+        XCTAssertEqual(o["semCruzar"] as? String, "sem pergunta · d 700")
+        XCTAssertEqual(o["antigoAbrir"] as? String, "sem pergunta · d 1200")
+        XCTAssertEqual(o["antigoMexer"] as? String, "sem pergunta · d 1100")
+        XCTAssertEqual(o["cantoL"] as? String, "canto · sem pergunta")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // LIB-COMP · arrasto (regras do Adauto 25/11): o encosto no vizinho continua ajudando; passando dele (mais que 60% da largura, mín. 450 mm)
     // a pessoa atravessa. Durante o gesto nenhum diálogo (só o sinal "sobreposto"); ao soltar pergunta uma vez. Par aceito (móvel × vizinho,
     // pelos ids D23) fica guardado no projeto e no desfazer: não pergunta de novo; só com outro móvel.

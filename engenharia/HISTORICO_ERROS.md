@@ -5610,3 +5610,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (LADO-SOLTO):** helper `trocaLado(m, x0)` nas duas guardas. Se o encaixe deixaria o módulo do outro lado de um vizinho com que ele cruza onde o dedo está (comparando com o lado no início do gesto, `PRE`), o módulo fica onde o dedo está e vem a mesma pergunta de sempre ao soltar. Par aceito não conta. O mínimo de 450 não mudou. Pouco além do encosto (soltou em 1700) continua encostando sem pergunta nem aviso (decisão do Chefe 02/12). O módulo largo fica igual a antes.
 - **Teste:** `testLADOSOLTO_ModuloEstreitoNaoPulaProOutroLadoDoVizinhoSemPerguntar`. Cobre pergunta, Colocar (por cima, par), ↶, Cancelar (volta do mesmo lado), encosto curto e módulo largo. Falha na base (MEDIDA-SOLTA, commit anterior) e passa depois em 1366, 430x900x2 e 375x812x3.
 - **Família:** testes de arrasto, planta, 3D e LIB-COMP (`pointermove`, `PLV`, `__ARR`, `MDRG`, `lvok`, `placeFree`, `noInside`, `libColide`, "mesmo assim"), nas 3 larguras.
+
+## PROF-CANTO · profundidade digitada fazia o módulo do canto entrar no módulo da parede vizinha sem pergunta (Chefe 02/12, §4; achado da checagem geral) — Claude 5
+- **Erro (comprovado):** pedra em L, balcão no canto do fundo (x 5, d 554) e balcão na parede da esquerda em 600. Digitar a profundidade 1200 no balcão do fundo fazia ele entrar no balcão da lateral, sem pergunta e sem aviso. Com aéreo (d 900) acontecia o mesmo. Na torre sem pedra, a profundidade era recusada calada: o aviso "medida não aplicada" era silenciado pela LIB-COMP e nada aparecia.
+- **Levantamento (sonda na 53da13fb):**
+  - a posição digitada na lateral para dentro do canto já perguntava;
+  - a troca de parede pelo 3D chega em `wingStart` e não cruza;
+  - o arrasto e o catálogo passam pelo `modHit`/`placeFree`, que usam o mesmo `modOv`;
+  - a profundidade digitada no módulo da lateral cresce para dentro da sala e não cruza;
+  - **só a profundidade digitada** escapava.
+- **Causa raiz:** o `modOv` já confere paredes diferentes no espaço 3D (`fp3`), mas a camada `svw` da LIB-COMP só tratava `w`/`h`/`x`/`b`, e o guarda antigo do `setv` também não incluía `d`.
+- **Correção (PROF-CANTO, menor mudança; o `modOv` não mudou):** a `svw` passa a incluir `d`. Se, depois da profundidade digitada, o móvel cruza alguém **novo** (que não cruzava antes do gesto e não é par aceito), tudo volta e vem a mesma pergunta "Aplicar mesmo assim" / "Cancelar". Aplicar grava o par (`lvok`), e o passo da conta não fica no histórico.
+  - **Canto em L:** o `modOv` nunca conta canto (`a.corner || o.corner`), então não pergunta; a sobreposição é a construção dele.
+  - **Projeto salvo:** abrir, desfazer e refazer não passam pela `svw`. Quem já cruzava antes do gesto não conta, então projeto antigo com sobreposição não pergunta por ela.
+  - **Profundidade truncada pelo limite máximo:** não entra na conferência "a medida voltou", porque esse caso não é colisão.
+- **Teste:** `testPROFCANTO_ProfundidadeQueEntraNoModuloDaParedeVizinhaPergunta`. Cobre base, aéreo e torre no canto; Aplicar (par), ↶, ↷, reabrir sem pergunta e Cancelar; profundidade que não cruza; projeto antigo (abrir e mexer); canto em L. Falha na base (LADO-SOLTO, commit anterior) e passa depois em 1366, 430x900x2 e 375x812x3.

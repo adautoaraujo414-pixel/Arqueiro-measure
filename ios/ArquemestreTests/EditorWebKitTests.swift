@@ -27547,23 +27547,27 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           var v3on=function(){var v=document.getElementById('v3');return !!v&&getComputedStyle(v).display!=='none'};
           var fecha=function(){var x=document.getElementById('v3x');if(x&&v3on())x.click()};
           var mods=function(){return JSON.stringify(S.mods)},q=function(){return document.getElementById('fdesp')};
-          var toque=async function(el,n){el.scrollIntoView({block:'center'});await W(40);var b=el.getBoundingClientRect(),x=b.left+Math.min(30,b.width/2),y=b.top+b.height/2;for(var i=0;i<n;i++){var e=document.elementFromPoint(x,y);e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));await W(110)}};
+          /* ESTÁVEL (Chefe 02/12, falha no iOS CI 733, mesma forma de tocar do testFUNDO61518 do Claude 6): o plano melhor (cutDeepRun) pode redesenhar a lista depois que a cena abre;
+             a peça/linha guardada antes saía da página e o toque caía no fundo. Agora pega o elemento de novo até ele estar na página e parado, e os toques são 110 ms um do outro
+             NO RELÓGIO QUE O APP LÊ (Date.now), não no da máquina. A regra do app (650 ms entre toques) e as expectativas não mudam */
+          var toque=async function(ach,n){var fn=typeof ach==='function'?ach:function(){return ach&&ach.isConnected?ach:null},el=null,y0=null;for(var i0=0;i0<60;i0++){var t0=fn();if(t0&&t0.isConnected){t0.scrollIntoView({block:'center'});await W(40);var r0=t0.getBoundingClientRect();if(t0===el&&r0.height>0&&Math.abs(r0.top-y0)<0.5)break;el=t0;y0=r0.top}else await W(50)}
+           var b=el.getBoundingClientRect(),x=b.left+Math.min(30,b.width/2),y=b.top+b.height/2,rn=Date.now,c0=rn(),k=0;Date.now=function(){return c0+k*110};try{for(var i=0;i<n;i++){k=i;var e=document.elementFromPoint(x,y);e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));if(i<n-1)await W(110)}}finally{Date.now=rn}await W(110)};
           var cena=async function(){fecha();var p=q();if(p)p.hidden=true;loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.mods=[];newTpl(achar('Balcão 2 portas'));newTpl(achar('Aéreo 2 portas'));draw();loadState(JSON.parse(JSON.stringify(snapState())));S.cutOk={};S.m=null;draw();await W(900);openCut();await W(300)};
           var pecaF=function(){return [].slice.call(document.querySelectorAll('#cutbody [data-cp]')).filter(function(g){try{return JSON.parse(g.getAttribute('data-pq')||'[]').some(function(z){return z.mi===0&&/^Fundo#/.test(z.pk)})}catch(_){return false}})[0]};
           // A) desenho do plano, peça sem marca: 3 toques
-          await cena();var g=pecaF(),k=g.dataset.cp,h0=HIST.length,mj=mods(),sm=S.m;await toque(g,3);await W(700);
+          await cena();var g=pecaF(),k=g.dataset.cp,h0=HIST.length,mj=mods(),sm=S.m;await toque(pecaF,3);await W(700);
           R.push('plano: escolha '+!!(q()&&!q().hidden)+' · 3D '+v3on()+' · marca '+!!S.cutOk[k]+' (era false) · outros iguais '+(mods()===mj&&S.m===sm)+' · HIST +'+(HIST.length-h0));
           q().querySelector('[data-fdmm="15"]').click();await W(900);R.push('→ 15: '+S.mods[0].fundoMm+' · HIST +'+(HIST.length-h0)+' · 3D '+v3on());
           // B) peça marcada como cortada: 3 toques mantêm a marca; trocar tira a marca órfã; ↶ volta
-          await cena();g=pecaF();k=g.dataset.cp;S.cutOk[k]=1;histCorta();openCut();await W(1200);g=pecaF();h0=HIST.length;await toque(g,3);await W(700);
+          await cena();g=pecaF();k=g.dataset.cp;S.cutOk[k]=1;histCorta();openCut();await W(1200);g=pecaF();h0=HIST.length;await toque(pecaF,3);await W(700);
           R.push('marcada: escolha '+!!(q()&&!q().hidden)+' · 3D '+v3on()+' · marca '+!!S.cutOk[k]+' (era true)');
           q().querySelector('[data-fdmm="15"]').click();await W(900);var g2=pecaF();R.push('→ 15: chave '+k.split('|')[0]+' → '+(g2&&g2.dataset.cp.split('|')[0])+' · marca antiga '+!!S.cutOk[k]+' · nova '+!!(g2&&S.cutOk[g2.dataset.cp])+' · HIST +'+(HIST.length-h0));
           document.getElementById('und').click();await W(400);R.push('↶: '+S.mods[0].fundoMm+' · marca '+!!S.cutOk[k]);
           // C) linha de Fundo: 3 toques não abrem o 3D
-          await cena();var tr=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');h0=HIST.length;mj=mods();await toque(tr,3);await W(700);
+          await cena();var tr=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');h0=HIST.length;mj=mods();await toque(function(){return document.querySelector('#cutm tr[data-src="0|Fundo#1"]')},3);await W(700);
           R.push('linha: escolha '+!!(q()&&!q().hidden)+' · 3D '+v3on()+' · outros iguais '+(mods()===mj&&S.m===null)+' · HIST +'+(HIST.length-h0));
           // D) 1 toque na linha de Fundo: 3D em 460 ms; outra linha: na hora
-          await cena();tr=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');await toque(tr,1);var c1=v3on();await W(500);R.push('1 toque Fundo: 3D logo '+c1+' · depois '+v3on());
+          await cena();tr=document.querySelector('#cutm tr[data-src="0|Fundo#1"]');await toque(function(){return document.querySelector('#cutm tr[data-src="0|Fundo#1"]')},1);var c1=v3on();await W(500);R.push('1 toque Fundo: 3D logo '+c1+' · depois '+v3on());
           fecha();await W(100);openCut();await W(200);var tl=[].slice.call(document.querySelectorAll('#cutm tr[data-src]')).filter(function(t){return /^0\|/.test(t.dataset.src)&&!/Fundo/.test(t.dataset.src)})[0];var r0=tl.getBoundingClientRect();tl.scrollIntoView({block:'center'});await W(40);r0=tl.getBoundingClientRect();var ee=document.elementFromPoint(r0.left+30,r0.top+r0.height/2);ee.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:r0.left+30,clientY:r0.top+r0.height/2}));await W(60);R.push('outra linha ('+tl.dataset.src+'): 3D na hora '+v3on());fecha();
           return JSON.stringify({r:R.join('\n'),errs:__errs.length-e0})
           """#)
@@ -28401,6 +28405,32 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["projetoIgual"] as? String, "igual")
         XCTAssertEqual(o["salvaTudo"] as? String, "arquivo com tudo")
         XCTAssertEqual(o["classificadas"] as? String, "todas", "chave nova no snapState: classificar em SAIDA.ok (pode ir pra fora) ou SAIDA.custo (não vai)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // CUT-FICA (Chefe 01/12, gestos e tempo de resposta · achado do Claude 6 e do Code 1): ~250-450 ms depois de abrir a Lista/Plano de corte, o plano melhor
+    // (cutDeepRun) redesenha tudo. A rolagem voltava igual, mas o plano muda de altura e a peça do plano que a pessoa ia tocar pulava 15-31 px (2 toques
+    // marcam cortada; 3 toques no fundo abrem a espessura). Agora o que estava no meio da tela volta pro mesmo lugar, e o toque no fundo nos 600 ms depois do
+    // redesenho não fecha a lista (depois disso fecha como sempre).
+    func testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var desl=[],red=0,cm=document.getElementById('cutm');
+        for(var n=2;n<=5;n++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];['Balcão 2 portas','Aéreo 2 portas','Torre quente (forno)','Balcão porta + gavetas','Gaveteiro 4 gavetas'].slice(0,n).forEach(function(x){var t=T(x);if(t)newTpl(t)});S.mods.forEach(function(m,i){m.x=5+i*950});S.m=null;draw();await W(300);SPC={};
+         openCut();await W(120);var L=cm.querySelectorAll('#cutbody [data-cp]'),g=L[L.length-1],k=g.getAttribute('data-cp');g.scrollIntoView({block:'center'});var y0=g.getBoundingClientRect().top;
+         var t0=Date.now();while(Date.now()-t0<3000&&!/✓/.test((document.getElementById('cutopt')||{}).textContent||''))await W(30);if(/trocado/.test(document.getElementById('cutopt').textContent))red++;
+         var g2=[].filter.call(cm.querySelectorAll('#cutbody [data-cp]'),function(e){return e.getAttribute('data-cp')===k})[0];desl.push(g2?Math.round(g2.getBoundingClientRect().top-y0):'sumiu');
+         if(n===5){/* fundo logo depois do redesenho: não fecha; depois de 600 ms fecha */var rr=Date.now()-(window.CUTRR||0);cm.dispatchEvent(new MouseEvent('click',{bubbles:true}));R.fundoLogo=(rr<600?(cm.hidden?'fechou':'fica aberta'):'sem redesenho recente ('+rr+' ms)');await W(650);cm.dispatchEvent(new MouseEvent('click',{bubbles:true}));R.fundoDepois=cm.hidden?'fecha':'não fecha'}
+         cm.hidden=true;await W(100)}
+        R.redesenhos=red>=3?'plano melhor redesenhou':'só '+red;R.deslocamento=desl.every(function(v){return v===0})?'0 px':desl.join(',')+' px';
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["redesenhos"] as? String, "plano melhor redesenhou")
+        XCTAssertEqual(o["deslocamento"] as? String, "0 px", "antes: a peça do fim do plano pulava 15-31 px depois do redesenho do plano melhor")
+        XCTAssertEqual(o["fundoLogo"] as? String, "fica aberta", "antes: o toque que caía no fundo logo depois do redesenho fechava a lista")
+        XCTAssertEqual(o["fundoDepois"] as? String, "fecha")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

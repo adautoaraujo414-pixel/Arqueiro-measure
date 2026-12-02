@@ -5687,3 +5687,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - novo testFITQVELHA_PerguntaNaoCoubeAbertaDeAntesNaoMudaACriacaoSeguinte (ambiente livre, 8 itens do catálogo, com e sem pergunta velha);
   - antes (e24d0171): "igual" falha em 1366 e 375x812x3; depois: passa;
   - testUNIDADE_CatalogoInteiro passa em 375x812x3.
+
+## TOQUEALCA-TEXTO · a 375x667x2 o arrasto na alça da geladeira não mudava mais a medida (Code 2 / Chefe 02/12/2026; desde o merge das cotas 6d6dc8ae) — Claude 3
+- **Erro:** testTOQUEALCA_EletroPainelEFornoNaoAndamComTremida, alcaGeladeiraArrasto ficava no valor do início ("geladeira 300/700 · painel 1500/700"). Passa em 481e6862 e falha de 6d6dc8ae em diante, só a 375x667x2.
+- **Causa (sonda elementsFromPoint no centro da alça):** o passe TXT-MIN aumenta e move o texto "300 mm · parede" (data-tmin, data-tmin-mov, sem pointer-events none) para cima da alça [data-aph="w"] da geladeira. O pointerdown cai no texto, e a alça não recebe o gesto.
+- **Correção (no toque, fora do bloco TXT-MIN, combinado com o Claude 6, que está otimizando o passe):**
+  - Um listener de pointerdown em captura, registrado antes do CAMPO-NUM: se o alvo é um texto do #svg que não é alvo de toque (sem data-q/data-tmin-alvo via __qDe, sem data-qe/data-ed) e há uma alça embaixo (ALCA_ = data-h, data-aph, data-rph, data-trh, data-emh, data-plh, data-pxg), o evento é reenviado pra alça, como se o texto não estivesse ali.
+  - O número de medida (data-q) continua com a regra da CAMPO-NUM e da VAOS-REC. Testei redirecionar ele também: o testTocarEmQualquerMedidaDoVaoEDigitar passou a abrir o vão vizinho (o primeiro data-q embaixo), e o toque duplo do vão mudaria. Por isso ficou de fora.
+- **Testes:** testTOQUEALCA (já existia e falhava antes) passa nas 4 telas, junto com a família de toque/alça/vãos.

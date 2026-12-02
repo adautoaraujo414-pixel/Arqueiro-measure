@@ -267,6 +267,9 @@ def main():
     origem = re.match(r'^[a-z]+://[^/]*', url)
     c = Cdp(alvo['webSocketDebuggerUrl'])
     c.chama('Page.enable'); c.chama('Runtime.enable')
+    # Sem cache: logo depois de uma edição o Chromium podia servir o editor.html antigo (achado do Claude 8, 02/12/2026),
+    # e um teste rodava contra a versão anterior. Com o cache desligado, cada Page.navigate busca o arquivo de novo.
+    c.chama('Network.setCacheDisabled', {'cacheDisabled': True})
     # ESTAVEL (28/11): página sempre "com foco" — sem isso, outra conexão no mesmo navegador tira o foco da janela, o focus() dos testes não dispara focusin e o teclado do app não abre (PesDeMetal passava ou falhava conforme a rodada)
     try:
         c.chama('Emulation.setFocusEmulationEnabled', {'enabled': True})

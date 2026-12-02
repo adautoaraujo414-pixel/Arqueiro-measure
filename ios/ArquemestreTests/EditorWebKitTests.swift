@@ -28446,7 +28446,9 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* saída A: campo à mão do lote libera o Aplicar (↶ desfaz) */var i=m.querySelector('[data-prodnpl]');i.value='120';i.dispatchEvent(new Event('change',{bubbles:true}));await W(80);R.mao=[S.prodPassLote&&S.prodPassLote.n,ap()].join(' · ');
         $('und').click();await W(120);R.maoDesfaz=!S.prodPassLote;
         /* saída B: "Usar Cortes retos" refaz o plano do lote e a sequência conta as passadas; ↶ volta ao Máximo aproveitamento */
-        producao.abrir(P.dem);await W(120);prev().querySelector('[data-prodgui]').click();await W(300);m=prev();R.retos=[PR.metodo,!m.querySelector('[data-prodguiav]'),ap(),!m.hidden].join(' · ');
+        producao.abrir(P.dem);await W(120);prev().querySelector('[data-prodgui]').click();
+        /* 02/12 (Code 1): o plano do lote agora é refeito em segundo plano (loteRefaz/Workers, ~1 s); em vez de 300 ms fixos, espera sumir o aviso e o Aplicar habilitar (até 10 s). Mesma expectativa */
+        for(var k_=0;k_<100;k_++){m=prev();if(m&&!m.querySelector('[data-prodguiav]')&&!m.querySelector('[data-prodcalcando]')&&ap())break;await W(100)}m=prev();R.retos=[PR.metodo,!m.querySelector('[data-prodguiav]'),ap(),!m.hidden].join(' · ');
         $('und').click();await W(300);R.retosDesfaz=PR.metodo;m=prev();m.hidden=true;
         /* 5 móveis × 200: também tem saída (campo à mão e, se há chapa sem corte de ponta a ponta, o aviso) */
         PR.metodo='max';cena(['Balcão 2 portas','Aéreo 2 portas','Gaveteiro 3 gavetas','Balcão porta + gavetas','Aéreo basculante']);var P2=lotePlan({alvo:'projeto',uids:[],q:200});precos([sheetPlan(1),P2.dem.plan]);

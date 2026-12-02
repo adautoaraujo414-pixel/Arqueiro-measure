@@ -5331,3 +5331,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** "Pendente" → "Pending" / "Pendiente". Só os dicionários; o português não mudou. A chave minúscula "pendente" já estava certa.
 - **Teste:** `testI18N_PendenteEEstadoDeEsperaNaoLuminaria` (tradução das duas chaves; nenhum modelo do catálogo se chama só "Pendente"; nenhum nome de luminária vira o pedaço "Pendente"). Falha antes ("Pendant"/"Colgante"), passa depois em 1366, 430 e 375 (Chromium). Não rodou no iOS.
 - **Observação:** os nomes compostos das luminárias ("Pendente cilindro madeira"…) não têm chave nos dicionários; ficam em português em inglês e espanhol. Não entraram neste pedido.
+## EFEITO-JUNTO nos botões · saia da pedra, tipo do módulo e espessura do tamponamento mudavam medida sem dizer (lista de limites, itens 38, 39 e 40; Chefe 02/12) — Claude 8
+- **Achado por:** `tools/sondas/opcoes_varredura.py --botoes` (3050 cliques em 8 módulos + 482 na cena de exemplo).
+- **Reproduzir (ponta 28ebcb52):**
+  - Cena de exemplo, aba Pedra, saia ligada: tocar em "4 cm / 7 cm / 10 cm / 15 cm" muda a altura dos balcões embaixo da pedra (820 → 805 / 775 / 745 / 695), sem aviso.
+  - Balcão 2 portas, Estrutura › Tipo do módulo › "Superior": do chão 0 → 1740, altura 820 → 750, profundidade 560 → 350, rodapé, moldura e travessa desligados, sem aviso.
+  - Com o tamponamento esquerdo ligado, Tamponamentos › "15 mm": o módulo anda de x 965 para 950, sem aviso.
+- **Decisões que continuam valendo (nada de comportamento mudou):** a saia leva o armário junto pela regra do Adauto de 16/11 (SAIA-ALTURA); o móvel mexido se acomoda pela decisão de 25/11. Se isso deve virar sugestão é decisão do Adauto.
+- **O que mudou (só aviso):** ao tocar num destes botões (`data-stsaiah`, `data-tipo`, `data-corner`, `data-wing`, `data-tw`) o conferidor tira a foto dos módulos e, 250 ms depois, diz o que mudou no módulo escolhido e quantos outros mudaram: "⚠ Saia · 7 cm: a altura do módulo passou de 820 para 775 mm; mais 2 módulos também mudaram." Um desfazer volta tudo (já era assim; está no teste). Sem mudança, sem aviso.
+- **Arrumado junto:** os dois conferidores (campos e botões) passaram a usar uma troca só da função de aviso (`contaAbre`/`contaFecha`); duas trocas empilhadas deixavam um invólucro esquecido.
+- **Teste:** `testEFEITOBOTAO_SaiaTipoETamponamentoAvisamOQueMudouNoModuloEDesfazVoltaTudo`. Falha no commit anterior (os três "sem aviso") e passa em 1366, 430 e 375 (Chromium, cache limpo antes de cada rodada).
+- **Achado de ferramenta confirmado:** a `bateria_editor.py` deste ramo (base 28ebcb52) ainda serve o editor do cache: duas rodadas seguidas a uma edição usaram o editor antigo. A ponta da integração já limpa o cache; aqui limpei à mão antes de cada rodada.
+- **Não verificado:** iOS e aparelho; "Canto" e "Lateral" só pela sonda (o teste cobre saia, tipo e tamponamento); EN/ES só pelas chaves.

@@ -20759,7 +20759,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     }
 
     /// LED-ALCA (Adauto 02/12/2026, pelo Chefe: "clicar duas vezes sobre o LED, e editar tamanho deles arrastando também, depois de adicionado"):
-    /// fase B-3D, LED livre. 1 toque no LED abre o quadro como antes (sem alças); 2 toques no mesmo LED abrem o quadro com uma alça em cada ponta.
+    /// fase B-3D, LED livre. 1 toque no LED abre o quadro como antes (sem alças); 2 toques no mesmo LED (regra dos 2 toques: 350 ms, 40 px) abrem o quadro com uma alça em cada ponta.
     /// Arrastar a alça do fim muda só o comprimento; a do começo muda o começo e o comprimento (o fim fica no lugar). A medida aparece enquanto
     /// arrasta, cada arrasto é 1 passo do ↶, o limite é a peça (para na ponta, avisa 1 vez, nada mais muda), mínimo 50 mm. Lista/orçamento (fita),
     /// 3D e projeto salvo mostram o mesmo comprimento; o módulo não anda. Antes: não havia alça (2 toques só abriam o quadro).
@@ -20773,6 +20773,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var cv=document.getElementById('cv3'),V3=document.getElementById('v3'),rc=cv.getBoundingClientRect(),lb=__boxes().filter(function(b){return b.ledl&&b.ledl.id===L.id})[0],c=__p3((lb.x0+lb.x1)/2,(lb.y0+lb.y1)/2,(lb.z0+lb.z1)/2);
         var tap=function(x,y){var q={bubbles:true,cancelable:true,pointerId:7,isPrimary:true,clientX:rc.left+x,clientY:rc.top+y,pointerType:'touch',button:0};cv.dispatchEvent(new PointerEvent('pointerdown',Object.assign({buttons:1},q)));cv.dispatchEvent(new PointerEvent('pointerup',Object.assign({buttons:0},q)))};
         var alcas=function(){return [].map.call(document.querySelectorAll('[data-ledalca]'),function(e){return e.dataset.ledalca}).join(',')};
+        /* 2º toque pela mesma regra dos outros 2 toques (SEL.dt 350 ms, Claude 7 02/12): 2 toques espaçados de 500 ms são 2 toques simples, sem alça */
+        tap(c[0],c[1]);await W(500);tap(c[0],c[1]);await W(120);R.devagar='alças '+(alcas()||'nenhuma');await W(500);
         tap(c[0],c[1]);await W(120);R.umToque='quadro '+!document.getElementById('ledlv').hidden+' inteiro '+!!(document.querySelector('#ledlv [data-lvlf]')||{}).offsetParent+' · alças '+(alcas()||'nenhuma');
         tap(c[0],c[1]);await W(120);R.doisToques='alças '+alcas()+' · menu do vão '+!!document.getElementById('vmenu')+' · peça selecionada '+(window.SEL3?SEL3.pk:'nenhuma');
         /* LED-ALCA-MIN (decisão do Chefe 02/12/2026, sujeita ao sim do Adauto): onde o quadro cobriria as alças (tela estreita), os 2 toques abrem o quadro minimizado pelo mesmo ▁ dos quadros do 3D (faixa do título com ▢ e ✕); onde cabe, inteiro */
@@ -20792,6 +20794,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* salvar → reabrir (a cópia de antes do ↶) */loadState(JSON.parse(SV));var Lr=(S.mods[0].leds||[])[0];R.salvo='reaberto igual '+(Lr.L===Lsv&&Lr.u===usv)+' · módulo igual '+(S.mods[0].x===x0&&S.mods[0].w===w0);
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
+        XCTAssertEqual(o["devagar"] as? String, "alças nenhuma", "2 toques espaçados (> 350 ms) não abrem as alças")
         XCTAssertEqual(o["umToque"] as? String, "quadro true inteiro true · alças nenhuma", "1 toque abre o quadro inteiro como antes, sem alça")
         XCTAssertEqual(o["minimizadoOk"] as? String, "ok", "quadro minimizado só onde cobriria as alças: \(o["minimizado"] ?? "")")
         XCTAssertEqual(o["abrir"] as? String, "▢ abre inteiro true", "▢ abre o quadro de novo")

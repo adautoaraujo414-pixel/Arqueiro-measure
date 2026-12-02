@@ -7945,5 +7945,15 @@
 "mm acima da base": "mm above the base",
 "Aberta: digite a medida aqui. Pra arrastar as bolinhas, feche a peça.": "Open: type the size here. To drag the handles, close the part.",
 "Aberta": "Open",
-"digite a medida aqui. Pra arrastar as bolinhas, feche a peça.": "type the size here. To drag the handles, close the part."
+"digite a medida aqui. Pra arrastar as bolinhas, feche a peça.": "type the size here. To drag the handles, close the part.",
+"Esp.": "Thick.",
+"Espessura da peça": "Part thickness",
+"era": "was",
+"sem chapa cadastrada dessa espessura · confira a lista de peças e o orçamento": "no board registered with this thickness · check the parts list and the quote",
+"sem chapa cadastrada dessa espessura": "no board registered with this thickness",
+"confira a lista de peças e o orçamento": "check the parts list and the quote",
+"fora do padrão (15, 25 ou 30) · confira a lista de peças e o orçamento": "outside the standard (15, 25 or 30) · check the parts list and the quote",
+"fora do padrão (15, 25 ou 30)": "outside the standard (15, 25 or 30)",
+"mm (escolhida na peça)": "mm (chosen on the part)",
+"sem chapa cadastrada": "no board registered"
 }

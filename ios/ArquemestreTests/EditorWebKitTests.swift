@@ -3492,6 +3492,24 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "nenhum aviso em cima de móvel, de texto, embaixo de botão ou fora do desenho")
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
+    // AVISO-PD (Chefe 02/12/2026, auditoria gráfica em 430: "⚠ pé-direito não medido" a < 8 px do móvel; combinado com o Claude 6, mesma folga do mwF_ do avisoDesvia):
+    // em todo o catálogo, cada modelo sozinho com o pé-direito não medido, escolhido e não escolhido, o aviso fica a ≥ 8 px (em cima/embaixo) e ≥ 3 px (dos lados) de
+    // qualquer traço do móvel (algarismos/texto, sem a folga da fonte). Falha antes (f0c38f63: 7 em 430, 12 em 375 — guarda-roupas e rack escolhidos).
+    func testAVISOPD_PeDireitoNaoMedidoLongeDoMovelNoCatalogo() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+          var rc=function(e){var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}},ov=function(a,b){return a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
+          var N=0,ruim=[];var confere=function(rot){var sv=document.getElementById('svg');[].filter.call(sv.querySelectorAll('text[data-q="mt"]'),function(t){return /⚠/.test(t.textContent)&&t.getClientRects().length}).forEach(function(t){N++;var r=rc(t),h=r.y1-r.y0,d={x0:r.x0,x1:r.x1,y0:r.y0+h*.24,y1:r.y1-h*.2};var bad=[].some.call(sv.querySelectorAll('g#mod *'),function(e){if(e.tagName==='text'||e.tagName==='g'||e.closest('[data-cota]')||!e.getClientRects().length)return false;var q=rc(e);return ov(d,{x0:q.x0-3,x1:q.x1+3,y0:q.y0-8,y1:q.y1+8})});if(bad)ruim.push(rot)})};
+          var T_=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var lst=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n)lst.push(t.n)})});lst=lst.filter(function(v,i,a){return a.indexOf(v)===i});
+          for(const nm of lst){try{var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click();loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2600;S.Hm=false;S.Wm=false;S.mods=[];draw();newTpl(T_(nm));if(window.SOLO2)soloOff();for(const sel of [0,null]){S.m=sel===null?null:S.mods[0];draw();await W(5);confere(nm+(sel===null?'':' sel'))}}catch(e){}}
+          return JSON.stringify({r:'avisos conferidos mais de 100: '+(N>100)+' · a menos de 8/3 px do móvel '+ruim.length,ex:ruim.slice(0,8).join(', '),erros:__errs.length});
+          """#)
+        XCTAssertEqual(o["r"] as? String, "avisos conferidos mais de 100: true · a menos de 8/3 px do móvel 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
 
     // DEPTH-16 · relato do Adauto (01/12/2026, tablet Samsung Tab S9 FE, Mali-G68, app baff3d3e): "as peças ainda mostram finas no 3D, não estão com 15 mm,
     // estão entrando pra dentro do armário, o 3D com falhas". Causa: o Android/Mali dá profundidade de 16 bits; com o plano de perto em 5% da distância a

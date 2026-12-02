@@ -5118,3 +5118,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - 430: 13/13.
   - 375: 12/13 antes do ajuste do mw (AUDGRAF "2700" a menos de 8 px), e depois COTABTN, AUDGRAF e AVISO2D verdes.
   - 1366: 12/13, só ParedeEsquerdaAviso, que já falha nesta máquina.
+
+## AVISO-PD · "⚠ pé-direito não medido" a < 8 px do móvel (auditoria gráfica 430, Chefe 02/12/2026; combinado com o Claude 6) — Claude 3
+- **Erro (varredura do catálogo, cada modelo sozinho, escolhido e não escolhido, no f0c38f63):** 7 avisos em 430 e 12 em 375 a menos de 8 px (em cima/embaixo) ou 3 px (dos lados) de um traço do móvel, quase todos guarda-roupas e rack escolhidos.
+- **Causa:** o `avisoDesvia` do Claude 6 já tira o aviso de baixo dos botões, mas a folga do móvel (`mwF_`) só valia pra cota de largura (data-q mw).
+- **Correção:** a mesma folga vale pro `data-q="mt"` com ⚠. Uma linha no critério do Claude 6, sem segunda lógica.
+- **Teste:** `testAVISOPD_*` (catálogo inteiro). Falha no f0c38f63 (430: 7) e passa. testAVISO2D, testCOTABTN e testAUDGRAF seguem passando em 1366, 430x900x3 e 375.

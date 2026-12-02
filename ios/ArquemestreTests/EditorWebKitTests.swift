@@ -21149,6 +21149,41 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual((o["errs"] as? [Any])?.count ?? 0, 0, "sem erros: \(o["errs"] ?? "")")
     }
 
+    // LED-RECORTE (Chefe 02/12/2026, relato de cliente com print do 3D no celular): uma faixa bege translúcida, na altura do tampo do rack, saía do rack e
+    // passava por cima da porta do ambiente. Causa: o LED da prateleira de cima desenha um plano de luz na superfície de baixo (tampo do rack) com a
+    // largura da luz da prateleira (x -5..3870 com o rack em 500..2300), e o halo na parede não era recortado nas aberturas. Agora o plano só fica em cima
+    // das superfícies daquela altura e o halo some dentro de porta, janela e vão da parede. O LED continua aceso no tampo e na parede; nenhum dado muda.
+    // Falha em a8155fb0 ("no ar" e "na abertura").
+    func testLEDRECORTE_LuzDoLEDNaoFicaNoArNemPassaPorCimaDaPorta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          open3D();await W(200);
+          var confere=function(rot){__build();var B=__boxes().filter(function(b){return b.ledg&&b.gq}),ar=0,ab=0,topo=0,par=0;
+           var sup=[];S.mods.forEach(function(m){if(!m.wing)sup.push({x0:m.x,x1:m.x+m.w,t:m.b+m.h})});(S.rp||[]).forEach(function(a){if(a.prat)sup.push({x0:a.x,x1:a.x+a.w,t:a.b+a.h})});(S.stones||[]).forEach(function(q){sup.push({x0:q.x,x1:q.x+q.w,t:q.t+q.e})});
+           var abs=(S.ops||[]).filter(function(q){return (q.wall||'f')==='f'}).map(function(q){return {x0:q.x+1,x1:q.x+q.w-1,y0:(q.b||0)+1,y1:(q.b||0)+q.h-1}});
+           B.forEach(function(b){var q=b.gq;q.p.forEach(function(v,i){var al=b.a*q.A[i];if(al<0.02)return;
+            if(b.ledp){var em=sup.some(function(s){return Math.abs(s.t-(v[1]-.6))<=1&&v[0]>=s.x0-1&&v[0]<=s.x1+1})||v[1]<2;if(em)topo++;else ar++}
+            else if(v[2]<3){if(abs.some(function(r){return v[0]>r.x0&&v[0]<r.x1&&v[1]>r.y0&&v[1]<r.y1}))ab++;else par++}})});
+           return rot+': no ar '+ar+' · na abertura '+ab+' · aceso no tampo '+(topo>0)+' · aceso na parede '+(par>0)};
+          /* 1) a cena do print: prateleira comprida com LED no alto, rack embaixo, porta do lado */
+          loadState(initLimpo());S.env='sala';S.room='sala';S.W=4000;S.H=2700;S.mods=[];S.ops=[];S.rp=[];draw();newTpl(T('Rack de TV'));try{soloOff()}catch(_){};S.mods[0].x=500;draw();
+          var a=rpNew({x:300,b:1500,w:3200,h:40});a.prat=true;a.pd=250;a.led={k:'emb',c:'3000',pf:'alu',on:1};S.ops.push({id:80,t:'porta',w:800,h:2100,x:2900,b:0});draw();
+          var h0=JSON.stringify(snapState());R.print=confere('prateleira + rack + porta');re3();__build();R.dados=JSON.stringify(snapState())===h0;
+          /* 2) LED no topo do rack, porta encostada e vão do lado */
+          a.led=null;S.mods[0].led={k:'emb',c:'3000',pf:'alu',pos:'topo',on:1};S.ops.push({id:81,t:'porta',w:800,h:2100,x:1500,b:0,st:'vao'});S.mods[0].x=900;draw();R.topo=confere('LED no topo do rack');
+          /* 3) LED desligado: nada de luz */
+          S.mods[0].led.on=0;draw();__build();R.desligado=__boxes().filter(function(b){return b.ledg&&b.gq}).length;
+          document.getElementById('v3x').click();R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["print"] as? String, "prateleira + rack + porta: no ar 0 · na abertura 0 · aceso no tampo true · aceso na parede true", "a faixa do LED não sai do rack nem passa pela porta")
+        XCTAssertEqual(o["topo"] as? String, "LED no topo do rack: no ar 0 · na abertura 0 · aceso no tampo false · aceso na parede true", "o halo do LED de cima não cobre a porta nem o vão")
+        XCTAssertEqual(o["desligado"] as? Int, 0, "LED desligado não acende nada")
+        XCTAssertEqual(o["dados"] as? Bool, true, "só desenho: o projeto não muda")
+        XCTAssertEqual((o["errs"] as? [Any])?.count ?? 0, 0, "sem erros: \(o["errs"] ?? "")")
+    }
+
     /// ETAPA 2 · item 5 (pedido do Adauto 26/11): portas do canto abrem 165° — canto em L esquerdo e direito (baixo, aéreo, guarda-roupa)
     /// e canto cego na esquerda e na direita (balcão e aéreo). Cada folha abre sozinha e as duas juntas, sem entrar em nada.
     /// Vizinho ou tamponamento faceado com a frente não segura; tamponamento que avança na frente da porta segura em 90° e mostra aviso técnico.

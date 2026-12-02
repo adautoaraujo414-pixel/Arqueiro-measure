@@ -200,3 +200,13 @@ Fontes públicas (engenharia reversa da comunidade; a Bosch não publica o proto
 - **Confirmado por fonte:** o perfil BLE do app (`bosch-mt`) é o mesmo do gist da GLM 50 CG.
 - **Só o aparelho confirma:** se a GLM 50 C expõe esse serviço BLE ou só o Bluetooth clássico; qualquer formato de outra marca.
 - Sem fonte confiável o app não aplica medida: fica "Conectada · leitura ainda não compatível".
+## Print de cliente do 3D no celular (Adauto, 02/12, pelo Chefe) — sombras e LED
+- Não vai pro repositório (é público). O que o print mostra:
+  - sala vista de cima/diagonal; painel/prateleira madeirado comprido no alto da parede;
+  - rack baixo de 5 portas madeiradas com tampo claro;
+  - porta do ambiente à direita e outra folha escura encostada na parede da direita.
+- Defeitos:
+  1. retângulo quase preto do tamanho de uma porta na parede do fundo, à esquerda ("cliente adicionou uma porta em outro lugar e deu sombra na outra");
+  2. faixa bege translúcida na altura do tampo do rack, saindo do móvel e passando por cima da porta;
+  3. áreas escuras demais.
+- Pedido: sombras suaves e peças legíveis em cantos, nichos e embaixo dos móveis (com o LED desligado também), preservando cores, veios, contraste e LEDs.

@@ -5669,3 +5669,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Na camada, texto com data-q não cede (nem pra largura, nem pra tamponamento, nem pra "até o teto").
   - Tudo volta no próximo passe/zoom.
 - **Testes:** testCAMPONUM, LARGEMP, CHECAGEM2D, TXTMIN e P02_Camada a 1366, 430x900x3, 375x812x3 e 375x667x2: 6/6 em cada.
+## LED-RECORTE · faixa bege do LED no ar, passando por cima da porta do ambiente (Chefe 02/12, relato de cliente com print do 3D no celular) — Claude 6
+- **Erro:** o cliente tinha uma prateleira comprida com LED no alto, um rack embaixo e a porta do ambiente ao lado. Uma faixa bege translúcida, na altura do tampo do rack, saía do rack e passava por cima da porta. Com o LED desligado, some.
+- **Reproduzir:** sala de 4000 mm. Rack de TV em x 500 (até 2300). Prateleira (painel) de 300 a 3500 a 1500 mm, com LED. Porta do ambiente em x 2900. Abrir o 3D.
+- **Causa:** `ledGlow` desenha a luz em planos finos:
+  - um plano horizontal (`ledp`) na superfície de baixo (`ledSurf` → tampo do rack, y=501);
+  - um halo na parede (`wash`/`up`, z≈1).
+
+  Os dois usavam a largura da luz com espalhamento (`ledXs`): o plano ia de x -5 a 3870 com o rack em 500..2300. `ledSurf` só devolve a altura e a profundidade da superfície, não até onde ela vai, então o plano ficava no ar dos dois lados. O halo não era recortado nas aberturas (`S.ops`) da parede.
+- **Correção (só renderizador):** `LEDSEG` (segmentos das superfícies na altura yT) e `LEDOPS` (aberturas da parede do fundo) viram máscaras de alfa no `GQ`, com pontos de corte na borda (`ledCuts`). Valem só no LED de módulo (`led3m`) e de prateleira (`led3rp`) da parede do fundo. Ilha, módulos de parede lateral (`m.wing`) e o resto não mudam (pendência: parede lateral).
+- **Teste:** `testLEDRECORTE_LuzDoLEDNaoFicaNoArNemPassaPorCimaDaPorta`. Falha em a8155fb0 (132 vértices de luz no ar e 24 dentro da porta) e passa depois. O LED continua aceso no tampo e na parede, o LED desligado não acende nada e o projeto (`snapState`) não muda.
+- **Prints:** `engenharia/evidencias/sombras3d/faixa_led_{antes,depois}_led{1,0}.png` (mesmo ângulo).
+- **Ainda não reproduzido:** o retângulo escuro do tamanho de uma porta. Testados porta, vão, vidro, correr e camarão; paredes f/e/d; mover a porta com o 3D aberto. Aguardo o tipo da porta e a parede.

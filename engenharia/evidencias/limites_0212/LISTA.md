@@ -111,3 +111,10 @@ Cada botão visível de cada aba foi clicado e o projeto comparado (o módulo, o
 ## Fechamento dos itens 38, 39 e 40 (02/12)
 
 Aprovado pelo Chefe: **só o aviso**, comportamento idêntico. Tocar na altura da saia, no tipo do módulo (também canto e lateral) ou na espessura do tamponamento agora diz o quê e quanto mudou no módulo e quantos outros mudaram junto; um desfazer volta tudo. Teste `testEFEITOBOTAO_…`. Se a saia, a troca de tipo e o tamponamento devem deixar de mexer sozinhos continua sendo decisão do Adauto.
+
+## Botões em 375 e com eletrodoméstico ou painel selecionado (02/12)
+
+- **375 × 812** (`opcoes_varredura.py --botoes --tela 375x812`): balcão da pia, guarda-roupa 3 vãos e cena de exemplo, 1354 cliques. **Igual a 1366** (mesmos casos, na mesma quantidade; só os identificadores aleatórios do "Unir" diferem).
+- **Eletrodoméstico selecionado** (`selecionado_sonda.js`, `QUAL='eletro'`; geladeira com outra geladeira, 2 módulos e 2 painéis na cena): 11 controles do quadro. Só "Remover" muda algo fora (tira o próprio eletro). Módulos, o outro eletro e os painéis ficam iguais. **Correto.**
+- **Painel de parede selecionado** (`QUAL='painel'`): 23 controles clicados. "＋ Mais uma" (dos dois lados), "Copiar", "Completar acima até o teto" e "Remover" criam ou tiram o que dizem; os módulos, os eletros e o outro painel ficam iguais. **Correto.** A sonda viu 264 controles com o painel selecionado e só achou 23 de novo depois de recarregar (os outros dependem de sub-estado): os 241 restantes **não foram medidos**.
+- **Ainda não medido:** botões que abrem outra tela ou pedem confirmação, gestos e arrastos, pedra com item (cuba, cooktop) selecionado.

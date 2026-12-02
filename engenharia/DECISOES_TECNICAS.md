@@ -494,3 +494,12 @@ Especificação: `especificacoes/trena-multimarca.md`.
     - testPRODUCAO_PreviaDoLote: tolerância 1 centavo → 0;
     - testPRODUCAO_A: metragem com 2 casas;
     - testLOTE_OrcamentoMultiplica… do Claude 4: valor = soma das parcelas.
+
+## 2 toques abrem o menu na hora (Adauto, 01/12/2026 · 2TOQUES-NA-HORA, Claude 7)
+- **Decisão:** os 2 toques abrem o menu assim que a pessoa solta o 2º toque. Antes havia um `setTimeout` de 330 ms esperando o 3º/4º toque, e o menu aparecia ~335 ms depois.
+- **3º e 4º toque:** se o 3º toque vier logo em seguida (até `SEL.dt` ms e `SEL.dd` px), o menu fecha sozinho. 4 toques travam o módulo com aviso, igual a antes. 3 toques não fazem nada além de fechar o que o 2º abriu.
+- **Onde vale:** menu do vão (vmenu), atalho do puxador/eletro e da alça da divisória (`pcEdOpen`), prateleira livre (`pratEdit`) e vão de cima até o teto (`topGap`). Nesses atalhos, o 3º toque devolve a escolha, a aba e a peça como estavam.
+- **Proteções:**
+  - o click que o navegador manda depois de soltar o 2º toque não aciona item do menu que acabou de abrir embaixo do dedo. Só é barrado o click do mesmo ponto, sem nenhum toque novo depois da abertura;
+  - clique de teclado ou acessibilidade passa;
+  - o 3º toque que cai no menu fecha o menu e segue pro desenho, então conta e arrasta como se o menu não estivesse ali.

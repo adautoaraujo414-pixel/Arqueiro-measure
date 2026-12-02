@@ -29453,4 +29453,33 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desenho"] as? String, "aba Eletrodomésticos parado · aba Estrutura parado · ↶ parado · aba Ambiente parado", "antes: a página encolhia e o desenho descia na tela (até 144 px em 430)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // 2TOQUES-NA-HORA (decisão do Adauto 01/12, Chefe): os 2 toques no módulo abrem o menu do vão assim que solta o 2º toque (antes ~335 ms depois: um
+    // setTimeout de 330 ms esperava o 3º/4º toque). 3º toque em seguida fecha o menu sem acionar item; 4 toques travam com aviso, igual; 2 toques únicos
+    // (600 ms) não abrem. O click que o navegador manda depois de soltar o 2º toque cai no menu que acabou de abrir embaixo do dedo (430/375): não aciona item.
+    func testDOISTOQUESNAHORA_MenuAbreAoSoltarETerceiroToqueSoFecha() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var cena=async function(){try{vmenuClose()}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(30);if(window.SOLO2)try{soloOff()}catch(_){}S.m=null;draw();await W(380)};
+        var ponto=function(){var rc=document.querySelector('#svg rect[data-mi="0"]');rc.scrollIntoView({block:'center'});var r=rc.getBoundingClientRect();return [r.left+r.width*0.3,r.top+r.height*0.5]};
+        /* um toque como o navegador faz: encosta, solta e, depois de soltar, o click no que estiver embaixo do dedo naquela hora */
+        var toque=function(x,y){var a=document.elementFromPoint(x,y),o={bubbles:true,cancelable:true,pointerId:7,clientX:x,clientY:y,isPrimary:true,pointerType:'touch',button:0,buttons:1};a.dispatchEvent(new PointerEvent('pointerdown',o));var b=document.elementFromPoint(x,y)||a;o.buttons=0;b.dispatchEvent(new PointerEvent('pointerup',o));var t1=performance.now(),vm=!!document.getElementById('vmenu');var c=document.elementFromPoint(x,y)||b;c.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));return {vm:vm,t:t1}};
+        var est=function(){var m=S.mods[0];return (document.getElementById('vmenu')?'menu':'sem menu')+' · '+(m.lock?'travado':'solto')+' · '+m.v.map(function(v){return v.k+(v.n||'')}).join(',')};
+        await cena();var p=ponto(),k0=est();var a=toque(p[0],p[1]);await W(120);var b=toque(p[0],p[1]);R.naHora=b.vm?'abre ao soltar':'não abriu ao soltar';await W(30);R.dois=est()===k0.replace('sem menu','menu')?'menu, nada mudou':est()+' (era '+k0+')';
+        var L=[];for(const n of [3,4])for(const g of [80,150,300]){await cena();p=ponto();var k1=est();for(var i=0;i<n;i++){toque(p[0],p[1]);if(i<n-1)await W(g)}await W(450);L.push(n+'×'+g+': '+est())}
+        R.tresQuatro=L.join(' | ');
+        await cena();p=ponto();toque(p[0],p[1]);await W(600);toque(p[0],p[1]);await W(450);R.unicos=document.getElementById('vmenu')?'ABRIU':'não abre';
+        await cena();p=ponto();toque(p[0],p[1]);await W(120);toque(p[0],p[1]);await W(200);var it=document.querySelector('#vmenu [data-vk="door1"]');if(it){var r=it.getBoundingClientRect();toque(r.left+r.width/2,r.top+r.height/2);await W(200)}R.item=it?'item tocado de propósito: '+S.mods[0].v[0].k+S.mods[0].v[0].n:'sem menu';
+        try{vmenuClose()}catch(_){}R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        // expectativa mudada (decisão do Adauto 01/12, "abrir na hora"): antes o menu só aparecia ~335 ms depois do 2º soltar
+        XCTAssertEqual(o["naHora"] as? String, "abre ao soltar", "antes: o menu aparecia só 330 ms depois (setTimeout)")
+        XCTAssertEqual(o["dois"] as? String, "menu, nada mudou", "o click do próprio 2º toque não pode acionar item do menu que abriu embaixo do dedo")
+        XCTAssertEqual(o["tresQuatro"] as? String, "3×80: sem menu · solto · door2 | 3×150: sem menu · solto · door2 | 3×300: sem menu · solto · door2 | 4×80: sem menu · travado · door2 | 4×150: sem menu · travado · door2 | 4×300: sem menu · travado · door2")
+        XCTAssertEqual(o["unicos"] as? String, "não abre")
+        XCTAssertEqual(o["item"] as? String, "item tocado de propósito: door1")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

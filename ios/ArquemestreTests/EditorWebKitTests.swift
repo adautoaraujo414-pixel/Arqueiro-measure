@@ -3600,6 +3600,34 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 
+    // TXT-MIN (Chefe 02/12/2026, varredura do Claude 8): os textos do desenho 2D fora da camada 📐 (cotas data-q e os outros: totais, pedra, cuba, setas,
+    // vão livre, fundo/frente) ficavam com 3 a 7 px na tela em 800×1280, 430 e 375. Regra igual à da camada: ≥ 9 px. Texto que não cabe legível some até
+    // aproximar (só o ampliado); nenhum texto meu fica colado (< 3 px), riscado por linha de outra cota, embaixo de botão ou fora do desenho. A camada (#cotas2)
+    // é do Claude 3, é desenhada depois e se adapta aos textos de hoje (regra P02): colar/riscar com ela fica do lado dela (combinado com o Claude 3). Cozinha de exemplo e 1 módulo, com e sem seleção; desenho não muda dados. Falha em 699c6309 (800×1280, 430, 375).
+    func testTXTMIN_TextoDo2DLegivelSemColarSemRiscarComESemSelecao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length,ruim=[];
+          var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r&&JSON.parse(JSON.stringify(r))};
+          var rc=function(e){var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}},cruza=function(a,b,f){return Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>f&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>f};
+          var colado=function(a,b){if(cruza(a,b,1))return true;var gx=Math.max(a.x0,b.x0)-Math.min(a.x1,b.x1),gy=Math.max(a.y0,b.y0)-Math.min(a.y1,b.y1),sy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),sx=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0);return (gx<3&&sy>Math.min(a.y1-a.y0,b.y1-b.y0)*.5)||(gy<3&&sx>Math.min(a.x1-a.x0,b.x1-b.x0)*.5)};
+          var seg=function(p,q,r){var dx=q[0]-p[0],dy=q[1]-p[1],t0=0,t1=1,P_=[-dx,dx,-dy,dy],Q_=[p[0]-r.x0,r.x1-p[0],p[1]-r.y0,r.y1-p[1]];for(var k=0;k<4;k++){if(P_[k]===0){if(Q_[k]<0)return 0}else{var t=Q_[k]/P_[k];if(P_[k]<0){if(t>t1)return 0;if(t>t0)t0=t}else{if(t<t0)return 0;if(t<t1)t1=t}}}return (t1-t0)*Math.hypot(dx,dy)};
+          var confere=function(rot){var sv=document.getElementById('svg'),cam=sv.querySelector('#cotas2'),S0=rc(sv);var vis=function(t){for(var p=t;p&&p!==sv.parentElement;p=p.parentElement){var c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false}return true};
+           var TX=[].filter.call(sv.querySelectorAll('text'),function(t){return String(t.textContent).trim()&&vis(t)&&t.getClientRects().length}),MEUS=TX.filter(function(t){return !(cam&&cam.contains(t))});
+           var LN=[];[].forEach.call(sv.querySelectorAll('line'),function(l){if(!vis(l)||(cam&&cam.contains(l)))return;var m=l.getScreenCTM();if(!m)return;var P=function(x,y){return [m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]},p=P(+l.getAttribute('x1'),+l.getAttribute('y1')),q=P(+l.getAttribute('x2'),+l.getAttribute('y2'));if(Math.hypot(q[0]-p[0],q[1]-p[1])<2)return;var g_=l.closest('[data-cota]')||l.parentElement;LN.push({p:p,q:q,g:g_===sv?l:g_})});
+           var B=[].filter.call(document.querySelectorAll('button,[role=button]'),function(b){var r=b.getBoundingClientRect(),c=getComputedStyle(b);return r.width>=1&&c.display!=='none'&&c.visibility!=='hidden'&&r.left<S0.x1&&r.right>S0.x0&&r.top<S0.y1&&r.bottom>S0.y0}).map(rc);
+           MEUS.forEach(function(t){var r=rc(t),m=t.getScreenCTM(),px=(parseFloat(getComputedStyle(t).fontSize)||0)*(m?Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)):1),s='"'+String(t.textContent).trim().slice(0,24)+'"';
+            if(px<9-0.05)ruim.push(rot+': '+s+' com '+px.toFixed(1)+' px');if(r.x0<S0.x0-1||r.x1>S0.x1+1||r.y0<S0.y0-1||r.y1>S0.y1+1)ruim.push(rot+': '+s+' fora do desenho');if(B.some(function(b){return cruza(r,b,2)}))ruim.push(rot+': '+s+' embaixo de botão');
+            MEUS.forEach(function(o){if(o===t||MEUS.indexOf(o)<MEUS.indexOf(t))return;if(colado(r,rc(o)))ruim.push(rot+': '+s+' colado em "'+String(o.textContent).trim().slice(0,16)+'"')});
+            var g=t.closest('[data-cota]')||t.parentElement;if(g===sv)g=t;var mi={x0:r.x0+1,y0:r.y0+(r.y1-r.y0)*.24,x1:r.x1-1,y1:r.y1-(r.y1-r.y0)*.2};if(mi.x1>mi.x0&&LN.some(function(L){var atr=!t.getAttribute('transform')&&Math.abs(L.q[1]-L.p[1])>Math.abs(L.q[0]-L.p[0])*0.3;return (L.g!==g||atr)&&seg(L.p,L.q,mi)>0.5}))ruim.push(rot+': '+s+' riscado por linha')})};
+          var cen=[['cozinha',async function(){demoScene();await W(300);try{document.getElementById('v3x').click()}catch(_){}S.m=null;draw()}],['cozinha selecionada',async function(){S.m=S.mods[1];draw();panel()}],['1 módulo',async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3600;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));S.m=null;draw()}],['1 módulo selecionado',async function(){S.m=S.mods[0];draw();panel()}]];
+          for(const c of cen){await c[1]();await W(400);var d0=JSON.stringify(S.mods);draw();await W(300);if(JSON.stringify(S.mods)!==d0)ruim.push(c[0]+': dados mudaram');confere(c[0])}
+          R.ruim=ruim.slice(0,8);R.n=ruim.length;R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "texto do 2D (fora da camada) com ≥ 9 px, sem colar, riscar, ficar embaixo de botão ou fora; desenho não muda dados")
+        XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
+    }
+
     // PEDESTAL-PONTAS · decisão do Adauto (29/11/2026, pelo Chefe): "Fechar todas as pontas abertas." O pedestal do canto em L (inferior e guarda-roupa,
     // esquerdo e direito) ficava aberto na ponta do fundo e na ponta do lado; no 3D as pontas das réguas pareciam pés soltos. Agora entra a mesma peça do
     // balcão comum ("Rodapé lateral … (pedestal)"), entre a régua da frente e a de trás. Vale pra projeto salvo também. Pedestal desligado ou com pés: não entra.

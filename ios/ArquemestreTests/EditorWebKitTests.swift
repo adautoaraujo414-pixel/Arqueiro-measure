@@ -27855,6 +27855,41 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // CANTOL-LADO-2D (Chefe 02/12/2026, proposta aprovada: "os três têm de mostrar a mesma realidade"): no projeto antigo com canto em L numa parede do lado,
+    // o 2D da parede (perna do canto, feita das caixas do 3D) e a planta (peças vistas de cima, das caixas do 3D) mostram o L, como o 3D e o corte; o aviso diz isso e
+    // "Usar como reto" continua tirando o braço (↶ volta). Os dados do projeto antigo não mudam ao abrir, desenhar, trocar de parede, salvar e reabrir.
+    // Canto inferior (demoScene) e aéreo, E e D, antes e depois do "Usar como reto". Falha em f215cd8b (planta e 3D sem as peças do lado do canto).
+    func testCANTOL2D_CantoAntigoNaParedeDoLado2DPlanta3DECorteIguaisAntesEDepoisDoUsarComoReto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var R={},e0=(window.__errs||[]).length,ruim=[];
+          var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r&&JSON.parse(JSON.stringify(r))};
+          var FER=/Dobradi|Corredi|Puxador|Pist|Cabideiro|LED|Fecho|Pé |Pés|Rodízio|Articulador|Perfil|Cava|Suporte|Trilho|Roldana|Gancho|Tubo|Varão|Sapata|Regulador/i;
+          var corte=function(){var CG=cutGroups(),c={};CG.ord.forEach(function(k){(CG.map[k].src||[]).flat().forEach(function(s){if(s&&s.mi===0&&s.pk&&!FER.test(s.pk))c[s.pk]=1})});return Object.keys(c).sort().join('|')};
+          var tres=function(){__build();var c={};__boxes().forEach(function(q){if(String(q.nm).indexOf('0:')===0&&q.pk&&!FER.test(q.pk))c[q.pk]=1});return c};
+          var planta=function(){var c={};(window.plPecas?plPecas(0):[]).forEach(function(p){if(p.pk&&!FER.test(p.pk))c[p.pk]=1});return c};
+          var falta=function(cut,obj){return cut.split('|').filter(function(k){return k&&!obj[k]})};
+          demoScene();await W(300);var ci=JSON.parse(JSON.stringify(S.mods.filter(function(m){return m.corner&&!m.sup})[0])),cd=JSON.parse(JSON.stringify(ci));cd.corner=ci.corner==='e'?'d':'e';
+          var M=[['inferior '+ci.corner,ci],['inferior '+cd.corner,cd]];['Canto em L (aéreo) · esquerdo','Canto em L (aéreo) · direito'].forEach(function(n){loadState(initLimpo());S.mods=[];newTpl(T(n));M.push([n.replace('Canto em L ',''),JSON.parse(JSON.stringify(S.mods[0]))])});
+          var A=[];for(const mm of M)for(const wg of ['e','d']){var nm=mm[0]+' · parede '+wg;
+            loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.RD=4000;S.H=2700;var mo=JSON.parse(JSON.stringify(mm[1]));mo.wing=wg;mo.x=1200;S.mods=[mo];var js=JSON.stringify(snapState());loadState(JSON.parse(js));S.m=S.mods[0];S.tab=0;draw();panel();
+            var mods0=JSON.stringify(JSON.parse(js).mods),c=corte(),f3=falta(c,tres()),fp=falta(c,planta());
+            wvGo(wg);draw();await W(30);var leg=document.querySelector('#svg #cnleg'),nleg=leg?leg.querySelectorAll('rect').length:0;wvGo('f');draw();
+            var bx=document.querySelector('#bd [data-cnretobox]'),txt=bx?bx.textContent:'';
+            var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();var mods1=JSON.stringify(snapState().mods);
+            if(f3.length)ruim.push(nm+': 3D sem '+f3.join('+'));if(fp.length)ruim.push(nm+': planta sem '+fp.join('+'));if(!nleg)ruim.push(nm+': parede do lado sem o canto');
+            if(!/O desenho, o 3D e o corte mostram o L inteiro/.test(txt))ruim.push(nm+': aviso '+(bx?'texto velho':'sumiu'));if(mods1!==mods0)ruim.push(nm+': dados mudaram ao abrir/desenhar/trocar de parede/salvar e reabrir');
+            /* Usar como reto: tira o braço; 2D/planta/3D/corte continuam iguais entre si; ↶ volta */
+            S.m=S.mods[0];S.tab=0;draw();panel();HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;var b2=document.querySelector('#bd [data-cnretobox] [data-cnreto]');if(!b2){ruim.push(nm+': sem botão Usar como reto');continue}b2.click();await W(40);histTick();
+            var c2=corte(),g3=falta(c2,tres()),gp=falta(c2,planta());if(S.mods[0].corner)ruim.push(nm+': ainda L depois do Usar como reto');if(g3.length||gp.length)ruim.push(nm+': reto com 3D/planta diferente do corte '+g3.concat(gp).join('+'));
+            $('und').click();await W(60);if(JSON.stringify(S.mods)!==mods0)ruim.push(nm+': ↶ não voltou igual');A.push(nm)}
+          R.casos=A.length;R.ruim=ruim.slice(0,8);R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+          """#)
+        XCTAssertEqual(o["casos"] as? Int, 8, "canto inferior e aéreo, E e D, nas paredes E e D")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "2D da parede, planta, 3D e corte iguais; aviso novo; dados iguais; Usar como reto e ↶")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // CANTOL-LADO (Code 1 + Chefe 29/11, erro comprovado que já existia; regra do Adauto: o app não muda nada sozinho, 2D = 3D = corte, aviso com botão manual).
     // Canto em L (aéreo e guarda-roupa, E e D) numa parede do lado: o 2D, a planta e o 3D desenhavam módulo reto, mas o corte ainda tinha o braço do canto
     // (Lateral do canto (fim do lado), Porta#2, base/fundo/prateleira do lado do canto) sem caixa no 3D. Agora: o botão de parede avisa e o canto vira reto

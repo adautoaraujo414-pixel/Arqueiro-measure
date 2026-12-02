@@ -20758,6 +20758,56 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// LED-ALCA (Adauto 02/12/2026, pelo Chefe: "clicar duas vezes sobre o LED, e editar tamanho deles arrastando também, depois de adicionado"):
+    /// fase B-3D, LED livre. 1 toque no LED abre o quadro como antes (sem alças); 2 toques no mesmo LED abrem o quadro com uma alça em cada ponta.
+    /// Arrastar a alça do fim muda só o comprimento; a do começo muda o começo e o comprimento (o fim fica no lugar). A medida aparece enquanto
+    /// arrasta, cada arrasto é 1 passo do ↶, o limite é a peça (para na ponta, avisa 1 vez, nada mais muda), mínimo 50 mm. Lista/orçamento (fita),
+    /// 3D e projeto salvo mostram o mesmo comprimento; o módulo não anda. Antes: não havia alça (2 toques só abriam o quadro).
+    func testLEDALCA_DoisToquesNoLedAbremAlcasEArrastarAsPontasMudaOComprimento() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='livre';S.W=4000;S.mods=[];newTpl(achar('Estante aberta'));var m=S.mods[0];m.x=1500;draw();open3D();await W(400);__build();
+        var sh=__boxes().filter(function(b){return parseInt(String(b.nm||''),10)===0&&/^Prateleira/.test(String(b.pk||''))})[0];var L=lvlAdd(0,sh.pk,1);L.L=300;L.u=100;__build();await W(100);try{histCorta()}catch(_){}await W(800);
+        var cv=document.getElementById('cv3'),V3=document.getElementById('v3'),rc=cv.getBoundingClientRect(),lb=__boxes().filter(function(b){return b.ledl&&b.ledl.id===L.id})[0],c=__p3((lb.x0+lb.x1)/2,(lb.y0+lb.y1)/2,(lb.z0+lb.z1)/2);
+        var tap=function(x,y){var q={bubbles:true,cancelable:true,pointerId:7,isPrimary:true,clientX:rc.left+x,clientY:rc.top+y,pointerType:'touch',button:0};cv.dispatchEvent(new PointerEvent('pointerdown',Object.assign({buttons:1},q)));cv.dispatchEvent(new PointerEvent('pointerup',Object.assign({buttons:0},q)))};
+        var alcas=function(){return [].map.call(document.querySelectorAll('[data-ledalca]'),function(e){return e.dataset.ledalca}).join(',')};
+        tap(c[0],c[1]);await W(120);R.umToque='quadro '+!document.getElementById('ledlv').hidden+' inteiro '+!!(document.querySelector('#ledlv [data-lvlf]')||{}).offsetParent+' · alças '+(alcas()||'nenhuma');
+        tap(c[0],c[1]);await W(120);R.doisToques='alças '+alcas()+' · menu do vão '+!!document.getElementById('vmenu')+' · peça selecionada '+(window.SEL3?SEL3.pk:'nenhuma');
+        /* LED-ALCA-MIN (decisão do Chefe 02/12/2026, sujeita ao sim do Adauto): onde o quadro cobriria as alças (tela estreita), os 2 toques abrem o quadro minimizado pelo mesmo ▁ dos quadros do 3D (faixa do título com ▢ e ✕); onde cabe, inteiro */
+        var vis=function(q){var e=document.querySelector(q);return !!(e&&e.offsetParent)},qb=document.querySelector('#ledlv [data-qmn]'),mn=qb&&qb.textContent==='▢'?qb:null;R.minimizado=mn?('só a faixa '+(!vis('#ledlv [data-lvlf]')&&vis('#ledlv [data-lvl="x"]'))):('inteiro '+vis('#ledlv [data-lvlf]'));R.minimizadoOk=(mn?R.minimizado==='só a faixa true':R.minimizado==='inteiro true')?'ok':R.minimizado;
+        /* a alça fica por cima de tudo no ponto dela (não embaixo de texto/botão) e dentro da tela */R.livre=[].map.call(document.querySelectorAll('[data-ledalca]'),function(e){var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,t=document.elementFromPoint(x,y);return (t===e)+'/'+(x>0&&x<innerWidth&&y>0&&y<innerHeight)}).join(',');
+        if(mn){mn.click();await W(80);R.abrir='▢ abre inteiro '+vis('#ledlv [data-lvlf]');tap(c[0],c[1]);await W(800);tap(c[0],c[1]);await W(120)}else R.abrir='▢ abre inteiro true';
+        var K=lvaGeo(0,L).K,len=Math.round(K.r1-K.r0),drag=async function(p,fr){var el=document.querySelector('[data-ledalca="'+p+'"]'),r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,G=lvaGeo(0,L),A=__p3.apply(null,G.w(G.K.r0)),B=__p3.apply(null,G.w(G.K.r1)),dx=(B[0]-A[0])*fr,dy=(B[1]-A[1])*fr,ev=function(X,Y,b){return {bubbles:true,cancelable:true,pointerId:9,isPrimary:true,clientX:X,clientY:Y,pointerType:'touch',buttons:b}};
+         el.dispatchEvent(new PointerEvent('pointerdown',ev(x,y,1)));for(var i=1;i<=6;i++){V3.dispatchEvent(new PointerEvent('pointermove',ev(x+dx*i/6,y+dy*i/6,1)));await W(40)}var lab=(document.querySelector('[data-ledalcamed]')||{}).textContent||'';V3.dispatchEvent(new PointerEvent('pointerup',ev(x+dx,y+dy,0)));await W(150);return lab};
+        var x0=m.x,w0=m.w,h0=HIST.length;var lab=await drag('b',0.2);R.fim='começo '+L.u+' · comprimento '+(L.L>300)+' · medida '+/^Comprimento \d+ mm$/.test(lab)+' · passos '+(HIST.length-h0);
+        var fim0=L.u+L.L,h1=HIST.length;lab=await drag('a',-0.1);R.comeco='começo '+(L.u<100)+' · fim no lugar '+(L.u+L.L===fim0)+' · medida '+/^Comprimento \d+ mm · começo a \d+ mm da ponta$/.test(lab)+' · passos '+(HIST.length-h1);
+        MS=[];await drag('b',2);R.limiteFim='fim na ponta '+(L.u+L.L===len)+' · avisos '+MS.filter(function(t){return /ponta da peça/.test(t)}).length;
+        MS=[];await drag('a',-2);R.limiteComeco='começo '+L.u+' · comprimento = peça '+(L.L===len)+' · avisos '+MS.filter(function(t){return /ponta da peça/.test(t)}).length;
+        await drag('b',-5);R.minimo='comprimento '+L.L;await drag('b',0.3);
+        /* a mesma medida em todo lugar: 3D (caixa do perfil), orçamento (metro de fita), projeto salvo e reaberto */__build();var bx=__boxes().filter(function(b){return b.ledl&&b.ledl.id===L.id&&!b.em})[0],ax=K.R;R.mesma='3D '+(Math.round(bx[ax+'1']-bx[ax+'0'])===L.L)+' · fita '+(Math.abs(lvlTot().q.ledFita-L.L/1000)<1e-9);
+        var Lsv=L.L,usv=L.u,SV=JSON.stringify(snapState());
+        var nU=0;while(HIST.length>h0&&nU<12){document.getElementById('und').click();await W(120);nU++}var L2=(S.mods[0].leds||[])[0];R.desfazer=nU+' ↶ → começo '+L2.u+' · comprimento '+L2.L;
+        /* salvar → reabrir (a cópia de antes do ↶) */loadState(JSON.parse(SV));var Lr=(S.mods[0].leds||[])[0];R.salvo='reaberto igual '+(Lr.L===Lsv&&Lr.u===usv)+' · módulo igual '+(S.mods[0].x===x0&&S.mods[0].w===w0);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["umToque"] as? String, "quadro true inteiro true · alças nenhuma", "1 toque abre o quadro inteiro como antes, sem alça")
+        XCTAssertEqual(o["minimizadoOk"] as? String, "ok", "quadro minimizado só onde cobriria as alças: \(o["minimizado"] ?? "")")
+        XCTAssertEqual(o["abrir"] as? String, "▢ abre inteiro true", "▢ abre o quadro de novo")
+        XCTAssertEqual(o["doisToques"] as? String, "alças a,b · menu do vão false · peça selecionada nenhuma", "2 toques: alça em cada ponta, sem abrir o menu do vão nem selecionar a peça")
+        XCTAssertEqual(o["livre"] as? String, "true/true,true/true", "alça por cima de tudo no ponto dela e dentro da tela")
+        XCTAssertEqual(o["fim"] as? String, "começo 100 · comprimento true · medida true · passos 1", "alça do fim: só o comprimento, medida ao vivo, 1 passo")
+        XCTAssertEqual(o["comeco"] as? String, "começo true · fim no lugar true · medida true · passos 1", "alça do começo: o fim não anda")
+        XCTAssertEqual(o["limiteFim"] as? String, "fim na ponta true · avisos 1", "passou da peça: para na ponta e avisa 1 vez")
+        XCTAssertEqual(o["limiteComeco"] as? String, "começo 0 · comprimento = peça true · avisos 1")
+        XCTAssertEqual(o["minimo"] as? String, "comprimento 50", "mínimo de 50 mm (o mesmo do campo)")
+        XCTAssertEqual(o["mesma"] as? String, "3D true · fita true", "3D e orçamento com o mesmo comprimento")
+        XCTAssertEqual(o["salvo"] as? String, "reaberto igual true · módulo igual true")
+        XCTAssertEqual(o["desfazer"] as? String, "6 ↶ → começo 100 · comprimento 300", "cada arrasto é 1 passo do ↶")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     /// LED-CAIXA (Etapa 3 · 3.3, Adauto 28/11): o LED nasce só no trecho livre da face escolhida — não entra no módulo vizinho, não atravessa outra peça do
     /// próprio módulo e não fica maior que a face; o trecho é o do ponto tocado (intenção da pessoa). Antes: na face encostada entrava na lateral do vizinho,
     /// na lateral de dentro atravessava as 5 prateleiras e na borda de 6 mm do fundo o perfil de 12 mm passava da face.

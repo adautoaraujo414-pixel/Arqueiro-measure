@@ -28509,6 +28509,46 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semTira"] as? String, "true · true", "sem diferença: a caixa não aparece")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // LOTE = PROJETO nas passadas (Chefe 02/12, achados do Claude 5 na junção): no lote a caixa da sobra não existia e a sobra sempre contava, e o número à mão era
+    // ignorado com a sequência pendente. Agora a regra fica num lugar só (producao.passadasMontar): o loteValor do Claude 4 passa a sequência CRUA (dem.passadasSeq)
+    // e a prévia do lote tem as mesmas caixas (sobra, tira fina), o campo à mão e o refilo do lote. "Usar Cortes retos" no lote chama o loteRefaz (Workers)
+    func testLOTE_PassadasPelaMesmaRegraDaPreviaCaixasManualERefilo() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR));
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var precos=function(pls){PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pls.forEach(function(pl){pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280})})};
+        loadState(initLimpo());S.env='quarto';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(T('Cômoda 4 gavetas'));S.m=null;draw();openCut();await W(150);
+        /* Cômoda ×10, refilo 3, Cortes retos: 506 com a sobra, 425 sem */
+        PR.metodo='opt';var P=lotePlan({alvo:'projeto',uids:[],q:10,refilo:3});precos([sheetPlan(1),P.dem.plan]);
+        R.umaRegra=(P.dem.passadasSeq!==undefined)+' · '+(P.dem.passadas.n===producao.calc(P.dem).passadas.n);
+        producao.abrir(P.dem);await W(150);var m=document.getElementById('prodm'),sb=m.querySelector('[data-prodsob]');
+        R.caixa=(!!sb&&sb.checked)+' · '+producao.calc(P.dem).passadas.n+' · refilo '+[].some.call(m.querySelectorAll('[data-prodln]'),function(x){return /^Passadas de refilo \(informadas no lote\)\s*3$/.test(x.textContent.trim())});
+        try{histCorta()}catch(_){}sb.click();await W(150);try{histCorta()}catch(_){}R.semSobra=producao.calc(P.dem).passadas.n+' · '+!document.getElementById('prodm').querySelector('[data-prodsob]').checked;
+        $('und').click();await W(150);R.desfaz=producao.calc(P.dem).passadas.n+' · sobra '+!S.prodSemSobra;document.getElementById('prodm').hidden=true;
+        /* Cômoda ×40 em Máximo aproveitamento: pendente → à mão 500 + refilo 3 = 503 (o S.prodPass vale no lote; o campo do lote também) */
+        PR.metodo='max';var P4=lotePlan({alvo:'projeto',uids:[],q:40,refilo:3});precos([sheetPlan(1),P4.dem.plan]);var c4=producao.calc(P4.dem).passadas;R.pendente=c4.origem+' · '+c4.n;
+        S.prodPass={n:500};R.manualProjeto=producao.calc(P4.dem).passadas.n;delete S.prodPass;
+        producao.abrir(P4.dem);await W(150);m=document.getElementById('prodm');var i=m.querySelector('[data-prodnpl]');i.value='500';i.dispatchEvent(new Event('change',{bubbles:true}));await W(150);m=document.getElementById('prodm');
+        var ap=m.querySelector('[data-prodap]');R.manualLote=producao.calc(P4.dem).passadas.n+' · aplicar '+(!!ap&&!ap.disabled);delete S.prodPassLote;
+        /* "Usar Cortes retos" no lote chama o loteRefaz e a prévia volta com a sequência */
+        var lr=window.loteRefaz,nr=0;window.loteRefaz=function(){nr++;return lr.apply(this,arguments)};producao.abrir(P4.dem);await W(150);document.getElementById('prodm').querySelector('[data-prodgui]').click();
+        for(var k=0;k<60&&!(document.getElementById('prodm')&&!document.querySelector('#prodm [data-prodcalcando]')&&producao.calc&&nr>0);k++)await W(100);await W(200);window.loteRefaz=lr;
+        m=document.getElementById('prodm');R.retos=PR.metodo+' · loteRefaz '+(nr>0)+' · '+!m.querySelector('[data-prodguiav]')+' · '+(!!m.querySelector('[data-prodsob]')||/Passadas da sequência/.test(m.textContent));
+        m.hidden=true;$('cutm').hidden=true;S.prod=null;delete S.prodSemSobra;delete S.prodPassLote;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["umaRegra"] as? String, "true · true", "o lote passa a sequência crua e o n é o da prévia (uma regra só)")
+        XCTAssertEqual(o["caixa"] as? String, "true · 506 · refilo true", "a caixa da sobra existe no lote; refilo do lote 3")
+        XCTAssertEqual(o["semSobra"] as? String, "425 · true", "Claude 5: desmarcada = cortes − cortesSobra + 3 = 425 (antes 508)")
+        XCTAssertEqual(o["desfaz"] as? String, "506 · sobra true")
+        XCTAssertEqual(o["pendente"] as? String, "pendente · null")
+        XCTAssertEqual(o["manualProjeto"] as? Int, 503, "Claude 5: 500 à mão + refilo 3 = 503 (antes null)")
+        XCTAssertEqual(o["manualLote"] as? String, "503 · aplicar true", "o campo à mão do lote também")
+        XCTAssertEqual(o["retos"] as? String, "opt · loteRefaz true · true · true", "Cortes retos no lote: loteRefaz, sem aviso, sequência")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // PRODUÇÃO · chapa sem corte de ponta a ponta (Chefe 01/12): o plano em Máximo aproveitamento (MaxRects) pode não ser guilhotina e a sequência fica pendente.
     // O app NÃO troca o método sozinho: a prévia diz quantas chapas, oferece "Usar Cortes retos" (ação da pessoa) e o ↶ volta o método; o campo à mão continua.
     // E o "?" recolhido explica passada, corte de sobra e refilo

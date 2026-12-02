@@ -1763,7 +1763,7 @@ function draw(){try{if(!window.SOLO2D)confineAll()}catch(e){}try{if(!window.SOLO
  
  }
  return s}
- S.mods.forEach(function(mm,i){if(mm!==S.m&&(!window.SOLO2D||(window.rgSoloKeep&&rgSoloKeep(mm))))s+=modSvg(mm,false,i)});S.fr.forEach(function(f){if(f.t==='tv')frD_(f)});if(S.mods.indexOf(S.m)>=0)s+=modSvg(S.m,true,S.mods.indexOf(S.m));S.fr.forEach(function(f){if(inNi_(f))frD_(f)});try{window.__dk=k;s+=runDims(L,B,k)+stEnds(L,B,k)}catch(_){}
+ S.mods.forEach(function(mm,i){if(mm!==S.m&&(!window.SOLO2D||(window.rgSoloKeep&&rgSoloKeep(mm))))s+=modSvg(mm,false,i)});S.fr.forEach(function(f){if(f.t==='tv')frD_(f)});if(S.mods.indexOf(S.m)>=0)s+=modSvg(S.m,true,S.mods.indexOf(S.m));S.fr.forEach(function(f){if(inNi_(f))frD_(f)});try{if(window.lv2d&&!PLV)s+=lv2d(L,B,k)}catch(_){}try{window.__dk=k;s+=runDims(L,B,k)+stEnds(L,B,k)}catch(_){}
  $('svg').innerHTML=UBD+s;try{lockMarks()}catch(_){}try{rpBar()}catch(_){}try{trBar()}catch(_){}
 }
 /* total de cada fileira de módulos encostados, já com o tamponamento das pontas */
@@ -8087,7 +8087,7 @@ function lvaLed(){var a=LEDALCA;if(!a||!LEDLV||LEDLV.mi!==a.mi||LEDLV.id!==a.id)
 function lvaGeo(mi,L){var hb=lvlHost(mi,L);if(!hb)return null;var F=lvlFace(hb,+L.f||0),K=lvlRun(F,L),R=lvlRot(S.mods[mi]),emb=L.k==='emb',cc=K.c0+(+L.v||0),d=emb?1:8;
  var w=function(r){var o={};o[K.R]=r;o[K.C]=cc;o[F.A]=F.pl+F.s*d;var p=[o.x,o.y,o.z];if(R){var c=Math.cos(R.a),s=Math.sin(R.a),dx=p[0]-R.X,dz=p[2]-R.Z;p=[R.X+c*dx-s*dz,p[1],R.Z+s*dx+c*dz]}return p};return {K:K,w:w}}
 /* 2º toque pela mesma regra dos outros 2 toques (Claude 7, 02/12): mesmo LED, hora do encostar dentro de SEL.dt (350 ms) e até SEL.dd (40 px) do 1º */
-window.lvaToque=function(mi,id,ev){var k=mi+'|'+id,now=ev&&ev.t||Date.now(),dois=false,SD=(typeof SEL!=='undefined'&&SEL)||{},jt=+SD.dt||350,jd=+SD.dd||40;if(LVMIN){try{QMINS.ledlv=LVMIN.prev}catch(_){}LVMIN=0}if(LVT&&LVT.k===k&&now-LVT.t<=jt&&(!ev||!LVT.x||Math.hypot(ev.x-LVT.x,ev.y-LVT.y)<=jd)){LEDALCA={mi:mi,id:id};LVT=null;dois=true}else{LVT={k:k,t:now,x:ev&&ev.x,y:ev&&ev.y};if(LEDALCA&&(LEDALCA.mi!==mi||LEDALCA.id!==id))LEDALCA=null}lvlOpen(mi,id);
+window.lvaToque=function(mi,id,ev){try{if(window.lv2Volta)lv2Volta(1)}catch(_){}var k=mi+'|'+id,now=ev&&ev.t||Date.now(),dois=false,SD=(typeof SEL!=='undefined'&&SEL)||{},jt=+SD.dt||350,jd=+SD.dd||40;if(LVMIN){try{QMINS.ledlv=LVMIN.prev}catch(_){}LVMIN=0}if(LVT&&LVT.k===k&&now-LVT.t<=jt&&(!ev||!LVT.x||Math.hypot(ev.x-LVT.x,ev.y-LVT.y)<=jd)){LEDALCA={mi:mi,id:id};LVT=null;dois=true}else{LVT={k:k,t:now,x:ev&&ev.x,y:ev&&ev.y};if(LEDALCA&&(LEDALCA.mi!==mi||LEDALCA.id!==id))LEDALCA=null}lvlOpen(mi,id);
  /* LED-ALCA-MIN (decisão do Chefe 02/12/2026, sujeita ao sim do Adauto): em tela estreita, se o quadro cobriria as alças, os 2 toques abrem o quadro
     MINIMIZADO pelo mesmo ▁ de todos os quadros do 3D (qMin/QMINS: faixa do título com ▢ e ✕). O toque único continua abrindo como antes (volta a escolha
     da pessoa no ▁); onde cabe (1366) nada muda */
@@ -8104,21 +8104,69 @@ function lvaPos(){var Ly=lvaLayer();if(!Ly)return;var o=lvaLed(),M3=document.get
   if(pos!==s0)h+='<svg style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none" width="1" height="1"><line x1="'+s0[0]+'" y1="'+s0[1]+'" x2="'+pos[0]+'" y2="'+pos[1]+'" stroke="#1b1f27" stroke-width="2" stroke-dasharray="3 3"/></svg>';
   h+='<div data-ledalca="'+q[0]+'" title="Arraste para mudar o comprimento do LED" style="position:absolute;left:'+(pos[0]-15)+'px;top:'+(pos[1]-15)+'px;width:30px;height:30px;border-radius:50%;background:'+(act?'#ffb000':'#ffd84d')+';border:3px solid #1b1f27;box-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:auto;touch-action:none;cursor:ew-resize"></div>'});
  if(LVA&&LVA.lab){var s2=LVA.p==='a'?a:b;h+='<div data-ledalcamed="1" style="position:absolute;left:'+(s2[0]+20)+'px;top:'+(s2[1]-46)+'px;background:#1b1f27;color:#fff;padding:3px 7px;border-radius:6px;font-size:13px;white-space:nowrap;pointer-events:none">'+LVA.lab+'</div>'}Ly.innerHTML=h}
-window.lvaPos=lvaPos;window.lvaGeo=lvaGeo;window.lvaEstado=function(){return {alca:LEDALCA?LEDALCA.mi+'|'+LEDALCA.id:null,arrasto:LVA?LVA.p:null}};
-var render_lva=render;render=function(){var r=render_lva.apply(this,arguments);try{lvaPos()}catch(_){}return r};
+window.lvaPos=lvaPos;window.lvaGeo=lvaGeo;
+/* LED-ALCA B-2D (Adauto 02/12/2026 "vale no 2D"; Chefe 02/12: opção (a) e o estilo do print, sujeito ao sim do Adauto). O LED livre aparece na vista
+   de frente como traço na própria peça, nas mesmas coordenadas do 3D (x ao longo da parede, y altura): face da frente = traço cheio; face de trás =
+   tracejado (escondido atrás da peça); lados/em cima/embaixo = traço na borda; LED que corre na profundidade vira um ponto. Módulo na parede do lado,
+   girado, vista de planta ou "só este módulo": não desenha. Só desenho: sem peça nova, partsOf igual. O traço não tem toque próprio (pointer-events
+   none: não tira toque de medida nem de alça e não entra nas contas das cotas). 2 toques no traço (mesma regra: SEL.dt/SEL.dd, no mesmo LED, fora de
+   alça/cota/texto) abrem o MESMO quadro do LED flutuando por cima do 2D, com as alças nas pontas do traço; o 3D não abre sozinho. */
+var LV2S={w:3,c:5,brd:'#6b5200',off:'#9aa0a8',hit:10}/* estilo do traço: fácil de trocar */,LV2K=null,LV2G={},LV2T=null,LV2AL=null,LV2SW=0;
+function lv2d(L0,B0,k){LV2G={};var tem=(S.mods||[]).some(function(m){return (m.leds||[]).length&&!m.wing});if(!tem||window.SOLO2D)return '';
+ var key=JSON.stringify([S.W,S.H,S.mods]);if(key!==LV2K){LV2K=key;try{build()}catch(_){return ''}}var X=function(x){return L0+x*k},Y=function(y){return B0-y*k},h='';
+ S.mods.forEach(function(m,mi){if(m.wing||!(m.leds||[]).length||lvlRot(m))return;m.leds.forEach(function(Ld){var hb=lvlHost(mi,Ld);if(!hb)return;var F=lvlFace(hb,+Ld.f||0),K=lvlRun(F,Ld),r0=K.r0+(+Ld.u||0),r1=Math.min(K.r1,r0+(+Ld.L||0)),cc=K.c0+(+Ld.v||0);if(r1-r0<1)return;
+  var P=function(r){var o={};o[K.R]=r;o[K.C]=cc;o[F.A]=F.pl;return [X(o.x),Y(o.y)]},a=P(r0),b=P(r1),on=Ld.on!==0,col=on?ledCol(Ld):LV2S.off,tras=F.A==='z'&&F.s<0,ponto=Math.hypot(b[0]-a[0],b[1]-a[1])<2,ds=tras?' stroke-dasharray="6 4" opacity=".55"':'';
+  LV2G[mi+'|'+Ld.id]={mi:mi,id:Ld.id,a:a,b:b,A:P(K.r0),B:P(K.r1),K:K};
+  h+='<g data-led2="'+mi+'|'+Ld.id+'" pointer-events="none">'+(ponto?'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="4" fill="'+col+'" stroke="'+LV2S.brd+'" stroke-width="1"/>':
+   '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+LV2S.brd+'" stroke-width="'+LV2S.c+'" stroke-linecap="round"'+ds+'/><line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+col+'" stroke-width="'+LV2S.w+'" stroke-linecap="round"'+ds+'/>')+'</g>'})});return h}
+window.lv2d=lv2d;
+function lv2Cli(p){var sv=$('svg');if(!sv||!sv.getScreenCTM)return null;var M=sv.getScreenCTM();if(!M)return null;var q=sv.createSVGPoint();q.x=p[0];q.y=p[1];q=q.matrixTransform(M);return [q.x,q.y]}
+function lv2Vis(){var sv=$('svg'),v3=document.getElementById('v3');return !!(sv&&sv.getBoundingClientRect().width>0&&(!v3||v3.hidden||getComputedStyle(v3).display==='none'))}
+/* o quadro do LED flutua por cima do 2D (fica no body); quando o 3D volta, ele volta pro 3D */
+function lv2Flutua(on){var E=lvlBoxEl(),v3=document.getElementById('v3');if(on){if(E.parentNode!==document.body){E._css=E.style.cssText;document.body.appendChild(E)}E.style.position='fixed';E.style.right='8px';/* no celular embaixo (em cima ficaria sobre a barra do Desfazer) */if(innerWidth<800){E.style.top='auto';E.style.bottom='8px'}else{E.style.top='64px';E.style.bottom='auto'}E.style.zIndex='97';E.style.maxHeight='min(60vh,calc(100vh - 80px))';LV2SW=1}
+ else if(LV2SW){LV2SW=0;if(v3&&E.parentNode!==v3){v3.appendChild(E)}if(E._css!==undefined)E.style.cssText=E._css}}
+function lv2Layer(){if(!LV2AL||!document.body.contains(LV2AL)){LV2AL=document.createElement('div');LV2AL.id='ledalcas2';LV2AL.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:96;pointer-events:none';document.body.appendChild(LV2AL)}return LV2AL}
+function lv2Livre(x,y){if(x<14||y<14||x>innerWidth-14||y>innerHeight-14)return false;var el=null;try{el=document.elementFromPoint(x,y)}catch(_){}if(!el)return true;if(LV2AL&&LV2AL.contains(el))return true;var sv=$('svg');if(!sv||!sv.contains(el))return false;return !(el.tagName==='text'||el.closest('text,[data-h],[data-aph],[data-q],[data-hk]'))}
+function lv2Pos(){var Ly=lv2Layer(),o=lvaLed(),g=o&&LV2G[o.mi+'|'+o.L.id];if(!o||!LEDALCA||!LEDALCA.d2||!g||window.RO||!lv2Vis()){Ly.innerHTML='';return}var a=lv2Cli(g.a),b=lv2Cli(g.b);if(!a||!b){Ly.innerHTML='';return}Ly.innerHTML='';
+ var vx=b[0]-a[0],vy=b[1]-a[1],n=Math.hypot(vx,vy)||1,px=-vy/n,py=vx/n,dx_=vx/n,dy_=vy/n,ea=a,eb=b,h='';if(n<40){var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;ea=[mx-dx_*20,my-dy_*20];eb=[mx+dx_*20,my+dy_*20]}
+ [['a',a,ea],['b',b,eb]].forEach(function(q){var s=q[2],pos=s,s0=q[1];[0,36,-36,72,-72].some(function(kk){var t=[s[0]+px*kk,s[1]+py*kk];if(lv2Livre(t[0],t[1])){pos=t;return true}return false});var act=LVA&&LVA.p===q[0];
+  if(pos!==s0)h+='<svg style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none" width="1" height="1"><line x1="'+s0[0]+'" y1="'+s0[1]+'" x2="'+pos[0]+'" y2="'+pos[1]+'" stroke="#1b1f27" stroke-width="2" stroke-dasharray="3 3"/></svg>';
+  h+='<div data-ledalca="'+q[0]+'" data-ledalca2="1" title="Arraste para mudar o comprimento do LED" style="position:absolute;left:'+(pos[0]-15)+'px;top:'+(pos[1]-15)+'px;width:30px;height:30px;border-radius:50%;background:'+(act?'#ffb000':'#ffd84d')+';border:3px solid #1b1f27;box-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:auto;touch-action:none;cursor:ew-resize"></div>'});
+ if(LVA&&LVA.d2&&LVA.lab){var s2=LVA.p==='a'?a:b;h+='<div data-ledalcamed="1" style="position:absolute;left:'+(s2[0]+20)+'px;top:'+(s2[1]-46)+'px;background:#1b1f27;color:#fff;padding:3px 7px;border-radius:6px;font-size:13px;white-space:nowrap;pointer-events:none">'+LVA.lab+'</div>'}Ly.innerHTML=h}
+window.lv2Pos=lv2Pos;window.lv2Volta=function(f){if(LV2SW&&(f||!lv2Vis())){lv2Flutua(false);if(LEDALCA&&LEDALCA.d2)delete LEDALCA.d2;try{lv2Pos()}catch(_){}}};
+var draw_lv2=draw;draw=function(){var r=draw_lv2.apply(this,arguments);try{lv2Pos()}catch(_){}return r};
+/* o LED mais perto do ponto (em px da tela), só fora de alça/cota/texto */
+function lv2Acha(ev){var sv=$('svg'),t=ev.target;if(!sv||!t||!sv.contains(t)||!lv2Vis())return null;if(t.tagName==='text'||(t.closest&&t.closest('text,[data-h],[data-aph],[data-q],[data-hk]')))return null;var best=null,bd=LV2S.hit+1;
+ Object.keys(LV2G).forEach(function(k){var g=LV2G[k],a=lv2Cli(g.a),b=lv2Cli(g.b);if(!a||!b)return;var vx=b[0]-a[0],vy=b[1]-a[1],l2=vx*vx+vy*vy,tt=l2?Math.max(0,Math.min(1,((ev.clientX-a[0])*vx+(ev.clientY-a[1])*vy)/l2)):0,d=Math.hypot(a[0]+vx*tt-ev.clientX,a[1]+vy*tt-ev.clientY);if(d<bd){bd=d;best=g}});return best}
+function lv2Engole(){var f=function(e){e.stopImmediatePropagation();e.preventDefault()},until=Date.now()+800;['pointerup','click','dblclick'].forEach(function(n){var h=function(e){if(Date.now()>until){window.removeEventListener(n,h,true);return}f(e);if(n!=='pointerup'||true)window.removeEventListener(n,h,true)};window.addEventListener(n,h,true)})}
+window.addEventListener('pointerdown',function(e){if(window.RO||!e.isPrimary)return;var al=e.target&&e.target.closest&&e.target.closest('[data-ledalca2]');if(al)return;var g=lv2Acha(e);if(!g){LV2T=null;return}var k=g.mi+'|'+g.id,now=Date.now(),SD=(typeof SEL!=='undefined'&&SEL)||{},jt=+SD.dt||350,jd=+SD.dd||40;
+ if(LV2T&&LV2T.k===k&&now-LV2T.t<=jt&&Math.hypot(e.clientX-LV2T.x,e.clientY-LV2T.y)<=jd){LV2T=null;e.stopImmediatePropagation();e.preventDefault();lv2Engole();
+  if(LVMIN){try{QMINS.ledlv=LVMIN.prev}catch(_){}LVMIN=0}LEDALCA={mi:g.mi,id:g.id,d2:1};lvlOpen(g.mi,g.id);lv2Flutua(true);try{lvlRender()}catch(_){}
+  /* tela estreita: o quadro flutuante cobriria as alças → minimizado (o mesmo ▁ dos quadros) */var E=lvlBoxEl(),a=lv2Cli(g.a),b=lv2Cli(g.b),r=E.getBoundingClientRect(),dentro=function(p){return p&&p[0]>=r.left&&p[0]<=r.right&&p[1]>=r.top&&p[1]<=r.bottom};if(dentro(a)&&dentro(b)){LVMIN={prev:(QMINS&&QMINS.ledlv)||0};QMINS.ledlv=1;try{qMin(E,1,'data-qmn')}catch(_){}}
+  try{lv2Pos()}catch(_){}return}
+ LV2T={k:k,t:now,x:e.clientX,y:e.clientY}},true);
+/* o ▁/▢ do quadro flutuante (o do 3D só ouve dentro do 3D) */
+document.addEventListener('click',function(e){if(!LV2SW)return;var b=e.target&&e.target.closest&&e.target.closest('#ledlv [data-qmn]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();var E=lvlBoxEl();QMINS.ledlv=QMINS.ledlv?0:1;try{qMin(E,QMINS.ledlv,'data-qmn')}catch(_){}try{lv2Pos()}catch(_){}},true);
+/* arrasto da alça no 2D: a mesma conta do 3D (ponto na reta da face inteira → começo/fim), redesenho pelo draw */
+window.addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-ledalca2]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();var o=lvaLed(),g=o&&LV2G[o.mi+'|'+o.L.id];if(!o||!g||window.RO)return;var A=lv2Cli(g.A),B=lv2Cli(g.B);if(!A||!B)return;try{histCorta()}catch(_){}
+ LVA={p:t.dataset.ledalca,id:e.pointerId,mi:o.mi,lid:o.L.id,A:A,B:B,K:g.K,u0:+o.L.u||0,L0:+o.L.L||0,n:0,lim:0,lab:'',d2:1};try{t.setPointerCapture(e.pointerId)}catch(_){}try{lv2Pos()}catch(_){}},true);
+window.addEventListener('pointermove',function(e){if(!LVA||!LVA.d2||e.pointerId!==LVA.id)return;e.preventDefault();e.stopImmediatePropagation();lvaArrasta(e,function(){try{draw()}catch(_){}try{lvlRender()}catch(_){}})},true);
+['pointerup','pointercancel'].forEach(function(n){window.addEventListener(n,function(e){if(!LVA||!LVA.d2||e.pointerId!==LVA.id)return;e.stopImmediatePropagation();var mud=LVA.n>0;LVA=null;if(mud){try{histTick();histCorta()}catch(_){}try{draw();if(typeof panel==='function')panel()}catch(_){}try{if(typeof crpRender==='function')crpRender()}catch(_){}}try{lvlRender()}catch(_){}try{lv2Pos()}catch(_){}},true)});window.lvaEstado=function(){return {alca:LEDALCA?LEDALCA.mi+'|'+LEDALCA.id:null,arrasto:LVA?LVA.p:null}};
+var render_lva=render;render=function(){var r=render_lva.apply(this,arguments);try{if(window.lv2Volta)lv2Volta()}catch(_){}try{lvaPos()}catch(_){}return r};
 var lvlRender_lva=lvlRender;lvlRender=function(){var r=lvlRender_lva.apply(this,arguments);try{lvaPos()}catch(_){}return r};
 (function(){var M3=document.getElementById('v3');if(!M3)return;var raf=0;
  M3.addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-ledalca]');if(!t)return;e.preventDefault();e.stopPropagation();var o=lvaLed();if(!o||window.RO)return;var G=lvaGeo(o.mi,o.L);if(!G)return;
   var A=proj3(G.w(G.K.r0)),B=proj3(G.w(G.K.r1));if(!A||!B)return;var cvr=document.getElementById('cv3').getBoundingClientRect();try{histCorta()}catch(_){}
   LVA={p:t.dataset.ledalca,id:e.pointerId,mi:o.mi,lid:o.L.id,A:[A[0]+cvr.left,A[1]+cvr.top],B:[B[0]+cvr.left,B[1]+cvr.top],K:G.K,u0:+o.L.u||0,L0:+o.L.L||0,n:0,lim:0,lab:''};try{t.setPointerCapture(e.pointerId)}catch(_){}try{lvaPos()}catch(_){}},true);
- M3.addEventListener('pointermove',function(e){if(!LVA||e.pointerId!==LVA.id)return;e.preventDefault();e.stopPropagation();var m=S.mods[LVA.mi],L=m&&(m.leds||[]).filter(function(q){return q.id===LVA.lid})[0];if(!L)return;
+ M3.addEventListener('pointermove',function(e){if(!LVA||LVA.d2||e.pointerId!==LVA.id)return;e.preventDefault();e.stopPropagation();lvaArrasta(e,function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;try{build();render()}catch(_){}try{histTick()}catch(_){}try{lvlRender()}catch(_){}})})},true);
+ window.lvaArrasta=lvaArrasta;function lvaArrasta(e,redesenha){var m=S.mods[LVA.mi],L=m&&(m.leds||[]).filter(function(q){return q.id===LVA.lid})[0];if(!L)return;
   var vx=LVA.B[0]-LVA.A[0],vy=LVA.B[1]-LVA.A[1],l2=vx*vx+vy*vy;if(l2<4)return;var t=((e.clientX-LVA.A[0])*vx+(e.clientY-LVA.A[1])*vy)/l2,K=LVA.K,len=K.r1-K.r0,r=Math.round(t*len),fim=LVA.u0+LVA.L0,ini=LVA.u0,lim=0,u,Ln;
   if(LVA.p==='a'){var ua=Math.min(r,fim-50);if(ua<0){ua=0;lim=1}u=ua;Ln=fim-ua}else{var fb=Math.max(r,ini+50);if(fb>len){fb=len;lim=1}u=ini;Ln=fb-ini}
   if(u===L.u&&Ln===L.L){if(lim&&!LVA.lim){LVA.lim=1;toast('⚠ O LED chegou na ponta da peça (cabe '+Math.round(len)+' mm). Nada mais mudou.')}return}
   var pv={u:L.u,L:L.L};if(LVA.n)try{LASTT=Date.now()}catch(_){}L.u=u;L.L=Ln;lvlClamp(LVA.mi,L);var fz=lvlFerragem(LVA.mi,L);if(fz){L.u=pv.u;L.L=pv.L;if(!LVA.fz){LVA.fz=1;toast('⚠ O LED passaria na '+fz+'. Parou aqui.')}return}
   if(!LVA.n){try{snap()}catch(_){}}LVA.n++;if(lim&&!LVA.lim){LVA.lim=1;toast('⚠ O LED chegou na ponta da peça (cabe '+Math.round(len)+' mm). Nada mais mudou.')}
-  LVA.lab='Comprimento '+UN.len(String(L.L))+(LVA.p==='a'?' · começo a '+UN.len(String(L.u))+' da ponta':'');if(!raf)raf=requestAnimationFrame(function(){raf=0;try{build();render()}catch(_){}try{histTick()}catch(_){}try{lvlRender()}catch(_){}})},true);
- ['pointerup','pointercancel'].forEach(function(n){M3.addEventListener(n,function(e){if(!LVA||e.pointerId!==LVA.id)return;e.stopPropagation();var mud=LVA.n>0;LVA=null;if(mud){try{build();render()}catch(_){}try{histTick();histCorta()}catch(_){}try{draw();if(typeof panel==='function')panel()}catch(_){}try{if(typeof crpRender==='function')crpRender()}catch(_){}}try{lvlRender()}catch(_){}},true)})})();
+  LVA.lab='Comprimento '+UN.len(String(L.L))+(LVA.p==='a'?' · começo a '+UN.len(String(L.u))+' da ponta':'');redesenha()}
+ ['pointerup','pointercancel'].forEach(function(n){M3.addEventListener(n,function(e){if(!LVA||LVA.d2||e.pointerId!==LVA.id)return;e.stopPropagation();var mud=LVA.n>0;LVA=null;if(mud){try{build();render()}catch(_){}try{histTick();histCorta()}catch(_){}try{draw();if(typeof panel==='function')panel()}catch(_){}try{if(typeof crpRender==='function')crpRender()}catch(_){}}try{lvlRender()}catch(_){}},true)})})();
 window.lvlPickFace=function(cx,cy){var h=lvlPickFace(cx,cy);return h?{mi:parseInt(String(h.b.nm),10),pk:h.b.pk,fi:h.fi}:null};
 /* ===== MOV3D-TIPOS · Claude 7 (Adauto 28/11, pelo Chefe: Movimentar universal; divisão com o Claude 6) =====
    Adaptadores do Movimentar para ELETRO, ESPELHO, OBJETO/ENFEITE (todos em S.fr: geladeira, micro, forno, TV, mesa, cadeira, sofá, cama, deco, luminária,

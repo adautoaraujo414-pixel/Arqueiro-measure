@@ -20811,6 +20811,46 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /// LED-ALCA B-2D (Adauto 02/12/2026 "vale no 2D"; Chefe 02/12: opção (a), estilo do print sujeito ao sim do Adauto): o LED livre aparece na
+    /// vista de frente como traço na peça (mesmas coordenadas do 3D), sem toque próprio e sem mudar partsOf. 1 toque continua como antes (seleciona o
+    /// módulo); 2 toques no traço abrem o MESMO quadro do LED flutuando por cima do 2D com as alças nas pontas (sem menu do vão, sem abrir o 3D);
+    /// arrastar a alça muda o comprimento (1 passo do ↶) e o traço acompanha; ao abrir o 3D o quadro volta pra dentro dele. Antes: o LED livre não
+    /// aparecia no 2D.
+    func testLEDALCA2D_TracoDoLedNo2DEDoisToquesAbremOQuadroComAlcas() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];newTpl(achar('Estante aberta'));var e=S.mods[0];e.x=1200;draw();await W(100);__build();var P0=JSON.stringify(partsOf(e));
+        var sh=__boxes().filter(function(b){return parseInt(String(b.nm||''),10)===0&&/^Prateleira/.test(String(b.pk||''))})[1],L=lvlAdd(0,sh.pk,1);L.L=400;L.u=200;try{document.getElementById('ledlv').hidden=true}catch(_){}S.m=null;draw();await W(300);try{histCorta()}catch(_){}await W(800);
+        var g=document.querySelector('[data-led2]'),ln=g&&g.querySelector('line'),sv=$('svg');R.traco=(g?'traço':'SEM traço')+' · toque próprio '+(g&&g.getAttribute('pointer-events')!=='none')+' · partsOf igual '+(JSON.stringify(partsOf(S.mods[0]))===P0);if(!g)return JSON.stringify(R);
+        /* o traço fica na prateleira, nas coordenadas do 3D: x = começo e fim do LED, y = a frente da prateleira */var k=window.__dk,x1=+ln.getAttribute('x1'),x2=+ln.getAttribute('x2');R.medida=Math.round((x2-x1)/k)+' mm de traço';
+        var M=sv.getScreenCTM(),pt=sv.createSVGPoint();pt.x=(x1+x2)/2;pt.y=+ln.getAttribute('y1');var c=pt.matrixTransform(M);
+        var tap=function(x,y){var tg=document.elementFromPoint(x,y),q={bubbles:true,cancelable:true,pointerId:5,isPrimary:true,clientX:x,clientY:y,pointerType:'touch',button:0};tg.dispatchEvent(new PointerEvent('pointerdown',Object.assign({buttons:1},q)));tg.dispatchEvent(new PointerEvent('pointerup',Object.assign({buttons:0},q)));tg.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}))};
+        var E=function(){return document.getElementById('ledlv')},vis=function(q){var x=document.querySelector(q);return !!(x&&x.offsetParent)};
+        tap(c.x,c.y);await W(120);R.umToque='quadro do LED '+!!(E()&&!E().hidden)+' · alças '+document.querySelectorAll('[data-ledalca2]').length+' · módulo selecionado '+(S.m===S.mods[0]);await W(500);
+        tap(c.x,c.y);await W(120);tap(c.x,c.y);await W(200);var vm=document.getElementById('vmenu');R.doisToques='quadro do LED '+!!(E()&&!E().hidden)+' flutuando '+(E()&&E().parentNode===document.body)+' · alças '+document.querySelectorAll('[data-ledalca2]').length+' · menu do vão '+!!(vm&&!vm.hidden&&vm.offsetParent)+' · 3D '+!document.getElementById('v3').hidden;
+        var qb=E().querySelector('[data-qmn]');R.minimizadoOk=(qb&&qb.textContent==='▢')?((!vis('#ledlv [data-lvlf]'))?'ok':'faixa com campos'):(vis('#ledlv [data-lvlf]')?'ok':'sem campos');
+        R.livre=[].map.call(document.querySelectorAll('[data-ledalca2]'),function(a){var r=a.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return (document.elementFromPoint(x,y)===a)+'/'+(x>0&&x<innerWidth&&y>0&&y<innerHeight)}).join(',');
+        var h0=HIST.length,el=document.querySelector('[data-ledalca2][data-ledalca="b"]'),r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,dx=(c.x<innerWidth/2?1:1)*(150*k*(M.a||1)),ev=function(X,Y,b){return {bubbles:true,cancelable:true,pointerId:9,isPrimary:true,clientX:X,clientY:Y,pointerType:'touch',buttons:b}};
+        el.dispatchEvent(new PointerEvent('pointerdown',ev(x,y,1)));for(var i=1;i<=6;i++){window.dispatchEvent(new PointerEvent('pointermove',ev(x+dx*i/6,y,1)));await W(40)}var lab=(document.querySelector('[data-ledalcamed]')||{}).textContent||'';window.dispatchEvent(new PointerEvent('pointerup',ev(x+dx,y,0)));await W(200);
+        var x2n=+document.querySelector('[data-led2] line').getAttribute('x2');R.arrasto='começo '+L.u+' · comprimento maior '+(L.L>400)+' · medida '+/^Comprimento \d+ mm$/.test(lab)+' · passos '+(HIST.length-h0)+' · traço = comprimento '+(Math.abs((x2n-x1)/k-L.L)<1)+' · campo '+(String((E().querySelector('[data-lvlf="L"]')||{}).value)===String(L.L));
+        document.getElementById('und').click();await W(200);var Lu=(S.mods[0].leds||[])[0];R.desfazer='comprimento '+Lu.L;
+        open3D();await W(400);R.volta3D='quadro dentro do 3D '+(E().parentNode===document.getElementById('v3'))+' · alças do 2D '+document.querySelectorAll('[data-ledalca2]').length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["traco"] as? String, "traço · toque próprio false · partsOf igual true", "traço do LED no 2D: só desenho")
+        XCTAssertEqual(o["medida"] as? String, "400 mm de traço", "o traço tem o comprimento do LED")
+        XCTAssertEqual(o["umToque"] as? String, "quadro do LED false · alças 0 · módulo selecionado true", "1 toque continua como antes")
+        XCTAssertEqual(o["doisToques"] as? String, "quadro do LED true flutuando true · alças 2 · menu do vão false · 3D false", "2 toques no traço: o mesmo quadro por cima do 2D, com alças")
+        XCTAssertEqual(o["minimizadoOk"] as? String, "ok", "minimizado só onde o quadro cobriria as alças")
+        XCTAssertEqual(o["livre"] as? String, "true/true,true/true", "alça por cima de tudo no ponto dela e dentro da tela")
+        XCTAssertEqual(o["arrasto"] as? String, "começo 200 · comprimento maior true · medida true · passos 1 · traço = comprimento true · campo true", "alça do fim no 2D: só o comprimento, 1 passo, traço e campo juntos")
+        XCTAssertEqual(o["desfazer"] as? String, "comprimento 400", "1 ↶ volta")
+        XCTAssertEqual(o["volta3D"] as? String, "quadro dentro do 3D true · alças do 2D 0", "abrir o 3D leva o quadro de volta pra ele")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     /// LED-CAIXA (Etapa 3 · 3.3, Adauto 28/11): o LED nasce só no trecho livre da face escolhida — não entra no módulo vizinho, não atravessa outra peça do
     /// próprio módulo e não fica maior que a face; o trecho é o do ponto tocado (intenção da pessoa). Antes: na face encostada entrava na lateral do vizinho,
     /// na lateral de dentro atravessava as 5 prateleiras e na borda de 6 mm do fundo o perfil de 12 mm passava da face.

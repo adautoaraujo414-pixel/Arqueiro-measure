@@ -29922,6 +29922,15 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         S.m=S.mods[1];draw();panel();await W(80);await aba(/Tamponamentos/);var cb=bot('input[data-c="tl"]');if(cb&&!cb.checked){cb.click();await W(400)}R.tlLigado=!!S.mods[1].tl;S.m=S.mods[1];draw();panel();await W(80);
         R.tamponamento15=await clica(/Tamponamentos/,'[data-tw="15"]');
         /* a mesma espessura de novo: nada muda e nada avisa */S.m=S.mods[1];draw();panel();await W(80);R.tamponamentoIgual=(await clica(/Tamponamentos/,'[data-tw="'+(S.mods[1].tlW||30)+'"]')).replace(/^.* · (sem aviso|⚠.*) · .*$/,'$1');
+        /* PILHA-AVISO (regressão do aa454877 achada pelo NadaDeEnfeite Parte 2, Chefe 02/12): tocar várias vezes na opção que já está escolhida (o "✓ Já está escolhido" também embrulha o aviso)
+           fazia o invólucro do conferidor chamar a si mesmo: todo aviso seguinte estourava a pilha (RangeError) e os botões que só avisam ficavam "sem função". */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));await W(200);newTpl(T('Balcão 2 portas'));await W(300);S.m=S.mods[1];draw();panel();await W(100);
+        var camadas=function(){var f=window.toast,n=0;while(f&&f.__vcOrig!==undefined&&n<200){f=f.__vcOrig;n++}return n},pj0=JSON.stringify(S.mods),estouro=0;MSG=[];
+        for(var pi=0;pi<12;pi++){S.m=S.mods[1];draw();panel();await W(40);await aba(/Tamponamentos/);var pb=bot('[data-tw].sel')||bot('[data-tw="'+(S.mods[1].tlW||30)+'"]');if(!pb){R.semBotaoTw=1;break}pb.click();await W(330);try{window.toast('aviso de outra parte do app '+pi)}catch(er){estouro++}}
+        R.pilha='estouros '+estouro+' · camadas '+(camadas()<=3?'ok':camadas())+' · projeto '+(JSON.stringify(S.mods)===pj0?'igual':'MUDOU')+' · chegou '+MSG.filter(function(t){return /de outra parte/.test(t)}).length+' de 12';
+        /* botão que não é do conferidor (aba Ripado): não lança erro, o conferidor não fala e os módulos não mudam */
+        S.m=S.mods[1];draw();panel();await W(60);await aba(/Ripado/);var jr=JSON.stringify(snapState().mods),nrb=0;MSG=[];var rbs=[].filter.call(document.querySelectorAll('#bd button'),function(x){return x.getBoundingClientRect().width>0&&(x.dataset.rpk!==undefined||x.dataset.rppos!==undefined)});for(var ri=0;ri<rbs.length&&ri<6;ri++){try{rbs[ri].click();nrb++}catch(er){estouro++}await W(320)}
+        R.ripado='botões '+(nrb>0?'sim':'nenhum')+' · estouros '+estouro+' · módulos '+(JSON.stringify(snapState().mods)===jr?'iguais':'MUDARAM')+' · aviso do conferidor '+MSG.filter(function(t){return /^⚠ (Saia|Tipo|Tamponamento|Canto)/.test(t)}).length;
         await W(400);/* outra parte do app (o "✓ Já está escolhido") também embrulha o aviso por um instante; aqui confere que o invólucro deste conferidor não ficou */R.semInvolucroDoConferidor=window.toast.toString().indexOf('conta(x)')<0;R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["temSaia"] as? Bool, true)
@@ -29930,6 +29939,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["tlLigado"] as? Bool, true)
         XCTAssertEqual(o["tamponamento15"] as? String, "x965 b0 h820 d560 rod1 trav1 mold1 → x950 b0 h820 d560 rod1 trav1 mold1 · ⚠ Tamponamento · 15 mm: a posição na parede passou de 965 para 950 mm. · ↶ x965 b0 h820 d560 rod1 trav1 mold1")
         XCTAssertEqual(o["tamponamentoIgual"] as? String, "sem aviso")
+        XCTAssertEqual(o["pilha"] as? String, "estouros 0 · camadas ok · projeto igual · chegou 12 de 12", "o aviso de qualquer parte do app continua chegando depois de tocar várias vezes no que já está escolhido")
+        XCTAssertEqual(o["ripado"] as? String, "botões sim · estouros 0 · módulos iguais · aviso do conferidor 0")
         XCTAssertEqual(o["semInvolucroDoConferidor"] as? Bool, true, "a contagem de avisos do conferidor não fica instalada depois")
         XCTAssertEqual(o["erros"] as? String, "")
     }

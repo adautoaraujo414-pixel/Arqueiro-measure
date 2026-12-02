@@ -21154,6 +21154,30 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual((o["errs"] as? [Any])?.count ?? 0, 0, "sem erros: \(o["errs"] ?? "")")
     }
 
+    // 3D-SOLIDO · FRENTE-6MM (Adauto 02/12/2026: "quando fecha, portas e gavetas estão entrando dentro do módulo, um pouco; as peças de fora têm 15 mm e está
+    // ficando com menos"). O recuo do fundo (fBack, 6 mm) andava só a caixa da peça; o contorno desenhado (perfil da cava/dobradiça pf.pts, porta aberta poly)
+    // ficava 6 mm atrás: a porta com cava aparecia 6 mm dentro do corpo (9 de 15 pra fora). Confere, no catálogo nas 3 paredes: todo perfil desenhado bate com a
+    // caixa da peça (≤ 0,5 mm) e nenhuma frente fechada (pelo desenho) começa atrás da face da frente da caixa. Falha em 3e4c1021 (424 perfis a 6 mm).
+    func test3DSOLIDO_FrenteFechadaNaoEntraNaCaixaEPerfilBateComAPeca() async throws {
+        executionTimeAllowance = 300
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length;
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&lista.indexOf(t)<0)lista.push(t)})});
+          open3D();await W(300);var perf={},afu={},N=0,NF=0;
+          var olha=function(rot){__build();var A_=__ang();Object.keys(A_.t).forEach(function(k){A_.g[k]=A_.t[k]});__build();var B=__boxes();
+           B.forEach(function(b){if(!b.pf||!/^\d+:/.test(b.nm))return;N++;var ax=b.pf.ax,P=b.pf.pts,u=P.map(function(p){return p[0]}),v=P.map(function(p){return p[1]}),bu=ax==='x'?[b.z0,b.z1]:[b.x0,b.x1],bv=ax==='y'?[b.z0,b.z1]:[b.y0,b.y1];var d=Math.max(Math.abs(Math.min.apply(null,u)-bu[0]),Math.abs(Math.max.apply(null,u)-bu[1]),Math.abs(Math.min.apply(null,v)-bv[0]),Math.abs(Math.max.apply(null,v)-bv[1]));if(d>0.5){var k=rot+' · '+String(b.nm).replace(/^\d+:/,'');perf[k]=Math.round(d*10)/10}});
+           S.mods.forEach(function(m,mi){if(m.wing||m.corner)return;var pre=mi+':',cx=B.filter(function(b){return String(b.nm).indexOf(pre)===0&&/^(Lateral (esquerda|direita)|Base inferior|Base superior|Travessa frontal)$/.test(String(b.nm).slice(pre.length))&&!b.ft&&(b.z1-b.z0)>50});if(!cx.length)return;var fz=Math.max.apply(null,cx.map(function(b){return b.z1}));
+            B.filter(function(b){return String(b.nm).indexOf(pre)===0&&/^(Porta|Frente de gaveta|Frente \(porta tempero\))$/.test(String(b.nm).slice(pre.length))&&!b.ferr&&(b.y1-b.y0)>80&&(b.x1-b.x0)>80&&(b.z1-b.z0)<40}).forEach(function(b){NF++;var z0=b.pf?(b.pf.ax==='x'?Math.min.apply(null,b.pf.pts.map(function(p){return p[0]})):b.pf.ax==='y'?Math.min.apply(null,b.pf.pts.map(function(p){return p[1]})):b.z0):b.poly?Math.min.apply(null,b.poly.map(function(p){return p[0]})):b.z0;var a=fz-z0;if(a>0.5){var k=rot+' · '+String(b.nm).slice(pre.length);afu[k]=Math.round(a*10)/10}})})};
+          for(const wl of ['f','e','d'])for(var g=0;g<lista.length;g++){try{loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];S.wl={L:'p',R:'p'};draw();if(wl!=='f')wvGo(wl);newTpl(JSON.parse(JSON.stringify(lista[g])));if(window.SOLO2)try{soloOff()}catch(_){}if(S.m)S.m.x=600;if(wl!=='f')wvGo('f');draw();olha(wl+' '+lista[g].n.slice(0,30))}catch(_){}}
+          for(const d of ['demoScene','demoCores']){loadState(initLimpo());window[d]();await W(150);try{document.getElementById('v3x').click()}catch(_){}open3D();S.m=null;draw();olha(d)}
+          var kp=Object.keys(perf),ka=Object.keys(afu);document.getElementById('v3x').click();
+          return JSON.stringify({r:'perfis conferidos mais de 1000: '+(N>1000)+' · fora da peça '+kp.length+' · frentes conferidas mais de 100: '+(NF>100)+' · afundadas '+ka.length,ex:kp.slice(0,3).map(function(k){return k+' '+perf[k]}).concat(ka.slice(0,3).map(function(k){return k+' '+afu[k]})).join(' | '),erros:__errs.length-e0});
+          """#)
+        XCTAssertEqual(o["r"] as? String, "perfis conferidos mais de 1000: true · fora da peça 0 · frentes conferidas mais de 100: true · afundadas 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     /// ETAPA 2 · item 5 (pedido do Adauto 26/11): portas do canto abrem 165° — canto em L esquerdo e direito (baixo, aéreo, guarda-roupa)
     /// e canto cego na esquerda e na direita (balcão e aéreo). Cada folha abre sozinha e as duas juntas, sem entrar em nada.
     /// Vizinho ou tamponamento faceado com a frente não segura; tamponamento que avança na frente da porta segura em 90° e mostra aviso técnico.

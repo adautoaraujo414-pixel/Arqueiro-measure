@@ -5815,3 +5815,21 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - corrediça no batente da cava;
   - porta na fita de borda da lateral/base.
 - **Correto/esperado:** tamponamentos forçados em módulos encostados (GR 4 vãos com tamponamento em todos) entram no vizinho. É configuração do usuário; falta só um aviso.
+## FRENTE-6MM · porta/frente com perfil desenhada 6 mm dentro do corpo (Adauto 02/12: "quando fecha, portas e gavetas estão entrando dentro do módulo, um pouco; as peças de fora têm 15 mm e está ficando com menos") — Claude 6
+- **Erro comprovado (no Chromium):** em quase todo o catálogo, as peças desenhadas por perfil (`pf`) ficavam 6 mm atrás da própria caixa:
+  - porta com cava;
+  - dobradiça;
+  - ferragem da basculante;
+  - prateleira inclinada da sapateira;
+  - corte do micro-ondas.
+
+  Uma porta de 15 mm aparecia com só 9 mm para fora da face do corpo; os outros 6 ficavam dentro. Exemplo: na demoScene, o módulo 5 (parede direita) tem a caixa da porta em x 3029..3044 e o perfil desenhado em 3035..3050, com a face do corpo em 3044.
+- **Causa:** o recuo do fundo (`fBack`, 6 mm) andava só a caixa da peça (`q.z0+=fm_; q.z1+=fm_`). O contorno desenhado (`pf.pts`, porta aberta `poly`, grade `gp`) não andava junto. Mesmo defeito no Movimentar (`mz_`: andava o `poly`, não o `pf`).
+- **Correção (só desenho):** os dois lugares usam `shiftZ`, que anda caixa e contorno juntos. Peça, lista, corte e medidas não mudam.
+- **Teste:** `test3DSOLIDO_FrenteFechadaNaoEntraNaCaixaEPerfilBateComAPeca` (catálogo nas 3 paredes + demoScene/demoCores):
+  - todo perfil desenhado bate com a caixa da peça (≤ 0,5 mm);
+  - nenhuma frente fechada, pelo desenho, começa atrás da face do corpo.
+
+  Falha em 3e4c1021 (298 perfis fora da peça, 93 frentes afundadas) e passa depois a 1366 e a 430.
+- **Relação com o relato do Adauto:** é o mesmo sintoma (frente com menos de 15 mm para fora). Ainda não conferido em aparelho.
+- **Correção de uma afirmação anterior:** a tira de fita de borda atrás da frente fechada já é recortada (FT-PORTA, 17/11). Ela não causa sobreposição na frente fechada.

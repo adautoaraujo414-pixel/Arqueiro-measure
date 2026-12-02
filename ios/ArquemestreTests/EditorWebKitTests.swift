@@ -28302,6 +28302,79 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["vazio"] as? String, "não cadastrado · campo \"\"")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // ARR2 · arredondamento do orçamento NOVO (decisão do Adauto 01/12 "Corrigir só orçamento novo"; plano aprovado pelo Chefe 02/12). Projeto NOVO (S.arr=2):
+    // cada linha = quantidade MOSTRADA × preço (chapa com 4 casas, m 2, un/par inteiro), custo = soma das linhas, sugerido = custo × margem, cada módulo custo × margem;
+    // tudo fecha na calculadora com tolerância 0. Projeto ANTIGO (sem a marca): igual a antes bit a bit (valores e texto da tela, inclusive "32% de 1 chapa").
+    // 142 móveis × margem 3 e 2,5, preços quebrados de propósito
+    private static let arr2Js = #"""
+/* ARR2 · projeto NOVO: cada linha do orçamento fecha com o mostrado e o total = soma (tolerância 0); projeto ANTIGO: resumo pra comparar bit a bit */
+window.__arr2=async function(i0,i1,novo){window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var r2=function(v){return Math.round(v*100)/100},num=function(t){return +String(t).replace(/[^\d,]/g,'').replace(',','.')},RS=/R\$\s?([\d.]+,\d\d)/g,vals=function(t){var o=[],m;RS.lastIndex=0;while((m=RS.exec(t)))o.push(num(m[1]));return o};
+ var PR0=JSON.parse(JSON.stringify(PR));Object.assign(PR,{mdfB:287.37,mdfC:431.19,mdfM:433.33,fundo:201.47,fundo3:150.13,mdf25:520.11,fitaB:1.37,fitaC:2.53,fitaT:3.11,dob:12.49,cor:31.77,coro:41.13,pux:25.03,concha:9.99,perfil:40.07,perfilG:45.01,facetado:38.19,toque:7.77,pesQ:10.03,pesR:14.07,pistao:20.11});
+ var TS=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act)TS.push(t)})});
+ var ok=0,cen=0,ruins=[],H='',hs=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16)},ruim=function(x){if(ruins.length<10)ruins.push(x)};
+ for(var i=i0;i<Math.min(i1,TS.length);i++)for(const mg of [3,2.5]){var t=TS[i];PR.mult=mg;loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];newTpl(JSON.parse(JSON.stringify(t)));S.m=null;if(novo)S.arr=2;draw();cen++;
+  var b=budget(),d=document.createElement('div');d.innerHTML=budgetHtml();
+  if(!novo){H+=JSON.stringify([b.tot,b.sale0,b.sale,vlFin(b),'arr' in b])+d.textContent;ok++;continue}
+  var bad=[],soma=0;[].forEach.call(d.querySelectorAll('[data-arrtab] tr'),function(tr){var q=tr.querySelector('[data-arrq]'),v=tr.querySelector('[data-arrv]');if(!v)return;var vv=vals(v.textContent)[0];soma=r2(soma+vv);if(q){var m=/^([\d.]+(?:,\d+)?) [^×]* × R\$\s?([\d.]+,\d\d)$/.exec(q.textContent.trim());if(!m||r2(num(m[1].indexOf(',')<0?m[1]+',0':m[1])*num(m[2]))!==vv){
+     var qq=+m[1].replace(/\./g,'').replace(',','.');if(!m||r2(qq*num(m[2]))!==vv)bad.push('linha '+q.textContent+' = '+vv)}}});
+  var tot=vals(d.querySelector('[data-arrtot]').textContent)[0];if(tot!==soma)bad.push('custo '+tot+' ≠ soma '+soma);
+  var sg=d.querySelector('[data-arrsug]'),sv=vals(sg.parentNode.textContent);if(!(sv[0]===tot&&r2(tot*mg)===sv[sv.length-1]))bad.push('sugerido '+sg.parentNode.textContent);
+  [].forEach.call(d.querySelectorAll('[data-arrmod]'),function(tr){var v=vals(tr.textContent);if(r2(v[0]*mg)!==v[1])bad.push('módulo '+tr.textContent)});
+  var fin=r2(vlFin(b));if(fin!==r2(sv[sv.length-1]))bad.push('valor '+fin+' ≠ sugerido mostrado');
+  var qd=quoteData(),sq=r2(qd.items.reduce(function(x,it){return x+it.value},0));if(sq!==r2(qd.total)||r2(qd.total)!==fin)bad.push('quote '+sq+' '+qd.total);
+  if(bad.length)ruim(t.n+' ×'+mg+': '+bad.slice(0,3).join(' | '));else ok++}
+ Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);return {cen:cen,ok:ok,ruins:ruins,hash:hs(H)}};
+        """#
+    func testARR2_ProjetoNovoFechaNaCalculadoraEOAntigoNaoMuda() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, Self.arr2Js + #"""
+        var e0=__errs.length,R={},a=await window.__arr2(0,142,true),b=await window.__arr2(0,142,false);
+        R.novo=a.cen+' · '+a.ok+' ok · ruins '+a.ruins.length+(a.ruins.length?': '+a.ruins.slice(0,3).join(' || '):'');R.antigo=b.cen+' · '+b.hash;R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["novo"] as? String, "284 · 284 ok · ruins 0", "projeto novo: toda linha e todo total fecham com o mostrado")
+        // hash do resumo (valores + texto do "Material e preço sugerido") dos 284 casos como projeto ANTIGO, tirado do ae6ce97d (antes do ARR2): igual = nada mudou
+        XCTAssertEqual(o["antigo"] as? String, "284 · b8d56929", "projeto antigo: bit a bit igual ao ae6ce97d")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    // ARR2 · projeto ANTIGO: o botão "Atualizar arredondamento" no Valores mostra a prévia LINHA A LINHA (antes → depois) e só muda ao confirmar; ↶ volta, ↷ refaz;
+    // salvar/reabrir mantém; projeto NOVO (newProjFor) nasce com a marca; duplicar mantém a regra do original (novo continua novo, antigo continua antigo)
+    func testARR2_BotaoAtualizarPreviaDesfazNovoEDuplicar() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR)),r2=function(v){return Math.round(v*100)/100};
+        Object.assign(PR,{mult:3,mdfB:287.37,mdfC:431.19,fundo:201.47,fitaB:1.37,fitaC:2.53,dob:12.49,pux:25.03});
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(T('Gaveteiro 3 gavetas'));S.m=null;draw();await W(100);try{histCorta()}catch(_){}
+        var v0=r2(vlFin(budget())),P_=producao.arrPrevia();R.antigo=(S.arr===undefined)+' · '+!('arr' in budget());
+        vlOpen();await W(200);var bt=document.querySelector('#vlbody [data-arrup]');R.botao=!!bt;bt.click();await W(150);var m=document.getElementById('arrm'),tb=m.querySelector('[data-arrprev]');
+        R.previa=(!m.hidden)+' · linhas '+(tb.querySelectorAll('tr').length-4>=3)+' · '+[].every.call(tb.querySelectorAll('tr'),function(tr){return tr.querySelector('th')||/→/.test(tr.textContent)})+' · nada mudou '+(S.arr===undefined&&r2(vlFin(budget()))===v0)+' · valor '+(P_.valor[0]===v0);
+        m.querySelector('[data-arrok]').click();await W(150);var v1=r2(vlFin(budget()));R.atualizado=S.arr+' · '+(v1===P_.valor[1])+' · fecha '+(r2(budget().arr.tot*3)===budget().sale0)+' · botão some '+!document.querySelector('#vlbody [data-arrup]');
+        $('vlm').hidden=true;$('und').click();await W(150);R.desfaz=(S.arr===undefined)+' · '+(r2(vlFin(budget()))===v0);$('red').click();await W(150);R.refaz=S.arr+' · '+(r2(vlFin(budget()))===v1);
+        var sn=JSON.stringify(snapState());loadState(initLimpo());draw();R.outro=S.arr===undefined;loadState(JSON.parse(sn));draw();R.reabre=S.arr+' · '+(r2(vlFin(budget()))===v1);
+        /* backup/projeto salvo antes (sem a marca) continua antigo */var velho=JSON.parse(sn);delete velho.arr;loadState(velho);draw();R.backupAntigo=S.arr===undefined&&r2(vlFin(budget()))===v0;
+        /* projeto NOVO pelo caminho do app e duplicar */var n0=pLoadAll().length,p=newProjFor({nome:'ARR2 teste'}),A=pLoadAll(),pp=A.filter(function(q){return q.id===p.id})[0];R.novo=(S.arr===2)+' · '+(pp&&pp.current&&pp.current.arr===2);
+        $('clb').click();await W(300);var bd=document.querySelector('[data-pd="'+p.id+'"]');if(bd){bd.click();await W(200)}A=pLoadAll();var cp=A.filter(function(q){return q.id!==p.id&&q.client&&q.client.nome==='ARR2 teste (cópia)'})[0];R.duplica=!!cp&&cp.current&&cp.current.arr===2;
+        var vel=JSON.parse(JSON.stringify(pp));delete vel.current.arr;delete vel.original.arr;vel.id='pARRvelho';vel.client.nome='ARR2 velho';A.push(vel);pSaveAll(A);clRender();await W(200);var bv=document.querySelector('[data-pd="pARRvelho"]');if(bv){bv.click();await W(200)}A=pLoadAll();var cv=A.filter(function(q){return q.client&&q.client.nome==='ARR2 velho (cópia)'})[0];R.duplicaAntigo=!!cv&&cv.current&&cv.current.arr===undefined;
+        pSaveAll(pLoadAll().filter(function(q){return !/^ARR2 /.test(q.client&&q.client.nome||'')}));R.limpo=pLoadAll().length===n0;try{document.getElementById('clm').hidden=true}catch(_){}
+        Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "true · true", "projeto do teste é antigo (sem a marca)")
+        XCTAssertEqual(o["botao"] as? Bool, true)
+        XCTAssertEqual(o["previa"] as? String, "true · linhas true · true · nada mudou true · valor true", "prévia linha a linha, sem mudar nada antes de confirmar")
+        XCTAssertEqual(o["atualizado"] as? String, "2 · true · fecha true · botão some true")
+        XCTAssertEqual(o["desfaz"] as? String, "true · true", "↶ volta a conta antiga")
+        XCTAssertEqual(o["refaz"] as? String, "2 · true")
+        XCTAssertEqual(o["outro"] as? Bool, true, "outro projeto não pega a marca")
+        XCTAssertEqual(o["reabre"] as? String, "2 · true")
+        XCTAssertEqual(o["backupAntigo"] as? Bool, true, "salvo/backup sem a marca = antigo")
+        XCTAssertEqual(o["novo"] as? String, "true · true", "projeto novo nasce com S.arr=2")
+        XCTAssertEqual(o["duplica"] as? Bool, true, "duplicar um novo continua novo")
+        XCTAssertEqual(o["duplicaAntigo"] as? Bool, true, "duplicar um antigo continua antigo")
+        XCTAssertEqual(o["limpo"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // ARRED · "Faça todos os cálculos certos" (Adauto 01/12, pelo Chefe): nas telas NOVAS (produção e lote) toda conta mostrada "A × B = C" fecha com o A e o B MOSTRADOS
     // e o total = soma das linhas mostradas, com tolerância ZERO. Catálogo inteiro (142) × sem/com margem × substituir/somar × lote 1, 10 e 40 = 1.704 cenários.
     // Confere a prévia (linhas de chapa, passadas e fita; total; "custo × margem = chapa no preço final"; "X × q = Y" do lote; "cada linha × margem"; a decomposição

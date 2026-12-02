@@ -5808,3 +5808,28 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - A conferência de lugar do LARG-ULTIMO olhava a linha passando no número novo (risca_/corta/riscaW), mas não a linha nova passando nos números já postos, o que a fase normal confere em bate() com Ls.some(ok).
 - **Correção:** todo lugar do LARG-ULTIMO (limpo, encosta na aresta e na tela) também exige que as linhas da própria cota não atravessem a largura de outro módulo já posta (f_.o no __largUlt). Número mais fraco atravessado por elas cede, como os que encostam no número. Com isso a largura do mód 1 vai para @240,302, dentro do móvel, sem cruzar nada, e o mód 7 da demo (1000) a 820, que ficava sem lugar por causa do "970" interno, mantém a largura.
 - **Testes:** testAUDGRAF a 820x1180x2 falha no 3e4c1021 e passa depois. A família de cotas/toque com LARGULTIMO, LARGURA60, P02, LARGWEBKIT e COTABTN rodou em 7 telas.
+## PORTA-TEMPERO · folga das grades, grade branca no 3D e editar peça de dentro (pedido do Adauto, 02/12/2026)
+- **Pedido/erro:**
+  - (1) as grades laterais das bandejas ficavam coladas na base; o Adauto quer 15 mm de folga, com aumentar e diminuir;
+  - (2) no 3D as grades saíam na cor da frente (bege), mas "porta tempero por dentro é tudo branco";
+  - (3) não dava pra editar nenhuma peça de dentro do porta-tempero.
+- **Módulo:** porta-tempero do vão clássico (m.v k:'tempero') e o nó 'tempero' do editor por vãos. Os dois usam a mesma fonte, `tpPecas` / `temp`.
+- **Reproduzir:**
+  - (1) Porta-tempero do catálogo: grade e base no mesmo y.
+  - (2) Abrir no 3D: grade com rgb 230,217,190 e base com 244,242,238.
+  - (3) No ✏️ Editar peça, com a folha aberta, tocar na grade: escolhe "Frente (porta tempero)#1".
+- **Causa raiz:**
+  - (1) Não existia o campo da folga. A grade nascia em `by(q)`, igual à base.
+  - (2) O pós-passo `build_tpc` ("tamponamentos com a cor das portas") pinta toda caixa cujo nome casa `/:Régua/`. A grade de dentro chama "Régua (porta tempero)" e entrava por engano. Na lista e no corte ela já era chapa BRANCO: só o 3D estava errado.
+  - (3) `tempFront` (usado por `peca3` e `tap3`) trocava qualquer toque numa peça de dentro pela frente, em todo modo.
+- **Correção:**
+  - (1) Campo `v.rG` (e `n.rG` no nó), em mm. A grade sobe `rG`; a peça e o corte não mudam. Sem o campo, lê 0: projeto salvo fica colado, igual a antes.
+  - O porta-tempero novo grava 15 nos três caminhos de criação: catálogo (`newTpl`), botão do vão e "🧂 Porta-temperos" do editor por vãos.
+  - Campo "Folga das grades acima da base (mm) · 0 = colada". Se a grade passar da base de cima ou do topo, aparece aviso (sem bloquear).
+  - (2) O regex do `build_tpc` exclui `:Régua (porta tempero`. As outras réguas, que são de fora, continuam pintadas: canto, cava, tamponamento, provençal, rebaixo.
+  - (3) No ✏️ com a folha aberta (frente com op < 1), o `tempFront` devolve a própria peça. Fora disso continua indo pra frente. A medida, a posição, a cor e o apagar usam o mecanismo de sempre (`m.po`, `m.pc`, `m.xp`).
+- **Outros módulos:** a família das réguas pintadas pelo `build_tpc` foi conferida pelos nomes, e só a do porta-tempero é peça de dentro. A caixa de gaveta e os eixos travados seguem fora do "editar peça", com proposta enviada ao Chefe.
+- **Testes:**
+  - testTEMPEROFOLGA_GradeDoPortaTemperoSobeComFolgaSemMudarAPecaEProjetoAntigoIgual: novo com 15; peça e lista iguais; antigo colado; campo; salvar e reabrir; aviso.
+  - testTEMPEROPECA_EditarPecaEscolheAGradeDoPortaTemperoEElaSaiBrancaNo3D: cor; toque fora e dentro do ✏️; Alt. 75 numa grade só.
+  - Os dois falham na 3e4c1021 e passam depois.

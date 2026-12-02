@@ -7932,5 +7932,15 @@
 "Este móvel divide sozinho se passar de": "This piece of furniture splits automatically when over",
 "hoje": "today",
 "Este móvel fica inteiro mesmo passando de": "This piece of furniture stays whole even when over",
-"o app só avisa.": "the app only warns."
+"o app só avisa.": "the app only warns.",
+"Folga das grades acima da base (mm) · 0 = colada": "Grille gap above the base (mm) · 0 = touching",
+"Folga das grades acima da base": "Grille gap above the base",
+"colada": "touching",
+"Folga das grades (mm)": "Grille gap (mm)",
+"Folga das grades": "Grille gap",
+"grade com folga de": "grille with a gap of",
+"passa da base de cima ou do topo": "goes past the upper base or the top",
+"confira": "check it",
+"com folga de": "with a gap of",
+"mm acima da base": "mm above the base"
 }

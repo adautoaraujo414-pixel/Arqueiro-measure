@@ -200,3 +200,10 @@ Fontes públicas (engenharia reversa da comunidade; a Bosch não publica o proto
 - **Confirmado por fonte:** o perfil BLE do app (`bosch-mt`) é o mesmo do gist da GLM 50 CG.
 - **Só o aparelho confirma:** se a GLM 50 C expõe esse serviço BLE ou só o Bluetooth clássico; qualquer formato de outra marca.
 - Sem fonte confiável o app não aplica medida: fica "Conectada · leitura ainda não compatível".
+
+## PORTA-TEMPERO · foto do Adauto, 02/12/2026 (pelo Chefe; a foto não vai pro repositório)
+Interior do porta-tempero no 3D, folha puxada: bandejas (peça deitada) com as grades laterais em pé, e as grades na cor do móvel (bege).
+- **Pedido (palavras dele, pelo Chefe):** "1,5 mais alta significa deixar ela com folga de 1,5, não ficar colada na parte de baixo onde tem a outra peça deitada"; "porta tempero por dentro é tudo branco"; "qualquer peça deve ser editável" / "cliente escolhe".
+- **Interpretação confirmada pelo Chefe:** as "laterais" são as 4 grades laterais; 1,5 = 15 mm de **folga** (posição), não altura: a grade continua 460 × 60. As "ripas em pé" eram a corrediça vista de dentro.
+- **Sem escala na foto:** nenhuma medida foi tirada dela; as medidas são as do catálogo (Porta-tempero 200 × 820 × 560).
+- **Comparação:** `engenharia/evidencias/porta-tempero/` (ramo claude/evo-claude5): antes 3e4c1021 × depois 83f51622, mesma cena e mesma câmera (`cena-foto.js`).

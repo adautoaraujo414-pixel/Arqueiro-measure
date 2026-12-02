@@ -494,3 +494,30 @@ Especificação: `especificacoes/trena-multimarca.md`.
     - testPRODUCAO_PreviaDoLote: tolerância 1 centavo → 0;
     - testPRODUCAO_A: metragem com 2 casas;
     - testLOTE_OrcamentoMultiplica… do Claude 4: valor = soma das parcelas.
+
+## ARR2 · arredondamento do orçamento NOVO (decisão do Adauto 01/12 "Corrigir só orçamento novo"; plano aprovado pelo Chefe 02/12) — Code 2
+- **Marca:** `S.arr=2`.
+  - Posta só em `newProjFor` (projeto novo pelo app), não no `initLimpo`. Assim os testes e projetos antigos ficam como estão.
+  - Vai no snapState/loadState (lista XK), portanto no salvar, no backup e no duplicar (cópia do projeto).
+  - Projeto sem a marca = antigo.
+- **Ponto único:** um wrapper do `budget()` logo antes da composição da produção (ARRED).
+  - Só age com `S.arr===2`, sem produção aplicada e sem preço manual (`S.preco`). Com produção aplicada, a composição ARRED fecha o valor usando este mesmo budget como "hoje".
+  - Monta `b.arr`:
+    - linhas do `prAuto` com a quantidade como aparece: chapa 4 casas, m 2 casas, un/par inteiro;
+    - linhas do catálogo, idem;
+    - "Outros" (ripado, vidros, LED, usinagem), ao centavo; nos 142 do catálogo é 0;
+    - custo = soma; sugerido = r2(custo × margem); extras cada um r2;
+    - valor = sugerido + extras;
+    - módulos: r2(custo) × margem.
+  - Troca `b.tot`, `b.sale0` e `b.sale`.
+  - Valores fecha por construção ("Mão de obra e lucro" = resto). O quoteData distribui o valor final (soma = total). O desconto segue a DESC-CENTAVO.
+- **Telas:**
+  - "Material e preço sugerido" (Plano de corte): cada linha "qtd × preço = custo", "Custo do material (soma das linhas)", "Preço sugerido · custo × margem"; com extras, "Custo × 3 = X", "+ extras" e "Preço sugerido (custo × 3 + extras)". Tabela de módulos "custo × 3 = sugerido", sem linha de soma: a soma dos módulos não é o custo do material quando há itens fora dos módulos, e a regra do Chefe é nunca escrever uma conta que não fecha.
+  - Ajustes → preços: Qtd e Total de cada linha iguais.
+  - Valores, em projeto antigo: botão "Atualizar arredondamento (fecha na calculadora)" com prévia linha a linha (antes → depois) e totais (custo, sugerido, valor); ↶/↷.
+- **Prova de que o antigo não mudou:** hash do resumo (valores + texto do "Material e preço sugerido") dos 142 móveis × margem 3 e 2,5 com preços quebrados = b8d56929, igual no ae6ce97d e depois.
+- **Testes:**
+  - `testARR2_ProjetoNovoFechaNaCalculadoraEOAntigoNaoMuda`: 284 casos novos fecham com tolerância 0 (linhas, soma, sugerido, módulos, valor, quoteData) + hash dos 284 antigos.
+  - `testARR2_BotaoAtualizarPreviaDesfazNovoEDuplicar`.
+  - Os dois falham antes (ae6ce97d).
+- **Não coberto aqui:** as linhas do painel com LOTE aplicado (prAuto × fator) seguem a regra ARRED da produção pelo valor final. As linhas do Valores com lote mostram a quantidade × fator sem arredondar, como antes.

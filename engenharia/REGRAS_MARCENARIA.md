@@ -60,3 +60,16 @@ Cada regra tem a fonte. **(A)** é o Adauto, com a data. **(código)** é confer
   - 142 módulos do catálogo e 2971 peças: nenhuma medida de corte de 1 a 4 mm menor que a peça.
 - **Teste permanente:** `testPlanoDeCorteNaoDescontaAFitaDeBorda`.
 - **Decisão anterior (DECISOES, 17/11):** a fita de 1 mm como padrão continua valendo só pro desenho e pro acabamento, nunca pra encurtar a peça de corte.
+
+## Orçamento que fecha na calculadora (Adauto, 01/12/2026: "Corrigir só orçamento novo")
+- **Projeto novo** (criado nesta versão, marca `S.arr=2` no projeto e no backup):
+  - cada linha = quantidade mostrada × preço, ao centavo (chapa com 4 casas de chapa, metro com 2 casas, unidade/par inteiro);
+  - custo do material = soma das linhas;
+  - preço sugerido = custo × margem;
+  - extras (mão de obra, custo fixo, despesas) somam cada um ao centavo;
+  - cada módulo: custo × margem = sugerido. A tabela de módulos não soma, porque o custo do material pode ter itens fora dos módulos.
+- **Projeto já salvo** (sem a marca): continua com a conta de antes, sem mudar um centavo, inclusive o texto "32% de 1 chapa".
+  - Só muda pelo botão "Atualizar arredondamento (fecha na calculadora)" no Valores. O botão mostra a prévia linha a linha (antes → depois) e tem ↶.
+  - O app não muda sozinho.
+- Duplicar mantém a regra do original. Backup antigo restaurado continua antigo.
+- Teste: `testARR2_ProjetoNovoFechaNaCalculadoraEOAntigoNaoMuda`, `testARR2_BotaoAtualizarPreviaDesfazNovoEDuplicar`.

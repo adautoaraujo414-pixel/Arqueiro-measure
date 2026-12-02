@@ -5181,3 +5181,29 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Falha em f215cd8b e passa depois.
 - **Família:** 26/26 em 1366, 430 e 375.
 - **Prints:** `engenharia/evidencias/cantoL_lado/`.
+## PONTO-AMB · "1.840" lido como 1,84 nos campos de medida (achado #6 do Code 1; decisão do Adauto 01/12/2026: perguntar quando for ambíguo) — Claude 3
+- **Erro:** `pnum` sem vírgula faz `parseFloat`, então "1.840" grava 1,84 (desde 27/10). São 24 chamadas em 16 campos: medida, porcentagem, quantidade e dinheiro.
+- **Correção (um lugar só, sem mexer no pnum):** um bloco de captura antes de todos os ouvintes, nos campos de medida, % e quantidade (`[data-chn]`, `[data-pxd]`, `#mcw/#mch/#mcq`, `[data-mcf]`, `[data-mci][data-k]`, `[data-sobf]`, `[data-stdn]`, `[data-stdq]`, `[data-slci]`, `[data-vzs]`, `[data-pgi]`, `[data-vdesci]`, `[data-fcbp]`).
+  - Ponto + exatamente 3 algarismos, sem vírgula, não segue pro campo. Junto do campo, sem travar o resto, aparece "Você quis dizer 1840 ou 1,84?" com os 2 botões.
+  - O botão grava pelo caminho de sempre do campo (input + change). "↶ Voltar" volta pelo mesmo caminho.
+  - Saiu sem escolher: fica o valor de antes e o aviso continua.
+  - O que já tinha gravado no meio da digitação ("1.8", "1.84") volta pro valor do 1º toque. Campo redesenhado a cada tecla (desconto) continua a mesma edição.
+  - Botões que leem o campo direto (peça livre, sobra) perguntam antes.
+- **Sem dúvida = como antes:** "1840", "1,84", "3.5", "3.50", "1.840,5". Dinheiro (R$: stdp, vlp, cfxi, data-vlx) ficou com o Code 2 (lerR). Projetos salvos não mudam.
+- **Teste:** `testPONTOAMB_*`. Medida do Ajustes, chapa (PR), desconto na tela Valores de verdade e peça livre (mcOpen), com 1840/1,84/3.5/3.50/1.840,5 e 1.840/2.750/12.345, os 2 botões e ↶. Falha no 233c3120 e passa em 1366, 430x900x3 e 375.
+- **Respostas do Chefe (01/12) aplicadas:**
+  - (1) O que grava a cada tecla no meio da digitação ("1.8", "1.84") é transitório: ao ficar ambíguo volta pro valor do 1º toque. 1 ↶ do app volta ao valor de antes de tocar no campo, e o 2º não para em 1.84 (teste "desfazer").
+  - (2) 2 ou mais pontos sem vírgula ("1.234.567", também "1.840." no meio): não é decimal. Aparece só "Você quis dizer 1234567?" + "Corrigir". Corrigir fecha o aviso e deixa o texto pra arrumar; saindo sem arrumar, o aviso volta e fica o valor de antes.
+  - Dinheiro: os 4 campos de R$ ficam com o Code 2 (combinado; sem invólucro meu neles).
+- **Achado (fora do pedido, avisado ao Chefe):** no desconto (tela Valores), a própria tela troca a vírgula por ponto ("1.840,5" vira "1.840.5") e já gravava 1.84 em 233c3120. Agora, com 2 pontos, o aviso aparece; o valor gravado é o mesmo de antes.
+- **Achado meu ao conferir com teclas de verdade (Playwright keyboard, 02/12):** nos campos do teclado do app (data-calc), a tecla física fica segurada e o Enter aplica pelo `commit`, que lê o ponto como vírgula. "1.840" + Enter gravava 1,84 sem passar pelo aviso (os testes com evento sintético não pegavam).
+  - Correção: o Enter também pergunta quando o texto é ambíguo. A escolha marca o valor como aplicado (kpv), e a tela redesenha com o valor gravado (ex.: desconto 1840 → 90, limite de antes).
+  - Teste: parte "enter" do `testPONTOAMB_` (sem a correção: "grava 1.84 · sem aviso").
+  - Validado: família de 48 testes 48/48 em 1366, 430x900x3 e 375. Com teclado real: 1.840 + Tab/Enter, as 2 escolhas, ↶, "1.234.567" + Corrigir.
+- **Correção do meu achado do desconto:** com teclado de verdade, o desconto NÃO vira 1,84 com "1.840,5". A troca de vírgula por ponto só acontece com evento sintético (o teclado do app troca no input não confiável). Com tecla real, "1.840,5" não grava nada, calado, igual a todo campo do teclado do app: o `ex()` do teclado não lê ponto + vírgula. Mudar o `ex()` mexe em todos esses campos; levado ao Chefe antes de mexer.
+
+## EX-MILHAR / EX-AVISA · o teclado do app não lia "1.840,5" e calava o que não entendia (Chefe 02/12/2026) — Claude 3
+- **Erro (reproduzido com tecla de verdade em f215cd8b):** todo campo de número passa pelo teclado do app (`numNorm` marca data-calc). O Enter/OK/sair aplica pelo `commit` → `ex()`, que trocava toda vírgula por ponto. "1.840,5" virava "1.840.5" e não gravava nada, e "abc"/"1,2,3" também não, tudo sem aviso (o campo ficava com o texto e o valor gravado era outro).
+- **Correção:** no `ex()`, número com ponto de milhar + vírgula decimal ("1.840,5", "1.234,56") tira os pontos antes de ler. No `commit`, o que o `ex()` não entende volta o valor gravado (kpv) e mostra junto do campo "Não entendi X · ficou o valor gravado" com Corrigir (mesma caixa do ponto ambíguo).
+- **O que já funcionava fica idêntico** (conferido antes/depois, com tecla real e no teste): "10,5", "7", "0,25", "1,84", "10+5", "10,5+2", "50-3". "1.840" sem vírgula continua com a pergunta do ponto ambíguo.
+- **Teste:** `testEXMILHAR_*`. Falha no f215cd8b; família dos campos do teclado (48 testes) 48/48 em 1366, 430x900x3 e 375.

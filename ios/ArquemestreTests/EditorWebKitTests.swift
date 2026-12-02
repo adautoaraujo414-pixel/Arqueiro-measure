@@ -26734,6 +26734,80 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // EX-MILHAR / EX-AVISA (Chefe 02/12/2026, achado ao conferir o ponto ambíguo com tecla de verdade): o teclado do app (todo campo de número) aplica no Enter/OK
+    // pelo ex(), que não lia "1.840,5" (ponto de milhar + vírgula decimal) e calava: não gravava nada e não avisava. Agora "1.840,5" = 1840,5 e o que ele não
+    // entende avisa junto do campo e mantém o valor gravado. O que ele já aceitava fica idêntico. Falha antes (f215cd8b: "1.840,5" e "abc" não gravam e não avisam).
+    func testEXMILHAR_TecladoDoAppLeMilharComVirgulaEAvisaOQueNaoEntende() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+          vlOpen();vlRender();await W(50);var f=function(){return document.querySelector('#vlm [data-vdesci]')};
+          var aviso=function(){var b=document.getElementById('ptamb');return b&&b.isConnected?b.textContent.replace(/\s+/g,' ').trim():'sem aviso'};
+          /* como o teclado físico: o texto fica no campo (segurado pelo teclado do app) e o Enter aplica */
+          var enter=async function(s){var b=document.getElementById('ptamb');if(b)b.remove();var t=f();t.focus();await W(10);t.value=s;t.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await W(80);return (+S.desc||0)+' (campo '+(f()||{}).value+')'+(aviso()==='sem aviso'?'':' ⚠ '+aviso())};
+          var L=[];for(const s of ['10,5','7','0,25','1,84','10+5','10,5+2','50-3']){L.push(s+' → '+await enter(s))}R.deSempre=L.join(' | ');
+          R.milhar='1.840,5 → '+await enter('1.840,5')+' | 1.234,56 → '+await enter('1.234,56');
+          await enter('7');R.naoEntende='abc → '+await enter('abc')+' | 1,2,3 → '+await enter('1,2,3');
+          var b=document.querySelector('#ptamb [data-ptamb="corr"]');if(b){b.click();await W(30)}R.corrigir='Corrigir: campo '+f().value+' · grava '+(+S.desc||0);
+          var bb=document.getElementById('ptamb');if(bb)bb.remove();R.erros=__errs.length-e0;return JSON.stringify(R)
+          """#)
+        XCTAssertEqual(o["deSempre"] as? String, "10,5 → 10.5 (campo 10,5) | 7 → 7 (campo 7) | 0,25 → 0.25 (campo 0,25) | 1,84 → 1.84 (campo 1,84) | 10+5 → 15 (campo 15) | 10,5+2 → 12.5 (campo 12,5) | 50-3 → 47 (campo 47)", "o que o teclado do app já aceitava fica idêntico (conferido no f215cd8b)")
+        XCTAssertEqual(o["milhar"] as? String, "1.840,5 → 90 (campo 90) | 1.234,56 → 90 (campo 90)", "1840,5 e 1234,56 lidos certos; o desconto continua limitado a 90 (regra de antes)")
+        XCTAssertEqual(o["naoEntende"] as? String, "abc → 7 (campo 7) ⚠ Não entendi abc · ficou o valor gravadoCorrigir | 1,2,3 → 7 (campo 7) ⚠ Não entendi 1,2,3 · ficou o valor gravadoCorrigir")
+        XCTAssertEqual(o["corrigir"] as? String, "Corrigir: campo 1,2,3 · grava 7")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    // PONTO-AMB (decisão do Adauto 01/12/2026, achado #6 do Code 1: o pnum lia "1.840" como 1,84 desde 27/10). Nos campos de medida, porcentagem e
+    // quantidade, ponto seguido de EXATAMENTE 3 algarismos e sem vírgula não grava direto: aparece "Você quis dizer 1840 ou 1,84?" junto do campo, os 2 botões
+    // gravam pelo caminho de sempre e ↶ volta; saiu sem escolher = fica o valor de antes e o aviso continua. Sem dúvida = como antes. Dinheiro (R$) é do Code 2.
+    // Falha antes (233c3120: "1.840" grava 1.84 sem perguntar).
+    func testPONTOAMB_PerguntaQuandoOPontoEAmbiguoNosCamposDeMedidaPorcentagemEQuantidade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+          var put=function(html){var d=document.getElementById('ptx');if(d)d.remove();d=document.createElement('div');d.id='ptx';d.style.cssText='position:fixed;left:12px;top:120px;z-index:5';d.innerHTML=html;document.body.appendChild(d);return d};
+          /* digita tecla a tecla no campo que está na tela (o do desconto é redesenhado a cada tecla; a pessoa continua digitando no novo) */var typ=async function(t,s){var sel=t.id?'#'+t.id:'['+[].filter.call(t.attributes,function(a){return /^data-/.test(a.name)})[0].name+'="'+[].filter.call(t.attributes,function(a){return /^data-/.test(a.name)})[0].value+'"]';var cur=function(){return document.querySelector(sel)||t};cur().focus();cur().value='';for(var i=1;i<=s.length;i++){var c=cur();c.value=s.slice(0,i);c.dispatchEvent(new Event('input',{bubbles:true}));await W(4)}cur().dispatchEvent(new Event('change',{bubbles:true}));await W(4);return cur()};
+          var aviso=function(){var b=document.getElementById('ptamb');return b&&b.isConnected?b.textContent.replace(/\s+/g,' ').trim():'sem aviso'};
+          var bt=async function(op){var b=document.querySelector('#ptamb [data-ptamb="'+op+'"]');if(!b)return false;b.click();await W(10);return true};
+          /* entre um caso e outro a pessoa sai do campo */var limpa=async function(){var t=document.activeElement;if(t&&t.blur)t.blur();var b=document.getElementById('ptamb');if(b)b.remove();await W(4)};
+          /* cada tipo: [nome, html do campo, leitura do valor gravado, valor inicial] */
+          var K='portaMax',v0=STD()[K],kf=PR.kerf;/* campo do tipo: os do Ajustes num bloco de teste com os atributos de verdade; o desconto na tela Valores aberta (vlOpen) */var campo=function(T,ja){var h=T[1]();if(h===null){var m=document.getElementById('vlm');if(!ja&&(!m||m.hidden)){vlOpen()}vlRender();return document.querySelector('#vlm [data-vdesci]')}return ja?document.querySelector('#ptx input'):put(h).querySelector('input')};
+          var tipos=[['medida (Ajustes, grava a cada tecla)',function(){return '<input data-stdn="'+K+'" value="600">'},function(){return STD()[K]},function(){STD()[K]=600}],
+                     ['medida da chapa (Ajustes, PR)',function(){return '<input data-stdq="kerf" value="4">'},function(){return PR.kerf},function(){PR.kerf=4}],
+                     ['porcentagem (desconto, tela Valores de verdade)',function(){return null},function(){return +S.desc||0}/* 0 = sem desconto (a tela grava como vazio) */,function(){S.desc=0}]];
+          for(const T of tipos){var o=[];T[3]();
+            for(const s of ['1840','1,84','3.5','3.50','1.840,5']){await limpa();T[3]();var t=campo(T);await typ(t,s);o.push(s+'='+T[2]()+(aviso()==='sem aviso'?'':' ⚠'))}
+            for(const s of ['1.840','2.750','12.345']){await limpa();T[3]();var a=T[2](),t=campo(T);t=await typ(t,s);var ok=T[2]()===a&&/Você quis dizer/.test(aviso());var av=aviso();t.blur();await W(8);var fica=campo(T,1).value||'(vazio)';await bt('mil');var m=T[2]();await bt('volta');var v=T[2]();
+              await limpa();T[3]();t=campo(T);await typ(t,s);await bt('dec');var d=T[2]();o.push(s+': pergunta '+ok+' ('+av.replace(/^Você quis dizer /,'').replace(/\?.*/,'?')+') · saiu sem escolher fica '+fica+' · '+m+' · ↶ '+v+' · '+d)}
+            R[T[0]]=o.join(' | ')}
+          await limpa();STD()[K]=v0;PR.kerf=kf;S.desc=0;
+          /* quantidade e medida da peça livre (botão que lê os campos direto): com "1.840" não junta na lista; pergunta; escolhida, junta com a medida certa */
+          try{var dd=document.getElementById('ptx');if(dd)dd.remove();mcOpen();await W(80);var n0=MC.list.length;document.getElementById('mcn').value='teste';document.getElementById('mch').value='600';document.getElementById('mcq').value='1';var w=document.getElementById('mcw');await typ(w,'1.840');document.querySelector('[data-mcadd]').click();await W(20);var antes=MC.list.length-n0,av2=aviso();await bt('mil');document.querySelector('[data-mcadd]').click();await W(20);var L=MC.list,u=L[L.length-1];R.pecaLivre='com 1.840: juntou '+antes+' · '+av2.replace(/^Você quis dizer /,'').replace(/\?.*/,'?')+' · escolheu 1840 e juntou '+(L.length-n0)+' de '+u.w+' × '+u.h;MC.list.splice(n0);mcSave();var mm=document.getElementById('mcm');if(mm)mm.hidden=true}catch(e){R.pecaLivre='ERRO '+e.message}
+          /* Chefe 01/12 (1): "1.8"/"1.84" gravados no meio da digitação não deixam passos de desfazer: 1 ↶ do app volta ao valor de antes de tocar no campo, e o 2º não para em 1.84 */
+          try{await limpa();loadState(initLimpo());demoScene();await W(300);S.desc=0;snap();await W(800);vlOpen();vlRender();var sd='#vlm [data-vdesci]',cd=function(){return document.querySelector(sd)};cd().focus();cd().value='';for(const s of ['1','1.','1.8','1.84','1.840']){var e1=cd();e1.value=s;e1.dispatchEvent(new Event('input',{bubbles:true}));await W(120)}await W(900);await bt('mil');await W(900);var g1=+S.desc||0;document.getElementById('und').click();await W(300);var u1=+S.desc||0;document.getElementById('und').click();await W(300);var u2=+S.desc||0;R.desfazer='escolheu '+g1+' · 1 ↶ '+u1+' · 2º ↶ '+u2}catch(e){R.desfazer='ERRO '+e.message}
+          /* Chefe 01/12 (2): 2 ou mais pontos sem vírgula não é decimal: uma opção só de número + Corrigir; nada grava calado */
+          try{await limpa();S.desc=0;vlRender();cd().focus();cd().value='';for(const s of ['1','1.','1.2','1.23','1.234','1.234.','1.234.5','1.234.56','1.234.567']){var e2=cd();e2.value=s;e2.dispatchEvent(new Event('input',{bubbles:true}));await W(40)}var av3=aviso(),d3=+S.desc||0;await bt('corr');var c3=cd().value,a3=aviso();cd().blur();await W(30);R.doisPontos=av3.replace(/\s+/g,' ')+' · grava '+d3+' · Corrigir: campo '+c3+' e '+(a3==='sem aviso'?'aviso fecha':'aviso fica')+' · saiu sem arrumar: '+aviso().replace(/\s+/g,' ')+' e grava '+(+S.desc||0)}catch(e){R.doisPontos='ERRO '+e.message}
+          /* teclado físico (Code 1/Chefe 02/12, achado ao conferir com teclas de verdade): o teclado do app segura o texto e aplica no Enter lendo o ponto como vírgula ("1.840" virava 1,84 sem passar pelo aviso). O Enter também pergunta */
+          try{await limpa();var dE=document.querySelector('#vlm [data-vdesci]');if(!dE||document.getElementById('vlm').hidden){vlOpen();vlRender();dE=document.querySelector('#vlm [data-vdesci]')}var d0=+S.desc||0;dE.focus();dE.value='1.840';dE.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await W(60);R.enter='Enter com 1.840: grava '+((+S.desc||0)===d0?'nada':(+S.desc||0))+' · '+aviso().replace(/\?.*/,'?')}catch(e){R.enter='ERRO '+e.message}
+          await limpa();R.erros=__errs.length-e0;return JSON.stringify(R)
+          """#)
+        let doc = "1840=1840 | 1,84=1.84 | 3.5=3.5 | 3.50=3.5 | 1.840,5=1840.5"
+        XCTAssertEqual(o["medida (Ajustes, grava a cada tecla)"] as? String, doc + " | 1.840: pergunta true (1840 ou 1,84?) · saiu sem escolher fica 600 · 1840 · ↶ 600 · 1.84 | 2.750: pergunta true (2750 ou 2,75?) · saiu sem escolher fica 600 · 2750 · ↶ 600 · 2.75 | 12.345: pergunta true (12345 ou 12,345?) · saiu sem escolher fica 600 · 12345 · ↶ 600 · 12.345")
+        XCTAssertEqual(o["medida da chapa (Ajustes, PR)"] as? String, doc + " | 1.840: pergunta true (1840 ou 1,84?) · saiu sem escolher fica 4 · 1840 · ↶ 4 · 1.84 | 2.750: pergunta true (2750 ou 2,75?) · saiu sem escolher fica 4 · 2750 · ↶ 4 · 2.75 | 12.345: pergunta true (12345 ou 12,345?) · saiu sem escolher fica 4 · 12345 · ↶ 4 · 12.345")
+        // "1.840,5" no desconto: a própria tela troca a vírgula por ponto ("1.840.5") e já gravava 1.84 em 233c3120 (falha antiga do campo, fora deste pedido; avisado ao Chefe 01/12).
+        // Agora, com 2 pontos, aparece o aviso (regra 2 do Chefe); o valor gravado é o mesmo de antes.
+        XCTAssertEqual(o["porcentagem (desconto, tela Valores de verdade)"] as? String, "1840=90 | 1,84=1.84 | 3.5=3.5 | 3.50=3.5 | 1.840,5=1.84 ⚠ | 1.840: pergunta true (1840 ou 1,84?) · saiu sem escolher fica (vazio) · 90 · ↶ 0 · 1.84 | 2.750: pergunta true (2750 ou 2,75?) · saiu sem escolher fica (vazio) · 90 · ↶ 0 · 2.75 | 12.345: pergunta true (12345 ou 12,345?) · saiu sem escolher fica (vazio) · 90 · ↶ 0 · 12.35", "desconto: sem desconto a tela mostra vazio; acima de 90% fica 90, 2 casas, e \"1.840,5\" = 1.84 como antes (233c3120); só o caso ambíguo muda")
+        XCTAssertEqual(o["pecaLivre"] as? String, "com 1.840: juntou 0 · 1840 ou 1,84? · escolheu 1840 e juntou 1 de 1840 × 600")
+        // Chefe 01/12 (1): os valores do meio da digitação não deixam passos lixo no desfazer
+        XCTAssertEqual(o["desfazer"] as? String, "escolheu 90 · 1 ↶ 0 · 2º ↶ 0")
+        // teclado físico (02/12): o Enter do teclado do app aplicava "1.840" como 1,84 sem o aviso; agora pergunta e não grava
+        XCTAssertEqual(o["enter"] as? String, "Enter com 1.840: grava nada · Você quis dizer 1840 ou 1,84?")
+        // Chefe 01/12 (2): "1.234.567" (2+ pontos, sem vírgula) pergunta só o número, com Corrigir; não grava 1,234 calado
+        XCTAssertEqual(o["doisPontos"] as? String, "Você quis dizer 1234567?1234567Corrigir · grava 0 · Corrigir: campo 1.234.567 e aviso fecha · saiu sem arrumar: Você quis dizer 1234567?1234567Corrigir e grava 0")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     // P13-SETINHAS (Chefe/Adauto 28/11: "tem a setinha para ocultar, veja se estão todos funcionando de forma correta"): na aba Portas, cada seção
     // com ⌃ (1 a 8, mais as de dentro como "Perfil de alumínio" quando aparecem) recolhe e abre de verdade (tudo até a próxima seção some e volta),
     // a seta vira ⌄ e volta ⌃, o projeto não muda, os outros controles continuam funcionando com uma seção fechada, e o que a pessoa fechou

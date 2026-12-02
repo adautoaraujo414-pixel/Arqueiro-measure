@@ -28313,6 +28313,52 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semLote"] as? Bool, true, "sem lote: a prévia de antes")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // LOTE-SAÍDA + FORA-DO-PLANO (Claude 7 / Chefe 02/12, 2 defeitos comprovados na prévia com lote):
+    // (1) Balcão 2 portas + Aéreo 2 portas, lote ×10 (e 5 móveis ×200), plano em Máximo aproveitamento: as passadas do lote ficavam "Pendente" SEM aviso, SEM botão e SEM
+    //     campo à mão, com Aplicar desligado (sem saída). Agora: aviso "N chapas não dão corte de ponta a ponta" + "Usar Cortes retos" (refaz o plano DO LOTE; ↶ volta)
+    //     e o campo "Passadas do lote (informar à mão)"; com qualquer um dos dois o Aplicar libera.
+    // (2) Torre quente + Balcão 2 portas com o fundo 600×2200 de veio travado: a peça ficava fora do plano e o total saía completo, com Aplicar liberado.
+    //     Agora: pendente com nome e medida, "Total PARCIAL", Aplicar bloqueado (projeto e lote); o app não muda o veio sozinho
+    func testPRODUCAO_LoteSemSaidaEPecaForaDoPlanoBloqueiam() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR));
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var precos=function(pls){PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pls.forEach(function(pl){pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280})})};
+        var cena=function(ns){loadState(initLimpo());S.env='cozinha';S.W=9000;S.H=2700;S.mods=[];draw();ns.forEach(function(n){newTpl(T(n))});S.m=null;draw()};
+        var prev=function(){return document.getElementById('prodm')},ap=function(){var b=prev().querySelector('[data-prodap]');return !!b&&!b.disabled};
+        /* (1) lote ×10 em Máximo aproveitamento */
+        PR.metodo='max';cena(['Balcão 2 portas','Aéreo 2 portas']);openCut();await W(150);var P=lotePlan({alvo:'projeto',uids:[],q:10});precos([sheetPlan(1),P.dem.plan]);
+        producao.abrir(P.dem);await W(150);var m=prev();var pend=producao.calc(P.dem).passadas.origem==='pendente';
+        R.lote10=[pend,!!m.querySelector('[data-prodguiav]'),!!m.querySelector('[data-prodgui]'),!!m.querySelector('[data-prodnpl]'),ap()].join(' · ');
+        /* saída A: campo à mão do lote libera o Aplicar (↶ desfaz) */var i=m.querySelector('[data-prodnpl]');i.value='120';i.dispatchEvent(new Event('change',{bubbles:true}));await W(80);R.mao=[S.prodPassLote&&S.prodPassLote.n,ap()].join(' · ');
+        $('und').click();await W(120);R.maoDesfaz=!S.prodPassLote;
+        /* saída B: "Usar Cortes retos" refaz o plano do lote e a sequência conta as passadas; ↶ volta ao Máximo aproveitamento */
+        producao.abrir(P.dem);await W(120);prev().querySelector('[data-prodgui]').click();await W(300);m=prev();R.retos=[PR.metodo,!m.querySelector('[data-prodguiav]'),ap(),!m.hidden].join(' · ');
+        $('und').click();await W(300);R.retosDesfaz=PR.metodo;m=prev();m.hidden=true;
+        /* 5 móveis × 200: também tem saída (campo à mão e, se há chapa sem corte de ponta a ponta, o aviso) */
+        PR.metodo='max';cena(['Balcão 2 portas','Aéreo 2 portas','Gaveteiro 3 gavetas','Balcão porta + gavetas','Aéreo basculante']);var P2=lotePlan({alvo:'projeto',uids:[],q:200});precos([sheetPlan(1),P2.dem.plan]);
+        producao.abrir(P2.dem);await W(200);m=prev();var c2=producao.calc(P2.dem);R.lote200=c2.passadas.origem==='pendente'?(!!m.querySelector('[data-prodnpl]')+' · '+(c2.passadas.semGuilh>0?!!m.querySelector('[data-prodgui]'):'sem chapa pendente')):'sequência ok';m.hidden=true;
+        /* (2) fundo 600×2200 de veio travado: peça fora do plano */
+        PR.metodo='opt';cena(['Torre quente (forno)','Balcão 2 portas']);S.veioP={'600|2200|6|b|':'c'};draw();var pl=sheetPlan(1),big=0;pl.groups.forEach(function(g){big+=(g.big||[]).length});precos([pl]);
+        var c=producao.calc();R.fora=[big>0,c.completo,c.pendentes.some(function(t){return /fora do plano de corte/.test(t)&&/600 × 2200/.test(t)})].join(' · ');
+        producao.abrir();await W(150);m=prev();R.foraTela=[/Total PARCIAL da produção/.test(m.textContent),/fora do plano de corte/.test(m.textContent),ap(),producao.aplicar({subst:false,margem:false}).ok].join(' · ');m.hidden=true;
+        var P3=lotePlan({alvo:'projeto',uids:[],q:10});precos([sheetPlan(1),P3.dem.plan]);var c3=producao.calc(P3.dem);R.foraLote=[c3.completo,producao.aplicar({subst:true,margem:false,dem:P3.dem}).ok].join(' · ');
+        $('cutm').hidden=true;S.prod=null;delete S.veioP;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["lote10"] as? String, "true · true · true · true · false", "pendente, com aviso, botão e campo à mão (antes: nenhum dos três)")
+        XCTAssertEqual(o["mao"] as? String, "120 · true", "passadas à mão do lote liberam o Aplicar")
+        XCTAssertEqual(o["maoDesfaz"] as? Bool, true)
+        XCTAssertEqual(o["retos"] as? String, "opt · true · true · true", "Cortes retos: plano do lote refeito, sequência conta, Aplicar libera")
+        XCTAssertEqual(o["retosDesfaz"] as? String, "max", "↶ volta o método")
+        XCTAssertEqual(o["lote200"] as? String, "true · true", "5 móveis × 200: há saída (campo e botão)")
+        XCTAssertEqual(o["fora"] as? String, "true · false · true", "peça fora do plano = incompleto, com nome e medida (antes: completo)")
+        XCTAssertEqual(o["foraTela"] as? String, "true · true · false · false", "Total PARCIAL, diz a peça, Aplicar bloqueado e aplicar recusa")
+        XCTAssertEqual(o["foraLote"] as? String, "false · false", "no lote também")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // PRODUÇÃO · chapa sem corte de ponta a ponta (Chefe 01/12): o plano em Máximo aproveitamento (MaxRects) pode não ser guilhotina e a sequência fica pendente.
     // O app NÃO troca o método sozinho: a prévia diz quantas chapas, oferece "Usar Cortes retos" (ação da pessoa) e o ↶ volta o método; o campo à mão continua.
     // E o "?" recolhido explica passada, corte de sobra e refilo

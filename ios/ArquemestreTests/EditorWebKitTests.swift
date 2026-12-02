@@ -19300,7 +19300,10 @@ final class EditorWebKitTests: XCTestCase {
         var pc=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.name,p.cl,p.cw]}))};var p0=pc(a);
         var caixas=function(i){__build();var B=__boxes().filter(function(b){return parseInt(String(b.nm||''),10)===i});return B};
         var f0=lvFoot(a),c0=[(f0.x0+f0.x1)/2,(f0.z0+f0.z1)/2];
+        /* 3D = partsOf (Chefe 01/12): portas de verdade no 3D (caixas com o pk da porta, sem a linha do cava "cvl") = portas do partsOf, antes e depois de girar */
+        var portas3=function(B){var u={};B.forEach(function(b){if(!b.cvl&&/^Porta#\d+$/.test(String(b.pk||'')))u[b.pk]=1});return Object.keys(u).length},portasP=partsOf(a).filter(function(p){return p.name==='Porta'}).length,pt0=portas3(caixas(1));
         var ok=lvGira(a,45);var B=caixas(1),gp=B.filter(function(b){return b.gp}).length,f1=lvFoot(a);
+        R.v13='portas: partsOf '+portasP+' · 3D reto '+pt0+' · 3D girado '+portas3(B)+' · linha do cava '+B.filter(function(b){return b.cvl}).length;
         R.v0='45°: '+ok+' · rot '+a.rot+' · caixas giradas '+gp+'/'+B.length+' · centro no lugar '+(Math.abs((f1.x0+f1.x1)/2-c0[0])<1&&Math.abs((f1.z0+f1.z1)/2-c0[1])<1)+' · peças iguais '+(pc(a)===p0);
         var bb={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};B.forEach(function(b){bb.x0=Math.min(bb.x0,b.x0);bb.x1=Math.max(bb.x1,b.x1);bb.z0=Math.min(bb.z0,b.z0);bb.z1=Math.max(bb.z1,b.z1)});R.v1='3D envolve '+Math.round(bb.x1-bb.x0)+'×'+Math.round(bb.z1-bb.z0)+' · pegada '+Math.round(f1.x1-f1.x0)+'×'+Math.round(f1.z1-f1.z0);
         ok=lvAng(a,30);R.v2='30° exato: '+ok+' · rot '+a.rot;ok=lvAng(a,90);B=caixas(1);R.v3='volta 90°: '+ok+' · rot '+a.rot+' · caixas giradas '+B.filter(function(b){return b.gp}).length+' · peças iguais '+(pc(a)===p0);
@@ -19318,13 +19321,17 @@ final class EditorWebKitTests: XCTestCase {
         /* Planta */PLV=true;draw();await W(80);var pl=document.querySelector('#svg [data-lv="1"] polygon');R.v8='Planta: polígono '+!!pl;S.m=S.mods[1];draw();await W(60);R.v12='alças de esticar no livre selecionado: '+document.querySelectorAll('#svg [data-plh]').length;S.m=null;PLV=false;draw();
         R.v9='erros '+(__errs.length-e0);return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["v0"] as? String, "45°: true · rot 45 · caixas giradas 110/110 · centro no lugar true · peças iguais true", "45° gira o móvel inteiro no 3D em volta do centro, sem mudar nenhuma peça")
+        /* CANTO-SOMBRA-RETA (Adauto 30/11, commit 45f30cbd; expectativa mudada em 01/12 com aprovação do Chefe e do Code 1): o móvel livre não desenha mais a
+           linha do cava (caixa "cvl" de 3 × 0,6 mm que levava o pk da porta). Eram 2 caixas no balcão de 2 portas: 110 → 108 (v0 e v7). Só desenho: partsOf igual
+           antes e depois (14 peças), e a v13 confere que as 2 portas do partsOf continuam no 3D, reto e girado. */
+        XCTAssertEqual(o["v0"] as? String, "45°: true · rot 45 · caixas giradas 108/108 · centro no lugar true · peças iguais true", "45° gira o móvel inteiro no 3D em volta do centro, sem mudar nenhuma peça")
+        XCTAssertEqual(o["v13"] as? String, "portas: partsOf 2 · 3D reto 2 · 3D girado 2 · linha do cava 0", "toda porta do partsOf está no 3D antes e depois de girar (nenhuma faltando), e o móvel livre não tem a linha do cava")
         XCTAssertEqual(o["v2"] as? String, "30° exato: true · rot 30", "ângulo digitado (livre de 0 a 360)")
         XCTAssertEqual(o["v3"] as? String, "volta 90°: true · rot 90 · caixas giradas 0 · peças iguais true", "voltar a 90° usa o caminho de sempre (sem prisma girado)")
         XCTAssertEqual(o["v4"] as? String, "perto do balcão (2 mm): pode", "a quina girada pode chegar a 2 mm do balcão (colisão pelo polígono real)")
         XCTAssertEqual(o["v5"] as? String, "60 mm pra dentro do balcão: bloqueou · ficou no mesmo lugar", "não entra no outro móvel e não mexe em nada")
         XCTAssertEqual(o["v6"] as? String, "parede do fundo: bloqueou", "não atravessa a parede")
-        XCTAssertEqual(o["v7"] as? String, "reaberto: rot 45 · girada 110", "salvar e reabrir mantém o ângulo")
+        XCTAssertEqual(o["v7"] as? String, "reaberto: rot 45 · girada 108", "salvar e reabrir mantém o ângulo")
         XCTAssertEqual(o["v8"] as? String, "Planta: polígono true", "Planta desenha o móvel girado como polígono")
         XCTAssertEqual(o["v10"] as? String, "na quina: posição livre em que a caixa reta cruzaria a quina achada", "a colisão usa o contorno girado, não a caixa reta que o envolve")
         XCTAssertEqual(o["v11"] as? String, "centro em cima da quina do balcão: bloqueou · ficou onde estava true", "em cima da quina bloqueia e não mexe")
@@ -19437,13 +19444,17 @@ final class EditorWebKitTests: XCTestCase {
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
-        S.mods=[];S.stones=[];S.fr=[];S.isl=[];S.env='cozinha';S.room='cozinha';S.W=4200;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Gaveteiro 3 gavetas'));var a=S.mods[1];lvSolta(a);lvAng(a,45);S.m=null;PLV=true;PLANG=true;draw();await W(300);
+        S.mods=[];S.stones=[];S.fr=[];S.isl=[];S.env='cozinha';S.room='cozinha';S.W=4200;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Gaveteiro 3 gavetas'));var a=S.mods[1];lvSolta(a);
+        /* 3D = partsOf (Chefe 01/12): frentes de gaveta de verdade (pk "Frente de gaveta#N", sem a linha do cava "cvl") no 3D e na Planta = frentes do partsOf, antes e depois de girar */
+        var ehFg=function(b){return !b.cvl&&/^Frente de gaveta#\d+$/.test(String(b.pk||''))},dist=function(A){var u={};A.forEach(function(b){u[b.pk]=1});return Object.keys(u).length},fg3=function(){__build();return dist(__boxes().filter(function(b){return parseInt(String(b.nm||''),10)===1&&ehFg(b)}))},fgP=partsOf(a).filter(function(p){return p.name==='Frente de gaveta'}).length,fg0=fg3();
+        lvAng(a,45);S.m=null;PLV=true;PLANG=true;draw();await W(300);
         /* 1. forma: direção das arestas na tela do móvel girado × do módulo da parede (eixos da sala) */
         var dirs=function(sel){var A=[];[].forEach.call(document.querySelectorAll(sel),function(pg){var P=pg.getAttribute('points').trim().split(/\s+/).map(function(s){return s.split(',').map(Number)});for(var i=0;i<P.length;i++){var p=P[i],q=P[(i+1)%P.length],dx=q[0]-p[0],dy=q[1]-p[1];if(Math.hypot(dx,dy)<3||Math.abs(dx)<.5)continue;var g=Math.round(Math.atan2(dy,dx)*180/Math.PI);g=((g%180)+180)%180;A.push(g)}});return A};
         var ax=dirs('#plx [data-pm="0"]'),ax0={};ax.forEach(function(g){ax0[g]=1});var lv=dirs('#plx [data-lv="1"]'),noEixo=lv.filter(function(g){return ax0[g]||ax0[g-1]||ax0[g+1]}).length;
         R.v0='arestas do girado '+(lv.length>0?'desenhadas':'nenhuma')+' · alinhadas com os eixos da sala '+noEixo;
         /* 2. ordem: frente de gaveta mais perto de quem olha é desenhada depois da lateral */
-        var L=window.__plL||[],ix=function(re){var r=[];L.forEach(function(it,i){if(it.mi===1&&re.test(String(it.b.pk||'')))r.push(i)});return r},fr=ix(/^Frente/i),lt=ix(/^Lateral (esquerda|direita)#/i);
+        var L=window.__plL||[],ix=function(re){var r=[];L.forEach(function(it,i){if(it.mi===1&&!it.b.cvl&&re.test(String(it.b.pk||'')))r.push(i)});return r},fr=ix(/^Frente/i),lt=ix(/^Lateral (esquerda|direita)#/i);/* !cvl: a linha do cava é enfeite e não conta como frente nem lateral */
+        R.v4='frentes de gaveta: partsOf '+fgP+' · 3D reto '+fg0+' · 3D girado '+fg3()+' · Planta '+dist(L.filter(function(it){return it.mi===1&&ehFg(it.b)}).map(function(it){return it.b}))+' · linha do cava na Planta '+L.filter(function(it){return it.mi===1&&it.b.cvl}).length;
         var v=[window.PLAM.b,window.PLAM.d],c=function(i){var b=L[i].b,P=b.gp?b.gp.a:[[b.x0,0,b.z0],[b.x1,0,b.z1]],x=0,z=0;P.forEach(function(q){x+=q[0]/P.length;z+=q[2]/P.length});return x*v[0]+z*v[1]};
         var cob=function(i,j){var A=L[i],B=L[j];return A.s0<B.s1-1&&B.s0<A.s1-1&&A.t0<B.t1-1&&B.t0<A.t1-1};var ex=[];var erradas=0,pares=0;fr.forEach(function(f){lt.forEach(function(l){if(!cob(f,l))return;pares++;if(c(f)>c(l)&&f<l){erradas++;ex.push(L[f].b.pk+' < '+L[l].b.pk)}})});R.v1='frentes '+fr.length+' · laterais '+lt.length+' · pares que se cobrem '+pares+' · frente atrás da lateral '+erradas;
         var z=JSON.stringify(snapState());S.mods=[];UNDOING=true;try{loadState(JSON.parse(z))}finally{UNDOING=false}S.m=null;draw();await W(300);var lv2=dirs('#plx [data-lv="1"]');R.v3='reaberto: mesmas arestas '+(lv2.length===lv.length)+' · alinhadas '+lv2.filter(function(g){return ax0[g]||ax0[g-1]||ax0[g+1]}).length;
@@ -19451,7 +19462,12 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         /* sem contar arestas (Chefe 23/11: a contagem depende de quantas caixas o 3D gera, mudou com a auditoria do 3D do Code 2); a conferência é nenhuma aresta na caixa reta */
         XCTAssertEqual(o["v0"] as? String, "arestas do girado desenhadas · alinhadas com os eixos da sala 0", "o móvel a 45° é desenhado girado de verdade (nenhuma face na caixa reta em volta)")
-        XCTAssertEqual(o["v1"] as? String, "frentes 12 · laterais 10 · pares que se cobrem 76 · frente atrás da lateral 0", "frente de gaveta mais perto de quem olha fica por cima da lateral")
+        /* CANTO-SOMBRA-RETA (Adauto 30/11, commit 45f30cbd; expectativa mudada em 01/12 com aprovação do Chefe e do Code 1): o móvel livre não desenha mais a
+           linha do cava (caixa "cvl" que levava o pk da frente). Este teste contava as 3 linhas do gaveteiro como "frentes": 12 → 9, e os pares linha × lateral
+           saíram: 76 → 56. Agora a contagem ignora "cvl" (enfeite), para não depender dele de novo. As 9 são as caixas das 3 frentes e das 6 frentes/costas.
+           Só desenho: partsOf igual antes e depois (32 peças); a v4 confere que as 3 frentes do partsOf estão no 3D (reto e girado) e na Planta. */
+        XCTAssertEqual(o["v1"] as? String, "frentes 9 · laterais 10 · pares que se cobrem 56 · frente atrás da lateral 0", "frente de gaveta mais perto de quem olha fica por cima da lateral")
+        XCTAssertEqual(o["v4"] as? String, "frentes de gaveta: partsOf 3 · 3D reto 3 · 3D girado 3 · Planta 3 · linha do cava na Planta 0", "toda frente de gaveta do partsOf está no 3D antes e depois de girar e na Planta (nenhuma faltando)")
         XCTAssertEqual(o["v3"] as? String, "reaberto: mesmas arestas true · alinhadas 0", "salvar e reabrir desenha igual")
         XCTAssertEqual(o["v9"] as? String, "erros 0", "sem erro")
     }

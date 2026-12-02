@@ -18083,11 +18083,27 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var DT={10:'cor',9:'amb',0:'est',1:'div',3:'por',2:'int',4:'tam',5:'fun',6:'ped',7:'ele',8:'rip'};
  try{var st=document.createElement('style');st.textContent=
   '#tabs.p13t{gap:4px;padding:4px;border-bottom:1px solid #e3e7ee}#tabs.p13t>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:7px 8px!important;border:0!important;border-radius:10px;font-size:12px;color:#344054}'
- +'#tabs.p13t>div .p13i{display:block;line-height:0;font-size:20px;height:22px}#tabs.p13t>div>*{pointer-events:none}#tabs.p13t .p13e{font-size:0}#tabs.p13t>div.on{background:#1f6feb;color:#fff!important}';document.head.appendChild(st)}catch(_){}
+ +'#tabs.p13t>div .p13i{display:block;line-height:0;font-size:20px;height:22px}#tabs.p13t>div>*{pointer-events:none}#tabs.p13t .p13e{font-size:0}#tabs.p13t>div.on{background:#1f6feb;color:#fff!important}'
+ /* ABAS-NOME (pedido do Adauto 02/12, "nomes em cima de nomes"; varredura do Claude 8): a aba encolhia até 64 px e "Tamponamentos"/"Eletrodomésticos" (94/98 px; em espanhol 102 px)
+    passavam por cima das vizinhas. Agora cada aba tem a largura do próprio nome (não encolhe), a fileira rola de lado sem barra aparente e esmaece na ponta
+    que tem mais aba escondida; a aba escolhida é rolada pra dentro da vista. Nenhuma aba sai, ordem e textos iguais */
+ +'#tabs.p13t{scrollbar-width:none;overscroll-behavior-x:contain}#tabs.p13t::-webkit-scrollbar{display:none}#tabs.p13t>div{flex:0 0 auto;white-space:nowrap}'
+ +'#tabs.p13t.tR{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}'
+ +'#tabs.p13t.tL{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent)}'
+ +'#tabs.p13t.tL.tR{-webkit-mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent)}'
+ /* CUT-CAB (mesmo pedido): cabeçalho da Lista de corte em 375/430 quebrava o título em 3 linhas e os botões em 3-4 linhas, com texto fora do botão. Agora o título fica
+    numa linha e os botões, cada um numa linha só, vão pra linha de baixo alinhados quando não cabem. Botões, ordem e textos iguais */
+ +'#cutm>div>div:first-child{flex-wrap:wrap;gap:6px}#cutm>div>div:first-child>b{flex:1 0 auto!important;white-space:nowrap}#cutm>div>div:first-child>button{white-space:nowrap;flex:0 0 auto;margin-right:0!important}'
+ /* WVBAR-MM (mesma varredura): "Parede do fundo · 3600 × 2700 mm" quebrava com o "mm" sozinho em 430/800. O nome da parede fica numa linha (os botões vão pra linha de baixo quando não cabem; reticências só se nem o nome couber) */
+ +'#wvbar>b{flex:1 1 auto!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wvbar{container-type:inline-size}@container (max-width:580px){#wvbar>b{flex-basis:100%!important}}';document.head.appendChild(st)}catch(_){}
+ /* indicação de que há mais aba de um lado ou do outro, e a escolhida dentro da vista */
+ var pontas=function(tb){if(!tb)return;var L=tb.scrollLeft>1,R=tb.scrollLeft+tb.clientWidth<tb.scrollWidth-1;tb.classList.toggle('tL',L);tb.classList.toggle('tR',R)};
+ var mostra=function(tb){try{var on=tb.querySelector(':scope>div.on');if(on){var a=tb.getBoundingClientRect(),b=on.getBoundingClientRect();if(b.left<a.left+2||b.right>a.right-2)tb.scrollLeft+=(b.left+b.width/2)-(a.left+a.width/2)}}catch(_){}pontas(tb)};
+ window.addEventListener('resize',function(){var tb=document.getElementById('tabs');if(tb&&tb.classList.contains('p13t'))pontas(tb)});
  function enfeita(){var tb=document.getElementById('tabs');if(!tb)return;/* editor por vãos (abas data-rgt): fica como está (Adauto 28/11: "não modificar … o editor por vãos") */if(!tb.querySelector('[data-t]')||tb.querySelector('[data-rgt]')){tb.classList.remove('p13t');return}tb.classList.add('p13t');[].forEach.call(tb.children,function(d){if(d.querySelector('.p13i'))return;var k=DT[d.dataset.t];var t=d.textContent,m=/^(🎨)\s*(.*)$/.exec(t),ic=document.createElement('span');ic.className='p13i';
    if(!k||!I[k])return;if(m){/* Cores: a paleta desenhada fica em cima; o 🎨 continua no texto da aba ("🎨 Cores"), só recolhido na tela */d.textContent='';ic.innerHTML=I[k];d.appendChild(ic);var e=document.createElement('span');e.className='p13e';e.textContent=m[1];var s=document.createElement('span');s.appendChild(e);s.appendChild(document.createTextNode(t.slice(m[1].length)));d.appendChild(s)}
    else{ic.innerHTML=I[k];var s2=document.createElement('span');while(d.firstChild)s2.appendChild(d.firstChild);d.appendChild(ic);d.appendChild(s2)}})}
- if(typeof panel==='function'){var p0=panel;window.panel=panel=function(){var r=p0.apply(this,arguments);try{enfeita()}catch(_){}return r}}
+ if(typeof panel==='function'){var p0=panel;window.panel=panel=function(){var r=p0.apply(this,arguments);try{enfeita()}catch(_){}try{var tb=document.getElementById('tabs');if(tb){if(!tb.__pt){tb.__pt=1;tb.addEventListener('scroll',function(){pontas(tb)},{passive:true})}if(tb.classList.contains('p13t'))mostra(tb);else{tb.classList.remove('tL');tb.classList.remove('tR')}}}catch(_){}return r}}
 })();
 </script>
 <script>

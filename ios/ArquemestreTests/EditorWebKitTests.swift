@@ -28648,4 +28648,38 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fundoDepois"] as? String, "fecha")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // ABAS-NOME + CUT-CAB + WVBAR-MM (pedido do Adauto 02/12: "cabeçalho com nomes escondidos, nomes em cima de nomes"; varredura do Claude 8): as abas do
+    // painel encolhiam até 64 px e "Tamponamentos"/"Eletrodomésticos" (e em espanhol "Paneles de cierre"/"Electrodomésticos") passavam por cima das vizinhas;
+    // a aba escolhida podia ficar fora da vista, com a barra de rolagem aparente. O cabeçalho da Lista de corte quebrava o título e os botões em 3-4 linhas
+    // (texto fora do botão) e a barra da parede deixava o "mm" sozinho. Confere, na largura em que a bateria roda, em PT e com os nomes de EN e ES
+    // (dicionário i18n do app): nenhum par de abas se cruza, nenhum nome maior que a aba, aba escolhida visível, sem barra aparente; título e botões numa linha.
+    func testCABECALHOS_AbasEListaDeCorteSemNomeEmCimaDeNomeNemCortado() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        try{demoScene()}catch(_){}draw();S.m=S.mods[0];S.tab=0;panel();await W(200);
+        var NOMES={pt:null,
+         es:{'Ambiente':'Ambiente','Cores':'Colores','Estrutura':'Estructura','Divisões':'Divisiones','Portas':'Puertas','Internos':'Interiores','Tamponamentos':'Paneles de cierre','Fundos':'Fondos','Pedra':'Encimera','Eletrodomésticos':'Electrodomésticos','Ripado':'Ranurado'},
+         en:{'Ambiente':'Room','Cores':'Colors','Estrutura':'Structure','Divisões':'Divisions','Portas':'Doors','Internos':'Interior','Tamponamentos':'Cover panels','Fundos':'Backs','Pedra':'Countertop','Eletrodomésticos':'Appliances','Ripado':'Slatted panel'}};
+        var cruza=function(a,b){return Math.min(a.right,b.right)-Math.max(a.left,b.left)>0.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>0.5};
+        var abas=function(lg){var tb=document.getElementById('tabs'),L=[].slice.call(tb.children);if(NOMES[lg])L.forEach(function(d){var sp=d.lastElementChild;if(!sp)return;[].forEach.call(sp.childNodes,function(n){if(n.nodeType===3){var k=n.nodeValue.trim();if(NOMES[lg][k])n.nodeValue=n.nodeValue.replace(k,NOMES[lg][k])}})});
+         var ruim=[];var rs=L.map(function(d){return d.getBoundingClientRect()});for(var i=0;i<L.length;i++){var sp=L[i].lastElementChild,q=sp?sp.getBoundingClientRect():rs[i];if(q.left<rs[i].left-0.5||q.right>rs[i].right+0.5)ruim.push('nome maior que a aba: '+L[i].textContent.trim());for(var j=i+1;j<L.length;j++){if(cruza(q,rs[j]))ruim.push(L[i].textContent.trim()+' × '+L[j].textContent.trim())}
+          if(i+1<L.length&&rs[i+1].left<rs[i].right-0.5)ruim.push('aba em cima da outra: '+L[i].textContent.trim())}
+         if(tb.offsetHeight-tb.clientHeight>2)ruim.push('barra de rolagem aparente');return ruim};
+        var L=[];for(const lg of ['pt','es','en']){S.tab=0;panel();await W(60);var r=abas(lg);L.push(lg+': '+(r.length?r.slice(0,4).join('; '):'ok'))}R.abas=L.join(' | ');
+        /* a aba escolhida (a última, Eletrodomésticos) aparece inteira */S.tab=7;panel();await W(80);var tb=document.getElementById('tabs'),on=tb.querySelector('.on'),a=tb.getBoundingClientRect(),b=on.getBoundingClientRect();R.ativa=(b.left>=a.left-1&&b.right<=a.right+1)?'visível':'fora da vista';S.tab=0;panel();
+        /* cabeçalho da Lista de corte: título e cada botão numa linha, texto dentro do botão */openCut();var sb=document.getElementById('cutsend'),sbh=sb.hidden;sb.hidden=false;await W(150);var cab=document.querySelector('#cutm>div>div'),lin=function(e){var cs=getComputedStyle(e),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.25;var rr=document.createRange();rr.selectNodeContents(e);var rc=[].filter.call(rr.getClientRects(),function(x){return x.width>1});var ys={};rc.forEach(function(x){ys[Math.round(x.top/4)]=1});return Object.keys(ys).length};
+        var C=[],tt=cab.querySelector('b span');if(lin(tt)>1)C.push('título em '+lin(tt)+' linhas');[].forEach.call(cab.querySelectorAll('button'),function(bt){if(bt.hidden)return;if(lin(bt)>1)C.push(bt.textContent.trim()+' em '+lin(bt)+' linhas');if(bt.scrollWidth>bt.clientWidth+1)C.push(bt.textContent.trim()+' passa da borda')});
+        var bs=[].filter.call(cab.children,function(x){return !x.hidden});for(var i=0;i<bs.length;i++)for(var j=i+1;j<bs.length;j++)if(cruza(bs[i].getBoundingClientRect(),bs[j].getBoundingClientRect()))C.push('cruzam: '+bs[i].textContent.trim().slice(0,14)+' × '+bs[j].textContent.trim().slice(0,14));
+        R.listaDeCorte=C.length?C.join('; '):'ok';sb.hidden=sbh;document.getElementById('cutm').hidden=true;
+        /* barra da parede: o nome numa linha */S.W=3600;draw();await W(100);var wb=document.querySelector('#wvbar>b');R.parede=wb?(lin(wb)===1?'uma linha':'nome em '+lin(wb)+' linhas'):'sem barra';
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["abas"] as? String, "pt: ok | es: ok | en: ok", "antes: 'Tamponamentos'/'Eletrodomésticos' (e em espanhol 'Paneles de cierre'/'Electrodomésticos') por cima das abas vizinhas")
+        XCTAssertEqual(o["ativa"] as? String, "visível", "antes: a aba escolhida podia ficar fora da vista")
+        XCTAssertEqual(o["listaDeCorte"] as? String, "ok", "antes, em 375/430: título e botões em 3-4 linhas, texto fora do botão")
+        XCTAssertEqual(o["parede"] as? String, "uma linha", "antes, em 430/800: o 'mm' sozinho na linha de baixo")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

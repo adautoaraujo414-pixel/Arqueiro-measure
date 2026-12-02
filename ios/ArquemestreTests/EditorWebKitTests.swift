@@ -29251,4 +29251,49 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["barraDesligada"] as? String, "sem barra")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    // I18N dos ESTADOS da prévia de produção/lote que o testI18N_TextoVisivel… não abre (Chefe 02/12): aviso "chapa não dá corte de ponta a ponta" + "Usar
+    // Cortes retos", "Calculando o plano do lote…", passadas do lote à mão e refilo do lote, bloco do lote (com a lista do que entrou × q aberta), aviso do
+    // somando, margem linha a linha, decomposição, Total PARCIAL e peça fora do plano. Mesmos separadores e mesmo corte por frase do tradutor
+    func testI18N_EstadosDaPreviaDeProducaoELoteTemTraducao() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR));
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var cat={};MAT.forEach(function(c){[c.n,c.f,c.t,c.f+' '+c.t].forEach(function(x){if(x)cat[String(x).trim()]=1})});
+        var vis=function(e){for(var p=e;p&&p.nodeType===1;p=p.parentElement){if(p.hidden)return false;var c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden')return false}return true};
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||cat[q]||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var visto={},nTxt=0,fEn=[],fEs=[],onde={},tela='',estados=[];
+        var poe=function(s){if(!s||visto[s])return;visto[s]=1;if(/[A-Za-zÀ-ÿ]{3}/.test(s))nTxt++;falta(EN,s,[]).forEach(function(q){if(fEn.indexOf(q)<0){fEn.push(q);onde[q]=onde[q]||tela}});falta(ES,s,[]).forEach(function(q){if(fEs.indexOf(q)<0){fEs.push(q);onde[q]=onde[q]||tela}})};
+        var colhe=function(nome,sel){var m=document.getElementById('prodm');if(!m||m.hidden)return;[].forEach.call(m.querySelectorAll('details'),function(d){d.open=true});if(sel&&!m.querySelector(sel))return;estados.push(nome);tela=nome;var w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT,null),n;
+          while((n=w.nextNode())){var pa=n.parentElement;if(!pa||/^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.nodeName))continue;if(!n.nodeValue.trim()||!vis(pa))continue;poe(n.nodeValue)}
+          [].forEach.call(m.querySelectorAll('[title],[placeholder],[aria-label]'),function(e){if(!vis(e))return;['title','placeholder','aria-label'].forEach(function(a){poe(e.getAttribute(a))})})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var precos=function(pls){PR.prod={chapa:{},rot:{},passada:2,fitaM:3.5,margem:0};pls.forEach(function(pl){pl.groups.forEach(function(g){if(g.n>0)PR.prod.chapa[producao.chave(g,pl)]=280})})};
+        var prev=function(){return document.getElementById('prodm')};
+        Object.assign(PR,{mult:3,mdfB:300,mdfC:430,fundo:200,dob:12,fitaB:1.2,fitaC:2.5});
+        /* 1) lote ×40 em Máximo aproveitamento: aviso + Cortes retos + passadas do lote à mão + refilo do lote; logo depois do clique, "Calculando…" */
+        loadState(initLimpo());S.env='quarto';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(T('Cômoda 4 gavetas'));S.m=null;draw();openCut();await W(150);
+        PR.metodo='max';var P=lotePlan({alvo:'projeto',uids:[],q:40,refilo:3});precos([sheetPlan(1),P.dem.plan]);producao.abrir(P.dem);await W(150);colhe('lote sem sequência','[data-prodguiav]');
+        var g=prev().querySelector('[data-prodgui]');if(g){g.click();await W(0);colhe('lote calculando','[data-prodcalcando]')}
+        for(var k=0;k<100&&prev()&&prev().querySelector('[data-prodcalcando]');k++)await W(100);prev().hidden=true;$('und').click();await W(150);
+        /* 2) lote com sequência, somando, com margem: bloco do lote, lista ×q/×1, aviso do somando, margem linha a linha, decomposição */
+        PR.metodo='opt';var P2=lotePlan({alvo:'projeto',uids:[],q:10,refilo:3});precos([sheetPlan(1),P2.dem.plan]);producao.abrir(P2.dem);await W(150);
+        var sb=prev().querySelector('[data-prodsub]');if(sb&&sb.checked){sb.click();await W(150)}var mg=prev().querySelector('[data-prodmar]');if(mg&&!mg.checked){mg.click();await W(150)}colhe('lote somando com margem','[data-prodloteav]');prev().hidden=true;
+        /* 3) peça fora do plano (veio travado): Total PARCIAL e a peça */
+        loadState(initLimpo());S.env='cozinha';S.W=9000;S.H=2700;S.mods=[];draw();newTpl(T('Torre quente (forno)'));newTpl(T('Balcão 2 portas'));S.m=null;S.veioP={'600|2200|6|b|':'c'};draw();precos([sheetPlan(1)]);
+        producao.abrir();await W(150);colhe('peça fora do plano','[data-prodparcial]');prev().hidden=true;$('cutm').hidden=true;
+        delete S.veioP;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        var mostra=function(a){return a.slice(0,40).map(function(k){return '['+onde[k]+'] '+k}).join(' | ')};
+        return JSON.stringify({estados:estados.join(' · '),pedacos:nTxt,semEn:fEn.length,semEs:fEs.length,quaisEn:mostra(fEn),quaisEs:mostra(fEs),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual(o["estados"] as? String, "lote sem sequência · lote calculando · lote somando com margem · peça fora do plano", "os 4 estados abriram")
+        XCTAssertGreaterThan(o["pedacos"] as? Int ?? 0, 60, "o texto dos estados foi lido")
+        XCTAssertEqual(o["semEn"] as? Int, 0, "sem tradução em inglês: \(o["quaisEn"] ?? "")")
+        XCTAssertEqual(o["semEs"] as? Int, 0, "sem tradução em espanhol: \(o["quaisEs"] ?? "")")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

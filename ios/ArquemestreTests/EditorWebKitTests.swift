@@ -3492,6 +3492,24 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "nenhum aviso em cima de móvel, de texto, embaixo de botão ou fora do desenho")
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
+    // AVISO-PD (Chefe 02/12/2026, auditoria gráfica em 430: "⚠ pé-direito não medido" a < 8 px do móvel; combinado com o Claude 6, mesma folga do mwF_ do avisoDesvia):
+    // em todo o catálogo, cada modelo sozinho com o pé-direito não medido, escolhido e não escolhido, o aviso fica a ≥ 8 px (em cima/embaixo) e ≥ 3 px (dos lados) de
+    // qualquer traço do móvel (algarismos/texto, sem a folga da fonte). Falha antes (f0c38f63: 7 em 430, 12 em 375 — guarda-roupas e rack escolhidos).
+    func testAVISOPD_PeDireitoNaoMedidoLongeDoMovelNoCatalogo() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+          var rc=function(e){var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}},ov=function(a,b){return a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
+          var N=0,ruim=[];var confere=function(rot){var sv=document.getElementById('svg');[].filter.call(sv.querySelectorAll('text[data-q="mt"]'),function(t){return /⚠/.test(t.textContent)&&t.getClientRects().length}).forEach(function(t){N++;var r=rc(t),h=r.y1-r.y0,d={x0:r.x0,x1:r.x1,y0:r.y0+h*.24,y1:r.y1-h*.2};var bad=[].some.call(sv.querySelectorAll('g#mod *'),function(e){if(e.tagName==='text'||e.tagName==='g'||e.closest('[data-cota]')||!e.getClientRects().length)return false;var q=rc(e);return ov(d,{x0:q.x0-3,x1:q.x1+3,y0:q.y0-8,y1:q.y1+8})});if(bad)ruim.push(rot)})};
+          var T_=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var lst=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n)lst.push(t.n)})});lst=lst.filter(function(v,i,a){return a.indexOf(v)===i});
+          for(const nm of lst){try{var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click();loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2600;S.Hm=false;S.Wm=false;S.mods=[];draw();newTpl(T_(nm));if(window.SOLO2)soloOff();for(const sel of [0,null]){S.m=sel===null?null:S.mods[0];draw();await W(5);confere(nm+(sel===null?'':' sel'))}}catch(e){}}
+          return JSON.stringify({r:'avisos conferidos mais de 100: '+(N>100)+' · a menos de 8/3 px do móvel '+ruim.length,ex:ruim.slice(0,8).join(', '),erros:__errs.length});
+          """#)
+        XCTAssertEqual(o["r"] as? String, "avisos conferidos mais de 100: true · a menos de 8/3 px do móvel 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
 
     // DEPTH-16 · relato do Adauto (01/12/2026, tablet Samsung Tab S9 FE, Mali-G68, app baff3d3e): "as peças ainda mostram finas no 3D, não estão com 15 mm,
     // estão entrando pra dentro do armário, o 3D com falhas". Causa: o Android/Mali dá profundidade de 16 bits; com o plano de perto em 5% da distância a
@@ -3625,6 +3643,25 @@ final class EditorWebKitTests: XCTestCase {
           R.ruim=ruim.slice(0,8);R.n=ruim.length;R.errs=__errs.slice(e0);return JSON.stringify(R);
           """#)
         XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "texto do 2D (fora da camada) com ≥ 9 px, sem colar, riscar, ficar embaixo de botão ou fora; desenho não muda dados")
+    // COTA-BOTAO (Chefe 02/12/2026, combinado com o Claude 3: ele faz a camada #cotas2, eu as cotas data-q do 2D): em 430/375 as cotas de distância e largura
+    // (mr, ml, mt, mw) e o "⚠ pé-direito não medido" ficavam EMBAIXO dos botões que ficam por cima do desenho (🔓 🗑 🧮 "Cotas em mm"): 23 casos em 430 e 46 em 375
+    // no catálogo + 3 demos. Agora a cota que está embaixo de botão anda pela própria linha (e, sem lugar, vai pro lugar livre mais perto dentro do desenho);
+    // a que já está visível não mexe. Só desenho: número e dados iguais. Falha em f215cd8b (em 430 e 375; em 1366 não havia caso).
+    func testCOTABTN_CotaDo2DNaoFicaEmbaixoDeBotaoNoCatalogoEDemos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+          var rc=function(e){var r=e.getBoundingClientRect();return {x0:r.left,x1:r.right,y0:r.top,y1:r.bottom}},ov=function(a,b){return Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>1&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>1};
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&lista.indexOf(t)<0)lista.push(t)})});var ruim=[],n=0,num=0;
+          var olha=function(rot){var sv=document.getElementById('svg');if(!sv)return;n++;var B=[];[].forEach.call(sv.parentElement.children,function(e){if(e===sv||!e.getClientRects().length)return;var st=getComputedStyle(e);if(st.position==='absolute'||st.position==='fixed')B.push([e.id||e.tagName,rc(e)])});
+           [].forEach.call(sv.querySelectorAll('text[data-q]'),function(t){if(!t.getClientRects().length)return;var r=rc(t);B.forEach(function(b){if(ov(r,b[1]))ruim.push(rot+': '+t.getAttribute('data-q')+' "'+t.textContent+'" × '+b[0])})});
+           [].forEach.call(sv.querySelectorAll('text[data-desviou]'),function(t){if(/^\d/.test(t.textContent))num++})};
+          for(var g=0;g<lista.length;g++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2600;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(lista[g])))}catch(_){continue}if(window.SOLO2)try{soloOff()}catch(_){}if(!S.mods.length)continue;S.mods[0].x=1500;S.m=S.mods[0];draw();await W(5);var d0=JSON.stringify(S.mods);draw();if(JSON.stringify(S.mods)!==d0)ruim.push(lista[g].n+': dados mudaram no desenho');olha(lista[g].n)}
+          for(const d of ['demoScene','demoSala','demoCloset']){try{window[d]()}catch(_){continue}await W(300);try{document.getElementById('v3x').click()}catch(_){}await W(80);for(var i=0;i<S.mods.length;i++){S.m=S.mods[i];draw();olha(d+' mód '+i)}S.m=null;draw();olha(d+' nenhum')}
+          R.cenas=n;R.ruim=ruim.slice(0,6);R.nRuim=ruim.length;R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        XCTAssertGreaterThan((o["cenas"] as? NSNumber)?.intValue ?? 0, 100, "catálogo e 3 demos")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "nenhuma cota do 2D embaixo de botão (🔓 🗑 🧮 Cotas em mm); desenho não muda dados")
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
     }
 

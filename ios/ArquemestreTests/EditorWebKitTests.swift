@@ -27892,6 +27892,22 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["desfaz"] as? String, "igual", "↶ volta pra parede do lado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+    // LOTE · sobra (Claude 5 01/12, conferência cruzada): no lote a caixa "Contar cortes que só separam sobra" era ignorada (o loteValor mandava o n cru da
+    // sequência). Agora a quantidade do lote segue a mesma regra da prévia: n = cortes − (desmarcada ? cortes de sobra : 0) + refilo. Cômoda 4 gavetas ×10, refilo 3
+    func testLOTE_PassadasDoLoteSeguemAChaveDaSobra() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        var T=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!T&&t&&!t.act&&/^Cômoda 4 gavetas/.test(t.n))T=t})});
+        loadState(initLimpo());S.env='quarto';S.W=4000;S.H=2700;S.mods=[];newTpl(JSON.parse(JSON.stringify(T)));S.m=null;draw();await W(200);
+        var L={alvo:'projeto',uids:[],q:10,refilo:3},P=lotePlan(L),cru=window.producao.passadas(P.plan,{refilo:3});delete S.prodSemSobra;var a=lotePlan(L).dem.passadas;S.prodSemSobra=1;var b=lotePlan(L).dem.passadas;delete S.prodSemSobra;
+        R.marcada=[a.n,a.cortes,a.sobra,a.refilo,a.contaSobra,a.n===cru.n].join(' · ');R.desmarcada=[b.n,b.contaSobra,b.n===cru.nSemSobra].join(' · ');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["marcada"] as? String, "506 · 503 · 81 · 3 · true · true", "marcada: cortes + refilo (igual à sequência)")
+        XCTAssertEqual(o["desmarcada"] as? String, "425 · false · true", "desmarcada: tira os 81 cortes que só separam sobra")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     // LOTE ×200 (Chefe 01/12): o encaixe do lote roda um Worker por grupo de chapa, em paralelo (mesmo packSheets: resultado igual ao síncrono); progresso por
     // grupo; Cancelar fecha os Workers e não grava nada; no limite de tempo pergunta (continuar / na tela / cancelar) em vez de cair sozinho na tela;
     // mudar a quantidade cancela o que está rodando. Medição no demoScene ×200 (Chromium 4 núcleos): 50,5 s → 27,9 s, plano igual, tela travada no máximo 1,2 s

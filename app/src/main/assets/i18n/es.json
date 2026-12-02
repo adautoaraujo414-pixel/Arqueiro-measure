@@ -7945,5 +7945,15 @@
 "mm acima da base": "mm sobre la base",
 "Aberta: digite a medida aqui. Pra arrastar as bolinhas, feche a peça.": "Abierta: escriba la medida aquí. Para arrastrar los puntos, cierre la pieza.",
 "Aberta": "Abierta",
-"digite a medida aqui. Pra arrastar as bolinhas, feche a peça.": "escriba la medida aquí. Para arrastrar los puntos, cierre la pieza."
+"digite a medida aqui. Pra arrastar as bolinhas, feche a peça.": "escriba la medida aquí. Para arrastrar los puntos, cierre la pieza.",
+"Esp.": "Esp.",
+"Espessura da peça": "Espesor de la pieza",
+"era": "era",
+"sem chapa cadastrada dessa espessura · confira a lista de peças e o orçamento": "no hay tablero registrado con ese espesor · revise la lista de piezas y el presupuesto",
+"sem chapa cadastrada dessa espessura": "no hay tablero registrado con ese espesor",
+"confira a lista de peças e o orçamento": "revise la lista de piezas y el presupuesto",
+"fora do padrão (15, 25 ou 30) · confira a lista de peças e o orçamento": "fuera del estándar (15, 25 o 30) · revise la lista de piezas y el presupuesto",
+"fora do padrão (15, 25 ou 30)": "fuera del estándar (15, 25 o 30)",
+"mm (escolhida na peça)": "mm (elegido en la pieza)",
+"sem chapa cadastrada": "sin tablero registrado"
 }

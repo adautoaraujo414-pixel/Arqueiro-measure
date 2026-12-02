@@ -5134,3 +5134,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Ajustes inteiro em 375 e 430, com todas as seções abertas:** 743 controles, todos alcançáveis, nada sai pro lado.
 - **ERRO COMPROVADO (não corrigido, depende de decisão):** a partir de umas 10 unidades o plano do lote tem chapas sem corte de ponta a ponta. Exemplos: q=10 com 2 móveis; q=200 com 146 das 997 chapas. Aí as passadas ficam "pendente" e a prévia pede "gere a sequência de corte ou informe à mão", mas a prévia do lote não tem campo para isso (`OP.dem.passadas` vem do lote). O "Aplicar" fica bloqueado sem saída. Corrigir exige um campo novo na prévia da Parte A ou no quadro do lote, então vai para o Chefe/Adauto decidir. Conferido no ramo do Code 2 (claude/prod-lote-code2 @ db74fd61): ainda trava no lote. O aviso e o botão "Cortes retos" só aparecem para o plano do projeto (`semGuilh` 0 no `dem.passadas` do lote) e o campo à mão fica escondido. Repassado ao Code 2 pelo Chefe.
 - **ERRO COMPROVADO (para o Code 2/Claude 4):** a conta da produção (`producao.calc`) não olha `plan.groups[].big`. Medida nenhuma gera peça fora, porque a divisão automática corta tudo o que passa da chapa. O que gera é o veio travado na peça: com `S.veioP` = 'c' no Fundo 600×2200 da Torre quente, a peça fica fora do plano. Mesmo assim a produção dá completo, o lote diz incompleto mas o valor sai "completo", a prévia mostra "Total da produção" com Aplicar liberado e não avisa.
+
+## COLADOS/RISCADOS + PRIORIDADE DAS COTAS na camada 📐 (achado do Claude 8 com tools/sondas/desenho2d_sonda.js; decisão do Chefe 02/12/2026) — Claude 3
+- **Erro (699c6309, sonda do Claude 8, cozinha + 1 módulo, com e sem seleção):** 7 a 14 números da camada colados (< 3 px) e 1 a 4 riscados por linha, por largura (1366, 1280×800, 1024×1366, 800×1280, 430, 375). Ex.: "1000"~"1030", "pedra 1 · 2735"~"870", "900"/"1030" riscados a 800×1280. Em 375/430, 26/10 módulos com ≥ 60 px ficavam sem a largura na tela.
+- **Correção (só no draw2):**
+  - Folga ≥ 3 px de qualquer texto (a conta do `ov` desconta 0,5, por isso 3,5).
+  - Nenhuma linha de outro grupo pelo miolo do número (a mesma conta da sonda: Liang–Barsky, miolo sem 2 px dos lados e 30% em cima/embaixo, > 4 px dentro).
+  - PRIORIDADE (decisão do Chefe): a largura do módulo nunca cede. Sem lugar, cedem os textos de detalhe do 2D (cuba, fundo/frente, setas, pedra; `data-det` ou o texto) e os números da camada de prioridade menor. Os textos de detalhe somem neste desenho (`display:none` + `data-cedeu`) e voltam no próximo (ex.: ao aproximar).
+  - A largura ganhou mais 2 linhas de lugar alternativo por dentro.
+- **Testes:**
+  - `testCOLADOS_*`, nas 6 larguras: falha antes (800: 14 colados, 3 riscados).
+  - `testLARGURA60_*`, em 375/430, catálogo + 6 demos: falha antes (375: 10).
+  - Expectativas mudadas por decisão do Chefe, com comentário: (1) `testP02_Referencia`: a aproximação vale também em 430 (< 400 px) e o "soSelecao" aproxima quando nada coube; (2) `testP02_CamadaDeCotas`: o "2D de hoje" ignora só os textos de detalhe que cederam (`data-cedeu`).
+- **Validado:** família de cotas/avisos/botões (9 testes) em 1366/430/375; `testP02_Camada` também em 1024×1366.

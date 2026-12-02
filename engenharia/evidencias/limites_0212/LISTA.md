@@ -87,3 +87,38 @@ Nenhum campo destes troca ou recusa calado.
 | 35 | Piso (60 × 60, 90 × 90, 120 × 120, madeira, sem junta), medida "Interna/Externa", "Ripado/Painel liso", "Encostado na parede/Na frente" | Nada no módulo, no vizinho nem na quantidade de módulos | Comportamento correto |
 
 **Cobertura pequena, dito com clareza:** a sonda só reconhece os segmentos com a classe `.stc` e as listas (`select`): 9 controles. A maioria das escolhas do painel (tipo de porta, puxador, dobradiça, cor, corrediça, botões do editor por vãos) usa botões com outros atributos e **não foi medida**. Também não medidos: seções fechadas dentro das abas, pedra, eletrodomésticos e painéis de parede.
+
+## Botões do painel (`opcoes_varredura.py --botoes`): 3050 cliques em 8 módulos + 482 na cena de exemplo (com pedra, eletros e painel), 1366
+
+Cada botão visível de cada aba foi clicado e o projeto comparado (o módulo, os vizinhos, a quantidade de módulos, pedras, eletrodomésticos, painéis e aberturas que já existiam). Dados (só os casos com efeito fora do próprio botão): `botoes_8_modulos_1366.json`, `botoes_cena_exemplo_1366.json`.
+
+| # | Botão (aba) | O que mudou além dele | Aviso | Classe |
+|---|---|---|---|---|
+| 36 | Tipo, cor e modelo do puxador (Portas / Internos) | **Todas as portas e gavetas do projeto** (os outros módulos também; num gaveteiro vizinho o número de peças mudou) | Sim: "Puxador … em todas as portas e gavetas do projeto (N)" | Pedido antigo do Adauto (15/11, comentário no código) × §12 ("não mexer em vizinhos"). **Decisão do Adauto.** Módulo travado fica de fora; um desfazer |
+| 37 | Paletas prontas da aba Cores ("Grafite + Freijó", "Branco + Carvalho"…) | Cor de todos os módulos e do piso | Sim | Ação do projeto inteiro; mesma pergunta do 36 |
+| 38 | Altura da saia da pedra: 4, 7, 10, 15 cm (Pedra) | A **altura do módulo** embaixo da pedra (820 → 805 / 775 / 745 / 695) | **Não** (só o "＋ Saia na frente" avisa) | Regra confirmada pelo Adauto em 16/11 (SAIA-ALTURA: "o armário encaixado acompanha") × §12 de 25/11. **Decisão do Adauto**; no mínimo falta o aviso |
+| 39 | Tipo do módulo: "Superior", "Base inferior", "Canto direito", "Lateral esquerda/direita" (Estrutura) | Do próprio módulo: posição, altura e profundidade trocadas pelas do tipo novo (balcão → superior: do chão 0 → 1740, altura 820 → 750, profundidade 560 → 350; rodapé, moldura e travessa desligados) | Não | Risco: a troca de tipo apaga calada as medidas que a pessoa pôs. Vizinho não muda |
+| 40 | Espessura do tamponamento "15 mm / 25 mm" (Tamponamentos) | O próprio módulo anda (x) pra caber | Não | Correto pela decisão de 25/11 (o móvel mexido se acomoda), mas calado |
+| 41 | "2 / 3 portas de correr" | Profundidade do próprio módulo (650) | Sim | Comportamento correto (avisa) |
+| 42 | Copiar módulo, "+ Módulo na lateral", "＋ Maleiro / Nicho em cima", Centralizar, setas de passo | Criam ou movem o que o botão diz | Sim, menos as setas | Ação pedida: correto |
+| 43 | Botões da aba Pedra (forma, saia, frontão, pontas, material, excluir) | A própria pedra | — | Efeito direto: correto (fora o 38) |
+| 44 | Todos os outros botões (≈ 3200 cliques) | Nada fora do próprio módulo/opção | — | Comportamento correto |
+
+**Nenhum botão mudou outro módulo, pedra, eletrodoméstico ou painel existente sem avisar**, fora o 38 (saia → altura do módulo, regra de 16/11).
+
+**Não medido:** botões que abrem outra tela ou pedem confirmação (a sonda responde "não"), gestos e arrastos, 430/375 nesta sonda, e a escolha de eletrodoméstico/painel com esses itens selecionados (a sonda clica a partir de um módulo).
+
+## Fechamento dos itens 38, 39 e 40 (02/12)
+
+Aprovado pelo Chefe: **só o aviso**, comportamento idêntico. Tocar na altura da saia, no tipo do módulo (também canto e lateral) ou na espessura do tamponamento agora diz o quê e quanto mudou no módulo e quantos outros mudaram junto; um desfazer volta tudo. Teste `testEFEITOBOTAO_…`. Se a saia, a troca de tipo e o tamponamento devem deixar de mexer sozinhos continua sendo decisão do Adauto.
+
+## Botões em 375 e com eletrodoméstico ou painel selecionado (02/12)
+
+- **375 × 812** (`opcoes_varredura.py --botoes --tela 375x812`): balcão da pia, guarda-roupa 3 vãos e cena de exemplo, 1354 cliques. **Igual a 1366** (mesmos casos, na mesma quantidade; só os identificadores aleatórios do "Unir" diferem).
+- **Eletrodoméstico selecionado** (`selecionado_sonda.js`, `QUAL='eletro'`; geladeira com outra geladeira, 2 módulos e 2 painéis na cena): 11 controles do quadro. Só "Remover" muda algo fora (tira o próprio eletro). Módulos, o outro eletro e os painéis ficam iguais. **Correto.**
+- **Painel de parede selecionado** (`QUAL='painel'`): 23 controles clicados. "＋ Mais uma" (dos dois lados), "Copiar", "Completar acima até o teto" e "Remover" criam ou tiram o que dizem; os módulos, os eletros e o outro painel ficam iguais. **Correto.** A sonda viu 264 controles com o painel selecionado e só achou 23 de novo depois de recarregar (os outros dependem de sub-estado): os 241 restantes **não foram medidos**.
+- **Ainda não medido:** botões que abrem outra tela ou pedem confirmação, gestos e arrastos, pedra com item (cuba, cooktop) selecionado.
+
+## Ressalva do Code 1 (02/12): travessa 99999
+
+O aviso agora diz o estado final: altura 820 → 1500, travessa desligada, projeto de 1 para 2 módulos (antes dizia 3000, o valor do meio do caminho). **Risco pro Adauto decidir (item 10, anterior a este pedido):** o app sobe a altura, desliga a travessa e divide o módulo sozinho; hoje só avisa.

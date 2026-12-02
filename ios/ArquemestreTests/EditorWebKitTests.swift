@@ -29147,10 +29147,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         await monta('cozinha','Balcão 2 portas');var tAntes=window.toast,cx=campo('[data-pfx="x"]'),cy=campo('[data-pfx="y"]');MSG=[];cx.value='99999';cx.dispatchEvent(new Event('change',{bubbles:true}));await W(10);cy=campo('[data-pfx="y"]');if(cy){cy.value='99999';cy.dispatchEvent(new Event('change',{bubbles:true}))}R.trocadoNoMeio=window.toast!==tAntes;await W(600);R.doisSeguidosDevolve=window.toast===tAntes;R.doisSeguidosAvisos=MSG.filter(function(t){return /você digitou/.test(t)}).length;
         /* EFEITO-JUNTO (lista de limites itens 9 e 10; Chefe 02/12): campo confirmado que muda OUTRA medida do módulo diz o quê e quanto; o comportamento é o de antes e um desfazer volta tudo */
         var q=function(){var m=S.m;return 'h'+m.h+' folga'+m.folga+' trav'+(m.trav?1:0)};
-        var digita=async function(sel,vals){HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var a=q(),e=campo(sel);if(!e)return 'sem campo';MSG=[];e.focus();e.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));for(var i=0;i<vals.length;i++){e=campo(sel);e.value=vals[i];e.dispatchEvent(new Event('input',{bubbles:true}));await W(15)}e=campo(sel);e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();await W(450);var d=q(),msg=MSG.filter(function(t){return !/Projeto salvo/.test(t)}).join(' || ')||'sem aviso';document.getElementById('und').click();await W(250);return a+' → '+d+' · '+msg+' · ↶ '+q()};
+        var digita=async function(sel,vals,nm){HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var a=q(),e=campo(sel);if(!e)return 'sem campo';MSG=[];e.focus();e.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));for(var i=0;i<vals.length;i++){e=campo(sel);e.value=vals[i];e.dispatchEvent(new Event('input',{bubbles:true}));await W(15)}e=campo(sel);e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();await W(1300);/* o aviso espera o projeto assentar (250 + 600 ms) */var d=q()+(nm?' · '+S.mods.length+' módulos':''),msg=MSG.filter(function(t){return /^⚠/.test(t)}).join(' || ')||'sem aviso';document.getElementById('und').click();await W(300);return a+' → '+d+' · '+msg+' · ↶ '+q()+(nm?' · '+S.mods.length+' módulos':'')};
         await monta('cozinha','Balcão 2 portas');R.folga600=await digita('[data-r="folga"]',['6','60','600']);
         await monta('cozinha','Balcão 2 portas');R.folga100=await digita('[data-r="folga"]',['1','10','100']);
         await monta('cozinha','Balcão 2 portas');R.travessa800=await digita('[data-r="travMm"]',['8','80','800']);
+        /* ressalva do Code 1 (02/12): o caso 99999 de volta, com o estado final de verdade. A altura vai a 3000, a travessa desliga e a regra do 2700 divide o módulo em 2 de 1500 (tudo anterior a este pedido; decisão do Adauto pendente). O aviso tem que dizer o que ficou */
+        await monta('cozinha','Balcão 2 portas');R.travessa99999=await digita('[data-r="travMm"]',['99999'],1);
         await monta('cozinha','Balcão 2 portas');R.altura900=await digita('[data-k="h"]',['9','90','900']);
         /* Ajustes › Paredes da obra: a largura da parede cortada no limite (12000) não dizia nada (sonda dos Ajustes, 130 campos: só as medidas da parede cortam caladas) */
         await monta('cozinha','Balcão 2 portas');stdOpen(0);await W(600);var cw=function(){return document.querySelector('#stdm input[data-pf="F|w"]')},ew=cw();R.temCampoParede=!!ew;MSG=[];if(ew){ew.focus();ew.value='99999';ew.dispatchEvent(new Event('input',{bubbles:true}));ew.dispatchEvent(new Event('change',{bubbles:true}));ew.blur();await W(600)}R.paredeNosAjustes=(cw()?cw().value:'(sumiu)')+' · '+(MSG.filter(function(t){return /você digitou/.test(t)}).join(' || ')||'sem aviso')+' · parede '+S.W;
@@ -29182,7 +29184,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["doisSeguidosAvisos"] as? Int, 2, "os dois campos avisam")
         XCTAssertEqual(o["folga600"] as? String, "h820 folga15 trav1 → h875 folga600 trav1 · ⚠ Folga do topo (sob a pedra) 600 mm: a altura do módulo passou de 820 para 875 mm. · ↶ h820 folga15 trav1", "a altura sobe como antes (decisão pendente), mas agora avisa; um desfazer volta tudo")
         XCTAssertEqual(o["folga100"] as? String, "h820 folga15 trav1 → h820 folga100 trav1 · sem aviso · ↶ h820 folga15 trav1", "só o próprio campo mudou: sem aviso")
-        XCTAssertEqual(o["travessa800"] as? String, "h820 folga15 trav1 → h1020 folga15 trav1 · ⚠ Altura da travessa 800 mm: a altura do módulo passou de 820 para 1020 mm. · ↶ h820 folga15 trav1", "com 99999 a altura vai a 3000 e entra a divisão em 2 módulos de 1500 (regra do 2700, que já avisa); aqui o caso sem ela")
+        XCTAssertEqual(o["travessa99999"] as? String, "h820 folga15 trav1 → h1500 folga15 trav0 · 2 módulos · ⚠ Altura da travessa 99999 mm: a altura do módulo passou de 820 para 1500 mm; a travessa foi desligada; o projeto passou de 1 para 2 módulos. · ↶ h820 folga15 trav1 · 1 módulos", "o aviso diz o estado final (1500, não o 3000 do meio do caminho); um desfazer volta tudo")
+        XCTAssertEqual(o["travessa800"] as? String, "h820 folga15 trav1 → h1020 folga15 trav1 · ⚠ Altura da travessa 800 mm: a altura do módulo passou de 820 para 1020 mm. · ↶ h820 folga15 trav1", "sem passar de 2700: só a altura sobe")
         XCTAssertEqual(o["altura900"] as? String, "h820 folga15 trav1 → h900 folga15 trav1 · sem aviso · ↶ h820 folga15 trav1", "mudar a própria altura não é efeito junto")
         XCTAssertEqual(o["toastDeVolta"] as? Bool, true, "a função de aviso volta a ser a de antes depois da conferência")
         XCTAssertEqual(o["erros"] as? String, "")
@@ -29319,5 +29322,42 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertGreaterThan(o["luminarias"] as? Int ?? 0, 0, "as luminárias pendentes existem no catálogo")
         XCTAssertEqual(o["pedacoSoPendente"] as? Int, 0, "nenhum nome de luminária vira o pedaço \"Pendente\" sozinho no tradutor")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// EFEITO-JUNTO nos botões (checagem geral do Adauto 02/12, §12; lista de limites itens 38, 39 e 40, aprovados pelo Chefe 02/12: "só o aviso, comportamento idêntico"):
+    /// a altura da saia da pedra muda a altura do armário embaixo dela (regra do Adauto de 16/11), trocar o tipo do módulo troca posição, altura e profundidade pelas
+    /// do tipo e desliga rodapé, moldura e travessa, e a espessura do tamponamento anda o módulo. Nada disso avisava. Agora o app diz o quê e quanto; um desfazer volta tudo.
+    @MainActor
+    func testEFEITOBOTAO_SaiaTipoETamponamentoAvisamOQueMudouNoModuloEDesfazVoltaTudo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,MSG=[];window.toast=function(t){MSG.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var q=function(){var m=S.m;return 'x'+m.x+' b'+(m.b||0)+' h'+m.h+' d'+m.d+' rod'+(m.rod?1:0)+' trav'+(m.trav?1:0)+' mold'+(m.mold?1:0)};
+        var aba=async function(re){var te=[].filter.call(document.querySelectorAll('#tabs > *'),function(x){return re.test(x.textContent)})[0];te.click();await W(120)};
+        var bot=function(sel){return [].filter.call(document.querySelectorAll(sel),function(x){return x.getBoundingClientRect().width>0})[0]};
+        var clica=async function(re,sel){await aba(re);var b=bot(sel);if(!b)return 'sem botão';HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var a=q();MSG=[];b.click();await W(500);var d=q(),msg=MSG.filter(function(t){return /^⚠/.test(t)}).join(' || ')||'sem aviso';document.getElementById('und').click();await W(250);return a+' → '+d+' · '+msg+' · ↶ '+q()};
+        /* 38 · saia: cena de exemplo (pedra em cima de 3 balcões); liga a saia e depois troca a altura dela */
+        try{demoScene()}catch(e){}draw();await W(400);S.m=S.mods.filter(function(m){return !m.sup&&!m.corner})[0];draw();panel();await W(100);
+        await aba(/Pedra/);var sa=bot('[data-stsaia]');if(sa&&!bot('[data-stsaiah]')){sa.click();await W(500)}R.temSaia=!!bot('[data-stsaiah]');
+        var hs=['40','70','100','150'].filter(function(v){var b=bot('[data-stsaiah="'+v+'"]');return b&&!/\b(on|sel)\b/.test(b.className)});S.m=S.mods.filter(function(m){return !m.sup&&!m.corner})[0];
+        R.saia=(await clica(/Pedra/,'[data-stsaiah="'+hs[hs.length-1]+'"]')).replace(/\d+(?:[.,]\d+)?/g,'N');
+        /* 39 · tipo: balcão vira superior */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));await W(200);newTpl(T('Balcão 2 portas'));await W(300);S.m=S.mods[1];draw();panel();await W(100);
+        R.tipoSuperior=await clica(/Estrutura/,'[data-tipo="1"]');
+        /* 40 · tamponamento: com o esquerdo ligado, trocar a espessura anda o módulo */
+        S.m=S.mods[1];draw();panel();await W(80);await aba(/Tamponamentos/);var cb=bot('input[data-c="tl"]');if(cb&&!cb.checked){cb.click();await W(400)}R.tlLigado=!!S.mods[1].tl;S.m=S.mods[1];draw();panel();await W(80);
+        R.tamponamento15=await clica(/Tamponamentos/,'[data-tw="15"]');
+        /* a mesma espessura de novo: nada muda e nada avisa */S.m=S.mods[1];draw();panel();await W(80);R.tamponamentoIgual=(await clica(/Tamponamentos/,'[data-tw="'+(S.mods[1].tlW||30)+'"]')).replace(/^.* · (sem aviso|⚠.*) · .*$/,'$1');
+        await W(400);/* outra parte do app (o "✓ Já está escolhido") também embrulha o aviso por um instante; aqui confere que o invólucro deste conferidor não ficou */R.semInvolucroDoConferidor=window.toast.toString().indexOf('conta(x)')<0;R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["temSaia"] as? Bool, true)
+        XCTAssertEqual(o["saia"] as? String, "xN bN hN dN rodN travN moldN → xN bN hN dN rodN travN moldN · ⚠ Saia · N cm: a altura do módulo passou de N para N mm; mais N módulos também mudaram. · ↶ xN bN hN dN rodN travN moldN", "a altura continua acompanhando a saia (regra de 16/11); agora avisa")
+        XCTAssertEqual(o["tipoSuperior"] as? String, "x935 b0 h820 d560 rod1 trav1 mold1 → x935 b1740 h750 d350 rod0 trav0 mold0 · ⚠ Tipo · Superior: a altura do módulo passou de 820 para 750 mm; a profundidade do módulo passou de 560 para 350 mm; a distância do chão passou de 0 para 1740 mm; a travessa foi desligada; a moldura foi desligada; o rodapé foi desligado. · ↶ x935 b0 h820 d560 rod1 trav1 mold1")
+        XCTAssertEqual(o["tlLigado"] as? Bool, true)
+        XCTAssertEqual(o["tamponamento15"] as? String, "x965 b0 h820 d560 rod1 trav1 mold1 → x950 b0 h820 d560 rod1 trav1 mold1 · ⚠ Tamponamento · 15 mm: a posição na parede passou de 965 para 950 mm. · ↶ x965 b0 h820 d560 rod1 trav1 mold1")
+        XCTAssertEqual(o["tamponamentoIgual"] as? String, "sem aviso")
+        XCTAssertEqual(o["semInvolucroDoConferidor"] as? Bool, true, "a contagem de avisos do conferidor não fica instalada depois")
+        XCTAssertEqual(o["erros"] as? String, "")
     }
 }

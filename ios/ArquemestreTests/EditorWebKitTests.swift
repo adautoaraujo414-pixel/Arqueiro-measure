@@ -29970,6 +29970,36 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // CAB-LIVRE e SAP-LIVRE (pedido do Adauto 02/12/2026, "qualquer peça deve ser editável"; travados, item 4): no ✏️ Editar peça o cabideiro tinha
+    // Alt./Prof. travadas e a prateleira inclinada da sapateira tinha Alt. travada. Agora: cabideiro com Alt./Prof. livres (3D do tubo e do suporte; fora de
+    // 50 × 32 avisa), sapateira com Alt. livre (muda o ângulo no 3D; o corte da prateleira fica e o aviso diz). Salvar e reabrir guarda; projeto antigo igual.
+    func testCABSAPLIVRE_CabideiroESapateiraInclinadaEditaveisNoQuadroDaPeca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var am0=window.ambMsg;window.ambMsg=function(t){TL.push(String(t));try{return am0.apply(this,arguments)}catch(_){}};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;S.mods=[];newTpl(T('Closet aberto · cabideiro + prateleiras (sem porta)'));var m=S.mods[0];m.x=500;draw();open3D();await W(250);window.T3MODE='peca';
+        var campos=function(){return [].map.call(document.querySelectorAll('[data-e3d]'),function(i){return i.value+(i.readOnly?'r':'')}).join('/')};
+        var dig=async function(a,v){var i=document.querySelector('[data-e3d="'+a+'"]');if(!i||i.readOnly)return 'travado';i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}));await W(80);return 'ok'};
+        var grp=function(pk){__build();var lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9],K=[['x0','x1'],['y0','y1'],['z0','z1']];__boxes().forEach(function(b){if(b.pk!==pk||String(b.nm||'').split(':')[0]!=='0')return;for(var i=0;i<3;i++){lo[i]=Math.min(lo[i],b[K[i][0]]);hi[i]=Math.max(hi[i],b[K[i][1]])}});return Math.round(hi[1]-lo[1])+'x'+Math.round(hi[2]-lo[2])};
+        var cut=function(){return JSON.stringify(cutLines(m).map(function(l){return l.qty+'×'+l.L+'x'+l.W+' '+l.mat}))};var c0=cut();
+        var cab=partsOf(m).filter(function(p){return /^Cabideiro/.test(p.name)})[0].pk;__e3open(0,cab);await W(100);R.cabQuadro=campos();
+        TL=[];R.cabAlt=(await dig(1,60))+' · '+grp(cab);R.cabProf=(await dig(2,40))+' · '+grp(cab)+' · aviso '+TL.some(function(t){return /fora do tubo oblongo/.test(t)});
+        var sap=partsOf(m).filter(function(p){return /^Sapateira · prateleira inclinada/.test(p.name)})[0].pk;__e3open(0,sap);await W(100);R.sapQuadro=campos();var g0=grp(sap);
+        TL=[];R.sapAlt=(await dig(1,200))+' · antes '+g0+' · depois '+grp(sap)+' · aviso '+TL.some(function(t){return /o ângulo mudou/.test(t)});
+        R.corte=cut()===c0?'corte igual':'corte mudou';
+        var z=JSON.stringify(snapState());loadState(JSON.parse(z));draw();m=S.mods[0];R.reabriu=JSON.stringify(m.cabP)+' '+JSON.stringify(m.sapR)+' · '+grp(cab)+' · '+grp(sap);
+        try{document.getElementById('v3x').click()}catch(_){}window.T3MODE='';R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cabQuadro"] as? String, "577/50/32", "antes: 577/50r/32r (Alt. e Prof. travadas)")
+        XCTAssertEqual(o["cabAlt"] as? String, "ok · 60x32")
+        XCTAssertEqual(o["cabProf"] as? String, "ok · 60x40 · aviso true", "fora de 50 × 32: aviso, não bloqueia (§12)")
+        XCTAssertEqual(o["sapAlt"] as? String, "ok · antes 145x450 · depois 200x450 · aviso true")
+        XCTAssertEqual(o["reabriu"] as? String, "{\"Cabideiro (tubo oblongo)#1\":{\"h\":60,\"d\":40}} {\"Sapateira · prateleira inclinada#1\":185} · 60x40 · 200x450", "salvar e reabrir guarda")
+        XCTAssertEqual(o["corte"] as? String, "corte igual", "o cabideiro é ferragem e o corte da sapateira não muda")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TEMPERO-FOLGA (Adauto 02/12/2026, pelo Chefe: "1,5 mais alta = folga de 1,5, não colada na peça deitada"): a grade lateral do porta-tempero
     // sobe a folga (v.rG) e fica com vão entre ela e a base; a peça e o corte não mudam. Porta-tempero novo nasce com 15; projeto salvo sem o
     // campo abre colado (0), igual a antes (§3/§12). Campo no vão; salvar e reabrir; aviso (sem bloquear) se a grade passar da base de cima.

@@ -5149,3 +5149,35 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Telas cobertas:** topo, painel e abas do módulo, menu do vão, plano de corte, Produção · prévia, Produzir em quantidade, Valores, Ajustes, ArqueCut, Clientes, Trena e 3D, com a cena de exemplo.
 - **Não verificado:** avisos e toasts, diálogos de confirmação, painel de outros tipos de módulo e as outras abas, assistente de configuração, PDF/CSV, e a tela nativa Ferramentas Bluetooth (não é do editor). Não rodou no iOS nem em aparelho. As traduções não foram revistas por quem fala a língua; texto montado em pedaços pode ficar com a ordem estranha.
 - **Riscos identificados (não mexi):** (1) a chave antiga "Caixote" está como "Drawer unit"/"Cajonera"; nas chaves novas usei "carcass"/"casco", que é o sentido nos Ajustes. (2) A nota dos Ajustes "Padrão editável (Adauto 26/11)" mostra o nome e a data pro usuário, também em português.
+## CANTOL-LADO-3D (Chefe 01/12, conferência "peças = lista = corte = 3D" do Code 1 na ponta 233c3120) — Claude 6
+- **Erro (pré-existente, "na lista e fora do 3D"):** canto em L que já estava numa parede do lado (projeto antigo; a decisão do Adauto de 29/11 é aviso + "Usar como reto", sem mudar nada sozinho) tinha no corte peças sem caixa no 3D.
+  - Peças: "Lateral do canto (fim do lado)", "Porta#2", e base, teto, prateleira e fundo do lado do canto.
+  - Faltavam 6 no aéreo e 11 no guarda-roupa, nas paredes E e D.
+- **Causa:** no build, o DRM só chamava cornerBoxes com `m.corner&&!m.wing`. Com wing, o canto caía no desenho de módulo reto, que não sabe desenhar as peças do lado do canto. O pkFix3 também pulava módulo com wing.
+- **Correção (só desenho):** canto com wing ('e'/'d'; o móvel livre 'L' não muda) desenha o mesmo canto do corte (cornerBoxes) no referencial da parede do fundo. Dá o nome das peças lá (pkFix3 com `lado`, antes do giro) e gira pra parede do lado (wingX), como todo módulo do lado.
+  - Não inventa geometria: as medidas de cada peça na parede do lado são as mesmas da parede do fundo.
+  - Dados, 2D e corte não mudam.
+- **Testes:**
+  - testCANTOL3D_CantoEmLNaParedeDoLadoTodaPecaDoCorteNo3DNasTresParedes: canto inferior E/D (o da demoScene), aéreo E/D e guarda-roupa E/D × parede do fundo, E e D, 18 casos. Exige: toda peça do corte com caixa, mesma medida do fundo, dentro do cômodo, dados iguais. Falha em 233c3120 e passa depois.
+  - testCANTOLLADO: a expectativa "antigoFalta 6" virou 0, com comentário citando o pedido do Chefe de 01/12. O resto do teste (aviso, "Usar como reto", ↶) não mudou.
+- **Observação:** as faixas de fita de borda de 1 mm do canto saem inteiras na parede do lado e cortadas em pedaços na do fundo. É só visual, nenhuma peça do corte.
+- **Risco anotado:** o 2D e a planta da parede do lado continuam mostrando o canto antigo como reto (a decisão de 29/11). O 3D agora mostra o L inteiro, como o corte. A diferença 2D × 3D nesse caso de projeto antigo fica até a pessoa usar "Usar como reto".
+
+## CANTOL-LADO-2D (Chefe 02/12, proposta aprovada: "os três têm de mostrar a mesma realidade") — Claude 6
+- **Antes (projeto antigo com canto em L numa parede do lado):**
+  - 2D da parede: a perna do canto (#cnleg, AUDITORIA 3.9) desenhada das caixas do 3D, que eram retas;
+  - planta (PLANTA-TUDO, das caixas do 3D): reta;
+  - corte: L inteiro;
+  - o canto esquerdo numa parede DIREITA (ou o contrário) nem aparecia na parede, porque a perna só pegava `m.corner===parede`.
+- **Correção:**
+  - com o CANTOL-LADO-3D o 3D desenha o L, e o 2D da parede e a planta, que saem das mesmas caixas, passam a mostrar o L sem desenho novo;
+  - a perna da parede lateral pega o canto sem wing na parede do lado dele (como antes) e o canto antigo com wing na parede onde está;
+  - o aviso passa a dizer "O canto em L fica no encontro das paredes; aqui ele está numa parede do lado. O desenho, o 3D e o corte mostram o L inteiro; 'Usar como reto' tira o braço do canto:" e a lista do que sai;
+  - "Usar como reto" e ↶ não mudam.
+- **Dados:** o snapState dos módulos é igual depois de abrir, desenhar, trocar de parede, salvar e reabrir. Só muda a seleção da tela (a vista lateral escolhe um módulo, como sempre). partsOf e corte iguais.
+- **Caso normal** (canto no encontro, demoScene e demoCloset): 2D do fundo, da parede E e da D, 3D e planta idênticos bit a bit ao f215cd8b.
+- **Teste:** testCANTOL2D_CantoAntigoNaParedeDoLado2DPlanta3DECorteIguaisAntesEDepoisDoUsarComoReto.
+  - Canto inferior E/D e aéreo E/D × paredes E e D = 8 casos, antes e depois do "Usar como reto".
+  - Falha em f215cd8b e passa depois.
+- **Família:** 26/26 em 1366, 430 e 375.
+- **Prints:** `engenharia/evidencias/cantoL_lado/`.

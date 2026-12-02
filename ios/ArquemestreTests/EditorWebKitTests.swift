@@ -16288,6 +16288,39 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // LADO-SOLTO (pedido do Adauto 02/12, móvel que vai sozinho pra outro lugar; Chefe 02/12): móvel estreito (450) arrastado pra cima do vizinho
+    // e soltado do outro lado do centro dele pulava calado pro outro lado do vizinho (o lugar livre mais perto), sem pergunta. A regra de atravessar
+    // (passar do encosto mais que max(450, 0,6 × largura); 450 → 450) NÃO mudou; o que mudou: o encaixe nunca troca o móvel de lado sozinho — fica
+    // onde o dedo está e vem "Colocar mesmo assim" / "Cancelar". Pouco além do encosto continua encostando; módulo largo igual a antes.
+    func testLADOSOLTO_ModuloEstreitoNaoPulaProOutroLadoDoVizinhoSemPerguntar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var svg=document.getElementById('svg'),pe=function(t,el,x,y){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,isPrimary:true,pointerType:'mouse',buttons:t==='pointerup'?0:1}))};
+        var arrasta=async function(mi,dxmm){var re=document.querySelector('#mod[data-mi="'+mi+'"] rect[data-mi]'),rc=re.getBoundingClientRect(),y=rc.top+rc.height*.6,x=rc.left+rc.width*.5,k=rc.width/S.mods[mi].w;pe('pointerdown',re,x,y);await W(30);for(var i=1;i<=12;i++){pe('pointermove',svg,x+dxmm*k*i/12,y);await W(15)}pe('pointerup',svg,x+dxmm*k,y);window.dispatchEvent(new PointerEvent('pointerup',{pointerId:1}));await W(500)};
+        var q=function(){var f=document.getElementById('fitq');return f&&!f.hidden&&/Colocar mesmo assim/.test(f.textContent)?f:null},bt=function(v){var f=q(),b=f&&f.querySelector('[data-fitqa="'+v+'"]');if(b)b.click();return !!b};
+        var cena=async function(n){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.stones=[];draw();newTpl(T(n));var o=S.mods[0];newTpl(T(n));var m=S.mods[1];o.x=1500;m.x=o.x+o.w+600;draw();S.m=m;draw();panel();await W(900);return {o:o,m:m}};
+        var lado=function(m,o){return m.x+m.w/2<o.x+o.w/2?'esquerda':'direita'};
+        /* módulo estreito (450): arrastar pro outro lado do vizinho, ainda em cima dele */
+        var c=await cena('Balcão 1 porta'),o=c.o,m=c.m,x0=m.x;await arrasta(1,(1200-x0));R.estreito=(q()?'pergunta':'sem pergunta, foi pro lado '+lado(m,o));bt(1);await W(200);R.estreitoColocar=(modOv(m,o)?'por cima do vizinho':'x '+Math.round(m.x))+' · par '+(m.lvok&&m.lvok.length?'guardado':'não');await W(800);document.getElementById('und').click();await W(250);draw();R.estreitoDesfaz='x '+Math.round(S.mods[1].x);
+        c=await cena('Balcão 1 porta');o=c.o;m=c.m;x0=m.x;await arrasta(1,(1200-x0));bt(0);await W(200);R.estreitoCancelar='x '+Math.round(m.x)+' · lado '+lado(m,o);
+        /* estreito, pouco além do encosto: continua encostando (regra do mínimo de 450 sem mudança) */
+        c=await cena('Balcão 1 porta');o=c.o;m=c.m;x0=m.x;await arrasta(1,(1700-x0));R.estreitoEncosto=(q()?'pergunta':'sem pergunta')+' · '+(Math.abs(m.x-(o.x+o.w))<80?'encostado':'x '+Math.round(m.x))+' · lado '+lado(m,o);
+        /* largo (900): igual a antes */
+        c=await cena('Balcão 2 portas');o=c.o;m=c.m;x0=m.x;await arrasta(1,(1400-x0));R.largo=(q()?'pergunta':'sem pergunta');bt(1);await W(200);R.largoColocar=(modOv(m,o)?'por cima do vizinho':'x '+Math.round(m.x));
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["estreito"] as? String, "pergunta")
+        XCTAssertEqual(o["estreitoColocar"] as? String, "por cima do vizinho · par guardado")
+        XCTAssertEqual(o["estreitoDesfaz"] as? String, "x 2550")
+        XCTAssertEqual(o["estreitoCancelar"] as? String, "x 2550 · lado direita")
+        XCTAssertEqual(o["estreitoEncosto"] as? String, "sem pergunta · encostado · lado direita")
+        XCTAssertEqual(o["largo"] as? String, "pergunta")
+        XCTAssertEqual(o["largoColocar"] as? String, "por cima do vizinho")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // LIB-COMP · arrasto (regras do Adauto 25/11): o encosto no vizinho continua ajudando; passando dele (mais que 60% da largura, mín. 450 mm)
     // a pessoa atravessa. Durante o gesto nenhum diálogo (só o sinal "sobreposto"); ao soltar pergunta uma vez. Par aceito (móvel × vizinho,
     // pelos ids D23) fica guardado no projeto e no desfazer: não pergunta de novo; só com outro móvel.

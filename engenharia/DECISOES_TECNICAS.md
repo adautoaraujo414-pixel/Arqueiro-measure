@@ -473,3 +473,15 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **Rejeitada: opção B**, afrouxar a folga a 375. Voltaria a ter números encostados, que é a reclamação do Adauto.
 - **Teste:** `testP02_CamadaDeCotas…`, com comentário datado.
 - **Pendente:** o "sim" do Adauto.
+
+## Lugar próprio do "N com tamponamento" na camada 📐 (Chefe 02/12/2026 · decisão do Chefe, sujeita ao sim do Adauto)
+- **Contexto:** reprovação do Code 1 no 2add9461. O testP02_Referencia a 375 ficava sem a cota do tamponamento.
+  - Na base 28ebcb52 ele aparecia acima da largura do módulo e o teste passava.
+  - Com os textos do 2D a 9 px (TXT-MIN), a largura interna "970" do aéreo foi parar nesse lugar.
+- **Decisão:** opção A, com limite.
+  - O lugar próprio do tamponamento (acima da largura do módulo, com a folga de 3 px) é dele.
+  - Nenhum outro número da camada ocupa esse lugar, salvo a largura do módulo. Procura outro e, sem lugar, cede e volta ao aproximar; a prova de zoom da P02 a 375 passa.
+  - Fora desse lugar, a prioridade é a de sempre (vão interno > total com tamponamento).
+  - A expectativa do P02_Referencia e o piso 176 não mudaram.
+- **Como ficou:** o lugar fica reservado até o tamponamento ser decidido, sempre na 2ª fase. Ali ele pode fazer cederem os textos do 2D mais fracos (total/detalhe/parede), nunca número da camada.
+- **Pendente:** o "sim" do Adauto.

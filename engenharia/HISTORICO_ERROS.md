@@ -5373,3 +5373,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - 33/33 a 1366, 430x900x3, 1024x1366 e 800x1280;
   - 32/33 a 375x667x2 e 375x812x3: só o P02_Referencia (outroProjeto sem 'tamp').
 - **Pendente, decisão do Chefe:** (A) o tamponamento (medida do módulo) passa à frente da largura interna "970" (vão), ou (B) o P02_Referencia em tela estreita aceita sem 'tamp', com prova de zoom.
+- **Fechamento (opção A do Chefe):**
+  - o lugar próprio do tamponamento fica reservado (com a folga de 3 px) até ele ser decidido na 2ª fase, nos dois modos do testLUGARNOVO;
+  - largura interna e outros números procuram outro lugar e voltam ao aproximar (prova de zoom da P02).
+  - P02_Referencia passa a 375 sem mudar expectativa.
+  - Família de 33 nas 6 telas (1366, 430x900x3, 375x667x2, 375x812x3, 1024x1366x2, 800x1280), sem cache: 33/33 em cada.

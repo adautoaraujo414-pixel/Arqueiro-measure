@@ -28486,7 +28486,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
    delete S.prodPass}}
  $('cutm').hidden=true;Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
  return {nT:nT,cen:cen,ok:ok,ruins:ruins}};
-        """#
+"""#
     private static let arredRoda = #"""
         var e0=__errs.length,r=await window.__arrMatriz(I0,I1),R={};R.cen=r.cen+' cenários · '+r.ok+' ok';R.ruins=r.ruins.length+(r.ruins.length?': '+r.ruins.slice(0,4).join(' || '):'');R.catalogo=r.nT>=142;R.errs=__errs.length-e0;return JSON.stringify(R)
         """#

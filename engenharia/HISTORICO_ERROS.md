@@ -5218,3 +5218,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Nenhuma função saiu.
 - **Abrir já no lugar final** exigiria esperar a busca antes de mostrar a lista, e isso atrasaria a abertura. Por isso a escolha foi ancorar.
 - **Teste:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo`. Falha na base db96087 (-29 px; o fundo fecha) e passa depois.
+
+## REFAZ-NOVO · a 1ª edição de um módulo recém-criado não refazia (↷ "Nada pra refazer") (Chefe 02/12, checagem de arraste entre paredes) — Claude 5
+- **Achado:** na checagem "arrastar módulo de uma parede pra outra" (3D, menu de 3 toques, botões de parede).
+  - Em 10 módulos de 9 famílias, a troca fundo → esquerda → direita → fundo chega na parede certa e mantém as peças iguais (`partsOf`); o ↶ volta em 1 passo e reabrir fica igual.
+  - Mas na 1ª troca o ↷ não refazia. Era geral: a 1ª edição de QUALQUER módulo recém-criado (posição, largura, porta) não refazia.
+- **Reproduzir (28ebcb5):** criar Balcão 2 portas, mudar o x, ↶, desenhar, ↷: "Nada pra refazer".
+- **Causa raiz:** `histGo` restaura com `loadState`, que normaliza o módulo (o novo ganha `wing: 0`). A referência do histórico (`LASTS`) ficava no texto gravado, sem `wing`. No próximo `draw`, o `histTick` via um estado diferente, tratava como edição nova e zerava o `FUT`.
+  - O 1º jeito de corrigir (referência = `snapState()`) piorou: o snapshot do histórico leva o `pxStd` (DESFAZ-PUXADOR, só com `__HSNAP`) e o normal não.
+- **Correção (componente compartilhado, §11):** em `histGo`, depois de restaurar, a referência passa a ser o estado restaurado de verdade, tirado como o histórico tira (`__HSNAP`). Nada mais muda: mesmo ↶, mesmo arquivo salvo.
+- **Teste:** `testREFAZNOVO_PrimeiraEdicaoETrocaDeParedeDesfazERefazEmUmPasso`.
+  - 1ª edição (posição, largura, porta) ↶/↷;
+  - troca de parede pelo 3D em Balcão, Aéreo, Torre quente, Guarda-roupa 2 vãos e Rack de TV: parede, peças, ↶, ↷, reabrir;
+  - falha na 28ebcb5 (↷ NÃO nos 3 casos e na 1ª troca de parede dos 5) e passa depois em 1366, 430x900x2 e 375x812x3.
+- **Família:** todos os testes que usam ↶/↷ (`und`, `red`, `histGo`, `HIST`), nas 3 larguras: ver o resultado no commit.
+

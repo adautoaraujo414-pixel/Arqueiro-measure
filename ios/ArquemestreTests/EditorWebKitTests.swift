@@ -16078,6 +16078,34 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // REFAZ-NOVO (Chefe 02/12, checagem de arraste entre paredes; Claude 5): a 1ª edição de um módulo recém-criado não refazia (↷ "Nada pra refazer").
+    // O loadState do ↶ normaliza o módulo (wing: 0) e a referência do histórico ficava no texto gravado: o próximo desenho achava que era edição nova
+    // e apagava o ↷. Confere a 1ª edição (posição, largura, porta) e a troca de parede pelo 3D (fundo → esquerda → direita → fundo): parede certa,
+    // peças iguais (partsOf), ↶ em 1 passo, ↷ refaz, salvar/reabrir igual. Inferior, superior, torre, guarda-roupa e rack.
+    func testREFAZNOVO_PrimeiraEdicaoETrocaDeParedeDesfazERefazEmUmPasso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var cena=async function(n){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T(n));S.m=S.mods[0];draw();await W(900)};
+        var cmp=function(m){return JSON.stringify([m.x,m.w,m.v,m.wing||0])},und=function(){document.getElementById('und').click()},red=function(){document.getElementById('red').click()};
+        var ed=[];for(const caso of ['posição','largura','porta']){await cena('Balcão 2 portas');var a0=cmp(S.mods[0]);if(caso==='posição')setv('x',800);else if(caso==='largura')setv('w',700);else{S.mods[0].v[0].n=1;draw()}await W(900);var dep=cmp(S.mods[0]);
+         und();await W(250);draw();var vt=cmp(S.mods[0])===a0;red();await W(250);draw();ed.push(caso+' '+(vt?'↶':'↶ NÃO')+' '+(cmp(S.mods[0])===dep?'↷':'↷ NÃO'))}R.primeiraEdicao=ed.join(' · ');
+        var pk=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.name,Math.round(p.cl||0),Math.round(p.cw||0),p.qty||1]}).sort())};
+        open3D();await W(300);var nomes=['Balcão 2 portas','Aéreo 2 portas','Torre quente (forno)','Guarda-roupa 2 vãos','Rack de TV'],res=[];
+        for(const n of nomes){if(!T(n)){res.push(n+' ?');continue}await cena(n);var m=S.mods[0],P0=pk(m),pr=[];
+         for(const s of [['e','esquerda'],['d','direita'],['','fundo']]){var an={w:m.wing||'',x:m.x};S.m=m;window.mz3Open();await W(120);var b=document.querySelector('#mz3 button[data-mzw="'+s[0]+'"]');if(!b){pr.push('sem botão '+s[1]);break}b.click();await W(250);draw();var xm=m.x,ch=(m.wing||'')===s[0],pe=pk(m)===P0;
+          await W(800);und();await W(250);draw();var mu=S.mods[0],vt=(mu.wing||'')===an.w&&Math.abs(mu.x-an.x)<.5;red();await W(250);draw();var mr=S.mods[0],rf=(mr.wing||'')===s[0]&&Math.abs(mr.x-xm)<.5;
+          var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();var m2=S.mods[0],ra=(m2.wing||'')===s[0]&&Math.abs(m2.x-xm)<.5&&pk(m2)===P0;m=m2;S.m=m;
+          var q=[ch?'':'parede',pe?'':'peças',vt?'':'↶',rf?'':'↷',ra?'':'reabrir'].filter(Boolean);if(q.length)pr.push(s[1]+': '+q.join(','));await W(800)}
+         res.push(n+(pr.length?' ✗ '+pr.join('; '):' ok'))}
+        R.trocaDeParede=res.join(' · ');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["primeiraEdicao"] as? String, "posição ↶ ↷ · largura ↶ ↷ · porta ↶ ↷", "a 1ª edição do módulo novo desfaz e refaz")
+        XCTAssertEqual(o["trocaDeParede"] as? String, "Balcão 2 portas ok · Aéreo 2 portas ok · Torre quente (forno) ok · Guarda-roupa 2 vãos ok · Rack de TV ok", "parede certa, peças iguais, ↶/↷ em 1 passo, reabrir igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // LIB-COMP · arrasto (regras do Adauto 25/11): o encosto no vizinho continua ajudando; passando dele (mais que 60% da largura, mín. 450 mm)
     // a pessoa atravessa. Durante o gesto nenhum diálogo (só o sinal "sobreposto"); ao soltar pergunta uma vez. Par aceito (móvel × vizinho,
     // pelos ids D23) fica guardado no projeto e no desfazer: não pergunta de novo; só com outro móvel.

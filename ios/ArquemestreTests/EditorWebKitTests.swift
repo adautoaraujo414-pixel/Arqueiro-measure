@@ -29369,4 +29369,39 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semEs"] as? Int, 0, "sem tradução em espanhol: \(o["quaisEs"] ?? "")")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // I18N do ARR2 (arredondamento do orçamento NOVO): o "Material e preço sugerido" de projeto novo (linhas qtd × preço, soma, custo × margem, extras, tabela de
+    // módulos), a caixa "Atualizar arredondamento" do Valores em projeto antigo e a prévia dela (antes → depois). Mesma separação e corte por frase do tradutor
+    func testI18N_ArredondamentoNovoTemTraducao() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;var PR0=JSON.parse(JSON.stringify(PR));
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var cat={};MAT.forEach(function(c){[c.n,c.f,c.t,c.f+' '+c.t].forEach(function(x){if(x)cat[String(x).trim()]=1})});
+        var vis=function(e){for(var p=e;p&&p.nodeType===1;p=p.parentElement){if(p.hidden)return false;var c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden')return false}return true};
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||cat[q]||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var visto={},nTxt=0,fEn=[],fEs=[],onde={},tela='',estados=[];
+        var poe=function(s){if(!s||visto[s])return;visto[s]=1;if(/[A-Za-zÀ-ÿ]{3}/.test(s))nTxt++;falta(EN,s,[]).forEach(function(q){if(fEn.indexOf(q)<0){fEn.push(q);onde[q]=onde[q]||tela}});falta(ES,s,[]).forEach(function(q){if(fEs.indexOf(q)<0){fEs.push(q);onde[q]=onde[q]||tela}})};
+        var colhe=function(nome,raiz){if(!raiz||!vis(raiz))return;estados.push(nome);tela=nome;var w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT,null),n;
+          while((n=w.nextNode())){var pa=n.parentElement;if(!pa||/^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.nodeName))continue;if(!n.nodeValue.trim()||!vis(pa))continue;poe(n.nodeValue)}};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        Object.assign(PR,{mult:3,mdfB:287.37,mdfC:431.19,fundo:201.47,fitaB:1.37,fitaC:2.53,dob:12.49,moR:150});
+        /* 1) projeto NOVO com extra (mão de obra): o "Material e preço sugerido" do Plano de corte */
+        loadState(initLimpo());S.env='cozinha';S.W=4200;S.H=2700;S.mods=[];draw();newTpl(T('Gaveteiro 3 gavetas'));S.m=null;S.arr=2;draw();openCut();await W(300);
+        var tb=document.querySelector('#cutm [data-arrtab]');colhe('orçamento novo (plano de corte)',tb&&tb.parentElement);$('cutm').hidden=true;
+        /* 2) projeto ANTIGO: a caixa do Valores e a prévia do botão */
+        delete S.arr;draw();vlOpen();await W(400);colhe('valores: caixa do arredondamento',document.querySelector('#vlbody [data-arrbox]'));
+        producao.arrAbrir();await W(200);colhe('prévia do arredondamento',document.getElementById('arrm'));document.getElementById('arrm').hidden=true;$('vlm').hidden=true;
+        Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);
+        var mostra=function(a){return a.slice(0,40).map(function(k){return '['+onde[k]+'] '+k}).join(' | ')};
+        return JSON.stringify({estados:estados.join(' · '),pedacos:nTxt,semEn:fEn.length,semEs:fEs.length,quaisEn:mostra(fEn),quaisEs:mostra(fEs),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual(o["estados"] as? String, "orçamento novo (plano de corte) · valores: caixa do arredondamento · prévia do arredondamento", "os 3 estados abriram")
+        XCTAssertGreaterThan(o["pedacos"] as? Int ?? 0, 20, "o texto foi lido")
+        XCTAssertEqual(o["semEn"] as? Int, 0, "sem tradução em inglês: \(o["quaisEn"] ?? "")")
+        XCTAssertEqual(o["semEs"] as? Int, 0, "sem tradução em espanhol: \(o["quaisEs"] ?? "")")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

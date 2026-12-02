@@ -7862,5 +7862,19 @@
 "peça fora do plano de corte": "part outside the cutting plan",
 "Resolva a peça": "Fix the part",
 "medida ou chapa": "size or board",
-"o app não muda sozinho": "the app doesn't change it by itself"
+"o app não muda sozinho": "the app doesn't change it by itself",
+"preço": "price",
+"soma das linhas": "sum of the lines",
+"custo": "cost",
+"extras": "extras",
+"Projeto salvo antes do novo arredondamento": "Project saved before the new rounding",
+"os centavos seguem a conta antiga.": "the cents follow the old calculation.",
+"Atualizar arredondamento": "Update rounding",
+"fecha na calculadora": "adds up on a calculator",
+"Cada linha passa a ser a conta que aparece": "Each line becomes the calculation shown",
+"ao centavo": "to the cent",
+"e o total é a soma das linhas": "and the total is the sum of the lines",
+"fecha na calculadora.": "adds up on a calculator.",
+"Nada muda até você tocar em": "Nothing changes until you tap",
+"Atualizar": "Update"
 }

@@ -25952,6 +25952,30 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // FITQ-VELHA (Claude 3 02/12/2026, achado no testUNIDADE a 375x812x3): a pergunta "Não tem espaço livre" que ficou aberta de antes
+    // (outra criação, outro projeto) não pode mudar a criação seguinte. Antes, o newTpl via a pergunta velha aberta e tratava o móvel novo
+    // (que cabia) como "não coube": draw extra, tamponamento ligado no vizinho e o novo empurrado 30 mm. Mesmo projeto com e sem a pergunta
+    // velha tem que sair igual; a pergunta velha continua lá do jeito que estava (nada fecha sozinho).
+    func testFITQVELHA_PerguntaNaoCoubeAbertaDeAntesNaoMudaACriacaoSeguinte() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        var fq=function(){return document.getElementById('fitq')},ab=function(){var q=fq();return !!(q&&!q.hidden)};
+        var est=function(){return JSON.stringify(S.mods.map(function(m){return [m.w,m.h,m.x,m.b||0,!!m.tl,!!m.tr]}))};
+        var cena=async function(velha){try{var q=fq();if(q)q.hidden=true}catch(_){}
+         if(velha){loadState(initLimpo());S.W=1000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(L.filter(function(t){return !t.sup&&+t.w>=2000})[0])));R.abriu=ab()?'pergunta aberta':'sem pergunta'}
+         loadState(initLimpo());S.W=5000;S.tab=9;panel();var rb=document.querySelector('[data-room="livre"]');if(rb)rb.click();await W(15);var ri=ROOMS.map(function(r){return r[0]}).indexOf('livre'),n=0;
+         for(var i=ri;i<L.length;i+=4){try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){}if(++n>=8)break}draw();var r=est();if(velha)R.continua=ab()?'a mesma pergunta':'fechou';return r};
+        var semV=await cena(false),comV=await cena(true);R.igual=semV===comV?'igual':'sem '+semV+' · com '+comV;
+        try{fq().hidden=true}catch(_){}S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["abriu"] as? String, "pergunta aberta", "cenário: a pergunta velha está aberta")
+        XCTAssertEqual(o["igual"] as? String, "igual", "com ou sem pergunta velha aberta, a criação sai igual")
+        XCTAssertEqual(o["continua"] as? String, "a mesma pergunta", "a pergunta velha não fecha sozinha")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // UNIDADE (pedido do Chefe 25/11): legibilidade do plano de corte também com a tela em cm ("69,5" no lugar de "695"), sem afrouxar nada
     func testPlanoDeCorteLegivelTextoNaoCruzaFitaNemContornoComEsemZoomPrimeiroTercoEmCm() async throws {
         let web = try await editor()

@@ -5671,3 +5671,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Testes:** testCAMPONUM, LARGEMP, CHECAGEM2D, TXTMIN e P02_Camada a 1366, 430x900x3, 375x812x3 e 375x667x2: 6/6 em cada.
 - **Ajuste (a8155fb0 → seguinte):** na família ampla, o texto transparente (opacity 0) ainda tinha tamanho e contava como texto em cima de texto. Falharam testDesenhoSemTextoEmCimaDeTexto (430, 375x667, 375x812) e testAUDGRAF (375x667, 375x812). Em 6720abc2 os dois passavam, então a causa era o opacity 0. Correção: o alvo que cede fica invisível e sem tamanho (font-size 0.1, opacity 0). Um retângulo transparente com o MESMO data-q entra no lugar e com o mesmo tamanho do texto, e o toque no lugar continua abrindo a medida. O retângulo sai e o texto volta no próximo passe/zoom. Nenhum teste foi mudado. Validado: DesenhoSemTexto, AUDGRAF, CAMPONUM, CHECAGEM2D, TXTMIN e LARGEMP, 7/7 em 1366, 430x900x3, 375x667x2 e 375x812x3.
 - **Ajuste 2 (618405a8 → seguinte):** com data-q no retângulo, testPeDireitoNaoMedido (375x667, 375x812) leu `[data-q="mt"]` 2 vezes ("…|"). O retângulo passou a ter só data-tmin-alvo. `window.__qDe(n)` (data-q, ou o texto logo antes do retângulo) substitui `closest('[data-q]')` nos 3 pontos do toque, e as listas de "toque em alvo" ganharam [data-tmin-alvo]. Validado em 13 testes (DesenhoSemTexto, AUDGRAF, CAMPONUM, CHECAGEM2D, TXTMIN, LARGEMP, PeDireito, ToqueNoVao, TocarEmQualquerMedida, DigitarETocar): 13/13 em 1366, 430x900x3, 375x667x2 e 375x812x3.
+
+## FITQ-VELHA e UNIDADE-TRENA · testUNIDADE_CatalogoInteiroDesenho falhava só a 375x812x3 ("palavras 84") (Chefe 02/12/2026; já falhava em 6720abc2) — Claude 3
+- **Erro:** a varredura compara o desenho em mm e em cm texto a texto, e a 375x812x3 os dois saíam desalinhados (sala e livre).
+- **Causa 1 (FITQ-VELHA, criação de módulo, sem relação com unidade):**
+  - A pergunta "Não tem espaço livre pra esse módulo" (#fitq) da rodada em mm ficou aberta. Nem o loadState nem o arqueUnidade fecham essa pergunta, e isso está certo: nada fecha sozinho.
+  - Na rodada em cm, o wrapper CANCELAR-TAMP do newTpl só olhava "#fitq visível". Por isso tratava a Torre forno + nicho (que cabia) como "não coube" e rodava o semCria: draw extra, autoTamp ligando o tamponamento direito do vizinho (3235) e o placeFree empurrando o novo de 4135 para 4165.
+  - Prova: confineAll/placeFree com pilha completa; o estado antes da criação era idêntico nas duas unidades.
+- **Causa 2 (UNIDADE-TRENA):** o __textoMM convertia os metros da trena ("1".."4", m/1000, iguais em mm e em cm) para "10".."40". O texto ficava mais largo e o TXT-MIN decidia diferente.
+- **Correção:**
+  - newTpl (FITQ-VELHA): a pergunta que já estava aberta antes da criação some só enquanto esta cria e volta igual se esta não abrir pergunta. Só pergunta aberta POR ESTA criação conta como "não coube".
+  - trSvg: o texto dos metros ganhou data-unfixo, e o __textoMM não converte texto com data-unfixo.
+- **Família investigada:** os outros pontos que leem #fitq usam _arr/_cola/_tpl da própria pergunta e não foram afetados. A sonda com os 7 ambientes do catálogo mostrou o projeto (mods, pedras, fr) idêntico em mm e em cm.
+- **Testes:**
+  - novo testFITQVELHA_PerguntaNaoCoubeAbertaDeAntesNaoMudaACriacaoSeguinte (ambiente livre, 8 itens do catálogo, com e sem pergunta velha);
+  - antes (e24d0171): "igual" falha em 1366 e 375x812x3; depois: passa;
+  - testUNIDADE_CatalogoInteiro passa em 375x812x3.

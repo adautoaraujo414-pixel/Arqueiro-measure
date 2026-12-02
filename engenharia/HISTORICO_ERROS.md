@@ -5354,3 +5354,22 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Testes:**
   - P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito: 32/32 a 1366, 430 e 375;
   - LARGEMP/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN: 5/5 a 1280x800, 1024x1366 e 800x1280.
+
+## REPROVA-2add9461 · P02_Referencia a 375 sem 'tamp' + achados da família nas 6 telas (Chefe/Code 1 02/12/2026) — Claude 3
+- **Bisect, P02_Referencia a 375x667x2 com o teste atual:**
+  - passa em 28ebcb52, 230f9c5e, 4ce1f28c e 069d9c44;
+  - falha a partir de 38c448f3 (merge do TXT-MIN).
+  - Não é a opção B. O "total 3060" a 9 px e as larguras 1000/970 do módulo ocupam o lugar do "N com tamponamento" na demoScene com filtro ext.
+- **Feito:**
+  - (1) O tamponamento faz cederem os textos de hoje mais fracos (total/detalhe/parede), nunca número da camada. Também tenta 1 e 2 linhas acima, por último.
+  - (2) Todo lugar NOVO entra numa 2ª fase, depois de todos os números tentarem os lugares de antes: altN (LARG-EMP, opção B) e o tamponamento cedendo.
+  - (3) `testLUGARNOVO_`: o mesmo 2D, a camada desenhada com e sem os lugares novos (`window.__cotasSemNovos`, só teste; `cotasDesenha` síncrono, sem módulo escolhido) e as perdas contadas por tipo.
+    - Resultado: 0 nas 6 telas.
+    - Falha na versão em que o tamponamento tirava número da camada: 1366 "int 4 · amb 1"; 375 "ext 19".
+- **Erros comprovados na família, 6 telas:**
+  - AUDGRAF a 1024x1366: desde 33558849 (eu tirei corta/riscaW do bate da camada), a linha da camada cortava o "1000" do mód 5. corta/riscaW voltaram ao bate.
+  - AVISOPD a 800x1280: desde o merge 12f46b20 (TXT-MIN + AVISO-PD). O ⚠ que o TXT-MIN devolvia ao tamanho de hoje encolhia em volta da linha de base e chegava a menos de 8 px do móvel. Agora o AVISO-PD o põe de novo (dono único do ⚠).
+- **Família de 33** (P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito/LUGARNOVO):
+  - 33/33 a 1366, 430x900x3, 1024x1366 e 800x1280;
+  - 32/33 a 375x667x2 e 375x812x3: só o P02_Referencia (outroProjeto sem 'tamp').
+- **Pendente, decisão do Chefe:** (A) o tamponamento (medida do módulo) passa à frente da largura interna "970" (vão), ou (B) o P02_Referencia em tela estreita aceita sem 'tamp', com prova de zoom.

@@ -26876,6 +26876,28 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // LARGURA60 (decisão do Chefe 02/12/2026: prioridade das cotas; a largura do módulo nunca some antes dos textos de detalhe): em 375 e 430, todo módulo com ≥ 60 px
     // de largura na tela mostra a largura (na camada 📐, ou a cota azul do módulo escolhido). Quem cede lugar: os textos de detalhe do 2D (cuba, fundo/frente, setas, pedra)
     // e os números da camada de prioridade menor. 6 demos e o catálogo, com e sem seleção. Falha antes (699c6309: 26 sem a largura em 430, 10 em 375).
+    // Chefe 02/12/2026 (reprovação do Code 1 no 2add9461: P02_Referencia a 375 sem a cota do tamponamento): lugar novo de cota (LARG-EMP, opção B da P02,
+    // tamponamento que faz os mais fracos cederem) nunca tira da tela uma cota da camada que já cabia sem ele. Mesma cena desenhada com e sem os lugares novos
+    // (window.__cotasSemNovos, só teste), filtros "todas" e "ext", demos e catálogo; conta por tipo o que estava sem e sumiu com. Falha numa versão em que o
+    // tamponamento tirava número da camada (demoScene: amb 740 e ext 970).
+    func testLUGARNOVO_LugarNovoDeCotaNaoTiraQuemJaCabia() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var f0=PR.cotas;
+          var ch=function(){var G=document.querySelector('#cotas2');return G?[].map.call(G.querySelectorAll('[data-cota]'),function(g){return g.getAttribute('data-cota')+'|'+g.getAttribute('data-mi')+'|'+g.getAttribute('data-val')}):[]};
+          var perd={},ex=[],cenas=0,com=0,sem=0;
+          /* MEDIDAS-CACHE: desenhos seguidos deixam a camada pro fim da tarefa; espera ela sair antes de ler */var confere=async function(nome){for(const f of ['todas','ext']){PR.cotas={on:1,f:f};draw();await W(30);window.__cotasSemNovos=1;cotasDesenha();var A=ch();window.__cotasSemNovos=0;cotasDesenha();var B=ch();/* o mesmo 2D de hoje, só a camada desenhada de novo (cotasDesenha é síncrono): com e sem os lugares novos */cenas++;sem+=A.length;com+=B.length;A.forEach(function(k){if(B.indexOf(k)<0){var t=k.split('|')[0];perd[t]=(perd[t]||0)+1;if(ex.length<8)ex.push(nome+' ('+f+'): '+k)}})}};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(0);await confere(fn)}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}/* sem módulo escolhido: as alças do escolhido mudam de tamanho com um temporizador do app e a conta variava */S.m=null;draw();await W(0);await confere(L[i].n)}
+          window.__cotasSemNovos=0;PR.cotas=f0;draw();
+          var tp=['ext','int','tamp','amb'].map(function(t){return t+' '+(perd[t]||0)}).join(' · ');
+          return JSON.stringify({r:'perdidas por lugar novo: '+tp,ex:'cenas×filtros '+cenas+' · sem os novos '+sem+' · com '+com+(ex.length?' · '+ex.join(' ; '):''),erros:__errs.length});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "perdidas por lugar novo: ext 0 · int 0 · tamp 0 · amb 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     // Chefe 02/12/2026 (guarda-roupa 4 vãos nascendo em 4 módulos, ramo do Claude 4; P02 a 375: "largura na tela 157 de 159"): a largura de cada módulo
     // é prioridade nº 1 e não some quando outro módulo está empilhado em cima (maleiro sobre o armário). Sem lugar por fora, vai por dentro (meia linha
     // abaixo do selo, ou no meio da altura) e cedem antes dela total, nome da parede, cabideiro e detalhe. Falha antes (73d27777: módulo 2, maleiro 1608).

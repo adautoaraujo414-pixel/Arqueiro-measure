@@ -5733,3 +5733,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 | 481e6862 (antes das cotas) | 446–492 ms | 451–459 ms |
 | 7f3c8def (base) | 842–1156 ms | 719–821 ms |
 | este commit | 556–663 ms | 505–688 ms |
+## 2TOQUES-RITMO · testDOISTOQUESNAHORA "4×300" oscilava isolado (Chefe 02/12, rodada do LED-ALCA) — Claude 7
+- **Erro:** isolado, a 430x900x3, sem carga: "4×300" deu "menu · solto · door2" (esperado "sem menu · travado · door2") em 2 de 8 na ponta a8155fb, e 1 vez "sem menu · solto · slide2" (o projeto mudou). Com o 931a11f (guarda de 700 ms): 1 de 8, só "menu · solto", porta certa.
+- **Causa:** duas. (a) App: o 3º toque tratado depois de 350 ms caía num item (slide2); é o que o 931a11f corrige. (b) Teste: ele esperava `W(g)` DEPOIS de cada toque terminar; o intervalo real entre os encostares era g + o tempo de tratar o toque anterior (redesenho) e passava do SEL.dt (350 ms), então o ritmo de "300 ms" virava toques novos e o menu reabria.
+- **Correção (só teste):** o ritmo é contado do começo de cada toque (o k-ésimo toque encosta em k×g ms). O que o teste exige não mudou.
+- **Validação:** casos 3×/4× × 80/150/300 separados, 8× cada, isolado a 430x900x3: 8/8 na ponta a8155fb e 8/8 com o 931a11f. testDOISTOQUESNAHORA 3× em 1366, 430x900x3, 375x812x3 e 375x667x2: 12/12.
+- **Fica:** em aparelho lento o ritmo do dedo continua contado pela hora em que a página trata o toque (tapCount e a guarda); a correção pela hora do encostar segue pra próxima versão.

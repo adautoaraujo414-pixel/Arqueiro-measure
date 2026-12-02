@@ -494,3 +494,26 @@ Especificação: `especificacoes/trena-multimarca.md`.
     - testPRODUCAO_PreviaDoLote: tolerância 1 centavo → 0;
     - testPRODUCAO_A: metragem com 2 casas;
     - testLOTE_OrcamentoMultiplica… do Claude 4: valor = soma das parcelas.
+
+## P02 em tela estreita: menos números da camada 📐, e o que não coube volta ao aproximar (Chefe 02/12/2026 · decisão do Chefe, sujeita ao sim do Adauto)
+- **Contexto:** pedido do Adauto de 02/12 (print da parede do fundo a 375: "nomes em cima de nomes atrapalhando") e a prioridade única já decidida: módulo > posição > vãos > totais > detalhe; o mais fraco some e volta ao aproximar.
+- **Efeito:** com os textos do 2D a 9 px no mínimo (TXT-MIN) e a camada a 3 px de tudo (COLADOS), cabem menos números da camada em tela estreita: 176 nas 144 cenas da P02 a 375, contra mais de 200 antes.
+- **Escolha: opção A.**
+  - Telas largas continuam com "mais de 200".
+  - Em tela estreita (abaixo de 400 px) o piso é o medido (176), e todo número que a camada quis pôr e não coube tem de voltar ao aproximar (zoom). Nenhum some pra sempre.
+  - Não conta o repetido: mesmo tipo e valor já na tela, ou o valor já escrito no 2D de hoje.
+- **Rejeitada: opção B**, afrouxar a folga a 375. Voltaria a ter números encostados, que é a reclamação do Adauto.
+- **Teste:** `testP02_CamadaDeCotas…`, com comentário datado.
+- **Pendente:** o "sim" do Adauto.
+
+## Lugar próprio do "N com tamponamento" na camada 📐 (Chefe 02/12/2026 · decisão do Chefe, sujeita ao sim do Adauto)
+- **Contexto:** reprovação do Code 1 no 2add9461. O testP02_Referencia a 375 ficava sem a cota do tamponamento.
+  - Na base 28ebcb52 ele aparecia acima da largura do módulo e o teste passava.
+  - Com os textos do 2D a 9 px (TXT-MIN), a largura interna "970" do aéreo foi parar nesse lugar.
+- **Decisão:** opção A, com limite.
+  - O lugar próprio do tamponamento (acima da largura do módulo, com a folga de 3 px) é dele.
+  - Nenhum outro número da camada ocupa esse lugar, salvo a largura do módulo. Procura outro e, sem lugar, cede e volta ao aproximar; a prova de zoom da P02 a 375 passa.
+  - Fora desse lugar, a prioridade é a de sempre (vão interno > total com tamponamento).
+  - A expectativa do P02_Referencia e o piso 176 não mudaram.
+- **Como ficou:** o lugar fica reservado até o tamponamento ser decidido, sempre na 2ª fase. Ali ele pode fazer cederem os textos do 2D mais fracos (total/detalhe/parede), nunca número da camada.
+- **Pendente:** o "sim" do Adauto.

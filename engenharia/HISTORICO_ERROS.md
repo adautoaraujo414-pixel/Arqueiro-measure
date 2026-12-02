@@ -5403,3 +5403,163 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Risco, anterior e igual na base, a 320x568x2:**
   - testTocarEmQualquerMedida ("medida B tapada por lockAll");
   - testF3SelecaoDivisoria (divisória de 225 a 6 px vira vão).
+## COLADOS/RISCADOS + PRIORIDADE DAS COTAS na camada 📐 (achado do Claude 8 com tools/sondas/desenho2d_sonda.js; decisão do Chefe 02/12/2026) — Claude 3
+- **Erro (699c6309, sonda do Claude 8, cozinha + 1 módulo, com e sem seleção):** 7 a 14 números da camada colados (< 3 px) e 1 a 4 riscados por linha, por largura (1366, 1280×800, 1024×1366, 800×1280, 430, 375). Ex.: "1000"~"1030", "pedra 1 · 2735"~"870", "900"/"1030" riscados a 800×1280. Em 375/430, 26/10 módulos com ≥ 60 px ficavam sem a largura na tela.
+- **Correção (só no draw2):**
+  - Folga ≥ 3 px de qualquer texto (a conta do `ov` desconta 0,5, por isso 3,5).
+  - Nenhuma linha de outro grupo pelo miolo do número (a mesma conta da sonda: Liang–Barsky, miolo sem 2 px dos lados e 30% em cima/embaixo, > 4 px dentro).
+  - PRIORIDADE (decisão do Chefe): a largura do módulo nunca cede. Sem lugar, cedem os textos de detalhe do 2D (cuba, fundo/frente, setas, pedra; `data-det` ou o texto) e os números da camada de prioridade menor. Os textos de detalhe somem neste desenho (`display:none` + `data-cedeu`) e voltam no próximo (ex.: ao aproximar).
+  - A largura ganhou mais 2 linhas de lugar alternativo por dentro.
+- **Testes:**
+  - `testCOLADOS_*`, nas 6 larguras: falha antes (800: 14 colados, 3 riscados).
+  - `testLARGURA60_*`, em 375/430, catálogo + 6 demos: falha antes (375: 10).
+  - Expectativas mudadas por decisão do Chefe, com comentário: (1) `testP02_Referencia`: a aproximação vale também em 430 (< 400 px) e o "soSelecao" aproxima quando nada coube; (2) `testP02_CamadaDeCotas`: o "2D de hoje" ignora só os textos de detalhe que cederam (`data-cedeu`).
+- **Validado:** família de cotas/avisos/botões (9 testes) em 1366/430/375; `testP02_Camada` também em 1024×1366.
+
+## CHECAGEM-COTAS · a linha da camada 📐 riscava texto do 2D (checagem geral do Chefe 02/12/2026, print da parede do fundo em 375) — Claude 3
+- **Erro:** além do número, a LINHA de uma cota da camada 📐 atravessava texto do desenho (ex.: "1880 até o teto", dataq; "1880/100/390" na sonda, sel 0 a 1366).
+- **Reproduzir:** demoScene, parede do fundo, base selecionada, 1366; `__d2Sonda` com e sem `#cotas2`: riscados 4 com a camada × 3 sem.
+- **Causa:** o `bate()` do draw2 só olhava o retângulo do número; as linhas da cota não eram conferidas contra o miolo dos textos já no desenho.
+- **Correção (editor.html, draw2):** `cruzaBase_(g)` = linhas da cota (Liang–Barsky) cruzando o miolo de texto da base (> 4 px). Entra nos dois `bate()` (procura outra posição); no passo de ceder, o texto de detalhe cruzado entra na lista de bloqueio. Nada de medida/peça muda.
+- **Teste:** `testCOLADOS_` ganhou "textos do 2D riscados pela camada 0". Falha antes (28ebcb52 + aaa9e8bf: 1), passa depois nas 6 larguras. Família: testCOLADOS/LARGURA60 (6 larguras) e P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF a 1366/430/375: 9/9 cada.
+- **Ficou (não é da camada):** colados outro×outro ("cuba"~"fundo · frente"), dataq×outro, miúdos < 9 px, linha própria do "1880 até o teto" passando no texto (dataq) e rótulos da planta → Claude 6 / sem dono.
+- **Evidência:** `engenharia/evidencias/checagem_cotas_0212/` (antes/depois 1366 e 375). Não verificado em aparelho.
+## TXT-MIN · textos do 2D fora da camada 📐 miúdos, colados e riscados (Chefe 02/12, varredura do Claude 8) — Claude 6
+- **Erro:** os textos do desenho 2D fora da camada (cotas `data-q` e os outros: totais, pedra, cuba, setas ←/→, vão livre, fundo/frente) encolhiam com o desenho: 3 a 7 px na tela em 800×1280, 430 e 375. Em 1366/1280, "cuba" e "fundo/frente" ficavam colados (< 3 px) ou riscados por linha de outra cota.
+- **Reproduzir:** cozinha de exemplo (demoScene) ou 1 Balcão 2 portas, com e sem seleção, em 800×1280/430/375. Medir o tamanho na tela (`font-size × getScreenCTM`).
+- **Causa:** só a camada tinha tamanho mínimo na tela (fonte na unidade da tela). Os textos de hoje ficam na unidade do desenho e não tinham piso nem conferência de distância/linha depois do draw.
+- **Correção (`editor.html`, bloco TXT-MIN no fim):** `window.__txtMin` roda no fim do draw e no zoom (setVB):
+  1. texto < 9 px passa para 9 px;
+  2. refaz os desvios de aviso/parede/cota do topo;
+  3. texto que fica em cima de outro, colado, riscado por linha (de outro grupo, ou tracinho que atravessa), embaixo de botão/selo, em cima da trena ou fora do desenho anda pro lugar livre mais perto (sem ir pra cima de móvel). A marca é `data-tmin-mov`, não `data-desviou`;
+  4. sem lugar, o texto ampliado some (`display:none`, reaparece no zoom). A largura (mw/W) e o aviso ⚠ nunca somem: voltam ao tamanho de hoje;
+  4b. prioridade única (Chefe 02/12, combinada com o Claude 3): medida do módulo > posição > vãos > totais > detalhe. O detalhe (cuba, fundo · frente, setas ←/→, pedra) leva `data-det="1"`, anda primeiro e, quando um texto mais forte não tem lugar, cede (some com `data-cedeu`, volta ao aproximar);
+  5. a camada fica fora da conta (regra P02: o 2D de hoje é o mesmo com ela ligada ou desligada). Se algo mudou, a camada refaz contra os textos novos.
+  Na camada (`draw2`, combinado com o Claude 3): a largura mw/W não fica cortada ao meio por linha horizontal de fora, e a linha da camada não passa pelo meio da largura de hoje. Estender a todos os números/textos derruba a P02 em 375 (113 e 174 cotas, em vez de mais de 200), por isso ficou só na largura.
+- **Teste:** `testTXTMIN_TextoDo2DLegivelSemColarSemRiscarComESemSelecao`. Falha no 699c6309 e passa depois em 1366×768, 1280×800, 1024×1366, 800×1280, 430 e 375. A família (P02_Camada, AUDGRAF, AVISO2D, DesenhoSemTextoEmCimaDeTexto e outros) foi rodada em 1366/430/375.
+- **Desempenho:** em 375 (demoScene) o draw vai de ~10 ms para ~25 ms (passe + camada refeita). No zoom, o passe custa ~7 ms.
+- **Pendências (Claude 3):** tracinhos da camada sobre texto de hoje ampliado ("← 1255", "980 →" na cozinha 800×1280); número da camada encostado em texto de hoje (ex.: "740" × "total 3060"); colados/riscados camada × camada.
+- **Prints:** `engenharia/evidencias/txt_min/` (antes/depois, 800×1280 e 1280×800).
+
+## CHECAGEM-2D · resto do print do Adauto: data-q × outro, outro × outro e rótulos da planta (Chefe 02/12/2026, passado ao Claude 3) — Claude 3
+- **Erro:** na cozinha de exemplo, o "1030 com tamponamento" (verde) ficava colado no "970" do vão (sel 6, 1366). Na planta 2D, "Sup. 1000" ficava em cima do "Canto 900" e colado no "1200"/"600" e no "porta articulada", os rótulos tinham 4 a 6 px (430/375) e a dica do rodapé era cortada na borda. Medido com a sonda do Claude 8 na versão 069d9c44: 59 achados no total das 4 cenas a 375.
+- **Causa:**
+  - Frente: o passe TXT-MIN (Claude 6, juntado aqui de 9da2a0ad) só tinha 3 níveis (detalhe/total/resto) e só fazia ceder o detalhe. Vão e largura empatavam, e nenhum dos dois cedia. Além disso, o "1030" também é cruzado pela linha vermelha da posição, então nunca ficava "livre" e o 970 voltava.
+  - Planta: não tinha passe nenhum, porque o TXT-MIN sai quando PLV está ligado.
+- **Correção (editor.html, só desenho):**
+  - (1) `pri()` do TXT-MIN com a ordem inteira: módulo (mw/mh/W/H, "com tamponamento") > posição (mt/mb/ml/mr/mp/sT/sR) > vãos/resto > totais > detalhe.
+  - (2) Sem lugar, cede quem é mais fraco (não só o detalhe). O mais fraco continua escondido mesmo se o mais forte segue ruim por outro motivo. A largura (mw/W) e o ⚠ nunca somem.
+  - (3) Novo passe PLANTA-TXT (bloco próprio no fim do arquivo): mínimo de 9 px; o que bate anda pro lugar livre mais perto; sem lugar, o mais fraco some (detalhe < "Sup." < rótulo de baixo). Parede/piso nunca somem. O zoom refaz, e quem cedeu volta ao aproximar. A dica do rodapé encolhe até caber (≥ 9 px).
+  - (4) No bate da camada saíram `corta`/`riscaW` (Claude 6, combinado com ele), porque o `risca_`/`cruzaBase_` já cobre os dois casos.
+- **Teste:** `testCHECAGEM2D_ParedeEPlantaDoAdauto…`. Falha antes (069d9c44: 59 achados a 375). Passa depois nas 6 larguras. Família a 1366/430/375: P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/COLADOS/LARGURA60/TXTMIN, 27/27 a 1366 e 430; a 375 passam 26/27.
+- **Pendência (decisão do Chefe):** a P02 a 375 dá 176 números da camada (espera "mais de 200"). É a soma TXT-MIN (textos ≥ 9 px) + folga de 3 px. Cada um sozinho passa: sem o passe TXT-MIN, passa; só sem o cruzaBase_, 190. O que não cabe aparece ao aproximar. Não mexi na expectativa.
+- **Ainda visível no print e não medido pela sonda:** "970" (vão) encostado na linha vermelha do "865"; bolinha azul de seleção sobre "vão livre 970 × 720"; "pedra 1 · 2735" sobre a borda do módulo. A dica do rodapé da planta fica escondida em tela estreita (não cabe a 9 px).
+- **Evidência:** `engenharia/evidencias/checagem_cotas_0212b/` (antes/depois, parede sel 6 e planta, 375 e 1366). Não verificado em aparelho.
+
+## P02-375 / CEDEU-ZOOM / HOJE-COM-CAMADA / DICA-PLANTA (Chefe 02/12/2026, opção A da P02) — Claude 3
+- **P02 a 375:** expectativa mudada pela decisão do Chefe (ver DECISOES_TECNICAS).
+  - Larga: "mais de 200".
+  - Estreita: piso 176, e cada número que não coube volta ao aproximar. A prova faz zoom centrado nele, depois no módulo, depois varre a parede.
+  - A camada guarda o que quis pôr em `G.__pedidas` (só leitura).
+- **Erros comprovados no caminho:**
+  - (1) **HOJE-COM-CAMADA:** a 375 o "2D de hoje mudou 2" (demoScene e demoCores). A camada escondia um texto de detalhe antes do passe TXT-MIN, e o passe arrumava os outros textos sem ele. O 2D de hoje ficava diferente com a camada ligada e desligada. Fora isso, o navegador reescrevia o `style` ("cursor: pointer;").
+    - Correção: durante o passe TXT-MIN, o texto que cedeu conta como presente. O texto que cede guarda o `style` original em `data-cedeu-st`, e a P02 o devolve letra por letra.
+  - (2) **CEDEU-ZOOM:** o texto que cedeu pra camada não voltava com zoom/arrasto sem redesenho, porque o draw2 não restaurava. Agora restaura no início de cada draw2.
+  - (3) **AMB-740:** a cota de posição "até o móvel de cima" (740) nunca cabia a 375, nem com zoom, porque a linha dela cruza o "total 3060". Pela prioridade única, total e detalhe cedem pra ela.
+  - (4) **DICA-PLANTA:** a dica do rodapé da planta não some mais. A 9 px ela quebra em linhas (nos " · ") e sobe o que precisa. A 375 ficou em 4 linhas.
+- **Testes:**
+  - `testP02_` na versão nova falha no 33558849: "2D de hoje mudou 2" e sem prova de zoom.
+  - `testCHECAGEM2D_` exige a dica visível; falha no 33558849 com "dica sumiu".
+  - CHECAGEM2D/COLADOS/LARGURA60/TXTMIN: 6 larguras, 4/4 em cada.
+  - Família P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima a 1366/430/375: 24/24 em cada.
+- **Listados, sem correção (outro mecanismo):**
+  - "970" encostado na linha vermelha do "865": linha ao lado do texto, que nenhuma regra mede (só o miolo);
+  - bolinha azul de seleção sobre "vão livre 970 × 720": alça de arrasto do editor, que não é texto nem cota.
+- **Evidência:** `engenharia/evidencias/checagem_cotas_0212c/` (antes 33558849 × depois, planta e parede sel 6, 375).
+
+## LARG-EMP · largura do módulo some com outro módulo empilhado em cima (Chefe 02/12/2026; guarda-roupa 4 vãos do Claude 4, a9ca8008) — Claude 3
+- **Erro:** a 375 (sem mobile, 360 px úteis), testP02 no a9ca8008 deu "largura na tela 157 de 159". Na minha base 73d27777, com armário + "Maleiro (sobre o armário)" empilhado, o maleiro da esquerda (1608) ficava sem a largura dele.
+- **Causa:**
+  - Por fora: em cima tem o selo "Cotas em mm" e a "Parede 4000".
+  - Por dentro: a 1ª linha fica a 3 px do selo; a 2ª atravessa a borda entre o maleiro e o armário.
+  - Os textos que atrapalhavam ("cabideiro 785/778", total, nome da parede) não estavam na lista dos que cedem pra largura.
+- **Correção (draw2, camada):**
+  - (1) Pra largura do módulo, cedem também total, nome/medida da parede (W/H) e "cabideiro", além do detalhe. Voltam no próximo desenho/ao aproximar.
+  - (2) Duas posições alternativas novas, POR ÚLTIMO (o que já cabia não muda): meia linha abaixo da 1ª e o meio da altura do módulo.
+- **Teste:** `testLARGEMP_…`: armário + maleiro empilhado (larguras 1608/1592) e os guarda-roupas de 4 vãos do catálogo; cada módulo tem a largura dele na tela.
+  - Falha antes: 73d27777, módulo 2.
+  - Passa nas 6 larguras.
+  - No merge local com a9ca8008: testP02 e testLARGEMP passam a 1366/430/375.
+  - Família P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima: 24/24 a 1366/430/375.
+
+## COTA-BOTAO (Chefe 02/12, cotas do 2D escondidas atrás dos botões em 430/375; a camada #cotas2 é do Claude 3) — Claude 6
+- **Erro:** cotas data-q mr, ml, mt e mw, e o "⚠ pé-direito não medido", ficavam EMBAIXO dos botões que ficam por cima do desenho (🔓 lockAll, 🗑 delMod, 🧮 cutc, "Cotas em mm" untag).
+  - Catálogo + 3 demos: 23 casos em 430 e 46 em 375. Em 1366, 0.
+- **Causa:** o desvio do AVISO-2D só olhava os textos com ⚠. As cotas comuns nunca saíam do lugar. O ⚠ do guarda-roupa largo em 430 passava da borda do desenho e não achava lugar na linha.
+- **Correção (só desenho):**
+  - o desvio pega também a cota mr/ml/mt/mw que está embaixo de botão; as que estão visíveis não mexem;
+  - sem lugar na linha, procura em anéis o lugar livre mais perto, dentro do desenho;
+  - cota mw desviada guarda a folga de 8/3 px do móvel (a regra do item 2 da auditoria).
+- **Teste:** testCOTABTN_CotaDo2DNaoFicaEmbaixoDeBotaoNoCatalogoEDemos. Falha em f215cd8b (430 e 375) e passa depois.
+- **Família:** COTABTN, AVISO2D, AUDGRAF, TLAUTO, P02*, P02b, CAMPONUM, DigitarETocar, LARGURAESQ.
+  - 430: 13/13.
+  - 375: 12/13 antes do ajuste do mw (AUDGRAF "2700" a menos de 8 px), e depois COTABTN, AUDGRAF e AVISO2D verdes.
+  - 1366: 12/13, só ParedeEsquerdaAviso, que já falha nesta máquina.
+
+## AVISO-PD · "⚠ pé-direito não medido" a < 8 px do móvel (auditoria gráfica 430, Chefe 02/12/2026; combinado com o Claude 6) — Claude 3
+- **Erro (varredura do catálogo, cada modelo sozinho, escolhido e não escolhido, no f0c38f63):** 7 avisos em 430 e 12 em 375 a menos de 8 px (em cima/embaixo) ou 3 px (dos lados) de um traço do móvel, quase todos guarda-roupas e rack escolhidos.
+- **Causa:** o `avisoDesvia` do Claude 6 já tira o aviso de baixo dos botões, mas a folga do móvel (`mwF_`) só valia pra cota de largura (data-q mw).
+- **Correção:** a mesma folga vale pro `data-q="mt"` com ⚠. Uma linha no critério do Claude 6, sem segunda lógica.
+- **Teste:** `testAVISOPD_*` (catálogo inteiro). Falha no f0c38f63 (430: 7) e passa. testAVISO2D, testCOTABTN e testAUDGRAF seguem passando em 1366, 430x900x3 e 375.
+
+## RAMO-UNICO-COTAS · COTA-BOTAO (f0c38f63) + AVISO-PD (6a13466d) juntos no ramo de cotas (Chefe 02/12/2026) — Claude 3
+- **O que entrou:** merge do 6a13466d (que já contém o f0c38f63). Sem conflito no editor.html. No Swift os testes dos dois lados ficaram (testCOTABTN, testAVISOPD, testTXTMIN…).
+- **Uma lógica por desvio (§4):**
+  - Cota de distância/largura (mr/ml/mt/mw) e ⚠ embaixo de botão: COTA-BOTAO (`__avisoDesvia`). O TXT-MIN chama essa função antes do passe dele e trata o que ela moveu como fixo (`data-desviou`).
+  - O resto dos textos embaixo de botão (e os botões que o COTA-BOTAO não lista, ex.: "cutc" a 1366): TXT-MIN.
+  - Tentei tirar a checagem de botão do TXT-MIN pras mr/ml/mt/mw: o testCOTABTN quebrou a 1366 ("300 até o teto" × cutc). Ficou como está: a divisão é por texto, não há duas lógicas no mesmo texto.
+- **Erro comprovado no merge:** testAUDGRAF a 375, demoCloset mód 0: a largura de hoje "2700", desviada pelo COTA-BOTAO, caía em cima da linha da largura da parede.
+  - Correção: o `livre()` do COTA-BOTAO recusa lugar com linha deitada de fora no meio da largura (24%/20%, a régua do AUDGRAF).
+  - Também: se os desvios mexem em algum texto, o TXT-MIN avisa e a camada refaz.
+- **Testes:** família P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito.
+  - 1366: 32/32.
+  - 430: 32/32.
+  - 375: 31/32. A P02 dá "cotas 174" e o piso é 176.
+- **Pendente (decisão do Chefe):** com o COTA-BOTAO, as cotas de hoje que ficavam embaixo dos botões voltam pra tela e ocupam lugar. A 375 a camada põe 174 (eram 176), e as 46 que não couberam voltam ao aproximar. Não baixei o piso sem autorização.
+
+## P02-375-OPCAO-B · os 2 números que faltavam a 375 depois do COTA-BOTAO (Chefe 02/12/2026, opção B, sem mexer no piso) — Claude 3
+- **Medido (375, dpr 1), conjunto de cotas da camada antes (2fb257e8) × depois do merge (8da9147f):**
+  - saíram "int|0|877.5" (Guarda-roupa 2 vãos), "int|0|1770" (Guarda-roupa porta de correr) e "int|0|2370" (Guarda-roupa correr 3 folhas);
+  - entrou 1. Total: 176 → 174.
+- **Causa:** o COTA-BOTAO trouxe a largura de hoje (ex.: "1800") de baixo do selo "Cotas em mm" pra dentro do desenho. O "vão livre N × 2270" desceu uma linha e ocupou o lugar alternativo da largura interna da camada (`mvH_`, só 2 linhas: acima e abaixo da linha da cota).
+- **Correção (draw2):** mais lugares, testados por último, então o que já cabia não muda.
+  - largura interna do vão: uma linha mais abaixo (`mvH_(…,2)`);
+  - cota interna vertical: 2 linhas abaixo/acima.
+- **Resultado:** 179 a 375 (piso 176, sem mexer), e as 3 voltaram.
+- **Testes:**
+  - P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito: 32/32 a 1366, 430 e 375;
+  - LARGEMP/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN: 5/5 a 1280x800, 1024x1366 e 800x1280.
+
+## REPROVA-2add9461 · P02_Referencia a 375 sem 'tamp' + achados da família nas 6 telas (Chefe/Code 1 02/12/2026) — Claude 3
+- **Bisect, P02_Referencia a 375x667x2 com o teste atual:**
+  - passa em 28ebcb52, 230f9c5e, 4ce1f28c e 069d9c44;
+  - falha a partir de 38c448f3 (merge do TXT-MIN).
+  - Não é a opção B. O "total 3060" a 9 px e as larguras 1000/970 do módulo ocupam o lugar do "N com tamponamento" na demoScene com filtro ext.
+- **Feito:**
+  - (1) O tamponamento faz cederem os textos de hoje mais fracos (total/detalhe/parede), nunca número da camada. Também tenta 1 e 2 linhas acima, por último.
+  - (2) Todo lugar NOVO entra numa 2ª fase, depois de todos os números tentarem os lugares de antes: altN (LARG-EMP, opção B) e o tamponamento cedendo.
+  - (3) `testLUGARNOVO_`: o mesmo 2D, a camada desenhada com e sem os lugares novos (`window.__cotasSemNovos`, só teste; `cotasDesenha` síncrono, sem módulo escolhido) e as perdas contadas por tipo.
+    - Resultado: 0 nas 6 telas.
+    - Falha na versão em que o tamponamento tirava número da camada: 1366 "int 4 · amb 1"; 375 "ext 19".
+- **Erros comprovados na família, 6 telas:**
+  - AUDGRAF a 1024x1366: desde 33558849 (eu tirei corta/riscaW do bate da camada), a linha da camada cortava o "1000" do mód 5. corta/riscaW voltaram ao bate.
+  - AVISOPD a 800x1280: desde o merge 12f46b20 (TXT-MIN + AVISO-PD). O ⚠ que o TXT-MIN devolvia ao tamanho de hoje encolhia em volta da linha de base e chegava a menos de 8 px do móvel. Agora o AVISO-PD o põe de novo (dono único do ⚠).
+- **Família de 33** (P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito/LUGARNOVO):
+  - 33/33 a 1366, 430x900x3, 1024x1366 e 800x1280;
+  - 32/33 a 375x667x2 e 375x812x3: só o P02_Referencia (outroProjeto sem 'tamp').
+- **Pendente, decisão do Chefe:** (A) o tamponamento (medida do módulo) passa à frente da largura interna "970" (vão), ou (B) o P02_Referencia em tela estreita aceita sem 'tamp', com prova de zoom.
+- **Fechamento (opção A do Chefe):**
+  - o lugar próprio do tamponamento fica reservado (com a folga de 3 px) até ele ser decidido na 2ª fase, nos dois modos do testLUGARNOVO;
+  - largura interna e outros números procuram outro lugar e voltam ao aproximar (prova de zoom da P02).
+  - P02_Referencia passa a 375 sem mudar expectativa.
+  - Família de 33 nas 6 telas (1366, 430x900x3, 375x667x2, 375x812x3, 1024x1366x2, 800x1280), sem cache: 33/33 em cada.

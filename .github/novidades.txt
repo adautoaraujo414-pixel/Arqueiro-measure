@@ -249,3 +249,17 @@
 • Ligar a folga da parede não move mais nenhum móvel sozinho: aparece a sugestão "Mover pra dentro da folga", com desfazer.
 • Quando uma medida digitada muda outra junto (por exemplo, a folga do topo que faz a altura do módulo subir), o app agora avisa o que mudou e quanto. Desfazer volta tudo.
 • Tocar na altura da saia da pedra, no tipo do módulo ou na espessura do tamponamento agora avisa o que mudou no móvel e quanto (altura, profundidade, posição). O comportamento é o mesmo; desfazer volta tudo.
+• Planta: soltar um móvel em cima de outro não empurra mais ninguém. Ele fica onde você soltou e o app pergunta o que fazer.
+• Painel do módulo: desfazer (↶) ou ir pra uma aba mais curta não faz mais a tela pular sozinha.
+• Refazer (↷) volta a funcionar logo na primeira edição e na primeira troca de parede.
+• Desenho 2D: as medidas não ficam mais com um número em cima do outro. No celular, a medida que ficava embaixo dos botões do desenho anda pela linha até aparecer.
+• Abas e cabeçalhos: nenhum nome fica em cima de outro nem cortado (abas do módulo, topo do plano de corte e barra das paredes).
+• Guarda-roupa 4 vãos: agora nasce em 4 módulos (2 de baixo com 2100 de altura e 2 maleiros com 550).
+• Guarda-roupa: botões novos "Dividir em módulos" e "Unir em módulo único" (lado a lado ou maleiro + baixo). Mostra a prévia antes de aplicar e dá pra desfazer.
+• Chave nova em cada móvel: "Dividir sozinho ao passar de 2700 mm". Desligada, o móvel fica inteiro e o app só avisa que as peças maiores que a chapa serão cortadas em 2 partes.
+• Porta 165° no 3D: o menu marca o ângulo que a porta abre de verdade (no canto em L com obstáculo marcava 165 com a porta em 70).
+• Dois toques no vão: o segundo toque não digita mais no teclado da medida que abre embaixo do dedo.
+• Plano de corte no celular: a medida não fica mais em cima do nome da peça.
+• Produção e lote: a prévia do lote mostra o que entra vezes a quantidade e o que fica uma vez só; as passadas de serra do lote seguem a mesma regra do projeto; dá pra escolher se conta as tiras mais finas que o disco da serra; lote sem saída ou peça fora do plano bloqueiam com explicação; lote grande calcula mostrando o progresso, com Cancelar.
+• Valores: "1.235" agora é lido como R$ 1.235 (antes gravava 1,24). Número ambíguo não grava e o app avisa.
+

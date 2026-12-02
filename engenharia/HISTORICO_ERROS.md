@@ -5713,3 +5713,23 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Um listener de pointerdown em captura, registrado antes do CAMPO-NUM: se o alvo é um texto do #svg que não é alvo de toque (sem data-q/data-tmin-alvo via __qDe, sem data-qe/data-ed) e há uma alça embaixo (ALCA_ = data-h, data-aph, data-rph, data-trh, data-emh, data-plh, data-pxg), o evento é reenviado pra alça, como se o texto não estivesse ali.
   - O número de medida (data-q) continua com a regra da CAMPO-NUM e da VAOS-REC. Testei redirecionar ele também: o testTocarEmQualquerMedidaDoVaoEDigitar passou a abrir o vão vizinho (o primeiro data-q embaixo), e o toque duplo do vão mudaria. Por isso ficou de fora.
 - **Testes:** testTOQUEALCA (já existia e falhava antes) passa nas 4 telas, junto com a família de toque/alça/vãos.
+
+## TXT-PERF · o passe de texto do 2D deixava o desenho ~2× mais lento (Chefe 02/12, bloqueio da versão) — Claude 6
+- **Erro:** desde as cotas (TXT-MIN e os desvios), "abrir a demo" a 430 foi de ~450 ms para ~900–1150 ms com a camada e ~720–820 ms sem ela (medido pelo Chefe e aqui).
+- **Causa (perfil do Chromium):**
+  - o passe TXT-MIN, no laço de posições candidatas, escrevia x/y e lia de novo as caixas de todos os textos: O(n²) leituras, cada uma com layout recalculado (~1,2 s a cada 3 aberturas);
+  - o wrapper do draw refazia a camada 📐 depois de cada draw em que o passe mudava algo: 31× ao abrir a demo a 430 (~200 ms), mesmo com a camada já pendente para o fim da tarefa;
+  - os desvios de aviso/parede/cota do topo rodavam de novo em todo passe.
+- **Correção (só a maneira de rodar, mesmo resultado):**
+  - caixas e estilos lidos uma vez por passe (RC/CS); a posição candidata é calculada por conta (translação × matriz da tela do pai, ou do próprio texto quando o giro não anda junto); só a posição final é escrita;
+  - a camada só é refeita depois do passe se desenhou neste draw;
+  - os desvios só rodam de novo se o passe ampliou texto ou desfez um passe anterior;
+  - o filtro de texto desenhado usa a caixa guardada.
+- **Mesmo resultado:** hash do SVG final (ids de hora normalizados) igual em 46 cenas isoladas (3 demos com e sem seleção + 20 modelos, camada on e off), a 1366 e a 430. Duas cenas a 430 (demoSala/demoCloset selecionadas) já variam entre rodadas na própria base.
+- **Tempo** ("abrir a demo", 430×900×3, mediana de 5, versões alternadas na mesma máquina):
+
+| versão | com a camada | sem a camada |
+|---|---|---|
+| 481e6862 (antes das cotas) | 446–492 ms | 451–459 ms |
+| 7f3c8def (base) | 842–1156 ms | 719–821 ms |
+| este commit | 556–663 ms | 505–688 ms |

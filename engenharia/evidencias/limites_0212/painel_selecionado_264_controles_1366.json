@@ -1,0 +1,45 @@
+{
+ "qual": "painel",
+ "achados": [
+  {
+   "botao": "◂ ＋ Mais uma",
+   "sig": "BUTTON|data-rpb=add|-1",
+   "mudou": "nrp 2→3",
+   "msg": "Mais uma peça de 600 × 800"
+  },
+  {
+   "botao": "＋ Mais uma ▸",
+   "sig": "BUTTON|data-rpb=add|1",
+   "mudou": "nrp 2→3",
+   "msg": "Atenção: Painel 2 (500 × 800) e Painel 3 (600 × 800) se sobrepõem 500 × 800 mm. Nenhuma medida foi alterada · "
+  },
+  {
+   "botao": "⧉ Copiar",
+   "sig": "BUTTON|data-rpcopy=1796194132312",
+   "mudou": "nrp 2→3",
+   "msg": "⧉ Cópia igual criada do lado · arraste pra onde quiser"
+  },
+  {
+   "botao": "⬆ Completar acima até o teto (toda a fileira)",
+   "sig": "BUTTON|data-pwab=1",
+   "mudou": "nrp 2→4",
+   "msg": "Fileira completada até o teto: 2 placas (2 colunas, mesma divisão e junta)"
+  },
+  {
+   "botao": "🗑",
+   "sig": "BUTTON|data-rpb=del",
+   "mudou": "nrp 2→1",
+   "msg": ""
+  },
+  {
+   "botao": "Remover este ripado",
+   "sig": "BUTTON|data-rpdel=1796194132312",
+   "mudou": "nrp 2→1",
+   "msg": ""
+  }
+ ],
+ "n": 264,
+ "erros": [],
+ "controles": 264,
+ "naoAchou": []
+}

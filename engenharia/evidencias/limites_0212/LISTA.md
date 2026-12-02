@@ -122,3 +122,24 @@ Aprovado pelo Chefe: **só o aviso**, comportamento idêntico. Tocar na altura d
 ## Ressalva do Code 1 (02/12): travessa 99999
 
 O aviso agora diz o estado final: altura 820 → 1500, travessa desligada, projeto de 1 para 2 módulos (antes dizia 3000, o valor do meio do caminho). **Risco pro Adauto decidir (item 10, anterior a este pedido):** o app sobe a altura, desliga a travessa e divide o módulo sozinho; hoje só avisa.
+
+## Botões que abrem pergunta ou outra tela, respondendo "sim", e o painel de parede inteiro (Chefe 02/12)
+
+**Como medi:** `opcoes_varredura.py --botoes --sim` em cópia do projeto (volta depois de cada clique). Quando o clique abre uma janela por cima da tela, uma pergunta dentro do painel ("✓ Confirmar | Cancelar") ou a pergunta do sistema, a sonda toca no botão que não é o de cancelar e mede. 8 cenários em 1366 (cena de exemplo, balcão da pia, gaveteiro, aéreo basculante, canto cego, torre forno + micro, guarda-roupa 3 vãos, rack): **3.505 cliques, 174 perguntas respondidas**. Dados: `botoes_com_sim_8_cenarios_1366.json`.
+
+| # | Botão → resposta | O que mudou | Aviso | Classe |
+|---|---|---|---|---|
+| 45 | Alinhar "⤒ Teto", "⤓ Piso", "⇤ Parede esquerda" no balcão da pia → Confirmar (e qualquer movimento que tire o balcão de baixo da pia ou ponha embaixo) | Além da posição, o **Fundo** do módulo ligava ou saía (peça entra/sai do plano de corte) pela regra automática do fundo embaixo da pia | **Não** | **Erro comprovado · corrigido só com aviso** (`testEFEITOPERGUNTA_…`). A regra continua. Se deve virar sugestão com botão: **decisão do Adauto** |
+| 46 | "Canto esquerdo / direito" (direto ou pela pergunta "não tem espaço" → "Colocar mesmo assim") em torre de forno, gaveteiro, rack, guarda-roupa | As frentes e divisões são trocadas por 2 portas de canto (forno e gavetas saem), os tamponamentos laterais desligam, largura e posição mudam | Dizia só largura, posição e moldura; pela pergunta, **nada** | **Erro comprovado · corrigido só com aviso** (o aviso diz frentes "antes/agora" e tamponamentos; também na resposta da pergunta). Trocar o interior ao virar canto continua igual: **decisão do Adauto** se deve preservar |
+| 47 | "🧹 Limpar todo o ambiente" → "Só os móveis" | Apaga os móveis | Sim (pergunta o que apagar, "dá pra voltar com ↶") | Correto |
+| 48 | Alinhar na parede/teto/piso com algo no caminho → "Aplicar mesmo assim" | Só a posição do módulo; fica marcado como sobreposição confirmada | Sim (pergunta) | Correto (§12) |
+| 49 | "⧉ Copiar" sem lugar → "Colocar mesmo assim" | Cria a cópia por cima | Sim | Correto |
+| 50 | "+ Módulo na lateral", escolher geladeira → janela "Ajustar pedra ao balcão" | A pedra só muda se tocar no botão da sugestão | Sim (é sugestão) | Correto |
+| 51 | Estilo da porta "Somente esta / Todas deste móvel / do mesmo modelo / do ambiente / do projeto" → "Aplicar" | As portas do alcance escolhido | Sim (prévia e "↶ desfaz") | Correto |
+| 52 | "Travar medidas da obra", "Histórico e recuperação", "Diagnóstico", "Salvar nos meus modelos", "Fundo 15 → Aplicar", "＋ Cooktop → 1 boca" | Nada no projeto além do que dizem | — | Correto |
+| 53 | Telas com muitos botões (Edição ambiente 3D, Rebaixo do teto, Ajustes, escolha de cuba) | Só registradas: a sonda não escolhe por conta própria dentro delas | — | **Não medido** por dentro |
+
+**Painel de parede selecionado, agora inteiro** (`selecionado_sonda.js`, `painel_selecionado_264_controles_1366.json`): os **264 controles clicados**, 0 não encontrados. Os 241 que faltavam eram as cores: tocar em "cor da ripa / cor da base" troca o que o quadro mostra e isso não volta com o projeto; a sonda agora reabre o quadro pelo botão que mostrava o controle. Só 6 mudam algo fora do próprio painel, e é o que o botão diz ("＋ Mais uma" dos dois lados, "Copiar", "Completar acima até o teto (toda a fileira)", "🗑" e "Remover este ripado"). Módulos, eletros e o outro painel ficam iguais em todos. **Correto.**
+
+**Ainda não medido:** gestos e arrastos, pedra com cuba/cooktop selecionado, o lado de dentro das telas do item 53, 430/375 nesta rodada com "sim" (em 375 os botões sem pergunta já deram igual a 1366).
+

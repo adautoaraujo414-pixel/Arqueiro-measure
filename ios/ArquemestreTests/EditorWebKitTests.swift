@@ -29987,4 +29987,56 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["arraste"] as? String, "a rolagem da pessoa ficou")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* I18N do guarda-roupa livre (Chefe 02/12): os textos do GR-LIVRE (44534c12) entraram sem chave em inglês/espanhol e o teste geral só via 4 deles. Este abre o que o geral
+       não abre: a seção "🧩 Guarda-roupa: módulos", a chave "Dividir sozinho ao passar de 2700 mm" nas duas posições, o aviso de módulo maior que a chapa, as prévias de Dividir,
+       Unir lado a lado e Unir maleiro + baixo, os avisos de aplicar e todos os motivos de "não une". Faltavam 50 pedaços em cada idioma. */
+    func testI18N_GuardaRoupaLivreSecaoPreviasEMotivosTemTraducao() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var e0=__errs.length;
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var cat={};MAT.forEach(function(c){[c.n,c.f,c.t,c.f+' '+c.t].forEach(function(x){if(x)cat[String(x).trim()]=1})});
+        var vis=function(e){for(var p=e;p&&p.nodeType===1;p=p.parentElement){if(p.hidden)return false;var c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden')return false}return true};
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||cat[q]||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var visto={},nTxt=0,fEn=[],fEs=[],onde={},tela='',estados=[];
+        var poe=function(s){s=String(s||'');if(!s||visto[s])return;visto[s]=1;if(/[A-Za-zÀ-ÿ]{3}/.test(s))nTxt++;falta(EN,s,[]).forEach(function(q){if(fEn.indexOf(q)<0){fEn.push(q);onde[q]=onde[q]||tela}});falta(ES,s,[]).forEach(function(q){if(fEs.indexOf(q)<0){fEs.push(q);onde[q]=onde[q]||tela}})};
+        window.toast=function(t){poe(t)};
+        /* lê a seção do gr-livre e a do "Módulo maior que a chapa" na aba Estrutura (só os blocos delas, o resto da aba é do teste geral) */
+        var colhe=function(nome,sel){var bd=document.getElementById('bd');if(!bd)return;var alvo=[].filter.call(bd.querySelectorAll('[data-grop],[data-d27],[data-grprev]'),vis).map(function(e){return e.closest('#bd > div')||e.parentElement}).filter(function(x,i,a){return x&&a.indexOf(x)===i});if(sel&&!bd.querySelector(sel))return;if(!alvo.length)return;estados.push(nome);tela=nome;
+          alvo.forEach(function(m){var w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var pa=n.parentElement;if(!pa||/^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.nodeName))continue;if(!n.nodeValue.trim()||!vis(pa))continue;poe(n.nodeValue)}})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var abre=async function(m){S.m=m;S.tab=0;LAST='mod';draw();panel();await W(120)},bt=function(s){return document.querySelector('#bd '+s)};
+        var cena=async function(){loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T('Guarda-roupa 3 vãos'));await W(250);return S.mods[S.mods.length-1]};
+        /* 1) seção + chave "Dividir sozinho" ligada e desligada */
+        var m=await cena();await abre(m);colhe('seção do guarda-roupa','[data-grop]');var ck=bt('[data-d27]');if(ck){ck.click();await W(150);await abre(S.m);colhe('dividir sozinho · outra posição','[data-d27]');ck=bt('[data-d27]');if(ck){ck.click();await W(150)}}
+        /* 2) módulo que passou de 2700 com a chave desligada: aviso na seção e o toast */
+        m=await cena();m.div2700=0;m.w=3000;draw();await W(600);await abre(m);colhe('passou de 2700','[data-d27]');
+        /* 3) prévia de dividir, aplicar; prévia de unir lado a lado, aplicar */
+        m=await cena();await abre(m);var b=bt('[data-grop="div"]');if(b&&!b.disabled){b.click();await W(150);colhe('prévia dividir','[data-grprev]');var ap=bt('[data-grap]');if(ap){ap.click();await W(250)}}
+        var n2=S.mods.length;var esq=S.mods.filter(function(q){return q.fam==='gr'}).sort(function(a,c){return a.x-c.x})[0];await abre(esq);b=bt('[data-grop="uni"]');if(b&&!b.disabled){b.click();await W(150);colhe('prévia unir lado a lado','[data-grprev]');var cn=bt('[data-grcan]');if(cn){cn.click();await W(120)}b=bt('[data-grop="uni"]');if(b){b.click();await W(120)}ap=bt('[data-grap]');if(ap){ap.click();await W(250)}}
+        /* 4) maleiro em cima: prévia de unir maleiro + baixo, aplicar */
+        m=await cena();m.h=2000;draw();newTpl(T('Maleiro (sobre o armário)'));await W(250);var t=S.mods[S.mods.length-1];t.fam='gr';t.sup=true;t.x=m.x;t.w=m.w;t.d=m.d;t.b=(+m.b||0)+(+m.h);t.h=400;t.div=[];t.mold=!m.mold;draw();await W(150);
+        await abre(m);b=bt('[data-grop="univ"]');var uvE=window.grUnirV(m,false).erro||'';if(b&&!b.disabled){b.click();await W(150);colhe('prévia unir maleiro + baixo','[data-grprev]');ap=bt('[data-grap]');if(ap){ap.click();await W(250)}}
+        /* 5) os três "não dá" juntos (módulo de 1 vão, sozinho) e cada motivo de "não une" */
+        m=await cena();m.div=[];m.v=[m.v[0]];draw();await abre(m);colhe('não dá: os três motivos','[data-grop]');
+        tela='motivos de não unir';estados.push(tela);var motivos=[];var E=function(r){if(r&&r.erro){motivos.push(r.erro);poe(r.erro)}(r&&r.avisos||[]).forEach(function(a){motivos.push(a);poe(a)})};
+        E(window.grDividir({fam:'x'},false));m.lock=true;E(window.grDividir(m,false));m.lock=false;E(window.grDividir(m,false));E(window.grUnir(m,false));E(window.grUnirV(m,false));
+        m=await cena();newTpl(T('Guarda-roupa 3 vãos'));await W(250);var B=S.mods[S.mods.length-1];B.fam='gr';B.x=m.x+m.w;B.b=m.b||0;B.h=m.h-100;B.d=m.d+50;B.esp=18;B.espE=!m.espE;B.corner='d';draw();E(window.grUnir(m,false));B.corner=undefined;delete B.corner;B.h=m.h;B.d=m.d;B.esp=m.esp;B.espE=m.espE;B.mold=!m.mold;B.rod=!m.rod;B.tr=!m.tr;S.lote={uids:[B.uid]};E(window.grUnir(m,false));delete S.lote;
+        m=await cena();m.h=2000;newTpl(T('Maleiro (sobre o armário)'));await W(250);t=S.mods[S.mods.length-1];t.fam='gr';t.sup=true;t.x=m.x;t.w=m.w-100;t.d=m.d+50;t.esp=18;t.b=(+m.b||0)+(+m.h);t.div=[0.5];t.corner='e';draw();E(window.grUnirV(m,false));delete t.corner;t.w=m.w;t.d=m.d;t.esp=m.esp;t.div=[];t.mold=!m.mold;t.tb=!m.tb;S.lote={uids:[t.uid]};E(window.grUnirV(m,false));delete S.lote;
+        /* textos do gr-livre que dependem de um estado que este roteiro não monta (maleiro com coisa dentro, frente até em cima diferente, falha ao aplicar) e os nomes do que "fica do módulo…": conferidos pelo texto */
+        tela='textos de estados raros';estados.push(tela);['o que estava dentro do maleiro sai (fica o maleiro interno de cada vão)','não deu','fica do módulo de baixo: moldura, moldura (mm), tampo, frente até em cima','fica do módulo da esquerda: rodapé, altura do rodapé, base, moldura, moldura (mm), travessas, fundo, espessura do fundo, tipo do fundo, laterais por fora, tampo, frente'].forEach(poe);
+        var mostra=function(a){return a.slice(0,60).map(function(k){return '['+onde[k]+'] '+k}).join(' | ')};
+        return JSON.stringify({estados:estados.join(' · '),pedacos:nTxt,motivos:motivos.length,semEn:fEn.length,semEs:fEs.length,quaisEn:mostra(fEn),quaisEs:mostra(fEs),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual(o["estados"] as? String, "seção do guarda-roupa · dividir sozinho · outra posição · passou de 2700 · prévia dividir · prévia unir lado a lado · prévia unir maleiro + baixo · não dá: os três motivos · motivos de não unir · textos de estados raros", "as telas do guarda-roupa livre abriram")
+        XCTAssertGreaterThan(o["pedacos"] as? Int ?? 0, 35, "o texto das telas foi lido")
+        XCTAssertGreaterThan(o["motivos"] as? Int ?? 0, 10, "os motivos de não unir foram lidos")
+        XCTAssertEqual(o["semEn"] as? Int, 0, "sem tradução em inglês: \(o["quaisEn"] ?? "")")
+        XCTAssertEqual(o["semEs"] as? Int, 0, "sem tradução em espanhol: \(o["quaisEs"] ?? "")")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

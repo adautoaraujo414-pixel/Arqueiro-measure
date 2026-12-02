@@ -26129,6 +26129,35 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // ETIQ-LINHA (iOS CI 736, job iphone375, Chefe 02/12): no guarda-roupa de 4 vãos a linha da etiqueta de uma peça passava por cima do texto
+    // da etiqueta de outra ("#25 30×815 · Caixote"). Usa a métrica de texto medida no WebKit do iPhone (cpMet do log do CI) pra dar o mesmo resultado no Chromium.
+    // Confere o catálogo inteiro: nenhuma linha de etiqueta desenhada DEPOIS do texto de outra etiqueta cruza esse texto.
+    func testETIQLINHA_LinhaDaEtiquetaNuncaPassaPorCimaDoTextoDeOutraEtiquetaComAMetricaDoIPhone() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        window.__cpMet={AS:1.13,DS:0.26,ip:1,MU:0.87,MD:0.62};
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h&&its.indexOf(t)<0)its.push(t)})});
+        var R={cenas:0,linhas:0,ruins:[],gr4:false};
+        for(var i=0;i<its.length;i++){loadState(initLimpo());S.env='livre';S.room='livre';S.W=6000;S.H=3000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its[i])));if(!S.mods.length)continue;draw();
+          if(/Guarda-roupa 4 v.os/.test(its[i].n))R.gr4=true;
+          openCut();await W(20);R.cenas++;
+          [].forEach.call(document.querySelectorAll('#cutm svg'),function(s,si){
+            var TX=[].map.call(s.querySelectorAll('[data-callout] text'),function(t){var b=t.getBBox();return {t:t,g:t.parentNode,b:{x0:b.x,y0:b.y,x1:b.x+b.width,y1:b.y+b.height}}});
+            [].forEach.call(s.querySelectorAll('line[stroke-dasharray="8 5"]'),function(l){R.linhas++;var x1=+l.getAttribute('x1'),y1=+l.getAttribute('y1'),x2=+l.getAttribute('x2'),y2=+l.getAttribute('y2'),w=(+l.getAttribute('stroke-width')||1)/2+.5,n=Math.max(2,Math.ceil(Math.hypot(x2-x1,y2-y1)/2));
+              TX.forEach(function(q){if(q.g===l.parentNode)return;if(!(q.t.compareDocumentPosition(l)&Node.DOCUMENT_POSITION_FOLLOWING))return;/* linha desenhada antes fica embaixo da plaquinha */
+                for(var k=0;k<=n;k++){var px=x1+(x2-x1)*k/n,py=y1+(y2-y1)*k/n;if(px>q.b.x0-w&&px<q.b.x1+w&&py>q.b.y0-w&&py<q.b.y1+w){if(R.ruins.length<4)R.ruins.push(its[i].n+': chapa '+si+' · linha em cima de "'+q.t.textContent+'"');else R.ruins.push('');break}}})})});
+          document.getElementById('cutm').hidden=true}
+        return JSON.stringify({cenas:R.cenas>100,linhas:R.linhas>50,gr4:R.gr4,ruins:R.ruins.length,ex:R.ruins.slice(0,4).join(' | '),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual(o["cenas"] as? Bool, true, "o catálogo inteiro")
+        XCTAssertEqual(o["linhas"] as? Bool, true, "tem etiqueta com linha pra conferir")
+        XCTAssertEqual(o["gr4"] as? Bool, true, "o guarda-roupa de 4 vãos do CI 736 está no catálogo")
+        XCTAssertEqual(o["ruins"] as? Int, 0, "nenhuma linha de etiqueta por cima do texto de outra etiqueta")
+        XCTAssertEqual(o["ex"] as? String, "")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // UNIDADE (pedido do Chefe 25/11): legibilidade do plano de corte também com a tela em cm ("69,5" no lugar de "695"), sem afrouxar nada
     func testPlanoDeCorteLegivelTextoNaoCruzaFitaNemContornoComEsemZoomTerceiroTercoEmCm() async throws {
         let web = try await editor()

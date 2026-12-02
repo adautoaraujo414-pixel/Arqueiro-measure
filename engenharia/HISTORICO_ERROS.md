@@ -5639,3 +5639,13 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - **Projeto salvo:** abrir, desfazer e refazer não passam pela `svw`. Quem já cruzava antes do gesto não conta, então projeto antigo com sobreposição não pergunta por ela.
   - **Profundidade truncada pelo limite máximo:** não entra na conferência "a medida voltou", porque esse caso não é colisão.
 - **Teste:** `testPROFCANTO_ProfundidadeQueEntraNoModuloDaParedeVizinhaPergunta`. Cobre base, aéreo e torre no canto; Aplicar (par), ↶, ↷, reabrir sem pergunta e Cancelar; profundidade que não cruza; projeto antigo (abrir e mexer); canto em L. Falha na base (LADO-SOLTO, commit anterior) e passa depois em 1366, 430x900x2 e 375x812x3.
+
+
+## ETIQ-LINHA · linha da etiqueta por cima do texto de outra etiqueta no plano de corte (iOS CI 736, iphone375, 02/12/2026)
+- **Erro:** no guarda-roupa de 4 vãos (2 cabideiros + torre de gavetas), na chapa das réguas espaçadoras, a linha tracejada da etiqueta "#25 30×815" passava por cima do texto da etiqueta "#25 30×815 · Caixote" de outra régua. Falhavam testPlanoDeCorteLegivel…SegundoTerco e …SegundoTercoEmCm só no WebKit do iPhone 375 (métrica do texto AS 1.13 / DS 0.26).
+- **Reproduzir:** Chromium 375x812x3 ou 375x667x2 com `window.__cpMet={AS:1.13,DS:0.26,ip:1,MU:0.87,MD:0.62}` (cpMet do log do CI), abrir o plano do guarda-roupa de 4 vãos.
+- **Causa raiz:** `cpCallouts` põe as etiquetas uma a uma. A plaquinha nova desvia das já postas, e a linha que cruzaria o texto de outra etiqueta leva uma penalidade (`semTxt`). Quando não sobra lugar sem essa penalidade, a linha escolhida era desenhada no grupo da própria etiqueta, DEPOIS da etiqueta anterior, e ficava por cima do texto dela.
+- **Correção:** só nesse caso, a linha vai numa camada desenhada antes de todas as etiquetas, e a plaquinha branca cobre o pedaço que passa embaixo. Lugar da etiqueta, da linha e o plano não mudam.
+- **Conferido:** hash igual antes e depois em 142 cenas do catálogo × 2 métricas (Chromium e WebKit), 1048 chapas: sheetPlan, desenho sem as linhas e coordenadas das linhas.
+- **Teste:** testETIQLINHA_LinhaDaEtiquetaNuncaPassaPorCimaDoTextoDeOutraEtiquetaComAMetricaDoIPhone (catálogo inteiro com a métrica do iPhone). Falha antes: 1 linha, no GR 4 vãos. Passa depois, em 375x812x3 e 375x667x2.
+- **Outros módulos:** a regra é a mesma pra toda etiqueta do plano. O teste confere o catálogo inteiro.

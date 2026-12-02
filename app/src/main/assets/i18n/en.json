@@ -7927,5 +7927,10 @@
 "frente até em cima": "front all the way up",
 "travessas": "rails",
 "espessura do fundo": "back panel thickness",
-"tipo do fundo": "back panel type"
+"tipo do fundo": "back panel type",
+"Este móvel divide sozinho se passar de": "This unit splits by itself if it goes over",
+"hoje": "now",
+"Este móvel fica inteiro mesmo passando de": "This unit stays whole even over",
+"o app só avisa.": "the app only warns.",
+"o app só avisa": "the app only warns"
 }

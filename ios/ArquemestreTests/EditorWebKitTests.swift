@@ -29087,4 +29087,140 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["parede"] as? String, "uma linha", "antes, em 430/800: o 'mm' sozinho na linha de baixo")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// VALOR-CALADO e NOME-NO-AVISO (checagem geral do Adauto 02/12, §12; lista de limites do Claude 8, itens 3, 4, 5, 7 e 13, aprovados pelo Chefe 02/12):
+    /// campo de medida que não fica com o número digitado tem que dizer o que aconteceu (nome que a pessoa lê, valor digitado, valor que ficou).
+    /// Nenhum limite muda: X/Y continuam cortados em 20000/3000, o armário livre continua com os mesmos mínimos; só o aviso é novo.
+    /// E o aviso de limite mostra o rótulo do campo, não o nome interno ("cw2", "d2", "x", "b", "folga"). Valor aceito continua sem aviso.
+    @MainActor
+    func testVALORCALADO_CampoQueNaoFicaComOValorDigitadoAvisaComONomeQueAPessoaLe() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,MSG=[];window.toast=function(t){MSG.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var campo=function(sel){return [].filter.call(document.querySelectorAll(sel),function(x){return x.getBoundingClientRect().width>0})[0]};
+        var poe=async function(sel,v){var e=campo(sel);if(!e)return 'sem campo';MSG=[];e.focus();e.value=v;if(!/rgi/.test(sel))e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();await W(450);var e2=campo(sel);return (e2?e2.value:'(sumiu)')+' · '+(MSG.filter(function(t){return !/Projeto salvo|Armário livre: toque/.test(t)}).join(' || ')||'sem aviso')};
+        var monta=async function(amb,nm){loadState(initLimpo());S.env=amb;S.room=amb;S.W=4000;S.H=2700;draw();newTpl(T(nm));await W(250);S.m=S.mods[S.mods.length-1];draw();panel();await W(100);var te=[].filter.call(document.querySelectorAll('#tabs > *'),function(x){return /Estrutura/.test(x.textContent)})[0];if(te){te.click();await W(80)}};
+        await monta('cozinha','Balcão 2 portas');R.x99999=await poe('[data-pfx="x"]','99999');R.xNoProjeto=S.m.x;
+        await monta('cozinha','Balcão 2 portas');R.y99999=await poe('[data-pfx="y"]','99999');R.yNoProjeto=S.m.b;
+        await monta('cozinha','Balcão 2 portas');R.x300=await poe('[data-pfx="x"]','300');
+        await monta('quarto','Guarda-roupa 3 vãos');R.guardaRoupaX1=await poe('[data-r="x"]','1');R.grNoProjeto=S.m.x;
+        await monta('sala','Rack de TV');R.rackX1=await poe('[data-r="x"]','1');
+        await monta('cozinha','Armário alto livre · montar do zero');R.livreLargura1=await poe('[data-rgi="mw"]','1');R.livreW=S.m.w;
+        await monta('cozinha','Armário alto livre · montar do zero');R.livreProf99999=await poe('[data-rgi="md"]','99999');R.livreD=S.m.d;
+        await monta('cozinha','Armário alto livre · montar do zero');R.livreLargura700=await poe('[data-rgi="mw"]','700');
+        await monta('cozinha','Canto em L (aéreo) · esquerdo');R.cantoLateral=await poe('[data-r="cw2"]','1');
+        await monta('cozinha','Canto em L (aéreo) · esquerdo');R.cantoProfLateral=await poe('[data-r="d2"]','99999');
+        await monta('cozinha','Armário alto 2 portas');R.torreFolga=await poe('[data-r="folga"]','5');
+        await monta('quarto','Guarda-roupa 3 vãos');R.guardaRoupaX99999=await poe('[data-r="x"]','99999');
+        await monta('quarto','Guarda-roupa 3 vãos');R.guardaRoupaChao=await poe('[data-r="b"]','99999');
+        await monta('cozinha','Balcão 2 portas');R.largura1=await poe('[data-k="w"]','1');
+        /* dois campos confirmados com 10 ms de diferença (pedido do Code 1, 02/12): no fim a função de aviso é a mesma de antes, não um invólucro esquecido */
+        await monta('cozinha','Balcão 2 portas');var tAntes=window.toast,cx=campo('[data-pfx="x"]'),cy=campo('[data-pfx="y"]');MSG=[];cx.value='99999';cx.dispatchEvent(new Event('change',{bubbles:true}));await W(10);cy=campo('[data-pfx="y"]');if(cy){cy.value='99999';cy.dispatchEvent(new Event('change',{bubbles:true}))}R.trocadoNoMeio=window.toast!==tAntes;await W(600);R.doisSeguidosDevolve=window.toast===tAntes;R.doisSeguidosAvisos=MSG.filter(function(t){return /você digitou/.test(t)}).length;
+        /* EFEITO-JUNTO (lista de limites itens 9 e 10; Chefe 02/12): campo confirmado que muda OUTRA medida do módulo diz o quê e quanto; o comportamento é o de antes e um desfazer volta tudo */
+        var q=function(){var m=S.m;return 'h'+m.h+' folga'+m.folga+' trav'+(m.trav?1:0)};
+        var digita=async function(sel,vals){HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var a=q(),e=campo(sel);if(!e)return 'sem campo';MSG=[];e.focus();e.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));for(var i=0;i<vals.length;i++){e=campo(sel);e.value=vals[i];e.dispatchEvent(new Event('input',{bubbles:true}));await W(15)}e=campo(sel);e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();await W(450);var d=q(),msg=MSG.filter(function(t){return !/Projeto salvo/.test(t)}).join(' || ')||'sem aviso';document.getElementById('und').click();await W(250);return a+' → '+d+' · '+msg+' · ↶ '+q()};
+        await monta('cozinha','Balcão 2 portas');R.folga600=await digita('[data-r="folga"]',['6','60','600']);
+        await monta('cozinha','Balcão 2 portas');R.folga100=await digita('[data-r="folga"]',['1','10','100']);
+        await monta('cozinha','Balcão 2 portas');R.travessa800=await digita('[data-r="travMm"]',['8','80','800']);
+        await monta('cozinha','Balcão 2 portas');R.altura900=await digita('[data-k="h"]',['9','90','900']);
+        /* Ajustes › Paredes da obra: a largura da parede cortada no limite (12000) não dizia nada (sonda dos Ajustes, 130 campos: só as medidas da parede cortam caladas) */
+        await monta('cozinha','Balcão 2 portas');stdOpen(0);await W(600);var cw=function(){return document.querySelector('#stdm input[data-pf="F|w"]')},ew=cw();R.temCampoParede=!!ew;MSG=[];if(ew){ew.focus();ew.value='99999';ew.dispatchEvent(new Event('input',{bubbles:true}));ew.dispatchEvent(new Event('change',{bubbles:true}));ew.blur();await W(600)}R.paredeNosAjustes=(cw()?cw().value:'(sumiu)')+' · '+(MSG.filter(function(t){return /você digitou/.test(t)}).join(' || ')||'sem aviso')+' · parede '+S.W;
+        R.toastDeVolta=window.toast.toString().indexOf('MSG.push')>=0;R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["x99999"] as? String, "20000 · ⚠ X · parede esquerda → borda esquerda (com tamponamento): você digitou 99999 mm e ficou 20000 mm. É o limite deste campo.")
+        XCTAssertEqual(o["xNoProjeto"] as? Int, 20000, "o limite não mudou")
+        XCTAssertEqual(o["y99999"] as? String, "3000 · ⚠ Y · piso → base do módulo: você digitou 99999 mm e ficou 3000 mm. É o limite deste campo.")
+        XCTAssertEqual(o["yNoProjeto"] as? Int, 3000, "o limite não mudou")
+        XCTAssertEqual(o["x300"] as? String, "300 · sem aviso", "valor aceito não ganha aviso")
+        XCTAssertEqual(o["guardaRoupaX1"] as? String, "35 · ⚠ Da esquerda da parede: você digitou 1 mm e não foi aplicado. O campo continua com 35 mm.", "o campo volta a mostrar o que está no projeto")
+        XCTAssertEqual(o["grNoProjeto"] as? Int, 35)
+        XCTAssertEqual(o["rackX1"] as? String, "35 · ⚠ Da esquerda da parede: você digitou 1 mm e ficou 35 mm. É o limite deste campo.")
+        XCTAssertEqual(o["livreLargura1"] as? String, "600 · ⚠ Largura: você digitou 1 mm e não foi aplicado. O campo continua com 600 mm.")
+        XCTAssertEqual(o["livreW"] as? Int, 600)
+        XCTAssertEqual(o["livreProf99999"] as? String, "1200 · ⚠ Profundidade: você digitou 99999 mm e ficou 1200 mm. É o limite deste campo.")
+        XCTAssertEqual(o["livreD"] as? Int, 1200)
+        XCTAssertEqual(o["livreLargura700"] as? String, "700 · sem aviso")
+        XCTAssertEqual(o["cantoLateral"] as? String, "700 · ⚠ Medida na parede lateral 1 mm não pode: o mínimo deste módulo é 550 mm. Nada foi alterado.")
+        XCTAssertEqual(o["cantoProfLateral"] as? String, "350 · ⚠ Profundidade na parede lateral 99999 mm não pode: o máximo é 1200 mm. Nada foi alterado.")
+        XCTAssertEqual(o["torreFolga"] as? String, "0 · ⚠ Folga do topo (sob a pedra) 5 mm não pode: o máximo é 0 mm. Nada foi alterado.")
+        XCTAssertEqual(o["guardaRoupaX99999"] as? String, "35 · ⚠ Da esquerda da parede 99999 mm não pode: o máximo é 20000 mm. Nada foi alterado.")
+        XCTAssertEqual(o["guardaRoupaChao"] as? String, "0 · ⚠ Do chão 99999 mm não pode: o máximo é 3000 mm. Nada foi alterado.")
+        XCTAssertEqual(o["largura1"] as? String, "900 · ⚠ Largura 1 mm não pode: o mínimo deste módulo é 100 mm. Nada foi alterado.", "o aviso que já existia continua igual e sai uma vez só")
+        XCTAssertEqual(o["temCampoParede"] as? Bool, true)
+        XCTAssertEqual(o["paredeNosAjustes"] as? String, "12000 · ⚠ Largura: você digitou 99999 mm e ficou 12000 mm. É o limite deste campo. · parede 12000", "o limite da parede não mudou; agora avisa")
+        XCTAssertEqual(o["trocadoNoMeio"] as? Bool, true, "durante a conferência os avisos são contados")
+        XCTAssertEqual(o["doisSeguidosDevolve"] as? Bool, true, "dois campos seguidos: a função de aviso volta a ser exatamente a de antes")
+        XCTAssertEqual(o["doisSeguidosAvisos"] as? Int, 2, "os dois campos avisam")
+        XCTAssertEqual(o["folga600"] as? String, "h820 folga15 trav1 → h875 folga600 trav1 · ⚠ Folga do topo (sob a pedra) 600 mm: a altura do módulo passou de 820 para 875 mm. · ↶ h820 folga15 trav1", "a altura sobe como antes (decisão pendente), mas agora avisa; um desfazer volta tudo")
+        XCTAssertEqual(o["folga100"] as? String, "h820 folga15 trav1 → h820 folga100 trav1 · sem aviso · ↶ h820 folga15 trav1", "só o próprio campo mudou: sem aviso")
+        XCTAssertEqual(o["travessa800"] as? String, "h820 folga15 trav1 → h1020 folga15 trav1 · ⚠ Altura da travessa 800 mm: a altura do módulo passou de 820 para 1020 mm. · ↶ h820 folga15 trav1", "com 99999 a altura vai a 3000 e entra a divisão em 2 módulos de 1500 (regra do 2700, que já avisa); aqui o caso sem ela")
+        XCTAssertEqual(o["altura900"] as? String, "h820 folga15 trav1 → h900 folga15 trav1 · sem aviso · ↶ h820 folga15 trav1", "mudar a própria altura não é efeito junto")
+        XCTAssertEqual(o["toastDeVolta"] as? Bool, true, "a função de aviso volta a ser a de antes depois da conferência")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /// FOLGA-SUGESTAO (checagem geral do Adauto 02/12, §12 e regra de 16/11 "mudar o ambiente não modifica os móveis"; achado da sonda de opções do Claude 8):
+    /// ligar "Folga na largura (cada lado)" da parede andava sozinho com o balcão encostado na parede (x 5 → 10, entrando 5 mm no vizinho), sem passo no desfazer,
+    /// enquanto o aviso dizia "nenhuma medida foi alterada". Agora nada anda: aparece a sugestão "Mover pra dentro da folga", que faz a mesma conta de antes,
+    /// com um desfazer. Desligar a folga tira a sugestão.
+    @MainActor
+    func testFOLGASUGESTAO_LigarAFolgaDaParedeNaoAndaComOsMoveisViraSugestaoComBotaoEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,MSG=[];window.toast=function(t){MSG.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var est=function(){return S.mods.map(function(m,i){return (i+1)+': x'+m.x+' b'+m.b+' w'+m.w+' tl'+(m.tl?1:0)+' tr'+(m.tr?1:0)}).join(' | ')};
+        var caixa=function(){return [].filter.call(document.querySelectorAll('input[data-fw]'),function(e){return e.getBoundingClientRect().width>0})[0]};
+        var barra=function(){var b=document.getElementById('libsug');return b&&!b.hidden?b.textContent.trim():'sem barra'};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));await W(200);newTpl(T('Balcão 2 portas'));await W(300);S.m=S.mods[1];draw();panel();await W(100);
+        document.querySelectorAll('#tabs > *')[0].click();await W(80);R.antes=est();R.temCaixa=!!caixa();var pecas0=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw})}));
+        MSG=[];caixa().click();await W(300);R.folgaLigada=!!S.fw;R.depoisDeLigar=est();R.barra=barra();R.aviso=(MSG.filter(function(t){return /não cabe/.test(t)})[0]||'').replace(/^.*?: /,'');
+        /* o botão faz a conta de antes, num passo do desfazer */HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);
+        document.querySelector('#libsug [data-libsug="ok"]').click();await W(250);R.aplicou=est();R.barraDepois=barra();R.pecasIguais=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw})}))===pecas0;
+        document.getElementById('und').click();await W(250);R.desfez=est();
+        /* desligar a folga com a sugestão aberta: a sugestão sai e nada anda */
+        var c2=caixa();if(c2&&c2.checked){c2.click();await W(250)}R.desligada=!S.fw;R.depoisDeDesligar=est();R.barraDesligada=barra();
+        /* aéreo encostado no teto + "Folga na altura (teto)": era o mesmo trecho (o aéreo descia sozinho) */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Aéreo 2 portas'));await W(300);var ae=S.mods[0];ae.b=S.H-ae.h;S.m=ae;draw();panel();await W(100);document.querySelectorAll('#tabs > *')[0].click();await W(80);
+        var cxh=function(){return [].filter.call(document.querySelectorAll('input[data-fh]'),function(e){return e.getBoundingClientRect().width>0})[0]};R.temCaixaAltura=!!cxh();R.aereoAntes='b'+S.mods[0].b+' h'+S.mods[0].h;R.folgaAltura=+S.fvh||0;
+        cxh().click();await W(300);R.folgaAlturaLigada=!!S.fh;R.aereoDepois='b'+S.mods[0].b+' h'+S.mods[0].h;R.barraAereo=barra().replace(/\d+(?:[.,]\d+)?/g,'N');
+        HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var bo=document.querySelector('#libsug [data-libsug="ok"]');if(bo){bo.click();await W(250)}R.aereoAplicou=(S.mods[0].b===S.H-S.mods[0].h-R.folgaAltura)?'desceu a folga':'b'+S.mods[0].b;document.getElementById('und').click();await W(250);R.aereoDesfez='b'+S.mods[0].b+' h'+S.mods[0].h;
+        /* o VALOR da folga ("Folga por lado", "Folga no teto") fazia o mesmo a cada tecla (achado da sonda com as opções ligadas: 99999 levava o módulo pra x 20000 e o aéreo pro chão) */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));await W(200);newTpl(T('Aéreo 2 portas'));await W(300);S.mods[1].b=S.H-S.mods[1].h;S.m=S.mods[0];draw();panel();await W(100);document.querySelectorAll('#tabs > *')[0].click();await W(80);
+        var cp=function(sel){return [].filter.call(document.querySelectorAll(sel),function(x){return x.getBoundingClientRect().width>0})[0]},e2=function(){return S.mods.map(function(m,i){return (i+1)+': x'+m.x+' b'+m.b}).join(' | ')};
+        var semFolga=function(){var o=snapState();delete o.fw;delete o.fvw;delete o.fh;delete o.fvh;return JSON.stringify(o)},proj0=semFolga();
+        R.valorAntes=e2();cp('input[data-fw]').click();await W(200);cp('input[data-fh]').click();await W(200);
+        var dig=async function(sel,vals){var e=cp(sel);e.focus();for(var i=0;i<vals.length;i++){e=cp(sel);e.value=vals[i];e.dispatchEvent(new Event('input',{bubbles:true}));await W(30)}e=cp(sel);e.dispatchEvent(new Event('change',{bubbles:true}));e.blur();await W(250)};
+        await dig('input[data-fvw]',['6','60']);await dig('input[data-fvh]',['5','50']);R.valorGravado='largura '+S.fvw+' · teto '+S.fvh;R.valorDepois=e2();R.barraValor=barra();
+        draw();panel();await W(60);R.projetoIgualComASugestao=semFolga()===proj0;
+        HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);document.querySelector('#libsug [data-libsug="ok"]').click();await W(250);R.valorAplicou=e2();/* depois do botão ninguém passa mais da folga: mexer de novo no valor (mesmo número) não traz sugestão */await dig('input[data-fvw]',['61']);await dig('input[data-fvw]',['60']);R.barraDepoisDoBotao=barra();R.depoisDoBotaoParado=e2();R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["valorGravado"] as? String, "largura 60 · teto 50", "o valor da folga é gravado como antes")
+        XCTAssertEqual(o["valorDepois"] as? String, o["valorAntes"] as? String, "digitar o valor da folga não anda com nenhum móvel")
+        XCTAssertEqual(o["barraValor"] as? String, "🔧 Folga da parede: 2 módulos passam dela (55 mm na largura; 55 mm na largura e 50 mm no teto). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕", "a frase diz quanto passa hoje; não promete lugar de destino (Chefe 02/12)")
+        XCTAssertEqual(o["valorAplicou"] as? String, "1: x65 b0 | 2: x60 b1900", "o botão chega ao mesmo lugar de antes (medido na ponta 28ebcb52: balcão 65, aéreo 60 e 1900; o balcão sozinho ganha os 5 mm do limite da parede no desenho, como já ganhava)")
+        XCTAssertEqual(o["projetoIgualComASugestao"] as? Bool, true, "com só a sugestão na tela o projeto é idêntico (tudo menos os 4 campos da folga), mesmo depois de redesenhar")
+        XCTAssertEqual(o["barraDepoisDoBotao"] as? String, "sem barra", "depois do botão ninguém passa da folga")
+        XCTAssertEqual(o["depoisDoBotaoParado"] as? String, o["valorAplicou"] as? String)
+        XCTAssertEqual(o["temCaixaAltura"] as? Bool, true)
+        XCTAssertEqual(o["folgaAlturaLigada"] as? Bool, true)
+        XCTAssertEqual(o["aereoDepois"] as? String, o["aereoAntes"] as? String, "o aéreo encostado no teto não desce sozinho quando a folga do teto liga")
+        XCTAssertEqual(o["barraAereo"] as? String, "🔧 Folga da parede: N módulo passa dela (N mm no teto). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
+        XCTAssertEqual(o["aereoAplicou"] as? String, "desceu a folga", "o botão faz a conta de antes")
+        XCTAssertEqual(o["aereoDesfez"] as? String, o["aereoAntes"] as? String)
+        XCTAssertEqual(o["temCaixa"] as? Bool, true)
+        XCTAssertEqual(o["antes"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1")
+        XCTAssertEqual(o["folgaLigada"] as? Bool, true)
+        XCTAssertEqual(o["depoisDeLigar"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1", "nenhum móvel anda quando a folga da parede liga")
+        XCTAssertEqual(o["barra"] as? String, "🔧 Folga da parede: 1 módulo passa dela (5 mm na largura). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
+        XCTAssertEqual(o["aplicou"] as? String, "1: x10 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1", "o botão faz a mesma conta de antes")
+        XCTAssertEqual(o["barraDepois"] as? String, "sem barra")
+        XCTAssertEqual(o["pecasIguais"] as? Bool, true, "as peças não mudam")
+        XCTAssertEqual(o["desfez"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1", "um desfazer volta")
+        XCTAssertEqual(o["desligada"] as? Bool, true)
+        XCTAssertEqual(o["depoisDeDesligar"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1")
+        XCTAssertEqual(o["barraDesligada"] as? String, "sem barra")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

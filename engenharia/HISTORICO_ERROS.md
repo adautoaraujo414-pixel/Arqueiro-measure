@@ -5255,3 +5255,57 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - risco: na demoScene/demoCores, a porta fechada e uma faixa de 0,8 mm na frente da base e da lateral ocupam os mesmos 0,8 mm. Pode ser a fita de borda; não confirmado. Não aparece com porta opaca.
   - Durante a animação, a porta passa por dentro do tamponamento: é quadro intermediário e some no ângulo final.
 - **Prints:** `engenharia/evidencias/porta165/` (antes/depois, 375).
+## VALOR-CALADO · campo de medida que trocava ou recusava o valor sem avisar (checagem geral do Adauto 02/12, §12) — Claude 8
+- **Achado por:** `tools/sondas/limites_varredura.py` (1 e 99999 em cada campo de número, 23 módulos; lista em `engenharia/evidencias/limites_0212/LISTA.md`, itens 3, 4, 5 e 7). O Chefe aprovou corrigir estes; os outros itens da lista esperam decisão do Adauto.
+- **Reproduzir (ponta 28ebcb52):**
+  - Estrutura › Coordenadas, X = 99999 → fica 20000; Y = 99999 → fica 3000. Sem aviso (22 módulos).
+  - Guarda-roupa 3 vãos, "Da esquerda da parede" = 1 → o projeto continua em 35, o campo fica mostrando 1, sem aviso. No Rack vira 35 sem aviso.
+  - Armário alto livre (editor por vãos): Largura, Altura ou Profundidade = 1 → nada muda, sem aviso; Profundidade = 99999 → 1200 sem aviso.
+- **Causa:** cada campo tem o seu limite (`sanM`: x até 20000 e b até 3000; `confine` na parede; editor por vãos: `mw` ≥ 150, `mh`/`md` ≥ 100) e nenhum desses caminhos avisava. No guarda-roupa o campo nem era redesenhado.
+- **Correção (`editor.html`, bloco VALOR-CALADO; nenhum limite mudou):** um conferidor só, depois do campo confirmado: procura o mesmo campo na tela (ou o dado do módulo, quando o campo não foi redesenhado) e, se o número é outro e nenhum aviso de limite saiu, avisa "⚠ <nome do campo>: você digitou N e ficou M. É o limite deste campo." ou "…e não foi aplicado. O campo continua com M." O campo que mostrava o número errado passa a mostrar o do projeto. Valor aceito continua sem aviso; aviso que já existia continua igual e sai uma vez só.
+- **Mesma família conferida:** largura/altura/profundidade (aviso antigo intacto), X, Y, "Da esquerda da parede", "Do chão", canto em L, armário livre. Vale para todo campo de medida do painel (`data-calc`).
+- **Teste:** `testVALORCALADO_CampoQueNaoFicaComOValorDigitadoAvisaComONomeQueAPessoaLe`. Falha na ponta (6 casos sem aviso e 2 com nome interno) e passa depois em 1366, 430 e 375 (Chromium).
+- **Limites do conferidor (não verificado):** campo que continua com o cursor dentro depois do Enter e não tem dado direto do módulo (ex.: campos do editor por vãos confirmados sem sair do campo); campo que some da tela depois de mudar; com a unidade em cm só confere o campo redesenhado. Não rodou no iOS nem em aparelho.
+## NOME-NO-AVISO · aviso de limite com o nome interno do campo (lista de limites, item 13) — Claude 8
+- **Erro:** "⚠ cw2 1 mm não pode…", "d2…", "x 99999 mm não pode…", "b…", "folga…".
+- **Causa:** o conferidor dos campos `data-r` só tinha nome para 4 campos (`NOME`) e caía no nome da chave.
+- **Correção:** sem nome na tabela, usa o rótulo que está ao lado do campo ("Medida na parede lateral", "Da esquerda da parede", "Do chão", "Folga do topo (sob a pedra)"). Em inglês e espanhol o rótulo já está traduzido na tela.
+- **Teste:** o mesmo `testVALORCALADO_…` (casos do canto em L, da torre e do guarda-roupa).
+## FOLGA-SUGESTAO · ligar a folga da parede andava com os móveis (checagem geral do Adauto 02/12, §12) — Claude 8
+- **Achado por:** `tools/sondas/opcoes_varredura.py` (clica em cada caixa de marcar e compara o projeto).
+- **Reproduzir (ponta 28ebcb52):** cozinha de 4000, dois "Balcão 2 portas" (x 5 e x 935). Aba Ambiente, marcar "Folga na largura (cada lado)". O balcão 1 vai de x 5 para x 10 e entra 5 mm no tamponamento/vizinho. Não cria passo no desfazer, e o aviso diz "precisaria andar 5 mm. Nenhuma medida foi alterada." Desmarcar não devolve.
+- **Causa:** o tratador das caixas `data-fw`/`data-fh` chamava `noOverlap(q,'m')` em todos os módulos (traz pra dentro da folga) e abaixava o aéreo que passasse do teto com folga. Contraria a regra de 16/11 ("mudar o ambiente não modifica os móveis") e o §12.
+- **Correção:** a mesma conta roda, o resultado é desfeito na hora e vira a sugestão "Folga da parede: N módulo(s) passam dela (x 5 → 10 mm)" com o botão "Mover pra dentro da folga" (mecanismo de sugestão que já existia, tipo novo `folga`; um passo no desfazer). Sem diferença, não aparece nada. Desligar a folga tira a sugestão.
+- **Mesma família conferida:** as outras 330 caixas de marcar dos 23 módulos só mexem nelas mesmas (lista em `engenharia/evidencias/limites_0212/LISTA.md`, itens 21 a 26).
+- **Teste:** `testFOLGASUGESTAO_LigarAFolgaDaParedeNaoAndaComOsMoveisViraSugestaoComBotaoEDesfazer`. Falha na ponta (o balcão anda), passa depois em 1366, 430 e 375 (Chromium). Família de 18 testes de sugestão e parede passa nas 3 larguras.
+- **Não verificado:** aéreo encostado no teto com "Folga na altura" (mesmo trecho, não medido); iOS e aparelho.
+- **Pendente (decisão):** ligar ou desligar a folga da parede não cria passo no desfazer (já era assim).
+## EFEITO-JUNTO · campo confirmado que muda outra medida do módulo sem dizer (lista de limites, itens 9 e 10; Chefe 02/12) — Claude 8
+- **Reproduzir (ponta 28ebcb52):** Balcão 2 portas (altura 820), Estrutura › "Folga do topo (sob a pedra)" = 600 → a altura do módulo vira 875, sem aviso. "Altura da travessa" = 99999 → altura 3000 e travessa desligada, sem aviso. Com folga até 400 e travessa até 600 só o próprio campo muda.
+- **Causa:** o `sanM` sobe a altura quando rodapé + folga + travessa + chapas passam dela, e desliga a travessa que não cabe. Nenhum aviso.
+- **O que mudou (só aviso; o comportamento é o mesmo, decisão do Adauto pendente):** o conferidor do VALOR-CALADO tira uma foto do módulo (largura, altura, profundidade, travessa, moldura, rodapé) quando a pessoa entra no campo e, ao confirmar, diz o que mudou além do próprio campo: "⚠ Folga do topo (sob a pedra) 600 mm: a altura do módulo passou de 820 para 875 mm." / "…; a travessa foi desligada." Um desfazer volta tudo (já era assim; agora está no teste).
+- **Teste:** casos novos no `testVALORCALADO_…` (folga 600, folga 100 sem aviso, travessa exagerada, altura 900 sem aviso, desfazer). Falha na ponta, passa em 1366, 430 e 375.
+- **Também neste commit (pedido do Code 1):** dois campos confirmados com 10 ms de diferença: a função de aviso volta a ser exatamente a de antes e os dois avisam (o aviso do próprio conferidor não conta como aviso do outro campo). Caso no mesmo teste.
+- **FOLGA-SUGESTAO, caso que faltava:** aéreo encostado no teto + "Folga na altura (teto)": na ponta o aéreo descia sozinho; agora fica e aparece a sugestão ("do chão N → N mm"), o botão desce a folga e um desfazer volta. Caso novo no `testFOLGASUGESTAO_…` (falha na ponta, passa nas 3 larguras).
+- **Não verificado:** iOS e aparelho; EN/ES só pelas chaves.
+## TAMP-JUNTA-AVISO · "Tamponamento automático tirado da junta" (achado do Claude 7, 02/12) — comportamento correto
+- A frase só apareceu num roteiro que trocava `window.toast` e passava por cima do embrulho do §12. Na tela real (Claude 7, ponta 28ebcb52, 1366 e 430): `tl`/`tr`/`tlAuto`/`trAuto` iguais antes e depois, nenhum aviso e nenhuma barra. Aqui também: 2 balcões na parede do fundo, arrastar no 2D até encostar, nada muda. Fechado pelo Chefe como alarme falso.
+## FOLGA-SUGESTAO (complemento) · o VALOR da folga também andava com os móveis — Claude 8, 02/12
+- **Achado por:** `limites_varredura.py --liga` (campos que aparecem com a opção ligada).
+- **Reproduzir (ponta 28ebcb52):** com "Folga na largura" ligada, digitar "Folga por lado" 60 → o balcão vai de x 5 pra 65 e o aéreo pra 60, a cada tecla; "Folga no teto" 50 → o aéreo encostado no teto desce 50. Com 99999, x 20000 e aéreo no chão.
+- **Causa:** o tratador do valor (`data-fvw`/`data-fvh`) tinha a mesma linha do tratador da caixa.
+- **Correção:** os dois chamam a mesma `folgaSug()` (a conta de antes vira a sugestão "Mover pra dentro da folga"). A frase passou a mostrar as duas mudanças do mesmo módulo ("x 5 → 60 e do chão 1950 → 1900").
+- **Teste:** caso novo no `testFOLGASUGESTAO_…` (digitar 60 e 50: nada anda; o botão chega ao mesmo lugar medido na ponta; desfazer volta). Família de 15 testes passa em 1366, 430 e 375 (Chromium).
+- **Observação:** depois do botão, o balcão sozinho ainda ganha no desenho os 5 mm do limite da parede (60 → 65), como já ganhava antes.
+## VALOR-CALADO (complemento) · Ajustes › Paredes da obra cortava a medida sem avisar — Claude 8, 02/12
+- **Achado por:** `tools/sondas/ajustes_varredura.py` (130 campos; só as medidas da parede cortam caladas; nenhum campo dos Ajustes mexe em módulo).
+- **Reproduzir (ponta 28ebcb52):** Ajustes › Paredes da obra, Largura 99999 → 12000, Altura 99999 → 4500, Comprimento 1 → 300, sem aviso.
+- **Causa do conferidor não pegar:** os Ajustes redesenham o campo depois de 60 ms; o conferidor olhava cedo e via o número digitado.
+- **Correção:** a conferência passou para 250 ms; e se o mesmo campo é confirmado de novo antes dela, só a última confere (antes uma conferência atrasada podia falar do valor já trocado).
+- **Teste:** caso novo no `testVALORCALADO_…` ("⚠ Largura: você digitou 99999 mm e ficou 12000 mm. É o limite deste campo."). Família de 22 testes passa em 1366, 430 e 375 (Chromium).
+- **Achado de ferramenta:** o Chromium chegou a servir o `editor.html` antigo do cache logo depois de uma edição (um "antes" saiu passando). As sondas novas desligam o cache; a `bateria_editor.py` não desliga (não mexi nela).
+## FOLGA-SUGESTAO (ajuste do Chefe, 02/12) · a frase prometia um lugar e o botão deixava em outro — Claude 8
+- **Problema:** a sugestão dizia "x 5 → 60" e, depois do botão, o balcão sozinho ficava em 65 (o desenho ainda acomoda o móvel mexido no limite da parede, como já fazia). Prévia tem que ser o que acontece (§12).
+- **Tentado e descartado:** calcular o destino passando pelo desenho ou pelo `confine`: o primeiro mexia de verdade no projeto e o segundo dava número diferente do que o app faz (aéreo 65 em vez de 60).
+- **Correção:** a frase não promete destino; diz quanto cada móvel passa da folga hoje: "Folga da parede: 2 módulos passam dela (55 mm na largura; 55 mm na largura e 50 mm no teto)". O botão e o resultado são os mesmos.
+- **Teste (`testFOLGASUGESTAO_…`):** com só a sugestão na tela o projeto é idêntico (tudo menos os 4 campos da folga), mesmo depois de redesenhar; depois do botão ninguém passa mais da folga (mexer no valor de novo não traz sugestão). Também conferido à mão: novos desenhos, troca de aba, 3D e salvar/reabrir não movem nada com a sugestão aberta.

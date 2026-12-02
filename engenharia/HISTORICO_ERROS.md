@@ -5324,3 +5324,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - novo `testCORTEANDROID_TextoDoPlanoCabeNoEspacoReservadoNoCelularAndroid`: a classe só no Chromium densidade ≥ 2; a caixa real ≤ a reservada (falha antes em 430x900x2 com 1,43× e em 375x812x3 com 1,51×); com zoom nenhum texto some.
 - **Família investigada:** todos os textos do plano usam o mesmo `<text>` do SVG (medida, nome, #n, callouts, sobras, furos), por isso a regra é no SVG da chapa inteiro. O 🔍 Ampliar usa o mesmo `svg[data-czs]`.
 
+## I18N-PENDENTE · "Pendente" traduzido como luminária ("Pendant"/"Colgante") na prévia de produção (Chefe 02/12) — Claude 8
+- **Erro:** com o app em inglês, "Passadas de serra · Pendente" saía "· Pendant"; em espanhol, "· Colgante". "Pendente" ali quer dizer "falta informar".
+- **Levantamento:** no `editor.html`, "Pendente" sozinho só é texto de tela em dois pontos, os dois da produção: `ORIG.pendente` (origem das passadas) e "Pendente: …" (itens que faltam no valor do lote). As luminárias pendentes têm nome composto ("Pendente cilindro madeira · Ø 30", "Pendente linear (barra) para ilha · 120 cm"): o tradutor corta em "Pendente cilindro madeira", "Pendente linear"…, nunca em "Pendente". Conferido na tela (catálogo de luminárias, luminária selecionada, 3D e Produção · prévia): nenhum texto de luminária usa o pedaço "Pendente". Kotlin e Swift não usam a palavra sozinha.
+- **Causa:** a chave "Pendente" foi traduzida no sentido de luminária, que não existe sozinho no app.
+- **Correção:** "Pendente" → "Pending" / "Pendiente". Só os dicionários; o português não mudou. A chave minúscula "pendente" já estava certa.
+- **Teste:** `testI18N_PendenteEEstadoDeEsperaNaoLuminaria` (tradução das duas chaves; nenhum modelo do catálogo se chama só "Pendente"; nenhum nome de luminária vira o pedaço "Pendente"). Falha antes ("Pendant"/"Colgante"), passa depois em 1366, 430 e 375 (Chromium). Não rodou no iOS.
+- **Observação:** os nomes compostos das luminárias ("Pendente cilindro madeira"…) não têm chave nos dicionários; ficam em português em inglês e espanhol. Não entraram neste pedido.

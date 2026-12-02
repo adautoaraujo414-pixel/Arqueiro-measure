@@ -5239,3 +5239,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** `testCOLADOS_` ganhou "textos do 2D riscados pela camada 0". Falha antes (28ebcb52 + aaa9e8bf: 1), passa depois nas 6 larguras. Família: testCOLADOS/LARGURA60 (6 larguras) e P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF a 1366/430/375: 9/9 cada.
 - **Ficou (não é da camada):** colados outro×outro ("cuba"~"fundo · frente"), dataq×outro, miúdos < 9 px, linha própria do "1880 até o teto" passando no texto (dataq) e rótulos da planta → Claude 6 / sem dono.
 - **Evidência:** `engenharia/evidencias/checagem_cotas_0212/` (antes/depois 1366 e 375). Não verificado em aparelho.
+## TXT-MIN · textos do 2D fora da camada 📐 miúdos, colados e riscados (Chefe 02/12, varredura do Claude 8) — Claude 6
+- **Erro:** os textos do desenho 2D fora da camada (cotas `data-q` e os outros: totais, pedra, cuba, setas ←/→, vão livre, fundo/frente) encolhiam com o desenho: 3 a 7 px na tela em 800×1280, 430 e 375. Em 1366/1280, "cuba" e "fundo/frente" ficavam colados (< 3 px) ou riscados por linha de outra cota.
+- **Reproduzir:** cozinha de exemplo (demoScene) ou 1 Balcão 2 portas, com e sem seleção, em 800×1280/430/375. Medir o tamanho na tela (`font-size × getScreenCTM`).
+- **Causa:** só a camada tinha tamanho mínimo na tela (fonte na unidade da tela). Os textos de hoje ficam na unidade do desenho e não tinham piso nem conferência de distância/linha depois do draw.
+- **Correção (`editor.html`, bloco TXT-MIN no fim):** `window.__txtMin` roda no fim do draw e no zoom (setVB):
+  1. texto < 9 px passa para 9 px;
+  2. refaz os desvios de aviso/parede/cota do topo;
+  3. texto que fica em cima de outro, colado, riscado por linha (de outro grupo, ou tracinho que atravessa), embaixo de botão/selo, em cima da trena ou fora do desenho anda pro lugar livre mais perto (sem ir pra cima de móvel). A marca é `data-tmin-mov`, não `data-desviou`;
+  4. sem lugar, o texto ampliado some (`display:none`, reaparece no zoom). A largura (mw/W) e o aviso ⚠ nunca somem: voltam ao tamanho de hoje;
+  4b. prioridade única (Chefe 02/12, combinada com o Claude 3): medida do módulo > posição > vãos > totais > detalhe. O detalhe (cuba, fundo · frente, setas ←/→, pedra) leva `data-det="1"`, anda primeiro e, quando um texto mais forte não tem lugar, cede (some com `data-cedeu`, volta ao aproximar);
+  5. a camada fica fora da conta (regra P02: o 2D de hoje é o mesmo com ela ligada ou desligada). Se algo mudou, a camada refaz contra os textos novos.
+  Na camada (`draw2`, combinado com o Claude 3): a largura mw/W não fica cortada ao meio por linha horizontal de fora, e a linha da camada não passa pelo meio da largura de hoje. Estender a todos os números/textos derruba a P02 em 375 (113 e 174 cotas, em vez de mais de 200), por isso ficou só na largura.
+- **Teste:** `testTXTMIN_TextoDo2DLegivelSemColarSemRiscarComESemSelecao`. Falha no 699c6309 e passa depois em 1366×768, 1280×800, 1024×1366, 800×1280, 430 e 375. A família (P02_Camada, AUDGRAF, AVISO2D, DesenhoSemTextoEmCimaDeTexto e outros) foi rodada em 1366/430/375.
+- **Desempenho:** em 375 (demoScene) o draw vai de ~10 ms para ~25 ms (passe + camada refeita). No zoom, o passe custa ~7 ms.
+- **Pendências (Claude 3):** tracinhos da camada sobre texto de hoje ampliado ("← 1255", "980 →" na cozinha 800×1280); número da camada encostado em texto de hoje (ex.: "740" × "total 3060"); colados/riscados camada × camada.
+- **Prints:** `engenharia/evidencias/txt_min/` (antes/depois, 800×1280 e 1280×800).

@@ -28403,4 +28403,30 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["classificadas"] as? String, "todas", "chave nova no snapState: classificar em SAIDA.ok (pode ir pra fora) ou SAIDA.custo (não vai)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // ZOOM-NAO-SELECIONA (decisão do Adauto 01/12, Chefe): a pinça que começava com o 1º dedo em cima de um módulo escolhia o módulo (e até a peça: a
+    // escolha é no encostar do 1º dedo). Agora, quando chega o 2º dedo, a escolha (módulo, peça, aba) volta ao que era antes do 1º dedo; pinça e pan de
+    // 2 dedos não trocam a escolha nem mexem em medida/posição. Sem o 2º dedo, o toque único escolhe na hora, como sempre.
+    func testZOOMNAOSELECIONA_PincaComecandoNoModuloNaoTrocaAEscolha() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();['Balcão 2 portas','Aéreo 2 portas','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods[1].x=S.mods[0].x+1200;S.mods[2].x=S.mods[0].x+2400;draw();
+        var sv=document.getElementById('svg');
+        var pe=function(t,id,x,y,pri){var el=document.elementFromPoint(x,y)||sv;el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,clientX:x,clientY:y,isPrimary:pri,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        var ponto=function(i){var r=sv.querySelector('#mod[data-mi="'+i+'"] rect[data-mi]').getBoundingClientRect();return [r.left+r.width*0.3,r.top+r.height*0.5]};
+        var est=function(){return JSON.stringify({m:S.mods.indexOf(S.m),tab:S.tab,last:window.LAST,peca:window.PSEL?window.PSEL.pk:null,geo:S.mods.map(function(m){return [m.x,m.w,m.h,m.b||0].join('/')})})};
+        var L=[];
+        for(const dentro of [false,true]){S.m=S.mods[2];S.tab=0;try{pcClear()}catch(_){}VB={x:0,y:0,w:900,h:560};setVB();draw();panel();await W(380);var a=est(),p=ponto(0),q=dentro?[p[0]+25,p[1]+25]:[p[0]+150,p[1]-110];
+         pe('pointerdown',1,p[0],p[1],true);await W(30);pe('pointerdown',2,q[0],q[1],false);for(var k=1;k<=8;k++){pe('pointermove',1,p[0]-5*k,p[1]+5*k,true);pe('pointermove',2,q[0]+5*k,q[1]-5*k,false);await W(16)}pe('pointerup',2,q[0]+40,q[1]-40,false);pe('pointerup',1,p[0]-40,p[1]+40,true);await W(400);
+         var vb=sv.getAttribute('viewBox');L.push((dentro?'2º dedo dentro':'2º dedo fora')+': '+(est()===a?'escolha igual':'MUDOU '+a+' → '+est())+' · '+(vb!=='0 0 900 560'?'deu zoom':'sem zoom'))}
+        R.pinca=L.join(' | ');
+        /* toque único (sem 2º dedo) continua escolhendo, sem atraso novo */S.m=S.mods[2];VB={x:0,y:0,w:900,h:560};setVB();draw();await W(380);var p1=ponto(1);pe('pointerdown',3,p1[0],p1[1],true);pe('pointerup',3,p1[0],p1[1],true);(document.elementFromPoint(p1[0],p1[1])||sv).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:p1[0],clientY:p1[1]}));R.toqueUnico=S.m===S.mods[1]?'escolhe':'não escolheu';await W(50);
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["pinca"] as? String, "2º dedo fora: escolha igual · deu zoom | 2º dedo dentro: escolha igual · deu zoom", "antes: a pinça que começava no módulo escolhia ele (e a peça)")
+        XCTAssertEqual(o["toqueUnico"] as? String, "escolhe")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

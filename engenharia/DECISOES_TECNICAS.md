@@ -453,3 +453,12 @@ Especificação: `especificacoes/trena-multimarca.md`.
   - `saidaSemCusto(st)` é a única função que limpa. O cliente, o cortador e o ao vivo usam ela.
 - **Chave nova:** o teste `testCLIENTECUSTO_` varre o código do `snapState` (a base e cada camada) e falha quando aparece uma chave que não está em nenhuma das duas listas. Quem cria a chave tem que dizer se ela pode ir pra fora.
 - **Por que não uma lista positiva pura:** filtrar pela `SAIDA.ok` esconderia, sem aviso, uma chave nova que a visão do cliente precisa. A classificação obrigatória com o teste avisa nos dois casos.
+
+## Zoom não seleciona (Adauto, 01/12/2026 · ZOOM-NAO-SELECIONA, Claude 7)
+- **Decisão:** pinça e pan de 2 dedos nunca trocam a escolha.
+- **Como fica:** o 1º dedo escolhe na hora, como sempre, sem atraso novo. Quando o 2º dedo chega com o 1º ainda no vidro, voltam ao que eram antes do 1º dedo:
+  - o módulo, a peça (`PSEL`) e a aba do painel;
+  - o painel ou prateleira (`RPSEL`), o `LAST` e o atalho `PCED`.
+- **Sem o 2º dedo:** o toque único continua igual.
+- **Alcance:** só toque de dedo. Caneta e mouse não mudam. A medida e a posição nunca mudam.
+- **Limite conhecido:** a escolha de enfeite (`OPSEL`) e a de ilha (`ISEL`) ficam dentro de outro bloco de código e não são vistas por aqui. No 2D a pinça em cima deles não foi testada.

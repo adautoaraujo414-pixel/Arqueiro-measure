@@ -5218,3 +5218,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Nenhuma função saiu.
 - **Abrir já no lugar final** exigiria esperar a busca antes de mostrar a lista, e isso atrasaria a abertura. Por isso a escolha foi ancorar.
 - **Teste:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo`. Falha na base db96087 (-29 px; o fundo fecha) e passa depois.
+## TEXTO-INTERNO · nota dos Ajustes mostrava nome e data de pedido pro usuário (Chefe 02/12, achado da varredura de tradução) — Claude 8
+- **Erro:** nos Ajustes (proporção das frentes) a nota dizia "Padrão editável (Adauto 26/11): 1:1:2 …". Nome de quem pediu e data de pedido não são texto de interface.
+- **Varredura:** `editor.html` sem os comentários, procurando Adauto, Chefe, Claude, Code 1/2, datas de pedido e nomes de tarefa em texto que vai pra tela. **Erro comprovado:** só esse (linha 4072). **Comportamento correto:** os outros achados são comentário dentro de texto que não aparece (GLSL na linha 4392; comentário entre atributos na 18553), modelo de eletrodoméstico (AFN-40, AGE-04…), "SEJA BEM-VINDO" e o formato do código de recuperação. Novidades (`.github/novidades.txt`) e os dois dicionários: nada.
+- **Correção:** a nota virou "Padrão editável: 1:1:2 …". O resto do texto e o sentido ficaram iguais. Saiu a chave "Adauto" dos dicionários (era do commit 6d3d89de).
+- **Teste:** `testTEXTOINTERNO_NenhumTextoVisivelComNomeDataOuTarefaInterna` (mesmas telas do teste de tradução + os dois dicionários inteiros). Falha no 6d3d89de, passa depois, em 1366/430/375 (Chromium). Data solta não conta: é dado do projeto ("Projeto 02/12 01:28").
+- **Não verificado:** telas fora da varredura (toasts, diálogos, outros tipos de módulo) só pela busca no arquivo, não na tela. Telas nativas (Kotlin/Swift) não foram varridas.

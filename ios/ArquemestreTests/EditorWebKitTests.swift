@@ -28648,4 +28648,55 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fundoDepois"] as? String, "fecha")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
+    /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
+    /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.
+    @MainActor
+    func testTEXTOINTERNO_NenhumTextoVisivelComNomeDataOuTarefaInterna() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        /* os mesmos separadores do tradutor (DL no começo do editor.html) e o mesmo corte por frase (sent) */
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var cat={};MAT.forEach(function(c){[c.n,c.f,c.t,c.f+' '+c.t].forEach(function(x){if(x)cat[String(x).trim()]=1})});
+        var vis=function(e){for(var p=e;p&&p.nodeType===1;p=p.parentElement){if(p.hidden)return false;var c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden')return false}return true};
+        /* mesma ordem do tradutor (tx): o texto inteiro; senão cada pedaço entre separadores; senão cada frase do pedaço. Devolve o que ficou sem chave. */
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||cat[q]||D[q]!=null)return;
+          if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}
+          for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        /* termos internos: nome de quem pediu, de quem fez, data de pedido entre parênteses ("(Fulano 26/11)"; data solta é dado do projeto, ex.: "Projeto 02/12 01:28") e nome de tarefa. Confere o texto em português e os valores dos dois dicionários. */
+        var INT=/Adauto|\bChefe\b|Claude|\bCode [12]\b|\(\s*[A-Za-zÀ-ÿ][^()]{0,40}\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*\)|\bREG\d+\b|\bF\d+-[A-Z]+\b|\bETAPA \d/;
+        var visto={},nTxt=0,nTelas=0,achou=[],tela='';
+        var poe=function(s){if(!s||visto[s])return;visto[s]=1;if(/[A-Za-zÀ-ÿ]{3}/.test(s))nTxt++;if(INT.test(s))achou.push('['+tela+'] '+s.trim().slice(0,90))};
+        var colhe=function(nome){tela=nome;nTelas++;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;
+          while((n=w.nextNode())){var pa=n.parentElement;if(!pa||/^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.nodeName))continue;if(!n.nodeValue.trim()||!vis(pa))continue;poe(n.nodeValue)}
+          [].forEach.call(document.querySelectorAll('[title],[placeholder],[aria-label]'),function(e){if(!vis(e))return;['title','placeholder','aria-label'].forEach(function(a){poe(e.getAttribute(a))})})};
+        var clica=function(sel){var b=document.querySelector(sel);if(b)b.click();return !!b};
+        try{demoScene()}catch(e){}draw();await W(300);
+        S.m=null;draw();await W(150);colhe('topo');
+        S.m=S.mods[0];draw();await W(150);colhe('painel e abas');
+        try{var sv=document.getElementById('svg').getBoundingClientRect();vmenuOpen(0,0,sv.left+sv.width/2,sv.top+sv.height/2)}catch(e){}await W(300);colhe('menu do vão');
+        openCut();await W(600);colhe('plano de corte');
+        var okP=clica('[data-prodcalc]');await W(500);colhe('produção · prévia');clica('[data-prodx]');await W(100);
+        var okL=clica('[data-ltopen]');await W(500);colhe('produzir em quantidade');clica('[data-ltx]');await W(100);
+        clica('#vlb');await W(600);colhe('valores');
+        stdOpen(0);await W(600);colhe('ajustes');
+        clica('#mcb');await W(500);colhe('arquecut');
+        clica('#clb');await W(500);colhe('clientes');
+        clica('#lzb');await W(500);colhe('trena');
+        open3D();await W(900);colhe('3D');
+        var dic=function(D){return Object.keys(D).filter(function(k){return INT.test(D[k])||INT.test(k)}).map(function(k){return k.slice(0,60)})};
+        return JSON.stringify({pedacos:nTxt,telas:nTelas,previa:okP,lote:okL,achou:achou.length,quais:achou.slice(0,10).join(' | '),en:dic(EN).join(' | '),es:dic(ES).join(' | '),errs:__errs.length-e0});
+        """#)
+        XCTAssertGreaterThan(o["pedacos"] as? Int ?? 0, 900, "as telas abriram e o texto foi lido (se cair muito, alguma tela não abriu)")
+        XCTAssertEqual(o["previa"] as? Bool, true, "abriu a Produção · prévia")
+        XCTAssertEqual(o["lote"] as? Bool, true, "abriu o Produzir em quantidade")
+        XCTAssertEqual(o["achou"] as? Int, 0, "texto visível com termo interno: \(o["quais"] ?? "")")
+        XCTAssertEqual(o["en"] as? String, "", "dicionário inglês com termo interno")
+        XCTAssertEqual(o["es"] as? String, "", "dicionário espanhol com termo interno")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

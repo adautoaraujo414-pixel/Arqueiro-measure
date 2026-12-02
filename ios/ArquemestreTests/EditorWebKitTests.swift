@@ -26839,6 +26839,31 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // LARGURA60 (decisão do Chefe 02/12/2026: prioridade das cotas; a largura do módulo nunca some antes dos textos de detalhe): em 375 e 430, todo módulo com ≥ 60 px
     // de largura na tela mostra a largura (na camada 📐, ou a cota azul do módulo escolhido). Quem cede lugar: os textos de detalhe do 2D (cuba, fundo/frente, setas, pedra)
     // e os números da camada de prioridade menor. 6 demos e o catálogo, com e sem seleção. Falha antes (699c6309: 26 sem a largura em 430, 10 em 375).
+    // Chefe 02/12/2026 (guarda-roupa 4 vãos nascendo em 4 módulos, ramo do Claude 4; P02 a 375: "largura na tela 157 de 159"): a largura de cada módulo
+    // é prioridade nº 1 e não some quando outro módulo está empilhado em cima (maleiro sobre o armário). Sem lugar por fora, vai por dentro (meia linha
+    // abaixo do selo, ou no meio da altura) e cedem antes dela total, nome da parede, cabideiro e detalhe. Falha antes (73d27777: módulo 2, maleiro 1608).
+    func testLARGEMP_LarguraDoModuloComMaleiroEmpilhadoNuncaSome() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.MINI3OFF=1;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};delete PR.cotas;
+var acha=function(re){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.w&&re.test(t.n))it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+var o=[],falta=[];
+var confere=function(nome){var G=document.querySelector('#cotas2');S.mods.forEach(function(m,i){if(m.wing)return;var tem=G&&[].some.call(G.querySelectorAll('[data-cota="ext"][data-mi="'+i+'"]'),function(g){return Math.abs(+g.getAttribute('data-val')-m.w)<0.05&&g.querySelector('text')&&g.querySelector('text').getClientRects().length});if(!tem)falta.push(nome+' · módulo '+i+' ('+m.w+(m.b>0?' em cima':'')+')')});o.push(nome+': '+S.mods.length+' módulos')};
+/* 1) armário + maleiro do catálogo empilhado em cima, dois lado a lado (larguras diferentes) */
+var arm=acha(/^Armário alto 2 portas/)||acha(/^Guarda-roupa/),mal=acha(/^Maleiro \(sobre o armário\)/);
+if(!arm||!mal)falta.push('catálogo sem armário/maleiro');else{loadState(initLimpo());S.env='quarto';S.W=4000;S.H=2700;S.mods=[];draw();
+ [[1608,35],[1592,1643]].forEach(function(p){var a=JSON.parse(JSON.stringify(arm));newTpl(a);var m=S.mods[S.mods.length-1];m.w=p[0];m.x=p[1];m.h=2100;m.b=0});
+ [[1608,35],[1592,1643]].forEach(function(p){var a=JSON.parse(JSON.stringify(mal));newTpl(a);var m=S.mods[S.mods.length-1];m.w=p[0];m.x=p[1];m.h=550;m.b=2100});
+ S.m=null;draw();await W(0);draw();await W(30);confere('armário + maleiro empilhado')}
+/* 2) os guarda-roupas de 4 vãos do catálogo (quando nascem em vários módulos) */
+var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&/^Guarda-roupa 4 vãos/.test(t.n)&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+for(const T of L){loadState(initLimpo());S.env='quarto';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T);S.m=null;draw();await W(0);draw();await W(30);confere(T.n)}
+return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat(falta).join(' ; ')});
+
+        """#)
+        XCTAssertEqual(o["r"] as? String, "largura de módulo faltando 0", (o["ex"] as? String) ?? "")
+    }
+
     func testLARGURA60_LarguraDoModuloSempreNaTelaEmTelaEstreita() async throws {
         executionTimeAllowance = 240
         let web = try await editor()

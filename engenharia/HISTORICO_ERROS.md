@@ -5291,3 +5291,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - "970" encostado na linha vermelha do "865": linha ao lado do texto, que nenhuma regra mede (só o miolo);
   - bolinha azul de seleção sobre "vão livre 970 × 720": alça de arrasto do editor, que não é texto nem cota.
 - **Evidência:** `engenharia/evidencias/checagem_cotas_0212c/` (antes 33558849 × depois, planta e parede sel 6, 375).
+
+## LARG-EMP · largura do módulo some com outro módulo empilhado em cima (Chefe 02/12/2026; guarda-roupa 4 vãos do Claude 4, a9ca8008) — Claude 3
+- **Erro:** a 375 (sem mobile, 360 px úteis), testP02 no a9ca8008 deu "largura na tela 157 de 159". Na minha base 73d27777, com armário + "Maleiro (sobre o armário)" empilhado, o maleiro da esquerda (1608) ficava sem a largura dele.
+- **Causa:**
+  - Por fora: em cima tem o selo "Cotas em mm" e a "Parede 4000".
+  - Por dentro: a 1ª linha fica a 3 px do selo; a 2ª atravessa a borda entre o maleiro e o armário.
+  - Os textos que atrapalhavam ("cabideiro 785/778", total, nome da parede) não estavam na lista dos que cedem pra largura.
+- **Correção (draw2, camada):**
+  - (1) Pra largura do módulo, cedem também total, nome/medida da parede (W/H) e "cabideiro", além do detalhe. Voltam no próximo desenho/ao aproximar.
+  - (2) Duas posições alternativas novas, POR ÚLTIMO (o que já cabia não muda): meia linha abaixo da 1ª e o meio da altura do módulo.
+- **Teste:** `testLARGEMP_…`: armário + maleiro empilhado (larguras 1608/1592) e os guarda-roupas de 4 vãos do catálogo; cada módulo tem a largura dele na tela.
+  - Falha antes: 73d27777, módulo 2.
+  - Passa nas 6 larguras.
+  - No merge local com a9ca8008: testP02 e testLARGEMP passam a 1366/430/375.
+  - Família P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima: 24/24 a 1366/430/375.

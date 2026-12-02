@@ -5218,3 +5218,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Nenhuma função saiu.
 - **Abrir já no lugar final** exigiria esperar a busca antes de mostrar a lista, e isso atrasaria a abertura. Por isso a escolha foi ancorar.
 - **Teste:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo`. Falha na base db96087 (-29 px; o fundo fecha) e passa depois.
+## COLADOS/RISCADOS + PRIORIDADE DAS COTAS na camada 📐 (achado do Claude 8 com tools/sondas/desenho2d_sonda.js; decisão do Chefe 02/12/2026) — Claude 3
+- **Erro (699c6309, sonda do Claude 8, cozinha + 1 módulo, com e sem seleção):** 7 a 14 números da camada colados (< 3 px) e 1 a 4 riscados por linha, por largura (1366, 1280×800, 1024×1366, 800×1280, 430, 375). Ex.: "1000"~"1030", "pedra 1 · 2735"~"870", "900"/"1030" riscados a 800×1280. Em 375/430, 26/10 módulos com ≥ 60 px ficavam sem a largura na tela.
+- **Correção (só no draw2):**
+  - Folga ≥ 3 px de qualquer texto (a conta do `ov` desconta 0,5, por isso 3,5).
+  - Nenhuma linha de outro grupo pelo miolo do número (a mesma conta da sonda: Liang–Barsky, miolo sem 2 px dos lados e 30% em cima/embaixo, > 4 px dentro).
+  - PRIORIDADE (decisão do Chefe): a largura do módulo nunca cede. Sem lugar, cedem os textos de detalhe do 2D (cuba, fundo/frente, setas, pedra; `data-det` ou o texto) e os números da camada de prioridade menor. Os textos de detalhe somem neste desenho (`display:none` + `data-cedeu`) e voltam no próximo (ex.: ao aproximar).
+  - A largura ganhou mais 2 linhas de lugar alternativo por dentro.
+- **Testes:**
+  - `testCOLADOS_*`, nas 6 larguras: falha antes (800: 14 colados, 3 riscados).
+  - `testLARGURA60_*`, em 375/430, catálogo + 6 demos: falha antes (375: 10).
+  - Expectativas mudadas por decisão do Chefe, com comentário: (1) `testP02_Referencia`: a aproximação vale também em 430 (< 400 px) e o "soSelecao" aproxima quando nada coube; (2) `testP02_CamadaDeCotas`: o "2D de hoje" ignora só os textos de detalhe que cederam (`data-cedeu`).
+- **Validado:** família de cotas/avisos/botões (9 testes) em 1366/430/375; `testP02_Camada` também em 1024×1366.

@@ -1,0 +1,1846 @@
+[
+ {
+  "tela": "1366x768",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1319,
+    55
+   ],
+   [
+    16,
+    777,
+    979,
+    46
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "es",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1319,
+    55
+   ],
+   [
+    16,
+    777,
+    979,
+    88
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "es",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    79,
+    979,
+    32
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Izquierda",
+   "Derecha",
+   "Alto",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "es",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    1006,
+    76,
+    328,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Colores",
+   "Estructura",
+   "Divisiones",
+   "Puertas",
+   "Interiores",
+   "Paneles de cierre",
+   "Fondos",
+   "Encimera",
+   "Electrodomésticos",
+   "Ranurado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Paneles de cierre",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Electrodomésticos",
+    "onde": "div",
+    "px": 21
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Interiores × Paneles de cierre",
+    "onde": "span × span",
+    "px": "8x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Paneles de cierre × Fondos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Encimera × Electrodomésticos",
+    "onde": "span × span",
+    "px": "11x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Electrodomésticos × Ranurado",
+    "onde": "span × span",
+    "px": "12x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "cortado na borda: Puertas · fora da vista: Interiores, Paneles de cierre, Fondos, Encimera, Electrodomésticos, Ranurado",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 1
+   }
+  ],
+  "cena": "abas",
+  "idioma": "es",
+  "largura": "1366x768",
+  "print": "abas_es_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    670,
+    979,
+    46
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "es",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 64,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar proyecto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material y precio sugerido",
+   "💰 Ver valores y generar pre",
+   "Llena los precios en ⚙ Confi",
+   "Ítem",
+   "Cant.",
+   "Costo",
+   "Tablero MDF blanco 15 mm",
+   "84% aprovech.",
+   "84% de 4 tableros",
+   "R$ 0,00",
+   "Tablero MDF 15 mm · Color",
+   "72% aprovech.",
+   "72% de 4 tableros",
+   "R$ 0,00",
+   "Tablero de fondo 6 mm",
+   "83% aprovech.",
+   "83% de 2 tableros",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · caja",
+   "+10% desperdicio",
+   "7,78 m",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · color de ",
+   "+10% desperdicio",
+   "105,09 m",
+   "R$ 0,00",
+   "Cubrecanto ancho 35 mm · pan",
+   "paneles de cierre de 25 y 30",
+   "31,25 m",
+   "R$ 0,00",
+   "Bisagra con amortiguador",
+   "2 hasta 900 mm de alto · 3 h",
+   "38 un",
+   "R$ 0,00",
+   "Corredera telescópica (par)",
+   "1 par por cajón",
+   "3 pares",
+   "R$ 0,00",
+   "Costo del material",
+   "R$ 0,00",
+   "Precio sugerido (× 2,5)",
+   "R$ 0,00",
+   "Módulo",
+   "Costo",
+   "Sugerido",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [],
+  "cena": "corte",
+  "idioma": "es",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Vista 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Crear",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Más",
+   "✕ Cerrar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamaño"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "es",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1233,
+    55
+   ],
+   [
+    16,
+    723,
+    893,
+    46
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "es",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1233,
+    55
+   ],
+   [
+    16,
+    723,
+    893,
+    88
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "es",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    79,
+    893,
+    32
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Izquierda",
+   "Derecha",
+   "Alto",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "es",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    920,
+    76,
+    328,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Colores",
+   "Estructura",
+   "Divisiones",
+   "Puertas",
+   "Interiores",
+   "Paneles de cierre",
+   "Fondos",
+   "Encimera",
+   "Electrodomésticos",
+   "Ranurado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Paneles de cierre",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Electrodomésticos",
+    "onde": "div",
+    "px": 21
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Interiores × Paneles de cierre",
+    "onde": "span × span",
+    "px": "8x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Paneles de cierre × Fondos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Encimera × Electrodomésticos",
+    "onde": "span × span",
+    "px": "11x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Electrodomésticos × Ranurado",
+    "onde": "span × span",
+    "px": "12x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "cortado na borda: Puertas · fora da vista: Interiores, Paneles de cierre, Fondos, Encimera, Electrodomésticos, Ranurado",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 1
+   }
+  ],
+  "cena": "abas",
+  "idioma": "es",
+  "largura": "1280x800",
+  "print": "abas_es_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    723,
+    893,
+    46
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "es",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 67,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar proyecto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material y precio sugerido",
+   "💰 Ver valores y generar pre",
+   "Llena los precios en ⚙ Confi",
+   "Ítem",
+   "Cant.",
+   "Costo",
+   "Tablero MDF blanco 15 mm",
+   "84% aprovech.",
+   "84% de 4 tableros",
+   "R$ 0,00",
+   "Tablero MDF 15 mm · Color",
+   "72% aprovech.",
+   "72% de 4 tableros",
+   "R$ 0,00",
+   "Tablero de fondo 6 mm",
+   "83% aprovech.",
+   "83% de 2 tableros",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · caja",
+   "+10% desperdicio",
+   "7,78 m",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · color de ",
+   "+10% desperdicio",
+   "105,09 m",
+   "R$ 0,00",
+   "Cubrecanto ancho 35 mm · pan",
+   "paneles de cierre de 25 y 30",
+   "31,25 m",
+   "R$ 0,00",
+   "Bisagra con amortiguador",
+   "2 hasta 900 mm de alto · 3 h",
+   "38 un",
+   "R$ 0,00",
+   "Corredera telescópica (par)",
+   "1 par por cajón",
+   "3 pares",
+   "R$ 0,00",
+   "Costo del material",
+   "R$ 0,00",
+   "Precio sugerido (× 2,5)",
+   "R$ 0,00",
+   "Módulo",
+   "Costo",
+   "Sugerido",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 5 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [],
+  "cena": "corte",
+  "idioma": "es",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Vista 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Crear",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Más",
+   "✕ Cerrar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamaño"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "es",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    768,
+    107
+   ],
+   [
+    16,
+    488,
+    428,
+    88
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "es",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    768,
+    107
+   ],
+   [
+    16,
+    488,
+    428,
+    130
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "es",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    131,
+    428,
+    32
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Izquierda",
+   "Derecha",
+   "Alto",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "es",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    455,
+    128,
+    328,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Colores",
+   "Estructura",
+   "Divisiones",
+   "Puertas",
+   "Interiores",
+   "Paneles de cierre",
+   "Fondos",
+   "Encimera",
+   "Electrodomésticos",
+   "Ranurado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Paneles de cierre",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Electrodomésticos",
+    "onde": "div",
+    "px": 21
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Interiores × Paneles de cierre",
+    "onde": "span × span",
+    "px": "8x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Paneles de cierre × Fondos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Encimera × Electrodomésticos",
+    "onde": "span × span",
+    "px": "11x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Electrodomésticos × Ranurado",
+    "onde": "span × span",
+    "px": "12x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "cortado na borda: Puertas · fora da vista: Interiores, Paneles de cierre, Fondos, Encimera, Electrodomésticos, Ranurado",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 1
+   }
+  ],
+  "cena": "abas",
+  "idioma": "es",
+  "largura": "800x1280",
+  "print": "abas_es_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    488,
+    428,
+    88
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "es",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 100,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar proyecto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material y precio sugerido",
+   "💰 Ver valores y generar pre",
+   "Llena los precios en ⚙ Confi",
+   "Ítem",
+   "Cant.",
+   "Costo",
+   "Tablero MDF blanco 15 mm",
+   "84% aprovech.",
+   "84% de 4 tableros",
+   "R$ 0,00",
+   "Tablero MDF 15 mm · Color",
+   "72% aprovech.",
+   "72% de 4 tableros",
+   "R$ 0,00",
+   "Tablero de fondo 6 mm",
+   "83% aprovech.",
+   "83% de 2 tableros",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · caja",
+   "+10% desperdicio",
+   "7,78 m",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · color de ",
+   "+10% desperdicio",
+   "105,09 m",
+   "R$ 0,00",
+   "Cubrecanto ancho 35 mm · pan",
+   "paneles de cierre de 25 y 30",
+   "31,25 m",
+   "R$ 0,00",
+   "Bisagra con amortiguador",
+   "2 hasta 900 mm de alto · 3 h",
+   "38 un",
+   "R$ 0,00",
+   "Corredera telescópica (par)",
+   "1 par por cajón",
+   "3 pares",
+   "R$ 0,00",
+   "Costo del material",
+   "R$ 0,00",
+   "Precio sugerido (× 2,5)",
+   "R$ 0,00",
+   "Módulo",
+   "Costo",
+   "Sugerido",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 5 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 6 · 800×2400 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Alto 7 · 1000×750 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Alto 8 · 1000×750 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Alto 9 · 1000×750 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Tableros contados por el pla",
+   "Resumen general · medidas ig",
+   "Orden: bases, paneles de cie",
+   "Veio: toque no botão da peça",
+   "largo",
+   "ancho",
+   "Descripción / dónde",
+   "Cant.",
+   "Largo × Ancho (mm)",
+   "⬜ PIEZA BLANCA (internos / c",
+   "Bases",
+   "Base inferior",
+   "Base 1 ×1",
+   "1",
+   "1200 × 560 mm",
+   "120 × 56 cm",
+   "MDF 15 · blanco · fita Cor",
+   "Veio: libre",
+   "Base inferior",
+   "894 × 560 mm",
+   "89,4 × 56 cm"
+  ],
+  "achados": [],
+  "cena": "corte",
+  "idioma": "es",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Vista 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Crear",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Más",
+   "✕ Cerrar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamaño"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "es",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    383,
+    159
+   ],
+   [
+    16,
+    512,
+    383,
+    130
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "es",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    383,
+    159
+   ],
+   [
+    16,
+    512,
+    383,
+    130
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "es",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    183,
+    383,
+    32
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Izquierda",
+   "Derecha",
+   "Alto",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "es",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    17,
+    723,
+    381,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Colores",
+   "Estructura",
+   "Divisiones",
+   "Puertas",
+   "Interiores",
+   "Paneles de cierre",
+   "Fondos",
+   "Encimera",
+   "Electrodomésticos",
+   "Ranurado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Paneles de cierre",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Electrodomésticos",
+    "onde": "div",
+    "px": 21
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Interiores × Paneles de cierre",
+    "onde": "span × span",
+    "px": "8x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Paneles de cierre × Fondos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Encimera × Electrodomésticos",
+    "onde": "span × span",
+    "px": "11x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Electrodomésticos × Ranurado",
+    "onde": "span × span",
+    "px": "12x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "cortado na borda: Interiores · fora da vista: Paneles de cierre, Fondos, Encimera, Electrodomésticos, Ranurado",
+    "onde": "#tabs",
+    "escondidos": 5,
+    "naBorda": 1
+   }
+  ],
+  "cena": "abas",
+  "idioma": "es",
+  "largura": "430x900",
+  "print": "abas_es_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    512,
+    383,
+    130
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "es",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 64,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar proyecto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material y precio sugerido",
+   "💰 Ver valores y generar pre",
+   "Llena los precios en ⚙ Confi",
+   "Ítem",
+   "Cant.",
+   "Costo",
+   "Tablero MDF blanco 15 mm",
+   "84% aprovech.",
+   "84% de 4 tableros",
+   "R$ 0,00",
+   "Tablero MDF 15 mm · Color",
+   "72% aprovech.",
+   "72% de 4 tableros",
+   "R$ 0,00",
+   "Tablero de fondo 6 mm",
+   "83% aprovech.",
+   "83% de 2 tableros",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · caja",
+   "+10% desperdicio",
+   "7,78 m",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · color de ",
+   "+10% desperdicio",
+   "105,09 m",
+   "R$ 0,00",
+   "Cubrecanto ancho 35 mm · pan",
+   "paneles de cierre de 25 y 30",
+   "31,25 m",
+   "R$ 0,00",
+   "Bisagra con amortiguador",
+   "2 hasta 900 mm de alto · 3 h",
+   "38 un",
+   "R$ 0,00",
+   "Corredera telescópica (par)",
+   "1 par por cajón",
+   "3 pares",
+   "R$ 0,00",
+   "Costo del material",
+   "R$ 0,00",
+   "Precio sugerido (× 2,5)",
+   "R$ 0,00",
+   "Módulo",
+   "Costo",
+   "Sugerido",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "Lista de corte",
+    "onde": "span",
+    "n": 3
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "🖨 Imprimir / PDF",
+    "onde": "#cutprint",
+    "n": 3
+   }
+  ],
+  "cena": "corte",
+  "idioma": "es",
+  "largura": "430x900",
+  "print": "corte_es_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Vista 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Crear",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Más",
+   "✕ Cerrar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamaño"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "es",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    328,
+    211
+   ],
+   [
+    16,
+    601,
+    328,
+    140
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "es",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    328,
+    211
+   ],
+   [
+    16,
+    601,
+    328,
+    182
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Editor de Muebles · Tipo:",
+   "Alto",
+   "Cliente",
+   "Láser",
+   "Ajustes",
+   "Deshacer",
+   "Rehacer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ayuda",
+   "Listo",
+   "Cerrar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "es",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    235,
+    328,
+    68
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Izquierda",
+   "Derecha",
+   "Alto",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "es",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    17,
+    368,
+    326,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Colores",
+   "Estructura",
+   "Divisiones",
+   "Puertas",
+   "Interiores",
+   "Paneles de cierre",
+   "Fondos",
+   "Encimera",
+   "Electrodomésticos",
+   "Ranurado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Paneles de cierre",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Electrodomésticos",
+    "onde": "div",
+    "px": 21
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Interiores × Paneles de cierre",
+    "onde": "span × span",
+    "px": "8x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Paneles de cierre × Fondos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Encimera × Electrodomésticos",
+    "onde": "span × span",
+    "px": "11x15"
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Electrodomésticos × Ranurado",
+    "onde": "span × span",
+    "px": "12x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "cortado na borda: Puertas · fora da vista: Interiores, Paneles de cierre, Fondos, Encimera, Electrodomésticos, Ranurado",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 1
+   }
+  ],
+  "cena": "abas",
+  "idioma": "es",
+  "largura": "375x812",
+  "print": "abas_es_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    601,
+    328,
+    140
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Alto",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "es",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 48,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar proyecto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material y precio sugerido",
+   "💰 Ver valores y generar pre",
+   "Llena los precios en ⚙ Confi",
+   "Ítem",
+   "Cant.",
+   "Costo",
+   "Tablero MDF blanco 15 mm",
+   "84% aprovech.",
+   "84% de 4 tableros",
+   "R$ 0,00",
+   "Tablero MDF 15 mm · Color",
+   "72% aprovech.",
+   "72% de 4 tableros",
+   "R$ 0,00",
+   "Tablero de fondo 6 mm",
+   "83% aprovech.",
+   "83% de 2 tableros",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · caja",
+   "+10% desperdicio",
+   "7,78 m",
+   "R$ 0,00",
+   "Cubrecanto 22 mm · color de ",
+   "+10% desperdicio",
+   "105,09 m",
+   "R$ 0,00",
+   "Cubrecanto ancho 35 mm · pan",
+   "paneles de cierre de 25 y 30",
+   "31,25 m",
+   "R$ 0,00",
+   "Bisagra con amortiguador",
+   "2 hasta 900 mm de alto · 3 h",
+   "38 un",
+   "R$ 0,00",
+   "Corredera telescópica (par)",
+   "1 par por cajón",
+   "3 pares",
+   "R$ 0,00",
+   "Costo del material",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "Lista de corte",
+    "onde": "span",
+    "n": 3
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "🖨 Imprimir / PDF",
+    "onde": "#cutprint",
+    "n": 3
+   },
+   {
+    "tipo": "vaza",
+    "texto": "🖨 Imprimir / PDF",
+    "onde": "#cutprint",
+    "px": 3
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "⬇ Lista em CSV",
+    "onde": "#csvbtn",
+    "n": 4
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "📤 Enviar proyecto",
+    "onde": "#cutsend",
+    "n": 3
+   },
+   {
+    "tipo": "vaza",
+    "texto": "📤 Enviar proyecto",
+    "onde": "#cutsend",
+    "px": 1
+   }
+  ],
+  "cena": "corte",
+  "idioma": "es",
+  "largura": "375x812",
+  "print": "corte_es_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Vista 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Crear",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Más",
+   "✕ Cerrar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamaño"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "es",
+  "largura": "375x812",
+  "print": ""
+ }
+]

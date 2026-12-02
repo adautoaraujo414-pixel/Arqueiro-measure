@@ -1,0 +1,3732 @@
+[
+ {
+  "tela": "1366x768",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1319,
+    55
+   ],
+   [
+    16,
+    777,
+    979,
+    46
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1319,
+    55
+   ],
+   [
+    16,
+    777,
+    979,
+    88
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    79,
+    979,
+    32
+   ],
+   [
+    16,
+    115,
+    979,
+    38
+   ]
+  ],
+  "rotulos": 10,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Esquerda",
+   "Direita",
+   "Superior",
+   "Posterior",
+   "🧱 Parede do fundo · 3600 × ",
+   "Esquerda",
+   "Direita",
+   "—"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    1006,
+    76,
+    328,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Cores",
+   "Estrutura",
+   "Divisões",
+   "Portas",
+   "Internos",
+   "Tamponamentos",
+   "Fundos",
+   "Pedra",
+   "Eletrodomésticos",
+   "Ripado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Tamponamentos",
+    "onde": "div",
+    "px": 15
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Eletrodomésticos",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Internos × Tamponamentos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "fora da vista: Internos, Tamponamentos, Fundos, Pedra, Eletrodomésticos, Ripado",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 0
+   }
+  ],
+  "cena": "abas",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": "abas_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    670,
+    979,
+    46
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 64,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar projeto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material e preço sugerido",
+   "💰 Ver valores e gerar orçam",
+   "Preencha os preços em ⚙ Conf",
+   "Item",
+   "Qtd",
+   "Custo",
+   "Chapa MDF branco 15 mm",
+   "84% aproveit.",
+   "84% de 4 chapas",
+   "R$ 0,00",
+   "Chapa MDF 15 mm · Cor",
+   "72% aproveit.",
+   "72% de 4 chapas",
+   "R$ 0,00",
+   "Chapa de fundo 6 mm",
+   "83% aproveit.",
+   "83% de 2 chapas",
+   "R$ 0,00",
+   "Fita de borda 22 mm · caixot",
+   "+10% perda",
+   "7,78 m",
+   "R$ 0,00",
+   "Fita de borda 22 mm · cor de",
+   "+10% perda",
+   "105,09 m",
+   "R$ 0,00",
+   "Fita larga 35 mm · tamponame",
+   "tamponamentos de 25 e 30 mm ",
+   "31,25 m",
+   "R$ 0,00",
+   "Dobradiça com amortecedor",
+   "2 até 900 mm de altura · 3 a",
+   "38 un",
+   "R$ 0,00",
+   "Corrediça telescópica (par)",
+   "1 par por gaveta",
+   "3 pares",
+   "R$ 0,00",
+   "Custo do material",
+   "R$ 0,00",
+   "Preço sugerido (× 2,5)",
+   "R$ 0,00",
+   "Módulo",
+   "Custo",
+   "Sugerido",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [],
+  "cena": "corte",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 40,
+  "textos": [
+   "🧮 Produção · prévia",
+   "Fechar",
+   "Nada muda no orçamento até v",
+   "Chapas inteiras (do plano de",
+   "4 × MDF 15 mm · chapa branca",
+   "preço não cadastrado",
+   "—",
+   "4 × MDF 15 mm · Cor · chapa ",
+   "preço não cadastrado",
+   "—",
+   "2 × Fundo 6 mm · chapa 2750 ",
+   "preço não cadastrado",
+   "—",
+   "Passadas de serra ·",
+   "Sequência de corte",
+   "Passadas da sequência (todas",
+   "232",
+   "Contar cortes que só separam",
+   "marcado: 232 passadas · desm",
+   "Passadas de refilo (o client",
+   "232 passadas ×",
+   "preço não cadastrado",
+   "—",
+   "Colagem de fita (bordas marc",
+   "131,02 m ×",
+   "preço não cadastrado",
+   "—",
+   "Total PARCIAL da produção",
+   "R$ 0,00",
+   "Total parcial: faltam os ite",
+   "Falta antes de aplicar:",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: Fundo 6 mm ·",
+   "Preço da passada de serra",
+   "Preço do metro de colagem de",
+   "Abrir Ajustes → Preços de pr",
+   "Substituir a cobrança de cha",
+   "Aplicar margem sobre a produ",
+   "Aplicar ao orçamento"
+  ],
+  "achados": [],
+  "cena": "producao_previa",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 13,
+  "textos": [
+   "🏭 Produzir em quantidade",
+   "✕",
+   "Desenha 1 vez e informa quan",
+   "Este móvel",
+   "Os marcados",
+   "O projeto inteiro",
+   "Vai repetir:",
+   "• Canto Base 1 · canto 900×8",
+   "Quantidade total a fabricar",
+   "Inteiro, 1 ou mais. 40 = 40 ",
+   "Refilos do lote (informado)",
+   "Informe a quantidade (número",
+   "Calcular o plano do lote"
+  ],
+  "achados": [],
+  "cena": "produzir_quantidade",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Visão 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Criar",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Mais",
+   "✕ Fechar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamanho"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 31,
+  "textos": [
+   "Valores do projeto",
+   "✕",
+   "Projeto 02/12 00:51",
+   "Orçamento",
+   "Orçamento",
+   "Fechado",
+   "Produção",
+   "Finalizado",
+   "🏠 Enviar o projeto pro clie",
+   "O cliente abre o link, camin",
+   "Status do projeto (aparece p",
+   "Material",
+   "R$ 0,00",
+   "Mão de obra e lucro",
+   "R$ 0,00",
+   "Valor do projeto",
+   "R$ 0,00",
+   "✏ Valor do projeto: digite o",
+   "Esconder o valor do material",
+   "Orçamento só com o valor tot",
+   "Desconto",
+   "Sem desconto",
+   "5%",
+   "10%",
+   "15%",
+   "20%",
+   "Desconto (%) · digite e já r",
+   "📄 Gerar orçamento em PDF · ",
+   "Abre o orçamento do app já p",
+   "Orçamento com vários ambient",
+   "＋ Adicionar ambiente ao orça"
+  ],
+  "achados": [],
+  "cena": "valores",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 36,
+  "textos": [
+   "Configurações da marcenaria",
+   "✕",
+   "Tudo da marcenaria num lugar",
+   "🧭 : responda passo a passo ",
+   "Assistente",
+   "Começar",
+   "Paredes da obra",
+   "Portas",
+   "Gavetas",
+   "Puxadores",
+   "Caixa e cores",
+   "Tamponamento e engrosso",
+   "Painéis na parede",
+   "Senha da obra",
+   "Pedra",
+   "Alturas",
+   "Chapa e corte",
+   "Preços",
+   "Paredes da obra (só deste pr",
+   "🧱 Paredes (modo fácil)",
+   "⌃",
+   "Escolha o formato e digite a",
+   "▬ Reta",
+   "▙ L esquerda",
+   "▟ L direita",
+   "▙▟ U",
+   "Parede do fundo",
+   "Largura (mm)",
+   "Altura · pé-direito (mm)",
+   "Parede esquerda",
+   "Comprimento (mm)",
+   "Altura (mm)",
+   "Parede direita",
+   "Comprimento (mm)",
+   "Altura (mm)",
+   "Mesma altura em todas as par"
+  ],
+  "achados": [],
+  "cena": "ajustes",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 17,
+  "textos": [
+   "Plano de corte avulso",
+   "✕",
+   "Sem projeto: escreva o nome ",
+   "máximo aproveitamento",
+   "1. A chapa",
+   "Comprimento da chapa (mm)",
+   "Largura da chapa (mm)",
+   "Material (nome)",
+   "Serra (mm) · refilo por lado",
+   "Pode girar as peças (chapa s",
+   "2. As peças · 0 tipos · 0 pe",
+   "Nome da peça",
+   "Comprimento",
+   "Largura",
+   "Qtd",
+   "＋",
+   "✂ Calcular na chapa"
+  ],
+  "achados": [],
+  "cena": "arquecut",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 24,
+  "textos": [
+   "Clientes e projetos",
+   "✕",
+   "📥 Abrir projeto que recebi",
+   "⌃",
+   "Recebeu um link do Arquemest",
+   "📥 Colar o link e abrir",
+   "Novo cliente",
+   "⌃",
+   "Nota do cliente",
+   "Escolha a nota e o nome do c",
+   "Nome do cliente",
+   "Nome do projeto (ambiente)",
+   "Endereço",
+   "Cidade",
+   "Telefone / WhatsApp",
+   "Fotos do ambiente",
+   "📷 Tirar / escolher fotos",
+   "Vídeo do ambiente",
+   "🎥 Gravar / escolher vídeo",
+   "Fotos e vídeos escolhidos aq",
+   "O projeto começa com o que e",
+   "Criar cliente e salvar",
+   "Clientes salvos",
+   "⌃"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "🎥 Gravar / escolher vídeo",
+    "onde": "label",
+    "n": 3
+   }
+  ],
+  "cena": "clientes",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": "clientes_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 9,
+  "textos": [
+   "Trena laser · medir o ambien",
+   "✕",
+   "📡 Conectar a trena Bosch (B",
+   "A trena Bosch (Bluetooth) ma",
+   "Leitura da trena (mm)",
+   "Receber leitura",
+   "Medidas já tiradas",
+   "⌃",
+   "Nenhuma ainda."
+  ],
+  "achados": [],
+  "cena": "trena",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    386,
+    165,
+    240,
+    595
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Base · vão 1",
+   "(870 mm)",
+   "1 porta",
+   "2 portas",
+   "Porta de correr (2 folhas)",
+   "Gavetas · quantas…",
+   "Prateleiras (deitadas) · qua",
+   "Porta tempero",
+   "🗑",
+   "Lixeira embutida",
+   "Forno / nicho",
+   "Livre (vazio)",
+   "Divisórias (em pé) · quantas",
+   "⬒",
+   "Dividir em cima/embaixo · 2 ",
+   "Fechar"
+  ],
+  "achados": [],
+  "cena": "vmenu",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    316,
+    482,
+    380,
+    16
+   ]
+  ],
+  "rotulos": 0,
+  "textos": [],
+  "achados": [],
+  "cena": "rgqk",
+  "idioma": "pt",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1233,
+    55
+   ],
+   [
+    16,
+    723,
+    893,
+    46
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1233,
+    55
+   ],
+   [
+    16,
+    723,
+    893,
+    88
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    79,
+    893,
+    32
+   ],
+   [
+    16,
+    115,
+    893,
+    38
+   ]
+  ],
+  "rotulos": 10,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Esquerda",
+   "Direita",
+   "Superior",
+   "Posterior",
+   "🧱 Parede do fundo · 3600 × ",
+   "Esquerda",
+   "Direita",
+   "—"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    920,
+    76,
+    328,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Cores",
+   "Estrutura",
+   "Divisões",
+   "Portas",
+   "Internos",
+   "Tamponamentos",
+   "Fundos",
+   "Pedra",
+   "Eletrodomésticos",
+   "Ripado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Tamponamentos",
+    "onde": "div",
+    "px": 15
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Eletrodomésticos",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Internos × Tamponamentos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "fora da vista: Internos, Tamponamentos, Fundos, Pedra, Eletrodomésticos, Ripado",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 0
+   }
+  ],
+  "cena": "abas",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": "abas_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    723,
+    893,
+    46
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 67,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar projeto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material e preço sugerido",
+   "💰 Ver valores e gerar orçam",
+   "Preencha os preços em ⚙ Conf",
+   "Item",
+   "Qtd",
+   "Custo",
+   "Chapa MDF branco 15 mm",
+   "84% aproveit.",
+   "84% de 4 chapas",
+   "R$ 0,00",
+   "Chapa MDF 15 mm · Cor",
+   "72% aproveit.",
+   "72% de 4 chapas",
+   "R$ 0,00",
+   "Chapa de fundo 6 mm",
+   "83% aproveit.",
+   "83% de 2 chapas",
+   "R$ 0,00",
+   "Fita de borda 22 mm · caixot",
+   "+10% perda",
+   "7,78 m",
+   "R$ 0,00",
+   "Fita de borda 22 mm · cor de",
+   "+10% perda",
+   "105,09 m",
+   "R$ 0,00",
+   "Fita larga 35 mm · tamponame",
+   "tamponamentos de 25 e 30 mm ",
+   "31,25 m",
+   "R$ 0,00",
+   "Dobradiça com amortecedor",
+   "2 até 900 mm de altura · 3 a",
+   "38 un",
+   "R$ 0,00",
+   "Corrediça telescópica (par)",
+   "1 par por gaveta",
+   "3 pares",
+   "R$ 0,00",
+   "Custo do material",
+   "R$ 0,00",
+   "Preço sugerido (× 2,5)",
+   "R$ 0,00",
+   "Módulo",
+   "Custo",
+   "Sugerido",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 5 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [],
+  "cena": "corte",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 40,
+  "textos": [
+   "🧮 Produção · prévia",
+   "Fechar",
+   "Nada muda no orçamento até v",
+   "Chapas inteiras (do plano de",
+   "4 × MDF 15 mm · chapa branca",
+   "preço não cadastrado",
+   "—",
+   "4 × MDF 15 mm · Cor · chapa ",
+   "preço não cadastrado",
+   "—",
+   "2 × Fundo 6 mm · chapa 2750 ",
+   "preço não cadastrado",
+   "—",
+   "Passadas de serra ·",
+   "Sequência de corte",
+   "Passadas da sequência (todas",
+   "232",
+   "Contar cortes que só separam",
+   "marcado: 232 passadas · desm",
+   "Passadas de refilo (o client",
+   "232 passadas ×",
+   "preço não cadastrado",
+   "—",
+   "Colagem de fita (bordas marc",
+   "131,02 m ×",
+   "preço não cadastrado",
+   "—",
+   "Total PARCIAL da produção",
+   "R$ 0,00",
+   "Total parcial: faltam os ite",
+   "Falta antes de aplicar:",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: Fundo 6 mm ·",
+   "Preço da passada de serra",
+   "Preço do metro de colagem de",
+   "Abrir Ajustes → Preços de pr",
+   "Substituir a cobrança de cha",
+   "Aplicar margem sobre a produ",
+   "Aplicar ao orçamento"
+  ],
+  "achados": [],
+  "cena": "producao_previa",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 13,
+  "textos": [
+   "🏭 Produzir em quantidade",
+   "✕",
+   "Desenha 1 vez e informa quan",
+   "Este móvel",
+   "Os marcados",
+   "O projeto inteiro",
+   "Vai repetir:",
+   "• Canto Base 1 · canto 900×8",
+   "Quantidade total a fabricar",
+   "Inteiro, 1 ou mais. 40 = 40 ",
+   "Refilos do lote (informado)",
+   "Informe a quantidade (número",
+   "Calcular o plano do lote"
+  ],
+  "achados": [],
+  "cena": "produzir_quantidade",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Visão 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Criar",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Mais",
+   "✕ Fechar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamanho"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 32,
+  "textos": [
+   "Valores do projeto",
+   "✕",
+   "Projeto 02/12 00:52",
+   "Orçamento",
+   "Orçamento",
+   "Fechado",
+   "Produção",
+   "Finalizado",
+   "🏠 Enviar o projeto pro clie",
+   "O cliente abre o link, camin",
+   "Status do projeto (aparece p",
+   "Material",
+   "R$ 0,00",
+   "Mão de obra e lucro",
+   "R$ 0,00",
+   "Valor do projeto",
+   "R$ 0,00",
+   "✏ Valor do projeto: digite o",
+   "Esconder o valor do material",
+   "Orçamento só com o valor tot",
+   "Desconto",
+   "Sem desconto",
+   "5%",
+   "10%",
+   "15%",
+   "20%",
+   "Desconto (%) · digite e já r",
+   "📄 Gerar orçamento em PDF · ",
+   "Abre o orçamento do app já p",
+   "Orçamento com vários ambient",
+   "＋ Adicionar ambiente ao orça",
+   "Acabamento deste projeto"
+  ],
+  "achados": [],
+  "cena": "valores",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 38,
+  "textos": [
+   "Configurações da marcenaria",
+   "✕",
+   "Tudo da marcenaria num lugar",
+   "🧭 : responda passo a passo ",
+   "Assistente",
+   "Começar",
+   "Paredes da obra",
+   "Portas",
+   "Gavetas",
+   "Puxadores",
+   "Caixa e cores",
+   "Tamponamento e engrosso",
+   "Painéis na parede",
+   "Senha da obra",
+   "Pedra",
+   "Alturas",
+   "Chapa e corte",
+   "Preços",
+   "Paredes da obra (só deste pr",
+   "🧱 Paredes (modo fácil)",
+   "⌃",
+   "Escolha o formato e digite a",
+   "▬ Reta",
+   "▙ L esquerda",
+   "▟ L direita",
+   "▙▟ U",
+   "Parede do fundo",
+   "Largura (mm)",
+   "Altura · pé-direito (mm)",
+   "Parede esquerda",
+   "Comprimento (mm)",
+   "Altura (mm)",
+   "Parede direita",
+   "Comprimento (mm)",
+   "Altura (mm)",
+   "Mesma altura em todas as par",
+   "📐 Esquadro e prumo (medidas",
+   "⌃"
+  ],
+  "achados": [],
+  "cena": "ajustes",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 17,
+  "textos": [
+   "Plano de corte avulso",
+   "✕",
+   "Sem projeto: escreva o nome ",
+   "máximo aproveitamento",
+   "1. A chapa",
+   "Comprimento da chapa (mm)",
+   "Largura da chapa (mm)",
+   "Material (nome)",
+   "Serra (mm) · refilo por lado",
+   "Pode girar as peças (chapa s",
+   "2. As peças · 0 tipos · 0 pe",
+   "Nome da peça",
+   "Comprimento",
+   "Largura",
+   "Qtd",
+   "＋",
+   "✂ Calcular na chapa"
+  ],
+  "achados": [],
+  "cena": "arquecut",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 26,
+  "textos": [
+   "Clientes e projetos",
+   "✕",
+   "📥 Abrir projeto que recebi",
+   "⌃",
+   "Recebeu um link do Arquemest",
+   "📥 Colar o link e abrir",
+   "Novo cliente",
+   "⌃",
+   "Nota do cliente",
+   "Escolha a nota e o nome do c",
+   "Nome do cliente",
+   "Nome do projeto (ambiente)",
+   "Endereço",
+   "Cidade",
+   "Telefone / WhatsApp",
+   "Fotos do ambiente",
+   "📷 Tirar / escolher fotos",
+   "Vídeo do ambiente",
+   "🎥 Gravar / escolher vídeo",
+   "Fotos e vídeos escolhidos aq",
+   "O projeto começa com o que e",
+   "Criar cliente e salvar",
+   "Clientes salvos",
+   "⌃",
+   "Projeto 02/12 00:52 · aberto",
+   "Orçamento"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "🎥 Gravar / escolher vídeo",
+    "onde": "label",
+    "n": 3
+   }
+  ],
+  "cena": "clientes",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": "clientes_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 9,
+  "textos": [
+   "Trena laser · medir o ambien",
+   "✕",
+   "📡 Conectar a trena Bosch (B",
+   "A trena Bosch (Bluetooth) ma",
+   "Leitura da trena (mm)",
+   "Receber leitura",
+   "Medidas já tiradas",
+   "⌃",
+   "Nenhuma ainda."
+  ],
+  "achados": [],
+  "cena": "trena",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    343,
+    197,
+    240,
+    595
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Base · vão 1",
+   "(870 mm)",
+   "1 porta",
+   "2 portas",
+   "Porta de correr (2 folhas)",
+   "Gavetas · quantas…",
+   "Prateleiras (deitadas) · qua",
+   "Porta tempero",
+   "🗑",
+   "Lixeira embutida",
+   "Forno / nicho",
+   "Livre (vazio)",
+   "Divisórias (em pé) · quantas",
+   "⬒",
+   "Dividir em cima/embaixo · 2 ",
+   "Fechar"
+  ],
+  "achados": [],
+  "cena": "vmenu",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    273,
+    455,
+    380,
+    16
+   ]
+  ],
+  "rotulos": 0,
+  "textos": [],
+  "achados": [],
+  "cena": "rgqk",
+  "idioma": "pt",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    768,
+    107
+   ],
+   [
+    16,
+    488,
+    428,
+    88
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    768,
+    107
+   ],
+   [
+    16,
+    488,
+    428,
+    130
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    131,
+    428,
+    32
+   ],
+   [
+    16,
+    167,
+    428,
+    40
+   ]
+  ],
+  "rotulos": 10,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Esquerda",
+   "Direita",
+   "Superior",
+   "Posterior",
+   "🧱 Parede do fundo · 3600 × ",
+   "Esquerda",
+   "Direita",
+   "—"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    455,
+    128,
+    328,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Cores",
+   "Estrutura",
+   "Divisões",
+   "Portas",
+   "Internos",
+   "Tamponamentos",
+   "Fundos",
+   "Pedra",
+   "Eletrodomésticos",
+   "Ripado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Tamponamentos",
+    "onde": "div",
+    "px": 15
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Eletrodomésticos",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Internos × Tamponamentos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "fora da vista: Internos, Tamponamentos, Fundos, Pedra, Eletrodomésticos, Ripado",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 0
+   }
+  ],
+  "cena": "abas",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": "abas_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    488,
+    428,
+    88
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 100,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar projeto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material e preço sugerido",
+   "💰 Ver valores e gerar orçam",
+   "Preencha os preços em ⚙ Conf",
+   "Item",
+   "Qtd",
+   "Custo",
+   "Chapa MDF branco 15 mm",
+   "84% aproveit.",
+   "84% de 4 chapas",
+   "R$ 0,00",
+   "Chapa MDF 15 mm · Cor",
+   "72% aproveit.",
+   "72% de 4 chapas",
+   "R$ 0,00",
+   "Chapa de fundo 6 mm",
+   "83% aproveit.",
+   "83% de 2 chapas",
+   "R$ 0,00",
+   "Fita de borda 22 mm · caixot",
+   "+10% perda",
+   "7,78 m",
+   "R$ 0,00",
+   "Fita de borda 22 mm · cor de",
+   "+10% perda",
+   "105,09 m",
+   "R$ 0,00",
+   "Fita larga 35 mm · tamponame",
+   "tamponamentos de 25 e 30 mm ",
+   "31,25 m",
+   "R$ 0,00",
+   "Dobradiça com amortecedor",
+   "2 até 900 mm de altura · 3 a",
+   "38 un",
+   "R$ 0,00",
+   "Corrediça telescópica (par)",
+   "1 par por gaveta",
+   "3 pares",
+   "R$ 0,00",
+   "Custo do material",
+   "R$ 0,00",
+   "Preço sugerido (× 2,5)",
+   "R$ 0,00",
+   "Módulo",
+   "Custo",
+   "Sugerido",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 5 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 6 · 800×2400 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Superior 7 · 1000×750 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Superior 8 · 1000×750 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Superior 9 · 1000×750 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Chapas contadas pelo plano d",
+   "Resumo geral · medidas iguai",
+   "Ordem: bases, tamponamentos,",
+   "Veio: toque no botão da peça",
+   "comprimento",
+   "largura",
+   "Descrição / onde",
+   "Qtd",
+   "Comp × Larg (mm)",
+   "⬜ PEÇA BRANCA (internos / ca",
+   "Bases",
+   "Base inferior",
+   "Base 1 ×1",
+   "1",
+   "1200 × 560 mm",
+   "120 × 56 cm",
+   "MDF 15 · branco · fita Cor",
+   "Veio: livre",
+   "Base inferior",
+   "894 × 560 mm",
+   "89,4 × 56 cm"
+  ],
+  "achados": [],
+  "cena": "corte",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 40,
+  "textos": [
+   "🧮 Produção · prévia",
+   "Fechar",
+   "Nada muda no orçamento até v",
+   "Chapas inteiras (do plano de",
+   "4 × MDF 15 mm · chapa branca",
+   "preço não cadastrado",
+   "—",
+   "4 × MDF 15 mm · Cor · chapa ",
+   "preço não cadastrado",
+   "—",
+   "2 × Fundo 6 mm · chapa 2750 ",
+   "preço não cadastrado",
+   "—",
+   "Passadas de serra ·",
+   "Sequência de corte",
+   "Passadas da sequência (todas",
+   "232",
+   "Contar cortes que só separam",
+   "marcado: 232 passadas · desm",
+   "Passadas de refilo (o client",
+   "232 passadas ×",
+   "preço não cadastrado",
+   "—",
+   "Colagem de fita (bordas marc",
+   "131,02 m ×",
+   "preço não cadastrado",
+   "—",
+   "Total PARCIAL da produção",
+   "R$ 0,00",
+   "Total parcial: faltam os ite",
+   "Falta antes de aplicar:",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: Fundo 6 mm ·",
+   "Preço da passada de serra",
+   "Preço do metro de colagem de",
+   "Abrir Ajustes → Preços de pr",
+   "Substituir a cobrança de cha",
+   "Aplicar margem sobre a produ",
+   "Aplicar ao orçamento"
+  ],
+  "achados": [],
+  "cena": "producao_previa",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 13,
+  "textos": [
+   "🏭 Produzir em quantidade",
+   "✕",
+   "Desenha 1 vez e informa quan",
+   "Este móvel",
+   "Os marcados",
+   "O projeto inteiro",
+   "Vai repetir:",
+   "• Canto Base 1 · canto 900×8",
+   "Quantidade total a fabricar",
+   "Inteiro, 1 ou mais. 40 = 40 ",
+   "Refilos do lote (informado)",
+   "Informe a quantidade (número",
+   "Calcular o plano do lote"
+  ],
+  "achados": [],
+  "cena": "produzir_quantidade",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Visão 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Criar",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Mais",
+   "✕ Fechar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamanho"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 64,
+  "textos": [
+   "Valores do projeto",
+   "✕",
+   "Projeto 02/12 00:52",
+   "Orçamento",
+   "Orçamento",
+   "Fechado",
+   "Produção",
+   "Finalizado",
+   "🏠 Enviar o projeto pro clie",
+   "O cliente abre o link, camin",
+   "Status do projeto (aparece p",
+   "Material",
+   "R$ 0,00",
+   "Mão de obra e lucro",
+   "R$ 0,00",
+   "Valor do projeto",
+   "R$ 0,00",
+   "✏ Valor do projeto: digite o",
+   "Esconder o valor do material",
+   "Orçamento só com o valor tot",
+   "Desconto",
+   "Sem desconto",
+   "5%",
+   "10%",
+   "15%",
+   "20%",
+   "Desconto (%) · digite e já r",
+   "📄 Gerar orçamento em PDF · ",
+   "Abre o orçamento do app já p",
+   "Orçamento com vários ambient",
+   "＋ Adicionar ambiente ao orça",
+   "Acabamento deste projeto",
+   "Por fora (portas, frentes, t",
+   "Branco",
+   "Cor",
+   "Amadeirado",
+   "Nome da cor de fora",
+   "Por dentro (caixote)",
+   "Branco",
+   "Cor",
+   "Amadeirado",
+   "Nome da cor de dentro",
+   "Material",
+   "Item",
+   "Qtd",
+   "Preço",
+   "Total",
+   "Chapas",
+   "Chapa MDF branco 15 mm",
+   "84% aproveit.",
+   "84% de 4 chapas",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Chapa MDF 15 mm · Cor",
+   "72% aproveit.",
+   "72% de 4 chapas",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Chapa de fundo 6 mm",
+   "83% aproveit.",
+   "83% de 2 chapas",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Fitas de borda"
+  ],
+  "achados": [],
+  "cena": "valores",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 55,
+  "textos": [
+   "Configurações da marcenaria",
+   "✕",
+   "Tudo da marcenaria num lugar",
+   "🧭 : responda passo a passo ",
+   "Assistente",
+   "Começar",
+   "Paredes da obra",
+   "Portas",
+   "Gavetas",
+   "Puxadores",
+   "Caixa e cores",
+   "Tamponamento e engrosso",
+   "Painéis na parede",
+   "Senha da obra",
+   "Pedra",
+   "Alturas",
+   "Chapa e corte",
+   "Preços",
+   "Paredes da obra (só deste pr",
+   "🧱 Paredes (modo fácil)",
+   "⌃",
+   "Escolha o formato e digite a",
+   "▬ Reta",
+   "▙ L esquerda",
+   "▟ L direita",
+   "▙▟ U",
+   "Parede do fundo",
+   "Largura (mm)",
+   "Altura · pé-direito (mm)",
+   "Parede esquerda",
+   "Comprimento (mm)",
+   "Altura (mm)",
+   "Parede direita",
+   "Comprimento (mm)",
+   "Altura (mm)",
+   "Mesma altura em todas as par",
+   "📐 Esquadro e prumo (medidas",
+   "⌃",
+   "Meça a largura da parede no ",
+   "Largura na frente (mm)",
+   "A quantos mm da parede do fu",
+   "A diferença fica:",
+   "na esquerda",
+   "metade em cada lado",
+   "na direita",
+   "Largura no alto, perto do te",
+   "Portas",
+   "Largura máxima de cada porta",
+   "Dobradiça das portas na late",
+   "Curva · porta cobre 7 mm da ",
+   "Reta · porta cobre 13 mm da ",
+   "Reta: folga entre as portas ",
+   "Trocou aqui, as portas mudam",
+   "Quanto a porta passa do vão ",
+   "Porta sozinha no balcão: pas"
+  ],
+  "achados": [],
+  "cena": "ajustes",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 17,
+  "textos": [
+   "Plano de corte avulso",
+   "✕",
+   "Sem projeto: escreva o nome ",
+   "máximo aproveitamento",
+   "1. A chapa",
+   "Comprimento da chapa (mm)",
+   "Largura da chapa (mm)",
+   "Material (nome)",
+   "Serra (mm) · refilo por lado",
+   "Pode girar as peças (chapa s",
+   "2. As peças · 0 tipos · 0 pe",
+   "Nome da peça",
+   "Comprimento",
+   "Largura",
+   "Qtd",
+   "＋",
+   "✂ Calcular na chapa"
+  ],
+  "achados": [],
+  "cena": "arquecut",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 42,
+  "textos": [
+   "Clientes e projetos",
+   "✕",
+   "📥 Abrir projeto que recebi",
+   "⌃",
+   "Recebeu um link do Arquemest",
+   "📥 Colar o link e abrir",
+   "Novo cliente",
+   "⌃",
+   "Nota do cliente",
+   "Escolha a nota e o nome do c",
+   "Nome do cliente",
+   "Nome do projeto (ambiente)",
+   "Endereço",
+   "Cidade",
+   "Telefone / WhatsApp",
+   "Fotos do ambiente",
+   "📷 Tirar / escolher fotos",
+   "Vídeo do ambiente",
+   "🎥 Gravar / escolher vídeo",
+   "Fotos e vídeos escolhidos aq",
+   "O projeto começa com o que e",
+   "Criar cliente e salvar",
+   "Clientes salvos",
+   "⌃",
+   "Projeto 02/12 00:53 · aberto",
+   "Orçamento",
+   "🪚 Cozinha",
+   "Nome do projeto",
+   "Orçamento",
+   "Fechado",
+   "Produção",
+   "Finalizado",
+   "·",
+   "salvo em 02/12/2026, 00:53:0",
+   "Abrir",
+   "Fixar medidas atuais como or",
+   "Voltar ao original",
+   "📷 Fotos e obra",
+   "Duplicar",
+   "＋ Outro projeto deste client",
+   "📝 Nota do cliente",
+   "Excluir"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "🎥 Gravar / escolher vídeo",
+    "onde": "label",
+    "n": 3
+   }
+  ],
+  "cena": "clientes",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": "clientes_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 9,
+  "textos": [
+   "Trena laser · medir o ambien",
+   "✕",
+   "📡 Conectar a trena Bosch (B",
+   "A trena Bosch (Bluetooth) ma",
+   "Leitura da trena (mm)",
+   "Receber leitura",
+   "Medidas já tiradas",
+   "⌃",
+   "Nenhuma ainda."
+  ],
+  "achados": [],
+  "cena": "trena",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    110,
+    307,
+    240,
+    595
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Base · vão 1",
+   "(870 mm)",
+   "1 porta",
+   "2 portas",
+   "Porta de correr (2 folhas)",
+   "Gavetas · quantas…",
+   "Prateleiras (deitadas) · qua",
+   "Porta tempero",
+   "🗑",
+   "Lixeira embutida",
+   "Forno / nicho",
+   "Livre (vazio)",
+   "Divisórias (em pé) · quantas",
+   "⬒",
+   "Dividir em cima/embaixo · 2 ",
+   "Fechar"
+  ],
+  "achados": [],
+  "cena": "vmenu",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    40,
+    365,
+    380,
+    16
+   ]
+  ],
+  "rotulos": 0,
+  "textos": [],
+  "achados": [],
+  "cena": "rgqk",
+  "idioma": "pt",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    383,
+    159
+   ],
+   [
+    16,
+    548,
+    383,
+    130
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    383,
+    159
+   ],
+   [
+    16,
+    548,
+    383,
+    130
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    183,
+    383,
+    68
+   ],
+   [
+    16,
+    255,
+    383,
+    40
+   ]
+  ],
+  "rotulos": 10,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Esquerda",
+   "Direita",
+   "Superior",
+   "Posterior",
+   "🧱 Parede do fundo · 3600 × ",
+   "Esquerda",
+   "Direita",
+   "—"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    17,
+    759,
+    381,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Cores",
+   "Estrutura",
+   "Divisões",
+   "Portas",
+   "Internos",
+   "Tamponamentos",
+   "Fundos",
+   "Pedra",
+   "Eletrodomésticos",
+   "Ripado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Tamponamentos",
+    "onde": "div",
+    "px": 15
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Eletrodomésticos",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Internos × Tamponamentos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "cortado na borda: Internos · fora da vista: Tamponamentos, Fundos, Pedra, Eletrodomésticos, Ripado",
+    "onde": "#tabs",
+    "escondidos": 5,
+    "naBorda": 1
+   }
+  ],
+  "cena": "abas",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": "abas_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    548,
+    383,
+    130
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 70,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar projeto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material e preço sugerido",
+   "💰 Ver valores e gerar orçam",
+   "Preencha os preços em ⚙ Conf",
+   "Item",
+   "Qtd",
+   "Custo",
+   "Chapa MDF branco 15 mm",
+   "84% aproveit.",
+   "84% de 4 chapas",
+   "R$ 0,00",
+   "Chapa MDF 15 mm · Cor",
+   "72% aproveit.",
+   "72% de 4 chapas",
+   "R$ 0,00",
+   "Chapa de fundo 6 mm",
+   "83% aproveit.",
+   "83% de 2 chapas",
+   "R$ 0,00",
+   "Fita de borda 22 mm · caixot",
+   "+10% perda",
+   "7,78 m",
+   "R$ 0,00",
+   "Fita de borda 22 mm · cor de",
+   "+10% perda",
+   "105,09 m",
+   "R$ 0,00",
+   "Fita larga 35 mm · tamponame",
+   "tamponamentos de 25 e 30 mm ",
+   "31,25 m",
+   "R$ 0,00",
+   "Dobradiça com amortecedor",
+   "2 até 900 mm de altura · 3 a",
+   "38 un",
+   "R$ 0,00",
+   "Corrediça telescópica (par)",
+   "1 par por gaveta",
+   "3 pares",
+   "R$ 0,00",
+   "Custo do material",
+   "R$ 0,00",
+   "Preço sugerido (× 2,5)",
+   "R$ 0,00",
+   "Módulo",
+   "Custo",
+   "Sugerido",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 5 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 6 · 800×2400 mm",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "Lista de corte",
+    "onde": "span",
+    "n": 3
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "🖨 Imprimir / PDF",
+    "onde": "#cutprint",
+    "n": 3
+   }
+  ],
+  "cena": "corte",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": "corte_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 39,
+  "textos": [
+   "🧮 Produção · prévia",
+   "Fechar",
+   "Nada muda no orçamento até v",
+   "Chapas inteiras (do plano de",
+   "4 × MDF 15 mm · chapa branca",
+   "preço não cadastrado",
+   "—",
+   "4 × MDF 15 mm · Cor · chapa ",
+   "preço não cadastrado",
+   "—",
+   "2 × Fundo 6 mm · chapa 2750 ",
+   "preço não cadastrado",
+   "—",
+   "Passadas de serra ·",
+   "Sequência de corte",
+   "Passadas da sequência (todas",
+   "232",
+   "Contar cortes que só separam",
+   "marcado: 232 passadas · desm",
+   "Passadas de refilo (o client",
+   "232 passadas ×",
+   "preço não cadastrado",
+   "—",
+   "Colagem de fita (bordas marc",
+   "131,02 m ×",
+   "preço não cadastrado",
+   "—",
+   "Total PARCIAL da produção",
+   "R$ 0,00",
+   "Total parcial: faltam os ite",
+   "Falta antes de aplicar:",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: Fundo 6 mm ·",
+   "Preço da passada de serra",
+   "Preço do metro de colagem de",
+   "Abrir Ajustes → Preços de pr",
+   "Substituir a cobrança de cha",
+   "Aplicar margem sobre a produ"
+  ],
+  "achados": [],
+  "cena": "producao_previa",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 13,
+  "textos": [
+   "🏭 Produzir em quantidade",
+   "✕",
+   "Desenha 1 vez e informa quan",
+   "Este móvel",
+   "Os marcados",
+   "O projeto inteiro",
+   "Vai repetir:",
+   "• Canto Base 1 · canto 900×8",
+   "Quantidade total a fabricar",
+   "Inteiro, 1 ou mais. 40 = 40 ",
+   "Refilos do lote (informado)",
+   "Informe a quantidade (número",
+   "Calcular o plano do lote"
+  ],
+  "achados": [],
+  "cena": "produzir_quantidade",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Visão 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Criar",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Mais",
+   "✕ Fechar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamanho"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 33,
+  "textos": [
+   "Valores do projeto",
+   "✕",
+   "Projeto 02/12 00:53",
+   "Orçamento",
+   "Orçamento",
+   "Fechado",
+   "Produção",
+   "Finalizado",
+   "🏠 Enviar o projeto pro clie",
+   "O cliente abre o link, camin",
+   "Status do projeto (aparece p",
+   "Material",
+   "R$ 0,00",
+   "Mão de obra e lucro",
+   "R$ 0,00",
+   "Valor do projeto",
+   "R$ 0,00",
+   "✏ Valor do projeto: digite o",
+   "Esconder o valor do material",
+   "Orçamento só com o valor tot",
+   "Desconto",
+   "Sem desconto",
+   "5%",
+   "10%",
+   "15%",
+   "20%",
+   "Desconto (%) · digite e já r",
+   "📄 Gerar orçamento em PDF · ",
+   "Abre o orçamento do app já p",
+   "Orçamento com vários ambient",
+   "＋ Adicionar ambiente ao orça",
+   "Acabamento deste projeto",
+   "Por fora (portas, frentes, t"
+  ],
+  "achados": [],
+  "cena": "valores",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 32,
+  "textos": [
+   "Configurações da marcenaria",
+   "✕",
+   "Tudo da marcenaria num lugar",
+   "🧭 : responda passo a passo ",
+   "Assistente",
+   "Começar",
+   "Paredes da obra",
+   "Portas",
+   "Gavetas",
+   "Puxadores",
+   "Caixa e cores",
+   "Tamponamento e engrosso",
+   "Painéis na parede",
+   "Senha da obra",
+   "Pedra",
+   "Alturas",
+   "Chapa e corte",
+   "Preços",
+   "Paredes da obra (só deste pr",
+   "🧱 Paredes (modo fácil)",
+   "⌃",
+   "Escolha o formato e digite a",
+   "▬ Reta",
+   "▙ L esquerda",
+   "▟ L direita",
+   "▙▟ U",
+   "Parede do fundo",
+   "Largura (mm)",
+   "Altura · pé-direito (mm)",
+   "Parede esquerda",
+   "Comprimento (mm)",
+   "Altura (mm)"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "Altura · pé-direito (mm)",
+    "onde": "label",
+    "n": 3
+   }
+  ],
+  "cena": "ajustes",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": "ajustes_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 17,
+  "textos": [
+   "Plano de corte avulso",
+   "✕",
+   "Sem projeto: escreva o nome ",
+   "máximo aproveitamento",
+   "1. A chapa",
+   "Comprimento da chapa (mm)",
+   "Largura da chapa (mm)",
+   "Material (nome)",
+   "Serra (mm) · refilo por lado",
+   "Pode girar as peças (chapa s",
+   "2. As peças · 0 tipos · 0 pe",
+   "Nome da peça",
+   "Comprimento",
+   "Largura",
+   "Qtd",
+   "＋",
+   "✂ Calcular na chapa"
+  ],
+  "achados": [],
+  "cena": "arquecut",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 28,
+  "textos": [
+   "Clientes e projetos",
+   "✕",
+   "📥 Abrir projeto que recebi",
+   "⌃",
+   "Recebeu um link do Arquemest",
+   "📥 Colar o link e abrir",
+   "Novo cliente",
+   "⌃",
+   "Nota do cliente",
+   "Escolha a nota e o nome do c",
+   "Nome do cliente",
+   "Nome do projeto (ambiente)",
+   "Endereço",
+   "Cidade",
+   "Telefone / WhatsApp",
+   "Fotos do ambiente",
+   "📷 Tirar / escolher fotos",
+   "Vídeo do ambiente",
+   "🎥 Gravar / escolher vídeo",
+   "Fotos e vídeos escolhidos aq",
+   "O projeto começa com o que e",
+   "Criar cliente e salvar",
+   "Clientes salvos",
+   "⌃",
+   "Projeto 02/12 00:53 · aberto",
+   "Orçamento",
+   "🪚 Cozinha",
+   "Nome do projeto"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "🎥 Gravar / escolher vídeo",
+    "onde": "label",
+    "n": 3
+   }
+  ],
+  "cena": "clientes",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": "clientes_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 9,
+  "textos": [
+   "Trena laser · medir o ambien",
+   "✕",
+   "📡 Conectar a trena Bosch (B",
+   "A trena Bosch (Bluetooth) ma",
+   "Leitura da trena (mm)",
+   "Receber leitura",
+   "Medidas já tiradas",
+   "⌃",
+   "Nenhuma ainda."
+  ],
+  "achados": [],
+  "cena": "trena",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    88,
+    297,
+    240,
+    595
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Base · vão 1",
+   "(870 mm)",
+   "1 porta",
+   "2 portas",
+   "Porta de correr (2 folhas)",
+   "Gavetas · quantas…",
+   "Prateleiras (deitadas) · qua",
+   "Porta tempero",
+   "🗑",
+   "Lixeira embutida",
+   "Forno / nicho",
+   "Livre (vazio)",
+   "Divisórias (em pé) · quantas",
+   "⬒",
+   "Dividir em cima/embaixo · 2 ",
+   "Fechar"
+  ],
+  "achados": [],
+  "cena": "vmenu",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    18,
+    439,
+    380,
+    16
+   ]
+  ],
+  "rotulos": 0,
+  "textos": [],
+  "achados": [],
+  "cena": "rgqk",
+  "idioma": "pt",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    328,
+    211
+   ],
+   [
+    16,
+    601,
+    328,
+    140
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    328,
+    211
+   ],
+   [
+    16,
+    601,
+    328,
+    182
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Editor de Móveis · Tipo:",
+   "Superior",
+   "Cliente",
+   "Trena",
+   "Ajustes",
+   "Desfazer",
+   "Refazer",
+   "3D",
+   "Lista",
+   "ArqueCut",
+   "Valores",
+   "Cliente 3D",
+   "Nota",
+   "Ajuda",
+   "Pronto",
+   "Fechar",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    235,
+    328,
+    68
+   ],
+   [
+    16,
+    307,
+    328,
+    75
+   ]
+  ],
+  "rotulos": 10,
+  "textos": [
+   "Vista",
+   "Frente",
+   "Esquerda",
+   "Direita",
+   "Superior",
+   "Posterior",
+   "🧱 Parede do fundo · 3600 × ",
+   "Esquerda",
+   "Direita",
+   "—"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    17,
+    368,
+    326,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Ambiente",
+   "Cores",
+   "Estrutura",
+   "Divisões",
+   "Portas",
+   "Internos",
+   "Tamponamentos",
+   "Fundos",
+   "Pedra",
+   "Eletrodomésticos",
+   "Ripado"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Tamponamentos",
+    "onde": "div",
+    "px": 15
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Eletrodomésticos",
+    "onde": "div",
+    "px": 17
+   },
+   {
+    "tipo": "sobre",
+    "texto": "Internos × Tamponamentos",
+    "onde": "span × span",
+    "px": "2x15"
+   },
+   {
+    "tipo": "rolar",
+    "texto": "fora da vista: Internos, Tamponamentos, Fundos, Pedra, Eletrodomésticos, Ripado",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 0
+   }
+  ],
+  "cena": "abas",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": "abas_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    601,
+    328,
+    140
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Inferior",
+   "Superior",
+   "📦 Módulos",
+   "📏 Medir",
+   "⬒ Planta",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 47,
+  "textos": [
+   "Lista de corte",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Enviar projeto",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material e preço sugerido",
+   "💰 Ver valores e gerar orçam",
+   "Preencha os preços em ⚙ Conf",
+   "Item",
+   "Qtd",
+   "Custo",
+   "Chapa MDF branco 15 mm",
+   "84% aproveit.",
+   "84% de 4 chapas",
+   "R$ 0,00",
+   "Chapa MDF 15 mm · Cor",
+   "72% aproveit.",
+   "72% de 4 chapas",
+   "R$ 0,00",
+   "Chapa de fundo 6 mm",
+   "83% aproveit.",
+   "83% de 2 chapas",
+   "R$ 0,00",
+   "Fita de borda 22 mm · caixot",
+   "+10% perda",
+   "7,78 m",
+   "R$ 0,00",
+   "Fita de borda 22 mm · cor de",
+   "+10% perda",
+   "105,09 m",
+   "R$ 0,00",
+   "Fita larga 35 mm · tamponame",
+   "tamponamentos de 25 e 30 mm ",
+   "31,25 m",
+   "R$ 0,00",
+   "Dobradiça com amortecedor",
+   "2 até 900 mm de altura · 3 a",
+   "38 un",
+   "R$ 0,00",
+   "Corrediça telescópica (par)",
+   "1 par por gaveta",
+   "3 pares",
+   "R$ 0,00",
+   "Custo do material",
+   "R$ 0,00"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "Lista de corte",
+    "onde": "span",
+    "n": 3
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "🖨 Imprimir / PDF",
+    "onde": "#cutprint",
+    "n": 3
+   },
+   {
+    "tipo": "vaza",
+    "texto": "🖨 Imprimir / PDF",
+    "onde": "#cutprint",
+    "px": 1
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "⬇ Lista em CSV",
+    "onde": "#csvbtn",
+    "n": 4
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "📤 Enviar projeto",
+    "onde": "#cutsend",
+    "n": 3
+   }
+  ],
+  "cena": "corte",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": "corte_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 37,
+  "textos": [
+   "🧮 Produção · prévia",
+   "Fechar",
+   "Nada muda no orçamento até v",
+   "Chapas inteiras (do plano de",
+   "4 × MDF 15 mm · chapa branca",
+   "preço não cadastrado",
+   "—",
+   "4 × MDF 15 mm · Cor · chapa ",
+   "preço não cadastrado",
+   "—",
+   "2 × Fundo 6 mm · chapa 2750 ",
+   "preço não cadastrado",
+   "—",
+   "Passadas de serra ·",
+   "Sequência de corte",
+   "Passadas da sequência (todas",
+   "232",
+   "Contar cortes que só separam",
+   "marcado: 232 passadas · desm",
+   "Passadas de refilo (o client",
+   "232 passadas ×",
+   "preço não cadastrado",
+   "—",
+   "Colagem de fita (bordas marc",
+   "131,02 m ×",
+   "preço não cadastrado",
+   "—",
+   "Total PARCIAL da produção",
+   "R$ 0,00",
+   "Total parcial: faltam os ite",
+   "Falta antes de aplicar:",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: MDF 15 mm · ",
+   "Preço da chapa: Fundo 6 mm ·",
+   "Preço da passada de serra",
+   "Preço do metro de colagem de",
+   "Abrir Ajustes → Preços de pr"
+  ],
+  "achados": [],
+  "cena": "producao_previa",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 13,
+  "textos": [
+   "🏭 Produzir em quantidade",
+   "✕",
+   "Desenha 1 vez e informa quan",
+   "Este móvel",
+   "Os marcados",
+   "O projeto inteiro",
+   "Vai repetir:",
+   "• Canto Base 1 · canto 900×8",
+   "Quantidade total a fabricar",
+   "Inteiro, 1 ou mais. 40 = 40 ",
+   "Refilos do lote (informado)",
+   "Informe a quantidade (número",
+   "Calcular o plano do lote"
+  ],
+  "achados": [],
+  "cena": "produzir_quantidade",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "Visão 3D",
+   "↶",
+   "↷",
+   "✥ Mover",
+   "📏 Medir",
+   "🧱 Ambiente",
+   "＋ Criar",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ Mais",
+   "✕ Fechar",
+   "Toque:",
+   "👆 Normal",
+   "📐 Módulo 2D",
+   "↔ Tamanho"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 28,
+  "textos": [
+   "Valores do projeto",
+   "✕",
+   "Projeto 02/12 00:54",
+   "Orçamento",
+   "Orçamento",
+   "Fechado",
+   "Produção",
+   "Finalizado",
+   "🏠 Enviar o projeto pro clie",
+   "O cliente abre o link, camin",
+   "Status do projeto (aparece p",
+   "Material",
+   "R$ 0,00",
+   "Mão de obra e lucro",
+   "R$ 0,00",
+   "Valor do projeto",
+   "R$ 0,00",
+   "✏ Valor do projeto: digite o",
+   "Esconder o valor do material",
+   "Orçamento só com o valor tot",
+   "Desconto",
+   "Sem desconto",
+   "5%",
+   "10%",
+   "15%",
+   "20%",
+   "Desconto (%) · digite e já r",
+   "📄 Gerar orçamento em PDF · "
+  ],
+  "achados": [],
+  "cena": "valores",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 26,
+  "textos": [
+   "Configurações da marcenaria",
+   "✕",
+   "Tudo da marcenaria num lugar",
+   "🧭 : responda passo a passo ",
+   "Assistente",
+   "Começar",
+   "Paredes da obra",
+   "Portas",
+   "Gavetas",
+   "Puxadores",
+   "Caixa e cores",
+   "Tamponamento e engrosso",
+   "Painéis na parede",
+   "Senha da obra",
+   "Pedra",
+   "Alturas",
+   "Chapa e corte",
+   "Preços",
+   "Paredes da obra (só deste pr",
+   "🧱 Paredes (modo fácil)",
+   "⌃",
+   "Escolha o formato e digite a",
+   "▬ Reta",
+   "▙ L esquerda",
+   "▟ L direita",
+   "▙▟ U"
+  ],
+  "achados": [],
+  "cena": "ajustes",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 17,
+  "textos": [
+   "Plano de corte avulso",
+   "✕",
+   "Sem projeto: escreva o nome ",
+   "máximo aproveitamento",
+   "1. A chapa",
+   "Comprimento da chapa (mm)",
+   "Largura da chapa (mm)",
+   "Material (nome)",
+   "Serra (mm) · refilo por lado",
+   "Pode girar as peças (chapa s",
+   "2. As peças · 0 tipos · 0 pe",
+   "Nome da peça",
+   "Comprimento",
+   "Largura",
+   "Qtd",
+   "＋",
+   "✂ Calcular na chapa"
+  ],
+  "achados": [],
+  "cena": "arquecut",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 24,
+  "textos": [
+   "Clientes e projetos",
+   "✕",
+   "📥 Abrir projeto que recebi",
+   "⌃",
+   "Recebeu um link do Arquemest",
+   "📥 Colar o link e abrir",
+   "Novo cliente",
+   "⌃",
+   "Nota do cliente",
+   "Escolha a nota e o nome do c",
+   "Nome do cliente",
+   "Nome do projeto (ambiente)",
+   "Endereço",
+   "Cidade",
+   "Telefone / WhatsApp",
+   "Fotos do ambiente",
+   "📷 Tirar / escolher fotos",
+   "Vídeo do ambiente",
+   "🎥 Gravar / escolher vídeo",
+   "Fotos e vídeos escolhidos aq",
+   "O projeto começa com o que e",
+   "Criar cliente e salvar",
+   "Clientes salvos",
+   "⌃"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "🎥 Gravar / escolher vídeo",
+    "onde": "label",
+    "n": 3
+   }
+  ],
+  "cena": "clientes",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": "clientes_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 9,
+  "textos": [
+   "Trena laser · medir o ambien",
+   "✕",
+   "📡 Conectar a trena Bosch (B",
+   "A trena Bosch (Bluetooth) ma",
+   "Leitura da trena (mm)",
+   "Receber leitura",
+   "Medidas já tiradas",
+   "⌃",
+   "Nenhuma ainda."
+  ],
+  "achados": [],
+  "cena": "trena",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    60,
+    209,
+    240,
+    595
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Base · vão 1",
+   "(870 mm)",
+   "1 porta",
+   "2 portas",
+   "Porta de correr (2 folhas)",
+   "Gavetas · quantas…",
+   "Prateleiras (deitadas) · qua",
+   "Porta tempero",
+   "🗑",
+   "Lixeira embutida",
+   "Forno / nicho",
+   "Livre (vazio)",
+   "Divisórias (em pé) · quantas",
+   "⬒",
+   "Dividir em cima/embaixo · 2 ",
+   "Fechar"
+  ],
+  "achados": [],
+  "cena": "vmenu",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    8,
+    508,
+    359,
+    16
+   ]
+  ],
+  "rotulos": 0,
+  "textos": [],
+  "achados": [],
+  "cena": "rgqk",
+  "idioma": "pt",
+  "largura": "375x812",
+  "print": ""
+ }
+]

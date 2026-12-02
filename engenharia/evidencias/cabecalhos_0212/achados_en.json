@@ -1,0 +1,1710 @@
+[
+ {
+  "tela": "1366x768",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1319,
+    55
+   ],
+   [
+    16,
+    777,
+    979,
+    46
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "en",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1319,
+    55
+   ],
+   [
+    16,
+    777,
+    979,
+    88
+   ]
+  ],
+  "rotulos": 16,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "en",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    79,
+    979,
+    32
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Front",
+   "Left",
+   "Right",
+   "Upper",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "en",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    1006,
+    76,
+    328,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Room",
+   "Colors",
+   "Structure",
+   "Divisions",
+   "Doors",
+   "Interior",
+   "Cover panels",
+   "Backs",
+   "Countertop",
+   "Appliances",
+   "Slatted panel"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Cover panels",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Slatted panel",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "rolar",
+    "texto": "fora da vista: Interior, Cover panels, Backs, Countertop, Appliances, Slatted panel",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 0
+   }
+  ],
+  "cena": "abas",
+  "idioma": "en",
+  "largura": "1366x768",
+  "print": "abas_en_1366x768.jpg"
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    670,
+    979,
+    46
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "en",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 64,
+  "textos": [
+   "Cut list",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Send project",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material and suggested price",
+   "💰 See prices and make a quo",
+   "Fill in the prices in ⚙ Sett",
+   "Item",
+   "Qty",
+   "Cost",
+   "White MDF board 15 mm",
+   "84% yield",
+   "84% of 4 boards",
+   "R$ 0,00",
+   "MDF board 15 mm · Color",
+   "72% yield",
+   "72% of 4 boards",
+   "R$ 0,00",
+   "Back board 6 mm",
+   "83% yield",
+   "83% of 2 boards",
+   "R$ 0,00",
+   "Edge banding 22 mm · box",
+   "+10% waste",
+   "7,78 m",
+   "R$ 0,00",
+   "Edge banding 22 mm · outside",
+   "+10% waste",
+   "105,09 m",
+   "R$ 0,00",
+   "35 mm wide edge banding · co",
+   "cover panels of 25 and 30 mm",
+   "31,25 m",
+   "R$ 0,00",
+   "Soft-close hinge",
+   "2 up to 900 mm high · 3 up t",
+   "38 un",
+   "R$ 0,00",
+   "Telescopic slide (pair)",
+   "1 pair per drawer",
+   "3 pairs",
+   "R$ 0,00",
+   "Material cost",
+   "R$ 0,00",
+   "Suggested price (× 2,5)",
+   "R$ 0,00",
+   "Module",
+   "Cost",
+   "Suggested",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [],
+  "cena": "corte",
+  "idioma": "en",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1366x768",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1351,
+    768
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "3D view",
+   "↶",
+   "↷",
+   "✥ Move",
+   "📏 Measure",
+   "🧱 Room",
+   "＋ Create",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ More",
+   "✕ Close",
+   "Tap:",
+   "👆 Normal",
+   "📐 2D module",
+   "↔ Size"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "en",
+  "largura": "1366x768",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1233,
+    55
+   ],
+   [
+    16,
+    723,
+    893,
+    46
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "en",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    1233,
+    55
+   ],
+   [
+    16,
+    723,
+    893,
+    88
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "en",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    79,
+    893,
+    32
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Front",
+   "Left",
+   "Right",
+   "Upper",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "en",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    920,
+    76,
+    328,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Room",
+   "Colors",
+   "Structure",
+   "Divisions",
+   "Doors",
+   "Interior",
+   "Cover panels",
+   "Backs",
+   "Countertop",
+   "Appliances",
+   "Slatted panel"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Cover panels",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Slatted panel",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "rolar",
+    "texto": "fora da vista: Interior, Cover panels, Backs, Countertop, Appliances, Slatted panel",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 0
+   }
+  ],
+  "cena": "abas",
+  "idioma": "en",
+  "largura": "1280x800",
+  "print": "abas_en_1280x800.jpg"
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    723,
+    893,
+    46
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "en",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 67,
+  "textos": [
+   "Cut list",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Send project",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material and suggested price",
+   "💰 See prices and make a quo",
+   "Fill in the prices in ⚙ Sett",
+   "Item",
+   "Qty",
+   "Cost",
+   "White MDF board 15 mm",
+   "84% yield",
+   "84% of 4 boards",
+   "R$ 0,00",
+   "MDF board 15 mm · Color",
+   "72% yield",
+   "72% of 4 boards",
+   "R$ 0,00",
+   "Back board 6 mm",
+   "83% yield",
+   "83% of 2 boards",
+   "R$ 0,00",
+   "Edge banding 22 mm · box",
+   "+10% waste",
+   "7,78 m",
+   "R$ 0,00",
+   "Edge banding 22 mm · outside",
+   "+10% waste",
+   "105,09 m",
+   "R$ 0,00",
+   "35 mm wide edge banding · co",
+   "cover panels of 25 and 30 mm",
+   "31,25 m",
+   "R$ 0,00",
+   "Soft-close hinge",
+   "2 up to 900 mm high · 3 up t",
+   "38 un",
+   "R$ 0,00",
+   "Telescopic slide (pair)",
+   "1 pair per drawer",
+   "3 pairs",
+   "R$ 0,00",
+   "Material cost",
+   "R$ 0,00",
+   "Suggested price (× 2,5)",
+   "R$ 0,00",
+   "Module",
+   "Cost",
+   "Suggested",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 5 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [],
+  "cena": "corte",
+  "idioma": "en",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "1280x800",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    1265,
+    800
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "3D view",
+   "↶",
+   "↷",
+   "✥ Move",
+   "📏 Measure",
+   "🧱 Room",
+   "＋ Create",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ More",
+   "✕ Close",
+   "Tap:",
+   "👆 Normal",
+   "📐 2D module",
+   "↔ Size"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "en",
+  "largura": "1280x800",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    768,
+    107
+   ],
+   [
+    16,
+    486,
+    428,
+    88
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "en",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    768,
+    107
+   ],
+   [
+    16,
+    486,
+    428,
+    130
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "en",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    131,
+    428,
+    32
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Front",
+   "Left",
+   "Right",
+   "Upper",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "en",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    455,
+    128,
+    328,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Room",
+   "Colors",
+   "Structure",
+   "Divisions",
+   "Doors",
+   "Interior",
+   "Cover panels",
+   "Backs",
+   "Countertop",
+   "Appliances",
+   "Slatted panel"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Cover panels",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Slatted panel",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "rolar",
+    "texto": "fora da vista: Interior, Cover panels, Backs, Countertop, Appliances, Slatted panel",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 0
+   }
+  ],
+  "cena": "abas",
+  "idioma": "en",
+  "largura": "800x1280",
+  "print": "abas_en_800x1280.jpg"
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    486,
+    428,
+    88
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "en",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 102,
+  "textos": [
+   "Cut list",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Send project",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material and suggested price",
+   "💰 See prices and make a quo",
+   "Fill in the prices in ⚙ Sett",
+   "Item",
+   "Qty",
+   "Cost",
+   "White MDF board 15 mm",
+   "84% yield",
+   "84% of 4 boards",
+   "R$ 0,00",
+   "MDF board 15 mm · Color",
+   "72% yield",
+   "72% of 4 boards",
+   "R$ 0,00",
+   "Back board 6 mm",
+   "83% yield",
+   "83% of 2 boards",
+   "R$ 0,00",
+   "Edge banding 22 mm · box",
+   "+10% waste",
+   "7,78 m",
+   "R$ 0,00",
+   "Edge banding 22 mm · outside",
+   "+10% waste",
+   "105,09 m",
+   "R$ 0,00",
+   "35 mm wide edge banding · co",
+   "cover panels of 25 and 30 mm",
+   "31,25 m",
+   "R$ 0,00",
+   "Soft-close hinge",
+   "2 up to 900 mm high · 3 up t",
+   "38 un",
+   "R$ 0,00",
+   "Telescopic slide (pair)",
+   "1 pair per drawer",
+   "3 pairs",
+   "R$ 0,00",
+   "Material cost",
+   "R$ 0,00",
+   "Suggested price (× 2,5)",
+   "R$ 0,00",
+   "Module",
+   "Cost",
+   "Suggested",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 5 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 6 · 800×2400 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Upper 7 · 1000×750 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Upper 8 · 1000×750 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Upper 9 · 1000×750 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Boards counted from the real",
+   "Overall summary · equal size",
+   "Order: bases, cover panels, ",
+   "Veio: toque no botão da peça",
+   "length",
+   "width",
+   "Description / where",
+   "Qty",
+   "Len × Wid (mm)",
+   "⬜ WHITE PART (internos / box",
+   "Bases",
+   "Bottom base",
+   "Base 1 ×1",
+   "1",
+   "1200 × 560 mm",
+   "120 × 56 cm",
+   "MDF 15 · white · fita Cor",
+   "Veio: free",
+   "Bottom base",
+   "1",
+   "894 × 560 mm",
+   "89,4 × 56 cm",
+   "MDF 15 · white · fita Cor"
+  ],
+  "achados": [],
+  "cena": "corte",
+  "idioma": "en",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "800x1280",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    800,
+    1280
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "3D view",
+   "↶",
+   "↷",
+   "✥ Move",
+   "📏 Measure",
+   "🧱 Room",
+   "＋ Create",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ More",
+   "✕ Close",
+   "Tap:",
+   "👆 Normal",
+   "📐 2D module",
+   "↔ Size"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "en",
+  "largura": "800x1280",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    383,
+    159
+   ],
+   [
+    16,
+    510,
+    383,
+    130
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "en",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    383,
+    159
+   ],
+   [
+    16,
+    510,
+    383,
+    130
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "en",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    183,
+    383,
+    32
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Front",
+   "Left",
+   "Right",
+   "Upper",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "en",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    17,
+    721,
+    381,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Room",
+   "Colors",
+   "Structure",
+   "Divisions",
+   "Doors",
+   "Interior",
+   "Cover panels",
+   "Backs",
+   "Countertop",
+   "Appliances",
+   "Slatted panel"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Cover panels",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Slatted panel",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "rolar",
+    "texto": "cortado na borda: Interior · fora da vista: Cover panels, Backs, Countertop, Appliances, Slatted panel",
+    "onde": "#tabs",
+    "escondidos": 5,
+    "naBorda": 1
+   }
+  ],
+  "cena": "abas",
+  "idioma": "en",
+  "largura": "430x900",
+  "print": "abas_en_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    510,
+    383,
+    130
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "en",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 70,
+  "textos": [
+   "Cut list",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Send project",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material and suggested price",
+   "💰 See prices and make a quo",
+   "Fill in the prices in ⚙ Sett",
+   "Item",
+   "Qty",
+   "Cost",
+   "White MDF board 15 mm",
+   "84% yield",
+   "84% of 4 boards",
+   "R$ 0,00",
+   "MDF board 15 mm · Color",
+   "72% yield",
+   "72% of 4 boards",
+   "R$ 0,00",
+   "Back board 6 mm",
+   "83% yield",
+   "83% of 2 boards",
+   "R$ 0,00",
+   "Edge banding 22 mm · box",
+   "+10% waste",
+   "7,78 m",
+   "R$ 0,00",
+   "Edge banding 22 mm · outside",
+   "+10% waste",
+   "105,09 m",
+   "R$ 0,00",
+   "35 mm wide edge banding · co",
+   "cover panels of 25 and 30 mm",
+   "31,25 m",
+   "R$ 0,00",
+   "Soft-close hinge",
+   "2 up to 900 mm high · 3 up t",
+   "38 un",
+   "R$ 0,00",
+   "Telescopic slide (pair)",
+   "1 pair per drawer",
+   "3 pairs",
+   "R$ 0,00",
+   "Material cost",
+   "R$ 0,00",
+   "Suggested price (× 2,5)",
+   "R$ 0,00",
+   "Module",
+   "Cost",
+   "Suggested",
+   "Base 1 · 900×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 2 · 1200×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 3 · 600×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 4 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 5 · 860×820 mm",
+   "R$ 0,00",
+   "R$ 0,00",
+   "Base 6 · 800×2400 mm",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "🖨 Imprimir / PDF",
+    "onde": "#cutprint",
+    "n": 3
+   }
+  ],
+  "cena": "corte",
+  "idioma": "en",
+  "largura": "430x900",
+  "print": "corte_en_430x900.jpg"
+ },
+ {
+  "tela": "430x900",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    415,
+    900
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "3D view",
+   "↶",
+   "↷",
+   "✥ Move",
+   "📏 Measure",
+   "🧱 Room",
+   "＋ Create",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ More",
+   "✕ Close",
+   "Tap:",
+   "👆 Normal",
+   "📐 2D module",
+   "↔ Size"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "en",
+  "largura": "430x900",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    328,
+    159
+   ],
+   [
+    16,
+    514,
+    328,
+    140
+   ]
+  ],
+  "rotulos": 27,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo",
+  "idioma": "en",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 2,
+  "caixas": [
+   [
+    16,
+    12,
+    328,
+    159
+   ],
+   [
+    16,
+    514,
+    328,
+    182
+   ]
+  ],
+  "rotulos": 29,
+  "textos": [
+   "Furniture Editor · Type:",
+   "Upper",
+   "Client",
+   "Laser",
+   "Settings",
+   "Undo",
+   "Redo",
+   "3D",
+   "List",
+   "ArqueCut",
+   "Prices",
+   "Cliente 3D",
+   "Note",
+   "Help",
+   "Done",
+   "Close",
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "✏️ Só ele no 2D",
+   "🎯 Só o módulo",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "topo_modulo",
+  "idioma": "en",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    183,
+    328,
+    68
+   ]
+  ],
+  "rotulos": 6,
+  "textos": [
+   "Vista",
+   "Front",
+   "Left",
+   "Right",
+   "Upper",
+   "Posterior"
+  ],
+  "achados": [],
+  "cena": "vistas_parede",
+  "idioma": "en",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    17,
+    368,
+    326,
+    77
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "Room",
+   "Colors",
+   "Structure",
+   "Divisions",
+   "Doors",
+   "Interior",
+   "Cover panels",
+   "Backs",
+   "Countertop",
+   "Appliances",
+   "Slatted panel"
+  ],
+  "achados": [
+   {
+    "tipo": "vaza",
+    "texto": "Cover panels",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "vaza",
+    "texto": "Slatted panel",
+    "onde": "div",
+    "px": 5
+   },
+   {
+    "tipo": "rolar",
+    "texto": "fora da vista: Interior, Cover panels, Backs, Countertop, Appliances, Slatted panel",
+    "onde": "#tabs",
+    "escondidos": 6,
+    "naBorda": 0
+   }
+  ],
+  "cena": "abas",
+  "idioma": "en",
+  "largura": "375x812",
+  "print": "abas_en_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    16,
+    514,
+    328,
+    140
+   ]
+  ],
+  "rotulos": 11,
+  "textos": [
+   "☑ Vários",
+   "🧊 Perspectiva",
+   "📐",
+   "Lower",
+   "Upper",
+   "📦 Modules",
+   "📏 Measure",
+   "⬒ Plan",
+   "＋",
+   "－",
+   "⌂"
+  ],
+  "achados": [],
+  "cena": "barra_baixo",
+  "idioma": "en",
+  "largura": "375x812",
+  "print": ""
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 48,
+  "textos": [
+   "Cut list",
+   "🖨 Imprimir / PDF",
+   "⬇ Lista em CSV",
+   "📤 Send project",
+   "✕",
+   "🧮 Calcular produção",
+   "🏭 Produzir em quantidade",
+   "Material and suggested price",
+   "💰 See prices and make a quo",
+   "Fill in the prices in ⚙ Sett",
+   "Item",
+   "Qty",
+   "Cost",
+   "White MDF board 15 mm",
+   "84% yield",
+   "84% of 4 boards",
+   "R$ 0,00",
+   "MDF board 15 mm · Color",
+   "72% yield",
+   "72% of 4 boards",
+   "R$ 0,00",
+   "Back board 6 mm",
+   "83% yield",
+   "83% of 2 boards",
+   "R$ 0,00",
+   "Edge banding 22 mm · box",
+   "+10% waste",
+   "7,78 m",
+   "R$ 0,00",
+   "Edge banding 22 mm · outside",
+   "+10% waste",
+   "105,09 m",
+   "R$ 0,00",
+   "35 mm wide edge banding · co",
+   "cover panels of 25 and 30 mm",
+   "31,25 m",
+   "R$ 0,00",
+   "Soft-close hinge",
+   "2 up to 900 mm high · 3 up t",
+   "38 un",
+   "R$ 0,00",
+   "Telescopic slide (pair)",
+   "1 pair per drawer",
+   "3 pairs",
+   "R$ 0,00",
+   "Material cost",
+   "R$ 0,00",
+   "R$ 0,00"
+  ],
+  "achados": [
+   {
+    "tipo": "linhas3",
+    "texto": "🖨 Imprimir / PDF",
+    "onde": "#cutprint",
+    "n": 3
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "⬇ Lista em CSV",
+    "onde": "#csvbtn",
+    "n": 4
+   },
+   {
+    "tipo": "linhas3",
+    "texto": "📤 Send project",
+    "onde": "#cutsend",
+    "n": 3
+   }
+  ],
+  "cena": "corte",
+  "idioma": "en",
+  "largura": "375x812",
+  "print": "corte_en_375x812.jpg"
+ },
+ {
+  "tela": "375x812",
+  "raizes": 1,
+  "caixas": [
+   [
+    0,
+    0,
+    360,
+    812
+   ]
+  ],
+  "rotulos": 15,
+  "textos": [
+   "3D view",
+   "↶",
+   "↷",
+   "✥ Move",
+   "📏 Measure",
+   "🧱 Room",
+   "＋ Create",
+   "📏 Detalhamento",
+   "🖌 Pintar",
+   "⋯ More",
+   "✕ Close",
+   "Tap:",
+   "👆 Normal",
+   "📐 2D module",
+   "↔ Size"
+  ],
+  "achados": [],
+  "cena": "tres_d",
+  "idioma": "en",
+  "largura": "375x812",
+  "print": ""
+ }
+]

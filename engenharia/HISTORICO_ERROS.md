@@ -5326,3 +5326,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Causa:** o `avisoDesvia` do Claude 6 já tira o aviso de baixo dos botões, mas a folga do móvel (`mwF_`) só valia pra cota de largura (data-q mw).
 - **Correção:** a mesma folga vale pro `data-q="mt"` com ⚠. Uma linha no critério do Claude 6, sem segunda lógica.
 - **Teste:** `testAVISOPD_*` (catálogo inteiro). Falha no f0c38f63 (430: 7) e passa. testAVISO2D, testCOTABTN e testAUDGRAF seguem passando em 1366, 430x900x3 e 375.
+
+## RAMO-UNICO-COTAS · COTA-BOTAO (f0c38f63) + AVISO-PD (6a13466d) juntos no ramo de cotas (Chefe 02/12/2026) — Claude 3
+- **O que entrou:** merge do 6a13466d (que já contém o f0c38f63). Sem conflito no editor.html. No Swift os testes dos dois lados ficaram (testCOTABTN, testAVISOPD, testTXTMIN…).
+- **Uma lógica por desvio (§4):**
+  - Cota de distância/largura (mr/ml/mt/mw) e ⚠ embaixo de botão: COTA-BOTAO (`__avisoDesvia`). O TXT-MIN chama essa função antes do passe dele e trata o que ela moveu como fixo (`data-desviou`).
+  - O resto dos textos embaixo de botão (e os botões que o COTA-BOTAO não lista, ex.: "cutc" a 1366): TXT-MIN.
+  - Tentei tirar a checagem de botão do TXT-MIN pras mr/ml/mt/mw: o testCOTABTN quebrou a 1366 ("300 até o teto" × cutc). Ficou como está: a divisão é por texto, não há duas lógicas no mesmo texto.
+- **Erro comprovado no merge:** testAUDGRAF a 375, demoCloset mód 0: a largura de hoje "2700", desviada pelo COTA-BOTAO, caía em cima da linha da largura da parede.
+  - Correção: o `livre()` do COTA-BOTAO recusa lugar com linha deitada de fora no meio da largura (24%/20%, a régua do AUDGRAF).
+  - Também: se os desvios mexem em algum texto, o TXT-MIN avisa e a camada refaz.
+- **Testes:** família P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito.
+  - 1366: 32/32.
+  - 430: 32/32.
+  - 375: 31/32. A P02 dá "cotas 174" e o piso é 176.
+- **Pendente (decisão do Chefe):** com o COTA-BOTAO, as cotas de hoje que ficavam embaixo dos botões voltam pra tela e ocupam lugar. A 375 a camada põe 174 (eram 176), e as 46 que não couberam voltam ao aproximar. Não baixei o piso sem autorização.

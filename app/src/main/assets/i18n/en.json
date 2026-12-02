@@ -7973,5 +7973,9 @@
 "corrediça incompatível, confira": "slide not compatible, check it",
 "Medida só desta peça da gaveta": "Size of this drawer part only",
 "A medida própria desta peça foi desfeita: ela volta a seguir a caixa · ↶ desfaz": "This part custom size was undone: it follows the box again · ↶ undoes",
-"A medida própria desta peça foi desfeita: ela volta a seguir a caixa": "This part custom size was undone: it follows the box again"
+"A medida própria desta peça foi desfeita: ela volta a seguir a caixa": "This part custom size was undone: it follows the box again",
+"Altura dos pés (e do rodapé) deste móvel": "Height of this unit feet (and plinth)",
+"Lado dos pés deste móvel": "Side of this unit feet",
+"muda os": "changes the",
+"fora do padrão (15 a 150 mm)": "outside the standard (15 to 150 mm)"
 }

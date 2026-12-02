@@ -5882,3 +5882,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Projeto antigo:** sem `m.pg`, igual.
 - **Teste:** testGAVPECA_PecaDaCaixaDaGavetaEditavelSozinhaOuACaixaInteira, cobrindo: botões com a caixa como padrão; frente/costa #1 +20 só nela (#2 igual, 3D e lista); lateral +10 com aviso; reabrir; voltar pra caixa. Falha antes (sem botões) e passa depois.
 - **Achados da família (não são deste item):** testDEPTH16_… e testAUDGRAF_… falham igual na 3e4c1021 a 430x900x2.
+
+## E3FIX-LIVRE · prateleira do depurador e pé de metal só com aviso no quadro da peça; o ajuste nunca chegava na prateleira do depurador (pedido do Adauto 02/12/2026; travados, item 6)
+- **Erro:**
+  - (1) No ✏️ Editar peça, a prateleira fixa do depurador (peça de corte) e o pé de metal (item da lista de ferragens) só mostravam o aviso de onde mudar (E3FIX).
+  - (2) Mesmo com `m.po`, a prateleira do depurador não mudava, porque ela entra no `partsOf` por um invólucro posterior ao `poOne`.
+- **Correção:**
+  - Os dois saem do aviso. Corte/nicho do forno e corrediça visual (não são peça de corte) continuam com o aviso.
+  - A prateleira do depurador passa pelo `poOne` quando tem `m.po`. Medida e posição valem na lista, no corte e no 3D (350 → 250 dá 3D 351 → 251).
+  - O pé de metal: lado (Larg./Prof.) grava `m.pes.l` e altura grava `m.rodMm`, que já eram do móvel. Muda todos os pés dele, com aviso ("muda os N pés").
+  - O lado do pé fica de 5 a 400; antes era 15–150 com corte calado. Fora de 15–150 vem aviso.
+- **Projeto antigo:** igual. Não havia valor fora de 15–150 salvo (a tela limitava). Prateleira do depurador sem `m.po`: igual.
+- **Teste:** testE3FIXLIVRE_PrateleiraDoDepuradorEPeDeMetalEditaveisNoQuadroDaPeca. Falha antes (sem quadro, "travado", 3D 351 → 351) e passa depois.

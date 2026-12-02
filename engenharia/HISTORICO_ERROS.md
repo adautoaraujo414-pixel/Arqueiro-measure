@@ -5742,6 +5742,24 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - novo testFITQVELHA_PerguntaNaoCoubeAbertaDeAntesNaoMudaACriacaoSeguinte (ambiente livre, 8 itens do catálogo, com e sem pergunta velha);
   - antes (e24d0171): "igual" falha em 1366 e 375x812x3; depois: passa;
   - testUNIDADE_CatalogoInteiro passa em 375x812x3.
+## 2TOQUES-JANELA · com a página ocupada, o 3º toque caía num item do menu e trocava a porta (Chefe 02/12, rodada de 41 testes a 430x900x3) — Claude 7
+- **Erro:** `testDOISTOQUESNAHORA` deu "3×300: sem menu · solto · slide2" (esperado door2) com outra bateria rodando junto. O 3º toque a 300 ms acionou um item do menu aberto pelo 2º e mudou o projeto (§12). Isolado passava.
+- **Causa raiz:** a guarda do 3º toque (pointerdown capturado fecha o menu e passa o toque pro desenho) valia só SEL.dt (350 ms) desde a abertura, medido quando o pointerdown é tratado. Com a página ocupada, o toque no ritmo de 300 ms é tratado depois de 350 ms; a guarda já tinha expirado e o toque caía no item que estava embaixo do dedo.
+- **Correção (editor.html, guarda do pointerdown):** a guarda vale 2×SEL.dt = 700 ms desde a abertura (350 ms do ritmo dos toques + até 350 ms de atraso da página). Toque que começa no mesmo lugar (até SEL.dd = 40 px) nessa janela só fecha; item só aciona fora desse raio ou depois dela. Nada mais mudou (o click do próprio toque que abriu e o click depois de fechar continuam barrados como antes).
+- **Teste:** `testDOISTOQUESJANELA_TerceiroToqueAtrasadoNuncaAcionaItem` atrasa o 3º toque de 250 a 600 ms (passo 50; 100 ms de margem pra borda de 700). Na ponta 413c52d troca a porta de 350 a 600 ms; com a correção nada muda nos 8 e o item tocado de propósito (door1) continua funcionando.
+- **Medido depois (Chefe 02/12, decisão de manter 4935fbf + 931a11f nesta versão):**
+  - Toque deliberado continua acionando: no mesmo ponto 750 e 900 ms depois de abrir, o item embaixo (slide) aciona (slide2); fora do raio (item a 119 px) 200 ms depois, aciona normal (door1).
+  - `testDOISTOQUESNAHORA` "3×300" com o 931a11f: door2 em 7 de 7 (1 com outra bateria em paralelo, 6 com CPU 4× mais lenta).
+- **Risco que fica (aparelho lento):** com CPU 4× mais lenta o 3º toque atrasado (teste novo) ainda troca a porta, quase sempre entre 550 e 600 ms, uma vez em 300 ms: a guarda conta pela hora em que a página trata o toque, não pela hora do dedo. A correção pelo instante do toque (`e.timeStamp` × `performance.now` da abertura) segue com o Claude 7 pra próxima versão, com teste que segura a página 400 ms e 0/20 com CPU 4× e 6×.
+- **Já existia no publicado (antes do 4935fbf, fc87883):** o menu aparece ~330 ms depois do 2º toque, embaixo do dedo, sem guarda nenhuma pro toque seguinte. O mesmo teste do 3º toque atrasado, SEM CPU lenta, troca a porta em todos os passos de 350 a 600 ms. Com 4935fbf + 931a11f, em velocidade normal, não troca em nenhum de 250 a 600 ms.
+## PALMAHOVER-TESTE · o dedo "não arrastava" com a caneta pairando só em algumas máquinas (Chefe 02/12, Code 2 a 375x667x2) — Claude 7
+- **Erro:** `testPALMAHOVER_…` deu `lig_dedoArrastaComCanetaPairando` "parado" (esperado "andou") a 375x667x2 na máquina do Code 2; em outras passava.
+- **Como reproduzir:** a mesma tela com CPU 4× mais lenta (`Emulation.setCPUThrottlingRate`): 3 de 3 "parado" na 413c52d.
+- **Causa raiz (teste, não app):** o `arr()` do teste despachava o pointerdown no `<rect>` tocado e só depois conferia se ele estava dentro do `#svg`. Com a página lenta, o pointerdown redesenha o 2D na hora e o `<rect>` sai da página; o teste mandava mexer e soltar pro `<rect>` fora da página, e nenhum ouvinte do app via o soltar (comprovado: "up507@rect(fora da página)"). O app ficava com o dedo preso (`ptrs`, `drag` = pan). Na 2ª volta (palma ligada) o `pid` recomeça e o arrasto chegava como 2º dedo, ou seja, pinça: "parado". Navegador de verdade nunca manda evento pra nó fora da página, então não vale pro aparelho.
+- **Correção (só teste):** se a peça tocada saiu da página, mexer e soltar vão pro desenho (`el.isConnected`), como o navegador faz. O que o teste exige não mudou.
+- **Família:** o mesmo `arr()` estava em `testCANETATOQUE_…`, `testPALMACANETA_…` e nos dois `testTOQUEALCA_…`; corrigidos igual.
+- **Teste:** PALMAHOVER com CPU 4× lenta a 375x667x2: 3 de 3 falhavam antes; depois passa 5 de 5 (e 3 de 3 na rodada da família). Família (5 testes) sem lentidão: 5/5 em 1366 e 430x900x3; a 375x667x2 só `testTOQUEALCA_EletroPainelEFornoNaoAndamComTremida` ("arrasto na alça muda a medida"), que falha igual antes e depois (já existia na 413c52d).
+- **Não verificado / risco:** com CPU 4× lenta, `testCANETATOQUE_…` e `testTOQUEALCA_TremidaPinca…` oscilam nas duas versões (antes 2 de 6; depois 0 de 6 numa rodada e 1 queda de cada em outra). Não é desta correção; fica pra investigar.
 
 ## TOQUEALCA-TEXTO · a 375x667x2 o arrasto na alça da geladeira não mudava mais a medida (Code 2 / Chefe 02/12/2026; desde o merge das cotas 6d6dc8ae) — Claude 3
 - **Erro:** testTOQUEALCA_EletroPainelEFornoNaoAndamComTremida, alcaGeladeiraArrasto ficava no valor do início ("geladeira 300/700 · painel 1500/700"). Passa em 481e6862 e falha de 6d6dc8ae em diante, só a 375x667x2.
@@ -5770,6 +5788,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 | 481e6862 (antes das cotas) | 446–492 ms | 451–459 ms |
 | 7f3c8def (base) | 842–1156 ms | 719–821 ms |
 | este commit | 556–663 ms | 505–688 ms |
+## 2TOQUES-RITMO · testDOISTOQUESNAHORA "4×300" oscilava isolado (Chefe 02/12, rodada do LED-ALCA) — Claude 7
+- **Erro:** isolado, a 430x900x3, sem carga: "4×300" deu "menu · solto · door2" (esperado "sem menu · travado · door2") em 2 de 8 na ponta a8155fb, e 1 vez "sem menu · solto · slide2" (o projeto mudou). Com o 931a11f (guarda de 700 ms): 1 de 8, só "menu · solto", porta certa.
+- **Causa:** duas. (a) App: o 3º toque tratado depois de 350 ms caía num item (slide2); é o que o 931a11f corrige. (b) Teste: ele esperava `W(g)` DEPOIS de cada toque terminar; o intervalo real entre os encostares era g + o tempo de tratar o toque anterior (redesenho) e passava do SEL.dt (350 ms), então o ritmo de "300 ms" virava toques novos e o menu reabria.
+- **Correção (só teste):** o ritmo é contado do começo de cada toque (o k-ésimo toque encosta em k×g ms). O que o teste exige não mudou.
+- **Validação:** casos 3×/4× × 80/150/300 separados, 8× cada, isolado a 430x900x3: 8/8 na ponta a8155fb e 8/8 com o 931a11f. testDOISTOQUESNAHORA 3× em 1366, 430x900x3, 375x812x3 e 375x667x2: 12/12.
+- **Fica:** em aparelho lento o ritmo do dedo continua contado pela hora em que a página trata o toque (tapCount e a guarda); a correção pela hora do encostar segue pra próxima versão.
 
 ## CUTFICA-1PX · sobra de 1 px na peça do fim do plano depois do redesenho do plano melhor (iOS CI 738, iPhone grande e iPad, 02/12/2026)
 - **Erro:** o testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo dava "0,0,0,1 px" no WebKit. O c11c0064 já segurava a peça no lugar, mas sobrava 1 px na 4ª cena.
@@ -5778,3 +5802,58 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** o alvo vai arredondado pro inteiro mais perto, `sc.scrollTop = Math.round(sc.scrollTop + delta)`. Sobra no máximo meio pixel. Só o cutAncoraVolta mudou; quem chama (fim do plano melhor e cutBadge) ficou igual.
 - **Teste:** testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo, o mesmo cenário com a rolagem sem fração.
 - **Teste reforçado (Code 2 auditou: em outra máquina o cenário dava deslocamento inteiro e o teste passava antes):** o redesenho ganha 0,6 px em cima da lista, como um aviso de 23,6 px no WebKit, e a fração não depende mais da fonte da máquina. Antes falha em 430x900x3, 1366 e 820x1180x2 ("1,1,1,x px"); depois passa. Falha antes a 430x900x3 ("0,0,0,1 px") e passa depois. Com a rolagem arredondando em vez de cortar, também passa a 430x900x3, 1024x1366x2 e 375x812x3. O testCUTFICA original não mudou.
+
+- **Teste:** testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo, o mesmo cenário com a rolagem sem fração. Falha antes a 430x900x3 ("0,0,0,1 px") e passa depois. Com a rolagem arredondando em vez de cortar, também passa a 430x900x3, 1024x1366x2 e 375x812x3. O testCUTFICA original não mudou.
+## UNIDADE-DESVIOS · testUNIDADE_CatalogoInteiroDesenho ainda falhava a 375x812x3 na bateria ("palavras 204"; o Chefe viu no 7f3c8def) — Claude 3
+- **Por que a minha sonda não pegava:** a bateria emula a tela com mobile=false, e a sonda usava mobile=true. Com MOB=0 a sonda reproduz.
+- **Causas (comprovadas por sonda, comparando o que cada passe recebe em mm e em cm):**
+  1. O wrapper de draw do AVISO-PD/COTA-BOTAO chamava desvia(), desviaCotaTopo() e desviaParede() fora da conversão para mm. Em cm, o "Parede 500" e a largura "80" (texto mais curto) iam para outro lugar (x 388 contra 419/326; y 29 contra 13), e a camada decidia diferente (cozinha: tamp 930 e 870 em módulos trocados, mais um número em cm).
+  2. O __textoMM pulava os números da camada (#cotas2). O TXT-MIN e os desvios, que rodam depois da camada, mediam as colisões com os números em cm.
+  3. O __textoMM não aguentava chamada aninhada: a 2ª conversão multiplicaria de novo o texto já em mm. Agora só a chamada de fora converte e devolve; a de dentro só pega texto novo (ex.: camada refeita no meio do passe).
+  4. O selo "Cotas em mm/cm" (#untag, absoluto, por cima do desenho) é obstáculo para o desviaParede e o COTA-BOTAO, e "mm" é mais largo que "cm" (86,88 contra 86,31 px). No livre, o "Parede 5000" cedia de um jeito em mm e de outro em cm.
+- **Correção:** (1) os três desvios desse wrapper rodam dentro de __textoMM(svg); (2) e (3) o __textoMM converte também a camada, com uma devolução só por passe de fora, e a camada refeita dentro de um passe volta para mm até ele acabar; (4) a unidade no selo é um span de largura mínima 2em: o selo tem 89,06 px nas duas unidades e o texto continua "Cotas em mm/cm".
+- **Testes:**
+  - testUNIDADE_CatalogoInteiroDesenho: antes (ccdc6fe1) falha com 204 em 375x812x3 no runner; depois passa.
+  - Sonda MOB=0 nos 7 ambientes: desenho igual em mm e em cm.
+- **Teste:** testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo, o mesmo cenário com a rolagem sem fração.
+- **Teste reforçado (Code 2 auditou: em outra máquina o cenário dava deslocamento inteiro e o teste passava antes):** o redesenho ganha 0,6 px em cima da lista, como um aviso de 23,6 px no WebKit, e a fração não depende mais da fonte da máquina. Antes falha em 430x900x3, 1366 e 820x1180x2 ("1,1,1,x px"); depois passa. Falha antes a 430x900x3 ("0,0,0,1 px") e passa depois. Com a rolagem arredondando em vez de cortar, também passa a 430x900x3, 1024x1366x2 e 375x812x3. O testCUTFICA original não mudou.
+
+## LARG-ULTIMO · a largura do módulo podia sair quando nenhum lugar "cabia" (Chefe 02/12/2026; iOS CI 735 no WebKit) — Claude 3
+- **Antes:** no draw2, na 2ª fase da camada (pendFn_), a largura sem lugar fazia `c.g.remove()`.
+- **Agora:** sem lugar, a largura vai pro lugar padrão dela, ou pra 1ª linha por dentro se o padrão estiver fora da tela.
+  - Só vale lugar LIMPO: sem linha no número e sem borda (a regra do testAUDGRAF).
+  - Ali cedem os números da camada que não são largura e os textos de detalhe/total/parede/cabideiro.
+  - Sem lugar limpo, fica como antes.
+  - A 1ª versão sem essa condição riscava o "1592" do maleiro do GR 4 vãos a 1366 (testAUDGRAF).
+- **Teste:** `testLARGULTIMO_`. A chave só de teste `window.__cotasSemLugar` tira todos os lugares das larguras. Cada módulo inteiro na tela, que a camada quis medir, tem a largura dele.
+  - Sem a correção: 126 sem largura (430x900x3).
+  - Com: 0 a 1366 (149), 430 (126) e 375x667 (31).
+## SECFICA-TELAFICA · recolher/abrir seção tirava o título de baixo do dedo no WebKit grande (Chefe 02/12, iOS 738) — Claude 7
+- **Erro:** `testSECFICA_RecolherOuAbrirSecaoNaoTiraOTituloDeBaixoDoDedo` no iPhone grande e no iPad: "mód 0 aba 1 2→3: 0/-100/0/0 ; … aba 2 0→1: -41/-141/0/0". O título da seção pulava 100–141 px.
+- **Reprodução sem WebKit:** a mesma conferência no Chromium com `overflow-anchor:none` a 430x932x3: "-105 … -111 px".
+- **Causa raiz:** o SEC-FICA (`fica`) ajusta a rolagem direto (`scrollTop`) pra manter o título embaixo do dedo. Até 1,2 s depois de um `panel()`, o ResizeObserver do TELA-FICA (Claude 7, 02/12) chamava `segura` com a rolagem do começo do gesto e, se a rolagem tinha ficado menor, devolvia → o título pulava. O TELA-FICA só reconhecia como "de propósito" o `scrollIntoView`/`scrollTo`/`scrollBy`. No Chrome 158 a ancoragem escondia. Vale pro aparelho: trocar de aba e logo recolher uma seção.
+- **Correção (editor.html):** o TELA-FICA expõe `telaFicaPropria()` (marca a rolagem como de propósito e solta o alvo); o `fica` chama antes de mexer na rolagem. Nenhuma função saiu.
+- **Teste:** a conferência do testSECFICA passa a rodar sem a ancoragem (como o TELAFICA e o CUTFICA), expectativa igual. Antes (evo-claude6-txtperf-v2): falha a 430x932x3. Depois: família de seções/tela (13: SECFICA|SECGRUPO|TELAFICA|Setinha|Secao) 13/13 em 800x1280x2 e 430x932x3.
+- **Mesmo mecanismo:** qualquer outro código que mexe em `scrollTop` de propósito até 1,2 s depois de um `panel()` é desfeito pelo TELA-FICA se encolher a rolagem; quem fizer isso deve chamar `telaFicaPropria()`.
+
+## SELO-I18N — selo "Cotas em mm/cm" do 2D ficava em português no inglês e no espanhol (02/12/2026)
+- **Erro:** em EN/ES o selo do topo do 2D aparecia "Cotas em mm" em português.
+- **Como reproduzir:** bateria completa a 1366, `testI18N_TextoVisivelDasTelasTemTraducaoEmInglesEEspanhol` → semEn 1, semEs 1, "[topo] Cotas em" (Code 2, isolado, determinístico).
+- **Causa raiz:** o UNIDADE-SELO (217568a9) passou o selo para `Cotas em <span>mm</span>` (mesma largura em mm e cm); o texto virou dois pedaços e o dicionário só tinha a frase inteira "Cotas em mm".
+- **Correção:** chave "Cotas em" em `i18n/en.json` ("Dimensions in") e `i18n/es.json` ("Cotas en"). Editor sem mudança; a chave antiga fica.
+- **Família:** rodei I18N, TEXTOINTERNO e UNIDADE a 1366: 11/11.
+- **Lição:** texto novo ou texto partido em pedaços → rodar testI18N_* antes do SHA (regra de família que já existia; não foi rodada no 217568a9).
+
+## LARG-WEBKIT · iOS 742 (dfb7461a): largura do mód 1 (1200) e do mód 2 (600) da demoScene/demoCores fora da tela, mesmo com o LARG-ULTIMO (Chefe 02/12/2026) — Claude 3
+- **Erro (iPhone grande e iPad, 2 vezes cada):** testLARGULTIMO "sem a largura 4", testLARGURA60 "sem a largura na tela 4" e testP02 "155/159". O motivo no P02 é "borda do móvel + texto cuba + texto fundo", no lugar padrão @162,459 (h13.3).
+- **Causa (pelo código e pelo diagnóstico do P02; não reproduz no Chromium, nem trocando a fonte da camada):**
+  - O testLARGULTIMO confere logo depois do cotasDesenha(), sem TXT-MIN. Então é o próprio LARG-ULTIMO que não põe a largura.
+  - Ele só aceitava lugar "limpo": na tela, sem risca_, corta ou riscaW, e sem borda(). Sem nenhum lugar limpo, a largura saía.
+  - No WebKit o lugar padrão fica uns 19 px mais baixo que no Chromium (y 459 contra 440) e a caixa é mais alta. Todo lugar desses dois módulos encosta na aresta (borda), e no Chromium um deles fica limpo.
+- **Correção:** a largura nunca sai (regra nº 1).
+  - Sem lugar limpo, ela vai ao 1º lugar na tela sem linha nos algarismos, mesmo encostando na aresta.
+  - Sem nem isso, vai ao 1º lugar na tela.
+  - Embaixo de botão, selo ou trena nunca. A 1ª versão do fallback punha a largura do "Guarda-roupa 4 vãos" embaixo do 🔓 a 375, e o testCOTABTN pegou.
+  - Diagnóstico só de leitura em #cotas2.__largUlt[mi]: o fim (limpo / encosta na aresta / na tela / saiu) e cada lugar tentado (d dentro, p botão, r risca, k corta, w riscaW, b borda, c caixa).
+- **Testes:** no Chromium, LARGULTIMO, LARGURA60, P02*, P03, AUDGRAF, DesenhoSemTexto, LARGEMP, LUGARNOVO, CHECAGEM2D, TXTMIN, COLADOS, UNIDADE_CatalogoInteiroDesenho, MEDIDASCACHE, COTABTN e CAMPONUM deram 18/18 em 1366, 430x900x3, 375x667x2, 375x812x3 e 800x1280x2. A confirmação no WebKit é do CI.
+- **Pendente:** o iPad tem "2D de hoje mudou 1 · Guarda-roupa 4 vãos" no P02 (o 2D sem a camada muda com a camada ligada). Não reproduz no Chromium; o diagnóstico do teste (Claude 6) deve mostrar qual elemento muda.

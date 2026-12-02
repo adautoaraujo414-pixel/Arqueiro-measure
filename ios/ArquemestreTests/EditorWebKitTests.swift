@@ -28465,7 +28465,7 @@ window.__arr2=async function(i0,i1,novo){window.MINI3OFF=1;PR.setupDone=1;window
   var qd=quoteData(),sq=r2(qd.items.reduce(function(x,it){return x+it.value},0));if(sq!==r2(qd.total)||r2(qd.total)!==fin)bad.push('quote '+sq+' '+qd.total);
   if(bad.length)ruim(t.n+' ×'+mg+': '+bad.slice(0,3).join(' | '));else ok++}
  Object.keys(PR).forEach(function(k){delete PR[k]});Object.assign(PR,PR0);return {cen:cen,ok:ok,ruins:ruins,hash:hs(H)}};
-        """#
+"""#
     func testARR2_ProjetoNovoFechaNaCalculadoraEOAntigoNaoMuda() async throws {
         executionTimeAllowance = 240
         let web = try await editor()

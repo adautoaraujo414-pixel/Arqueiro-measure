@@ -200,3 +200,8 @@ Fontes públicas (engenharia reversa da comunidade; a Bosch não publica o proto
 - **Confirmado por fonte:** o perfil BLE do app (`bosch-mt`) é o mesmo do gist da GLM 50 CG.
 - **Só o aparelho confirma:** se a GLM 50 C expõe esse serviço BLE ou só o Bluetooth clássico; qualquer formato de outra marca.
 - Sem fonte confiável o app não aplica medida: fica "Conectada · leitura ainda não compatível".
+## 3 fotos do 3D com peças entrando umas nas outras (Adauto, 02/12, pelo Chefe) — "Falhas de erro no 3d peças bugadas entrando dentro da outra"
+- As fotos não vão para o repositório (é público). O que mostram, em 3D com traço de contorno e sem textura:
+  1. Inferior sob pedra escura, canto de cima à esquerda: 3–4 chapas finas em pé (porta aberta ou frentes) com dois recortes no meio da altura (dobradiça/encaixe); um bloco pequeno no topo atravessa a pilha e a lateral/travessa; peças levemente tortas em relação à caixa.
+  2. Região de gavetas por dentro: chapa grande com canto chanfrado em cima; réguas horizontais cinza-azuladas (corrediças) passando por dentro de uma chapa vertical fina; bloquinho branco em cunha; peça com canto chanfrado a 45° furando a chapa vertical.
+  3. Quina de cima de uma chapa em pé com chanfro pequeno atravessando a chapa de cima; fundo cinza com uma divisão atrás.

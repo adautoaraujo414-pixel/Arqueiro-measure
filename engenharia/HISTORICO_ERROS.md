@@ -5799,3 +5799,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Diagnóstico só de leitura em #cotas2.__largUlt[mi]: o fim (limpo / encosta na aresta / na tela / saiu) e cada lugar tentado (d dentro, p botão, r risca, k corta, w riscaW, b borda, c caixa).
 - **Testes:** no Chromium, LARGULTIMO, LARGURA60, P02*, P03, AUDGRAF, DesenhoSemTexto, LARGEMP, LUGARNOVO, CHECAGEM2D, TXTMIN, COLADOS, UNIDADE_CatalogoInteiroDesenho, MEDIDASCACHE, COTABTN e CAMPONUM deram 18/18 em 1366, 430x900x3, 375x667x2, 375x812x3 e 800x1280x2. A confirmação no WebKit é do CI.
 - **Pendente:** o iPad tem "2D de hoje mudou 1 · Guarda-roupa 4 vãos" no P02 (o 2D sem a camada muda com a camada ligada). Não reproduz no Chromium; o diagnóstico do teste (Claude 6) deve mostrar qual elemento muda.
+## 3D-SOLIDO · peças do 3D entrando umas nas outras (Adauto 02/12, 3 fotos; Chefe) — Claude 6 · INVESTIGAÇÃO (sem correção ainda)
+- **Varredura:** 438 cenas = catálogo inteiro em "fechado", "aberto" (portas e gavetas) e "tamponamento ligado + aberto", mais 6 demos fechadas e abertas, com as portas no ângulo final. Critério: volume de uma peça dentro de outra > 0,5 mm nos 3 eixos. Resultado: 24 tipos de par.
+- **O que parece com as fotos (demoScene, "abrir tudo"):** a porta aberta, com o chanfro 45° da cava, entra na gaveta aberta do módulo vizinho:
+  - lateral de gaveta 9×114×15 mm;
+  - corrediça 3×34×15 mm;
+  - fundo de gaveta 30×6×15 mm;
+  - dobradiças/perfil da porta vizinha.
+
+  As peças estão certas (= partsOf). O "abrir tudo" abre porta e gaveta vizinhas juntas, e o giro passa onde a gaveta está. **Decisão pendente:** a porta abre até encostar, a gaveta fecha ou só um aviso.
+- **Guarda-roupa 4 vãos (padrão, fechado):** a porta de baixo sobe 10 mm acima da caixa (partsOf y=-10, frUp 5) e encosta na porta do maleiro de cima, que começa no mesmo 2100: 10 mm de sobreposição na largura toda. Vem dos dados de criação, não do 3D. **Decisão pendente:** zerar o "passa em cima" das de baixo na criação, ou subir a porta do maleiro.
+- **Porta de correr + tamponamento de cima:** o trilho de cima (ferragem, posição só do 3D) e a faixa da frente do tamponamento ocupam o mesmo lugar (25×15 mm na largura toda). **Decisão pendente:** onde o trilho fica com o tamponamento.
+- **Pequenos (≤ 1 mm):**
+  - ferragem da basculante na base;
+  - corrediça no batente da cava;
+  - porta na fita de borda da lateral/base.
+- **Correto/esperado:** tamponamentos forçados em módulos encostados (GR 4 vãos com tamponamento em todos) entram no vizinho. É configuração do usuário; falta só um aviso.

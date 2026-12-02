@@ -7772,5 +7772,11 @@
 "e não foi aplicado.": "and it was not applied.",
 "O campo continua com": "The field still shows",
 "e ficou": "and it became",
-"É o limite deste campo.": "That is this field's limit."
+"É o limite deste campo.": "That is this field's limit.",
+"Folga da parede": "Wall gap",
+"módulo passa dela": "module goes past it",
+"módulos passam dela": "modules go past it",
+"Mova só se você quiser": "Move them only if you want",
+"nada mudou sozinho": "nothing changed by itself",
+"Mover pra dentro da folga": "Move inside the gap"
 }

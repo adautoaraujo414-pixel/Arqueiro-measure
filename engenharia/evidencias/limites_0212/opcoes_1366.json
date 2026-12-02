@@ -1,0 +1,1806 @@
+[
+ {
+  "mod": "Balcão 2 portas",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 935→945",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-tvson=1",
+    "rot": "2 réguas deitadas, frente (rente) e trás",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tvs: undefined→ext ; tvsD: undefined→80",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 935→965 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 16
+ },
+ {
+  "mod": "Balcão da pia (cuba)",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 935→945",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-tvson=1",
+    "rot": "2 réguas deitadas, frente (rente) e trás",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tvs: undefined→ext ; tvsD: undefined→80",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 935→965 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "desligada",
+    "nd": 3,
+    "dif": "fundo: false→true ; fundoMan: undefined→1 ; fundoPia: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   }
+  ],
+  "erros": [],
+  "n": 16
+ },
+ {
+  "mod": "Gaveteiro 3 gavetas",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 935→945",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-tvson=1",
+    "rot": "2 réguas deitadas, frente (rente) e trás",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tvs: undefined→ext ; tvsD: undefined→80",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 935→965 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 13
+ },
+ {
+  "mod": "Porta-tempero",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 935→945",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-tvson=1",
+    "rot": "2 réguas deitadas, frente (rente) e trás",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tvs: undefined→ext ; tvsD: undefined→80",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 935→965 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 13
+ },
+ {
+  "mod": "Balcão aberto (prateleira)",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 935→945",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=mold",
+    "rot": "Moldura de acabamento",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "mold: true→false ; moldOn: undefined→false",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-tvson=1",
+    "rot": "2 réguas deitadas, frente (rente) e trás",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tvs: undefined→ext ; tvsD: undefined→80",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 935→965 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 12
+ },
+ {
+  "mod": "Aéreo 2 portas",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 5→15",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=fct",
+    "rot": "Fechamento até o teto (placa lisa por cima do armário)",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "fctEmb: undefined→0 ; fct: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 5→35 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 17
+ },
+ {
+  "mod": "Aéreo basculante",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 5→15",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=fct",
+    "rot": "Fechamento até o teto (placa lisa por cima do armário)",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "fctEmb: undefined→0 ; fct: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 5→35 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 17
+ },
+ {
+  "mod": "Aéreo nicho aberto",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 5→15",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=fct",
+    "rot": "Fechamento até o teto (placa lisa por cima do armário)",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "fctEmb: undefined→0 ; fct: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 5→35 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 13
+ },
+ {
+  "mod": "Aéreo com divisória",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 5→15",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=fct",
+    "rot": "Fechamento até o teto (placa lisa por cima do armário)",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "fctEmb: undefined→0 ; fct: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 5→35 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 17
+ },
+ {
+  "mod": "Balcão canto cego · cego na direita (porta na esquerda)",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 935→945",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-tvson=1",
+    "rot": "2 réguas deitadas, frente (rente) e trás",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tvs: undefined→ext ; tvsD: undefined→80",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 935→965 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 16
+ },
+ {
+  "mod": "Canto em L (aéreo) · esquerdo",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 5→15",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tl: false→true ; tlM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tr: false→true ; trM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 11
+ },
+ {
+  "mod": "Armário alto 2 portas",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 965→975",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=mold",
+    "rot": "Moldura de acabamento",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "mold: false→true ; moldOn: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "x: 965→935 ; tl: true→false ; tlM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "tr: true→false ; trM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 16
+ },
+ {
+  "mod": "Torre quente (forno)",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 965→975",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=mold",
+    "rot": "Moldura de acabamento",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "mold: false→true ; moldOn: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "x: 965→935 ; tl: true→false ; tlM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "tr: true→false ; trM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 12
+ },
+ {
+  "mod": "Torre forno + micro-ondas (embutir)",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 965→975",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=mold",
+    "rot": "Moldura de acabamento",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "mold: false→true ; moldOn: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "x: 965→935 ; tl: true→false ; tlM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "tr: true→false ; trM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 12
+ },
+ {
+  "mod": "Despenseiro",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 965→975",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=mold",
+    "rot": "Moldura de acabamento",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "mold: false→true ; moldOn: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "x: 965→935 ; tl: true→false ; tlM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "tr: true→false ; trM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 16
+ },
+ {
+  "mod": "Armário alto livre · montar do zero",
+  "opcoes": [],
+  "erros": [],
+  "n": 3
+ },
+ {
+  "mod": "Guarda-roupa 3 vãos",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 965→975",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=mold",
+    "rot": "Moldura de acabamento",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "mold: false→true ; moldOn: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Internos",
+    "op": "data-deco=",
+    "rot": "Mostrar decoração no 3D (roupas no cabide, roupas dobradas, ",
+    "estava": "ligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "x: 965→935 ; tl: true→false ; tlM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "tr: true→false ; trM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 17
+ },
+ {
+  "mod": "Guarda-roupa porta de correr",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 965→975",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=mold",
+    "rot": "Moldura de acabamento",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "mold: false→true ; moldOn: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Internos",
+    "op": "data-deco=",
+    "rot": "Mostrar decoração no 3D (roupas no cabide, roupas dobradas, ",
+    "estava": "ligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "x: 965→935 ; tl: true→false ; tlM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "tr: true→false ; trM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 13
+ },
+ {
+  "mod": "Maleiro (sobre o armário)",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 5→15",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=fct",
+    "rot": "Fechamento até o teto (placa lisa por cima do armário)",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "fctEmb: undefined→0 ; fct: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Internos",
+    "op": "data-deco=",
+    "rot": "Mostrar decoração no 3D (roupas no cabide, roupas dobradas, ",
+    "estava": "ligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 5→35 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 18
+ },
+ {
+  "mod": "Cômoda 4 gavetas",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 935→945",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-tvson=1",
+    "rot": "2 réguas deitadas, frente (rente) e trás",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tvs: undefined→ext ; tvsD: undefined→80",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Internos",
+    "op": "data-deco=",
+    "rot": "Mostrar decoração no 3D (roupas no cabide, roupas dobradas, ",
+    "estava": "ligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 935→965 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 14
+ },
+ {
+  "mod": "Rack de TV",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=mold",
+    "rot": "Moldura de acabamento",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "mold: true→false ; moldOn: undefined→false",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-tvson=1",
+    "rot": "2 réguas deitadas, frente (rente) e trás",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tvs: undefined→ext ; tvsD: undefined→80",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "tl: true→false ; tlM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 17
+ },
+ {
+  "mod": "Estante aberta",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 965→975",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-rc=mold",
+    "rot": "Moldura de acabamento",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "mold: false→true ; moldOn: undefined→true",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "x: 965→935 ; tl: true→false ; tlM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "tr: true→false ; trM: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 12
+ },
+ {
+  "mod": "Gabinete 2 portas",
+  "opcoes": [
+   {
+    "aba": "Ambiente",
+    "op": "data-fw=",
+    "rot": "Folga na largura (cada lado)",
+    "estava": "desligada",
+    "nd": 1,
+    "dif": "x: 935→945",
+    "viz": true,
+    "qt": false,
+    "msg": "Atenção: Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 5 mm. Nenhuma medida foi al",
+    "sus": true
+   },
+   {
+    "aba": "Ambiente",
+    "op": "data-fh=",
+    "rot": "Folga na altura (teto)",
+    "estava": "desligada",
+    "nd": 0,
+    "dif": "",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Estrutura",
+    "op": "data-tvson=1",
+    "rot": "2 réguas deitadas, frente (rente) e trás",
+    "estava": "desligada",
+    "nd": 2,
+    "dif": "tvs: undefined→ext ; tvsD: undefined→80",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tl",
+    "rot": "Usar",
+    "estava": "desligada",
+    "nd": 4,
+    "dif": "x: 935→965 ; tl: false→true ; tlM: undefined→1 ; tlPx: undefined→30",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Tamponamentos",
+    "op": "data-c=tr",
+    "rot": "Usar (já existe)",
+    "estava": "ligada",
+    "nd": 3,
+    "dif": "tr: true→false ; trM: undefined→1 ; trAuto: 1→(saiu)",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": true
+   },
+   {
+    "aba": "Fundos",
+    "op": "data-c=fundo",
+    "rot": "Fundo",
+    "estava": "ligada",
+    "nd": 2,
+    "dif": "fundo: true→false ; fundoMan: undefined→1",
+    "viz": false,
+    "qt": false,
+    "msg": "",
+    "sus": false
+   }
+  ],
+  "erros": [],
+  "n": 17
+ }
+]

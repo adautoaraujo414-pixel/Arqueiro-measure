@@ -28700,4 +28700,42 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["toastDeVolta"] as? Bool, true, "a função de aviso volta a ser a de antes depois da conferência")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /// FOLGA-SUGESTAO (checagem geral do Adauto 02/12, §12 e regra de 16/11 "mudar o ambiente não modifica os móveis"; achado da sonda de opções do Claude 8):
+    /// ligar "Folga na largura (cada lado)" da parede andava sozinho com o balcão encostado na parede (x 5 → 10, entrando 5 mm no vizinho), sem passo no desfazer,
+    /// enquanto o aviso dizia "nenhuma medida foi alterada". Agora nada anda: aparece a sugestão "Mover pra dentro da folga", que faz a mesma conta de antes,
+    /// com um desfazer. Desligar a folga tira a sugestão.
+    @MainActor
+    func testFOLGASUGESTAO_LigarAFolgaDaParedeNaoAndaComOsMoveisViraSugestaoComBotaoEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,MSG=[];window.toast=function(t){MSG.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var est=function(){return S.mods.map(function(m,i){return (i+1)+': x'+m.x+' b'+m.b+' w'+m.w+' tl'+(m.tl?1:0)+' tr'+(m.tr?1:0)}).join(' | ')};
+        var caixa=function(){return [].filter.call(document.querySelectorAll('input[data-fw]'),function(e){return e.getBoundingClientRect().width>0})[0]};
+        var barra=function(){var b=document.getElementById('libsug');return b&&!b.hidden?b.textContent.trim():'sem barra'};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));await W(200);newTpl(T('Balcão 2 portas'));await W(300);S.m=S.mods[1];draw();panel();await W(100);
+        document.querySelectorAll('#tabs > *')[0].click();await W(80);R.antes=est();R.temCaixa=!!caixa();var pecas0=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw})}));
+        MSG=[];caixa().click();await W(300);R.folgaLigada=!!S.fw;R.depoisDeLigar=est();R.barra=barra();R.aviso=(MSG.filter(function(t){return /não cabe/.test(t)})[0]||'').replace(/^.*?: /,'');
+        /* o botão faz a conta de antes, num passo do desfazer */HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);
+        document.querySelector('#libsug [data-libsug="ok"]').click();await W(250);R.aplicou=est();R.barraDepois=barra();R.pecasIguais=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw})}))===pecas0;
+        document.getElementById('und').click();await W(250);R.desfez=est();
+        /* desligar a folga com a sugestão aberta: a sugestão sai e nada anda */
+        var c2=caixa();if(c2&&c2.checked){c2.click();await W(250)}R.desligada=!S.fw;R.depoisDeDesligar=est();R.barraDesligada=barra();
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["temCaixa"] as? Bool, true)
+        XCTAssertEqual(o["antes"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1")
+        XCTAssertEqual(o["folgaLigada"] as? Bool, true)
+        XCTAssertEqual(o["depoisDeLigar"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1", "nenhum móvel anda quando a folga da parede liga")
+        XCTAssertEqual(o["barra"] as? String, "🔧 Folga da parede: 1 módulo passa dela (x 5 → 10 mm). Mova só se você quiser (nada mudou sozinho).Mover pra dentro da folga✕")
+        XCTAssertEqual(o["aplicou"] as? String, "1: x10 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1", "o botão faz a mesma conta de antes")
+        XCTAssertEqual(o["barraDepois"] as? String, "sem barra")
+        XCTAssertEqual(o["pecasIguais"] as? Bool, true, "as peças não mudam")
+        XCTAssertEqual(o["desfez"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1", "um desfazer volta")
+        XCTAssertEqual(o["desligada"] as? Bool, true)
+        XCTAssertEqual(o["depoisDeDesligar"] as? String, "1: x5 b0 w900 tl0 tr1 | 2: x935 b0 w900 tl0 tr1")
+        XCTAssertEqual(o["barraDesligada"] as? String, "sem barra")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

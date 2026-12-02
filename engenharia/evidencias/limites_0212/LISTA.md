@@ -32,3 +32,18 @@
 - **Corrigidos (aprovados pelo Chefe), sem mudar limite:** 3, 4, 5 e 7 agora avisam o que foi feito (VALOR-CALADO) e 13 mostra o rótulo do campo (NOME-NO-AVISO). Teste `testVALORCALADO_…`. Registro no `HISTORICO_ERROS.md`.
 - **9 e 10 medidos com valor comum (Balcão 2 portas, altura 820):** folga do topo 30, 50, 100, 200 e 400 e altura da travessa 100, 150, 200, 400 e 600: só o próprio campo muda. Com folga 600 a **altura do módulo sobe de 820 para 875 sem aviso** (a soma de rodapé, folga, travessa e chapas passa da altura; `sanM`). A travessa só desliga no exagero (99999). Classe: erro comprovado só quando a soma passa da altura do módulo; não corrigido (espera decisão).
 - **Continuam esperando o Adauto:** 1, 2, 6, 12, 14 (decisão de 17/11 × §12) e 8, 11, 15, 17, 18, 20.
+
+## Caixas de marcar (sonda `tools/sondas/opcoes_varredura.py`, 23 módulos, 331 cliques, 1366) — dados em `opcoes_1366.json`
+
+Cada caixa de cada aba foi clicada com um vizinho encostado; o projeto volta ao que era depois de cada clique.
+
+| # | Caixa (aba) | O que mudou além dela | Classe |
+|---|---|---|---|
+| 21 | "Folga na largura (cada lado)" (Ambiente) | Andava com o módulo encostado na parede (x 5 → 10, entrando 5 mm no vizinho), sem desfazer, com o aviso dizendo "nenhuma medida foi alterada" | **Erro comprovado · corrigido** (FOLGA-SUGESTAO: vira sugestão com botão e desfazer) |
+| 22 | "Folga na altura (teto)" | Nada nos 22 módulos testados (nenhum encostava no teto). O mesmo trecho abaixava o aéreo que passasse da folga; entrou na mesma correção | Corrigido junto; o caso do aéreo no teto **não foi medido** |
+| 23 | Tamponamento esquerdo "Usar" | O próprio módulo anda 30 mm pra caber o tamponamento (o vizinho não muda); desligar volta os 30 | Correto pela decisão de 25/11 (o móvel mexido pode se acomodar; os outros não) |
+| 24 | Tamponamento direito, Fundo, Moldura, Fechamento até o teto, 2 réguas deitadas | Só a própria opção e as marcas dela (`trM`, `fundoMan`, `moldOn`…) | Comportamento correto |
+| 25 | "Fundo" no balcão da pia | Ligar tira a marca `fundoPia` (fundo próprio da pia) | Comportamento correto (a opção é a mesma peça) |
+| 26 | "Mostrar decoração no 3D" | Nada no projeto | Comportamento correto |
+
+**Não medido:** botões que não são caixa de marcar (segmentos, listas, "tipo de porta"…), opções dentro de seção fechada, Ajustes, e as outras larguras (a lógica é a mesma; só 1366 rodou).

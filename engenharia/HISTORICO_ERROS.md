@@ -5234,3 +5234,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Causa:** o conferidor dos campos `data-r` só tinha nome para 4 campos (`NOME`) e caía no nome da chave.
 - **Correção:** sem nome na tabela, usa o rótulo que está ao lado do campo ("Medida na parede lateral", "Da esquerda da parede", "Do chão", "Folga do topo (sob a pedra)"). Em inglês e espanhol o rótulo já está traduzido na tela.
 - **Teste:** o mesmo `testVALORCALADO_…` (casos do canto em L, da torre e do guarda-roupa).
+## FOLGA-SUGESTAO · ligar a folga da parede andava com os móveis (checagem geral do Adauto 02/12, §12) — Claude 8
+- **Achado por:** `tools/sondas/opcoes_varredura.py` (clica em cada caixa de marcar e compara o projeto).
+- **Reproduzir (ponta 28ebcb52):** cozinha de 4000, dois "Balcão 2 portas" (x 5 e x 935). Aba Ambiente, marcar "Folga na largura (cada lado)". O balcão 1 vai de x 5 para x 10 e entra 5 mm no tamponamento/vizinho. Não cria passo no desfazer, e o aviso diz "precisaria andar 5 mm. Nenhuma medida foi alterada." Desmarcar não devolve.
+- **Causa:** o tratador das caixas `data-fw`/`data-fh` chamava `noOverlap(q,'m')` em todos os módulos (traz pra dentro da folga) e abaixava o aéreo que passasse do teto com folga. Contraria a regra de 16/11 ("mudar o ambiente não modifica os móveis") e o §12.
+- **Correção:** a mesma conta roda, o resultado é desfeito na hora e vira a sugestão "Folga da parede: N módulo(s) passam dela (x 5 → 10 mm)" com o botão "Mover pra dentro da folga" (mecanismo de sugestão que já existia, tipo novo `folga`; um passo no desfazer). Sem diferença, não aparece nada. Desligar a folga tira a sugestão.
+- **Mesma família conferida:** as outras 330 caixas de marcar dos 23 módulos só mexem nelas mesmas (lista em `engenharia/evidencias/limites_0212/LISTA.md`, itens 21 a 26).
+- **Teste:** `testFOLGASUGESTAO_LigarAFolgaDaParedeNaoAndaComOsMoveisViraSugestaoComBotaoEDesfazer`. Falha na ponta (o balcão anda), passa depois em 1366, 430 e 375 (Chromium). Família de 18 testes de sugestão e parede passa nas 3 larguras.
+- **Não verificado:** aéreo encostado no teto com "Folga na altura" (mesmo trecho, não medido); iOS e aparelho.
+- **Pendente (decisão):** ligar ou desligar a folga da parede não cria passo no desfazer (já era assim).

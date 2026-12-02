@@ -246,3 +246,4 @@
 • Trena: medida repetida em menos de 1 segundo, ou reenviada logo depois de conectar de novo, não entra na cota.
 • Inglês e espanhol: mais de 600 textos que ainda apareciam em português agora saem traduzidos (Ajustes, plano de corte, produção, valores, 3D, mover e alinhar, menu do vão). Em português nada mudou.
 • Campo de medida que não aceita o número digitado agora avisa o que aconteceu: o nome do campo, o que você digitou e o que ficou (posição X e Y, "Da esquerda da parede", medidas do armário livre). Nenhum limite mudou.
+• Ligar a folga da parede não move mais nenhum móvel sozinho: aparece a sugestão "Mover pra dentro da folga", com desfazer.

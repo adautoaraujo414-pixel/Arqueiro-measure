@@ -122,6 +122,15 @@ window.GA=(function(){var A=0,POS=0,H=new WeakMap(),P=[],BAR=null,FECHOU=0,T=0;
 })();
 </script>
 <script>
+/* ZOOM-NAO-SELECIONA (decisão do Adauto 01/12, Chefe): pinça e pan de 2 dedos nunca trocam a escolha. O 1º dedo escolhe na hora, como sempre (sem atraso novo);
+   quando o 2º dedo chega com o 1º ainda no vidro, a escolha volta ao que era antes do 1º dedo: módulo, peça, painel/prateleira, enfeite, ilha e a aba do painel. Só toque de dedo; caneta e mouse iguais */
+(function(){var A={},snap=null,volta=false;
+ var foto=function(){try{return {m:S.m,tab:S.tab,last:window.LAST,psel:window.PSEL,rp:window.RPSEL,op:window.OPSEL,is:window.ISEL,ped:window.PCED}}catch(_){return null}};
+ window.addEventListener('pointerdown',function(e){if(e.pointerType!=='touch')return;var sv=document.getElementById('svg');if(e.isPrimary||!Object.keys(A).length){A={};snap=(sv&&sv.contains(e.target))?foto():null;volta=false}A[e.pointerId]=1;
+  if(Object.keys(A).length===2&&snap&&!volta){volta=true;var f=snap,now=foto();if(!now)return;var mudou=['m','tab','last','psel','rp','op','is','ped'].some(function(k){return now[k]!==f[k]});if(!mudou)return;
+   try{S.m=f.m;S.tab=f.tab;window.LAST=f.last;window.PSEL=f.psel;window.RPSEL=f.rp;window.OPSEL=f.op;window.ISEL=f.is;window.PCED=f.ped}catch(_){}try{draw();panel()}catch(_){}/* o panel() escolhe o último quando não há nenhum: volta o "nenhum" de antes */if(!f.m&&S.m){S.m=f.m;try{draw()}catch(_){}}}},true);
+ ['pointerup','pointercancel'].forEach(function(t){window.addEventListener(t,function(e){delete A[e.pointerId]},true)});window.addEventListener('blur',function(){A={}});
+})();
 /* iPhone: toque no desenho 2D que não virou "click" (o iOS não manda quando o desenho muda no meio do toque) → manda o click no mesmo ponto, igual ao Android. Primeiro script da página: vê todo click antes dos outros. */
 (function(){var CK=0,TP=null,O={capture:true,passive:true};window.addEventListener('click',function(){CK=Date.now()},true);
  /* pointer de toque: chega no window ANTES do 2D ser redesenhado (o touchend fica preso na peça que saiu do desenho) · CANETA-TOQUE (29/11): a caneta (pointerType 'pen') entra igual ao dedo */

@@ -5669,3 +5669,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Na camada, texto com data-q não cede (nem pra largura, nem pra tamponamento, nem pra "até o teto").
   - Tudo volta no próximo passe/zoom.
 - **Testes:** testCAMPONUM, LARGEMP, CHECAGEM2D, TXTMIN e P02_Camada a 1366, 430x900x3, 375x812x3 e 375x667x2: 6/6 em cada.
+
+## LED-AVISO-I18N · aviso da dobradiça do LED livre sai sempre em português (pendência, Chefe 02/12/2026) — Claude 4
+- **Situação:** "⚠ O LED passaria na X. Nada mudou." (campo do quadro, já na ponta) e "⚠ O LED passaria na X. Parou aqui." (arrasto da alça, LED-ALCA) não traduzem. O X (texto do `lvlFerragem`) fica no meio da frase sem separador, então o pedaço muda a cada ferragem e não dá pra ter chave no en/es (achado do Claude 8, claude/i18n-led @ f9e213ca).
+- **Proposta (não aplicada):** separar o X: "⚠ O LED passaria aqui: X. Nada mudou." / "⚠ O LED passaria aqui: X. Parou aqui.". Muda frase que já está na ponta → decisão do Adauto (Chefe 02/12: "NÃO mexa agora").
+- **Módulos:** só o LED livre (m.leds): campo do quadro (data-lvlf) e alças do LED-ALCA (3D e 2D).

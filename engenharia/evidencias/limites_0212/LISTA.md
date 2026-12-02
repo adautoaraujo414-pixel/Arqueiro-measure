@@ -79,3 +79,11 @@ Nenhum campo destes troca ou recusa calado.
 | 34 | "Frente de gaveta sobe embaixo (mm) · vazio = igual às portas" | Depois de digitar um número, apagar o campo deixa 0 e não "vazio" | **Não verificado** (pode ser limite da sonda): se confirmado, não dá pra voltar ao "igual às portas" |
 
 **Ainda não medido:** botões de segmento e listas (tipo de porta, dobradiça, cor…), seções fechadas dentro das abas, pedra, eletrodomésticos e painéis de parede.
+
+## Botões de segmento e listas (`opcoes_varredura.py --seg`, 23 módulos, 201 cliques, 1366)
+
+| # | Controle | O que mudou | Classe |
+|---|---|---|---|
+| 35 | Piso (60 × 60, 90 × 90, 120 × 120, madeira, sem junta), medida "Interna/Externa", "Ripado/Painel liso", "Encostado na parede/Na frente" | Nada no módulo, no vizinho nem na quantidade de módulos | Comportamento correto |
+
+**Cobertura pequena, dito com clareza:** a sonda só reconhece os segmentos com a classe `.stc` e as listas (`select`): 9 controles. A maioria das escolhas do painel (tipo de porta, puxador, dobradiça, cor, corrediça, botões do editor por vãos) usa botões com outros atributos e **não foi medida**. Também não medidos: seções fechadas dentro das abas, pedra, eletrodomésticos e painéis de parede.

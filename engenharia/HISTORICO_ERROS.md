@@ -5863,3 +5863,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Sapateira: Alt. grava a subida `m.sapR[pk]` (Alt. − 15 da chapa) e muda o ângulo no 3D. O corte da prateleira (320) não muda, e o aviso diz isso.
   - Sem escolha: 50 × 32 e 130 como sempre; projeto antigo igual.
 - **Teste:** testCABSAPLIVRE_CabideiroESapateiraInclinadaEditaveisNoQuadroDaPeca. Cobre: quadro livre; Alt. 60/Prof. 40 → 3D 60x40 com aviso; sapateira 200 → 3D 200 com aviso; corte igual; salvar e reabrir. Falha antes ("577/50r/32r", travado) e passa depois.
+
+## ESP-PECA · espessura de toda peça e profundidade da porta travadas no quadro da peça; aviso "medida ajustada" falso na porta (pedido do Adauto 02/12/2026; travados, itens 2 e 3)
+- **Erro:**
+  - (1) no ✏️ Editar peça, a espessura de toda peça (eixo ≤ 40 numa peça > 120) e a Prof. da porta/frente ficavam cinza;
+  - (2) ao digitar Larg./Alt. numa porta, aparecia "Medida ajustada pro que cabe: 440 mm" mesmo com a porta em 430 de verdade.
+- **Causa:**
+  - (1) Regra de interface. A espessura é a chapa, e não havia como a peça ter chapa própria.
+  - (2) Em `e3Type`, a conferência final usava o objeto `p` de ANTES da conta. A porta mede por `p.w`, então o valor antigo voltava e o aviso dizia "ajustada".
+- **Correção:**
+  - O eixo da espessura (porta/frente = Prof.) vira "Esp.", com a lista 3/6/15/18/25 ou valor livre. Grava `m.pe[pk] = {v, a, t0}`.
+  - Num invólucro do `partsOf` (o último da cadeia): `p.mat = v`, o que leva a peça pra chapa dessa espessura na lista, no plano e no orçamento; o desenho cresce pra fora do móvel. No pós-passo do `build`, o 3D também cresce pra fora, inclusive no módulo girado de parede lateral.
+  - Sem chapa cadastrada da espessura: aviso. Larg./Alt. própria em porta/frente: aviso "a folga entre as frentes fica fora do padrão". A folga do vão vale enquanto a peça não é editada.
+  - A conferência do `e3Type` passa a ler a peça depois da conta.
+- **Projeto antigo:** sem `m.pe`, nada muda.
+- **Teste:** testESPPECA_EspessuraPorPecaEPortaComMedidaPropriaNoQuadroDaPeca. Cobre: lateral 18 (2D −3, 3D 18 pra fora, lista m18, plano com chapa de 18); ↶; base 20 (sem chapa, avisa); porta 18 (lista m18, quadro 18E); porta Larg. 430 com aviso e a outra porta igual; orçamento sem NaN; salvar e reabrir. Falha antes ("15r", sem Esp.) e passa depois.

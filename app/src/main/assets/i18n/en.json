@@ -7996,5 +7996,9 @@
 "está sem a lateral esquerda e encosta no tamponamento do vizinho": "has no left side and rests against the neighbor's end panel",
 "não na lateral dele": "not on its side",
 "está sem a lateral direita e fica com o próprio tamponamento": "has no right side and keeps its own end panel",
-"não com a lateral do vizinho": "not the neighbor's side"
+"não com a lateral do vizinho": "not the neighbor's side",
+"não cabe onde está": "does not fit where it is",
+"pedra ou outro móvel": "stone or another cabinet",
+"precisaria andar": "would need to move",
+"Nenhuma medida foi alterada.": "No measurement was changed."
 }

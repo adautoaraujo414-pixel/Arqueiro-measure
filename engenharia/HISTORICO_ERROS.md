@@ -6254,3 +6254,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
     - A largura fica sob o selo, como no d3863c6b.
   - **Tentativa descartada (LARG-LONGE, opção 1):** lugares mais longe ao lado, na altura da linha, com linha-guia, só no último recurso. Numa 1ª versão o "300" ia pra 127,379 e o "Parede 4000" (alvo de toque da parede) cedia; o testLARGLADO2 pegou isso a 375. Restrita a "nada cede", não mudava nenhum caso. Foi tirada (sem código morto).
   - **Exceção no testLARGLADO2:** só esses 2 módulos, só em tela < 400. Exige que a largura apareça limpa ao aproximar (zoom no módulo, fora do selo e dos botões) e que o painel do módulo mostre 300.
+
+## CAMADA-FORA-WK · iOS 745 (iPhone): testCAMADAFORADESVIOS a 553 "mudou 1 · Guarda-roupa 4 vãos, Parede x 377.2 × 390" (Chefe 03/12/2026) — Claude 3
+- **Erro:** no iPhone (WebKit), com a camada ligada, o nome da parede (data-q W) do GR 4 vãos ainda andava 12,8 px com o desenho a 553 px. O mesmo teste passa no Chromium.
+- **Causa (hipótese reproduzida por emulação; confirmação no WebKit pendente da rodada iOS: o testCAMADAFORAWK imprime "CAMADA-FORA-WK diag" com getClientRects e largura do texto da camada escondida no aparelho):**
+  - O CAMADA-FORA-DESVIOS esconde o grupo #cotas2 com style display:none enquanto os desvios decidem.
+  - Os desvios (desvia, desviaCotaTopo e desviaParede) escolhem obstáculo só por getClientRects().length, sem olhar o estilo.
+  - No WebKit, o texto SVG dentro do grupo escondido ainda devolvia caixa, então os números da camada continuavam contando.
+  - O TXT-MIN não sofre disso porque confere o estilo calculado (visivel()).
+- **Reprodução no Chromium:** a regra `#svg #cotas2{display:inline!important}` deixa a camada escondida com caixa. No 54135017 a 430x900x3 a P02 com × sem a camada dá a mensagem do iPhone (x 377.2 × 390).
+- **Correção:**
+  - Os desvios excluem explicitamente o que está dentro do #cotas2: textos e linhas obstáculo, as linhas da cota do topo e a busca da própria linha de desvia e desviaParede.
+  - Assim não depende de como cada navegador trata o grupo escondido.
+  - No Chromium o resultado não muda, porque a camada já não tinha caixa.
+- **Teste:** testCAMADAFORAWK_CamadaEscondidaComCaixaNaoMexeNosDesvios.
+  - É o CAMADAFORADESVIOS com a camada escondida mantendo a caixa.
+  - Falha no 54135017 a 430x900x3 ("hoje mudou 1", "553 mudou 1") e passa depois.

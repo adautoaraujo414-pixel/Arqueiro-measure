@@ -27356,6 +27356,32 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
+    // CAMADA-FORA-WK (Chefe 03/12/2026, iOS 745 iPhone: testCAMADAFORADESVIOS a 553 "mudou 1 · Guarda-roupa 4 vãos … <text data-q="W" x="377.2"> × x="390""). No WebKit o texto SVG
+    // dentro do grupo #cotas2 com display:none ainda devolvia caixa, e os desvios do draw (aviso, cota do topo, nome da parede) só olhavam getClientRects: a camada "escondida"
+    // continuava contando. Mesmo teste do CAMADAFORADESVIOS com a camada escondida mantendo a caixa (regra !important, como o WebKit). Falha em 54135017 a 430x900x3
+    // ("553: mudou 1", x 377.2 × 390, a mensagem do iPhone); passa com os desvios excluindo o #cotas2 explicitamente.
+    func testCAMADAFORAWK_CamadaEscondidaComCaixaNaoMexeNosDesvios() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
+          /* diagnóstico só informativo (Chefe 03/12/2026, sem assert): no aparelho, o texto da camada escondida com display:none ainda tem caixa? */var DIAG='sem camada';try{loadState(initLimpo());demoScene();await W(400);var v3d=document.getElementById('v3m');if(v3d&&!v3d.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(0);draw();var gD=document.querySelector('#cotas2'),tD=gD&&gD.querySelector('text');if(tD){var d0_=gD.style.display;gD.style.display='none';var nD=tD.getClientRects().length,wD=tD.getBoundingClientRect().width;gD.style.display=d0_;DIAG='camada escondida: getClientRects '+nD+' · largura '+(Math.round(wD*10)/10)+' · '+navigator.userAgent.replace(/^.*(AppleWebKit\/[\d.]+|Chrome\/[\d.]+).*$/,'$1')}}catch(e_){DIAG='erro '+e_}/* o que o WebKit faz (iOS 745): o texto SVG dentro do grupo da camada com display:none ainda tinha caixa; aqui a regra !important deixa a camada escondida com caixa */var stW_=document.createElement('style');stW_.id='camadaComCaixa';stW_.textContent='#svg #cotas2{display:inline!important}';document.head.appendChild(stW_);var cv_=document.getElementById('svg').parentElement,st0_=cv_.getAttribute('style'),R=[],EX=[];
+          for(const wd of [0,553,853]){if(wd){cv_.style.width=wd+'px';cv_.style.maxWidth='none';cv_.style.flex='none'}var q=await (async function(){
+          var N={c:0,m:0,ex:[]};
+          var semCamada=function(){var c=document.getElementById('svg').cloneNode(true),g=c.querySelector('#cotas2');if(g)g.remove();[].forEach.call(c.querySelectorAll('[data-cedeu]'),function(t){t.removeAttribute('data-cedeu');t.style.display='';if(!t.getAttribute('style'))t.removeAttribute('style');if(t.hasAttribute('data-cedeu-st')){var st_=t.getAttribute('data-cedeu-st');if(st_)t.setAttribute('style',st_);else t.removeAttribute('style');t.removeAttribute('data-cedeu-st')}/* Chefe 03/12/2026 (aria-hidden na cota cedida): volta o aria-hidden de antes, como o style */if(t.hasAttribute('data-cedeu-ah')){var ah_=t.getAttribute('data-cedeu-ah');if(ah_==='-')t.removeAttribute('aria-hidden');else t.setAttribute('aria-hidden',ah_);t.removeAttribute('data-cedeu-ah')}});return c.innerHTML};
+          var confere=function(nome){draw();N.c++;var com=semCamada();PR.cotas={on:0};draw();var sem=semCamada();PR.cotas={on:1,f:'todas'};draw();if(com!==sem){N.m++;var a_=com.split('<'),b_=sem.split('<');for(var k=0;k<Math.max(a_.length,b_.length);k++){if(a_[k]!==b_[k]){if(N.ex.length<5)N.ex.push(nome+' #'+k+' com <'+String(a_[k]).slice(0,160)+' × sem <'+String(b_[k]).slice(0,160));break}}}};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(0);confere(fn)}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();await W(0);confere(L[i].n)}
+          return N})();R.push((wd||'hoje')+': cenas '+(q.c>100)+' · mudou '+q.m);EX=EX.concat(q.ex);if(st0_==null)cv_.removeAttribute('style');else cv_.setAttribute('style',st0_)}
+          stW_.remove();PR.cotas={on:1,f:'todas'};draw();
+          return JSON.stringify({diag:DIAG,r:R.join(' | '),ex:EX.slice(0,4).join(' ; '),erros:__errs.length});
+        """#)
+        print("CAMADA-FORA-WK diag: \((o["diag"] as? String) ?? "?")")
+        XCTAssertEqual(o["r"] as? String, "hoje: cenas true · mudou 0 | 553: cenas true · mudou 0 | 853: cenas true · mudou 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     // LARG-LADO (Chefe 03/12/2026, iOS 744 iPad: CHECAGEM2D "parede sel 6: SOBRE 1560~1200"). A largura do mód 1 (1200) no último recurso ficava em cima do "1560" (mb do
     // mód 6 escolhido): nenhum lugar limpo. Agora tenta ao lado do módulo, na altura da linha, e sem lugar limpo a cota de POSIÇÃO por baixo cede transparente com o toque valendo
     // (o alvo dentro da camada leva pro texto). Mesma sonda do CHECAGEM2D com o desenho estreitado pra 313 px (a escala da tela de 360x780 no leiaute de celular). Exige, em qualquer

@@ -20871,7 +20871,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         /* obra travada: parede nova recusada com aviso; cômodo continua depois do desenho */S.obra={on:1,at:1,snap:{W:S.W,H:S.H,RD:S.RD,wall:JSON.parse(JSON.stringify(S.wall||{})),wl:{},stones:[],ops:[],pts:[]}};draw();PLANTA.abre();await W(100);var nx=S.xw.length;MS=[];await parede([100,6000],[2000,6000]);btn('[data-pl2cancel]');draw();await W(50);R.obra='paredes '+(S.xw.length-nx)+' · aviso '+MS.some(function(t){return /travadas/.test(t)})+' · cômodos '+S.wall.plan.rooms.length;delete S.obra;
         PLANTA.fecha();R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["barra"] as? String, "+ Parede / + Cômodo", "+ Porta/+ Janela/+ Mais aparecem quando os fluxos deles existirem (sem botão sem função)")
+        // 03/12 (PLANTA-BASE E2b, pedido do Adauto 03/12 item 8): "+ Mais" (Mureta, Ilha, Coluna) entrou na barra
+        XCTAssertEqual(o["barra"] as? String, "+ Parede / + Cômodo / + Mais", "+ Porta/+ Janela aparecem quando o fluxo do Claude 3 existir (sem botão sem função)")
         XCTAssertEqual(o["paredes"] as? String, "4200,100→7000,100 | 7000,100→7000,3000 | 7000,3000→4200,3000 | 4200,3000→4200,100 · passos 4 · formato id,a,b,t", "encaixe nas pontas, 1 passo por parede, a mesma S.xw do 3D")
         XCTAssertEqual(o["digitado"] as? String, "7000,100→9500,100", "comprimento e ângulo digitados antes de confirmar")
         XCTAssertEqual(o["nomeSugerido"] as? String, "Quarto 1")
@@ -20887,6 +20888,41 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["desfazer"] as? String, "cômodos 1 · refaz 2", "↶ desfaz só o último cômodo; ↷ refaz")
         XCTAssertEqual(o["d3"] as? String, "paredes no 3D 7/7", "as mesmas paredes no 3D")
         XCTAssertEqual(o["obra"] as? String, "paredes 0 · aviso true · cômodos 2", "obra travada: sem parede nova; cômodo não some")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /// PLANTA-BASE E2b (Adauto 03/12/2026 item 8; Chefe 03/12: reusar islNew/addcol da Edição ambiente 3D): "+ Mais" na planta com Mureta (2 toques),
+    /// Ilha e Coluna (1 toque), prévia com as distâncias até as paredes, medidas digitáveis e confirmar. Cria o MESMO elemento da Edição ambiente 3D
+    /// (S.isl por islNew('mur'|'ilha'), S.geo do addcol), 1 passo do ↶ cada; cancelar não muda nada; obra travada recusa mureta e coluna (obra), a ilha não.
+    func testPLANTABASE_E2b_MaisMuretaIlhaColunaNaPlanta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.RD=3500;S.mods=[];S.isl=[];S.geo=[];draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();S.tab=9;panel();await W(100);try{histCorta()}catch(_){}await W(800);
+        PLANTA.abre();await W(200);var X=document.getElementById('planta2d'),sv=X.querySelector('[data-pl2svg]');
+        var tapW=function(x,z){var M=sv.getScreenCTM(),p=sv.createSVGPoint();p.x=x;p.y=z;var c=p.matrixTransform(M),q={bubbles:true,cancelable:true,pointerId:3,isPrimary:true,clientX:c.x,clientY:c.y,pointerType:'touch'};sv.dispatchEvent(new PointerEvent('pointerdown',Object.assign({buttons:1},q)));sv.dispatchEvent(new PointerEvent('pointerup',Object.assign({buttons:0},q)))};
+        var btn=function(sel){var q=X.querySelector(sel);if(q)q.click();return !!q},f=function(k,v){var i=X.querySelector('[data-pl2m="'+k+'"]');i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))};
+        R.barra=[].map.call(X.querySelectorAll('[data-pl2bar] button'),function(b){return b.textContent}).join(' / ');btn('[data-pl2modo="mais"]');await W(30);R.menu=[].map.call(X.querySelectorAll('[data-pl2mk]'),function(b){return b.textContent}).join(',');
+        var h0=HIST.length;
+        /* coluna: 1 toque no meio, distâncias até as paredes na prévia */btn('[data-pl2mk="coluna"]');tapW(1000,1000);await W(30);R.distancias=[].map.call(sv.querySelectorAll('text'),function(t){return t.textContent}).filter(function(t){return /mm$/.test(t)}).join(',');btn('[data-pl2mok]');await W(50);var g=S.geo[S.geo.length-1];R.coluna=JSON.stringify(g)+' · passos '+(HIST.length-h0);
+        /* ilha: 1 toque, girada 90°, largura digitada */var h1=HIST.length;btn('[data-pl2mk="ilha"]');tapW(2500,2000);await W(30);btn('[data-pl2mrot="90"]');f('w','2000');await W(30);btn('[data-pl2mok]');await W(50);var il=S.isl[S.isl.length-1];R.ilha=il.k+' '+il.w+'×'+il.d+' rot '+il.rot+' em '+il.x+','+il.z+' · granito '+il.st.on+' · passos '+(HIST.length-h1);
+        /* mureta: 2 toques (deita no eixo mais perto), sem granito */var h2=HIST.length;btn('[data-pl2mk="mureta"]');tapW(500,3000);tapW(2300,3080);await W(30);var cb=X.querySelector('[data-pl2mgran]');cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}));await W(30);btn('[data-pl2mok]');await W(50);var mu=S.isl[S.isl.length-1];R.mureta=mu.k+' '+mu.w+' rot '+mu.rot+' em '+mu.x+','+mu.z+' · granito '+mu.st.on+' · passos '+(HIST.length-h2);
+        /* cancelar não muda nada */var SC=JSON.stringify(snapState());btn('[data-pl2mk="coluna"]');tapW(3000,500);await W(30);btn('[data-pl2mcan]');await W(30);R.cancelar='igual '+(JSON.stringify(snapState())===SC);
+        /* desfazer: tira só a mureta */document.getElementById('und').click();await W(150);R.desfazer='ilhas/muretas '+S.isl.length+' · colunas '+S.geo.length;document.getElementById('red').click();await W(150);
+        /* 3D: os mesmos elementos */open3D();await W(300);__build();R.d3='coluna no 3D '+__boxes().some(function(b){return b.geo===g.id});try{document.getElementById('v3x').click()}catch(_){}await W(100);
+        /* obra travada: coluna e mureta recusadas; ilha entra */S.obra={on:1,at:1,snap:{W:S.W,H:S.H,RD:S.RD,wall:JSON.parse(JSON.stringify(S.wall||{})),wl:{},stones:[],ops:[],pts:[]}};draw();PLANTA.abre();await W(100);if(!X.querySelector('[data-pl2mk]'))btn('[data-pl2modo="mais"]');await W(30);var ng=S.geo.length,ni=S.isl.length;MS=[];btn('[data-pl2mk="coluna"]');tapW(3200,600);btn('[data-pl2mok]');btn('[data-pl2mk="ilha"]');tapW(3000,2600);btn('[data-pl2mok]');await W(50);R.obra='colunas +'+(S.geo.length-ng)+' · ilhas +'+(S.isl.length-ni)+' · aviso '+MS.some(function(t){return /travadas/.test(t)});delete S.obra;
+        PLANTA.fecha();R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["barra"] as? String, "+ Parede / + Cômodo / + Mais", "+ Mais aparece porque tem função")
+        XCTAssertEqual(o["menu"] as? String, "Mureta,Ilha,Coluna")
+        XCTAssertEqual(o["distancias"] as? String, "850 mm,2850 mm,850 mm", "distâncias até as paredes na prévia (esquerda, direita, cima; embaixo não há parede)")
+        XCTAssertEqual(o["coluna"] as? String, "{\"id\":1,\"x\":850,\"z\":850,\"w\":300,\"d\":300,\"b\":0,\"h\":2600,\"c\":\"#d9d4ca\",\"col\":1} · passos 1", "o mesmo S.geo do addcol")
+        XCTAssertEqual(o["ilha"] as? String, "ilha 2000×600 rot 90 em 2200,1000 · granito 1 · passos 1", "islNew('ilha'), girada e com a largura digitada")
+        XCTAssertEqual(o["mureta"] as? String, "mur 1800 rot 0 em 500,3000 · granito 0 · passos 1", "islNew('mur') deitada no eixo do traço")
+        XCTAssertEqual(o["cancelar"] as? String, "igual true")
+        XCTAssertEqual(o["desfazer"] as? String, "ilhas/muretas 1 · colunas 1", "↶ tira só o último")
+        XCTAssertEqual(o["d3"] as? String, "coluna no 3D true")
+        XCTAssertEqual(o["obra"] as? String, "colunas +0 · ilhas +1 · aviso true", "obra travada: coluna recusada, ilha entra")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 

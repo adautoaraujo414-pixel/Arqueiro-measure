@@ -593,3 +593,13 @@ Especificação: `especificacoes/trena-multimarca.md`.
   - `planSegs()` (paredes com os vãos, pra visita);
   - `planOpLabel(paredeId,lado)` (nome do cômodo daquele lado).
 - **Pendências:** piso por cômodo e enquadramento da casa no 3D (hoje a câmera enquadra o cômodo de hoje); unidade cm nos campos novos não testada.
+
+## PLANTA-BASE · E2b "+ Mais": Mureta, Ilha, Coluna (Adauto 03/12/2026 item 8; Chefe 03/12: reusar islNew/addcol)
+- Na planta, "+ Mais" abre Mureta (toque no começo e no fim), Ilha e Coluna (1 toque). Prévia com as distâncias até as paredes mais perto (esquerda, direita, cima, baixo, quando há parede), medidas digitáveis e confirmar. Cancelar não muda nada.
+- Cria o MESMO elemento da Edição ambiente 3D:
+  - mureta/ilha = `islNew('mur'|'ilha')` em S.isl;
+  - coluna = o mesmo S.geo do "addcol" (`{id,x,z,w,d,b,h,c,col:1}`).
+  - Editar continua no 3D como sempre. 1 passo do ↶ cada.
+- S.isl só gira 0°/90° (formato de hoje): a mureta deita no eixo mais perto do traço e a ilha tem 0°/90°. O giro livre fica com a frente "mover/rotacionar" (Claude 6).
+- Obra travada: mureta e coluna (obra) são recusadas com aviso; a ilha (móvel) entra.
+- A Porta/Janela da barra continua com o fluxo do Claude 3 (`window.planPortaFluxo`).

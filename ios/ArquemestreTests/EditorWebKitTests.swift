@@ -6579,7 +6579,7 @@ final class EditorWebKitTests: XCTestCase {
 
     /// Porta, vão, janela e blindex nas paredes criadas: 2 toques na parede abrem a escolha ali (antes a porta ia parar na parede
     /// da direita). A abertura fica na própria parede, fura a parede no 3D sem risco de emenda, não entra em outra abertura,
-    /// seleciona no toque, apaga só à mão (com desfazer) e fica salva no projeto. Meia parede e parede torta não aceitam.
+    /// seleciona no toque, apaga só à mão (com desfazer) e fica salva no projeto. Meia parede não aceita (a parede torta passou a aceitar: PORTA-ANGULO, 03/12/2026).
     func testPortaJanelaEBlindexNasParedesCriadas() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -6608,7 +6608,7 @@ final class EditorWebKitTests: XCTestCase {
         R.lugar='x'+rg(bx(1),'x0','x1')+' y'+rg(bx(1),'y0','y1')+' z'+rg(bx(1),'z0','z1');R.furo=JSON.stringify(xop3api.holes(1));
         R.quadro=document.querySelector('#xob3 b').textContent;R.botoes=__ovl().length;
         var setv=function(k,v){var i=document.querySelector('#xob3 [data-xof="'+k+'"]');i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}))};
-        setv('w',900);await W(800);setv('x',300);await W(800);R.medidas=w.ops[0].w+' '+w.ops[0].x;
+        setv('w',900);await W(800);setv('x',300);await W(800);R.medidas=w.ops[0].w+' '+w.ops[0].x;/* PORTA-ANGULO (pedido do Adauto pelo Chefe, 03/12/2026: editar a porta da parede criada com prévia + confirmar): as medidas digitadas são prévia até o ✓ Confirmar */document.querySelector('#xob3 [data-xob="ok"]').click();await W(300);
         document.querySelector('#xob3 [data-xob="open"]').click();await W(700);R.aberta=w.ops[0].open===true;document.querySelector('#xob3 [data-xob="open"]').click();await W(300);
         var p2=free(1900,1500);__sel3(p2[0],p2[1]);await W(200);document.querySelector('#xoch3 [data-xoch="blxj"]').click();await W(600);R.naoCabe=(S.xw[0].ops||[]).length;
         __sel3(p2[0],p2[1]);await W(200);document.querySelector('#xoch3 [data-xoch="janela"]').click();await W(900);w=S.xw[0];R.duas=w.ops.map(function(q){return q.t+' x'+q.x+' w'+q.w}).join(' | ');
@@ -6643,7 +6643,138 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["salvo"] as? Int, 2)
         XCTAssertEqual(o["fundo"] as? String, "f")
         XCTAssertEqual(o["blindex"] as? String, "true true")
-        XCTAssertEqual(o["aceita"] as? String, "true,true,false,false")
+        // PORTA-ANGULO (pedido do Adauto pelo Chefe, 03/12/2026: porta e janela em parede criada de qualquer ângulo): a parede torta (5) passa a aceitar;
+        // a meia parede (4) continua recusando. Antes: "true,true,false,false"
+        XCTAssertEqual(o["aceita"] as? String, "true,true,false,true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// PORTA-ANGULO (pedido do Adauto, 03/12/2026, "Desenhar planta 2D" itens 2 e 8-PORTA, via Chefe): porta, janela e vão em parede criada de qualquer ângulo.
+    /// Antes (ac64e8a4) a parede diagonal recusava (xopOk com g.skew): sem furo, sem porta no 3D e sem nada na planta. Agora o vão fura a parede no 3D, a folha,
+    /// o batente e a janela ficam na faixa da parede (montados como na parede reta e girados), e a planta mostra vão, folha e arco (mesmo swing()); a ponta da
+    /// folha aberta no 3D cai no fim do arco da planta (40 mm = espessura da folha), com a dobradiça à direita e abrindo pro outro lado.
+    func testPORTAANGULO_PortaJanelaEVaoEmParedeDiagonal30_45_60No3DENaPlanta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length,out=[];
+        for(const dg of [30,45,60]){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.RD=4000;draw();var ang=dg*Math.PI/180,a=[600,3400],L=2700,t=150;
+         S.xw=[{id:1,a:a,b:[Math.round(a[0]+L*Math.cos(ang)),Math.round(a[1]-L*Math.sin(ang))],t:t,ops:[{id:1,t:'porta',w:800,h:2100,b:0,x:300,hg:'d',out:true,open:true},{id:2,t:'janela',w:600,h:1000,b:1000,x:1250},{id:3,t:'porta',st:'vao',w:700,h:2100,b:0,x:1950}]}];draw();
+         open3D();await W(700);__build();var w=S.xw[0],dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],LL=Math.hypot(dx,dz),ux=dx/LL,uz=dz/LL,nx=-uz,nz=ux,B=__boxes();
+         /* cada abertura tem peças no 3D e todas ficam na faixa da parede (ao longo: dentro da abertura ± batente; de lado: a folha aberta pode sair até a largura dela) */
+         var lugar=w.ops.filter(function(o){var bs=B.filter(function(b){return b.xop===o.id});if(!bs.length)return false;return bs.every(function(b){var P=b.gp?b.gp.a.concat(b.gp.a.map(function(p){return [p[0]+b.gp.d[0],p[1]+b.gp.d[1],p[2]+b.gp.d[2]]})):[[b.x0,0,b.z0],[b.x1,0,b.z1]];return P.every(function(p){var s=(p[0]-w.a[0])*ux+(p[2]-w.a[1])*uz,q=(p[0]-w.a[0])*nx+(p[2]-w.a[1])*nz;return s>o.x-100&&s<o.x+o.w+100&&Math.abs(q)<t/2+o.w+60})})}).length;
+         var sw=xop3api.sw?xop3api.sw(1):null,fol=B.filter(function(b){return b.xop===1&&b.gp&&b.y1-b.y0>2000&&String(b.c)===String([169,124,80])}),far=0,pt=1e9;if(sw)fol.forEach(function(b){b.gp.a.forEach(function(p){var d=Math.hypot(p[0]-sw.H[0],p[2]-sw.H[1]);if(d>far){far=d;pt=Math.hypot(p[0]-sw.O[0],p[2]-sw.O[1])}})});
+         document.getElementById('v3x').click();await W(100);window.PLV=1;draw();await W(50);var g=document.querySelector('#svg [data-xopg="1"]');var vaos=g?g.querySelectorAll('[data-xopl]').length:0,arcos=g?[].filter.call(g.querySelectorAll('path'),function(p){return p.getAttribute('stroke-dasharray')}).length:0;window.PLV=0;draw();
+         out.push(dg+'°: aceita '+xop3api.ok(1)+' · furos '+JSON.stringify(xop3api.holes(1))+' · no lugar '+lugar+'/3 · planta '+vaos+' vãos '+arcos+' arco · ponta da folha a '+Math.round(pt)+' do arco')}
+        R.r=out.join(' | ');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["r"] as? String, "30°: aceita true · furos [[300,1100,0,2100],[1250,1850,1000,2000],[1950,2650,0,2100]] · no lugar 3/3 · planta 3 vãos 1 arco · ponta da folha a 40 do arco | 45°: aceita true · furos [[300,1100,0,2100],[1250,1850,1000,2000],[1950,2650,0,2100]] · no lugar 3/3 · planta 3 vãos 1 arco · ponta da folha a 40 do arco | 60°: aceita true · furos [[300,1100,0,2100],[1250,1850,1000,2000],[1950,2650,0,2100]] · no lugar 3/3 · planta 3 vãos 1 arco · ponta da folha a 40 do arco")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// PORTA-ANGULO: guarda — as portas, janelas e vãos das 3 paredes e das paredes criadas retas (eixo x e eixo z) ficam idênticos ao ac64e8a4 no 3D
+    /// (assinatura das caixas, a mesma antes e depois) e na planta (tirando o grupo novo das aberturas das paredes criadas, o desenho é o mesmo do projeto sem
+    /// essas aberturas); o projeto não muda ao desenhar.
+    func testPORTAANGULO_TresParedesEParedeRetaFicamIguaisAoAntes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+        var hs=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16)+':'+s.length};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'p',R:'p'};
+        S.ops=[{id:1,t:'porta',x:300,w:800,h:2100,b:0,wall:'f',hg:'d',out:1},{id:2,t:'janela',x:1800,w:1200,h:1000,b:1000,wall:'f'},{id:3,t:'porta',x:500,w:800,h:2100,b:0,wall:'e',open:true},{id:4,t:'porta',st:'vao',x:900,w:900,h:2100,b:0,wall:'d'}];
+        S.xw=[{id:1,a:[600,2200],b:[2600,2200],t:150,ops:[{id:1,t:'porta',w:800,h:2100,b:0,x:300,hg:'d'},{id:2,t:'janela',w:600,h:1000,b:1000,x:1300}]},{id:2,a:[3000,800],b:[3000,2600],t:120,ops:[{id:3,t:'porta',w:700,h:2000,b:0,x:200,out:true,open:true},{id:4,t:'porta',st:'vao',w:700,h:2100,b:0,x:1000}]}];
+        draw();var antes=JSON.stringify(snapState());
+        open3D();await W(600);__build();R.caixas3D=hs(JSON.stringify(__boxes().map(function(b){var o={};['x0','x1','y0','y1','z0','z1','c','a','xop','wl','op','pf','gp','poly'].forEach(function(k){if(b[k]!==undefined)o[k]=b[k]});return o})));document.getElementById('v3x').click();await W(100);
+        /* planta: tirando o grupo novo das aberturas das paredes criadas, o desenho é o mesmo do projeto sem essas aberturas */
+        window.PLV=1;draw();await W(50);var c=document.getElementById('svg').cloneNode(true);var gs=c.querySelectorAll('[data-xopg]');R.grupos=gs.length;[].forEach.call(gs,function(g){g.remove()});var com=c.innerHTML;
+        var sv=S.xw.map(function(w){return w.ops});S.xw.forEach(function(w){delete w.ops});draw();await W(50);var sem=document.getElementById('svg').innerHTML;S.xw.forEach(function(w,i){w.ops=sv[i]});window.PLV=0;draw();
+        R.plantaResto=com===sem;R.projeto=JSON.stringify(snapState())===antes;R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["caixas3D"] as? String, "ae472d33:4342", "mesmas caixas do 3D de antes (3 paredes + paredes criadas retas)")
+        XCTAssertEqual(o["grupos"] as? Int, 2)
+        XCTAssertEqual(o["plantaResto"] as? Bool, true)
+        XCTAssertEqual(o["projeto"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// PORTA-ANGULO itens 8-PORTA e 5: no quadro da porta de giro da parede criada, "Lado da dobradiça" e "Abre para" são dois controles separados
+    /// (gravam o.hg/o.out de sempre). Olhando pelo outro lado da parede os nomes trocam (esquerda ↔ direita, este lado ↔ outro lado) e a dobradiça e o
+    /// sentido reais não mudam. Mudar é prévia (nada no ↶) até o ✓ Confirmar, que é um passo só; ↶ volta; ✕ Cancelar deixa o JSON igual; travada não muda.
+    func testPORTAANGULO_LadoDaDobradicaEAbreParaPeloLadoDeQuemOlhaComPreviaEConfirmar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=window.ambMsg||function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;draw();
+        var ang=45*Math.PI/180,a=[800,2600],L=2000;S.xw=[{id:1,a:a,b:[a[0]+L*Math.cos(ang),a[1]-L*Math.sin(ang)],t:150,ops:[{id:1,t:'porta',w:800,h:2100,b:0,x:500,hg:'e'}]}];draw();
+        open3D();await W(400);try{__cam(-.6,.45,1.7)}catch(_){}await W(200);xop3api.pick(1);await W(100);
+        var X=document.getElementById('xob3'),bts=function(){return [].map.call(X.querySelectorAll('button'),function(b){return b.textContent+(b.style.background?'*':'')}).join(' | ')};
+        R.lado=xop3api.lado(1);R.q0=bts();
+        var o=S.xw[0].ops[0],h0=HIST.length;
+        X.querySelector('[data-xhg="d"]').click();await W(50);R.prev='hg '+o.hg+' · ed '+xop3api.ed()+' · hist '+(HIST.length-h0);R.q1=bts();
+        X.querySelector('[data-xob="ok"]').click();await W(800);R.conf='hg '+S.xw[0].ops[0].hg+' · ed '+xop3api.ed()+' · hist +'+(HIST.length-h0);
+        document.getElementById('und').click();await W(300);R.undo='hg '+S.xw[0].ops[0].hg;
+        xop3api.pick(1);await W(50);X=document.getElementById('xob3');var inp=X.querySelector('[data-xof="w"]');inp.value='900';inp.dispatchEvent(new Event('change',{bubbles:true}));await W(50);R.prevW=S.xw[0].ops[0].w;X.querySelector('[data-xob="cancel"]').click();await W(50);R.cancel=S.xw[0].ops[0].w+' · '+JSON.stringify(S.xw[0].ops[0]);
+        try{__cam(2.3,.45,1.7)}catch(_){}await W(300);xop3api.pick(1);await W(50);R.lado2=xop3api.lado(1);R.q2=bts();R.hgDepois=S.xw[0].ops[0].hg+'/'+S.xw[0].ops[0].out;
+        S.xw[0].ops[0].lk=1;xop3api.pick(1);await W(50);X=document.getElementById('xob3');var b_=X.querySelector('[data-xhg]');b_.click();await W(50);R.trava='hg '+S.xw[0].ops[0].hg+' · ed '+xop3api.ed();delete S.xw[0].ops[0].lk;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["lado"] as? Int, 1)
+        XCTAssertEqual(o["q0"] as? String, "▁ | ✕ | ◧ Esquerda* | Direita ◨ | Pro lado de cá (de onde você olha)* | Pro outro lado da parede | Abrir a porta | 🗑 Apagar")
+        XCTAssertEqual(o["prev"] as? String, "hg d · ed 1 · hist 0", "prévia: muda a porta no 3D sem passo no ↶")
+        XCTAssertEqual(o["q1"] as? String, "▁ | ✕ | ◧ Esquerda | Direita ◨* | Pro lado de cá (de onde você olha)* | Pro outro lado da parede | ✓ Confirmar* | ✕ Cancelar | Abrir a porta")
+        XCTAssertEqual(o["conf"] as? String, "hg d · ed null · hist +1", "✓ Confirmar = um passo do ↶")
+        XCTAssertEqual(o["undo"] as? String, "hg e")
+        XCTAssertEqual(o["prevW"] as? Int, 900)
+        XCTAssertEqual(o["cancel"] as? String, "800 · {\"id\":1,\"t\":\"porta\",\"w\":800,\"h\":2100,\"b\":0,\"x\":500,\"hg\":\"e\"}", "✕ Cancelar: a porta igual, byte a byte")
+        XCTAssertEqual(o["lado2"] as? Int, -1)
+        XCTAssertEqual(o["q2"] as? String, "▁ | ✕ | ◧ Esquerda | Direita ◨* | Pro lado de cá (de onde você olha) | Pro outro lado da parede* | Abrir a porta | 🗑 Apagar", "do outro lado: a dobradiça 'e' aparece à direita e o sentido como o outro lado")
+        XCTAssertEqual(o["hgDepois"] as? String, "e/undefined", "girar a câmera não muda a porta")
+        XCTAssertEqual(o["trava"] as? String, "hg e · ed null", "porta travada não muda")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// PORTA-ANGULO item 8-PORTA: se o arco da folha cruzar móvel ou outro elemento, o quadro avisa o conflito (e a planta pinta o arco de vermelho);
+    /// nada é bloqueado nem mexido.
+    func testPORTAANGULO_ArcoDaPortaQueCruzaElementoAvisaSemMexer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;draw();
+        var ang=45*Math.PI/180,a=[800,2600],L=2000;S.xw=[{id:1,a:a,b:[a[0]+L*Math.cos(ang),a[1]-L*Math.sin(ang)],t:150,ops:[{id:1,t:'porta',w:800,h:2100,b:0,x:500,hg:'e'}]}];
+        S.geo=[{id:1,x:1350,z:2450,w:250,d:250,b:0,h:900,c:'#d9d4ca'}];var antes=JSON.stringify(snapState());draw();
+        open3D();await W(400);try{__cam(-.6,.45,1.7)}catch(_){}await W(200);xop3api.pick(1);await W(100);
+        R.conf=JSON.stringify(xop3api.conf(1));var X=document.getElementById('xob3');R.aviso=(X.querySelector('[data-xopconf]')||{}).textContent;
+        R.nadaMudou=JSON.stringify(snapState())===antes;
+        document.getElementById('v3x').click();await W(200);window.PLV=1;draw();await W(100);R.arcoVermelho=document.getElementById('svg').innerHTML.indexOf('#d4351c')>=0;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["conf"] as? String, "[\"Elemento da obra\"]")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ O arco da porta passa por: Elemento da obra. Confira antes de confirmar (nada foi mexido).")
+        XCTAssertEqual(o["nadaMudou"] as? Bool, true)
+        XCTAssertEqual(o["arcoVermelho"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// PORTA-ANGULO §3: porta e janela na parede diagonal (60°) salvam e reabrem iguais, com o vão na planta e o furo no 3D; projeto antigo (portas nas 3
+    /// paredes, na parede criada reta e parede diagonal sem porta) abre, passa pelo 3D e pela planta e salva igual, byte a byte (o texto salvo é o mesmo do
+    /// ac64e8a4).
+    func testPORTAANGULO_SalvarReabrirEProjetoAntigoIgualByteAByte() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+        /* projeto com porta na parede diagonal: salvar, fechar e reabrir */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;var ang=60*Math.PI/180;S.xw=[{id:1,a:[700,2900],b:[Math.round(700+2200*Math.cos(ang)),Math.round(2900-2200*Math.sin(ang))],t:150,ops:[{id:1,t:'porta',w:800,h:2100,b:0,x:400,hg:'d',out:true},{id:2,t:'janela',w:700,h:1100,b:900,x:1300}]}];draw();
+        var sv=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(sv));draw();R.reabriu=JSON.stringify(snapState())===sv;R.op=JSON.stringify(S.xw[0].ops);
+        window.PLV=1;draw();await W(50);R.planta=document.querySelectorAll('#svg [data-xopg="1"] [data-xopl]').length;window.PLV=0;draw();open3D();await W(500);R.furos=JSON.stringify(xop3api.holes(1));document.getElementById('v3x').click();await W(100);
+        /* projeto antigo (sem nada novo): abre e salva igual, byte a byte, com porta nas 3 paredes e na parede criada reta e parede diagonal sem porta */
+        var velho='{"W":4000,"H":2700,"RD":3500,"env":"cozinha","room":"cozinha","mods":[],"ops":[{"id":1,"t":"porta","x":300,"w":800,"h":2100,"b":0,"wall":"f","hg":"d","out":1},{"id":3,"t":"porta","x":500,"w":800,"h":2100,"b":0,"wall":"e","open":true}],"xw":[{"id":1,"a":[600,2200],"b":[2600,2200],"t":150,"ops":[{"id":1,"t":"porta","w":800,"h":2100,"b":0,"x":300,"hg":"d"}]},{"id":2,"a":[3000,500],"b":[3600,1400],"t":150}]}';
+        loadState(initLimpo());var base=snapState();Object.assign(base,JSON.parse(velho));loadState(base);draw();/* o que o app salva desse projeto */var vj=JSON.stringify(snapState());R.salvo=vj.length;loadState(JSON.parse(vj));draw();open3D();await W(400);document.getElementById('v3x').click();await W(100);window.PLV=1;draw();window.PLV=0;draw();R.antigo=JSON.stringify(snapState())===vj;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["reabriu"] as? Bool, true)
+        XCTAssertEqual(o["op"] as? String, "[{\"id\":1,\"t\":\"porta\",\"w\":800,\"h\":2100,\"b\":0,\"x\":400,\"hg\":\"d\",\"out\":true},{\"id\":2,\"t\":\"janela\",\"w\":700,\"h\":1100,\"b\":900,\"x\":1300}]")
+        XCTAssertEqual(o["planta"] as? Int, 2)
+        XCTAssertEqual(o["furos"] as? String, "[[400,1200,0,2100],[1300,2000,900,2000]]")
+        XCTAssertEqual(o["antigo"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

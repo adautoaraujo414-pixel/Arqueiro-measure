@@ -6297,3 +6297,17 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Validação:**
   - Chromium nas 3 telas (1366x768x1, 430x900x3, 820x1180x2): TORRETR + GELCRIA + I18N + TEXTOINTERNO deram 7/7 em cada.
   - No iOS: pendente, até o próximo run do CI.
+
+## PORTA-ANGULO · porta, janela e vão em parede criada de qualquer ângulo (Adauto 03/12/2026, "Desenhar planta 2D" itens 2, 5 e 8-PORTA, via Chefe) — Claude 3
+- **Pedido:** porta/janela/abertura em parede criada de qualquer ângulo, com o vão no 3D e na planta (folha e arco); "Lado da dobradiça" e "Abre para" separados; olhar pelo outro lado troca só os nomes; arco cruzando móvel/elemento avisa; editar depois com prévia + confirmar, ↶ num passo, trava respeitada; projeto antigo igual.
+- **Como era (ac64e8a4):** `xopOk` recusava parede diagonal (`g.skew`): na diagonal não entrava porta. A planta (`plExtra`) não desenhava nenhuma abertura de parede criada (nem na reta). O quadro (`xopBox`) tinha só botões de alternar `hg`/`out` e gravava cada mudança na hora.
+- **Correção (uma fonte só, `editor.html`):**
+  - `xopOk` aceita qualquer ângulo (meia parede e vidro continuam recusando).
+  - Na diagonal, os pedaços da parede furada (`room3xw`) e as peças da porta/janela (`xopDraw` → `OPD_`) são montados como na parede reta no eixo +x a partir de `w.a` e girados pelo `rotY` de sempre (`xopTr`/`xopRot`). Parede reta (0/90°) e as 3 paredes do ambiente seguem o caminho de antes (assinatura das caixas do 3D igual ao ac64e8a4).
+  - Planta: `xopPlanta` (grupo `data-xopg`) recorta o vão e desenha folha + arco com o mesmo `swing()` do `plantaSvg` (passado ao `plExtra`). A folha segue as regras do `OPD_` (`xopSw`): dobradiça em x (`hg` e) ou x+w (`hg` d), na face +n; abre pra +n, ou pra −n com `o.out`. A ponta da folha aberta no 3D cai no fim do arco da planta (40 mm = espessura da folha).
+  - Quadro: "Lado da dobradiça" e "Abre para" separados, gravando `o.hg`/`o.out` como antes. Esquerda/direita e "lado de cá/outro lado" pelo lado de quem olha (`xopLado`, direção da câmera). O gancho `planOpLabel` usa `planRoomAt` quando a base da planta tiver ("Abre para a cozinha").
+  - Edição: prévia (só o 3D redesenha) até o ✓ Confirmar = 1 passo do ↶; ✕ Cancelar (ou trocar de seleção) volta o JSON igual. Travada (`o.lk`), obra travada ou só leitura: não muda, avisa.
+  - Conflito: `xopConf` olha o setor do arco nas caixas do 3D (móvel, elemento, pedra, ilha, elemento da obra, outra porta) na altura da porta e avisa no quadro + arco vermelho na planta; nada é bloqueado nem mexido.
+- **Testes (falham no ac64e8a4, passam agora; 375/430/820/1366):** `testPORTAANGULO_PortaJanelaEVaoEmParedeDiagonal30_45_60No3DENaPlanta`, `…_LadoDaDobradicaEAbreParaPeloLadoDeQuemOlhaComPreviaEConfirmar`, `…_ArcoDaPortaQueCruzaElementoAvisaSemMexer`, `…_SalvarReabrirEProjetoAntigoIgualByteAByte`; guarda `…_TresParedesEParedeRetaFicamIguaisAoAntes` (caixas do 3D `ae472d33:4342`, a mesma do ac64e8a4). `testPortaJanelaEBlindexNasParedesCriadas`: parede torta passa a aceitar e o fluxo clica ✓ Confirmar depois de digitar (comentário com o pedido e a data).
+- **Evidência:** `engenharia/porta_angulo/` (planta com folha e arco; 3D com a porta aberta; quadro).
+- **Pendente / não verificado:** o nome do cômodo no "Abre para" espera o `planRoomAt` da base; a parede criada não tem vista 2D de frente (o "de frente" é o 3D); aparelho real não testado.

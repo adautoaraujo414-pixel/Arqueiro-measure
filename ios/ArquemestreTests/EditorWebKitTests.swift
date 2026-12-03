@@ -20835,6 +20835,48 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /// PLANTA-BASE E2 (Adauto 03/12/2026 itens 2 e 8; OK do Chefe 03/12): na planta, "+ Parede" (toque no começo, toque no fim, encaixe sugerido
+    /// na ponta de outra parede, medidas digitáveis, confirmar) cria a mesma S.xw da "Nova parede" do 3D, 1 passo do ↶ por parede; "+ Cômodo" (toque
+    /// dentro do contorno fechado, nome, categoria) grava só a sequência de faces em S.wall.plan. Parede compartilhada = 1 parede com uma face pra cada
+    /// cômodo. Cancelar a prévia não muda nada. Obra travada: parede nova é recusada com aviso, e o cômodo (nome, não é medida) fica.
+    func testPLANTABASE_E2_DesenharParedesECriarComodos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        loadState(initLimpo());S.env='livre';S.room='quarto';S.W=3000;S.mods=[];draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();S.tab=9;panel();await W(100);try{histCorta()}catch(_){}await W(800);
+        PLANTA.abre();await W(200);var X=document.getElementById('planta2d'),sv=X.querySelector('[data-pl2svg]');
+        var tapW=function(x,z){var M=sv.getScreenCTM(),p=sv.createSVGPoint();p.x=x;p.y=z;var c=p.matrixTransform(M),q={bubbles:true,cancelable:true,pointerId:3,isPrimary:true,clientX:c.x,clientY:c.y,pointerType:'touch'};sv.dispatchEvent(new PointerEvent('pointerdown',Object.assign({buttons:1},q)));sv.dispatchEvent(new PointerEvent('pointerup',Object.assign({buttons:0},q)))};
+        var btn=function(sel){var q=X.querySelector(sel);if(q)q.click();return !!q},emModo=function(k){var b=X.querySelector('[data-pl2modo="'+k+'"]');return b&&b.style.background};
+        R.barra=[].map.call(X.querySelectorAll('[data-pl2bar] button'),function(b){return b.textContent}).join(' / ');
+        var parede=async function(a,b){if(!emModo('parede'))btn('[data-pl2modo="parede"]');await W(30);tapW(a[0],a[1]);await W(30);tapW(b[0],b[1]);await W(30);var ok=btn('[data-pl2okp]');await W(60);return ok};
+        /* quarto 1 com toques tortos (o encaixe junta nas pontas) */var h0=HIST.length;await parede([4200,100],[7000,100]);await parede([7010,110],[7000,3000]);await parede([7000,3000],[4200,3000]);await parede([4200,3000],[4205,95]);
+        R.paredes=S.xw.map(function(w){return w.a.join(',')+'→'+w.b.join(',')}).join(' | ')+' · passos '+(HIST.length-h0)+' · formato '+Object.keys(S.xw[0]).join(',');
+        /* medidas digitadas antes de confirmar: comprimento 2500 e ângulo 0 (fica reta) */btn('[data-pl2modo="parede"]');btn('[data-pl2modo="parede"]');tapW(7000,100);tapW(9400,180);await W(30);var f=function(k,v){var i=X.querySelector('[data-pl2f="'+k+'"]');i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))};f('len','2500');f('ang','0');await W(30);btn('[data-pl2okp]');await W(60);var w5=S.xw[S.xw.length-1];R.digitado=w5.a.join(',')+'→'+w5.b.join(',');
+        await parede([9500,100],[9500,3000]);await parede([9500,3000],[7000,3000]);
+        btn('[data-pl2modo="comodo"]');await W(30);tapW(5500,1500);await W(50);var nm=X.querySelector('[data-pl2nome]');R.nomeSugerido=nm?nm.value:'-';nm.value='Quarto 1';btn('[data-pl2okc]');await W(60);
+        btn('[data-pl2modo="comodo"]');await W(30);tapW(8200,1500);await W(50);X.querySelector('[data-pl2nome]').value='Quarto 2';btn('[data-pl2okc]');await W(60);
+        R.comodos=S.wall.plan.rooms.map(function(r){return r.id+' '+r.nome+' '+r.cat+' ['+r.faces.join(',')+']'}).join(' ; ');R.seletor=planRooms().map(function(r){return r.nome}).join(', ');
+        btn('[data-pl2modo="comodo"]');tapW(20000,20000);await W(30);R.fora=X.querySelector('[data-pl2info]').textContent.replace(/\s+/g,' ').trim();btn('[data-pl2modo="comodo"]');
+        /* cancelar a prévia: nada muda */var SC=JSON.stringify(snapState()),hc=HIST.length;btn('[data-pl2modo="parede"]');tapW(100,5000);tapW(2000,5000);await W(30);btn('[data-pl2cancel]');btn('[data-pl2modo="parede"]');await W(50);R.cancelar='projeto igual '+(JSON.stringify(snapState())===SC)+' · passos '+(HIST.length-hc);
+        /* desfazer/refazer: 1 parede por passo */var n1=S.xw.length;btn('[data-pl2modo="comodo"]');btn('[data-pl2modo="comodo"]');document.getElementById('und').click();await W(150);var n2=(S.xw||[]).length,c2=(((S.wall||{}).plan||{}).rooms||[]).length;document.getElementById('red').click();await W(150);R.desfazer='cômodos '+c2+' · refaz '+(S.wall.plan.rooms.length);
+        /* 3D: as mesmas paredes */open3D();await W(300);__build();var ids={};__bg().forEach(function(b){if(b&&b.wl)ids[b.wl]=1});R.d3='paredes no 3D '+S.xw.filter(function(w){return ids['X'+w.id]}).length+'/'+S.xw.length;try{document.getElementById('v3x').click()}catch(_){}await W(100);
+        /* obra travada: parede nova recusada com aviso; cômodo continua depois do desenho */S.obra={on:1,at:1,snap:{W:S.W,H:S.H,RD:S.RD,wall:JSON.parse(JSON.stringify(S.wall||{})),wl:{},stones:[],ops:[],pts:[]}};draw();PLANTA.abre();await W(100);var nx=S.xw.length;MS=[];await parede([100,6000],[2000,6000]);btn('[data-pl2cancel]');draw();await W(50);R.obra='paredes '+(S.xw.length-nx)+' · aviso '+MS.some(function(t){return /travadas/.test(t)})+' · cômodos '+S.wall.plan.rooms.length;delete S.obra;
+        PLANTA.fecha();R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["barra"] as? String, "+ Parede / + Cômodo", "+ Porta/+ Janela/+ Mais aparecem quando os fluxos deles existirem (sem botão sem função)")
+        XCTAssertEqual(o["paredes"] as? String, "4200,100→7000,100 | 7000,100→7000,3000 | 7000,3000→4200,3000 | 4200,3000→4200,100 · passos 4 · formato id,a,b,t", "encaixe nas pontas, 1 passo por parede, a mesma S.xw do 3D")
+        XCTAssertEqual(o["digitado"] as? String, "7000,100→9500,100", "comprimento e ângulo digitados antes de confirmar")
+        XCTAssertEqual(o["nomeSugerido"] as? String, "Quarto 1")
+        XCTAssertEqual(o["comodos"] as? String, "C1 Quarto 1 quarto [X2:+,X3:+,X4:+,X1:+] ; C2 Quarto 2 quarto [X6:+,X7:+,X2:-,X5:+]", "parede compartilhada X2: uma face pra cada cômodo")
+        XCTAssertEqual(o["seletor"] as? String, "Quarto, Quarto 1, Quarto 2", "o cômodo do projeto de hoje continua no seletor")
+        XCTAssertEqual(o["fora"] as? String, "+ Cômodo · Esse ponto não está dentro de um contorno fechado de paredes.")
+        XCTAssertEqual(o["cancelar"] as? String, "projeto igual true · passos 0", "cancelar a prévia não muda nada")
+        XCTAssertEqual(o["desfazer"] as? String, "cômodos 1 · refaz 2", "↶ desfaz só o último cômodo; ↷ refaz")
+        XCTAssertEqual(o["d3"] as? String, "paredes no 3D 7/7", "as mesmas paredes no 3D")
+        XCTAssertEqual(o["obra"] as? String, "paredes 0 · aviso true · cômodos 2", "obra travada: sem parede nova; cômodo não some")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     /// LED-CAIXA (Etapa 3 · 3.3, Adauto 28/11): o LED nasce só no trecho livre da face escolhida — não entra no módulo vizinho, não atravessa outra peça do
     /// próprio módulo e não fica maior que a face; o trecho é o do ponto tocado (intenção da pessoa). Antes: na face encostada entrava na lateral do vizinho,
     /// na lateral de dentro atravessava as 5 prateleiras e na borda de 6 mm do fundo o perfil de 12 mm passava da face.

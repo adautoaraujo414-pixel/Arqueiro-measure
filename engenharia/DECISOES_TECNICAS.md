@@ -571,3 +571,25 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - A barra "+ Parede/+ Porta/+ Janela/+ Cômodo/+ Mais" entra na E2: sem botão sem função (§12).
 - Padrões do Chefe enquanto o Adauto não responde, fáceis de trocar: projeto antigo = 1 cômodo implícito com o nome do ambiente (não fecha sozinho); paredes de hoje editam pelos caminhos atuais; catálogo como hoje; coordenada negativa permitida.
 - API de leitura (window): planWalls, planFaces, faceFrame, planRooms, planRoomAt, planHit, planLado, planNav, planNavAtual (+ PLANTA.abre/fecha/desenha).
+
+## PLANTA-BASE · E2 desenhar paredes e cômodos (Adauto 03/12/2026 itens 2 e 8; OK do Chefe 03/12)
+- **+ Parede:** toque no começo e no fim, com prévia em azul e uma bolinha em cada ponta. Antes de confirmar, dá pra digitar comprimento, altura, espessura e ângulo.
+  - Encaixe sugerido, mostrado antes de aplicar: ponta de outra parede ou linha de outra parede (T), até 22 px do dedo (150 a 300 mm). Sem encaixe, ângulo a menos de 4° de um múltiplo de 45° alinha.
+  - "Sem encaixe" usa o ponto tocado.
+  - Cria a mesma S.xw da "✏ Nova parede" do 3D (`{id,a,b,t}` pelo mesmo nid; `h0/h1` só se a altura for diferente do pé-direito).
+- **+ Cômodo:** toque dentro de um contorno fechado. O contorno sai das linhas das paredes, divididas nos cruzamentos e nos T. Nome sugerido "<categoria> N" e categoria pelos botões de ambiente.
+  - Grava em `S.wall.plan.rooms`: `{id:'C'+n, nome, cat, faces, pt}`. O ponto de dentro recalcula o contorno das paredes: uma fonte só.
+  - Parede compartilhada = 1 parede com uma face pra cada cômodo (`X2:+` / `X2:-`).
+  - O lado de fora das paredes de hoje (F/L/R) não vira cômodo nesta entrega (avisa).
+- Cada confirmação é 1 passo do ↶. Cancelar a prévia não toca no projeto.
+- O cômodo do projeto de hoje (implícito) continua no seletor enquanto as paredes dele não estão num cômodo gravado.
+- **Obra travada:** parede nova é recusada com aviso. O `obraFix` deixa o `S.wall.plan` (nomes/contornos de cômodo, não é medida) fora da comparação e da restauração. Antes, o cômodo criado com a obra travada sumia no próximo desenho (achado do Code 2). Trava antiga sem plan compara igual.
+- **Barra:** "+ Parede" e "+ Cômodo". "+ Porta"/"+ Janela" aparecem quando `window.planPortaFluxo(tipo,{nav})` existir (Claude 3). "+ Mais" aparece quando `window.planMaisFluxo({nav})` existir (E2b). Sem botão sem função.
+- **API nova (window):**
+  - `planAddWall(a,b,{t,h})` → 'X<id>';
+  - `planAddRoom(pt,nome,cat)` → `{id}` ou `{erro}`;
+  - `planLoop(pt)` → `{poly,faces,fora}`;
+  - `planEncaixe(p,tol)`;
+  - `planSegs()` (paredes com os vãos, pra visita);
+  - `planOpLabel(paredeId,lado)` (nome do cômodo daquele lado).
+- **Pendências:** piso por cômodo e enquadramento da casa no 3D (hoje a câmera enquadra o cômodo de hoje); unidade cm nos campos novos não testada.

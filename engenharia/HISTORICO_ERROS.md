@@ -6287,7 +6287,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 
 ## TORRETR-IOS · teste da torre falha no iPad real com "TypeError: Load failed" (03/12/2026)
 - **Módulo:** bateria (`ios/ArquemestreTests/EditorWebKitTests.swift`), `testTORRETR_TorreNovaAoLadoNaoMexeNaExistenteSugestaoComBotaoEDesfazer`. O editor não muda.
-- **Como reproduzir:** iPad real, run 746 (cf57658b). O teste falha 2/2 com `TypeError: Load failed`.
+- **Como reproduzir:** CI do iOS, job ipad (simulador de iPad, não aparelho real), run 746 (cf57658b). O teste falha 2/2 com `TypeError: Load failed`.
 - **Causa raiz:** o corpo do teste lê `i18n/en.json` e `i18n/es.json` com `fetch`. O teste abria o editor com `editor()` (file://), e no WKWebView por file:// o fetch da própria pasta falha. No Chromium da bateria a página vem por http, por isso lá passava.
 - **Correção:** abrir com `editor(appScheme: true)` (arque:// pelo BundleSchemeHandler, como o app abre). É o mesmo mecanismo dos testes que já leem os dicionários e passam no iOS: `testI18N_*` (4) e `testTEXTOINTERNO_`. Nenhum assert mudou.
 - **Outros testes conferidos:**

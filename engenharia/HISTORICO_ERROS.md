@@ -6504,12 +6504,13 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (na causa, sem mexer no que a barra faz):**
   - A sugestão vale para o estado em que nasceu.
   - Quando a ação que a criou termina (setTimeout 0), guarda posição, largura, altura, canto e tamponamentos (x, b, w, h, wing, tl, tr) dos móveis dela.
-  - Se algum muda, ela expira: SUG = null e a barra some. A checagem roda no `placeFree` antes do filtro e no `aplicaSug`.
+  - Se algum muda, ela expira: SUG = null e a barra some. A checagem roda na ENTRADA do desenho (o `draw` de fora, não os de dentro) e no `aplicaSug`.
+    - Na entrada do desenho a ação da pessoa já foi aplicada e nenhuma conta de teste começou.
+    - As contas de teste (tampJunta, autoTamp, folgaSug, rowJoin) mexem nos móveis e devolvem na mesma hora, então no meio delas a proteção continua como era.
   - Sem mudança, a barra, o botão, a prévia e o ↶ continuam iguais.
-  - Ajuste depois da 1ª rodada (o `testFOLGASUGESTAO_` falhou a 375): as contas de teste (folgaSug, tampJunta, autoTamp, rowJoin) mexem nos móveis e devolvem na mesma hora.
-    - No meio delas, o `placeFree` via a barra como velha e matava a barra da folga.
-    - Agora, no meio da conta, a barra velha só deixa de proteger.
-    - Quem expira de verdade é a conferência depois da ação (setTimeout 0), com o estado já assentado, e o `aplicaSug` na hora do toque.
+  - Tentativas descartadas:
+    1. Conferir no `placeFree`: no meio das contas, a barra da folga morria ou perdia a proteção. O `testFOLGASUGESTAO_` mudou a contagem e o botão: "2 módulos" e x945 em vez de "1 módulo" e x935.
+    2. Conferir só depois da ação (setTimeout): no mesmo desenho, o móvel digitado ainda ficava protegido.
 - **Outros módulos verificados:**
   - Balcão e aéreo: nascem juntos, sem barra da junta. Digitar com a barra aberta dá o mesmo que com ela fechada (6/6 no teste).
   - Os outros tipos de barra (folga, separa, fila, viz, paineis, prof, encosta, rod3) passam pela mesma expiração.

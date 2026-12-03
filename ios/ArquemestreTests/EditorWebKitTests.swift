@@ -30164,7 +30164,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var sv=document.getElementById('svg'),foto=function(){var o=[];(function w(n){if(n.nodeType===3){var s=n.nodeValue.trim();if(s)o.push('#'+s);return}if(n.nodeType!==1)return;/* style="" vazio = sem style (o passe de texto esconde e devolve a camada e o atributo fica escrito sem nada: nada muda na tela) */o.push('<'+n.tagName+' '+[].filter.call(n.attributes,function(a){return !(a.name==='style'&&!a.value.trim())}).map(function(a){return a.name+'='+a.value}).sort().join(' '));[].forEach.call(n.childNodes,w);o.push('</'+n.tagName)})(sv);return o.join('\n')};
         var ev=function(tp,x,y,id,enc,el){(el||sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:id===2,pointerType:'touch',pressure:enc?0.5:0,buttons:enc?1:0}))};
         var r0=sv.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height*0.3;
-        var confere=async function(nome){var a=foto(),tem=!!sv.querySelector('#cotas2');setVB();await raf();await raf();await raf();await W(100);var b=foto();R[nome]=(tem?'camada':'SEM camada')+' · '+(a===b?'assentado':'defasado');try{vmenuClose()}catch(_){}S.m=null;draw();await W(300)};
+        var confere=async function(nome){/* com a máquina carregada o quadro seguinte (a camada que o fim do gesto pede) demora: espera assentar do mesmo jeito que depois de reaplicar a vista */await raf();await raf();await raf();await W(100);var a=foto(),tem=!!sv.querySelector('#cotas2');setVB();await raf();await raf();await raf();await W(100);var b=foto();R[nome]=(tem?'camada':'SEM camada')+' · '+(a===b?'assentado':'defasado');try{vmenuClose()}catch(_){}S.m=null;draw();await W(300)};
         var pinca=async function(n){ev('pointerdown',cx-40,cy,2,1);ev('pointerdown',cx+40,cy,3,1);for(var s=1;s<=n;s++){ev('pointermove',cx-40-s*2,cy,2,1);ev('pointermove',cx+40+s*2,cy,3,1);await raf()}};
         /* 1) pointercancel nos 2 dedos */await pinca(12);ev('pointercancel',cx-64,cy,2,0);ev('pointercancel',cx+64,cy,3,0);await W(150);await confere('cancelar');
         /* 2) o soltar não chega (dedo saiu da janela): o vigia fecha o gesto */await pinca(12);await W(800);await confere('semSoltar');
@@ -30252,6 +30252,30 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semPausa"] as? String, "1 ↶ volta")
         XCTAssertEqual(o["doisMexeram"] as? String, "os 2 mexeram")
         XCTAssertEqual(o["doisArrastos"] as? String, "1º ↶ volta ao 1º arrasto · 2º ↶ volta ao início", "arrastos separados continuam passos separados")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // PINCA-NUMERO (Chefe 03/12, testZOOMNAOSELECIONA a 820x1180x2, já na 2f098ae4): a pinça cujo 2º dedo caía num número editável (ou na área de toque dele,
+    // ex.: alvo do TXT-MIN) não dava zoom: o toque ia pra edição da medida (CAMPO-NUM) e a pinça nem começava. Agora o 2º dedo é sempre pinça; o toque
+    // de 1 dedo no número continua abrindo a medida.
+    func testPINCANUMERO_SegundoDedoEmCimaDoNumeroDaZoom() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;['Balcão 2 portas','Aéreo 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods[1].x=1500;S.m=S.mods[0];S.tab=0;VB={x:0,y:0,w:900,h:560};setVB();draw();panel();await W(400);
+        var sv=document.getElementById('svg'),box=document.getElementById('qebox');sv.scrollIntoView({block:'center'});await W(200);
+        var pe=function(t,id,x,y,pri,el){(el||document.elementFromPoint(x,y)||sv).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,clientX:x,clientY:y,isPrimary:pri,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        var num=sv.querySelector('text[data-q="mw"]');R.temNumero=num?'tem':'sem número';if(!num)return JSON.stringify(R);var nr=num.getBoundingClientRect(),q=[nr.left+nr.width/2,nr.top+nr.height/2],s=sv.getBoundingClientRect(),p=[s.left+s.width*0.12,s.top+s.height*0.85];
+        /* 1º dedo no desenho, 2º dedo em cima do número, os dois se afastam */var vb0=sv.getAttribute('viewBox');pe('pointerdown',1,p[0],p[1],true);await W(30);pe('pointerdown',2,q[0],q[1],false,num);
+        for(var k=1;k<=8;k++){pe('pointermove',1,p[0]-4*k,p[1]+4*k,true,sv);pe('pointermove',2,q[0]+4*k,q[1]-4*k,false,sv);await W(16)}pe('pointerup',2,q[0]+32,q[1]-32,false,sv);pe('pointerup',1,p[0]-32,p[1]+32,true,sv);await W(400);
+        R.pinca=(sv.getAttribute('viewBox')!==vb0?'deu zoom':'sem zoom')+' · '+(box&&!box.hidden?'abriu a medida':'medida fechada');
+        /* 1 dedo no número: abre a medida como sempre */VB={x:0,y:0,w:900,h:560};setVB();draw();await W(400);num=sv.querySelector('text[data-q="mw"]');nr=num.getBoundingClientRect();q=[nr.left+nr.width/2,nr.top+nr.height/2];pe('pointerdown',3,q[0],q[1],true,num);pe('pointerup',3,q[0],q[1],true,num);await W(300);R.toqueNoNumero=box&&!box.hidden?'abre a medida':'não abriu';try{box.hidden=true}catch(_){}
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["temNumero"] as? String, "tem")
+        XCTAssertEqual(o["pinca"] as? String, "deu zoom · medida fechada", "antes: o 2º dedo em cima do número ia pra edição da medida e a pinça não dava zoom")
+        XCTAssertEqual(o["toqueNoNumero"] as? String, "abre a medida", "o toque de 1 dedo no número continua abrindo a medida")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

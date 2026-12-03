@@ -5808,3 +5808,40 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - A conferência de lugar do LARG-ULTIMO olhava a linha passando no número novo (risca_/corta/riscaW), mas não a linha nova passando nos números já postos, o que a fase normal confere em bate() com Ls.some(ok).
 - **Correção:** todo lugar do LARG-ULTIMO (limpo, encosta na aresta e na tela) também exige que as linhas da própria cota não atravessem a largura de outro módulo já posta (f_.o no __largUlt). Número mais fraco atravessado por elas cede, como os que encostam no número. Com isso a largura do mód 1 vai para @240,302, dentro do móvel, sem cruzar nada, e o mód 7 da demo (1000) a 820, que ficava sem lugar por causa do "970" interno, mantém a largura.
 - **Testes:** testAUDGRAF a 820x1180x2 falha no 3e4c1021 e passa depois. A família de cotas/toque com LARGULTIMO, LARGURA60, P02, LARGWEBKIT e COTABTN rodou em 7 telas.
+
+## LARG-BORDA · iOS 743 (iPhone) e 744 (iPad): largura do último recurso encostada na aresta, em cima de texto do 2D, ou sumindo (Chefe 03/12/2026) — Claude 3
+- **Erro:** P02 no iOS: "cortados pela borda de móvel 4" (demoScene/demoCores 1200 e 600). CHECAGEM2D no iPad: "parede sel 6: SOBRE 1560~1200" (este ficou pendente, ver abaixo).
+- **Como reproduzir no Chromium:**
+  - Borda: lugar padrão da largura 19 px mais baixo (gancho de teste `window.__cotasTesteDy=19`, simula a caixa de texto mais alta do WebKit, visto no iOS 742), com `__cotasSemLugar`. No 2f098ae4 + só o gancho, a 430x900x2, ficam 5 larguras na borda (Porta-tempero 200, Gaveteiro volante 400, 1P+Gav Ext 300, Cantoneira reta 300, Cantoneira livre 300).
+  - SOBRE: demoScene com o mód 6 escolhido, a 360x780x2. A mensagem é a mesma do iPad.
+- **Causa:**
+  - O último recurso do LARG-ULTIMO só tinha os lugares da fase normal. Sem lugar limpo, caía no "encosta na aresta" (0044b874).
+  - O lugar "limpo" não conferia texto do 2D que não cede (ex.: o `mb` "1560" do mód 6, posto ali pelo TXT-MIN), a própria linha riscando texto do 2D, nem botão/selo/trena.
+- **Correção (draw2, LARG-ULTIMO):**
+  - O último recurso tenta também 1, 2 e 3 linhas acima, por fora do móvel, e 2 linhas embaixo, por fora (`altB`).
+  - A ordem continua limpo → encostada → na tela: a largura nunca some (LARGULTIMO). Quando não é limpo, fica em `G.__largUlt[mi].fim` ('encostada'/'riscada').
+  - Quem acha lugar na fase normal fica idêntico. Por comparação de SVG, só mudam os grupos `data-ultimo` e o que eles empurram.
+- **Tentativa descartada:** exigir também, pro lugar limpo, "sem texto do 2D que não cede por baixo", "linha sem riscar texto" e "sem botão". A família de cotas regrediu (AUDGRAF "1592" e P02 a 375 e 768: sem lugar limpo, a largura caía num lugar pior). Foi retirado.
+- **Pendente (mostrado ao Chefe antes de decidir):**
+  - A 360x780x2 (demoScene, mód 6 escolhido), o mód 1 (1200) não tem nenhum dos 28 lugares limpo: acima bate no aéreo, embaixo sai da tela ou cai em texto. Continua o "SOBRE 1560~1200", como no 2f098ae4.
+  - No modo forçado (`__cotasSemLugar`), a 375 há 2 larguras sobre texto do 2D. O teste mostra isso só na mensagem.
+- **Teste:** testLARGBORDA_LarguraNoUltimoRecursoSemArestaLinhaOuTextoENuncaSome.
+  - Três modos: sem lugar; sem lugar com 19 px; normal com 19 px.
+  - Falha no 2f098ae4 + gancho ("na borda 5" e "na borda 4") e passa depois.
+
+## CAMADA-FORA-DESVIOS · iOS 744 (iPad): P02 "2D de hoje mudou · Guarda-roupa 4 vãos" e AUDGRAF "1592 cortado por uma linha" (Chefe 03/12/2026) — Claude 3
+- **Erro:** com a camada 📐 ligada, o 2D de hoje do GR 4 vãos ficava diferente de com ela desligada. O AUDGRAF via o "1592" cortado por uma linha (iPhone e iPad).
+- **Como reproduzir no Chromium:**
+  - P02 com × sem a camada, a 600x1000x2 e a 900x1100x2: "Parede" (data-q W) em x 377.2 × 390.
+  - Dentro da tela de 430, alargando o desenho pra 553 px.
+  - AUDGRAF falha a 768x1024x2 com a mesma mensagem do iOS.
+- **Causa:**
+  - A ordem no draw é: base → camada (1ª passada) → desvios (AVISO-PD/COTA-BOTAO, cota do topo, nome da parede) → TXT-MIN.
+  - Os desvios contavam os números e as linhas da camada como obstáculo (`outros` e `[data-cota] line`). O "Parede" andava por causa de um número da camada, então o 2D de hoje dependia dela (regra P02). O TXT-MIN já escondia a camada; os desvios do draw não.
+- **Correção:**
+  - No wrapper do draw (AVISO-PD), os desvios decidem com a camada escondida. O texto que cedeu pra ela conta como presente, igual ao TXT-MIN.
+  - Se algum texto de cota (data-q) andou, `window.__camadaRefaz` faz a camada refazer no fim do draw, no mesmo ponto em que o TXT-MIN já refaz.
+- **Teste:** testCAMADAFORADESVIOS_DesviosDoDrawNaoMudamO2DDeHojeComACamada.
+  - P02 com × sem a camada no catálogo e nas demos, com o desenho na largura de hoje, em 553 e em 853 px.
+  - Falha no 2f098ae4 (553: mudou 1) e passa depois.
+  - AUDGRAF a 768x1024x2 falha no 2f098ae4 e no LARG-BORDA sozinho, e passa com esta correção.

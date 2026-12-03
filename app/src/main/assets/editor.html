@@ -6166,9 +6166,10 @@ window.fp3api.start=fpStart;window.fp3api.stop=fpStop;window.fp3api.touch=touchO
    como sempre; computador: WASD/setas andam e o mouse olha como sempre. "↩ Voltar ao 3D" volta à câmera de antes. A porta aberta na visita fica em
    FPDOOR (fora do projeto) e fecha ao sair. Tudo isso só é montado ao entrar no modo; fora dele os gestos e a câmera do 3D são os de sempre. ===== */
 var FPMSG={parede:'🧱 Parede no caminho',porta:'🚪 Porta fechada · toque nela pra abrir',janela:'🪟 Janela: por ela não dá pra passar',coluna:'🧱 Coluna no caminho',ilha:'🚧 Ilha no caminho',mureta:'🚧 Mureta no caminho'};
-function fpAb(k,o){if(window.FPV&&Object.prototype.hasOwnProperty.call(FPDOOR,k))return !!FPDOOR[k];return !!(o&&o.open)}
+/* porta de parede criada: quando existir o abrir-só-na-vista do Claude 3 (window.xopAbrir/xopAbrirVer, claude/planta-porta, fora do snapState) a visita usa ELE (uma lógica só); sem ele, FPDOOR */function fpXo(k){return /^x\d/.test(k)&&typeof window.xopAbrir==='function'&&typeof window.xopAbrirVer==='function'?+k.slice(1):null}
+function fpAb(k,o){var xi=fpXo(k);if(xi!==null&&window.FPV){var v=xopAbrirVer(xi);if(v!==null&&v!==undefined)return v>45}if(window.FPV&&Object.prototype.hasOwnProperty.call(FPDOOR,k))return !!FPDOOR[k];return !!(o&&o.open)}
 window.fpPortaAb=function(o){return fpAb(String(o&&o.id),o)};
-function fpPortaTroca(k,o){FPDOOR[k]=!fpAb(k,o);FPPL=null;FPOB=null;try{build();render();anim3()}catch(_){}try{ambMsg(FPDOOR[k]?'🚪 Porta aberta (só na visita)':'🚪 Porta fechada')}catch(_){}}
+function fpPortaTroca(k,o){var xi_=fpXo(k);if(xi_!==null){var ab_=!fpAb(k,o);FPDOOR[k]=ab_;try{xopAbrir(xi_,ab_?90:0)}catch(_){}FPPL=null;FPOB=null;try{ambMsg(ab_?'🚪 Porta aberta (só na visita)':'🚪 Porta fechada')}catch(_){}return}FPDOOR[k]=!fpAb(k,o);FPPL=null;FPOB=null;try{build();render();anim3()}catch(_){}try{ambMsg(FPDOOR[k]?'🚪 Porta aberta (só na visita)':'🚪 Porta fechada')}catch(_){}}
 /* vão em que a pessoa passa: porta aberta/vão/abertura no chão, com largura pro corpo e altura de gente; janela nunca */
 /* a caixa que parou a pessoa é da porta (folha/batente) ou da janela: o aviso diz qual */function fpOpTipo(bx){var o=null;try{o=bx.xop!=null?(xopFind(bx.xop)||{}).o:(S.ops||[]).filter(function(q){return q.id===bx.op})[0]}catch(_){}return o&&o.t==='janela'?'janela':'porta'}
 function fpVaoPassa(g){var o=g.o;if(!o||o.t==='janela')return false;if((+o.b||0)>60)return false;if((+o.w||0)<2*FPR+60)return false;if((+o.h||2100)<1500)return false;if(o.t==='abertura'||o.st==='vao')return true;return fpAb(g.k,o)}
@@ -6209,7 +6210,7 @@ function fpMonta(){if(FPVB)return;var M3=document.getElementById('v3'),cv=docume
  window.addEventListener('keyup',function(e){var k=KM[String(e.key||'').toLowerCase()];if(!k||!FPK[k])return;delete FPK[k];if(!window.FPV)return;e.stopPropagation();var v=fpKeyVec();if(v[0]||v[1])fpGo(v[0],v[1],'k');else if(FPT)FPT.stop=1},true);
  window.addEventListener('blur',function(){FPK={};if(FPT)FPT.stop=1})}
 var fpStart_ac=fpStart;fpStart=function(){fpMonta();FPDOOR={};FPPL=null;fpStart_ac.apply(this,arguments);if(FPVB&&window.FPV)FPVB.hidden=false};
-var fpStop_ac=fpStop;fpStop=function(){var ab_=Object.keys(FPDOOR).length;FPDOOR={};FPPL=null;FPK={};if(FPT)FPT.stop=1;if(FPJE)FPJE.hidden=true;FPJ=null;if(FPVB)FPVB.hidden=true;fpStop_ac.apply(this,arguments);/* porta aberta na visita volta como está no projeto */if(ab_){try{anim3()}catch(_){}}};
+var fpStop_ac=fpStop;fpStop=function(){var ab_=Object.keys(FPDOOR).length;/* a porta de parede criada aberta pelo xopAbrir volta ao que o projeto diz */Object.keys(FPDOOR).forEach(function(k){var xi=fpXo(k);if(xi!==null)try{xopAbrir(xi,null)}catch(_){}});FPDOOR={};FPPL=null;FPK={};if(FPT)FPT.stop=1;if(FPJE)FPJE.hidden=true;FPJ=null;if(FPVB)FPVB.hidden=true;fpStop_ac.apply(this,arguments);/* porta aberta na visita volta como está no projeto */if(ab_){try{anim3()}catch(_){}}};
 window.fp3api.start=fpStart;window.fp3api.stop=fpStop;window.fp3api.portas=function(){return JSON.parse(JSON.stringify(FPDOOR))};window.fp3api.livre=function(x,z){return !fpHit(x,z)};
 
 /* ===== Mobília: mesas, cadeiras e banquetas com medida de verdade (ficam com os eletros) ===== */

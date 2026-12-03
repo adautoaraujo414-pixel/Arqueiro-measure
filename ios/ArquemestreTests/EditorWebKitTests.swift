@@ -29815,7 +29815,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
         var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];['Balcão 2 portas','Aéreo 2 portas','Torre quente (forno)','Gaveteiro 4 gavetas','Balcão porta + gavetas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods.forEach(function(m,i){m.x=5+i*1000});S.m=null;draw();await W(500);
-        var sv=document.getElementById('svg'),foto=function(){var o=[];(function w(n){if(n.nodeType===3){var s=n.nodeValue.trim();if(s)o.push('#'+s);return}if(n.nodeType!==1)return;o.push('<'+n.tagName+' '+[].map.call(n.attributes,function(a){return a.name+'='+a.value}).sort().join(' '));[].forEach.call(n.childNodes,w);o.push('</'+n.tagName)})(sv);return o.join('\n')};
+        var sv=document.getElementById('svg'),foto=function(){var o=[];(function w(n){if(n.nodeType===3){var s=n.nodeValue.trim();if(s)o.push('#'+s);return}if(n.nodeType!==1)return;/* style="" vazio = sem style (o passe de texto esconde e devolve a camada e o atributo fica escrito sem nada: nada muda na tela) */o.push('<'+n.tagName+' '+[].filter.call(n.attributes,function(a){return !(a.name==='style'&&!a.value.trim())}).map(function(a){return a.name+'='+a.value}).sort().join(' '));[].forEach.call(n.childNodes,w);o.push('</'+n.tagName)})(sv);return o.join('\n')};
         var ev=function(tp,x,y,id,enc,el){(el||sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:id===2,pointerType:'touch',pressure:enc?0.5:0,buttons:enc?1:0}))};
         var r0=sv.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height*0.3;
         var confere=async function(nome){var a=foto(),tem=!!sv.querySelector('#cotas2');setVB();await raf();await raf();await raf();await W(100);var b=foto();R[nome]=(tem?'camada':'SEM camada')+' · '+(a===b?'assentado':'defasado');try{vmenuClose()}catch(_){}S.m=null;draw();await W(300)};
@@ -29879,6 +29879,33 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["andou"] as? String, "andou")
         XCTAssertEqual(o["semTransform"] as? String, "desenho completo")
         XCTAssertEqual(o["desfazer"] as? String, "voltou", "↶ depois do arrasto volta à posição de antes, como hoje")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // HIST-ARRASTO (Chefe 03/12, achado do Code 1 no testDESEMP2D a 1366 com a máquina lenta; já no publicado dfb7461a e na 2f098ae4): um arrasto no 2D é UM
+    // passo do ↶. O histórico junta mudanças a menos de 0,7 s uma da outra; se o dedo parava no meio do arrasto (ou o desenho demorava) mais que isso, o
+    // mesmo arrasto virava 2 passos e o ↶ voltava só até o meio ("mods …,2945,… (era 2605)"). Agora só a 1ª mudança do gesto pode abrir passo.
+    func testHISTARRASTO_UmArrastoComPausaEUmPassoDoDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var mi=2,m=null,sv=document.getElementById('svg'),und=document.getElementById('und'),x0=0;
+        /* cada caso com a cena montada do zero (histórico próprio) e 1,5 s parada antes do arrasto (a montagem vira passo do histórico) */var cena=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=7000;S.H=2700;S.mods=[];['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas','Torre quente (forno)','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods.forEach(function(q,i){q.x=5+i*1300});m=S.mods[mi];S.m=m;draw();panel();await W(1500);x0=m.x};
+        var xs=function(){var q=S.mods[mi];return q?q.x:'sumiu (mods '+S.mods.length+')'};
+        var arrasta=async function(px,pausa){var rc=sv.querySelector('g#mod[data-mi="'+mi+'"] rect[data-mi]');/* o módulo na tela (a 375 a página pode ter rolado) */rc.scrollIntoView({block:'center'});await W(250);rc=sv.querySelector('g#mod[data-mi="'+mi+'"] rect[data-mi]');var q=rc.getBoundingClientRect(),x0=q.left+q.width*0.5,y0=q.top+q.height*0.6;
+          [[.5,.6],[.3,.5],[.7,.5],[.5,.3]].some(function(f){var X=q.left+q.width*f[0],Y=q.top+q.height*f[1],e=document.elementFromPoint(X,Y);if(e&&e.closest&&e.closest('g#mod[data-mi="'+mi+'"]')&&e.tagName!=='circle'){x0=X;y0=Y;return true}return false});
+          var ev=function(tp,x,b){(tp==='pointerdown'?document.elementFromPoint(x,y0):sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y0,pointerId:1,bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',buttons:b,pressure:b?0.5:0}))};
+          ev('pointerdown',x0,1);for(var s=1;s<=10;s++){ev('pointermove',x0+s*px/20,1);await raf()}if(pausa)await W(pausa);for(var s=11;s<=20;s++){ev('pointermove',x0+s*px/20,1);await raf()}ev('pointerup',x0+px,0);await W(500)};
+        /* 1) arrasto com pausa de 0,9 s no meio: um ↶ volta à posição de antes */await cena();await arrasta(120,900);var x1=m.x;und.click();await W(400);R.comPausa=(x1!==x0?'andou':'não andou')+' · 1 ↶ '+(xs()===x0?'volta':'para em '+xs()+' (era '+x0+')');
+        /* 2) sem pausa: continua 1 passo */await cena();await arrasta(120,0);und.click();await W(400);R.semPausa='1 ↶ '+(xs()===x0?'volta':'para em '+xs());
+        /* 3) dois arrastos separados (1 s entre eles; o 2º volta pro outro lado: em tela grande o 1º já pode encostar no vizinho): continuam 2 passos */await cena();await arrasta(60,0);var xa=xs();await W(1000);await arrasta(-30,0);R.doisMexeram=(xa!==x0&&xs()!==xa)?'os 2 mexeram':'1º '+x0+'→'+xa+' · 2º →'+xs();und.click();await W(400);var u1=xs();und.click();await W(400);R.doisArrastos='1º ↶ '+(u1===xa?'volta ao 1º arrasto':'vai a '+u1)+' · 2º ↶ '+(xs()===x0?'volta ao início':'vai a '+xs());
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["comPausa"] as? String, "andou · 1 ↶ volta", "antes: o arrasto com pausa virava 2 passos e o ↶ parava no meio")
+        XCTAssertEqual(o["semPausa"] as? String, "1 ↶ volta")
+        XCTAssertEqual(o["doisMexeram"] as? String, "os 2 mexeram")
+        XCTAssertEqual(o["doisArrastos"] as? String, "1º ↶ volta ao 1º arrasto · 2º ↶ volta ao início", "arrastos separados continuam passos separados")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

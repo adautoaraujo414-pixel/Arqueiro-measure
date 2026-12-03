@@ -6796,6 +6796,43 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// PORTA-ANGULO · "+ Porta" / "+ Janela" da barra da planta (Chefe 03/12/2026; a barra da E2 do Claude 4 chama window.planPortaFluxo(tipo, {nav})).
+    /// O toque na parede da planta cria a abertura pelo mesmo caminho do 3D (parede criada: xopNew; parede do fundo: add3Op + opPlace), um passo do ↶;
+    /// o quadro da planta muda dobradiça e medidas em prévia (nada no ↶) até o ✓ (um passo); ✕ volta; ↶ ↶ desfaz a mudança e a criação. Sem a base
+    /// da planta o toque usa a parede mais perto (com a base, o planHit dela, que dá o lado tocado: aqui o lado −, então os nomes ficam do outro lado).
+    func testPORTAANGULO_MaisPortaEMaisJanelaDaPlantaComQuadroPreviaEConfirmar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;var ang=45*Math.PI/180;S.xw=[{id:1,a:[800,2600],b:[Math.round(800+2000*Math.cos(ang)),Math.round(2600-2000*Math.sin(ang))],t:150}];draw();await W(800);
+        var bts=function(){var B=document.getElementById('plporta');return B?[].map.call(B.querySelectorAll('button'),function(b){return b.textContent+(b.style.background?'*':'')}).join(' | '):''};
+        R.arma=planPortaFluxo('porta',{nav:{room:'C0',face:null}});R.q0=bts();
+        /* toque na parede diagonal, a 900 mm da ponta, do lado − (a face olhada) */var w=S.xw[0],dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz,nz=ux,h0=HIST.length;
+        var o=__plPortaToque(w.a[0]+ux*900-nx*90,w.a[1]+uz*900-nz*90,250);R.criou=o?o.t+' x'+o.x+' w'+o.w:'nada';R.hist1=HIST.length-h0;R.q1=bts();R.lado=__plPorta().quadro.lado;
+        var B=document.getElementById('plporta');B.querySelector('[data-plphg="d"]').click();await W(50);var inp=B.querySelector('[data-plpf="w"]');inp.value='900';inp.dispatchEvent(new Event('change',{bubbles:true}));await W(50);R.prev='hg '+S.xw[0].ops[0].hg+' w'+S.xw[0].ops[0].w+' hist +'+(HIST.length-h0);R.q2=bts();
+        B.querySelector('[data-plpok]').click();await W(900);R.ok='hg '+S.xw[0].ops[0].hg+' w'+S.xw[0].ops[0].w+' hist +'+(HIST.length-h0);
+        inp=B.querySelector('[data-plpf="x"]');inp.value='100';inp.dispatchEvent(new Event('change',{bubbles:true}));await W(50);B.querySelector('[data-plpcancel]').click();await W(50);R.cancel='x'+S.xw[0].ops[0].x;
+        document.getElementById('und').click();await W(300);R.undo1=JSON.stringify(S.xw[0].ops);document.getElementById('und').click();await W(300);R.undo2=JSON.stringify(S.xw[0].ops||null);
+        /* paredes do ambiente: janela na parede do fundo a 2000 */B.querySelector('[data-plpx]').click();planPortaFluxo('janela',{});var o2=__plPortaToque(2000,-50,250);R.fundo=o2?o2.t+' '+o2.wall+' x'+o2.x+' w'+o2.w+' b'+o2.b:'nada';R.q3=bts();document.getElementById('plporta').querySelector('[data-plpx]').click();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["arma"] as? Bool, true)
+        XCTAssertEqual(o["q0"] as? String, "Cancelar")
+        XCTAssertEqual(o["criou"] as? String, "porta x500 w800")
+        XCTAssertEqual(o["hist1"] as? Int, 1)
+        XCTAssertEqual(o["q1"] as? String, "✕ | ◧ Esquerda | Direita ◨* | Pro lado de cá (de onde você olha) | Pro outro lado da parede*")
+        XCTAssertEqual(o["lado"] as? Int, -1)
+        XCTAssertEqual(o["prev"] as? String, "hg d w900 hist +1")
+        XCTAssertEqual(o["q2"] as? String, "✕ | ◧ Esquerda* | Direita ◨ | Pro lado de cá (de onde você olha) | Pro outro lado da parede* | ✓ Confirmar* | ✕ Cancelar")
+        XCTAssertEqual(o["ok"] as? String, "hg d w900 hist +2")
+        XCTAssertEqual(o["cancel"] as? String, "x500")
+        XCTAssertEqual(o["undo1"] as? String, "[{\"id\":1,\"t\":\"porta\",\"w\":800,\"h\":2100,\"b\":0,\"x\":500}]")
+        XCTAssertEqual(o["undo2"] as? String, "null")
+        XCTAssertEqual(o["fundo"] as? String, "janela f x1400 w1200 b1000")
+        XCTAssertEqual(o["q3"] as? String, "✕")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// Orçamento em PDF: sai a lista dos móveis do projeto, por parede e por tipo (balcão, aéreo, cristaleira, torre, canto…),
     /// com a medida de cada um, portas, gavetas e as cores. Vem tudo do projeto; projeto vazio não inventa lista.
     func testListaDeMoveisNoOrcamento() async throws {

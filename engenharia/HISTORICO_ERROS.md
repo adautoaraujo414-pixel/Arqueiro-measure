@@ -5926,3 +5926,20 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Antes (dfa3dd2d): 1/2/2 (falha).
   - Depois: passam. test3DSOLIDO e testCANTOSOMBRA também passam.
   - Os 3 testes de espelho entram na família 3D daqui pra frente.
+
+## TORRE-TR · criar uma torre ao lado de outra desligava o tamponamento direito da que já existia (achado do Claude 6 no GEL-CRIA; Chefe 02/12, §12, opção b) — Claude 6
+- **Erro comprovado:** no `newTpl`, uma torre/armário alto encostado no último criado fazia `last.tr=false`. O app mudava sozinho um módulo que já existia, fora do controle do REG12-CRIACAO.
+  - Reproduzido com Torre quente + Torre quente, Despenseiro + Torre forno+micro e Armário alto 2P + Armário alto 2P (tr true → false).
+- **Correção (opção b do Chefe):**
+  - Se a torre anterior JÁ existia (não foi criada nesta ação: `fgNovo`) e tem o tamponamento direito, ela não muda.
+  - A nova nasce sem o tl (é criação) e depois do tamponamento da vizinha, sem sobrepor.
+  - Aparece a sugestão "Tirar tamponamento da junta" (a mesma barra do TAMP-JUNTA, com prévia "módulo 1: tamponamento direito sai · módulo 2: encosta (x …)", textos já traduzidos). O botão aplica e o ↶ volta.
+  - O que se cria na MESMA ação (demos, modelos compostos) continua juntando como antes (REG12-CRIACAO 2).
+- **Guarda-roupa (fam "gr"):** tem a mesma regra antiga. Por ordem do Chefe, só relatado, não aplicado (o teste registra "tamponamento da junta sai").
+- **Aéreo:** caminho diferente; já não mexe no vizinho (sugestão "viz").
+- **Testes que dependiam da regra antiga:** com a regra só para "um por vez", os 7 passam SEM mudar expectativa.
+  - Os 7: EditorPorVaosGavetasColunaTorre, EditorPorVaosLixeira, I18N_GuardaRoupaLivre, LEDCAIXA, ORCCORTE, P01_Medidas, PlanoDeCorteTodaPeca.
+  - Também passam: testReg12, testTLAUTO e os testI18N.
+- **Teste novo:** `testTORRETR_…`, família de torres (quente, forno+micro, despenseiro, só nichos/micro, torre por vãos, armário alto).
+  - Antes (e42eaeb6): "existente MUDOU · SEM sugestão · ↶ NÃO volta · reaberto MUDOU" (falha).
+  - Depois: "existente igual · nova sem tl depois do tamponamento · sugestão · botão tira e encosta · ↶ volta · reaberto igual" + mesma ação "junta" (passa).

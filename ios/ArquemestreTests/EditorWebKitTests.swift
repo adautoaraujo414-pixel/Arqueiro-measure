@@ -21207,6 +21207,34 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
+    /* TORRE-TR (Chefe 02/12, §12, opção b): torre criada ao lado de uma que JÁ existia — a existente fica idêntica (partsOf, x e tamponamento direito); a nova nasce
+       sem o tamponamento esquerdo e depois do da vizinha (sem sobrepor); aparece a sugestão "Tirar tamponamento da junta" (prévia), o botão faz o que diz e o ↶ volta.
+       O que se cria na MESMA ação (demos, modelos compostos) junta como antes (REG12-CRIACAO 2). Projeto antigo abre igual. Guarda-roupa: regra antiga, só relatado. */
+    func testTORRETR_TorreNovaAoLadoNaoMexeNaExistenteSugestaoComBotaoEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw()};var bt=function(){return document.querySelector('#libsug [data-libsug="ok"]')};
+          var sob=function(){return S.mods.some(function(m){try{return !!modOverlaps(m)}catch(_){return false}})};var L=[],M=[];
+          for(const par of [['Torre quente (forno)','Torre quente (forno)'],['Despenseiro','Torre forno + micro-ondas (embutir)'],['Torre só os nichos (forno e micro-ondas)','Torre micro-ondas de embutir (sem forno)'],['Torre por vãos · micro-ondas + forno + gavetas','Torre quente (forno)'],['Armário alto 2 portas','Armário alto 2 portas']]){
+           cena();await W(40);atArm();newTpl(T(par[0]));draw();await W(60);var a=S.mods[0],a0=JSON.stringify([partsOf(a),a.x,!!a.tr,!!a.tl]);atArm();newTpl(T(par[1]));draw();await W(80);var b=S.mods[1],rt_=typeof rt==='function'?rt(a):30;
+           var cria=(JSON.stringify([partsOf(a),a.x,!!a.tr,!!a.tl])===a0?'existente igual':'existente MUDOU')+' · nova '+(!b.tl?'sem tl':'COM tl')+' '+(Math.abs(b.x-(a.x+a.w+rt_))<1?'depois do tamponamento':'x '+b.x)+(sob()?' SOBREPÕE':'')+' · '+(libSug()&&libSug().tipo==='junta'&&bt()?'sugestão':'SEM sugestão');
+           var depois=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}));await W(800);if(bt())bt().click();await W(300);var bot=(!a.tr&&Math.abs(b.x-(a.x+a.w))<1&&!sob())?'botão tira e encosta':'botão NÃO fez';
+           document.getElementById('und').click();await W(300);var und=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}))===depois?'↶ volta':'↶ NÃO volta';
+           /* projeto antigo com as duas torres (tamponamento das duas) abre igual */var z=JSON.stringify(snapState());cena();UNDOING=true;try{loadState(JSON.parse(z))}finally{UNDOING=false}draw();await W(60);var ab=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}))===depois?'reaberto igual':'reaberto MUDOU';
+           L.push(cria+' · '+bot+' · '+und+' · '+ab);
+           /* mesma ação: junta como antes */cena();await W(40);atArm();newTpl(T(par[0]));newTpl(T(par[1]));draw();await W(60);M.push((!S.mods[0].tr&&!S.mods[1].tl&&Math.abs(S.mods[1].x-(S.mods[0].x+S.mods[0].w))<1)?'junta':'NÃO junta')}
+          R.um=Array.from(new Set(L)).join(' | ');R.junto=Array.from(new Set(M)).join(' | ');
+          cena();await W(40);atArm();newTpl(T('2P 600mm'));draw();await W(60);atArm();newTpl(T('2P 600mm'));draw();await W(80);R.gr='guarda-roupa (regra antiga, relatado): '+(!S.mods[0].tr?'tamponamento da junta sai':'fica');
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["um"] as? String, "existente igual · nova sem tl depois do tamponamento · sugestão · botão tira e encosta · ↶ volta · reaberto igual")
+        XCTAssertEqual(o["junto"] as? String, "junta")
+        XCTAssertEqual(o["gr"] as? String, "guarda-roupa (regra antiga, relatado): tamponamento da junta sai")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
     /// ETAPA 2 · item 5 (pedido do Adauto 26/11): portas do canto abrem 165° — canto em L esquerdo e direito (baixo, aéreo, guarda-roupa)
     /// e canto cego na esquerda e na direita (balcão e aéreo). Cada folha abre sozinha e as duas juntas, sem entrar em nada.
     /// Vizinho ou tamponamento faceado com a frente não segura; tamponamento que avança na frente da porta segura em 90° e mostra aviso técnico.

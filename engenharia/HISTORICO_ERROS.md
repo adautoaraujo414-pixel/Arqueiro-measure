@@ -5921,3 +5921,130 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Projeto antigo:** igual. Sem valor de 18, a conta é a de hoje; só aparece o aviso quando há chapa de outra espessura. Nenhum dos 142 itens do catálogo em 15 tem aviso.
 - **Expectativa mudada:** testABERTAMEDE, porta "15r" → "15" (pedido do Adauto 02/12/2026: qualquer peça editável, ESP-PECA, com comentário no teste).
 - **Teste:** testPRECOESP_ValorDaChapaDe18EDeOutraEspessuraNoOrcamentoComAvisoQuandoVazio. Cobre: 15 × 18 vazio × 18 com valor; reabrir; volta a 15; Ajustes com 15/18 e 18 vazio. Falha antes (18 com valor = 64) e passa depois.
+## 3D-SOLIDO · peças do 3D entrando umas nas outras (Adauto 02/12, 3 fotos; Chefe) — Claude 6 · INVESTIGAÇÃO (sem correção ainda)
+- **Varredura:** 438 cenas = catálogo inteiro em "fechado", "aberto" (portas e gavetas) e "tamponamento ligado + aberto", mais 6 demos fechadas e abertas, com as portas no ângulo final. Critério: volume de uma peça dentro de outra > 0,5 mm nos 3 eixos. Resultado: 24 tipos de par.
+- **O que parece com as fotos (demoScene, "abrir tudo"):** a porta aberta, com o chanfro 45° da cava, entra na gaveta aberta do módulo vizinho:
+  - lateral de gaveta 9×114×15 mm;
+  - corrediça 3×34×15 mm;
+  - fundo de gaveta 30×6×15 mm;
+  - dobradiças/perfil da porta vizinha.
+
+  As peças estão certas (= partsOf). O "abrir tudo" abre porta e gaveta vizinhas juntas, e o giro passa onde a gaveta está. **Decisão pendente:** a porta abre até encostar, a gaveta fecha ou só um aviso.
+- **Guarda-roupa 4 vãos (padrão, fechado):** a porta de baixo sobe 10 mm acima da caixa (partsOf y=-10, frUp 5) e encosta na porta do maleiro de cima, que começa no mesmo 2100: 10 mm de sobreposição na largura toda. Vem dos dados de criação, não do 3D. **Decisão pendente:** zerar o "passa em cima" das de baixo na criação, ou subir a porta do maleiro.
+- **Porta de correr + tamponamento de cima:** o trilho de cima (ferragem, posição só do 3D) e a faixa da frente do tamponamento ocupam o mesmo lugar (25×15 mm na largura toda). **Decisão pendente:** onde o trilho fica com o tamponamento.
+- **Pequenos (≤ 1 mm):**
+  - ferragem da basculante na base;
+  - corrediça no batente da cava;
+  - porta na fita de borda da lateral/base.
+- **Correto/esperado:** tamponamentos forçados em módulos encostados (GR 4 vãos com tamponamento em todos) entram no vizinho. É configuração do usuário; falta só um aviso.
+## FRENTE-6MM · porta/frente com perfil desenhada 6 mm dentro do corpo (Adauto 02/12: "quando fecha, portas e gavetas estão entrando dentro do módulo, um pouco; as peças de fora têm 15 mm e está ficando com menos") — Claude 6
+- **Erro comprovado (no Chromium):** em quase todo o catálogo, as peças desenhadas por perfil (`pf`) ficavam 6 mm atrás da própria caixa:
+  - porta com cava;
+  - dobradiça;
+  - ferragem da basculante;
+  - prateleira inclinada da sapateira;
+  - corte do micro-ondas.
+
+  Uma porta de 15 mm aparecia com só 9 mm para fora da face do corpo; os outros 6 ficavam dentro. Exemplo: na demoScene, o módulo 5 (parede direita) tem a caixa da porta em x 3029..3044 e o perfil desenhado em 3035..3050, com a face do corpo em 3044.
+- **Causa:** o recuo do fundo (`fBack`, 6 mm) andava só a caixa da peça (`q.z0+=fm_; q.z1+=fm_`). O contorno desenhado (`pf.pts`, porta aberta `poly`, grade `gp`) não andava junto. Mesmo defeito no Movimentar (`mz_`: andava o `poly`, não o `pf`).
+- **Correção (só desenho):** os dois lugares usam `shiftZ`, que anda caixa e contorno juntos. Peça, lista, corte e medidas não mudam.
+- **Teste:** `test3DSOLIDO_FrenteFechadaNaoEntraNaCaixaEPerfilBateComAPeca` (catálogo nas 3 paredes + demoScene/demoCores):
+  - todo perfil desenhado bate com a caixa da peça (≤ 0,5 mm);
+  - nenhuma frente fechada, pelo desenho, começa atrás da face do corpo.
+
+  Falha em 3e4c1021 (298 perfis fora da peça, 93 frentes afundadas) e passa depois a 1366 e a 430.
+- **Relação com o relato do Adauto:** é o mesmo sintoma (frente com menos de 15 mm para fora). Ainda não conferido em aparelho.
+- **Correção de uma afirmação anterior:** a tira de fita de borda atrás da frente fechada já é recortada (FT-PORTA, 17/11). Ela não causa sobreposição na frente fechada.
+
+## FT-RECORTE + contraprova do Code 2 (3D-SÓLIDO, Chefe 02/12) — Claude 6
+- **Erro (comprovado):** na "Torre por vãos · forno + micro com porta de recorte", a tira de fita (0,8 mm) da frente das laterais ficava desenhada **dentro** da chapa da frente com recorte (12 sobreposições de 7 × 6…582 × 0,8 mm).
+- **Módulo:** 3D (`ftClipGlobal`, bloco 3D-ACABAMENTO). Partes, lista, corte e DXF não mudam.
+- **Causa raiz:** a chapa da frente com recorte é desenhada em 4 tiras sem contorno (`nol`, marcadas `rec1`). O `cobre()` do FT-GLOBAL pulava toda caixa `nol`, e o FT-PORTA só pega caixa ≥ 50 mm nos dois sentidos (as tiras têm 6–12 mm). Nenhum dos dois recortava a fita.
+- **Correção:** `cobre()` aceita a caixa `nol` quando ela é `rec1` (a chapa da frente com recorte do forno/micro: balcão e torre). As linhas de contorno do recorte (`recLn`) continuam de fora. A fita continua aparecendo nas folgas de 3 mm entre as frentes e acima e abaixo delas.
+- **Teste:** `test3DSOLIDO_…`, nova linha `rec`.
+  - Antes (HEAD 1d34f12e): "fita dentro dela 12" (falha).
+  - Depois: "chapas da frente com recorte: true · fita dentro dela 0" (passa).
+- **Contraprova do Code 2, classificação** (medida pela geometria desenhada: pf/poly/caixa):
+  - **Erro do 3D:** só a fita × frente com recorte (corrigido acima).
+  - **Composição/decisão do cliente:**
+    - Canto reto direito 2P + Fechamento 600, e Fechamento livre + Sapateira 2P 600: a porta do módulo de baixo passa 10 mm acima do topo dele (y 110…2410 no módulo de 2400). Por isso entra 10 mm na porta e no tamponamento direito (avanço 25) do módulo de cima. É o mesmo caso do GR 4 vãos (porta de baixo passa 10). O 3D desenha a porta do partsOf.
+    - GR 4 vãos com tamponamento de baixo no maleiro: o tamponamento (15 + engrosso) desce 30 mm dentro do módulo de baixo (base superior, laterais, divisória, portas).
+    - demoScene com tamponamentos ligados: o tamponamento esquerdo dos módulos 1 e 3 entra 15 mm no canto (m0).
+    - Nesses casos falta aviso: `modOv` olha só o corpo do módulo e pula o canto.
+  - **Decisão pendente (abrir tudo):**
+    - Canto reto esquerdo + direito lado a lado: as duas portas da junta abrem pro mesmo lugar e se cruzam (25,8 mm).
+    - demoScene: porta × porta.
+    - Na marcenaria real não abrem juntas.
+  - **Intencional e documentado:** rodapé contínuo da demoScene. O 3D desenha 1800/1720 e a lista/corte (`cutGroups`) também têm "Rodapé (pedestal) contínuo · frente" 1800 e 1720. O 1200+600 / 860+860 é a linha de cada módulo no `partsOf`, que o corte troca pelo trecho (`rodSkip`). Ver DECISOES_TECNICAS 28/11.
+  - **Não reproduzido sem a sonda do Code 2:**
+    - geladeira × tamponamento esquerdo engrosso 80 (3–6 mm);
+    - tamponamento de baixo × geladeira (15 mm).
+    - O modelo da caixa não traz o eletro; falta saber como ele monta.
+- **Validado em:** Chromium, 1366. Não testado em aparelho.
+- **Regressão achada na família 3D (FRENTE-6MM × `testFASE3_PlantaAngulo…`, 02/12):**
+  - Na base f19cb932 passa. Desde 58b5a0a6 o v1 dá "frente atrás da lateral 3".
+  - **Causa:** no gaveteiro livre a 45° a frente de gaveta também estava 6 mm dentro do corpo (z 1280…1704). Agora ela fica alinhada com as laterais (1284,5…1708,8), o que é o certo.
+  - Com isso as tirinhas de fita da lateral entre as gavetas (y 323…348 e 567…592) passaram a ser desenhadas depois das contra-frentes internas (y 374…473 e 614…713).
+  - As peças estão em alturas diferentes e o `plDepthSort` já as trata como "não se cobrem" (o par fica sem ordem). O teste as conta porque usa o centro da peça e a caixa da tela.
+  - **Tela:** Planta Ângulo igual antes e depois (`evidencias/frente6mm/planta_angulo_gaveteiro_45_antes_depois.png`); só a frente ficou 4 mm mais pra fora.
+  - **Teste não foi mudado:** a expectativa só muda com aprovação do Chefe (§6).
+- **Testes ampliados (Chefe 02/12):**
+  - `test3DSOLIDO`: a frente afundada agora é conferida também no canto (`m.corner`) e na asa (`m.wing`), que antes eram pulados, e na porta fechada desenhada por `poly`. Cada frente é medida no próprio sentido: o eixo fino dela e o lado oposto ao corpo que fica atrás dela.
+    - Base 3e4c1021: afundadas 276 (falha).
+    - Atual: 0 de mais de 600 frentes, mais de 300 em asa e mais de 20 em canto (passa).
+  - `testFASE3_PlantaAngulo` v1 (opção "a" do Chefe): conta só os pares que se cobrem de verdade (caixa da tela E altura em comum, critério do `plDepthSort`). São 32 pares, 0 fora de ordem.
+    - O v1b prova que os 3 pares que mudaram de ordem têm alturas separadas (24 pares separados no total).
+    - Na base f19cb932 o v1b dá 0 fora da ordem: o teste fixa a geometria certa do FRENTE-6MM.
+
+## FT-ASA · fita de borda 0,8 mm dentro da porta/frente fechada nas paredes do lado (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Erro comprovado (antigo):**
+  - Na asa E/D, a fita da Base inferior/superior, das Laterais, das divisórias e dos montantes ficava 0,8 mm dentro da porta ou frente fechada.
+  - Contagem do Code 2 (ftall2.cjs): 758 casos.
+  - `test3DSOLIDO` na e6d0f9c9, medindo pelo contorno: esquerda 485 · direita 485 · demos 28 (os módulos de asa da demoScene/demoCores) · parede do fundo 0.
+  - Os "4 restantes da demoScene na parede de frente" são esses mesmos: m3, m4 e m5 da demo estão nas paredes do lado.
+- **Causa raiz:** na asa a frente fechada é desenhada pelo perfil (`pf`, eixo z). O `cobre()` do FT-GLOBAL descarta `pf`. O FT-PORTA só pega caixa ≥ 50 mm em x, e na asa a espessura fica em x.
+- **Correção (`ftClipGlobal`):** frente fechada com perfil (Porta/Frente/Basculante, sem porta de correr, `nol`, `gp` ou `poly`) passa a cobrir a fita onde o CONTORNO passa pela espessura da fita (cordas do contorno nas duas faces da fita).
+  - A fita continua à vista na cava. Exemplo: Aéreo 2 portas na parede esquerda, fita da lateral de y 1765 até 1769,4.
+  - No chanfro da cava, fica escondido no máximo o triângulo do chanfro sobre 0,8 mm.
+- **Diferença entre paredes (já existia, NÃO mudei, levado ao Chefe):** na parede do fundo a porta é `poly` e o FT-PORTA corta a fita pela CAIXA da porta. Lá, a fita atrás da cava some (a de y 1765…1770,8 fica escondida). Na asa agora ela aparece.
+- **Teste:** `test3DSOLIDO`, linha `fta` (fita dentro de frente fechada, pelo contorno, nas 3 paredes + demos).
+  - Antes: 485/485/28 (falha).
+  - Depois: 0 (passa).
+
+## CORR-BAT · trilho da corrediça 0,8 mm dentro do batente da cava (item 4 do 3D-SÓLIDO, autorizado pelo Chefe 02/12) — Claude 6
+- **Onde:** Gaveteiro volante 3 gavetas.
+  - Caixa da gaveta: 40 mm (y 461,7…501,7).
+  - Trilho de fora: 45 mm, centrado na caixa, de y 459,2 até 504,2.
+  - Batente (cava): y 405…460.
+- **Conta atual:** `cyc = topo − h/2`, trilho de fora em `cyc ± 22,5`. Com caixa < 45, o trilho passa abaixo da caixa.
+- **Correção (só desenho de ferragem):** `cyc = max(topo − h/2, base da caixa + 22,5)`. O trilho de fora apoia na linha de baixo da caixa. Caixa ≥ 45 fica igual.
+- **Teste:** `test3DSOLIDO`, linha `fer` (ferragem × peça do mesmo módulo, catálogo fechado).
+  - Antes: 2 (falha).
+  - Depois: 0 (passa).
+  - Varredura de qualquer encosto de ferragem no catálogo: antes 1, depois 0.
+
+## PlantaAngulo v1b refeito (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Problema:** o v1b anterior ("todos com alturas separadas") era tautológico. A mutação do Code 2 (`tools/sonda3d/mut.cjs`) trocou na Planta a ordem de Contra-frente#4 × Lateral direita#1, que se cobrem 35,5 px², e o teste passou.
+- **Novo v1b:** dos pares de alturas separadas, os que se cobrem pelo contorno projetado têm o de cima desenhado depois.
+  - Contorno projetado = casca dos cantos ou do `gp` passada pela T da Planta, com recorte Sutherland–Hodgman, área > 1 px².
+  - Valor atual: 2 pares, 0 errados.
+- **Prova pela mutação** (corpo do teste novo, `CORPO=`):
+  - K=−1 (sem troca): 0 errados;
+  - K=0: "errados 2" (pega);
+  - K=1: "errados 1" (pega);
+  - controle de mesma altura: v1 "frente atrás da lateral 1" (pega).
+
+## FT-ESPELHO · FT-ASA quebrava o espelho parede esquerda = direita (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Erro comprovado:** `testParedeEsquerdaMovelNovoCatalogo{Primeiro,Segundo,Terceiro}Terco`, cat_3d 1/2/2 no ea4a759b e no dfa3dd2d. No e6d0f9c9 passava.
+  - Só fita: Balcão 3P+4G, 2P+4G, porta+gavetas, 2P+8G e Gabinete 1 porta+gavetas.
+  - A fita da frente da Base inferior saía em pedaços diferentes de cada lado. Ex.: y 105–115 num lado, 105–110 + 110–115 no outro; e uma lasca de 0,6 mm só na esquerda.
+- **Causa raiz:** o `corta()` do FT-GLOBAL parte a fita frente por frente, na ordem da lista de caixas. Nas paredes do lado a ordem das frentes é a inversa (esquerda × direita), então a MESMA área sobrava dividida de outro jeito.
+  - Não era o contorno nem o arredondamento: os pontos de corte espelham (1032,96 × 1427,04).
+  - À parte, as frentes da parede esquerda já vêm 0,04 mm deslocadas pelo mapeamento da asa. Isso existe desde antes (e6d0f9c9) e o teste de espelho tolera.
+- **Correção na causa (`canon` no `ftClipGlobal`):** quando o contorno de uma frente entrou no corte, a área que sobra é redividida de um jeito só: faixas na altura e, em cada faixa, os intervalos juntados. Não depende da ordem e sai espelhado.
+  - Se o corte já saiu com os mesmos pedaços da forma canônica, a lista fica como estava (mesma ordem; o hash "vizinhas" do testCANTOSOMBRA continua 4390f20f).
+  - Fora dos cortes pelo contorno nada mudou. Não há filtro de lasca.
+- **Teste:** os 3 testes de espelho (não mexidos).
+  - Antes (dfa3dd2d): 1/2/2 (falha).
+  - Depois: passam. test3DSOLIDO e testCANTOSOMBRA também passam.
+  - Os 3 testes de espelho entram na família 3D daqui pra frente.

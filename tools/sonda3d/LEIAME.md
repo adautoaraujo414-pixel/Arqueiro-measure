@@ -23,3 +23,21 @@ Primeira versão, mede só a caixa (x0..z1). ERRO CONHECIDO: trata `b.pf` como m
 `TREE=<raiz> node tools/sonda3d/sonda.cjs <ini> <fim> <saida.json>`; `TREE=<raiz> node tools/sonda3d/demos.cjs 0 0 <saida.json>`; `node tools/sonda3d/an.cjs <dir-dos-json>`.
 
 ponte.js = mesmo init da bateria (localStorage limpo, ponte do app simulada).
+
+## mut.cjs — mutação do testFASE3_PlantaAngulo (v1/v1b)
+`TREE=<raiz> node tools/sonda3d/mut.cjs <K> [ctrl]`
+- fase3_body.js = o corpo JS do testFASE3_PlantaAngulo (o run(web, #"""…"""#) de e6d0f9c9). Para outro SHA, extraia de novo o corpo do teste
+  e aponte `CORPO=<arquivo>`.
+- Embrulha `window.plDepthSort` (por initScript): depois da ordenação do editor, mexe na LISTA devolvida (a que vira `window.__plL` e o SVG
+  é desenhado nessa ordem). Candidatos (módulo 1, frente /^Frente/ × /^Lateral (esquerda|direita)#/): caixa da tela se cobre, alturas
+  separadas, hoje na ordem certa pela altura (o de cima depois), troca não muda a conta do centro (c(frente) <= c(lateral)) e o contorno
+  projetado (casco convexo dos cantos/gp pela T da Planta) se sobrepõe > 1 px². K = índice do candidato a trocar (K=-1 não troca; só mede
+  "sep. com área real" e "já errados"). Imprime se v1 e v1b continuam iguais ao esperado do e6d0f9c9.
+- `ctrl`: controle positivo — troca um par de MESMA altura (c(frente)>c(lateral) e frente depois) → o v1 tem que pegar.
+- Resultado em e6d0f9c9: K=0 (Contra-frente#4 × Lateral direita#1, 35,5 px²) e K=1 (#2) passam v1+v1b (buraco); `0 ctrl` falha o v1 (frente atrás da lateral 1).
+
+## ftall.cjs / ftall2.cjs — fita dentro de frente fechada
+`node tools/sonda3d/ftall2.cjs <raiz>` — catálogo nas 3 paredes (null/'e'/'d' via m.wing em todos os módulos) + demoScene/Sala/Closet.
+Estado fechado (draw + __anim), fita = caixas `b.ft`; frente = /^\d+:(Porta|Frente de gaveta|Frente \(porta tempero\)|Frente com recorte|Basculante)/
+(fora Porta de correr, ft, ferr, gola, nol — mas rec1 entra), extensão da frente pelo contorno (poly > pf > caixa). Conta par fita × frente com
+sobreposição > 0,05 mm nos 3 eixos. Não é a sonda3 (lá a fita fica fora do 'pr'). ftall.cjs = só parede de frente.

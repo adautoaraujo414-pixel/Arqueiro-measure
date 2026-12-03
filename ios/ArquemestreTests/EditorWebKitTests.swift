@@ -11124,19 +11124,22 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
-    func testToqueNoVaoComoNoIPhoneSemClickEscolheOVaoEmTodosOsModelosDoCatalogo() async throws {
-        // TEMPO (Chefe 29/11, CI iOS 722): percorre o catálogo inteiro e no simulador passou de 120 s (passou). Só o tempo deste teste sobe
-        // para o máximo do CI (240 s); nenhuma conferência muda.
-        executionTimeAllowance = 240
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: 124 s no simulador): os mesmos 142 modelos em 3 partes, modelo k na parte k % 3; o click depois do toque
+    // (Android/computador) fica só na parte 1. Mesmo código e mesmos asserts, com os números exatos de cada parte (modelos com editor por vãos 20 + 16 + 15
+    // = 51; toques 49 + 42 + 31 = 122, todos certos). União das partes = os 51 modelos do original. A demora era volume: 122 toques, cada um com as
+    // esperas do próprio teste (430 ms depois do toque; 39% do tempo a CPU 4×), não lentidão do app.
+    func testToqueNoVaoComoNoIPhoneSemClickEscolheOVaoEmTodosOsModelosDoCatalogo1de3() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={n:3,r:0,clique:1};/* parte 1 de 3: modelos com índice % 3 = 0 e o click depois do toque */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         /* toque do iPhone: pointerdown/pointerup de toque, SEM click (o iOS não manda o click quando o desenho muda no meio do toque) */
         var tap=async function(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o={bubbles:true,cancelable:true,composed:true,pointerId:7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,button:0,buttons:1};
          el.dispatchEvent(new PointerEvent('pointerdown',o));await W(30);var el2=document.elementFromPoint(x,y)||el;o.buttons=0;(el.isConnected?el:el2).dispatchEvent(new PointerEvent('pointerup',o));await W(430)};
         var todos=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!it.act&&it.w&&it.v)todos.push(it)})});
-        var n=0,vaos=0,ok=0,falhas=[],sem=[],noAndroid=0;
-        for(var k=0;k<todos.length;k++){try{loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(JSON.parse(JSON.stringify(todos[k])));await W(80);if(!S.mods.length)continue;
+        var n=0,vaos=0,ok=0,falhas=[],sem=[],noAndroid=0,NM_=[];
+        for(var k=0;k<todos.length;k++){if(k%PARTE.n!==PARTE.r)continue;try{loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(JSON.parse(JSON.stringify(todos[k])));await W(80);if(!S.mods.length)continue;
           /* 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos): todo módulo criado pelo modelo é tocado (antes só o último, que agora
              é o maleiro de 1 vão e sem editor por vãos). Modelo de 1 módulo: igual a antes */
           var temRg=false,MS=S.mods.slice();for(var mq=0;mq<MS.length;mq++){var m=MS[mq];
@@ -11144,24 +11147,102 @@ final class EditorWebKitTests: XCTestCase {
           var ks=rs.map(function(r){return r.dataset.rgr}).slice(0,3);
           for(var j=0;j<ks.length;j++){RG.sel=null;RG.dsel=null;draw();await W(30);var el=[].filter.call(document.querySelectorAll('#svg [data-rgr]'),function(r){return r.dataset.rgr===ks[j]})[0];if(!el)continue;var b=el.getBoundingClientRect();if(b.width<6||b.height<6)continue;el.scrollIntoView({block:'center'});await W(20);
            vaos++;await tap(el);var want=ks[j].split('|');if(RG.sel&&String(RG.sel.mi)===want[0]&&RG.sel.path===want[1])ok++;else if(falhas.length<8)falhas.push(todos[k].n+' vão '+want[1]+' → '+JSON.stringify(RG.sel))}
-          }if(temRg)n++;else sem.push(todos[k].n);
+          }if(temRg){n++;NM_.push(todos[k].n)}else sem.push(todos[k].n);
          }catch(e){falhas.push(todos[k].n+': '+e.message)}}
         R.modelosComEditorPorVaos=n+' de '+todos.length+' do catálogo';
         R.toquesNoVaoSemClick=ok+' de '+vaos+' escolheram o vão certo';
         R.falhas=falhas.length+(falhas.length?': '+falhas.join(' | '):'');
         /* Android/computador: o click que chega depois do toque não escolhe de novo nem desfaz */
-        loadState(initLimpo());S.env='quarto';S.room='quarto';draw();var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        if(PARTE.clique){loadState(initLimpo());S.env='quarto';S.room='quarto';draw();var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
         newTpl(T('Armário alto livre · montar do zero'));await W(600);RG.sel=null;draw();var el=document.querySelector('#svg [data-rgr]');/* ALTURA-667 (Chefe 28/11, ver testTocarEmQualquerMedidaDoVaoEDigitar): a 375×667 o alvo fica abaixo da dobra e a página rola até ele; o teste rola como a pessoa faria */try{el.scrollIntoView({block:'center'})}catch(_){}await W(20);var r=el.getBoundingClientRect();var c0=window.__tapClick||0;await tap(el);var s1=JSON.stringify(RG.sel);
         var el3=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);el3.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));await W(100);
-        R.cliqueDepoisDoToque='depois do toque '+s1+' · depois do click '+JSON.stringify(RG.sel)+' · click mandado pelo app quando o iPhone não manda: '+((window.__tapClick||0)>c0?'sim':'não');
+        R.cliqueDepoisDoToque='depois do toque '+s1+' · depois do click '+JSON.stringify(RG.sel)+' · click mandado pelo app quando o iPhone não manda: '+((window.__tapClick||0)>c0?'sim':'não')}if(PARTE.nomes)R.nomes=NM_;
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         /* +1 (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): o Balcão da pia entra no editor por vãos (VAOS-BALCAO) */
-        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "51 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11)")
+        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "20 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 1 de 3 (as 3 somam 51)")
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste toca todo módulo do modelo: 120 → 122 toques (todos certos); antes caía pra 117/50 porque olhava só o último módulo (o maleiro)
-        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "122 de 122 escolheram o vão certo")
+        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "49 de 49 escolheram o vão certo", "parte 1 de 3 (as 3 somam 122)")
         XCTAssertEqual(o["falhas"] as? String, "0")
         XCTAssertEqual(o["cliqueDepoisDoToque"] as? String, "depois do toque {\"mi\":0,\"path\":\"r\"} · depois do click {\"mi\":0,\"path\":\"r\"} · click mandado pelo app quando o iPhone não manda: sim")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testToqueNoVaoComoNoIPhoneSemClickEscolheOVaoEmTodosOsModelosDoCatalogo2de3() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:3,r:1,clique:0};/* parte 2 de 3: modelos com índice % 3 = 1 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* toque do iPhone: pointerdown/pointerup de toque, SEM click (o iOS não manda o click quando o desenho muda no meio do toque) */
+        var tap=async function(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o={bubbles:true,cancelable:true,composed:true,pointerId:7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,button:0,buttons:1};
+         el.dispatchEvent(new PointerEvent('pointerdown',o));await W(30);var el2=document.elementFromPoint(x,y)||el;o.buttons=0;(el.isConnected?el:el2).dispatchEvent(new PointerEvent('pointerup',o));await W(430)};
+        var todos=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!it.act&&it.w&&it.v)todos.push(it)})});
+        var n=0,vaos=0,ok=0,falhas=[],sem=[],noAndroid=0,NM_=[];
+        for(var k=0;k<todos.length;k++){if(k%PARTE.n!==PARTE.r)continue;try{loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(JSON.parse(JSON.stringify(todos[k])));await W(80);if(!S.mods.length)continue;
+          /* 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos): todo módulo criado pelo modelo é tocado (antes só o último, que agora
+             é o maleiro de 1 vão e sem editor por vãos). Modelo de 1 módulo: igual a antes */
+          var temRg=false,MS=S.mods.slice();for(var mq=0;mq<MS.length;mq++){var m=MS[mq];
+          try{if(window.soloOn)soloOn(m)}catch(_){}draw();await W(60);var rs=[].slice.call(document.querySelectorAll('#svg [data-rgr]'));if(!rs.length)continue;temRg=true;
+          var ks=rs.map(function(r){return r.dataset.rgr}).slice(0,3);
+          for(var j=0;j<ks.length;j++){RG.sel=null;RG.dsel=null;draw();await W(30);var el=[].filter.call(document.querySelectorAll('#svg [data-rgr]'),function(r){return r.dataset.rgr===ks[j]})[0];if(!el)continue;var b=el.getBoundingClientRect();if(b.width<6||b.height<6)continue;el.scrollIntoView({block:'center'});await W(20);
+           vaos++;await tap(el);var want=ks[j].split('|');if(RG.sel&&String(RG.sel.mi)===want[0]&&RG.sel.path===want[1])ok++;else if(falhas.length<8)falhas.push(todos[k].n+' vão '+want[1]+' → '+JSON.stringify(RG.sel))}
+          }if(temRg){n++;NM_.push(todos[k].n)}else sem.push(todos[k].n);
+         }catch(e){falhas.push(todos[k].n+': '+e.message)}}
+        R.modelosComEditorPorVaos=n+' de '+todos.length+' do catálogo';
+        R.toquesNoVaoSemClick=ok+' de '+vaos+' escolheram o vão certo';
+        R.falhas=falhas.length+(falhas.length?': '+falhas.join(' | '):'');
+        /* Android/computador: o click que chega depois do toque não escolhe de novo nem desfaz */
+        if(PARTE.clique){loadState(initLimpo());S.env='quarto';S.room='quarto';draw();var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        newTpl(T('Armário alto livre · montar do zero'));await W(600);RG.sel=null;draw();var el=document.querySelector('#svg [data-rgr]');/* ALTURA-667 (Chefe 28/11, ver testTocarEmQualquerMedidaDoVaoEDigitar): a 375×667 o alvo fica abaixo da dobra e a página rola até ele; o teste rola como a pessoa faria */try{el.scrollIntoView({block:'center'})}catch(_){}await W(20);var r=el.getBoundingClientRect();var c0=window.__tapClick||0;await tap(el);var s1=JSON.stringify(RG.sel);
+        var el3=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);el3.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));await W(100);
+        R.cliqueDepoisDoToque='depois do toque '+s1+' · depois do click '+JSON.stringify(RG.sel)+' · click mandado pelo app quando o iPhone não manda: '+((window.__tapClick||0)>c0?'sim':'não')}if(PARTE.nomes)R.nomes=NM_;
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        /* +1 (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): o Balcão da pia entra no editor por vãos (VAOS-BALCAO) */
+        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "16 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 2 de 3 (as 3 somam 51)")
+        // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste toca todo módulo do modelo: 120 → 122 toques (todos certos); antes caía pra 117/50 porque olhava só o último módulo (o maleiro)
+        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "42 de 42 escolheram o vão certo", "parte 2 de 3 (as 3 somam 122)")
+        XCTAssertEqual(o["falhas"] as? String, "0")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testToqueNoVaoComoNoIPhoneSemClickEscolheOVaoEmTodosOsModelosDoCatalogo3de3() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:3,r:2,clique:0};/* parte 3 de 3: modelos com índice % 3 = 2 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* toque do iPhone: pointerdown/pointerup de toque, SEM click (o iOS não manda o click quando o desenho muda no meio do toque) */
+        var tap=async function(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o={bubbles:true,cancelable:true,composed:true,pointerId:7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,button:0,buttons:1};
+         el.dispatchEvent(new PointerEvent('pointerdown',o));await W(30);var el2=document.elementFromPoint(x,y)||el;o.buttons=0;(el.isConnected?el:el2).dispatchEvent(new PointerEvent('pointerup',o));await W(430)};
+        var todos=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!it.act&&it.w&&it.v)todos.push(it)})});
+        var n=0,vaos=0,ok=0,falhas=[],sem=[],noAndroid=0,NM_=[];
+        for(var k=0;k<todos.length;k++){if(k%PARTE.n!==PARTE.r)continue;try{loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;draw();newTpl(JSON.parse(JSON.stringify(todos[k])));await W(80);if(!S.mods.length)continue;
+          /* 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos): todo módulo criado pelo modelo é tocado (antes só o último, que agora
+             é o maleiro de 1 vão e sem editor por vãos). Modelo de 1 módulo: igual a antes */
+          var temRg=false,MS=S.mods.slice();for(var mq=0;mq<MS.length;mq++){var m=MS[mq];
+          try{if(window.soloOn)soloOn(m)}catch(_){}draw();await W(60);var rs=[].slice.call(document.querySelectorAll('#svg [data-rgr]'));if(!rs.length)continue;temRg=true;
+          var ks=rs.map(function(r){return r.dataset.rgr}).slice(0,3);
+          for(var j=0;j<ks.length;j++){RG.sel=null;RG.dsel=null;draw();await W(30);var el=[].filter.call(document.querySelectorAll('#svg [data-rgr]'),function(r){return r.dataset.rgr===ks[j]})[0];if(!el)continue;var b=el.getBoundingClientRect();if(b.width<6||b.height<6)continue;el.scrollIntoView({block:'center'});await W(20);
+           vaos++;await tap(el);var want=ks[j].split('|');if(RG.sel&&String(RG.sel.mi)===want[0]&&RG.sel.path===want[1])ok++;else if(falhas.length<8)falhas.push(todos[k].n+' vão '+want[1]+' → '+JSON.stringify(RG.sel))}
+          }if(temRg){n++;NM_.push(todos[k].n)}else sem.push(todos[k].n);
+         }catch(e){falhas.push(todos[k].n+': '+e.message)}}
+        R.modelosComEditorPorVaos=n+' de '+todos.length+' do catálogo';
+        R.toquesNoVaoSemClick=ok+' de '+vaos+' escolheram o vão certo';
+        R.falhas=falhas.length+(falhas.length?': '+falhas.join(' | '):'');
+        /* Android/computador: o click que chega depois do toque não escolhe de novo nem desfaz */
+        if(PARTE.clique){loadState(initLimpo());S.env='quarto';S.room='quarto';draw();var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        newTpl(T('Armário alto livre · montar do zero'));await W(600);RG.sel=null;draw();var el=document.querySelector('#svg [data-rgr]');/* ALTURA-667 (Chefe 28/11, ver testTocarEmQualquerMedidaDoVaoEDigitar): a 375×667 o alvo fica abaixo da dobra e a página rola até ele; o teste rola como a pessoa faria */try{el.scrollIntoView({block:'center'})}catch(_){}await W(20);var r=el.getBoundingClientRect();var c0=window.__tapClick||0;await tap(el);var s1=JSON.stringify(RG.sel);
+        var el3=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);el3.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));await W(100);
+        R.cliqueDepoisDoToque='depois do toque '+s1+' · depois do click '+JSON.stringify(RG.sel)+' · click mandado pelo app quando o iPhone não manda: '+((window.__tapClick||0)>c0?'sim':'não')}if(PARTE.nomes)R.nomes=NM_;
+        R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        /* +1 (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): o Balcão da pia entra no editor por vãos (VAOS-BALCAO) */
+        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "15 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 3 de 3 (as 3 somam 51)")
+        // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste toca todo módulo do modelo: 120 → 122 toques (todos certos); antes caía pra 117/50 porque olhava só o último módulo (o maleiro)
+        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "31 de 31 escolheram o vão certo", "parte 3 de 3 (as 3 somam 122)")
+        XCTAssertEqual(o["falhas"] as? String, "0")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 

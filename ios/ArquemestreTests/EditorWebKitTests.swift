@@ -30950,12 +30950,24 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["ruins"] as? String, "0")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
-    func testARRED_Parte2_TodaContaDaProducaoELoteFechaComOMostrado() async throws {
-        executionTimeAllowance = 240
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: 108 s no simulador): a mesma faixa 48–96 da Parte2 em 2 metades (48–72 e 72–96). Mesmo código e mesmos asserts,
+    // com o número exato de cenários de cada metade (288 + 288 = os 576 da Parte2). Volume (48 móveis × 12 cenários), não lentidão do app.
+    func testARRED_Parte2a_TodaContaDaProducaoELoteFechaComOMostrado() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
-        let o = try await run(web, Self.arredMatriz + "var I0=48,I1=96;\n" + Self.arredRoda)
+        let o = try await run(web, Self.arredMatriz + "var I0=48,I1=72;\n" + Self.arredRoda)
         XCTAssertEqual(o["catalogo"] as? Bool, true)
-        XCTAssertEqual(o["cen"] as? String, "576 cenários · 576 ok", "48 móveis × 2 margens × 2 modos × 3 lotes")
+        XCTAssertEqual(o["cen"] as? String, "288 cenários · 288 ok", "24 móveis × 2 margens × 2 modos × 3 lotes (as 2 metades somam os 576 da Parte2)")
+        XCTAssertEqual(o["ruins"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testARRED_Parte2b_TodaContaDaProducaoELoteFechaComOMostrado() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, Self.arredMatriz + "var I0=72,I1=96;\n" + Self.arredRoda)
+        XCTAssertEqual(o["catalogo"] as? Bool, true)
+        XCTAssertEqual(o["cen"] as? String, "288 cenários · 288 ok", "24 móveis × 2 margens × 2 modos × 3 lotes (as 2 metades somam os 576 da Parte2)")
         XCTAssertEqual(o["ruins"] as? String, "0")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

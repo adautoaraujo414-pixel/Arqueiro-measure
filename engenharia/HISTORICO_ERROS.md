@@ -6164,3 +6164,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
     - Antes (e7c10f0b): falha. Depois: passa.
     - Os 7 que dependiam da regra antiga e os de criação, I18N, GR e espelho passam (22).
 - **Risco identificado (NÃO mexido, Chefe 02/12):** "Armário sem lateral direita (usa a do vizinho)" nasce com `tr=true`, ou seja, com tamponamento num lado sem lateral. Já era assim antes; fica registrado.
+## PLANO F × D · o testNOMEIPAD media o plano rápido ou o melhor conforme a velocidade da máquina (risco de teste) + riscos identificados (03/12/2026, medição do Claude 5 a pedido do Chefe; achado inicial do Code 2)
+- **Premissa verificada:** "o otimizador para pelo relógio (120 ms)". NÃO procede desde o N11 (27/11). O limite é de trabalho (peças²/50 por tentativa, `CUTK`), as sementes do embaralhamento são fixas, e o relógio só reparte a busca de fundo em fatias de 28 ms.
+- **Medição** (Chromium, CPU 1×, 4× e 6× via CDP; demo + 20 móveis do catálogo + os 20 juntos, 22 cenas):
+  - Os 3 planos ficaram idênticos nas 3 velocidades, em 22/22 cenas: F (rápido, o que abre), N (normal, usado pelo orçamento quando o plano não foi aberto) e D (o melhor, que chega depois e troca a tela). Idênticos em nº de chapas, aproveitamento, posição de cada peça e orçamento. **Comportamento correto.**
+  - F × N × D na mesma máquina: chapas, aproveitamento e orçamento iguais nas 22. A posição das peças difere: F≠D em 15, F≠N em 13, N≠D em 9.
+  - O D chega na tela (demo) em 1,0 s a 1×, 4,9 s a 4× e 6,5 s a 6×.
+- **Risco de teste (corrigido):**
+  - Os dois testNOMEIPAD mediam com 150 ms fixos depois de abrir o plano. Pegavam F ou D conforme a velocidade: o teste de antes passava a 6× (F) e falhava a 1× (normal 281, ipad 297).
+  - Agora medem o F de forma determinística (busca de fundo cancelada), com os números de sempre (288/301/293), e o D depois do "✓" (279/297/291), com a regra "nenhum nome do normal some no iPad" nos dois.
+  - Prova: 10 execuções a 1× e 10 a 6× com os mesmos valores (abaixo).
+- **Riscos identificados** (sem mudança, levados ao Adauto pelo Chefe):
+  - (a) O papel e a tela podem ter arrumação diferente. Imprimir/PDF imprime a tela: se a pessoa imprime antes do D chegar (até ~6,5 s num aparelho lento), sai o F; depois a tela mostra o D (posição diferente em 15/22 cenas). Chapas e valor iguais nas 22 medidas.
+  - (b) O orçamento usa o N ou o D, conforme o plano tenha sido aberto antes. Iguais nas 22 em valor, mas nada garante isso em todo projeto.
+  - (c) O D, que é o plano que fica na tela, mostra ~9 nomes a menos que o F: nos 2 projetos de 301 peças do teste, 279 × 288 na métrica normal e 297 × 301 na do iPad. Arruma mais apertado e mais peças saem só com o número.
+- **Sem erro comprovado.** DXF (peças em fila), "Enviar projeto" (recalcula o mesmo plano) e salvar/reabrir não dependem do momento.
+- **Prova (10 execuções seguidas a 430x900x2 com CPU 1× e 10 com 6×):** 20/20 iguais. F: 288 normal, 301 iPad, 293 métrica alta. D: 279, 297, 291. Os dois testes passam (16 s a 1×; 90–98 s a 6×).

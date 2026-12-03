@@ -31265,7 +31265,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
        campo não preenche nada; leitura sem pedido não preenche o painel; fora do painel a trena continua como sempre; décimo (0,1 mm) preservado em mm
        e em cm; conflito listado sem mover nada; altura do fundo só no fundo; limite; trava da obra pra digitação e trena. Trena física: pendente (só o Adauto tem). */
     func testPLANTATRENA_CapturaArmadaEMedidasDaParedePreviaCancelarAplicarDesfazerELeituraAtrasada() async throws {
-        executionTimeAllowance = 240
+        executionTimeAllowance = 360
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
@@ -31324,6 +31324,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var st2=pLoadAll().filter(function(q){return q.id===pid})[0];R.saiuGravou=JSON.stringify((st2&&st2.current.wall)||{});
         var outro=initLimpo();loadState(outro);draw();await W(200);R.trocouProjeto='painel '+(pmw.aberto()?'aberto':'fechado')+' · pedido '+(trenaCap.ativa()?'aberto':'encerrado')+' · projeto que chegou '+JSON.stringify(snapState().wall||{})+' com '+S.mods.length+' móveis';
         loadState(JSON.parse(JSON.stringify(st1.current)));draw();await W(150);R.voltouProjeto='igual ao de antes '+(foto()===z0);
+        /* 11 · prévia com o 3D ABERTO (exigência do item 7): o 3D redesenha com a medida da prévia e volta igual no Cancelar */
+        await cena();open3D();await W(1200);try{__cam(0.25,0.3,1)}catch(_){}__build();await W(200);var cv3=document.querySelector('#v3 canvas'),bate=function(){var rc=cv3.getBoundingClientRect(),o=[];[600,2000,3400].forEach(function(x){[900,1800,2300,2600].forEach(function(y){var p=__p3(x,y,0),h=__wallHit3(rc.left+p[0],rc.top+p[1]);/* onde cada ponto da parede cai na tela (o 3D reenquadra a sala quando a parede muda) e, quando o toque acerta a parede, o que ela responde */o.push(Math.round(p[0])+','+Math.round(p[1])+(h?' '+h.w+Math.round(h.y):''))})});return o.join('/')};
+        var d3a=bate();pmw.abre();await W(100);await digita('h','2450');await W(500);var d3p=bate();R.previa3D='3D aberto '+!document.getElementById('v3').hidden+' · mudou com a prévia '+(d3p!==d3a)+' · projeto na tela H'+S.H;bt('[data-pmwcan]').click();await W(600);R.previa3DCancelou='voltou igual '+(bate()===d3a)+' · H'+S.H;try{document.getElementById('v3x').click()}catch(_){}await W(400);
+        /* 12 · painel recolhido (celular): vira uma linha, a prévia continua, a trena pedida antes ainda entrega, e dá pra aplicar dali */
+        await cena();z0=foto();wvGo('e');await W(150);await abre();var alt0=pn().getBoundingClientRect().height;await medir('h');bt('[data-pmwmin]').click();await W(80);R.recolhido='menor '+(pn().getBoundingClientRect().height<alt0/3)+' · '+(bt('[data-pmwmini]')||{textContent:''}).textContent.replace(/\s+/g,' ').trim();arqueLaser(2615);await W(400);R.recolhidoTrena=(bt('[data-pmwmini]')||{textContent:''}).textContent.replace(/\s+/g,' ').trim()+' · desenho '+S.W+'×'+S.H;
+        bt('[data-pmwmin]').click();await W(80);R.abriuDeNovo=campos();bt('[data-pmwmin]').click();await W(80);bt('[data-pmwok]').click();await W(350);R.recolhidoAplicou=paredes();document.getElementById('und').click();await W(300);R.recolhidoDesfez=foto()===z0;
         R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["botao"] as? String, "true,true,true")
@@ -31375,6 +31381,13 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["saiuGravou"] as? String, "{}")
         XCTAssertEqual(o["trocouProjeto"] as? String, "painel fechado · pedido encerrado · projeto que chegou {} com 0 móveis")
         XCTAssertEqual(o["voltouProjeto"] as? String, "igual ao de antes true", "trocar de projeto no meio da prévia não grava nem perde nada")
+        XCTAssertEqual(o["previa3D"] as? String, "3D aberto true · mudou com a prévia true · projeto na tela H2450", "exigência do item 7: com o 3D aberto a prévia aparece nele")
+        XCTAssertEqual(o["previa3DCancelou"] as? String, "voltou igual true · H2700")
+        XCTAssertEqual(o["recolhido"] as? String, "menor true · 📐 Parede da esquerda · ⏳ Altura▢ AbrirCancelar")
+        XCTAssertEqual(o["recolhidoTrena"] as? String, "📐 Parede da esquerda · prévia: altura 2615 mm▢ AbrirAplicarCancelar · desenho 3500×2615", "painel recolhido no celular: a prévia e o pedido da trena continuam valendo")
+        XCTAssertEqual(o["abriuDeNovo"] as? String, "3500 | 2615 | 150")
+        XCTAssertEqual(o["recolhidoAplicou"] as? String, "W4000 H2700 {\"L\":{\"h0\":2615}}")
+        XCTAssertEqual(o["recolhidoDesfez"] as? Bool, true)
         XCTAssertEqual(o["erros"] as? String, "")
     }
 

@@ -25441,6 +25441,34 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // TELA-MEXE-NO-TOQUE (Chefe 03/12, achado do Code 1 a 768x1024x2): tocar no painel abria a barra dele, a página passava a rolar, a barra de rolagem
+    // estreitava a coluna e a barra de cima quebrava linha: o desenho descia 36 px embaixo do dedo parado e a tremida de 4 px movia o painel 1500→1645.
+    // Aqui o deslocamento é forçado em qualquer tela (40 px a mais em cima do desenho no instante do toque): tremida não move painel nem módulo,
+    // e o arrasto de verdade anda o que o dedo andou.
+    @MainActor
+    func testTELAMEXE_DesenhoQueMudaDeLugarNoToqueNaoViraArrasto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var sv=function(){return document.getElementById('svg')},pid=90;
+        var ev=function(tp,x,y,id,el){el=el||document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',width:16,height:16,pressure:tp==='pointerup'?0:0.5}))};
+        /* no toque, depois que o app tratou o toque (como a barra do painel que aparece e a barra de cima que quebra linha), 40 px a mais em cima do desenho */
+        var EMP=null,emp=function(){if(EMP)return;var cv=sv().closest('.cv')||sv();EMP=document.createElement('div');EMP.style.height='40px';cv.parentNode.insertBefore(EMP,cv)};sv().addEventListener('pointerdown',emp);
+        var arr=async function(x,y,dx,n){pid++;var id=pid,el=document.elementFromPoint(x,y);ev('pointerdown',x,y,id);if(el&&(!el.isConnected||sv().contains(el)))el=sv();for(var i=1;i<=n;i++){await W(16);ev('pointermove',x+dx*i/n,y,id,el)}ev('pointerup',x+dx,y,id,el);await W(300);if(EMP){EMP.remove();EMP=null}await W(100)};
+        var cen=function(q){var e=document.querySelector('#svg '+q);if(!e)return null;e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height*.7,w:r.width}};
+        var ini=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.mods=[];newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();S.mods[0].x=500;S.rp=[{id:21,liso:true,x:2500,b:0,w:700,h:2400}];S.m=S.mods[0];S.tab=0;window.RPSEL=0;draw();panel();await W(500)};
+        await ini();var p=cen('[data-rp="21"]');await arr(p.x,p.y,4,4);R.painelTremida='painel '+S.rp[0].x;
+        await ini();p=cen('[data-rp="21"]');var ppm=p.w/700;await arr(p.x,p.y,60,8);R.painelArrasto=Math.abs(S.rp[0].x-2500-60/ppm)<=Math.max(15,12/ppm)?'andou o que o dedo andou':'andou '+(S.rp[0].x-2500)+' (dedo '+Math.round(60/ppm)+')';
+        await ini();p=cen('#mod[data-mi="0"] rect[data-mi]');await arr(p.x,p.y,4,4);R.moduloTremida='módulo '+S.mods[0].x;
+        sv().removeEventListener('pointerdown',emp);R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["painelTremida"] as? String, "painel 2500", "antes: o desenho que desceu no toque virava arrasto")
+        XCTAssertEqual(o["painelArrasto"] as? String, "andou o que o dedo andou")
+        XCTAssertEqual(o["moduloTremida"] as? String, "módulo 500")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TOQUE-JANELA (Adauto 27/11, ETAPA 2 item 25): janela (e porta/abertura/vão da parede) no desenho de frente, com eventos de DEDO (pointerType touch):
     // 1 toque só seleciona (contorno), não move e não grava desfazer; 2 toques abrem a configuração dela (aba Ambiente, no quadro dela); arrastar só com
     // ela selecionada e depois do limite de toque (SEL.mov); tremida, pinça e arrasto sem selecionar não movem nem selecionam; tocar fora tira a seleção.

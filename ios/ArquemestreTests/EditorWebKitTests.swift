@@ -8396,9 +8396,19 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
-    func testTamponamentoInvertidoNaoMudaTamanhoDeNadaEmTodoOCatalogo() async throws {
+    // DIVIDIDO (Chefe 03/12/2026, iOS 749 iPhone: 124 s, passou do limite de 120 s): a mesma conferência em 3 partes, modelo i do catálogo na parte i % 3.
+    // Mesmo código (com o diagnóstico INVDIAG) e mesmos asserts; cada parte confere os seus números exatos (somam os 407 invertidos — esquerdo 114, direito
+    // 114, de cima 141, de baixo 38 — e os 54 sem moldura do original) e os mínimos viram mínimos por parte cuja soma mantém os totais (invertidos > 35/31/32;
+    // esquerdo > 7/5/6; direito > 7/5/6; de cima > 0/-1/-1; de baixo > 0/-1/-1; sem moldura > 0/-1/-1). União das 3 partes = os 142 modelos do original.
+    // A demora era volume (142 modelos × até 8 módulos × 4 lados), não lentidão do app.
+    // Histórico das expectativas do original: 16/11 (pedido das 10:56, item 3 · TB-BASE): módulo com base suspenso (gabinetes, racks e aparador suspensos,
+    // 9 modelos) passa a ter a peça do tamponamento de baixo, 27 → 36 no lado de baixo (problemas continua 0). 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa
+    // 4 vãos" nasce em 4 módulos e cada um é conferido): 400 → 407 invertidos, 50 → 54 sem moldura.
+    func testTamponamentoInvertidoNaoMudaTamanhoDeNadaEmTodoOCatalogo1de3() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={n:3,r:0,inv:35,tl:7,tr:7,tt:0,tb:0,sem:0};/* parte 1 de 3: modelos com índice % 3 = 0 */
                   window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={};
                   var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!it.act&&it.w&&it.h)its.push(it)})});
                   var clr=function(){S.stones=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='livre';S.env='livre';S.W=6000;S.RD=3500;S.H=3000;S.m=null};
@@ -8411,8 +8421,8 @@ final class EditorWebKitTests: XCTestCase {
                   /* no tamponamento: cada peça (chapa e réguas) com o mesmo tamanho e a mesma altura/profundidade; o conjunto ocupa o mesmo espaço; só troca de lado (a chapa lisa e as réguas trocam de lugar na espessura) */
                   /* INVDIAG: caixas que saíram (-) e entraram (+) entre duas leituras do 3D, com nome e coordenadas (x0,x1,y0,y1,z0,z1) */var dfx=function(p,q){var a1=p.split(';'),b1=q.split(';');return '-{'+a1.filter(function(x){return b1.indexOf(x)<0}).slice(0,4).join(' | ')+'} +{'+b1.filter(function(x){return a1.indexOf(x)<0}).slice(0,4).join(' | ')+'}'};var ax=function(k){return (k==='tl'||k==='tr')?0:2},tam=function(b,k){var a=ax(k);return b.t.map(function(q){var s=q.s;return [r1(s[1]-s[0]),r1(s[3]-s[2]),r1(s[5]-s[4])].join('×')+'@'+(a===0?[s[2],s[3],s[4],s[5]]:[s[0],s[1],s[4],s[5]]).join(',')}).sort().join(';')},env=function(b){var e=[1e9,-1e9,1e9,-1e9,1e9,-1e9];b.t.forEach(function(q){for(var i=0;i<6;i+=2){e[i]=Math.min(e[i],q.s[i]);e[i+1]=Math.max(e[i+1],q.s[i+1])}});return e.join(',')},chapa=function(b,k){var a=ax(k),c=b.t.filter(function(q){return /#1$/.test(q.pk)&&!/engrosso|régua/.test(q.pk)})[0];return c?c.s[a*1]+'–'+c.s[a+1]:'?'};
                   clr();draw();open3D();await W(500);
-                  var prob=[],nInv=0,nSem=0,porLado={tl:0,tr:0,tt:0,tb:0},e0=__errs.length;
-                  for(var i=0;i<its.length;i++){var it=its[i];/* 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos): cada módulo criado pelo modelo é invertido e conferido no 3D DELE (cx3 lê
+                  var NM_=[],prob=[],nInv=0,nSem=0,porLado={tl:0,tr:0,tt:0,tb:0},e0=__errs.length;
+                  for(var i=0;i<its.length;i++){if(i%PARTE.n!==PARTE.r)continue;var it=its[i];NM_.push(it.n);/* 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos): cada módulo criado pelo modelo é invertido e conferido no 3D DELE (cx3 lê
                      o índice do módulo escolhido, não o 0). Modelo de 1 módulo: igual a antes */
                   for(var mk=0;mk<8;mk++){var nMods=0;for(var ki=0;ki<4;ki++){var k=['tl','tr','tt','tb'][ki];try{clr();newTpl(JSON.parse(JSON.stringify(it)));if(window.SOLO2)soloOff();nMods=S.mods.length;var m=nMods===1?S.mods[0]:S.mods[mk];if(!m||m.corner)continue;m.x=600;['tl','tr','tt','tb'].forEach(function(q){m[q]=q===k;delete m[q+'Auto'];delete m[q+'Inv']});m[k+'M']=1;S.m=m;SPC={};draw();
                     if(!partsOf(m).some(function(p){return p.name==='Tamponamento '+NM[k]}))continue;
@@ -8429,7 +8439,7 @@ final class EditorWebKitTests: XCTestCase {
                     if(ok){nInv++;porLado[k]++;if(chapa(B.b,k)===chapa(A.b,k))prob.push(id+': marcou Inverter e as réguas não trocaram de lado')}else{nSem++;if(JSON.stringify(B.b)!==JSON.stringify(A.b))prob.push(id+': não tem o que inverter (sem moldura de réguas) e mesmo assim mudou')}
                     if(JSON.stringify(C)!==JSON.stringify(A))prob.push(id+': desmarcou Inverter e não voltou igual'+' · difere em '+['g','c','d'].filter(function(q){return C[q]!==A[q]}).concat(C.b.o!==A.b.o?['3D outras']:[]).concat(JSON.stringify(C.b.t)!==JSON.stringify(A.b.t)?['3D tamponamento']:[]).join(',')+' · A→C '+dfx(A.b.o,C.b.o)+' · A2 '+(A2b.o===A.b.o?'igual ao A':'JÁ DIFERE do A'));
                   }catch(e){prob.push(it.n+' ['+k+'] EXC '+String(e&&e.stack||e).slice(0,140))}}if(mk>=nMods-1)break}}
-                  R.modelos=its.length>100;R.invertidosConferidos=nInv>100;R.porLado='esquerdo '+(porLado.tl>20)+' · direito '+(porLado.tr>20)+' · de cima '+(porLado.tt>0)+' · de baixo '+(porLado.tb>0);R.semMolduraConferidos=nSem>0;
+                  R.modelos=its.length>100;R.invertidosConferidos=nInv>PARTE.inv;R.porLado='esquerdo '+(porLado.tl>PARTE.tl)+' · direito '+(porLado.tr>PARTE.tr)+' · de cima '+(porLado.tt>PARTE.tt)+' · de baixo '+(porLado.tb>PARTE.tb);R.semMolduraConferidos=nSem>PARTE.sem;R.nmod=NM_.length;if(PARTE.nomes)R.nomes=NM_;
                   R.problemas=prob.length+(prob.length?': '+prob.slice(0,8).join(' | '):'');R.numeros=nInv+' invertidos ('+JSON.stringify(porLado)+') · '+nSem+' sem moldura';R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["modelos"] as? Bool, true)
@@ -8437,10 +8447,104 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porLado"] as? String, "esquerdo true · direito true · de cima true · de baixo true")
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
-        // 16/11 (pedido das 10:56, item 3 · TB-BASE): módulo com base suspenso (gabinetes, racks e aparador suspensos, 9 modelos)
-        // agora tem a peça do tamponamento de baixo de verdade, então entra na conferência do lado de baixo: 27 → 36 (problemas continua 0).
-        // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos e cada um é conferido): 400 → 407 invertidos, 50 → 54 sem moldura
-        XCTAssertEqual(o["numeros"] as? String, "407 invertidos ({\"tl\":114,\"tr\":114,\"tt\":141,\"tb\":38}) · 54 sem moldura", "catálogo com os 5 montar do zero novos (15/11)")
+        XCTAssertEqual(o["numeros"] as? String, "141 invertidos ({\"tl\":39,\"tr\":39,\"tt\":49,\"tb\":14}) · 20 sem moldura", "parte 1 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
+        XCTAssertEqual(o["nmod"] as? Int, 48, "modelos desta parte (as 3 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testTamponamentoInvertidoNaoMudaTamanhoDeNadaEmTodoOCatalogo2de3() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:3,r:1,inv:31,tl:5,tr:5,tt:-1,tb:-1,sem:-1};/* parte 2 de 3: modelos com índice % 3 = 1 */
+                  window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={};
+                  var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!it.act&&it.w&&it.h)its.push(it)})});
+                  var clr=function(){S.stones=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='livre';S.env='livre';S.W=6000;S.RD=3500;S.H=3000;S.m=null};
+                  var NM={tl:'esquerdo',tr:'direito',tt:'de cima',tb:'de baixo'},r1=function(v){return Math.round(v*10)/10};
+                  /* o que NÃO pode mudar ao inverter: o módulo, a lista de corte (peça, réguas, quantidade, espessura), o desenho 2D e todas as outras peças do 3D */
+                  var geo=function(m){return [m.x,m.b,m.w,m.h,m.d].join(',')};
+                  var corte=function(m){return cutLines(m).map(function(l){return (l.names||[l.name]).join('+')+' '+l.L+'×'+l.W+' q'+l.qty+' e'+(l.mat||15)}).sort().join(';')};
+                  var d2=function(m){return partsOf(m).map(function(p){return p.pk+' '+r1(p.x)+','+r1(p.y)+','+r1(p.w)+','+r1(p.h)+' '+p.cl+'×'+p.cw+' q'+p.qty+' e'+(p.mat||15)}).sort().join(';')};
+                  var cx3=function(k){__build();var re=new RegExp('^Tamponamento '+NM[k]),t=[],o=[];var mi_=S.mods.indexOf(S.m);__boxes().forEach(function(q){if(String(q.nm).indexOf(mi_+':')!==0)return;var s=[r1(q.x0),r1(q.x1),r1(q.y0),r1(q.y1),r1(q.z0),r1(q.z1)];if(re.test(q.pk||'')||re.test(String(q.nm).slice(2)))t.push({pk:q.pk||q.nm,s:s});else o.push((q.pk||q.nm)+':'+s.join(','))});return {t:t,o:o.sort().join(';')}};
+                  /* no tamponamento: cada peça (chapa e réguas) com o mesmo tamanho e a mesma altura/profundidade; o conjunto ocupa o mesmo espaço; só troca de lado (a chapa lisa e as réguas trocam de lugar na espessura) */
+                  /* INVDIAG: caixas que saíram (-) e entraram (+) entre duas leituras do 3D, com nome e coordenadas (x0,x1,y0,y1,z0,z1) */var dfx=function(p,q){var a1=p.split(';'),b1=q.split(';');return '-{'+a1.filter(function(x){return b1.indexOf(x)<0}).slice(0,4).join(' | ')+'} +{'+b1.filter(function(x){return a1.indexOf(x)<0}).slice(0,4).join(' | ')+'}'};var ax=function(k){return (k==='tl'||k==='tr')?0:2},tam=function(b,k){var a=ax(k);return b.t.map(function(q){var s=q.s;return [r1(s[1]-s[0]),r1(s[3]-s[2]),r1(s[5]-s[4])].join('×')+'@'+(a===0?[s[2],s[3],s[4],s[5]]:[s[0],s[1],s[4],s[5]]).join(',')}).sort().join(';')},env=function(b){var e=[1e9,-1e9,1e9,-1e9,1e9,-1e9];b.t.forEach(function(q){for(var i=0;i<6;i+=2){e[i]=Math.min(e[i],q.s[i]);e[i+1]=Math.max(e[i+1],q.s[i+1])}});return e.join(',')},chapa=function(b,k){var a=ax(k),c=b.t.filter(function(q){return /#1$/.test(q.pk)&&!/engrosso|régua/.test(q.pk)})[0];return c?c.s[a*1]+'–'+c.s[a+1]:'?'};
+                  clr();draw();open3D();await W(500);
+                  var NM_=[],prob=[],nInv=0,nSem=0,porLado={tl:0,tr:0,tt:0,tb:0},e0=__errs.length;
+                  for(var i=0;i<its.length;i++){if(i%PARTE.n!==PARTE.r)continue;var it=its[i];NM_.push(it.n);/* 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos): cada módulo criado pelo modelo é invertido e conferido no 3D DELE (cx3 lê
+                     o índice do módulo escolhido, não o 0). Modelo de 1 módulo: igual a antes */
+                  for(var mk=0;mk<8;mk++){var nMods=0;for(var ki=0;ki<4;ki++){var k=['tl','tr','tt','tb'][ki];try{clr();newTpl(JSON.parse(JSON.stringify(it)));if(window.SOLO2)soloOff();nMods=S.mods.length;var m=nMods===1?S.mods[0]:S.mods[mk];if(!m||m.corner)continue;m.x=600;['tl','tr','tt','tb'].forEach(function(q){m[q]=q===k;delete m[q+'Auto'];delete m[q+'Inv']});m[k+'M']=1;S.m=m;SPC={};draw();
+                    if(!partsOf(m).some(function(p){return p.name==='Tamponamento '+NM[k]}))continue;
+                    var ok=tpInvOk(m,k),A={g:geo(m),c:corte(m),d:d2(m),b:cx3(k)};/* INVDIAG (Chefe 03/12, iOS 748 falhou 1 vez nesta torre): A relido logo em seguida, sem mexer em nada — separa "1ª leitura depois do newTpl instável" de "Inverter mudou outra peça". Só diagnóstico: entra na mensagem quando falha, a expectativa continua "0" */var A2b=cx3(k);
+                    m[k+'Inv']=true;SPC={};draw();var B={g:geo(m),c:corte(m),d:d2(m),b:cx3(k)};
+                    m[k+'Inv']=false;SPC={};draw();var C={g:geo(m),c:corte(m),d:d2(m),b:cx3(k)};
+                    var id=it.n+(nMods>1?' (módulo '+(mk+1)+')':'')+' ['+NM[k]+']';
+                    if(B.g!==A.g)prob.push(id+': o módulo mudou de lugar ou tamanho');
+                    if(B.c!==A.c){var a1=A.c.split(';'),b1=B.c.split(';');prob.push(id+': a lista de corte mudou · saiu {'+a1.filter(function(x){return b1.indexOf(x)<0}).slice(0,2).join(' | ')+'} entrou {'+b1.filter(function(x){return a1.indexOf(x)<0}).slice(0,2).join(' | ')+'}')}
+                    if(B.d!==A.d)prob.push(id+': o desenho 2D mudou');
+                    if(B.b.o!==A.b.o)prob.push(id+': outra peça do 3D mudou'+' · A→B '+dfx(A.b.o,B.b.o)+' · A2 '+(A2b.o===A.b.o?'igual ao A':'JÁ DIFERE do A '+dfx(A.b.o,A2b.o)));
+                    if(tam(B.b,k)!==tam(A.b,k))prob.push(id+': peça do tamponamento mudou de tamanho no 3D');
+                    if(env(B.b)!==env(A.b))prob.push(id+': o tamponamento ocupa outro espaço no 3D · '+env(A.b)+' → '+env(B.b));
+                    if(ok){nInv++;porLado[k]++;if(chapa(B.b,k)===chapa(A.b,k))prob.push(id+': marcou Inverter e as réguas não trocaram de lado')}else{nSem++;if(JSON.stringify(B.b)!==JSON.stringify(A.b))prob.push(id+': não tem o que inverter (sem moldura de réguas) e mesmo assim mudou')}
+                    if(JSON.stringify(C)!==JSON.stringify(A))prob.push(id+': desmarcou Inverter e não voltou igual'+' · difere em '+['g','c','d'].filter(function(q){return C[q]!==A[q]}).concat(C.b.o!==A.b.o?['3D outras']:[]).concat(JSON.stringify(C.b.t)!==JSON.stringify(A.b.t)?['3D tamponamento']:[]).join(',')+' · A→C '+dfx(A.b.o,C.b.o)+' · A2 '+(A2b.o===A.b.o?'igual ao A':'JÁ DIFERE do A'));
+                  }catch(e){prob.push(it.n+' ['+k+'] EXC '+String(e&&e.stack||e).slice(0,140))}}if(mk>=nMods-1)break}}
+                  R.modelos=its.length>100;R.invertidosConferidos=nInv>PARTE.inv;R.porLado='esquerdo '+(porLado.tl>PARTE.tl)+' · direito '+(porLado.tr>PARTE.tr)+' · de cima '+(porLado.tt>PARTE.tt)+' · de baixo '+(porLado.tb>PARTE.tb);R.semMolduraConferidos=nSem>PARTE.sem;R.nmod=NM_.length;if(PARTE.nomes)R.nomes=NM_;
+                  R.problemas=prob.length+(prob.length?': '+prob.slice(0,8).join(' | '):'');R.numeros=nInv+' invertidos ('+JSON.stringify(porLado)+') · '+nSem+' sem moldura';R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["modelos"] as? Bool, true)
+        XCTAssertEqual(o["invertidosConferidos"] as? Bool, true)
+        XCTAssertEqual(o["porLado"] as? String, "esquerdo true · direito true · de cima true · de baixo true")
+        XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
+        XCTAssertEqual(o["problemas"] as? String, "0")
+        XCTAssertEqual(o["numeros"] as? String, "131 invertidos ({\"tl\":36,\"tr\":36,\"tt\":46,\"tb\":13}) · 20 sem moldura", "parte 2 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
+        XCTAssertEqual(o["nmod"] as? Int, 47, "modelos desta parte (as 3 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testTamponamentoInvertidoNaoMudaTamanhoDeNadaEmTodoOCatalogo3de3() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:3,r:2,inv:32,tl:6,tr:6,tt:-1,tb:-1,sem:-1};/* parte 3 de 3: modelos com índice % 3 = 2 */
+                  window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={};
+                  var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!it.act&&it.w&&it.h)its.push(it)})});
+                  var clr=function(){S.stones=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='livre';S.env='livre';S.W=6000;S.RD=3500;S.H=3000;S.m=null};
+                  var NM={tl:'esquerdo',tr:'direito',tt:'de cima',tb:'de baixo'},r1=function(v){return Math.round(v*10)/10};
+                  /* o que NÃO pode mudar ao inverter: o módulo, a lista de corte (peça, réguas, quantidade, espessura), o desenho 2D e todas as outras peças do 3D */
+                  var geo=function(m){return [m.x,m.b,m.w,m.h,m.d].join(',')};
+                  var corte=function(m){return cutLines(m).map(function(l){return (l.names||[l.name]).join('+')+' '+l.L+'×'+l.W+' q'+l.qty+' e'+(l.mat||15)}).sort().join(';')};
+                  var d2=function(m){return partsOf(m).map(function(p){return p.pk+' '+r1(p.x)+','+r1(p.y)+','+r1(p.w)+','+r1(p.h)+' '+p.cl+'×'+p.cw+' q'+p.qty+' e'+(p.mat||15)}).sort().join(';')};
+                  var cx3=function(k){__build();var re=new RegExp('^Tamponamento '+NM[k]),t=[],o=[];var mi_=S.mods.indexOf(S.m);__boxes().forEach(function(q){if(String(q.nm).indexOf(mi_+':')!==0)return;var s=[r1(q.x0),r1(q.x1),r1(q.y0),r1(q.y1),r1(q.z0),r1(q.z1)];if(re.test(q.pk||'')||re.test(String(q.nm).slice(2)))t.push({pk:q.pk||q.nm,s:s});else o.push((q.pk||q.nm)+':'+s.join(','))});return {t:t,o:o.sort().join(';')}};
+                  /* no tamponamento: cada peça (chapa e réguas) com o mesmo tamanho e a mesma altura/profundidade; o conjunto ocupa o mesmo espaço; só troca de lado (a chapa lisa e as réguas trocam de lugar na espessura) */
+                  /* INVDIAG: caixas que saíram (-) e entraram (+) entre duas leituras do 3D, com nome e coordenadas (x0,x1,y0,y1,z0,z1) */var dfx=function(p,q){var a1=p.split(';'),b1=q.split(';');return '-{'+a1.filter(function(x){return b1.indexOf(x)<0}).slice(0,4).join(' | ')+'} +{'+b1.filter(function(x){return a1.indexOf(x)<0}).slice(0,4).join(' | ')+'}'};var ax=function(k){return (k==='tl'||k==='tr')?0:2},tam=function(b,k){var a=ax(k);return b.t.map(function(q){var s=q.s;return [r1(s[1]-s[0]),r1(s[3]-s[2]),r1(s[5]-s[4])].join('×')+'@'+(a===0?[s[2],s[3],s[4],s[5]]:[s[0],s[1],s[4],s[5]]).join(',')}).sort().join(';')},env=function(b){var e=[1e9,-1e9,1e9,-1e9,1e9,-1e9];b.t.forEach(function(q){for(var i=0;i<6;i+=2){e[i]=Math.min(e[i],q.s[i]);e[i+1]=Math.max(e[i+1],q.s[i+1])}});return e.join(',')},chapa=function(b,k){var a=ax(k),c=b.t.filter(function(q){return /#1$/.test(q.pk)&&!/engrosso|régua/.test(q.pk)})[0];return c?c.s[a*1]+'–'+c.s[a+1]:'?'};
+                  clr();draw();open3D();await W(500);
+                  var NM_=[],prob=[],nInv=0,nSem=0,porLado={tl:0,tr:0,tt:0,tb:0},e0=__errs.length;
+                  for(var i=0;i<its.length;i++){if(i%PARTE.n!==PARTE.r)continue;var it=its[i];NM_.push(it.n);/* 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos): cada módulo criado pelo modelo é invertido e conferido no 3D DELE (cx3 lê
+                     o índice do módulo escolhido, não o 0). Modelo de 1 módulo: igual a antes */
+                  for(var mk=0;mk<8;mk++){var nMods=0;for(var ki=0;ki<4;ki++){var k=['tl','tr','tt','tb'][ki];try{clr();newTpl(JSON.parse(JSON.stringify(it)));if(window.SOLO2)soloOff();nMods=S.mods.length;var m=nMods===1?S.mods[0]:S.mods[mk];if(!m||m.corner)continue;m.x=600;['tl','tr','tt','tb'].forEach(function(q){m[q]=q===k;delete m[q+'Auto'];delete m[q+'Inv']});m[k+'M']=1;S.m=m;SPC={};draw();
+                    if(!partsOf(m).some(function(p){return p.name==='Tamponamento '+NM[k]}))continue;
+                    var ok=tpInvOk(m,k),A={g:geo(m),c:corte(m),d:d2(m),b:cx3(k)};/* INVDIAG (Chefe 03/12, iOS 748 falhou 1 vez nesta torre): A relido logo em seguida, sem mexer em nada — separa "1ª leitura depois do newTpl instável" de "Inverter mudou outra peça". Só diagnóstico: entra na mensagem quando falha, a expectativa continua "0" */var A2b=cx3(k);
+                    m[k+'Inv']=true;SPC={};draw();var B={g:geo(m),c:corte(m),d:d2(m),b:cx3(k)};
+                    m[k+'Inv']=false;SPC={};draw();var C={g:geo(m),c:corte(m),d:d2(m),b:cx3(k)};
+                    var id=it.n+(nMods>1?' (módulo '+(mk+1)+')':'')+' ['+NM[k]+']';
+                    if(B.g!==A.g)prob.push(id+': o módulo mudou de lugar ou tamanho');
+                    if(B.c!==A.c){var a1=A.c.split(';'),b1=B.c.split(';');prob.push(id+': a lista de corte mudou · saiu {'+a1.filter(function(x){return b1.indexOf(x)<0}).slice(0,2).join(' | ')+'} entrou {'+b1.filter(function(x){return a1.indexOf(x)<0}).slice(0,2).join(' | ')+'}')}
+                    if(B.d!==A.d)prob.push(id+': o desenho 2D mudou');
+                    if(B.b.o!==A.b.o)prob.push(id+': outra peça do 3D mudou'+' · A→B '+dfx(A.b.o,B.b.o)+' · A2 '+(A2b.o===A.b.o?'igual ao A':'JÁ DIFERE do A '+dfx(A.b.o,A2b.o)));
+                    if(tam(B.b,k)!==tam(A.b,k))prob.push(id+': peça do tamponamento mudou de tamanho no 3D');
+                    if(env(B.b)!==env(A.b))prob.push(id+': o tamponamento ocupa outro espaço no 3D · '+env(A.b)+' → '+env(B.b));
+                    if(ok){nInv++;porLado[k]++;if(chapa(B.b,k)===chapa(A.b,k))prob.push(id+': marcou Inverter e as réguas não trocaram de lado')}else{nSem++;if(JSON.stringify(B.b)!==JSON.stringify(A.b))prob.push(id+': não tem o que inverter (sem moldura de réguas) e mesmo assim mudou')}
+                    if(JSON.stringify(C)!==JSON.stringify(A))prob.push(id+': desmarcou Inverter e não voltou igual'+' · difere em '+['g','c','d'].filter(function(q){return C[q]!==A[q]}).concat(C.b.o!==A.b.o?['3D outras']:[]).concat(JSON.stringify(C.b.t)!==JSON.stringify(A.b.t)?['3D tamponamento']:[]).join(',')+' · A→C '+dfx(A.b.o,C.b.o)+' · A2 '+(A2b.o===A.b.o?'igual ao A':'JÁ DIFERE do A'));
+                  }catch(e){prob.push(it.n+' ['+k+'] EXC '+String(e&&e.stack||e).slice(0,140))}}if(mk>=nMods-1)break}}
+                  R.modelos=its.length>100;R.invertidosConferidos=nInv>PARTE.inv;R.porLado='esquerdo '+(porLado.tl>PARTE.tl)+' · direito '+(porLado.tr>PARTE.tr)+' · de cima '+(porLado.tt>PARTE.tt)+' · de baixo '+(porLado.tb>PARTE.tb);R.semMolduraConferidos=nSem>PARTE.sem;R.nmod=NM_.length;if(PARTE.nomes)R.nomes=NM_;
+                  R.problemas=prob.length+(prob.length?': '+prob.slice(0,8).join(' | '):'');R.numeros=nInv+' invertidos ('+JSON.stringify(porLado)+') · '+nSem+' sem moldura';R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["modelos"] as? Bool, true)
+        XCTAssertEqual(o["invertidosConferidos"] as? Bool, true)
+        XCTAssertEqual(o["porLado"] as? String, "esquerdo true · direito true · de cima true · de baixo true")
+        XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
+        XCTAssertEqual(o["problemas"] as? String, "0")
+        XCTAssertEqual(o["numeros"] as? String, "135 invertidos ({\"tl\":39,\"tr\":39,\"tt\":46,\"tb\":11}) · 14 sem moldura", "parte 3 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
+        XCTAssertEqual(o["nmod"] as? Int, 47, "modelos desta parte (as 3 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

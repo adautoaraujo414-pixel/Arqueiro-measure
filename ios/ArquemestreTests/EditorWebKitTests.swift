@@ -18665,7 +18665,7 @@ final class EditorWebKitTests: XCTestCase {
         
         /* 6. mesmos casos na família: aéreos, torre do lado do balcão, guarda-roupas (arraste no 2D e posição digitada) */
         var par=async function(n1,n2,amb){clr();if(amb){S.room=amb;S.env=amb;S.W=6000}await add(n1);var p=S.mods[0];p.x=amb?2500:1500;draw();await add(n2);var q=S.mods[1];q.x=200;draw();await W(40);var a0=tp(p)+'|'+tp(q),r1=a0;if(!amb){await drag2(1,p.x-q.x-q.w-25);sugPend();r1=a0+' → 2D '+tp(p)+'|'+tp(q)+' junta '+junta(q,p)+' dentro '+modHit(q)}
-          clr();if(amb){S.room=amb;S.env=amb;S.W=6000}await add(n1);p=S.mods[0];p.x=amb?2500:1500;draw();await add(n2);q=S.mods[1];q.x=200;draw();await W(40);S.m=q;S.tab=0;draw();panel();await W(40);setv('x',p.x-q.w);draw();await W(60);sugPend();return r1+' · digitado '+tp(p)+'|'+tp(q)+' junta '+junta(q,p)};
+          clr();if(amb){S.room=amb;S.env=amb;S.W=6000}await add(n1);p=S.mods[0];p.x=amb?2500:1500;draw();await add(n2);q=S.mods[1];q.x=200;draw();await W(40);S.m=q;S.tab=0;draw();panel();await W(40);setv('x',p.x-q.w);draw();await W(60);/* DIGITADO-FICA (Chefe 03/12; decisão do Adauto 22/11 "posição digitada: fica no número digitado"): com o tamponamento do modelo da torre na junta, a posição digitada não vai mais sozinha 30 mm pro lado; vem a pergunta do §12 e a pessoa aplica mesmo assim (fica no número digitado) */var fq6_=document.querySelector('#fitq:not([hidden]) [data-fitqs]');if(fq6_){fq6_.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,pointerId:6}));fq6_.click();await W(150)}sugPend();return r1+' · digitado '+tp(p)+'|'+tp(q)+' junta '+junta(q,p)+(fq6_?' (aplicou mesmo assim)':'')};
         R.aereos='aéreos: '+await par('Aéreo 2 portas','Aéreo 2 portas');
         R.torreEBalcao='torre+balcão: '+await par('Torre quente (forno)','Balcão 2 portas');
         R.guardaRoupas='guarda-roupas: '+await par('Guarda-roupa 2 vãos','Guarda-roupa 2 vãos','quarto');
@@ -18691,8 +18691,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["projetoAntigoAbreIgual"] as? String, "antigo aberto: forno Eauto30/- · aberto -/Dauto30 · junta 60 · peças 1+1 · lista 10 · plano 10 · 3D 10 · igual true", "projeto antigo abre igual: nada muda sozinho")
         XCTAssertEqual(o["aviso"] as? String, "Tamponamento automático tirado da junta entre os módulos 1 e 2 (ficaram encostados). Confira a lista de peças.", "avisa quando tira peça de fabricação")
         XCTAssertEqual(o["aereos"] as? String, "aéreos: Eauto30/-|-/Dauto30 → 2D -/-|-/- junta 0 dentro false · digitado -/-|-/- junta 0", "superiores: aéreos")
-        XCTAssertEqual(o["torreEBalcao"] as? String, "torre+balcão: E30/D30|-/Dauto30 → 2D E30/D30|-/- junta 30 dentro false · digitado E30/D30|-/- junta 30", "torre: o tamponamento do modelo fica; o automático do balcão sai")
-        XCTAssertEqual(o["guardaRoupas"] as? String, "guarda-roupas: E30/D30|E30/D30 · digitado E30/D30|E30/D30 junta 60", "guarda-roupas: tamponamento do modelo não é automático e fica")
+        // DIGITADO-FICA (Chefe 03/12; decisão do Adauto 22/11): o digitado era encaixado calado 30 mm pro lado (junta 30); agora pergunta e, aplicando, fica no número digitado (junta 0)
+        XCTAssertEqual(o["torreEBalcao"] as? String, "torre+balcão: E30/D30|-/Dauto30 → 2D E30/D30|-/- junta 30 dentro false · digitado E30/D30|-/- junta 0 (aplicou mesmo assim)", "torre: o tamponamento do modelo fica; o automático do balcão sai")
+        // DIGITADO-FICA (Chefe 03/12; decisão do Adauto 22/11): os tamponamentos do modelo (30+30) na junta empurravam o digitado 60 mm calado (junta 60); agora pergunta e, aplicando, fica no número digitado (junta 0). Os tamponamentos continuam os do modelo
+        XCTAssertEqual(o["guardaRoupas"] as? String, "guarda-roupas: E30/D30|E30/D30 · digitado E30/D30|E30/D30 junta 0 (aplicou mesmo assim)", "guarda-roupas: tamponamento do modelo não é automático e fica")
         XCTAssertEqual(o["removeERecoloca"] as? String, "recolocou Eauto30/-|-/Dauto30 → encostou forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0", "removeu e recolocou pelo catálogo: o forno volta com o automático no lado exposto e, encostando, sai")
         XCTAssertEqual(o["desfez"] as? String, "forno Eauto30/- · aberto -/Dauto30 · junta 600 · peças 1+1 · lista 10 · plano 10 · 3D 10", "desfazer volta o arraste e o tamponamento junto (igual a antes de arrastar)")
         XCTAssertEqual(o["refez"] as? String, "forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0", "refazer: encostado, sem o automático na junta")
@@ -18702,6 +18704,81 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["encaixe3D"] as? String, "✓ Na parede do fundo · mesmas medidas · forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0", "encaixe do 3D encostando: sai o automático dos dois lados e ele encosta")
         // ORC-CORTE (Adauto 29/11, via Chefe: divisão do orçamento por módulo igual ao plano de corte): a área do tamponamento agora é a do corte (face + réguas de engrosso de 80), então sai 1,329 m² e não 0,962; a fita não muda
         XCTAssertEqual(o["orcamento"] as? String, "só os dois tamponamentos true · chapa na cor -1.329 m² · fita -5.22 m", "orçamento: saem exatamente os dois tamponamentos da junta (2,61 m de fita cada)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // DIGITADO-FICA (Chefe 03/12; decisão do Adauto 22/11 "posição digitada: fica no número digitado", §4/§12): com o tamponamento MANUAL do vizinho na junta,
+    // a posição digitada ia sozinha pro lado (900 → 870) com o aviso "não cabe… nenhuma medida foi alterada". Agora nada muda calado: a mesma pergunta do §12
+    // diz o quê, onde e quanto; Cancelar fica como estava; Aplicar mesmo assim fica no número digitado (por cima), não pergunta de novo, salva e reabre igual,
+    // ↶ volta. Peças, lista e plano de corte iguais. Família: vizinho manual à direita e à esquerda, aéreos, torre + balcão, guarda-roupas.
+    @MainActor
+    func testDIGITADOFICA_PosicaoDigitadaFicaNoNumeroComTamponamentoManualDoVizinho() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;window.MINI3OFF=1;PR.setupDone=1;var TL=[],R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        /* avisos do jeito que a pessoa vê (o #toast), sem trocar a função do app */new MutationObserver(function(){var e=document.getElementById('toast');if(e&&!e.hidden&&e.textContent&&TL[TL.length-1]!==e.textContent)TL.push(e.textContent)}).observe(document.getElementById('toast'),{childList:true,characterData:true,subtree:true,attributes:true});
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var tocaViz=async function(){var sb=document.querySelector('#libsug [data-libsug="ok"]');if(window.libSug&&libSug()&&libSug().tipo==='viz'&&sb){sb.click();await W(40)}};
+        var add=async function(n){atArm();newTpl(T(n));S.mods[S.mods.length-1].une='t21';draw();await W(40);await tocaViz();if(window.SOLO2){soloOff();await W(30)}};
+        var fq=function(){var q=document.getElementById('fitq');return q&&!q.hidden?q.textContent:''},toca=function(el){el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,pointerId:5}));el.click()};
+        var pecas=function(){return S.mods.map(function(m){return partsOf(m).map(function(p){return p.name+':'+Math.round(+p.w||0)+'x'+Math.round(+p.h||0)}).sort().join(',')}).join(' | ')+' # '+S.mods.map(function(m){return cutLines(m).map(function(l){return (l.name||'')+'*'+(l.qty||1)}).sort().join(',')}).join(' | ')+' # plano '+(sheetPlan(true).groups||[]).reduce(function(t,g){return t+(g.sheets||[]).reduce(function(u,s){return u+(s.used||[]).length},0)},0)};
+        /* lado: 'dir' = o vizinho (manual no lado esquerdo dele) fica à direita do digitado; 'esq' = o vizinho (manual no lado direito) fica à esquerda */
+        var caso=async function(n1,n2,amb,lado){S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room=amb||'cozinha';S.env=amb||'cozinha';S.W=6000;S.RD=3500;S.H=2700;S.m=null;draw();
+          await add(n1);var v=S.mods[0];await add(n2);var m=S.mods[1];if(lado==='dir'){v.x=2500;m.x=300;v.tl=true;delete v.tlAuto;v.tlM=1;if(/forno/i.test(n1))v.n='Forno'/* nome dado pela pessoa: o aviso usa o número e o nome */}else{v.x=300;m.x=2500;v.tr=true;delete v.trAuto;v.trM=1}draw();await W(300);
+          var alvo=lado==='dir'?v.x-m.w:v.x+v.w,x0=m.x,r={};S.m=m;S.tab=0;draw();panel();await W(40);TL.length=0;
+          setv('x',alvo);draw();await W(300);var q1=fq();r.pergunta=(q1?'pergunta':'sem pergunta')+' · x '+(m.x===x0?'igual':m.x)+' · '+(TL.filter(function(t){return /não cabe onde está/.test(t)}).length?'aviso contraditório':'sem aviso contraditório');r.texto=q1;
+          var bc=document.querySelector('#fitq [data-fitq="nao"]');if(bc)toca(bc);await W(300);r.cancelar=(m.x===x0?'como estava':'x '+m.x)+' · '+(fq()?'aberta':'fechou');
+          TL.length=0;setv('x',alvo);draw();await W(300);var bk=document.querySelector('#fitq [data-fitqs]');if(bk)toca(bk);await W(400);var p1=pecas();r.aplicar=(m.x===alvo?'no digitado':'x '+m.x+' (digitado '+alvo+')');
+          setv('x',alvo+(lado==='dir'?-10:10));draw();await W(300);setv('x',alvo);draw();await W(300);r.denovo=(fq()?'perguntou de novo':'não pergunta')+' · '+(m.x===alvo?'no digitado':'x '+m.x);
+          var z=JSON.stringify(snapState());S.mods=[];draw();UNDOING=true;try{loadState(JSON.parse(z))}finally{UNDOING=false}draw();await W(200);r.reabre=(S.mods[1].x===alvo?'no digitado':'x '+S.mods[1].x)+' · peças, lista e plano '+(pecas()===p1?'iguais':'MUDARAM');
+          return r};
+        var A=await caso('Balcão forno embutido','Balcão aberto (prateleira)',null,'dir');R.dirPergunta=A.pergunta;R.dirTexto=A.texto;R.dirCancelar=A.cancelar;R.dirAplicar=A.aplicar;R.dirDenovo=A.denovo;R.dirReabre=A.reabre;
+        var B=await caso('Balcão 2 portas','Balcão 2 portas',null,'esq');R.esq=[B.pergunta,B.cancelar,B.aplicar,B.denovo,B.reabre].join(' / ');
+        var fam=async function(n1,n2,amb){var c=await caso(n1,n2,amb,'dir');return [c.pergunta,c.cancelar,c.aplicar,c.denovo,c.reabre].join(' / ')};
+        R.aereos=await fam('Aéreo 2 portas','Aéreo 2 portas');R.torreBalcao=await fam('Torre quente (forno)','Balcão 2 portas');R.guardaRoupas=await fam('Guarda-roupa 2 vãos','Guarda-roupa 2 vãos','quarto');
+        /* ↶ logo depois de aplicar: volta pra antes de digitar */
+        S.mods=[];S.m=null;draw();await add('Balcão forno embutido');await add('Balcão aberto (prateleira)');var v9=S.mods[0],m9=S.mods[1];v9.x=2500;m9.x=300;v9.tl=true;delete v9.tlAuto;v9.tlM=1;S.m=m9;S.tab=0;draw();panel();await W(1000);setv('x',v9.x-m9.w);draw();await W(300);var bk9=document.querySelector('#fitq [data-fitqs]');if(bk9)toca(bk9);await W(900);var xa9=S.mods[1].x;document.getElementById('und').click();await W(300);R.desfaz='aplicado '+xa9+' · ↶ '+(S.mods[1]&&S.mods[1].x===300?'voltou':'x '+(S.mods[1]&&S.mods[1].x));
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        let ok = "pergunta · x igual · sem aviso contraditório / como estava · fechou / no digitado / não pergunta · no digitado / no digitado · peças, lista e plano iguais"
+        XCTAssertEqual(o["dirPergunta"] as? String, "pergunta · x igual · sem aviso contraditório", "antes: ia sozinho pra 870 com o aviso \"não cabe… nenhuma medida foi alterada\"")
+        XCTAssertTrue((o["dirTexto"] as? String ?? "").contains("Entra 30 mm no tamponamento esquerdo manual do módulo 1 (Forno)."), "o aviso diz o quê, onde e quanto: \(o["dirTexto"] ?? "")")
+        XCTAssertEqual(o["dirCancelar"] as? String, "como estava · fechou")
+        XCTAssertEqual(o["dirAplicar"] as? String, "no digitado")
+        XCTAssertEqual(o["dirDenovo"] as? String, "não pergunta · no digitado", "par já aceito não pergunta de novo")
+        XCTAssertEqual(o["dirReabre"] as? String, "no digitado · peças, lista e plano iguais", "salvar e reabrir mantém o número digitado e as mesmas peças")
+        XCTAssertEqual(o["esq"] as? String, ok, "vizinho com tamponamento manual à esquerda")
+        XCTAssertEqual(o["aereos"] as? String, ok)
+        XCTAssertEqual(o["torreBalcao"] as? String, ok)
+        XCTAssertEqual(o["guardaRoupas"] as? String, ok)
+        XCTAssertEqual(o["desfaz"] as? String, "aplicado 1900 · ↶ voltou", "↶ volta pra antes de digitar")
+        XCTAssertTrue((o["dirTexto"] as? String ?? "").contains("(o aviso de sobreposição continua aparecendo)"), "\(o["dirTexto"] ?? "")")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // DIGITADO-FICA (Chefe 03/12): o aviso da posição digitada (todas as variações: corpo, tamponamento esquerdo/direito, manual/automático, deste módulo ou do vizinho)
+    // tem tradução em inglês e espanhol no dicionário do app. O nome que a pessoa deu ao módulo não é traduzido.
+    @MainActor
+    func testI18N_AvisoDaPosicaoDigitadaTemTraducao() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u,NOMES={'Forno':1,'Aberto':1};
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||NOMES[q]||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var fEn=[],fEs=[],vistos=0,colhe=function(){var q=document.getElementById('fitq');if(!q||q.hidden)return;vistos++;var w=document.createTreeWalker(q,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var v=n.nodeValue;if(!v.trim())continue;falta(EN,v,[]).forEach(function(x){if(fEn.indexOf(x)<0)fEn.push(x)});falta(ES,v,[]).forEach(function(x){if(fEs.indexOf(x)<0)fEs.push(x)})}var nb=q.querySelector('[data-fitq="nao"]');if(nb)nb.click()};
+        /* as variações: vizinho com tamponamento manual/automático à direita e à esquerda, o próprio com tamponamento, corpo com corpo */
+        var CN=[{l:'dir',vt:'tl',mt:null},{l:'esq',vt:'tr',mt:null},{l:'dir',vt:'tl',mt:'tr'},{l:'esq',vt:'tr',mt:'tl'},{l:'dir',vt:'tl',mt:'tr',auto:1}];
+        for(var c=0;c<CN.length;c++){var k=CN[c];S.stones=[];S.rp=[];S.fr=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=6000;S.H=2700;S.m=null;draw();newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();var v=S.mods[0],m=S.mods[1];v.n='Forno';m.n='Aberto';
+          ['tl','tr'].forEach(function(q){v[q]=false;delete v[q+'Auto'];m[q]=false;delete m[q+'Auto']});v[k.vt]=true;v[k.vt+'M']=1;if(k.mt){m[k.mt]=true;if(k.auto)m[k.mt+'Auto']=1;else m[k.mt+'M']=1}
+          if(k.l==='dir'){v.x=2500;m.x=300}else{v.x=300;m.x=2500}S.m=m;S.tab=0;draw();panel();await W(200);setv('x',k.l==='dir'?v.x-m.w+60:v.x+v.w-60);draw();await W(300);colhe()}
+        R.perguntas=vistos;R.en=fEn.join(' | ')||'tudo traduzido';R.es=fEs.join(' | ')||'tudo traduzido';R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["perguntas"] as? Int, 5, "o aviso apareceu nas 5 variações")
+        XCTAssertEqual(o["en"] as? String, "tudo traduzido")
+        XCTAssertEqual(o["es"] as? String, "tudo traduzido")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

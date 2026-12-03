@@ -1244,7 +1244,7 @@ final class EditorWebKitTests: XCTestCase {
           /* 🗑 do 2D não tira pedra nem cuba */
           S.st=S.stones[0];LAST='stone';document.getElementById('delMod').click();var n1=S.stones.length;LAST='item';S.selI=(S.stones[0].items[0]||{}).id;document.getElementById('delMod').click();R.lixo=n1===1&&S.stones[0].items.length===1;
           /* no 3D a pedra, a cuba e o cooktop ficam travados */
-          open3D();await new Promise(function(r){setTimeout(r,300)});st=S.stones[0];var a=__itOpen({k:'st',id:st.id});var it=st.items[0],b=__itOpen({k:'cook',sid:st.id,iid:it.id});R.trava3d=a.h===0&&!a.bdr&&b.h===0&&!b.bdr&&!!document.querySelector('.stlk');document.getElementById('v3x').click();
+          open3D();await new Promise(function(r){setTimeout(r,300)});st=S.stones[0];var a=__itOpen({k:'st',id:st.id});var it=st.items[0],b=__itOpen({k:'cook',sid:st.id,iid:it.id});/* pedido do Adauto 03/12/2026: pedra editável pelo 3D (antes: travada) */R.edit3d=a.h>0&&a.bdr&&b.h>0&&b.bdr&&!document.querySelector('.stlk');document.getElementById('v3x').click();
           /* geladeira aparece no 2D dentro da caixa (parede do fundo e do lado) */
           S.W=4000;S.H=2700;S.Hm=1;S.Wm=1;S.mods=[];S.fr=[];S.stones=[];S.ops=[];draw();var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
           newTpl(tpl('Caixa da geladeira side by side (laterais + aéreo)'));var g=S.mods[0];g.x=1500;S.m=null;draw();var top=function(){var e=document.querySelector('#svg [data-ap]');return !!e&&!!e.compareDocumentPosition&&!!(document.querySelector('#svg [data-mi]').compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)};R.gel2d=top();
@@ -1270,7 +1270,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["hist"] as? Bool, true, "editar no 2D só do módulo não tira a pedra do desfazer")
         XCTAssertEqual(o["desfazer"] as? Bool, true, "desfazer mantém a pedra")
         XCTAssertEqual(o["lixo"] as? Bool, true, "🗑 do 2D não tira pedra nem cuba")
-        XCTAssertEqual(o["trava3d"] as? Bool, true, "pedra, cuba e cooktop travados no 3D")
+        // pedido do Adauto 03/12/2026: pedra editável pelo 3D. Antes: "pedra, cuba e cooktop travados no 3D" (trava3d true)
+        XCTAssertEqual(o["edit3d"] as? Bool, true, "pedra, cuba e cooktop com setinhas e arrasto no 3D, sem aviso de trava")
         XCTAssertEqual(o["gel2d"] as? Bool, true, "geladeira aparece no 2D por cima da caixa")
         XCTAssertEqual(o["gelLado"] as? Bool, true, "geladeira aparece com a caixa na parede do lado")
         XCTAssertEqual(o["naoPerde"] as? Bool, true, "mudar a caixa de parede não perde nada")
@@ -2530,7 +2531,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["pan"] as? Int, 1, "panelas no cooktop")
         XCTAssertEqual(o["wat"] as? Int, 1, "torneira com água")
         XCTAssertGreaterThan(o["fx"] as? Int ?? 0, 10, "chama, vapor e água desenhados")
-        XCTAssertEqual(o["dw"] as? Double, 0, "pedra travada no 3D: o − não muda a medida (muda pela aba Pedra)")
+        // pedido do Adauto 03/12/2026: pedra editável pelo 3D. Antes: dw 0 ("pedra travada no 3D: o − não muda a medida")
+        XCTAssertEqual(o["dw"] as? Double, 50, "pedra editável pelo 3D: o − tira 50 mm do comprimento")
         XCTAssertEqual(o["wc"] as? String, "#b8c4ae", "cor da parede")
         XCTAssertEqual(o["svled"] as? Bool, true, "projeto salva o LED")
         XCTAssertEqual(o["svwc"] as? String, "#b8c4ae", "projeto salva a cor da parede")
@@ -2736,7 +2738,8 @@ final class EditorWebKitTests: XCTestCase {
           var sv=JSON.parse(JSON.stringify(snapState()));document.getElementById('v3x').click();
           return JSON.stringify({st:st,fr:fr,md:md,pi:pi,vis:vis,gs:gs,xs:xs,bar:bar,nx:nx,semL:semL,sg:(sv.geo||[]).length,errs:__errs});
           """#)
-        XCTAssertEqual(o["st"] as? String, "", "pedra travada no 3D: sem setinhas (muda pela aba Pedra)")
+        // pedido do Adauto 03/12/2026: pedra editável pelo 3D. Antes: "" ("pedra travada no 3D: sem setinhas")
+        XCTAssertEqual(o["st"] as? String, "xm,xp,zp,yp", "pedra editável pelo 3D: setinhas das pontas, da frente e da altura")
         XCTAssertEqual(o["fr"] as? String, "xm,xp,yp,ym,zp", "eletro: setinhas")
         XCTAssertEqual(o["md"] as? String, "xm,xp,yp,zp,ym", "aéreo: setinhas")
         XCTAssertEqual(o["pi"] as? String, "pc,px,pz", "piso: canto e lados")
@@ -19281,7 +19284,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["categorias"] as? String, "moveis tem · led tem · esp tem · pedras tem · paredes tem · outros tem", "toda categoria abre ferramenta de verdade (nenhuma vazia ou de enfeite)")
         /* 34 → 35: entra data-cespw (espelho na parede, pedido do Adauto 23/11/2026 "espelhos independentes nas paredes"); nenhuma chave antiga saiu */
         /* 35 → 36: entra data-cespv (espelho no vão); 36 → 37: data-cledl (LED livre). Pedidos do Adauto 23/11/2026; nenhuma chave antiga saiu */
-        XCTAssertEqual(o["ciclos"] as? String, "data-* iguais em 3 ciclos true · chaves 37", "abrir e fechar 3 vezes não perde nem duplica ferramenta (ressalva 5 do Chefe) · diferenças: \(o["ciclosDif"] ?? "nenhuma")")
+        // pedido do Adauto 03/12/2026 (PEDRA3D): a seção "Pedra sobre os armários" em Pedras traz 2 ferramentas novas (data-c3pd criar/cuba/cooktop/ajustes, data-c3pe editar a pedra). Antes: chaves 37
+        XCTAssertEqual(o["ciclos"] as? String, "data-* iguais em 3 ciclos true · chaves 39", "abrir e fechar 3 vezes não perde nem duplica ferramenta (ressalva 5 do Chefe) · diferenças: \(o["ciclosDif"] ?? "nenhuma")")
         XCTAssertEqual(o["busca"] as? String, "busca panela: ＋ Panela | ＋ Jogo de panelas | 🍲 Panelas no cooktop", "a 🔎 acha a ferramenta em qualquer categoria")
         XCTAssertEqual(o["umToque"] as? String, "cooktop pela categoria: visível · panelas [[0]]→[[1]]", "a ferramenta funciona a 1 toque dentro da categoria")
         XCTAssertEqual(o["semRefazer3D"] as? String, "reconstruções do 3D ao abrir e trocar: 0", "abrir e trocar categoria não refaz o 3D")
@@ -31058,6 +31062,153 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /* ===== PEDRA3D (pedido do Adauto 03/12/2026, via Chefe): "No 3d opção de criar pedras sobre o armário tbm, aparecer todas opções aqui, pedra sobre armários,
+       possível arrastar tbm, aumentar ou diminuir, colocar tamanho, cooktop ou cuba, pelo 3d". Respostas do Chefe (03/12): trava sai inteira; pedra solta (mexer na
+       pedra não mexe em módulo: aviso + sugestão com botão); "＋ Pedra em cima dos armários" = addStone do 2D; parede = a do módulo escolhido, sem módulo pergunta
+       entre as que têm balcão; arrastar nos eixos do "Movimentar". Uma fonte só: a mesma ação pelo 2D e pelo 3D dá a mesma pedra, lista, corte, orçamento e resumo. ===== */
+    func testPEDRA3D_PedraSobreArmariosPeloPainelDo3DIgualAoMaisPedraDo2D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        /* o id da pedra nova é só o contador (não volta com o loadState): fica fora da comparação */var semId=function(k,v){return k==='id'?undefined:v};
+        var sig=function(){return JSON.stringify({st:S.stones,stw:S.stw||[],cut:cutGroups(),b:budget(),m:S.stones.concat(S.stw||[]).map(function(q){return marmHtml(q)})},semId)};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        demoScene();await W(500);fecha3();await W(200);var s0=JSON.stringify(snapState()),stw0=JSON.stringify(S.stw||[]),sts0=JSON.stringify(S.stones);
+        /* 2D: "＋ Pedra" da aba Pedra na parede do fundo; depois, do zero, na parede da esquerda (os dois partindo do mesmo projeto aberto, como o 3D) */
+        loadState(JSON.parse(s0));draw();S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(80);var a2f=sig();
+        loadState(JSON.parse(s0));draw();wvGo('e');await W(50);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(50);wvGo('f');await W(50);var a2e=sig();
+        /* 3D com um módulo do fundo escolhido: nasce no fundo, sem pergunta */
+        loadState(JSON.parse(s0));draw();open3D();await W(400);await pedras();await W(150);
+        R.painel=[].filter.call(document.querySelectorAll('#crp3 [data-crpcat="pedras"] button'),function(b){return b.offsetParent}).map(function(b){return b.textContent.trim()}).filter(function(t){return /Pedra em cima|^🔥 Cooktop$|^🚰 Cuba$|Só a pedra|Ilha com|Península com|Desenhar no chão/.test(t)}).join('|');
+        SEL3={mi:S.mods.findIndex(function(m){return !m.wing&&!m.sup&&+m.h<1200}),pk:'x'};document.querySelector('#crp3 [data-c3pd="base"]').click();await W(150);
+        R.fundo3D=(sig()===a2f)+' · pergunta '+!!document.querySelector('#crp3 [data-c3pw]')+' · quadro '+(!document.getElementById('it4').hidden);
+        document.getElementById('v3und').click();await W(300);R.desfazCriar=(JSON.stringify(S.stones)===sts0)+' · '+(JSON.stringify(S.stw||[])===stw0);
+        /* 3D sem módulo escolhido: pergunta só entre as paredes com balcão (fundo e esquerda na cena) e cria na escolhida */
+        fecha3();await W(150);loadState(JSON.parse(s0));draw();open3D();await W(400);SEL3=null;await pedras();await W(150);document.querySelector('#crp3 [data-c3pd="base"]').click();await W(150);
+        R.pergunta=[].map.call(document.querySelectorAll('#crp3 [data-c3pw]'),function(b){return b.dataset.c3pw}).join(',');
+        document.querySelector('#crp3 [data-c3pw="e"]').click();await W(200);R.esquerda3D=(sig()===a2e)+' · '+(S.stw||[]).map(function(q){return q.wall}).join(',');
+        await pedras();R.lista=[].filter.call(document.querySelectorAll('#crp3 [data-c3pe]'),function(b){return b.offsetParent}).length;
+        fecha3();await W(150);R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["painel"] as? String, "＋ Pedra em cima dos armários|🔥 Cooktop|🚰 Cuba|＋ Só a pedra (com 2 pés)|＋ Ilha com armário|＋ Península com armário|✏ Desenhar no chão", "seção nova em cima; o que já tinha continua")
+        XCTAssertEqual(o["fundo3D"] as? String, "true · pergunta false · quadro true", "módulo do fundo escolhido: mesma pedra do ＋ Pedra do 2D (lista, corte, orçamento, resumo)")
+        XCTAssertEqual(o["desfazCriar"] as? String, "true · true", "↶ num passo tira a pedra criada no 3D")
+        XCTAssertEqual(o["pergunta"] as? String, "f,e", "sem módulo escolhido: pergunta só entre as paredes com balcão")
+        XCTAssertEqual(o["esquerda3D"] as? String, "true · e", "parede da esquerda: igual ao ＋ Pedra do 2D na faixa Esquerda")
+        XCTAssertEqual(o["lista"] as? Int, 2, "as pedras do projeto aparecem pra editar")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    func testPEDRA3D_QuadroDaPedraNo3DMedidasSaiaLadosIgualAo2DEModulosSoComBotao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var sig=function(){return JSON.stringify({st:S.stones,cut:cutGroups(),b:budget(),m:S.stones.map(function(q){return marmHtml(q)})})};
+        var mods=function(){return JSON.stringify(S.mods)},Q=function(s){return document.querySelector('#it4 '+s)};
+        var campo=function(k,v){var i=Q('[data-qf="'+k+'"]');i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}))};
+        demoScene();await W(500);fecha3();await W(200);var s0=JSON.stringify(snapState()),m0=mods();
+        /* 2D (partindo do projeto aberto, como o 3D) */
+        loadState(JSON.parse(s0));draw();S.st=S.stones[0];S.tab=6;panel();setv('stW',2400);var a2w=sig();
+        var ed=document.querySelector('#bd [data-edge="1"]');ed.value='640';ed.dispatchEvent(new Event('input',{bubbles:true}));var a2l=sig();
+        document.querySelector('#bd [data-stsaiah="70"]').click();var a2s=sig();
+        loadState(JSON.parse(s0));draw();S.st=S.stones[0];setv('stT',850);var a2tm=mods();loadState(JSON.parse(s0));draw();S.st=S.stones[0];setv('stD',650);var a2dm=mods();
+        /* 3D: os mesmos passos no quadro da pedra */
+        loadState(JSON.parse(s0));draw();open3D();await W(400);m0=mods();var id=S.stones[0].id;window.__itOpen({k:'st',id:id});await W(150);
+        R.campos=[].filter.call(document.querySelectorAll('#it4 input,#it4 button'),function(b){return b.disabled}).length+' desligados · trava '+!!Q('.stlk');
+        campo('w',2400);await W(60);R.w=(sig()===a2w)+' · '+S.stones[0].w;
+        var l3=Q('[data-pd3ed="1"]');l3.value='640';l3.dispatchEvent(new Event('change',{bubbles:true}));await W(60);R.lado=(sig()===a2l);
+        Q('[data-pd3b="stsaiah"][data-pd3v="70"]').click();await W(60);R.saia=(sig()===a2s)+' · '+S.stones[0].saiaH;
+        R.extras=['[data-pd3add="cuba"]','[data-pd3add="cook"]','[data-pd3b="strodoh"]','[data-pd3b="strodosala"]','[data-pd3b="rpp"]','[data-pd3b="stenc"]','[data-pd3b="stdel"]'].map(function(s){return Q(s)?1:0}).join('')+' · resumo '+/Resumo pra marmoraria/.test(document.getElementById('it4').textContent);
+        /* altura (do projeto aberto: a saia acima, como no 2D, já ajusta o armário encaixado): só a pedra muda; aviso com o quanto; o botão faz o que o 2D faz */
+        fecha3();await W(150);loadState(JSON.parse(s0));draw();open3D();await W(400);m0=mods();window.__itOpen({k:'st',id:id});await W(150);
+        campo('t',850);await W(1100);var dv=Q('[data-pd3dif]');R.altura=S.stones[0].t+' · módulos iguais '+(mods()===m0)+' · aviso '+(dv?/vão de 30 mm/.test(dv.textContent):false);
+        Q('[data-pd3aj="alt"]').click();await W(60);R.ajAlt=(mods()===a2tm);
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfazAj=(mods()===m0)+' · pedra '+S.stones[0].t;
+        /* profundidade */
+        fecha3();await W(150);loadState(JSON.parse(s0));draw();open3D();await W(400);m0=mods();window.__itOpen({k:'st',id:id});await W(150);campo('d',650);await W(60);
+        R.prof=S.stones[0].d+' · módulos iguais '+(mods()===m0)+' · botão '+!!Q('[data-pd3aj="prof"]');Q('[data-pd3aj="prof"]').click();await W(60);R.ajProf=(mods()===a2dm);
+        /* excluir pelo quadro: o mesmo do 2D (↶ volta) */
+        await W(1100);var n=S.stones.length;Q('[data-pd3b="stdel"]').click();await W(100);R.excluir=n+'→'+S.stones.length+' · quadro fechado '+document.getElementById('it4').hidden;
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfazExcluir=S.stones.length;
+        fecha3();await W(150);R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["campos"] as? String, "0 desligados · trava false", "pedido 03/12: nada travado no quadro da pedra no 3D")
+        XCTAssertEqual(o["w"] as? String, "true · 2400", "comprimento pelo 3D = pelo 2D (pedra, corte, orçamento, resumo)")
+        XCTAssertEqual(o["lado"] as? Bool, true, "medida do lado pelo 3D = pelo 2D")
+        XCTAssertEqual(o["saia"] as? String, "true · 70", "altura da saia pelo 3D = pelo 2D")
+        XCTAssertEqual(o["extras"] as? String, "1111111 · resumo true", "cuba, cooktop, frontão, parede inteira, rodapé, encaixar, excluir e resumo no quadro do 3D")
+        XCTAssertEqual(o["altura"] as? String, "850 · módulos iguais true · aviso true", "pedra solta: a altura pelo 3D não mexe nos módulos e avisa quanto")
+        XCTAssertEqual(o["ajAlt"] as? Bool, true, "o botão ajusta os módulos como o 2D faz (stFollowT)")
+        XCTAssertEqual(o["desfazAj"] as? String, "true · pedra 850", "↶ desfaz só o ajuste dos módulos")
+        XCTAssertEqual(o["prof"] as? String, "650 · módulos iguais true · botão true", "profundidade pelo 3D: só a pedra; sugestão com botão")
+        XCTAssertEqual(o["ajProf"] as? Bool, true, "o botão ajusta a profundidade como o 2D (dSobPedra)")
+        XCTAssertEqual(o["excluir"] as? String, "1→0 · quadro fechado true")
+        XCTAssertEqual(o["desfazExcluir"] as? Int, 1)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    func testPEDRA3D_CubaECooktopPeloQuadroEPeloPainelNaPedraCertaIgualAo2D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var semId=function(L){return JSON.stringify((L||[]).map(function(i){var c={};Object.keys(i).forEach(function(k){if(k!=='id')c[k]=i[k]});return c}))};
+        demoScene();await W(500);fecha3();await W(200);var s0=JSON.stringify(snapState());
+        /* 2D: cuba e cooktop do catálogo na pedra 1 */
+        S.st=S.stones[0];catAct2({act:'cuba',cm:'mar2'});catAct2({act:'cook',cm:'b5t'});var a2=semId(S.stones[0].items);
+        /* 3D: pelo quadro da pedra 1, o mesmo seletor */
+        loadState(JSON.parse(s0));draw();open3D();await W(400);window.__itOpen({k:'st',id:S.stones[0].id});await W(150);
+        document.querySelector('#it4 [data-pd3add="cuba"]').click();await W(100);var b=document.querySelector('#cbpk [data-cbm="mar2"]');R.seletorCuba=!!b&&!document.getElementById('cbpk').hidden;if(b)b.click();await W(150);
+        window.__itOpen({k:'st',id:S.stones[0].id});await W(100);document.querySelector('#it4 [data-pd3add="cook"]').click();await W(100);var nb=document.querySelector('#ckpk [data-cknb="5"]');if(nb)nb.click();await W(80);var ck=document.querySelector('#ckpk [data-ckm="b5t"]');R.seletorCook=!!ck;if(ck)ck.click();await W(150);
+        R.igual2D=(semId(S.stones[0].items)===a2);
+        /* a cuba/cooktop da pedra abre no quadro dela */
+        window.__itOpen({k:'st',id:S.stones[0].id});await W(100);var bi=document.querySelectorAll('#it4 [data-pd3it]');R.itens=bi.length;
+        /* pedra na parede da esquerda: o cooktop vai nela (não na do fundo) */
+        fecha3();await W(150);loadState(JSON.parse(s0));draw();open3D();await W(400);SEL3=null;await pedras();
+        document.querySelector('#crp3 [data-c3pd="base"]').click();await W(100);document.querySelector('#crp3 [data-c3pw="e"]').click();await W(200);var sl=S.stw[0],nf=S.stones[0].items.length;
+        window.__itOpen({k:'st',id:sl.id});await W(150);R.ladoAbre=!document.getElementById('it4').hidden+' · '+[].some.call(document.querySelectorAll('#it4 *'),function(n){return !n.children.length&&n.textContent.trim()==='Da parede do fundo (mm)'});
+        document.querySelector('#it4 [data-pd3add="cook"]').click();await W(100);nb=document.querySelector('#ckpk [data-cknb="5"]');if(nb)nb.click();await W(80);ck=document.querySelector('#ckpk [data-ckm="b5t"]');if(ck)ck.click();await W(200);
+        R.ladoCook=(S.stw[0].items||[]).length+' · fundo igual '+(S.stones[0].items.length===nf)+' · parede '+S.stw[0].wall+' · 3D '+(window.__boxes().filter(function(q){return q.ck&&String(q.ck).indexOf(sl.id+':')===0}).length>0);
+        /* painel com 2 pedras e nada escolhido: pergunta em qual pedra */
+        var qx=document.querySelector('#it4 [data-qx]');if(qx)qx.click();await W(100);await pedras();
+        document.querySelector('#crp3 [data-c3pd="cuba"]').click();await W(100);R.qualPedra=document.querySelectorAll('#crp3 [data-c3ps]').length;
+        fecha3();await W(150);R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["seletorCuba"] as? Bool, true, "＋ Cuba no 3D abre o mesmo seletor do 2D")
+        XCTAssertEqual(o["seletorCook"] as? Bool, true, "＋ Cooktop no 3D abre o mesmo seletor do 2D")
+        XCTAssertEqual(o["igual2D"] as? Bool, true, "a mesma cuba e o mesmo cooktop que o catálogo do 2D põe na pedra")
+        XCTAssertEqual(o["itens"] as? Int, 3, "cuba que já tinha + cuba + cooktop listados no quadro")
+        XCTAssertEqual(o["ladoAbre"] as? String, "true · true", "pedra da parede do lado abre no 3D (antes: 'saia do 3D'), x a partir do fundo")
+        XCTAssertEqual(o["ladoCook"] as? String, "1 · fundo igual true · parede e · 3D true", "cooktop na pedra da esquerda, a do fundo não muda")
+        XCTAssertEqual(o["qualPedra"] as? Int, 2, "2 pedras e nenhuma escolhida: pergunta em qual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+    func testPEDRA3D_ArrastarPedraUmEixoCubaJuntoDesfazSalvarReabrirEProjetoAntigoIgual() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        demoScene();await W(500);fecha3();await W(200);var st0=S.stones[0];st0.shape='reta';st0.w=2000;draw();var s0=JSON.stringify(snapState());
+        /* projeto como está: abrir o 3D e o quadro de cada pedra não muda nada */
+        open3D();await W(500);S.stones.concat(S.stw||[]).forEach(function(q){window.__itOpen({k:'st',id:q.id})});await W(150);fecha3();await W(200);R.abrirNaoMuda=(JSON.stringify(snapState())===s0);
+        open3D();await W(1300);var st=S.stones[0];window.__itOpen({k:'st',id:st.id});await W(150);
+        var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),P=function(n,x,y){cv.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,clientX:rc.left+x,clientY:rc.top+y,pointerId:7,isPrimary:true}))};
+        var arrasta=async function(dx,dy){var c=window.__p3(st.x+st.w*0.3,st.t+st.e,st.d*0.8);P('pointerdown',c[0],c[1]);for(var k=1;k<=6;k++){P('pointermove',c[0]+dx*k/6,c[1]+dy*k/6);await W(16)}P('pointerup',c[0]+dx,c[1]+dy);await W(200)};
+        var it0=JSON.stringify(st.items);await arrasta(90,0);R.lado=(st.x>0)+' · altura '+st.t+' · cuba junto '+(JSON.stringify(st.items)===it0);
+        await W(1100);document.getElementById('v3und').click();await W(300);st=S.stones[0];R.desfaz=st.x+' · '+st.t;
+        window.__itOpen({k:'st',id:st.id});await W(150);await arrasta(0,-60);R.sobe=st.x+' · '+(st.t>820);
+        /* salvar e reabrir: igual */
+        var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();R.reabrir=(JSON.stringify(snapState())===sv);
+        fecha3();await W(150);R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["abrirNaoMuda"] as? Bool, true, "projeto antigo: abrir o 3D e o quadro de cada pedra não muda uma vírgula")
+        XCTAssertEqual(o["lado"] as? String, "true · altura 820 · cuba junto true", "arrastar de lado anda ao longo da parede, sem mudar a altura; a cuba vai junto")
+        XCTAssertEqual(o["desfaz"] as? String, "0 · 820", "↶ num passo desfaz o arrasto")
+        XCTAssertEqual(o["sobe"] as? String, "0 · true", "arrastar pra cima muda só a altura")
+        XCTAssertEqual(o["reabrir"] as? Bool, true, "salvar e reabrir igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
     /* STW-CLAMP (03/12/2026, Chefe; achado no PEDRA3D): pedra da parede do lado criada no 2D (x 2620 numa parede de 2920) ia sozinha pra 2300 ao abrir o 3D depois de
        salvar e reabrir (§3: abrir o 3D não pode mudar o projeto). Causas: (1) o loadState não marcava S.stw como conhecida (a passada roomClamp do 3D devolve as conhecidas
        e encaixa as "recém-criadas"); (2) no fim da ação só S.stones/S.mods/S.fr ficavam conhecidas; (3) o build_stw lia o comprimento da parede (roomD) depois de esvaziar

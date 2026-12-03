@@ -7996,5 +7996,22 @@
 "está sem a lateral esquerda e encosta no tamponamento do vizinho": "has no left side and rests against the neighbor's end panel",
 "não na lateral dele": "not on its side",
 "está sem a lateral direita e fica com o próprio tamponamento": "has no right side and keeps its own end panel",
-"não com a lateral do vizinho": "not the neighbor's side"
+"não com a lateral do vizinho": "not the neighbor's side",
+"A mesma pedra da aba Pedra: em cima dos balcões da parede do módulo escolhido. Toque na pedra pra mudar medida, cuba, cooktop, saia e frontão; arraste pra mover.": "The same countertop as the Countertop tab: on top of the base cabinets of the chosen module's wall. Tap the countertop to change size, basin, cooktop, apron and backsplash; drag to move.",
+"A pedra mudou só ela: os módulos de baixo não acompanharam": "Only the countertop changed: the base modules did not follow",
+"Ajustar a altura dos módulos à pedra": "Fit the modules' height to the countertop",
+"Ajustar a profundidade dos módulos à pedra": "Fit the modules' depth to the countertop",
+"Altura da saia": "Apron height",
+"Altura do frontão": "Backsplash height",
+"Cuba e cooktop desta pedra": "Basin and cooktop on this countertop",
+"Da parede do fundo (mm)": "From the back wall (mm)",
+"Em qual parede?": "On which wall?",
+"Em qual pedra?": "On which countertop?",
+"Encaixar a pedra nos módulos (largura, profundidade e pernas do L)": "Fit the countertop to the modules (width, depth and L legs)",
+"Frontão na parede inteira": "Backsplash on the whole wall",
+"Pedra sobre os armários": "Countertop on the cabinets",
+"Pedras do projeto (toque pra editar):": "Countertops in the project (tap to edit):",
+"Rodapé de pedra": "Stone kickboard",
+"Rodapé de pedra (na frente do rodapé do móvel)": "Stone kickboard (in front of the cabinet kickboard)",
+"pela pedra": "by the countertop"
 }

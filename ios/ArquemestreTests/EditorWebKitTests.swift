@@ -21207,6 +21207,47 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
+    /* TORRE-TR (Chefe 02/12, §12, opção b): torre criada ao lado de uma que JÁ existia — a existente fica idêntica (partsOf, x e tamponamento direito); a nova nasce
+       sem o tamponamento esquerdo e depois do da vizinha (sem sobrepor); aparece a sugestão "Tirar tamponamento da junta" (prévia), o botão faz o que diz e o ↶ volta.
+       O que se cria na MESMA ação (demos, modelos compostos) junta como antes (REG12-CRIACAO 2). Projeto antigo abre igual. Guarda-roupa: regra antiga, só relatado. */
+    func testTORRETR_TorreNovaAoLadoNaoMexeNaExistenteSugestaoComBotaoEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];draw()};var bt=function(){return document.querySelector('#libsug [data-libsug="ok"]')};
+          var sob=function(){return S.mods.some(function(m){try{return !!modOverlaps(m)}catch(_){return false}})};var L=[],M=[];
+          for(const par of [['Torre quente (forno)','Torre quente (forno)'],['Despenseiro','Torre forno + micro-ondas (embutir)'],['Torre só os nichos (forno e micro-ondas)','Torre micro-ondas de embutir (sem forno)'],['Torre por vãos · micro-ondas + forno + gavetas','Torre quente (forno)'],['Armário alto 2 portas','Armário alto 2 portas']]){
+           cena();await W(40);atArm();newTpl(T(par[0]));draw();await W(60);var a=S.mods[0],a0=JSON.stringify([partsOf(a),a.x,!!a.tr,!!a.tl]);atArm();newTpl(T(par[1]));draw();await W(80);var b=S.mods[1],rt_=typeof rt==='function'?rt(a):30;
+           var cria=(JSON.stringify([partsOf(a),a.x,!!a.tr,!!a.tl])===a0?'existente igual':'existente MUDOU')+' · nova '+(!b.tl?'sem tl':'COM tl')+' '+(Math.abs(b.x-(a.x+a.w+rt_))<1?'depois do tamponamento':'x '+b.x)+(sob()?' SOBREPÕE':'')+' · '+(libSug()&&libSug().tipo==='junta'&&bt()?'sugestão':'SEM sugestão');
+           var depois=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}));await W(800);if(bt())bt().click();await W(300);var bot=(!a.tr&&Math.abs(b.x-(a.x+a.w))<1&&!sob())?'botão tira e encosta':'botão NÃO fez';
+           document.getElementById('und').click();await W(300);var und=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}))===depois?'↶ volta':'↶ NÃO volta';
+           /* projeto antigo com as duas torres (tamponamento das duas) abre igual */var z=JSON.stringify(snapState());cena();UNDOING=true;try{loadState(JSON.parse(z))}finally{UNDOING=false}draw();await W(60);var ab=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}))===depois?'reaberto igual':'reaberto MUDOU';
+           L.push(cria+' · '+bot+' · '+und+' · '+ab);
+           /* mesma ação: junta como antes */cena();await W(40);atArm();newTpl(T(par[0]));newTpl(T(par[1]));draw();await W(60);M.push((!S.mods[0].tr&&!S.mods[1].tl&&Math.abs(S.mods[1].x-(S.mods[0].x+S.mods[0].w))<1)?'junta':'NÃO junta')}
+          R.um=Array.from(new Set(L)).join(' | ');R.junto=Array.from(new Set(M)).join(' | ');
+          /* Chefe 02/12: estendido ao guarda-roupa (fam gr), mesma regra (b) */
+          var G=[];for(const par of [['2P 600mm','2P 600mm'],['Torre do guarda-roupa · maleiro, cabideiro e gavetas','Torre de prateleiras do guarda-roupa'],['Guarda-roupa 2 vãos','Guarda-roupa porta de correr']]){cena();S.env='quarto';S.room='quarto';await W(40);atArm();newTpl(T(par[0]));draw();await W(60);var a=S.mods[0],a0=JSON.stringify([partsOf(a),a.x,!!a.tr]);atArm();newTpl(T(par[1]));draw();await W(80);G.push((JSON.stringify([partsOf(a),a.x,!!a.tr])===a0?'existente igual':'existente MUDOU')+(sob()?' SOBREPÕE':'')+' · '+(bt()?'sugestão':'SEM sugestão'))}
+          R.gr='guarda-roupa: '+Array.from(new Set(G)).join(' | ');
+          /* SEMLAT (Chefe 02/12): sem lateral (usa a do vizinho) ao lado de existente com tamponamento — aviso na barra; botão encosta na lateral e o aviso some; ↶ volta; partsOf = corte nos dois estados; texto com chave em en/es */
+          var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json(),DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+          var semTr=function(t){var r=[];t.split(DL).forEach(function(q,k){q=q.trim();if(k%2||!q||!/[A-Za-zÀ-ÿ]{3}/.test(q))return;if(EN[q]==null||ES[q]==null)r.push(q)});return r};
+          /* coerência: toda peça de corte do partsOf está no corte, e o que o corte tem a mais é só o que ele deriva fora do partsOf (face/engrosso do tamponamento e o fundo), como sempre */var coer=function(){var A={},Z={},B={};S.mods.forEach(function(m,mi){partsOf(m).forEach(function(p){if(p.pk)Z[mi+'|'+p.pk]=1;if(!p.noCut&&(+p.cl||0)>0&&(+p.cw||0)>0&&p.pk)A[mi+'|'+p.pk]=1})});var g=cutGroups();Object.keys(g.map||{}).forEach(function(k){(g.map[k].src||[]).forEach(function(x){(x||[]).forEach(function(q){if(q&&q.pk!=null)B[q.mi+'|'+q.pk]=1})})});return Object.keys(A).every(function(k){return B[k]})&&Object.keys(B).every(function(k){return Z[k]||/\|(Tamponamento .* · (face|engrosso)|Fundo)#?/.test(k)})};
+          var SL=[];for(const par of [['2P 600mm','Armário sem laterais (entre dois armários)'],['Armário sem lateral direita (usa a do vizinho)','2P 600mm']]){cena();S.env='quarto';S.room='quarto';await W(40);atArm();newTpl(T(par[0]));draw();await W(60);var a=S.mods[0],a0=JSON.stringify([partsOf(a),a.x,!!a.tr]);atArm();newTpl(T(par[1]));draw();await W(80);var b=S.mods[1];
+           var av=document.querySelector('#libsug [data-semlat]'),txt=av?av.textContent:'',c1=coer(),dep=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}));await W(800);if(bt())bt().click();await W(300);var enc=!a.tr&&Math.abs(b.x-(a.x+a.w))<1&&!sob(),sumiu=!document.querySelector('#libsug [data-semlat]')||document.getElementById('libsug').hidden,c2=coer();
+           document.getElementById('und').click();await W(300);var vol=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}))===dep;
+           SL.push((JSON.stringify([partsOf(a),a.x,!!a.tr])===a0||vol?'':'')+(av?'aviso':'SEM aviso')+' · '+(semTr(txt).length?'SEM tradução '+semTr(txt).join('/'):'traduzido')+' · '+(enc?'botão encosta na lateral':'botão NÃO encosta')+' · '+(sumiu?'aviso some':'aviso FICA')+' · '+(vol?'↶ volta':'↶ NÃO volta')+' · '+(c1&&c2?'partsOf = corte':'partsOf ≠ corte'))}
+          R.semlat=Array.from(new Set(SL)).join(' | ');var bar0=document.getElementById('libsug');/* a barra tem 2 textos: a frase e o botão */R.barraTr='barra da junta: '+(semTr('Junção: dá pra tirar o tamponamento da junta de 2 módulos — módulo 1: tamponamento direito sai · módulo 2: encosta (x 635) (nada mudou sozinho).').concat(semTr('Tirar tamponamento da junta')).length?'SEM tradução':'traduzida');
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["um"] as? String, "existente igual · nova sem tl depois do tamponamento · sugestão · botão tira e encosta · ↶ volta · reaberto igual")
+        XCTAssertEqual(o["junto"] as? String, "junta")
+        XCTAssertEqual(o["gr"] as? String, "guarda-roupa: existente igual · sugestão")
+        XCTAssertEqual(o["semlat"] as? String, "aviso · traduzido · botão encosta na lateral · aviso some · ↶ volta · partsOf = corte")
+        XCTAssertEqual(o["barraTr"] as? String, "barra da junta: traduzida")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
     /// ETAPA 2 · item 5 (pedido do Adauto 26/11): portas do canto abrem 165° — canto em L esquerdo e direito (baixo, aéreo, guarda-roupa)
     /// e canto cego na esquerda e na direita (balcão e aéreo). Cada folha abre sozinha e as duas juntas, sem entrar em nada.
     /// Vizinho ou tamponamento faceado com a frente não segura; tamponamento que avança na frente da porta segura em 90° e mostra aviso técnico.

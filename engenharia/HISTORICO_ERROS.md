@@ -6132,3 +6132,35 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - testLARGLADO_LarguraSemLugarNaoFicaEmCimaDaCotaDePosicaoEOToqueContinua: sonda do CHECAGEM2D com o desenho a 313 px. Exige, em qualquer tela, "camada em cima, colada ou riscada 0 · cotas que cederam sem alvo de toque 0". Falha no d3863c6b a 430 ("camada … 1", SOBRE 1560~1200) e passa depois; a 430 cede 1 (o mb).
   - Correção de revisão (Code 1/Chefe 03/12/2026): a 1ª versão do teste (e85e563a) devolvia a string de sucesso fixa em tela ≥ 600 sem conferir nada. Agora a regra é a mesma em todas as telas, sem resultado fixo por tamanho.
   - testLARGBORDA passa a exigir "sobre texto 0" e "linha risca texto 0"; no d3863c6b a 375 vinha "sobre texto 2".
+
+## TORRE-TR · criar uma torre ao lado de outra desligava o tamponamento direito da que já existia (achado do Claude 6 no GEL-CRIA; Chefe 02/12, §12, opção b) — Claude 6
+- **Erro comprovado:** no `newTpl`, uma torre/armário alto encostado no último criado fazia `last.tr=false`. O app mudava sozinho um módulo que já existia, fora do controle do REG12-CRIACAO.
+  - Reproduzido com Torre quente + Torre quente, Despenseiro + Torre forno+micro e Armário alto 2P + Armário alto 2P (tr true → false).
+- **Correção (opção b do Chefe):**
+  - Se a torre anterior JÁ existia (não foi criada nesta ação: `fgNovo`) e tem o tamponamento direito, ela não muda.
+  - A nova nasce sem o tl (é criação) e depois do tamponamento da vizinha, sem sobrepor.
+  - Aparece a sugestão "Tirar tamponamento da junta" (a mesma barra do TAMP-JUNTA, com prévia "módulo 1: tamponamento direito sai · módulo 2: encosta (x …)", textos já traduzidos). O botão aplica e o ↶ volta.
+  - O que se cria na MESMA ação (demos, modelos compostos) continua juntando como antes (REG12-CRIACAO 2).
+- **Guarda-roupa (fam "gr"):** tem a mesma regra antiga. Por ordem do Chefe, só relatado, não aplicado (o teste registra "tamponamento da junta sai").
+- **Aéreo:** caminho diferente; já não mexe no vizinho (sugestão "viz").
+- **Testes que dependiam da regra antiga:** com a regra só para "um por vez", os 7 passam SEM mudar expectativa.
+  - Os 7: EditorPorVaosGavetasColunaTorre, EditorPorVaosLixeira, I18N_GuardaRoupaLivre, LEDCAIXA, ORCCORTE, P01_Medidas, PlanoDeCorteTodaPeca.
+  - Também passam: testReg12, testTLAUTO e os testI18N.
+- **Teste novo:** `testTORRETR_…`, família de torres (quente, forno+micro, despenseiro, só nichos/micro, torre por vãos, armário alto).
+  - Antes (e42eaeb6): "existente MUDOU · SEM sugestão · ↶ NÃO volta · reaberto MUDOU" (falha).
+  - Depois: "existente igual · nova sem tl depois do tamponamento · sugestão · botão tira e encosta · ↶ volta · reaberto igual" + mesma ação "junta" (passa).
+- **Estendido ao guarda-roupa (fam "gr"), mesma regra (b) (Chefe 02/12):**
+  - Conferido antes:
+    - porta de correr: o trilho é de cada módulo;
+    - divisória compartilhada: só pelo "Unir" manual;
+    - engrosso: `rt()` já conta.
+  - **Dependência que a torre não tem:** módulos "sem lateral" ("Armário sem lateral direita (usa a do vizinho)", "Armário sem laterais (entre dois armários)", semLE/semLD). Com o vizinho mantendo o tamponamento, o lado sem lateral fica no tamponamento, não na lateral do vizinho.
+    - Aviso técnico na mesma barra: "Módulo N · está sem a lateral esquerda e encosta no tamponamento do vizinho · não na lateral dele" (e o equivalente pro semLD). O botão é o mesmo "Tirar tamponamento da junta", com prévia e ↶, e o aviso some com ele.
+  - **Traduções en/es:** 9 chaves novas. Os pedaços da barra de junção já existente também não tinham chave ("Junção", "dá pra tirar o tamponamento da junta de", "tamponamento direito/esquerdo sai", "Tirar tamponamento da junta").
+  - **testTORRETR ganhou:**
+    - `gr`: guarda-roupa, existente igual + sugestão;
+    - `semlat`: aviso, traduzido, botão encosta na lateral, aviso some, ↶ volta, partsOf = corte nos dois estados;
+    - `barraTr`.
+    - Antes (e7c10f0b): falha. Depois: passa.
+    - Os 7 que dependiam da regra antiga e os de criação, I18N, GR e espelho passam (22).
+- **Risco identificado (NÃO mexido, Chefe 02/12):** "Armário sem lateral direita (usa a do vizinho)" nasce com `tr=true`, ou seja, com tamponamento num lado sem lateral. Já era assim antes; fica registrado.

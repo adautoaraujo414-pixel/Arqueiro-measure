@@ -6195,6 +6195,39 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Correção de revisão (Code 1/Chefe 03/12/2026): a 1ª versão do teste (e85e563a) devolvia a string de sucesso fixa em tela ≥ 600 sem conferir nada. Agora a regra é a mesma em todas as telas, sem resultado fixo por tamanho.
   - testLARGBORDA passa a exigir "sobre texto 0" e "linha risca texto 0"; no d3863c6b a 375 vinha "sobre texto 2".
 
+
+
+## TORRE-TR · criar uma torre ao lado de outra desligava o tamponamento direito da que já existia (achado do Claude 6 no GEL-CRIA; Chefe 02/12, §12, opção b) — Claude 6
+- **Erro comprovado:** no `newTpl`, uma torre/armário alto encostado no último criado fazia `last.tr=false`. O app mudava sozinho um módulo que já existia, fora do controle do REG12-CRIACAO.
+  - Reproduzido com Torre quente + Torre quente, Despenseiro + Torre forno+micro e Armário alto 2P + Armário alto 2P (tr true → false).
+- **Correção (opção b do Chefe):**
+  - Se a torre anterior JÁ existia (não foi criada nesta ação: `fgNovo`) e tem o tamponamento direito, ela não muda.
+  - A nova nasce sem o tl (é criação) e depois do tamponamento da vizinha, sem sobrepor.
+  - Aparece a sugestão "Tirar tamponamento da junta" (a mesma barra do TAMP-JUNTA, com prévia "módulo 1: tamponamento direito sai · módulo 2: encosta (x …)", textos já traduzidos). O botão aplica e o ↶ volta.
+  - O que se cria na MESMA ação (demos, modelos compostos) continua juntando como antes (REG12-CRIACAO 2).
+- **Guarda-roupa (fam "gr"):** tem a mesma regra antiga. Por ordem do Chefe, só relatado, não aplicado (o teste registra "tamponamento da junta sai").
+- **Aéreo:** caminho diferente; já não mexe no vizinho (sugestão "viz").
+- **Testes que dependiam da regra antiga:** com a regra só para "um por vez", os 7 passam SEM mudar expectativa.
+  - Os 7: EditorPorVaosGavetasColunaTorre, EditorPorVaosLixeira, I18N_GuardaRoupaLivre, LEDCAIXA, ORCCORTE, P01_Medidas, PlanoDeCorteTodaPeca.
+  - Também passam: testReg12, testTLAUTO e os testI18N.
+- **Teste novo:** `testTORRETR_…`, família de torres (quente, forno+micro, despenseiro, só nichos/micro, torre por vãos, armário alto).
+  - Antes (e42eaeb6): "existente MUDOU · SEM sugestão · ↶ NÃO volta · reaberto MUDOU" (falha).
+  - Depois: "existente igual · nova sem tl depois do tamponamento · sugestão · botão tira e encosta · ↶ volta · reaberto igual" + mesma ação "junta" (passa).
+- **Estendido ao guarda-roupa (fam "gr"), mesma regra (b) (Chefe 02/12):**
+  - Conferido antes:
+    - porta de correr: o trilho é de cada módulo;
+    - divisória compartilhada: só pelo "Unir" manual;
+    - engrosso: `rt()` já conta.
+  - **Dependência que a torre não tem:** módulos "sem lateral" ("Armário sem lateral direita (usa a do vizinho)", "Armário sem laterais (entre dois armários)", semLE/semLD). Com o vizinho mantendo o tamponamento, o lado sem lateral fica no tamponamento, não na lateral do vizinho.
+    - Aviso técnico na mesma barra: "Módulo N · está sem a lateral esquerda e encosta no tamponamento do vizinho · não na lateral dele" (e o equivalente pro semLD). O botão é o mesmo "Tirar tamponamento da junta", com prévia e ↶, e o aviso some com ele.
+  - **Traduções en/es:** 9 chaves novas. Os pedaços da barra de junção já existente também não tinham chave ("Junção", "dá pra tirar o tamponamento da junta de", "tamponamento direito/esquerdo sai", "Tirar tamponamento da junta").
+  - **testTORRETR ganhou:**
+    - `gr`: guarda-roupa, existente igual + sugestão;
+    - `semlat`: aviso, traduzido, botão encosta na lateral, aviso some, ↶ volta, partsOf = corte nos dois estados;
+    - `barraTr`.
+    - Antes (e7c10f0b): falha. Depois: passa.
+    - Os 7 que dependiam da regra antiga e os de criação, I18N, GR e espelho passam (22).
+- **Risco identificado (NÃO mexido, Chefe 02/12):** "Armário sem lateral direita (usa a do vizinho)" nasce com `tr=true`, ou seja, com tamponamento num lado sem lateral. Já era assim antes; fica registrado.
 ## PLANO F × D · o testNOMEIPAD media o plano rápido ou o melhor conforme a velocidade da máquina (risco de teste) + riscos identificados (03/12/2026, medição do Claude 5 a pedido do Chefe; achado inicial do Code 2)
 - **Premissa verificada:** "o otimizador para pelo relógio (120 ms)". NÃO procede desde o N11 (27/11). O limite é de trabalho (peças²/50 por tentativa, `CUTK`), as sementes do embaralhamento são fixas, e o relógio só reparte a busca de fundo em fatias de 28 ms.
 - **Medição** (Chromium, CPU 1×, 4× e 6× via CDP; demo + 20 móveis do catálogo + os 20 juntos, 22 cenas):
@@ -6211,3 +6244,143 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - (c) O D, que é o plano que fica na tela, mostra ~9 nomes a menos que o F: nos 2 projetos de 301 peças do teste, 279 × 288 na métrica normal e 297 × 301 na do iPad. Arruma mais apertado e mais peças saem só com o número.
 - **Sem erro comprovado.** DXF (peças em fila), "Enviar projeto" (recalcula o mesmo plano) e salvar/reabrir não dependem do momento.
 - **Prova (10 execuções seguidas a 430x900x2 com CPU 1× e 10 com 6×):** 20/20 iguais. F: 288 normal, 301 iPad, 293 métrica alta. D: 279, 297, 291. Os dois testes passam (16 s a 1×; 90–98 s a 6×).
+
+
+## FT-FUNDO · parede do fundo igual às do lado na fita da cava (Chefe 02/12: "as 3 paredes mostram a mesma realidade") — Claude 6
+- **Diferença comprovada (já existia):** na parede do fundo a porta/frente fechada é `poly` e o FT-PORTA (`ftClipAll`) cortava a fita pela CAIXA da porta. A fita atrás da cava sumia; na asa, depois do FT-ASA, ela aparece.
+  - Área de fita das laterais à vista, fundo × asa: Aéreo 2 portas 12960 × 13013; Gaveteiro 3 gavetas 10051 × 10633 (mm²).
+- **Correção (só desenho):**
+  - `pfFr` aceita também a porta fechada desenhada por `poly` (contorno [z,y] em x, espessura ≤ 40).
+  - Essa frente sai do FT-PORTA e do `cobre()` (corte pela caixa) e é cortada pelo contorno no FT-GLOBAL, igual à asa.
+- **Teste:** `test3DSOLIDO`, linha `vis` (área da fita das laterais à vista, iguais nas 3 paredes; Aéreo 2P, Gaveteiro 3G, Balcão 2P).
+  - Antes (ea4a759b): DIFERENTES (falha).
+  - Depois: iguais (passa).
+  - A linha `fta` (fita dentro de frente fechada pelo contorno) continua 0.
+- **partsOf, lista e corte idênticos:** hash de `partsOf` + `cutGroups` em 287 cenas (catálogo nas paredes f/e + demoScene, demoSala, demoCloset), sem ids. Resultado: 286 iguais antes × depois.
+  - A demoSala muda entre duas rodadas da MESMA versão, então não é desta mudança.
+- **testCANTOSOMBRA:** "vizinhas" 4390f20f → 3b36cc8c e "cantoSemLinha" 7ab7cb34 → 81d8042c (depois do FT-ESPELHO, que dá a divisão canônica da fita cortada pelo contorno), com OK do Chefe condicionado à conferência do Code 2. Caixa por caixa (pacote × FT-FUNDO, 2 demos + 10 cantos): só pedaços de fita mudaram. Dados, soDesenho e linhas continuam iguais.
+
+- **Reprovado em 888d3114 (Chefe 02/12, 6 testes) → correção na causa (03/12):**
+  - **Causa 1, escopo vazado:** a exclusão do FT-PORTA pegava `poly || pf`. Com isso as portas de PERFIL (asas e móvel livre girado) também saíam do corte pela caixa, e o FT-FUNDO é só da parede do fundo. Correção: sai do FT-PORTA só a porta `poly` aceita pelo `pfFr`; a `pf` continua como no pacote.
+    - Prova: no Gira45 (balcão livre, portas pf) a lista de caixas fica idêntica ao pacote, 108/108.
+    - Passam ToPeca (canto 21 → 16, antes 3), Gira45 e PlantaAngulo (v1/v1b).
+  - **Causa 2, ordem do corte:** antes, o FT-PORTA cortava a tira pela porta PRIMEIRO e o corte geral (`cobre`) vinha depois. No 888d3114 o contorno da porta ia por último e passava pela redivisão canônica (`canon`), então a mesma área saía em outros pedaços (ex.: a tira inteira da frente da lateral do gaveteiro virava 3 pedaços → "tira da frente da lateral não").
+    - Correção: na parede do fundo o contorno (poly) corta primeiro e sem `canon` (lá a ordem das frentes é sempre a mesma). O `canon` fica só onde entra frente pf (asas, FT-ESPELHO).
+    - Prova: gaveteiro com os mesmos pedaços do pacote; só muda o vão da cava.
+    - Tentativa descartada: faixas do `canon` no comprimento da fita. Consertava o Gira45 e quebrava o gaveteiro, porque a divisão antiga dependia da ordem e não de um eixo.
+  - **O que sobra é só fita da cava (classificado: comportamento pedido pelo FT-FUNDO, expectativa depende do OK do Chefe):** toda fita dentro da CAIXA da folha fica FORA do contorno (sonda contorno × caixa, 7 módulos do teste: 4/3/3/6/1/4, todos "fora (cava)", 0 dentro do contorno).
+    - testFitaNaoFicaDentroDaPorta (a): mede pela caixa da folha.
+    - testFitaDoRebaixo m4 7 → 8, m5 11 → 12, m6 24 → 30: base/laterais à vista na cava chanfrada do basculante, da torre e do guarda-roupa.
+    - testQuadro3D 716 → 717: a "Base superior" da "Torre para eletros com laterais até o piso" aparece na cava da porta de cima. O quadro dela bate com a peça.
+    - testCANTOSOMBRA "vizinhas" 3b36cc8c → 938168bd (o mesmo hash do 6696ac88; o 3b36cc8c vinha da causa 1).
+    - testCANTOSOMBRA "cantoSemLinha" 81d8042c → 7ab7cb34: volta ao valor do pacote (e42eaeb6), porque a porta de perfil do canto voltou ao corte de antes.
+  - **Expectativas atualizadas (OK do Chefe 03/12, commit separado, cada uma comentada no teste; condicionado à conferência item por item do Code 2):**
+    - (a) mede pelo contorno, continua exigindo 0; a contagem pela caixa fica como linha informativa c0…c6 = 0/4/3/3/6/1/4.
+    - FitaDoRebaixo m4/m5/m6 = 8/12/30; dentro da travessa continua 0.
+    - Quadro3D 717.
+    - CANTOSOMBRA vizinhas 938168bd e cantoSemLinha 7ab7cb34.
+    - testLateralDoMeioJuntoDasGavetas tresD: fita da lateral do meio na cava 25h,25h → 44h,44h (OK do Chefe 03/12, achado na bateria completa).
+
+## demoSala varia entre duas rodadas da mesma versão em partsOf+cutGroups (achado do Claude 6 ao conferir o FT-FUNDO; explicado pelo Code 2) — comportamento correto / risco para quem faz hash
+- **O que varia:** `cutGroups().map[...].src[].pk` do "Batente lateral/superior da porta embutida". É o id do painel (`S.rp[].id`), criado com `Date.now()` quando a demo monta o painel. Não é geometria: medidas, quantidades e nomes são iguais.
+- **Salvar e reabrir:** o id continua o mesmo (1796258458642 → 1796258458642).
+- **Classificação:** comportamento correto. Risco para quem compara hash de `cutGroups` entre cenas criadas do zero: tirar o `pk`/ids do resumo (como o testCANTOSOMBRA já faz com o `uid`).
+
+## HIST-SOLTO · o ↶ desfazia várias ações de uma vez depois de um gesto que terminou fora do desenho (Chefe 03/12, regressão do HIST-ARRASTO 8185c29d no candidato; causa achada pelo Claude 6) — Claude 7
+- **Erro:** testRipadoOuPainelLisoTocaNoVaoEJaCriaNaFrenteOuNaParede a 1366 (b348903e e e42eaeb6 passam; b89f531e em diante falha): "desfez: 1 criado → 0,2570 3200x415 ripado…" e, depois, `TypeError: Cannot read properties of undefined (reading 'id')` (o ↶ voltava até a montagem da parede, S.rp[0] some). Reproduzido na fa29f075 a 1366 e 430. ERRO DO APP (o ↶ desfazia demais), não só do teste.
+- **Causa raiz:** o `drag` do desenho só volta a null no pointerup/pointercancel do próprio `#svg`. Gesto que termina fora dele (bolinha do ripado, dedo solto em cima do painel, pointercancel em outro elemento) deixava o `drag` velho. O HIST-ARRASTO (só a 1ª mudança do arrasto abre passo, `drag.__h`) passou a juntar TODAS as ações seguintes num passo só.
+- **Correção (na causa, sem tirar o HIST-ARRASTO):** no fim de qualquer gesto (pointerup/pointercancel em captura no window), se depois do tratamento normal o mesmo `drag` continua lá, ele é marcado como acabado (`__fim`) e o histTick não o trata mais como arrasto vivo. O arrasto de verdade continua um passo só (testHISTARRASTO).
+- **Testes:** novo `testHISTSOLTO_GestoQueTerminaForaDoDesenhoNaoJuntaAsAcoesSeguintes` (pointerup e pointercancel fora do desenho + 2 ações + ↶ desfaz só a última): falha antes a 1366, passa depois a 1366/430/820. testRipadoOuPainelLiso… passa a 1366/430/820; testHISTARRASTO e testDESEMP2D_Arrasto continuam passando. Varredura: bateria completa a 1366 e 430 na 86e01cd9 (874 testes; 205 usam ↶/histórico): 1366 873/874, 430 874/874. A única falha (testRodapeIgualPintarPorDentroEletroSemAzulEPortaAmortecida "amort" a 1366) passa isolada 3/3 na 86e01cd9 e 2/2 na fa29f075: oscilação de carga (2 navegadores em paralelo), não regressão.
+- **Lição (Chefe):** pacote que mexe em histórico roda a bateria completa, não só a família.
+
+## LARG-LADO-2 · revisão do Code 1/Chefe: a 768x1024x2 o "total 360 com tamponamento" sumia nos módulos de 300 (Chefe 03/12/2026) — Claude 3
+- **Relato:** no e85e563a, no "1P+Gav Ext 300mm" e na "Cantoneira reta 300mm", a largura "300" saía de cima (y 247) pra baixo (y 462) e o "total 360 com tamponamento" ficava oculto. No d3863c6b os dois apareciam.
+- **Causa (medida):**
+  - No d3863c6b o "300" ficava em 57,247–77,261 (px de tela) e o selo "Cotas em mm" (#untag) ocupa 25,239–114,257: eram 10 dos 14 px do número embaixo do selo.
+  - O LARG-LADO recusou esse lugar pela marca `p` (selo por cima); o limpo antigo não olhava isso.
+  - Dos 32 lugares, os de cima ficam sob o selo, saem da tela ou encostam na aresta, e os laterais caem no selo. Só os de baixo, por fora, são limpos, e fazem o total (fraco) ceder.
+- **Mesma varredura** (catálogo e demos, 2600/2700, 8 telas, comparado com o d3863c6b e ruído 0 entre duas rodadas dele):
+  - 0 casos de "cedeu e antes não cedia" a 1366, 375x667, 375x812, 820 e 1024.
+  - A 430: os dois totais acima e a "cuba 500 × 400" da demoScene com o mód 4 escolhido. Ali o "1200" antigo ficava a 1,5 px do "820" vermelho (sT|2), colado, abaixo dos 3 px do COLADOS.
+  - As imagens de antes e depois ficaram no scratchpad da sessão do Claude 3 (p768_antes_depois.png e pc4_antes_depois.png), não no repositório, que é público.
+- **Decisão do Chefe (opção a):** não é regressão; troca um defeito (largura sob o selo ou colada) por "o texto fraco cede e volta ao aproximar".
+- **Ajustes:**
+  - Entre os lugares de verdade limpos, primeiro o que não faz nenhum texto de hoje ceder (marca `e`); o que faz ceder só se não houver outro.
+  - Gancho de teste `window.__largVelho`: o último recurso escolhe como o d3863c6b. Sem ele, igual. O teste compara na mesma página, antes × agora, o texto do 2D que fica escondido.
+  - A cota de posição que cede (caso A) ganha `aria-hidden="true"`; o valor de antes fica em `data-cedeu-ah` e volta quando a camada refaz. Os normalizadores da P02 e do CAMADAFORADESVIOS restauram também esse atributo.
+- **Teste:** testLARGLADO2_TextoQueCedeuSoNosCasosCombinadosEVoltaAoAproximar.
+  - Aceita só os 3 casos combinados; qualquer outro "cedeu e antes não cedia" falha.
+  - Nos dois módulos de 300, exige a largura visível fora do selo e dos botões, e o total voltando com zoom.
+- **Risco identificado (tela 375 sem lugar livre) e exceção travada (Chefe 03/12/2026, opção 2):**
+  - **Caso:** a 375x667x2 e 375x812x3, no 1P+Gav Ext 300 e na Cantoneira reta 300, o "300" (~21 px) é mais largo que o módulo (~20 px de tela), e a tela não tem nenhum lugar livre:
+    - por dentro, os lugares encostam na aresta;
+    - acima e embaixo, saem da tela;
+    - à esquerda, sai da tela;
+    - à direita, cai no selo "Cotas em mm" (25,379–114,397), no "Parede 4000" (data-q W, 136,373–193,384) ou nos botões 🔓🗑🧮 (210–337).
+    - A largura fica sob o selo, como no d3863c6b.
+  - **Tentativa descartada (LARG-LONGE, opção 1):** lugares mais longe ao lado, na altura da linha, com linha-guia, só no último recurso. Numa 1ª versão o "300" ia pra 127,379 e o "Parede 4000" (alvo de toque da parede) cedia; o testLARGLADO2 pegou isso a 375. Restrita a "nada cede", não mudava nenhum caso. Foi tirada (sem código morto).
+  - **Exceção no testLARGLADO2:** só esses 2 módulos, só em tela < 400. Exige que a largura apareça limpa ao aproximar (zoom no módulo, fora do selo e dos botões) e que o painel do módulo mostre 300.
+
+## CAMADA-FORA-WK · iOS 745 (iPhone): testCAMADAFORADESVIOS a 553 "mudou 1 · Guarda-roupa 4 vãos, Parede x 377.2 × 390" (Chefe 03/12/2026) — Claude 3
+- **Erro:** no iPhone (WebKit), com a camada ligada, o nome da parede (data-q W) do GR 4 vãos ainda andava 12,8 px com o desenho a 553 px. O mesmo teste passa no Chromium.
+- **Causa (hipótese reproduzida por emulação; confirmação no WebKit pendente da rodada iOS: o testCAMADAFORAWK imprime "CAMADA-FORA-WK diag" com getClientRects e largura do texto da camada escondida no aparelho):**
+  - O CAMADA-FORA-DESVIOS esconde o grupo #cotas2 com style display:none enquanto os desvios decidem.
+  - Os desvios (desvia, desviaCotaTopo e desviaParede) escolhem obstáculo só por getClientRects().length, sem olhar o estilo.
+  - No WebKit, o texto SVG dentro do grupo escondido ainda devolvia caixa, então os números da camada continuavam contando.
+  - O TXT-MIN não sofre disso porque confere o estilo calculado (visivel()).
+- **Reprodução no Chromium:** a regra `#svg #cotas2{display:inline!important}` deixa a camada escondida com caixa. No 54135017 a 430x900x3 a P02 com × sem a camada dá a mensagem do iPhone (x 377.2 × 390).
+- **Correção:**
+  - Os desvios excluem explicitamente o que está dentro do #cotas2: textos e linhas obstáculo, as linhas da cota do topo e a busca da própria linha de desvia e desviaParede.
+  - Assim não depende de como cada navegador trata o grupo escondido.
+  - No Chromium o resultado não muda, porque a camada já não tinha caixa.
+- **Teste:** testCAMADAFORAWK_CamadaEscondidaComCaixaNaoMexeNosDesvios.
+  - É o CAMADAFORADESVIOS com a camada escondida mantendo a caixa.
+  - Falha no 54135017 a 430x900x3 ("hoje mudou 1", "553 mudou 1") e passa depois.
+## GEL-CRIA · caixa da geladeira nova nascia com o tamponamento dentro do vizinho (contraprova do Code 2; Chefe 02/12) — Claude 6
+- **Erro comprovado:** "Torre só os nichos" + "Caixa da geladeira" (SbS ou duplex) ao lado.
+  - Ritmo do app (uma ação, depois a outra): a caixa nasce em x 635 com o tamponamento esquerdo (15 + engrosso) DENTRO da torre (14 sobreposições no 3D).
+  - Script tudo no mesmo instante (sondas): a caixa anda pra 665 no desenho seguinte e a geladeira fica no lugar provisório (x 659), 3–6 mm dentro do tamponamento. O A7 trata como projeto aberto e só avisa.
+- **Causa raiz:** o GEL-TAMP (Adauto 23/11: caixa nova com tamponamento dos dois lados) é ligado no `marca` (wrapper do `newTpl`) DEPOIS que a criação escolheu o lugar da caixa sem ele. A geladeira é posta no meio desse lugar provisório.
+- **Correção (só na criação):** no `marca`, quando o GEL-TAMP liga um tamponamento que a caixa nova não tinha, roda a passada de posição (`confineAll`) ainda na ação de criar.
+  - REG12-CRIACAO 3: quem escolheu o lugar do novo foi o app, então o novo não nasce em cima de nada e o vizinho não anda.
+  - A geladeira vai pro meio do lugar final.
+  - Projeto aberto não passa por aí: abre igual, só com o aviso A7.
+- **Teste:** `testGELCRIA_…` (torre ou balcão ao lado, e sozinha; SbS e duplex; projeto antigo com a geladeira fora do meio).
+  - Antes (e6d0f9c9): "tamponamento no vizinho 14" (falha).
+  - Depois: 0, geladeira no meio, vizinho igual (passa).
+- **Risco identificado, NÃO corrigido (fora do escopo, levado ao Chefe):** criar um módulo encostado numa torre desliga o tamponamento direito da torre que já existia (tr true → false). Acontece também com "Torre só os nichos" + "Torre quente". Ver contra REG12-CRIACAO (1).
+- **Tamponamento de baixo × geladeira:** decisão do cliente; vai para o aviso (item 4 dos avisos).
+
+## TORRETR-IOS · teste da torre falha no iPad real com "TypeError: Load failed" (03/12/2026)
+- **Módulo:** bateria (`ios/ArquemestreTests/EditorWebKitTests.swift`), `testTORRETR_TorreNovaAoLadoNaoMexeNaExistenteSugestaoComBotaoEDesfazer`. O editor não muda.
+- **Como reproduzir:** iPad real, run 746 (cf57658b). O teste falha 2/2 com `TypeError: Load failed`.
+- **Causa raiz:** o corpo do teste lê `i18n/en.json` e `i18n/es.json` com `fetch`. O teste abria o editor com `editor()` (file://), e no WKWebView por file:// o fetch da própria pasta falha. No Chromium da bateria a página vem por http, por isso lá passava.
+- **Correção:** abrir com `editor(appScheme: true)` (arque:// pelo BundleSchemeHandler, como o app abre). É o mesmo mecanismo dos testes que já leem os dicionários e passam no iOS: `testI18N_*` (4) e `testTEXTOINTERNO_`. Nenhum assert mudou.
+- **Outros testes conferidos:**
+  - Todo `fetch(` da bateria: só o TORRETR abria por file://. Os outros 5 já usam appScheme, e o SCRIPTINTEIRO usa `__fonteHTML`.
+  - `testGELCRIA_` não usa fetch.
+  - A parte do guarda-roupa está dentro do próprio teste TORRETR.
+- **Validação:**
+  - Chromium nas 3 telas (1366x768x1, 430x900x3, 820x1180x2): TORRETR + GELCRIA + I18N + TEXTOINTERNO deram 7/7 em cada.
+  - No iOS: pendente, até o próximo run do CI.
+
+## ARQUECUT-ROLA · testItem34…ArqueCutNaoRola falhou uma vez no iOS (run 746, "comp · rolou 327") e passou na 2ª tentativa (risco de teste; 03/12/2026, Claude 5 a pedido do Chefe)
+- **Suspeita inicial (troca F→D do plano):** não se aplica. O ArqueCut (`#mcm`) calcula o plano final na hora (`mcCalc` com `CUTDEEP=1`, síncrono) e não tem busca de fundo. Trocar o jeito de cortar chama `mcCalc(1)`, que guarda o `scrollTop` e devolve depois de redesenhar.
+- **Medição do app (Chromium, CPU 1×/4×/6× via CDP, cenário do teste, 20 execuções por caso, 430x932x3 e 375x812x3):** a rolagem não mexe nem 1 px. Altura do conteúdo igual antes e depois (1979 → 1979 a 430×900); amostra a cada 10 ms durante o clique sem variação. **Comportamento correto.**
+- **Causa do 327 (risco de teste):**
+  - Antes de clicar, o teste rola o botão até o meio (`scrollIntoView`), espera 30 ms e lê a posição.
+  - No WebView do teste iOS (430×900), essa rolagem do próprio teste anda 785 → 456 = 329 px, quase o 327 do CI.
+  - No WebKit ela às vezes ainda não tinha chegado quando o teste lia a posição; chegava durante o clique e era contada como se o app tivesse rolado.
+  - **Não verificado no WebKit** (sem simulador aqui): é inferência pela coincidência dos números e pelo passar na 2ª tentativa.
+- **Correção (só teste):**
+  - Os dois testes do ArqueCut (`…NaoRolaAoTrocarOJeitoDeCortar` e `…LadosDaFitaAplicaSemRolar`) esperam a rolagem ficar parada (2 leituras iguais com 1 quadro de intervalo, até 1 s) antes de ler a posição, e de novo depois do clique.
+  - O primeiro mede também a posição do botão na tela (o que a pessoa vê): "botão no mesmo lugar da tela".
+  - Expectativas iguais ("rolou 0", "parada · 1"), sem afrouxar nada.
+- **Validação (Chromium, 430x900x3, CPU 1×/4×/6×):**
+  - Testes corrigidos, 20 execuções por carga (60): as asserções de rolagem e de botão passaram em todas.
+  - Teste corrigido sozinho a 6×: 15/15.
+  - No iOS: pendente, até o próximo run do CI.
+- **Risco identificado, NÃO corrigido (já existia, fora do escopo):** a 6× de CPU, rodando os dois testes do ArqueCut em sequência, a parte "mult" (multiplicador 2,5×, espera de 50 ms) às vezes vem `false`.
+  - Base 1351afb4 sem mudança: 2 falhas em 15. Versão corrigida: 3 falhas em 72.
+  - Só na parte "mult", antes da rolagem. Não aparece com o teste sozinho nem a 1× e 4×.
+  - Levado ao Chefe.

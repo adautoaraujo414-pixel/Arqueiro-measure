@@ -7987,5 +7987,14 @@
 "Chapa MDF amadeirado 15 mm": "Wood-grain MDF board 15 mm",
 "Chapa MDF branco 18 mm": "White MDF board 18 mm",
 "Chapa MDF na cor 18 mm": "Coloured MDF board 18 mm",
-"Chapa MDF amadeirado 18 mm": "Wood-grain MDF board 18 mm"
+"Chapa MDF amadeirado 18 mm": "Wood-grain MDF board 18 mm",
+"Junção": "Joint",
+"dá pra tirar o tamponamento da junta de": "you can remove the joint end panel of",
+"tamponamento direito sai": "right end panel comes off",
+"tamponamento esquerdo sai": "left end panel comes off",
+"Tirar tamponamento da junta": "Remove joint end panel",
+"está sem a lateral esquerda e encosta no tamponamento do vizinho": "has no left side and rests against the neighbor's end panel",
+"não na lateral dele": "not on its side",
+"está sem a lateral direita e fica com o próprio tamponamento": "has no right side and keeps its own end panel",
+"não com a lateral do vizinho": "not the neighbor's side"
 }

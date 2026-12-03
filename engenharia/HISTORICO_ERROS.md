@@ -6573,3 +6573,28 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Causa: o `#v3x` desligava os outros modos do 3D (RLED, CUT3, OCU3), mas não o `mv3On`.
   - Correção: um listener no `#v3x` chama o `mv3Off()` (o mesmo do botão Pronto).
   - Teste: `testMV3FECHA_FecharO3DDesligaABarraMoverNo3D`. Antes: "barra VISÍVEL · MV3ON ligado". Depois: escondida e desligado. Abrir de novo e ligar continua funcionando.
+## PEDRA3D · pedra editável pelo 3D (pedido do Adauto 03/12/2026, via Chefe; Claude 5)
+- **Pedido:** "No 3d opção de criar pedras sobre o armário tbm, aparecer todas opções aqui, pedra sobre armários, possível arrastar tbm, aumentar ou diminuir, colocar tamanho, cooktop ou cuba, pelo 3d". Referência em `engenharia/REFERENCIAS.md`.
+- **Módulo:** editor 3D (`app/src/main/assets/editor.html`):
+  - painel "＋ Criar no 3D › Pedras" (bloco FASE4 · M1);
+  - quadro da pedra (`itRender`/`ahSpecs`/`itObj`/`itSet`);
+  - bloco PEDRA3D no lugar da antiga trava.
+- **Erro achado no levantamento (comprovado):** "✥ Movimentar esta pedra" mexia na pedra "🔒 travada no 3D" (Direita 100 + Aplicar: x 0 → 100).
+  - **Causa:** a trava ficava só nos campos e nas setinhas do quadro (`LK3` e o ramo do `itRender`). O Movimentar (`mv3`, que já aceitava pedra do fundo e do lado) tinha caminho próprio, então a trava dizia uma coisa e o botão fazia outra.
+  - Com a trava fora (pedido de 03/12), as duas coisas agora concordam.
+- **O que mudou:**
+  - Saíram as duas travas: a do quadro/setinhas, e a do `itOpen` da pedra da parede do lado ("pra mexer nela, saia do 3D").
+  - O `itObj` acha também a pedra da parede do lado (`S.stw`). As setinhas e o arrasto dessa pedra usam o eixo da parede dela.
+  - Arrastar anda num eixo por vez (ao longo da parede ou altura), os mesmos eixos do Movimentar. ↶ num passo.
+  - A seção "🪨 Pedra sobre os armários" no Criar › Pedras chama as mesmas funções da aba Pedra (`addStone`, `cookPick`/`cubaPick` → `stItemAdd`). O que já existia lá continua igual.
+  - Quadro da pedra no 3D: cuba e cooktop, altura da saia e do frontão, frontão na parede inteira, rodapé de pedra, medidas dos lados, 📐 encaixar, resumo pra marmoraria e excluir. São os mesmos tratadores da aba Pedra; a pedra do lado é tratada dentro da vista da parede dela.
+  - Pedra solta (§4/§12): pelo 3D muda só a pedra. A diferença com os módulos de baixo vira aviso (módulo, topo, pedra, quanto) com botões "Ajustar …", que chamam `stFollowT` e `dSobPedra` (os mesmos do 2D).
+- **Testes:**
+  - `testPEDRA3D_*` (4 testes novos);
+  - 3 testes da trava trocaram de expectativa, com comentário "pedido do Adauto 03/12/2026": `testPedraTravadaNaoSome…` (edit3d), `testLEDChamaAguaEEditarNo3D` (dw 50) e `testSetinhasParedesECaixa` (st "xm,xp,zp,yp");
+  - `atalho3DFora` continua igual (o atalho `#v3pd` segue escondido).
+- **Riscos identificados (não mexidos, levados ao Chefe):**
+  - **2D × 3D nos módulos:** na aba Pedra do 2D, mudar a altura (`stFollowT`) ou a profundidade (`dSobPedra`) da pedra muda os módulos de baixo sozinho. No 3D é aviso com botão. Decisão do Adauto pendente.
+  - **`loadState` acrescenta `wing:0`** aos módulos sem o campo (já era assim na base). É só normalização, mas o JSON do projeto aberto difere do salvo nesse campo.
+  - **Atualização rápida junta o ↶:** ações a menos de ~1 s uma da outra viram um passo só no ↶ (já era assim).
+- **Pendência:** cuba e cooktop de pedra da parede do lado mexem pelos campos do quadro; as setinhas e o arrasto deles valem só na pedra do fundo (a geometria das setinhas é a do eixo do fundo).

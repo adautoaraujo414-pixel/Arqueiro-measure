@@ -212,3 +212,20 @@ Interior do porta-tempero no 3D, folha puxada: bandejas (peça deitada) com as g
   1. Inferior sob pedra escura, canto de cima à esquerda: 3–4 chapas finas em pé (porta aberta ou frentes) com dois recortes no meio da altura (dobradiça/encaixe); um bloco pequeno no topo atravessa a pilha e a lateral/travessa; peças levemente tortas em relação à caixa.
   2. Região de gavetas por dentro: chapa grande com canto chanfrado em cima; réguas horizontais cinza-azuladas (corrediças) passando por dentro de uma chapa vertical fina; bloquinho branco em cunha; peça com canto chanfrado a 45° furando a chapa vertical.
   3. Quina de cima de uma chapa em pé com chanfro pequeno atravessando a chapa de cima; fundo cinza com uma divisão atrás.
+## PEDRA3D · foto do iPad do Adauto, 03/12/2026 (pelo Chefe; a foto não vai pro repositório)
+Visão 3D, painel "＋ Criar no 3D" → "‹ Voltar · Pedras".
+- **O que a foto mostra (texto do Chefe):**
+  - seção "Pedra" com um botão só: "＋ Só a pedra (com 2 pés)";
+  - seção "Ilha, península e bancada (com pedra)" com "＋ Ilha com armário", "＋ Península com armário", "Desenhar no chão" e o texto "Desenhar: arraste o dedo no chão…";
+  - seção "Cozinha viva": "Ponha um cooktop (aba Pedra) ou uma torneira (Eletros) pra ver a chama e a água.";
+  - barra do 3D: Modo pessoa, Portas e frentes, Isométrica, Acabamento realista, Frente, Cima; Toque Normal / Módulo 2D / Tamanho; ↶ ↷ Mover.
+- **Pedido (palavras dele):** "No 3d opção de criar pedras sobre o armário tbm, aparecer todas opções aqui, pedra sobre armários, possível arrastar tbm, aumentar ou diminuir, colocar tamanho, cooktop ou cuba, pelo 3d".
+- **Sem escala:** nenhuma medida foi tirada da foto.
+- **Respostas do Chefe (03/12):**
+  - a trava da pedra no 3D sai inteira;
+  - a pedra é solta;
+  - "＋ Pedra em cima dos armários" = addStone do 2D;
+  - parede = a do módulo escolhido; sem módulo escolhido, pergunta entre as paredes com balcão;
+  - arrastar nos eixos do Movimentar;
+  - cuba e cooktop vão junto.
+- **Comparação:** fotos antes × depois do painel e do quadro da pedra (430 e 1366), entregues ao Chefe com o commit.

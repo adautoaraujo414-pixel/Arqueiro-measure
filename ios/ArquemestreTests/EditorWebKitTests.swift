@@ -31112,7 +31112,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
           var L=S.mods[0];L.wing='L';L.lx=2000;L.lz=1500;L.rot=0;draw();__pl12.abre({k:'mod',mi:0});bt('[data-pl="girar"]').click();await W(50);bt('[data-plg="90"]').click();await W(150);bt('[data-pl="ok"]').click();await W(200);R.livre='rot '+S.mods[0].rot;
           R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
           """#)
-        XCTAssertEqual(o["barra"] as? String, "peça e móvel · rotacionar false")
+        /* C (Adauto 03/12/2026 21:3x, "livre escolha do cliente"): o módulo preso à parede também tem Rotacionar (antes deste pedido ficava sem o botão) */
+        XCTAssertEqual(o["barra"] as? String, "peça e móvel · rotacionar true")
         XCTAssertEqual(o["mais"] as? String, "menu de segurar aberto (mi 0)")
         XCTAssertEqual(o["outra"] as? String, "pergunta true · mostra o destino · enquanto pergunta f x 1500")
         XCTAssertEqual(o["cancelar"] as? String, "f x 1500")
@@ -31151,6 +31152,71 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["inserir"] as? String, "módulos 2 · novo x 2000 · existente igual")
         XCTAssertEqual(o["reabrir"] as? String, "existente igual · novo x 2000")
         XCTAssertEqual(o["desfazer"] as? String, "módulos 1")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /* PLANTA-12 · C (Adauto 03/12/2026 21:3x: "livre escolha do cliente"; Chefe: 180° também, solta e gira): Rotacionar no módulo PRESO à parede com todas as
+       opções (90/−90/180/livre/digitado). Girar solta o módulo no mesmo lugar, de costas pra parede, e a prévia diz isso ("sai da parede X e fica solto…",
+       "de frente pra parede" no 180°); se o giro entra na parede ou em outro móvel, avisa e não bloqueia. Só grava no Aplicar; Cancelar = na parede como era;
+       ↶ num passo; vizinho intocado. */
+    func testPLANTA12C_RotacionarModuloDaParedeSoltaComPreviaEConfirmacao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cv=function(){return document.getElementById('cv3')},tap2=async function(p){var r=cv().getBoundingClientRect();for(var k=0;k<2;k++){var o={bubbles:true,cancelable:true,pointerId:9,isPrimary:true,pointerType:'touch',clientX:r.left+p[0],clientY:r.top+p[1]};cv().dispatchEvent(new PointerEvent('pointerdown',o));cv().dispatchEvent(new PointerEvent('pointerup',o));await W(90)}await W(700)};
+          var ctr=function(f){var B=__boxes().filter(f);if(!B.length)return null;var b=B.sort(function(a,c){return (c.x1-c.x0)*(c.y1-c.y0)-(a.x1-a.x0)*(a.y1-a.y0)})[0];return __p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1)};
+          var bar=function(){var b=document.getElementById('pl12bar');return b&&!b.hidden?b:null},bt=function(s){var b=bar();return b&&b.querySelector(s)},G=function(o){return o?JSON.stringify([o.x,o.y,o.b,o.w,o.h,o.d,o.ang||0,o.giro||0,o.rot||0,o.wing||'f',!!o.tl,!!o.tr,o.cor||'',o.veio||'']):'sumiu'};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.mods[0].x=0;newTpl(T('Balcão 2 portas'));S.mods[1].x=1500;draw();open3D();await W(500);
+          var g=function(q){return [q.x,q.wing||'f',q.lx,q.lz,q.rot,!!q.tl,!!q.tr].join(',')},v0=g(S.mods[0]),m0=g(S.mods[1]);
+          __pl12.abre({k:'mod',mi:1});R.botao='rotacionar '+!!bt('[data-pl="girar"]');bt('[data-pl="girar"]').click();await W(50);
+          var pv=function(sel,v){if(v!=null){bt('[data-pl="ang"]').value=v;bt('[data-pl="ver"]').click()}else bt(sel).click()};
+          pv('[data-plg="90"]');await W(150);var t=bt('[data-plmsg]').textContent;R.p90=(/sai da parede do fundo e fica solto em x/.test(t)?'sai da parede':'?')+' · '+(/só grava no Aplicar/.test(t)?'só no Aplicar':'?')+' · '+(/entraria na parede do fundo/.test(t)?'avisa que entra na parede':'sem aviso')+' · na prévia '+(S.mods[1].wing==='L'?'solto':'preso');
+          bt('[data-pl="no"]').click();await W(150);R.cancelar=g(S.mods[1])===m0?'na parede como era':'MUDOU';
+          await W(800);bt('[data-pl="girar"]').click();await W(50);pv('[data-plg="180"]');await W(150);R.p180=/de frente pra parede/.test(bt('[data-plmsg]').textContent)?'de frente pra parede':'?';pv(null,'45');await W(150);R.p45=/ângulo 45°/.test(bt('[data-plmsg]').textContent)?'ângulo 45':'?';bt('[data-pl="no"]').click();await W(150);
+          await W(800);bt('[data-pl="girar"]').click();await W(50);pv('[data-plg="90"]');await W(100);bt('[data-pl="ok"]').click();await W(250);R.aplicar=(S.mods[1].wing==='L'?'solto':'preso')+' rot '+S.mods[1].rot+' · vizinho '+(g(S.mods[0])===v0?'intocado':'MUDOU');
+          await W(800);document.getElementById('und').click();await W(300);R.desfazer=g(S.mods[1])===m0?'de volta na parede igual':'→ '+g(S.mods[1]);
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["botao"] as? String, "rotacionar true")
+        XCTAssertEqual(o["p90"] as? String, "sai da parede · só no Aplicar · avisa que entra na parede · na prévia solto")
+        XCTAssertEqual(o["cancelar"] as? String, "na parede como era")
+        XCTAssertEqual(o["p180"] as? String, "de frente pra parede")
+        XCTAssertEqual(o["p45"] as? String, "ângulo 45")
+        XCTAssertEqual(o["aplicar"] as? String, "solto rot 90 · vizinho intocado")
+        XCTAssertEqual(o["desfazer"] as? String, "de volta na parede igual")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /* PLANTA-11 · E (Adauto 03/12/2026 21:3x: "livre escolha do cliente"): nos Ajustes (Alturas e medidas) "Inserir módulo pelo catálogo" com Inserir direto
+       (padrão, igual a sempre) / Mostrar prévia antes de inserir / Prévia só na planta da casa; o toque grava no ajuste (PR.std.insPrevia) e muda a inserção;
+       os textos têm chave em inglês e espanhol. */
+    func testPLANTA11E_AjusteInserirDiretoOuComPreviaEscolhaDoCliente() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cv=function(){return document.getElementById('cv3')},tap2=async function(p){var r=cv().getBoundingClientRect();for(var k=0;k<2;k++){var o={bubbles:true,cancelable:true,pointerId:9,isPrimary:true,pointerType:'touch',clientX:r.left+p[0],clientY:r.top+p[1]};cv().dispatchEvent(new PointerEvent('pointerdown',o));cv().dispatchEvent(new PointerEvent('pointerup',o));await W(90)}await W(700)};
+          var ctr=function(f){var B=__boxes().filter(f);if(!B.length)return null;var b=B.sort(function(a,c){return (c.x1-c.x0)*(c.y1-c.y0)-(a.x1-a.x0)*(a.y1-a.y0)})[0];return __p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1)};
+          var bar=function(){var b=document.getElementById('pl12bar');return b&&!b.hidden?b:null},bt=function(s){var b=bar();return b&&b.querySelector(s)},G=function(o){return o?JSON.stringify([o.x,o.y,o.b,o.w,o.h,o.d,o.ang||0,o.giro||0,o.rot||0,o.wing||'f',!!o.tl,!!o.tr,o.cor||'',o.veio||'']):'sumiu'};
+          var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+          var ti=TPL.map(function(t,i){return [t,i]}).filter(function(q){return q[0]&&!q[0].act&&!q[0].sup&&/balcão/i.test(q[0].n||'')})[0][1];
+          var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.mods[0].x=0;draw()};
+          var clica=function(){var b=document.createElement('button');b.dataset.tpl=String(ti);document.getElementById('bd').appendChild(b);b.click();b.remove()};
+          delete PR.insPrevia;delete STD().insPrevia;stdOpen();await W(200);var m=document.getElementById('stdm'),ch=m?[].map.call(m.querySelectorAll('[data-std="insPrevia"]'),function(b){return (b.classList.contains('on')?'*':'')+b.textContent}):[];R.ajuste=ch.join(' / ');
+          R.traduzido=['Inserir módulo pelo catálogo','Inserir direto','Mostrar prévia antes de inserir','Prévia só na planta da casa'].every(function(k){return EN[k]&&ES[k]})?'en e es':'FALTA';
+          cena();clica();await W(100);R.padrao='módulos '+S.mods.length+' · prévia '+__ins.aberta();
+          m.querySelector('[data-std="insPrevia"][data-v="sempre"]').click();await W(100);R.gravou=STD().insPrevia;cena();clica();await W(100);R.comPrevia='prévia '+__ins.aberta()+' · módulos '+S.mods.length;__ins.no();await W(50);
+          m=document.getElementById('stdm');m.querySelector('[data-std="insPrevia"][data-v="casa"]').click();await W(100);window.PLANTA_CASA=0;cena();clica();await W(100);var c0=__ins.aberta();__ins.no();window.PLANTA_CASA=1;cena();clica();await W(100);R.soCasa='fora da casa '+c0+' · na casa '+__ins.aberta();__ins.no();window.PLANTA_CASA=0;
+          m=document.getElementById('stdm');m.querySelector('[data-std="insPrevia"][data-v="nao"]').click();await W(50);try{stdSave()}catch(_){}
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["ajuste"] as? String, "*Inserir direto / Mostrar prévia antes de inserir / Prévia só na planta da casa")
+        XCTAssertEqual(o["traduzido"] as? String, "en e es")
+        XCTAssertEqual(o["padrao"] as? String, "módulos 2 · prévia false")
+        XCTAssertEqual(o["gravou"] as? String, "sempre")
+        XCTAssertEqual(o["comPrevia"] as? String, "prévia true · módulos 2")
+        XCTAssertEqual(o["soCasa"] as? String, "fora da casa false · na casa true")
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 

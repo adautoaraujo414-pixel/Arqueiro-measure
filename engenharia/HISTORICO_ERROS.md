@@ -6347,3 +6347,13 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Barra na planta 2D (hoje só no 3D).
   - Vídeos e plataformas reais (iPhone/iPad/Android/Windows).
   - Medição de desempenho do item 13.
+
+### PLANTA-11/12 · adendo C e E (03/12/2026, respostas do Adauto: "1 e 2 livre escolha do cliente"; ver DECISOES_TECNICAS)
+- **C · Rotacionar no módulo de parede:**
+  - Girar solta o módulo no mesmo lugar (`window.__mv3Solta` = `solta(m,0)`) e gira em volta do centro.
+  - Se o `lvTenta` recusar (ex.: "entraria na parede do fundo (200 mm)"), gira assim mesmo pelo `window.__lvGiraForca` (a mesma conta do `lvGira`, sem a recusa) e a prévia avisa. Só grava no Aplicar (§12).
+  - Isso vale também pro módulo que já era livre: antes, o giro recusado pelo `lvGira` não acontecia e não avisava nada.
+- **E:** `STDOPT.insPrevia` mais `stdChips('insPrevia')` nos Ajustes. O `insPreviaLiga` lê o `PR.insPrevia` ou o `STD().insPrevia`. O padrão é 'nao'.
+- **Tradução:** 46 chaves novas em en/es (barras, prévia, ajuste). Os rótulos ⟳/↕/↑ viraram 🔄 e texto puro, porque esses símbolos não são separadores do tradutor.
+- **Testes:** `testPLANTA12C_RotacionarModuloDaParedeSoltaComPreviaEConfirmacao` e `testPLANTA11E_AjusteInserirDiretoOuComPreviaEscolhaDoCliente`. Os dois falham em c1d48d59, de antes de C/E, e passam agora.
+- **Teste meu ajustado:** `testPLANTA12_Modulo…` passou de "rotacionar false" pra "rotacionar true", com o comentário C (Adauto 03/12/2026).

@@ -561,3 +561,21 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **Cabideiro (item 4):** ferragem com tubo oblongo de 50 × 32. Alt./Prof. livres no 3D, com aviso de ferragem fora da medida; posição pelo ✥ Movimentar. **Sapateira inclinada:** a Alt. é a subida, e muda o ângulo; o corte da prateleira (320) não muda, e o aviso diz.
 - **Caixa de gaveta (item 5, opção b):** "Caixa inteira" continua o padrão. "Só esta peça" grava `m.pg[pk]`, separado do `m.po` da caixa. Corrediça incompatível = aviso.
 - **Pé de metal (item 6):** lado e altura são do móvel (`m.pes.l`, `m.rodMm`). Editar pelo quadro de um pé muda todos os pés daquele móvel, com aviso. Não criei medida por pé, porque a lista de ferragens agrupa por medida do móvel. Lado aceito de 5 a 400; fora de 15–150, aviso. **Corte/nicho do forno e corrediça visual:** não são peça de corte; ficam com o aviso de onde mudar.
+
+## PLANTA-11/12 · decisões C e E (Adauto, 03/12/2026 por volta de 21:30 UTC, repassadas pelo Chefe)
+Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolha do cliente"**.
+
+**C · Rotacionar um módulo preso à parede**
+- O botão Rotacionar aparece também no módulo preso à parede, com TODAS as opções: 90°, −90°, 180°, livre e ângulo digitado.
+- O 180° também está incluído. Complemento do Chefe: "nenhum atalho fica de fora".
+- Girar solta o módulo no MESMO lugar, de costas pra parede (o `solta` de sempre), e gira em volta do centro dele.
+- A prévia diz isso claramente: "sai da parede X e fica solto em x … · z …". No 180° acrescenta "de frente pra parede".
+- Só grava no Aplicar. Cancelar deixa o módulo na parede como era. O ↶ desfaz num passo.
+- Nada é bloqueado: se o giro entra na parede ou em outro móvel, a prévia avisa quanto, e o Aplicar grava mesmo assim (§12).
+- Nada é automático, e os vizinhos ficam intocados.
+
+**E · Prévia ao inserir módulo pelo catálogo**
+- Vira escolha do cliente nos Ajustes (seção Alturas e medidas): "Inserir módulo pelo catálogo".
+- Opções: **Inserir direto** (padrão, igual a sempre; evolutivo), **Mostrar prévia antes de inserir**, **Prévia só na planta da casa** (vale quando `window.PLANTA_CASA` estiver ligado).
+- Gravado em `PR.std.insPrevia`. O `PR.insPrevia` continua aceito.
+- Os textos têm chave em inglês e espanhol.

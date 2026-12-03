@@ -6191,6 +6191,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
     - testFitaDoRebaixo m4 7 → 8, m5 11 → 12, m6 24 → 30: base/laterais à vista na cava chanfrada do basculante, da torre e do guarda-roupa.
     - testQuadro3D 716 → 717: a "Base superior" da "Torre para eletros com laterais até o piso" aparece na cava da porta de cima. O quadro dela bate com a peça.
     - testCANTOSOMBRA "vizinhas" 3b36cc8c → 938168bd (o mesmo hash do 6696ac88; o 3b36cc8c vinha da causa 1).
+    - testCANTOSOMBRA "cantoSemLinha" 81d8042c → 7ab7cb34: volta ao valor do pacote (e42eaeb6), porque a porta de perfil do canto voltou ao corte de antes.
+  - **Expectativas atualizadas (OK do Chefe 03/12, commit separado, cada uma comentada no teste; condicionado à conferência item por item do Code 2):**
+    - (a) mede pelo contorno, continua exigindo 0; a contagem pela caixa fica como linha informativa c0…c6 = 0/4/3/3/6/1/4.
+    - FitaDoRebaixo m4/m5/m6 = 8/12/30; dentro da travessa continua 0.
+    - Quadro3D 717.
+    - CANTOSOMBRA vizinhas 938168bd e cantoSemLinha 7ab7cb34.
 
 ## demoSala varia entre duas rodadas da mesma versão em partsOf+cutGroups (achado do Claude 6 ao conferir o FT-FUNDO; explicado pelo Code 2) — comportamento correto / risco para quem faz hash
 - **O que varia:** `cutGroups().map[...].src[].pk` do "Batente lateral/superior da porta embutida". É o id do painel (`S.rp[].id`), criado com `Date.now()` quando a demo monta o painel. Não é geometria: medidas, quantidades e nomes são iguais.

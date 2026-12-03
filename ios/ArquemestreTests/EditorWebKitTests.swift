@@ -32716,4 +32716,34 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /* STW-CLAMP (03/12/2026, Chefe; achado no PEDRA3D): pedra da parede do lado criada no 2D (x 2620 numa parede de 2920) ia sozinha pra 2300 ao abrir o 3D depois de
+       salvar e reabrir (§3: abrir o 3D não pode mudar o projeto). Causas: (1) o loadState não marcava S.stw como conhecida (a passada roomClamp do 3D devolve as conhecidas
+       e encaixa as "recém-criadas"); (2) no fim da ação só S.stones/S.mods/S.fr ficavam conhecidas; (3) o build_stw lia o comprimento da parede (roomD) depois de esvaziar
+       o estado (2600 em vez de 2920). Família: as duas laterais, pedra do fundo em U, aberturas, eletros, painéis e rebaixo; abrir/fechar 3D, trocar vista, salvar e reabrir. */
+    func testSTWCLAMP_AbrirO3DTrocarVistaSalvarEReabrirNaoMudaPedraDaParedeDoLadoNemOResto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var dif=function(a,b){if(a===b)return 'igual';var i=0;while(a[i]===b[i])i++;return 'diferente: '+a.slice(Math.max(0,i-40),i+30)+' ≠ '+b.slice(Math.max(0,i-40),i+30)};
+        demoScene();await W(500);fecha3();await W(200);
+        ['e','d'].forEach(function(w){wvGo(w);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();try{opAdd('janela')}catch(_){}try{rpNew({x:300,w:1000})}catch(_){}try{apAdd('tv',0)}catch(_){}wvGo('f')});
+        S.stones[0].shape='U';S.stones[0].lenB=900;S.stones[0].widB=600;S.tab=9;panel();var tz=document.querySelector('#bd [data-tzadd]');if(tz)tz.click();draw();await W(100);
+        R.cena=S.stw.map(function(q){return q.wall+':'+q.x}).join(',')+' · lado ops '+(S.ops||[]).filter(function(o){return o.wall==='e'||o.wall==='d'}).length+' fr '+(S.fr||[]).filter(function(f){return f.wall==='e'||f.wall==='d'}).length+' rp '+(S.rp||[]).filter(function(a){return a.wall==='e'||a.wall==='d'}).length+' · tz '+(S.tz||[]).length;
+        var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();var s1=JSON.stringify(snapState());
+        open3D();await W(600);fecha3();await W(200);R.abrirFechar3D=dif(s1,JSON.stringify(snapState()));
+        wvGo('e');await W(40);wvGo('d');await W(40);wvGo('f');await W(40);R.trocarVista=dif(s1,JSON.stringify(snapState()));
+        var sv2=JSON.stringify(snapState());loadState(JSON.parse(sv2));draw();open3D();await W(600);fecha3();await W(200);R.salvarReabrir3D=dif(s1,JSON.stringify(snapState()));
+        /* projeto antigo em que a pedra JÁ foi empurrada: fica como está (não volta sozinha) */
+        var o_=JSON.parse(s1);o_.stw.forEach(function(q){if(q.wall==='e')q.x=2300});loadState(o_);draw();var s2=JSON.stringify(snapState());open3D();await W(600);fecha3();await W(200);
+        R.jaEmpurrada=S.stw.filter(function(q){return q.wall==='e'})[0].x+' · '+dif(s2,JSON.stringify(snapState()));
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "e:2620,d:0 · lado ops 2 fr 2 rp 2 · tz 1", "a cena tem tudo da família nas duas paredes do lado")
+        XCTAssertEqual(o["abrirFechar3D"] as? String, "igual", "abrir e fechar o 3D não muda nada (a pedra da esquerda ia de 2620 pra 2300)")
+        XCTAssertEqual(o["trocarVista"] as? String, "igual", "trocar a vista da parede não muda nada")
+        XCTAssertEqual(o["salvarReabrir3D"] as? String, "igual", "salvar, reabrir e abrir o 3D: JSON idêntico")
+        XCTAssertEqual(o["jaEmpurrada"] as? String, "2300 · igual", "pedra que já foi empurrada num projeto antigo fica como está")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

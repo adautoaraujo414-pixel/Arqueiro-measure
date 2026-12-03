@@ -6297,3 +6297,24 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Validação:**
   - Chromium nas 3 telas (1366x768x1, 430x900x3, 820x1180x2): TORRETR + GELCRIA + I18N + TEXTOINTERNO deram 7/7 em cada.
   - No iOS: pendente, até o próximo run do CI.
+
+## STW-CLAMP · pedra da parede do lado mudava sozinha ao abrir o 3D (erro comprovado; 03/12/2026, Claude 5 com ok do Chefe; achado no PEDRA3D)
+- **Módulo:** editor (`app/src/main/assets/editor.html`), 3D das paredes do lado (`build_stw`) e passadas `roomClamp`/`confineAll` (bloco "item 31", `KN`/`PEND`).
+- **Como reproduzir (base 1351afb4, cena demo):**
+  1. 2D, parede Esquerda, ＋ Pedra → x 2620, w 300 (a parede tem 2920);
+  2. salvar e reabrir → continua 2620;
+  3. abrir o 3D → x 2300, e fica assim no projeto (o JSON muda).
+- **Causa raiz (comprovada com armadilha no `x` da pedra e pilha de chamadas):**
+  1. A passada `roomClamp` do 3D devolve à posição o que é "conhecido" e encaixa o que é "recém-criado". O `loadState` marcava como conhecido só `S.mods`, `S.stones` e `S.fr`; as pedras do lado (`S.stw`) ficavam como recém-criadas pra sempre.
+  2. O fim da ação (`PEND`) também só marcava `S.mods`, `S.stones` e `S.fr`. A pedra do lado criada no 2D só virava conhecida porque a vista da parede estava aberta naquela hora (`S.stones` = as do lado).
+  3. **2600 × 2920:** o comprimento da parede do lado, quando não está gravado, vem do `roomD()`, que olha módulos, pedras, aberturas e ilhas (mínimo 2600). O `build_stw` lia esse comprimento **depois** de esvaziar o estado (troca temporária), então dava 2600. Com o projeto inteiro dá **2920 (o certo)**, que é o que as paredes do 3D e a vista do 2D (`S.W` da vista) usam.
+     - Dentro da vista da parede, `wallCfg('L').len` também responde 2600 pelo mesmo motivo (o conteúdo trocado). Ali o que vale é o `S.W` da vista.
+- **Correção (3 linhas, no mecanismo da causa):**
+  - `build_stw` lê o comprimento antes da troca;
+  - `loadState` e o fim da ação marcam `S.stw` como conhecida, igual a `S.stones`.
+  - Projeto antigo cuja pedra já foi empurrada fica como está (não volta sozinho).
+- **Família conferida (Chromium, 430 × 900):** as duas laterais, pedra do fundo em U, aberturas, eletros, painéis e rebaixo nas paredes do lado; abrir/fechar o 3D, trocar a vista, salvar e reabrir.
+  - Base: só a pedra do lado mudava.
+  - Depois: JSON idêntico nos 3 casos.
+  - A pedra da parede direita (x 400) já era desenhada no lugar certo e continua igual.
+- **Teste:** `testSTWCLAMP_AbrirO3DTrocarVistaSalvarEReabrirNaoMudaPedraDaParedeDoLadoNemOResto`. Falha na base (`abrirFechar3D` com x 2620 → 2300) e passa depois.

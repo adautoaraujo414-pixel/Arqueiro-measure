@@ -5959,6 +5959,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
     - FitaDoRebaixo m4/m5/m6 = 8/12/30; dentro da travessa continua 0.
     - Quadro3D 717.
     - CANTOSOMBRA vizinhas 938168bd e cantoSemLinha 7ab7cb34.
+    - testLateralDoMeioJuntoDasGavetas tresD: fita da lateral do meio na cava 25h,25h → 44h,44h (OK do Chefe 03/12, achado na bateria completa).
 
 ## demoSala varia entre duas rodadas da mesma versão em partsOf+cutGroups (achado do Claude 6 ao conferir o FT-FUNDO; explicado pelo Code 2) — comportamento correto / risco para quem faz hash
 - **O que varia:** `cutGroups().map[...].src[].pk` do "Batente lateral/superior da porta embutida". É o id do painel (`S.rp[].id`), criado com `Date.now()` quando a demo monta o painel. Não é geometria: medidas, quantidades e nomes são iguais.

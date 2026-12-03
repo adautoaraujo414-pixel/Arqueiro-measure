@@ -5873,3 +5873,41 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - `testFASE3_PlantaAngulo` v1 (opção "a" do Chefe): conta só os pares que se cobrem de verdade (caixa da tela E altura em comum, critério do `plDepthSort`). São 32 pares, 0 fora de ordem.
     - O v1b prova que os 3 pares que mudaram de ordem têm alturas separadas (24 pares separados no total).
     - Na base f19cb932 o v1b dá 0 fora da ordem: o teste fixa a geometria certa do FRENTE-6MM.
+
+## FT-ASA · fita de borda 0,8 mm dentro da porta/frente fechada nas paredes do lado (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Erro comprovado (antigo):**
+  - Na asa E/D, a fita da Base inferior/superior, das Laterais, das divisórias e dos montantes ficava 0,8 mm dentro da porta ou frente fechada.
+  - Contagem do Code 2 (ftall2.cjs): 758 casos.
+  - `test3DSOLIDO` na e6d0f9c9, medindo pelo contorno: esquerda 485 · direita 485 · demos 28 (os módulos de asa da demoScene/demoCores) · parede do fundo 0.
+  - Os "4 restantes da demoScene na parede de frente" são esses mesmos: m3, m4 e m5 da demo estão nas paredes do lado.
+- **Causa raiz:** na asa a frente fechada é desenhada pelo perfil (`pf`, eixo z). O `cobre()` do FT-GLOBAL descarta `pf`. O FT-PORTA só pega caixa ≥ 50 mm em x, e na asa a espessura fica em x.
+- **Correção (`ftClipGlobal`):** frente fechada com perfil (Porta/Frente/Basculante, sem porta de correr, `nol`, `gp` ou `poly`) passa a cobrir a fita onde o CONTORNO passa pela espessura da fita (cordas do contorno nas duas faces da fita).
+  - A fita continua à vista na cava. Exemplo: Aéreo 2 portas na parede esquerda, fita da lateral de y 1765 até 1769,4.
+  - No chanfro da cava, fica escondido no máximo o triângulo do chanfro sobre 0,8 mm.
+- **Diferença entre paredes (já existia, NÃO mudei, levado ao Chefe):** na parede do fundo a porta é `poly` e o FT-PORTA corta a fita pela CAIXA da porta. Lá, a fita atrás da cava some (a de y 1765…1770,8 fica escondida). Na asa agora ela aparece.
+- **Teste:** `test3DSOLIDO`, linha `fta` (fita dentro de frente fechada, pelo contorno, nas 3 paredes + demos).
+  - Antes: 485/485/28 (falha).
+  - Depois: 0 (passa).
+
+## CORR-BAT · trilho da corrediça 0,8 mm dentro do batente da cava (item 4 do 3D-SÓLIDO, autorizado pelo Chefe 02/12) — Claude 6
+- **Onde:** Gaveteiro volante 3 gavetas.
+  - Caixa da gaveta: 40 mm (y 461,7…501,7).
+  - Trilho de fora: 45 mm, centrado na caixa, de y 459,2 até 504,2.
+  - Batente (cava): y 405…460.
+- **Conta atual:** `cyc = topo − h/2`, trilho de fora em `cyc ± 22,5`. Com caixa < 45, o trilho passa abaixo da caixa.
+- **Correção (só desenho de ferragem):** `cyc = max(topo − h/2, base da caixa + 22,5)`. O trilho de fora apoia na linha de baixo da caixa. Caixa ≥ 45 fica igual.
+- **Teste:** `test3DSOLIDO`, linha `fer` (ferragem × peça do mesmo módulo, catálogo fechado).
+  - Antes: 2 (falha).
+  - Depois: 0 (passa).
+  - Varredura de qualquer encosto de ferragem no catálogo: antes 1, depois 0.
+
+## PlantaAngulo v1b refeito (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Problema:** o v1b anterior ("todos com alturas separadas") era tautológico. A mutação do Code 2 (`tools/sonda3d/mut.cjs`) trocou na Planta a ordem de Contra-frente#4 × Lateral direita#1, que se cobrem 35,5 px², e o teste passou.
+- **Novo v1b:** dos pares de alturas separadas, os que se cobrem pelo contorno projetado têm o de cima desenhado depois.
+  - Contorno projetado = casca dos cantos ou do `gp` passada pela T da Planta, com recorte Sutherland–Hodgman, área > 1 px².
+  - Valor atual: 2 pares, 0 errados.
+- **Prova pela mutação** (corpo do teste novo, `CORPO=`):
+  - K=−1 (sem troca): 0 errados;
+  - K=0: "errados 2" (pega);
+  - K=1: "errados 1" (pega);
+  - controle de mesma altura: v1 "frente atrás da lateral 1" (pega).

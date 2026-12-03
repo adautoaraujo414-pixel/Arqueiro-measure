@@ -30202,13 +30202,14 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var ev=function(tp,x,y,b){(tp==='pointerdown'?document.elementFromPoint(x,y):sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:1,bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',buttons:b,pressure:b?0.5:0}))};
         var vistos={},foraDoModelo=0,mudancas=0,ult=num('ml'),fora=0,velha=0,piorPx=0,camAnt=null,xAnt=m.x;vistos[gap()]=1;
         var nd=0,d0=window.draw;window.draw=draw=function(){nd++;return d0.apply(this,arguments)};var t0=performance.now();
-        ev('pointerdown',x0,y0,1);for(var s=1;s<=40;s++){ev('pointermove',x0+s*4,y0,1);vistos[gap()]=1;await raf();
+        /* ARRASTO-MM (Chefe 03/12, falhava a 375 com CPU 4×): o arrasto é de 300 mm em 60 quadros depois da folga do toque (SEL.mov), em qualquer tela (antes 160 px: a 375 davam ~3400 mm e o módulo ATRAVESSAVA os vizinhos pelo §12, outro caso, que fica no testHISTARRASTO); e o modelo é anotado também depois do quadro (com a máquina lenta ele muda depois do evento: o número mostrado era um valor que o modelo teve, só não anotado). A exigência é a mesma */var pxS=300*ppm/60,dz=((window.SEL&&+SEL.mov)||10)+1;
+        ev('pointerdown',x0,y0,1);for(var s=1;s<=60;s++){ev('pointermove',x0+dz+s*pxS,y0,1);vistos[gap()]=1;await raf();vistos[gap()]=1;
           var gb=g().querySelector('rect[data-mi]').getBoundingClientRect(),esp=q.left+(m.x-x00)*ppm;piorPx=Math.max(piorPx,Math.abs(gb.left-esp));
           var n=num('ml');if(n!==null&&!vistos[n])foraDoModelo++;if(n!==ult){mudancas++;ult=n}/* camada velha = a MESMA camada continua na tela depois de o módulo andar */var cm_=sv.querySelector('#cotas2');if(cm_&&cm_===camAnt&&m.x!==xAnt)velha++;camAnt=cm_;xAnt=m.x}
-        var dur=performance.now()-t0;window.draw=draw=d0;R.redesenhos=nd<=Math.ceil(dur/100)+3?'no máximo 1 a cada 100 ms':nd+' desenhos em '+Math.round(dur)+' ms (40 quadros)';
+        var dur=performance.now()-t0;window.draw=draw=d0;R.redesenhos=nd<=Math.ceil(dur/100)+3?'no máximo 1 a cada 100 ms':nd+' desenhos em '+Math.round(dur)+' ms (60 quadros)';
         R.grupoNaPosicaoDoModelo=piorPx<=1.5?'sim':'longe '+Math.round(piorPx)+' px';R.numeroInventado=foraDoModelo;R.numeroAoVivo=mudancas>=3?'atualiza':'só '+mudancas+' vezes';R.camadaVelha=velha;
         await W(250);R.parouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.parouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';
-        ev('pointerup',x0+160,y0,0);await W(400);R.soltouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.soltouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';R.andou=m.x>x00?'andou':'parado';
+        ev('pointerup',x0+dz+60*pxS,y0,0);await W(400);R.soltouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.soltouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';R.andou=m.x>x00?'andou':'parado';
         R.semTransform=[].some.call(sv.childNodes,function(n){return n.nodeType===1&&/^translate\(/.test(n.getAttribute('transform')||'')})?'ficou transform':'desenho completo';
         document.getElementById('und').click();await W(300);R.desfazer=(S.mods[mi]&&S.mods[mi].x===x00)?'voltou':'mods '+S.mods.map(function(z){return Math.round(z.x)}).join(',')+' (era '+x00+')';
         R.errs=__errs.length-e0;return JSON.stringify(R)
@@ -30255,8 +30256,24 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+        /* 4) HIST-ATRAVESSA (Chefe 03/12): o arrasto que ATRAVESSA o vizinho (§12: passou 450 mm além, fica por cima e pergunta ao soltar) com o dedo parado 0,9 s antes
+           de soltar (como num celular lento: o lugar livre do soltar chegava mais de 0,7 s depois da última mudança e virava outro passo; o ↶ parava no atravessado).
+           Um gesto = um passo, sem depender de relógio: (a) tocou no ↶ com a pergunta aberta → volta ao começo; (b) Cancelar → volta ao começo sem passo a mais;
+           (c) Colocar mesmo assim → 1 passo que o ↶ desfaz inteiro */
+        var hl=function(){return (window.HIST||[]).length},fq=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)};
+        var atravessa=async function(){var rc=sv.querySelector('g#mod[data-mi="'+mi+'"] rect[data-mi]');rc.scrollIntoView({block:'center'});await W(250);rc=sv.querySelector('g#mod[data-mi="'+mi+'"] rect[data-mi]');var q=rc.getBoundingClientRect(),ppm=q.width/m.w,ax=q.left+q.width*0.5,ay=q.top+q.height*0.6;
+          [[.5,.6],[.3,.5],[.7,.5],[.5,.3]].some(function(f){var X=q.left+q.width*f[0],Y=q.top+q.height*f[1],e=document.elementFromPoint(X,Y);if(e&&e.closest&&e.closest('g#mod[data-mi="'+mi+'"]')&&e.tagName!=='circle'){ax=X;ay=Y;return true}return false});
+          var px=1300*ppm,ev=function(tp,x,b){(tp==='pointerdown'?document.elementFromPoint(x,ay):sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:ay,pointerId:1,bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',buttons:b,pressure:b?0.5:0}))};
+          ev('pointerdown',ax,1);for(var s=1;s<=30;s++){ev('pointermove',ax+s*px/30,1);await raf()}await W(900);ev('pointerup',ax+px,0);await W(500)};
+        var toca=function(el){el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,pointerId:5}));el.click()};
+        await cena();var h0=hl();await atravessa();var pa=fq();toca(und);await W(400);R.atravessaDesfaz=(pa?'pergunta':'sem pergunta')+' · 1 ↶ '+(xs()===x0?'volta':'para em '+xs()+' (era '+x0+')');
+        await cena();h0=hl();await atravessa();pa=fq();var bc=document.querySelector('#fitq [data-fitqa="0"]');if(bc)toca(bc);await W(400);R.atravessaCancela=(pa?'pergunta':'sem pergunta')+' · '+(xs()===x0?'voltou':'ficou em '+xs())+' · passos '+(hl()-h0===0?'nenhum a mais':'+'+(hl()-h0));
+        await cena();h0=hl();await atravessa();pa=fq();var bk=document.querySelector('#fitq [data-fitqa="1"]');if(bk)toca(bk);await W(400);var xk=xs();R.atravessaColoca=(pa?'pergunta':'sem pergunta')+' · '+(xk!==x0?'ficou por cima':'voltou')+' · passos '+(hl()-h0)+' · 1 ↶ ';toca(und);await W(400);R.atravessaColoca+=(xs()===x0?'volta ao começo':'vai a '+xs()+' (era '+x0+')');
     // PINCA-NUMERO (Chefe 03/12, testZOOMNAOSELECIONA a 820x1180x2, já na 2f098ae4): a pinça cujo 2º dedo caía num número editável (ou na área de toque dele,
     // ex.: alvo do TXT-MIN) não dava zoom: o toque ia pra edição da medida (CAMPO-NUM) e a pinça nem começava. Agora o 2º dedo é sempre pinça; o toque
+        XCTAssertEqual(o["atravessaDesfaz"] as? String, "pergunta · 1 ↶ volta", "HIST-ATRAVESSA (Chefe 03/12): antes, com o dedo parado antes de soltar, o lugar livre virava outro passo e o ↶ parava no atravessado")
+        XCTAssertEqual(o["atravessaCancela"] as? String, "pergunta · voltou · passos nenhum a mais", "Cancelar não deixa passo no ↶")
+        XCTAssertEqual(o["atravessaColoca"] as? String, "pergunta · ficou por cima · passos 1 · 1 ↶ volta ao começo", "Colocar mesmo assim = 1 passo que o ↶ desfaz inteiro")
     // de 1 dedo no número continua abrindo a medida.
     func testPINCANUMERO_SegundoDedoEmCimaDoNumeroDaZoom() async throws {
         let web = try await editor()

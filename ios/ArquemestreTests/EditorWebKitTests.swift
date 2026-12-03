@@ -12090,7 +12090,8 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         // UNIDADE (pedido do Adauto 25/11, via Chefe): a unidade fica escrita no cabeçalho da parede
-        XCTAssertEqual(o["aberta"] as? String, "🧱 Parede do fundo · 3200 × 2600 mm Esquerda Direita — · altura normal")
+        /* expectativa atualizada pelo pedido do Adauto de 03/12/2026 ("Desenhar planta 2D", item 7: botão compacto "Medidas da parede" na vista frontal): a faixa ABERTA ganhou o botão "📐 Medidas" antes do "—". Minimizada continua igual (sem o botão), conferido abaixo */
+        XCTAssertEqual(o["aberta"] as? String, "🧱 Parede do fundo · 3200 × 2600 mm Esquerda Direita 📐 Medidas — · altura normal")
         XCTAssertEqual(o["minimizada"] as? String, "🧱 Fundo · 3200 × 2600 ▸ Paredes · menor")
         XCTAssertEqual(o["continuaMinimizadaDepoisDeDesenhar"] as? String, "sim")
         XCTAssertEqual(o["naEsquerda"] as? String, "🧱 Esquerda · 2600 × 2600 ▸ Paredes")

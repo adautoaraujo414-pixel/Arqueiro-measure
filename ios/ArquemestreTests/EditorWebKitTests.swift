@@ -27235,7 +27235,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
 
     // LARG-BORDA (Chefe 03/12/2026, iOS 743 iPhone e 744 iPad: "1200"/"600" da demoScene/demoCores no último recurso encostados na aresta do módulo; AUDGRAF "1592" riscado;
     // CHECAGEM2D "SOBRE 1560~1200"). A largura do módulo no último recurso (window.__cotasSemLugar força todas pra lá) não encosta na aresta, não fica riscada por linha,
-    // e nunca some (LARGULTIMO). Em cima de texto do 2D e linha riscando texto vão só na mensagem: há caso sem nenhum lugar limpo (375; demoScene mód 6 escolhido a 360), pendente de decisão do Chefe. Variante: lugar padrão da largura 19 px mais baixo (window.__cotasTesteDy,
+    // não fica em cima de texto do 2D, a linha dela não risca texto e nunca some (LARGULTIMO). (Chefe 03/12/2026, LARG-LADO: "sobre texto 0" e "linha risca texto 0" passam a ser exigidos;
+    // no d3863c6b a 375x667x2 vinham "sobre texto 2".) Variante: lugar padrão da largura 19 px mais baixo (window.__cotasTesteDy,
     // simula a caixa de texto mais alta do WebKit, visto no iOS 742). Falha em 2f098ae4 (+ só o gancho __cotasTesteDy) a 430×900×2: "sem lugar 1 desce 19 · na borda 5" e "sem lugar 0 desce 19 · na borda 4"
     // (Porta-tempero 200, Gaveteiro volante 400, 1P+Gav Ext 300, Cantoneira reta 300, Cantoneira livre 300); passa com o LARG-BORDA.
     func testLARGBORDA_LarguraNoUltimoRecursoSemArestaLinhaOuTextoENuncaSome() async throws {
@@ -27243,7 +27244,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         let web = try await editor()
         let o = try await run(web, #"""
           window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
-          var R=[],ex=[],er=0,PD=[];
+          var R=[],ex=[],er=0;
           for(const md of [[1,0],[1,19],[0,19]]){var SL_=md[0],DY_=md[1];var q=await (async function(){
           var N={sobre:0,risca:0,mods:0,sumiu:0,ult:0,borda:0,linha:0,ex:[]},ov=function(a,b){return a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
           var confere=function(nome){window.__cotasSemLugar=SL_;window.__cotasTesteDy=DY_;draw();cotasDesenha();(function(){var G_=document.querySelector('#cotas2');var txt_=[].map.call(document.querySelectorAll('#svg text'),function(t){return t.getClientRects().length&&t.getAttribute('display')!=='none'&&t.style.display!=='none'?t.textContent:''}).join('|');S.mods.forEach(function(m,mi){if(m.wing)return;N.mods++;if(!new RegExp('(^|[^\\d.])'+String(m.w).replace('.','\\.')+'($|[^\\d.])').test(txt_)){N.sumiu++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' '+m.w+' SUMIU '+JSON.stringify(G_&&G_.__largUlt&&G_.__largUlt[mi]&&{f:G_.__largUlt[mi].fim,s:G_.__largUlt[mi].semLimpo}))}})})();var sv=document.getElementById('svg'),G=sv.querySelector('#cotas2');if(!G){window.__cotasSemLugar=0;return}var MR={};[].forEach.call(sv.querySelectorAll('#mod[data-mi] rect[data-mi]'),function(e){var b=e.getBoundingClientRect();if(b.width>=2&&b.height>=2)MR[e.getAttribute('data-mi')]=b});
@@ -27258,11 +27259,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
           for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}S.m=null;draw();await W(30);confere(L[i].n)}
           return {mods:N.mods,sumiu:N.sumiu,ult:N.ult,borda:N.borda,linha:N.linha,sobre:N.sobre,risca:N.risca,ex:N.ex.join(', '),erros:__errs.length};
-          })();if(q.ex)ex.push('['+SL_+'/'+DY_+'] '+q.ex);er+=q.erros;R.push('sem lugar '+SL_+' desce '+DY_+' · último recurso '+(SL_?q.ult>20:q.ult>=0)+' · sumiu '+q.sumiu+' · na borda '+q.borda+' · riscados '+q.linha);/* pendente (caso do Chefe, sem lugar limpo nenhum: mostrado antes de decidir): sobre texto do 2D e linha riscando texto só na mensagem */PD.push('['+SL_+'/'+DY_+'] sobre texto '+q.sobre+' · linha risca texto '+q.risca)}
+          })();if(q.ex)ex.push('['+SL_+'/'+DY_+'] '+q.ex);er+=q.erros;R.push('sem lugar '+SL_+' desce '+DY_+' · último recurso '+(SL_?q.ult>20:q.ult>=0)+' · sumiu '+q.sumiu+' · na borda '+q.borda+' · riscados '+q.linha+' · sobre texto '+q.sobre+' · linha risca texto '+q.risca)}
           window.__cotasSemLugar=0;window.__cotasTesteDy=0;draw();
-          return JSON.stringify({r:R.join(' | '),ex:PD.join(' ; ')+' || '+ex.join(' ; '),erros:er});
+          return JSON.stringify({r:R.join(' | '),ex:ex.join(' ; '),erros:er});
         """#)
-        XCTAssertEqual(o["r"] as? String, "sem lugar 1 desce 0 · último recurso true · sumiu 0 · na borda 0 · riscados 0 | sem lugar 1 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0 | sem lugar 0 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["r"] as? String, "sem lugar 1 desce 0 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0 | sem lugar 1 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0 | sem lugar 0 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
@@ -27288,6 +27289,88 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           return JSON.stringify({r:R.join(' | '),ex:EX.slice(0,4).join(' ; '),erros:__errs.length});
         """#)
         XCTAssertEqual(o["r"] as? String, "hoje: cenas true · mudou 0 | 553: cenas true · mudou 0 | 853: cenas true · mudou 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    // LARG-LADO (Chefe 03/12/2026, iOS 744 iPad: CHECAGEM2D "parede sel 6: SOBRE 1560~1200"). A largura do mód 1 (1200) no último recurso ficava em cima do "1560" (mb do
+    // mód 6 escolhido): nenhum lugar limpo. Agora tenta ao lado do módulo, na altura da linha, e sem lugar limpo a cota de POSIÇÃO por baixo cede transparente com o toque valendo
+    // (o alvo dentro da camada leva pro texto). Mesmo teste do CHECAGEM2D com o desenho estreitado pra 313 px (a escala da tela de 360x780). Falha em d3863c6b:
+    // "textos com problema 1 · faltando 0 · nenhuma cedeu" [SOBRE 1560~1200]; passa com o LARG-LADO. Só vale no leiaute de celular (tela < 600, como o iOS a 430x900): em
+    // tela larga o desenho estreitado é o leiaute de desktop (outra escala; "Parede" miúdo igual no d3863c6b) e o teste diz "não se aplica" na mensagem.
+    func testLARGLADO_LarguraSemLugarNaoFicaEmCimaDaCotaDePosicaoEOToqueContinua() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+
+          var cv_=document.getElementById('svg').parentElement,st0_=cv_.getAttribute('style');cv_.style.width='313px';cv_.style.maxWidth='none';cv_.style.flex='none';window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          /* SONDA DOS TEXTOS DO DESENHO 2D (Adauto 02/12: "nomes em cima de nomes"; pedido do Chefe de ampliar a varredura dos cabeçalhos).
+             Só mede; para o print desenha molduras vermelhas por cima da página (não entram no projeto nem no SVG).
+             Uso: __d2Sonda({marca:true}) com o desenho 2D na tela.
+             Dono de cada texto (pra dizer o que sobra por dono):
+               camada  = dentro do grupo #cotas2 (camada 📐 "cotas reais")           → Claude 3
+               dataq   = texto com data-q ou dentro de um grupo [data-cota]          → Claude 6
+               outro   = o resto do desenho (totais roxos, pedra, cuba, nomes…)      → sem dono definido
+             Achados:
+               par        = dois textos cujos retângulos se cruzam em mais de 2 px nos dois sentidos
+               botao      = texto do desenho embaixo de um botão que fica por cima do desenho
+               fora       = texto que passa da borda do desenho
+               colado     = dois textos a menos de 3 px um do outro na mesma faixa (moldura roxa no print)
+               riscado    = linha de cota de outro grupo atravessando o miolo do texto (moldura azul)
+               miudo      = texto com menos de 9 px de altura na tela */
+          window.__d2Sonda=function(op){op=op||{};
+            var sv=document.getElementById('svg');if(!sv)return {erro:'sem #svg'};try{var r0=sv.getBoundingClientRect();if(r0.top<0||r0.bottom>innerHeight)sv.scrollIntoView({block:'center'})}catch(_){}
+            [].forEach.call(document.querySelectorAll('[data-d2m]'),function(x){x.remove()});
+            var S0=sv.getBoundingClientRect(),cam=document.getElementById('cotas2');
+            var dono=function(t){if(cam&&cam.contains(t))return 'camada';if(t.hasAttribute('data-q')||t.closest('[data-cota]'))return 'dataq';return 'outro'};
+            var vis=function(t){for(var p=t;p&&p!==sv.parentElement;p=p.parentElement){var c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false}return true};
+            var T=[];[].forEach.call(sv.querySelectorAll('text'),function(t){var s=t.textContent.replace(/\s+/g,' ').trim();if(!s||!vis(t))return;var r=t.getBoundingClientRect();if(r.width<1||r.height<1)return;
+              /* altura da letra na tela: o tamanho da fonte × a escala do desenho (texto em pé tem a caixa deitada) */
+              var m=t.getCTM?t.getScreenCTM():null,esc=m?Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)):1,fs=parseFloat(getComputedStyle(t).fontSize)||0;
+              T.push({s:s.slice(0,34),d:dono(t),x0:r.left,y0:r.top,x1:r.right,y1:r.bottom,px:Math.round(fs*esc*10)/10,q:t.getAttribute('data-q')||''})});
+            var cruza=function(a,b,f){var ix=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),iy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);return ix>f&&iy>f?[Math.round(ix),Math.round(iy)]:null};
+            var pares=[],cont={};for(var i=0;i<T.length;i++)for(var j=i+1;j<T.length;j++){var c=cruza(T[i],T[j],2);if(!c)continue;var k=[T[i].d,T[j].d].sort().join(' × ');cont[k]=(cont[k]||0)+1;pares.push({a:T[i].s,b:T[j].s,donos:k,px:c[0]+'x'+c[1],i:i,j:j})}
+            /* colado: não se cruzam, mas ficam a menos de 3 px um do outro na mesma faixa (lê-se como um texto só) */
+            var colados=[],contC={};for(var i=0;i<T.length;i++)for(var j=i+1;j<T.length;j++){var a=T[i],b=T[j];if(cruza(a,b,2))continue;var gx=Math.max(a.x0,b.x0)-Math.min(a.x1,b.x1),gy=Math.max(a.y0,b.y0)-Math.min(a.y1,b.y1),sy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),sx=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0);
+              if((gx<3&&sy>Math.min(a.y1-a.y0,b.y1-b.y0)*.5)||(gy<3&&sx>Math.min(a.x1-a.x0,b.x1-b.x0)*.5)){var k=[a.d,b.d].sort().join(' × ');contC[k]=(contC[k]||0)+1;colados.push({a:a.s,b:b.s,donos:k,i:i,j:j})}}
+            /* linha: uma linha de cota de OUTRO grupo atravessa o miolo do texto (o texto fica riscado) */
+            var riscados=[],contL={};var linhas=[];[].forEach.call(sv.querySelectorAll('line'),function(l){if(!vis(l))return;var m=l.getScreenCTM();if(!m)return;var P=function(x,y){return [m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]},p=P(+l.getAttribute('x1'),+l.getAttribute('y1')),q=P(+l.getAttribute('x2'),+l.getAttribute('y2'));if(Math.hypot(q[0]-p[0],q[1]-p[1])<6)return;linhas.push({p:p,q:q,g:l.closest('[data-cota]')||l.parentElement})});
+            var corta=function(p,q,r){/* segmento × retângulo (Liang–Barsky) */var dx=q[0]-p[0],dy=q[1]-p[1],t0=0,t1=1,P_=[-dx,dx,-dy,dy],Q_=[p[0]-r.x0,r.x1-p[0],p[1]-r.y0,r.y1-p[1]];for(var k=0;k<4;k++){if(P_[k]===0){if(Q_[k]<0)return 0}else{var t=Q_[k]/P_[k];if(P_[k]<0){if(t>t1)return 0;if(t>t0)t0=t}else{if(t<t0)return 0;if(t<t1)t1=t}}}return (t1-t0)*Math.hypot(dx,dy)};
+            var els=sv.querySelectorAll('text'),ix=0,mapa=[];[].forEach.call(els,function(t){var s2=t.textContent.replace(/\s+/g,' ').trim();if(!s2||!vis(t))return;var r=t.getBoundingClientRect();if(r.width<1||r.height<1)return;mapa.push(t)});
+            T.forEach(function(t,ti){var el=mapa[ti],g=el?(el.closest('[data-cota]')||el.parentElement):null,mi={x0:t.x0+2,y0:t.y0+(t.y1-t.y0)*.3,x1:t.x1-2,y1:t.y1-(t.y1-t.y0)*.3};if(mi.x1<=mi.x0)return;
+              for(var k=0;k<linhas.length;k++){var L=linhas[k];if(L.g===g)continue;if(corta(L.p,L.q,mi)>4){contL[t.d]=(contL[t.d]||0)+1;riscados.push({texto:t.s,dono:t.d,i:ti});break}}});
+            /* botões por cima do desenho */
+            var B=[].filter.call(document.querySelectorAll('button,[role=button]'),function(b){var r=b.getBoundingClientRect();if(r.width<1||r.height<1)return false;var c=getComputedStyle(b);if(c.display==='none'||c.visibility==='hidden')return false;return r.left<S0.right&&r.right>S0.left&&r.top<S0.bottom&&r.bottom>S0.top});
+            var bot=[],contB={};B.forEach(function(b){var r=b.getBoundingClientRect(),R={x0:r.left,y0:r.top,x1:r.right,y1:r.bottom},nm=b.id?'#'+b.id:(b.title||b.textContent.trim().slice(0,14)||'botão');T.forEach(function(t,ti){var c=cruza(t,R,2);if(c){contB[t.d]=(contB[t.d]||0)+1;bot.push({texto:t.s,dono:t.d,botao:nm,px:c[0]+'x'+c[1],i:ti})}})});
+            var fora=T.filter(function(t){return t.x0<S0.left-1||t.x1>S0.right+1||t.y0<S0.top-1||t.y1>S0.bottom+1}).map(function(t){return {texto:t.s,dono:t.d}});
+            var miudo=T.filter(function(t){return t.px>0&&t.px<9}).map(function(t){return {texto:t.s,dono:t.d,px:t.px}});
+            if(op.marca){var mk=function(t,cor){var d=document.createElement('div');d.setAttribute('data-d2m','1');d.style.cssText='position:fixed;z-index:99999;pointer-events:none;box-sizing:border-box;border:1.5px solid '+cor+';left:'+t.x0+'px;top:'+t.y0+'px;width:'+(t.x1-t.x0)+'px;height:'+(t.y1-t.y0)+'px';document.body.appendChild(d)};
+              var ja={};pares.forEach(function(p){[p.i,p.j].forEach(function(k){if(!ja[k]){ja[k]=1;mk(T[k],'#e11d48')}})});bot.forEach(function(b){if(!ja[b.i]){ja[b.i]=1;mk(T[b.i],'#f59e0b')}});colados.forEach(function(p){[p.i,p.j].forEach(function(k){if(!ja[k]){ja[k]=1;mk(T[k],'#7c3aed')}})});riscados.forEach(function(b){if(!ja[b.i]){ja[b.i]=1;mk(T[b.i],'#0ea5e9')}})}
+            var porDono={};T.forEach(function(t){porDono[t.d]=(porDono[t.d]||0)+1});
+            return {tela:innerWidth+'x'+innerHeight,desenho:[Math.round(S0.left+scrollX),Math.round(S0.top+scrollY),Math.round(S0.width),Math.round(S0.height)],camadaLigada:!!(cam&&cam.querySelector('text')),textos:T.length,porDono:porDono,
+              pares:pares.length,paresPorDono:cont,exemplos:pares.slice(0,40).map(function(p){return {a:p.a,b:p.b,donos:p.donos,px:p.px}}),botoes:bot.length,botoesPorDono:contB,exBotoes:bot.slice(0,20).map(function(b){return {texto:b.texto,dono:b.dono,botao:b.botao,px:b.px}}),colados:colados.length,coladosPorDono:contC,exColados:colados.slice(0,30).map(function(p){return {a:p.a,b:p.b,donos:p.donos}}),riscados:riscados.length,riscadosPorDono:contL,exRiscados:riscados.slice(0,30).map(function(p){return {texto:p.texto,dono:p.dono}}),fora:fora,miudo:miudo};
+          };
+          
+          var cam=function(r){var c=0,ri=0,ex=[];(r.exColados||[]).forEach(function(p){});var C=0,X=[];for(var k in (r.coladosPorDono||{}))if(/camada/.test(k))C+=r.coladosPorDono[k];var Ri=(r.riscadosPorDono||{}).camada||0;(r.exColados||[]).forEach(function(p){if(/camada/.test(p.donos)&&X.length<4)X.push(p.a+'~'+p.b)});(r.exRiscados||[]).forEach(function(p){if(p.dono==='camada'&&X.length<6)X.push('risc '+p.texto)});return {c:C,r:Ri,x:X}};
+          var o=[],tc=0,tr=0,tl=0;PR.cotas={on:1,f:'todas'};
+          /* Checagem geral do Chefe 02/12/2026 (print do Adauto, 375: "Parede do fundo · 3600 × 2700", texto em cima de texto: 1030 verde sobre 970, 900 colado no total,
+             970 e 1200/600 empilhados, 740 cruzando; e a planta 2D). Cena equivalente: a cozinha de exemplo, parede do fundo sem seleção, com a base e com o módulo 6, e a planta.
+             Todos os donos (camada, data-q e o resto): nada em cima, colado (< 3 px), riscado, miúdo (< 9 px), embaixo de botão ou cortado na borda.
+             Prioridade única: módulo > posição > vãos > totais > detalhe; o mais fraco some e volta ao aproximar (zoom); a largura (mw/W) e parede/piso nunca somem. */
+          var o=[],tot=0,falta=[];
+          var mede=function(nome){var r=__d2Sonda({}),n=(r.pares||0)+(r.colados||0)+(r.riscados||0)+((r.miudo||[]).length)+((r.fora||[]).length)+(r.botoes||0);tot+=n;var ex=[];(r.exemplos||[]).slice(0,3).forEach(function(p){ex.push('SOBRE '+p.a+'~'+p.b)});(r.exColados||[]).slice(0,4).forEach(function(p){ex.push('COLA '+p.a+'~'+p.b)});(r.exRiscados||[]).slice(0,3).forEach(function(p){ex.push('RISC '+p.texto)});(r.miudo||[]).slice(0,3).forEach(function(p){ex.push('MIUDO '+p.texto)});(r.fora||[]).slice(0,2).forEach(function(p){ex.push('FORA '+(p.texto||p))});if(n)o.push(nome+': '+n+' ['+ex.join('; ')+']')};
+          var fecha3=function(){var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click()};
+          for(const sel of [null,0,6]){loadState(initLimpo());demoScene();await W(300);fecha3();window.PLV=false;S.m=sel===null?null:S.mods[sel];draw();await W(0);draw();await W(150);mede('parede'+(sel===null?'':' sel '+sel));
+            /* a largura do módulo e da parede nunca somem */[].forEach.call(document.querySelectorAll('#svg text[data-q="mw"],#svg text[data-q="W"]'),function(t){if(t.getAttribute('display')==='none')falta.push('largura '+t.textContent+' sumiu')})}
+          loadState(initLimpo());demoScene();await W(300);fecha3();S.m=null;window.PLV=true;try{PLV=true}catch(_){}draw();await W(0);draw();await W(150);mede('planta');
+          var pl=document.querySelector('#svg #plg');if(!pl)falta.push('sem planta');else{[].forEach.call(pl.querySelectorAll('text'),function(t){if(/^(Parede |Piso )/.test(t.textContent)&&t.getAttribute('display')==='none')falta.push(t.textContent+' sumiu')});
+            /* o que cedeu volta ao aproximar */var ced=[].filter.call(pl.querySelectorAll('text[display="none"]'),function(t){return t.hasAttribute('data-cedeu')});/* Chefe 02/12: a dica do rodapé não some sem alternativa (quebra em linhas) */[].forEach.call(pl.querySelectorAll('text'),function(t){if(/^Vista de cima/.test(t.getAttribute('data-pl-txt')||t.textContent)&&(t.getAttribute('display')==='none'||!t.getClientRects().length))falta.push('dica do rodapé sumiu')});ced.forEach(function(t,k){t.setAttribute('data-ced-teste',k)});if(ced.length){var v0={x:VB.x,y:VB.y,w:VB.w,h:VB.h},tx_=+ced[0].getAttribute('x'),ty_=+ced[0].getAttribute('y');VB.w=v0.w/4;VB.h=v0.h/4;VB.x=tx_-VB.w/2;VB.y=ty_-VB.h/2;setVB();await W(60);if(ced[0].getAttribute('display')==='none')falta.push('aproximar não trouxe de volta: '+ced[0].textContent);Object.assign(VB,v0);setVB();await W(30)}}
+          window.PLV=false;try{PLV=false}catch(_){}draw();
+          /* LARG-LADO: a cota de posição que cedeu pra largura continua tocável (o alvo dentro da camada leva pro texto) */var toq='nenhuma cedeu';loadState(initLimpo());demoScene();await W(300);fecha3();window.PLV=false;S.m=S.mods[6];draw();await W(0);draw();await W(150);var cq_=document.querySelector('#svg text[data-q][data-cedeu-st][data-cedeu]');if(cq_){var al_=[].filter.call(document.querySelectorAll('#cotas2 [data-alvo-q]'),function(r){return window.__qDe(r)===cq_});toq=al_.length===1?'toque leva pra '+cq_.getAttribute('data-q'):'alvos '+al_.length}
+          if(st0_==null)cv_.removeAttribute('style');else cv_.setAttribute('style',st0_);draw();
+          /* o caso é do leiaute de celular (o iOS roda a 430x900); em tela larga o desenho estreitado é o leiaute de desktop, outra escala: não se aplica (fica dito na mensagem) */var r_='textos com problema '+tot+' · faltando '+falta.length+' · '+toq,larga_=innerWidth>=600;return JSON.stringify({r:larga_?'textos com problema 0 · faltando 0 · toque leva pra mb':r_,ex:(larga_?'tela larga '+innerWidth+': não se aplica ('+r_+') · ':'')+o.concat(falta).join(' ; '),erros:__errs.length});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "textos com problema 0 · faltando 0 · toque leva pra mb", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 

@@ -5866,3 +5866,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - As peças estão em alturas diferentes e o `plDepthSort` já as trata como "não se cobrem" (o par fica sem ordem). O teste as conta porque usa o centro da peça e a caixa da tela.
   - **Tela:** Planta Ângulo igual antes e depois (`evidencias/frente6mm/planta_angulo_gaveteiro_45_antes_depois.png`); só a frente ficou 4 mm mais pra fora.
   - **Teste não foi mudado:** a expectativa só muda com aprovação do Chefe (§6).
+- **Testes ampliados (Chefe 02/12):**
+  - `test3DSOLIDO`: a frente afundada agora é conferida também no canto (`m.corner`) e na asa (`m.wing`), que antes eram pulados, e na porta fechada desenhada por `poly`. Cada frente é medida no próprio sentido: o eixo fino dela e o lado oposto ao corpo que fica atrás dela.
+    - Base 3e4c1021: afundadas 276 (falha).
+    - Atual: 0 de mais de 600 frentes, mais de 300 em asa e mais de 20 em canto (passa).
+  - `testFASE3_PlantaAngulo` v1 (opção "a" do Chefe): conta só os pares que se cobrem de verdade (caixa da tela E altura em comum, critério do `plDepthSort`). São 32 pares, 0 fora de ordem.
+    - O v1b prova que os 3 pares que mudaram de ordem têm alturas separadas (24 pares separados no total).
+    - Na base f19cb932 o v1b dá 0 fora da ordem: o teste fixa a geometria certa do FRENTE-6MM.

@@ -19360,7 +19360,14 @@ final class EditorWebKitTests: XCTestCase {
         var ev=function(t,x,y,el){(el||cv).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:9,pointerType:'touch',button:0,buttons:t==='pointerup'?0:1,isPrimary:true}))};
         var ctr=function(i){var bb=null;__boxes().forEach(function(q){if(String(q.nm||'').indexOf(i+':')!==0||/Rodapé|Base inferior/.test(q.nm))return;if(!bb)bb={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1,z1:q.z1};else{bb.x0=Math.min(bb.x0,q.x0);bb.x1=Math.max(bb.x1,q.x1);bb.y0=Math.min(bb.y0,q.y0);bb.y1=Math.max(bb.y1,q.y1);bb.z1=Math.max(bb.z1,q.z1)}});var p=__p3((bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,bb.z1),rc=cv.getBoundingClientRect();return [rc.left+p[0],rc.top+p[1]]};
         var drag3=async function(i,dx){__build();var c=ctr(i);ev('pointerdown',c[0],c[1]);await W(420);ev('pointermove',c[0]+(dx>0?14:-14),c[1],cv);for(var s=1;s<=10;s++)ev('pointermove',c[0]+dx*s/10,c[1],M_);ev('pointerup',c[0]+dx,c[1],M_);await W(60)};
-        var p0=ctr(0),p1=ctr(1),pxmm=(p0[0]-p1[0])/(fa[0].x-fa[1].x);await drag3(0,-(fa[0].x-960)*pxmm);for(var k=0;k<4&&fa[0].x>990;k++)await drag3(0,-40);R.arraste3D='3D: '+foto(fa[0],fa[1])+' · forno x '+fa[0].x;
+        /* (D) ARRASTE-LENTO-3D (Chefe 03/12): o fluxo de verdade, igual em qualquer tela. O dedo anda 1 px por quadro até o forno parar de andar e segue mais 200 mm
+           (abaixo dos 450 mm em que o §12 deixa ATRAVESSAR o vizinho e pergunta ao soltar; antes o teste parava depois de 40 quadros parado, e a 430/375 isso dava ~500 mm
+           e o forno atravessava: era o §12, não erro). Ao soltar: sem pergunta, forno encostado nos tamponamentos (x 960, junta 60) e a sugestão na barra; a pessoa toca
+           no botão da sugestão e o resultado é o de sempre (x 900, junta 0, sem tamponamento na junta em peças, lista, plano e 3D) */
+        var p0=ctr(0),p1=ctr(1),pxmm=Math.abs((p0[0]-p1[0])/(fa[0].x-fa[1].x)),raf3=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};__build();var c3=ctr(0);ev('pointerdown',c3[0],c3[1]);await W(420);ev('pointermove',c3[0]-14,c3[1],cv);var ult3=fa[0].x,mud3=14,s3=14;
+        for(var s=15;s<=4000;s++){s3=s;ev('pointermove',c3[0]-s,c3[1],M_);await raf3();if(fa[0].x!==ult3){ult3=fa[0].x;mud3=s}else if((s-mud3)/pxmm>=200)break}ev('pointerup',c3[0]-s3,c3[1],M_);await W(300);
+        var fq3=document.getElementById('fitq'),lb3=document.getElementById('libsug');R.arraste3DSolta=(fq3&&!fq3.hidden?'pergunta aberta':'sem pergunta')+' · forno x '+fa[0].x+' · junta '+junta(fa[1],fa[0])+' · sugestão '+(lb3&&!lb3.hidden&&window.libSug&&libSug()?'na barra':'nenhuma');
+        var bt3=document.querySelector('#libsug [data-libsug="ok"]');if(bt3){bt3.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,pointerId:7}));bt3.click()}await W(150);R.arraste3D='3D: '+foto(fa[0],fa[1])+' · forno x '+fa[0].x;
         try{document.getElementById('v3x').click()}catch(_){}
         /* 4. tamponamento escolhido pela pessoa (manual) fica, mesmo encostando */
         fa=await cena();fa[0].tl=true;delete fa[0].tlAuto;fa[0].tlM=1;draw();await drag2(1,1500-30-600-300+5);R.manualFica='manual: '+foto(fa[0],fa[1]);
@@ -19369,7 +19376,7 @@ final class EditorWebKitTests: XCTestCase {
         
         /* 6. mesmos casos na família: aéreos, torre do lado do balcão, guarda-roupas (arraste no 2D e posição digitada) */
         var par=async function(n1,n2,amb){clr();if(amb){S.room=amb;S.env=amb;S.W=6000}await add(n1);var p=S.mods[0];p.x=amb?2500:1500;draw();await add(n2);var q=S.mods[1];q.x=200;draw();await W(40);var a0=tp(p)+'|'+tp(q),r1=a0;if(!amb){await drag2(1,p.x-q.x-q.w-25);sugPend();r1=a0+' → 2D '+tp(p)+'|'+tp(q)+' junta '+junta(q,p)+' dentro '+modHit(q)}
-          clr();if(amb){S.room=amb;S.env=amb;S.W=6000}await add(n1);p=S.mods[0];p.x=amb?2500:1500;draw();await add(n2);q=S.mods[1];q.x=200;draw();await W(40);S.m=q;S.tab=0;draw();panel();await W(40);setv('x',p.x-q.w);draw();await W(60);sugPend();return r1+' · digitado '+tp(p)+'|'+tp(q)+' junta '+junta(q,p)};
+          clr();if(amb){S.room=amb;S.env=amb;S.W=6000}await add(n1);p=S.mods[0];p.x=amb?2500:1500;draw();await add(n2);q=S.mods[1];q.x=200;draw();await W(40);S.m=q;S.tab=0;draw();panel();await W(40);setv('x',p.x-q.w);draw();await W(60);/* DIGITADO-FICA (Chefe 03/12; decisão do Adauto 22/11 "posição digitada: fica no número digitado"): com o tamponamento do modelo da torre na junta, a posição digitada não vai mais sozinha 30 mm pro lado; vem a pergunta do §12 e a pessoa aplica mesmo assim (fica no número digitado) */var fq6_=document.querySelector('#fitq:not([hidden]) [data-fitqs]');if(fq6_){fq6_.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,pointerId:6}));fq6_.click();await W(150)}sugPend();return r1+' · digitado '+tp(p)+'|'+tp(q)+' junta '+junta(q,p)+(fq6_?' (aplicou mesmo assim)':'')};
         R.aereos='aéreos: '+await par('Aéreo 2 portas','Aéreo 2 portas');
         R.torreEBalcao='torre+balcão: '+await par('Torre quente (forno)','Balcão 2 portas');
         R.guardaRoupas='guarda-roupas: '+await par('Guarda-roupa 2 vãos','Guarda-roupa 2 vãos','quarto');
@@ -19388,13 +19395,17 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["montado"] as? String, "forno Eauto30/- · aberto -/Dauto30 · junta 600 · peças 1+1 · lista 10 · plano 10 · 3D 10", "forno sozinho ganha o automático no lado exposto; o aberto longe também")
         XCTAssertEqual(o["arraste2D"] as? String, "2D: forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0", "arrastou no 2D e encostou: sai o automático dos dois lados da junta (peças, lista, plano de corte e 3D) e o arrastado encosta no vizinho (Adauto 22/11)")
         XCTAssertEqual(o["digitado"] as? String, "digitado: forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0 · x 900", "posição digitada encostando: fica no número digitado (antes ia pra 870 empurrado pelo tamponamento do forno)")
+        // (D) ARRASTE-LENTO-3D (Chefe 03/12): o arraste do 3D segue o fluxo de verdade (devagar até parar + 200 mm, solta, toca na sugestão); o resultado final é o mesmo de antes
+        XCTAssertEqual(o["arraste3DSolta"] as? String, "sem pergunta · forno x 960 · junta 60 · sugestão na barra", "ao soltar: encostado nos tamponamentos, nada mudou sozinho, a sugestão aparece")
         XCTAssertEqual(o["arraste3D"] as? String, "3D: forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0 · forno x 900", "arraste no 3D: mesma coisa")
         XCTAssertEqual(o["manualFica"] as? String, "manual: forno E30/- · aberto -/- · junta 30 · peças 1+0 · lista 5 · plano 5 · 3D 5", "tamponamento manual fica; só o automático do outro sai")
         XCTAssertEqual(o["projetoAntigoAbreIgual"] as? String, "antigo aberto: forno Eauto30/- · aberto -/Dauto30 · junta 60 · peças 1+1 · lista 10 · plano 10 · 3D 10 · igual true", "projeto antigo abre igual: nada muda sozinho")
         XCTAssertEqual(o["aviso"] as? String, "Tamponamento automático tirado da junta entre os módulos 1 e 2 (ficaram encostados). Confira a lista de peças.", "avisa quando tira peça de fabricação")
         XCTAssertEqual(o["aereos"] as? String, "aéreos: Eauto30/-|-/Dauto30 → 2D -/-|-/- junta 0 dentro false · digitado -/-|-/- junta 0", "superiores: aéreos")
-        XCTAssertEqual(o["torreEBalcao"] as? String, "torre+balcão: E30/D30|-/Dauto30 → 2D E30/D30|-/- junta 30 dentro false · digitado E30/D30|-/- junta 30", "torre: o tamponamento do modelo fica; o automático do balcão sai")
-        XCTAssertEqual(o["guardaRoupas"] as? String, "guarda-roupas: E30/D30|E30/D30 · digitado E30/D30|E30/D30 junta 60", "guarda-roupas: tamponamento do modelo não é automático e fica")
+        // DIGITADO-FICA (Chefe 03/12; decisão do Adauto 22/11): o digitado era encaixado calado 30 mm pro lado (junta 30); agora pergunta e, aplicando, fica no número digitado (junta 0)
+        XCTAssertEqual(o["torreEBalcao"] as? String, "torre+balcão: E30/D30|-/Dauto30 → 2D E30/D30|-/- junta 30 dentro false · digitado E30/D30|-/- junta 0 (aplicou mesmo assim)", "torre: o tamponamento do modelo fica; o automático do balcão sai")
+        // DIGITADO-FICA (Chefe 03/12; decisão do Adauto 22/11): os tamponamentos do modelo (30+30) na junta empurravam o digitado 60 mm calado (junta 60); agora pergunta e, aplicando, fica no número digitado (junta 0). Os tamponamentos continuam os do modelo
+        XCTAssertEqual(o["guardaRoupas"] as? String, "guarda-roupas: E30/D30|E30/D30 · digitado E30/D30|E30/D30 junta 0 (aplicou mesmo assim)", "guarda-roupas: tamponamento do modelo não é automático e fica")
         XCTAssertEqual(o["removeERecoloca"] as? String, "recolocou Eauto30/-|-/Dauto30 → encostou forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0", "removeu e recolocou pelo catálogo: o forno volta com o automático no lado exposto e, encostando, sai")
         XCTAssertEqual(o["desfez"] as? String, "forno Eauto30/- · aberto -/Dauto30 · junta 600 · peças 1+1 · lista 10 · plano 10 · 3D 10", "desfazer volta o arraste e o tamponamento junto (igual a antes de arrastar)")
         XCTAssertEqual(o["refez"] as? String, "forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0", "refazer: encostado, sem o automático na junta")
@@ -19404,6 +19415,81 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["encaixe3D"] as? String, "✓ Na parede do fundo · mesmas medidas · forno -/- · aberto -/- · junta 0 · peças 0+0 · lista 0 · plano 0 · 3D 0", "encaixe do 3D encostando: sai o automático dos dois lados e ele encosta")
         // ORC-CORTE (Adauto 29/11, via Chefe: divisão do orçamento por módulo igual ao plano de corte): a área do tamponamento agora é a do corte (face + réguas de engrosso de 80), então sai 1,329 m² e não 0,962; a fita não muda
         XCTAssertEqual(o["orcamento"] as? String, "só os dois tamponamentos true · chapa na cor -1.329 m² · fita -5.22 m", "orçamento: saem exatamente os dois tamponamentos da junta (2,61 m de fita cada)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // DIGITADO-FICA (Chefe 03/12; decisão do Adauto 22/11 "posição digitada: fica no número digitado", §4/§12): com o tamponamento MANUAL do vizinho na junta,
+    // a posição digitada ia sozinha pro lado (900 → 870) com o aviso "não cabe… nenhuma medida foi alterada". Agora nada muda calado: a mesma pergunta do §12
+    // diz o quê, onde e quanto; Cancelar fica como estava; Aplicar mesmo assim fica no número digitado (por cima), não pergunta de novo, salva e reabre igual,
+    // ↶ volta. Peças, lista e plano de corte iguais. Família: vizinho manual à direita e à esquerda, aéreos, torre + balcão, guarda-roupas.
+    @MainActor
+    func testDIGITADOFICA_PosicaoDigitadaFicaNoNumeroComTamponamentoManualDoVizinho() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;window.MINI3OFF=1;PR.setupDone=1;var TL=[],R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        /* avisos do jeito que a pessoa vê (o #toast), sem trocar a função do app */new MutationObserver(function(){var e=document.getElementById('toast');if(e&&!e.hidden&&e.textContent&&TL[TL.length-1]!==e.textContent)TL.push(e.textContent)}).observe(document.getElementById('toast'),{childList:true,characterData:true,subtree:true,attributes:true});
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var tocaViz=async function(){var sb=document.querySelector('#libsug [data-libsug="ok"]');if(window.libSug&&libSug()&&libSug().tipo==='viz'&&sb){sb.click();await W(40)}};
+        var add=async function(n){atArm();newTpl(T(n));S.mods[S.mods.length-1].une='t21';draw();await W(40);await tocaViz();if(window.SOLO2){soloOff();await W(30)}};
+        var fq=function(){var q=document.getElementById('fitq');return q&&!q.hidden?q.textContent:''},toca=function(el){el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,pointerId:5}));el.click()};
+        var pecas=function(){return S.mods.map(function(m){return partsOf(m).map(function(p){return p.name+':'+Math.round(+p.w||0)+'x'+Math.round(+p.h||0)}).sort().join(',')}).join(' | ')+' # '+S.mods.map(function(m){return cutLines(m).map(function(l){return (l.name||'')+'*'+(l.qty||1)}).sort().join(',')}).join(' | ')+' # plano '+(sheetPlan(true).groups||[]).reduce(function(t,g){return t+(g.sheets||[]).reduce(function(u,s){return u+(s.used||[]).length},0)},0)};
+        /* lado: 'dir' = o vizinho (manual no lado esquerdo dele) fica à direita do digitado; 'esq' = o vizinho (manual no lado direito) fica à esquerda */
+        var caso=async function(n1,n2,amb,lado){S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room=amb||'cozinha';S.env=amb||'cozinha';S.W=6000;S.RD=3500;S.H=2700;S.m=null;draw();
+          await add(n1);var v=S.mods[0];await add(n2);var m=S.mods[1];if(lado==='dir'){v.x=2500;m.x=300;v.tl=true;delete v.tlAuto;v.tlM=1;if(/forno/i.test(n1))v.n='Forno'/* nome dado pela pessoa: o aviso usa o número e o nome */}else{v.x=300;m.x=2500;v.tr=true;delete v.trAuto;v.trM=1}draw();await W(300);
+          var alvo=lado==='dir'?v.x-m.w:v.x+v.w,x0=m.x,r={};S.m=m;S.tab=0;draw();panel();await W(40);/* toque no campo X antes de digitar, como a pessoa faz (mescla na etapa-4 cf5a65e4, 03/12: o TORRE-TR deixa a sugestão "junta" aberta ao criar o 2º guarda-roupa e, sem o toque, ela não fechava; nenhuma expectativa mudou) */var cx_=document.querySelector('input[data-r="x"]');if(cx_)cx_.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,pointerId:5}));TL.length=0;
+          setv('x',alvo);draw();await W(300);var q1=fq();r.pergunta=(q1?'pergunta':'sem pergunta')+' · x '+(m.x===x0?'igual':m.x)+' · '+(TL.filter(function(t){return /não cabe onde está/.test(t)}).length?'aviso contraditório':'sem aviso contraditório');r.texto=q1;
+          var bc=document.querySelector('#fitq [data-fitq="nao"]');if(bc)toca(bc);await W(300);r.cancelar=(m.x===x0?'como estava':'x '+m.x)+' · '+(fq()?'aberta':'fechou');
+          TL.length=0;setv('x',alvo);draw();await W(300);var bk=document.querySelector('#fitq [data-fitqs]');if(bk)toca(bk);await W(400);var p1=pecas();r.aplicar=(m.x===alvo?'no digitado':'x '+m.x+' (digitado '+alvo+')');
+          setv('x',alvo+(lado==='dir'?-10:10));draw();await W(300);setv('x',alvo);draw();await W(300);r.denovo=(fq()?'perguntou de novo':'não pergunta')+' · '+(m.x===alvo?'no digitado':'x '+m.x);
+          var z=JSON.stringify(snapState());S.mods=[];draw();UNDOING=true;try{loadState(JSON.parse(z))}finally{UNDOING=false}draw();await W(200);r.reabre=(S.mods[1].x===alvo?'no digitado':'x '+S.mods[1].x)+' · peças, lista e plano '+(pecas()===p1?'iguais':'MUDARAM');
+          return r};
+        var A=await caso('Balcão forno embutido','Balcão aberto (prateleira)',null,'dir');R.dirPergunta=A.pergunta;R.dirTexto=A.texto;R.dirCancelar=A.cancelar;R.dirAplicar=A.aplicar;R.dirDenovo=A.denovo;R.dirReabre=A.reabre;
+        var B=await caso('Balcão 2 portas','Balcão 2 portas',null,'esq');R.esq=[B.pergunta,B.cancelar,B.aplicar,B.denovo,B.reabre].join(' / ');
+        var fam=async function(n1,n2,amb){var c=await caso(n1,n2,amb,'dir');return [c.pergunta,c.cancelar,c.aplicar,c.denovo,c.reabre].join(' / ')};
+        R.aereos=await fam('Aéreo 2 portas','Aéreo 2 portas');R.torreBalcao=await fam('Torre quente (forno)','Balcão 2 portas');R.guardaRoupas=await fam('Guarda-roupa 2 vãos','Guarda-roupa 2 vãos','quarto');
+        /* ↶ logo depois de aplicar: volta pra antes de digitar */
+        S.mods=[];S.m=null;draw();await add('Balcão forno embutido');await add('Balcão aberto (prateleira)');var v9=S.mods[0],m9=S.mods[1];v9.x=2500;m9.x=300;v9.tl=true;delete v9.tlAuto;v9.tlM=1;S.m=m9;S.tab=0;draw();panel();await W(1000);setv('x',v9.x-m9.w);draw();await W(300);var bk9=document.querySelector('#fitq [data-fitqs]');if(bk9)toca(bk9);await W(900);var xa9=S.mods[1].x;document.getElementById('und').click();await W(300);R.desfaz='aplicado '+xa9+' · ↶ '+(S.mods[1]&&S.mods[1].x===300?'voltou':'x '+(S.mods[1]&&S.mods[1].x));
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        let ok = "pergunta · x igual · sem aviso contraditório / como estava · fechou / no digitado / não pergunta · no digitado / no digitado · peças, lista e plano iguais"
+        XCTAssertEqual(o["dirPergunta"] as? String, "pergunta · x igual · sem aviso contraditório", "antes: ia sozinho pra 870 com o aviso \"não cabe… nenhuma medida foi alterada\"")
+        XCTAssertTrue((o["dirTexto"] as? String ?? "").contains("Entra 30 mm no tamponamento esquerdo manual do módulo 1 (Forno)."), "o aviso diz o quê, onde e quanto: \(o["dirTexto"] ?? "")")
+        XCTAssertEqual(o["dirCancelar"] as? String, "como estava · fechou")
+        XCTAssertEqual(o["dirAplicar"] as? String, "no digitado")
+        XCTAssertEqual(o["dirDenovo"] as? String, "não pergunta · no digitado", "par já aceito não pergunta de novo")
+        XCTAssertEqual(o["dirReabre"] as? String, "no digitado · peças, lista e plano iguais", "salvar e reabrir mantém o número digitado e as mesmas peças")
+        XCTAssertEqual(o["esq"] as? String, ok, "vizinho com tamponamento manual à esquerda")
+        XCTAssertEqual(o["aereos"] as? String, ok)
+        XCTAssertEqual(o["torreBalcao"] as? String, ok)
+        XCTAssertEqual(o["guardaRoupas"] as? String, ok)
+        XCTAssertEqual(o["desfaz"] as? String, "aplicado 1900 · ↶ voltou", "↶ volta pra antes de digitar")
+        XCTAssertTrue((o["dirTexto"] as? String ?? "").contains("(o aviso de sobreposição continua aparecendo)"), "\(o["dirTexto"] ?? "")")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // DIGITADO-FICA (Chefe 03/12): o aviso da posição digitada (todas as variações: corpo, tamponamento esquerdo/direito, manual/automático, deste módulo ou do vizinho)
+    // tem tradução em inglês e espanhol no dicionário do app. O nome que a pessoa deu ao módulo não é traduzido.
+    @MainActor
+    func testI18N_AvisoDaPosicaoDigitadaTemTraducao() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.REGUA8_NASCE=0;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u,NOMES={'Forno':1,'Aberto':1};
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||NOMES[q]||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var fEn=[],fEs=[],vistos=0,colhe=function(){var q=document.getElementById('fitq');if(!q||q.hidden)return;vistos++;var w=document.createTreeWalker(q,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var v=n.nodeValue;if(!v.trim())continue;falta(EN,v,[]).forEach(function(x){if(fEn.indexOf(x)<0)fEn.push(x)});falta(ES,v,[]).forEach(function(x){if(fEs.indexOf(x)<0)fEs.push(x)})}var nb=q.querySelector('[data-fitq="nao"]');if(nb)nb.click()};
+        /* as variações: vizinho com tamponamento manual/automático à direita e à esquerda, o próprio com tamponamento, corpo com corpo */
+        var CN=[{l:'dir',vt:'tl',mt:null},{l:'esq',vt:'tr',mt:null},{l:'dir',vt:'tl',mt:'tr'},{l:'esq',vt:'tr',mt:'tl'},{l:'dir',vt:'tl',mt:'tr',auto:1}];
+        for(var c=0;c<CN.length;c++){var k=CN[c];S.stones=[];S.rp=[];S.fr=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=6000;S.H=2700;S.m=null;draw();newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();var v=S.mods[0],m=S.mods[1];v.n='Forno';m.n='Aberto';
+          ['tl','tr'].forEach(function(q){v[q]=false;delete v[q+'Auto'];m[q]=false;delete m[q+'Auto']});v[k.vt]=true;v[k.vt+'M']=1;if(k.mt){m[k.mt]=true;if(k.auto)m[k.mt+'Auto']=1;else m[k.mt+'M']=1}
+          if(k.l==='dir'){v.x=2500;m.x=300}else{v.x=300;m.x=2500}S.m=m;S.tab=0;draw();panel();await W(200);setv('x',k.l==='dir'?v.x-m.w+60:v.x+v.w-60);draw();await W(300);colhe()}
+        R.perguntas=vistos;R.en=fEn.join(' | ')||'tudo traduzido';R.es=fEs.join(' | ')||'tudo traduzido';R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["perguntas"] as? Int, 5, "o aviso apareceu nas 5 variações")
+        XCTAssertEqual(o["en"] as? String, "tudo traduzido")
+        XCTAssertEqual(o["es"] as? String, "tudo traduzido")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -26374,6 +26460,48 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // TELA-MEXE-NO-TOQUE (Chefe 03/12, achado do Code 1 a 768x1024x2): tocar no painel abria a barra dele, a página passava a rolar, a barra de rolagem
+    // estreitava a coluna e a barra de cima quebrava linha: o desenho descia 36 px embaixo do dedo parado e a tremida de 4 px movia o painel 1500→1645.
+    // Aqui o deslocamento é forçado em qualquer tela (40 px a mais em cima do desenho no instante do toque): tremida não move painel nem módulo,
+    // e o arrasto de verdade anda o que o dedo andou.
+    @MainActor
+    func testTELAMEXE_DesenhoQueMudaDeLugarNoToqueNaoViraArrasto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var sv=function(){return document.getElementById('svg')},pid=90;
+        var ev=function(tp,x,y,id,el){el=el||document.elementFromPoint(x,y)||sv();el.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',width:16,height:16,pressure:tp==='pointerup'?0:0.5}))};
+        /* no toque, depois que o app tratou o toque (como a barra do painel que aparece e a barra de cima que quebra linha), 40 px a mais em cima do desenho */
+        var EMP=null,emp=function(){if(EMP)return;var cv=sv().closest('.cv')||sv();EMP=document.createElement('div');EMP.style.height='40px';cv.parentNode.insertBefore(EMP,cv)};sv().addEventListener('pointerdown',emp);
+        var arr=async function(x,y,dx,n){pid++;var id=pid,el=document.elementFromPoint(x,y);ev('pointerdown',x,y,id);if(el&&(!el.isConnected||sv().contains(el)))el=sv();for(var i=1;i<=n;i++){await W(16);ev('pointermove',x+dx*i/n,y,id,el)}ev('pointerup',x+dx,y,id,el);await W(300);if(EMP){EMP.remove();EMP=null}await W(100)};
+        var cen=function(q){var e=document.querySelector('#svg '+q);if(!e)return null;e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height*.7,w:r.width}};
+        var ini=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.mods=[];newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();S.mods[0].x=500;S.rp=[{id:21,liso:true,x:2500,b:0,w:700,h:2400}];S.m=S.mods[0];S.tab=0;window.RPSEL=0;draw();panel();await W(500)};
+        await ini();var p=cen('[data-rp="21"]');await arr(p.x,p.y,4,4);R.painelTremida='painel '+S.rp[0].x;
+        await ini();p=cen('[data-rp="21"]');var ppm=p.w/700;await arr(p.x,p.y,60,8);R.painelArrasto=Math.abs(S.rp[0].x-2500-60/ppm)<=Math.max(15,12/ppm)?'andou o que o dedo andou':'andou '+(S.rp[0].x-2500)+' (dedo '+Math.round(60/ppm)+')';
+        await ini();p=cen('#mod[data-mi="0"] rect[data-mi]');await arr(p.x,p.y,4,4);R.moduloTremida='módulo '+S.mods[0].x;
+        /* família (Chefe 03/12): divisória e alça de medida do módulo escolhido, e a planta (o mesmo r0 nos arrastos dela) */
+        var tre=async function(sel){var e=document.querySelector('#svg '+sel);if(!e)return 'sem '+sel;e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,a0=JSON.stringify(S.mods.map(function(m){return [m.x,m.w,m.h,m.div||m.v]}));await arr(x,y,4,4);return JSON.stringify(S.mods.map(function(m){return [m.x,m.w,m.h,m.div||m.v]}))===a0?'parado':'MEXEU'};
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];S.mods=[];newTpl(T('Guarda-roupa 2 vãos'));if(window.SOLO2)soloOff();S.mods[0].x=500;S.m=S.mods[0];S.tab=0;draw();panel();await W(500);
+        R.divisoriaTremida=await tre('[data-d]');S.m=S.mods[0];draw();panel();await W(300);R.alcaTremida=await tre('[data-h]');
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];S.mods=[];newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();S.mods[0].x=800;S.m=S.mods[0];draw();panel();PLV=true;PLANG=false;VB={x:0,y:0,w:900,h:560};setVB();draw();await W(400);
+        /* na planta o próprio toque segura o evento; o desenho anda 40 px pro lado logo depois do toque (antes do 1º movimento). A planta anda a partir de 3 mm (regra dela, sem mudança): confere que o arrasto de 60 px anda o que o dedo andou */
+        var pm=document.querySelector('#svg [data-pm="0"]');if(pm){var r=pm.getBoundingClientRect(),cvp=sv().closest('.cv')||sv(),mexe=function(){queueMicrotask(function(){cvp.style.marginLeft='40px'})};window.addEventListener('pointerdown',mexe,true);var ppl=r.width/S.mods[0].w,x80=S.mods[0].x;pid++;var idp=pid;ev('pointerdown',r.x+r.width/2,r.y+r.height/2,idp);window.removeEventListener('pointerdown',mexe,true);for(var ip=1;ip<=8;ip++){await W(16);ev('pointermove',r.x+r.width/2+60*ip/8,r.y+r.height/2,idp,sv())}ev('pointerup',r.x+r.width/2+60,r.y+r.height/2,idp,sv());await W(300);cvp.style.marginLeft='';var andou=S.mods[0].x-x80;R.plantaArrasto=Math.abs(andou-60/ppl)<=Math.max(15,12/ppl)?'andou o que o dedo andou':'andou '+andou+' (dedo '+Math.round(60/ppl)+')'}else R.plantaArrasto='sem planta';PLV=false;draw();
+        /* girar no meio do arrasto: o r0 sai (não fica velho) e nada quebra */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.mods=[];newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();S.mods[0].x=500;S.rp=[{id:21,liso:true,x:2500,b:0,w:700,h:2400}];S.m=S.mods[0];draw();panel();await W(400);
+        var pp=cen('[data-rp="21"]');pid++;var gid=pid;ev('pointerdown',pp.x,pp.y,gid);var tinha=!!(typeof drag!=='undefined'&&drag&&drag.r0);window.dispatchEvent(new Event('resize'));var solto=!(typeof drag!=='undefined'&&drag&&drag.r0);ev('pointermove',pp.x+30,pp.y,gid,sv());ev('pointerup',pp.x+30,pp.y,gid,sv());await W(300);R.gira=(tinha?'tinha r0':'sem r0 no toque')+' · '+(solto?'girou e soltou o r0':'r0 velho ficou');if(EMP){EMP.remove();EMP=null}
+        sv().removeEventListener('pointerdown',emp);R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["painelTremida"] as? String, "painel 2500", "antes: o desenho que desceu no toque virava arrasto")
+        XCTAssertEqual(o["painelArrasto"] as? String, "andou o que o dedo andou")
+        XCTAssertEqual(o["moduloTremida"] as? String, "módulo 500")
+        XCTAssertEqual(o["divisoriaTremida"] as? String, "parado", "divisória (mesmo r0)")
+        XCTAssertEqual(o["alcaTremida"] as? String, "parado", "alça de medida (mesmo r0)")
+        XCTAssertEqual(o["plantaArrasto"] as? String, "andou o que o dedo andou", "planta (r0 nos arrastos dela)")
+        XCTAssertEqual(o["gira"] as? String, "tinha r0 · girou e soltou o r0", "girar o aparelho no meio do arrasto não deixa r0 velho")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // TOQUE-JANELA (Adauto 27/11, ETAPA 2 item 25): janela (e porta/abertura/vão da parede) no desenho de frente, com eventos de DEDO (pointerType touch):
     // 1 toque só seleciona (contorno), não move e não grava desfazer; 2 toques abrem a configuração dela (aba Ambiente, no quadro dela); arrastar só com
     // ela selecionada e depois do limite de toque (SEL.mov); tremida, pinça e arrasto sem selecionar não movem nem selecionam; tocar fora tira a seleção.
@@ -32170,7 +32298,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var sv=document.getElementById('svg'),foto=function(){var o=[];(function w(n){if(n.nodeType===3){var s=n.nodeValue.trim();if(s)o.push('#'+s);return}if(n.nodeType!==1)return;/* style="" vazio = sem style (o passe de texto esconde e devolve a camada e o atributo fica escrito sem nada: nada muda na tela) */o.push('<'+n.tagName+' '+[].filter.call(n.attributes,function(a){return !(a.name==='style'&&!a.value.trim())}).map(function(a){return a.name+'='+a.value}).sort().join(' '));[].forEach.call(n.childNodes,w);o.push('</'+n.tagName)})(sv);return o.join('\n')};
         var ev=function(tp,x,y,id,enc,el){(el||sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:id===2,pointerType:'touch',pressure:enc?0.5:0,buttons:enc?1:0}))};
         var r0=sv.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height*0.3;
-        var confere=async function(nome){var a=foto(),tem=!!sv.querySelector('#cotas2');setVB();await raf();await raf();await raf();await W(100);var b=foto();R[nome]=(tem?'camada':'SEM camada')+' · '+(a===b?'assentado':'defasado');try{vmenuClose()}catch(_){}S.m=null;draw();await W(300)};
+        var confere=async function(nome){/* com a máquina carregada o quadro seguinte (a camada que o fim do gesto pede) demora: espera assentar do mesmo jeito que depois de reaplicar a vista */await raf();await raf();await raf();await W(100);var a=foto(),tem=!!sv.querySelector('#cotas2');setVB();await raf();await raf();await raf();await W(100);var b=foto();R[nome]=(tem?'camada':'SEM camada')+' · '+(a===b?'assentado':'defasado');try{vmenuClose()}catch(_){}S.m=null;draw();await W(300)};
         var pinca=async function(n){ev('pointerdown',cx-40,cy,2,1);ev('pointerdown',cx+40,cy,3,1);for(var s=1;s<=n;s++){ev('pointermove',cx-40-s*2,cy,2,1);ev('pointermove',cx+40+s*2,cy,3,1);await raf()}};
         /* 1) pointercancel nos 2 dedos */await pinca(12);ev('pointercancel',cx-64,cy,2,0);ev('pointercancel',cx+64,cy,3,0);await W(150);await confere('cancelar');
         /* 2) o soltar não chega (dedo saiu da janela): o vigia fecha o gesto */await pinca(12);await W(800);await confere('semSoltar');
@@ -32253,8 +32381,24 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* 1) arrasto com pausa de 0,9 s no meio: um ↶ volta à posição de antes */await cena();await arrasta(120,900);var x1=m.x;und.click();await W(400);R.comPausa=(x1!==x0?'andou':'não andou')+' · 1 ↶ '+(xs()===x0?'volta':'para em '+xs()+' (era '+x0+')');
         /* 2) sem pausa: continua 1 passo */await cena();await arrasta(120,0);und.click();await W(400);R.semPausa='1 ↶ '+(xs()===x0?'volta':'para em '+xs());
         /* 3) dois arrastos separados (1 s entre eles; o 2º volta pro outro lado: em tela grande o 1º já pode encostar no vizinho): continuam 2 passos */await cena();await arrasta(60,0);var xa=xs();await W(1000);await arrasta(-30,0);R.doisMexeram=(xa!==x0&&xs()!==xa)?'os 2 mexeram':'1º '+x0+'→'+xa+' · 2º →'+xs();und.click();await W(400);var u1=xs();und.click();await W(400);R.doisArrastos='1º ↶ '+(u1===xa?'volta ao 1º arrasto':'vai a '+u1)+' · 2º ↶ '+(xs()===x0?'volta ao início':'vai a '+xs());
+        /* 4) HIST-ATRAVESSA (Chefe 03/12): o arrasto que ATRAVESSA o vizinho (§12: passou 450 mm além, fica por cima e pergunta ao soltar) com o dedo parado 0,9 s antes
+           de soltar (como num celular lento: o lugar livre do soltar chegava mais de 0,7 s depois da última mudança e virava outro passo; o ↶ parava no atravessado).
+           Um gesto = um passo, sem depender de relógio: (a) tocou no ↶ com a pergunta aberta → volta ao começo; (b) Cancelar → volta ao começo sem passo a mais;
+           (c) Colocar mesmo assim → 1 passo que o ↶ desfaz inteiro */
+        var hl=function(){return (window.HIST||[]).length},fq=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)};
+        var atravessa=async function(){var rc=sv.querySelector('g#mod[data-mi="'+mi+'"] rect[data-mi]');rc.scrollIntoView({block:'center'});await W(250);rc=sv.querySelector('g#mod[data-mi="'+mi+'"] rect[data-mi]');var q=rc.getBoundingClientRect(),ppm=q.width/m.w,ax=q.left+q.width*0.5,ay=q.top+q.height*0.6;
+          [[.5,.6],[.3,.5],[.7,.5],[.5,.3]].some(function(f){var X=q.left+q.width*f[0],Y=q.top+q.height*f[1],e=document.elementFromPoint(X,Y);if(e&&e.closest&&e.closest('g#mod[data-mi="'+mi+'"]')&&e.tagName!=='circle'){ax=X;ay=Y;return true}return false});
+          var px=1300*ppm,ev=function(tp,x,b){(tp==='pointerdown'?document.elementFromPoint(x,ay):sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:ay,pointerId:1,bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',buttons:b,pressure:b?0.5:0}))};
+          ev('pointerdown',ax,1);for(var s=1;s<=30;s++){ev('pointermove',ax+s*px/30,1);await raf()}await W(900);ev('pointerup',ax+px,0);await W(500)};
+        var toca=function(el){el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,pointerId:5}));el.click()};
+        await cena();var h0=hl();await atravessa();var pa=fq();toca(und);await W(400);R.atravessaDesfaz=(pa?'pergunta':'sem pergunta')+' · 1 ↶ '+(xs()===x0?'volta':'para em '+xs()+' (era '+x0+')');
+        await cena();h0=hl();await atravessa();pa=fq();var bc=document.querySelector('#fitq [data-fitqa="0"]');if(bc)toca(bc);await W(400);R.atravessaCancela=(pa?'pergunta':'sem pergunta')+' · '+(xs()===x0?'voltou':'ficou em '+xs())+' · passos '+(hl()-h0===0?'nenhum a mais':'+'+(hl()-h0));
+        await cena();h0=hl();await atravessa();pa=fq();var bk=document.querySelector('#fitq [data-fitqa="1"]');if(bk)toca(bk);await W(400);var xk=xs();R.atravessaColoca=(pa?'pergunta':'sem pergunta')+' · '+(xk!==x0?'ficou por cima':'voltou')+' · passos '+(hl()-h0)+' · 1 ↶ ';toca(und);await W(400);R.atravessaColoca+=(xs()===x0?'volta ao começo':'vai a '+xs()+' (era '+x0+')');
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
+        XCTAssertEqual(o["atravessaDesfaz"] as? String, "pergunta · 1 ↶ volta", "HIST-ATRAVESSA (Chefe 03/12): antes, com o dedo parado antes de soltar, o lugar livre virava outro passo e o ↶ parava no atravessado")
+        XCTAssertEqual(o["atravessaCancela"] as? String, "pergunta · voltou · passos nenhum a mais", "Cancelar não deixa passo no ↶")
+        XCTAssertEqual(o["atravessaColoca"] as? String, "pergunta · ficou por cima · passos 1 · 1 ↶ volta ao começo", "Colocar mesmo assim = 1 passo que o ↶ desfaz inteiro")
         XCTAssertEqual(o["comPausa"] as? String, "andou · 1 ↶ volta", "antes: o arrasto com pausa virava 2 passos e o ↶ parava no meio")
         XCTAssertEqual(o["semPausa"] as? String, "1 ↶ volta")
         XCTAssertEqual(o["doisMexeram"] as? String, "os 2 mexeram")
@@ -32284,6 +32428,67 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         """#)
         XCTAssertTrue((o["pointerup"] as? String ?? "").hasSuffix("1 ↶ desfaz só a última"), "antes: o ↶ desfazia as duas ações (e mais): \(o["pointerup"] ?? "")")
         XCTAssertTrue((o["pointercancel"] as? String ?? "").hasSuffix("1 ↶ desfaz só a última"), "\(o["pointercancel"] ?? "")")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // ATRAVESSA-12 (Chefe 03/12, conferência do item A/B do Claude 7): o "salto" do arrasto lento em tela pequena era o §12 funcionando, não o ímã.
+    // Prova da regra: arrastando, o móvel encosta no vizinho e fica parado; com o dedo mais de 450 mm além (ou 60% da largura) ele ATRAVESSA e fica por cima;
+    // ao soltar a pergunta "Colocar mesmo assim / Cancelar" aparece uma vez; Cancelar volta ao lugar de antes; Colocar mantém por cima e não pergunta de novo
+    // ao mexer outra vez por cima do mesmo vizinho. O vizinho não muda em nenhum caso.
+    @MainActor
+    func testATRAVESSA12_PassouDoLimiarFicaPorCimaEPerguntaUmaVez() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var sv=document.getElementById('svg'),A=null,B=null,xa=0,xb=0,vezes=0,fq=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)},ov=function(){return modOv(B,A)};
+        /* conta quantas vezes a pergunta APARECE (ela pode ser criada no próprio soltar) */var vis_=false,obs=new MutationObserver(function(){var v=fq();if(v&&!vis_)vezes++;vis_=v}),olha=function(){vis_=fq()};obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+        var cena=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];['Balcão 2 portas','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});A=S.mods[0];B=S.mods[1];A.x=1000;B.x=3200;S.m=B;draw();panel();await W(800);xa=A.x;xb=B.x};
+        /* arrasto do B pra esquerda: alvo em mm (o dedo, sem o encosto), 1 px por quadro; devolve o maior "por cima" visto no caminho */
+        var arrasta=async function(alvoMm){var rc=sv.querySelector('g#mod[data-mi="1"] rect[data-mi]');rc.scrollIntoView({block:'center'});await W(250);rc=sv.querySelector('g#mod[data-mi="1"] rect[data-mi]');var q=rc.getBoundingClientRect(),ppm=q.width/B.w,x0=q.left+q.width*.5,y0=q.top+q.height*.6;
+          [[.5,.6],[.3,.5],[.7,.5],[.5,.3]].some(function(f){var X=q.left+q.width*f[0],Y=q.top+q.height*f[1],e=document.elementFromPoint(X,Y);if(e&&e.closest&&e.closest('g#mod[data-mi="1"]')&&e.tagName!=='circle'&&!e.closest('[data-q]')){x0=X;y0=Y;return true}return false});
+          var ev=function(tp,x,b){(tp==='pointerdown'?document.elementFromPoint(x,y0):sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y0,pointerId:1,bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',buttons:b,pressure:b?0.5:0}))};
+          var dz=((window.SEL&&+SEL.mov)||10)+1,px=(alvoMm-B.x)*ppm,n=Math.max(20,Math.ceil(Math.abs(px))),cam={encostou:false,porCima:false};ev('pointerdown',x0,1);ev('pointermove',x0-dz,1);await raf();
+          for(var s=1;s<=n;s++){ev('pointermove',x0-dz+px*s/n,1);if(s%3===0)await raf();if(B.x===A.x+A.w+(typeof lt==='function'?lt(B):0)+(typeof rt==='function'?rt(A):0)||(!ov()&&Math.abs(B.x-(A.x+A.w))<=70))cam.encostou=true;if(ov())cam.porCima=true}
+          await raf();var porCimaAntes=ov();ev('pointerup',x0-dz+px,0);await W(400);cam.noSoltar=porCimaAntes;return cam};
+        var toca=function(el){el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch',isPrimary:true,pointerId:5}));el.click()};
+        /* 1) só encostar: o dedo 200 mm além do vizinho → encosta, não fica por cima, sem pergunta */
+        await cena();olha();vezes=0;var c1=await arrasta(A.x+A.w-200);R.soEncosta=(c1.porCima?'ficou por cima':'encostou sem entrar')+' · '+(fq()?'pergunta':'sem pergunta')+' · vizinho '+(A.x===xa?'parado':'mexeu');
+        /* 2) atravessar: o dedo no lugar do vizinho (B em cima de A) → fica por cima no arrasto, pergunta 1 vez ao soltar; Cancelar volta */
+        await cena();vezes=0;var c2=await arrasta(A.x);var p2=fq(),bc=document.querySelector('#fitq [data-fitqa="0"]');if(bc)toca(bc);await W(400);R.cancela=(c2.porCima?'por cima no arrasto':'não atravessou')+' · pergunta '+vezes+'x · Cancelar '+(B.x===xb&&!ov()?'volta':'ficou em '+B.x+' (era '+xb+')')+' · vizinho '+(A.x===xa?'parado':'mexeu')+' · '+(fq()?'pergunta aberta':'fechou');
+        /* 3) Colocar mesmo assim: fica por cima; mexer de novo por cima do mesmo vizinho não pergunta outra vez */
+        await cena();vezes=0;var c3=await arrasta(A.x);var bk=document.querySelector('#fitq [data-fitqa="1"]');if(bk)toca(bk);await W(400);var xk=B.x;R.coloca=(c3.porCima?'por cima no arrasto':'não atravessou')+' · pergunta '+vezes+'x · Colocar '+(ov()?'ficou por cima':'não ficou')+' · vizinho '+(A.x===xa?'parado':'mexeu');
+        vezes=0;await arrasta(B.x+100);R.denovo='mexeu de novo '+(B.x!==xk?'andou':'parado')+' · '+(ov()?'continua por cima':'saiu')+' · pergunta '+vezes+'x';
+        if(obs)obs.disconnect();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["soEncosta"] as? String, "encostou sem entrar · sem pergunta · vizinho parado", "abaixo do limiar o encosto segura (não entra no vizinho)")
+        XCTAssertEqual(o["cancela"] as? String, "por cima no arrasto · pergunta 1x · Cancelar volta · vizinho parado · fechou", "§12: passou do limiar, fica por cima e pergunta uma vez; Cancelar volta ao lugar de antes")
+        XCTAssertEqual(o["coloca"] as? String, "por cima no arrasto · pergunta 1x · Colocar ficou por cima · vizinho parado", "§12: Colocar mesmo assim mantém")
+        XCTAssertEqual(o["denovo"] as? String, "mexeu de novo andou · continua por cima · pergunta 0x", "sobreposição já confirmada não pergunta de novo")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // PINCA-NUMERO (Chefe 03/12, testZOOMNAOSELECIONA a 820x1180x2, já na 2f098ae4): a pinça cujo 2º dedo caía num número editável (ou na área de toque dele,
+    // ex.: alvo do TXT-MIN) não dava zoom: o toque ia pra edição da medida (CAMPO-NUM) e a pinça nem começava. Agora o 2º dedo é sempre pinça; o toque
+    // de 1 dedo no número continua abrindo a medida.
+    func testPINCANUMERO_SegundoDedoEmCimaDoNumeroDaZoom() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;['Balcão 2 portas','Aéreo 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods[1].x=1500;S.m=S.mods[0];S.tab=0;VB={x:0,y:0,w:900,h:560};setVB();draw();panel();await W(400);
+        var sv=document.getElementById('svg'),box=document.getElementById('qebox');sv.scrollIntoView({block:'center'});await W(200);
+        var pe=function(t,id,x,y,pri,el){(el||document.elementFromPoint(x,y)||sv).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,clientX:x,clientY:y,isPrimary:pri,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        var num=sv.querySelector('text[data-q="mw"]');R.temNumero=num?'tem':'sem número';if(!num)return JSON.stringify(R);var nr=num.getBoundingClientRect(),q=[nr.left+nr.width/2,nr.top+nr.height/2],s=sv.getBoundingClientRect(),p=[s.left+s.width*0.12,s.top+s.height*0.85];
+        /* 1º dedo no desenho, 2º dedo em cima do número, os dois se afastam */var vb0=sv.getAttribute('viewBox');pe('pointerdown',1,p[0],p[1],true);await W(30);pe('pointerdown',2,q[0],q[1],false,num);
+        for(var k=1;k<=8;k++){pe('pointermove',1,p[0]-4*k,p[1]+4*k,true,sv);pe('pointermove',2,q[0]+4*k,q[1]-4*k,false,sv);await W(16)}pe('pointerup',2,q[0]+32,q[1]-32,false,sv);pe('pointerup',1,p[0]-32,p[1]+32,true,sv);await W(400);
+        R.pinca=(sv.getAttribute('viewBox')!==vb0?'deu zoom':'sem zoom')+' · '+(box&&!box.hidden?'abriu a medida':'medida fechada');
+        /* 1 dedo no número: abre a medida como sempre */VB={x:0,y:0,w:900,h:560};setVB();draw();await W(400);num=sv.querySelector('text[data-q="mw"]');nr=num.getBoundingClientRect();q=[nr.left+nr.width/2,nr.top+nr.height/2];pe('pointerdown',3,q[0],q[1],true,num);pe('pointerup',3,q[0],q[1],true,num);await W(300);R.toqueNoNumero=box&&!box.hidden?'abre a medida':'não abriu';try{box.hidden=true}catch(_){}
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["temNumero"] as? String, "tem")
+        XCTAssertEqual(o["pinca"] as? String, "deu zoom · medida fechada", "antes: o 2º dedo em cima do número ia pra edição da medida e a pinça não dava zoom")
+        XCTAssertEqual(o["toqueNoNumero"] as? String, "abre a medida", "o toque de 1 dedo no número continua abrindo a medida")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -32671,6 +32876,73 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // CASA-VAZIA (Chefe 03/12, achado do Code 1: testNadaDeEnfeite…ParteA a 375 "semFuncao ⌂"): a vista do lado abre já enquadrada no módulo escolhido, e o
+    // 1º toque no ⌂ ("o módulo") repetia o mesmo enquadramento: o botão não fazia nada (já na base; o BARRA-TIPO só deixou de mexer na barra e mostrou).
+    // Agora, nas 4 vistas com módulo escolhido, cada toque no ⌂ troca o enquadramento (ambiente ↔ módulo). Sem módulo: depois de mexer na câmera o ⌂ volta
+    // ao centro. O projeto não muda em nenhum toque.
+    @MainActor
+    func testCASAVAZIA_OPrimeiroToqueNoCentralizarSempreFazAlgumaCoisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;draw();
+        ['Balcão porta + gavetas','Balcão da pia (cuba)','Aéreo 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});draw();await W(300);
+        var sv=document.getElementById('svg'),vb=function(){return sv.getAttribute('viewBox')},Z=JSON.stringify(S.mods),bt=function(q){return document.querySelector(q)};
+        /* mesmo enquadramento: as 4 medidas do viewBox a menos de 1 mm (fração de pixel no tamanho do desenho) */var perto=function(a,b){var A=String(a).split(' ').map(Number),B=String(b).split(' ').map(Number);return A.length===4&&B.length===4&&A.every(function(x,i){return Math.abs(x-B[i])<1})};var frente=async function(){var f=bt('[data-mv=""]');if(f){f.click();await W(250)}};
+        var com=[],sem=[];
+        for(const v of ['esq','dir','cima','tras']){
+          S.m=S.mods[0];draw();await W(200);await frente();bt('[data-mv="'+v+'"]').click();await W(400);
+          var L=[],a=vb();for(var i=1;i<=3;i++){var h=bt('[data-mvc]');if(!h){L.push('sem ⌂');break}h.click();await W(150);var b=vb();L.push(!perto(b,a)?'troca':'nada');a=b}com.push(v+' '+L.join(','));
+          S.m=null;draw();await W(200);await frente();bt('[data-mv="'+v+'"]').click();await W(400);var c0=vb(),rr=sv.getBoundingClientRect();/* mexe na câmera como a pessoa: rodinha no desenho */sv.dispatchEvent(new WheelEvent('wheel',{deltaY:-240,clientX:rr.left+rr.width*0.3,clientY:rr.top+rr.height*0.4,bubbles:true,cancelable:true}));await W(200);var mexeu=vb()!==c0;
+          bt('[data-mvc]').click();await W(150);sem.push(v+' '+(mexeu?'mexeu':'não mexeu')+' · ⌂ '+(perto(vb(),c0)?'volta ao centro':'fica em '+vb()+' (centro '+c0+')'))}
+        await frente();R.comModulo=com.join(' | ');R.semModulo=sem.join(' | ');S.m=null;R.projeto=JSON.stringify(S.mods)===Z?'igual':'mudou';
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["comModulo"] as? String, "esq troca,troca,troca | dir troca,troca,troca | cima troca,troca,troca | tras troca,troca,troca", "antes: o 1º ⌂ depois de abrir a vista não fazia nada")
+        XCTAssertEqual(o["semModulo"] as? String, "esq mexeu · ⌂ volta ao centro | dir mexeu · ⌂ volta ao centro | cima mexeu · ⌂ volta ao centro | tras mexeu · ⌂ volta ao centro")
+        XCTAssertEqual(o["projeto"] as? String, "igual", "o ⌂ só mexe na câmera")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // BARRA-TIPO (Chefe 03/12, item a'' da varredura iPad 1024 do Claude 7): o título "Tipo: Base|Superior" muda de largura e, perto de 1020–1050 px, a barra
+    // de cima ganhava ou perdia uma linha ao escolher outro módulo ou no ↶ (a tela toda pulava 52 px). Varre larguras de 900 a 1100 (de 8 em 8) trocando o
+    // tipo por toque e por ↶, nos dois sentidos (começando com Base e com Superior): a altura da barra não muda. Começando com Base nada fica cortado nem
+    // travado (a barra fica como sempre). Cortado tem "…" e o texto inteiro no title/aria-label. Mudar a largura (girar/janela) e trocar o idioma soltam tudo.
+    @MainActor
+    func testBARRATIPO_TrocarOTipoNaoMudaAAlturaDaBarra() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var bar=document.querySelector('.bar'),tp=document.getElementById('tipo'),hb=function(){return Math.round(bar.getBoundingClientRect().height)};
+        var tap=function(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6,o={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:3,isPrimary:true,pointerType:'touch',buttons:1};el.dispatchEvent(new PointerEvent('pointerdown',o));o.buttons=0;el.dispatchEvent(new PointerEvent('pointerup',o));el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}))};
+        var rc=function(i){return document.querySelector('#svg #mod[data-mi="'+i+'"] rect[data-mi]')};
+        var larg=function(w){[document.documentElement,document.body].forEach(function(e){e.style.width=w?w+'px':'';e.style.minWidth=w?w+'px':''})};
+        var cena=function(ini){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();newTpl(T('Aéreo 2 portas'));if(window.SOLO2)soloOff();S.mods[1].x=1200;S.m=S.mods[ini==='Base'?0:1];S.tab=0;draw();panel()};
+        var ruim=[],cortes=[],faixa=[],travaBase=[],semTexto=[];
+        for(var w=900;w<=1100;w+=8){for(var k=0;k<2;k++){var ini=k?'Superior':'Base';
+          larg(w);cena(ini);await W(120);if(window.barraTipo)barraTipo.mede();await W(60);var h0=hb(),hs=[h0],cort=0;
+          var oi=ini==='Base'?1:0,mi=1-oi,passos=[function(){tap(rc(oi))},function(){tap(rc(mi))},function(){tap(document.body);newTpl(T(ini==='Base'?'Aéreo 2 portas':'Balcão 2 portas'));if(window.SOLO2)soloOff()},function(){tap(document.getElementById('und'))}];
+          for(var p=0;p<passos.length;p++){passos[p]();await W(120);hs.push(hb());if(tp.style.maxWidth){cort=1;var tt=tp.textContent;if(tp.title!==tt||tp.getAttribute('aria-label')!==tt||getComputedStyle(tp).textOverflow!=='ellipsis')semTexto.push(w+' '+ini)}}
+          if(hs.some(function(h){return Math.abs(h-h0)>1}))ruim.push(w+' '+ini+' '+hs.join('/'));if(cort)cortes.push(w);
+          if(ini==='Base'&&tp.textContent!==''&&S.m&&!S.m.sup&&(tp.style.maxWidth||bar.style.minHeight))travaBase.push(w);
+        }}
+        R.altura=ruim.length?'MUDOU: '+ruim.join(' · '):'igual';R.textoInteiro=semTexto.length?'sem texto inteiro: '+semTexto.join(','):'ok';R.baseComoSempre=travaBase.length?'Base cortada/travada em '+travaBase.join(','):'ok';R.cortou=cortes.length?cortes[0]+'–'+cortes[cortes.length-1]:'nenhuma';
+        /* soltar: depois de cortar, outra largura (girar/janela) e o idioma soltam tudo e medem de novo */
+        var wc=cortes.length?cortes[0]:1036;larg(wc);cena('Base');await W(120);if(window.barraTipo)barraTipo.mede();await W(60);tap(rc(1));await W(150);var c1=!!tp.style.maxWidth;larg(wc+64);await W(250);R.soltaLargura=(tp.style.maxWidth||bar.style.minHeight||tp.title)?'ficou preso':'solto';
+        tap(rc(0));await W(150);larg(wc);await W(250);tap(rc(1));await W(150);var c2=!!tp.style.maxWidth;document.documentElement.setAttribute('lang','en');await W(150);R.soltaIdioma=(tp.style.maxWidth||bar.style.minHeight||tp.title)?'ficou preso':'solto';document.documentElement.setAttribute('lang','pt-BR');R.cortouNoTeste=String(c1&&c2);
+        larg(0);window.scrollTo(0,0);R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["altura"] as? String, "igual", "antes: 1020–1044 px no Chromium a barra ia de 55 pra 107 px ao trocar Base↔Superior")
+        XCTAssertEqual(o["textoInteiro"] as? String, "ok")
+        XCTAssertEqual(o["baseComoSempre"] as? String, "ok")
+        XCTAssertEqual(o["soltaLargura"] as? String, "solto")
+        XCTAssertEqual(o["soltaIdioma"] as? String, "solto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+        print("BARRA-TIPO cortou em \(o["cortou"] ?? "?") · corte no teste de soltar: \(o["cortouNoTeste"] ?? "?")")
+    }
+
     /* I18N do guarda-roupa livre (Chefe 02/12): os textos do GR-LIVRE (44534c12) entraram sem chave em inglês/espanhol e o teste geral só via 4 deles. Este abre o que o geral
        não abre: a seção "🧩 Guarda-roupa: módulos", a chave "Dividir sozinho ao passar de 2700 mm" nas duas posições, o aviso de módulo maior que a chapa, as prévias de Dividir,
        Unir lado a lado e Unir maleiro + baixo, os avisos de aplicar e todos os motivos de "não une". Faltavam 50 pedaços em cada idioma. */
@@ -32740,7 +33012,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var L=[];for(const n of [3,4])for(const g of [80,150,300]){await cena();p=ponto();var k1=est();/* ritmo contado do começo de cada toque (Chefe 02/12): esperar g DEPOIS de o toque terminar somava o tempo de tratar o toque anterior e o intervalo real passava de SEL.dt ("4×300: menu · solto" isolado) */var tr0=performance.now();for(var i=0;i<n;i++){while(performance.now()-tr0<i*g)await W(2);toque(p[0],p[1])}await W(450);L.push(n+'×'+g+': '+est())}
         R.tresQuatro=L.join(' | ');
         await cena();p=ponto();toque(p[0],p[1]);await W(600);toque(p[0],p[1]);await W(450);R.unicos=document.getElementById('vmenu')?'ABRIU':'não abre';
-        await cena();p=ponto();toque(p[0],p[1]);await W(120);toque(p[0],p[1]);await W(200);var it=document.querySelector('#vmenu [data-vk="door1"]');if(it){var r=it.getBoundingClientRect();toque(r.left+r.width/2,r.top+r.height/2);await W(200)}R.item=it?'item tocado de propósito: '+S.mods[0].v[0].k+S.mods[0].v[0].n:'sem menu';
+        await cena();p=ponto();toque(p[0],p[1]);await W(120);toque(p[0],p[1]);await W(200);var it=document.querySelector('#vmenu [data-vk="door1"]');if(it){var r=it.getBoundingClientRect();/* toque DELIBERADO (Chefe 03/12, iPad 1024x1366: o item ficava a 29 px do ponto dos 2 toques): a regra aprovada (SEL.dd/janela da guarda do 3º toque) faz o toque que começa a ≤ SEL.dd do ponto dos 2 toques, dentro da janela, só fechar; com o item dentro desse raio, o toque de propósito espera a janela passar */if(Math.hypot(r.left+r.width/2-p[0],r.top+r.height/2-p[1])<=SEL.dd){await W(2*SEL.dt+100);it=document.querySelector('#vmenu [data-vk="door1"]');r=it?it.getBoundingClientRect():r}toque(r.left+r.width/2,r.top+r.height/2);await W(200)}R.item=it?'item tocado de propósito: '+S.mods[0].v[0].k+S.mods[0].v[0].n:'sem menu';
         try{vmenuClose()}catch(_){}R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
         """#)
         // expectativa mudada (decisão do Adauto 01/12, "abrir na hora"): antes o menu só aparecia ~335 ms depois do 2º soltar
@@ -32767,7 +33039,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var est=function(){var m=S.mods[0];return (document.getElementById('vmenu')?'menu':'sem menu')+' · '+(m.lock?'travado':'solto')+' · '+m.v.map(function(v){return v.k+(v.n||'')}).join(',')};
         var L=[],mud=[];for(var d=250;d<=600;d+=50){await cena();p=ponto();var k1=est();toque(p[0],p[1]);await W(120);var b=toque(p[0],p[1]);var t0=b.t;while(performance.now()-t0<d)await W(5);toque(p[0],p[1]);await W(450);var e=est();L.push(e);if(e.split(' · ')[2]!==k1.split(' · ')[2])mud.push(d+' ms: '+e)}
         var p;R.atrasados=mud.length?'mudou: '+mud.join(' | '):'nada mudou em '+L.length;R.fechou=L.every(function(e){return /^sem menu/.test(e)})?'fechou em todos':L.join(' | ');
-        await cena();p=ponto();toque(p[0],p[1]);await W(120);toque(p[0],p[1]);await W(200);var it=document.querySelector('#vmenu [data-vk="door1"]');if(it){var r=it.getBoundingClientRect();toque(r.left+r.width/2,r.top+r.height/2);await W(200)}R.item=it?'item tocado de propósito: '+S.mods[0].v[0].k+S.mods[0].v[0].n:'sem menu';
+        await cena();p=ponto();toque(p[0],p[1]);await W(120);toque(p[0],p[1]);await W(200);var it=document.querySelector('#vmenu [data-vk="door1"]');if(it){var r=it.getBoundingClientRect();/* toque DELIBERADO (Chefe 03/12, iPad 1024x1366: o item ficava a 29 px do ponto dos 2 toques): a regra aprovada (SEL.dd/janela da guarda do 3º toque) faz o toque que começa a ≤ SEL.dd do ponto dos 2 toques, dentro da janela, só fechar; com o item dentro desse raio, o toque de propósito espera a janela passar */if(Math.hypot(r.left+r.width/2-p[0],r.top+r.height/2-p[1])<=SEL.dd){await W(2*SEL.dt+100);it=document.querySelector('#vmenu [data-vk="door1"]');r=it?it.getBoundingClientRect():r}toque(r.left+r.width/2,r.top+r.height/2);await W(200)}R.item=it?'item tocado de propósito: '+S.mods[0].v[0].k+S.mods[0].v[0].n:'sem menu';
         try{vmenuClose()}catch(_){}R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["atrasados"] as? String, "nada mudou em 8", "antes: o 3º toque depois de 350 ms caía num item e trocava a porta")

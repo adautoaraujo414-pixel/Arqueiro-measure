@@ -31320,21 +31320,22 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         bt('[data-pmwmin]').click();await W(80);R.abriuDeNovo=campos();bt('[data-pmwmin]').click();await W(80);bt('[data-pmwok]').click();await W(350);R.recolhidoAplicou=paredes();document.getElementById('und').click();await W(300);R.recolhidoDesfez=foto()===z0;
         R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
         """#)
+        /* PASSO 2 (03/12/2026): com a base de cômodos, o destino e os avisos passam a dizer o cômodo ("Quarto · Parede da esquerda · Altura") */
         XCTAssertEqual(o["botao"] as? String, "true,true,true")
-        XCTAssertEqual(o["onde"] as? String, "Parede da esquerda")
+        XCTAssertEqual(o["onde"] as? String, "Quarto · Parede da esquerda")
         XCTAssertEqual(o["antes"] as? String, "3500 | 2700 | 150")
-        XCTAssertEqual(o["aguardando"] as? String, "⏳ Aguardando medida · Parede da esquerda · Altura")
-        XCTAssertEqual(o["pedido"] as? String, "{\"roomId\":null,\"wallId\":\"L\",\"campo\":\"h\"}")
-        XCTAssertEqual(o["previa"] as? String, "campos 3500 | 2615 | 150 · prévia {\"len\":null,\"h\":2615,\"t\":null} · desenho 3500×2615 · pedido encerrado · salvo igual true · histórico 0 · desenho do painel true", "a leitura da trena vira prévia só no campo pedido; salvar e histórico não enxergam a prévia")
-        XCTAssertEqual(o["avisoTrena"] as? String, "📡 Trena → Parede da esquerda · Altura: 2615 mm (prévia · toque em Aplicar pra gravar)")
+        XCTAssertEqual(o["aguardando"] as? String, "⏳ Aguardando medida · Quarto · Parede da esquerda · Altura")
+        XCTAssertEqual(o["pedido"] as? String, "{\"roomId\":\"C0\",\"wallId\":\"L\",\"campo\":\"h\"}")
+        XCTAssertEqual(o["previa"] as? String, "campos 3500 | 2615 | 150 · prévia {\"len\":null,\"h\":2615,\"t\":null,\"rW\":null,\"rD\":null,\"rH\":null} · desenho 3500×2615 · pedido encerrado · salvo igual true · histórico 0 · desenho do painel true", "a leitura da trena vira prévia só no campo pedido; salvar e histórico não enxergam a prévia")
+        XCTAssertEqual(o["avisoTrena"] as? String, "📡 Trena → Quarto · Parede da esquerda · Altura: 2615 mm (prévia · toque em Aplicar pra gravar)")
         XCTAssertEqual(o["cancelou"] as? String, "igual true · painel fechado · vista e · desenho 3500×2700 · histórico 0", "validação 1: Cancelar deixa o projeto igual")
         XCTAssertEqual(o["aplicou"] as? String, "W4000 H2700 {\"L\":{\"h0\":2615}} · vista e · desenho 3500×2615 · histórico 1", "Aplicar grava só a altura da parede esquerda, em um passo")
         XCTAssertEqual(o["desfez"] as? String, "igual true · W4000 H2700 {}", "validação 1: Desfazer restaura a altura anterior")
         XCTAssertEqual(o["refez"] as? String, "W4000 H2700 {\"L\":{\"h0\":2615}}")
         XCTAssertEqual(o["decimo"] as? String, "2615,4 · prévia 2615.4")
         XCTAssertEqual(o["decimoGravou"] as? String, "{\"h0\":2615.4}")
-        XCTAssertEqual(o["trocouParede"] as? String, "painel Parede da direita · pedido encerrado · motivo trocou de parede")
-        XCTAssertEqual(o["atrasada"] as? String, "campos iguais true · prévia {\"len\":null,\"h\":null,\"t\":null} · projeto igual true · 📡 Leitura da trena (3000 mm) chegou sem pedido: nenhum campo foi preenchido. Toque em \"Medir com trena\" no campo que você quer.", "validação 3: leitura atrasada depois de trocar o destino não preenche nada")
+        XCTAssertEqual(o["trocouParede"] as? String, "painel Quarto · Parede da direita · pedido encerrado · motivo trocou de parede")
+        XCTAssertEqual(o["atrasada"] as? String, "campos iguais true · prévia {\"len\":null,\"h\":null,\"t\":null,\"rW\":null,\"rD\":null,\"rH\":null} · projeto igual true · 📡 Leitura da trena (3000 mm) chegou sem pedido: nenhum campo foi preenchido. Toque em \"Medir com trena\" no campo que você quer.", "validação 3: leitura atrasada depois de trocar o destino não preenche nada")
         XCTAssertEqual(o["trocouCampo"] as? String, "pedido encerrado · trocou de campo · campos iguais true · projeto igual true")
         XCTAssertEqual(o["invalida"] as? String, "pedido aberto · campos iguais true")
         XCTAssertEqual(o["espessura"] as? String, "142,5 · prévia 142.5")
@@ -31358,21 +31359,21 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["travou"] as? Bool, true)
         XCTAssertEqual(o["travaPainel"] as? String, "aviso true · campo só leitura true")
         XCTAssertEqual(o["travaTrena"] as? String, "pedido recusado · 🔐 Medidas da obra travadas: destrave com a senha")
-        XCTAssertEqual(o["travaResultado"] as? String, "prévia {\"len\":null,\"h\":null,\"t\":null} · aplicar desligado · projeto igual true", "obra travada: digitação e trena recusadas do mesmo jeito")
+        XCTAssertEqual(o["travaResultado"] as? String, "prévia {\"len\":null,\"h\":null,\"t\":null,\"rW\":null,\"rD\":null,\"rH\":null} · aplicar desligado · projeto igual true", "obra travada: digitação e trena recusadas do mesmo jeito")
         XCTAssertEqual(o["decimoVistas"] as? String, "W3482.5 H2700 {\"L\":{\"h0\":2615.4}}")
         XCTAssertEqual(o["decimoReabriu"] as? String, "W3482.5 H2700 {\"L\":{\"h0\":2615.4}}")
         XCTAssertEqual(o["decimoPainel"] as? String, "3500 | 2615,4 | 150")
         XCTAssertEqual(o["edicao3D"] as? String, "abriu true")
         XCTAssertEqual(o["decimoEdicao3D"] as? String, "W3482.5 H2700 {\"L\":{\"h0\":2615.4}}", "abrir e fechar a Edição ambiente 3D não regrava a parede arredondada")
         XCTAssertEqual(o["salvouNoMeio"] as? String, "temProjeto true · parede gravada {} · na tela 3500×2615", "salvar no meio da prévia grava o projeto de antes")
-        XCTAssertEqual(o["saiu"] as? String, "pedido encerrado · saiu · prévia continua {\"len\":null,\"h\":2615,\"t\":null}")
+        XCTAssertEqual(o["saiu"] as? String, "pedido encerrado · saiu · prévia continua {\"len\":null,\"h\":2615,\"t\":null,\"rW\":null,\"rD\":null,\"rH\":null}")
         XCTAssertEqual(o["saiuGravou"] as? String, "{}")
         XCTAssertEqual(o["trocouProjeto"] as? String, "painel fechado · pedido encerrado · projeto que chegou {} com 0 móveis")
         XCTAssertEqual(o["voltouProjeto"] as? String, "igual ao de antes true", "trocar de projeto no meio da prévia não grava nem perde nada")
         XCTAssertEqual(o["previa3D"] as? String, "3D aberto true · mudou com a prévia true · projeto na tela H2450", "exigência do item 7: com o 3D aberto a prévia aparece nele")
         XCTAssertEqual(o["previa3DCancelou"] as? String, "voltou igual true · H2700")
-        XCTAssertEqual(o["recolhido"] as? String, "menor true · 📐 Parede da esquerda · ⏳ Altura▢ AbrirCancelar")
-        XCTAssertEqual(o["recolhidoTrena"] as? String, "📐 Parede da esquerda · prévia: altura 2615 mm▢ AbrirAplicarCancelar · desenho 3500×2615", "painel recolhido no celular: a prévia e o pedido da trena continuam valendo")
+        XCTAssertEqual(o["recolhido"] as? String, "menor true · 📐 Quarto · Parede da esquerda · ⏳ Altura▢ AbrirCancelar")
+        XCTAssertEqual(o["recolhidoTrena"] as? String, "📐 Quarto · Parede da esquerda · prévia: altura 2615 mm▢ AbrirAplicarCancelar · desenho 3500×2615", "painel recolhido no celular: a prévia e o pedido da trena continuam valendo")
         XCTAssertEqual(o["abriuDeNovo"] as? String, "3500 | 2615 | 150")
         XCTAssertEqual(o["recolhidoAplicou"] as? String, "W4000 H2700 {\"L\":{\"h0\":2615}}")
         XCTAssertEqual(o["recolhidoDesfez"] as? Bool, true)
@@ -31417,6 +31418,62 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cancelar_apagar"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta a edição · ↷ edição de volta")
         XCTAssertEqual(o["cancelar_medida"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta a edição · ↷ edição de volta")
         XCTAssertEqual(o["desfazerNoMeio"] as? String, "parede 4000 · móveis 100/900 · painel fechado")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* PLANTA-TRENA · passo 2 (pedido do Adauto 03/12/2026, "Desenhar planta 2D", item 7, em cima da base de cômodos do Claude 4): o destino da trena diz o cômodo;
+       no cômodo retangular de hoje dá pra medir Largura, Profundidade e Pé-direito (validação 2: 3.240 mm na Largura, profundidade e pé-direito preservados,
+       móveis iguais); "Aplicar esta altura ao cômodo" mostra as paredes afetadas antes de gravar e desfaz num passo; trocar de cômodo encerra o pedido e a
+       leitura atrasada não muda nada (validação 3). Leitura SIMULADA por window.arqueLaser; trena física pendente. Cômodo desenhado com paredes novas: pendente. */
+    func testPLANTATRENA_Passo2_ComodoNoDestinoLarguraProfundidadePeDireitoEAplicarAoComodo() async throws {
+        executionTimeAllowance = 300
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var foto=function(){var z=snapState();(z.mods||[]).forEach(function(m){if(m.wing===0)delete m.wing});if(z.m&&z.m.wing===0)delete z.m.wing;return JSON.stringify(z)};
+        var pn=function(){return document.getElementById('pmw')},cp=function(k){var e=pn()&&pn().querySelector('[data-pmwf="'+k+'"]');return e?e.value:'sem campo'},bt=function(s){return pn()&&pn().querySelector(s)};
+        var abre=async function(){if(!pmw.aberto()){document.querySelector('#wvbar [data-pmwopen]').click();await W(80)}};
+        var medir=async function(k){bt('[data-pmwtr="'+k+'"]').click();await W(40)},digita=async function(k,t){var e=bt('[data-pmwf="'+k+'"]');e.focus();e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}));await W(350);e.blur()};
+        var sala=function(){var z=snapState();return 'W'+z.W+' RD'+z.RD+' H'+z.H+' '+JSON.stringify(z.wall||{})},movel=function(){return S.mods.map(function(m){return m.w+'×'+m.h+'×'+m.d+' em x'+m.x}).join(' ')};
+        var cena=async function(){try{if(pmw.aberto())pmw.fecha()}catch(_){}try{wvGo('f')}catch(_){}loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'s',R:'s'};S.obra=null;draw();newTpl(T('Guarda-roupa 3 vãos'));await W(250);draw();await W(800);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        var und=async function(){document.getElementById('und').click();await W(350)};
+        /* 1 · o destino diz o cômodo */
+        await cena();var z0=foto(),mv0=movel();await abre();R.onde=(bt('[data-pmwonde]')||{}).textContent;await medir('h');R.aguardando=(bt('[data-pmwcap]')||{}).textContent.replace(/\s*Parar\s*$/,'');R.pedido=JSON.stringify(trenaCap.ativa().dest);trenaCap.cancela('teste');
+        /* 2 · validação 2: quarto retangular, a trena manda 3.240 mm na Largura do cômodo */
+        bt('[data-pmwaba="comodo"]').click();await W(60);R.camposComodo=cp('rW')+' | '+cp('rD')+' | '+cp('rH');await medir('rW');R.aguardandoLargura=(bt('[data-pmwcap]')||{}).textContent.replace(/\s*Parar\s*$/,'');arqueLaser(3240);await W(450);
+        R.larguraPrevia='campo '+cp('rW')+' · na tela '+S.W+' × prof '+S.RD+' × pé-direito '+S.H+' · afetadas '+JSON.stringify(pmw.estado().afetadas)+' · móvel igual '+(movel()===mv0)+' · salvo igual '+(foto()===z0);
+        bt('[data-pmwcan]').click();await W(300);R.larguraCancelou=foto()===z0;
+        await abre();bt('[data-pmwaba="comodo"]').click();await W(60);await medir('rW');arqueLaser(3240);await W(450);bt('[data-pmwok]').click();await W(400);R.larguraAplicou=sala()+' · móvel igual '+(movel()===mv0);await und();R.larguraDesfez=foto()===z0;
+        /* 3 · profundidade: as laterais ligadas acompanham; largura e pé-direito ficam */
+        await abre();bt('[data-pmwaba="comodo"]').click();await W(60);await digita('rD','3000');R.profPrevia='afetadas '+JSON.stringify(pmw.estado().afetadas)+' · na tela '+S.W+' × '+S.RD+' × '+S.H;bt('[data-pmwok]').click();await W(400);R.profAplicou=sala();await und();R.profDesfez=foto()===z0;
+        /* 4 · "Aplicar ao cômodo": a esquerda tem altura própria; a altura digitada no fundo vira o pé-direito de todas, com a prévia das afetadas */
+        S.wall={L:{h0:2615}};draw();await W(800);z0=foto();await abre();await digita('h','2600');bt('[data-pmwroomh]').click();await W(450);R.aoComodo='aba '+pmw.estado().aba+' · prévia '+JSON.stringify(pmw.estado().previa)+' · afetadas '+JSON.stringify(pmw.estado().afetadas);var hh=HIST.length;bt('[data-pmwok]').click();await W(400);R.aoComodoAplicou=sala()+' · passos '+(HIST.length-hh);await und();R.aoComodoDesfez=foto()===z0;
+        /* 5 · validação 3: pede a leitura num cômodo, troca de cômodo antes de ela chegar */
+        await cena();S.xw=[{id:1,a:[5000,0],b:[5000,3000],t:150}];S.wall=Object.assign({},S.wall||{},{plan:{rooms:[{id:'R2',nome:'Quarto 2',cat:'quarto',faces:['X1:-'],pt:null}]}});draw();await W(300);R.comodos=planRooms().map(function(r){return r.id+'='+r.nome}).join(', ');planNav({room:planRooms()[0].id});z0=foto();
+        await abre();R.onde1=(bt('[data-pmwonde]')||{}).textContent;await medir('h');var ped=JSON.stringify(trenaCap.ativa().dest);TL.length=0;planNav({room:'R2'});await W(200);R.trocouComodo='pedido '+ped+' → '+(trenaCap.ativa()?'aberto':'encerrado')+' · '+(trenaCap.ultima()||{}).motivo+' · painel '+(pmw.aberto()?'aberto':'fechado')+' · '+(TL[0]||'sem aviso');
+        arqueLaser(3000);await W(300);var lz=document.getElementById('lzm');R.atrasada='projeto igual '+(foto()===z0)+' · painel novo '+(pmw.aberto()?'aberto':'fechado')+' · quadro de sempre '+(lz&&!lz.hidden?'abriu pra pessoa escolher':'fechado');if(lz)lz.hidden=true;
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["onde"] as? String, "Quarto · Parede do fundo")
+        XCTAssertEqual(o["aguardando"] as? String, "⏳ Aguardando medida · Quarto · Parede do fundo · Altura")
+        XCTAssertEqual(o["pedido"] as? String, "{\"roomId\":\"C0\",\"wallId\":\"F\",\"campo\":\"h\"}")
+        XCTAssertEqual(o["camposComodo"] as? String, "4000 | 3500 | 2700")
+        XCTAssertEqual(o["aguardandoLargura"] as? String, "⏳ Aguardando medida · Quarto · Largura do cômodo")
+        XCTAssertEqual(o["larguraPrevia"] as? String, "campo 3240 · na tela 3240 × prof 3500 × pé-direito 2700 · afetadas [\"Parede do fundo: comprimento 4000 → 3240\"] · móvel igual true · salvo igual true", "validação 2: 3.240 mm na Largura do cômodo — largura na prévia, profundidade e pé-direito preservados, móvel com as medidas de antes")
+        XCTAssertEqual(o["larguraCancelou"] as? Bool, true)
+        XCTAssertEqual(o["larguraAplicou"] as? String, "W3240 RD3500 H2700 {} · móvel igual true")
+        XCTAssertEqual(o["larguraDesfez"] as? Bool, true)
+        XCTAssertEqual(o["profPrevia"] as? String, "afetadas [\"Parede da esquerda: comprimento 3500 → 3000\",\"Parede da direita: comprimento 3500 → 3000\"] · na tela 4000 × 3000 × 2700")
+        XCTAssertEqual(o["profAplicou"] as? String, "W4000 RD3000 H2700 {}")
+        XCTAssertEqual(o["profDesfez"] as? Bool, true)
+        XCTAssertEqual(o["aoComodo"] as? String, "aba comodo · prévia {\"len\":null,\"h\":null,\"t\":null,\"rW\":null,\"rD\":null,\"rH\":2600} · afetadas [\"Parede do fundo: altura 2700 → 2600\",\"Parede da esquerda: altura 2615 → 2600\",\"Parede da direita: altura 2700 → 2600\"]", "Aplicar ao cômodo: prévia das paredes afetadas antes de gravar")
+        XCTAssertEqual(o["aoComodoAplicou"] as? String, "W4000 RD3500 H2600 {\"L\":{\"h0\":2600}} · passos 1")
+        XCTAssertEqual(o["aoComodoDesfez"] as? Bool, true)
+        XCTAssertEqual(o["comodos"] as? String, "C0=Quarto, R2=Quarto 2")
+        XCTAssertEqual(o["onde1"] as? String, "Quarto · Parede do fundo")
+        XCTAssertEqual(o["trocouComodo"] as? String, "pedido {\"roomId\":\"C0\",\"wallId\":\"F\",\"campo\":\"h\"} → encerrado · trocou de cômodo · painel fechado · Você trocou de cômodo: o painel de medidas fechou", "validação 3: trocar de cômodo encerra o pedido da trena")
+        XCTAssertEqual(o["atrasada"] as? String, "projeto igual true · painel novo fechado · quadro de sempre abriu pra pessoa escolher", "validação 3: a leitura atrasada não muda nada no outro cômodo")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 }

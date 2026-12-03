@@ -635,3 +635,13 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **Trava da obra:** campos só leitura, "Medir com trena" e "Aplicar" recusam com o aviso de sempre; travar com pedido aberto encerra o pedido.
 - **Fica pro passo 2 (depende da base de cômodos):** nome do cômodo no destino, "Aplicar ao cômodo", Largura/Profundidade/Pé-direito do cômodo, parede compartilhada.
 
+## Planta 2D · item 7, passo 2: cômodo no destino da trena, medidas do cômodo e "Aplicar ao cômodo" (Adauto 03/12/2026, pelo Chefe) — Claude 8
+- **Em cima da base de cômodos do Claude 4** (`planRooms`, `planNavAtual`, `planNav`; só leitura da parte dele, nada do dado dele é escrito aqui).
+- **Destino:** `{roomId, wallId, campo}` com o cômodo ativo da planta. O painel e os avisos dizem "Quarto · Parede da esquerda · Altura". Medida do cômodo usa `wallId: null` e `campo` `rW` / `rD` / `rH`.
+- **Trocar de cômodo** (pelo `planNav`, ou percebido no desenho seguinte e na chegada da leitura): encerra o pedido da trena, descarta a prévia e fecha o painel com aviso. A leitura que chega depois não preenche nada do painel novo; como o painel fechou, ela cai no fluxo de sempre (o quadro "Escolha onde ela vai"), onde é a pessoa que decide.
+- **Cômodo retangular de hoje (o implícito, paredes F/L/R):** aba "Cômodo inteiro" com Largura (`S.W`), Profundidade (`S.RD`; a lateral cujo comprimento gravado é igual à profundidade acompanha, a que não tem comprimento gravado já acompanhava) e Pé-direito (`S.H` + a altura gravada de cada parede). Cada medida mexe só na dimensão dela; móveis, portas e janelas não mudam.
+- **"↔ Aplicar esta altura ao cômodo"** (na aba da parede): leva a altura do campo pro Pé-direito do cômodo. É ação explícita, com a lista "Paredes afetadas na prévia" (antes → depois de cada parede), e só grava no Aplicar; um desfazer devolve todas.
+- **"Paredes afetadas na prévia"** aparece pra qualquer prévia (parede ou cômodo): compara `wallCfg` de cada parede antes e depois.
+- **Mesma regra da prévia do passo 1:** só as chaves escritas pertencem à prévia (agora também `S.RD`).
+- **Pendente (precisa da API de gravação do Claude 4):** cômodo desenhado com paredes novas (`S.xw`): medidas por parede e do cômodo, parede compartilhada com o efeito no vizinho, cômodo irregular. Pra esses cômodos a aba "Cômodo inteiro" e o botão "Aplicar ao cômodo" não aparecem (nenhum botão sem função).
+

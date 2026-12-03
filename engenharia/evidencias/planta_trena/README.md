@@ -9,10 +9,15 @@
 | # | Validação | Situação |
 |---|---|---|
 | 1 | 2.615 mm na Altura da parede esquerda, prévia, Cancelar = igual, Aplicar, Desfazer | Simulado, na bateria (`testPLANTATRENA_…`). "Quarto 2" e "dois toques no 3D" dependem dos cômodos (passo 2); aqui é a parede esquerda de hoje, aberta pela faixa da parede |
-| 2 | 3.240 mm na Largura do cômodo | Pendente (passo 2) |
-| 3 | Leitura atrasada depois de trocar o destino | Simulado, na bateria: trocar de parede e trocar de campo. Trocar de cômodo: passo 2 |
+| 2 | 3.240 mm na Largura do cômodo | Simulado, na bateria (`testPLANTATRENA_Passo2_…`): largura 3240 na prévia, profundidade e pé-direito preservados, móvel com as medidas de antes, Cancelar = igual, Aplicar, Desfazer. No quarto retangular de hoje (cômodo implícito) |
+| 3 | Leitura atrasada depois de trocar o destino | Simulado, na bateria: trocar de parede e trocar de campo. Trocar de cômodo: simulado, na bateria (passo 2), com um segundo cômodo gravado na planta |
 | 4 | Parede compartilhada; parede com porta e armário; parede travada | Travada: simulado, na bateria. Parede com armário que não cabe: simulado (conflito listado, nada movido). Compartilhada e porta: pendente (passo 2) |
 
 ## Onde rodou
 - Chromium (bateria do editor) em 375, 430, 820 e 1366: passa. Falha no editor anterior (o painel não existe).
 - iPhone, iPad, Android e Windows de verdade: **não rodou**.
+
+## Passo 2 (em cima da base de cômodos)
+- Na bateria (leitura simulada): cômodo no destino, Largura/Profundidade/Pé-direito do cômodo retangular de hoje, "Aplicar esta altura ao cômodo" com as paredes afetadas, troca de cômodo.
+- **Pendente:** cômodo desenhado com paredes novas, parede compartilhada (efeito no cômodo vizinho), cômodo irregular, "dois toques na parede no 3D" abrindo o painel do cômodo certo. Dependem da gravação da base.
+

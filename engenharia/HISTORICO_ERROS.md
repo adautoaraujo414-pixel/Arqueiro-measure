@@ -5863,5 +5863,6 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - O toque continua valendo por um retângulo transparente `[data-alvo-q]` dentro da camada; `window.__qDe` leva o toque pro texto.
   - Diferença da tentativa descartada (LARG-BORDA): lá a exigência a mais virava a regra do "limpo" e, sem lugar, caía no encostado/riscado. Aqui, sem `lim_` nem A, volta exatamente ao de antes.
 - **Testes:**
-  - testLARGLADO_LarguraSemLugarNaoFicaEmCimaDaCotaDePosicaoEOToqueContinua: CHECAGEM2D com o desenho a 313 px, mais o toque no alvo. Falha no d3863c6b ("textos com problema 1 · nenhuma cedeu") e passa depois.
+  - testLARGLADO_LarguraSemLugarNaoFicaEmCimaDaCotaDePosicaoEOToqueContinua: sonda do CHECAGEM2D com o desenho a 313 px. Exige, em qualquer tela, "camada em cima, colada ou riscada 0 · cotas que cederam sem alvo de toque 0". Falha no d3863c6b a 430 ("camada … 1", SOBRE 1560~1200) e passa depois; a 430 cede 1 (o mb).
+  - Correção de revisão (Code 1/Chefe 03/12/2026): a 1ª versão do teste (e85e563a) devolvia a string de sucesso fixa em tela ≥ 600 sem conferir nada. Agora a regra é a mesma em todas as telas, sem resultado fixo por tamanho.
   - testLARGBORDA passa a exigir "sobre texto 0" e "linha risca texto 0"; no d3863c6b a 375 vinha "sobre texto 2".

@@ -6333,6 +6333,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
     - A prévia mostra o módulo no lugar, com o conflito (`libNovos`), e deixa corrigir a posição. [Inserir aqui]/[Cancelar].
     - O que já existia volta intacto depois que a ação da criação termina. Ex.: hoje a criação tira o `tr` do balcão vizinho; na prévia ele fica.
     - O `newTpl()` não mudou.
+- **Regressão minha achada na bateria e corrigida antes de entregar:** eu tinha criado `window.__itOpen`, mas esse nome já existia (API de teste que devolve `{h,bdr}`). Os testes de geladeira, pedra e micro-ondas travados quebraram, 876/879. Tirei o meu, e o "Mais opções" usa o de sempre. Conferi que nenhum outro nome novo existia na base.
 - **Teste existente com expectativa mudada:**
   - `testTorrePortasSeparadasPortasAbremMoverDe2ToquesEPlantaSemSobrepor`: agora confere a pergunta e confirma em "Levar pra lá". O resultado continua "d".
   - Comentário no teste: "pedido do Adauto 03/12/2026, item 12".

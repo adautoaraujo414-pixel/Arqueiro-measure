@@ -6173,22 +6173,28 @@ function fpPortaTroca(k,o){var xi_=fpXo(k);if(xi_!==null){var ab_=!fpAb(k,o);FPD
 /* vão em que a pessoa passa: porta aberta/vão/abertura no chão, com largura pro corpo e altura de gente; janela nunca */
 /* a caixa que parou a pessoa é da porta (folha/batente) ou da janela: o aviso diz qual */function fpOpTipo(bx){var o=null;try{o=bx.xop!=null?(xopFind(bx.xop)||{}).o:(S.ops||[]).filter(function(q){return q.id===bx.op})[0]}catch(_){}return o&&o.t==='janela'?'janela':'porta'}
 function fpVaoPassa(g){var o=g.o;if(!o||o.t==='janela')return false;if((+o.b||0)>60)return false;if((+o.w||0)<2*FPR+60)return false;if((+o.h||2100)<1500)return false;if(o.t==='abertura'||o.st==='vao')return true;return fpAb(g.k,o)}
-/* a planta como segmentos (eixo da parede, espessura) + vãos; a base de cômodos vai alimentar esta mesma função */
-window.planSegs=function(){var G=wallGeo(),D=(typeof roomD==='function'?roomD():2600),segs=[],rects=[],tF=G.F.t;
- var add=function(a,b,t,k,tp,gaps){var dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<1)return;segs.push({a:a,b:b,t:t,k:k,tp:tp,L:L,u:[dx/L,dz/L],gaps:gaps||[]})};
- var opsDe=function(w){return (S.ops||[]).filter(function(o){return (o.wall||'f')===w})};
- add([-tF,-tF/2],[S.W+tF,-tF/2],tF,'F',G.F.tp,opsDe('f').map(function(o){return {s0:tF+(+o.x||0),s1:tF+(+o.x||0)+(+o.w||0),o:o,k:String(o.id)}}));
- ['L','R'].forEach(function(s){var c=G[s];if(!c.on)return;var f0=[c.x+c.nin[0]*c.off,c.nin[1]*c.off],c0=[f0[0]-c.nin[0]*c.t/2,f0[1]-c.nin[1]*c.t/2];
-  add([c0[0]-c.dir[0]*tF,c0[1]-c.dir[1]*tF],[c0[0]+c.dir[0]*c.len,c0[1]+c.dir[1]*c.len],c.t,s,c.tp,opsDe(s==='L'?'e':'d').map(function(o){return {s0:tF+(+o.x||0),s1:tF+(+o.x||0)+(+o.w||0),o:o,k:String(o.id)}}))});
- (S.xw||[]).forEach(function(w){var c=xwCfg(w);if(c.tp==='sem')return;var dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],L=Math.hypot(dx,dz);if(L<20)return;var n=[-dz/L,dx/L],h=c.t/2,g=xopGeo(w),gp=[];
-  if(xopOk(g))(w.ops||[]).forEach(function(o){var f=xopFit(o,g);gp.push({s0:f.x,s1:f.x+f.w,o:{id:'x'+o.id,t:o.t,st:o.st,open:o.open,w:f.w,h:f.h,b:f.b},k:'x'+o.id})});
-  add([w.a[0]+n[0]*h,w.a[1]+n[1]*h],[w.b[0]+n[0]*h,w.b[1]+n[1]*h],c.t,'X'+w.id,c.tp,gp)});
+/* a planta como segmentos, no MESMO formato da base de cômodos do Claude 4 (claude/planta-base, E2): [{id,a:[x,z],b:[x,z],t,h,tp,ops:[{x,w,h,b,t,…}]}].
+   Paredes de hoje (F/L/R) na linha da face de dentro; paredes criadas (S.xw) na linha do meio do corpo; vãos com x ao longo de a→b; tp 'sem' não bloqueia.
+   Aqui ela é alimentada pelas paredes de hoje; quando a base de cômodos entrar, a função dela fica no lugar (esta só é definida se não houver outra).
+   Nos vãos vão também id/st/open/k (porta da visita); colunas e ilhas não são parede: entram como retângulos na colisão (fpPlan). Só leitura. */
+if(typeof window.planSegs!=='function')window.planSegs=function(){var G=wallGeo(),out=[];
+ var ops=function(w,pre){return (S.ops||[]).filter(function(o){return (o.wall||'f')===w}).map(function(o){return {x:+o.x||0,w:+o.w||0,h:+o.h||2100,b:+o.b||0,t:o.t,st:o.st,open:o.open,id:o.id,k:String(o.id)}})};
+ out.push({id:'F',a:[0,0],b:[S.W,0],t:G.F.t,h:G.F.h0,tp:G.F.tp,ops:ops('f')});
+ ['L','R'].forEach(function(s){var c=G[s];if(!c.on)return;var f0=[c.x+c.nin[0]*c.off,c.nin[1]*c.off];out.push({id:s,a:f0,b:[f0[0]+c.dir[0]*c.len,f0[1]+c.dir[1]*c.len],t:c.t,h:c.h0,tp:c.tp,ops:ops(s==='L'?'e':'d')})});
+ (S.xw||[]).forEach(function(w){var c=xwCfg(w),dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],L=Math.hypot(dx,dz);if(L<20)return;var n=[-dz/L,dx/L],h=c.t/2,g=xopGeo(w),gp=[];
+  if(xopOk(g))(w.ops||[]).forEach(function(o){var f=xopFit(o,g);gp.push({x:f.x,w:f.w,h:f.h,b:f.b,t:o.t,st:o.st,open:o.open,id:'x'+o.id,k:'x'+o.id})});
+  /* o corpo da parede criada vai da linha a→b até t pela normal (room3xw); a linha do meio fica a t/2 */out.push({id:'X'+w.id,a:[w.a[0]+n[0]*h,w.a[1]+n[1]*h],b:[w.b[0]+n[0]*h,w.b[1]+n[1]*h],t:c.t,h:c.h0,tp:c.tp,ops:gp})});
+ return out};
+/* pedaços sólidos de cada parede (tirando os vãos em que a pessoa passa), colunas/ilhas e o limite da casa · refeito a cada build e ao abrir/fechar porta na visita */
+function fpPlan(){if(FPPL)return FPPL;var D=(typeof roomD==='function'?roomD():2600),L0=[],segs=[],rects=[],xs=[0,S.W],zs=[0,D];try{L0=window.planSegs()||[]}catch(_){L0=[]}
+ L0.forEach(function(w){if(!w||!w.a||!w.b||w.tp==='sem')return;var dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],L=Math.hypot(dx,dz);if(L<1)return;var s={a:w.a,b:w.b,t:+w.t||150,k:w.id,tp:w.tp,L:L,u:[dx/L,dz/L]},cur=0,pc=[];
+  (w.ops||[]).map(function(o){return {s0:+o.x||0,s1:(+o.x||0)+(+o.w||0),o:o,k:o.k!=null?String(o.k):(o.id!=null?String(o.id):w.id+'@'+Math.round(+o.x||0))}}).sort(function(a,b){return a.s0-b.s0}).forEach(function(q){var a=Math.max(0,Math.min(L,q.s0)),b=Math.max(0,Math.min(L,q.s1));if(b-a<1)return;if(a>cur)pc.push([cur,a,'parede']);if(!fpVaoPassa(q))pc.push([a,b,q.o.t==='janela'?'janela':'porta']);cur=Math.max(cur,b)});
+  if(cur<L)pc.push([cur,L,'parede']);s.pc=pc;segs.push(s);xs.push(w.a[0],w.b[0]);zs.push(w.a[1],w.b[1])});
  (S.geo||[]).forEach(function(q){rects.push({x0:+q.x||0,x1:(+q.x||0)+(+q.w||0),z0:+q.z||0,z1:(+q.z||0)+(+q.d||0),k:'coluna'})});
  (S.isl||[]).forEach(function(a){try{var e=islFoot(a);rects.push({x0:e.x0,x1:e.x1,z0:e.z0,z1:e.z1,k:a.k==='mur'?'mureta':'ilha'})}catch(_){}});
- return {segs:segs,rects:rects,D:D}};
-/* pedaços sólidos de cada parede (tirando os vãos em que a pessoa passa) e o limite da casa · refeito a cada build e ao abrir/fechar porta na visita */
-function fpPlan(){if(FPPL)return FPPL;var P=planSegs(),xs=[0,S.W],zs=[0,P.D];P.segs.forEach(function(s){var g=s.gaps.slice().sort(function(a,b){return a.s0-b.s0}),cur=0,pc=[];g.forEach(function(q){var a=Math.max(0,Math.min(s.L,q.s0)),b=Math.max(0,Math.min(s.L,q.s1));if(b-a<1)return;if(a>cur)pc.push([cur,a,'parede']);if(!fpVaoPassa(q))pc.push([a,b,q.o.t==='janela'?'janela':'porta']);cur=Math.max(cur,b)});if(cur<s.L)pc.push([cur,s.L,'parede']);s.pc=pc;xs.push(s.a[0],s.b[0]);zs.push(s.a[1],s.b[1])});
- P.rects.forEach(function(r){xs.push(r.x0,r.x1);zs.push(r.z0,r.z1)});P.lim={x0:Math.min.apply(null,xs)-1500,x1:Math.max.apply(null,xs)+1500,z0:Math.min.apply(null,zs)-1500,z1:Math.max.apply(null,zs)+1500};FPPL=P;return P}
+ rects.forEach(function(r){xs.push(r.x0,r.x1);zs.push(r.z0,r.z1)});
+ FPPL={segs:segs,rects:rects,D:D,lim:{x0:Math.min.apply(null,xs)-1500,x1:Math.max.apply(null,xs)+1500,z0:Math.min.apply(null,zs)-1500,z1:Math.max.apply(null,zs)+1500}};return FPPL}
+/* parede = faixa de t em volta da linha (linha da face nas paredes de hoje: a pessoa para t/2 antes, do lado de dentro) */
 function planHit(x,z){var P=fpPlan(),R=FPR;for(var i=0;i<P.rects.length;i++){var r=P.rects[i];if(x>r.x0-R&&x<r.x1+R&&z>r.z0-R&&z<r.z1+R)return [r.x0,r.x1,r.z0,r.z1,{fpw:r.k}]}
  for(var j=0;j<P.segs.length;j++){var s=P.segs[j],sp=(x-s.a[0])*s.u[0]+(z-s.a[1])*s.u[1],lim=R+s.t/2;for(var k=0;k<s.pc.length;k++){var q=s.pc[k],ss=Math.max(q[0],Math.min(q[1],sp)),px=s.a[0]+s.u[0]*ss,pz=s.a[1]+s.u[1]*ss;if(Math.hypot(x-px,z-pz)<lim)return [px,px,pz,pz,{fpw:s.tp==='meia'&&q[2]==='parede'?'mureta':q[2],seg:s.k}]}}return null}
 window.planHit=planHit;
@@ -6209,6 +6215,7 @@ function fpMonta(){if(FPVB)return;var M3=document.getElementById('v3'),cv=docume
  window.addEventListener('keydown',function(e){if(!window.FPV||alvo(e)||e.ctrlKey||e.metaKey||e.altKey)return;var k=KM[String(e.key||'').toLowerCase()];if(!k)return;e.preventDefault();e.stopPropagation();FPK[k]=1;var v=fpKeyVec();if(v[0]||v[1])fpGo(v[0],v[1],'k');else if(FPT)FPT.stop=1},true);
  window.addEventListener('keyup',function(e){var k=KM[String(e.key||'').toLowerCase()];if(!k||!FPK[k])return;delete FPK[k];if(!window.FPV)return;e.stopPropagation();var v=fpKeyVec();if(v[0]||v[1])fpGo(v[0],v[1],'k');else if(FPT)FPT.stop=1},true);
  window.addEventListener('blur',function(){FPK={};if(FPT)FPT.stop=1})}
+/* "↩ Voltar ao 3D" só existe com a visita ligada: open3D e o ✕ do 3D zeram o FPV sem passar pelo fpStop (achado na bateria: botão visível sem função) */var fpBtn_ac=fpBtn;fpBtn=function(){fpBtn_ac.apply(this,arguments);if(FPVB)FPVB.hidden=!window.FPV};var render_ac=render;render=function(){if(FPVB&&FPVB.hidden===!!window.FPV)FPVB.hidden=!window.FPV;return render_ac.apply(this,arguments)};
 var fpStart_ac=fpStart;fpStart=function(){fpMonta();FPDOOR={};FPPL=null;fpStart_ac.apply(this,arguments);if(FPVB&&window.FPV)FPVB.hidden=false};
 var fpStop_ac=fpStop;fpStop=function(){var ab_=Object.keys(FPDOOR).length;/* a porta de parede criada aberta pelo xopAbrir volta ao que o projeto diz */Object.keys(FPDOOR).forEach(function(k){var xi=fpXo(k);if(xi!==null)try{xopAbrir(xi,null)}catch(_){}});FPDOOR={};FPPL=null;FPK={};if(FPT)FPT.stop=1;if(FPJE)FPJE.hidden=true;FPJ=null;if(FPVB)FPVB.hidden=true;fpStop_ac.apply(this,arguments);/* porta aberta na visita volta como está no projeto */if(ab_){try{anim3()}catch(_){}}};
 window.fp3api.start=fpStart;window.fp3api.stop=fpStop;window.fp3api.portas=function(){return JSON.parse(JSON.stringify(FPDOOR))};window.fp3api.livre=function(x,z){return !fpHit(x,z)};

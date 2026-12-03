@@ -30500,9 +30500,11 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.toque=(andou>100?'esquerda anda':'esquerda não anda ('+Math.round(andou)+')')+' · '+(gir<.01?'sem girar':'girou')+' · '+(Math.abs(org3api.cam().yaw-y1)>.1&&Math.abs(f.e[2]-zz)<1?'direita olha':'direita não olha');
         /* 8) "Voltar ao 3D" visível e volta à câmera de antes; a porta da visita fecha; projeto igual byte a byte */var vb=[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Voltar ao 3D/.test(b.textContent)&&b.getClientRects().length})[0];R.voltar=vb?'visível':'não tem';if(vb)vb.click();else fp3api.stop();await W(1300);
         R.camera=JSON.stringify(org3api.cam())===cam0?'a de antes':'mudou';R.projeto=JSON.stringify(snapState())===Z?'igual':'mudou';R.fora=window.FPV?'ainda na visita':'fora da visita';R.portaVolta=(window.ang3&&ang3()['odx1']||0)<1?'fechada':'aberta';
+        /* planSegs no formato da base de cômodos (Claude 4, E2): [{id,a,b,t,h,tp,ops}] e a parede do meio com a porta e a janela */var ps=window.planSegs?planSegs():null,px_=ps&&ps.filter(function(w){return w.id==='X1'})[0];R.planSegs=Array.isArray(ps)&&ps.length&&ps.every(function(w){return w.id!=null&&w.a&&w.b&&w.t>0&&w.tp&&Array.isArray(w.ops)})?'formato da base de cômodos · parede do meio '+(px_?px_.ops.map(function(q){return q.t+' '+q.x+'+'+q.w}).join(', '):'sem'):'outro formato';
         R.errs=(window.__errs||[]).length-e0;document.getElementById('v3x').click();return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["comeco"] as? String, "livre")
+        XCTAssertEqual(o["planSegs"] as? String, "formato da base de cômodos · parede do meio porta 2600+800, janela 400+1000", "a mesma função de segmentos que a base de cômodos vai fornecer")
         XCTAssertEqual(o["paredeDoMeio"] as? String ?? "", "para antes da parede", "antes: atravessava a parede do meio da casa")
         XCTAssertEqual(o["portaFechada"] as? String, "para na porta")
         XCTAssertEqual(o["portaAberta"] as? String, "aberta · passou", "toque na porta abre (só na visita) e a pessoa passa")

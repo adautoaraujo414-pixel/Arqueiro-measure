@@ -6367,3 +6367,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** testCOTASPODA_LugarReprovadoPorContaSemMudarODesenho.
   - Exige mesmo desenho e "lugares podados" (>100 na varredura).
   - Falha no 94b9a4fe ("lugares podados false").
+
+## ARRASTO-375 · testDESEMP2D_ArrastoSegueODedoEMostraONumeroDeVerdade "numeroInventado 2–3" a 375x667x2 no publicado 48afae4e (Chefe 03/12, achado do Code 1) — Claude 7
+- **Erro relatado:** a 375x667x2, durante o arrasto, 2–3 "números que o modelo nunca teve". Reproduzido na 1351afb4 com a CPU 4× (5/5 falham; na máquina rápida o teste antigo passa nas 6 telas).
+- **Quais números (sonda quadro a quadro, CPU 4×/6×/8×):** sempre a distância até o vizinho da esquerda (`ml`) no fim do arrasto, ex.: tela "1500" com o módulo em x=6065. O teste anotou o modelo ANTES do quadro (x=6070, distância 1505); no quadro o modelo resolve a posição e o limite da parede da direita (folga 35 mm) põe x=6065 → distância 1500 = o número mostrado. Em 10 rodadas: 0 número diferente do modelo do mesmo quadro. O "2–3" é contagem de QUADROS (o mesmo 1500 fica em 2–3 quadros), não de números.
+- **Por que só a 375:** o teste arrastava 160 px fixos. A 375 isso dá ~3400–4000 mm: o módulo atravessa os vizinhos pelo §12 ("sobreposto" na foto) e chega na parede, onde o modelo corrige a posição depois do evento. Nas telas maiores os 160 px não chegam lá.
+- **Causa raiz:** do TESTE (amostragem antes do quadro + arrasto em px, não em mm), não do app: o número na tela é sempre um valor que o modelo teve. Mesma causa já achada e corrigida no pacote ipad1024-r (ARRASTO-MM, 1d6fd10d), que ainda não entrou na base.
+- **Correção (só o teste, a exigência é a mesma):** arrasto de 300 mm em 60 quadros depois da folga do toque (SEL.mov), em qualquer tela; o modelo é anotado também depois do quadro. Antes/depois a 375x667x2 CPU 4×: 0/5 → 5/5. Normal (sem freio) a 375x667x2, 375x812x3, 430, 820, 1024, 1366: passa (o antigo também passava sem freio).
+- **Defeito DE VERDADE visto junto (no publicado):** no teste antigo a 375 com CPU 4×, "desfazer: mods 5,1305,6065,… (era 2605)": arrasto que ATRAVESSA o vizinho e solta com a pergunta do §12 aberta → o ↶ não volta à posição de antes. É o HIST-ATRAVESSA, corrigido no ipad1024-r (testHISTARRASTO atravessaDesfaz/Cancela/Coloca), ainda fora da base.

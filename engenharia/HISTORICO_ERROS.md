@@ -5858,6 +5858,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Testes:** no Chromium, LARGULTIMO, LARGURA60, P02*, P03, AUDGRAF, DesenhoSemTexto, LARGEMP, LUGARNOVO, CHECAGEM2D, TXTMIN, COLADOS, UNIDADE_CatalogoInteiroDesenho, MEDIDASCACHE, COTABTN e CAMPONUM deram 18/18 em 1366, 430x900x3, 375x667x2, 375x812x3 e 800x1280x2. A confirmação no WebKit é do CI.
 - **Pendente:** o iPad tem "2D de hoje mudou 1 · Guarda-roupa 4 vãos" no P02 (o 2D sem a camada muda com a camada ligada). Não reproduz no Chromium; o diagnóstico do teste (Claude 6) deve mostrar qual elemento muda.
 
+
+
+## LARG-AUD · regressão do LARG-WEBKIT (0044b874) a 820x1180x2: testAUDGRAF "1592 cortado por uma linha" no Guarda-roupa 4 vãos (Chefe 02/12/2026) — Claude 3
+- **Erro:** testAUDGRAF_CabideiroParedeEPlacaDoRipadoSemTextoPorCimaNo2D a 820x1180x2 falha 3/3: o "1592" do GR 4 vãos aparece cortado por uma linha. O dfb7461a passa.
+- **Causa (sonda no catálogo, GR 4 vãos em x=1500, escolhido):**
+  - No dfb7461a a largura do mód 1 (1592) não aparecia: o LARG-ULTIMO a tirava, por não haver lugar limpo.
+  - No 0044b874 o fallback "encosta na aresta" põe a largura dela em @273,269. O número fica limpo, mas a LINHA da cota dela (y 283) atravessa o "1592" do mód 3, já posto.
+  - A conferência de lugar do LARG-ULTIMO olhava a linha passando no número novo (risca_/corta/riscaW), mas não a linha nova passando nos números já postos, o que a fase normal confere em bate() com Ls.some(ok).
+- **Correção:** todo lugar do LARG-ULTIMO (limpo, encosta na aresta e na tela) também exige que as linhas da própria cota não atravessem a largura de outro módulo já posta (f_.o no __largUlt). Número mais fraco atravessado por elas cede, como os que encostam no número. Com isso a largura do mód 1 vai para @240,302, dentro do móvel, sem cruzar nada, e o mód 7 da demo (1000) a 820, que ficava sem lugar por causa do "970" interno, mantém a largura.
+- **Testes:** testAUDGRAF a 820x1180x2 falha no 3e4c1021 e passa depois. A família de cotas/toque com LARGULTIMO, LARGURA60, P02, LARGWEBKIT e COTABTN rodou em 7 telas.
 ## PORTA-TEMPERO · folga das grades, grade branca no 3D e editar peça de dentro (pedido do Adauto, 02/12/2026)
 - **Pedido/erro:**
   - (1) as grades laterais das bandejas ficavam coladas na base; o Adauto quer 15 mm de folga, com aumentar e diminuir;
@@ -5971,3 +5981,233 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Projeto antigo:** igual. Sem valor de 18, a conta é a de hoje; só aparece o aviso quando há chapa de outra espessura. Nenhum dos 142 itens do catálogo em 15 tem aviso.
 - **Expectativa mudada:** testABERTAMEDE, porta "15r" → "15" (pedido do Adauto 02/12/2026: qualquer peça editável, ESP-PECA, com comentário no teste).
 - **Teste:** testPRECOESP_ValorDaChapaDe18EDeOutraEspessuraNoOrcamentoComAvisoQuandoVazio. Cobre: 15 × 18 vazio × 18 com valor; reabrir; volta a 15; Ajustes com 15/18 e 18 vazio. Falha antes (18 com valor = 64) e passa depois.
+
+
+## 3D-SOLIDO · peças do 3D entrando umas nas outras (Adauto 02/12, 3 fotos; Chefe) — Claude 6 · INVESTIGAÇÃO (sem correção ainda)
+- **Varredura:** 438 cenas = catálogo inteiro em "fechado", "aberto" (portas e gavetas) e "tamponamento ligado + aberto", mais 6 demos fechadas e abertas, com as portas no ângulo final. Critério: volume de uma peça dentro de outra > 0,5 mm nos 3 eixos. Resultado: 24 tipos de par.
+- **O que parece com as fotos (demoScene, "abrir tudo"):** a porta aberta, com o chanfro 45° da cava, entra na gaveta aberta do módulo vizinho:
+  - lateral de gaveta 9×114×15 mm;
+  - corrediça 3×34×15 mm;
+  - fundo de gaveta 30×6×15 mm;
+  - dobradiças/perfil da porta vizinha.
+
+  As peças estão certas (= partsOf). O "abrir tudo" abre porta e gaveta vizinhas juntas, e o giro passa onde a gaveta está. **Decisão pendente:** a porta abre até encostar, a gaveta fecha ou só um aviso.
+- **Guarda-roupa 4 vãos (padrão, fechado):** a porta de baixo sobe 10 mm acima da caixa (partsOf y=-10, frUp 5) e encosta na porta do maleiro de cima, que começa no mesmo 2100: 10 mm de sobreposição na largura toda. Vem dos dados de criação, não do 3D. **Decisão pendente:** zerar o "passa em cima" das de baixo na criação, ou subir a porta do maleiro.
+- **Porta de correr + tamponamento de cima:** o trilho de cima (ferragem, posição só do 3D) e a faixa da frente do tamponamento ocupam o mesmo lugar (25×15 mm na largura toda). **Decisão pendente:** onde o trilho fica com o tamponamento.
+- **Pequenos (≤ 1 mm):**
+  - ferragem da basculante na base;
+  - corrediça no batente da cava;
+  - porta na fita de borda da lateral/base.
+- **Correto/esperado:** tamponamentos forçados em módulos encostados (GR 4 vãos com tamponamento em todos) entram no vizinho. É configuração do usuário; falta só um aviso.
+## FRENTE-6MM · porta/frente com perfil desenhada 6 mm dentro do corpo (Adauto 02/12: "quando fecha, portas e gavetas estão entrando dentro do módulo, um pouco; as peças de fora têm 15 mm e está ficando com menos") — Claude 6
+- **Erro comprovado (no Chromium):** em quase todo o catálogo, as peças desenhadas por perfil (`pf`) ficavam 6 mm atrás da própria caixa:
+  - porta com cava;
+  - dobradiça;
+  - ferragem da basculante;
+  - prateleira inclinada da sapateira;
+  - corte do micro-ondas.
+
+  Uma porta de 15 mm aparecia com só 9 mm para fora da face do corpo; os outros 6 ficavam dentro. Exemplo: na demoScene, o módulo 5 (parede direita) tem a caixa da porta em x 3029..3044 e o perfil desenhado em 3035..3050, com a face do corpo em 3044.
+- **Causa:** o recuo do fundo (`fBack`, 6 mm) andava só a caixa da peça (`q.z0+=fm_; q.z1+=fm_`). O contorno desenhado (`pf.pts`, porta aberta `poly`, grade `gp`) não andava junto. Mesmo defeito no Movimentar (`mz_`: andava o `poly`, não o `pf`).
+- **Correção (só desenho):** os dois lugares usam `shiftZ`, que anda caixa e contorno juntos. Peça, lista, corte e medidas não mudam.
+- **Teste:** `test3DSOLIDO_FrenteFechadaNaoEntraNaCaixaEPerfilBateComAPeca` (catálogo nas 3 paredes + demoScene/demoCores):
+  - todo perfil desenhado bate com a caixa da peça (≤ 0,5 mm);
+  - nenhuma frente fechada, pelo desenho, começa atrás da face do corpo.
+
+  Falha em 3e4c1021 (298 perfis fora da peça, 93 frentes afundadas) e passa depois a 1366 e a 430.
+- **Relação com o relato do Adauto:** é o mesmo sintoma (frente com menos de 15 mm para fora). Ainda não conferido em aparelho.
+- **Correção de uma afirmação anterior:** a tira de fita de borda atrás da frente fechada já é recortada (FT-PORTA, 17/11). Ela não causa sobreposição na frente fechada.
+
+## FT-RECORTE + contraprova do Code 2 (3D-SÓLIDO, Chefe 02/12) — Claude 6
+- **Erro (comprovado):** na "Torre por vãos · forno + micro com porta de recorte", a tira de fita (0,8 mm) da frente das laterais ficava desenhada **dentro** da chapa da frente com recorte (12 sobreposições de 7 × 6…582 × 0,8 mm).
+- **Módulo:** 3D (`ftClipGlobal`, bloco 3D-ACABAMENTO). Partes, lista, corte e DXF não mudam.
+- **Causa raiz:** a chapa da frente com recorte é desenhada em 4 tiras sem contorno (`nol`, marcadas `rec1`). O `cobre()` do FT-GLOBAL pulava toda caixa `nol`, e o FT-PORTA só pega caixa ≥ 50 mm nos dois sentidos (as tiras têm 6–12 mm). Nenhum dos dois recortava a fita.
+- **Correção:** `cobre()` aceita a caixa `nol` quando ela é `rec1` (a chapa da frente com recorte do forno/micro: balcão e torre). As linhas de contorno do recorte (`recLn`) continuam de fora. A fita continua aparecendo nas folgas de 3 mm entre as frentes e acima e abaixo delas.
+- **Teste:** `test3DSOLIDO_…`, nova linha `rec`.
+  - Antes (HEAD 1d34f12e): "fita dentro dela 12" (falha).
+  - Depois: "chapas da frente com recorte: true · fita dentro dela 0" (passa).
+- **Contraprova do Code 2, classificação** (medida pela geometria desenhada: pf/poly/caixa):
+  - **Erro do 3D:** só a fita × frente com recorte (corrigido acima).
+  - **Composição/decisão do cliente:**
+    - Canto reto direito 2P + Fechamento 600, e Fechamento livre + Sapateira 2P 600: a porta do módulo de baixo passa 10 mm acima do topo dele (y 110…2410 no módulo de 2400). Por isso entra 10 mm na porta e no tamponamento direito (avanço 25) do módulo de cima. É o mesmo caso do GR 4 vãos (porta de baixo passa 10). O 3D desenha a porta do partsOf.
+    - GR 4 vãos com tamponamento de baixo no maleiro: o tamponamento (15 + engrosso) desce 30 mm dentro do módulo de baixo (base superior, laterais, divisória, portas).
+    - demoScene com tamponamentos ligados: o tamponamento esquerdo dos módulos 1 e 3 entra 15 mm no canto (m0).
+    - Nesses casos falta aviso: `modOv` olha só o corpo do módulo e pula o canto.
+  - **Decisão pendente (abrir tudo):**
+    - Canto reto esquerdo + direito lado a lado: as duas portas da junta abrem pro mesmo lugar e se cruzam (25,8 mm).
+    - demoScene: porta × porta.
+    - Na marcenaria real não abrem juntas.
+  - **Intencional e documentado:** rodapé contínuo da demoScene. O 3D desenha 1800/1720 e a lista/corte (`cutGroups`) também têm "Rodapé (pedestal) contínuo · frente" 1800 e 1720. O 1200+600 / 860+860 é a linha de cada módulo no `partsOf`, que o corte troca pelo trecho (`rodSkip`). Ver DECISOES_TECNICAS 28/11.
+  - **Não reproduzido sem a sonda do Code 2:**
+    - geladeira × tamponamento esquerdo engrosso 80 (3–6 mm);
+    - tamponamento de baixo × geladeira (15 mm).
+    - O modelo da caixa não traz o eletro; falta saber como ele monta.
+- **Validado em:** Chromium, 1366. Não testado em aparelho.
+- **Regressão achada na família 3D (FRENTE-6MM × `testFASE3_PlantaAngulo…`, 02/12):**
+  - Na base f19cb932 passa. Desde 58b5a0a6 o v1 dá "frente atrás da lateral 3".
+  - **Causa:** no gaveteiro livre a 45° a frente de gaveta também estava 6 mm dentro do corpo (z 1280…1704). Agora ela fica alinhada com as laterais (1284,5…1708,8), o que é o certo.
+  - Com isso as tirinhas de fita da lateral entre as gavetas (y 323…348 e 567…592) passaram a ser desenhadas depois das contra-frentes internas (y 374…473 e 614…713).
+  - As peças estão em alturas diferentes e o `plDepthSort` já as trata como "não se cobrem" (o par fica sem ordem). O teste as conta porque usa o centro da peça e a caixa da tela.
+  - **Tela:** Planta Ângulo igual antes e depois (`evidencias/frente6mm/planta_angulo_gaveteiro_45_antes_depois.png`); só a frente ficou 4 mm mais pra fora.
+  - **Teste não foi mudado:** a expectativa só muda com aprovação do Chefe (§6).
+- **Testes ampliados (Chefe 02/12):**
+  - `test3DSOLIDO`: a frente afundada agora é conferida também no canto (`m.corner`) e na asa (`m.wing`), que antes eram pulados, e na porta fechada desenhada por `poly`. Cada frente é medida no próprio sentido: o eixo fino dela e o lado oposto ao corpo que fica atrás dela.
+    - Base 3e4c1021: afundadas 276 (falha).
+    - Atual: 0 de mais de 600 frentes, mais de 300 em asa e mais de 20 em canto (passa).
+  - `testFASE3_PlantaAngulo` v1 (opção "a" do Chefe): conta só os pares que se cobrem de verdade (caixa da tela E altura em comum, critério do `plDepthSort`). São 32 pares, 0 fora de ordem.
+    - O v1b prova que os 3 pares que mudaram de ordem têm alturas separadas (24 pares separados no total).
+    - Na base f19cb932 o v1b dá 0 fora da ordem: o teste fixa a geometria certa do FRENTE-6MM.
+
+## FT-ASA · fita de borda 0,8 mm dentro da porta/frente fechada nas paredes do lado (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Erro comprovado (antigo):**
+  - Na asa E/D, a fita da Base inferior/superior, das Laterais, das divisórias e dos montantes ficava 0,8 mm dentro da porta ou frente fechada.
+  - Contagem do Code 2 (ftall2.cjs): 758 casos.
+  - `test3DSOLIDO` na e6d0f9c9, medindo pelo contorno: esquerda 485 · direita 485 · demos 28 (os módulos de asa da demoScene/demoCores) · parede do fundo 0.
+  - Os "4 restantes da demoScene na parede de frente" são esses mesmos: m3, m4 e m5 da demo estão nas paredes do lado.
+- **Causa raiz:** na asa a frente fechada é desenhada pelo perfil (`pf`, eixo z). O `cobre()` do FT-GLOBAL descarta `pf`. O FT-PORTA só pega caixa ≥ 50 mm em x, e na asa a espessura fica em x.
+- **Correção (`ftClipGlobal`):** frente fechada com perfil (Porta/Frente/Basculante, sem porta de correr, `nol`, `gp` ou `poly`) passa a cobrir a fita onde o CONTORNO passa pela espessura da fita (cordas do contorno nas duas faces da fita).
+  - A fita continua à vista na cava. Exemplo: Aéreo 2 portas na parede esquerda, fita da lateral de y 1765 até 1769,4.
+  - No chanfro da cava, fica escondido no máximo o triângulo do chanfro sobre 0,8 mm.
+- **Diferença entre paredes (já existia, NÃO mudei, levado ao Chefe):** na parede do fundo a porta é `poly` e o FT-PORTA corta a fita pela CAIXA da porta. Lá, a fita atrás da cava some (a de y 1765…1770,8 fica escondida). Na asa agora ela aparece.
+- **Teste:** `test3DSOLIDO`, linha `fta` (fita dentro de frente fechada, pelo contorno, nas 3 paredes + demos).
+  - Antes: 485/485/28 (falha).
+  - Depois: 0 (passa).
+
+## CORR-BAT · trilho da corrediça 0,8 mm dentro do batente da cava (item 4 do 3D-SÓLIDO, autorizado pelo Chefe 02/12) — Claude 6
+- **Onde:** Gaveteiro volante 3 gavetas.
+  - Caixa da gaveta: 40 mm (y 461,7…501,7).
+  - Trilho de fora: 45 mm, centrado na caixa, de y 459,2 até 504,2.
+  - Batente (cava): y 405…460.
+- **Conta atual:** `cyc = topo − h/2`, trilho de fora em `cyc ± 22,5`. Com caixa < 45, o trilho passa abaixo da caixa.
+- **Correção (só desenho de ferragem):** `cyc = max(topo − h/2, base da caixa + 22,5)`. O trilho de fora apoia na linha de baixo da caixa. Caixa ≥ 45 fica igual.
+- **Teste:** `test3DSOLIDO`, linha `fer` (ferragem × peça do mesmo módulo, catálogo fechado).
+  - Antes: 2 (falha).
+  - Depois: 0 (passa).
+  - Varredura de qualquer encosto de ferragem no catálogo: antes 1, depois 0.
+
+## PlantaAngulo v1b refeito (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Problema:** o v1b anterior ("todos com alturas separadas") era tautológico. A mutação do Code 2 (`tools/sonda3d/mut.cjs`) trocou na Planta a ordem de Contra-frente#4 × Lateral direita#1, que se cobrem 35,5 px², e o teste passou.
+- **Novo v1b:** dos pares de alturas separadas, os que se cobrem pelo contorno projetado têm o de cima desenhado depois.
+  - Contorno projetado = casca dos cantos ou do `gp` passada pela T da Planta, com recorte Sutherland–Hodgman, área > 1 px².
+  - Valor atual: 2 pares, 0 errados.
+- **Prova pela mutação** (corpo do teste novo, `CORPO=`):
+  - K=−1 (sem troca): 0 errados;
+  - K=0: "errados 2" (pega);
+  - K=1: "errados 1" (pega);
+  - controle de mesma altura: v1 "frente atrás da lateral 1" (pega).
+
+## FT-ESPELHO · FT-ASA quebrava o espelho parede esquerda = direita (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Erro comprovado:** `testParedeEsquerdaMovelNovoCatalogo{Primeiro,Segundo,Terceiro}Terco`, cat_3d 1/2/2 no ea4a759b e no dfa3dd2d. No e6d0f9c9 passava.
+  - Só fita: Balcão 3P+4G, 2P+4G, porta+gavetas, 2P+8G e Gabinete 1 porta+gavetas.
+  - A fita da frente da Base inferior saía em pedaços diferentes de cada lado. Ex.: y 105–115 num lado, 105–110 + 110–115 no outro; e uma lasca de 0,6 mm só na esquerda.
+- **Causa raiz:** o `corta()` do FT-GLOBAL parte a fita frente por frente, na ordem da lista de caixas. Nas paredes do lado a ordem das frentes é a inversa (esquerda × direita), então a MESMA área sobrava dividida de outro jeito.
+  - Não era o contorno nem o arredondamento: os pontos de corte espelham (1032,96 × 1427,04).
+  - À parte, as frentes da parede esquerda já vêm 0,04 mm deslocadas pelo mapeamento da asa. Isso existe desde antes (e6d0f9c9) e o teste de espelho tolera.
+- **Correção na causa (`canon` no `ftClipGlobal`):** quando o contorno de uma frente entrou no corte, a área que sobra é redividida de um jeito só: faixas na altura e, em cada faixa, os intervalos juntados. Não depende da ordem e sai espelhado.
+  - Se o corte já saiu com os mesmos pedaços da forma canônica, a lista fica como estava (mesma ordem; o hash "vizinhas" do testCANTOSOMBRA continua 4390f20f).
+  - Fora dos cortes pelo contorno nada mudou. Não há filtro de lasca.
+- **Teste:** os 3 testes de espelho (não mexidos).
+  - Antes (dfa3dd2d): 1/2/2 (falha).
+  - Depois: passam. test3DSOLIDO e testCANTOSOMBRA também passam.
+  - Os 3 testes de espelho entram na família 3D daqui pra frente.
+## 2D-RAPIDO · VISTA · pan e pinça a 5 qps com muitos módulos (Adauto 02/12: "Ambiente 2d tá pesado, tá com pixels atrasado") — Claude 7
+- **Medido (Chromium, CPU 4×, 430x900x3; base 2f098ae4):** 30 módulos: pan 5 qps (198 ms/quadro), pinça 6 qps (171 ms); 5 módulos: 15 e 12 qps. Arrastar módulo: 2 qps (30 mód). Desenho parado: 527 ms (30 mód).
+- **Causa raiz (perfil):** a camada de cotas 📐 (`draw2`) era 64% do tempo; dentro dela o laço de lugares lê a caixa (`getBoundingClientRect`) de todas as linhas/textos alternando com escrita (~10 mil leituras por desenho a 30 mód, cada uma refazendo layout). Em pan/pinça só a vista (viewBox) muda, mas cada quadro refazia os 2 passes de texto (TXT-MIN e o da planta) e a camada inteira (~16 mil leituras por quadro).
+- **Tentativa descartada:** memória de caixa por passe (apagada a cada mutação do documento e mudança de rolagem): SVG idêntico, mas MAIS LENTO (30 mód: 527→999 ms parado), porque quase toda leitura vem logo depois de uma escrita; o custo é o layout, não a leitura.
+- **Correção (editor.html, só QUANDO roda):** com o dedo/mouse encostado e mexendo no 2D, o que o `setVB` dispara (os 2 passes de texto e a camada no quadro seguinte) espera o soltar; ao soltar, `setVB()` de novo, uma vez — o mesmo fim de hoje. `draw()` no meio do gesto continua inteiro (arrasto inalterado neste passo). O soltar é ouvido na captura e há um vigia de 600 ms sem eventos (o app barra a propagação do pointerup em alguns casos).
+- **Resultado:** pan/pinça 60 qps com 5 e 30 módulos (CPU 4×); leituras de caixa por pinça 170 mil → 23 mil.
+- **Desenho idêntico:** SVG (elementos, atributos com seus valores e textos; a ordem de escrita dos atributos não conta) parado, escolhido, depois de arrastar, pan e pinça, cenas demo/5/15/guarda-roupas, em 375x667x2, 430x900x3, 820x1180x2, 1024x1366x2 e 1366: 160/160 iguais à base. Sem normalizar a ordem dos atributos, pan/pinça diferem só na ordem (mesmos valores).
+- **Teste:** `testDESEMP2D_PanEPincaNaoRefazemACamadaACadaQuadro` (conta camadas refeitas por gesto, não ms). Base: 30 camadas por pinça e por pan nas 4 telas; depois ≤ 1 e a camada volta ao soltar.
+- **Fica (próximos passos):** arrastar módulo/divisória/alça (cada quadro ainda é um `draw()` inteiro; o que é ao vivo — distâncias, avisos — tem que continuar ao vivo), abrir projeto/adicionar módulo/trocar de módulo e o próprio desenho parado.
+- **Teste do fim do gesto (exigência 3 do Chefe, 03/12):** `testDESEMP2D_FimDoGestoNuncaDeixaACamadaSumidaOuDefasada` — cancelar, soltar que não chega/sair da janela, 2 dedos virando 1, toque longo parado, menu de 2 toques aberto no meio, 3D no meio: depois do gesto a camada está na tela e o desenho é o assentado (igual a aplicar a vista de novo e esperar). Passa a 430x900x3 e 375x667x2. A base já terminava "defasada" no pointercancel a 430.
+- **Ordem de atributo:** comparando o SVG cru, pan/pinça escrevem os mesmos atributos com os mesmos valores em outra ordem; decisão do Chefe (03/12): ordem de atributo não conta, mesmos valores = idêntico.
+
+## 2D-RAPIDO · ARRASTO · arrastar módulo a 2 qps com muitos módulos (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A) — Claude 7
+- **Medido (Chromium, CPU 4×, 430x900x3; base 2f098ae4):** arrastar módulo 7 qps (5 mód), 2 qps (30 mód): um `draw()` inteiro por quadro (31 por gesto), e cada `draw` refazia a camada 📐 e os 2 passes de texto.
+- **Correção (editor.html):** a cada quadro o modelo resolve a posição como sempre (ímã, `confine`, `noInside`, solidez); o que o módulo escolhido desenhou (o pedaço do `draw` dele: grupo `g#mod`, as distâncias vivas até vizinho/parede/teto e as alças — guardado em `window.__selSvg` na linha do `draw` que acrescenta o escolhido, sem mudar o desenho) anda por `transform` até a posição RESOLVIDA (`m.x`/`m.b`). O `draw()` do núcleo volta a cada ~110 ms contados do fim do desenho anterior (números do escolhido, colisão, avisos de verdade); a camada 📐 dos outros e os 2 passes de texto esperam o dedo parar 150 ms (aí o desenho completo) e o soltar (desenho completo). Enquanto o dedo anda, a camada de antes sai da tela (totais/vizinho dependem do arrastado: nunca número velho).
+- **Resultado (CPU 4×, 430x900x3, mediana do quadro):** 5 mód 60 qps (6 desenhos por gesto, eram 31); 15 mód 62 qps; 30 mód 60 qps (p90 146 ms: o desenho do núcleo a cada ~110 ms); 60 mód 62 qps (p90 332 ms).
+- **Desenho idêntico:** SVG (valores; ordem de atributo não conta) parado, escolhido, depois de arrastar (com pausa no meio), pan e pinça, cenas demo/5/15/guarda-roupas × 375x667x2, 430x900x3, 820x1180x2, 1024x1366x2, 1366: 160/160 iguais à base.
+- **Teste:** `testDESEMP2D_ArrastoSegueODedoEMostraONumeroDeVerdade` — a cada quadro o retângulo do módulo na posição do modelo (≤ 1,5 px), o número de distância sempre um valor que o modelo teve no gesto e atualizando (≥ 3 vezes), nenhuma camada velha; no máximo 1 desenho a cada 100 ms; parado 150 ms e solto: número certo e camada de volta, sem transform; ↶ volta à posição de antes. Base: 40 desenhos em ~1,1 s (falha a contagem), e a 375 a base mostra 3 vezes um número que o modelo não teve no gesto. Passa nas 4 telas.
+- **Fica como hoje (lista pro Chefe):** arrasto de divisória (`drag.t='d'`), alças de medida (`h`, `tp`), bolinhas/puxador, painel, pedra, itens da planta — cada quadro ainda é um `draw()` inteiro. Evolução (C) — desenho incremental só do módulo arrastado — registrada em `engenharia/PERFORMANCE.md` (Pendências do 2D).
+
+## HIST-ARRASTO · o ↶ depois de um arrasto com pausa voltava só até o meio (Chefe 03/12, achado do Code 1 a 1366 com a máquina lenta) — Claude 7
+- **Erro (já no publicado dfb7461a e na 2f098ae4):** `testDESEMP2D_ArrastoSegue…` → "desfazer: mods 5,1305,2945,3905,5205 (era 2605)". Reproduzido na base com CPU 4× a 1366x768x1 (2/2) e com o teste novo a 430/375/820 (base: "1 ↶ para em 3660/3840/2945 (era 2605)").
+- **Causa raiz:** `histTick` (linha ~460) junta no mesmo passo do ↶ as mudanças feitas a menos de 0,7 s da anterior. Se o dedo para no meio do arrasto (ou o desenho demora, máquina lenta) mais de 0,7 s entre duas mudanças, o MESMO arrasto vira 2 passos e o ↶ volta só até o meio.
+- **Correção (editor.html, `histTick`):** com um arrasto do 2D em curso (`drag`), só a 1ª mudança do gesto pode abrir passo (com a mesma regra de sempre); as outras entram nele. Arrastos separados continuam passos separados. O arrasto do 3D (`MDRG`) não foi mexido (risco igual a conferir).
+- **Teste:** `testHISTARRASTO_UmArrastoComPausaEUmPassoDoDesfazer` — arrasto com pausa de 0,9 s: 1 ↶ volta; sem pausa: 1 ↶ volta; dois arrastos separados: 2 passos. Base falha; depois passa em 375x667x2, 375x812x3, 430x900x3, 820x1180x2, 1024x1366x2 e 1366x768x1, e com CPU 4× (1366x768x1, 2×).
+- **Testes do 2D-RAPIDO ajustados (mesmas exigências):** `testDESEMP2D_FimDoGesto…` — "toque longo defasado" a 1366 era só um `style=""` vazio no `#cotas2` (o passe de texto esconde e devolve a camada e o atributo fica escrito sem nada; a base faz igual): a comparação trata `style` vazio como ausente. `testHISTARRASTO` monta cada caso do zero, traz o módulo pra tela antes do arrasto (a 375 a página rolava e o toque caía fora) e o 2º de dois arrastos volta pro outro lado (em tela grande o 1º já encosta no vizinho).
+
+## LARG-BORDA · iOS 743 (iPhone) e 744 (iPad): largura do último recurso encostada na aresta, em cima de texto do 2D, ou sumindo (Chefe 03/12/2026) — Claude 3
+- **Erro:** P02 no iOS: "cortados pela borda de móvel 4" (demoScene/demoCores 1200 e 600). CHECAGEM2D no iPad: "parede sel 6: SOBRE 1560~1200" (este ficou pendente, ver abaixo).
+- **Como reproduzir no Chromium:**
+  - Borda: lugar padrão da largura 19 px mais baixo (gancho de teste `window.__cotasTesteDy=19`, simula a caixa de texto mais alta do WebKit, visto no iOS 742), com `__cotasSemLugar`. No 2f098ae4 + só o gancho, a 430x900x2, ficam 5 larguras na borda (Porta-tempero 200, Gaveteiro volante 400, 1P+Gav Ext 300, Cantoneira reta 300, Cantoneira livre 300).
+  - SOBRE: demoScene com o mód 6 escolhido, a 360x780x2. A mensagem é a mesma do iPad.
+- **Causa:**
+  - O último recurso do LARG-ULTIMO só tinha os lugares da fase normal. Sem lugar limpo, caía no "encosta na aresta" (0044b874).
+  - O lugar "limpo" não conferia texto do 2D que não cede (ex.: o `mb` "1560" do mód 6, posto ali pelo TXT-MIN), a própria linha riscando texto do 2D, nem botão/selo/trena.
+- **Correção (draw2, LARG-ULTIMO):**
+  - O último recurso tenta também 1, 2 e 3 linhas acima, por fora do móvel, e 2 linhas embaixo, por fora (`altB`).
+  - A ordem continua limpo → encostada → na tela: a largura nunca some (LARGULTIMO). Quando não é limpo, fica em `G.__largUlt[mi].fim` ('encostada'/'riscada').
+  - Quem acha lugar na fase normal fica idêntico. Por comparação de SVG, só mudam os grupos `data-ultimo` e o que eles empurram.
+- **Tentativa descartada:** exigir também, pro lugar limpo, "sem texto do 2D que não cede por baixo", "linha sem riscar texto" e "sem botão". A família de cotas regrediu (AUDGRAF "1592" e P02 a 375 e 768: sem lugar limpo, a largura caía num lugar pior). Foi retirado.
+- **Pendente (mostrado ao Chefe antes de decidir):**
+  - A 360x780x2 (demoScene, mód 6 escolhido), o mód 1 (1200) não tem nenhum dos 28 lugares limpo: acima bate no aéreo, embaixo sai da tela ou cai em texto. Continua o "SOBRE 1560~1200", como no 2f098ae4.
+  - No modo forçado (`__cotasSemLugar`), a 375 há 2 larguras sobre texto do 2D. O teste mostra isso só na mensagem.
+- **Teste:** testLARGBORDA_LarguraNoUltimoRecursoSemArestaLinhaOuTextoENuncaSome.
+  - Três modos: sem lugar; sem lugar com 19 px; normal com 19 px.
+  - Falha no 2f098ae4 + gancho ("na borda 5" e "na borda 4") e passa depois.
+
+## CAMADA-FORA-DESVIOS · iOS 744 (iPad): P02 "2D de hoje mudou · Guarda-roupa 4 vãos" e AUDGRAF "1592 cortado por uma linha" (Chefe 03/12/2026) — Claude 3
+- **Erro:** com a camada 📐 ligada, o 2D de hoje do GR 4 vãos ficava diferente de com ela desligada. O AUDGRAF via o "1592" cortado por uma linha (iPhone e iPad).
+- **Como reproduzir no Chromium:**
+  - P02 com × sem a camada, a 600x1000x2 e a 900x1100x2: "Parede" (data-q W) em x 377.2 × 390.
+  - Dentro da tela de 430, alargando o desenho pra 553 px.
+  - AUDGRAF falha a 768x1024x2 com a mesma mensagem do iOS.
+- **Causa:**
+  - A ordem no draw é: base → camada (1ª passada) → desvios (AVISO-PD/COTA-BOTAO, cota do topo, nome da parede) → TXT-MIN.
+  - Os desvios contavam os números e as linhas da camada como obstáculo (`outros` e `[data-cota] line`). O "Parede" andava por causa de um número da camada, então o 2D de hoje dependia dela (regra P02). O TXT-MIN já escondia a camada; os desvios do draw não.
+- **Correção:**
+  - No wrapper do draw (AVISO-PD), os desvios decidem com a camada escondida. O texto que cedeu pra ela conta como presente, igual ao TXT-MIN.
+  - Se algum texto de cota (data-q) andou, `window.__camadaRefaz` faz a camada refazer no fim do draw, no mesmo ponto em que o TXT-MIN já refaz.
+- **Teste:** testCAMADAFORADESVIOS_DesviosDoDrawNaoMudamO2DDeHojeComACamada.
+  - P02 com × sem a camada no catálogo e nas demos, com o desenho na largura de hoje, em 553 e em 853 px.
+  - Falha no 2f098ae4 (553: mudou 1) e passa depois.
+  - AUDGRAF a 768x1024x2 falha no 2f098ae4 e no LARG-BORDA sozinho, e passa com esta correção.
+
+## LARG-LADO · iOS 744 (iPad): CHECAGEM2D "parede sel 6: SOBRE 1560~1200" — largura do último recurso em cima da cota de posição (Chefe 03/12/2026) — Claude 3
+- **Erro:** na demoScene com o mód 6 escolhido, a largura do mód 1 (1200) no último recurso ficava em cima do "1560", o `mb` do mód 6, que o TXT-MIN pôs ali.
+- **Como reproduzir:** a 360x780x2, ou dentro da tela de 430 com o desenho estreitado pra 313 px. Nenhum dos 28 lugares é limpo: acima bate no aéreo, embaixo sai da tela ou cai em texto.
+- **Decisão do Chefe:** B primeiro, depois A; nunca texto em cima de texto, e C (preferir "só riscado") não.
+  - B: lugares ao lado do módulo, na altura da linha, só no último recurso.
+  - A: a cota de posição, mais fraca que a largura, cede com o toque valendo.
+- **Correção (draw2, LARG-ULTIMO):**
+  - Lugar "de verdade limpo" (`lim_`): limpo como antes, mais sem texto do 2D que não cede por baixo (`t`), sem a própria linha riscando texto (`x`), sem botão (`p`) e sem colar noutra largura (`n`).
+  - Ordem de escolha:
+    1. `lim_` nos lugares de sempre;
+    2. `lim_` ao lado do módulo, nas duas pontas, na linha e uma linha acima (B);
+    3. lugar em que só cotas de posição (mt/mb/ml/mr/mp/sT/sR/sB/sL) ficam por baixo: elas cedem (A);
+    4. os de antes: limpo antigo → encostada → na tela, e a largura nunca some.
+  - Como a cota de posição cede: style com letra de 0,1 px e opacidade 0, com o style de antes guardado em `data-cedeu-st`, como os outros que cedem pra camada. Assim o 2D de hoje sem a camada é o mesmo (P02).
+  - O toque continua valendo por um retângulo transparente `[data-alvo-q]` dentro da camada; `window.__qDe` leva o toque pro texto.
+  - Diferença da tentativa descartada (LARG-BORDA): lá a exigência a mais virava a regra do "limpo" e, sem lugar, caía no encostado/riscado. Aqui, sem `lim_` nem A, volta exatamente ao de antes.
+- **Testes:**
+  - testLARGLADO_LarguraSemLugarNaoFicaEmCimaDaCotaDePosicaoEOToqueContinua: sonda do CHECAGEM2D com o desenho a 313 px. Exige, em qualquer tela, "camada em cima, colada ou riscada 0 · cotas que cederam sem alvo de toque 0". Falha no d3863c6b a 430 ("camada … 1", SOBRE 1560~1200) e passa depois; a 430 cede 1 (o mb).
+  - Correção de revisão (Code 1/Chefe 03/12/2026): a 1ª versão do teste (e85e563a) devolvia a string de sucesso fixa em tela ≥ 600 sem conferir nada. Agora a regra é a mesma em todas as telas, sem resultado fixo por tamanho.
+  - testLARGBORDA passa a exigir "sobre texto 0" e "linha risca texto 0"; no d3863c6b a 375 vinha "sobre texto 2".
+
+## PLANO F × D · o testNOMEIPAD media o plano rápido ou o melhor conforme a velocidade da máquina (risco de teste) + riscos identificados (03/12/2026, medição do Claude 5 a pedido do Chefe; achado inicial do Code 2)
+- **Premissa verificada:** "o otimizador para pelo relógio (120 ms)". NÃO procede desde o N11 (27/11). O limite é de trabalho (peças²/50 por tentativa, `CUTK`), as sementes do embaralhamento são fixas, e o relógio só reparte a busca de fundo em fatias de 28 ms.
+- **Medição** (Chromium, CPU 1×, 4× e 6× via CDP; demo + 20 móveis do catálogo + os 20 juntos, 22 cenas):
+  - Os 3 planos ficaram idênticos nas 3 velocidades, em 22/22 cenas: F (rápido, o que abre), N (normal, usado pelo orçamento quando o plano não foi aberto) e D (o melhor, que chega depois e troca a tela). Idênticos em nº de chapas, aproveitamento, posição de cada peça e orçamento. **Comportamento correto.**
+  - F × N × D na mesma máquina: chapas, aproveitamento e orçamento iguais nas 22. A posição das peças difere: F≠D em 15, F≠N em 13, N≠D em 9.
+  - O D chega na tela (demo) em 1,0 s a 1×, 4,9 s a 4× e 6,5 s a 6×.
+- **Risco de teste (corrigido):**
+  - Os dois testNOMEIPAD mediam com 150 ms fixos depois de abrir o plano. Pegavam F ou D conforme a velocidade: o teste de antes passava a 6× (F) e falhava a 1× (normal 281, ipad 297).
+  - Agora medem o F de forma determinística (busca de fundo cancelada), com os números de sempre (288/301/293), e o D depois do "✓" (279/297/291), com a regra "nenhum nome do normal some no iPad" nos dois.
+  - Prova: 10 execuções a 1× e 10 a 6× com os mesmos valores (abaixo).
+- **Riscos identificados** (sem mudança, levados ao Adauto pelo Chefe):
+  - (a) O papel e a tela podem ter arrumação diferente. Imprimir/PDF imprime a tela: se a pessoa imprime antes do D chegar (até ~6,5 s num aparelho lento), sai o F; depois a tela mostra o D (posição diferente em 15/22 cenas). Chapas e valor iguais nas 22 medidas.
+  - (b) O orçamento usa o N ou o D, conforme o plano tenha sido aberto antes. Iguais nas 22 em valor, mas nada garante isso em todo projeto.
+  - (c) O D, que é o plano que fica na tela, mostra ~9 nomes a menos que o F: nos 2 projetos de 301 peças do teste, 279 × 288 na métrica normal e 297 × 301 na do iPad. Arruma mais apertado e mais peças saem só com o número.
+- **Sem erro comprovado.** DXF (peças em fila), "Enviar projeto" (recalcula o mesmo plano) e salvar/reabrir não dependem do momento.
+- **Prova (10 execuções seguidas a 430x900x2 com CPU 1× e 10 com 6×):** 20/20 iguais. F: 288 normal, 301 iPad, 293 métrica alta. D: 279, 297, 291. Os dois testes passam (16 s a 1×; 90–98 s a 6×).

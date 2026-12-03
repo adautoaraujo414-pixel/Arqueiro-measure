@@ -19795,7 +19795,17 @@ final class EditorWebKitTests: XCTestCase {
         var L=window.__plL||[],ix=function(re){var r=[];L.forEach(function(it,i){if(it.mi===1&&!it.b.cvl&&re.test(String(it.b.pk||'')))r.push(i)});return r},fr=ix(/^Frente/i),lt=ix(/^Lateral (esquerda|direita)#/i);/* !cvl: a linha do cava é enfeite e não conta como frente nem lateral */
         R.v4='frentes de gaveta: partsOf '+fgP+' · 3D reto '+fg0+' · 3D girado '+fg3()+' · Planta '+dist(L.filter(function(it){return it.mi===1&&ehFg(it.b)}).map(function(it){return it.b}))+' · linha do cava na Planta '+L.filter(function(it){return it.mi===1&&it.b.cvl}).length;
         var v=[window.PLAM.b,window.PLAM.d],c=function(i){var b=L[i].b,P=b.gp?b.gp.a:[[b.x0,0,b.z0],[b.x1,0,b.z1]],x=0,z=0;P.forEach(function(q){x+=q[0]/P.length;z+=q[2]/P.length});return x*v[0]+z*v[1]};
-        var cob=function(i,j){var A=L[i],B=L[j];return A.s0<B.s1-1&&B.s0<A.s1-1&&A.t0<B.t1-1&&B.t0<A.t1-1};var ex=[];var erradas=0,pares=0;fr.forEach(function(f){lt.forEach(function(l){if(!cob(f,l))return;pares++;if(c(f)>c(l)&&f<l){erradas++;ex.push(L[f].b.pk+' < '+L[l].b.pk)}})});R.v1='frentes '+fr.length+' · laterais '+lt.length+' · pares que se cobrem '+pares+' · frente atrás da lateral '+erradas;
+        var cob=function(i,j){var A=L[i],B=L[j];return A.s0<B.s1-1&&B.s0<A.s1-1&&A.t0<B.t1-1&&B.t0<A.t1-1};/* FRENTE-6MM · pedido do Adauto 02/12/2026 (porta/frente não pode ficar dentro da caixa: FRENTE-6MM); a frente do gaveteiro livre a 45° saiu de 6 mm dentro do corpo, 3 pares contra-frente × fita em alturas diferentes mudaram de ordem sem se cobrirem. Decisão do Chefe 02/12 (opção a): conta só pares que se cobrem de verdade na tela, pelo mesmo critério do plDepthSort (caixa da tela E faixa de altura em comum); os de alturas separadas ficam no v1b, que prova que não se cobrem */
+        var alt=function(i,j){var a=L[i].b,b=L[j].b;return a.y0<b.y1-.6&&b.y0<a.y1-.6};
+        /* v1b (auditoria do Code 2, Chefe 02/12 — o v1b antigo era tautológico): par de alturas separadas que SE COBRE na tela pelo contorno projetado (casca da peça na projeção da Planta Ângulo, área em comum > 1 px²) tem que ter o de cima desenhado depois */
+        var Mx=window.PLAM,kp=window.PLK||1,vk=kp*Mx.sc*Mx.ev,Tp=function(x,z,h){var q=[OX+x*kp,OY+10+z*kp];return [Mx.a*(q[0]-Mx.cx)+Mx.c*(q[1]-Mx.cy)+Mx.tx,Mx.b*(q[0]-Mx.cx)+Mx.d*(q[1]-Mx.cy)+Mx.ty-h*vk]};
+        var casca=function(b){var Q=[];if(b.gp&&b.gp.a&&b.gp.d){b.gp.a.forEach(function(q){Q.push(Tp(q[0],q[2],q[1]),Tp(q[0]+b.gp.d[0],q[2]+b.gp.d[2],q[1]+b.gp.d[1]))})}else[b.x0,b.x1].forEach(function(x){[b.z0,b.z1].forEach(function(z){[b.y0,b.y1].forEach(function(h){Q.push(Tp(x,z,h))})})});Q.sort(function(p,q){return p[0]-q[0]||p[1]-q[1]});var cr=function(o,a,c){return (a[0]-o[0])*(c[1]-o[1])-(a[1]-o[1])*(c[0]-o[0])},lo=[],up=[];Q.forEach(function(p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)});for(var i3=Q.length-1;i3>=0;i3--){var p3=Q[i3];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p3)<=0)up.pop();up.push(p3)}lo.pop();up.pop();return lo.concat(up)};
+        var area=function(P){var s2=0;for(var i4=0;i4<P.length;i4++){var a4=P[i4],b4=P[(i4+1)%P.length];s2+=a4[0]*b4[1]-b4[0]*a4[1]}return Math.abs(s2)/2};
+        var corta=function(S0,C0){var out=S0;for(var i5=0;i5<C0.length&&out.length;i5++){var A5=C0[i5],B5=C0[(i5+1)%C0.length],inp=out;out=[];var den=function(p){return (B5[0]-A5[0])*(p[1]-A5[1])-(B5[1]-A5[1])*(p[0]-A5[0])},X5=function(p,q){var dp=den(p),dq=den(q),t5=dp/(dp-dq);return [p[0]+(q[0]-p[0])*t5,p[1]+(q[1]-p[1])*t5]};for(var j5=0;j5<inp.length;j5++){var P5=inp[j5],Q5=inp[(j5+1)%inp.length],ip=den(P5)>=0,iq=den(Q5)>=0;if(ip&&iq)out.push(Q5);else if(ip&&!iq)out.push(X5(P5,Q5));else if(!ip&&iq){out.push(X5(P5,Q5));out.push(Q5)}}}return out};
+        var sobre=function(i,j){var A=casca(L[i].b),B2=casca(L[j].b);return A.length>=3&&B2.length>=3?area(corta(A,B2)):0};
+        var ex=[];var erradas=0,pares=0;fr.forEach(function(f){lt.forEach(function(l){if(!cob(f,l)||!alt(f,l))return;pares++;if(c(f)>c(l)&&f<l){erradas++;ex.push(L[f].b.pk+' < '+L[l].b.pk)}})});R.v1='frentes '+fr.length+' · laterais '+lt.length+' · pares que se cobrem '+pares+' · frente atrás da lateral '+erradas;
+        var sepCob=0,sepErr=0,sepEx=[];fr.forEach(function(f){lt.forEach(function(l){if(!cob(f,l)||alt(f,l))return;if(sobre(f,l)<=1)return;sepCob++;var a=L[f].b,b=L[l].b,cima=a.y0>=b.y1-.6?f:l,baixo=cima===f?l:f;if(cima<baixo){sepErr++;if(sepEx.length<2)sepEx.push(L[cima].b.pk+' antes de '+L[baixo].b.pk)}})});
+        R.v1b='pares de alturas separadas que se cobrem pelo contorno projetado: '+sepCob+' · o de cima desenhado depois: errados '+sepErr+(sepEx.length?' ('+sepEx.join(' | ')+')':'');
         var z=JSON.stringify(snapState());S.mods=[];UNDOING=true;try{loadState(JSON.parse(z))}finally{UNDOING=false}S.m=null;draw();await W(300);var lv2=dirs('#plx [data-lv="1"]');R.v3='reaberto: mesmas arestas '+(lv2.length===lv.length)+' · alinhadas '+lv2.filter(function(g){return ax0[g]||ax0[g-1]||ax0[g+1]}).length;
         PLV=false;PLANG=false;draw();R.v9='erros '+(__errs.length-e0);return JSON.stringify(R);
         """#)
@@ -19805,7 +19815,9 @@ final class EditorWebKitTests: XCTestCase {
            linha do cava (caixa "cvl" que levava o pk da frente). Este teste contava as 3 linhas do gaveteiro como "frentes": 12 → 9, e os pares linha × lateral
            saíram: 76 → 56. Agora a contagem ignora "cvl" (enfeite), para não depender dele de novo. As 9 são as caixas das 3 frentes e das 6 frentes/costas.
            Só desenho: partsOf igual antes e depois (32 peças); a v4 confere que as 3 frentes do partsOf estão no 3D (reto e girado) e na Planta. */
-        XCTAssertEqual(o["v1"] as? String, "frentes 9 · laterais 10 · pares que se cobrem 56 · frente atrás da lateral 0", "frente de gaveta mais perto de quem olha fica por cima da lateral")
+        /* Expectativa mudada a pedido do Adauto 02/12/2026 (porta/frente não pode ficar dentro da caixa: FRENTE-6MM), decisão do Chefe 02/12 (opção a): a frente do gaveteiro livre a 45° saiu de 6 mm dentro do corpo; 3 pares contra-frente × fita em alturas diferentes mudaram de ordem sem se cobrirem. Os 56 pares pela caixa da tela = 32 que se cobrem de verdade (altura em comum, critério do plDepthSort; ordem conferida) + 24 com alturas separadas. v1b (auditoria do Code 2, 02/12: o v1b anterior era tautológico): dos de alturas separadas, os 2 que se cobrem pelo contorno projetado têm o de cima desenhado depois. Provado com a mutação do Code 2 (tools/sonda3d/mut.cjs): trocar a ordem de Contra-frente#4 ou #2 × Lateral direita#1 dá "errados 2"/"errados 1"; o controle (mesma altura) dá "frente atrás da lateral 1" no v1 */
+        XCTAssertEqual(o["v1"] as? String, "frentes 9 · laterais 10 · pares que se cobrem 32 · frente atrás da lateral 0", "frente de gaveta mais perto de quem olha fica por cima da lateral")
+        XCTAssertEqual(o["v1b"] as? String, "pares de alturas separadas que se cobrem pelo contorno projetado: 2 · o de cima desenhado depois: errados 0", "par de alturas diferentes que se cobre na tela: o de cima é desenhado depois")
         XCTAssertEqual(o["v4"] as? String, "frentes de gaveta: partsOf 3 · 3D reto 3 · 3D girado 3 · Planta 3 · linha do cava na Planta 0", "toda frente de gaveta do partsOf está no 3D antes e depois de girar e na Planta (nenhuma faltando)")
         XCTAssertEqual(o["v3"] as? String, "reaberto: mesmas arestas true · alinhadas 0", "salvar e reabrir desenha igual")
         XCTAssertEqual(o["v9"] as? String, "erros 0", "sem erro")
@@ -21279,6 +21291,47 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["L"] as? String, "165/165 0/- 165/165 120/120 165/165 0/- 165/165 reabriu 165/165", "canto em L livre: 165 de novo depois de fechar, trocar e reabrir")
         XCTAssertEqual(o["cego"] as? String, "90/90 0/- 90/90 120/120 165/165 0/- 165/165 reabriu 165/165", "canto cego (tamponamento avança): 90 marcado; 165 escolhido volta")
         XCTAssertEqual((o["errs"] as? [Any])?.count ?? 0, 0, "sem erros: \(o["errs"] ?? "")")
+    }
+
+    // 3D-SOLIDO · FRENTE-6MM (Adauto 02/12/2026: "quando fecha, portas e gavetas estão entrando dentro do módulo, um pouco; as peças de fora têm 15 mm e está
+    // ficando com menos"). O recuo do fundo (fBack, 6 mm) andava só a caixa da peça; o contorno desenhado (perfil da cava/dobradiça pf.pts, porta aberta poly)
+    // ficava 6 mm atrás: a porta com cava aparecia 6 mm dentro do corpo (9 de 15 pra fora). Confere, no catálogo nas 3 paredes: todo perfil desenhado bate com a
+    // caixa da peça (≤ 0,5 mm) e nenhuma frente fechada (pelo desenho) começa atrás da face da frente da caixa. Falha em 3e4c1021 (424 perfis a 6 mm).
+    func test3DSOLIDO_FrenteFechadaNaoEntraNaCaixaEPerfilBateComAPeca() async throws {
+        executionTimeAllowance = 300
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length;
+          var lista=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&lista.indexOf(t)<0)lista.push(t)})});
+          open3D();await W(300);var perf={},afu={},N=0,NF=0,NW=0,NC=0,FTD={f:0,e:0,d:0,demo:0},FTX=[],NFT=0,NFE=0,NFEd=0,FEX=[];
+          var olha=function(rot){__build();var A_=__ang();Object.keys(A_.t).forEach(function(k){A_.g[k]=A_.t[k]});__build();var B=__boxes();
+           B.forEach(function(b){if(!b.pf||!/^\d+:/.test(b.nm))return;N++;var ax=b.pf.ax,P=b.pf.pts,u=P.map(function(p){return p[0]}),v=P.map(function(p){return p[1]}),bu=ax==='x'?[b.z0,b.z1]:[b.x0,b.x1],bv=ax==='y'?[b.z0,b.z1]:[b.y0,b.y1];var d=Math.max(Math.abs(Math.min.apply(null,u)-bu[0]),Math.abs(Math.max.apply(null,u)-bu[1]),Math.abs(Math.min.apply(null,v)-bv[0]),Math.abs(Math.max.apply(null,v)-bv[1]));if(d>0.5){var k=rot+' · '+String(b.nm).replace(/^\d+:/,'');perf[k]=Math.round(d*10)/10}});
+           /* Chefe 02/12: canto (m.corner) e asa (m.wing, paredes do lado) também — nada é pulado. Cada frente mede no próprio sentido: o eixo fino dela (x ou z) e o lado oposto ao corpo que fica atrás dela (laterais/bases/travessa que cruzam a frente na largura e na altura). Contorno desenhado na precedência do renderizador: poly > gp > pf > caixa */
+           var P3=function(b){var r=[];if(b.poly){b.poly.forEach(function(p){r.push([b.x0,p[1],p[0]],[b.x1,p[1],p[0]])});return r}if(b.gp){b.gp.a.forEach(function(q){r.push(q,[q[0]+b.gp.d[0],q[1]+b.gp.d[1],q[2]+b.gp.d[2]])});return r}if(b.pf){var a=b.pf.ax;b.pf.pts.forEach(function(p){if(a==='x'){r.push([b.x0,p[1],p[0]],[b.x1,p[1],p[0]])}else if(a==='y'){r.push([p[0],b.y0,p[1]],[p[0],b.y1,p[1]])}else{r.push([p[0],p[1],b.z0],[p[0],p[1],b.z1])}});return r}[b.x0,b.x1].forEach(function(x){[b.y0,b.y1].forEach(function(y){[b.z0,b.z1].forEach(function(z){r.push([x,y,z])})})});return r},faixa=function(P,k){var v=P.map(function(p){return p[k]});return [Math.min.apply(null,v),Math.max.apply(null,v)]};
+           S.mods.forEach(function(m,mi){var pre=mi+':',cx=B.filter(function(b){return String(b.nm).indexOf(pre)===0&&/^(Lateral( esquerda| direita)?|Base inferior|Base superior|Travessa frontal)$/.test(String(b.nm).slice(pre.length))&&!b.ft&&!b.poly}).map(P3);if(!cx.length)return;
+            B.filter(function(b){return String(b.nm).indexOf(pre)===0&&/^(Porta|Frente de gaveta|Frente \(porta tempero\))$/.test(String(b.nm).slice(pre.length))&&!b.ferr&&(b.y1-b.y0)>80}).forEach(function(b){var fp=P3(b),X=faixa(fp,0),Z=faixa(fp,2),ax=(X[1]-X[0])<(Z[1]-Z[0])?0:2,tg=ax===0?2:0,Tg=ax===0?Z:X,N=ax===0?X:Z;if(N[1]-N[0]>40||Tg[1]-Tg[0]<80)return;
+             var atr=cx.filter(function(qp){var QT=faixa(qp,tg),QY=faixa(qp,1);return Math.min(QT[1],Tg[1])-Math.max(QT[0],Tg[0])>=1&&Math.min(QY[1],b.y1)-Math.max(QY[0],b.y0)>=1});if(!atr.length)return;var bc=0,bn=0;atr.forEach(function(qp){qp.forEach(function(p){bc+=p[ax];bn++})});var sg=(N[0]+N[1])/2>bc/bn?1:-1,face=-1e9;atr.forEach(function(qp){qp.forEach(function(p){face=Math.max(face,sg*p[ax])})});
+             var back=Math.min.apply(null,fp.map(function(p){return sg*p[ax]}));NF++;if(m.wing)NW++;if(m.corner)NC++;var a=face-back;if(a>0.5){var k=rot+' · m'+mi+(m.wing?' asa '+m.wing:'')+(m.corner?' canto':'')+' · '+String(b.nm).slice(pre.length);afu[k]=Math.round(a*10)/10}})});
+            /* FT-ASA (auditoria do Code 2, Chefe 02/12): a fita de borda não fica dentro de frente fechada — pelo contorno desenhado (poly/pf/caixa), nas 3 paredes e nas demos */
+            var pip=function(P,u,v){var c=false;for(var i2=0,j2=P.length-1;i2<P.length;j2=i2++){var a2=P[i2],b2=P[j2];if(((a2[1]>v)!==(b2[1]>v))&&(u<(b2[0]-a2[0])*(v-a2[1])/(b2[1]-a2[1])+a2[0]))c=!c}return c};
+            var cont=function(f){return f.poly?{P:f.poly,U:'z',V:'y'}:f.pf?{P:f.pf.pts,U:f.pf.ax==='x'?'z':'x',V:f.pf.ax==='y'?'z':'y'}:null};
+            var FR=B.filter(function(b){return /^\d+:(Porta|Frente de gaveta|Frente \(porta tempero\)|Frente com recorte|Basculante)/.test(String(b.nm))&&!b.ferr&&!b.ft&&!b.gp&&!/correr/.test(String(b.nm))&&Math.min(b.x1-b.x0,b.z1-b.z0)<=40}),FT=B.filter(function(b){return b.ft});var wk=/^demo/.test(rot)?'demo':rot.split(' ')[0];
+            FR.forEach(function(f){var c=cont(f);FT.forEach(function(t){if(String(t.nm).split(':')[0]!==String(f.nm).split(':')[0])return;if(!(Math.min(t.x1,f.x1)-Math.max(t.x0,f.x0)>-2&&Math.min(t.y1,f.y1)-Math.max(t.y0,f.y0)>-2&&Math.min(t.z1,f.z1)-Math.max(t.z0,f.z0)>-2))return;NFT++;/* conferida = fita encostada (até 2 mm) na frente; dentro = sobreposta nos 3 eixos e dentro do contorno */if(!(Math.min(t.x1,f.x1)-Math.max(t.x0,f.x0)>.05&&Math.min(t.y1,f.y1)-Math.max(t.y0,f.y0)>.05&&Math.min(t.z1,f.z1)-Math.max(t.z0,f.z0)>.05))return;var d=true;if(c){d=false;var u0=Math.max(t[c.U+'0'],f[c.U+'0']),u1=Math.min(t[c.U+'1'],f[c.U+'1']),v0=Math.max(t[c.V+'0'],f[c.V+'0']),v1=Math.min(t[c.V+'1'],f[c.V+'1']);for(var q1=1;q1<6&&!d;q1++)for(var q2=1;q2<6&&!d;q2++)if(pip(c.P,u0+(u1-u0)*q1/6,v0+(v1-v0)*q2/6))d=true}if(d){FTD[wk]=(FTD[wk]||0)+1;if(FTX.length<3)FTX.push(rot+' · '+String(f.nm).replace(/^\d+:/,'')+' × fita '+String(t.nm).replace(/^\d+:/,''))}})});
+            /* CORR-BAT (item 4, Chefe 02/12): ferragem (corrediça, dobradiça, pistão) não entra em peça do mesmo módulo, no catálogo fechado (peças retas: caixa) */
+            if(wk==='f'){var FE=B.filter(function(b){return b.ferr&&/^\d+:/.test(String(b.nm))&&!b.gp&&!b.poly&&!b.pf}),PC=B.filter(function(b){return /^\d+:/.test(String(b.nm))&&!b.ferr&&!b.ft&&!b.nol&&!b.gp&&!b.poly&&!b.pf&&b.a>=.5});FE.forEach(function(a){PC.forEach(function(b){if(String(a.nm).split(':')[0]!==String(b.nm).split(':')[0]||(a.pk&&a.pk===b.pk)||(a.ppk&&a.ppk===b.pk))return;var mn=Math.min(Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0));NFE++;if(mn>.05&&FEX.length<3)FEX.push(rot+' · '+String(a.nm).replace(/^\d+:/,'')+' × '+String(b.nm).replace(/^\d+:/,'')+' '+mn.toFixed(1));if(mn>.05)NFEd++})})}};
+          for(const wl of ['f','e','d'])for(var g=0;g<lista.length;g++){try{loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];S.wl={L:'p',R:'p'};draw();if(wl!=='f')wvGo(wl);newTpl(JSON.parse(JSON.stringify(lista[g])));if(window.SOLO2)try{soloOff()}catch(_){}if(S.m)S.m.x=600;if(wl!=='f')wvGo('f');draw();olha(wl+' '+lista[g].n.slice(0,30))}catch(_){}}
+          for(const d of ['demoScene','demoCores']){loadState(initLimpo());window[d]();await W(150);try{document.getElementById('v3x').click()}catch(_){}open3D();S.m=null;draw();olha(d)}
+          /* FT-RECORTE (contraprova do Code 2, 02/12): a fita da lateral não fica dentro da chapa da frente com recorte do forno/micro (só aparece nas folgas entre as frentes) */
+          var NR=0,FR=[];for(const nr of ['Torre por vãos · forno + micro com porta de recorte']){var tr_=lista.filter(function(t){return t.n===nr})[0];loadState(initLimpo());S.W=5000;S.H=2700;S.mods=[];newTpl(JSON.parse(JSON.stringify(tr_)));if(window.SOLO2)try{soloOff()}catch(_){}draw();__build();var Bq=__boxes(),RC=Bq.filter(function(b){return b.rec1}),FT=Bq.filter(function(b){return b.ft});NR+=RC.length;RC.forEach(function(a){FT.forEach(function(t){if(Math.min(a.x1,t.x1)-Math.max(a.x0,t.x0)>.05&&Math.min(a.y1,t.y1)-Math.max(a.y0,t.y0)>.05&&Math.min(a.z1,t.z1)-Math.max(a.z0,t.z0)>.05)FR.push(String(a.nm).replace(/^\d+:/,'')+' × fita '+String(t.nm).replace(/^\d+:/,''))})})}
+          var kp=Object.keys(perf),ka=Object.keys(afu);document.getElementById('v3x').click();
+          return JSON.stringify({fer:'ferragem × peça conferida mais de 10000: '+(NFE>10000)+' · ferragem dentro de peça '+NFEd+(FEX.length?' ('+FEX.join(' | ')+')':''),fta:'fita encostada em frente fechada conferida mais de 1000: '+(NFT>1000)+' · dentro da frente: parede do fundo '+FTD.f+' · esquerda '+FTD.e+' · direita '+FTD.d+' · demos '+FTD.demo+(FTX.length?' ('+FTX.join(' | ')+')':''),rec:'chapas da frente com recorte: '+(NR>=8)+' · fita dentro dela '+FR.length+(FR.length?' ('+FR[0]+')':''),r:'perfis conferidos mais de 1000: '+(N>1000)+' · fora da peça '+kp.length+' · frentes conferidas mais de 600: '+(NF>600)+' · em asa mais de 300: '+(NW>300)+' · em canto mais de 20: '+(NC>20)+' · afundadas '+ka.length,ex:kp.slice(0,3).map(function(k){return k+' '+perf[k]}).concat(ka.slice(0,3).map(function(k){return k+' '+afu[k]})).join(' | '),erros:__errs.length-e0});
+          """#)
+        /* Expectativa ampliada a pedido do Chefe (02/12/2026): a frente afundada é conferida também no canto e na asa (antes pulados) e na porta fechada desenhada por poly. Era "frentes conferidas mais de 100 · afundadas 0" */
+        XCTAssertEqual(o["r"] as? String, "perfis conferidos mais de 1000: true · fora da peça 0 · frentes conferidas mais de 600: true · em asa mais de 300: true · em canto mais de 20: true · afundadas 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["fer"] as? String, "ferragem × peça conferida mais de 10000: true · ferragem dentro de peça 0")
+        XCTAssertEqual(o["fta"] as? String, "fita encostada em frente fechada conferida mais de 1000: true · dentro da frente: parede do fundo 0 · esquerda 0 · direita 0 · demos 0")
+        XCTAssertEqual(o["rec"] as? String, "chapas da frente com recorte: true · fita dentro dela 0")
+        XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
     /// ETAPA 2 · item 5 (pedido do Adauto 26/11): portas do canto abrem 165° — canto em L esquerdo e direito (baixo, aéreo, guarda-roupa)
@@ -24876,7 +24929,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
         /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["dados"] as? String, "8ebeed10")
         /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["venda"] as? String, "7863.14 7332.27 1900.51 1900.51 2094.22 2094.22 1847.97 1847.97 3839.38 4387.98 4209.85 4209.85 7797.89 2048.29")
-        /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["vizinhas"] as? String, "78b5e8af")
+        /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ /* 02/12 (pedido do Adauto 02/12: "peças entrando dentro da outra no 3D", correção geral 3D-SÓLIDO; FT-ASA, auditoria do Code 2; OK do Chefe 02/12): só a FITA da asa mudou — na demoScene/demoCores a fita das laterais/bases dos módulos da parede do lado agora é recortada atrás da porta/frente fechada (10 → 22 pedaços de fita); nenhuma peça mudou e os hashes de dados, soDesenho e linhas continuam os mesmos. Antes: "78b5e8af" */ XCTAssertEqual(o["vizinhas"] as? String, "4390f20f")
         /* CANTO-SOMBRA-RETA (Adauto 30/11/2026: "tem essa parte também" — a linha fina do cava sai também das portas retas e do móvel livre; o chanfro fica) */ XCTAssertEqual(o["linhasSobreposto"] as? String, "28e195ad")
         /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["cantoSemLinha"] as? String, "7ab7cb34")
         XCTAssertEqual(o["soDesenho"] as? String, "partsOf, corte e orçamento iguais antes e depois do 3D nas 14 cenas")
@@ -25746,11 +25799,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testNOMEIPAD_RotuloDeFuroERoldanaNaoFicaEmCimaDaMedidaNoIPad() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};/* PLANO F × D (03/12/2026, medição do Claude 5 a pedido do Chefe): o plano de corte é o mesmo em qualquer máquina (limite de trabalho, não de relógio), mas a tela abre com o plano rápido (F) e troca pelo melhor (D) quando a busca de fundo termina (~1 s a CPU 1×, ~6,5 s a 6×). Com 150 ms fixos o teste media F ou D conforme a velocidade da máquina. Agora mede os dois, sempre do mesmo jeito: F (busca de fundo cancelada) com os números de sempre e D (espera o ✓) com os números do plano final */var doD=async function(){var t0=Date.now();while(Date.now()-t0<60000){var b=document.getElementById('cutopt');if(b&&/✓/.test(b.textContent||''))return;await W(50)}};var abre=async function(md){SPC={};openCut();if(md==='D'){await doD()}else{window.CUTGEN=(window.CUTGEN||0)+1;await W(150)}};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var M={AS:1.13,DS:.26,ip:1,MU:.8,MD:.6};
         var bx=function(t){var x=+t.getAttribute('x'),y=+t.getAttribute('y'),f=+t.getAttribute('font-size')||12,an=t.getAttribute('text-anchor')||'start',w=cpTw(t.textContent,f,/700|bold/.test(t.getAttribute('font-weight')||'')),mid=t.getAttribute('dominant-baseline')==='middle',x0=an==='middle'?x-w/2:an==='end'?x-w:x,b={x0:x0,x1:x0+w,y0:mid?y-M.MU*f:y-M.AS*f,y1:mid?y+M.MD*f:y+M.DS*f},rt=/rotate\(-90 ([\d.\-]+) ([\d.\-]+)\)/.exec(t.getAttribute('transform')||'');if(rt){var cx=+rt[1],cy=+rt[2],P=[[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]].map(function(q){return [cx+(q[1]-cy),cy-(q[0]-cx)]});b={x0:Math.min.apply(null,P.map(function(q){return q[0]})),x1:Math.max.apply(null,P.map(function(q){return q[0]})),y0:Math.min.apply(null,P.map(function(q){return q[1]})),y1:Math.max.apply(null,P.map(function(q){return q[1]}))}}return b},cr=function(a,b){return Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>.5&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>.5};
-        var cena=async function(met,mk){window.__cpMet=met;loadState(initLimpo());mk();draw();openCut();await W(150);var n=0,ex=[],rot=0;[].forEach.call(document.querySelectorAll('#cutbody svg g[data-cp]'),function(g){var L=[].filter.call(g.querySelectorAll('text'),function(t){return String(t.textContent).trim()});rot+=L.filter(function(t){return /furo dobradiça|roldana/.test(t.textContent)}).length;var B=L.map(function(t){return {t:t.textContent,b:bx(t)}});for(var a=0;a<B.length;a++)for(var b=a+1;b<B.length;b++)if(cr(B[a].b,B[b].b)){n++;if(ex.length<2)ex.push(g.getAttribute('data-cp')+': '+B[a].t.slice(0,16)+' x '+B[b].t.slice(0,16))}});try{closeCut()}catch(_){}return 'rótulos '+rot+' · em cima '+n+(ex.length?' ('+ex.join(' ; ')+')':'')};
+        var cena=async function(met,mk){window.__cpMet=met;loadState(initLimpo());mk();draw();await abre('F');var n=0,ex=[],rot=0;[].forEach.call(document.querySelectorAll('#cutbody svg g[data-cp]'),function(g){var L=[].filter.call(g.querySelectorAll('text'),function(t){return String(t.textContent).trim()});rot+=L.filter(function(t){return /furo dobradiça|roldana/.test(t.textContent)}).length;var B=L.map(function(t){return {t:t.textContent,b:bx(t)}});for(var a=0;a<B.length;a++)for(var b=a+1;b<B.length;b++)if(cr(B[a].b,B[b].b)){n++;if(ex.length<2)ex.push(g.getAttribute('data-cp')+': '+B[a].t.slice(0,16)+' x '+B[b].t.slice(0,16))}});try{closeCut()}catch(_){}return 'rótulos '+rot+' · em cima '+n+(ex.length?' ('+ex.join(' ; ')+')':'')};
         R.balcao=await cena(M,function(){newTpl(T('Balcão 2 portas'))});R.correr=await cena(M,function(){newTpl(T('Guarda-roupa porta de correr'))});R.demo=await cena(M,function(){demoScene()});delete window.__cpMet;
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
@@ -25767,16 +25820,17 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         let web = try await editor()
         let o = try await run(web, #"""
         window.REGUA8_NASCE=0;/* RÉGUA-8 (Adauto 28/11, módulo novo nasce sem a régua em pé do tamponamento): este teste confere outra coisa com a moldura completa de antes; o padrão novo é conferido em testREGUA8_… */
-        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};/* PLANO F × D (03/12/2026, medição do Claude 5 a pedido do Chefe): o plano de corte é o mesmo em qualquer máquina (limite de trabalho, não de relógio), mas a tela abre com o plano rápido (F) e troca pelo melhor (D) quando a busca de fundo termina (~1 s a CPU 1×, ~6,5 s a 6×). Com 150 ms fixos o teste media F ou D conforme a velocidade da máquina. Agora mede os dois, sempre do mesmo jeito: F (busca de fundo cancelada) com os números de sempre e D (espera o ✓) com os números do plano final */var doD=async function(){var t0=Date.now();while(Date.now()-t0<60000){var b=document.getElementById('cutopt');if(b&&/✓/.test(b.textContent||''))return;await W(50)}};var abre=async function(md){SPC={};openCut();if(md==='D'){await doD()}else{window.CUTGEN=(window.CUTGEN||0)+1;await W(150)}};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
         var nomes=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.n&&nomes.indexOf(t.n)<0)nomes.push(t.n)})});
         /* as cenas da sonda de 26/11 (6 modelos por projeto, na ordem do catálogo) que têm os modelos do achado */
         var alvo=['Aparador suspenso 2 gavetas','Gaveteiro 3 gavetas','Balcão porta + gavetas'],gr=[];for(var i=0;i<nomes.length;i+=6){var L=nomes.slice(i,i+6);if(L.some(function(n){return alvo.indexOf(n)>=0}))gr.push(L)}
-        var cena=async function(met){if(met)window.__cpMet=met;else delete window.__cpMet;var t=0,c=0,sem=[];for(const L of gr){loadState(initLimpo());S.W=9000;L.forEach(function(n){var q=T(n);if(q)newTpl(q)});draw();openCut();await W(150);
+        var cena=async function(met,md){if(met)window.__cpMet=met;else delete window.__cpMet;var t=0,c=0,sem=[];for(const L of gr){loadState(initLimpo());S.W=9000;L.forEach(function(n){var q=T(n);if(q)newTpl(q)});draw();await abre(md||'F');
           [].forEach.call(document.querySelectorAll('#cutbody svg'),function(e){[].forEach.call(e.querySelectorAll('g[data-cp]'),function(g){var nm=shortLab(String(g.getAttribute('data-lab')||'').split(' · ').slice(0,-1).join(' · '));t++;var co=e.querySelector('[data-callout="'+CSS.escape(g.getAttribute('data-cp'))+'"]');if([].some.call(g.querySelectorAll('text'),function(x){return String(x.textContent).indexOf(nm)>=0})||(co&&String(co.textContent).indexOf(nm)>=0))c++;else sem.push(L[0].slice(0,12)+'|'+g.getAttribute('data-cp'))})});try{closeCut()}catch(_){}}
           return {r:gr.length+' projetos · '+t+' peças · com nome '+c,sem:sem}};
         /* 1ª passada aquece o otimizador (a frio o encaixe pode sair diferente); a normal é forçada (no iPad a medida real já é a do iPad) */var N0={AS:.95,DS:.26};await cena(N0);var n=await cena(N0),ip=await cena({AS:1,DS:.3,ip:1}),ip2=await cena({AS:1.13,DS:.3,ip:1}),ip3=await cena({AS:1.16,DS:.3,ip:1});delete window.__cpMet;
         R.normal=n.r;R.ipad=ip.r;var pd=function(q){return q.sem.filter(function(x){return n.sem.indexOf(x)<0}).slice(0,6).join(' ; ')};R.perdeu=pd(ip);R.ipad113=ip2.r;R.perdeu113=pd(ip2);R.ipad116=ip3.r;R.perdeu116=pd(ip3);
+        /* plano final (D, depois do ✓): a mesma regra (nenhum nome do normal some no iPad) e os números do plano que fica na tela */var nD=await cena(N0,'D'),ipD=await cena({AS:1,DS:.3,ip:1},'D'),ip3D=await cena({AS:1.16,DS:.3,ip:1},'D');delete window.__cpMet;var pdD=function(q){return q.sem.filter(function(x){return nD.sem.indexOf(x)<0}).slice(0,6).join(' ; ')};R.normalD=nD.r;R.ipadD=ipD.r;R.perdeuD=pdD(ipD);R.ipad116D=ip3D.r;R.perdeu116D=pdD(ip3D);
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["normal"] as? String, "2 projetos · 301 peças · com nome 288", "métrica normal (Chromium, Android, Windows): igual ao 71915d90") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 305 · 289) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 peças · com nome 257)
@@ -25786,6 +25840,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["perdeu113"] as? String, "")
         XCTAssertEqual(o["ipad116"] as? String, "2 projetos · 301 peças · com nome 293", "métrica alta sem medida (1,16/0,30, marcada ip): antes perdia 37 nomes") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 305 · 294) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 281 · 271)
         XCTAssertEqual(o["perdeu116"] as? String, "")
+        // PLANO F × D (03/12/2026): o plano final (D) arruma mais apertado e mostra ~9 nomes a menos que o rápido (F) — risco registrado no HISTORICO, sem mudança de comportamento
+        XCTAssertEqual(o["normalD"] as? String, "2 projetos · 301 peças · com nome 279", "plano final (D), métrica normal")
+        XCTAssertEqual(o["ipadD"] as? String, "2 projetos · 301 peças · com nome 297", "plano final (D), métrica do iPad")
+        XCTAssertEqual(o["perdeuD"] as? String, "", "no plano final também: nenhuma peça com nome na métrica normal fica sem nome no iPad")
+        XCTAssertEqual(o["ipad116D"] as? String, "2 projetos · 301 peças · com nome 291", "plano final (D), métrica alta")
+        XCTAssertEqual(o["perdeu116D"] as? String, "")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -27304,6 +27364,147 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           stWK_.remove();return JSON.stringify({r:'módulos conferidos mais de 20: '+(N>20)+' · sem a largura '+falta.length,ex:falta.slice(0,8).join(', ')+' · conferidos '+N+(DG.length?' || '+DG.slice(0,4).join(' || '):''),erros:__errs.length});
         """#)
         XCTAssertEqual(o["r"] as? String, "módulos conferidos mais de 20: true · sem a largura 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    // LARG-BORDA (Chefe 03/12/2026, iOS 743 iPhone e 744 iPad: "1200"/"600" da demoScene/demoCores no último recurso encostados na aresta do módulo; AUDGRAF "1592" riscado;
+    // CHECAGEM2D "SOBRE 1560~1200"). A largura do módulo no último recurso (window.__cotasSemLugar força todas pra lá) não encosta na aresta, não fica riscada por linha,
+    // não fica em cima de texto do 2D, a linha dela não risca texto e nunca some (LARGULTIMO). (Chefe 03/12/2026, LARG-LADO: "sobre texto 0" e "linha risca texto 0" passam a ser exigidos;
+    // no d3863c6b a 375x667x2 vinham "sobre texto 2".) Variante: lugar padrão da largura 19 px mais baixo (window.__cotasTesteDy,
+    // simula a caixa de texto mais alta do WebKit, visto no iOS 742). Falha em 2f098ae4 (+ só o gancho __cotasTesteDy) a 430×900×2: "sem lugar 1 desce 19 · na borda 5" e "sem lugar 0 desce 19 · na borda 4"
+    // (Porta-tempero 200, Gaveteiro volante 400, 1P+Gav Ext 300, Cantoneira reta 300, Cantoneira livre 300); passa com o LARG-BORDA.
+    func testLARGBORDA_LarguraNoUltimoRecursoSemArestaLinhaOuTextoENuncaSome() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
+          var R=[],ex=[],er=0;
+          for(const md of [[1,0],[1,19],[0,19]]){var SL_=md[0],DY_=md[1];var q=await (async function(){
+          var N={sobre:0,risca:0,mods:0,sumiu:0,ult:0,borda:0,linha:0,ex:[]},ov=function(a,b){return a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
+          var confere=function(nome){window.__cotasSemLugar=SL_;window.__cotasTesteDy=DY_;draw();cotasDesenha();(function(){var G_=document.querySelector('#cotas2');var txt_=[].map.call(document.querySelectorAll('#svg text'),function(t){return t.getClientRects().length&&t.getAttribute('display')!=='none'&&t.style.display!=='none'?t.textContent:''}).join('|');S.mods.forEach(function(m,mi){if(m.wing)return;N.mods++;if(!new RegExp('(^|[^\\d.])'+String(m.w).replace('.','\\.')+'($|[^\\d.])').test(txt_)){N.sumiu++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' '+m.w+' SUMIU '+JSON.stringify(G_&&G_.__largUlt&&G_.__largUlt[mi]&&{f:G_.__largUlt[mi].fim,s:G_.__largUlt[mi].semLimpo}))}})})();var sv=document.getElementById('svg'),G=sv.querySelector('#cotas2');if(!G){window.__cotasSemLugar=0;return}var MR={};[].forEach.call(sv.querySelectorAll('#mod[data-mi] rect[data-mi]'),function(e){var b=e.getBoundingClientRect();if(b.width>=2&&b.height>=2)MR[e.getAttribute('data-mi')]=b});
+           var HL=[].filter.call(sv.querySelectorAll('line'),function(l){return Math.abs(+l.getAttribute('y1')-(+l.getAttribute('y2')))<.5&&l.getClientRects().length&&!l.closest('g#mod')}).map(function(l){var q=l.getBoundingClientRect();return {x0:q.left,x1:q.right,y0:q.top,y1:q.bottom,l:l}});
+           [].forEach.call(G.querySelectorAll('[data-ultimo="1"]'),function(g){var t=g.querySelector('text');if(!t||!t.getClientRects().length||g.style.display==='none')return;N.ult++;var b=t.getBoundingClientRect(),h=b.height,r={x0:b.left,x1:b.right,y0:b.top+h*0.2,y1:b.bottom-h*0.2},mi=g.getAttribute('data-mi');
+            var corta=Object.keys(MR).some(function(k){var R=MR[k],R_={x0:R.left,x1:R.right,y0:R.top,y1:R.bottom};if(k!==mi)return ov(r,R_);var E=1.5;return [{x0:R_.x0-E,x1:R_.x1+E,y0:R_.y0-E,y1:R_.y0+E},{x0:R_.x0-E,x1:R_.x1+E,y0:R_.y1-E,y1:R_.y1+E},{x0:R_.x0-E,x1:R_.x0+E,y0:R_.y0-E,y1:R_.y1+E},{x0:R_.x1-E,x1:R_.x1+E,y0:R_.y0-E,y1:R_.y1+E}].some(function(q){return ov(r,q)})});
+            var d={x0:b.left,x1:b.right,y0:b.top+h*.24,y1:b.bottom-h*.2};var risc=HL.some(function(q){var yy=(q.y0+q.y1)/2;return yy>d.y0+.5&&yy<d.y1-.5&&q.x0<d.x1&&q.x1>d.x0});
+            var cr2=function(a,c,f){return Math.min(a.x1,c.x1)-Math.max(a.x0,c.x0)>f&&Math.min(a.y1,c.y1)-Math.max(a.y0,c.y0)>f};var bx={x0:b.left,x1:b.right,y0:b.top,y1:b.bottom};var TX=[].filter.call(sv.querySelectorAll('text'),function(o){if(g.contains(o)||!o.getClientRects().length||o.getAttribute('display')==='none')return false;for(var p=o;p&&p!==sv;p=p.parentElement){if(getComputedStyle(p).display==='none'||+getComputedStyle(p).opacity===0)return false}return String(o.textContent).trim()});var sob=TX.filter(function(o){var q=o.getBoundingClientRect();return cr2(bx,{x0:q.left,x1:q.right,y0:q.top,y1:q.bottom},2)});if(sob.length){N.sobre++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' "'+t.textContent+'" SOBRE '+sob[0].textContent)}
+            var segRet=function(p,q,r){var dx=q[0]-p[0],dy=q[1]-p[1],t0=0,t1=1,P_=[-dx,dx,-dy,dy],Q_=[p[0]-r.x0,r.x1-p[0],p[1]-r.y0,r.y1-p[1]];for(var k=0;k<4;k++){if(P_[k]===0){if(Q_[k]<0)return 0}else{var tt=Q_[k]/P_[k];if(P_[k]<0){if(tt>t1)return 0;if(tt>t0)t0=tt}else{if(tt<t0)return 0;if(tt<t1)t1=tt}}}return (t1-t0)*Math.hypot(dx,dy)};var LS=[].map.call(g.querySelectorAll('line'),function(l){var m=l.getScreenCTM();var P=function(x,y){return [m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]};return [P(+l.getAttribute('x1'),+l.getAttribute('y1')),P(+l.getAttribute('x2'),+l.getAttribute('y2'))]});var rs=TX.filter(function(o){var q=o.getBoundingClientRect(),hh=q.height,mi_={x0:q.left+2,x1:q.right-2,y0:q.top+hh*.3,y1:q.bottom-hh*.3};return mi_.x1>mi_.x0&&LS.some(function(L){return segRet(L[0],L[1],mi_)>4})});if(rs.length){N.risca++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' linha do "'+t.textContent+'" RISCA '+rs[0].textContent)}
+            if(corta){N.borda++;if(N.ex.length<6)N.ex.push(nome+' mód '+mi+' "'+t.textContent+'" na borda')}if(risc){N.linha++;if(N.ex.length<6)N.ex.push(nome+' mód '+mi+' "'+t.textContent+'" riscado')}});window.__cotasSemLugar=0;window.__cotasTesteDy=0;draw()};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(30);confere(fn)}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}S.m=null;draw();await W(30);confere(L[i].n)}
+          return {mods:N.mods,sumiu:N.sumiu,ult:N.ult,borda:N.borda,linha:N.linha,sobre:N.sobre,risca:N.risca,ex:N.ex.join(', '),erros:__errs.length};
+          })();if(q.ex)ex.push('['+SL_+'/'+DY_+'] '+q.ex);er+=q.erros;R.push('sem lugar '+SL_+' desce '+DY_+' · último recurso '+(SL_?q.ult>20:q.ult>=0)+' · sumiu '+q.sumiu+' · na borda '+q.borda+' · riscados '+q.linha+' · sobre texto '+q.sobre+' · linha risca texto '+q.risca)}
+          window.__cotasSemLugar=0;window.__cotasTesteDy=0;draw();
+          return JSON.stringify({r:R.join(' | '),ex:ex.join(' ; '),erros:er});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "sem lugar 1 desce 0 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0 | sem lugar 1 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0 | sem lugar 0 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    // CAMADA-FORA-DESVIOS (Chefe 03/12/2026, iOS 744 iPad: P02 "2D de hoje mudou 1 · Guarda-roupa 4 vãos"). Os desvios do draw (aviso/COTA-BOTAO, cota do topo, nome da
+    // parede) decidiam com a camada 📐 na tela e o "Parede" andava por causa de um número dela: o 2D de hoje mudava com a camada ligada. Mesmo teste da P02 (com × sem a camada)
+    // no catálogo e nas demos, com o desenho na largura de hoje e alargado pra 553 e 853 px (as escalas das telas de 600 e 900). Falha em 2f098ae4 com 553 px:
+    // "Guarda-roupa 4 vãos … <text data-q="W" … x="377.2"> × x="390""; passa com o CAMADA-FORA-DESVIOS.
+    func testCAMADAFORADESVIOS_DesviosDoDrawNaoMudamO2DDeHojeComACamada() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
+          var cv_=document.getElementById('svg').parentElement,st0_=cv_.getAttribute('style'),R=[],EX=[];
+          for(const wd of [0,553,853]){if(wd){cv_.style.width=wd+'px';cv_.style.maxWidth='none';cv_.style.flex='none'}var q=await (async function(){
+          var N={c:0,m:0,ex:[]};
+          var semCamada=function(){var c=document.getElementById('svg').cloneNode(true),g=c.querySelector('#cotas2');if(g)g.remove();[].forEach.call(c.querySelectorAll('[data-cedeu]'),function(t){t.removeAttribute('data-cedeu');t.style.display='';if(!t.getAttribute('style'))t.removeAttribute('style');if(t.hasAttribute('data-cedeu-st')){var st_=t.getAttribute('data-cedeu-st');if(st_)t.setAttribute('style',st_);else t.removeAttribute('style');t.removeAttribute('data-cedeu-st')}});return c.innerHTML};
+          var confere=function(nome){draw();N.c++;var com=semCamada();PR.cotas={on:0};draw();var sem=semCamada();PR.cotas={on:1,f:'todas'};draw();if(com!==sem){N.m++;var a_=com.split('<'),b_=sem.split('<');for(var k=0;k<Math.max(a_.length,b_.length);k++){if(a_[k]!==b_[k]){if(N.ex.length<5)N.ex.push(nome+' #'+k+' com <'+String(a_[k]).slice(0,160)+' × sem <'+String(b_[k]).slice(0,160));break}}}};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(0);confere(fn)}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();await W(0);confere(L[i].n)}
+          return N})();R.push((wd||'hoje')+': cenas '+(q.c>100)+' · mudou '+q.m);EX=EX.concat(q.ex);if(st0_==null)cv_.removeAttribute('style');else cv_.setAttribute('style',st0_)}
+          PR.cotas={on:1,f:'todas'};draw();
+          return JSON.stringify({r:R.join(' | '),ex:EX.slice(0,4).join(' ; '),erros:__errs.length});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "hoje: cenas true · mudou 0 | 553: cenas true · mudou 0 | 853: cenas true · mudou 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    // LARG-LADO (Chefe 03/12/2026, iOS 744 iPad: CHECAGEM2D "parede sel 6: SOBRE 1560~1200"). A largura do mód 1 (1200) no último recurso ficava em cima do "1560" (mb do
+    // mód 6 escolhido): nenhum lugar limpo. Agora tenta ao lado do módulo, na altura da linha, e sem lugar limpo a cota de POSIÇÃO por baixo cede transparente com o toque valendo
+    // (o alvo dentro da camada leva pro texto). Mesma sonda do CHECAGEM2D com o desenho estreitado pra 313 px (a escala da tela de 360x780 no leiaute de celular). Exige, em qualquer
+    // tela: nenhum número da camada em cima/colado/riscado/embaixo de botão, e toda cota que cedeu com exatamente 1 alvo de toque (e todo alvo levando a uma cota que cedeu).
+    // Falha em d3863c6b a 430x900: "camada em cima, colada ou riscada 1" [SOBRE 1560~1200]; passa com o LARG-LADO. (Code 1/Chefe 03/12: sem resultado fixo por tamanho de tela.)
+    func testLARGLADO_LarguraSemLugarNaoFicaEmCimaDaCotaDePosicaoEOToqueContinua() async throws {
+        executionTimeAllowance = 240
+        let web = try await editor()
+        let o = try await run(web, #"""
+
+          var cv_=document.getElementById('svg').parentElement,st0_=cv_.getAttribute('style');cv_.style.width='313px';cv_.style.maxWidth='none';cv_.style.flex='none';window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+          var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+          /* SONDA DOS TEXTOS DO DESENHO 2D (Adauto 02/12: "nomes em cima de nomes"; pedido do Chefe de ampliar a varredura dos cabeçalhos).
+             Só mede; para o print desenha molduras vermelhas por cima da página (não entram no projeto nem no SVG).
+             Uso: __d2Sonda({marca:true}) com o desenho 2D na tela.
+             Dono de cada texto (pra dizer o que sobra por dono):
+               camada  = dentro do grupo #cotas2 (camada 📐 "cotas reais")           → Claude 3
+               dataq   = texto com data-q ou dentro de um grupo [data-cota]          → Claude 6
+               outro   = o resto do desenho (totais roxos, pedra, cuba, nomes…)      → sem dono definido
+             Achados:
+               par        = dois textos cujos retângulos se cruzam em mais de 2 px nos dois sentidos
+               botao      = texto do desenho embaixo de um botão que fica por cima do desenho
+               fora       = texto que passa da borda do desenho
+               colado     = dois textos a menos de 3 px um do outro na mesma faixa (moldura roxa no print)
+               riscado    = linha de cota de outro grupo atravessando o miolo do texto (moldura azul)
+               miudo      = texto com menos de 9 px de altura na tela */
+          window.__d2Sonda=function(op){op=op||{};
+            var sv=document.getElementById('svg');if(!sv)return {erro:'sem #svg'};try{var r0=sv.getBoundingClientRect();if(r0.top<0||r0.bottom>innerHeight)sv.scrollIntoView({block:'center'})}catch(_){}
+            [].forEach.call(document.querySelectorAll('[data-d2m]'),function(x){x.remove()});
+            var S0=sv.getBoundingClientRect(),cam=document.getElementById('cotas2');
+            var dono=function(t){if(cam&&cam.contains(t))return 'camada';if(t.hasAttribute('data-q')||t.closest('[data-cota]'))return 'dataq';return 'outro'};
+            var vis=function(t){for(var p=t;p&&p!==sv.parentElement;p=p.parentElement){var c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false}return true};
+            var T=[];[].forEach.call(sv.querySelectorAll('text'),function(t){var s=t.textContent.replace(/\s+/g,' ').trim();if(!s||!vis(t))return;var r=t.getBoundingClientRect();if(r.width<1||r.height<1)return;
+              /* altura da letra na tela: o tamanho da fonte × a escala do desenho (texto em pé tem a caixa deitada) */
+              var m=t.getCTM?t.getScreenCTM():null,esc=m?Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)):1,fs=parseFloat(getComputedStyle(t).fontSize)||0;
+              T.push({s:s.slice(0,34),d:dono(t),x0:r.left,y0:r.top,x1:r.right,y1:r.bottom,px:Math.round(fs*esc*10)/10,q:t.getAttribute('data-q')||''})});
+            var cruza=function(a,b,f){var ix=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),iy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);return ix>f&&iy>f?[Math.round(ix),Math.round(iy)]:null};
+            var pares=[],cont={};for(var i=0;i<T.length;i++)for(var j=i+1;j<T.length;j++){var c=cruza(T[i],T[j],2);if(!c)continue;var k=[T[i].d,T[j].d].sort().join(' × ');cont[k]=(cont[k]||0)+1;pares.push({a:T[i].s,b:T[j].s,donos:k,px:c[0]+'x'+c[1],i:i,j:j})}
+            /* colado: não se cruzam, mas ficam a menos de 3 px um do outro na mesma faixa (lê-se como um texto só) */
+            var colados=[],contC={};for(var i=0;i<T.length;i++)for(var j=i+1;j<T.length;j++){var a=T[i],b=T[j];if(cruza(a,b,2))continue;var gx=Math.max(a.x0,b.x0)-Math.min(a.x1,b.x1),gy=Math.max(a.y0,b.y0)-Math.min(a.y1,b.y1),sy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),sx=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0);
+              if((gx<3&&sy>Math.min(a.y1-a.y0,b.y1-b.y0)*.5)||(gy<3&&sx>Math.min(a.x1-a.x0,b.x1-b.x0)*.5)){var k=[a.d,b.d].sort().join(' × ');contC[k]=(contC[k]||0)+1;colados.push({a:a.s,b:b.s,donos:k,i:i,j:j})}}
+            /* linha: uma linha de cota de OUTRO grupo atravessa o miolo do texto (o texto fica riscado) */
+            var riscados=[],contL={};var linhas=[];[].forEach.call(sv.querySelectorAll('line'),function(l){if(!vis(l))return;var m=l.getScreenCTM();if(!m)return;var P=function(x,y){return [m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]},p=P(+l.getAttribute('x1'),+l.getAttribute('y1')),q=P(+l.getAttribute('x2'),+l.getAttribute('y2'));if(Math.hypot(q[0]-p[0],q[1]-p[1])<6)return;linhas.push({p:p,q:q,g:l.closest('[data-cota]')||l.parentElement})});
+            var corta=function(p,q,r){/* segmento × retângulo (Liang–Barsky) */var dx=q[0]-p[0],dy=q[1]-p[1],t0=0,t1=1,P_=[-dx,dx,-dy,dy],Q_=[p[0]-r.x0,r.x1-p[0],p[1]-r.y0,r.y1-p[1]];for(var k=0;k<4;k++){if(P_[k]===0){if(Q_[k]<0)return 0}else{var t=Q_[k]/P_[k];if(P_[k]<0){if(t>t1)return 0;if(t>t0)t0=t}else{if(t<t0)return 0;if(t<t1)t1=t}}}return (t1-t0)*Math.hypot(dx,dy)};
+            var els=sv.querySelectorAll('text'),ix=0,mapa=[];[].forEach.call(els,function(t){var s2=t.textContent.replace(/\s+/g,' ').trim();if(!s2||!vis(t))return;var r=t.getBoundingClientRect();if(r.width<1||r.height<1)return;mapa.push(t)});
+            T.forEach(function(t,ti){var el=mapa[ti],g=el?(el.closest('[data-cota]')||el.parentElement):null,mi={x0:t.x0+2,y0:t.y0+(t.y1-t.y0)*.3,x1:t.x1-2,y1:t.y1-(t.y1-t.y0)*.3};if(mi.x1<=mi.x0)return;
+              for(var k=0;k<linhas.length;k++){var L=linhas[k];if(L.g===g)continue;if(corta(L.p,L.q,mi)>4){contL[t.d]=(contL[t.d]||0)+1;riscados.push({texto:t.s,dono:t.d,i:ti});break}}});
+            /* botões por cima do desenho */
+            var B=[].filter.call(document.querySelectorAll('button,[role=button]'),function(b){var r=b.getBoundingClientRect();if(r.width<1||r.height<1)return false;var c=getComputedStyle(b);if(c.display==='none'||c.visibility==='hidden')return false;return r.left<S0.right&&r.right>S0.left&&r.top<S0.bottom&&r.bottom>S0.top});
+            var bot=[],contB={};B.forEach(function(b){var r=b.getBoundingClientRect(),R={x0:r.left,y0:r.top,x1:r.right,y1:r.bottom},nm=b.id?'#'+b.id:(b.title||b.textContent.trim().slice(0,14)||'botão');T.forEach(function(t,ti){var c=cruza(t,R,2);if(c){contB[t.d]=(contB[t.d]||0)+1;bot.push({texto:t.s,dono:t.d,botao:nm,px:c[0]+'x'+c[1],i:ti})}})});
+            var fora=T.filter(function(t){return t.x0<S0.left-1||t.x1>S0.right+1||t.y0<S0.top-1||t.y1>S0.bottom+1}).map(function(t){return {texto:t.s,dono:t.d}});
+            var miudo=T.filter(function(t){return t.px>0&&t.px<9}).map(function(t){return {texto:t.s,dono:t.d,px:t.px}});
+            if(op.marca){var mk=function(t,cor){var d=document.createElement('div');d.setAttribute('data-d2m','1');d.style.cssText='position:fixed;z-index:99999;pointer-events:none;box-sizing:border-box;border:1.5px solid '+cor+';left:'+t.x0+'px;top:'+t.y0+'px;width:'+(t.x1-t.x0)+'px;height:'+(t.y1-t.y0)+'px';document.body.appendChild(d)};
+              var ja={};pares.forEach(function(p){[p.i,p.j].forEach(function(k){if(!ja[k]){ja[k]=1;mk(T[k],'#e11d48')}})});bot.forEach(function(b){if(!ja[b.i]){ja[b.i]=1;mk(T[b.i],'#f59e0b')}});colados.forEach(function(p){[p.i,p.j].forEach(function(k){if(!ja[k]){ja[k]=1;mk(T[k],'#7c3aed')}})});riscados.forEach(function(b){if(!ja[b.i]){ja[b.i]=1;mk(T[b.i],'#0ea5e9')}})}
+            var porDono={};T.forEach(function(t){porDono[t.d]=(porDono[t.d]||0)+1});
+            return {tela:innerWidth+'x'+innerHeight,desenho:[Math.round(S0.left+scrollX),Math.round(S0.top+scrollY),Math.round(S0.width),Math.round(S0.height)],camadaLigada:!!(cam&&cam.querySelector('text')),textos:T.length,porDono:porDono,
+              pares:pares.length,paresPorDono:cont,exemplos:pares.slice(0,40).map(function(p){return {a:p.a,b:p.b,donos:p.donos,px:p.px}}),botoes:bot.length,botoesPorDono:contB,exBotoes:bot.slice(0,20).map(function(b){return {texto:b.texto,dono:b.dono,botao:b.botao,px:b.px}}),colados:colados.length,coladosPorDono:contC,exColados:colados.slice(0,30).map(function(p){return {a:p.a,b:p.b,donos:p.donos}}),riscados:riscados.length,riscadosPorDono:contL,exRiscados:riscados.slice(0,30).map(function(p){return {texto:p.texto,dono:p.dono}}),fora:fora,miudo:miudo};
+          };
+          
+          var cam=function(r){var c=0,ri=0,ex=[];(r.exColados||[]).forEach(function(p){});var C=0,X=[];for(var k in (r.coladosPorDono||{}))if(/camada/.test(k))C+=r.coladosPorDono[k];var Ri=(r.riscadosPorDono||{}).camada||0;(r.exColados||[]).forEach(function(p){if(/camada/.test(p.donos)&&X.length<4)X.push(p.a+'~'+p.b)});(r.exRiscados||[]).forEach(function(p){if(p.dono==='camada'&&X.length<6)X.push('risc '+p.texto)});return {c:C,r:Ri,x:X}};
+          var o=[],tc=0,tr=0,tl=0;PR.cotas={on:1,f:'todas'};
+          /* Checagem geral do Chefe 02/12/2026 (print do Adauto, 375: "Parede do fundo · 3600 × 2700", texto em cima de texto: 1030 verde sobre 970, 900 colado no total,
+             970 e 1200/600 empilhados, 740 cruzando; e a planta 2D). Cena equivalente: a cozinha de exemplo, parede do fundo sem seleção, com a base e com o módulo 6, e a planta.
+             Todos os donos (camada, data-q e o resto): nada em cima, colado (< 3 px), riscado, miúdo (< 9 px), embaixo de botão ou cortado na borda.
+             Prioridade única: módulo > posição > vãos > totais > detalhe; o mais fraco some e volta ao aproximar (zoom); a largura (mw/W) e parede/piso nunca somem. */
+          var o=[],tot=0,falta=[];
+          var CAMP=0,CAMX=[];var mede=function(nome){var r=__d2Sonda({});/* LARG-LADO: o que é da camada (número em cima, colado, riscado ou embaixo de botão), em qualquer tela */(function(){var pc=0,k;for(k in (r.paresPorDono||{}))if(/camada/.test(k))pc+=r.paresPorDono[k];for(k in (r.coladosPorDono||{}))if(/camada/.test(k))pc+=r.coladosPorDono[k];pc+=((r.riscadosPorDono||{}).camada||0)+((r.botoesPorDono||{}).camada||0);CAMP+=pc;(r.exemplos||[]).forEach(function(p){if(/camada/.test(p.donos)&&CAMX.length<4)CAMX.push(nome+' SOBRE '+p.a+'~'+p.b)})})();var n=(r.pares||0)+(r.colados||0)+(r.riscados||0)+((r.miudo||[]).length)+((r.fora||[]).length)+(r.botoes||0);tot+=n;var ex=[];(r.exemplos||[]).slice(0,3).forEach(function(p){ex.push('SOBRE '+p.a+'~'+p.b)});(r.exColados||[]).slice(0,4).forEach(function(p){ex.push('COLA '+p.a+'~'+p.b)});(r.exRiscados||[]).slice(0,3).forEach(function(p){ex.push('RISC '+p.texto)});(r.miudo||[]).slice(0,3).forEach(function(p){ex.push('MIUDO '+p.texto)});(r.fora||[]).slice(0,2).forEach(function(p){ex.push('FORA '+(p.texto||p))});if(n)o.push(nome+': '+n+' ['+ex.join('; ')+']')};
+          var fecha3=function(){var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none')x3.click()};
+          for(const sel of [null,0,6]){loadState(initLimpo());demoScene();await W(300);fecha3();window.PLV=false;S.m=sel===null?null:S.mods[sel];draw();await W(0);draw();await W(150);mede('parede'+(sel===null?'':' sel '+sel));
+            /* a largura do módulo e da parede nunca somem */[].forEach.call(document.querySelectorAll('#svg text[data-q="mw"],#svg text[data-q="W"]'),function(t){if(t.getAttribute('display')==='none')falta.push('largura '+t.textContent+' sumiu')})}
+          loadState(initLimpo());demoScene();await W(300);fecha3();S.m=null;window.PLV=true;try{PLV=true}catch(_){}draw();await W(0);draw();await W(150);mede('planta');
+          var pl=document.querySelector('#svg #plg');if(!pl)falta.push('sem planta');else{[].forEach.call(pl.querySelectorAll('text'),function(t){if(/^(Parede |Piso )/.test(t.textContent)&&t.getAttribute('display')==='none')falta.push(t.textContent+' sumiu')});
+            /* o que cedeu volta ao aproximar */var ced=[].filter.call(pl.querySelectorAll('text[display="none"]'),function(t){return t.hasAttribute('data-cedeu')});/* Chefe 02/12: a dica do rodapé não some sem alternativa (quebra em linhas) */[].forEach.call(pl.querySelectorAll('text'),function(t){if(/^Vista de cima/.test(t.getAttribute('data-pl-txt')||t.textContent)&&(t.getAttribute('display')==='none'||!t.getClientRects().length))falta.push('dica do rodapé sumiu')});ced.forEach(function(t,k){t.setAttribute('data-ced-teste',k)});if(ced.length){var v0={x:VB.x,y:VB.y,w:VB.w,h:VB.h},tx_=+ced[0].getAttribute('x'),ty_=+ced[0].getAttribute('y');VB.w=v0.w/4;VB.h=v0.h/4;VB.x=tx_-VB.w/2;VB.y=ty_-VB.h/2;setVB();await W(60);if(ced[0].getAttribute('display')==='none')falta.push('aproximar não trouxe de volta: '+ced[0].textContent);Object.assign(VB,v0);setVB();await W(30)}}
+          window.PLV=false;try{PLV=false}catch(_){}draw();
+          /* LARG-LADO: a cota de posição que cedeu pra largura continua tocável (o alvo dentro da camada leva pro texto) */var ced_=0,errA=0;loadState(initLimpo());demoScene();await W(300);fecha3();window.PLV=false;S.m=S.mods[6];draw();await W(0);draw();await W(150);var AL_=[].slice.call(document.querySelectorAll('#cotas2 [data-alvo-q]'));[].forEach.call(document.querySelectorAll('#svg text[data-q][data-cedeu-st][data-cedeu]'),function(t){if(t.style.opacity!=='0')return;ced_++;if(AL_.filter(function(r){return window.__qDe(r)===t}).length!==1)errA++});AL_.forEach(function(r){var t=window.__qDe(r);if(!t||!t.hasAttribute('data-cedeu'))errA++});
+          if(st0_==null)cv_.removeAttribute('style');else cv_.setAttribute('style',st0_);draw();
+          return JSON.stringify({r:'camada em cima, colada ou riscada '+CAMP+' · cotas que cederam sem alvo de toque '+errA,ex:'tela '+innerWidth+' · cederam '+ced_+' · '+CAMX.join(' ; ')+' || todos os textos: problema '+tot+' · faltando '+falta.length+' '+o.concat(falta).join(' ; '),erros:__errs.length});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "camada em cima, colada ou riscada 0 · cotas que cederam sem alvo de toque 0", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
@@ -30201,6 +30402,133 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["peca"] as? String, "Régua (porta tempero)#1", "no ✏️ com a folha aberta o toque escolhe a grade")
         XCTAssertEqual(o["alt"] as? String, "60")
         XCTAssertEqual(o["pecas"] as? String, "460x75,460x60,460x60,460x60", "só a grade escolhida muda")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+
+
+    // 2D-RAPIDO · VISTA (Adauto 02/12: "Ambiente 2d tá pesado, tá com pixels atrasado … o app não pode travar nem ficar lento"). Medido (CPU 4×, 430x900x3,
+    // 30 módulos): pan e pinça a 5–6 qps — cada quadro refazia os 2 passes de texto e a camada 📐 inteira (~16 mil leituras de caixa por quadro) só porque a
+    // vista mudou. Agora, com o dedo encostado e mexendo no 2D, o que o setVB dispara espera o soltar e roda uma vez ao soltar (o mesmo fim de hoje): 60 qps.
+    // O teste conta camadas refeitas por gesto (não milissegundos: vale em máquina lenta) e confere que a camada e os textos voltam ao soltar.
+    func testDESEMP2D_PanEPincaNaoRefazemACamadaACadaQuadro() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;S.mods=[];['Balcão 2 portas','Aéreo 2 portas','Torre quente (forno)','Gaveteiro 4 gavetas','Balcão 2 portas','Aéreo 2 portas','Balcão 2 portas','Gaveteiro 4 gavetas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods.forEach(function(m,i){m.x=5+i*1000});S.m=null;draw();await W(500);
+        var sv=document.getElementById('svg'),cam=0;var mo=new MutationObserver(function(L){L.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.id==='cotas2')cam++})})});mo.observe(sv,{childList:true,subtree:true});
+        var ev=function(tp,x,y,id,el,enc){(el||document.elementFromPoint(x,y)||sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:id===2,pointerType:'touch',pressure:enc?0.5:0,buttons:enc?1:0}))};
+        var r0=sv.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height*0.3,gesto=async function(a,b){cam=0;var vb0=sv.getAttribute('viewBox');ev('pointerdown',cx-40,cy,2,sv,1);ev('pointerdown',cx+40,cy,3,sv,1);for(var s=1;s<=30;s++){ev('pointermove',cx-40+a*s,cy+b*s,2,sv,1);ev('pointermove',cx+40-a*s+(b?a*s*2:0),cy+b*s,3,sv,1);await raf()}var c=cam,vb1=sv.getAttribute('viewBox');ev('pointerup',cx-40+a*30,cy+b*30,2,sv,0);ev('pointerup',cx+40,cy,3,sv,0);await W(600);return {c:c,mudou:vb1!==vb0,volta:!!sv.querySelector('#cotas2'),depois:cam-c}};
+        /* pinça (afasta os dedos) */var p=await gesto(-2,0);R.pinca=(p.mudou?'vista mudou':'vista parada')+' · camadas no gesto '+(p.c<=1?'até 1':p.c)+' · ao soltar '+(p.volta&&p.depois>=1?'camada de volta':'sem camada');
+        /* pan (2 dedos juntos de lado) */var q=await gesto(1,1);R.pan='camadas no gesto '+(q.c<=1?'até 1':q.c)+' · ao soltar '+(q.volta?'camada de volta':'sem camada');
+        mo.disconnect();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["pinca"] as? String, "vista mudou · camadas no gesto até 1 · ao soltar camada de volta", "antes: a camada 📐 refeita a cada quadro da pinça (30)")
+        XCTAssertEqual(o["pan"] as? String, "camadas no gesto até 1 · ao soltar camada de volta", "antes: a camada 📐 refeita a cada quadro do pan")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // 2D-RAPIDO · VISTA (Chefe 02/12, exigência 3): o fim do gesto (soltar ouvido na captura + vigia de 600 ms sem eventos) nunca deixa a camada 📐 sumida ou
+    // defasada. Para cada caminho (cancelar, soltar que não chega/sair da janela, 2 dedos virando 1, toque longo parado, menu de 2 toques aberto no meio,
+    // ir ao 3D e voltar no meio) o desenho depois do gesto já é o assentado: igual ao de aplicar a vista de novo (setVB) e esperar.
+    func testDESEMP2D_FimDoGestoNuncaDeixaACamadaSumidaOuDefasada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];['Balcão 2 portas','Aéreo 2 portas','Torre quente (forno)','Gaveteiro 4 gavetas','Balcão porta + gavetas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods.forEach(function(m,i){m.x=5+i*1000});S.m=null;draw();await W(500);
+        var sv=document.getElementById('svg'),foto=function(){var o=[];(function w(n){if(n.nodeType===3){var s=n.nodeValue.trim();if(s)o.push('#'+s);return}if(n.nodeType!==1)return;/* style="" vazio = sem style (o passe de texto esconde e devolve a camada e o atributo fica escrito sem nada: nada muda na tela) */o.push('<'+n.tagName+' '+[].filter.call(n.attributes,function(a){return !(a.name==='style'&&!a.value.trim())}).map(function(a){return a.name+'='+a.value}).sort().join(' '));[].forEach.call(n.childNodes,w);o.push('</'+n.tagName)})(sv);return o.join('\n')};
+        var ev=function(tp,x,y,id,enc,el){(el||sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:id===2,pointerType:'touch',pressure:enc?0.5:0,buttons:enc?1:0}))};
+        var r0=sv.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height*0.3;
+        var confere=async function(nome){var a=foto(),tem=!!sv.querySelector('#cotas2');setVB();await raf();await raf();await raf();await W(100);var b=foto();R[nome]=(tem?'camada':'SEM camada')+' · '+(a===b?'assentado':'defasado');try{vmenuClose()}catch(_){}S.m=null;draw();await W(300)};
+        var pinca=async function(n){ev('pointerdown',cx-40,cy,2,1);ev('pointerdown',cx+40,cy,3,1);for(var s=1;s<=n;s++){ev('pointermove',cx-40-s*2,cy,2,1);ev('pointermove',cx+40+s*2,cy,3,1);await raf()}};
+        /* 1) pointercancel nos 2 dedos */await pinca(12);ev('pointercancel',cx-64,cy,2,0);ev('pointercancel',cx+64,cy,3,0);await W(150);await confere('cancelar');
+        /* 2) o soltar não chega (dedo saiu da janela): o vigia fecha o gesto */await pinca(12);await W(800);await confere('semSoltar');
+        /* 3) 2 dedos virando 1: solta um, o outro continua mexendo e depois solta */await pinca(8);ev('pointerup',cx-56,cy,2,0);for(var s=1;s<=8;s++){ev('pointermove',cx+56+s*3,cy+s*2,3,1);await raf()}ev('pointerup',cx+80,cy+16,3,0);await W(150);await confere('doisViramUm');
+        /* 4) toque longo parado (sem mexer) */ev('pointerdown',cx,cy,2,1);await W(900);ev('pointerup',cx,cy,2,0);await W(150);await confere('toqueLongo');
+        /* 5) menu de 2 toques aberto no meio da pinça */await pinca(6);try{var bb=sv.getBoundingClientRect();vmenuOpen(0,0,bb.left+bb.width/2,bb.top+bb.height/2)}catch(_){}for(var s=7;s<=12;s++){ev('pointermove',cx-40-s*2,cy,2,1);ev('pointermove',cx+40+s*2,cy,3,1);await raf()}ev('pointerup',cx-64,cy,2,0);ev('pointerup',cx+64,cy,3,0);await W(150);await confere('menuNoMeio');
+        /* 6) vai ao 3D e volta no meio do gesto */await pinca(6);try{open3D()}catch(_){}await W(300);try{document.getElementById('v3x').click()}catch(_){}await W(200);ev('pointerup',cx-52,cy,2,0);ev('pointerup',cx+52,cy,3,0);await W(150);await confere('foiAo3D');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["cancelar"] as? String, "camada · assentado", "fim do gesto (pointercancel): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["semSoltar"] as? String, "camada · assentado", "fim do gesto (o soltar não chegou): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["doisViramUm"] as? String, "camada · assentado", "fim do gesto (2 dedos virando 1): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["toqueLongo"] as? String, "camada · assentado", "fim do gesto (toque longo parado): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["menuNoMeio"] as? String, "camada · assentado", "fim do gesto (menu aberto no meio): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["foiAo3D"] as? String, "camada · assentado", "fim do gesto (3D no meio): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // 2D-RAPIDO · ARRASTO (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A). Medido (CPU 4×, 430x900x3): arrastar módulo 2 qps a 30 módulos
+    // (um desenho inteiro por quadro, 31 por gesto). Agora o modelo resolve a posição a cada quadro como sempre (ímã, confine, solidez) e o que o módulo
+    // escolhido desenhou (grupo, distâncias vivas, alças) anda por transform até a posição RESOLVIDA; o desenho do núcleo volta a cada ~110 ms (números e
+    // colisão de verdade), o completo ao parar 150 ms e ao soltar; a camada 📐 dos outros sai enquanto o dedo anda (nunca número velho). O teste confere a
+    // cada quadro: grupo = posição do modelo, número de distância sempre um valor que o modelo teve e atualizando durante o gesto, sem camada velha; e ao
+    // parar/soltar tudo de volta e o ↶ igual a antes.
+    func testDESEMP2D_ArrastoSegueODedoEMostraONumeroDeVerdade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=7000;S.H=2700;S.mods=[];['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas','Torre quente (forno)','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods.forEach(function(m,i){m.x=5+i*1300});
+        var mi=2,m=S.mods[mi];S.m=m;draw();panel();/* o que foi montado vira passo do histórico antes do arrasto (como quem monta e depois arrasta) */await W(1500);var sv=document.getElementById('svg'),x00=m.x;
+        var g=function(){return sv.querySelector('g#mod[data-mi="'+mi+'"]')},rc=g().querySelector('rect[data-mi]'),q=rc.getBoundingClientRect(),x0=q.left+q.width*0.5,y0=q.top+q.height*0.6;
+        [[.5,.6],[.3,.5],[.7,.5],[.5,.3]].some(function(f){var X=q.left+q.width*f[0],Y=q.top+q.height*f[1],e=document.elementFromPoint(X,Y);if(e&&e.closest&&e.closest('g#mod[data-mi="'+mi+'"]')&&e.tagName!=='circle'){x0=X;y0=Y;return true}return false});
+        var ppm=q.width/m.w,num=function(k){var e=sv.querySelector('text[data-q="'+k+'"]');return e?Math.round(parseFloat(String(e.textContent).replace(/[^\d.,-]/g,'').replace(',','.'))):null},gap=function(){var G=modGaps(m);return G?Math.round(G.esq):null};
+        var ev=function(tp,x,y,b){(tp==='pointerdown'?document.elementFromPoint(x,y):sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:1,bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',buttons:b,pressure:b?0.5:0}))};
+        var vistos={},foraDoModelo=0,mudancas=0,ult=num('ml'),fora=0,velha=0,piorPx=0,camAnt=null,xAnt=m.x;vistos[gap()]=1;
+        var nd=0,d0=window.draw;window.draw=draw=function(){nd++;return d0.apply(this,arguments)};var t0=performance.now();
+        ev('pointerdown',x0,y0,1);for(var s=1;s<=40;s++){ev('pointermove',x0+s*4,y0,1);vistos[gap()]=1;await raf();
+          var gb=g().querySelector('rect[data-mi]').getBoundingClientRect(),esp=q.left+(m.x-x00)*ppm;piorPx=Math.max(piorPx,Math.abs(gb.left-esp));
+          var n=num('ml');if(n!==null&&!vistos[n])foraDoModelo++;if(n!==ult){mudancas++;ult=n}/* camada velha = a MESMA camada continua na tela depois de o módulo andar */var cm_=sv.querySelector('#cotas2');if(cm_&&cm_===camAnt&&m.x!==xAnt)velha++;camAnt=cm_;xAnt=m.x}
+        var dur=performance.now()-t0;window.draw=draw=d0;R.redesenhos=nd<=Math.ceil(dur/100)+3?'no máximo 1 a cada 100 ms':nd+' desenhos em '+Math.round(dur)+' ms (40 quadros)';
+        R.grupoNaPosicaoDoModelo=piorPx<=1.5?'sim':'longe '+Math.round(piorPx)+' px';R.numeroInventado=foraDoModelo;R.numeroAoVivo=mudancas>=3?'atualiza':'só '+mudancas+' vezes';R.camadaVelha=velha;
+        await W(250);R.parouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.parouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';
+        ev('pointerup',x0+160,y0,0);await W(400);R.soltouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.soltouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';R.andou=m.x>x00?'andou':'parado';
+        R.semTransform=[].some.call(sv.childNodes,function(n){return n.nodeType===1&&/^translate\(/.test(n.getAttribute('transform')||'')})?'ficou transform':'desenho completo';
+        document.getElementById('und').click();await W(300);R.desfazer=(S.mods[mi]&&S.mods[mi].x===x00)?'voltou':'mods '+S.mods.map(function(z){return Math.round(z.x)}).join(',')+' (era '+x00+')';
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["redesenhos"] as? String, "no máximo 1 a cada 100 ms", "antes: um desenho inteiro por quadro do arrasto")
+        XCTAssertEqual(o["grupoNaPosicaoDoModelo"] as? String, "sim", "o módulo segue o dedo no mesmo quadro, na posição resolvida pelo modelo")
+        XCTAssertEqual(o["numeroInventado"] as? Int, 0, "o número de distância na tela é sempre um valor que o modelo teve no gesto")
+        XCTAssertEqual(o["numeroAoVivo"] as? String, "atualiza", "a distância até o vizinho atualiza durante o arrasto")
+        XCTAssertEqual(o["camadaVelha"] as? Int, 0, "a camada 📐 de antes não fica na tela enquanto o dedo anda")
+        XCTAssertEqual(o["parouNumeroCerto"] as? String, "certo")
+        XCTAssertEqual(o["parouCamada"] as? String, "camada de volta", "dedo parado 150 ms: desenho completo")
+        XCTAssertEqual(o["soltouNumeroCerto"] as? String, "certo")
+        XCTAssertEqual(o["soltouCamada"] as? String, "camada de volta")
+        XCTAssertEqual(o["andou"] as? String, "andou")
+        XCTAssertEqual(o["semTransform"] as? String, "desenho completo")
+        XCTAssertEqual(o["desfazer"] as? String, "voltou", "↶ depois do arrasto volta à posição de antes, como hoje")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // HIST-ARRASTO (Chefe 03/12, achado do Code 1 no testDESEMP2D a 1366 com a máquina lenta; já no publicado dfb7461a e na 2f098ae4): um arrasto no 2D é UM
+    // passo do ↶. O histórico junta mudanças a menos de 0,7 s uma da outra; se o dedo parava no meio do arrasto (ou o desenho demorava) mais que isso, o
+    // mesmo arrasto virava 2 passos e o ↶ voltava só até o meio ("mods …,2945,… (era 2605)"). Agora só a 1ª mudança do gesto pode abrir passo.
+    func testHISTARRASTO_UmArrastoComPausaEUmPassoDoDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var mi=2,m=null,sv=document.getElementById('svg'),und=document.getElementById('und'),x0=0;
+        /* cada caso com a cena montada do zero (histórico próprio) e 1,5 s parada antes do arrasto (a montagem vira passo do histórico) */var cena=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=7000;S.H=2700;S.mods=[];['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas','Torre quente (forno)','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods.forEach(function(q,i){q.x=5+i*1300});m=S.mods[mi];S.m=m;draw();panel();await W(1500);x0=m.x};
+        var xs=function(){var q=S.mods[mi];return q?q.x:'sumiu (mods '+S.mods.length+')'};
+        var arrasta=async function(px,pausa){var rc=sv.querySelector('g#mod[data-mi="'+mi+'"] rect[data-mi]');/* o módulo na tela (a 375 a página pode ter rolado) */rc.scrollIntoView({block:'center'});await W(250);rc=sv.querySelector('g#mod[data-mi="'+mi+'"] rect[data-mi]');var q=rc.getBoundingClientRect(),x0=q.left+q.width*0.5,y0=q.top+q.height*0.6;
+          [[.5,.6],[.3,.5],[.7,.5],[.5,.3]].some(function(f){var X=q.left+q.width*f[0],Y=q.top+q.height*f[1],e=document.elementFromPoint(X,Y);if(e&&e.closest&&e.closest('g#mod[data-mi="'+mi+'"]')&&e.tagName!=='circle'){x0=X;y0=Y;return true}return false});
+          var ev=function(tp,x,b){(tp==='pointerdown'?document.elementFromPoint(x,y0):sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y0,pointerId:1,bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',buttons:b,pressure:b?0.5:0}))};
+          ev('pointerdown',x0,1);for(var s=1;s<=10;s++){ev('pointermove',x0+s*px/20,1);await raf()}if(pausa)await W(pausa);for(var s=11;s<=20;s++){ev('pointermove',x0+s*px/20,1);await raf()}ev('pointerup',x0+px,0);await W(500)};
+        /* 1) arrasto com pausa de 0,9 s no meio: um ↶ volta à posição de antes */await cena();await arrasta(120,900);var x1=m.x;und.click();await W(400);R.comPausa=(x1!==x0?'andou':'não andou')+' · 1 ↶ '+(xs()===x0?'volta':'para em '+xs()+' (era '+x0+')');
+        /* 2) sem pausa: continua 1 passo */await cena();await arrasta(120,0);und.click();await W(400);R.semPausa='1 ↶ '+(xs()===x0?'volta':'para em '+xs());
+        /* 3) dois arrastos separados (1 s entre eles; o 2º volta pro outro lado: em tela grande o 1º já pode encostar no vizinho): continuam 2 passos */await cena();await arrasta(60,0);var xa=xs();await W(1000);await arrasta(-30,0);R.doisMexeram=(xa!==x0&&xs()!==xa)?'os 2 mexeram':'1º '+x0+'→'+xa+' · 2º →'+xs();und.click();await W(400);var u1=xs();und.click();await W(400);R.doisArrastos='1º ↶ '+(u1===xa?'volta ao 1º arrasto':'vai a '+u1)+' · 2º ↶ '+(xs()===x0?'volta ao início':'vai a '+xs());
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["comPausa"] as? String, "andou · 1 ↶ volta", "antes: o arrasto com pausa virava 2 passos e o ↶ parava no meio")
+        XCTAssertEqual(o["semPausa"] as? String, "1 ↶ volta")
+        XCTAssertEqual(o["doisMexeram"] as? String, "os 2 mexeram")
+        XCTAssertEqual(o["doisArrastos"] as? String, "1º ↶ volta ao 1º arrasto · 2º ↶ volta ao início", "arrastos separados continuam passos separados")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

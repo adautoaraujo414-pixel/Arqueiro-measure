@@ -21870,7 +21870,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["corte"] as? String, "Lateral esquerda 690×560 ×3 | Rodapé lateral esquerdo (pedestal) 450×100 ×5")
         XCTAssertEqual(o["gavetas"] as? String, "372×99,372×99,372×99,372×99,372×99,372×99,384×460,384×460,384×460,440×218,440×218,440×218,460×114,460×114,460×114,460×114,460×114,460×114")
         XCTAssertEqual(o["vaos"] as? String, "[[15,442.5],[457.5,885]]")
-        XCTAssertEqual(o["tresD"] as? String, "620h 560d,70h 545d,100h 450d,620h 1d,25h 1d,25h 1d")
+        /* FT-FUNDO (pedido do Adauto 02/12 "correção geral do 3D" + OK do Chefe 03/12: fita da cava à vista nas 3 paredes; só fita, 0 peça): a fita da lateral do meio na cava chanfrada da frente de gaveta (y 303,9–348,4 e 547,3–591,7, fora do contorno e dentro da caixa da folha) 25h,25h → 44h,44h; peças, corte, gavetas e vãos iguais */
+        XCTAssertEqual(o["tresD"] as? String, "620h 560d,70h 545d,100h 450d,620h 1d,44h 1d,44h 1d")
         XCTAssertEqual(o["antigo"] as? String, "Base inferior 900×560 | Lateral esquerda 690×560 | Lateral direita 690×560 | Travessa frontal 900×70 | Divisória 1 620×560 y85 h620 | Divisória do pedestal (meio) 450×100 y720 h100")
         XCTAssertEqual(o["avisoAntigo"] as? String, "sim")
         XCTAssertEqual(o["antigoDepoisDoSim"] as? String, "Base inferior 900×560 | Lateral esquerda 690×560 | Lateral direita 690×560 | Travessa frontal 450×70 | Travessa frontal 450×70 | Lateral do meio 1 690×560 y15 h690 | Divisória do pedestal (meio) 450×100 y720 h100")

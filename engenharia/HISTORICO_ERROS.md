@@ -6314,7 +6314,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (na causa, sem mexer no que a barra faz):**
   - A sugestão vale para o estado em que nasceu.
   - Quando a ação que a criou termina (setTimeout 0), guarda posição, largura, altura, canto e tamponamentos (x, b, w, h, wing, tl, tr) dos móveis dela.
-  - Se algum muda, ela expira: SUG = null e a barra some. A checagem roda na ENTRADA do desenho (o `draw` de fora, não os de dentro) e no `aplicaSug`.
+  - Se algum muda:
+    - A barra da JUNTA expira (SUG = null, a barra some).
+    - As outras barras (folga, encosta, viz, fila…) continuam na tela com o botão, como sempre, mas deixam de tirar os móveis dela da colisão (`SUG.sp = false`).
+    - Expirar todas quebrava o `testModulosDeParedesDiferentesEncostamNoCantoSemEntrar`: a troca de vista da parede (wvGo) mexe nos números e a barra "Encostar no canto" sumia.
+  - A checagem roda na ENTRADA do desenho (o `draw` de fora, não os de dentro) e no `aplicaSug`.
     - Na entrada do desenho a ação da pessoa já foi aplicada e nenhuma conta de teste começou.
     - As contas de teste (tampJunta, autoTamp, folgaSug, rowJoin) mexem nos móveis e devolvem na mesma hora, então no meio delas a proteção continua como era.
   - Sem mudança, a barra, o botão, a prévia e o ↶ continuam iguais.
@@ -6324,6 +6328,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Outros módulos verificados:**
   - Balcão e aéreo: nascem juntos, sem barra da junta. Digitar com a barra aberta dá o mesmo que com ela fechada (6/6 no teste).
   - Os outros tipos de barra (folga, separa, fila, viz, paineis, prof, encosta, rod3) passam pela mesma expiração.
+- **Dependência (B): 4 textos sem tradução.**
+  - O `testI18N_GuardaRoupaLivreSecaoPreviasEMotivosTemTraducao` montava a cena "unir" com a barra da junta velha valendo: o vizinho mexido ficava por cima, protegido.
+  - Com a correção, o "unir" mostra o motivo real "não cabe onde está (parede, pedra ou outro móvel): precisaria andar N mm · Nenhuma medida foi alterada.", e esses textos não tinham chave em en/es.
+  - Entraram as 4 chaves em `i18n/en.json` e `i18n/es.json`. O teste não mudou.
 - **Risco identificado, NÃO corrigido (fora do pedido, existe na base com ou sem barra):**
   - Ao digitar o x encostando a caixa na do vizinho, o `setv` só pergunta quando as CAIXAS se cruzam (`modOv`), não quando o tamponamento entra no vizinho.
   - Em torre/GR o desenho devolve o móvel pra 30 do vizinho sem avisar.

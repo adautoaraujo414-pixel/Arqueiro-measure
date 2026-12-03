@@ -19518,8 +19518,8 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var d1=draw;draw=window.draw=function(){if(P&&trava()){if(CAP)cancela('obra travada');if(temPrev()){P.d=VAZIO();P.txt={};if(P.ops.length)tira();P.conf=[]}}var r=d1.apply(this,arguments);if(P&&trava())pinta();return r};
  /* trocar de cômodo (base da planta) com o painel aberto: o pedido da trena acaba e a prévia é descartada; o painel fecha (ele era da parede do cômodo de antes) */
  var confereComodo=function(){if(!P||!P.room)return;var c=comodo();if(c&&c.id===P.room.id)return;var tinha=temPrev();cancela('trocou de cômodo');fecha();redes();av(tinha?'Você trocou de cômodo: a prévia das medidas foi descartada e nada foi gravado':'Você trocou de cômodo: o painel de medidas fechou')};
- var ganchoNav=function(){try{var PLn=window.PLANTA;if(!PLn||PLn.__pmw||typeof PLn.planNav!=='function')return;PLn.__pmw=1;var n0=PLn.planNav,n1=function(){var r=n0.apply(this,arguments);try{confereComodo()}catch(_){}return r};PLn.planNav=n1;if(window.planNav===n0)window.planNav=n1}catch(_){}};
- setTimeout(ganchoNav,0);document.addEventListener('DOMContentLoaded',ganchoNav);var d2=draw;draw=window.draw=function(){var r=d2.apply(this,arguments);try{ganchoNav();if(P)confereComodo()}catch(_){}return r};
+ /* a base da planta avisa cada troca real de cômodo/parede pelo evento 'planta:nav' (API do Claude 4) */
+ window.addEventListener('planta:nav',function(){try{confereComodo()}catch(_){}});
  /* sair do editor (app em segundo plano, fechar) encerra o pedido da trena: leitura que chegar depois é "sem pedido". A prévia nunca é gravada (snapState devolve o projeto de antes) */
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')cancela('saiu')});window.addEventListener('pagehide',function(){cancela('saiu')});
  try{botao()}catch(_){}

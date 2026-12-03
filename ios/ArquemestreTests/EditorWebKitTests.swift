@@ -26255,15 +26255,21 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // UNIDADE (pedido do Chefe 25/11, item d): varredura de TODO o catálogo, em todos os ambientes — vista de frente, planta e painéis.
     // Em cm, todo texto de medida do desenho sai convertido na origem; nenhum número que não é medida muda (nº de peça, litros, %, °,
     // quantidade de módulos, "Base 1") e nenhuma palavra muda (só mm → cm).
-    func testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm() async throws {
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: estourou os 2 min no simulador): a mesma varredura em 7 partes, uma por ambiente (ROOMS[r] na parte r + 1), cada
+    // ambiente com a mesma cena de antes. Mesmo código e mesmos asserts; "convertidos > 500" vira um mínimo por ambiente cuja soma mantém o total
+    // (> 62/67/80/85/56/64/80, soma ≥ 501). A demora era volume (7 ambientes × mm e cm × frente, planta e 11 abas, 56 a 75 s por
+    // ambiente a CPU 4×, todos parecidos), não lentidão do app. União das 7 partes = os 7 ambientes do original.
+    func testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm1de7() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={n:7,r:0,cmin:62};/* parte 1 de 7: o ambiente cozinha */
         var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
         var col=function(){return [].map.call(document.querySelectorAll('svg text'),function(t){return (t.textContent||'').trim()})};
         var NAO=/#\d|\d\s?L\b|\d\s?%|\d\s?°|\d+ módulos|^\d+\/\d+$/,forma=function(t,u){return t.replace(/\d+(?:[.,]\d+)?/g,'N').replace(new RegExp('\\b'+u+'\\b','g'),'U')};
         var cenas=0,textos=0,iguais=[],palavra=[],naoMedida=[],convertidos=0;
-        for(var r=0;r<ROOMS.length;r++){var O={};
+        var AMB_=[];for(var r=0;r<ROOMS.length;r++){if(r%PARTE.n!==PARTE.r)continue;AMB_.push(ROOMS[r][0]);var O={};
          for(var u of ['mm','cm']){arqueUnidade(u);loadState(initLimpo());S.W=5000;S.tab=9;panel();var rb=document.querySelector('[data-room="'+ROOMS[r][0]+'"]');if(rb)rb.click();await W(15);
           for(var i=r;i<L.length;i+=4){try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){}}draw();var A=O[u]={f:col()};try{window.PLV=1;draw();A.p=col();window.PLV=0;draw()}catch(e){}
           for(var tb=0;tb<=10;tb++){S.tab=tb;try{panel()}catch(e){}A['t'+tb]=col()}}
@@ -26272,13 +26278,212 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           var nx=(x.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(','),ny=(y.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(',');if(nx!==ny)naoMedida.push(x+' → '+y);
           if(x!==y)convertidos++;else if(/\d\d/.test(x.replace(/[A-Za-z]+\d[\w-]*|\d+[A-Za-z][\w-]*|#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g,'')))iguais.push(ROOMS[r][0]+'/'+k+': '+x)/* código de modelo (RS65R, CRB39) não é medida */})})}
         arqueUnidade('mm');
-        R.varredura=cenas+' ambientes · '+textos+' textos com número · convertidos '+(convertidos>500);
+        R.varredura=cenas+' ambientes · '+textos+' textos com número · convertidos '+(convertidos>PARTE.cmin);R.amb=AMB_.join(',');R.nconv=convertidos;
         R.medidaEmMm=iguais.length+(iguais.length?' ('+iguais.slice(0,4).join(' ; ')+')':'');
         R.palavras=palavra.length+(palavra.length?' ('+palavra.slice(0,4).join(' ; ')+')':'');
         R.naoMedida=naoMedida.length+(naoMedida.length?' ('+naoMedida.slice(0,4).join(' ; ')+')':'');
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual((o["varredura"] as? String)?.hasSuffix("convertidos true"), true, "\(o["varredura"] ?? "")")
+        XCTAssertEqual(o["amb"] as? String, "cozinha", "ambiente desta parte (as 7 cobrem os 7 ambientes)")
+        XCTAssertEqual(o["medidaEmMm"] as? String, "0", "em cm nenhuma cota do desenho fica no número em mm")
+        XCTAssertEqual(o["palavras"] as? String, "0", "nenhuma palavra do desenho muda (só mm → cm)")
+        XCTAssertEqual(o["naoMedida"] as? String, "0", "nº de peça, litros, %, ° e nº de módulos iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm2de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:1,cmin:67};/* parte 2 de 7: o ambiente gourmet */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        var col=function(){return [].map.call(document.querySelectorAll('svg text'),function(t){return (t.textContent||'').trim()})};
+        var NAO=/#\d|\d\s?L\b|\d\s?%|\d\s?°|\d+ módulos|^\d+\/\d+$/,forma=function(t,u){return t.replace(/\d+(?:[.,]\d+)?/g,'N').replace(new RegExp('\\b'+u+'\\b','g'),'U')};
+        var cenas=0,textos=0,iguais=[],palavra=[],naoMedida=[],convertidos=0;
+        var AMB_=[];for(var r=0;r<ROOMS.length;r++){if(r%PARTE.n!==PARTE.r)continue;AMB_.push(ROOMS[r][0]);var O={};
+         for(var u of ['mm','cm']){arqueUnidade(u);loadState(initLimpo());S.W=5000;S.tab=9;panel();var rb=document.querySelector('[data-room="'+ROOMS[r][0]+'"]');if(rb)rb.click();await W(15);
+          for(var i=r;i<L.length;i+=4){try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){}}draw();var A=O[u]={f:col()};try{window.PLV=1;draw();A.p=col();window.PLV=0;draw()}catch(e){}
+          for(var tb=0;tb<=10;tb++){S.tab=tb;try{panel()}catch(e){}A['t'+tb]=col()}}
+         cenas++;Object.keys(O.mm).forEach(function(k){var a=O.mm[k]||[],b=O.cm[k]||[];a.forEach(function(x,i){var y=b[i];if(y==null||!/\d/.test(x))return;textos++;
+          if(forma(x,'mm')!==forma(y,'cm'))palavra.push(x+' → '+y);
+          var nx=(x.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(','),ny=(y.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(',');if(nx!==ny)naoMedida.push(x+' → '+y);
+          if(x!==y)convertidos++;else if(/\d\d/.test(x.replace(/[A-Za-z]+\d[\w-]*|\d+[A-Za-z][\w-]*|#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g,'')))iguais.push(ROOMS[r][0]+'/'+k+': '+x)/* código de modelo (RS65R, CRB39) não é medida */})})}
+        arqueUnidade('mm');
+        R.varredura=cenas+' ambientes · '+textos+' textos com número · convertidos '+(convertidos>PARTE.cmin);R.amb=AMB_.join(',');R.nconv=convertidos;
+        R.medidaEmMm=iguais.length+(iguais.length?' ('+iguais.slice(0,4).join(' ; ')+')':'');
+        R.palavras=palavra.length+(palavra.length?' ('+palavra.slice(0,4).join(' ; ')+')':'');
+        R.naoMedida=naoMedida.length+(naoMedida.length?' ('+naoMedida.slice(0,4).join(' ; ')+')':'');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["varredura"] as? String)?.hasSuffix("convertidos true"), true, "\(o["varredura"] ?? "")")
+        XCTAssertEqual(o["amb"] as? String, "gourmet", "ambiente desta parte (as 7 cobrem os 7 ambientes)")
+        XCTAssertEqual(o["medidaEmMm"] as? String, "0", "em cm nenhuma cota do desenho fica no número em mm")
+        XCTAssertEqual(o["palavras"] as? String, "0", "nenhuma palavra do desenho muda (só mm → cm)")
+        XCTAssertEqual(o["naoMedida"] as? String, "0", "nº de peça, litros, %, ° e nº de módulos iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm3de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:2,cmin:80};/* parte 3 de 7: o ambiente banho */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        var col=function(){return [].map.call(document.querySelectorAll('svg text'),function(t){return (t.textContent||'').trim()})};
+        var NAO=/#\d|\d\s?L\b|\d\s?%|\d\s?°|\d+ módulos|^\d+\/\d+$/,forma=function(t,u){return t.replace(/\d+(?:[.,]\d+)?/g,'N').replace(new RegExp('\\b'+u+'\\b','g'),'U')};
+        var cenas=0,textos=0,iguais=[],palavra=[],naoMedida=[],convertidos=0;
+        var AMB_=[];for(var r=0;r<ROOMS.length;r++){if(r%PARTE.n!==PARTE.r)continue;AMB_.push(ROOMS[r][0]);var O={};
+         for(var u of ['mm','cm']){arqueUnidade(u);loadState(initLimpo());S.W=5000;S.tab=9;panel();var rb=document.querySelector('[data-room="'+ROOMS[r][0]+'"]');if(rb)rb.click();await W(15);
+          for(var i=r;i<L.length;i+=4){try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){}}draw();var A=O[u]={f:col()};try{window.PLV=1;draw();A.p=col();window.PLV=0;draw()}catch(e){}
+          for(var tb=0;tb<=10;tb++){S.tab=tb;try{panel()}catch(e){}A['t'+tb]=col()}}
+         cenas++;Object.keys(O.mm).forEach(function(k){var a=O.mm[k]||[],b=O.cm[k]||[];a.forEach(function(x,i){var y=b[i];if(y==null||!/\d/.test(x))return;textos++;
+          if(forma(x,'mm')!==forma(y,'cm'))palavra.push(x+' → '+y);
+          var nx=(x.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(','),ny=(y.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(',');if(nx!==ny)naoMedida.push(x+' → '+y);
+          if(x!==y)convertidos++;else if(/\d\d/.test(x.replace(/[A-Za-z]+\d[\w-]*|\d+[A-Za-z][\w-]*|#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g,'')))iguais.push(ROOMS[r][0]+'/'+k+': '+x)/* código de modelo (RS65R, CRB39) não é medida */})})}
+        arqueUnidade('mm');
+        R.varredura=cenas+' ambientes · '+textos+' textos com número · convertidos '+(convertidos>PARTE.cmin);R.amb=AMB_.join(',');R.nconv=convertidos;
+        R.medidaEmMm=iguais.length+(iguais.length?' ('+iguais.slice(0,4).join(' ; ')+')':'');
+        R.palavras=palavra.length+(palavra.length?' ('+palavra.slice(0,4).join(' ; ')+')':'');
+        R.naoMedida=naoMedida.length+(naoMedida.length?' ('+naoMedida.slice(0,4).join(' ; ')+')':'');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["varredura"] as? String)?.hasSuffix("convertidos true"), true, "\(o["varredura"] ?? "")")
+        XCTAssertEqual(o["amb"] as? String, "banho", "ambiente desta parte (as 7 cobrem os 7 ambientes)")
+        XCTAssertEqual(o["medidaEmMm"] as? String, "0", "em cm nenhuma cota do desenho fica no número em mm")
+        XCTAssertEqual(o["palavras"] as? String, "0", "nenhuma palavra do desenho muda (só mm → cm)")
+        XCTAssertEqual(o["naoMedida"] as? String, "0", "nº de peça, litros, %, ° e nº de módulos iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm4de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:3,cmin:85};/* parte 4 de 7: o ambiente sala */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        var col=function(){return [].map.call(document.querySelectorAll('svg text'),function(t){return (t.textContent||'').trim()})};
+        var NAO=/#\d|\d\s?L\b|\d\s?%|\d\s?°|\d+ módulos|^\d+\/\d+$/,forma=function(t,u){return t.replace(/\d+(?:[.,]\d+)?/g,'N').replace(new RegExp('\\b'+u+'\\b','g'),'U')};
+        var cenas=0,textos=0,iguais=[],palavra=[],naoMedida=[],convertidos=0;
+        var AMB_=[];for(var r=0;r<ROOMS.length;r++){if(r%PARTE.n!==PARTE.r)continue;AMB_.push(ROOMS[r][0]);var O={};
+         for(var u of ['mm','cm']){arqueUnidade(u);loadState(initLimpo());S.W=5000;S.tab=9;panel();var rb=document.querySelector('[data-room="'+ROOMS[r][0]+'"]');if(rb)rb.click();await W(15);
+          for(var i=r;i<L.length;i+=4){try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){}}draw();var A=O[u]={f:col()};try{window.PLV=1;draw();A.p=col();window.PLV=0;draw()}catch(e){}
+          for(var tb=0;tb<=10;tb++){S.tab=tb;try{panel()}catch(e){}A['t'+tb]=col()}}
+         cenas++;Object.keys(O.mm).forEach(function(k){var a=O.mm[k]||[],b=O.cm[k]||[];a.forEach(function(x,i){var y=b[i];if(y==null||!/\d/.test(x))return;textos++;
+          if(forma(x,'mm')!==forma(y,'cm'))palavra.push(x+' → '+y);
+          var nx=(x.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(','),ny=(y.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(',');if(nx!==ny)naoMedida.push(x+' → '+y);
+          if(x!==y)convertidos++;else if(/\d\d/.test(x.replace(/[A-Za-z]+\d[\w-]*|\d+[A-Za-z][\w-]*|#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g,'')))iguais.push(ROOMS[r][0]+'/'+k+': '+x)/* código de modelo (RS65R, CRB39) não é medida */})})}
+        arqueUnidade('mm');
+        R.varredura=cenas+' ambientes · '+textos+' textos com número · convertidos '+(convertidos>PARTE.cmin);R.amb=AMB_.join(',');R.nconv=convertidos;
+        R.medidaEmMm=iguais.length+(iguais.length?' ('+iguais.slice(0,4).join(' ; ')+')':'');
+        R.palavras=palavra.length+(palavra.length?' ('+palavra.slice(0,4).join(' ; ')+')':'');
+        R.naoMedida=naoMedida.length+(naoMedida.length?' ('+naoMedida.slice(0,4).join(' ; ')+')':'');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["varredura"] as? String)?.hasSuffix("convertidos true"), true, "\(o["varredura"] ?? "")")
+        XCTAssertEqual(o["amb"] as? String, "sala", "ambiente desta parte (as 7 cobrem os 7 ambientes)")
+        XCTAssertEqual(o["medidaEmMm"] as? String, "0", "em cm nenhuma cota do desenho fica no número em mm")
+        XCTAssertEqual(o["palavras"] as? String, "0", "nenhuma palavra do desenho muda (só mm → cm)")
+        XCTAssertEqual(o["naoMedida"] as? String, "0", "nº de peça, litros, %, ° e nº de módulos iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm5de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:4,cmin:56};/* parte 5 de 7: o ambiente quarto */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        var col=function(){return [].map.call(document.querySelectorAll('svg text'),function(t){return (t.textContent||'').trim()})};
+        var NAO=/#\d|\d\s?L\b|\d\s?%|\d\s?°|\d+ módulos|^\d+\/\d+$/,forma=function(t,u){return t.replace(/\d+(?:[.,]\d+)?/g,'N').replace(new RegExp('\\b'+u+'\\b','g'),'U')};
+        var cenas=0,textos=0,iguais=[],palavra=[],naoMedida=[],convertidos=0;
+        var AMB_=[];for(var r=0;r<ROOMS.length;r++){if(r%PARTE.n!==PARTE.r)continue;AMB_.push(ROOMS[r][0]);var O={};
+         for(var u of ['mm','cm']){arqueUnidade(u);loadState(initLimpo());S.W=5000;S.tab=9;panel();var rb=document.querySelector('[data-room="'+ROOMS[r][0]+'"]');if(rb)rb.click();await W(15);
+          for(var i=r;i<L.length;i+=4){try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){}}draw();var A=O[u]={f:col()};try{window.PLV=1;draw();A.p=col();window.PLV=0;draw()}catch(e){}
+          for(var tb=0;tb<=10;tb++){S.tab=tb;try{panel()}catch(e){}A['t'+tb]=col()}}
+         cenas++;Object.keys(O.mm).forEach(function(k){var a=O.mm[k]||[],b=O.cm[k]||[];a.forEach(function(x,i){var y=b[i];if(y==null||!/\d/.test(x))return;textos++;
+          if(forma(x,'mm')!==forma(y,'cm'))palavra.push(x+' → '+y);
+          var nx=(x.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(','),ny=(y.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(',');if(nx!==ny)naoMedida.push(x+' → '+y);
+          if(x!==y)convertidos++;else if(/\d\d/.test(x.replace(/[A-Za-z]+\d[\w-]*|\d+[A-Za-z][\w-]*|#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g,'')))iguais.push(ROOMS[r][0]+'/'+k+': '+x)/* código de modelo (RS65R, CRB39) não é medida */})})}
+        arqueUnidade('mm');
+        R.varredura=cenas+' ambientes · '+textos+' textos com número · convertidos '+(convertidos>PARTE.cmin);R.amb=AMB_.join(',');R.nconv=convertidos;
+        R.medidaEmMm=iguais.length+(iguais.length?' ('+iguais.slice(0,4).join(' ; ')+')':'');
+        R.palavras=palavra.length+(palavra.length?' ('+palavra.slice(0,4).join(' ; ')+')':'');
+        R.naoMedida=naoMedida.length+(naoMedida.length?' ('+naoMedida.slice(0,4).join(' ; ')+')':'');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["varredura"] as? String)?.hasSuffix("convertidos true"), true, "\(o["varredura"] ?? "")")
+        XCTAssertEqual(o["amb"] as? String, "quarto", "ambiente desta parte (as 7 cobrem os 7 ambientes)")
+        XCTAssertEqual(o["medidaEmMm"] as? String, "0", "em cm nenhuma cota do desenho fica no número em mm")
+        XCTAssertEqual(o["palavras"] as? String, "0", "nenhuma palavra do desenho muda (só mm → cm)")
+        XCTAssertEqual(o["naoMedida"] as? String, "0", "nº de peça, litros, %, ° e nº de módulos iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm6de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:5,cmin:64};/* parte 6 de 7: o ambiente escr */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        var col=function(){return [].map.call(document.querySelectorAll('svg text'),function(t){return (t.textContent||'').trim()})};
+        var NAO=/#\d|\d\s?L\b|\d\s?%|\d\s?°|\d+ módulos|^\d+\/\d+$/,forma=function(t,u){return t.replace(/\d+(?:[.,]\d+)?/g,'N').replace(new RegExp('\\b'+u+'\\b','g'),'U')};
+        var cenas=0,textos=0,iguais=[],palavra=[],naoMedida=[],convertidos=0;
+        var AMB_=[];for(var r=0;r<ROOMS.length;r++){if(r%PARTE.n!==PARTE.r)continue;AMB_.push(ROOMS[r][0]);var O={};
+         for(var u of ['mm','cm']){arqueUnidade(u);loadState(initLimpo());S.W=5000;S.tab=9;panel();var rb=document.querySelector('[data-room="'+ROOMS[r][0]+'"]');if(rb)rb.click();await W(15);
+          for(var i=r;i<L.length;i+=4){try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){}}draw();var A=O[u]={f:col()};try{window.PLV=1;draw();A.p=col();window.PLV=0;draw()}catch(e){}
+          for(var tb=0;tb<=10;tb++){S.tab=tb;try{panel()}catch(e){}A['t'+tb]=col()}}
+         cenas++;Object.keys(O.mm).forEach(function(k){var a=O.mm[k]||[],b=O.cm[k]||[];a.forEach(function(x,i){var y=b[i];if(y==null||!/\d/.test(x))return;textos++;
+          if(forma(x,'mm')!==forma(y,'cm'))palavra.push(x+' → '+y);
+          var nx=(x.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(','),ny=(y.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(',');if(nx!==ny)naoMedida.push(x+' → '+y);
+          if(x!==y)convertidos++;else if(/\d\d/.test(x.replace(/[A-Za-z]+\d[\w-]*|\d+[A-Za-z][\w-]*|#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g,'')))iguais.push(ROOMS[r][0]+'/'+k+': '+x)/* código de modelo (RS65R, CRB39) não é medida */})})}
+        arqueUnidade('mm');
+        R.varredura=cenas+' ambientes · '+textos+' textos com número · convertidos '+(convertidos>PARTE.cmin);R.amb=AMB_.join(',');R.nconv=convertidos;
+        R.medidaEmMm=iguais.length+(iguais.length?' ('+iguais.slice(0,4).join(' ; ')+')':'');
+        R.palavras=palavra.length+(palavra.length?' ('+palavra.slice(0,4).join(' ; ')+')':'');
+        R.naoMedida=naoMedida.length+(naoMedida.length?' ('+naoMedida.slice(0,4).join(' ; ')+')':'');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["varredura"] as? String)?.hasSuffix("convertidos true"), true, "\(o["varredura"] ?? "")")
+        XCTAssertEqual(o["amb"] as? String, "escr", "ambiente desta parte (as 7 cobrem os 7 ambientes)")
+        XCTAssertEqual(o["medidaEmMm"] as? String, "0", "em cm nenhuma cota do desenho fica no número em mm")
+        XCTAssertEqual(o["palavras"] as? String, "0", "nenhuma palavra do desenho muda (só mm → cm)")
+        XCTAssertEqual(o["naoMedida"] as? String, "0", "nº de peça, litros, %, ° e nº de módulos iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm7de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:6,cmin:80};/* parte 7 de 7: o ambiente livre */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        var col=function(){return [].map.call(document.querySelectorAll('svg text'),function(t){return (t.textContent||'').trim()})};
+        var NAO=/#\d|\d\s?L\b|\d\s?%|\d\s?°|\d+ módulos|^\d+\/\d+$/,forma=function(t,u){return t.replace(/\d+(?:[.,]\d+)?/g,'N').replace(new RegExp('\\b'+u+'\\b','g'),'U')};
+        var cenas=0,textos=0,iguais=[],palavra=[],naoMedida=[],convertidos=0;
+        var AMB_=[];for(var r=0;r<ROOMS.length;r++){if(r%PARTE.n!==PARTE.r)continue;AMB_.push(ROOMS[r][0]);var O={};
+         for(var u of ['mm','cm']){arqueUnidade(u);loadState(initLimpo());S.W=5000;S.tab=9;panel();var rb=document.querySelector('[data-room="'+ROOMS[r][0]+'"]');if(rb)rb.click();await W(15);
+          for(var i=r;i<L.length;i+=4){try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){}}draw();var A=O[u]={f:col()};try{window.PLV=1;draw();A.p=col();window.PLV=0;draw()}catch(e){}
+          for(var tb=0;tb<=10;tb++){S.tab=tb;try{panel()}catch(e){}A['t'+tb]=col()}}
+         cenas++;Object.keys(O.mm).forEach(function(k){var a=O.mm[k]||[],b=O.cm[k]||[];a.forEach(function(x,i){var y=b[i];if(y==null||!/\d/.test(x))return;textos++;
+          if(forma(x,'mm')!==forma(y,'cm'))palavra.push(x+' → '+y);
+          var nx=(x.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(','),ny=(y.match(/#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g)||[]).join(',');if(nx!==ny)naoMedida.push(x+' → '+y);
+          if(x!==y)convertidos++;else if(/\d\d/.test(x.replace(/[A-Za-z]+\d[\w-]*|\d+[A-Za-z][\w-]*|#\d+|\d+\s?L\b|\d+\s?%|\d+\s?°|\d+ módulos/g,'')))iguais.push(ROOMS[r][0]+'/'+k+': '+x)/* código de modelo (RS65R, CRB39) não é medida */})})}
+        arqueUnidade('mm');
+        R.varredura=cenas+' ambientes · '+textos+' textos com número · convertidos '+(convertidos>PARTE.cmin);R.amb=AMB_.join(',');R.nconv=convertidos;
+        R.medidaEmMm=iguais.length+(iguais.length?' ('+iguais.slice(0,4).join(' ; ')+')':'');
+        R.palavras=palavra.length+(palavra.length?' ('+palavra.slice(0,4).join(' ; ')+')':'');
+        R.naoMedida=naoMedida.length+(naoMedida.length?' ('+naoMedida.slice(0,4).join(' ; ')+')':'');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["varredura"] as? String)?.hasSuffix("convertidos true"), true, "\(o["varredura"] ?? "")")
+        XCTAssertEqual(o["amb"] as? String, "livre", "ambiente desta parte (as 7 cobrem os 7 ambientes)")
         XCTAssertEqual(o["medidaEmMm"] as? String, "0", "em cm nenhuma cota do desenho fica no número em mm")
         XCTAssertEqual(o["palavras"] as? String, "0", "nenhuma palavra do desenho muda (só mm → cm)")
         XCTAssertEqual(o["naoMedida"] as? String, "0", "nº de peça, litros, %, ° e nº de módulos iguais")

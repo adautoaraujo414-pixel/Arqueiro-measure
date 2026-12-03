@@ -27816,22 +27816,109 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // BOTAO-VAZIO-SEL (Adauto 28/11: "botões vazios, tudo tem que funcionar"): todo botão e caixinha das abas do módulo muda alguma coisa, abre alguma
     // coisa ou mostra aviso. Antes, tocar no vão já escolhido (Divisões, Internos, Portas), na espessura já escolhida (canto), em "Livre" e "Sem porta"
     // (painel) não dava resposta nenhuma. Amostra: balcão, aéreo e guarda-roupa × as 6 abas do módulo, cada controle numa página nova.
-    func testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa() async throws {
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: 130 s no simulador): as mesmas 24 telas (4 móveis × 6 abas, numeradas na ordem do laço) em 5 partes de
+    // cerca de 112 controles. A tela 12 (guarda-roupa, Estrutura) vai junto da 0 (balcão, Estrutura): o que ela mostra depende do que a 0 deixou
+    // ("Dividir em módulos"). O aviso do vão já escolhido fica só na parte 1. Mesmo código e mesmos asserts; "mais de 400 controles" vira um mínimo por
+    // parte cuja soma mantém o total (> 84/78/79/77/78, soma ≥ 401). O original é determinístico (2 rodadas, os mesmos 560 controles)
+    // e a união das partes = os mesmos 560. A demora era volume (560 páginas montadas, 0,6 s cada a CPU 4×), não lentidão do app.
+    func testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa1de5() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={telas:[0,2,12,16,23],tmin:84,vao:1};/* parte 1 de 5: telas 0, 2, 12, 16, 23 */
         var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
         var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};var its=[];['inf','sup','quarto','painel'].forEach(function(id){var c=CATS.filter(function(x){return x.id===id})[0];var t=(c.it||[]).map(function(q){return typeof q==='number'?TPL[q]:q}).filter(function(t){return t&&!t.act&&t.w&&t.h})[0];if(t)its.push([id,t])});
         var P0=JSON.stringify(PR);function monta(t,tab){['estprev','mysv','libsug'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});['v3m','stdm','cutm','vlm','prm','clm','phm'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});PR=JSON.parse(P0);loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(t)));S.m=S.mods[0];S.sv=0;S.tab=tab;draw();panel();TL=[];window.toast=function(t){TL.push(String(t))}}
         function fp(){var ov=[].filter.call(document.querySelectorAll('body > *'),function(e){return e.id!=='bd'&&vis(e)&&getComputedStyle(e).position==='fixed'}).map(function(e){return e.id||e.className}).join(',');return [JSON.stringify(snapState()),JSON.stringify(PR),document.getElementById('bd').innerHTML,S.tab+'|'+(window.RG?RG.tab:''),ov,!!window.SOLO2,!!window.FOC3,typeof PLV!=='undefined'&&PLV].join('\u0001')}
-        var Q='#bd button,#bd input[type=checkbox],#bd input[type=radio]',sus=[],tot=0;
-        for(var a=0;a<its.length;a++)for(var tab=0;tab<=5;tab++){monta(its[a][1],tab);var N=document.querySelectorAll(Q).length;for(var i=0;i<N;i++){monta(its[a][1],tab);var c=document.querySelectorAll(Q)[i];if(!c||!vis(c)||c.disabled)continue;tot++;var f0=fp();c.click();await W(30);if(fp()===f0&&!TL.length)sus.push(its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName))}}
-        R.sem=sus.slice(0,10).join(' · ');R.tot=tot>400;
-        /* o vão já escolhido avisa (antes calado) */monta(its[0][1],1);var vb=document.querySelector('#bd button.sel[data-dvsv]');vb.click();await W(30);R.vao=TL.join('|');
+        var Q='#bd button,#bd input[type=checkbox],#bd input[type=radio]',sus=[],tot=0,GI_=0,NM_=[];
+        for(var a=0;a<its.length;a++)for(var tab=0;tab<=5;tab++){if(PARTE.telas.indexOf(GI_++)<0)continue;monta(its[a][1],tab);var N=document.querySelectorAll(Q).length;for(var i=0;i<N;i++){monta(its[a][1],tab);var c=document.querySelectorAll(Q)[i];if(!c||!vis(c)||c.disabled)continue;tot++;if(PARTE.nomes)NM_.push((GI_-1)+' '+its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName)+' «'+(c.textContent||'').trim().slice(0,30)+'»');var f0=fp();c.click();await W(30);if(fp()===f0&&!TL.length)sus.push(its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName))}}
+        R.sem=sus.slice(0,10).join(' · ');R.tot=tot>PARTE.tmin;R.ntot=tot;if(PARTE.nomes)R.nomes=NM_;
+        /* o vão já escolhido avisa (antes calado) */if(PARTE.vao){monta(its[0][1],1);var vb=document.querySelector('#bd button.sel[data-dvsv]');vb.click();await W(30);R.vao=TL.join('|')}
         loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["sem"] as? String, "", "nenhum controle calado (antes: vão já escolhido em Divisões/Internos/Portas, Livre e Sem porta no painel)")
         XCTAssertEqual(o["tot"] as? Bool, true)
         XCTAssertEqual(o["vao"] as? String, "✓ Já está escolhido: Vão 1 · 870 mm · toque em outra opção pra trocar", "antes: calado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa2de5() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={telas:[1,5,8,15,19],tmin:78,vao:0};/* parte 2 de 5: telas 1, 5, 8, 15, 19 */
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};var its=[];['inf','sup','quarto','painel'].forEach(function(id){var c=CATS.filter(function(x){return x.id===id})[0];var t=(c.it||[]).map(function(q){return typeof q==='number'?TPL[q]:q}).filter(function(t){return t&&!t.act&&t.w&&t.h})[0];if(t)its.push([id,t])});
+        var P0=JSON.stringify(PR);function monta(t,tab){['estprev','mysv','libsug'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});['v3m','stdm','cutm','vlm','prm','clm','phm'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});PR=JSON.parse(P0);loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(t)));S.m=S.mods[0];S.sv=0;S.tab=tab;draw();panel();TL=[];window.toast=function(t){TL.push(String(t))}}
+        function fp(){var ov=[].filter.call(document.querySelectorAll('body > *'),function(e){return e.id!=='bd'&&vis(e)&&getComputedStyle(e).position==='fixed'}).map(function(e){return e.id||e.className}).join(',');return [JSON.stringify(snapState()),JSON.stringify(PR),document.getElementById('bd').innerHTML,S.tab+'|'+(window.RG?RG.tab:''),ov,!!window.SOLO2,!!window.FOC3,typeof PLV!=='undefined'&&PLV].join('\u0001')}
+        var Q='#bd button,#bd input[type=checkbox],#bd input[type=radio]',sus=[],tot=0,GI_=0,NM_=[];
+        for(var a=0;a<its.length;a++)for(var tab=0;tab<=5;tab++){if(PARTE.telas.indexOf(GI_++)<0)continue;monta(its[a][1],tab);var N=document.querySelectorAll(Q).length;for(var i=0;i<N;i++){monta(its[a][1],tab);var c=document.querySelectorAll(Q)[i];if(!c||!vis(c)||c.disabled)continue;tot++;if(PARTE.nomes)NM_.push((GI_-1)+' '+its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName)+' «'+(c.textContent||'').trim().slice(0,30)+'»');var f0=fp();c.click();await W(30);if(fp()===f0&&!TL.length)sus.push(its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName))}}
+        R.sem=sus.slice(0,10).join(' · ');R.tot=tot>PARTE.tmin;R.ntot=tot;if(PARTE.nomes)R.nomes=NM_;
+        /* o vão já escolhido avisa (antes calado) */if(PARTE.vao){monta(its[0][1],1);var vb=document.querySelector('#bd button.sel[data-dvsv]');vb.click();await W(30);R.vao=TL.join('|')}
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["sem"] as? String, "", "nenhum controle calado (antes: vão já escolhido em Divisões/Internos/Portas, Livre e Sem porta no painel)")
+        XCTAssertEqual(o["tot"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa3de5() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={telas:[3,17,18,20],tmin:79,vao:0};/* parte 3 de 5: telas 3, 17, 18, 20 */
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};var its=[];['inf','sup','quarto','painel'].forEach(function(id){var c=CATS.filter(function(x){return x.id===id})[0];var t=(c.it||[]).map(function(q){return typeof q==='number'?TPL[q]:q}).filter(function(t){return t&&!t.act&&t.w&&t.h})[0];if(t)its.push([id,t])});
+        var P0=JSON.stringify(PR);function monta(t,tab){['estprev','mysv','libsug'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});['v3m','stdm','cutm','vlm','prm','clm','phm'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});PR=JSON.parse(P0);loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(t)));S.m=S.mods[0];S.sv=0;S.tab=tab;draw();panel();TL=[];window.toast=function(t){TL.push(String(t))}}
+        function fp(){var ov=[].filter.call(document.querySelectorAll('body > *'),function(e){return e.id!=='bd'&&vis(e)&&getComputedStyle(e).position==='fixed'}).map(function(e){return e.id||e.className}).join(',');return [JSON.stringify(snapState()),JSON.stringify(PR),document.getElementById('bd').innerHTML,S.tab+'|'+(window.RG?RG.tab:''),ov,!!window.SOLO2,!!window.FOC3,typeof PLV!=='undefined'&&PLV].join('\u0001')}
+        var Q='#bd button,#bd input[type=checkbox],#bd input[type=radio]',sus=[],tot=0,GI_=0,NM_=[];
+        for(var a=0;a<its.length;a++)for(var tab=0;tab<=5;tab++){if(PARTE.telas.indexOf(GI_++)<0)continue;monta(its[a][1],tab);var N=document.querySelectorAll(Q).length;for(var i=0;i<N;i++){monta(its[a][1],tab);var c=document.querySelectorAll(Q)[i];if(!c||!vis(c)||c.disabled)continue;tot++;if(PARTE.nomes)NM_.push((GI_-1)+' '+its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName)+' «'+(c.textContent||'').trim().slice(0,30)+'»');var f0=fp();c.click();await W(30);if(fp()===f0&&!TL.length)sus.push(its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName))}}
+        R.sem=sus.slice(0,10).join(' · ');R.tot=tot>PARTE.tmin;R.ntot=tot;if(PARTE.nomes)R.nomes=NM_;
+        /* o vão já escolhido avisa (antes calado) */if(PARTE.vao){monta(its[0][1],1);var vb=document.querySelector('#bd button.sel[data-dvsv]');vb.click();await W(30);R.vao=TL.join('|')}
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["sem"] as? String, "", "nenhum controle calado (antes: vão já escolhido em Divisões/Internos/Portas, Livre e Sem porta no painel)")
+        XCTAssertEqual(o["tot"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa4de5() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={telas:[4,7,9,10,13],tmin:77,vao:0};/* parte 4 de 5: telas 4, 7, 9, 10, 13 */
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};var its=[];['inf','sup','quarto','painel'].forEach(function(id){var c=CATS.filter(function(x){return x.id===id})[0];var t=(c.it||[]).map(function(q){return typeof q==='number'?TPL[q]:q}).filter(function(t){return t&&!t.act&&t.w&&t.h})[0];if(t)its.push([id,t])});
+        var P0=JSON.stringify(PR);function monta(t,tab){['estprev','mysv','libsug'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});['v3m','stdm','cutm','vlm','prm','clm','phm'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});PR=JSON.parse(P0);loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(t)));S.m=S.mods[0];S.sv=0;S.tab=tab;draw();panel();TL=[];window.toast=function(t){TL.push(String(t))}}
+        function fp(){var ov=[].filter.call(document.querySelectorAll('body > *'),function(e){return e.id!=='bd'&&vis(e)&&getComputedStyle(e).position==='fixed'}).map(function(e){return e.id||e.className}).join(',');return [JSON.stringify(snapState()),JSON.stringify(PR),document.getElementById('bd').innerHTML,S.tab+'|'+(window.RG?RG.tab:''),ov,!!window.SOLO2,!!window.FOC3,typeof PLV!=='undefined'&&PLV].join('\u0001')}
+        var Q='#bd button,#bd input[type=checkbox],#bd input[type=radio]',sus=[],tot=0,GI_=0,NM_=[];
+        for(var a=0;a<its.length;a++)for(var tab=0;tab<=5;tab++){if(PARTE.telas.indexOf(GI_++)<0)continue;monta(its[a][1],tab);var N=document.querySelectorAll(Q).length;for(var i=0;i<N;i++){monta(its[a][1],tab);var c=document.querySelectorAll(Q)[i];if(!c||!vis(c)||c.disabled)continue;tot++;if(PARTE.nomes)NM_.push((GI_-1)+' '+its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName)+' «'+(c.textContent||'').trim().slice(0,30)+'»');var f0=fp();c.click();await W(30);if(fp()===f0&&!TL.length)sus.push(its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName))}}
+        R.sem=sus.slice(0,10).join(' · ');R.tot=tot>PARTE.tmin;R.ntot=tot;if(PARTE.nomes)R.nomes=NM_;
+        /* o vão já escolhido avisa (antes calado) */if(PARTE.vao){monta(its[0][1],1);var vb=document.querySelector('#bd button.sel[data-dvsv]');vb.click();await W(30);R.vao=TL.join('|')}
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["sem"] as? String, "", "nenhum controle calado (antes: vão já escolhido em Divisões/Internos/Portas, Livre e Sem porta no painel)")
+        XCTAssertEqual(o["tot"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testBOTAOVAZIOSEL_TodoControleDasAbasDoModuloFazAlgumaCoisa5de5() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={telas:[6,11,14,21,22],tmin:78,vao:0};/* parte 5 de 5: telas 6, 11, 14, 21, 22 */
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};var its=[];['inf','sup','quarto','painel'].forEach(function(id){var c=CATS.filter(function(x){return x.id===id})[0];var t=(c.it||[]).map(function(q){return typeof q==='number'?TPL[q]:q}).filter(function(t){return t&&!t.act&&t.w&&t.h})[0];if(t)its.push([id,t])});
+        var P0=JSON.stringify(PR);function monta(t,tab){['estprev','mysv','libsug'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});['v3m','stdm','cutm','vlm','prm','clm','phm'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});PR=JSON.parse(P0);loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(t)));S.m=S.mods[0];S.sv=0;S.tab=tab;draw();panel();TL=[];window.toast=function(t){TL.push(String(t))}}
+        function fp(){var ov=[].filter.call(document.querySelectorAll('body > *'),function(e){return e.id!=='bd'&&vis(e)&&getComputedStyle(e).position==='fixed'}).map(function(e){return e.id||e.className}).join(',');return [JSON.stringify(snapState()),JSON.stringify(PR),document.getElementById('bd').innerHTML,S.tab+'|'+(window.RG?RG.tab:''),ov,!!window.SOLO2,!!window.FOC3,typeof PLV!=='undefined'&&PLV].join('\u0001')}
+        var Q='#bd button,#bd input[type=checkbox],#bd input[type=radio]',sus=[],tot=0,GI_=0,NM_=[];
+        for(var a=0;a<its.length;a++)for(var tab=0;tab<=5;tab++){if(PARTE.telas.indexOf(GI_++)<0)continue;monta(its[a][1],tab);var N=document.querySelectorAll(Q).length;for(var i=0;i<N;i++){monta(its[a][1],tab);var c=document.querySelectorAll(Q)[i];if(!c||!vis(c)||c.disabled)continue;tot++;if(PARTE.nomes)NM_.push((GI_-1)+' '+its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName)+' «'+(c.textContent||'').trim().slice(0,30)+'»');var f0=fp();c.click();await W(30);if(fp()===f0&&!TL.length)sus.push(its[a][0]+' '+TABS[tab]+' › '+(Object.keys(c.dataset).map(function(k){return k+'='+c.dataset[k]}).join(' ')||c.tagName))}}
+        R.sem=sus.slice(0,10).join(' · ');R.tot=tot>PARTE.tmin;R.ntot=tot;if(PARTE.nomes)R.nomes=NM_;
+        /* o vão já escolhido avisa (antes calado) */if(PARTE.vao){monta(its[0][1],1);var vb=document.querySelector('#bd button.sel[data-dvsv]');vb.click();await W(30);R.vao=TL.join('|')}
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["sem"] as? String, "", "nenhum controle calado (antes: vão já escolhido em Divisões/Internos/Portas, Livre e Sem porta no painel)")
+        XCTAssertEqual(o["tot"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

@@ -12524,21 +12524,127 @@ final class EditorWebKitTests: XCTestCase {
        mudar largura, altura, profundidade, altura do chão e espessura e voltar ao valor original deixa o móvel, as peças e o corte iguais ao início.
        Antes: rack com espessura +3 e volta ficava com a folga 18 (catraca); módulo 3 da cozinha demo com largura +100 e volta ficava 100 mm
        deslocado (o encaixe empurrou e não devolveu). Nenhum outro móvel muda. */
-    func testMudarMedidaEVoltarDeixaOMovelExatamenteComoEra() async throws {
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: não terminou em 2 min no iPad): o mesmo catálogo em 6 partes, modelo i na parte i % 6; a cozinha demo roda só
+    // na parte 1. Mesmo código e mesmos asserts; os modelos por parte somam 142 (24 × 4 + 23 × 2). A demora era volume (142 modelos × 5 medidas, cerca de
+    // 2 s por modelo a CPU 4×, nenhum parado), não lentidão do app. União das 6 partes = os 142 modelos do original.
+    func testMudarMedidaEVoltarDeixaOMovelExatamenteComoEra1de6() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={n:6,r:0,demo:1};/* parte 1 de 6: modelos com índice % 6 = 0 e a cozinha demo */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         /* mesma informação em outra ordem de chaves (o app tira e põe de volta rod/trav/mold) não é diferença: compara ordenado */var can=function(o){return JSON.stringify(o,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};
         var foto=function(){SPC={};return JSON.stringify(S.mods.map(function(m){return [can(m),partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw}).sort().join(','),cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')]}))};
         var difs=[],T=[];CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act)T.push(t)})});
-        T.forEach(function(t){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.H=3000;newTpl(JSON.parse(JSON.stringify(t)));draw();var m=S.mods[0];if(!m)return;var base=JSON.stringify(snapState());loadState(JSON.parse(base));draw();var f0=foto();
+        var NM_=[];T.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(t){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.H=3000;newTpl(JSON.parse(JSON.stringify(t)));draw();var m=S.mods[0];if(!m)return;NM_.push(t.n);var base=JSON.stringify(snapState());loadState(JSON.parse(base));draw();var f0=foto();
           [['w',100],['h',100],['d',50],['b',300],['esp',3]].forEach(function(q){loadState(JSON.parse(base));draw();m=S.mods[0];S.m=m;var v0=+m[q[0]]||0;if(q[0]==='esp'){m.esp=v0+3;draw();m.esp=v0;draw()}else{setv(q[0],v0+q[1],true);S.m=m;setv(q[0],v0,true)}if(foto()!==f0)difs.push(t.n+' '+q[0])})});
         R.catalogo=difs.length+(difs.length?': '+difs.slice(0,8).join(' ; '):'');
-        /* cozinha demo: cada módulo largura +100 e volta; os outros não mudam */var dm=[];demoScene();draw();var b0=JSON.stringify(snapState());loadState(JSON.parse(b0));draw();var z0=foto();for(var j=0;j<S.mods.length;j++){loadState(JSON.parse(b0));draw();var mm=S.mods[j];S.m=mm;var w0=mm.w;setv('w',w0+100,true);S.m=mm;setv('w',w0,true);if(foto()!==z0)dm.push('módulo '+j)}R.demo=dm.length?dm.join(', '):'tudo igual';
+        /* cozinha demo: cada módulo largura +100 e volta; os outros não mudam */if(PARTE.demo){var dm=[];demoScene();draw();var b0=JSON.stringify(snapState());loadState(JSON.parse(b0));draw();var z0=foto();for(var j=0;j<S.mods.length;j++){loadState(JSON.parse(b0));draw();var mm=S.mods[j];S.m=mm;var w0=mm.w;setv('w',w0+100,true);S.m=mm;setv('w',w0,true);if(foto()!==z0)dm.push('módulo '+j)}R.demo=dm.length?dm.join(', '):'tudo igual'}R.modelos=NM_.length;if(PARTE.nomes)R.nomes=NM_;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro)")
+        XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 1 de 6)")
+        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["demo"] as? String, "tudo igual", "cozinha demo: largura +100 e volta, todos os módulos iguais")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testMudarMedidaEVoltarDeixaOMovelExatamenteComoEra2de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:1,demo:0};/* parte 2 de 6: modelos com índice % 6 = 1 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        /* mesma informação em outra ordem de chaves (o app tira e põe de volta rod/trav/mold) não é diferença: compara ordenado */var can=function(o){return JSON.stringify(o,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};
+        var foto=function(){SPC={};return JSON.stringify(S.mods.map(function(m){return [can(m),partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw}).sort().join(','),cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')]}))};
+        var difs=[],T=[];CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act)T.push(t)})});
+        var NM_=[];T.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(t){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.H=3000;newTpl(JSON.parse(JSON.stringify(t)));draw();var m=S.mods[0];if(!m)return;NM_.push(t.n);var base=JSON.stringify(snapState());loadState(JSON.parse(base));draw();var f0=foto();
+          [['w',100],['h',100],['d',50],['b',300],['esp',3]].forEach(function(q){loadState(JSON.parse(base));draw();m=S.mods[0];S.m=m;var v0=+m[q[0]]||0;if(q[0]==='esp'){m.esp=v0+3;draw();m.esp=v0;draw()}else{setv(q[0],v0+q[1],true);S.m=m;setv(q[0],v0,true)}if(foto()!==f0)difs.push(t.n+' '+q[0])})});
+        R.catalogo=difs.length+(difs.length?': '+difs.slice(0,8).join(' ; '):'');
+        /* cozinha demo: cada módulo largura +100 e volta; os outros não mudam */if(PARTE.demo){var dm=[];demoScene();draw();var b0=JSON.stringify(snapState());loadState(JSON.parse(b0));draw();var z0=foto();for(var j=0;j<S.mods.length;j++){loadState(JSON.parse(b0));draw();var mm=S.mods[j];S.m=mm;var w0=mm.w;setv('w',w0+100,true);S.m=mm;setv('w',w0,true);if(foto()!==z0)dm.push('módulo '+j)}R.demo=dm.length?dm.join(', '):'tudo igual'}R.modelos=NM_.length;if(PARTE.nomes)R.nomes=NM_;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 2 de 6)")
+        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testMudarMedidaEVoltarDeixaOMovelExatamenteComoEra3de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:2,demo:0};/* parte 3 de 6: modelos com índice % 6 = 2 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        /* mesma informação em outra ordem de chaves (o app tira e põe de volta rod/trav/mold) não é diferença: compara ordenado */var can=function(o){return JSON.stringify(o,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};
+        var foto=function(){SPC={};return JSON.stringify(S.mods.map(function(m){return [can(m),partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw}).sort().join(','),cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')]}))};
+        var difs=[],T=[];CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act)T.push(t)})});
+        var NM_=[];T.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(t){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.H=3000;newTpl(JSON.parse(JSON.stringify(t)));draw();var m=S.mods[0];if(!m)return;NM_.push(t.n);var base=JSON.stringify(snapState());loadState(JSON.parse(base));draw();var f0=foto();
+          [['w',100],['h',100],['d',50],['b',300],['esp',3]].forEach(function(q){loadState(JSON.parse(base));draw();m=S.mods[0];S.m=m;var v0=+m[q[0]]||0;if(q[0]==='esp'){m.esp=v0+3;draw();m.esp=v0;draw()}else{setv(q[0],v0+q[1],true);S.m=m;setv(q[0],v0,true)}if(foto()!==f0)difs.push(t.n+' '+q[0])})});
+        R.catalogo=difs.length+(difs.length?': '+difs.slice(0,8).join(' ; '):'');
+        /* cozinha demo: cada módulo largura +100 e volta; os outros não mudam */if(PARTE.demo){var dm=[];demoScene();draw();var b0=JSON.stringify(snapState());loadState(JSON.parse(b0));draw();var z0=foto();for(var j=0;j<S.mods.length;j++){loadState(JSON.parse(b0));draw();var mm=S.mods[j];S.m=mm;var w0=mm.w;setv('w',w0+100,true);S.m=mm;setv('w',w0,true);if(foto()!==z0)dm.push('módulo '+j)}R.demo=dm.length?dm.join(', '):'tudo igual'}R.modelos=NM_.length;if(PARTE.nomes)R.nomes=NM_;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 3 de 6)")
+        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testMudarMedidaEVoltarDeixaOMovelExatamenteComoEra4de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:3,demo:0};/* parte 4 de 6: modelos com índice % 6 = 3 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        /* mesma informação em outra ordem de chaves (o app tira e põe de volta rod/trav/mold) não é diferença: compara ordenado */var can=function(o){return JSON.stringify(o,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};
+        var foto=function(){SPC={};return JSON.stringify(S.mods.map(function(m){return [can(m),partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw}).sort().join(','),cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')]}))};
+        var difs=[],T=[];CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act)T.push(t)})});
+        var NM_=[];T.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(t){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.H=3000;newTpl(JSON.parse(JSON.stringify(t)));draw();var m=S.mods[0];if(!m)return;NM_.push(t.n);var base=JSON.stringify(snapState());loadState(JSON.parse(base));draw();var f0=foto();
+          [['w',100],['h',100],['d',50],['b',300],['esp',3]].forEach(function(q){loadState(JSON.parse(base));draw();m=S.mods[0];S.m=m;var v0=+m[q[0]]||0;if(q[0]==='esp'){m.esp=v0+3;draw();m.esp=v0;draw()}else{setv(q[0],v0+q[1],true);S.m=m;setv(q[0],v0,true)}if(foto()!==f0)difs.push(t.n+' '+q[0])})});
+        R.catalogo=difs.length+(difs.length?': '+difs.slice(0,8).join(' ; '):'');
+        /* cozinha demo: cada módulo largura +100 e volta; os outros não mudam */if(PARTE.demo){var dm=[];demoScene();draw();var b0=JSON.stringify(snapState());loadState(JSON.parse(b0));draw();var z0=foto();for(var j=0;j<S.mods.length;j++){loadState(JSON.parse(b0));draw();var mm=S.mods[j];S.m=mm;var w0=mm.w;setv('w',w0+100,true);S.m=mm;setv('w',w0,true);if(foto()!==z0)dm.push('módulo '+j)}R.demo=dm.length?dm.join(', '):'tudo igual'}R.modelos=NM_.length;if(PARTE.nomes)R.nomes=NM_;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 4 de 6)")
+        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testMudarMedidaEVoltarDeixaOMovelExatamenteComoEra5de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:4,demo:0};/* parte 5 de 6: modelos com índice % 6 = 4 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        /* mesma informação em outra ordem de chaves (o app tira e põe de volta rod/trav/mold) não é diferença: compara ordenado */var can=function(o){return JSON.stringify(o,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};
+        var foto=function(){SPC={};return JSON.stringify(S.mods.map(function(m){return [can(m),partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw}).sort().join(','),cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')]}))};
+        var difs=[],T=[];CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act)T.push(t)})});
+        var NM_=[];T.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(t){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.H=3000;newTpl(JSON.parse(JSON.stringify(t)));draw();var m=S.mods[0];if(!m)return;NM_.push(t.n);var base=JSON.stringify(snapState());loadState(JSON.parse(base));draw();var f0=foto();
+          [['w',100],['h',100],['d',50],['b',300],['esp',3]].forEach(function(q){loadState(JSON.parse(base));draw();m=S.mods[0];S.m=m;var v0=+m[q[0]]||0;if(q[0]==='esp'){m.esp=v0+3;draw();m.esp=v0;draw()}else{setv(q[0],v0+q[1],true);S.m=m;setv(q[0],v0,true)}if(foto()!==f0)difs.push(t.n+' '+q[0])})});
+        R.catalogo=difs.length+(difs.length?': '+difs.slice(0,8).join(' ; '):'');
+        /* cozinha demo: cada módulo largura +100 e volta; os outros não mudam */if(PARTE.demo){var dm=[];demoScene();draw();var b0=JSON.stringify(snapState());loadState(JSON.parse(b0));draw();var z0=foto();for(var j=0;j<S.mods.length;j++){loadState(JSON.parse(b0));draw();var mm=S.mods[j];S.m=mm;var w0=mm.w;setv('w',w0+100,true);S.m=mm;setv('w',w0,true);if(foto()!==z0)dm.push('módulo '+j)}R.demo=dm.length?dm.join(', '):'tudo igual'}R.modelos=NM_.length;if(PARTE.nomes)R.nomes=NM_;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 5 de 6)")
+        XCTAssertEqual(o["modelos"] as? Int, 23, "modelos desta parte (as 6 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testMudarMedidaEVoltarDeixaOMovelExatamenteComoEra6de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:5,demo:0};/* parte 6 de 6: modelos com índice % 6 = 5 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        /* mesma informação em outra ordem de chaves (o app tira e põe de volta rod/trav/mold) não é diferença: compara ordenado */var can=function(o){return JSON.stringify(o,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(a,x){a[x]=v[x];return a},{}):v})};
+        var foto=function(){SPC={};return JSON.stringify(S.mods.map(function(m){return [can(m),partsOf(m).map(function(p){return p.name+p.cl+'x'+p.cw}).sort().join(','),cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')]}))};
+        var difs=[],T=[];CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act)T.push(t)})});
+        var NM_=[];T.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(t){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=8000;S.H=3000;newTpl(JSON.parse(JSON.stringify(t)));draw();var m=S.mods[0];if(!m)return;NM_.push(t.n);var base=JSON.stringify(snapState());loadState(JSON.parse(base));draw();var f0=foto();
+          [['w',100],['h',100],['d',50],['b',300],['esp',3]].forEach(function(q){loadState(JSON.parse(base));draw();m=S.mods[0];S.m=m;var v0=+m[q[0]]||0;if(q[0]==='esp'){m.esp=v0+3;draw();m.esp=v0;draw()}else{setv(q[0],v0+q[1],true);S.m=m;setv(q[0],v0,true)}if(foto()!==f0)difs.push(t.n+' '+q[0])})});
+        R.catalogo=difs.length+(difs.length?': '+difs.slice(0,8).join(' ; '):'');
+        /* cozinha demo: cada módulo largura +100 e volta; os outros não mudam */if(PARTE.demo){var dm=[];demoScene();draw();var b0=JSON.stringify(snapState());loadState(JSON.parse(b0));draw();var z0=foto();for(var j=0;j<S.mods.length;j++){loadState(JSON.parse(b0));draw();var mm=S.mods[j];S.m=mm;var w0=mm.w;setv('w',w0+100,true);S.m=mm;setv('w',w0,true);if(foto()!==z0)dm.push('módulo '+j)}R.demo=dm.length?dm.join(', '):'tudo igual'}R.modelos=NM_.length;if(PARTE.nomes)R.nomes=NM_;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 6 de 6)")
+        XCTAssertEqual(o["modelos"] as? Int, 23, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -24188,23 +24294,97 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // DECISÃO 4 do Adauto (A05) no móvel girado (Chefe 24/11, junto com o MOVEL-GIRADO do Code 1, 78e7d62): varredura do catálogo com porta, móvel livre a
     // 0/90/180/270° e nas paredes da esquerda e da direita — nenhuma parte da dobradiça dentro de outra peça (antes: 11.404). O contorno do caneco é cortado no
     // mesmo eixo da borda (antes, a 90/270° só a borda era cortada e o desenho continuava 1 mm dentro)
-    func testDobradicaNoMovelGiradoENasParedesLateraisVarreduraZeroInterseccao() async throws {
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: 123,5 s no iPad, limite 2 min): a mesma varredura em 4 partes, modelo i na parte i % 4. Mesmo código e mesmos
+    // asserts; as cenas por parte somam 486 (96 + 138 + 126 + 126) e o mínimo de partes vistas por parte (7500 × 4 = 30000) mantém o total > 30000. A demora
+    // era volume (81 modelos × 6 posições, cerca de 2,5 s por modelo a CPU 4×, nenhum parado), não lentidão do app. União das 4 partes = os 81 modelos do original.
+    func testDobradicaNoMovelGiradoENasParedesLateraisVarreduraZeroInterseccao1de4() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={n:4,r:0,min:7500};/* parte 1 de 4: modelos com índice % 4 = 0 */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
         var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h&&its.indexOf(t)<0)its.push(t)})});
-        open3D();await W(300);var L=[],tot=0,cen=0,ex={};
+        var its_=its.filter(function(_,i){return i%PARTE.n===PARTE.r});open3D();await W(300);var L=[],tot=0,cen=0,ex={};
         var conta=function(nm){__build();var B=__boxes().filter(function(b){return parseInt(String(b.nm),10)===0}),pts=B.filter(function(b){return /Porta/.test(String(b.nm))}),big={};pts.forEach(function(b){var k=b.pk||b.nm,v=(b.x1-b.x0)*(b.y1-b.y0)+(b.z1-b.z0)*(b.y1-b.y0);if(!big[k]||v>big[k].v)big[k]={v:v,b:b}});
          var hp=pts.filter(function(b){var g=big[b.pk||b.nm].b;return b!==g&&(b.y1-b.y0)<80&&Math.max(b.x1-b.x0,b.z1-b.z0)<80});tot+=hp.length;cen++;
          hp.forEach(function(a){B.forEach(function(b){if(/Porta|Dobradi/.test(String(b.nm))||b.a<.95)return;var ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),oz=Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0);if(ox>0.05&&oy>0.05&&oz>0.05){L.push(nm+': '+a.pk+' × '+String(b.nm).replace(/^\d+:/,'')+' '+[ox,oy,oz].map(function(v){return Math.round(v*10)/10}).join('×'));ex[nm.split(' @')[0]]=1}})})};
-        its.forEach(function(t){var temPorta=false;try{loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.wl={L:'p',R:'p'};S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(t)));draw();temPorta=partsOf(S.mods[0]).some(function(p){return p.name==='Porta'&&p.fur})}catch(e){return}if(!temPorta)return;
-         var base=JSON.stringify(snapState());
+        var NM_=[];its_.forEach(function(t){var temPorta=false;try{loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.wl={L:'p',R:'p'};S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(t)));draw();temPorta=partsOf(S.mods[0]).some(function(p){return p.name==='Porta'&&p.fur})}catch(e){return}if(!temPorta)return;
+         NM_.push(t.n);var base=JSON.stringify(snapState());
          ['e','d'].forEach(function(w){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;m.wing=w;try{wingShape(w)}catch(_){}m.x=wingStart();draw();conta(t.n+' @parede '+w)});
          [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
-        document.getElementById('v3x').click();return JSON.stringify({cenas:cen,partes:tot>30000,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
+        document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
         """#)
-        XCTAssertEqual(o["cenas"] as? Int, 486, "81 modelos com porta × 6 posições")
-        XCTAssertEqual(o["partes"] as? Bool, true)
+        XCTAssertEqual(o["cenas"] as? Int, 96, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
+        XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testDobradicaNoMovelGiradoENasParedesLateraisVarreduraZeroInterseccao2de4() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:4,r:1,min:7500};/* parte 2 de 4: modelos com índice % 4 = 1 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h&&its.indexOf(t)<0)its.push(t)})});
+        var its_=its.filter(function(_,i){return i%PARTE.n===PARTE.r});open3D();await W(300);var L=[],tot=0,cen=0,ex={};
+        var conta=function(nm){__build();var B=__boxes().filter(function(b){return parseInt(String(b.nm),10)===0}),pts=B.filter(function(b){return /Porta/.test(String(b.nm))}),big={};pts.forEach(function(b){var k=b.pk||b.nm,v=(b.x1-b.x0)*(b.y1-b.y0)+(b.z1-b.z0)*(b.y1-b.y0);if(!big[k]||v>big[k].v)big[k]={v:v,b:b}});
+         var hp=pts.filter(function(b){var g=big[b.pk||b.nm].b;return b!==g&&(b.y1-b.y0)<80&&Math.max(b.x1-b.x0,b.z1-b.z0)<80});tot+=hp.length;cen++;
+         hp.forEach(function(a){B.forEach(function(b){if(/Porta|Dobradi/.test(String(b.nm))||b.a<.95)return;var ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),oz=Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0);if(ox>0.05&&oy>0.05&&oz>0.05){L.push(nm+': '+a.pk+' × '+String(b.nm).replace(/^\d+:/,'')+' '+[ox,oy,oz].map(function(v){return Math.round(v*10)/10}).join('×'));ex[nm.split(' @')[0]]=1}})})};
+        var NM_=[];its_.forEach(function(t){var temPorta=false;try{loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.wl={L:'p',R:'p'};S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(t)));draw();temPorta=partsOf(S.mods[0]).some(function(p){return p.name==='Porta'&&p.fur})}catch(e){return}if(!temPorta)return;
+         NM_.push(t.n);var base=JSON.stringify(snapState());
+         ['e','d'].forEach(function(w){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;m.wing=w;try{wingShape(w)}catch(_){}m.x=wingStart();draw();conta(t.n+' @parede '+w)});
+         [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
+        document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual(o["cenas"] as? Int, 138, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
+        XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testDobradicaNoMovelGiradoENasParedesLateraisVarreduraZeroInterseccao3de4() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:4,r:2,min:7500};/* parte 3 de 4: modelos com índice % 4 = 2 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h&&its.indexOf(t)<0)its.push(t)})});
+        var its_=its.filter(function(_,i){return i%PARTE.n===PARTE.r});open3D();await W(300);var L=[],tot=0,cen=0,ex={};
+        var conta=function(nm){__build();var B=__boxes().filter(function(b){return parseInt(String(b.nm),10)===0}),pts=B.filter(function(b){return /Porta/.test(String(b.nm))}),big={};pts.forEach(function(b){var k=b.pk||b.nm,v=(b.x1-b.x0)*(b.y1-b.y0)+(b.z1-b.z0)*(b.y1-b.y0);if(!big[k]||v>big[k].v)big[k]={v:v,b:b}});
+         var hp=pts.filter(function(b){var g=big[b.pk||b.nm].b;return b!==g&&(b.y1-b.y0)<80&&Math.max(b.x1-b.x0,b.z1-b.z0)<80});tot+=hp.length;cen++;
+         hp.forEach(function(a){B.forEach(function(b){if(/Porta|Dobradi/.test(String(b.nm))||b.a<.95)return;var ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),oz=Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0);if(ox>0.05&&oy>0.05&&oz>0.05){L.push(nm+': '+a.pk+' × '+String(b.nm).replace(/^\d+:/,'')+' '+[ox,oy,oz].map(function(v){return Math.round(v*10)/10}).join('×'));ex[nm.split(' @')[0]]=1}})})};
+        var NM_=[];its_.forEach(function(t){var temPorta=false;try{loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.wl={L:'p',R:'p'};S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(t)));draw();temPorta=partsOf(S.mods[0]).some(function(p){return p.name==='Porta'&&p.fur})}catch(e){return}if(!temPorta)return;
+         NM_.push(t.n);var base=JSON.stringify(snapState());
+         ['e','d'].forEach(function(w){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;m.wing=w;try{wingShape(w)}catch(_){}m.x=wingStart();draw();conta(t.n+' @parede '+w)});
+         [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
+        document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual(o["cenas"] as? Int, 126, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
+        XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testDobradicaNoMovelGiradoENasParedesLateraisVarreduraZeroInterseccao4de4() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:4,r:3,min:7500};/* parte 4 de 4: modelos com índice % 4 = 3 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h&&its.indexOf(t)<0)its.push(t)})});
+        var its_=its.filter(function(_,i){return i%PARTE.n===PARTE.r});open3D();await W(300);var L=[],tot=0,cen=0,ex={};
+        var conta=function(nm){__build();var B=__boxes().filter(function(b){return parseInt(String(b.nm),10)===0}),pts=B.filter(function(b){return /Porta/.test(String(b.nm))}),big={};pts.forEach(function(b){var k=b.pk||b.nm,v=(b.x1-b.x0)*(b.y1-b.y0)+(b.z1-b.z0)*(b.y1-b.y0);if(!big[k]||v>big[k].v)big[k]={v:v,b:b}});
+         var hp=pts.filter(function(b){var g=big[b.pk||b.nm].b;return b!==g&&(b.y1-b.y0)<80&&Math.max(b.x1-b.x0,b.z1-b.z0)<80});tot+=hp.length;cen++;
+         hp.forEach(function(a){B.forEach(function(b){if(/Porta|Dobradi/.test(String(b.nm))||b.a<.95)return;var ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),oz=Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0);if(ox>0.05&&oy>0.05&&oz>0.05){L.push(nm+': '+a.pk+' × '+String(b.nm).replace(/^\d+:/,'')+' '+[ox,oy,oz].map(function(v){return Math.round(v*10)/10}).join('×'));ex[nm.split(' @')[0]]=1}})})};
+        var NM_=[];its_.forEach(function(t){var temPorta=false;try{loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.wl={L:'p',R:'p'};S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(t)));draw();temPorta=partsOf(S.mods[0]).some(function(p){return p.name==='Porta'&&p.fur})}catch(e){return}if(!temPorta)return;
+         NM_.push(t.n);var base=JSON.stringify(snapState());
+         ['e','d'].forEach(function(w){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;m.wing=w;try{wingShape(w)}catch(_){}m.x=wingStart();draw();conta(t.n+' @parede '+w)});
+         [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
+        document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
+        """#)
+        XCTAssertEqual(o["cenas"] as? Int, 126, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
         XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

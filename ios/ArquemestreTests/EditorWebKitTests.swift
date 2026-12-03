@@ -28915,6 +28915,35 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
+    // COTAS-1X (Chefe 03/12/2026, COTAS-RAPIDAS item 3: "a camada roda 2× por draw por causa do TXT-MIN"). O 1º draw de cada tarefa desenhava a camada 📐 antes dos desvios e do
+    // TXT-MIN e de novo no fim quando o TXT-MIN mexia. Agora ela desenha uma vez, no fim (os desvios e o TXT-MIN decidem sem ela). Mesmo desenho: na mesma página e na mesma cena,
+    // 1 passada × 2 passadas (window.__cotas2x) — catálogo, demos, 5/15/30 módulos, com e sem escolha, mm e cm — todo elemento igual, menos o que é só controle das passadas
+    // (data-cedeu, style vazio do #cotas2) e o viewBox (zoom do módulo livre por temporizador). Passadas por draw (window.__camadaN): no cf5a65e4 + o contador, 2; aqui, 1.
+    // Tempo medido (30 módulos, CPU 4×): 430x900x3 1211 → 729 ms; 1366 869 → 630 ms.
+    func testCOTAS1X_CamadaUmaVezPorDrawComOMesmoDesenho() async throws {
+        executionTimeAllowance = 900
+        let web = try await editor()
+        let o = try await run(web, #"""
+          var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};PR.cotas={on:1,f:'todas'};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+          var nomes=['Balcão 2 portas + 4 gavetas','Aéreo 2 portas','Balcão 2 portas + 4 gavetas','Aéreo 2 portas','Torre quente (forno)'];
+          /* o 2D com a camada em 1 passada (COTAS-1X) × 2 passadas (window.__cotas2x, o jeito antigo), na mesma página e na mesma cena: todo elemento com os mesmos atributos (em ordem), menos o que é só controle das passadas (data-cedeu, style vazio do #cotas2) e o viewBox (o zoom do módulo livre anda sozinho por temporizador) */
+          var svgS=function(){var o=[];(function w(e){var at=[].map.call(e.attributes,function(a){return a.name+'='+a.value}).filter(function(x){return x!=='data-cedeu=1'&&!(e.id==='cotas2'&&x==='style=')&&!(e.id==='svg'&&/^viewBox=/.test(x))}).sort().join(' ');o.push('<'+e.tagName+' '+at+'>'+(e.children.length?'':String(e.textContent)));[].forEach.call(e.children,w)})(document.getElementById('svg'));return o.join('').replace(/\b1\d{12}\b/g,'T')};
+          var N=0,D=[],tA=0,tB=0;
+          var P1=0,P2=0;var um=async function(){await W(0);window.__cotas2x=1;var n0=window.__camadaN||0,t0=performance.now();draw();tA+=performance.now()-t0;P2=Math.max(P2,(window.__camadaN||0)-n0);var a=svgS();await W(0);window.__cotas2x=0;n0=window.__camadaN||0;t0=performance.now();draw();tB+=performance.now()-t0;P1=Math.max(P1,(window.__camadaN||0)-n0);return [a,svgS()]};
+          /* o 1º draw de cada tarefa desenha a camada na hora; 2 pares de aquecimento; diferença só conta se repetir (temporizadores do app mexem entre um draw e outro) */
+          var par=async function(nome){await um();var p=await um();if(p[0]!==p[1])p=await um();N++;if(p[0]!==p[1]){var x=p[0].split('<'),y=p[1].split('<'),k=0;while(k<x.length&&x[k]===y[k])k++;D.push(nome+' #'+k+' 2x<'+String(x[k]).slice(0,140)+' × 1x<'+String(y[k]).slice(0,140))}};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());try{window[fn]()}catch(_){continue}await W(300);try{var v3=document.getElementById('v3m');if(v3&&!v3.hidden)document.getElementById('v3x').click()}catch(_){}await W(100);S.m=null;await par(fn);for(var i=0;i<Math.min(S.mods.length,6);i++){S.m=S.mods[i];await par(fn+' sel'+i)}}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(_){continue}S.m=null;await par('cat '+L[i].n);if(S.mods[0]){S.m=S.mods[0];await par('cat sel '+L[i].n)}}
+          for(const n of [5,15,30]){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=Math.max(4000,n*700);S.H=2700;S.mods=[];S.fr=[];S.rp=[];S.stones=[];draw();for(var i=0;i<n;i++){try{newTpl(T(nomes[i%nomes.length]))}catch(_){}}S.m=null;await W(200);await par(n+' módulos');S.m=S.mods[Math.floor(n/2)];await par(n+' módulos sel')}
+          arqueUnidade('cm');loadState(initLimpo());demoScene();await W(300);S.m=null;await par('demoScene cm');arqueUnidade('mm');window.__cotas2x=0;draw();
+          return JSON.stringify({r:'cenas mais de 300: '+(N>300)+' · diferentes '+D.length+' · passadas da camada por draw '+P1,ex:'(2 passadas: até '+P2+') · '+D.slice(0,4).join(' ; ')+' · tempo dos draws 2 passadas '+Math.round(tA)+' ms × 1 passada '+Math.round(tB)+' ms',erros:__errs.length});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "cenas mais de 300: true · diferentes 0 · passadas da camada por draw 1", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
     // LARG-LADO (Chefe 03/12/2026, iOS 744 iPad: CHECAGEM2D "parede sel 6: SOBRE 1560~1200"). A largura do mód 1 (1200) no último recurso ficava em cima do "1560" (mb do
     // mód 6 escolhido): nenhum lugar limpo. Agora tenta ao lado do módulo, na altura da linha, e sem lugar limpo a cota de POSIÇÃO por baixo cede transparente com o toque valendo
     // (o alvo dentro da camada leva pro texto). Mesma sonda do CHECAGEM2D com o desenho estreitado pra 313 px (a escala da tela de 360x780 no leiaute de celular). Exige, em qualquer

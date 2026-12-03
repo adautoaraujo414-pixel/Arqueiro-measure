@@ -20845,6 +20845,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
         loadState(initLimpo());S.env='livre';S.room='quarto';S.W=3000;S.mods=[];draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();S.tab=9;panel();await W(100);try{histCorta()}catch(_){}await W(800);
         PLANTA.abre();await W(200);var X=document.getElementById('planta2d'),sv=X.querySelector('[data-pl2svg]');
+        var xwq=function(id){var w=S.xw.filter(function(q){return 'X'+q.id===id})[0];return w.a.join(',')+'→'+w.b.join(',')};
         var tapW=function(x,z){var M=sv.getScreenCTM(),p=sv.createSVGPoint();p.x=x;p.y=z;var c=p.matrixTransform(M),q={bubbles:true,cancelable:true,pointerId:3,isPrimary:true,clientX:c.x,clientY:c.y,pointerType:'touch'};sv.dispatchEvent(new PointerEvent('pointerdown',Object.assign({buttons:1},q)));sv.dispatchEvent(new PointerEvent('pointerup',Object.assign({buttons:0},q)))};
         var btn=function(sel){var q=X.querySelector(sel);if(q)q.click();return !!q},emModo=function(k){var b=X.querySelector('[data-pl2modo="'+k+'"]');return b&&b.style.background};
         R.barra=[].map.call(X.querySelectorAll('[data-pl2bar] button'),function(b){return b.textContent}).join(' / ');
@@ -20856,6 +20857,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         btn('[data-pl2modo="comodo"]');await W(30);tapW(5500,1500);await W(50);var nm=X.querySelector('[data-pl2nome]');R.nomeSugerido=nm?nm.value:'-';nm.value='Quarto 1';btn('[data-pl2okc]');await W(60);
         btn('[data-pl2modo="comodo"]');await W(30);tapW(8200,1500);await W(50);X.querySelector('[data-pl2nome]').value='Quarto 2';btn('[data-pl2okc]');await W(60);
         R.comodos=S.wall.plan.rooms.map(function(r){return r.id+' '+r.nome+' '+r.cat+' ['+r.faces.join(',')+']'}).join(' ; ');R.seletor=planRooms().map(function(r){return r.nome}).join(', ');
+        /* API das medidas (item 7, trena do Claude 8): paredes do cômodo com o vizinho, efeitos antes, aplicar em 1 passo, aviso de troca de seleção */
+        R.paredesC1=planRoomWalls('C1').map(function(q){return q.face+(q.outro?'→'+q.outro.nome:'')}).join(',');
+        var ef=planEfeitos('X2',{len:2500},{fixa:'a'});R.efeitos='ponta '+ef.novo.ponta+' '+ef.novo.de.join(',')+'→'+ef.novo.para.join(',')+' · ligadas '+ef.ligadas.map(function(l){return l.wall+'.'+l.ponta}).join(',')+' · cômodos '+ef.comodos.join(',');
+        var ev=[];window.addEventListener('planta:nav',function(e){ev.push(e.detail.room+'/'+e.detail.face)});planNav({room:'C1',face:'X2:+'});planNav({room:'C1',face:'X2:+'});planNav({room:'C2'});R.evento=ev.join(' ; ');
+        var hs=HIST.length,SV0=JSON.stringify(S.xw);var ap=planSetWall('X2',{len:2500,h:2400},{fixa:'a'});R.aplica=(ap.ok?'ok':ap.erro)+' · X2 '+xwq('X2')+' h '+S.xw.filter(function(q){return q.id===2})[0].h0+' · X3 '+xwq('X3')+' · X7 '+xwq('X7')+' · passos '+(HIST.length-hs);
+        document.getElementById('und').click();await W(150);R.desfazAplica='paredes iguais '+(JSON.stringify(S.xw)===SV0);
         btn('[data-pl2modo="comodo"]');tapW(20000,20000);await W(30);R.fora=X.querySelector('[data-pl2info]').textContent.replace(/\s+/g,' ').trim();btn('[data-pl2modo="comodo"]');
         /* cancelar a prévia: nada muda */var SC=JSON.stringify(snapState()),hc=HIST.length;btn('[data-pl2modo="parede"]');tapW(100,5000);tapW(2000,5000);await W(30);btn('[data-pl2cancel]');btn('[data-pl2modo="parede"]');await W(50);R.cancelar='projeto igual '+(JSON.stringify(snapState())===SC)+' · passos '+(HIST.length-hc);
         /* desfazer/refazer: 1 parede por passo */var n1=S.xw.length;btn('[data-pl2modo="comodo"]');btn('[data-pl2modo="comodo"]');document.getElementById('und').click();await W(150);var n2=(S.xw||[]).length,c2=(((S.wall||{}).plan||{}).rooms||[]).length;document.getElementById('red').click();await W(150);R.desfazer='cômodos '+c2+' · refaz '+(S.wall.plan.rooms.length);
@@ -20869,6 +20876,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["nomeSugerido"] as? String, "Quarto 1")
         XCTAssertEqual(o["comodos"] as? String, "C1 Quarto 1 quarto [X2:+,X3:+,X4:+,X1:+] ; C2 Quarto 2 quarto [X6:+,X7:+,X2:-,X5:+]", "parede compartilhada X2: uma face pra cada cômodo")
         XCTAssertEqual(o["seletor"] as? String, "Quarto, Quarto 1, Quarto 2", "o cômodo do projeto de hoje continua no seletor")
+        XCTAssertEqual(o["paredesC1"] as? String, "X2:+→Quarto 2,X3:+,X4:+,X1:+", "paredes do cômodo e o cômodo do outro lado da compartilhada")
+        XCTAssertEqual(o["efeitos"] as? String, "ponta b 7000,3000→7000,2600 · ligadas X3.a,X7.b · cômodos C1,C2", "o que muda aparece antes (pontas ligadas, cômodos)")
+        XCTAssertEqual(o["evento"] as? String, "C1/X2:+ ; C2/null", "troca de cômodo/parede avisa uma vez por troca")
+        XCTAssertEqual(o["aplica"] as? String, "ok · X2 7000,100→7000,2600 h 2400 · X3 7000,2600→4200,3000 · X7 9500,3000→7000,2600 · passos 1", "aplicar leva junto as pontas ligadas, 1 passo")
+        XCTAssertEqual(o["desfazAplica"] as? String, "paredes iguais true", "1 ↶ volta tudo")
         XCTAssertEqual(o["fora"] as? String, "+ Cômodo · Esse ponto não está dentro de um contorno fechado de paredes.")
         XCTAssertEqual(o["cancelar"] as? String, "projeto igual true · passos 0", "cancelar a prévia não muda nada")
         XCTAssertEqual(o["desfazer"] as? String, "cômodos 1 · refaz 2", "↶ desfaz só o último cômodo; ↷ refaz")

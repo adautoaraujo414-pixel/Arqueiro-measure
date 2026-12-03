@@ -6297,3 +6297,24 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Validação:**
   - Chromium nas 3 telas (1366x768x1, 430x900x3, 820x1180x2): TORRETR + GELCRIA + I18N + TEXTOINTERNO deram 7/7 em cada.
   - No iOS: pendente, até o próximo run do CI.
+
+## ARQUECUT-ROLA · testItem34…ArqueCutNaoRola falhou uma vez no iOS (run 746, "comp · rolou 327") e passou na 2ª tentativa (risco de teste; 03/12/2026, Claude 5 a pedido do Chefe)
+- **Suspeita inicial (troca F→D do plano):** não se aplica. O ArqueCut (`#mcm`) calcula o plano final na hora (`mcCalc` com `CUTDEEP=1`, síncrono) e não tem busca de fundo. Trocar o jeito de cortar chama `mcCalc(1)`, que guarda o `scrollTop` e devolve depois de redesenhar.
+- **Medição do app (Chromium, CPU 1×/4×/6× via CDP, cenário do teste, 20 execuções por caso, 430x932x3 e 375x812x3):** a rolagem não mexe nem 1 px. Altura do conteúdo igual antes e depois (1979 → 1979 a 430×900); amostra a cada 10 ms durante o clique sem variação. **Comportamento correto.**
+- **Causa do 327 (risco de teste):**
+  - Antes de clicar, o teste rola o botão até o meio (`scrollIntoView`), espera 30 ms e lê a posição.
+  - No WebView do teste iOS (430×900), essa rolagem do próprio teste anda 785 → 456 = 329 px, quase o 327 do CI.
+  - No WebKit ela às vezes ainda não tinha chegado quando o teste lia a posição; chegava durante o clique e era contada como se o app tivesse rolado.
+  - **Não verificado no WebKit** (sem simulador aqui): é inferência pela coincidência dos números e pelo passar na 2ª tentativa.
+- **Correção (só teste):**
+  - Os dois testes do ArqueCut (`…NaoRolaAoTrocarOJeitoDeCortar` e `…LadosDaFitaAplicaSemRolar`) esperam a rolagem ficar parada (2 leituras iguais com 1 quadro de intervalo, até 1 s) antes de ler a posição, e de novo depois do clique.
+  - O primeiro mede também a posição do botão na tela (o que a pessoa vê): "botão no mesmo lugar da tela".
+  - Expectativas iguais ("rolou 0", "parada · 1"), sem afrouxar nada.
+- **Validação (Chromium, 430x900x3, CPU 1×/4×/6×):**
+  - Testes corrigidos, 20 execuções por carga (60): as asserções de rolagem e de botão passaram em todas.
+  - Teste corrigido sozinho a 6×: 15/15.
+  - No iOS: pendente, até o próximo run do CI.
+- **Risco identificado, NÃO corrigido (já existia, fora do escopo):** a 6× de CPU, rodando os dois testes do ArqueCut em sequência, a parte "mult" (multiplicador 2,5×, espera de 50 ms) às vezes vem `false`.
+  - Base 1351afb4 sem mudança: 2 falhas em 15. Versão corrigida: 3 falhas em 72.
+  - Só na parte "mult", antes da rolagem. Não aparece com o teste sozinho nem a 1× e 4×.
+  - Levado ao Chefe.

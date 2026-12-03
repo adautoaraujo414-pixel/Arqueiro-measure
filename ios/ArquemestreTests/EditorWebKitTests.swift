@@ -23630,7 +23630,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testItem34OpcaoJaEscolhidaRespondeEArqueCutNaoRolaAoTrocarOJeitoDeCortar() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var R={},e0=__errs.length;
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};/* ARQUECUT-ROLA (03/12/2026, iOS run 746 "rolou 327"): o 327 era a rolagem do PRÓPRIO teste (scrollIntoView anda 329 px a 430×900) que no WebKit ainda não tinha chegado quando o teste lia a posição com 30 ms; agora espera a rolagem ficar parada antes de medir e mede também onde o botão está na tela (o que a pessoa vê). Expectativa igual */var parar=async function(sc){var a=-1,t0=Date.now();while(Date.now()-t0<1000){await new Promise(function(r){requestAnimationFrame(function(){r()})});var v=sc.scrollTop;if(v===a)return;a=v}};window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var R={},e0=__errs.length;
         var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
         loadState(initLimpo());S.W=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));draw();Object.keys(PRAVG).forEach(function(k){PR[k]=PRAVG[k]});delete S.desc;
         document.getElementById('vlb').click();await W(150);var st=JSON.stringify(snapState()),n0=TS.length;document.querySelector('#vlm [data-vdesc="0"]').click();await W(50);
@@ -23640,7 +23640,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         PR.mult=2.5;document.getElementById('prb').click();await W(80);document.querySelector('[data-propen]').click();await W(150);var pr=JSON.stringify(PR);n0=TS.length;document.querySelector('#prbody [data-mx="2.5"]').click();await W(50);
         R.mult=TS.slice(n0).join()+' · '+(JSON.stringify(PR)===pr);document.querySelector('#prbody [data-mx="3"]').click();await W(50);R.mult3=PR.mult;document.getElementById('prm').hidden=true;
         MC=null;localStorage.removeItem('arque.corteAvulso.v1');mcLoad();/* o cenário da sonda s51 */MC.list=[{n:'Lateral',w:700,h:500,q:2},{n:'Porta',w:700,h:400,q:1}];mcSave();document.getElementById('mcb').click();await W(80);mcCalc();await W(150);
-        var sc=document.getElementById('mcm').firstElementChild,b=document.querySelector('#mcres [data-mcmt="comp"]');b.scrollIntoView({block:'center'});await W(30);var y0=sc.scrollTop;b.click();await W(150);R.metodo=PR.metodo+' · rolou '+Math.round(Math.abs(sc.scrollTop-y0));
+        var sc=document.getElementById('mcm').firstElementChild,b=document.querySelector('#mcres [data-mcmt="comp"]');b.scrollIntoView({block:'center'});await parar(sc);var y0=sc.scrollTop,yb0=b.getBoundingClientRect().top;b.click();await W(150);await parar(sc);R.metodo=PR.metodo+' · rolou '+Math.round(Math.abs(sc.scrollTop-y0));var b2_=document.querySelector('#mcres [data-mcmt="comp"]');R.botao=b2_?'botão '+(Math.abs(b2_.getBoundingClientRect().top-yb0)<1?'no mesmo lugar da tela':'andou '+Math.round(b2_.getBoundingClientRect().top-yb0)):'sem botão';
         document.getElementById('mcm').hidden=true;R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["semDesconto"] as? String, "true · true", "Sem desconto já escolhido: avisa e não muda o projeto")
@@ -23648,12 +23648,13 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["mult"] as? String, "Já está em 2,5× o material · true")
         XCTAssertEqual(o["mult3"] as? Double, 3, "a outra opção continua mudando")
         XCTAssertEqual(o["metodo"] as? String, "comp · rolou 0", "ArqueCut: trocar o jeito de cortar não tira a tela do lugar")
+        XCTAssertEqual(o["botao"] as? String, "botão no mesmo lugar da tela", "ARQUECUT-ROLA (03/12/2026): o que a pessoa vê; a rolagem é medida só depois de parar")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
     func testItem34ArqueCutLadosDaFitaAplicaSemRolar() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var R={},e0=__errs.length;
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};/* ARQUECUT-ROLA (03/12/2026, iOS run 746 "rolou 327"): o 327 era a rolagem do PRÓPRIO teste (scrollIntoView anda 329 px a 430×900) que no WebKit ainda não tinha chegado quando o teste lia a posição com 30 ms; agora espera a rolagem ficar parada antes de medir e mede também onde o botão está na tela (o que a pessoa vê). Expectativa igual */var parar=async function(sc){var a=-1,t0=Date.now();while(Date.now()-t0<1000){await new Promise(function(r){requestAnimationFrame(function(){r()})});var v=sc.scrollTop;if(v===a)return;a=v}};window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var R={},e0=__errs.length;
         var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
         loadState(initLimpo());S.W=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));draw();Object.keys(PRAVG).forEach(function(k){PR[k]=PRAVG[k]});delete S.desc;
         document.getElementById('vlb').click();await W(150);var st=JSON.stringify(snapState()),n0=TS.length;document.querySelector('#vlm [data-vdesc="0"]').click();await W(50);
@@ -23663,8 +23664,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         PR.mult=2.5;document.getElementById('prb').click();await W(80);document.querySelector('[data-propen]').click();await W(150);var pr=JSON.stringify(PR);n0=TS.length;document.querySelector('#prbody [data-mx="2.5"]').click();await W(50);
         R.mult=TS.slice(n0).join()+' · '+(JSON.stringify(PR)===pr);document.querySelector('#prbody [data-mx="3"]').click();await W(50);R.mult3=PR.mult;document.getElementById('prm').hidden=true;
         MC=null;localStorage.removeItem('arque.corteAvulso.v1');mcLoad();MC.list=[{n:'Lateral',w:700,h:500,q:2},{n:'Porta',w:700,h:400,q:3},{n:'Base',w:900,h:560,q:2}];mcSave();document.getElementById('mcb').click();await W(80);mcCalc();await W(150);
-        var sc=document.getElementById('mcm').firstElementChild,b=document.querySelector('#mcres [data-mcmt="comp"]');b.scrollIntoView({block:'center'});await W(30);var y0=sc.scrollTop;b.click();await W(150);R.metodo=PR.metodo+' · rolou '+Math.round(Math.abs(sc.scrollTop-y0));
-        var f=document.querySelector('#mcres [data-fted]');f.scrollIntoView({block:'center'});await W(30);y0=sc.scrollTop;f.click();await W(50);document.querySelector('#ftedm [data-ftk="T"]').click();document.querySelector('#ftedm [data-fta="ok"]').click();await W(150);/* a linha escolhida cresce (texto "manual"): o navegador segura o conteúdo à vista, até 30 px */R.fita=(Math.abs(sc.scrollTop-y0)<=30?'parada':'rolou '+Math.round(Math.abs(sc.scrollTop-y0)))+' · '+(MC.list.filter(function(p){return p.f!=null}).length);
+        var sc=document.getElementById('mcm').firstElementChild,b=document.querySelector('#mcres [data-mcmt="comp"]');b.scrollIntoView({block:'center'});await parar(sc);var y0=sc.scrollTop,yb0=b.getBoundingClientRect().top;b.click();await W(150);await parar(sc);R.metodo=PR.metodo+' · rolou '+Math.round(Math.abs(sc.scrollTop-y0));var b2_=document.querySelector('#mcres [data-mcmt="comp"]');R.botao=b2_?'botão '+(Math.abs(b2_.getBoundingClientRect().top-yb0)<1?'no mesmo lugar da tela':'andou '+Math.round(b2_.getBoundingClientRect().top-yb0)):'sem botão';
+        var f=document.querySelector('#mcres [data-fted]');f.scrollIntoView({block:'center'});await parar(sc);y0=sc.scrollTop;f.click();await W(50);document.querySelector('#ftedm [data-ftk="T"]').click();document.querySelector('#ftedm [data-fta="ok"]').click();await W(150);await parar(sc);/* a linha escolhida cresce (texto "manual"): o navegador segura o conteúdo à vista, até 30 px */R.fita=(Math.abs(sc.scrollTop-y0)<=30?'parada':'rolou '+Math.round(Math.abs(sc.scrollTop-y0)))+' · '+(MC.list.filter(function(p){return p.f!=null}).length);
         document.getElementById('mcm').hidden=true;R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["fita"] as? String, "parada · 1", "ArqueCut: ✎ lados aplica sem tirar a tela do lugar")

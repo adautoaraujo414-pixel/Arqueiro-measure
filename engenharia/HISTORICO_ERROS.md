@@ -5902,3 +5902,22 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - O lado do pé fica de 5 a 400; antes era 15–150 com corte calado. Fora de 15–150 vem aviso.
 - **Projeto antigo:** igual. Não havia valor fora de 15–150 salvo (a tela limitava). Prateleira do depurador sem `m.po`: igual.
 - **Teste:** testE3FIXLIVRE_PrateleiraDoDepuradorEPeDeMetalEditaveisNoQuadroDaPeca. Falha antes (sem quadro, "travado", 3D 351 → 351) e passa depois.
+
+## PRECO-ESP · chapa de 18 (e outras espessuras) saía pelo preço da de 15 sem aviso (Code 1 no ESP-PECA; pedido do Adauto 02/12/2026: "valor de chapa de 15 mm, chapa 18 mm, para calcular com base nisso")
+- **Como estava:**
+  - O PR tinha um valor por tipo de chapa: `mdfB` (branca), `mdfC` (na cor), `mdfM` (amadeirada), e o `mdf25` à parte.
+  - O `priceKey(t, mat)` ignorava a espessura (só o 25 tinha chave). Uma chapa de 18 (Ajustes "Espessura das chapas" = 18, `m.esp`, ou a espessura por peça do ESP-PECA) saía pelo valor da de 15, sem aviso. O orçamento ficava abaixo do real.
+  - A espessura padrão do projeto JÁ EXISTIA nos Ajustes ("Espessura das chapas": 15 ou 18 → `m.esp` do móvel novo). Ela agora é ligada ao valor da chapa de 18; não criei outra.
+- **Correção:**
+  - Chaves por espessura: `mdfB18`/`mdfC18`/`mdfM18` (e `mdfB<X>` etc. pra qualquer espessura usada).
+  - Os Ajustes mostram "Chapa MDF … 15 mm" (os valores de hoje, sem mudar) e "… 18 mm" (vazio = o de 15). As espessuras livres usadas no projeto (3, 6, 20…) aparecem também. Nada é preenchido sozinho.
+  - O `priceKey` usa a chave da espessura quando ela tem valor. Sem valor, usa a de hoje, e o orçamento e o plano de corte avisam "Chapa 18 mm … sem valor cadastrado: N chapa(s) calculada(s) com o valor da de 15 · cadastre em ⚙ Configurações".
+  - O orçamento ganha a linha da chapa branca de cada espessura com valor. A chapa na cor já saía por espessura.
+- **Conta (Balcão 2 portas, mdfB 200, mdfC 300; uso = fração de chapa do plano):**
+  - Em 15: branca 0,320 × 200 = 64; cor 0,277 × 300 = 83.
+  - Em 18 sem valor: branca 0,319 × 200 = 64; cor (0,122 em 15 das portas + 0,154 em 18) × 300 = 83, com aviso de 2 chapas.
+  - Em 18 com mdfB18 250 e mdfC18 380: branca 0,319 × 250 = 80; cor 0,122 × 300 + 0,154 × 380 = 95, sem aviso.
+  - O plano separa por espessura: b18, c15, c18, f6.
+- **Projeto antigo:** igual. Sem valor de 18, a conta é a de hoje; só aparece o aviso quando há chapa de outra espessura. Nenhum dos 142 itens do catálogo em 15 tem aviso.
+- **Expectativa mudada:** testABERTAMEDE, porta "15r" → "15" (pedido do Adauto 02/12/2026: qualquer peça editável, ESP-PECA, com comentário no teste).
+- **Teste:** testPRECOESP_ValorDaChapaDe18EDeOutraEspessuraNoOrcamentoComAvisoQuandoVazio. Cobre: 15 × 18 vazio × 18 com valor; reabrir; volta a 15; Ajustes com 15/18 e 18 vazio. Falha antes (18 com valor = 64) e passa depois.

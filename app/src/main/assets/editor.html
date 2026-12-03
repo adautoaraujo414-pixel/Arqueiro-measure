@@ -19443,6 +19443,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    document.body.appendChild(b);
    b.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');if(!t||!P)return;e.stopPropagation();var d=t.dataset;
     if(d.pmwx!==undefined||d.pmwcan!==undefined){cancelar();return}
+    if(d.pmwmin!==undefined){/* recolher/abrir (Chefe 03/12): no celular o painel cobre o desenho; recolhido vira uma linha e a prévia continua valendo */P.min=P.min?0:1;pinta();return}
     if(d.pmwok!==undefined){aplicar();return}
     if(d.pmwcon!==undefined){try{ArqueApp.openTrena()}catch(_){av('📡 A conexão da trena abre pelo aplicativo neste aparelho')}return}
     if(d.pmwpara!==undefined){cancela('cancelado');return}
@@ -19467,6 +19468,8 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    +(mudou?'<text x="178" y="76" font-size="11" fill="#9aa4b2">hoje '+mostra(b.len)+' × '+mostra(b.h)+'</text>':'')+'</svg>'};
  var pinta=function(soEstado){var b=document.getElementById('pmw');if(!P||!b||b.hidden)return;var tv=trava(),cap=CAP&&CAP.dest.wallId===P.w?CAP.dest.campo:null,u=un();
   if(soEstado){['len','h','t'].forEach(function(k){var e=b.querySelector('[data-pmwe="'+k+'"]');if(e)e.textContent=P.err[k]||''});return}
+  if(P.min){var mud=['len','h','t'].filter(function(k){return P.d[k]!==null}).map(function(k){return NC[k].toLowerCase()+' '+mostra(P.d[k])+' '+u});
+   b.innerHTML='<div data-pmwmini style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="flex:1;min-width:120px;font-size:13px">📐 '+NW[P.w]+(cap?' · ⏳ '+NC[cap]:mud.length?' · prévia: '+mud.join(', '):'')+'</b><button data-pmwmin title="Abrir o painel" aria-label="Abrir o painel" style="min-height:34px;padding:4px 10px">▢ Abrir</button>'+(temPrev()&&!tv?'<button data-pmwok style="min-height:34px;padding:4px 10px;font-weight:700;background:#1f6feb;color:#fff;border-color:#1f6feb">'+((P.conf||[]).length?'Aplicar mesmo assim':'Aplicar')+'</button>':'')+'<button data-pmwcan style="min-height:34px;padding:4px 10px">Cancelar</button></div>';return}
   var ae=document.activeElement,foco=ae&&ae.dataset&&ae.dataset.pmwf!==undefined?ae.dataset.pmwf:null,ini=foco?ae.selectionStart:0;
   var linha=function(k,nota){var val=P.txt[k]!==undefined?P.txt[k]:mostra(P.b[k]),mud=P.d[k]!==null;
    return '<div style="margin:8px 0 0"><label style="display:block;font-size:12px;color:#475467">'+NC[k]+' ('+u+')'+(mud?' <b style="color:#1f6feb">· prévia</b>':'')+'</label><div style="display:flex;gap:6px;align-items:center"><input type="text" inputmode="decimal" autocomplete="off" data-pmwf="'+k+'" value="'+esc(val)+'"'+(tv?' readonly':'')+' style="flex:1;min-width:0;min-height:40px;font-size:16px;padding:6px 8px;border:1px solid '+(P.err[k]?'#d92d20':mud?'#1f6feb':'#c9d1db')+';border-radius:8px'+(tv?';background:#f2f4f7':'')+'">'
@@ -19474,7 +19477,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
     +'<div data-pmwe="'+k+'" style="font-size:12px;color:#b42318;min-height:0">'+esc(P.err[k]||'')+'</div>'+(nota?'<div class="note" style="font-size:12px;color:#5b6573">'+nota+'</div>':'')+'</div>'};
   var fixa=P.w==='F'?'A ponta esquerda fica fixa: a parede cresce ou encolhe pela direita. Móveis, portas e janelas não mudam de medida nem de lugar.':'A ponta do canto com a parede do fundo fica fixa: a parede cresce ou encolhe pela outra ponta. Móveis, portas e janelas não mudam de medida nem de lugar.';
   var notaH='Do piso até o topo desta parede.'+(P.w==='F'?' As laterais continuam com '+mostra(P.lat.L)+(Math.abs(P.lat.L-P.lat.R)>0.05?' (esquerda) e '+mostra(P.lat.R)+' (direita)':'')+' '+u+'.':'')+(P.b.temH1?' Esta parede tem caimento: a outra ponta continua com '+mostra(P.b.h1)+' '+u+'.':'');
-  var h='<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">📐 Medidas da parede</b><button data-pmwx style="min-height:34px;padding:4px 10px">✕</button></div><div data-pmwonde style="font-size:13px;color:#475467">'+NW[P.w]+'</div>'
+  var h='<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">📐 Medidas da parede</b><button data-pmwmin title="Recolher o painel" aria-label="Recolher o painel" style="min-height:34px;padding:4px 12px">−</button><button data-pmwx style="min-height:34px;padding:4px 10px">✕</button></div><div data-pmwonde style="font-size:13px;color:#475467">'+NW[P.w]+'</div>'
    +(tv?'<div data-pmwtrava style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#fff4e5;color:#7a4b00;font-size:13px">🔐 Medidas da obra travadas: destrave com a senha (aba Ambiente) pra mudar esta parede.</div>':'')
    +linha('len',fixa)+linha('h',notaH)+linha('t','')
    +'<div data-pmwcap style="margin-top:8px;font-size:13px;'+(cap?'padding:6px 8px;border-radius:8px;background:#e8f7ee;color:#11633a':'color:#5b6573')+'">'+(cap?'⏳ Aguardando medida · '+esc(rotulo(CAP.dest))+' <button data-pmwpara style="margin-left:6px;min-height:30px;padding:2px 8px">Parar</button>':'A trena só preenche o campo em que você tocou em "Medir com trena".')+'</div>'
@@ -19484,7 +19487,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    +'<div style="display:flex;gap:6px;margin-top:8px"><button data-pmwok style="flex:1;min-height:42px;font-weight:700;background:#1f6feb;color:#fff;border-color:#1f6feb"'+(temPrev()&&!tv?'':' disabled')+'>'+((P.conf||[]).length?'Aplicar mesmo assim':'Aplicar')+'</button><button data-pmwcan style="flex:1;min-height:42px">Cancelar</button></div>';
   PINT=1;try{b.innerHTML=h;/* com pedido aberto o foco não volta pra outro campo */if(foco&&!(cap&&cap!==foco)){var f=b.querySelector('[data-pmwf="'+foco+'"]');if(f){try{f.focus();f.setSelectionRange(ini,ini)}catch(_){}}}}finally{PINT=0}};
  var paredeAgora=function(){var w=null;try{w=window.__wvAt&&__wvAt()}catch(_){}return w==='e'?'L':w==='d'?'R':'F'};
- var abre=function(){if(window.RO)return false;var w=paredeAgora();P={w:w,b:le0(w),lat:{L:le0('L').h,R:le0('R').h},d:{len:null,h:null,t:null},txt:{},err:{},ops:[],conf:[],dentro:0};var b=box();b.hidden=false;pinta();return true};
+ var abre=function(){if(window.RO)return false;var w=paredeAgora();P={w:w,b:le0(w),lat:{L:le0('L').h,R:le0('R').h},d:{len:null,h:null,t:null},txt:{},err:{},ops:[],conf:[],dentro:0,min:0};var b=box();b.hidden=false;pinta();return true};
  var fecha=function(semVoltar){clearTimeout(TM);cancela('painel fechado');if(P&&!semVoltar){descarta()}P=null;var b=document.getElementById('pmw');if(b){b.hidden=true;b.innerHTML=''}};
  var cancelar=function(){var tinha=temPrev();fecha();redes();if(tinha)av('Prévia cancelada: o projeto ficou como estava')};
  var aplicar=function(){if(!P)return;clearTimeout(TM);if(trava()){av('🔐 Medidas da obra travadas: destrave com a senha');return}if(!temPrev()){av('Nada pra aplicar: digite ou meça uma medida');return}

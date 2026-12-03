@@ -22160,6 +22160,39 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 
+    /* SUG-VELHA (Chefe 03/12, risco achado pelo Claude 7 no TORRE-TR publicado 48afae4e): a barra "Tirar tamponamento da junta" que ficou velha (o móvel
+       mudou depois dela) deixava os móveis dela fora da colisão até um toque fora da barra. Digitar a posição sem tocar na tela (setv) logo depois de criar
+       o 2º módulo deixava ele por cima do vizinho, sem a pergunta do §12. Agora a barra vale para o estado em que nasceu: mudou, ela expira. O resultado de
+       digitar com a barra aberta tem que ser IGUAL ao com a barra fechada, em torre, guarda-roupa, balcão e aéreo; sem mudança, a barra continua e o botão
+       faz o que diz (o testTORRETR_ cobre a criação, o botão e o ↶). */
+    func testSUGVELHA_BarraDaJuntaVelhaNaoTiraOVizinhoDaColisaoAoDigitarAPosicao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cena=function(env){loadState(initLimpo());S.env=env;S.room=env;S.W=6000;S.H=2700;S.mods=[];draw()};
+          var bt=function(){return document.querySelector('#libsug [data-libsug="ok"]')},fq=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)},fecha=function(){var q=document.getElementById('fitq');if(q&&!q.hidden){var c=q.querySelector('[data-fitq="nao"]');if(c)c.click();q.hidden=true}};
+          var dois=async function(p,env){cena(env);await W(40);atArm();newTpl(T(p[0]));draw();await W(60);atArm();newTpl(T(p[1]));draw();await W(150);return [S.mods[0],S.mods[1]]};
+          /* digita o x do novo encostando a caixa na do vizinho (o tamponamento dele fica no meio): sem toque nenhum na tela */
+          var digita=async function(p,env,fechada){var ab=await dois(p,env),a=ab[0],b=ab[1],sg=!!(libSug()&&libSug().tipo==='junta'&&bt());if(fechada)libSugLimpa();S.m=b;S.tab=0;draw();panel();setv('x',a.x+a.w);draw();await W(120);
+            var por=window.libColide(b).indexOf(a)>=0,pg=fq(),r={sg:sg,txt:'x '+Math.round(b.x-(a.x+a.w))+' do vizinho · '+(por?'por cima':'sem sobrepor')+' · '+(pg?'pergunta':'sem pergunta'),cimaSemPerg:por&&!pg,barra:!!libSug()};fecha();return r};
+          var P=[['Torre quente (forno)','Torre quente (forno)','cozinha'],['Armário alto 2 portas','Armário alto 2 portas','cozinha'],['Guarda-roupa 2 vãos','Guarda-roupa 2 vãos','quarto'],['2P 600mm','2P 600mm','quarto'],['Balcão 2 portas','Balcão 2 portas','cozinha'],['Aéreo 2 portas','Aéreo 2 portas','cozinha']];
+          var ig=0,dif=[],cs=0,jn=0,exp=0,fica=0,bot=0;
+          /* as 4 primeiras nascem com a barra da junta; balcão e aéreo não (nascem juntos, sem tamponamento na junta): entram só na conta "aberta = fechada" */var J=4;
+          for(const [k,p] of P.entries()){var v=await digita(p,p[2],false),f=await digita(p,p[2],true);if(v.txt===f.txt)ig++;else dif.push(p[0]+': aberta '+v.txt+' × fechada '+f.txt);if(k>=J)continue;if(v.sg)jn++;if(v.cimaSemPerg)cs++;if(!v.barra)exp++;
+            /* sem mudança nenhuma: a barra continua e o botão tira e encosta */var ab=await dois([p[0],p[1]],p[2]);await W(300);if(libSug()&&bt()){fica++;var a=ab[0],b=ab[1];bt().click();await W(200);if(!a.tr&&Math.abs(b.x-(a.x+a.w))<1&&!window.libColide(b).length)bot++}}
+          R.junta='barra da junta ao criar '+jn+'/'+J;R.igual='digitar com a barra aberta = com a barra fechada '+ig+'/'+P.length+(dif.length?' · '+dif.join(' | '):'');
+          R.porCima='com a barra da junta: por cima do vizinho sem a pergunta '+cs;R.expira='barra expira quando o móvel muda '+exp+'/'+J;R.semMudanca='sem mudança: barra fica '+fica+'/'+J+' · botão tira e encosta '+bot+'/'+J;
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["junta"] as? String, "barra da junta ao criar 4/4")
+        XCTAssertEqual(o["igual"] as? String, "digitar com a barra aberta = com a barra fechada 6/6")
+        XCTAssertEqual(o["porCima"] as? String, "com a barra da junta: por cima do vizinho sem a pergunta 0")
+        XCTAssertEqual(o["expira"] as? String, "barra expira quando o móvel muda 4/4")
+        XCTAssertEqual(o["semMudanca"] as? String, "sem mudança: barra fica 4/4 · botão tira e encosta 4/4")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
     /// ETAPA 2 · item 5 (pedido do Adauto 26/11): portas do canto abrem 165° — canto em L esquerdo e direito (baixo, aéreo, guarda-roupa)
     /// e canto cego na esquerda e na direita (balcão e aéreo). Cada folha abre sozinha e as duas juntas, sem entrar em nada.
     /// Vizinho ou tamponamento faceado com a frente não segura; tamponamento que avança na frente da porta segura em 90° e mostra aviso técnico.

@@ -6487,3 +6487,33 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Validação:**
   - Chromium 430x900x3, os dois testes em sequência: 35/35 pares ok (5 a 1×, 30 a 6×). Antes, a base dava 2 falhas em 15 a 6×.
   - iOS: pendente, até o próximo run do CI.
+
+## SUG-VELHA · barra "Tirar tamponamento da junta" velha deixa o móvel entrar por cima do vizinho sem a pergunta do §12 (03/12/2026)
+- **Origem:** risco achado pelo Claude 7 no TORRE-TR publicado (48afae4e), repassado pelo Chefe.
+- **Classificação:** erro comprovado.
+  - Reproduzido na base 1351afb4 a 1366x768, com o caminho do Claude 7 e com o teste novo, em torre, armário alto e guarda-roupa (2 vãos e 2P).
+- **Módulo:** editor, bloco da liberdade de composição (§12): `sugere`, o `placeFree` embrulhado e o `aplicaSug`.
+- **Como reproduzir:**
+  1. Criar um módulo e, em outra ação, o 2º ao lado. Nasce a barra da junta.
+  2. Sem tocar na tela, digitar o x do novo encostando a caixa na do vizinho: `setv('x', a.x+a.w)`.
+  3. Veio: o novo fica por cima do tamponamento do vizinho (colisão 3D), sem a pergunta.
+  4. Com a barra fechada, o mesmo x fica a 30 do vizinho, sem sobrepor.
+- **Causa raiz:**
+  - Enquanto existia uma sugestão (SUG), o `placeFree` tirava da lista de colisão os móveis dela ("junção com sugestão pendente: os dois não se empurram").
+  - A sugestão só saía num pointerdown fora da barra. Qualquer mudança sem toque (digitado, teclado, ↶, atribuição) deixava a sugestão velha valendo, com a colisão suspensa.
+- **Correção (na causa, sem mexer no que a barra faz):**
+  - A sugestão vale para o estado em que nasceu.
+  - Quando a ação que a criou termina (setTimeout 0), guarda posição, largura, altura, canto e tamponamentos (x, b, w, h, wing, tl, tr) dos móveis dela.
+  - Se algum muda, ela expira: SUG = null e a barra some. A checagem roda no `placeFree` antes do filtro e no `aplicaSug`.
+  - Sem mudança, a barra, o botão, a prévia e o ↶ continuam iguais.
+- **Outros módulos verificados:**
+  - Balcão e aéreo: nascem juntos, sem barra da junta. Digitar com a barra aberta dá o mesmo que com ela fechada (6/6 no teste).
+  - Os outros tipos de barra (folga, separa, fila, viz, paineis, prof, encosta, rod3) passam pela mesma expiração.
+- **Risco identificado, NÃO corrigido (fora do pedido, existe na base com ou sem barra):**
+  - Ao digitar o x encostando a caixa na do vizinho, o `setv` só pergunta quando as CAIXAS se cruzam (`modOv`), não quando o tamponamento entra no vizinho.
+  - Em torre/GR o desenho devolve o móvel pra 30 do vizinho sem avisar.
+  - Em balcão e aéreo ele fica por cima do tamponamento sem pergunta.
+  - Vai pro Chefe decidir.
+- **Teste novo:** `testSUGVELHA_BarraDaJuntaVelhaNaoTiraOVizinhoDaColisaoAoDigitarAPosicao`.
+  - Antes (1351afb4): aberta = fechada 2/6, por cima sem pergunta 4, expira 0/4.
+  - Depois: tudo verde.

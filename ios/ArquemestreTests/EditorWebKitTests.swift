@@ -29806,6 +29806,82 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // 2D-RAPIDO · VISTA (Chefe 02/12, exigência 3): o fim do gesto (soltar ouvido na captura + vigia de 600 ms sem eventos) nunca deixa a camada 📐 sumida ou
+    // defasada. Para cada caminho (cancelar, soltar que não chega/sair da janela, 2 dedos virando 1, toque longo parado, menu de 2 toques aberto no meio,
+    // ir ao 3D e voltar no meio) o desenho depois do gesto já é o assentado: igual ao de aplicar a vista de novo (setVB) e esperar.
+    func testDESEMP2D_FimDoGestoNuncaDeixaACamadaSumidaOuDefasada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];['Balcão 2 portas','Aéreo 2 portas','Torre quente (forno)','Gaveteiro 4 gavetas','Balcão porta + gavetas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods.forEach(function(m,i){m.x=5+i*1000});S.m=null;draw();await W(500);
+        var sv=document.getElementById('svg'),foto=function(){var o=[];(function w(n){if(n.nodeType===3){var s=n.nodeValue.trim();if(s)o.push('#'+s);return}if(n.nodeType!==1)return;o.push('<'+n.tagName+' '+[].map.call(n.attributes,function(a){return a.name+'='+a.value}).sort().join(' '));[].forEach.call(n.childNodes,w);o.push('</'+n.tagName)})(sv);return o.join('\n')};
+        var ev=function(tp,x,y,id,enc,el){(el||sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:id===2,pointerType:'touch',pressure:enc?0.5:0,buttons:enc?1:0}))};
+        var r0=sv.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height*0.3;
+        var confere=async function(nome){var a=foto(),tem=!!sv.querySelector('#cotas2');setVB();await raf();await raf();await raf();await W(100);var b=foto();R[nome]=(tem?'camada':'SEM camada')+' · '+(a===b?'assentado':'defasado');try{vmenuClose()}catch(_){}S.m=null;draw();await W(300)};
+        var pinca=async function(n){ev('pointerdown',cx-40,cy,2,1);ev('pointerdown',cx+40,cy,3,1);for(var s=1;s<=n;s++){ev('pointermove',cx-40-s*2,cy,2,1);ev('pointermove',cx+40+s*2,cy,3,1);await raf()}};
+        /* 1) pointercancel nos 2 dedos */await pinca(12);ev('pointercancel',cx-64,cy,2,0);ev('pointercancel',cx+64,cy,3,0);await W(150);await confere('cancelar');
+        /* 2) o soltar não chega (dedo saiu da janela): o vigia fecha o gesto */await pinca(12);await W(800);await confere('semSoltar');
+        /* 3) 2 dedos virando 1: solta um, o outro continua mexendo e depois solta */await pinca(8);ev('pointerup',cx-56,cy,2,0);for(var s=1;s<=8;s++){ev('pointermove',cx+56+s*3,cy+s*2,3,1);await raf()}ev('pointerup',cx+80,cy+16,3,0);await W(150);await confere('doisViramUm');
+        /* 4) toque longo parado (sem mexer) */ev('pointerdown',cx,cy,2,1);await W(900);ev('pointerup',cx,cy,2,0);await W(150);await confere('toqueLongo');
+        /* 5) menu de 2 toques aberto no meio da pinça */await pinca(6);try{var bb=sv.getBoundingClientRect();vmenuOpen(0,0,bb.left+bb.width/2,bb.top+bb.height/2)}catch(_){}for(var s=7;s<=12;s++){ev('pointermove',cx-40-s*2,cy,2,1);ev('pointermove',cx+40+s*2,cy,3,1);await raf()}ev('pointerup',cx-64,cy,2,0);ev('pointerup',cx+64,cy,3,0);await W(150);await confere('menuNoMeio');
+        /* 6) vai ao 3D e volta no meio do gesto */await pinca(6);try{open3D()}catch(_){}await W(300);try{document.getElementById('v3x').click()}catch(_){}await W(200);ev('pointerup',cx-52,cy,2,0);ev('pointerup',cx+52,cy,3,0);await W(150);await confere('foiAo3D');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["cancelar"] as? String, "camada · assentado", "fim do gesto (pointercancel): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["semSoltar"] as? String, "camada · assentado", "fim do gesto (o soltar não chegou): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["doisViramUm"] as? String, "camada · assentado", "fim do gesto (2 dedos virando 1): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["toqueLongo"] as? String, "camada · assentado", "fim do gesto (toque longo parado): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["menuNoMeio"] as? String, "camada · assentado", "fim do gesto (menu aberto no meio): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["foiAo3D"] as? String, "camada · assentado", "fim do gesto (3D no meio): a camada 📐 não pode ficar sumida nem defasada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // 2D-RAPIDO · ARRASTO (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A). Medido (CPU 4×, 430x900x3): arrastar módulo 2 qps a 30 módulos
+    // (um desenho inteiro por quadro, 31 por gesto). Agora o modelo resolve a posição a cada quadro como sempre (ímã, confine, solidez) e o que o módulo
+    // escolhido desenhou (grupo, distâncias vivas, alças) anda por transform até a posição RESOLVIDA; o desenho do núcleo volta a cada ~110 ms (números e
+    // colisão de verdade), o completo ao parar 150 ms e ao soltar; a camada 📐 dos outros sai enquanto o dedo anda (nunca número velho). O teste confere a
+    // cada quadro: grupo = posição do modelo, número de distância sempre um valor que o modelo teve e atualizando durante o gesto, sem camada velha; e ao
+    // parar/soltar tudo de volta e o ↶ igual a antes.
+    func testDESEMP2D_ArrastoSegueODedoEMostraONumeroDeVerdade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=7000;S.H=2700;S.mods=[];['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas','Torre quente (forno)','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods.forEach(function(m,i){m.x=5+i*1300});
+        var mi=2,m=S.mods[mi];S.m=m;draw();panel();/* o que foi montado vira passo do histórico antes do arrasto (como quem monta e depois arrasta) */await W(1500);var sv=document.getElementById('svg'),x00=m.x;
+        var g=function(){return sv.querySelector('g#mod[data-mi="'+mi+'"]')},rc=g().querySelector('rect[data-mi]'),q=rc.getBoundingClientRect(),x0=q.left+q.width*0.5,y0=q.top+q.height*0.6;
+        [[.5,.6],[.3,.5],[.7,.5],[.5,.3]].some(function(f){var X=q.left+q.width*f[0],Y=q.top+q.height*f[1],e=document.elementFromPoint(X,Y);if(e&&e.closest&&e.closest('g#mod[data-mi="'+mi+'"]')&&e.tagName!=='circle'){x0=X;y0=Y;return true}return false});
+        var ppm=q.width/m.w,num=function(k){var e=sv.querySelector('text[data-q="'+k+'"]');return e?Math.round(parseFloat(String(e.textContent).replace(/[^\d.,-]/g,'').replace(',','.'))):null},gap=function(){var G=modGaps(m);return G?Math.round(G.esq):null};
+        var ev=function(tp,x,y,b){(tp==='pointerdown'?document.elementFromPoint(x,y):sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:1,bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',buttons:b,pressure:b?0.5:0}))};
+        var vistos={},foraDoModelo=0,mudancas=0,ult=num('ml'),fora=0,velha=0,piorPx=0,camAnt=null,xAnt=m.x;vistos[gap()]=1;
+        var nd=0,d0=window.draw;window.draw=draw=function(){nd++;return d0.apply(this,arguments)};var t0=performance.now();
+        ev('pointerdown',x0,y0,1);for(var s=1;s<=40;s++){ev('pointermove',x0+s*4,y0,1);vistos[gap()]=1;await raf();
+          var gb=g().querySelector('rect[data-mi]').getBoundingClientRect(),esp=q.left+(m.x-x00)*ppm;piorPx=Math.max(piorPx,Math.abs(gb.left-esp));
+          var n=num('ml');if(n!==null&&!vistos[n])foraDoModelo++;if(n!==ult){mudancas++;ult=n}/* camada velha = a MESMA camada continua na tela depois de o módulo andar */var cm_=sv.querySelector('#cotas2');if(cm_&&cm_===camAnt&&m.x!==xAnt)velha++;camAnt=cm_;xAnt=m.x}
+        var dur=performance.now()-t0;window.draw=draw=d0;R.redesenhos=nd<=Math.ceil(dur/100)+3?'no máximo 1 a cada 100 ms':nd+' desenhos em '+Math.round(dur)+' ms (40 quadros)';
+        R.grupoNaPosicaoDoModelo=piorPx<=1.5?'sim':'longe '+Math.round(piorPx)+' px';R.numeroInventado=foraDoModelo;R.numeroAoVivo=mudancas>=3?'atualiza':'só '+mudancas+' vezes';R.camadaVelha=velha;
+        await W(250);R.parouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.parouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';
+        ev('pointerup',x0+160,y0,0);await W(400);R.soltouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.soltouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';R.andou=m.x>x00?'andou':'parado';
+        R.semTransform=[].some.call(sv.childNodes,function(n){return n.nodeType===1&&/^translate\(/.test(n.getAttribute('transform')||'')})?'ficou transform':'desenho completo';
+        document.getElementById('und').click();await W(300);R.desfazer=(S.mods[mi]&&S.mods[mi].x===x00)?'voltou':'mods '+S.mods.map(function(z){return Math.round(z.x)}).join(',')+' (era '+x00+')';
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["redesenhos"] as? String, "no máximo 1 a cada 100 ms", "antes: um desenho inteiro por quadro do arrasto")
+        XCTAssertEqual(o["grupoNaPosicaoDoModelo"] as? String, "sim", "o módulo segue o dedo no mesmo quadro, na posição resolvida pelo modelo")
+        XCTAssertEqual(o["numeroInventado"] as? Int, 0, "o número de distância na tela é sempre um valor que o modelo teve no gesto")
+        XCTAssertEqual(o["numeroAoVivo"] as? String, "atualiza", "a distância até o vizinho atualiza durante o arrasto")
+        XCTAssertEqual(o["camadaVelha"] as? Int, 0, "a camada 📐 de antes não fica na tela enquanto o dedo anda")
+        XCTAssertEqual(o["parouNumeroCerto"] as? String, "certo")
+        XCTAssertEqual(o["parouCamada"] as? String, "camada de volta", "dedo parado 150 ms: desenho completo")
+        XCTAssertEqual(o["soltouNumeroCerto"] as? String, "certo")
+        XCTAssertEqual(o["soltouCamada"] as? String, "camada de volta")
+        XCTAssertEqual(o["andou"] as? String, "andou")
+        XCTAssertEqual(o["semTransform"] as? String, "desenho completo")
+        XCTAssertEqual(o["desfazer"] as? String, "voltou", "↶ depois do arrasto volta à posição de antes, como hoje")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

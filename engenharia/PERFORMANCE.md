@@ -191,3 +191,12 @@ Antes = `3174dbd8` (base da etapa 2). Medido no Chromium sem tela deste servidor
 - A lista de grupos (`cutGroups`) é montada **6 vezes** em cada abertura: 2 vezes em cada `sheetPlan` (o do plano e o do `budget`) e 2 no `cutAll`. Os chamadores podem mexer no resultado, então não dá pra guardar sem conferir cada um.
 - O `sheetPlan` roda 2 vezes (plano e orçamento).
 - O layout do HTML do plano (cerca de 8 mil nós e 77 ms de layout no projeto grande) é o maior custo fora do JavaScript.
+
+## 2D (Adauto 02/12: "Ambiente 2d tá pesado, pixels atrasados, travando com vários móveis") — Claude 7, 03/12
+Medidor: Chromium por CDP, CPU 4× mais lenta, 430x900x3, cenas com Balcão/Aéreo/Torre/Gaveteiro/Guarda-roupa repetidos (scripts no scratchpad do Claude 7; tabela no HISTORICO_ERROS, 2D-RAPIDO).
+- **Feito:** pan/pinça (VISTA) e arrasto de módulo (ARRASTO) a ~60 qps até 60 módulos; o desenho parado não mudou.
+### Pendências do 2D (medidas, não mexidas)
+- **(C) desenho incremental do módulo arrastado:** hoje o número do escolhido e a colisão atualizam a cada ~110 ms (o `draw()` do núcleo, ~130 ms a 30 mód com CPU 4×). Desenhar só o módulo arrastado daria tudo ao vivo por quadro. Exige separar o `draw()` (que monta o `#svg` inteiro por `innerHTML`).
+- **Arrasto de divisória, alças de medida/tamponamento, bolinha do puxador, painel, pedra, itens da planta:** ainda um `draw()` inteiro por quadro.
+- **Abrir projeto / adicionar módulo / trocar de módulo (30 mód):** 1,6 s / 2,4 s / 1,1–1,4 s. Cada `draw()` refaz a camada 📐 2–3× (com o Claude 3, cotasrapidas); adicionar faz 3 `draw()` (3 camadas do `newTpl`, cada uma redesenha; juntar exige provar que o `confineAll`/histórico do desfazer ficam iguais).
+- **Desenho parado:** ~530–950 ms a 30 mód (CPU 4×); a camada 📐 é ~64% (laço de lugares alternando escrita/leitura de caixa). Memória de caixa por passe foi medida e DESCARTADA (mais lenta: o custo é o layout refeito, não a leitura).

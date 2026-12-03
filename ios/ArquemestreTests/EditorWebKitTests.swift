@@ -30444,6 +30444,31 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // HIST-SOLTO (Chefe 03/12, achado do Claude 6 no candidato; testRipadoOuPainelLiso… falhava desde o 8185c29d): o gesto que começa no desenho e termina FORA
+    // dele (pointerup ou pointercancel em outro lugar) deixava o arrasto "vivo" e o HIST-ARRASTO juntava as ações seguintes num passo só: o ↶ desfazia demais.
+    // Agora: depois de um gesto assim, duas ações separadas continuam dois passos e o ↶ desfaz só a última. O arrasto de verdade continua um passo só.
+    @MainActor
+    func testHISTSOLTO_GestoQueTerminaForaDoDesenhoNaoJuntaAsAcoesSeguintes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var sv=document.getElementById('svg'),und=document.getElementById('und');
+        var caso=async function(fimFora){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));if(window.SOLO2)try{soloOff()}catch(_){}var m=S.mods[0];m.x=500;S.m=m;S.tab=0;draw();panel();await W(1200);
+          var rc=sv.querySelector('g#mod[data-mi="0"] rect[data-mi]');rc.scrollIntoView({block:'center'});await W(200);rc=sv.querySelector('g#mod[data-mi="0"] rect[data-mi]');var q=rc.getBoundingClientRect(),x=q.left+q.width*.5,y=q.top+q.height*.6,el=document.elementFromPoint(x,y)||sv;
+          /* o gesto começa no módulo e termina fora do desenho (ex.: em cima do painel); nada é arrastado */
+          el.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,pointerId:7,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',buttons:1}));await W(60);
+          document.body.dispatchEvent(new PointerEvent(fimFora,{clientX:x,clientY:y,pointerId:7,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',buttons:0}));await W(300);
+          var w0=m.w,h0=m.h;setv('w',w0-100);draw();await W(1000);setv('h',h0-100);draw();await W(1000);var dep=[m.w,m.h].join('x');und.click();await W(300);var mm=S.mods[0];
+          return 'depois '+dep+' · 1 ↶ '+(mm&&mm.w===w0-100&&mm.h===h0?'desfaz só a última':'volta '+(mm?mm.w+'x'+mm.h:'sem módulo')+' (antes '+w0+'x'+h0+')')};
+        R.pointerup=await caso('pointerup');R.pointercancel=await caso('pointercancel');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertTrue((o["pointerup"] as? String ?? "").hasSuffix("1 ↶ desfaz só a última"), "antes: o ↶ desfazia as duas ações (e mais): \(o["pointerup"] ?? "")")
+        XCTAssertTrue((o["pointercancel"] as? String ?? "").hasSuffix("1 ↶ desfaz só a última"), "\(o["pointercancel"] ?? "")")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

@@ -1,0 +1,9 @@
+commit 870d47860d8c7fbfc110d8133ac2751d5f07f616 · execução 750 · iPhone 375 ·   EditorWebKitTests/testDoisToquesFuncionamNaGeladeiraENasTorresComPrateleira
+CONTAGEM iPhone 375: 38 testes de toque/2D
+==== falhas (mensagem completa) ====
+d to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=8018, error: (null)
+==== totais ====
+	 Executed 38 tests, with 0 failures (0 unexpected) in 680.757 (680.912) seconds
+	 Executed 38 tests, with 0 failures (0 unexpected) in 680.757 (681.066) seconds
+	 Executed 38 tests, with 0 failures (0 unexpected) in 680.757 (681.072) seconds
+CONFERE iPhone 375: esperado 38 · começaram 38 · faltaram 0

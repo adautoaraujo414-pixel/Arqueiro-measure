@@ -5761,7 +5761,7 @@ final class EditorWebKitTests: XCTestCase {
         let o = try await run(web, #"""
           window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(t)};var R={};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
           S.stones=[];S.rp=[];S.fr=[];S.ops=[];S.env='livre';S.room='sala';S.W=4140;S.RD=3170;S.H=3400;S.Hm=1;S.Wm=1;S.mods=[];S.tz=[];S.wall={};draw();
-          var faixa=function(){var b=document.getElementById('wvbar');return b&&!b.hidden&&b.offsetParent!==null?b.textContent.replace(/◀.*/,'').replace(/(Esquerda|Direita|—)+$/,'')/* 16/11: a faixa ganhou o botão — de minimizar (PEDIDO 61); ele é tirado do texto como os botões Esquerda/Direita */.trim():'(sem faixa)'};
+          var faixa=function(){var b=document.getElementById('wvbar');return b&&!b.hidden&&b.offsetParent!==null?b.textContent.replace(/◀.*/,'').replace(/(Esquerda|Direita|—|📐 Medidas)+$/,'')/* 16/11: a faixa ganhou o botão — de minimizar (PEDIDO 61); ele é tirado do texto como os botões Esquerda/Direita. 03/12/2026 (pedido do Adauto, "Desenhar planta 2D", item 7): a faixa ganhou o botão "📐 Medidas", tirado do texto do mesmo jeito */.trim():'(sem faixa)'};
           var por=function(){var c={f:0,e:0,d:0};snapState().rp.forEach(function(a){c[a.wall||'f']++});return JSON.stringify(c).replace(/"/g,'')};
           /* o passo a passo dele: parede direita → trena → Criar painéis → Lista → toca na peça (3D rosa) → fecha o 3D → Criar painéis de novo */
           wvGo('d');await W(80);trOn(true);await W(50);document.querySelector('#trbar input')&&0;S.trena={x0:0,x1:3170};trCreate();await W(150);draw();R.criou=por()+' · '+faixa();
@@ -11042,22 +11042,23 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         /* PEDIDO 61 (16/11/2026, aprovado): a faixa da parede ganhou o botão "—" de minimizar, por isso o texto termina em "—" */
         // UNIDADE (pedido do Adauto 25/11, via Chefe): a unidade fica escrita no cabeçalho da parede
-        XCTAssertEqual(o["projetoVazio"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita—")
+        /* expectativas atualizadas pelo pedido do Adauto de 03/12/2026 ("Desenhar planta 2D", item 7: botão compacto "Medidas da parede" na vista frontal): a faixa aberta ganhou o botão "📐 Medidas" antes do "—". O resto do texto da faixa é o mesmo */
+        XCTAssertEqual(o["projetoVazio"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita📐 Medidas—")
         XCTAssertEqual(o["painel"] as? String, "seção Paredes do ambiente saiu · botões de parede no painel 0")
-        XCTAssertEqual(o["esquerda"] as? String, "🧱 Parede da esquerda · 2600 × 2600◀ FundoDireita—")
-        XCTAssertEqual(o["direita"] as? String, "🧱 Parede da direita · 2600 × 2600◀ FundoEsquerda—")
-        XCTAssertEqual(o["naEsquerda"] as? String, "🧱 Parede da esquerda · 2600 × 2600◀ FundoDireita— · painéis vistos 0")
+        XCTAssertEqual(o["esquerda"] as? String, "🧱 Parede da esquerda · 2600 × 2600◀ FundoDireita📐 Medidas—")
+        XCTAssertEqual(o["direita"] as? String, "🧱 Parede da direita · 2600 × 2600◀ FundoEsquerda📐 Medidas—")
+        XCTAssertEqual(o["naEsquerda"] as? String, "🧱 Parede da esquerda · 2600 × 2600◀ FundoDireita📐 Medidas— · painéis vistos 0")
         // UNIDADE (pedido do Adauto 25/11, via Chefe): a unidade fica escrita no cabeçalho da parede
-        XCTAssertEqual(o["fundo"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita— · painéis vistos 1")
+        XCTAssertEqual(o["fundo"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita📐 Medidas— · painéis vistos 1")
         XCTAssertEqual(o["guardado"] as? String, "d:900")
         // UNIDADE (pedido do Adauto 25/11, via Chefe): a unidade fica escrita no cabeçalho da parede
-        XCTAssertEqual(o["ambiente_quarto"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita—")
+        XCTAssertEqual(o["ambiente_quarto"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita📐 Medidas—")
         // UNIDADE (pedido do Adauto 25/11, via Chefe): a unidade fica escrita no cabeçalho da parede
-        XCTAssertEqual(o["ambiente_sala"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita—")
+        XCTAssertEqual(o["ambiente_sala"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita📐 Medidas—")
         // UNIDADE (pedido do Adauto 25/11, via Chefe): a unidade fica escrita no cabeçalho da parede
-        XCTAssertEqual(o["ambiente_banho"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita—")
+        XCTAssertEqual(o["ambiente_banho"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita📐 Medidas—")
         // UNIDADE (pedido do Adauto 25/11, via Chefe): a unidade fica escrita no cabeçalho da parede
-        XCTAssertEqual(o["ambiente_livre"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita—")
+        XCTAssertEqual(o["ambiente_livre"] as? String, "🧱 Parede do fundo · 3200 × 2600 mmEsquerdaDireita📐 Medidas—")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 

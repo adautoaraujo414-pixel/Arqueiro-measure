@@ -6284,3 +6284,27 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Depois: 0, geladeira no meio, vizinho igual (passa).
 - **Risco identificado, NÃO corrigido (fora do escopo, levado ao Chefe):** criar um módulo encostado numa torre desliga o tamponamento direito da torre que já existia (tr true → false). Acontece também com "Torre só os nichos" + "Torre quente". Ver contra REG12-CRIACAO (1).
 - **Tamponamento de baixo × geladeira:** decisão do cliente; vai para o aviso (item 4 dos avisos).
+
+## COTAS-1X · COTAS-RAPIDAS item 3: a camada 📐 rodava 2× por draw por causa do TXT-MIN (Chefe 03/12/2026) — Claude 3
+- **Problema (desempenho, sem erro visual):**
+  - O 1º draw de cada tarefa desenhava a camada logo depois do 2D de hoje (MEDIDAS-CACHE), antes dos desvios (AVISO-PD) e do TXT-MIN.
+  - Quando o TXT-MIN (ou um desvio) mexia em texto, a camada era refeita no fim do mesmo draw.
+  - Com 30 módulos, a CPU 4× e a 430, o draw levava ~1,2 s, a maior parte em duas passadas da camada.
+- **Por que dá pra fazer uma passada só:** desde o CAMADA-FORA-DESVIOS e o CAMADA-FORA-WK, os desvios e o TXT-MIN decidem sem a camada (regra P02: o 2D de hoje é o mesmo com ela ligada ou desligada). A 1ª passada não influía no resultado final.
+- **Mudança:**
+  - O embrulho da camada (MEDIDAS-CACHE) só marca `window.__camadaAgora` quando o TXT-MIN está carregado (`window.__txtMinCuida`).
+  - O embrulho do TXT-MIN, depois do `passa()`, desenha a camada uma vez, contra os textos finais.
+  - Os outros caminhos (draw seguidos na mesma tarefa → microtarefa; zoom → setVB; arrasto → espera) não mudam.
+  - Gancho de teste `window.__cotas2x`: volta ao jeito antigo pra comparar na mesma página. Contador só de leitura `window.__camadaN`: quantas passadas a camada fez.
+- **Resultado (mesma página, 1 × 2 passadas, catálogo, demos, 5/15/30 módulos, com e sem escolha, mm e cm, 6 telas):**
+  - Desenho idêntico, elemento por elemento, menos atributos de controle das passadas:
+    - o `style=""` que o TXT-MIN deixava no #cotas2;
+    - o `data-cedeu` que sobrava em texto que o TXT-MIN escondeu depois da 1ª passada;
+    - o `data-cedeu` do alvo do CAMPONUM, que a 2ª passada apagava (no jeito novo ele fica, como o TXT-MIN pôs).
+  - As outras diferenças vistas eram ruído, porque aparecem também 2× contra 2×:
+    - o viewBox dos módulos "livre · montar do zero" anda por temporizador de zoom;
+    - a posição #205 (linha × "Parede") troca de cena a cada rodada.
+- **Tempo (30 módulos, CPU 4×):** 430x900x3 1211 → 729 ms; 1366 869 → 630 ms. A meta de 150 ms não sai só disso, ver as medidas do COTAS-RAPIDAS.
+- **Teste:** testCOTAS1X_CamadaUmaVezPorDrawComOMesmoDesenho.
+  - Exige o mesmo desenho e 1 passada por draw.
+  - No cf5a65e4 + o contador, "passadas da camada por draw 2".

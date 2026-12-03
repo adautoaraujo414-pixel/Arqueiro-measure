@@ -31132,10 +31132,10 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["antes"] as? String, "3500 | 2700 | 150")
         XCTAssertEqual(o["aguardando"] as? String, "⏳ Aguardando medida · Parede da esquerda · Altura")
         XCTAssertEqual(o["pedido"] as? String, "{\"roomId\":null,\"wallId\":\"L\",\"campo\":\"h\"}")
-        XCTAssertEqual(o["previa"] as? String, "campos 3500 | 2615 | 150 · prévia {\"len\":null,\"h\":2615,\"t\":null} · desenho 3500×2615 · pedido encerrado · salvo igual true · histórico 1 · desenho do painel true", "a leitura da trena vira prévia só no campo pedido; salvar e histórico não enxergam a prévia")
+        XCTAssertEqual(o["previa"] as? String, "campos 3500 | 2615 | 150 · prévia {\"len\":null,\"h\":2615,\"t\":null} · desenho 3500×2615 · pedido encerrado · salvo igual true · histórico 0 · desenho do painel true", "a leitura da trena vira prévia só no campo pedido; salvar e histórico não enxergam a prévia")
         XCTAssertEqual(o["avisoTrena"] as? String, "📡 Trena → Parede da esquerda · Altura: 2615 mm (prévia · toque em Aplicar pra gravar)")
-        XCTAssertEqual(o["cancelou"] as? String, "igual true · painel fechado · vista e · desenho 3500×2700 · histórico 1", "validação 1: Cancelar deixa o projeto igual")
-        XCTAssertEqual(o["aplicou"] as? String, "W4000 H2700 {\"L\":{\"h0\":2615}} · vista e · desenho 3500×2615 · histórico 2", "Aplicar grava só a altura da parede esquerda, em um passo")
+        XCTAssertEqual(o["cancelou"] as? String, "igual true · painel fechado · vista e · desenho 3500×2700 · histórico 0", "validação 1: Cancelar deixa o projeto igual")
+        XCTAssertEqual(o["aplicou"] as? String, "W4000 H2700 {\"L\":{\"h0\":2615}} · vista e · desenho 3500×2615 · histórico 1", "Aplicar grava só a altura da parede esquerda, em um passo")
         XCTAssertEqual(o["desfez"] as? String, "igual true · W4000 H2700 {}", "validação 1: Desfazer restaura a altura anterior")
         XCTAssertEqual(o["refez"] as? String, "W4000 H2700 {\"L\":{\"h0\":2615}}")
         XCTAssertEqual(o["decimo"] as? String, "2615,4 · prévia 2615.4")
@@ -31176,6 +31176,47 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["saiuGravou"] as? String, "{}")
         XCTAssertEqual(o["trocouProjeto"] as? String, "painel fechado · pedido encerrado · projeto que chegou {} com 0 móveis")
         XCTAssertEqual(o["voltouProjeto"] as? String, "igual ao de antes true", "trocar de projeto no meio da prévia não grava nem perde nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* PRÉVIA-DONA-DAS-CHAVES (reprovação do Code 2, 03/12/2026, no PLANTA-TRENA 855c8d01): o painel "Medidas da parede" não trava o resto do app, e com a prévia
+       aberta o Aplicar/Cancelar recarregavam o projeto de quando a prévia começou — mover, criar, apagar ou medir um módulo nesse meio tempo era desfeito calado,
+       e salvar no meio não gravava a edição. Agora a prévia só é dona das chaves que ela escreveu: (Aplicar | Cancelar) × (mover | criar | apagar | medida),
+       salvando no meio e com desfazer/refazer. Falha no 855c8d01 por comportamento (edição perdida). */
+    func testPLANTATRENA_EditarOProjetoComAPreviaAbertaNaoPerdeNadaNoAplicarNemNoCancelar() async throws {
+        executionTimeAllowance = 300
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var pn=function(){return document.getElementById('pmw')},bt=function(s){return pn()&&pn().querySelector(s)};
+        var digita=async function(k,t){var e=bt('[data-pmwf="'+k+'"]');e.focus();e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}));await W(350);e.blur()};
+        var mv=function(z){return (z.mods||[]).map(function(m){return m.x+'/'+m.w}).join(' ')||'nenhum'},/* lido direto do projeto na tela (vista do fundo), não do que seria salvo */agora=function(){return 'parede '+S.W+' · móveis '+mv(S)};
+        var cena=async function(){try{if(pmw.aberto())pmw.fecha()}catch(_){}try{wvGo('f')}catch(_){}loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'s',R:'s'};S.obra=null;draw();newTpl(T('Balcão 2 portas'));await W(250);S.mods[0].x=100;draw();await W(800);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30)};
+        var EDIT={mover:async function(){S.m=S.mods[0];S.mods[0].x=1130;draw();await W(60)},criar:async function(){newTpl(T('Balcão 2 portas'));await W(300);draw()},apagar:async function(){S.mods.splice(0,1);S.m=null;draw();await W(60)},medida:async function(){S.m=S.mods[0];draw();panel();setv('w',1000);draw();await W(60)}};
+        var und=async function(){document.getElementById('und').click();await W(300)},red=async function(){document.getElementById('red').click();await W(300)};
+        for(const fim of ['aplicar','cancelar'])for(const ed of ['mover','criar','apagar','medida']){
+         await cena();var pid=CUR,ini=agora();document.querySelector('#wvbar [data-pmwopen]').click();await W(80);await digita('len','4500');await W(800);
+         /* com a prévia aberta a pessoa mexe no projeto, fora do painel */await EDIT[ed]();await W(800);var editado=mv(S);
+         /* salvar no meio: grava a edição e a parede de antes (a prévia não é gravada) */saveNow();try{if(window.svFlush)svFlush()}catch(_){}var st=pLoadAll().filter(function(q){return q.id===pid})[0];var salvo='parede '+st.current.W+' · móveis '+mv(st.current);
+         bt(fim==='aplicar'?'[data-pmwok]':'[data-pmwcan]').click();await W(500);var dep=agora();
+         var r=[editado===ini.replace(/^parede \d+ · móveis /,'')?'A EDIÇÃO NÃO MUDOU NADA':'',salvo==='parede 4000 · móveis '+editado?'salvou a edição com a parede de antes':'SALVOU '+salvo,dep==='parede '+(fim==='aplicar'?4500:4000)+' · móveis '+editado?'edição ficou':'EDIÇÃO PERDIDA '+dep].filter(Boolean);
+         if(fim==='aplicar'){await und();r.push(agora()==='parede 4000 · móveis '+editado?'↶ volta só a parede':'↶ '+agora());await und();r.push(agora()===ini?'↶ volta a edição':'↶↶ '+agora());await red();await red();r.push(agora()===dep?'↷↷ tudo de volta':'↷↷ '+agora())}
+         else{await und();r.push(agora()===ini?'↶ volta a edição':'↶ '+agora());await red();r.push(agora()===dep?'↷ edição de volta':'↷ '+agora())}
+         R[fim+'_'+ed]=r.join(' · ')}
+        /* desfazer com a prévia aberta: a edição feita com o painel aberto volta, o painel fecha e a prévia não é gravada */
+        await cena();document.querySelector('#wvbar [data-pmwopen]').click();await W(80);await digita('len','4500');await W(800);await EDIT.mover();await W(800);await und();R.desfazerNoMeio=agora()+' · painel '+(pmw.aberto()?'aberto':'fechado');
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["aplicar_mover"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta só a parede · ↶ volta a edição · ↷↷ tudo de volta")
+        XCTAssertEqual(o["aplicar_criar"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta só a parede · ↶ volta a edição · ↷↷ tudo de volta")
+        XCTAssertEqual(o["aplicar_apagar"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta só a parede · ↶ volta a edição · ↷↷ tudo de volta")
+        XCTAssertEqual(o["aplicar_medida"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta só a parede · ↶ volta a edição · ↷↷ tudo de volta")
+        XCTAssertEqual(o["cancelar_mover"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta a edição · ↷ edição de volta")
+        XCTAssertEqual(o["cancelar_criar"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta a edição · ↷ edição de volta")
+        XCTAssertEqual(o["cancelar_apagar"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta a edição · ↷ edição de volta")
+        XCTAssertEqual(o["cancelar_medida"] as? String, "salvou a edição com a parede de antes · edição ficou · ↶ volta a edição · ↷ edição de volta")
+        XCTAssertEqual(o["desfazerNoMeio"] as? String, "parede 4000 · móveis 100/900 · painel fechado")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 }

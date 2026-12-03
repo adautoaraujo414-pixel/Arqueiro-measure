@@ -6598,3 +6598,22 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - **`loadState` acrescenta `wing:0`** aos módulos sem o campo (já era assim na base). É só normalização, mas o JSON do projeto aberto difere do salvo nesse campo.
   - **Atualização rápida junta o ↶:** ações a menos de ~1 s uma da outra viram um passo só no ↶ (já era assim).
 - **Pendência:** cuba e cooktop de pedra da parede do lado mexem pelos campos do quadro; as setinhas e o arrasto deles valem só na pedra do fundo (a geometria das setinhas é a do eixo do fundo).
+
+## CUBA-FORA · mudar a pedra empurrava a cuba/cooktop sozinho (§12; Chefe 03/12/2026, opção c; achado no PEDRA3D; Claude 5)
+- **Comportamento de antes (2D e 3D):** diminuir ou mudar a pedra levava a cuba e o cooktop pra dentro sem perguntar:
+  - qualquer campo do 2D (o `propagate` rodava `itClamp` em todas as cubas da pedra);
+  - a bolinha da ponta esquerda (`stResize`);
+  - o 📐 Encaixar (`stFitApply`);
+  - o quadro (`itSet`) e as setinhas do 3D.
+  Ex.: pedra 2735 → 1500, a cuba ia de 1255 pra 1000.
+- **Regra (§12):** o que é automático sobre o que já existe vira sugestão com botão; o app não altera uma vírgula sozinho.
+- **Correção (uma fonte só, 2D e 3D):**
+  - nenhuma dessas passadas empurra mais;
+  - nas mudanças da ponta esquerda, a cuba fica no mesmo lugar de verdade (só a conta relativa à pedra muda);
+  - `cubaFora(st)` diz qual e quanto ficou pra fora, usando a mesma conta `itClamp` (vale pra reta, L e U);
+  - o aviso aparece na aba Pedra e no quadro da pedra no 3D, com o botão "Trazer a cuba pra dentro da pedra" (`itClamp`, com ↶);
+  - o resumo pra marmoraria mostra "⚠ Cuba N: o recorte passa da borda da pedra · X mm …" (informa, nunca esconde).
+- **Continua igual:** criar a cuba/cooktop põe dentro (criação não é alteração). Também arrastar, girar ou usar as setinhas da própria cuba, e trocar o modelo (a ação é na cuba).
+- **Projeto antigo:** com a cuba dentro, nada muda e não aparece aviso. Com a cuba já fora (raro), aparece o aviso, e nada muda sozinho.
+- **Teste:** `testCUBAFORA_DiminuirAPedraNaoEmpurraACubaAvisaQuantoEBotaoTrazComDesfazer`. Falha antes (PEDRA3D 8ec8ec3d: `d2` "cuba false · sem aviso", `resumo` false, `d3` false) e passa depois.
+- **Commit separado do PEDRA3D**, pro Chefe levar ao Adauto e, se ele não quiser, tirar sem perder o resto.

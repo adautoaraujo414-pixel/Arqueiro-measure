@@ -6180,3 +6180,31 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - (c) O D, que é o plano que fica na tela, mostra ~9 nomes a menos que o F: nos 2 projetos de 301 peças do teste, 279 × 288 na métrica normal e 297 × 301 na do iPad. Arruma mais apertado e mais peças saem só com o número.
 - **Sem erro comprovado.** DXF (peças em fila), "Enviar projeto" (recalcula o mesmo plano) e salvar/reabrir não dependem do momento.
 - **Prova (10 execuções seguidas a 430x900x2 com CPU 1× e 10 com 6×):** 20/20 iguais. F: 288 normal, 301 iPad, 293 métrica alta. D: 279, 297, 291. Os dois testes passam (16 s a 1×; 90–98 s a 6×).
+
+## LARG-LADO-2 · revisão do Code 1/Chefe: a 768x1024x2 o "total 360 com tamponamento" sumia nos módulos de 300 (Chefe 03/12/2026) — Claude 3
+- **Relato:** no e85e563a, no "1P+Gav Ext 300mm" e na "Cantoneira reta 300mm", a largura "300" saía de cima (y 247) pra baixo (y 462) e o "total 360 com tamponamento" ficava oculto. No d3863c6b os dois apareciam.
+- **Causa (medida):**
+  - No d3863c6b o "300" ficava em 57,247–77,261 (px de tela) e o selo "Cotas em mm" (#untag) ocupa 25,239–114,257: eram 10 dos 14 px do número embaixo do selo.
+  - O LARG-LADO recusou esse lugar pela marca `p` (selo por cima); o limpo antigo não olhava isso.
+  - Dos 32 lugares, os de cima ficam sob o selo, saem da tela ou encostam na aresta, e os laterais caem no selo. Só os de baixo, por fora, são limpos, e fazem o total (fraco) ceder.
+- **Mesma varredura** (catálogo e demos, 2600/2700, 8 telas, comparado com o d3863c6b e ruído 0 entre duas rodadas dele):
+  - 0 casos de "cedeu e antes não cedia" a 1366, 375x667, 375x812, 820 e 1024.
+  - A 430: os dois totais acima e a "cuba 500 × 400" da demoScene com o mód 4 escolhido. Ali o "1200" antigo ficava a 1,5 px do "820" vermelho (sT|2), colado, abaixo dos 3 px do COLADOS.
+  - As imagens de antes e depois ficaram no scratchpad da sessão do Claude 3 (p768_antes_depois.png e pc4_antes_depois.png), não no repositório, que é público.
+- **Decisão do Chefe (opção a):** não é regressão; troca um defeito (largura sob o selo ou colada) por "o texto fraco cede e volta ao aproximar".
+- **Ajustes:**
+  - Entre os lugares de verdade limpos, primeiro o que não faz nenhum texto de hoje ceder (marca `e`); o que faz ceder só se não houver outro.
+  - Gancho de teste `window.__largVelho`: o último recurso escolhe como o d3863c6b. Sem ele, igual. O teste compara na mesma página, antes × agora, o texto do 2D que fica escondido.
+  - A cota de posição que cede (caso A) ganha `aria-hidden="true"`; o valor de antes fica em `data-cedeu-ah` e volta quando a camada refaz. Os normalizadores da P02 e do CAMADAFORADESVIOS restauram também esse atributo.
+- **Teste:** testLARGLADO2_TextoQueCedeuSoNosCasosCombinadosEVoltaAoAproximar.
+  - Aceita só os 3 casos combinados; qualquer outro "cedeu e antes não cedia" falha.
+  - Nos dois módulos de 300, exige a largura visível fora do selo e dos botões, e o total voltando com zoom.
+- **Risco identificado (tela 375 sem lugar livre) e exceção travada (Chefe 03/12/2026, opção 2):**
+  - **Caso:** a 375x667x2 e 375x812x3, no 1P+Gav Ext 300 e na Cantoneira reta 300, o "300" (~21 px) é mais largo que o módulo (~20 px de tela), e a tela não tem nenhum lugar livre:
+    - por dentro, os lugares encostam na aresta;
+    - acima e embaixo, saem da tela;
+    - à esquerda, sai da tela;
+    - à direita, cai no selo "Cotas em mm" (25,379–114,397), no "Parede 4000" (data-q W, 136,373–193,384) ou nos botões 🔓🗑🧮 (210–337).
+    - A largura fica sob o selo, como no d3863c6b.
+  - **Tentativa descartada (LARG-LONGE, opção 1):** lugares mais longe ao lado, na altura da linha, com linha-guia, só no último recurso. Numa 1ª versão o "300" ia pra 127,379 e o "Parede 4000" (alvo de toque da parede) cedia; o testLARGLADO2 pegou isso a 375. Restrita a "nada cede", não mudava nenhum caso. Foi tirada (sem código morto).
+  - **Exceção no testLARGLADO2:** só esses 2 módulos, só em tela < 400. Exige que a largura apareça limpa ao aproximar (zoom no módulo, fora do selo e dos botões) e que o painel do módulo mostre 300.

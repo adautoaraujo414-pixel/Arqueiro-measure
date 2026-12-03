@@ -6284,3 +6284,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Depois: 0, geladeira no meio, vizinho igual (passa).
 - **Risco identificado, NÃO corrigido (fora do escopo, levado ao Chefe):** criar um módulo encostado numa torre desliga o tamponamento direito da torre que já existia (tr true → false). Acontece também com "Torre só os nichos" + "Torre quente". Ver contra REG12-CRIACAO (1).
 - **Tamponamento de baixo × geladeira:** decisão do cliente; vai para o aviso (item 4 dos avisos).
+
+## TORRETR-IOS · teste da torre falha no iPad real com "TypeError: Load failed" (03/12/2026)
+- **Módulo:** bateria (`ios/ArquemestreTests/EditorWebKitTests.swift`), `testTORRETR_TorreNovaAoLadoNaoMexeNaExistenteSugestaoComBotaoEDesfazer`. O editor não muda.
+- **Como reproduzir:** iPad real, run 746 (cf57658b). O teste falha 2/2 com `TypeError: Load failed`.
+- **Causa raiz:** o corpo do teste lê `i18n/en.json` e `i18n/es.json` com `fetch`. O teste abria o editor com `editor()` (file://), e no WKWebView por file:// o fetch da própria pasta falha. No Chromium da bateria a página vem por http, por isso lá passava.
+- **Correção:** abrir com `editor(appScheme: true)` (arque:// pelo BundleSchemeHandler, como o app abre). É o mesmo mecanismo dos testes que já leem os dicionários e passam no iOS: `testI18N_*` (4) e `testTEXTOINTERNO_`. Nenhum assert mudou.
+- **Outros testes conferidos:**
+  - Todo `fetch(` da bateria: só o TORRETR abria por file://. Os outros 5 já usam appScheme, e o SCRIPTINTEIRO usa `__fonteHTML`.
+  - `testGELCRIA_` não usa fetch.
+  - A parte do guarda-roupa está dentro do próprio teste TORRETR.
+- **Validação:**
+  - Chromium nas 3 telas (1366x768x1, 430x900x3, 820x1180x2): TORRETR + GELCRIA + I18N + TEXTOINTERNO deram 7/7 em cada.
+  - No iOS: pendente, até o próximo run do CI.

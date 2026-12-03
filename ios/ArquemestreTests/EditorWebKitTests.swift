@@ -21226,7 +21226,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
        sem o tamponamento esquerdo e depois do da vizinha (sem sobrepor); aparece a sugestão "Tirar tamponamento da junta" (prévia), o botão faz o que diz e o ↶ volta.
        O que se cria na MESMA ação (demos, modelos compostos) junta como antes (REG12-CRIACAO 2). Projeto antigo abre igual. Guarda-roupa: regra antiga, só relatado. */
     func testTORRETR_TorreNovaAoLadoNaoMexeNaExistenteSugestaoComBotaoEDesfazer() async throws {
-        let web = try await editor()
+        // TORRETR-IOS (Chefe 03/12, iPad real run 746 "TypeError: Load failed"): o teste lê i18n/en.json e es.json com fetch; pelo file:// do WKWebView
+        // o fetch falha. Abre pelo arque:// do app (BundleSchemeHandler), o mesmo mecanismo dos testI18N_*/testTEXTOINTERNO_ que passam no iOS. Nenhum assert mudou.
+        let web = try await editor(appScheme: true)
         let o = try await run(web, #"""
           window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
           var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};

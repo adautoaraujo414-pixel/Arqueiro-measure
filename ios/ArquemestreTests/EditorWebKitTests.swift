@@ -21263,6 +21263,32 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 
+    /* GEL-CRIA (contraprova do Code 2 + Chefe 02/12): a caixa da geladeira nova liga o tamponamento dos dois lados (GEL-TAMP) DEPOIS de a criação escolher o lugar dela.
+       Ao lado de outro módulo, o tamponamento esquerdo (15 + engrosso) nascia dentro da torre e a geladeira ficava no meio do lugar provisório (3–6 mm dentro do tamponamento quando a caixa andava).
+       Agora, ainda na criação, a caixa nova encaixa com o tamponamento (o vizinho não anda) e a geladeira vai pro meio do lugar final. Projeto antigo abre igual (só o aviso A7). */
+    func testGELCRIA_CaixaDaGeladeiraNovaAoLadoNaoNasceDentroDoVizinhoEGeladeiraNoMeio() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var ov=function(a,b){return Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>.3&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>.3&&Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>.3};open3D();await W(200);var L=[];
+          for(const viz of ['Torre só os nichos (forno e micro-ondas)','Balcão 2 portas',null])for(const cx of ['Caixa da geladeira side by side (laterais + aéreo)','Caixa da geladeira duplex / inverse (laterais + aéreo)']){
+           loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.mods=[];await W(30);var v0=null;if(viz){newTpl(T(viz));await W(30);v0=JSON.stringify([S.mods[0].x,S.mods[0].w,S.mods[0].b,S.mods[0].h,S.mods[0].d])}
+           newTpl(T(cx));await W(30);draw();await W(30);draw();var m=S.mods[S.mods.length-1],f=(S.fr||[]).filter(function(q){return q.id===m._gel})[0];__build();var B=__boxes(),mi=S.mods.indexOf(m);
+           var tp=B.filter(function(b){return String(b.nm).indexOf(mi+':Tamponamento')===0&&!b.ft}),vb=B.filter(function(b){return viz&&String(b.nm).indexOf('0:')===0&&!b.ft&&!b.ferr}),el=B.filter(function(b){return !/^\d+:/.test(String(b.nm||''))&&f&&b.x0>=f.x-60&&b.x1<=f.x+f.w+60&&b.y1-b.y0>300&&!b.ft});
+           var nT=0;tp.forEach(function(a){vb.forEach(function(b){if(ov(a,b))nT++})});var nG=0;tp.forEach(function(a){el.forEach(function(b){if(ov(a,b)&&a.y0>50)nG++})});
+           L.push((viz?'ao lado':'sozinha')+' · '+(f&&Math.abs(f.x-Math.round(m.x+(m.w-f.w)/2))<=1?'geladeira no meio':'geladeira fora do meio')+' · tamponamento no vizinho '+nT+' · tamponamento na geladeira '+nG+' · vizinho igual '+(!viz||JSON.stringify([S.mods[0].x,S.mods[0].w,S.mods[0].b,S.mods[0].h,S.mods[0].d])===v0)+' · eletro '+(el.length>0))}
+          R.cria=Array.from(new Set(L)).join(' | ');
+          /* projeto antigo: geladeira fora do meio da caixa abre igual (A7: só aviso) */
+          loadState(initLimpo());S.mods=[];newTpl(T('Caixa da geladeira side by side (laterais + aéreo)'));await W(30);var z=JSON.parse(JSON.stringify(snapState()));var g=z.fr.filter(function(q){return q.t==='geladeira'})[0];g.x=g.x-5;var gx=g.x;UNDOING=true;try{loadState(z)}finally{UNDOING=false}draw();await W(30);draw();
+          R.antigo='projeto antigo: geladeira no mesmo x '+((S.fr||[]).filter(function(q){return q.t==='geladeira'})[0].x===gx);
+          document.getElementById('v3x').click();R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["cria"] as? String, "ao lado · geladeira no meio · tamponamento no vizinho 0 · tamponamento na geladeira 0 · vizinho igual true · eletro true | sozinha · geladeira no meio · tamponamento no vizinho 0 · tamponamento na geladeira 0 · vizinho igual true · eletro true")
+        XCTAssertEqual(o["antigo"] as? String, "projeto antigo: geladeira no mesmo x true")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
     /// ETAPA 2 · item 5 (pedido do Adauto 26/11): portas do canto abrem 165° — canto em L esquerdo e direito (baixo, aéreo, guarda-roupa)
     /// e canto cego na esquerda e na direita (balcão e aéreo). Cada folha abre sozinha e as duas juntas, sem entrar em nada.
     /// Vizinho ou tamponamento faceado com a frente não segura; tamponamento que avança na frente da porta segura em 90° e mostra aviso técnico.

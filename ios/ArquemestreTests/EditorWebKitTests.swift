@@ -29784,6 +29784,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // 2D-RAPIDO · VISTA (Adauto 02/12: "Ambiente 2d tá pesado, tá com pixels atrasado … o app não pode travar nem ficar lento"). Medido (CPU 4×, 430x900x3,
+    // 30 módulos): pan e pinça a 5–6 qps — cada quadro refazia os 2 passes de texto e a camada 📐 inteira (~16 mil leituras de caixa por quadro) só porque a
+    // vista mudou. Agora, com o dedo encostado e mexendo no 2D, o que o setVB dispara espera o soltar e roda uma vez ao soltar (o mesmo fim de hoje): 60 qps.
+    // O teste conta camadas refeitas por gesto (não milissegundos: vale em máquina lenta) e confere que a camada e os textos voltam ao soltar.
+    func testDESEMP2D_PanEPincaNaoRefazemACamadaACadaQuadro() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=__errs.length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},raf=function(){return new Promise(function(r){requestAnimationFrame(function(){r()})})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;S.mods=[];['Balcão 2 portas','Aéreo 2 portas','Torre quente (forno)','Gaveteiro 4 gavetas','Balcão 2 portas','Aéreo 2 portas','Balcão 2 portas','Gaveteiro 4 gavetas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});S.mods.forEach(function(m,i){m.x=5+i*1000});S.m=null;draw();await W(500);
+        var sv=document.getElementById('svg'),cam=0;var mo=new MutationObserver(function(L){L.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.id==='cotas2')cam++})})});mo.observe(sv,{childList:true,subtree:true});
+        var ev=function(tp,x,y,id,el,enc){(el||document.elementFromPoint(x,y)||sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:id===2,pointerType:'touch',pressure:enc?0.5:0,buttons:enc?1:0}))};
+        var r0=sv.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height*0.3,gesto=async function(a,b){cam=0;var vb0=sv.getAttribute('viewBox');ev('pointerdown',cx-40,cy,2,sv,1);ev('pointerdown',cx+40,cy,3,sv,1);for(var s=1;s<=30;s++){ev('pointermove',cx-40+a*s,cy+b*s,2,sv,1);ev('pointermove',cx+40-a*s+(b?a*s*2:0),cy+b*s,3,sv,1);await raf()}var c=cam,vb1=sv.getAttribute('viewBox');ev('pointerup',cx-40+a*30,cy+b*30,2,sv,0);ev('pointerup',cx+40,cy,3,sv,0);await W(600);return {c:c,mudou:vb1!==vb0,volta:!!sv.querySelector('#cotas2'),depois:cam-c}};
+        /* pinça (afasta os dedos) */var p=await gesto(-2,0);R.pinca=(p.mudou?'vista mudou':'vista parada')+' · camadas no gesto '+(p.c<=1?'até 1':p.c)+' · ao soltar '+(p.volta&&p.depois>=1?'camada de volta':'sem camada');
+        /* pan (2 dedos juntos de lado) */var q=await gesto(1,1);R.pan='camadas no gesto '+(q.c<=1?'até 1':q.c)+' · ao soltar '+(q.volta?'camada de volta':'sem camada');
+        mo.disconnect();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["pinca"] as? String, "vista mudou · camadas no gesto até 1 · ao soltar camada de volta", "antes: a camada 📐 refeita a cada quadro da pinça (30)")
+        XCTAssertEqual(o["pan"] as? String, "camadas no gesto até 1 · ao soltar camada de volta", "antes: a camada 📐 refeita a cada quadro do pan")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

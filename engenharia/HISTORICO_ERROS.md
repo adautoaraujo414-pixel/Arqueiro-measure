@@ -6297,3 +6297,52 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Validação:**
   - Chromium nas 3 telas (1366x768x1, 430x900x3, 820x1180x2): TORRETR + GELCRIA + I18N + TEXTOINTERNO deram 7/7 em cada.
   - No iOS: pendente, até o próximo run do CI.
+
+## PLANTA-11/12 · dois toques pra mover e rotacionar qualquer objeto + inserir com prévia (pedido do Adauto 03/12/2026, itens 11 e 12; plano aceito pelo Chefe)
+- **Classificação:** função nova, aditiva. Não é correção de erro.
+- **Como era (sonda em ac64e8a4, 3D):**
+  - Dois toques no módulo: com a câmera longe, abre o tamanho do módulo todo (it4); perto, escolhe a peça (SEL3 + e3).
+  - Dois toques num S.fr (cama, eletro…): arma "toque 2 vezes onde quer ele". Os próximos dois toques põem o item lá, inclusive EM CIMA de outro, sem pergunta. Isso é existente e ficou como risco §12 avisado ao Chefe.
+  - Dois toques na parede: abre porta/janela/vão (opch3).
+  - Segurar 2 s: menu m3Render, só pra módulo.
+  - Três toques: configurações.
+- **O que entrou (bloco PLANTA-12 no fim do editor.html):**
+  - Barra do item (`#pl12bar`):
+    - Aparece depois dos dois toques num módulo ou S.fr, sem 3º toque e sem gesto pendente.
+    - Diz "Peça: … · Móvel: …" ou "o item inteiro".
+    - Botões: [Mover] [Rotacionar] [Mais opções…]. O "Mais opções" abre o menu de segurar (módulo) ou o quadro do item (S.fr).
+    - O alvo é a superfície visível sob o toque (`__pickAlvo3`, mesmo rayHits do S.fr).
+    - Os dois toques de hoje continuam iguais.
+    - Usar a barra desarma o toque 2× pendente (`__frmvLimpa`, `__mdmvLimpa`).
+  - Mover:
+    - Usa o MESMO núcleo do ✥ Movimentar (`window.mov3d`), com campos → lados, ↕ frente/trás, ↑ sobe/desce. Aceita 0,5.
+    - Prévia: foto objeto a objeto, sem loadState, então nada é normalizado. Aplicar/Cancelar.
+    - "Arrastar no 3D" = `mv3On`.
+  - Rotacionar:
+    - S.fr: pelo `f.ang` (o mesmo campo do GIRAR-TODOS de 29/11, somado ao giro antigo, que não é convertido). 90/−90/180, livre (régua) e ângulo digitado.
+    - Módulo livre: pelo `lvGira`.
+    - Módulo preso à parede: SEM Rotacionar, ponto C aguardando o Adauto.
+  - Histórico: a prévia não grava passo (histTick embrulhado). Aplicar/Inserir cortam o passo antes de soltar a prévia, então são sempre um passo próprio do ↶/↷.
+  - B (troca de parede pelos dois toques no lugar novo, MDMV/mdDropAt):
+    - Se o módulo iria pra OUTRA parede, ele volta como estava e aparece "Trocar o módulo de parede? Destino: …" com [Levar pra lá]/[Cancelar].
+    - Na mesma parede continua direto.
+    - O `__mdDrop` (API de teste) não mudou.
+  - PLANTA-11 (inserir com prévia), atrás da chave `PR.insPrevia`:
+    - 'nao' é o padrão e funciona igual a hoje. 'sempre' vale pra toda inserção pelo catálogo. 'casa' vale só com `window.PLANTA_CASA`. O ponto E aguarda o Adauto.
+    - Entradas: catálogo `data-tpl`, catálogo novo, Criar do 3D `data-cmod`.
+    - A prévia mostra o módulo no lugar, com o conflito (`libNovos`), e deixa corrigir a posição. [Inserir aqui]/[Cancelar].
+    - O que já existia volta intacto depois que a ação da criação termina. Ex.: hoje a criação tira o `tr` do balcão vizinho; na prévia ele fica.
+    - O `newTpl()` não mudou.
+- **Teste existente com expectativa mudada:**
+  - `testTorrePortasSeparadasPortasAbremMoverDe2ToquesEPlantaSemSobrepor`: agora confere a pergunta e confirma em "Levar pra lá". O resultado continua "d".
+  - Comentário no teste: "pedido do Adauto 03/12/2026, item 12".
+- **Testes novos:**
+  - `testPLANTA12_DoisToquesNaCamaMoverRotacionarCancelarDesfazerEParedeAoLado` (casos 2 e 3 do item 13).
+  - `testPLANTA12_ModuloBarraPecaEMovelMaisOpcoesLivreGiraEOutraParedeConfirma` (B).
+  - `testPLANTA11_InserirComPreviaPreservaOsExistentesEChaveDesligadaIgualHoje` (caso 1 do item 13).
+  - Na base ac64e8a4 os três falham. Depois: 3/3.
+- **Pendente:**
+  - C e E: resposta do Adauto.
+  - Barra na planta 2D (hoje só no 3D).
+  - Vídeos e plataformas reais (iPhone/iPad/Android/Windows).
+  - Medição de desempenho do item 13.

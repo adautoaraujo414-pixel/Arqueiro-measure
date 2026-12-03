@@ -1898,7 +1898,7 @@ final class EditorWebKitTests: XCTestCase {
           document.querySelector('#it4 [data-qtqr$="|rgI"]').click();R.regua=partsOf(d).some(function(p){return /régua da torre \(embaixo/.test(p.name)});
           document.querySelector('#it4 [data-qtqsep^="0"]').click();R.inteira=d.v[0].k;try{itClose()}catch(_){}
           /* 2 toques no módulo e 2 toques perto da parede da direita: o módulo vai pra lá */
-          S.mods=[];newTpl(tpl('Balcão 2 portas'));var m=S.mods[0];m.x=1200;draw();__build();var b=__boxes().filter(function(q){return String(q.nm)==='0:Lateral esquerda'})[0];var c=__p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1);__sel3(c[0],c[1]);var f=__p3(4000,0,1300);__sel3(f[0],f[1]);R.parede=m.wing||'';
+          S.mods=[];newTpl(tpl('Balcão 2 portas'));var m=S.mods[0];m.x=1200;draw();__build();var b=__boxes().filter(function(q){return String(q.nm)==='0:Lateral esquerda'})[0];var c=__p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1);__sel3(c[0],c[1]);var f=__p3(4000,0,1300);__sel3(f[0],f[1]);/* PLANTA-12 · B (pedido do Adauto 03/12/2026, item 12: "mostre o destino e confirme a troca de vínculo"): indo pra OUTRA parede, os dois toques mostram o destino e pedem confirmação; o teste confirma em "Levar pra lá" e o resultado continua o mesmo (parede d) */R.pergunta=!!(document.getElementById('mdtroca')&&!document.getElementById('mdtroca').hidden);try{document.querySelector('#mdtroca [data-mdt="ok"]').click()}catch(_){}R.parede=m.wing||'';
           /* planta em ângulo: nenhuma peça de baixo por cima da pedra */
           demoScene();PLV=true;PLANG=true;draw();var L=window.__plL||[],e=.6,st=function(q){return q.g==='stc'||q.g==='st'},nb=0;
           for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){var A=L[i],B=L[j];if(!st(A.b)||st(B.b))continue;var a=A.b,q=B.b;if(q.x0<a.x1-e&&q.x1>a.x0+e&&q.z0<a.z1-e&&q.z1>a.z0+e&&q.y1<=a.y1+e&&A.s0<B.s1-.3&&B.s0<A.s1-.3&&A.t0<B.t1-.3&&B.t0<A.t1-.3)nb++}
@@ -1910,6 +1910,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["div"] as? Bool, true, "prateleira fixa dividindo as portas")
         XCTAssertEqual(o["regua"] as? Bool, true, "régua do cava embaixo da divisão")
         XCTAssertEqual(o["inteira"] as? String, "door", "volta pra portas inteiras")
+        XCTAssertEqual(o["pergunta"] as? Bool, true, "PLANTA-12 · B (pedido do Adauto 03/12/2026, item 12): outra parede mostra o destino e pede confirmação")
         XCTAssertEqual(o["parede"] as? String, "d", "2 toques no módulo e 2 toques perto da parede da direita: foi pra lá")
         XCTAssertEqual(o["planta"] as? Int, 0, "planta em ângulo: a pedra sempre por cima do módulo")
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")

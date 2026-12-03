@@ -19355,7 +19355,8 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    ('X<id>:+' do lado da normal (-dz,dx) de a→b, 'X<id>:-' do outro). Cômodo: sem S.wall.plan (projeto de hoje) há 1 cômodo implícito com as faces
    F/L/R que existem. Os botões de desenhar (+ Parede, + Porta…) entram na E2: aqui não há botão sem função (§12). */
 (function(){
- var PL=window.PLANTA={};window.PLNAV=window.PLNAV||{room:null,face:null};
+ var PL=window.PLANTA={};
+ /* o mesmo xwCfg do 3D (L5704; não é global): espessura, alturas e tipo da parede nova */var xwCfg=function(w){return {t:+w.t>0?+w.t:150,h0:+w.h0>0?+w.h0:S.H,h1:+w.h1>0?+w.h1:(+w.h0>0?+w.h0:S.H),tp:w.tp||'normal'}};window.PLNAV=window.PLNAV||{room:null,face:null};
  var nomeAmb=function(){var r='cozinha';try{r=roomOf()}catch(_){}var x=(typeof ROOMS!=='undefined'?ROOMS:[]).filter(function(q){return q[0]===r})[0];return x?x[1].replace(/^\S+\s/,'').replace(/\s*\(.*\)$/,''):'Ambiente'};
  /* paredes: as de hoje (linha da face de dentro) e as novas (linha do meio) */
  function planWalls(){var o=[],G=null;try{G=wallGeo()}catch(_){return o}var H=+S.H||2600;
@@ -19438,10 +19439,30 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    (w.ops||[]).forEach(function(op){if((+op.x||0)+(+op.w||0)>L)r.vaos.push('x'+op.id)})}
   var ws=[wid].concat(r.ligadas.map(function(q){return q.wall}));planRooms().forEach(function(rm){if(rm.faces.some(function(f){return ws.indexOf(f.split(':')[0])>=0}))r.comodos.push(rm.id)});return r}
  /* aplica (1 passo do ↶): patch {len, h, t}; o.fixa = 'a'|'b' (ponta que fica). Obra travada: recusa */
- function planSetWall(wid,patch,o){o=o||{};if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var w=xwDe(wid);if(!w)return {erro:'só parede nova (S.xw); as de hoje mudam pelos campos de hoje'};var ef=planEfeitos(wid,patch,o);try{histCorta()}catch(_){}
-  if(ef.novo){var nv=ef.novo.para;ef.ligadas.forEach(function(l){var q=xwDe(l.wall);if(q)q[l.ponta]=[nv[0],nv[1]]});w[ef.novo.ponta]=[nv[0],nv[1]]}
-  if(patch&&+patch.h>0){var H=Math.round(+patch.h);if(H===Math.round(+S.H||0)){delete w.h0;delete w.h1}else{w.h0=H;w.h1=H}}if(patch&&+patch.t>0)w.t=Math.round(+patch.t);
+ function aplicaParede(wid,patch,o){var w=xwDe(wid),ef=planEfeitos(wid,patch,o);if(ef.novo){var nv=ef.novo.para;ef.ligadas.forEach(function(l){var q=xwDe(l.wall);if(q)q[l.ponta]=[nv[0],nv[1]]});w[ef.novo.ponta]=[nv[0],nv[1]]}
+  if(patch&&+patch.h>0){var H=Math.round(+patch.h);if(H===Math.round(+S.H||0)){delete w.h0;delete w.h1}else{w.h0=H;w.h1=H}}if(patch&&+patch.t>0)w.t=Math.round(+patch.t);return ef}
+ function planSetWall(wid,patch,o){o=o||{};if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var w=xwDe(wid);if(!w)return {erro:'só parede nova (S.xw); as de hoje mudam pelos campos de hoje'};try{histCorta()}catch(_){}var ef=aplicaParede(wid,patch,o);
   try{draw()}catch(_){}try{histTick();histCorta()}catch(_){}try{if(BOX&&!BOX.hidden)desenha()}catch(_){}return {ok:1,efeitos:ef}}
+ /* várias paredes num passo só do ↶ (pé-direito do cômodo, "Aplicar ao cômodo"): [{id, patch, o}] */
+ function planSetWalls(L){if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var bad=(L||[]).filter(function(q){return !xwDe(q.id)})[0];if(bad)return {erro:'só parede nova (S.xw): '+bad.id};try{histCorta()}catch(_){}var ef=(L||[]).map(function(q){return aplicaParede(q.id,q.patch,q.o||{})});try{draw()}catch(_){}try{histTick();histCorta()}catch(_){}try{if(BOX&&!BOX.hidden)desenha()}catch(_){}return {ok:1,efeitos:ef}}
+ /* cômodo retangular de paredes novas: largura (x), profundidade (z), pé-direito. Medida de face a face (o que a trena mede).
+    fixa: 'esq'|'dir' (largura) ou 'cima'|'baixo' (profundidade), padrão esq/cima. Anda o lado solto: as pontas das paredes nesse lado (inclusive
+    as do vizinho, que encolhe ou cresce junto — aparece em "outro") e a parede desse lado inteira. */
+ function salaRet(rid){var r=planRooms().filter(function(q){return q.id===rid})[0];if(!r)return {erro:'cômodo não existe'};if(r.impl)return {erro:'cômodo de hoje: use os campos de hoje (S.W, S.RD, S.H)'};var F=planFaces(),fs=r.faces.map(function(id){return F.filter(function(q){return q.id===id})[0]}).filter(Boolean);
+  if(fs.some(function(f){return f.leg}))return {erro:'tem parede de hoje: use os campos de hoje'};var vx=fs.filter(function(f){return Math.abs(f.a[0]-f.b[0])<1}),hz=fs.filter(function(f){return Math.abs(f.a[1]-f.b[1])<1});if(vx.length+hz.length!==fs.length||!vx.length||!hz.length)return {erro:'cômodo não retangular: mude parede por parede'};
+  var xs=vx.map(function(f){return f.a[0]}),zs=hz.map(function(f){return f.a[1]});return {r:r,fs:fs,x0:Math.min.apply(null,xs),x1:Math.max.apply(null,xs),z0:Math.min.apply(null,zs),z1:Math.max.apply(null,zs),vx:vx,hz:hz}}
+ function planRoomEfeitos(rid,campo,mm,o){o=o||{};var G=salaRet(rid);if(G.erro)return G;mm=Math.round(+mm);if(!(mm>0))return {erro:'medida inválida'};var lista={},add=function(wid){if(!lista[wid]){var w=xwDe(wid);lista[wid]={id:wid,antes:{len:Math.round(Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1])),h:Math.round(xwCfg(w).h0)},depois:null,mv:[]}}return lista[wid]},plano={};
+  if(campo==='pe'){G.fs.forEach(function(f){var q=add(f.wall);q.patch={h:mm}})}
+  else{var ax=campo==='larg'?0:1,de=campo==='larg'?(o.fixa==='dir'?G.x0:G.x1):(o.fixa==='baixo'?G.z0:G.z1),dl=(campo==='larg'?G.x1-G.x0:G.z1-G.z0),d=(mm-dl)*((campo==='larg'?o.fixa==='dir':o.fixa==='baixo')?-1:1),lado=(campo==='larg'?G.vx:G.hz).filter(function(f){return Math.abs(f.a[ax]-de)<1})[0];if(!lado)return {erro:'lado não achado'};
+   /* linha do meio da parede desse lado e as pontas que estão nela */var wl=xwDe(lado.wall),cen=wl.a[ax];(S.xw||[]).forEach(function(w){['a','b'].forEach(function(k){if(Math.abs(w[k][ax]-cen)<=TOLV){var q=add('X'+w.id);q.mv.push(k)}})});Object.keys(lista).forEach(function(k){lista[k].d=d;lista[k].ax=ax})}
+  var vizinhos={};Object.keys(lista).forEach(function(wid){var q=lista[wid],w=xwDe(wid),a=w.a.slice(),b=w.b.slice();(q.mv||[]).forEach(function(k){var p=k==='a'?a:b;p[q.ax]=Math.round(p[q.ax]+q.d)});q.depois={len:Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])),h:q.patch&&q.patch.h?q.patch.h:q.antes.h};q.a=a;q.b=b;
+   q.outro=null;planRooms().forEach(function(R){if(R.id!==rid&&R.faces.some(function(f){return f.split(':')[0]===wid})){q.outro={room:R.id,nome:R.nome};vizinhos[R.id]=R.nome}})});
+  var vaos=[];Object.keys(lista).forEach(function(wid){var q=lista[wid],w=xwDe(wid);(w.ops||[]).forEach(function(op){if((+op.x||0)+(+op.w||0)>q.depois.len)vaos.push('x'+op.id)})});
+  return {campo:campo,mm:mm,paredes:Object.keys(lista).map(function(k){var q=lista[k];return {id:q.id,antes:q.antes,depois:q.depois,outro:q.outro,_a:q.a,_b:q.b,_h:q.patch&&q.patch.h}}),vaosFora:vaos,vizinhos:Object.keys(vizinhos).map(function(k){return {room:k,nome:vizinhos[k]}})}}
+ function planRoomMedida(rid,campo,mm,o){if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var ef=planRoomEfeitos(rid,campo,mm,o);if(ef.erro)return ef;try{histCorta()}catch(_){}
+  ef.paredes.forEach(function(p){var w=xwDe(p.id);if(!w)return;if(p._a){w.a=p._a;w.b=p._b}if(p._h){if(p._h===Math.round(+S.H||0)){delete w.h0;delete w.h1}else{w.h0=p._h;w.h1=p._h}}});
+  try{draw()}catch(_){}try{histTick();histCorta()}catch(_){}try{if(BOX&&!BOX.hidden)desenha()}catch(_){}return {ok:1,efeitos:ef}}
+ Object.assign(PL,{planSetWalls:planSetWalls,planRoomEfeitos:planRoomEfeitos,planRoomMedida:planRoomMedida});['planSetWalls','planRoomEfeitos','planRoomMedida'].forEach(function(k){window[k]=PL[k]});
  Object.assign(PL,{planRoomWalls:planRoomWalls,planEfeitos:planEfeitos,planSetWall:planSetWall});['planRoomWalls','planEfeitos','planSetWall'].forEach(function(k){window[k]=PL[k]});
 
  /* ---------- tela "Desenhar planta 2D" (layout da 2ª imagem aprovada): só mostra e navega ---------- */

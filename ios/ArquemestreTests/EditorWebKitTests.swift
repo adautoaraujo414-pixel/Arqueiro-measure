@@ -20863,7 +20863,13 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var ef=planEfeitos('X2',{len:2500},{fixa:'a'});R.efeitos='ponta '+ef.novo.ponta+' '+ef.novo.de.join(',')+'→'+ef.novo.para.join(',')+' · ligadas '+ef.ligadas.map(function(l){return l.wall+'.'+l.ponta}).join(',')+' · cômodos '+ef.comodos.join(',');
         var ev=[];window.addEventListener('planta:nav',function(e){ev.push(e.detail.room+'/'+e.detail.face)});planNav({room:'C1',face:'X2:+'});planNav({room:'C1',face:'X2:+'});planNav({room:'C2'});R.evento=ev.join(' ; ');
         var hs=HIST.length,SV0=JSON.stringify(S.xw);var ap=planSetWall('X2',{len:2500,h:2400},{fixa:'a'});R.aplica=(ap.ok?'ok':ap.erro)+' · X2 '+xwq('X2')+' h '+S.xw.filter(function(q){return q.id===2})[0].h0+' · X3 '+xwq('X3')+' · X7 '+xwq('X7')+' · passos '+(HIST.length-hs);
+        /* a planta lê a altura e a espessura gravadas na parede (antes o planWalls caía no padrão: o xwCfg do 3D não é global) */R.leParede='X2 h '+planWalls().filter(function(w){return w.id==='X2'})[0].h0+' · face h '+planFaces('X2')[0].h;
         document.getElementById('und').click();await W(150);R.desfazAplica='paredes iguais '+(JSON.stringify(S.xw)===SV0);
+        /* cômodo inteiro (trena "Largura do cômodo", item 7): 3240 de face a face, o vizinho que divide a parede aparece antes; 1 passo; o cômodo de hoje fica nos campos de hoje */
+        var re=planRoomEfeitos('C1','larg',3240);R.salaEfeitos=re.paredes.map(function(q){return q.id+' '+q.antes.len+'→'+q.depois.len}).join(',')+' · vizinho '+re.vizinhos.map(function(v){return v.nome}).join(',');
+        var hr=HIST.length,SR=JSON.stringify(S.xw);planRoomMedida('C1','larg',3240);var fx=planFaces().filter(function(q){return q.id==='X2:+'||q.id==='X4:+'}).map(function(q){return q.a[0]});R.salaLarg='largura '+Math.abs(fx[0]-fx[1])+' · passos '+(HIST.length-hr);document.getElementById('und').click();await W(150);R.salaDesfaz='igual '+(JSON.stringify(S.xw)===SR);
+        var hp=HIST.length;planRoomMedida('C2','pe',2615);R.salaPe=S.xw.filter(function(w){return w.h0}).map(function(w){return 'X'+w.id+':'+w.h0}).join(',')+' · passos '+(HIST.length-hp);document.getElementById('und').click();await W(150);
+        R.salaHoje=planRoomEfeitos('C0','larg',3000).erro;
         btn('[data-pl2modo="comodo"]');tapW(20000,20000);await W(30);R.fora=X.querySelector('[data-pl2info]').textContent.replace(/\s+/g,' ').trim();btn('[data-pl2modo="comodo"]');
         /* cancelar a prévia: nada muda */var SC=JSON.stringify(snapState()),hc=HIST.length;btn('[data-pl2modo="parede"]');tapW(100,5000);tapW(2000,5000);await W(30);btn('[data-pl2cancel]');btn('[data-pl2modo="parede"]');await W(50);R.cancelar='projeto igual '+(JSON.stringify(snapState())===SC)+' · passos '+(HIST.length-hc);
         /* desfazer/refazer: 1 parede por passo */var n1=S.xw.length;btn('[data-pl2modo="comodo"]');btn('[data-pl2modo="comodo"]');document.getElementById('und').click();await W(150);var n2=(S.xw||[]).length,c2=(((S.wall||{}).plan||{}).rooms||[]).length;document.getElementById('red').click();await W(150);R.desfazer='cômodos '+c2+' · refaz '+(S.wall.plan.rooms.length);
@@ -20882,7 +20888,13 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["efeitos"] as? String, "ponta b 7000,3000→7000,2600 · ligadas X3.a,X7.b · cômodos C1,C2", "o que muda aparece antes (pontas ligadas, cômodos)")
         XCTAssertEqual(o["evento"] as? String, "C1/X2:+ ; C2/null", "troca de cômodo/parede avisa uma vez por troca")
         XCTAssertEqual(o["aplica"] as? String, "ok · X2 7000,100→7000,2600 h 2400 · X3 7000,2600→4200,3000 · X7 9500,3000→7000,2600 · passos 1", "aplicar leva junto as pontas ligadas, 1 passo")
+        XCTAssertEqual(o["leParede"] as? String, "X2 h 2400 · face h 2400", "a planta lê a altura gravada na parede")
         XCTAssertEqual(o["desfazAplica"] as? String, "paredes iguais true", "1 ↶ volta tudo")
+        XCTAssertEqual(o["salaEfeitos"] as? String, "X1 2800→3390,X2 2900→2900,X3 2800→3390,X5 2500→1910,X7 2500→1910 · vizinho Quarto 2", "largura do cômodo: paredes que mudam e o vizinho, antes de aplicar")
+        XCTAssertEqual(o["salaLarg"] as? String, "largura 3240 · passos 1", "3240 de face a face em 1 passo")
+        XCTAssertEqual(o["salaDesfaz"] as? String, "igual true")
+        XCTAssertEqual(o["salaPe"] as? String, "X2:2615,X5:2615,X6:2615,X7:2615 · passos 1", "pé-direito do cômodo em 1 passo")
+        XCTAssertEqual(o["salaHoje"] as? String, "cômodo de hoje: use os campos de hoje (S.W, S.RD, S.H)")
         XCTAssertEqual(o["fora"] as? String, "+ Cômodo · Esse ponto não está dentro de um contorno fechado de paredes.")
         XCTAssertEqual(o["cancelar"] as? String, "projeto igual true · passos 0", "cancelar a prévia não muda nada")
         XCTAssertEqual(o["desfazer"] as? String, "cômodos 1 · refaz 2", "↶ desfaz só o último cômodo; ↷ refaz")

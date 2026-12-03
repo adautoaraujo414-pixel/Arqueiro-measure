@@ -30491,13 +30491,14 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var ev=function(tp,x,y,b){(tp==='pointerdown'?document.elementFromPoint(x,y):sv).dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:1,bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',buttons:b,pressure:b?0.5:0}))};
         var vistos={},foraDoModelo=0,mudancas=0,ult=num('ml'),fora=0,velha=0,piorPx=0,camAnt=null,xAnt=m.x;vistos[gap()]=1;
         var nd=0,d0=window.draw;window.draw=draw=function(){nd++;return d0.apply(this,arguments)};var t0=performance.now();
-        ev('pointerdown',x0,y0,1);for(var s=1;s<=40;s++){ev('pointermove',x0+s*4,y0,1);vistos[gap()]=1;await raf();
+        /* ARRASTO-MM (Chefe 03/12, falhava a 375 com CPU 4×): o arrasto é de 300 mm em 60 quadros depois da folga do toque (SEL.mov), em qualquer tela (antes 160 px: a 375 davam ~3400 mm e o módulo ATRAVESSAVA os vizinhos pelo §12, outro caso, que fica no testHISTARRASTO); e o modelo é anotado também depois do quadro (com a máquina lenta ele muda depois do evento: o número mostrado era um valor que o modelo teve, só não anotado). A exigência é a mesma */var pxS=300*ppm/60,dz=((window.SEL&&+SEL.mov)||10)+1;
+        ev('pointerdown',x0,y0,1);for(var s=1;s<=60;s++){ev('pointermove',x0+dz+s*pxS,y0,1);vistos[gap()]=1;await raf();vistos[gap()]=1;
           var gb=g().querySelector('rect[data-mi]').getBoundingClientRect(),esp=q.left+(m.x-x00)*ppm;piorPx=Math.max(piorPx,Math.abs(gb.left-esp));
           var n=num('ml');if(n!==null&&!vistos[n])foraDoModelo++;if(n!==ult){mudancas++;ult=n}/* camada velha = a MESMA camada continua na tela depois de o módulo andar */var cm_=sv.querySelector('#cotas2');if(cm_&&cm_===camAnt&&m.x!==xAnt)velha++;camAnt=cm_;xAnt=m.x}
-        var dur=performance.now()-t0;window.draw=draw=d0;R.redesenhos=nd<=Math.ceil(dur/100)+3?'no máximo 1 a cada 100 ms':nd+' desenhos em '+Math.round(dur)+' ms (40 quadros)';
+        var dur=performance.now()-t0;window.draw=draw=d0;R.redesenhos=nd<=Math.ceil(dur/100)+3?'no máximo 1 a cada 100 ms':nd+' desenhos em '+Math.round(dur)+' ms (60 quadros)';
         R.grupoNaPosicaoDoModelo=piorPx<=1.5?'sim':'longe '+Math.round(piorPx)+' px';R.numeroInventado=foraDoModelo;R.numeroAoVivo=mudancas>=3?'atualiza':'só '+mudancas+' vezes';R.camadaVelha=velha;
         await W(250);R.parouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.parouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';
-        ev('pointerup',x0+160,y0,0);await W(400);R.soltouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.soltouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';R.andou=m.x>x00?'andou':'parado';
+        ev('pointerup',x0+dz+60*pxS,y0,0);await W(400);R.soltouNumeroCerto=(num('ml')===gap())?'certo':'mostra '+num('ml')+' · modelo '+gap();R.soltouCamada=sv.querySelector('#cotas2')?'camada de volta':'sem camada';R.andou=m.x>x00?'andou':'parado';
         R.semTransform=[].some.call(sv.childNodes,function(n){return n.nodeType===1&&/^translate\(/.test(n.getAttribute('transform')||'')})?'ficou transform':'desenho completo';
         document.getElementById('und').click();await W(300);R.desfazer=(S.mods[mi]&&S.mods[mi].x===x00)?'voltou':'mods '+S.mods.map(function(z){return Math.round(z.x)}).join(',')+' (era '+x00+')';
         R.errs=__errs.length-e0;return JSON.stringify(R)

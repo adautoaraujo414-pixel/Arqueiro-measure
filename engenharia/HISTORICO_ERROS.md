@@ -6617,3 +6617,24 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Projeto antigo:** com a cuba dentro, nada muda e não aparece aviso. Com a cuba já fora (raro), aparece o aviso, e nada muda sozinho.
 - **Teste:** `testCUBAFORA_DiminuirAPedraNaoEmpurraACubaAvisaQuantoEBotaoTrazComDesfazer`. Falha antes (PEDRA3D 8ec8ec3d: `d2` "cuba false · sem aviso", `resumo` false, `d3` false) e passa depois.
 - **Commit separado do PEDRA3D**, pro Chefe levar ao Adauto e, se ele não quiser, tirar sem perder o resto.
+
+## PEDRA3D-FIX · reprovação do Code 1 em f059d568 (03/12/2026; Claude 5)
+- **(1) Travas mortas (comprovado):**
+  - "🔒 Espessura da pedra muda pela aba Pedra" e "🔒 Cuba e cooktop só saem pela aba Pedra" eram travas fora do bloco LK3 e continuavam valendo.
+  - Agora a espessura usa a mesma conta da aba Pedra (`S.st.e` + `draw`), na pedra tocada, e o 🗑 tira com 2 toques e ↶. O quadro do cooktop ganhou o 🗑, e a lista do quadro da pedra abre a cuba no quadro da cuba.
+  - Varredura de todos os controles dos quadros (pedra do fundo, pedra do lado, cuba e cooktop): sobraram só os sem efeito por motivo legítimo (valor já escolhido, 2º toque, abre outro quadro).
+  - Dois controles sem efeito saíram ou foram trocados:
+    - "＋ No meio" saiu (`stLatToggle` só faz nas pontas, como a aba Pedra);
+    - no cooktop com modelo, os campos de largura e profundidade que o `eleFix` desfazia viraram a medida do modelo + "🔁 Trocar modelo" (`cookPickRep`, agora acha também a pedra do lado).
+- **(2) Pedra errada (comprovado):**
+  - Os tratadores de saia, frontão e lateral procuravam o `data-stid` só em `S.stones` e caíam calados no `S.st` (a pedra do fundo).
+  - Formato, pernas do L, área molhada e `stOf` só olhavam `S.stones`, e ficavam mudos na pedra do lado.
+  - Agora procuram também em `S.stw`; `stid` informado e não achado não faz nada.
+- **(3) Ajuste dos módulos (comprovado):**
+  - `stFollowT`/`dSobPedra` pegavam todos os módulos (com a 2ª pedra mais alta, o módulo dela subia junto).
+  - Agora pegam só os módulos sob a pedra (`difMods`), com a mesma função do 2D vendo só esses. O aviso e o ajuste não entram mais na vista da parede.
+- **(4) Alvo da cuba (comprovado):** fechar o seletor sem escolher deixava o alvo, e a próxima cuba do 2D ia pra pedra do lado. Agora o alvo zera quando o seletor fecha.
+- **(5) Ordem de `S.stw` (comprovado):** ir e voltar da vista da parede punha as pedras daquela parede no fim de `S.stw` e trocava `S.st`/`S.m`. Agora `naPedra` devolve a ordem e a escolha, e redesenha no projeto normal (como o `wvGo('f')` do 2D).
+- **Risco identificado (já existia, não mexido):** com cuba na pedra da parede do lado, a vista do 2D daquela parede mostra o módulo de baixo sem fundo (regra `baseSemFundo`), e o projeto normal volta a ter fundo (`if(m.wing)return false`). O desenho da parede e a lista/corte discordam.
+- **Teste:** `testPEDRA3DFIX_TravasMortasPedraCertaNaLateralAjusteSoDaPedraAlvoZeraOrdemDoStw`. Falha em todos os itens em f059d568 e passa depois.
+  - `testPEDRA3D_Quadro…`: `ajAlt`/`ajProf` agora comparam só os módulos sob a pedra (comentário Code 1/Chefe 03/12).

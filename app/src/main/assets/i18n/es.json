@@ -7932,5 +7932,14 @@
 "Este móvel divide sozinho se passar de": "Este mueble se divide solo si pasa de",
 "hoje": "hoy",
 "Este móvel fica inteiro mesmo passando de": "Este mueble queda entero aunque pase de",
-"o app só avisa.": "la app solo avisa."
+"o app só avisa.": "la app solo avisa.",
+"Junção": "Unión",
+"dá pra tirar o tamponamento da junta de": "se puede quitar el panel de remate de la unión de",
+"tamponamento direito sai": "sale el panel de remate derecho",
+"tamponamento esquerdo sai": "sale el panel de remate izquierdo",
+"Tirar tamponamento da junta": "Quitar panel de remate de la unión",
+"está sem a lateral esquerda e encosta no tamponamento do vizinho": "no tiene lateral izquierdo y se apoya en el panel de remate del vecino",
+"não na lateral dele": "no en su lateral",
+"está sem a lateral direita e fica com o próprio tamponamento": "no tiene lateral derecho y mantiene su propio panel de remate",
+"não com a lateral do vizinho": "no con el lateral del vecino"
 }

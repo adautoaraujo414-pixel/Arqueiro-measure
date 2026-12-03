@@ -5943,3 +5943,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste novo:** `testTORRETR_…`, família de torres (quente, forno+micro, despenseiro, só nichos/micro, torre por vãos, armário alto).
   - Antes (e42eaeb6): "existente MUDOU · SEM sugestão · ↶ NÃO volta · reaberto MUDOU" (falha).
   - Depois: "existente igual · nova sem tl depois do tamponamento · sugestão · botão tira e encosta · ↶ volta · reaberto igual" + mesma ação "junta" (passa).
+- **Estendido ao guarda-roupa (fam "gr"), mesma regra (b) (Chefe 02/12):**
+  - Conferido antes:
+    - porta de correr: o trilho é de cada módulo;
+    - divisória compartilhada: só pelo "Unir" manual;
+    - engrosso: `rt()` já conta.
+  - **Dependência que a torre não tem:** módulos "sem lateral" ("Armário sem lateral direita (usa a do vizinho)", "Armário sem laterais (entre dois armários)", semLE/semLD). Com o vizinho mantendo o tamponamento, o lado sem lateral fica no tamponamento, não na lateral do vizinho.
+    - Aviso técnico na mesma barra: "Módulo N · está sem a lateral esquerda e encosta no tamponamento do vizinho · não na lateral dele" (e o equivalente pro semLD). O botão é o mesmo "Tirar tamponamento da junta", com prévia e ↶, e o aviso some com ele.
+  - **Traduções en/es:** 9 chaves novas. Os pedaços da barra de junção já existente também não tinham chave ("Junção", "dá pra tirar o tamponamento da junta de", "tamponamento direito/esquerdo sai", "Tirar tamponamento da junta").
+  - **testTORRETR ganhou:**
+    - `gr`: guarda-roupa, existente igual + sugestão;
+    - `semlat`: aviso, traduzido, botão encosta na lateral, aviso some, ↶ volta, partsOf = corte nos dois estados;
+    - `barraTr`.
+    - Antes (e7c10f0b): falha. Depois: passa.
+    - Os 7 que dependiam da regra antiga e os de criação, I18N, GR e espelho passam (22).
+- **Risco identificado (NÃO mexido, Chefe 02/12):** "Armário sem lateral direita (usa a do vizinho)" nasce com `tr=true`, ou seja, com tamponamento num lado sem lateral. Já era assim antes; fica registrado.

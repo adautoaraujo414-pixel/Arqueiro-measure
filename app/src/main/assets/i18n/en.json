@@ -7932,5 +7932,14 @@
 "Este móvel divide sozinho se passar de": "This piece of furniture splits automatically when over",
 "hoje": "today",
 "Este móvel fica inteiro mesmo passando de": "This piece of furniture stays whole even when over",
-"o app só avisa.": "the app only warns."
+"o app só avisa.": "the app only warns.",
+"Junção": "Joint",
+"dá pra tirar o tamponamento da junta de": "you can remove the joint end panel of",
+"tamponamento direito sai": "right end panel comes off",
+"tamponamento esquerdo sai": "left end panel comes off",
+"Tirar tamponamento da junta": "Remove joint end panel",
+"está sem a lateral esquerda e encosta no tamponamento do vizinho": "has no left side and rests against the neighbor's end panel",
+"não na lateral dele": "not on its side",
+"está sem a lateral direita e fica com o próprio tamponamento": "has no right side and keeps its own end panel",
+"não com a lateral do vizinho": "not the neighbor's side"
 }

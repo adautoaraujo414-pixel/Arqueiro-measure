@@ -21226,12 +21226,25 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
            L.push(cria+' · '+bot+' · '+und+' · '+ab);
            /* mesma ação: junta como antes */cena();await W(40);atArm();newTpl(T(par[0]));newTpl(T(par[1]));draw();await W(60);M.push((!S.mods[0].tr&&!S.mods[1].tl&&Math.abs(S.mods[1].x-(S.mods[0].x+S.mods[0].w))<1)?'junta':'NÃO junta')}
           R.um=Array.from(new Set(L)).join(' | ');R.junto=Array.from(new Set(M)).join(' | ');
-          cena();await W(40);atArm();newTpl(T('2P 600mm'));draw();await W(60);atArm();newTpl(T('2P 600mm'));draw();await W(80);R.gr='guarda-roupa (regra antiga, relatado): '+(!S.mods[0].tr?'tamponamento da junta sai':'fica');
+          /* Chefe 02/12: estendido ao guarda-roupa (fam gr), mesma regra (b) */
+          var G=[];for(const par of [['2P 600mm','2P 600mm'],['Torre do guarda-roupa · maleiro, cabideiro e gavetas','Torre de prateleiras do guarda-roupa'],['Guarda-roupa 2 vãos','Guarda-roupa porta de correr']]){cena();S.env='quarto';S.room='quarto';await W(40);atArm();newTpl(T(par[0]));draw();await W(60);var a=S.mods[0],a0=JSON.stringify([partsOf(a),a.x,!!a.tr]);atArm();newTpl(T(par[1]));draw();await W(80);G.push((JSON.stringify([partsOf(a),a.x,!!a.tr])===a0?'existente igual':'existente MUDOU')+(sob()?' SOBREPÕE':'')+' · '+(bt()?'sugestão':'SEM sugestão'))}
+          R.gr='guarda-roupa: '+Array.from(new Set(G)).join(' | ');
+          /* SEMLAT (Chefe 02/12): sem lateral (usa a do vizinho) ao lado de existente com tamponamento — aviso na barra; botão encosta na lateral e o aviso some; ↶ volta; partsOf = corte nos dois estados; texto com chave em en/es */
+          var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json(),DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+          var semTr=function(t){var r=[];t.split(DL).forEach(function(q,k){q=q.trim();if(k%2||!q||!/[A-Za-zÀ-ÿ]{3}/.test(q))return;if(EN[q]==null||ES[q]==null)r.push(q)});return r};
+          /* coerência: toda peça de corte do partsOf está no corte, e o que o corte tem a mais é só o que ele deriva fora do partsOf (face/engrosso do tamponamento e o fundo), como sempre */var coer=function(){var A={},Z={},B={};S.mods.forEach(function(m,mi){partsOf(m).forEach(function(p){if(p.pk)Z[mi+'|'+p.pk]=1;if(!p.noCut&&(+p.cl||0)>0&&(+p.cw||0)>0&&p.pk)A[mi+'|'+p.pk]=1})});var g=cutGroups();Object.keys(g.map||{}).forEach(function(k){(g.map[k].src||[]).forEach(function(x){(x||[]).forEach(function(q){if(q&&q.pk!=null)B[q.mi+'|'+q.pk]=1})})});return Object.keys(A).every(function(k){return B[k]})&&Object.keys(B).every(function(k){return Z[k]||/\|(Tamponamento .* · (face|engrosso)|Fundo)#?/.test(k)})};
+          var SL=[];for(const par of [['2P 600mm','Armário sem laterais (entre dois armários)'],['Armário sem lateral direita (usa a do vizinho)','2P 600mm']]){cena();S.env='quarto';S.room='quarto';await W(40);atArm();newTpl(T(par[0]));draw();await W(60);var a=S.mods[0],a0=JSON.stringify([partsOf(a),a.x,!!a.tr]);atArm();newTpl(T(par[1]));draw();await W(80);var b=S.mods[1];
+           var av=document.querySelector('#libsug [data-semlat]'),txt=av?av.textContent:'',c1=coer(),dep=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}));await W(800);if(bt())bt().click();await W(300);var enc=!a.tr&&Math.abs(b.x-(a.x+a.w))<1&&!sob(),sumiu=!document.querySelector('#libsug [data-semlat]')||document.getElementById('libsug').hidden,c2=coer();
+           document.getElementById('und').click();await W(300);var vol=JSON.stringify(S.mods.map(function(m){return [m.x,!!m.tl,!!m.tr]}))===dep;
+           SL.push((JSON.stringify([partsOf(a),a.x,!!a.tr])===a0||vol?'':'')+(av?'aviso':'SEM aviso')+' · '+(semTr(txt).length?'SEM tradução '+semTr(txt).join('/'):'traduzido')+' · '+(enc?'botão encosta na lateral':'botão NÃO encosta')+' · '+(sumiu?'aviso some':'aviso FICA')+' · '+(vol?'↶ volta':'↶ NÃO volta')+' · '+(c1&&c2?'partsOf = corte':'partsOf ≠ corte'))}
+          R.semlat=Array.from(new Set(SL)).join(' | ');var bar0=document.getElementById('libsug');/* a barra tem 2 textos: a frase e o botão */R.barraTr='barra da junta: '+(semTr('Junção: dá pra tirar o tamponamento da junta de 2 módulos — módulo 1: tamponamento direito sai · módulo 2: encosta (x 635) (nada mudou sozinho).').concat(semTr('Tirar tamponamento da junta')).length?'SEM tradução':'traduzida');
           R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
           """#)
         XCTAssertEqual(o["um"] as? String, "existente igual · nova sem tl depois do tamponamento · sugestão · botão tira e encosta · ↶ volta · reaberto igual")
         XCTAssertEqual(o["junto"] as? String, "junta")
-        XCTAssertEqual(o["gr"] as? String, "guarda-roupa (regra antiga, relatado): tamponamento da junta sai")
+        XCTAssertEqual(o["gr"] as? String, "guarda-roupa: existente igual · sugestão")
+        XCTAssertEqual(o["semlat"] as? String, "aviso · traduzido · botão encosta na lateral · aviso some · ↶ volta · partsOf = corte")
+        XCTAssertEqual(o["barraTr"] as? String, "barra da junta: traduzida")
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 

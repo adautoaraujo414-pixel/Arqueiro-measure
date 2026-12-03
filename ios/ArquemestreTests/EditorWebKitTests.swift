@@ -31220,4 +31220,30 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 
+    /* PLANTA-DONO (Code 2/Chefe 03/12, reprovação do c50f6d05): a prévia é dona SÓ do que ela mexeu. (a) prévia da barra do item no módulo 0 e, com ela
+       aberta, o "Da parede" da barra do 3D muda OUTRO módulo (3500 → 3300): Aplicar e Cancelar mantêm o 3300. (b) prévia de inserção aberta e a altura
+       de um módulo que já existia muda (820 → 720): Inserir aqui e Cancelar mantêm o 720. (c) fechar o 3D com a prévia da barra aberta cancela a prévia
+       (nada é gravado sem o Aplicar) e a barra some. */
+    func testPLANTADONO_PreviaSoDesfazOQueElaMexeuEFecharO3DCancela() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var bar=function(){var b=document.getElementById('pl12bar');return b&&!b.hidden?b:null},bt=function(s){var b=bar();return b&&b.querySelector(s)};
+          var cena=async function(){try{if(window.MV3ON)mv3Off()}catch(_){}try{document.getElementById('v3x').click()}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.RD=4000;S.mods=[];draw();[0,1500,3500].forEach(function(x){newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=x});draw();open3D();await W(400)};
+          var outro=async function(v){mv3On(2);await W(60);var j=document.querySelector('#mv3bar [data-mv3="wx"]');j.value=String(v);j.dispatchEvent(new Event('change',{bubbles:true}));await W(150);var ok=document.querySelector('#mv3bar [data-pfok]');if(ok){ok.click();await W(150)}};
+          var A=[];for(const fim of ['ok','no']){await cena();var a0=S.mods[0].x;__pl12.abre({k:'mod',mi:0});bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='300';bt('[data-pl="ver"]').click();await W(150);var pv=S.mods[0].x-a0;await outro(3300);__pl12.abre({k:'mod',mi:0});if(fim==='ok'){bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='300';bt('[data-pl="ok"]').click()}else{__pl12.fecha()}await W(200);A.push((fim==='ok'?'Aplicar':'Cancelar')+': módulo 0 andou '+(S.mods[0].x-a0)+' · outro x '+S.mods[2].x)}
+          R.barra='prévia '+pv+' · '+A.join(' | ');
+          var B=[];for(const fim of ['ok','no']){await cena();try{document.getElementById('v3x').click()}catch(_){}PR.insPrevia='sempre';var ti=TPL.map(function(t,i){return [t,i]}).filter(function(q){return q[0]&&!q[0].act&&!q[0].sup&&/balcão/i.test(q[0].n||'')})[0][1];var b_=document.createElement('button');b_.dataset.tpl=String(ti);document.getElementById('bd').appendChild(b_);b_.click();b_.remove();await W(120);
+            S.m=S.mods[1];setv('h',720);draw();await W(80);if(fim==='ok')__ins.ok();else __ins.no();await W(150);B.push((fim==='ok'?'Inserir':'Cancelar')+': módulos '+S.mods.length+' · altura do existente '+S.mods[1].h)}
+          PR.insPrevia='nao';R.insercao=B.join(' | ');
+          await cena();var x0=S.mods[0].x;__pl12.abre({k:'mod',mi:0});bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='300';bt('[data-pl="ver"]').click();await W(150);var px=S.mods[0].x;document.getElementById('v3x').click();await W(150);var sx=JSON.parse(JSON.stringify(snapState())).mods[0].x;R.fechar='prévia '+(px-x0)+' · depois do ✕: x '+(S.mods[0].x-x0)+' · gravado '+(sx-x0)+' · barra '+(bar()?'VISÍVEL':'escondida');
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["barra"] as? String, "prévia 300 · Aplicar: módulo 0 andou 300 · outro x 3300 | Cancelar: módulo 0 andou 0 · outro x 3300")
+        XCTAssertEqual(o["insercao"] as? String, "Inserir: módulos 4 · altura do existente 720 | Cancelar: módulos 3 · altura do existente 720")
+        XCTAssertEqual(o["fechar"] as? String, "prévia 300 · depois do ✕: x 0 · gravado 0 · barra escondida")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
 }

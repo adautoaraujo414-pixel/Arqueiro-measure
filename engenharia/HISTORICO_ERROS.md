@@ -6357,3 +6357,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Tradução:** 46 chaves novas em en/es (barras, prévia, ajuste). Os rótulos ⟳/↕/↑ viraram 🔄 e texto puro, porque esses símbolos não são separadores do tradutor.
 - **Testes:** `testPLANTA12C_RotacionarModuloDaParedeSoltaComPreviaEConfirmacao` e `testPLANTA11E_AjusteInserirDiretoOuComPreviaEscolhaDoCliente`. Os dois falham em c1d48d59, de antes de C/E, e passam agora.
 - **Teste meu ajustado:** `testPLANTA12_Modulo…` passou de "rotacionar false" pra "rotacionar true", com o comentário C (Adauto 03/12/2026).
+
+### PLANTA-DONO · reprovação do Code 2 no c50f6d05 (03/12/2026)
+- **Erro comprovado 1: a prévia perdia edições feitas com ela aberta.**
+  - (a) Barra do item com prévia no módulo 0, e outro módulo muda pelo "Da parede" da barra do 3D (3500 → 3300): voltava a 3500 no Aplicar e no Cancelar.
+  - (b) Prévia de inserção, e a altura de um módulo existente muda (820 → 720): voltava a 820 no "Inserir aqui" e no Cancelar.
+  - Causa: a prévia guardava a foto de TODOS os objetos e restaurava todos (`restaura(PREV.st)`, `insOk` com `F.k`, `insNo` com `restauraL`).
+- **Correção 1: a prévia é dona só do que ela mexeu.**
+  - `dono(K)` guarda, por objeto e por chave, o valor de antes e o da prévia. `devolveDono` devolve só essas chaves, e só se ainda estiverem como a prévia deixou.
+  - Na inserção, o Cancelar tira só o que a criação acrescentou em cada lista. O "Inserir" não toca em mais nada; o existente já foi devolvido logo depois da criação.
+- **Erro comprovado 2: fechar o 3D (✕) com a prévia da barra aberta.**
+  - A barra continuava visível, o módulo ficava na posição da prévia e o `snapState` gravava a prévia.
+  - Correção: o `#v3x` cancela a prévia da barra e fecha a barra.
+- **Teste:** `testPLANTADONO_PreviaSoDesfazOQueElaMexeuEFecharO3DCancela` cobre os dois caminhos, com Aplicar/Inserir e Cancelar, mais o fechar do 3D.
+  - Antes (c50f6d05): outro x 3500, altura 820, "x 300 · gravado 300 · barra VISÍVEL".
+  - Depois: tudo verde, na 1366. Os testes da planta (9) passam na 430.

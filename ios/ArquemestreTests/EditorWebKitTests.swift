@@ -25461,11 +25461,25 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         await ini();var p=cen('[data-rp="21"]');await arr(p.x,p.y,4,4);R.painelTremida='painel '+S.rp[0].x;
         await ini();p=cen('[data-rp="21"]');var ppm=p.w/700;await arr(p.x,p.y,60,8);R.painelArrasto=Math.abs(S.rp[0].x-2500-60/ppm)<=Math.max(15,12/ppm)?'andou o que o dedo andou':'andou '+(S.rp[0].x-2500)+' (dedo '+Math.round(60/ppm)+')';
         await ini();p=cen('#mod[data-mi="0"] rect[data-mi]');await arr(p.x,p.y,4,4);R.moduloTremida='módulo '+S.mods[0].x;
+        /* família (Chefe 03/12): divisória e alça de medida do módulo escolhido, e a planta (o mesmo r0 nos arrastos dela) */
+        var tre=async function(sel){var e=document.querySelector('#svg '+sel);if(!e)return 'sem '+sel;e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,a0=JSON.stringify(S.mods.map(function(m){return [m.x,m.w,m.h,m.div||m.v]}));await arr(x,y,4,4);return JSON.stringify(S.mods.map(function(m){return [m.x,m.w,m.h,m.div||m.v]}))===a0?'parado':'MEXEU'};
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];S.mods=[];newTpl(T('Guarda-roupa 2 vãos'));if(window.SOLO2)soloOff();S.mods[0].x=500;S.m=S.mods[0];S.tab=0;draw();panel();await W(500);
+        R.divisoriaTremida=await tre('[data-d]');S.m=S.mods[0];draw();panel();await W(300);R.alcaTremida=await tre('[data-h]');
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.rp=[];S.mods=[];newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();S.mods[0].x=800;S.m=S.mods[0];draw();panel();PLV=true;PLANG=false;VB={x:0,y:0,w:900,h:560};setVB();draw();await W(400);
+        /* na planta o próprio toque segura o evento; o desenho anda 40 px pro lado logo depois do toque (antes do 1º movimento). A planta anda a partir de 3 mm (regra dela, sem mudança): confere que o arrasto de 60 px anda o que o dedo andou */
+        var pm=document.querySelector('#svg [data-pm="0"]');if(pm){var r=pm.getBoundingClientRect(),cvp=sv().closest('.cv')||sv(),mexe=function(){queueMicrotask(function(){cvp.style.marginLeft='40px'})};window.addEventListener('pointerdown',mexe,true);var ppl=r.width/S.mods[0].w,x80=S.mods[0].x;pid++;var idp=pid;ev('pointerdown',r.x+r.width/2,r.y+r.height/2,idp);window.removeEventListener('pointerdown',mexe,true);for(var ip=1;ip<=8;ip++){await W(16);ev('pointermove',r.x+r.width/2+60*ip/8,r.y+r.height/2,idp,sv())}ev('pointerup',r.x+r.width/2+60,r.y+r.height/2,idp,sv());await W(300);cvp.style.marginLeft='';var andou=S.mods[0].x-x80;R.plantaArrasto=Math.abs(andou-60/ppl)<=Math.max(15,12/ppl)?'andou o que o dedo andou':'andou '+andou+' (dedo '+Math.round(60/ppl)+')'}else R.plantaArrasto='sem planta';PLV=false;draw();
+        /* girar no meio do arrasto: o r0 sai (não fica velho) e nada quebra */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.stones=[];S.fr=[];S.mods=[];newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();S.mods[0].x=500;S.rp=[{id:21,liso:true,x:2500,b:0,w:700,h:2400}];S.m=S.mods[0];draw();panel();await W(400);
+        var pp=cen('[data-rp="21"]');pid++;var gid=pid;ev('pointerdown',pp.x,pp.y,gid);var tinha=!!(typeof drag!=='undefined'&&drag&&drag.r0);window.dispatchEvent(new Event('resize'));var solto=!(typeof drag!=='undefined'&&drag&&drag.r0);ev('pointermove',pp.x+30,pp.y,gid,sv());ev('pointerup',pp.x+30,pp.y,gid,sv());await W(300);R.gira=(tinha?'tinha r0':'sem r0 no toque')+' · '+(solto?'girou e soltou o r0':'r0 velho ficou');if(EMP){EMP.remove();EMP=null}
         sv().removeEventListener('pointerdown',emp);R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["painelTremida"] as? String, "painel 2500", "antes: o desenho que desceu no toque virava arrasto")
         XCTAssertEqual(o["painelArrasto"] as? String, "andou o que o dedo andou")
         XCTAssertEqual(o["moduloTremida"] as? String, "módulo 500")
+        XCTAssertEqual(o["divisoriaTremida"] as? String, "parado", "divisória (mesmo r0)")
+        XCTAssertEqual(o["alcaTremida"] as? String, "parado", "alça de medida (mesmo r0)")
+        XCTAssertEqual(o["plantaArrasto"] as? String, "andou o que o dedo andou", "planta (r0 nos arrastos dela)")
+        XCTAssertEqual(o["gira"] as? String, "tinha r0 · girou e soltou o r0", "girar o aparelho no meio do arrasto não deixa r0 velho")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

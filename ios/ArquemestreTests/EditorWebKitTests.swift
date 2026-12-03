@@ -29933,7 +29933,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["temQuadro"] as? Bool, true, "aberta: o quadro de medidas aparece (antes sumia)")
-        XCTAssertEqual(o["porta"] as? String, "igual: Porta 440/705/15r → ok 440x600", "porta aberta: mesmo quadro e mesmo resultado da fechada")
+        // pedido do Adauto 02/12/2026: qualquer peça editável (ESP-PECA) — a Prof. da porta (espessura) deixou de ser travada: "15" em vez de "15r"
+        XCTAssertEqual(o["porta"] as? String, "igual: Porta 440/705/15 → ok 440x600", "porta aberta: mesmo quadro e mesmo resultado da fechada")
         XCTAssertEqual(o["gaveta"] as? String, "igual", "frente de gaveta aberta: mesmo quadro da fechada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -30099,6 +30100,40 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["peQuadro"] as? String, "tem quadro", "antes: só o aviso 'Pé de metal: ... aba Estrutura'")
         XCTAssertEqual(o["peAlt"] as? String, "ok · rodMm 120 · aviso true", "altura dos pés é do móvel: muda todos, com aviso")
         XCTAssertEqual(o["peLado"] as? String, "ok · l 60 · lista Pé de metal quadrado · 60 × 60 mm · altura 120 mm · Preto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // PRECO-ESP (Code 1 no ESP-PECA e pedido do Adauto 02/12/2026: "Opção de colocar valor de chapa de 15 mm, chapa 18 mm, para calcular com base nisso"):
+    // a chapa de 18 (e qualquer outra espessura) tem valor próprio nos Ajustes (mdfB18, mdfC18, mdfM18…). Vazio = o valor de hoje (o de 15) e o
+    // orçamento e o plano avisam "sem valor cadastrado". O mesmo módulo em 15 e em 18 (Ajustes "Espessura das chapas" / m.esp): com o valor de 18
+    // cadastrado o orçamento muda pela conta uso × valor de cada chapa; sem ele fica igual ao de 15, com aviso. Plano separa por espessura; reabrir igual.
+    func testPRECOESP_ValorDaChapaDe18EDeOutraEspessuraNoOrcamentoComAvisoQuandoVazio() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));var m=S.mods[0];draw();
+        PR.mdfB=200;PR.mdfC=300;PR.mdfM=400;PR.fundo=100;delete PR.mdfB18;delete PR.mdfC18;delete PR.mdfM18;
+        var conta=function(){var b=budget();return 'branca '+Math.round(b.cB)+' · cor '+Math.round(b.cC)};
+        var aviso=function(){var b=budget();if(typeof espSemPreco!=='function')return 'sem aviso de espessura no app';return espSemPreco(b.plan).map(function(o){return o.kx+'×'+o.n}).join(',')||'sem aviso'};
+        var html=function(){try{return /data-espsemp/.test(budgetHtml(budget()))?'aviso no orçamento':'sem aviso no orçamento'}catch(e){return 'erro '+e}};
+        var plano=function(){return sheetPlan(true).groups.map(function(g){return g.t+g.mat}).join(',')};
+        R.m15=conta()+' · '+aviso()+' · '+plano();
+        m.esp=18;draw();R.m18vazio=conta()+' · '+aviso()+' · '+html()+' · '+plano();
+        PR.mdfB18=250;PR.mdfC18=380;R.m18valor=conta()+' · '+aviso()+' · '+html();
+        var z=JSON.stringify(snapState());loadState(JSON.parse(z));draw();m=S.mods[0];R.reabriu='esp '+m.esp+' · '+conta();
+        m.esp=15;draw();R.volta15=conta()+' · '+aviso();
+        var cpo=document.createElement('div');cpo.innerHTML=stdPrices();var i18=cpo.querySelector('[data-stdp="mdfB18"]'),i15=cpo.querySelector('[data-stdp="mdfB"]');R.ajustes=(i15?'campo 15 '+i15.closest('tr').firstChild.textContent:'sem campo 15')+' · '+(i18?'campo 18 '+i18.closest('tr').firstChild.textContent+' = '+i18.value:'sem campo 18');
+        delete PR.mdfB18;cpo.innerHTML=stdPrices();var c18_=cpo.querySelector('[data-stdp="mdfB18"]');R.ajustesVazio=!c18_?'sem campo 18':c18_.value===''?'18 vazio (não inventa valor)':'18 com valor';
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["m15"] as? String, "branca 64 · cor 83 · sem aviso · b15,c15,f6", "módulo em 15: igual a hoje")
+        XCTAssertEqual(o["m18vazio"] as? String, "branca 64 · cor 83 · mdfB18×1,mdfC18×1 · aviso no orçamento · b18,c15,c18,f6", "18 sem valor: mesma conta do 15 (0,319 × 200; 0,276 × 300) e aviso")
+        XCTAssertEqual(o["m18valor"] as? String, "branca 80 · cor 95 · sem aviso · sem aviso no orçamento", "18 com valor: 0,319 × 250 = 80; 0,122 × 300 (portas em 15) + 0,154 × 380 = 95")
+        XCTAssertEqual(o["reabriu"] as? String, "esp 18 · branca 80 · cor 95")
+        XCTAssertEqual(o["volta15"] as? String, "branca 64 · cor 83 · sem aviso", "o mesmo módulo em 15 volta ao valor de 15")
+        XCTAssertEqual(o["ajustes"] as? String, "campo 15 Chapa MDF branco 15 mm · campo 18 Chapa MDF branco 18 mm = 250,00")
+        XCTAssertEqual(o["ajustesVazio"] as? String, "18 vazio (não inventa valor)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

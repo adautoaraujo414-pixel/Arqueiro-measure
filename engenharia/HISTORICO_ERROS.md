@@ -6164,3 +6164,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
     - Antes (e7c10f0b): falha. Depois: passa.
     - Os 7 que dependiam da regra antiga e os de criação, I18N, GR e espelho passam (22).
 - **Risco identificado (NÃO mexido, Chefe 02/12):** "Armário sem lateral direita (usa a do vizinho)" nasce com `tr=true`, ou seja, com tamponamento num lado sem lateral. Já era assim antes; fica registrado.
+## FT-FUNDO · parede do fundo igual às do lado na fita da cava (Chefe 02/12: "as 3 paredes mostram a mesma realidade") — Claude 6
+- **Diferença comprovada (já existia):** na parede do fundo a porta/frente fechada é `poly` e o FT-PORTA (`ftClipAll`) cortava a fita pela CAIXA da porta. A fita atrás da cava sumia; na asa, depois do FT-ASA, ela aparece.
+  - Área de fita das laterais à vista, fundo × asa: Aéreo 2 portas 12960 × 13013; Gaveteiro 3 gavetas 10051 × 10633 (mm²).
+- **Correção (só desenho):**
+  - `pfFr` aceita também a porta fechada desenhada por `poly` (contorno [z,y] em x, espessura ≤ 40).
+  - Essa frente sai do FT-PORTA e do `cobre()` (corte pela caixa) e é cortada pelo contorno no FT-GLOBAL, igual à asa.
+- **Teste:** `test3DSOLIDO`, linha `vis` (área da fita das laterais à vista, iguais nas 3 paredes; Aéreo 2P, Gaveteiro 3G, Balcão 2P).
+  - Antes (ea4a759b): DIFERENTES (falha).
+  - Depois: iguais (passa).
+  - A linha `fta` (fita dentro de frente fechada pelo contorno) continua 0.
+- **partsOf, lista e corte idênticos:** hash de `partsOf` + `cutGroups` em 287 cenas (catálogo nas paredes f/e + demoScene, demoSala, demoCloset), sem ids. Resultado: 286 iguais antes × depois.
+  - A demoSala muda entre duas rodadas da MESMA versão, então não é desta mudança.

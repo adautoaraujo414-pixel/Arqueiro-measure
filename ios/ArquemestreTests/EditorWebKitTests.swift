@@ -31239,4 +31239,40 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["jaEmpurrada"] as? String, "2300 · igual", "pedra que já foi empurrada num projeto antigo fica como está")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* CUBA-FORA (§12, Chefe 03/12/2026): mudar a pedra (2D ou 3D) não empurra mais a cuba/cooktop pra dentro; se ficar pra fora, aviso (qual, quanto) + botão
+       "Trazer a cuba pra dentro da pedra" com ↶. Criar a cuba continua pondo dentro (criação). Resumo da marmoraria informa o recorte que passa da borda. */
+    func testCUBAFORA_DiminuirAPedraNaoEmpurraACubaAvisaQuantoEBotaoTrazComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        demoScene();await W(500);fecha3();await W(200);var st=S.stones[0];st.shape='reta';draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();var s0=JSON.stringify(snapState());
+        /* projeto como está (cuba dentro): abrir e desenhar não muda nada e não avisa */
+        loadState(JSON.parse(s0));draw();S.st=S.stones[0];S.tab=6;panel();R.antigo=(JSON.stringify(snapState())===JSON.stringify(JSON.parse(s0)))+' · aviso '+!!document.querySelector('#bd [data-cbforabox]');
+        /* 2D: diminuir a pedra */
+        st=S.stones[0];var x0=st.items[0].x;setv('stW',1500);R.d2='cuba '+(st.items[0].x===x0)+' · '+((document.querySelector('#bd [data-cbforabox]')||{}).innerText||'sem aviso').replace(/\s+/g,' ').trim();
+        R.resumo=/Cuba 1: o recorte passa da borda da pedra · 255 mm pra fora no lado direito/.test(marmHtml(st));
+        await W(1100);var bb=document.querySelector('#bd [data-cbfora]');if(bb)bb.click();await W(100);var c=itClamp(st,st.items[0],x0,st.items[0].y);R.botao=st.items[0].x+' = '+c[0]+' · aviso '+!!document.querySelector('#bd [data-cbforabox]');
+        /* 3D: campo do comprimento e setinha da ponta esquerda (a cuba fica no mesmo lugar de verdade) */
+        loadState(JSON.parse(s0));draw();open3D();await W(400);st=S.stones[0];window.__itOpen({k:'st',id:st.id});await W(100);var i=document.querySelector('#it4 [data-qf="w"]');i.value='1500';i.dispatchEvent(new Event('change',{bubbles:true}));await W(100);
+        R.d3=(st.items[0].x===x0)+' · aviso '+!!document.querySelector('#it4 [data-cbforabox]');await W(1100);var b3=document.querySelector('#it4 [data-cbfora]');if(b3)b3.click();await W(150);R.botao3D=st.items[0].x+' · aviso '+!!document.querySelector('#it4 [data-cbforabox]');
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfaz=S.stones[0].items[0].x===x0;fecha3();await W(150);
+        /* 📐 Encaixar (ação pedida): a pedra muda, a cuba fica no mesmo lugar de verdade (não é empurrada) */
+        loadState(JSON.parse(s0));draw();st=S.stones[0];st.x=600;st.w=2135;var abs0=st.x+st.items[0].x;S.st=st;stEncaixa(st);R.encaixar='mesmo lugar '+(st.x+st.items[0].x===abs0);
+        /* criar a cuba continua pondo dentro */
+        loadState(JSON.parse(s0));draw();st=S.stones[0];S.st=st;st.w=900;catAct2({act:'cuba',cm:'mar2'});var nv=st.items[st.items.length-1],cc=itClamp(st,nv,nv.x,nv.y);R.criar=(nv.x===cc[0]&&nv.y===cc[1]);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "true · aviso false", "projeto antigo com a cuba dentro: nada muda, sem aviso")
+        XCTAssertEqual(o["d2"] as? String, "cuba true · ⚠ Cuba 1: o recorte passa da borda da pedra · 255 mm pra fora no lado direito Trazer a cuba pra dentro da pedra", "2D: a cuba não anda; aviso diz qual e quanto")
+        XCTAssertEqual(o["resumo"] as? Bool, true, "resumo pra marmoraria informa o recorte que passa da borda")
+        XCTAssertEqual(o["botao"] as? String, "1000 = 1000 · aviso false", "o botão traz pra dentro com a mesma conta de antes")
+        XCTAssertEqual(o["d3"] as? String, "true · aviso true", "3D: a cuba não anda; aviso no quadro da pedra")
+        XCTAssertEqual(o["botao3D"] as? String, "1000 · aviso false")
+        XCTAssertEqual(o["desfaz"] as? Bool, true, "↶ volta a cuba pra onde estava")
+        XCTAssertEqual(o["encaixar"] as? String, "mesmo lugar true", "encaixar a pedra não empurra a cuba")
+        XCTAssertEqual(o["criar"] as? Bool, true, "criar a cuba continua pondo dentro da pedra")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

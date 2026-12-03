@@ -1,0 +1,18 @@
+# Planta 2D · item 7, passo 1 · o que foi testado e o que ficou pendente (Claude 8, 03/12/2026)
+
+## Simulado × trena física
+- **Tudo aqui foi com a leitura SIMULADA**: o teste chama `window.arqueLaser(mm)`, que é a mesma porta que a ponte do aparelho usa (`evaluateJavascript("window.arqueLaser(%.1f)")` no Android e o equivalente no iOS).
+- **Trena física: NENHUM teste feito. Pendente** (só o Adauto tem a trena): conectar pelo "📡 Conectar trena" do painel; medir com pedido aberto; medir sem pedido; medir depois de trocar de parede; trena desconectada no meio do pedido.
+- **Windows:** o Bluetooth do Windows é um aviso de "ainda não conecta" (levantamento, item 10). O painel funciona por digitação; a trena fica pendente nessa plataforma.
+
+## Validações do item 7
+| # | Validação | Situação |
+|---|---|---|
+| 1 | 2.615 mm na Altura da parede esquerda, prévia, Cancelar = igual, Aplicar, Desfazer | Simulado, na bateria (`testPLANTATRENA_…`). "Quarto 2" e "dois toques no 3D" dependem dos cômodos (passo 2); aqui é a parede esquerda de hoje, aberta pela faixa da parede |
+| 2 | 3.240 mm na Largura do cômodo | Pendente (passo 2) |
+| 3 | Leitura atrasada depois de trocar o destino | Simulado, na bateria: trocar de parede e trocar de campo. Trocar de cômodo: passo 2 |
+| 4 | Parede compartilhada; parede com porta e armário; parede travada | Travada: simulado, na bateria. Parede com armário que não cabe: simulado (conflito listado, nada movido). Compartilhada e porta: pendente (passo 2) |
+
+## Onde rodou
+- Chromium (bateria do editor) em 375, 430, 820 e 1366: passa. Falha no editor anterior (o painel não existe).
+- iPhone, iPad, Android e Windows de verdade: **não rodou**.

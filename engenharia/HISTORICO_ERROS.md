@@ -5911,3 +5911,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - K=0: "errados 2" (pega);
   - K=1: "errados 1" (pega);
   - controle de mesma altura: v1 "frente atrás da lateral 1" (pega).
+
+## FT-ESPELHO · FT-ASA quebrava o espelho parede esquerda = direita (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Erro comprovado:** `testParedeEsquerdaMovelNovoCatalogo{Primeiro,Segundo,Terceiro}Terco`, cat_3d 1/2/2 no ea4a759b e no dfa3dd2d. No e6d0f9c9 passava.
+  - Só fita: Balcão 3P+4G, 2P+4G, porta+gavetas, 2P+8G e Gabinete 1 porta+gavetas.
+  - A fita da frente da Base inferior saía em pedaços diferentes de cada lado. Ex.: y 105–115 num lado, 105–110 + 110–115 no outro; e uma lasca de 0,6 mm só na esquerda.
+- **Causa raiz:** o `corta()` do FT-GLOBAL parte a fita frente por frente, na ordem da lista de caixas. Nas paredes do lado a ordem das frentes é a inversa (esquerda × direita), então a MESMA área sobrava dividida de outro jeito.
+  - Não era o contorno nem o arredondamento: os pontos de corte espelham (1032,96 × 1427,04).
+  - À parte, as frentes da parede esquerda já vêm 0,04 mm deslocadas pelo mapeamento da asa. Isso existe desde antes (e6d0f9c9) e o teste de espelho tolera.
+- **Correção na causa (`canon` no `ftClipGlobal`):** quando o contorno de uma frente entrou no corte, a área que sobra é redividida de um jeito só: faixas na altura e, em cada faixa, os intervalos juntados. Não depende da ordem e sai espelhado.
+  - Se o corte já saiu com os mesmos pedaços da forma canônica, a lista fica como estava (mesma ordem; o hash "vizinhas" do testCANTOSOMBRA continua 4390f20f).
+  - Fora dos cortes pelo contorno nada mudou. Não há filtro de lasca.
+- **Teste:** os 3 testes de espelho (não mexidos).
+  - Antes (dfa3dd2d): 1/2/2 (falha).
+  - Depois: passam. test3DSOLIDO e testCANTOSOMBRA também passam.
+  - Os 3 testes de espelho entram na família 3D daqui pra frente.

@@ -30472,6 +30472,52 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // ANDAR-CASA (Adauto 03/12, item 9 do pedido "Desenhar planta 2D"; Chefe 03/12): o 🚶 Modo pessoa anda pela casa de verdade. Antes ele só batia nos móveis
+    // e ficava preso num retângulo: atravessava a parede do meio da casa (S.xw) e a parede do lado com ângulo, e a porta fechada não abria no toque. Agora a
+    // colisão sai de uma lista única de segmentos (planSegs: paredes do fundo e dos lados com ângulo, paredes criadas, meia parede, colunas e ilhas) com os vãos
+    // reais: porta aberta ou vão passa, porta fechada para até ser aberta pelo toque (só na visita), janela não passa. Celular: arrastar no lado esquerdo anda
+    // (joystick), no direito olha; computador: WASD/setas andam. "Voltar ao 3D" volta à câmera de antes. Nada da visita entra no projeto (byte a byte).
+    @MainActor
+    func testANDARCASA_ParedesPortasEJanelasDeVerdadeNoModoPessoa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.RD=3600;S.H=2700;S.mods=[];S.stones=[];S.wl={L:'s',R:'s'};var w0=JSON.stringify(S.wall||null);
+        /* parede no meio da casa (z 2800–2950) passando pelo ponto de partida padrão, com porta fechada (2600–3400) e janela (400–1400, peitoril 1000) */
+        S.xw=[{id:1,a:[0,2800],b:[4000,2800],t:150,dir:'x',sx:0,sz:2800,sL:4000,ops:[{id:1,t:'porta',x:2600,w:800,h:2100,b:0,hg:'e'},{id:2,t:'janela',x:400,w:1000,h:1000,b:1000}]}];
+        draw();open3D();await W(500);var Z=JSON.stringify(snapState()),cam0=JSON.stringify(org3api.cam());
+        fp3api.start();await W(300);var f=window.FPV,poe=function(x,z){f=window.FPV;f.e[0]=x;f.e[2]=z},anda=function(n,fw,sd){for(var i=0;i<n;i++)fp3api.walk(fw,sd)};
+        /* começa num lugar livre (o ponto padrão cai dentro da parede do meio) */R.comeco=(f.e[2]<2800-200||f.e[2]>2950+200)?'livre':'dentro da parede (z '+Math.round(f.e[2])+')';
+        /* 1) parede do meio, fora da porta: antes atravessava */poe(1800,3400);anda(40,1,0);R.paredeDoMeio=f.e[2]>=2950+200?'para antes da parede':'atravessou (z '+Math.round(f.e[2])+')';
+        /* 2) porta fechada: para */poe(3000,3400);anda(40,1,0);R.portaFechada=f.e[2]>=2950+150?'para na porta':'passou (z '+Math.round(f.e[2])+')';
+        /* 3) toque na porta abre só na visita (respeita a dobradiça) e a pessoa passa */await W(200);var p=org3api.proj([3000,1050,2880]);if(p)org3api.one(p[0],p[1]);await W(1300);var aa=window.ang3&&ang3()['odx1'];poe(3000,3400);anda(40,1,0);R.portaAberta=(aa>45?'aberta':'fechada')+' · '+(f.e[2]<2800-200?'passou':'parou em '+Math.round(f.e[2]));
+        /* 4) janela: não passa */poe(900,3400);anda(40,1,0);R.janela=f.e[2]>=2950+150?'não passa':'passou (z '+Math.round(f.e[2])+')';
+        /* 5) parede do lado com ângulo (60°): antes atravessava */S.wall={L:{a:60}};if(window.re3)re3();/* z 2000: a parede de 60° passa em x ≈ 1155 */poe(3000,2000);anda(60,0,-1);var gL=wallGeo().L,dn=(f.e[0]-gL.x)*gL.nin[0]+f.e[2]*gL.nin[1];R.paredeComAngulo=dn>=150?'para antes da parede':'atravessou ('+Math.round(dn)+' mm)';S.wall=JSON.parse(w0);if(S.wall===null)delete S.wall;if(window.re3)re3();/* o 3D refeito: espera os primeiros quadros antes de andar de novo */await W(800);
+        /* 6) teclado: W anda, S volta (o mouse continua olhando como hoje) */poe(1800,3400);var zk=f.e[2],kd=function(tp,k){window.dispatchEvent(new KeyboardEvent(tp,{key:k,code:'Key'+k.toUpperCase(),bubbles:true}))};/* segura a tecla até andar (máquina lenta: menos quadros), no máximo 2 s */var ate=async function(c){var t0=Date.now();while(!c()&&Date.now()-t0<2000)await W(40)};kd('keydown','w');await ate(function(){return zk-f.e[2]>150});kd('keyup','w');await W(400);var w_=zk-f.e[2],zs=f.e[2];kd('keydown','s');await ate(function(){return f.e[2]-zs>150});kd('keyup','s');await W(400);R.teclado=(w_>100?'W anda':'W não anda ('+Math.round(w_)+')')+' · '+(f.e[2]>zk-w_+80?'S volta':'S não volta');
+        /* 7) celular: dedo no lado esquerdo anda (joystick), no direito olha */poe(1800,3600);var cv=document.getElementById('cv3'),r=cv.getBoundingClientRect(),z0=f.e[2],y0=org3api.cam().yaw,ev=function(tp,x,y,id){cv.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',buttons:tp==='pointerup'?0:1}))};
+        var jx=r.left+r.width*.2,jy=r.top+r.height*.7;ev('pointerdown',jx,jy,7);for(var i=1;i<=6;i++){ev('pointermove',jx,jy-i*10,7);await W(30)}var tj=Date.now();while(z0-f.e[2]<150&&Date.now()-tj<2000)await W(40);ev('pointerup',jx,jy-60,7);await W(400);var andou=z0-f.e[2],gir=Math.abs(org3api.cam().yaw-y0);
+        var lx=r.left+r.width*.8,ly=r.top+r.height*.5,y1=org3api.cam().yaw,zz=f.e[2];ev('pointerdown',lx,ly,8);for(var i=1;i<=6;i++){ev('pointermove',lx+i*10,ly,8);await W(30)}ev('pointerup',lx+60,ly,8);await W(200);
+        R.toque=(andou>100?'esquerda anda':'esquerda não anda ('+Math.round(andou)+')')+' · '+(gir<.01?'sem girar':'girou')+' · '+(Math.abs(org3api.cam().yaw-y1)>.1&&Math.abs(f.e[2]-zz)<1?'direita olha':'direita não olha');
+        /* 8) "Voltar ao 3D" visível e volta à câmera de antes; a porta da visita fecha; projeto igual byte a byte */var vb=[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Voltar ao 3D/.test(b.textContent)&&b.getClientRects().length})[0];R.voltar=vb?'visível':'não tem';if(vb)vb.click();else fp3api.stop();await W(1300);
+        R.camera=JSON.stringify(org3api.cam())===cam0?'a de antes':'mudou';R.projeto=JSON.stringify(snapState())===Z?'igual':'mudou';R.fora=window.FPV?'ainda na visita':'fora da visita';R.portaVolta=(window.ang3&&ang3()['odx1']||0)<1?'fechada':'aberta';
+        R.errs=(window.__errs||[]).length-e0;document.getElementById('v3x').click();return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["comeco"] as? String, "livre")
+        XCTAssertEqual(o["paredeDoMeio"] as? String ?? "", "para antes da parede", "antes: atravessava a parede do meio da casa")
+        XCTAssertEqual(o["portaFechada"] as? String, "para na porta")
+        XCTAssertEqual(o["portaAberta"] as? String, "aberta · passou", "toque na porta abre (só na visita) e a pessoa passa")
+        XCTAssertEqual(o["janela"] as? String, "não passa")
+        XCTAssertEqual(o["paredeComAngulo"] as? String, "para antes da parede", "antes: atravessava a parede do lado com ângulo")
+        XCTAssertEqual(o["teclado"] as? String, "W anda · S volta")
+        XCTAssertEqual(o["toque"] as? String, "esquerda anda · sem girar · direita olha", "celular: joystick no lado esquerdo, olhar no direito")
+        XCTAssertEqual(o["voltar"] as? String, "visível")
+        XCTAssertEqual(o["camera"] as? String, "a de antes")
+        XCTAssertEqual(o["projeto"] as? String, "igual", "andar, olhar e abrir porta na visita não mudam o projeto")
+        XCTAssertEqual(o["fora"] as? String, "fora da visita")
+        XCTAssertEqual(o["portaVolta"] as? String, "fechada", "a porta aberta na visita volta como está no projeto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // 2D-RAPIDO · ARRASTO (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A). Medido (CPU 4×, 430x900x3): arrastar módulo 2 qps a 30 módulos
     // (um desenho inteiro por quadro, 31 por gesto). Agora o modelo resolve a posição a cada quadro como sempre (ímã, confine, solidez) e o que o módulo
     // escolhido desenhou (grupo, distâncias vivas, alças) anda por transform até a posição RESOLVIDA; o desenho do núcleo volta a cada ~110 ms (números e

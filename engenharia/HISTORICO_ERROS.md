@@ -6178,6 +6178,20 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - A demoSala muda entre duas rodadas da MESMA versão, então não é desta mudança.
 - **testCANTOSOMBRA:** "vizinhas" 4390f20f → 3b36cc8c e "cantoSemLinha" 7ab7cb34 → 81d8042c (depois do FT-ESPELHO, que dá a divisão canônica da fita cortada pelo contorno), com OK do Chefe condicionado à conferência do Code 2. Caixa por caixa (pacote × FT-FUNDO, 2 demos + 10 cantos): só pedaços de fita mudaram. Dados, soDesenho e linhas continuam iguais.
 
+- **Reprovado em 888d3114 (Chefe 02/12, 6 testes) → correção na causa (03/12):**
+  - **Causa 1, escopo vazado:** a exclusão do FT-PORTA pegava `poly || pf`. Com isso as portas de PERFIL (asas e móvel livre girado) também saíam do corte pela caixa, e o FT-FUNDO é só da parede do fundo. Correção: sai do FT-PORTA só a porta `poly` aceita pelo `pfFr`; a `pf` continua como no pacote.
+    - Prova: no Gira45 (balcão livre, portas pf) a lista de caixas fica idêntica ao pacote, 108/108.
+    - Passam ToPeca (canto 21 → 16, antes 3), Gira45 e PlantaAngulo (v1/v1b).
+  - **Causa 2, ordem do corte:** antes, o FT-PORTA cortava a tira pela porta PRIMEIRO e o corte geral (`cobre`) vinha depois. No 888d3114 o contorno da porta ia por último e passava pela redivisão canônica (`canon`), então a mesma área saía em outros pedaços (ex.: a tira inteira da frente da lateral do gaveteiro virava 3 pedaços → "tira da frente da lateral não").
+    - Correção: na parede do fundo o contorno (poly) corta primeiro e sem `canon` (lá a ordem das frentes é sempre a mesma). O `canon` fica só onde entra frente pf (asas, FT-ESPELHO).
+    - Prova: gaveteiro com os mesmos pedaços do pacote; só muda o vão da cava.
+    - Tentativa descartada: faixas do `canon` no comprimento da fita. Consertava o Gira45 e quebrava o gaveteiro, porque a divisão antiga dependia da ordem e não de um eixo.
+  - **O que sobra é só fita da cava (classificado: comportamento pedido pelo FT-FUNDO, expectativa depende do OK do Chefe):** toda fita dentro da CAIXA da folha fica FORA do contorno (sonda contorno × caixa, 7 módulos do teste: 4/3/3/6/1/4, todos "fora (cava)", 0 dentro do contorno).
+    - testFitaNaoFicaDentroDaPorta (a): mede pela caixa da folha.
+    - testFitaDoRebaixo m4 7 → 8, m5 11 → 12, m6 24 → 30: base/laterais à vista na cava chanfrada do basculante, da torre e do guarda-roupa.
+    - testQuadro3D 716 → 717: a "Base superior" da "Torre para eletros com laterais até o piso" aparece na cava da porta de cima. O quadro dela bate com a peça.
+    - testCANTOSOMBRA "vizinhas" 3b36cc8c → 938168bd (o mesmo hash do 6696ac88; o 3b36cc8c vinha da causa 1).
+
 ## demoSala varia entre duas rodadas da mesma versão em partsOf+cutGroups (achado do Claude 6 ao conferir o FT-FUNDO; explicado pelo Code 2) — comportamento correto / risco para quem faz hash
 - **O que varia:** `cutGroups().map[...].src[].pk` do "Batente lateral/superior da porta embutida". É o id do painel (`S.rp[].id`), criado com `Date.now()` quando a demo monta o painel. Não é geometria: medidas, quantidades e nomes são iguais.
 - **Salvar e reabrir:** o id continua o mesmo (1796258458642 → 1796258458642).

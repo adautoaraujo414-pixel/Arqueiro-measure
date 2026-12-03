@@ -6530,3 +6530,28 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste novo:** `testSUGVELHA_BarraDaJuntaVelhaNaoTiraOVizinhoDaColisaoAoDigitarAPosicao`.
   - Antes (1351afb4): aberta = fechada 2/6, por cima sem pergunta 4, expira 0/4.
   - Depois: tudo verde.
+
+## DIGITA-TAMP · "Da parede" da barra do 3D: tamponamento entrando no vizinho sem pergunta, ou posição digitada mudada sozinha (03/12/2026)
+- **Pedido:** Chefe 03/12, depois do quadro de reprodução, que foi enviado antes de qualquer mudança.
+- **Classificação:** erro comprovado nos dois pontos.
+- **Como reproduzir:** criar dois módulos iguais, um depois do outro, e digitar o x do 2º encostando a CAIXA dele na do 1º (o tamponamento do 1º fica no meio).
+- **Caminho 1 · campo X do painel (`coordAplica` → `mover`): estava certo.**
+  - Abre a prévia "⚠ Assim o módulo entra no vizinho … [Aplicar mesmo assim] [Cancelar]" uma vez só.
+  - Aplicar grava o digitado, e o vizinho fica intocado.
+  - Risco de texto, que só fica registrado: junto com a prévia sai o toast "você digitou N e não foi aplicado". É verdade enquanto a pessoa não responde.
+- **Caminho 2 · "Da parede" da barra do 3D (`data-mv3="wx"` → `setv('x', v, true)`):**
+  - (a) Torre e GR: o x digitado voltava +60 sozinho (os dois tamponamentos), sem aviso.
+  - (b) Balcão, inferiores, aéreo e superiores: ficava por cima do tamponamento do vizinho, sem pergunta. O toast dizia "Tamponamento automático tirado da junta…", mas o vizinho continuava com tr.
+- **Causa:** o `setv('x')` só pergunta quando as CAIXAS se cruzam (`modOv`). Depois, o `placeFree` do desenho empurra torre/GR, e o `tampJunta` anunciava um "tirado" que o §12 transforma em sugestão.
+- **Correção (uma fonte só):**
+  - "Da parede" chama o MESMO `p05Mover` do campo X: mesma colisão `libNovos` (com tamponamento, sem os pares aceitos) e mesma prévia `pvHtml`.
+  - A prévia aparece na barra do 3D, com os mesmos botões `[data-pfok]`/`[data-pfno]` dentro de `[data-pfino]`, tratados pelo mesmo clique do painel.
+  - `histCorta` antes, como no `coordAplica`, pra ser passo próprio do ↶.
+  - Exposto `window.p05PvHtml`.
+- **Outros chamadores conferidos:**
+  - `setv('x')` só é chamado por essa barra.
+  - Os campos `data-k` do painel e o `lzMed` só mexem em W, H, w, h, d, dE, n, q, stT, ou seja, medidas, não posição.
+  - Barra do 3D do móvel livre (X/Z, `lvTenta`): não muda o digitado nem fica por cima. Recusa com "ficou onde estava". **Risco identificado, não mexido:** pelo §12 seria pergunta em vez de recusa; é outra lógica (`lvTenta`) e fica pro Chefe decidir.
+- **Teste novo:** `testDIGITATAMP_PosicaoDigitadaComTamponamentoNoVizinhoPerguntaUmaVezEGravaODigitado`, com 10 famílias × 2 caminhos × parede do fundo e lateral = 40 casos.
+  - Antes (5d64049c): pergunta 20/40, espera 24/40, Cancelar 14/20, de novo 10/20, ↶ 10/20, reabrir 1/20, vizinho 30/40, toast falso 12.
+  - Depois: tudo verde.

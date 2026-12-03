@@ -6285,7 +6285,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Risco identificado, NÃO corrigido (fora do escopo, levado ao Chefe):** criar um módulo encostado numa torre desliga o tamponamento direito da torre que já existia (tr true → false). Acontece também com "Torre só os nichos" + "Torre quente". Ver contra REG12-CRIACAO (1).
 - **Tamponamento de baixo × geladeira:** decisão do cliente; vai para o aviso (item 4 dos avisos).
 
-## TORRETR-IOS · teste da torre falha no iPad real com "TypeError: Load failed" (03/12/2026)
+## TORRETR-IOS · teste da torre falha no CI do iOS (simulador do job ipad) com "TypeError: Load failed" (03/12/2026)
 - **Módulo:** bateria (`ios/ArquemestreTests/EditorWebKitTests.swift`), `testTORRETR_TorreNovaAoLadoNaoMexeNaExistenteSugestaoComBotaoEDesfazer`. O editor não muda.
 - **Como reproduzir:** CI do iOS, job ipad (simulador de iPad, não aparelho real), run 746 (cf57658b). O teste falha 2/2 com `TypeError: Load failed`.
 - **Causa raiz:** o corpo do teste lê `i18n/en.json` e `i18n/es.json` com `fetch`. O teste abria o editor com `editor()` (file://), e no WKWebView por file:// o fetch da própria pasta falha. No Chromium da bateria a página vem por http, por isso lá passava.

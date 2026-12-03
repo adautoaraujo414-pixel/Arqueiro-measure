@@ -20805,7 +20805,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.paredes=planWalls().map(function(w){return w.id}).join(',')+' · faces '+planFaces().map(function(f){return f.id}).join(',')+' · desenho '+X.querySelectorAll('[data-plw]').length;
         R.lados=['cima','esq','dir','baixo'].map(function(l){return l+':'+(planLado('C0',l).join('')||'-')}).join(' ');
         var fr=faceFrame('X7:+'),fm=faceFrame('X7:-');R.faceFrame='X7:+ começa em z '+fr.p0[1]+' · X7:- começa em z '+fm.p0[1]+' · normais opostas '+(fr.n[0]===-fm.n[0]);
-        var ht=planHit(1800+60,2000,200),hm=planHit(1800-60,2000,200);R.toque='lado + '+(ht&&ht.face)+' · lado - '+(hm&&hm.face);
+        /* a parede nova sai da linha a→b e cresce 150 pro lado da normal, como o 3D (aqui x 1650..1800): toque de cada lado, fora do corpo */var ht=planHit(1860,2000,200),hm=planHit(1590,2000,200);R.toque='x 1860 '+(ht&&ht.face)+' · x 1590 '+(hm&&hm.face)+' · face + em x '+planFaces('X7').filter(function(f){return f.lado==='+'})[0].a[0]+' · face - em x '+planFaces('X7').filter(function(f){return f.lado==='-'})[0].a[0];
         var btn=function(sel){var q=X.querySelector(sel);if(q)q.click();return !!q};btn('[data-pl2lado="esq"]');await W(50);R.nav=JSON.stringify(planNavAtual())+' · '+X.querySelector('[data-pl2info]').textContent.replace(/\s+/g,' ').slice(0,80);
         btn('[data-pl2lado="cima"]');btn('[data-pl2min]');await W(50);btn('[data-pl2min]');await W(50);
         R.igual='projeto igual '+(JSON.stringify(snapState())===S0)+' · passos '+(HIST.length-h0)+' · PLNAV fora do projeto '+(JSON.stringify(snapState()).indexOf('PLNAV')<0);
@@ -20826,7 +20826,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["paredes"] as? String, "F,L,R,X7 · faces F,L,R,X7:+,X7:- · desenho 4", "paredes de hoje e parede nova com 2 faces")
         XCTAssertEqual(o["lados"] as? String, "cima:F esq:L dir:R baixo:-", "atalhos de direção pela orientação da planta")
         XCTAssertEqual(o["faceFrame"] as? String, "X7:+ começa em z 1500 · X7:- começa em z 3400 · normais opostas true", "esquerda/direita de quem olha mudam com o lado")
-        XCTAssertEqual(o["toque"] as? String, "lado + X7:- · lado - X7:+", "o lado tocado escolhe a face")
+        XCTAssertEqual(o["toque"] as? String, "x 1860 X7:- · x 1590 X7:+ · face + em x 1650 · face - em x 1800", "o lado tocado escolhe a face; faces onde o 3D desenha (achado do Claude 7 03/12)")
         XCTAssertEqual(o["nav"] as? String, "{\"room\":\"C0\",\"face\":\"L\"} · Cômodo:CozinhaEm cimaEsquerdaDireitaParede esquerda · 2600 mm × 2600 mm Trabalha", "cômodo e parede ativos")
         XCTAssertEqual(o["igual"] as? String, "projeto igual true · passos 0 · PLNAV fora do projeto true", "olhar não grava nada")
         XCTAssertEqual(o["reaberto"] as? String, "salvar e reabrir igual true")

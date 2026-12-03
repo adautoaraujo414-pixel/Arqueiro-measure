@@ -31157,6 +31157,35 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // CASA-VAZIA (Chefe 03/12, achado do Code 1: testNadaDeEnfeite…ParteA a 375 "semFuncao ⌂"): a vista do lado abre já enquadrada no módulo escolhido, e o
+    // 1º toque no ⌂ ("o módulo") repetia o mesmo enquadramento: o botão não fazia nada (já na base; o BARRA-TIPO só deixou de mexer na barra e mostrou).
+    // Agora, nas 4 vistas com módulo escolhido, cada toque no ⌂ troca o enquadramento (ambiente ↔ módulo). Sem módulo: depois de mexer na câmera o ⌂ volta
+    // ao centro. O projeto não muda em nenhum toque.
+    @MainActor
+    func testCASAVAZIA_OPrimeiroToqueNoCentralizarSempreFazAlgumaCoisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        S.stones=[];S.stw=[];S.st=null;S.rp=[];S.fr=[];S.ops=[];S.mods=[];S.room='cozinha';S.env='cozinha';S.W=4200;S.RD=3500;S.H=2700;S.m=null;draw();
+        ['Balcão porta + gavetas','Balcão da pia (cuba)','Aéreo 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});draw();await W(300);
+        var sv=document.getElementById('svg'),vb=function(){return sv.getAttribute('viewBox')},Z=JSON.stringify(S.mods),bt=function(q){return document.querySelector(q)};
+        /* mesmo enquadramento: as 4 medidas do viewBox a menos de 1 mm (fração de pixel no tamanho do desenho) */var perto=function(a,b){var A=String(a).split(' ').map(Number),B=String(b).split(' ').map(Number);return A.length===4&&B.length===4&&A.every(function(x,i){return Math.abs(x-B[i])<1})};var frente=async function(){var f=bt('[data-mv=""]');if(f){f.click();await W(250)}};
+        var com=[],sem=[];
+        for(const v of ['esq','dir','cima','tras']){
+          S.m=S.mods[0];draw();await W(200);await frente();bt('[data-mv="'+v+'"]').click();await W(400);
+          var L=[],a=vb();for(var i=1;i<=3;i++){var h=bt('[data-mvc]');if(!h){L.push('sem ⌂');break}h.click();await W(150);var b=vb();L.push(!perto(b,a)?'troca':'nada');a=b}com.push(v+' '+L.join(','));
+          S.m=null;draw();await W(200);await frente();bt('[data-mv="'+v+'"]').click();await W(400);var c0=vb(),rr=sv.getBoundingClientRect();/* mexe na câmera como a pessoa: rodinha no desenho */sv.dispatchEvent(new WheelEvent('wheel',{deltaY:-240,clientX:rr.left+rr.width*0.3,clientY:rr.top+rr.height*0.4,bubbles:true,cancelable:true}));await W(200);var mexeu=vb()!==c0;
+          bt('[data-mvc]').click();await W(150);sem.push(v+' '+(mexeu?'mexeu':'não mexeu')+' · ⌂ '+(perto(vb(),c0)?'volta ao centro':'fica em '+vb()+' (centro '+c0+')'))}
+        await frente();R.comModulo=com.join(' | ');R.semModulo=sem.join(' | ');S.m=null;R.projeto=JSON.stringify(S.mods)===Z?'igual':'mudou';
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["comModulo"] as? String, "esq troca,troca,troca | dir troca,troca,troca | cima troca,troca,troca | tras troca,troca,troca", "antes: o 1º ⌂ depois de abrir a vista não fazia nada")
+        XCTAssertEqual(o["semModulo"] as? String, "esq mexeu · ⌂ volta ao centro | dir mexeu · ⌂ volta ao centro | cima mexeu · ⌂ volta ao centro | tras mexeu · ⌂ volta ao centro")
+        XCTAssertEqual(o["projeto"] as? String, "igual", "o ⌂ só mexe na câmera")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // BARRA-TIPO (Chefe 03/12, item a'' da varredura iPad 1024 do Claude 7): o título "Tipo: Base|Superior" muda de largura e, perto de 1020–1050 px, a barra
     // de cima ganhava ou perdia uma linha ao escolher outro módulo ou no ↶ (a tela toda pulava 52 px). Varre larguras de 900 a 1100 (de 8 em 8) trocando o
     // tipo por toque e por ↶, nos dois sentidos (começando com Base e com Superior): a altura da barra não muda. Começando com Base nada fica cortado nem

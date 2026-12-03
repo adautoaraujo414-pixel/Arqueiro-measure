@@ -15516,7 +15516,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
    if(M){var g=600;B={x0:Math.max(s.x0-50,M.x0-g),x1:Math.min(s.x1+50,M.x1+g),y0:Math.max(s.y0-50,M.y0-g),y1:Math.min(s.y1+50,M.y1+g),z0:Math.max(s.z0-50,M.z0-g),z1:Math.min(s.z1+50,M.z1+g)}}}
   var p=proj(B,X),r=sv.getBoundingClientRect(),W=Math.max(50,r.width),H=Math.max(50,r.height),m=1.1;MV.cam={cx:p.x+p.w/2,cy:p.y+p.h/2,s:Math.max(p.w*m/W,p.h*m/H),tudo:!!tudo}}
  /* ⌂: 1º toque o módulo, 2º toque o ambiente inteiro */
- EM.mvCentro=function(tudo){camFit(tudo===undefined?!!(MV.cam&&MV.cam.foco&&!MV.cam.tudo):tudo);MV.cam.foco=1;aplicaCam();try{render()}catch(_){}};
+ EM.mvCentro=function(tudo){var c0_=MV.cam,t_=tudo===undefined?!!(MV.cam&&MV.cam.foco&&!MV.cam.tudo):tudo;camFit(t_);/* CASA-VAZIA (Chefe 03/12, achado do Code 1 no testNadaDeEnfeite a 375): a vista abre já enquadrada no módulo, então o 1º ⌂ ("o módulo") repetia o mesmo enquadramento e o toque não fazia nada. Se o enquadramento pedido já é o da tela, o toque vai pro outro (módulo ↔ ambiente inteiro). Só o ⌂ (sem argumento); só a câmera, o projeto não muda */if(tudo===undefined&&c0_&&MV.cam&&Math.abs(MV.cam.cx-c0_.cx)<0.5&&Math.abs(MV.cam.cy-c0_.cy)<0.5&&Math.abs(MV.cam.s-c0_.s)<=Math.abs(c0_.s)*1e-3)camFit(!t_);MV.cam.foco=1;aplicaCam();try{render()}catch(_){}};
  function aplicaCam(){if(!MV.v||!MV.cam)return;var r=sv.getBoundingClientRect(),W=Math.max(50,r.width),H=Math.max(50,r.height),c=MV.cam;sv.setAttribute('viewBox',(c.cx-W*c.s/2)+' '+(c.cy-H*c.s/2)+' '+(W*c.s)+' '+(H*c.s))}
  EM.mvCam=function(){return MV.cam};
  var mi=function(){return S.mods.indexOf(S.m)};

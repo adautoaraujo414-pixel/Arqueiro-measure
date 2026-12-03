@@ -28360,13 +28360,17 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // no d3863c6b a 375x667x2 vinham "sobre texto 2".) Variante: lugar padrão da largura 19 px mais baixo (window.__cotasTesteDy,
     // simula a caixa de texto mais alta do WebKit, visto no iOS 742). Falha em 2f098ae4 (+ só o gancho __cotasTesteDy) a 430×900×2: "sem lugar 1 desce 19 · na borda 5" e "sem lugar 0 desce 19 · na borda 4"
     // (Porta-tempero 200, Gaveteiro volante 400, 1P+Gav Ext 300, Cantoneira reta 300, Cantoneira livre 300); passa com o LARG-BORDA.
-    func testLARGBORDA_LarguraNoUltimoRecursoSemArestaLinhaOuTextoENuncaSome() async throws {
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: 100 s no simulador): os mesmos 3 modos ([1,0], [1,19], [0,19]) em 3 partes, um por parte. Mesmo código e mesmos asserts:
+    // cada parte confere o seu trecho exato do texto "r" do original (as 3 juntas são o texto inteiro). A demora era volume (6 demos + o catálogo
+    // inteiro em cada um dos 3 modos, sem espera parada), não lentidão do app.
+    func testLARGBORDA_LarguraNoUltimoRecursoSemArestaLinhaOuTextoENuncaSome1de3() async throws {
         executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={v:[[1,0]]};/* parte 1 de 3: sem lugar 1 desce 0 */
           window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
           var R=[],ex=[],er=0;
-          for(const md of [[1,0],[1,19],[0,19]]){var SL_=md[0],DY_=md[1];var q=await (async function(){
+          for(const md of PARTE.v){var SL_=md[0],DY_=md[1];var q=await (async function(){
           var N={sobre:0,risca:0,mods:0,sumiu:0,ult:0,borda:0,linha:0,ex:[]},ov=function(a,b){return a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
           var confere=function(nome){window.__cotasSemLugar=SL_;window.__cotasTesteDy=DY_;draw();cotasDesenha();(function(){var G_=document.querySelector('#cotas2');var txt_=[].map.call(document.querySelectorAll('#svg text'),function(t){return t.getClientRects().length&&t.getAttribute('display')!=='none'&&t.style.display!=='none'?t.textContent:''}).join('|');S.mods.forEach(function(m,mi){if(m.wing)return;N.mods++;if(!new RegExp('(^|[^\\d.])'+String(m.w).replace('.','\\.')+'($|[^\\d.])').test(txt_)){N.sumiu++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' '+m.w+' SUMIU '+JSON.stringify(G_&&G_.__largUlt&&G_.__largUlt[mi]&&{f:G_.__largUlt[mi].fim,s:G_.__largUlt[mi].semLimpo}))}})})();var sv=document.getElementById('svg'),G=sv.querySelector('#cotas2');if(!G){window.__cotasSemLugar=0;return}var MR={};[].forEach.call(sv.querySelectorAll('#mod[data-mi] rect[data-mi]'),function(e){var b=e.getBoundingClientRect();if(b.width>=2&&b.height>=2)MR[e.getAttribute('data-mi')]=b});
            var HL=[].filter.call(sv.querySelectorAll('line'),function(l){return Math.abs(+l.getAttribute('y1')-(+l.getAttribute('y2')))<.5&&l.getClientRects().length&&!l.closest('g#mod')}).map(function(l){var q=l.getBoundingClientRect();return {x0:q.left,x1:q.right,y0:q.top,y1:q.bottom,l:l}});
@@ -28384,7 +28388,65 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           window.__cotasSemLugar=0;window.__cotasTesteDy=0;draw();
           return JSON.stringify({r:R.join(' | '),ex:ex.join(' ; '),erros:er});
         """#)
-        XCTAssertEqual(o["r"] as? String, "sem lugar 1 desce 0 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0 | sem lugar 1 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0 | sem lugar 0 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["r"] as? String, "sem lugar 1 desce 0 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    func testLARGBORDA_LarguraNoUltimoRecursoSemArestaLinhaOuTextoENuncaSome2de3() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={v:[[1,19]]};/* parte 2 de 3: sem lugar 1 desce 19 */
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
+          var R=[],ex=[],er=0;
+          for(const md of PARTE.v){var SL_=md[0],DY_=md[1];var q=await (async function(){
+          var N={sobre:0,risca:0,mods:0,sumiu:0,ult:0,borda:0,linha:0,ex:[]},ov=function(a,b){return a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
+          var confere=function(nome){window.__cotasSemLugar=SL_;window.__cotasTesteDy=DY_;draw();cotasDesenha();(function(){var G_=document.querySelector('#cotas2');var txt_=[].map.call(document.querySelectorAll('#svg text'),function(t){return t.getClientRects().length&&t.getAttribute('display')!=='none'&&t.style.display!=='none'?t.textContent:''}).join('|');S.mods.forEach(function(m,mi){if(m.wing)return;N.mods++;if(!new RegExp('(^|[^\\d.])'+String(m.w).replace('.','\\.')+'($|[^\\d.])').test(txt_)){N.sumiu++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' '+m.w+' SUMIU '+JSON.stringify(G_&&G_.__largUlt&&G_.__largUlt[mi]&&{f:G_.__largUlt[mi].fim,s:G_.__largUlt[mi].semLimpo}))}})})();var sv=document.getElementById('svg'),G=sv.querySelector('#cotas2');if(!G){window.__cotasSemLugar=0;return}var MR={};[].forEach.call(sv.querySelectorAll('#mod[data-mi] rect[data-mi]'),function(e){var b=e.getBoundingClientRect();if(b.width>=2&&b.height>=2)MR[e.getAttribute('data-mi')]=b});
+           var HL=[].filter.call(sv.querySelectorAll('line'),function(l){return Math.abs(+l.getAttribute('y1')-(+l.getAttribute('y2')))<.5&&l.getClientRects().length&&!l.closest('g#mod')}).map(function(l){var q=l.getBoundingClientRect();return {x0:q.left,x1:q.right,y0:q.top,y1:q.bottom,l:l}});
+           [].forEach.call(G.querySelectorAll('[data-ultimo="1"]'),function(g){var t=g.querySelector('text');if(!t||!t.getClientRects().length||g.style.display==='none')return;N.ult++;var b=t.getBoundingClientRect(),h=b.height,r={x0:b.left,x1:b.right,y0:b.top+h*0.2,y1:b.bottom-h*0.2},mi=g.getAttribute('data-mi');
+            var corta=Object.keys(MR).some(function(k){var R=MR[k],R_={x0:R.left,x1:R.right,y0:R.top,y1:R.bottom};if(k!==mi)return ov(r,R_);var E=1.5;return [{x0:R_.x0-E,x1:R_.x1+E,y0:R_.y0-E,y1:R_.y0+E},{x0:R_.x0-E,x1:R_.x1+E,y0:R_.y1-E,y1:R_.y1+E},{x0:R_.x0-E,x1:R_.x0+E,y0:R_.y0-E,y1:R_.y1+E},{x0:R_.x1-E,x1:R_.x1+E,y0:R_.y0-E,y1:R_.y1+E}].some(function(q){return ov(r,q)})});
+            var d={x0:b.left,x1:b.right,y0:b.top+h*.24,y1:b.bottom-h*.2};var risc=HL.some(function(q){var yy=(q.y0+q.y1)/2;return yy>d.y0+.5&&yy<d.y1-.5&&q.x0<d.x1&&q.x1>d.x0});
+            var cr2=function(a,c,f){return Math.min(a.x1,c.x1)-Math.max(a.x0,c.x0)>f&&Math.min(a.y1,c.y1)-Math.max(a.y0,c.y0)>f};var bx={x0:b.left,x1:b.right,y0:b.top,y1:b.bottom};var TX=[].filter.call(sv.querySelectorAll('text'),function(o){if(g.contains(o)||!o.getClientRects().length||o.getAttribute('display')==='none')return false;for(var p=o;p&&p!==sv;p=p.parentElement){if(getComputedStyle(p).display==='none'||+getComputedStyle(p).opacity===0)return false}return String(o.textContent).trim()});var sob=TX.filter(function(o){var q=o.getBoundingClientRect();return cr2(bx,{x0:q.left,x1:q.right,y0:q.top,y1:q.bottom},2)});if(sob.length){N.sobre++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' "'+t.textContent+'" SOBRE '+sob[0].textContent)}
+            var segRet=function(p,q,r){var dx=q[0]-p[0],dy=q[1]-p[1],t0=0,t1=1,P_=[-dx,dx,-dy,dy],Q_=[p[0]-r.x0,r.x1-p[0],p[1]-r.y0,r.y1-p[1]];for(var k=0;k<4;k++){if(P_[k]===0){if(Q_[k]<0)return 0}else{var tt=Q_[k]/P_[k];if(P_[k]<0){if(tt>t1)return 0;if(tt>t0)t0=tt}else{if(tt<t0)return 0;if(tt<t1)t1=tt}}}return (t1-t0)*Math.hypot(dx,dy)};var LS=[].map.call(g.querySelectorAll('line'),function(l){var m=l.getScreenCTM();var P=function(x,y){return [m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]};return [P(+l.getAttribute('x1'),+l.getAttribute('y1')),P(+l.getAttribute('x2'),+l.getAttribute('y2'))]});var rs=TX.filter(function(o){var q=o.getBoundingClientRect(),hh=q.height,mi_={x0:q.left+2,x1:q.right-2,y0:q.top+hh*.3,y1:q.bottom-hh*.3};return mi_.x1>mi_.x0&&LS.some(function(L){return segRet(L[0],L[1],mi_)>4})});if(rs.length){N.risca++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' linha do "'+t.textContent+'" RISCA '+rs[0].textContent)}
+            if(corta){N.borda++;if(N.ex.length<6)N.ex.push(nome+' mód '+mi+' "'+t.textContent+'" na borda')}if(risc){N.linha++;if(N.ex.length<6)N.ex.push(nome+' mód '+mi+' "'+t.textContent+'" riscado')}});window.__cotasSemLugar=0;window.__cotasTesteDy=0;draw()};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(30);confere(fn)}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}S.m=null;draw();await W(30);confere(L[i].n)}
+          return {mods:N.mods,sumiu:N.sumiu,ult:N.ult,borda:N.borda,linha:N.linha,sobre:N.sobre,risca:N.risca,ex:N.ex.join(', '),erros:__errs.length};
+          })();if(q.ex)ex.push('['+SL_+'/'+DY_+'] '+q.ex);er+=q.erros;R.push('sem lugar '+SL_+' desce '+DY_+' · último recurso '+(SL_?q.ult>20:q.ult>=0)+' · sumiu '+q.sumiu+' · na borda '+q.borda+' · riscados '+q.linha+' · sobre texto '+q.sobre+' · linha risca texto '+q.risca)}
+          window.__cotasSemLugar=0;window.__cotasTesteDy=0;draw();
+          return JSON.stringify({r:R.join(' | '),ex:ex.join(' ; '),erros:er});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "sem lugar 1 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    func testLARGBORDA_LarguraNoUltimoRecursoSemArestaLinhaOuTextoENuncaSome3de3() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={v:[[0,19]]};/* parte 3 de 3: sem lugar 0 desce 19 */
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
+          var R=[],ex=[],er=0;
+          for(const md of PARTE.v){var SL_=md[0],DY_=md[1];var q=await (async function(){
+          var N={sobre:0,risca:0,mods:0,sumiu:0,ult:0,borda:0,linha:0,ex:[]},ov=function(a,b){return a.x0<b.x1-0.5&&b.x0<a.x1-0.5&&a.y0<b.y1-0.5&&b.y0<a.y1-0.5};
+          var confere=function(nome){window.__cotasSemLugar=SL_;window.__cotasTesteDy=DY_;draw();cotasDesenha();(function(){var G_=document.querySelector('#cotas2');var txt_=[].map.call(document.querySelectorAll('#svg text'),function(t){return t.getClientRects().length&&t.getAttribute('display')!=='none'&&t.style.display!=='none'?t.textContent:''}).join('|');S.mods.forEach(function(m,mi){if(m.wing)return;N.mods++;if(!new RegExp('(^|[^\\d.])'+String(m.w).replace('.','\\.')+'($|[^\\d.])').test(txt_)){N.sumiu++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' '+m.w+' SUMIU '+JSON.stringify(G_&&G_.__largUlt&&G_.__largUlt[mi]&&{f:G_.__largUlt[mi].fim,s:G_.__largUlt[mi].semLimpo}))}})})();var sv=document.getElementById('svg'),G=sv.querySelector('#cotas2');if(!G){window.__cotasSemLugar=0;return}var MR={};[].forEach.call(sv.querySelectorAll('#mod[data-mi] rect[data-mi]'),function(e){var b=e.getBoundingClientRect();if(b.width>=2&&b.height>=2)MR[e.getAttribute('data-mi')]=b});
+           var HL=[].filter.call(sv.querySelectorAll('line'),function(l){return Math.abs(+l.getAttribute('y1')-(+l.getAttribute('y2')))<.5&&l.getClientRects().length&&!l.closest('g#mod')}).map(function(l){var q=l.getBoundingClientRect();return {x0:q.left,x1:q.right,y0:q.top,y1:q.bottom,l:l}});
+           [].forEach.call(G.querySelectorAll('[data-ultimo="1"]'),function(g){var t=g.querySelector('text');if(!t||!t.getClientRects().length||g.style.display==='none')return;N.ult++;var b=t.getBoundingClientRect(),h=b.height,r={x0:b.left,x1:b.right,y0:b.top+h*0.2,y1:b.bottom-h*0.2},mi=g.getAttribute('data-mi');
+            var corta=Object.keys(MR).some(function(k){var R=MR[k],R_={x0:R.left,x1:R.right,y0:R.top,y1:R.bottom};if(k!==mi)return ov(r,R_);var E=1.5;return [{x0:R_.x0-E,x1:R_.x1+E,y0:R_.y0-E,y1:R_.y0+E},{x0:R_.x0-E,x1:R_.x1+E,y0:R_.y1-E,y1:R_.y1+E},{x0:R_.x0-E,x1:R_.x0+E,y0:R_.y0-E,y1:R_.y1+E},{x0:R_.x1-E,x1:R_.x1+E,y0:R_.y0-E,y1:R_.y1+E}].some(function(q){return ov(r,q)})});
+            var d={x0:b.left,x1:b.right,y0:b.top+h*.24,y1:b.bottom-h*.2};var risc=HL.some(function(q){var yy=(q.y0+q.y1)/2;return yy>d.y0+.5&&yy<d.y1-.5&&q.x0<d.x1&&q.x1>d.x0});
+            var cr2=function(a,c,f){return Math.min(a.x1,c.x1)-Math.max(a.x0,c.x0)>f&&Math.min(a.y1,c.y1)-Math.max(a.y0,c.y0)>f};var bx={x0:b.left,x1:b.right,y0:b.top,y1:b.bottom};var TX=[].filter.call(sv.querySelectorAll('text'),function(o){if(g.contains(o)||!o.getClientRects().length||o.getAttribute('display')==='none')return false;for(var p=o;p&&p!==sv;p=p.parentElement){if(getComputedStyle(p).display==='none'||+getComputedStyle(p).opacity===0)return false}return String(o.textContent).trim()});var sob=TX.filter(function(o){var q=o.getBoundingClientRect();return cr2(bx,{x0:q.left,x1:q.right,y0:q.top,y1:q.bottom},2)});if(sob.length){N.sobre++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' "'+t.textContent+'" SOBRE '+sob[0].textContent)}
+            var segRet=function(p,q,r){var dx=q[0]-p[0],dy=q[1]-p[1],t0=0,t1=1,P_=[-dx,dx,-dy,dy],Q_=[p[0]-r.x0,r.x1-p[0],p[1]-r.y0,r.y1-p[1]];for(var k=0;k<4;k++){if(P_[k]===0){if(Q_[k]<0)return 0}else{var tt=Q_[k]/P_[k];if(P_[k]<0){if(tt>t1)return 0;if(tt>t0)t0=tt}else{if(tt<t0)return 0;if(tt<t1)t1=tt}}}return (t1-t0)*Math.hypot(dx,dy)};var LS=[].map.call(g.querySelectorAll('line'),function(l){var m=l.getScreenCTM();var P=function(x,y){return [m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]};return [P(+l.getAttribute('x1'),+l.getAttribute('y1')),P(+l.getAttribute('x2'),+l.getAttribute('y2'))]});var rs=TX.filter(function(o){var q=o.getBoundingClientRect(),hh=q.height,mi_={x0:q.left+2,x1:q.right-2,y0:q.top+hh*.3,y1:q.bottom-hh*.3};return mi_.x1>mi_.x0&&LS.some(function(L){return segRet(L[0],L[1],mi_)>4})});if(rs.length){N.risca++;if(N.ex.length<8)N.ex.push(nome+' mód '+mi+' linha do "'+t.textContent+'" RISCA '+rs[0].textContent)}
+            if(corta){N.borda++;if(N.ex.length<6)N.ex.push(nome+' mód '+mi+' "'+t.textContent+'" na borda')}if(risc){N.linha++;if(N.ex.length<6)N.ex.push(nome+' mód '+mi+' "'+t.textContent+'" riscado')}});window.__cotasSemLugar=0;window.__cotasTesteDy=0;draw()};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(30);confere(fn)}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}S.m=null;draw();await W(30);confere(L[i].n)}
+          return {mods:N.mods,sumiu:N.sumiu,ult:N.ult,borda:N.borda,linha:N.linha,sobre:N.sobre,risca:N.risca,ex:N.ex.join(', '),erros:__errs.length};
+          })();if(q.ex)ex.push('['+SL_+'/'+DY_+'] '+q.ex);er+=q.erros;R.push('sem lugar '+SL_+' desce '+DY_+' · último recurso '+(SL_?q.ult>20:q.ult>=0)+' · sumiu '+q.sumiu+' · na borda '+q.borda+' · riscados '+q.linha+' · sobre texto '+q.sobre+' · linha risca texto '+q.risca)}
+          window.__cotasSemLugar=0;window.__cotasTesteDy=0;draw();
+          return JSON.stringify({r:R.join(' | '),ex:ex.join(' ; '),erros:er});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "sem lugar 0 desce 19 · último recurso true · sumiu 0 · na borda 0 · riscados 0 · sobre texto 0 · linha risca texto 0", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 

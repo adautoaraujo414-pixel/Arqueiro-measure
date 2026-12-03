@@ -5845,3 +5845,23 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - P02 com × sem a camada no catálogo e nas demos, com o desenho na largura de hoje, em 553 e em 853 px.
   - Falha no 2f098ae4 (553: mudou 1) e passa depois.
   - AUDGRAF a 768x1024x2 falha no 2f098ae4 e no LARG-BORDA sozinho, e passa com esta correção.
+
+## LARG-LADO · iOS 744 (iPad): CHECAGEM2D "parede sel 6: SOBRE 1560~1200" — largura do último recurso em cima da cota de posição (Chefe 03/12/2026) — Claude 3
+- **Erro:** na demoScene com o mód 6 escolhido, a largura do mód 1 (1200) no último recurso ficava em cima do "1560", o `mb` do mód 6, que o TXT-MIN pôs ali.
+- **Como reproduzir:** a 360x780x2, ou dentro da tela de 430 com o desenho estreitado pra 313 px. Nenhum dos 28 lugares é limpo: acima bate no aéreo, embaixo sai da tela ou cai em texto.
+- **Decisão do Chefe:** B primeiro, depois A; nunca texto em cima de texto, e C (preferir "só riscado") não.
+  - B: lugares ao lado do módulo, na altura da linha, só no último recurso.
+  - A: a cota de posição, mais fraca que a largura, cede com o toque valendo.
+- **Correção (draw2, LARG-ULTIMO):**
+  - Lugar "de verdade limpo" (`lim_`): limpo como antes, mais sem texto do 2D que não cede por baixo (`t`), sem a própria linha riscando texto (`x`), sem botão (`p`) e sem colar noutra largura (`n`).
+  - Ordem de escolha:
+    1. `lim_` nos lugares de sempre;
+    2. `lim_` ao lado do módulo, nas duas pontas, na linha e uma linha acima (B);
+    3. lugar em que só cotas de posição (mt/mb/ml/mr/mp/sT/sR/sB/sL) ficam por baixo: elas cedem (A);
+    4. os de antes: limpo antigo → encostada → na tela, e a largura nunca some.
+  - Como a cota de posição cede: style com letra de 0,1 px e opacidade 0, com o style de antes guardado em `data-cedeu-st`, como os outros que cedem pra camada. Assim o 2D de hoje sem a camada é o mesmo (P02).
+  - O toque continua valendo por um retângulo transparente `[data-alvo-q]` dentro da camada; `window.__qDe` leva o toque pro texto.
+  - Diferença da tentativa descartada (LARG-BORDA): lá a exigência a mais virava a regra do "limpo" e, sem lugar, caía no encostado/riscado. Aqui, sem `lim_` nem A, volta exatamente ao de antes.
+- **Testes:**
+  - testLARGLADO_LarguraSemLugarNaoFicaEmCimaDaCotaDePosicaoEOToqueContinua: CHECAGEM2D com o desenho a 313 px, mais o toque no alvo. Falha no d3863c6b ("textos com problema 1 · nenhuma cedeu") e passa depois.
+  - testLARGBORDA passa a exigir "sobre texto 0" e "linha risca texto 0"; no d3863c6b a 375 vinha "sobre texto 2".

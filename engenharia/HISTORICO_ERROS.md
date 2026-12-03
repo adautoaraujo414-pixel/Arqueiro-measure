@@ -6403,3 +6403,69 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Validação:**
   - Chromium 430x900x3, os dois testes em sequência: 35/35 pares ok (5 a 1×, 30 a 6×). Antes, a base dava 2 falhas em 15 a 6×.
   - iOS: pendente, até o próximo run do CI.
+
+## STW-CLAMP · pedra da parede do lado mudava sozinha ao abrir o 3D (erro comprovado; 03/12/2026, Claude 5 com ok do Chefe; achado no PEDRA3D)
+- **Módulo:** editor (`app/src/main/assets/editor.html`), 3D das paredes do lado (`build_stw`) e passadas `roomClamp`/`confineAll` (bloco "item 31", `KN`/`PEND`).
+- **Como reproduzir (base 1351afb4, cena demo):**
+  1. 2D, parede Esquerda, ＋ Pedra → x 2620, w 300 (a parede tem 2920);
+  2. salvar e reabrir → continua 2620;
+  3. abrir o 3D → x 2300, e fica assim no projeto (o JSON muda).
+- **Causa raiz (comprovada com armadilha no `x` da pedra e pilha de chamadas):**
+  1. A passada `roomClamp` do 3D devolve à posição o que é "conhecido" e encaixa o que é "recém-criado". O `loadState` marcava como conhecido só `S.mods`, `S.stones` e `S.fr`; as pedras do lado (`S.stw`) ficavam como recém-criadas pra sempre.
+  2. O fim da ação (`PEND`) também só marcava `S.mods`, `S.stones` e `S.fr`. A pedra do lado criada no 2D só virava conhecida porque a vista da parede estava aberta naquela hora (`S.stones` = as do lado).
+  3. **2600 × 2920:** o comprimento da parede do lado, quando não está gravado, vem do `roomD()`, que olha módulos, pedras, aberturas e ilhas (mínimo 2600). O `build_stw` lia esse comprimento **depois** de esvaziar o estado (troca temporária), então dava 2600. Com o projeto inteiro dá **2920 (o certo)**, que é o que as paredes do 3D e a vista do 2D (`S.W` da vista) usam.
+     - Dentro da vista da parede, `wallCfg('L').len` também responde 2600 pelo mesmo motivo (o conteúdo trocado). Ali o que vale é o `S.W` da vista.
+- **Correção (3 linhas, no mecanismo da causa):**
+  - `build_stw` lê o comprimento antes da troca;
+  - `loadState` e o fim da ação marcam `S.stw` como conhecida, igual a `S.stones`.
+  - Projeto antigo cuja pedra já foi empurrada fica como está (não volta sozinho).
+- **Família conferida (Chromium, 430 × 900):** as duas laterais, pedra do fundo em U, aberturas, eletros, painéis e rebaixo nas paredes do lado; abrir/fechar o 3D, trocar a vista, salvar e reabrir.
+  - Base: só a pedra do lado mudava.
+  - Depois: JSON idêntico nos 3 casos.
+  - A pedra da parede direita (x 400) já era desenhada no lugar certo e continua igual.
+- **Teste:** `testSTWCLAMP_AbrirO3DTrocarVistaSalvarEReabrirNaoMudaPedraDaParedeDoLadoNemOResto`. Falha na base (`abrirFechar3D` com x 2620 → 2300) e passa depois.
+
+## PEDRA3D · pedra editável pelo 3D (pedido do Adauto 03/12/2026, via Chefe; Claude 5)
+- **Pedido:** "No 3d opção de criar pedras sobre o armário tbm, aparecer todas opções aqui, pedra sobre armários, possível arrastar tbm, aumentar ou diminuir, colocar tamanho, cooktop ou cuba, pelo 3d". Referência em `engenharia/REFERENCIAS.md`.
+- **Módulo:** editor 3D (`app/src/main/assets/editor.html`):
+  - painel "＋ Criar no 3D › Pedras" (bloco FASE4 · M1);
+  - quadro da pedra (`itRender`/`ahSpecs`/`itObj`/`itSet`);
+  - bloco PEDRA3D no lugar da antiga trava.
+- **Erro achado no levantamento (comprovado):** "✥ Movimentar esta pedra" mexia na pedra "🔒 travada no 3D" (Direita 100 + Aplicar: x 0 → 100).
+  - **Causa:** a trava ficava só nos campos e nas setinhas do quadro (`LK3` e o ramo do `itRender`). O Movimentar (`mv3`, que já aceitava pedra do fundo e do lado) tinha caminho próprio, então a trava dizia uma coisa e o botão fazia outra.
+  - Com a trava fora (pedido de 03/12), as duas coisas agora concordam.
+- **O que mudou:**
+  - Saíram as duas travas: a do quadro/setinhas, e a do `itOpen` da pedra da parede do lado ("pra mexer nela, saia do 3D").
+  - O `itObj` acha também a pedra da parede do lado (`S.stw`). As setinhas e o arrasto dessa pedra usam o eixo da parede dela.
+  - Arrastar anda num eixo por vez (ao longo da parede ou altura), os mesmos eixos do Movimentar. ↶ num passo.
+  - A seção "🪨 Pedra sobre os armários" no Criar › Pedras chama as mesmas funções da aba Pedra (`addStone`, `cookPick`/`cubaPick` → `stItemAdd`). O que já existia lá continua igual.
+  - Quadro da pedra no 3D: cuba e cooktop, altura da saia e do frontão, frontão na parede inteira, rodapé de pedra, medidas dos lados, 📐 encaixar, resumo pra marmoraria e excluir. São os mesmos tratadores da aba Pedra; a pedra do lado é tratada dentro da vista da parede dela.
+  - Pedra solta (§4/§12): pelo 3D muda só a pedra. A diferença com os módulos de baixo vira aviso (módulo, topo, pedra, quanto) com botões "Ajustar …", que chamam `stFollowT` e `dSobPedra` (os mesmos do 2D).
+- **Testes:**
+  - `testPEDRA3D_*` (4 testes novos);
+  - 3 testes da trava trocaram de expectativa, com comentário "pedido do Adauto 03/12/2026": `testPedraTravadaNaoSome…` (edit3d), `testLEDChamaAguaEEditarNo3D` (dw 50) e `testSetinhasParedesECaixa` (st "xm,xp,zp,yp");
+  - `atalho3DFora` continua igual (o atalho `#v3pd` segue escondido).
+- **Riscos identificados (não mexidos, levados ao Chefe):**
+  - **2D × 3D nos módulos:** na aba Pedra do 2D, mudar a altura (`stFollowT`) ou a profundidade (`dSobPedra`) da pedra muda os módulos de baixo sozinho. No 3D é aviso com botão. Decisão do Adauto pendente.
+  - **`loadState` acrescenta `wing:0`** aos módulos sem o campo (já era assim na base). É só normalização, mas o JSON do projeto aberto difere do salvo nesse campo.
+  - **Atualização rápida junta o ↶:** ações a menos de ~1 s uma da outra viram um passo só no ↶ (já era assim).
+- **Pendência:** cuba e cooktop de pedra da parede do lado mexem pelos campos do quadro; as setinhas e o arrasto deles valem só na pedra do fundo (a geometria das setinhas é a do eixo do fundo).
+
+## CUBA-FORA · mudar a pedra empurrava a cuba/cooktop sozinho (§12; Chefe 03/12/2026, opção c; achado no PEDRA3D; Claude 5)
+- **Comportamento de antes (2D e 3D):** diminuir ou mudar a pedra levava a cuba e o cooktop pra dentro sem perguntar:
+  - qualquer campo do 2D (o `propagate` rodava `itClamp` em todas as cubas da pedra);
+  - a bolinha da ponta esquerda (`stResize`);
+  - o 📐 Encaixar (`stFitApply`);
+  - o quadro (`itSet`) e as setinhas do 3D.
+  Ex.: pedra 2735 → 1500, a cuba ia de 1255 pra 1000.
+- **Regra (§12):** o que é automático sobre o que já existe vira sugestão com botão; o app não altera uma vírgula sozinho.
+- **Correção (uma fonte só, 2D e 3D):**
+  - nenhuma dessas passadas empurra mais;
+  - nas mudanças da ponta esquerda, a cuba fica no mesmo lugar de verdade (só a conta relativa à pedra muda);
+  - `cubaFora(st)` diz qual e quanto ficou pra fora, usando a mesma conta `itClamp` (vale pra reta, L e U);
+  - o aviso aparece na aba Pedra e no quadro da pedra no 3D, com o botão "Trazer a cuba pra dentro da pedra" (`itClamp`, com ↶);
+  - o resumo pra marmoraria mostra "⚠ Cuba N: o recorte passa da borda da pedra · X mm …" (informa, nunca esconde).
+- **Continua igual:** criar a cuba/cooktop põe dentro (criação não é alteração). Também arrastar, girar ou usar as setinhas da própria cuba, e trocar o modelo (a ação é na cuba).
+- **Projeto antigo:** com a cuba dentro, nada muda e não aparece aviso. Com a cuba já fora (raro), aparece o aviso, e nada muda sozinho.
+- **Teste:** `testCUBAFORA_DiminuirAPedraNaoEmpurraACubaAvisaQuantoEBotaoTrazComDesfazer`. Falha antes (PEDRA3D 8ec8ec3d: `d2` "cuba false · sem aviso", `resumo` false, `d3` false) e passa depois.
+- **Commit separado do PEDRA3D**, pro Chefe levar ao Adauto e, se ele não quiser, tirar sem perder o resto.

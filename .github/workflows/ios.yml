@@ -14,6 +14,10 @@ on:
         description: 'Só com testflight: SHA (40 letras) de uma execução do iOS CI que já passou inteira. Os testes não rodam de novo; o envio confere que o código é o mesmo (só este arquivo pode mudar)'
         type: string
         default: ''
+      sem_verde:
+        description: 'Só com testado_em: escrever SIM-ADAUTO para enviar sem a execução verde (autorização expressa do Adauto para aquele envio). O código continua tendo que ser o mesmo do SHA'
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -61,6 +65,9 @@ jobs:
           git fetch -q --depth=1 origin "$T"
           if ! git diff --quiet FETCH_HEAD HEAD -- . ':(exclude).github/workflows/ios.yml'; then
             git diff --stat FETCH_HEAD HEAD -- . ':(exclude).github/workflows/ios.yml'; echo "::error::o código não é o mesmo da execução testada"; exit 1; fi
+          # SEM-VERDE (Adauto 03/12 23:2x UTC, "Enviar agora": TestFlight do 870d4786 sem esperar a rodada fechar; app = Android 780/Windows 227,
+          # iOS 749 com 996 testes e 0 asserção errada, só estouro de tempo). Vale só com o texto exato e fica avisado na execução.
+          if [ "${{ inputs.sem_verde }}" = "SIM-ADAUTO" ]; then echo "::warning title=TestFlight::enviado SEM execução verde, por autorização expressa do Adauto para este envio ($T)"; exit 0; fi
           curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?head_sha=$T&status=success&per_page=5" \
             | python3 -c 'import json,sys;d=json.load(sys.stdin);r=d.get("workflow_runs",[]);[print("execução testada:",x["run_number"],x["html_url"]) for x in r];sys.exit(0 if r else 1)' \
             || { echo "::error::não achei execução do iOS CI que passou inteira no $T"; exit 1; }

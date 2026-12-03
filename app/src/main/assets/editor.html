@@ -19347,5 +19347,101 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    S.m=ps[0];try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}}catch(e){try{console.warn('gr4',e)}catch(_){}}return r};
 })();
 </script>
+<script>
+/* ===== PLANTA-BASE · E1 · leitura (Adauto 03/12/2026 "Desenhar planta 2D"; proposta engenharia/PROPOSTA_PLANTA_BASE.md, OK do Chefe 03/12) =====
+   Só leitura: a planta mostra o que o projeto já tem (paredes de hoje F/L/R, paredes novas S.xw, portas/janelas, colunas S.geo, ilhas/muretas S.isl e
+   os móveis pelas mesmas caixas do 3D). Nada é gravado no projeto por abrir, olhar, escolher cômodo ou parede: cômodo e parede ativos ficam em
+   window.PLNAV, fora do S, do snapState e do histórico. Faces: paredes de hoje têm 1 face (id 'F','L','R', a de dentro); parede nova tem 2
+   ('X<id>:+' do lado da normal (-dz,dx) de a→b, 'X<id>:-' do outro). Cômodo: sem S.wall.plan (projeto de hoje) há 1 cômodo implícito com as faces
+   F/L/R que existem. Os botões de desenhar (+ Parede, + Porta…) entram na E2: aqui não há botão sem função (§12). */
+(function(){
+ var PL=window.PLANTA={};window.PLNAV=window.PLNAV||{room:null,face:null};
+ var nomeAmb=function(){var r='cozinha';try{r=roomOf()}catch(_){}var x=(typeof ROOMS!=='undefined'?ROOMS:[]).filter(function(q){return q[0]===r})[0];return x?x[1].replace(/^\S+\s/,'').replace(/\s*\(.*\)$/,''):'Ambiente'};
+ /* paredes: as de hoje (linha da face de dentro) e as novas (linha do meio) */
+ function planWalls(){var o=[],G=null;try{G=wallGeo()}catch(_){return o}var H=+S.H||2600;
+  var xl=G.L.on?G.L.x:0,xr=G.R.on?G.R.x:S.W;o.push({id:'F',leg:1,a:[xl,0],b:[xr,0],t:G.F.t,h0:H,h1:+((S.wall||{}).F||{}).h1||H,tp:G.F.tp,on:G.F.tp!=='sem'});
+  ['L','R'].forEach(function(s){var c=G[s];if(!c.on)return;var p0=[c.x+c.nin[0]*c.off,c.nin[1]*c.off],len=+c.len>0?+c.len:(typeof roomD==='function'?roomD():2600);o.push({id:s,leg:1,a:p0,b:[p0[0]+c.dir[0]*len,p0[1]+c.dir[1]*len],t:c.t,h0:+c.h0>0?+c.h0:H,h1:+c.h1>0?+c.h1:H,tp:c.tp,on:true,n:c.nin.slice()})});
+  (S.xw||[]).forEach(function(w){if(!w||!w.a||!w.b)return;var c={t:150,h0:H,h1:H,tp:'normal'};try{c=xwCfg(w)}catch(_){}if(Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1])<20)return;o.push({id:'X'+w.id,leg:0,a:w.a.slice(),b:w.b.slice(),t:c.t,h0:c.h0,h1:c.h1,tp:c.tp,on:c.tp!=='sem'})});return o}
+ /* faces: linha da face, normal pra fora da face (pro lado de quem olha), comprimento e altura */
+ function planFaces(wid){var r=[];planWalls().forEach(function(w){if(wid&&w.id!==wid)return;var dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],L=Math.hypot(dx,dz)||1,u=[dx/L,dz/L];
+   if(w.leg){var n=w.id==='F'?[0,1]:w.n;r.push({id:w.id,wall:w.id,lado:'in',a:w.a,b:w.b,n:n,len:L,h:w.h0,leg:1});return}
+   var np=[-u[1],u[0]],h=w.t/2;[['+',np],['-',[-np[0],-np[1]]]].forEach(function(q){var n=q[1];r.push({id:w.id+':'+q[0],wall:w.id,lado:q[0],a:[w.a[0]+n[0]*h,w.a[1]+n[1]*h],b:[w.b[0]+n[0]*h,w.b[1]+n[1]*h],n:n,len:L,h:w.h0,leg:0})})});return r}
+ /* referencial de quem olha a face: p0 = ponta da esquerda, u = esquerda → direita, n = normal pra fora */
+ function faceFrame(fid){var f=planFaces().filter(function(q){return q.id===fid})[0];if(!f)return null;var rt=[f.n[1],-f.n[0]],da=f.a[0]*rt[0]+f.a[1]*rt[1],db=f.b[0]*rt[0]+f.b[1]*rt[1],p0=da<=db?f.a:f.b;return {id:fid,p0:p0.slice(),u:rt,n:f.n.slice(),L:f.len,H:f.h}}
+ /* cômodos: os gravados (E2, S.wall.plan.rooms) ou o implícito do projeto de hoje */
+ function planRooms(){var P=(S.wall&&S.wall.plan&&Array.isArray(S.wall.plan.rooms))?S.wall.plan.rooms:null;if(P&&P.length)return P.map(function(r){return {id:r.id,nome:r.nome,cat:r.cat,faces:(r.faces||[]).slice(),impl:0}});
+  var fs=planFaces().filter(function(f){return f.leg}).map(function(f){return f.id});return [{id:'C0',nome:nomeAmb(),cat:(function(){try{return roomOf()}catch(_){return ''}})(),faces:fs,impl:1}]}
+ function roomBox(r){var D=2600;try{D=roomD()}catch(_){}if(r.impl)return {x0:0,x1:+S.W||0,z0:0,z1:D};var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,F=planFaces();r.faces.forEach(function(id){var f=F.filter(function(q){return q.id===id})[0];if(!f)return;[f.a,f.b].forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])})});return x0<x1?{x0:x0,x1:x1,z0:z0,z1:z1}:null}
+ function planRoomAt(x,z){var R=planRooms();for(var i=0;i<R.length;i++){var b=roomBox(R[i]);if(b&&x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1)return R[i]}return null}
+ var dSeg=function(p,a,b){var vx=b[0]-a[0],vz=b[1]-a[1],l2=vx*vx+vz*vz||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*vx+(p[1]-a[1])*vz)/l2));return Math.hypot(a[0]+vx*t-p[0],a[1]+vz*t-p[1])};
+ /* toque na planta: a face mais perto (até tol mm); na parede nova, o lado tocado escolhe a face */
+ function planHit(x,z,tol){tol=tol||250;var best=null,bd=tol;planWalls().forEach(function(w){var d=dSeg([x,z],w.a,w.b);if(d>bd)return;bd=d;var fid=w.id;if(!w.leg){var dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],s=(x-w.a[0])*(-dz)+(z-w.a[1])*dx;fid=w.id+(s>=0?':+':':-')}best={parede:w.id,face:fid,d:d}});return best}
+ function lado(f){var n=f.n;return Math.abs(n[1])>=Math.abs(n[0])?(n[1]>0?'cima':'baixo'):(n[0]>0?'esq':'dir')}
+ function planLado(rid,ld){var r=planRooms().filter(function(q){return q.id===rid})[0];if(!r)return [];var F=planFaces();return r.faces.map(function(id){return F.filter(function(q){return q.id===id})[0]}).filter(function(f){return f&&lado(f)===ld}).map(function(f){return f.id})}
+ function planNav(o){o=o||{};if('room' in o){PLNAV.room=o.room;if(!('face' in o))PLNAV.face=null}if('face' in o)PLNAV.face=o.face;return planNavAtual()}
+ function planNavAtual(){var R=planRooms();if(!PLNAV.room||!R.some(function(r){return r.id===PLNAV.room}))PLNAV.room=R[0]?R[0].id:null;return {room:PLNAV.room,face:PLNAV.face}}
+ var nomeFace=function(fid){return {F:'Parede do fundo',L:'Parede esquerda',R:'Parede direita'}[fid]||('Parede '+String(fid).replace(/^X/,'').replace(':+',' · lado A').replace(':-',' · lado B'))};
+ Object.assign(PL,{planWalls:planWalls,planFaces:planFaces,faceFrame:faceFrame,planRooms:planRooms,planRoomAt:planRoomAt,planHit:planHit,planLado:planLado,planNav:planNav,planNavAtual:planNavAtual,nomeFace:nomeFace});
+ ['planWalls','planFaces','faceFrame','planRooms','planRoomAt','planHit','planLado','planNav','planNavAtual'].forEach(function(k){window[k]=PL[k]});
+
+ /* ---------- tela "Desenhar planta 2D" (layout da 2ª imagem aprovada): só mostra e navega ---------- */
+ var BOX=null,SV=null,VB=null,MIN=0;
+ var esc_=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ function caixas(){var B=[];try{if(window.__build)__build();B=(window.__boxes?__boxes():[])}catch(_){}return B.filter(function(b){return b&&b.nm!=null&&!b.gp&&!b.poly&&b.x1-b.x0>1&&b.z1-b.z0>1&&b.y1>1})}
+ function bounds(W,extra){var x0=0,x1=+S.W||3000,z0=-200,z1=2600;try{z1=roomD()}catch(_){}W.forEach(function(w){[w.a,w.b].forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])})});extra.forEach(function(b){x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);z0=Math.min(z0,b.z0);z1=Math.max(z1,b.z1)});var m=Math.max(400,(x1-x0)*.08);return {x0:x0-m,x1:x1+m,z0:z0-m,z1:z1+m}}
+ function desenha(){if(!SV)return;var W=planWalls(),F=planFaces(),nav=planNavAtual(),R=planRooms(),cx=caixas(),bx=bounds(W,cx),k=1,h='';VB=bx;SV.setAttribute('viewBox',bx.x0+' '+bx.z0+' '+(bx.x1-bx.x0)+' '+(bx.z1-bx.z0));var px=Math.max((bx.x1-bx.x0)/Math.max(300,SV.clientWidth||600),(bx.z1-bx.z0)/Math.max(200,SV.clientHeight||400));
+  var rm=R.filter(function(r){return r.id===nav.room})[0];
+  /* móveis, pedras e eletros: as mesmas caixas do 3D, vistas de cima */
+  cx.forEach(function(b){h+='<rect x="'+b.x0+'" y="'+b.z0+'" width="'+(b.x1-b.x0)+'" height="'+(b.z1-b.z0)+'" fill="#8aa0bd" fill-opacity=".18" stroke="none"/>'});
+  (S.geo||[]).forEach(function(g){h+='<rect x="'+g.x+'" y="'+g.z+'" width="'+g.w+'" height="'+g.d+'" fill="#ffffff" fill-opacity=".25" stroke="#ffffff" stroke-width="'+(px*1.5)+'"/>'});
+  (S.isl||[]).forEach(function(a){try{var f=islFoot(a);h+='<rect x="'+f.x0+'" y="'+f.z0+'" width="'+(f.x1-f.x0)+'" height="'+(f.z1-f.z0)+'" fill="none" stroke="#ffffff" stroke-width="'+(px*1.5)+'"/>'}catch(_){}});
+  /* paredes: linha branca grossa (espessura real, no mínimo 6 px); a do cômodo ativo e a face escolhida em azul */
+  W.forEach(function(w){var dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],L=Math.hypot(dx,dz)||1,nx=-dz/L,nz=dx/L,t=Math.max(w.t,px*6),o=w.leg?(w.id==='F'?[0,-1]:[-w.n[0],-w.n[1]]):null,pts;
+   if(o)pts=[w.a,w.b,[w.b[0]+o[0]*t,w.b[1]+o[1]*t],[w.a[0]+o[0]*t,w.a[1]+o[1]*t]];else pts=[[w.a[0]+nx*t/2,w.a[1]+nz*t/2],[w.b[0]+nx*t/2,w.b[1]+nz*t/2],[w.b[0]-nx*t/2,w.b[1]-nz*t/2],[w.a[0]-nx*t/2,w.a[1]-nz*t/2]];
+   h+='<polygon data-plw="'+w.id+'" points="'+pts.map(function(p){return p[0]+','+p[1]}).join(' ')+'" fill="'+(w.tp==='vidro'?'#9fc3d6':w.tp==='sem'?'none':'#ffffff')+'"'+(w.tp==='sem'?' stroke="#ffffff" stroke-dasharray="'+(px*6)+' '+(px*5)+'" stroke-width="'+px+'"':'')+(w.tp==='meia'?' fill-opacity=".6"':'')+'/>'});
+  /* portas e janelas das paredes de hoje (S.ops) e das novas (w.ops): vão na cor do fundo, folha e arco da porta, janela em linha dupla */
+  var abre=function(a,b,n,o){var g='#13213a',L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=[(b[0]-a[0])/L,(b[1]-a[1])/L],t=Math.max(150,px*8);var p=function(s,d){return [a[0]+u[0]*s+n[0]*d,a[1]+u[1]*s+n[1]*d]},q=[p(o.x,-t),p(o.x+o.w,-t),p(o.x+o.w,t*0.2),p(o.x,t*0.2)];
+   h+='<polygon points="'+q.map(function(z){return z[0]+','+z[1]}).join(' ')+'" fill="'+g+'"/>';if(o.t==='janela'){[-t*.35,-t*.65].forEach(function(d){var A=p(o.x,d),B=p(o.x+o.w,d);h+='<line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+B[0]+'" y2="'+B[1]+'" stroke="#9fd0ff" stroke-width="'+(px*2)+'"/>'})}
+   else if(o.t!=='abertura'&&o.st!=='vao'){var dir=o.out?-1:1,hgd=o.hg==='d',H=p(hgd?o.x+o.w:o.x,0),C=p(hgd?o.x:o.x+o.w,0),O=[H[0]+n[0]*o.w*dir,H[1]+n[1]*o.w*dir],arc='';for(var i=0;i<=12;i++){var tt=i/12*Math.PI/2,c=Math.cos(tt),sn=Math.sin(tt);arc+=(i?' L':'M')+(H[0]+(C[0]-H[0])*c+(O[0]-H[0])*sn)+','+(H[1]+(C[1]-H[1])*c+(O[1]-H[1])*sn)}
+    h+='<line x1="'+H[0]+'" y1="'+H[1]+'" x2="'+O[0]+'" y2="'+O[1]+'" stroke="#ffffff" stroke-width="'+(px*2)+'"/><path d="'+arc+'" fill="none" stroke="#ffffff" stroke-width="'+px+'" stroke-dasharray="'+(px*4)+' '+(px*3)+'"/>'}};
+  (S.ops||[]).forEach(function(o){var wl=o.wall==='e'?'L':o.wall==='d'?'R':'F',f=F.filter(function(q){return q.id===wl})[0];if(!f||!(+o.w>0))return;var a=wl==='F'?[0,0]:f.a,b=wl==='F'?[1,0]:f.b;abre(a,b,f.n,o)});
+  (S.xw||[]).forEach(function(w){(w.ops||[]).forEach(function(o){if(!(+o.w>0)||!w.a||!w.b)return;var dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],L=Math.hypot(dx,dz)||1;abre(w.a,w.b,[-dz/L,dx/L],o)})});
+  /* cômodo ativo: as faces dele em azul claro; a face escolhida em azul forte */
+  if(rm)rm.faces.forEach(function(id){var f=F.filter(function(q){return q.id===id})[0];if(!f)return;var sel=id===nav.face;h+='<line x1="'+f.a[0]+'" y1="'+f.a[1]+'" x2="'+f.b[0]+'" y2="'+f.b[1]+'" stroke="'+(sel?'#2f7bff':'#7fb0ff')+'" stroke-width="'+(px*(sel?7:3))+'" stroke-linecap="round"/>'});
+  if(nav.face&&!(rm&&rm.faces.indexOf(nav.face)>=0)){var f2=F.filter(function(q){return q.id===nav.face})[0];if(f2)h+='<line x1="'+f2.a[0]+'" y1="'+f2.a[1]+'" x2="'+f2.b[0]+'" y2="'+f2.b[1]+'" stroke="#2f7bff" stroke-width="'+(px*7)+'" stroke-linecap="round"/>'}
+  R.forEach(function(r){var b=roomBox(r);if(!b)return;h+='<text x="'+((b.x0+b.x1)/2)+'" y="'+((b.z0+b.z1)/2)+'" fill="#ffffff" font-size="'+(px*15)+'" text-anchor="middle" font-weight="700" pointer-events="none">'+esc_(r.nome)+'</text>'});
+  SV.innerHTML=h;info()}
+ function info(){if(!BOX)return;var nav=planNavAtual(),R=planRooms(),rm=R.filter(function(r){return r.id===nav.room})[0],F=planFaces(),fc=F.filter(function(q){return q.id===nav.face})[0],I=BOX.querySelector('[data-pl2info]');if(!I)return;
+  var bt=function(a,t,on){return '<button '+a+' style="padding:6px 10px;min-height:36px;font-size:13px'+(on?';background:#1f6feb;color:#fff;border-color:#1f6feb':'')+'">'+t+'</button>'};
+  var h='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:13px">Cômodo:</b>'+R.map(function(r){return bt('data-pl2room="'+r.id+'"',esc_(r.nome),r.id===nav.room)}).join('')+'</div>';
+  if(rm){var L={cima:'Em cima',esq:'Esquerda',dir:'Direita',baixo:'Embaixo'};h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+['cima','esq','dir','baixo'].map(function(ld){var fs=planLado(rm.id,ld);if(!fs.length)return '';return bt('data-pl2lado="'+ld+'"',L[ld]+(fs.length>1?' ('+fs.length+')':''),fs.indexOf(nav.face)>=0)}).join('')+'</div>';
+   h+='<div style="margin-top:6px;font-size:13px">'+(fc?'<b>'+esc_(nomeFace(fc.id))+'</b> · '+UN.len(Math.round(fc.len))+' × '+UN.len(Math.round(fc.h))+(fc.leg?' '+bt('data-pl2trab="'+fc.id+'"','Trabalhar nesta parede',false):''):'Selecione uma parede')+'</div>'}
+  I.innerHTML=h}
+ function abrirFace(fid){var w={F:'f',L:'e',R:'d'}[fid];if(!w)return;fecha();try{if(typeof wvGo==='function')wvGo(w)}catch(_){}}
+ function cria(){if(BOX&&document.body.contains(BOX))return BOX;BOX=document.createElement('div');BOX.id='planta2d';BOX.style.cssText='position:fixed;inset:0;z-index:150;background:#f4f6fa;display:flex;flex-direction:column;font:14px system-ui,sans-serif;color:#1b1f27';
+  BOX.innerHTML='<div data-pl2top="1" style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #d6dbe3"><b style="flex:1;font-size:16px">Desenhar planta 2D</b><button data-pl2min="1" style="padding:6px 12px;min-height:36px">− Minimizar</button><button data-pl2_3d="1" style="padding:6px 12px;min-height:36px;background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:700">→ Abrir 3D</button></div>'
+   +'<div data-pl2corpo="1" style="flex:1;display:flex;flex-direction:column;min-height:0"><svg data-pl2svg="1" style="flex:1;min-height:0;width:100%;background:#13213a;touch-action:none" preserveAspectRatio="xMidYMid meet"></svg><div data-pl2info="1" style="padding:8px 12px;background:#fff;border-top:1px solid #d6dbe3;max-height:40vh;overflow:auto"></div></div>';
+  document.body.appendChild(BOX);SV=BOX.querySelector('[data-pl2svg]');
+  BOX.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var d=b.dataset;
+   if(d.pl2min){minimiza(!MIN);return}if(d.pl2_3d){fecha();try{open3D()}catch(_){}return}
+   if(d.pl2room){planNav({room:d.pl2room});desenha();return}
+   if(d.pl2lado){var fs=planLado(planNavAtual().room,d.pl2lado);if(!fs.length)return;var i=fs.indexOf(PLNAV.face);planNav({face:fs[(i+1)%fs.length]});desenha();return}
+   if(d.pl2trab){abrirFace(d.pl2trab);return}});
+  var d0=null;SV.addEventListener('pointerdown',function(e){d0={x:e.clientX,y:e.clientY}});
+  SV.addEventListener('pointerup',function(e){if(!d0||Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>10){d0=null;return}d0=null;var M=SV.getScreenCTM();if(!M)return;var p=SV.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(M.inverse());
+   var px=Math.max((VB.x1-VB.x0)/Math.max(300,SV.clientWidth||600),(VB.z1-VB.z0)/Math.max(200,SV.clientHeight||400)),hit=planHit(p.x,p.y,px*22);if(hit){var r=planRooms().filter(function(q){return q.faces.indexOf(hit.face)>=0})[0];planNav(r?{room:r.id,face:hit.face}:{face:hit.face})}else{var rr=planRoomAt(p.x,p.y);if(rr)planNav({room:rr.id})}desenha()});
+  return BOX}
+ function minimiza(v){MIN=v?1:0;if(!BOX)return;var c=BOX.querySelector('[data-pl2corpo]'),b=BOX.querySelector('[data-pl2min]');c.style.display=MIN?'none':'flex';b.textContent=MIN?'▢ Abrir':'− Minimizar';BOX.style.inset=MIN?'auto 8px 8px auto':'0';BOX.style.borderRadius=MIN?'12px':'0';BOX.style.boxShadow=MIN?'0 6px 20px rgba(0,0,0,.25)':'none';if(!MIN)desenha()}
+ function abre(){/* achado do Code 2 (03/12): numa vista de parede lateral o toView troca S.W/S.wall e esvazia S.xw/S.isl/S.geo; a planta lê o projeto inteiro, então volta pra vista do fundo antes (a troca de vista não grava nada: koFix/toCanon) */try{if(typeof wvCur==='function'&&wvCur()&&wvCur()!=='f'&&typeof wvGo==='function')wvGo('f')}catch(_){}cria();BOX.hidden=false;minimiza(0);planNavAtual();desenha()}
+ function fecha(){if(BOX)BOX.hidden=true}
+ PL.abre=abre;PL.fecha=fecha;PL.desenha=desenha;window.plantaAbre=abre;
+ window.addEventListener('resize',function(){if(BOX&&!BOX.hidden&&!MIN)desenha()});
+ /* botão azul "Desenhar planta 2D" logo abaixo do título da seção Ambiente (1ª imagem aprovada) */
+ var ICO='<svg width="20" height="20" viewBox="0 0 20 20" style="flex:none;width:20px;margin:0 8px 0 0"><rect x="2" y="2" width="16" height="16" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M2 9h8M10 2v11M13 9h5" stroke="#fff" stroke-width="2" fill="none"/></svg>';
+ function botao(){try{if(S.tab!==9)return;var bd=$('bd');if(!bd||bd.querySelector('[data-pl2btn]'))return;var sec=[].filter.call(bd.querySelectorAll('.sec'),function(e){return /^Ambiente/.test(e.textContent.trim())})[0];if(!sec)return;
+  var b=document.createElement('button');b.setAttribute('data-pl2btn','1');b.innerHTML=ICO+'<span style="white-space:nowrap;flex:none;width:auto">Desenhar planta 2D</span>';b.style.cssText='display:flex;align-items:center;justify-content:center;width:100%;margin:6px 0 8px;padding:10px 12px;min-height:44px;background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:700;font-size:15px;text-align:center';b.addEventListener('click',function(e){e.stopPropagation();abre()});sec.parentNode.insertBefore(b,sec.nextSibling)}catch(_){}}
+ if(window.EM&&EM.G&&EM.G.panel)EM.G.panel.push(botao);
+})();
+</script>
 </body></html>
 

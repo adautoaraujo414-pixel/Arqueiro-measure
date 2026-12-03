@@ -561,3 +561,13 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **Cabideiro (item 4):** ferragem com tubo oblongo de 50 × 32. Alt./Prof. livres no 3D, com aviso de ferragem fora da medida; posição pelo ✥ Movimentar. **Sapateira inclinada:** a Alt. é a subida, e muda o ângulo; o corte da prateleira (320) não muda, e o aviso diz.
 - **Caixa de gaveta (item 5, opção b):** "Caixa inteira" continua o padrão. "Só esta peça" grava `m.pg[pk]`, separado do `m.po` da caixa. Corrediça incompatível = aviso.
 - **Pé de metal (item 6):** lado e altura são do móvel (`m.pes.l`, `m.rodMm`). Editar pelo quadro de um pé muda todos os pés daquele móvel, com aviso. Não criei medida por pé, porque a lista de ferragens agrupa por medida do móvel. Lado aceito de 5 a 400; fora de 15–150, aviso. **Corte/nicho do forno e corrediça visual:** não são peça de corte; ficam com o aviso de onde mudar.
+
+## PLANTA-BASE · E1 leitura (Adauto 03/12/2026 "Desenhar planta 2D"; proposta `engenharia/PROPOSTA_PLANTA_BASE.md`, OK do Chefe 03/12)
+- Botão azul "Desenhar planta 2D" logo abaixo do título da seção Ambiente. A tela segue a 2ª imagem: faixa com "− Minimizar" e "→ Abrir 3D", área azul-marinho vista de cima, paredes brancas.
+- A tela mostra o que o projeto já tem: paredes de hoje F/L/R, paredes novas S.xw, portas com folha e arco, janelas, colunas, ilhas/muretas e os móveis pelas caixas do 3D.
+- Navegação: cômodo (seletor) e parede (toque na planta, atalhos Em cima/Esquerda/Direita/Embaixo pela orientação da planta). "Trabalhar nesta parede" abre a vista frontal das paredes de hoje pelo wvGo.
+- **Só leitura:** cômodo e parede ativos ficam em `window.PLNAV`, fora do projeto e do histórico. Abrir, olhar, trocar e minimizar deixam o projeto igual byte a byte (teste com 15 projetos variados).
+- Aberta de dentro da vista lateral, volta pra vista do fundo antes de ler (achado do Code 2: o toView troca S.wall e esvazia S.xw).
+- A barra "+ Parede/+ Porta/+ Janela/+ Cômodo/+ Mais" entra na E2: sem botão sem função (§12).
+- Padrões do Chefe enquanto o Adauto não responde, fáceis de trocar: projeto antigo = 1 cômodo implícito com o nome do ambiente (não fecha sozinho); paredes de hoje editam pelos caminhos atuais; catálogo como hoje; coordenada negativa permitida.
+- API de leitura (window): planWalls, planFaces, faceFrame, planRooms, planRoomAt, planHit, planLado, planNav, planNavAtual (+ PLANTA.abre/fecha/desenha).

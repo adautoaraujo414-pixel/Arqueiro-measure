@@ -6257,7 +6257,7 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 
 ## CAMADA-FORA-WK · iOS 745 (iPhone): testCAMADAFORADESVIOS a 553 "mudou 1 · Guarda-roupa 4 vãos, Parede x 377.2 × 390" (Chefe 03/12/2026) — Claude 3
 - **Erro:** no iPhone (WebKit), com a camada ligada, o nome da parede (data-q W) do GR 4 vãos ainda andava 12,8 px com o desenho a 553 px. O mesmo teste passa no Chromium.
-- **Causa (hipótese reproduzida por emulação; confirmação no WebKit pendente da rodada iOS: o testCAMADAFORAWK imprime "CAMADA-FORA-WK diag" com getClientRects e largura do texto da camada escondida no aparelho):**
+- **Causa (comprovada no WebKit, iPad real, run 746: "CAMADA-FORA-WK diag: camada escondida: getClientRects 1 · largura 20.1 · AppleWebKit/605.1.15"; no Chromium dá 0 · 0. Depois da correção, CAMADAFORADESVIOS e P02 passaram no iPad):**
   - O CAMADA-FORA-DESVIOS esconde o grupo #cotas2 com style display:none enquanto os desvios decidem.
   - Os desvios (desvia, desviaCotaTopo e desviaParede) escolhem obstáculo só por getClientRects().length, sem olhar o estilo.
   - No WebKit, o texto SVG dentro do grupo escondido ainda devolvia caixa, então os números da camada continuavam contando.
@@ -6342,3 +6342,28 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** testCOTAS1X_CamadaUmaVezPorDrawComOMesmoDesenho.
   - Exige o mesmo desenho e 1 passada por draw.
   - No cf5a65e4 + o contador, "passadas da camada por draw 2".
+
+## COTAS-PODA · COTAS-RAPIDAS: custo da passada única da camada (Chefe 03/12/2026) — Claude 3
+- **Medida (94b9a4fe, 30 módulos, CPU 4×, 430x900x3):**
+  - A camada sozinha leva ~530–630 ms e faz ~10.500 leituras de caixa pra 32 cotas.
+  - O tempo vai em layout forçado: cada lugar testado escreve no SVG (x do número ou translate do grupo) e a leitura seguinte força layout, ~1.100 vezes por draw.
+  - Por quem chama a leitura: linhas() relê as linhas da cota, segs_/getScreenCTM, cabe() e o rect do número.
+  - Ler em lote não resolve: o que custa é o número de lugares escritos.
+- **Cache de linhas() por transform:** exato, mas o ganho foi só ~5% (o layout continua sendo forçado pela leitura do número). Não entrou.
+- **Mudança (poda conservadora, pendFn_ do draw2):**
+  - Uma leitura de referência por cota (caixa do número, x, translate do grupo e matriz da tela do pai). Com ela, a caixa de cada lugar dado por posição é prevista por conta (translação × matriz).
+  - Se a caixa prevista, encolhida 2 px, já reprova o lugar, ele fica reprovado sem escrever nem ler o DOM. Só contam reprovações que pioram com caixa maior:
+    - nos lugares alternativos: fora da tela, borda de outro módulo, obstáculo do 2D ou número já posto;
+    - no laço do "cede": só o que ceder não resolve (fora da tela, borda, obstáculo que não cede, largura já posta, ou número já posto quando a cota não é largura);
+    - no último recurso: só fora da tela; a anotação d:false guarda a caixa prevista.
+  - O último lugar de cada lista é sempre medido, porque o estado dele é usado depois.
+  - Texto girado não é previsto. Depois de um lugar dado por função (pode mudar âncora ou giro), a previsão desliga pra aquela cota.
+  - O erro de arredondamento da previsão (float32, < 0,01 px) fica muito abaixo da folga de 2 px.
+  - Gancho `window.__cotasSemPoda` (só teste) e contador só de leitura `window.__cotasPodaN`.
+- **Resultado:**
+  - Mesmo desenho nas 6 telas: com × sem a poda na mesma página, em 315 cenas, 0 diferenças.
+  - Camada sozinha (30 módulos, CPU 4×, 430): 627 → 412 ms.
+  - Leituras do número pelo 1º ponto: 544 → 92.
+- **Teste:** testCOTASPODA_LugarReprovadoPorContaSemMudarODesenho.
+  - Exige mesmo desenho e "lugares podados" (>100 na varredura).
+  - Falha no 94b9a4fe ("lugares podados false").

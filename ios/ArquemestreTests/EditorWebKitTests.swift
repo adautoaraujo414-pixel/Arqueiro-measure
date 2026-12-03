@@ -3522,9 +3522,14 @@ final class EditorWebKitTests: XCTestCase {
     // Calibração aprovada pelo Chefe em 01/12/2026: em 375×667 sem escala o quadro é 4× menor e o resto de ~200 px de contorno passa de 0,08%; medidas no HISTORICO.
     // Passa se ≤ 0,08% OU (≤ 300 px E ≤ 1/3 do plano antigo na mesma rodada); e, em todas as telas, as câmeras de fora têm a trava extra ≤ 1/3 do plano antigo (endurece).
     // Falha em af64250e: "longe 16 bits 0.19%", "zoom8 0.23%" e plano de perto sem registro (GLNF).
-    func testDEPTH16_TabletProfundidade16BitsPortaComEspessuraNadaCortadoPertoLongeDentro() async throws {
+    // DIVIDIDO (Chefe 03/12/2026, iOS 749 iPhone: 99 s): as mesmas 11 câmeras em 2 partes (0–5 e 6–10). Mesmo código e mesmos asserts; as duas partes têm
+    // caso de caixa atravessando o plano (fallback > 0 continua em cada parte). Cada parte confere a lista exata das suas câmeras (juntas, as 11 do original).
+    // O tempo é das 4 leituras de tela inteira (readPixels) por câmera no simulador; no Chromium o teste inteiro leva cerca de 15 s a CPU 4×.
+    func testDEPTH16_TabletProfundidade16BitsPortaComEspessuraNadaCortadoPertoLongeDentro1de2() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+          var PARTE={cams:[0,1,2,3,4,5]};/* parte 1 de 2: câmeras longe, zoom3, zoom8, zoom80, foco torre, dentro balcao */
           window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={ruim:[],med:[],rel:[]},e0=__errs.length;
           window.demoScene();await W(400);var P0=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}));open3D();await W(500);
           var cv=document.getElementById('cv3'),gl=cv.getContext('webgl'),ob=gl.bindFramebuffer.bind(gl),RED=null;gl.bindFramebuffer=function(t,f){ob(t,(f==null&&RED)?RED:f)};
@@ -3535,16 +3540,51 @@ final class EditorWebKitTests: XCTestCase {
           var fundo=function(a,i){return Math.abs(a[i]-28)<4&&Math.abs(a[i+1]-33)<4&&Math.abs(a[i+2]-41)<4};
           var torre=S.mods.findIndex(function(m){return m.h>=1800}),bal=S.mods.findIndex(function(m){return !m.sup&&m.h<1200&&(m.v||[]).length}),aer=S.mods.findIndex(function(m){return m.sup}),abre=function(x){(S.mods[bal].v||[]).forEach(function(v){v.open=x});window.anim3()};if(bal<0)bal=S.mods.findIndex(function(m){return !m.sup&&m.h<1200});R.fallback=0;
           var cams=[['longe',1,function(){__cam(.6,.35,1)}],['zoom3',1,function(){__cam(.35,.2,3.5)}],['zoom8',1,function(){__cam(.35,.2,8)}],['zoom80',0,function(){__cam(.35,.2,80)}],['foco torre',1,function(){focOn(torre);__cam(.4,.15,1)}],['dentro balcao',0,function(){focOn(bal);FOC3.sp=120;__cam(.3,.05,1)}],['dentro torre',0,function(){focOn(torre);FOC3.sp=90;__cam(-.2,.1,2)}],['balcao porta aberta z5',0,function(){focOn(bal);__cam(.3,.1,5)},1],['dentro balcao porta aberta',0,function(){focOn(bal);FOC3.sp=100;__cam(.5,.05,5)},1],['aereo de baixo',0,function(){focOn(aer);__cam(.4,-.6,1)}],['dentro aereo de baixo',0,function(){focOn(aer);FOC3.sp=80;__cam(-.3,-.5,3)}]];
-          for(const c of cams){window.FOC3=null;abre(c[3]?1:0);await W(c[3]?1800:0);c[2]();await W(120);var a24=shot('24'),a16=shot('16'),v24=shot('24',1),v16=shot('16',1),nf=window.GLNF||{},px=a24.length/4,z16=dif(a24,a16),pct=Math.round(z16/px*1e5)/1e3,cort=0;
+          var CN_=[];for(const c of cams){if(PARTE.cams.indexOf(cams.indexOf(c))<0)continue;CN_.push(c[0]);window.FOC3=null;abre(c[3]?1:0);await W(c[3]?1800:0);c[2]();await W(120);var a24=shot('24'),a16=shot('16'),v24=shot('24',1),v16=shot('16',1),nf=window.GLNF||{},px=a24.length/4,z16=dif(a24,a16),pct=Math.round(z16/px*1e5)/1e3,cort=0;
            for(var i=0;i<a24.length;i+=4){if(fundo(a24,i)!==fundo(v24,i))cort++;if(fundo(a16,i)!==fundo(v16,i))cort++}
            var H=window.GLHULL,entre=0,atr=0;if(H&&nf.n){var w4=PM3.W;for(var j=0;j<H.length;j+=6){var lo=Infinity,hi=-Infinity;for(var q=0;q<8;q++){var v=w4[0]*H[j+(q&1?3:0)]+w4[1]*H[j+1+(q&2?3:0)]+w4[2]*H[j+2+(q&4?3:0)]+w4[3];if(v<lo)lo=v;if(v>hi)hi=v}if(hi>nf.n0+1e-6&&lo>nf.n0+1e-6&&lo<nf.n-1e-3)entre++;if(hi>nf.n0+1e-6&&lo<=nf.n0+1e-6)atr++}if(atr){R.fallback++;if(Math.abs(nf.n-nf.n0)>1e-6)R.ruim.push(c[0]+' caixa atravessa o plano antigo e o de perto não voltou pro antigo')}}
            R.med.push(c[0]+' 16 bits '+pct+'% ('+z16+'/'+dif(a24,v16)+' px) · n '+Math.round(nf.n||0)+'/'+Math.round(nf.n0||0)+' · cortado '+cort+' · entre '+entre+' · atravessa '+atr);
            var zOld=dif(a24,v16);if(c[1]&&!(pct<=0.08||(z16<=300&&z16*3<=zOld)))R.ruim.push(c[0]+' 16 bits '+pct+'% ('+z16+' px; plano antigo '+zOld+' px)');if(c[1]&&zOld>0&&!(z16*3<=zOld))R.rel.push(c[0]+' '+z16+' px > 1/3 de '+zOld);if(c[1]&&!(nf.n>=4*nf.n0))R.ruim.push(c[0]+' plano de perto '+nf.n+' / '+nf.n0);
            if(cort)R.ruim.push(c[0]+' cortado '+cort+' px');if(entre)R.ruim.push(c[0]+' caixa entre os planos: '+entre);if(!(pct<=0.5))R.ruim.push(c[0]+' 16 bits '+pct+'%')}
           abre(0);window.FOC3=null;R.bits=(window.GLNF||{}).bits;diag3Show(true);var dgb=document.querySelector('#d3dg [data-dgbits]');R.dgTexto=dgb?dgb.textContent:'';var dgx=document.querySelector('#d3dg [data-dgx]');if(dgx)dgx.click();R.partsIgual=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}))===P0;
-          R.errs=__errs.slice(e0);return JSON.stringify(R);
+          R.cams=CN_.join(', ');R.errs=__errs.slice(e0);return JSON.stringify(R);
           """#)
         print("DEPTH16 medidas: \(((o["med"] as? [String]) ?? []).joined(separator: " | "))")
+        XCTAssertEqual(o["cams"] as? String, "longe, zoom3, zoom8, zoom80, foco torre, dentro balcao", "câmeras desta parte (as 2 juntas = as 11 do original)")
+        XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "16 bits sem disputa de pixel, plano de perto colado no desenho, nada cortado")
+        XCTAssertEqual((o["rel"] as? [String]) ?? ["?"], [], "câmeras de fora: com o plano novo, no máximo 1/3 dos pixels que mudavam com o plano antigo (16 × 24 bits)")
+        XCTAssertEqual((o["partsIgual"] as? Bool), true, "partsOf não muda (só desenho)")
+        XCTAssertGreaterThan((o["fallback"] as? NSNumber)?.intValue ?? 0, 0, "caso da caixa atravessando o plano (volta pro de antes) coberto")
+        XCTAssertNotNil(o["bits"] as? NSNumber, "bits de profundidade registrados")
+        XCTAssertEqual((o["dgTexto"] as? String), "Profundidade do 3D: 24 bits", "Diagnóstico do 3D mostra os bits (pedido do Chefe 01/12, pro Adauto ler no tablet)")
+    }
+
+    func testDEPTH16_TabletProfundidade16BitsPortaComEspessuraNadaCortadoPertoLongeDentro2de2() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+          var PARTE={cams:[6,7,8,9,10]};/* parte 2 de 2: câmeras dentro torre, balcao porta aberta z5, dentro balcao porta aberta, aereo de baixo, dentro aereo de baixo */
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={ruim:[],med:[],rel:[]},e0=__errs.length;
+          window.demoScene();await W(400);var P0=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}));open3D();await W(500);
+          var cv=document.getElementById('cv3'),gl=cv.getContext('webgl'),ob=gl.bindFramebuffer.bind(gl),RED=null;gl.bindFramebuffer=function(t,f){ob(t,(f==null&&RED)?RED:f)};
+          var mk=function(fmt,att){var w=cv.width,h=cv.height,f=gl.createFramebuffer(),t=gl.createTexture(),o=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.bindTexture(gl.TEXTURE_2D,o);var r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,fmt,w,h);ob(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,att,gl.RENDERBUFFER,r);ob(gl.FRAMEBUFFER,null);return {f:f,w:w,h:h}};
+          var FB={},fb=function(k){if(!FB[k]||FB[k].w!==cv.width||FB[k].h!==cv.height)FB[k]=k==='16'?mk(gl.DEPTH_COMPONENT16,gl.DEPTH_ATTACHMENT):mk(gl.DEPTH_STENCIL,gl.DEPTH_STENCIL_ATTACHMENT);return FB[k]};
+          var shot=function(k,old){var o=fb(k);RED=o.f;window.GLNEAR0=old?1:0;ob(gl.FRAMEBUFFER,o.f);re3();var a=new Uint8Array(o.w*o.h*4);gl.readPixels(0,0,o.w,o.h,gl.RGBA,gl.UNSIGNED_BYTE,a);RED=null;window.GLNEAR0=0;ob(gl.FRAMEBUFFER,null);return a};
+          var dif=function(A,B){var n=0;for(var i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>60)n++;return n};
+          var fundo=function(a,i){return Math.abs(a[i]-28)<4&&Math.abs(a[i+1]-33)<4&&Math.abs(a[i+2]-41)<4};
+          var torre=S.mods.findIndex(function(m){return m.h>=1800}),bal=S.mods.findIndex(function(m){return !m.sup&&m.h<1200&&(m.v||[]).length}),aer=S.mods.findIndex(function(m){return m.sup}),abre=function(x){(S.mods[bal].v||[]).forEach(function(v){v.open=x});window.anim3()};if(bal<0)bal=S.mods.findIndex(function(m){return !m.sup&&m.h<1200});R.fallback=0;
+          var cams=[['longe',1,function(){__cam(.6,.35,1)}],['zoom3',1,function(){__cam(.35,.2,3.5)}],['zoom8',1,function(){__cam(.35,.2,8)}],['zoom80',0,function(){__cam(.35,.2,80)}],['foco torre',1,function(){focOn(torre);__cam(.4,.15,1)}],['dentro balcao',0,function(){focOn(bal);FOC3.sp=120;__cam(.3,.05,1)}],['dentro torre',0,function(){focOn(torre);FOC3.sp=90;__cam(-.2,.1,2)}],['balcao porta aberta z5',0,function(){focOn(bal);__cam(.3,.1,5)},1],['dentro balcao porta aberta',0,function(){focOn(bal);FOC3.sp=100;__cam(.5,.05,5)},1],['aereo de baixo',0,function(){focOn(aer);__cam(.4,-.6,1)}],['dentro aereo de baixo',0,function(){focOn(aer);FOC3.sp=80;__cam(-.3,-.5,3)}]];
+          var CN_=[];for(const c of cams){if(PARTE.cams.indexOf(cams.indexOf(c))<0)continue;CN_.push(c[0]);window.FOC3=null;abre(c[3]?1:0);await W(c[3]?1800:0);c[2]();await W(120);var a24=shot('24'),a16=shot('16'),v24=shot('24',1),v16=shot('16',1),nf=window.GLNF||{},px=a24.length/4,z16=dif(a24,a16),pct=Math.round(z16/px*1e5)/1e3,cort=0;
+           for(var i=0;i<a24.length;i+=4){if(fundo(a24,i)!==fundo(v24,i))cort++;if(fundo(a16,i)!==fundo(v16,i))cort++}
+           var H=window.GLHULL,entre=0,atr=0;if(H&&nf.n){var w4=PM3.W;for(var j=0;j<H.length;j+=6){var lo=Infinity,hi=-Infinity;for(var q=0;q<8;q++){var v=w4[0]*H[j+(q&1?3:0)]+w4[1]*H[j+1+(q&2?3:0)]+w4[2]*H[j+2+(q&4?3:0)]+w4[3];if(v<lo)lo=v;if(v>hi)hi=v}if(hi>nf.n0+1e-6&&lo>nf.n0+1e-6&&lo<nf.n-1e-3)entre++;if(hi>nf.n0+1e-6&&lo<=nf.n0+1e-6)atr++}if(atr){R.fallback++;if(Math.abs(nf.n-nf.n0)>1e-6)R.ruim.push(c[0]+' caixa atravessa o plano antigo e o de perto não voltou pro antigo')}}
+           R.med.push(c[0]+' 16 bits '+pct+'% ('+z16+'/'+dif(a24,v16)+' px) · n '+Math.round(nf.n||0)+'/'+Math.round(nf.n0||0)+' · cortado '+cort+' · entre '+entre+' · atravessa '+atr);
+           var zOld=dif(a24,v16);if(c[1]&&!(pct<=0.08||(z16<=300&&z16*3<=zOld)))R.ruim.push(c[0]+' 16 bits '+pct+'% ('+z16+' px; plano antigo '+zOld+' px)');if(c[1]&&zOld>0&&!(z16*3<=zOld))R.rel.push(c[0]+' '+z16+' px > 1/3 de '+zOld);if(c[1]&&!(nf.n>=4*nf.n0))R.ruim.push(c[0]+' plano de perto '+nf.n+' / '+nf.n0);
+           if(cort)R.ruim.push(c[0]+' cortado '+cort+' px');if(entre)R.ruim.push(c[0]+' caixa entre os planos: '+entre);if(!(pct<=0.5))R.ruim.push(c[0]+' 16 bits '+pct+'%')}
+          abre(0);window.FOC3=null;R.bits=(window.GLNF||{}).bits;diag3Show(true);var dgb=document.querySelector('#d3dg [data-dgbits]');R.dgTexto=dgb?dgb.textContent:'';var dgx=document.querySelector('#d3dg [data-dgx]');if(dgx)dgx.click();R.partsIgual=JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]})}))===P0;
+          R.cams=CN_.join(', ');R.errs=__errs.slice(e0);return JSON.stringify(R);
+          """#)
+        print("DEPTH16 medidas: \(((o["med"] as? [String]) ?? []).joined(separator: " | "))")
+        XCTAssertEqual(o["cams"] as? String, "dentro torre, balcao porta aberta z5, dentro balcao porta aberta, aereo de baixo, dentro aereo de baixo", "câmeras desta parte (as 2 juntas = as 11 do original)")
         XCTAssertEqual((o["ruim"] as? [String]) ?? ["?"], [], "16 bits sem disputa de pixel, plano de perto colado no desenho, nada cortado")
         XCTAssertEqual((o["rel"] as? [String]) ?? ["?"], [], "câmeras de fora: com o plano novo, no máximo 1/3 dos pixels que mudavam com o plano antigo (16 × 24 bits)")
         XCTAssertEqual((o["partsIgual"] as? Bool), true, "partsOf não muda (só desenho)")

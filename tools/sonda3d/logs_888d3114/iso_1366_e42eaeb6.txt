@@ -1,0 +1,11 @@
+testes: 6
+motor: {"ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36", "janela": "1366x768", "escala": 1, "editor": "object", "ponte": true, "webgl": true}
+ok    testToPecaQueO3DOfereceApagarSaiDe2D3DListaECorteSemFantasma (12.9s)
+ok    testFitaDoRebaixoNaoFicaDentroDaTravessaNo3DEPecasECorteNaoMudam (3.7s)
+ok    testFitaNaoFicaDentroDaPortaOuFrenteFechadaNo3D (7.0s)
+ok    testFASE3_MovelLivreGira45EAnguloExatoSemBaterNemMexerNosOutros (2.4s)
+ok    testFASE3_PlantaAnguloDesenhaMovelGiradoPelaFormaRealSemSobrepor (2.7s)
+ok    testQuadro3DMostraAMedidaDaPecaSemAFitaDoDesenhoEmTodoOCatalogo (7.8s)
+
+BATERIA DO EDITOR · 6 testes · passaram 6 · falharam 0 · 36 s
+ASSERTS · 58 no Swift · conferidos 58 (regex de sempre 58 + expressão Swift 0) · não conferidos pela expressão 0 (lista em nao_conferidos.txt)

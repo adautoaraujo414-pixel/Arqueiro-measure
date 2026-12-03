@@ -1,0 +1,84 @@
+testes: 64
+motor: {"ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36", "janela": "430x900", "escala": 3, "editor": "object", "ponte": true, "webgl": true}
+ok    testGavetaTelescopicaRebaixoContraFrenteEFundo (2.0s)
+ok    testPontaExpostaGanhaTamponamentoSozinhaEPlantaEmAnguloDaZoom (2.0s)
+ok    testAssistenteDeAjustesAplicaNosModulosPlantaOpacaECompletarFileira (1.9s)
+ok    testAcabamentoNaoMudaAoAbrirPortaEFitaPeloToque (5.6s)
+ok    testFitaDaBaseEmbaixoDaPortaPintaPeloToque (6.0s)
+ok    testPaineisLisosSemSobreporEPortaSemRiscoNo3D (2.7s)
+ok    testPintarPaineisPelo3DEPelaAbaCores (2.5s)
+ok    testPlantaEmAnguloPedraCobreOModuloSemSobreposicao (2.8s)
+ok    testLEDChamaAguaEEditarNo3D (2.9s)
+ok    testOrganizacao3DClienteEModoPessoa (5.0s)
+ok    testCantoEncostaPlantaEmAnguloComPedraECooktopPorCimaDo3D (4.8s)
+ok    testPlantaArrastaAteOFimEEsticaPelasBolinhas (2.3s)
+ok    testDetalhamento3DComSetasESalvarModuloNaCategoriaERecentes (3.5s)
+ok    testEdicaoAmbiente3DParedeNo2DEAbasLimpas (5.7s)
+ok    testEspacadorDeCantoEFechamentoDoTetoNaFrente (2.8s)
+ok    testPaineisDiferentesEmCadaParedeBatemNo2DNo3DENoCorte (4.1s)
+ok    testEngrossoAcompanhaAPrateleiraEAjusteFinoNo3D (2.6s)
+ok    testTodaReguaDoEngrossoDaPrateleiraApareceNo3D (3.7s)
+ok    testAbrirPortasEGavetasDoQuadroNo3DFuncionaEmModuloPorVaos (5.4s)
+ok    testPedraEmQualquerParedeCriaNaParedeEscolhidaSalvaEApareceNo3D (6.3s)
+ok    testNadaDeEnfeite3DEValoresParteB3_3DPintarResto (33.1s)
+ok    testParedeDoLadoComPedraOuModuloFicaTransparenteNo3DEmVezDeSumir (4.4s)
+ok    testPortaNoFornoViraFrenteComRecorteEFornoNoMeio (2.6s)
+ok    testParedeCriadaNo3DSelecionaEApagaNoModoParedes (5.1s)
+ok    testSaiaDaPedraSemDivisaoNo3DENo2DEJuntaDoLEscondida (2.2s)
+ok    test3DVoltaSozinhoQuandoOSistemaTiraEDevolveOContextoGrafico (6.0s)
+ok    testCatalogoInteiroMesmaPecaNo2DNo3DENoCorteSemDecimo (6.9s)
+ok    testFuracaoDaDobradicaNoMesmoLugarComExternoCavaOuGolaNoCorteENo3D (4.6s)
+ok    testTAMP3D_SoltarNo3DEncostadoNaoTiraTamponamentoDoVizinhoViraSugestaoComoNo2D (8.0s)
+ok    testMOV3D_OutrosElementosEletroEspelhoEnfeitePainelJanelaPedraCubaIlhaMovelLivrePecaLivre (4.9s)
+ok    testMOV3D_ZDeVoltaAoAutomaticoNaoViraRecuoFixo (2.7s)
+FALHA testToPecaQueO3DOfereceApagarSaiDe2D3DListaECorteSemFantasma (14.7s)
+     canto: veio "caixas 21 → 17 · base do lado no 3D 0 · base do fundo 0 (antes 2)" · esperado "caixas 21 → 16 · base do lado no 3D 0 · base do fundo 0 (antes 3)"
+ok    testEnfeiteDo3DSoPorEscolhaNovoSemAntigoIgualPorETirar (11.9s)
+FALHA testFitaDoRebaixoNaoFicaDentroDaTravessaNo3DEPecasECorteNaoMudam (4.1s)
+     m0: veio "fitas 6 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte c2ff642a" · esperado "fitas 7 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte c2ff642a"
+     m1: veio "fitas 17 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte d0a7f16" · esperado "fitas 12 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte d0a7f16"
+     m2: veio "fitas 13 · dentro da travessa 0 · tira da frente da lateral não · peças+corte 4837df86" · esperado "fitas 9 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte 4837df86"
+     m4: veio "fitas 8 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte b2eb4cec" · esperado "fitas 7 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte b2eb4cec"
+     m5: veio "fitas 12 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte 5cf2235e" · esperado "fitas 11 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte 5cf2235e"
+     m6: veio "fitas 20 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte d9f86893" · esperado "fitas 24 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte d9f86893"
+ok    testF3SetaDeTrasDo3DDiminuiDepoisDeTamparAteOFundo (5.9s)
+ok    testLiberdadeDeComposicaoMoverNo3DECantoPerguntaAoSoltarParAceitoDesfazE2DIgual3D (23.6s)
+ok    testRodapeContinuoDaFrenteParte2SepararJuntarAjustesCopiaEProjetoAntigo (10.8s)
+ok    testA31AlturaDaReguaEspacadoraEDoRodapePelaSetaDo3D (14.8s)
+ok    testCadaPecaNo3DFicaNaAlturaDoPartsOfEmTodoOCatalogo (9.4s)
+ok    testP05_ImaDesligadoMoveLivre1mmSemGrudeNo2DE3DELigadoIgualAoDeHoje (8.7s)
+ok    testTamponamentoDe25No3DIgualAoCorteSemEntrarNoModulo (2.2s)
+ok    testCantoAntigoMantemODesenho3DAteOBotaoAtualizarPortasDoCanto (15.4s)
+FALHA testFASE3_MovelLivreGira45EAnguloExatoSemBaterNemMexerNosOutros (2.5s)
+     v0: veio "45°: true · rot 45 · caixas giradas 107/107 · centro no lugar true · peças iguais true" · esperado "45°: true · rot 45 · caixas giradas 108/108 · centro no lugar true · peças iguais true"
+     v7: veio "reaberto: rot 45 · girada 107" · esperado "reaberto: rot 45 · girada 108"
+FALHA testFASE3_PlantaAnguloDesenhaMovelGiradoPelaFormaRealSemSobrepor (2.6s)
+     v1: veio "frentes 9 · laterais 14 · pares que se cobrem 36 · frente atrás da lateral 4" · esperado "frentes 9 · laterais 10 · pares que se cobrem 32 · frente atrás da lateral 0"
+     v1b: veio "pares de alturas separadas que se cobrem pelo contorno projetado: 4 · o de cima desenhado depois: errados 0" · esperado "pares de alturas separadas que se cobrem pelo contorno projetado: 2 · o de cima desenhado depois: errados 0"
+ok    test3D_CatalogoSemCaixaInvalidaSelecaoTexturaEGirado (26.3s)
+ok    testLEDHOST_LedNaChapaDaPortaEDaFrenteDeGavetaNaoNaDobradica (2.5s)
+ok    testE2ITEM7_CantoCegoComTravessasDaFrenteEDeTrasEmbutidasOuApoiadas (3.6s)
+ok    testQuadroDaPecaMostraCorteEAcabadaComFitaDe1mmSemMudarOCorte (2.3s)
+ok    testB21Com3DAbertoParedeGavetasEApagarAtualizamNaHora (7.3s)
+ok    testListaDePecasAoVivoDoModuloMostraAPecaNo3D (2.8s)
+ok    testFitaManualPorLadoNoArqueCutListaPlanoMetrosOrcamentoDesfazerEAvulso (6.4s)
+ok    testIdentidadeUnicaModuloEPecaMesmaChaveNo3DListaCorteEDxfCopiaSalvarDesfazer (7.0s)
+ok    testPlanoDeCorteLegivelTextoNaoCruzaFitaNemContornoComEsemZoomSegundoTerco (7.0s)
+ok    testCANETATOQUE_CanetaFuncionaIgualAoDedoNo2DE3DSemCortarOProprioToque (51.4s)
+ok    testITEM41_DicaDo3DDropSemNaNAlcaDaGeladeiraEAlcaSobreOVizinho (5.7s)
+ok    testUNIDADE_CotasDaPedraCubaListaEQuadrosDo3DEmCmEMmIgualAntes (8.4s)
+ok    testPlanoDeCorteLegivelTextoNaoCruzaFitaNemContornoComEsemZoomTerceiroTercoEmCm (9.0s)
+ok    testDESFAZERTODOS_Sem3D (50.8s)
+ok    testDESFAZERTODOS_EspelhoEMoverNo3D (15.1s)
+ok    testMOV3DTIPOS_EletroEspelhoObjetoELedAndamOPedidoSemMudarMedidaNemVizinho (5.1s)
+ok    testMOV3DLEDUI_QuadroDoLedComMovimentarAndaNaFaceSemMudarOModulo (4.8s)
+ok    testFUNDOTOQUE3_TerceiroToqueNaoAbre3DNemMexeNaMarcaNemEmOutroMovel (15.6s)
+ok    testCANTOL3D_CantoEmLNaParedeDoLadoTodaPecaDoCorteNo3DNasTresParedes (3.4s)
+ok    testLOTE_FitaDoLoteSomaExataEArredondaUmaVez (5.6s)
+
+BATERIA DO EDITOR · 64 testes · passaram 60 · falharam 4 · 522 s
+ASSERTS · 556 no Swift · conferidos 550 (regex de sempre 505 + expressão Swift 45) · não conferidos pela expressão 6 (lista em nao_conferidos.txt)
+  FALHA testToPecaQueO3DOfereceApagarSaiDe2D3DListaECorteSemFantasma: canto: veio "caixas 21 → 17 · base do lado no 3D 0 · base do fundo 0 (antes 2)" · esperado "caixas 21 → 16 · base do lado no 3D 0 · base do fundo 0 (antes 3)"
+  FALHA testFitaDoRebaixoNaoFicaDentroDaTravessaNo3DEPecasECorteNaoMudam: m0: veio "fitas 6 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte c2ff642a" · esperado "fitas 7 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte c2ff642a" | m1: veio "fitas 17 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte d0a7f16" · esperado "fitas 12 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte d0a7f16" | m2: veio "fitas 13 · dentro da travessa 0 · tira da frente da lateral não · peças+corte 4837df86" · esperado "fitas 9 · dentro da travessa 0 · tira da frente da lateral sim · peças+corte 4837df86"
+  FALHA testFASE3_MovelLivreGira45EAnguloExatoSemBaterNemMexerNosOutros: v0: veio "45°: true · rot 45 · caixas giradas 107/107 · centro no lugar true · peças iguais true" · esperado "45°: true · rot 45 · caixas giradas 108/108 · centro no lugar true · peças iguais true" | v7: veio "reaberto: rot 45 · girada 107" · esperado "reaberto: rot 45 · girada 108"
+  FALHA testFASE3_PlantaAnguloDesenhaMovelGiradoPelaFormaRealSemSobrepor: v1: veio "frentes 9 · laterais 14 · pares que se cobrem 36 · frente atrás da lateral 4" · esperado "frentes 9 · laterais 10 · pares que se cobrem 32 · frente atrás da lateral 0" | v1b: veio "pares de alturas separadas que se cobrem pelo contorno projetado: 4 · o de cima desenhado depois: errados 0" · esperado "pares de alturas separadas que se cobrem pelo contorno projetado: 2 · o de cima desenhado depois: errados 0"

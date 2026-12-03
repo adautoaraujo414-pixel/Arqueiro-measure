@@ -1,0 +1,42 @@
+testes: 64
+motor: {"ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36", "janela": "820x1180", "escala": 2, "editor": "object", "ponte": true, "webgl": true}
+ok    testLocalizarNo3DAchaTodaPecaDoCatalogoPelosTresCaminhos (9.7s)
+ok    testFerragensFitaPorCorNichoNaCorDeForaEPaletaAmadeirada (2.4s)
+ok    testPortaBasculanteAbreParaBaixoOuCimaNo2DENo3D (2.3s)
+ok    testCavaSemFaixaPretaChanfroNaPortaAbertaEFitaFacilDeTocar (5.9s)
+ok    testSoOModulo3DE2DComPortaGavetaEDivisoriaSoNele (5.8s)
+ok    testSolidoNadaEntraEmNadaEPainelSaiEmPlacasDaChapa (3.0s)
+ok    testLocalizadorDaChapaAchaAPlacaDoPainelNo3D (3.1s)
+ok    testCoresComPisosEPorcelanatosReaisParedesArmariosPortasEFitas (2.8s)
+ok    testPlacaDo3DSolidaTravaApagaAparece2DEPlanoDeCorte (2.6s)
+ok    testDescontoZeroTamponamentoPedraCooktopModo3D (3.5s)
+ok    testArrastarNo3DSoSegurandoBaseNoChaoESemSumir (5.0s)
+ok    testRIPA3D_EspessuraDaRipaNo3DIgualAoCorteEmTodoRipadoDoCatalogo (10.4s)
+ok    testAjustesEm3DNoModuloDoProjetoComLupaEAntesTracejado (2.7s)
+ok    testFrontalDaBaseRenteETamponamentoDiminuiNo3D (6.1s)
+ok    testBateriaGeralCatalogoNo3DEPedraNaoEntraEmNada (7.8s)
+ok    testListaEPecaNo3DVoltamPraMesmaParede (16.2s)
+ok    testZoomDo3DChegaBemPertoDaPeca (2.3s)
+ok    testRipadoOuPainelLisoTocaNoVaoEJaCriaNaFrenteOuNaParede (5.7s)
+ok    testPintarNo3DTemAsPedrasEPintaVidroEPerfilDaJanela (4.8s)
+ok    testNadaDeEnfeite3DEValoresParteB1_3DSemPintar (130.4s)
+ok    testNadaDeEnfeite3DEValoresParteB4_Valores (43.6s)
+ok    testModuloEmbaixoDaPedraEmLApareceNo3DEmTodosOsModelos (7.5s)
+ok    testReguaDoTamponamentoEscolheEApagaSoElaNo3D (2.7s)
+ok    testTudoQueSeCriaNo3DSelecionaEApagaDepoisDeSairEVoltar (4.6s)
+ok    testModuloQueNaoApareceNo3DViraAvisoERefazSozinho (4.6s)
+ok    testPlanoDeCorteNaoDescontaAFitaDeBorda (6.3s)
+ok    testTodoModuloCadastradoApareceNo3DEmQualquerCaminho (9.4s)
+ok    testTamponamentoDoAereoEsticaPelaSetaDo3DMesmoTocandoNaReguaListaCorteE3DReabre (8.0s)
+ok    testREGUA8_ModuloNovoNasceSemAReguaEmPeDoTamponamentoCorteIgual3DEAntigoSoNoBotao (7.5s)
+ok    testMOV3D_BotaoMovimentarSeisCamposMmCmSoEstaPecaOuConjuntoMinimizarFecharQuadros (5.2s)
+ok    testFERRTOQUE_FerragemNaFrenteNo3DPassaPraPecaDeTras (10.0s)
+ok    testPecaApagadaEAjusteDo3DSeguemAPecaQuandoOutroVaoMuda (2.8s)
+ok    testEnfeiteDo3DPorETirarAMaoComDesfazerSalvarEReabrir (5.5s)
+FALHA testFitaNaoFicaDentroDaPortaOuFrenteFechadaNo3D (7.2s)
+     m1: veio "dentro de folha fechada 4 · tira que aparece 13220.5 mm² · peças+corte 4837df86" · esperado "dentro de folha fechada 0 · tira que aparece 13220.5 mm² · peças+corte 4837df86"
+     m2: veio "dentro de folha fechada 3 · tira que aparece 13560 mm² · peças+corte e4b56fd3" · esperado "dentro de folha fechada 0 · tira que aparece 13560 mm² · peças+corte e4b56fd3"
+     m3: veio "dentro de folha fechada 3 · tira que aparece 10728 mm² · peças+corte b2eb4cec" · esperado "dentro de folha fechada 0 · tira que aparece 10728 mm² · peças+corte b2eb4cec"
+     m4: veio "dentro de folha fechada 1 · tira que aparece 86660 mm² · peças+corte d9f86893" · esperado "dentro de folha fechada 0 · tira que aparece 86660 mm² · peças+corte d9f86893"
+     m5: veio "dentro de folha fechada 1 · tira que aparece 53240 mm² · peças+corte 5cf2235e" · esperado "dentro de folha fechada 0 · tira que aparece 53240 mm² · peças+corte 5cf2235e"
+     m6: veio "dentro de folha fechada 4 · tira que aparece 19650.5 mm² · peças+corte d0a7f16" · esperado "dentro de folha fechada 0 · tira que aparece 19650.5 mm² · peças+corte d0a7f16"

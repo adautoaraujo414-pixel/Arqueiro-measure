@@ -6164,3 +6164,17 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
     - Antes (e7c10f0b): falha. Depois: passa.
     - Os 7 que dependiam da regra antiga e os de criação, I18N, GR e espelho passam (22).
 - **Risco identificado (NÃO mexido, Chefe 02/12):** "Armário sem lateral direita (usa a do vizinho)" nasce com `tr=true`, ou seja, com tamponamento num lado sem lateral. Já era assim antes; fica registrado.
+## GEL-CRIA · caixa da geladeira nova nascia com o tamponamento dentro do vizinho (contraprova do Code 2; Chefe 02/12) — Claude 6
+- **Erro comprovado:** "Torre só os nichos" + "Caixa da geladeira" (SbS ou duplex) ao lado.
+  - Ritmo do app (uma ação, depois a outra): a caixa nasce em x 635 com o tamponamento esquerdo (15 + engrosso) DENTRO da torre (14 sobreposições no 3D).
+  - Script tudo no mesmo instante (sondas): a caixa anda pra 665 no desenho seguinte e a geladeira fica no lugar provisório (x 659), 3–6 mm dentro do tamponamento. O A7 trata como projeto aberto e só avisa.
+- **Causa raiz:** o GEL-TAMP (Adauto 23/11: caixa nova com tamponamento dos dois lados) é ligado no `marca` (wrapper do `newTpl`) DEPOIS que a criação escolheu o lugar da caixa sem ele. A geladeira é posta no meio desse lugar provisório.
+- **Correção (só na criação):** no `marca`, quando o GEL-TAMP liga um tamponamento que a caixa nova não tinha, roda a passada de posição (`confineAll`) ainda na ação de criar.
+  - REG12-CRIACAO 3: quem escolheu o lugar do novo foi o app, então o novo não nasce em cima de nada e o vizinho não anda.
+  - A geladeira vai pro meio do lugar final.
+  - Projeto aberto não passa por aí: abre igual, só com o aviso A7.
+- **Teste:** `testGELCRIA_…` (torre ou balcão ao lado, e sozinha; SbS e duplex; projeto antigo com a geladeira fora do meio).
+  - Antes (e6d0f9c9): "tamponamento no vizinho 14" (falha).
+  - Depois: 0, geladeira no meio, vizinho igual (passa).
+- **Risco identificado, NÃO corrigido (fora do escopo, levado ao Chefe):** criar um módulo encostado numa torre desliga o tamponamento direito da torre que já existia (tr true → false). Acontece também com "Torre só os nichos" + "Torre quente". Ver contra REG12-CRIACAO (1).
+- **Tamponamento de baixo × geladeira:** decisão do cliente; vai para o aviso (item 4 dos avisos).

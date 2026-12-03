@@ -6176,3 +6176,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - A linha `fta` (fita dentro de frente fechada pelo contorno) continua 0.
 - **partsOf, lista e corte idênticos:** hash de `partsOf` + `cutGroups` em 287 cenas (catálogo nas paredes f/e + demoScene, demoSala, demoCloset), sem ids. Resultado: 286 iguais antes × depois.
   - A demoSala muda entre duas rodadas da MESMA versão, então não é desta mudança.
+- **testCANTOSOMBRA:** "vizinhas" 4390f20f → 938168bd e "cantoSemLinha" 7ab7cb34 → 2d8dbb12, com OK do Chefe condicionado à conferência do Code 2. Caixa por caixa (pacote × FT-FUNDO, 2 demos + 10 cantos): só pedaços de fita mudaram. Dados, soDesenho e linhas continuam iguais.
+
+## demoSala varia entre duas rodadas da mesma versão em partsOf+cutGroups (achado do Claude 6 ao conferir o FT-FUNDO; explicado pelo Code 2) — comportamento correto / risco para quem faz hash
+- **O que varia:** `cutGroups().map[...].src[].pk` do "Batente lateral/superior da porta embutida". É o id do painel (`S.rp[].id`), criado com `Date.now()` quando a demo monta o painel. Não é geometria: medidas, quantidades e nomes são iguais.
+- **Salvar e reabrir:** o id continua o mesmo (1796258458642 → 1796258458642).
+- **Classificação:** comportamento correto. Risco para quem compara hash de `cutGroups` entre cenas criadas do zero: tirar o `pk`/ids do resumo (como o testCANTOSOMBRA já faz com o `uid`).

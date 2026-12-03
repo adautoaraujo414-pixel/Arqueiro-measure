@@ -21324,6 +21324,46 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 
+    /* DIGITA-TAMP (Chefe 03/12, §12): digitar a posição encostando a CAIXA na do vizinho (o tamponamento dele fica no meio). Os dois caminhos de digitar usam
+       a MESMA colisão (com tamponamento) e a MESMA pergunta: o campo X do painel (coordAplica → mover) e o "Da parede" da barra do 3D (antes setv('x'), que só
+       via as caixas: torre/GR voltavam +60 sozinhos e balcão/aéreo ficavam por cima sem pergunta, com toast falso de "tamponamento tirado").
+       Aplicar grava exatamente o digitado, Cancelar deixa como estava, vizinho intocado, ↶ volta num passo, par aceito não pergunta de novo,
+       salvar/reabrir e projeto antigo com sobreposição não mudam nem perguntam. 10 famílias: torre (2), GR (2), balcão, inferiores (2), aéreo, superiores (2). */
+    func testDIGITATAMP_PosicaoDigitadaComTamponamentoNoVizinhoPerguntaUmaVezEGravaODigitado() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cena=function(env){try{if(window.MV3ON)mv3Off()}catch(_){}loadState(initLimpo());S.env=env;S.room=env;S.W=6000;S.RD=6000;S.H=2700;S.mods=[];draw()};
+          var geo=function(m){return m?[m.x,m.b,m.w,m.h,m.d,!!m.tl,!!m.tr].join(','):'sem módulo'},por=function(b,a){return S.mods.indexOf(b)>=0&&window.libColide(b).indexOf(a)>=0};
+          var dois=async function(p,lado){cena(p[2]);if(lado==='e')wvGo('e');await W(40);atArm();newTpl(T(p[1]));draw();await W(60);atArm();newTpl(T(p[1]));draw();await W(150);return [S.mods[0],S.mods[1]]};
+          /* digita pelo caminho c (campo do painel ou barra do 3D) e devolve a pergunta aberta, se houver */
+          var digita=async function(c,b,v){if(c==='campo'){S.m=b;S.tab=0;draw();panel();await W(60);var i=[].filter.call(document.querySelectorAll('#bd input[data-pfx="x"]'),function(e){return e.getBoundingClientRect().width>0})[0];var d=v-b.x;i.value=String(Math.round(+i.value+d));i.dispatchEvent(new Event('change',{bubbles:true}));await W(200);return document.querySelector('#bd [data-pfpv]')}
+            if(!window.MV3ON)mv3On(S.mods.indexOf(b));await W(60);var j=document.querySelector('#mv3bar [data-mv3="wx"]');j.value=String(v);j.dispatchEvent(new Event('change',{bubbles:true}));await W(200);return document.querySelector('#mv3bar [data-pfpv]')};
+          var P=[['torre','Torre quente (forno)','cozinha'],['torre','Despenseiro','cozinha'],['GR','Guarda-roupa 2 vãos','quarto'],['GR','2P 600mm','quarto'],['balcão','Balcão 2 portas','cozinha'],['inferior','Gaveteiro 3 gavetas','cozinha'],['inferior','Balcão da pia (cuba)','cozinha'],['aéreo','Aéreo 2 portas','cozinha'],['superior','Aéreo basculante','cozinha'],['superior','Aéreo nicho aberto','cozinha']];
+          var N=0,perg=0,esp=0,apl=0,can=0,viz=0,dnv=0,und=0,tir=0,abre=0,bad=[];
+          for(const p of P){for(const c of ['campo','barra']){for(const lado of ['f','e']){
+            var ab=await dois(p,lado),a=ab[0],b=ab[1],a0=geo(a),b0=b.x,dig=a.x+a.w;N++;TS=[];
+            var q=await digita(c,b,dig);if(q)perg++;else bad.push(p[1]+' '+c+' '+lado+': sem pergunta (x'+b.x+')');if(b.x===b0)esp++;else bad.push(p[1]+' '+c+' '+lado+': andou antes da resposta x'+b.x);
+            if(lado==='e'){/* Cancelar: fica como estava */var no=q&&q.querySelector('[data-pfno]');if(no){no.click();await W(250)}if(b.x===b0&&!por(b,a))can++;else bad.push(p[1]+' '+c+' cancelar: x'+b.x)}
+            else{var ok=q&&q.querySelector('[data-pfok]');if(ok){ok.click();await W(250)}if(b.x===dig&&por(b,a))apl++;else bad.push(p[1]+' '+c+' aplicar: x'+b.x+' (digitou '+dig+')');
+              /* par aceito: outro x por cima não pergunta de novo e grava */var q2=await digita(c,b,dig-10);if(!q2&&b.x===dig-10)dnv++;else bad.push(p[1]+' '+c+' de novo: '+(q2?'perguntou':'x'+b.x));
+              await W(800);document.getElementById('und').click();await W(250);var b1=S.mods[1];if(b1&&b1.x===dig)und++;else bad.push(p[1]+' '+c+' ↶: x'+(b1?b1.x:'?'));
+              /* salvar e reabrir (e projeto antigo com a sobreposição já gravada): abre igual, sem pergunta */var z=JSON.stringify(snapState()),g0=S.mods.map(geo).join('|');try{if(window.MV3ON)mv3Off()}catch(_){}loadState(initLimpo());draw();UNDOING=true;try{loadState(JSON.parse(z))}finally{UNDOING=false}draw();await W(200);var fq=document.getElementById('fitq');if(S.mods.map(geo).join('|')===g0&&!(fq&&!fq.hidden)&&!document.querySelector('[data-pfpv]'))abre++;else bad.push(p[1]+' '+c+' reabrir mudou/perguntou')}
+            if(geo(S.mods[0])===a0)viz++;else bad.push(p[1]+' '+c+' '+lado+': vizinho mudou '+a0+' → '+geo(S.mods[0]));
+            if(TS.some(function(t){return /tirado/.test(t)}))tir++}}}
+          R.pergunta='pergunta uma vez '+perg+'/'+N+' · espera a resposta sem andar '+esp+'/'+N;R.aplicar='Aplicar grava o digitado (por cima) '+apl+'/'+(N/2)+' · Cancelar fica como estava '+can+'/'+(N/2);
+          R.aceito='par aceito não pergunta de novo '+dnv+'/'+(N/2)+' · ↶ volta um passo '+und+'/'+(N/2)+' · reabrir igual sem pergunta '+abre+'/'+(N/2);R.vizinho='vizinho intocado '+viz+'/'+N+' · toast de tirado sem tirar nada '+tir;
+          R.det=bad.slice(0,6).join(' | ');R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["pergunta"] as? String, "pergunta uma vez 40/40 · espera a resposta sem andar 40/40")
+        XCTAssertEqual(o["aplicar"] as? String, "Aplicar grava o digitado (por cima) 20/20 · Cancelar fica como estava 20/20")
+        XCTAssertEqual(o["aceito"] as? String, "par aceito não pergunta de novo 20/20 · ↶ volta um passo 20/20 · reabrir igual sem pergunta 20/20")
+        XCTAssertEqual(o["vizinho"] as? String, "vizinho intocado 40/40 · toast de tirado sem tirar nada 0")
+        XCTAssertEqual(o["det"] as? String, "")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
     /// ETAPA 2 · item 5 (pedido do Adauto 26/11): portas do canto abrem 165° — canto em L esquerdo e direito (baixo, aéreo, guarda-roupa)
     /// e canto cego na esquerda e na direita (balcão e aéreo). Cada folha abre sozinha e as duas juntas, sem entrar em nada.
     /// Vizinho ou tamponamento faceado com a frente não segura; tamponamento que avança na frente da porta segura em 90° e mostra aviso técnico.

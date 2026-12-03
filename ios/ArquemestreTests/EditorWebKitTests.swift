@@ -6778,6 +6778,23 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// PORTA-ANGULO (d) (Chefe 03/12/2026, pro item 9 · visita, Claude 7): window.xopAbrir(id, graus) abre a folha da porta da parede criada só na vista,
+    /// pelo mesmo caminho da porta das 3 paredes (OPD_, ângulo animado), respeitando a dobradiça (o.hg) e o sentido (o.out); 0 fecha, null volta ao do projeto.
+    /// Nada vai pro projeto (snapState igual). O ângulo medido é o do canto mais longe da folha: +5° pela espessura (40 mm em 800), também com ela fechada.
+    func testPORTAANGULO_AbrirAPortaSoNaVistaRespeitandoDobradicaESentido() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length,out=[];
+        for(const hg of ['e','d'])for(const ou of [false,true]){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;var ang=45*Math.PI/180;S.xw=[{id:1,a:[800,2600],b:[Math.round(800+2000*Math.cos(ang)),Math.round(2600-2000*Math.sin(ang))],t:150,ops:[{id:1,t:'porta',w:800,h:2100,b:0,x:500,hg:hg,out:ou}]}];draw();var antes=JSON.stringify(snapState());
+         open3D();await W(400);var r_=[];for(const g of [60,120,0]){xopAbrir(1,g);await W(1500);__build();var sw=xop3api.sw(1),fol=__boxes().filter(function(b){return b.xop===1&&b.y1-b.y0>2000&&String(b.c)===String([169,124,80])}),far=0,P=null;fol.forEach(function(b){var A=b.gp?b.gp.a:[[b.x0,0,b.z0],[b.x1,0,b.z1],[b.x0,0,b.z1],[b.x1,0,b.z0]];A.forEach(function(p){var d=Math.hypot(p[0]-sw.H[0],p[2]-sw.H[1]);if(d>far){far=d;P=p}})});
+          var cx=sw.C[0]-sw.H[0],cz=sw.C[1]-sw.H[1],vx=P[0]-sw.H[0],vz=P[2]-sw.H[1],a=Math.round(Math.acos((cx*vx+cz*vz)/Math.hypot(cx,cz)/Math.hypot(vx,vz))*180/Math.PI/5)*5,lado=Math.sign((vx*sw.g.nx+vz*sw.g.nz))*(ou?-1:1);r_.push(g+'°→'+a+(g?(lado>0?' certo':' TROCADO'):''))}
+         xopAbrir(1,null);document.getElementById('v3x').click();await W(100);out.push(hg+(ou?' out':'')+': '+r_.join(' ')+' · projeto '+(JSON.stringify(snapState())===antes?'igual':'MUDOU'))}
+        R.r=out.join(' | ');R.ver=xopAbrirVer(1);R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["r"] as? String, "e: 60°→65 certo 120°→125 certo 0°→5 · projeto igual | e out: 60°→65 certo 120°→125 certo 0°→5 · projeto igual | d: 60°→65 certo 120°→125 certo 0°→5 · projeto igual | d out: 60°→65 certo 120°→125 certo 0°→5 · projeto igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// Orçamento em PDF: sai a lista dos móveis do projeto, por parede e por tipo (balcão, aéreo, cristaleira, torre, canto…),
     /// com a medida de cada um, portas, gavetas e as cores. Vem tudo do projeto; projeto vazio não inventa lista.
     func testListaDeMoveisNoOrcamento() async throws {

@@ -27061,18 +27061,23 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // em todas as abas do módulo, nas abas do ambiente (7 cômodos) e no editor por vãos: toda seção com ⌃ aberta mostra alguma coisa.
     // E todo módulo tem a opção de tamponamento inferior à mostra: ligada onde vira peça (tbAplica), desligada com o aviso onde não se aplica.
     // O título de grupo "Posição e tipo do módulo" recolhe e abre as subseções (antes não recolhia nada).
-    func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos() async throws {
-        // TEMPO (Chefe 29/11, CI iOS 722): percorre o catálogo inteiro × abas e no simulador do iPad levou 185 s (passou), acima dos 120 s
-        // padrão. Só o tempo deste teste sobe para o máximo do CI (240 s); nenhuma conferência muda.
-        executionTimeAllowance = 240
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: 302 s no simulador, estourou os 4 min): a mesma varredura em 6 partes, item i do catálogo (e do editor por vãos)
+    // na parte i % 6; as abas dos 7 ambientes e o grupo "Posição e tipo do módulo" rodam só na parte 1. Mesmo código e mesmos asserts. Os mínimos
+    // "casos > 1700 e por vãos > 20" e "tbn > 250" viram mínimos por parte cuja soma mantém os totais (cada parte passa do seu: casos > 346/283/267/283/274/242, soma
+    // ≥ 1701; por vãos > 5/3/2/3/2/0, soma ≥ 21; tbn > 42/42/42/41/39/39, soma ≥ 251). porRegra: as 4 entradas do canto em L aéreo, 2 na parte 1 e 2 na
+    // parte 2. A demora era volume (142 itens × 2 × 6 abas, mediana 1,6 s por item a CPU 4×, máximo 3,7 s; 23 módulos por vãos, cerca de 4 s cada),
+    // não lentidão do app. União das 6 partes = os 142 itens e os 23 por vãos do original.
+    func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos1de6() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={n:6,r:0,amb:1,cmin:346,rmin:5,tmin:42};/* parte 1 de 6: itens com índice % 6 = 0 e as abas dos ambientes + o grupo */
         var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
         var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};
         var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
         var V={},casos=0,tbr=[],tbn=0,porRegra=[];function chk(tag){try{secAbreTudo()}catch(_){}casos++;[].forEach.call(document.querySelectorAll('#bd .sec'),function(h){if(!vis(h))return;if(!bloco(h).filter(vis).length){var k=tag+' › '+h.textContent.replace(/[⌃⌄]\s*$/,'').trim();V[k]=(V[k]||0)+1}})}
         var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h)its.push([c.id,t])})});
-        its.forEach(function(p){[0,1].forEach(function(su){loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])))}catch(e){return}var m=S.mods[0];if(!m)return;if(su&&!m.sup){m.rod=false;m.b=200}S.m=m;S.sv=0;
+        var NM_=[],NV_=[];its.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(p){NM_.push(p[1].n);[0,1].forEach(function(su){loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])))}catch(e){return}var m=S.mods[0];if(!m)return;if(su&&!m.sup){m.rod=false;m.b=200}S.m=m;S.sv=0;
          [0,1,2,3,4,5].forEach(function(tab){S.tab=tab;draw();panel();chk(TABS[tab])});
          /* tamponamento inferior: a caixinha à mostra em todo módulo; ligada onde vira peça, desligada com aviso onde não se aplica */
          /* módulo por vãos (os "montar do zero"): a aba Tamponamentos de sempre abre pelo botão "Tamponamentos (todos)" da Estrutura dele (leg|4) */
@@ -27082,21 +27087,212 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          if(m.corner&&m.sup&&c&&vis(c)){var cw=c.closest('.chk'),nw=cw&&cw.nextElementSibling;porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':'')+(c.disabled?' desligada':' LIGADA')+(nw&&nw.dataset.nofx&&vis(nw)?' com aviso':' SEM aviso'));
           var tt=document.querySelector('#bd input[data-c="tt"]');if(!tt||!vis(tt)||!tt.disabled)tbr.push(p[0]+':'+p[1].n+' tamponamento de cima '+(tt?(vis(tt)?'ligado':'escondido'):'sem a opção'));return}
          if(!c||!vis(c))tbr.push(p[0]+':'+p[1].n+(su?' (susp)':'')+' sem a opção');else if(tbAplica(m)===c.disabled&&!m.tb)tbr.push(p[0]+':'+p[1].n+' caixinha '+(c.disabled?'desligada':'ligada')+' com tbAplica '+tbAplica(m));else if(c.disabled&&!(nt&&vis(nt)))tbr.push(p[0]+':'+p[1].n+' desligada sem aviso')})});
-        ['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
-        var rv=0;its.filter(function(p){return /quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;var mi=S.mods.indexOf(S.m);
+        if(PARTE.amb)['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
+        var rv=0;its.filter(function(p,i){return i%PARTE.n===PARTE.r&&/quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;NV_.push(S.m.n);var mi=S.mods.indexOf(S.m);
          ['cor','est','div','gav','por','int','ele'].forEach(function(tb){[null,'r','r.0'].forEach(function(pa){RG.tab=tb;RG.sel=pa?{mi:mi,path:pa}:null;draw();panel();chk('por vãos '+tb)})});try{soloOff()}catch(_){}});
-        R.vazias=Object.keys(V).map(function(k){return k+' ('+V[k]+'×)'}).join(' · ');R.casos=casos>1700&&rv>20;R.porRegra=porRegra.join(' · ');R.tb=tbr.slice(0,6).join(' · ');R.tbn=tbn>250;
+        R.vazias=Object.keys(V).map(function(k){return k+' ('+V[k]+'×)'}).join(' · ');R.casos=casos>PARTE.cmin&&rv>PARTE.rmin;R.porRegra=porRegra.join(' · ');R.tb=tbr.slice(0,6).join(' · ');R.tbn=tbn>PARTE.tmin;R.modelos=NM_.length;R.nc=casos;R.nr=rv;R.nt=tbn;if(PARTE.nomes){R.nomes=NM_;R.nomesV=NV_}
         /* o grupo "Posição e tipo do módulo" recolhe e abre de verdade */
-        loadState(initLimpo());S.W=5000;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(its[0][1])));S.m=S.mods[0];S.tab=0;draw();panel();try{secAbreTudo()}catch(_){}
-        var g=function(){return document.querySelector('#bd [data-secgrp]')||[].filter.call(document.querySelectorAll('#bd .sec'),function(h){return /^Posição e tipo do módulo/.test(h.textContent)})[0]},cv=function(){return vis(document.querySelector('#bd [data-corner]'))};g().click();var a=g().lastElementChild.textContent+' '+cv();panel();var b=g().lastElementChild.textContent+' '+cv();g().click();R.grupo=a+' · '+b+' · '+g().lastElementChild.textContent+' '+cv();
+        if(PARTE.amb){loadState(initLimpo());S.W=5000;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(its[0][1])));S.m=S.mods[0];S.tab=0;draw();panel();try{secAbreTudo()}catch(_){}
+        var g=function(){return document.querySelector('#bd [data-secgrp]')||[].filter.call(document.querySelectorAll('#bd .sec'),function(h){return /^Posição e tipo do módulo/.test(h.textContent)})[0]},cv=function(){return vis(document.querySelector('#bd [data-corner]'))};g().click();var a=g().lastElementChild.textContent+' '+cv();panel();var b=g().lastElementChild.textContent+' '+cv();g().click();R.grupo=a+' · '+b+' · '+g().lastElementChild.textContent+' '+cv()}
         loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["vazias"] as? String, "", "antes: Tamponamentos › Tamponamento inferior do módulo (111×, módulo de baixo suspenso) e Estrutura › Posição e tipo do módulo (262×)")
         XCTAssertEqual(o["casos"] as? Bool, true, "o catálogo inteiro, as abas do ambiente e o editor por vãos foram conferidos")
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
-        XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo desligada com aviso · canto:Canto em L (aéreo) · esquerdo (susp) desligada com aviso · canto:Canto em L (aéreo) · direito desligada com aviso · canto:Canto em L (aéreo) · direito (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso)")
+        XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo desligada com aviso · canto:Canto em L (aéreo) · esquerdo (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 1 de 6")
         XCTAssertEqual(o["grupo"] as? String, "⌄ false · ⌄ false · ⌃ true", "o grupo fecha, continua fechado ao redesenhar e abre")
+        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos2de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:1,amb:0,cmin:283,rmin:3,tmin:42};/* parte 2 de 6: itens com índice % 6 = 1 */
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};
+        var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
+        var V={},casos=0,tbr=[],tbn=0,porRegra=[];function chk(tag){try{secAbreTudo()}catch(_){}casos++;[].forEach.call(document.querySelectorAll('#bd .sec'),function(h){if(!vis(h))return;if(!bloco(h).filter(vis).length){var k=tag+' › '+h.textContent.replace(/[⌃⌄]\s*$/,'').trim();V[k]=(V[k]||0)+1}})}
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h)its.push([c.id,t])})});
+        var NM_=[],NV_=[];its.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(p){NM_.push(p[1].n);[0,1].forEach(function(su){loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])))}catch(e){return}var m=S.mods[0];if(!m)return;if(su&&!m.sup){m.rod=false;m.b=200}S.m=m;S.sv=0;
+         [0,1,2,3,4,5].forEach(function(tab){S.tab=tab;draw();panel();chk(TABS[tab])});
+         /* tamponamento inferior: a caixinha à mostra em todo módulo; ligada onde vira peça, desligada com aviso onde não se aplica */
+         /* módulo por vãos (os "montar do zero"): a aba Tamponamentos de sempre abre pelo botão "Tamponamentos (todos)" da Estrutura dele (leg|4) */
+         S.tab=4;panel();var lg=document.querySelector('#bd [data-rga="leg|4"]');if(!document.querySelector('#bd input[data-c="tb"]')&&window.rgDir&&rgDir(m)){RG.tab='est';panel();lg=document.querySelector('#bd [data-rga="leg|4"]');if(lg)lg.click()}
+         try{secAbreTudo()}catch(_){}var c=document.querySelector('#bd input[data-c="tb"]'),nt=document.querySelector('#bd [data-tbna]');tbn++;
+         /* TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo também à mostra, desligada, com o aviso "não existe no canto em L aéreo" */
+         if(m.corner&&m.sup&&c&&vis(c)){var cw=c.closest('.chk'),nw=cw&&cw.nextElementSibling;porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':'')+(c.disabled?' desligada':' LIGADA')+(nw&&nw.dataset.nofx&&vis(nw)?' com aviso':' SEM aviso'));
+          var tt=document.querySelector('#bd input[data-c="tt"]');if(!tt||!vis(tt)||!tt.disabled)tbr.push(p[0]+':'+p[1].n+' tamponamento de cima '+(tt?(vis(tt)?'ligado':'escondido'):'sem a opção'));return}
+         if(!c||!vis(c))tbr.push(p[0]+':'+p[1].n+(su?' (susp)':'')+' sem a opção');else if(tbAplica(m)===c.disabled&&!m.tb)tbr.push(p[0]+':'+p[1].n+' caixinha '+(c.disabled?'desligada':'ligada')+' com tbAplica '+tbAplica(m));else if(c.disabled&&!(nt&&vis(nt)))tbr.push(p[0]+':'+p[1].n+' desligada sem aviso')})});
+        if(PARTE.amb)['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
+        var rv=0;its.filter(function(p,i){return i%PARTE.n===PARTE.r&&/quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;NV_.push(S.m.n);var mi=S.mods.indexOf(S.m);
+         ['cor','est','div','gav','por','int','ele'].forEach(function(tb){[null,'r','r.0'].forEach(function(pa){RG.tab=tb;RG.sel=pa?{mi:mi,path:pa}:null;draw();panel();chk('por vãos '+tb)})});try{soloOff()}catch(_){}});
+        R.vazias=Object.keys(V).map(function(k){return k+' ('+V[k]+'×)'}).join(' · ');R.casos=casos>PARTE.cmin&&rv>PARTE.rmin;R.porRegra=porRegra.join(' · ');R.tb=tbr.slice(0,6).join(' · ');R.tbn=tbn>PARTE.tmin;R.modelos=NM_.length;R.nc=casos;R.nr=rv;R.nt=tbn;if(PARTE.nomes){R.nomes=NM_;R.nomesV=NV_}
+        /* o grupo "Posição e tipo do módulo" recolhe e abre de verdade */
+        if(PARTE.amb){loadState(initLimpo());S.W=5000;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(its[0][1])));S.m=S.mods[0];S.tab=0;draw();panel();try{secAbreTudo()}catch(_){}
+        var g=function(){return document.querySelector('#bd [data-secgrp]')||[].filter.call(document.querySelectorAll('#bd .sec'),function(h){return /^Posição e tipo do módulo/.test(h.textContent)})[0]},cv=function(){return vis(document.querySelector('#bd [data-corner]'))};g().click();var a=g().lastElementChild.textContent+' '+cv();panel();var b=g().lastElementChild.textContent+' '+cv();g().click();R.grupo=a+' · '+b+' · '+g().lastElementChild.textContent+' '+cv()}
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["vazias"] as? String, "", "antes: Tamponamentos › Tamponamento inferior do módulo (111×, módulo de baixo suspenso) e Estrutura › Posição e tipo do módulo (262×)")
+        XCTAssertEqual(o["casos"] as? Bool, true, "o catálogo inteiro, as abas do ambiente e o editor por vãos foram conferidos")
+        XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
+        XCTAssertEqual(o["tbn"] as? Bool, true)
+        XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · direito desligada com aviso · canto:Canto em L (aéreo) · direito (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 2 de 6")
+        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos3de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:2,amb:0,cmin:267,rmin:2,tmin:42};/* parte 3 de 6: itens com índice % 6 = 2 */
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};
+        var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
+        var V={},casos=0,tbr=[],tbn=0,porRegra=[];function chk(tag){try{secAbreTudo()}catch(_){}casos++;[].forEach.call(document.querySelectorAll('#bd .sec'),function(h){if(!vis(h))return;if(!bloco(h).filter(vis).length){var k=tag+' › '+h.textContent.replace(/[⌃⌄]\s*$/,'').trim();V[k]=(V[k]||0)+1}})}
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h)its.push([c.id,t])})});
+        var NM_=[],NV_=[];its.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(p){NM_.push(p[1].n);[0,1].forEach(function(su){loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])))}catch(e){return}var m=S.mods[0];if(!m)return;if(su&&!m.sup){m.rod=false;m.b=200}S.m=m;S.sv=0;
+         [0,1,2,3,4,5].forEach(function(tab){S.tab=tab;draw();panel();chk(TABS[tab])});
+         /* tamponamento inferior: a caixinha à mostra em todo módulo; ligada onde vira peça, desligada com aviso onde não se aplica */
+         /* módulo por vãos (os "montar do zero"): a aba Tamponamentos de sempre abre pelo botão "Tamponamentos (todos)" da Estrutura dele (leg|4) */
+         S.tab=4;panel();var lg=document.querySelector('#bd [data-rga="leg|4"]');if(!document.querySelector('#bd input[data-c="tb"]')&&window.rgDir&&rgDir(m)){RG.tab='est';panel();lg=document.querySelector('#bd [data-rga="leg|4"]');if(lg)lg.click()}
+         try{secAbreTudo()}catch(_){}var c=document.querySelector('#bd input[data-c="tb"]'),nt=document.querySelector('#bd [data-tbna]');tbn++;
+         /* TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo também à mostra, desligada, com o aviso "não existe no canto em L aéreo" */
+         if(m.corner&&m.sup&&c&&vis(c)){var cw=c.closest('.chk'),nw=cw&&cw.nextElementSibling;porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':'')+(c.disabled?' desligada':' LIGADA')+(nw&&nw.dataset.nofx&&vis(nw)?' com aviso':' SEM aviso'));
+          var tt=document.querySelector('#bd input[data-c="tt"]');if(!tt||!vis(tt)||!tt.disabled)tbr.push(p[0]+':'+p[1].n+' tamponamento de cima '+(tt?(vis(tt)?'ligado':'escondido'):'sem a opção'));return}
+         if(!c||!vis(c))tbr.push(p[0]+':'+p[1].n+(su?' (susp)':'')+' sem a opção');else if(tbAplica(m)===c.disabled&&!m.tb)tbr.push(p[0]+':'+p[1].n+' caixinha '+(c.disabled?'desligada':'ligada')+' com tbAplica '+tbAplica(m));else if(c.disabled&&!(nt&&vis(nt)))tbr.push(p[0]+':'+p[1].n+' desligada sem aviso')})});
+        if(PARTE.amb)['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
+        var rv=0;its.filter(function(p,i){return i%PARTE.n===PARTE.r&&/quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;NV_.push(S.m.n);var mi=S.mods.indexOf(S.m);
+         ['cor','est','div','gav','por','int','ele'].forEach(function(tb){[null,'r','r.0'].forEach(function(pa){RG.tab=tb;RG.sel=pa?{mi:mi,path:pa}:null;draw();panel();chk('por vãos '+tb)})});try{soloOff()}catch(_){}});
+        R.vazias=Object.keys(V).map(function(k){return k+' ('+V[k]+'×)'}).join(' · ');R.casos=casos>PARTE.cmin&&rv>PARTE.rmin;R.porRegra=porRegra.join(' · ');R.tb=tbr.slice(0,6).join(' · ');R.tbn=tbn>PARTE.tmin;R.modelos=NM_.length;R.nc=casos;R.nr=rv;R.nt=tbn;if(PARTE.nomes){R.nomes=NM_;R.nomesV=NV_}
+        /* o grupo "Posição e tipo do módulo" recolhe e abre de verdade */
+        if(PARTE.amb){loadState(initLimpo());S.W=5000;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(its[0][1])));S.m=S.mods[0];S.tab=0;draw();panel();try{secAbreTudo()}catch(_){}
+        var g=function(){return document.querySelector('#bd [data-secgrp]')||[].filter.call(document.querySelectorAll('#bd .sec'),function(h){return /^Posição e tipo do módulo/.test(h.textContent)})[0]},cv=function(){return vis(document.querySelector('#bd [data-corner]'))};g().click();var a=g().lastElementChild.textContent+' '+cv();panel();var b=g().lastElementChild.textContent+' '+cv();g().click();R.grupo=a+' · '+b+' · '+g().lastElementChild.textContent+' '+cv()}
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["vazias"] as? String, "", "antes: Tamponamentos › Tamponamento inferior do módulo (111×, módulo de baixo suspenso) e Estrutura › Posição e tipo do módulo (262×)")
+        XCTAssertEqual(o["casos"] as? Bool, true, "o catálogo inteiro, as abas do ambiente e o editor por vãos foram conferidos")
+        XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
+        XCTAssertEqual(o["tbn"] as? Bool, true)
+        XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 3 de 6")
+        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos4de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:3,amb:0,cmin:283,rmin:3,tmin:41};/* parte 4 de 6: itens com índice % 6 = 3 */
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};
+        var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
+        var V={},casos=0,tbr=[],tbn=0,porRegra=[];function chk(tag){try{secAbreTudo()}catch(_){}casos++;[].forEach.call(document.querySelectorAll('#bd .sec'),function(h){if(!vis(h))return;if(!bloco(h).filter(vis).length){var k=tag+' › '+h.textContent.replace(/[⌃⌄]\s*$/,'').trim();V[k]=(V[k]||0)+1}})}
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h)its.push([c.id,t])})});
+        var NM_=[],NV_=[];its.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(p){NM_.push(p[1].n);[0,1].forEach(function(su){loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])))}catch(e){return}var m=S.mods[0];if(!m)return;if(su&&!m.sup){m.rod=false;m.b=200}S.m=m;S.sv=0;
+         [0,1,2,3,4,5].forEach(function(tab){S.tab=tab;draw();panel();chk(TABS[tab])});
+         /* tamponamento inferior: a caixinha à mostra em todo módulo; ligada onde vira peça, desligada com aviso onde não se aplica */
+         /* módulo por vãos (os "montar do zero"): a aba Tamponamentos de sempre abre pelo botão "Tamponamentos (todos)" da Estrutura dele (leg|4) */
+         S.tab=4;panel();var lg=document.querySelector('#bd [data-rga="leg|4"]');if(!document.querySelector('#bd input[data-c="tb"]')&&window.rgDir&&rgDir(m)){RG.tab='est';panel();lg=document.querySelector('#bd [data-rga="leg|4"]');if(lg)lg.click()}
+         try{secAbreTudo()}catch(_){}var c=document.querySelector('#bd input[data-c="tb"]'),nt=document.querySelector('#bd [data-tbna]');tbn++;
+         /* TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo também à mostra, desligada, com o aviso "não existe no canto em L aéreo" */
+         if(m.corner&&m.sup&&c&&vis(c)){var cw=c.closest('.chk'),nw=cw&&cw.nextElementSibling;porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':'')+(c.disabled?' desligada':' LIGADA')+(nw&&nw.dataset.nofx&&vis(nw)?' com aviso':' SEM aviso'));
+          var tt=document.querySelector('#bd input[data-c="tt"]');if(!tt||!vis(tt)||!tt.disabled)tbr.push(p[0]+':'+p[1].n+' tamponamento de cima '+(tt?(vis(tt)?'ligado':'escondido'):'sem a opção'));return}
+         if(!c||!vis(c))tbr.push(p[0]+':'+p[1].n+(su?' (susp)':'')+' sem a opção');else if(tbAplica(m)===c.disabled&&!m.tb)tbr.push(p[0]+':'+p[1].n+' caixinha '+(c.disabled?'desligada':'ligada')+' com tbAplica '+tbAplica(m));else if(c.disabled&&!(nt&&vis(nt)))tbr.push(p[0]+':'+p[1].n+' desligada sem aviso')})});
+        if(PARTE.amb)['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
+        var rv=0;its.filter(function(p,i){return i%PARTE.n===PARTE.r&&/quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;NV_.push(S.m.n);var mi=S.mods.indexOf(S.m);
+         ['cor','est','div','gav','por','int','ele'].forEach(function(tb){[null,'r','r.0'].forEach(function(pa){RG.tab=tb;RG.sel=pa?{mi:mi,path:pa}:null;draw();panel();chk('por vãos '+tb)})});try{soloOff()}catch(_){}});
+        R.vazias=Object.keys(V).map(function(k){return k+' ('+V[k]+'×)'}).join(' · ');R.casos=casos>PARTE.cmin&&rv>PARTE.rmin;R.porRegra=porRegra.join(' · ');R.tb=tbr.slice(0,6).join(' · ');R.tbn=tbn>PARTE.tmin;R.modelos=NM_.length;R.nc=casos;R.nr=rv;R.nt=tbn;if(PARTE.nomes){R.nomes=NM_;R.nomesV=NV_}
+        /* o grupo "Posição e tipo do módulo" recolhe e abre de verdade */
+        if(PARTE.amb){loadState(initLimpo());S.W=5000;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(its[0][1])));S.m=S.mods[0];S.tab=0;draw();panel();try{secAbreTudo()}catch(_){}
+        var g=function(){return document.querySelector('#bd [data-secgrp]')||[].filter.call(document.querySelectorAll('#bd .sec'),function(h){return /^Posição e tipo do módulo/.test(h.textContent)})[0]},cv=function(){return vis(document.querySelector('#bd [data-corner]'))};g().click();var a=g().lastElementChild.textContent+' '+cv();panel();var b=g().lastElementChild.textContent+' '+cv();g().click();R.grupo=a+' · '+b+' · '+g().lastElementChild.textContent+' '+cv()}
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["vazias"] as? String, "", "antes: Tamponamentos › Tamponamento inferior do módulo (111×, módulo de baixo suspenso) e Estrutura › Posição e tipo do módulo (262×)")
+        XCTAssertEqual(o["casos"] as? Bool, true, "o catálogo inteiro, as abas do ambiente e o editor por vãos foram conferidos")
+        XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
+        XCTAssertEqual(o["tbn"] as? Bool, true)
+        XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 4 de 6")
+        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos5de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:4,amb:0,cmin:274,rmin:2,tmin:39};/* parte 5 de 6: itens com índice % 6 = 4 */
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};
+        var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
+        var V={},casos=0,tbr=[],tbn=0,porRegra=[];function chk(tag){try{secAbreTudo()}catch(_){}casos++;[].forEach.call(document.querySelectorAll('#bd .sec'),function(h){if(!vis(h))return;if(!bloco(h).filter(vis).length){var k=tag+' › '+h.textContent.replace(/[⌃⌄]\s*$/,'').trim();V[k]=(V[k]||0)+1}})}
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h)its.push([c.id,t])})});
+        var NM_=[],NV_=[];its.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(p){NM_.push(p[1].n);[0,1].forEach(function(su){loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])))}catch(e){return}var m=S.mods[0];if(!m)return;if(su&&!m.sup){m.rod=false;m.b=200}S.m=m;S.sv=0;
+         [0,1,2,3,4,5].forEach(function(tab){S.tab=tab;draw();panel();chk(TABS[tab])});
+         /* tamponamento inferior: a caixinha à mostra em todo módulo; ligada onde vira peça, desligada com aviso onde não se aplica */
+         /* módulo por vãos (os "montar do zero"): a aba Tamponamentos de sempre abre pelo botão "Tamponamentos (todos)" da Estrutura dele (leg|4) */
+         S.tab=4;panel();var lg=document.querySelector('#bd [data-rga="leg|4"]');if(!document.querySelector('#bd input[data-c="tb"]')&&window.rgDir&&rgDir(m)){RG.tab='est';panel();lg=document.querySelector('#bd [data-rga="leg|4"]');if(lg)lg.click()}
+         try{secAbreTudo()}catch(_){}var c=document.querySelector('#bd input[data-c="tb"]'),nt=document.querySelector('#bd [data-tbna]');tbn++;
+         /* TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo também à mostra, desligada, com o aviso "não existe no canto em L aéreo" */
+         if(m.corner&&m.sup&&c&&vis(c)){var cw=c.closest('.chk'),nw=cw&&cw.nextElementSibling;porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':'')+(c.disabled?' desligada':' LIGADA')+(nw&&nw.dataset.nofx&&vis(nw)?' com aviso':' SEM aviso'));
+          var tt=document.querySelector('#bd input[data-c="tt"]');if(!tt||!vis(tt)||!tt.disabled)tbr.push(p[0]+':'+p[1].n+' tamponamento de cima '+(tt?(vis(tt)?'ligado':'escondido'):'sem a opção'));return}
+         if(!c||!vis(c))tbr.push(p[0]+':'+p[1].n+(su?' (susp)':'')+' sem a opção');else if(tbAplica(m)===c.disabled&&!m.tb)tbr.push(p[0]+':'+p[1].n+' caixinha '+(c.disabled?'desligada':'ligada')+' com tbAplica '+tbAplica(m));else if(c.disabled&&!(nt&&vis(nt)))tbr.push(p[0]+':'+p[1].n+' desligada sem aviso')})});
+        if(PARTE.amb)['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
+        var rv=0;its.filter(function(p,i){return i%PARTE.n===PARTE.r&&/quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;NV_.push(S.m.n);var mi=S.mods.indexOf(S.m);
+         ['cor','est','div','gav','por','int','ele'].forEach(function(tb){[null,'r','r.0'].forEach(function(pa){RG.tab=tb;RG.sel=pa?{mi:mi,path:pa}:null;draw();panel();chk('por vãos '+tb)})});try{soloOff()}catch(_){}});
+        R.vazias=Object.keys(V).map(function(k){return k+' ('+V[k]+'×)'}).join(' · ');R.casos=casos>PARTE.cmin&&rv>PARTE.rmin;R.porRegra=porRegra.join(' · ');R.tb=tbr.slice(0,6).join(' · ');R.tbn=tbn>PARTE.tmin;R.modelos=NM_.length;R.nc=casos;R.nr=rv;R.nt=tbn;if(PARTE.nomes){R.nomes=NM_;R.nomesV=NV_}
+        /* o grupo "Posição e tipo do módulo" recolhe e abre de verdade */
+        if(PARTE.amb){loadState(initLimpo());S.W=5000;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(its[0][1])));S.m=S.mods[0];S.tab=0;draw();panel();try{secAbreTudo()}catch(_){}
+        var g=function(){return document.querySelector('#bd [data-secgrp]')||[].filter.call(document.querySelectorAll('#bd .sec'),function(h){return /^Posição e tipo do módulo/.test(h.textContent)})[0]},cv=function(){return vis(document.querySelector('#bd [data-corner]'))};g().click();var a=g().lastElementChild.textContent+' '+cv();panel();var b=g().lastElementChild.textContent+' '+cv();g().click();R.grupo=a+' · '+b+' · '+g().lastElementChild.textContent+' '+cv()}
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["vazias"] as? String, "", "antes: Tamponamentos › Tamponamento inferior do módulo (111×, módulo de baixo suspenso) e Estrutura › Posição e tipo do módulo (262×)")
+        XCTAssertEqual(o["casos"] as? Bool, true, "o catálogo inteiro, as abas do ambiente e o editor por vãos foram conferidos")
+        XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
+        XCTAssertEqual(o["tbn"] as? Bool, true)
+        XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 5 de 6")
+        XCTAssertEqual(o["modelos"] as? Int, 23, "itens do catálogo desta parte (as 6 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos6de6() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:6,r:5,amb:0,cmin:242,rmin:0,tmin:39};/* parte 6 de 6: itens com índice % 6 = 5 */
+        var R={},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var vis=function(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)};
+        var bloco=function(h){var g=h.hasAttribute('data-secgrp'),o=[],n=h.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')&&!(g&&n.hasAttribute('data-secsub')))&&!(n.hasAttribute&&n.hasAttribute('data-secfim'))){o.push(n);n=n.nextElementSibling}return o};
+        var V={},casos=0,tbr=[],tbn=0,porRegra=[];function chk(tag){try{secAbreTudo()}catch(_){}casos++;[].forEach.call(document.querySelectorAll('#bd .sec'),function(h){if(!vis(h))return;if(!bloco(h).filter(vis).length){var k=tag+' › '+h.textContent.replace(/[⌃⌄]\s*$/,'').trim();V[k]=(V[k]||0)+1}})}
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.w&&t.h)its.push([c.id,t])})});
+        var NM_=[],NV_=[];its.filter(function(_,i){return i%PARTE.n===PARTE.r}).forEach(function(p){NM_.push(p[1].n);[0,1].forEach(function(su){loadState(initLimpo());S.W=6000;S.H=2700;S.room='cozinha';S.env='cozinha';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])))}catch(e){return}var m=S.mods[0];if(!m)return;if(su&&!m.sup){m.rod=false;m.b=200}S.m=m;S.sv=0;
+         [0,1,2,3,4,5].forEach(function(tab){S.tab=tab;draw();panel();chk(TABS[tab])});
+         /* tamponamento inferior: a caixinha à mostra em todo módulo; ligada onde vira peça, desligada com aviso onde não se aplica */
+         /* módulo por vãos (os "montar do zero"): a aba Tamponamentos de sempre abre pelo botão "Tamponamentos (todos)" da Estrutura dele (leg|4) */
+         S.tab=4;panel();var lg=document.querySelector('#bd [data-rga="leg|4"]');if(!document.querySelector('#bd input[data-c="tb"]')&&window.rgDir&&rgDir(m)){RG.tab='est';panel();lg=document.querySelector('#bd [data-rga="leg|4"]');if(lg)lg.click()}
+         try{secAbreTudo()}catch(_){}var c=document.querySelector('#bd input[data-c="tb"]'),nt=document.querySelector('#bd [data-tbna]');tbn++;
+         /* TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo também à mostra, desligada, com o aviso "não existe no canto em L aéreo" */
+         if(m.corner&&m.sup&&c&&vis(c)){var cw=c.closest('.chk'),nw=cw&&cw.nextElementSibling;porRegra.push(p[0]+':'+p[1].n+(su?' (susp)':'')+(c.disabled?' desligada':' LIGADA')+(nw&&nw.dataset.nofx&&vis(nw)?' com aviso':' SEM aviso'));
+          var tt=document.querySelector('#bd input[data-c="tt"]');if(!tt||!vis(tt)||!tt.disabled)tbr.push(p[0]+':'+p[1].n+' tamponamento de cima '+(tt?(vis(tt)?'ligado':'escondido'):'sem a opção'));return}
+         if(!c||!vis(c))tbr.push(p[0]+':'+p[1].n+(su?' (susp)':'')+' sem a opção');else if(tbAplica(m)===c.disabled&&!m.tb)tbr.push(p[0]+':'+p[1].n+' caixinha '+(c.disabled?'desligada':'ligada')+' com tbAplica '+tbAplica(m));else if(c.disabled&&!(nt&&vis(nt)))tbr.push(p[0]+':'+p[1].n+' desligada sem aviso')})});
+        if(PARTE.amb)['cozinha','gourmet','banho','sala','quarto','escr','livre'].forEach(function(room){loadState(initLimpo());S.W=5000;S.room=room;S.env=room==='livre'?'livre':room;draw();var c=CATS.filter(function(x){return x.id==='inf'})[0];newTpl(JSON.parse(JSON.stringify(c.it[0])));S.m=S.mods[0];[6,7,8,9,10].forEach(function(t){S.tab=t;draw();panel();chk(room+' '+TABS[t])})});
+        var rv=0;its.filter(function(p,i){return i%PARTE.n===PARTE.r&&/quarto|dArm|alto/.test(p[0])}).forEach(function(p){loadState(initLimpo());S.W=6000;S.H=2700;S.room='quarto';S.env='quarto';draw();try{newTpl(JSON.parse(JSON.stringify(p[1])));soloOn(S.m)}catch(e){return}if(!window.SOLO2||!rgIs(S.m)){try{soloOff()}catch(_){}return}rv++;NV_.push(S.m.n);var mi=S.mods.indexOf(S.m);
+         ['cor','est','div','gav','por','int','ele'].forEach(function(tb){[null,'r','r.0'].forEach(function(pa){RG.tab=tb;RG.sel=pa?{mi:mi,path:pa}:null;draw();panel();chk('por vãos '+tb)})});try{soloOff()}catch(_){}});
+        R.vazias=Object.keys(V).map(function(k){return k+' ('+V[k]+'×)'}).join(' · ');R.casos=casos>PARTE.cmin&&rv>PARTE.rmin;R.porRegra=porRegra.join(' · ');R.tb=tbr.slice(0,6).join(' · ');R.tbn=tbn>PARTE.tmin;R.modelos=NM_.length;R.nc=casos;R.nr=rv;R.nt=tbn;if(PARTE.nomes){R.nomes=NM_;R.nomesV=NV_}
+        /* o grupo "Posição e tipo do módulo" recolhe e abre de verdade */
+        if(PARTE.amb){loadState(initLimpo());S.W=5000;S.room='cozinha';S.env='cozinha';draw();newTpl(JSON.parse(JSON.stringify(its[0][1])));S.m=S.mods[0];S.tab=0;draw();panel();try{secAbreTudo()}catch(_){}
+        var g=function(){return document.querySelector('#bd [data-secgrp]')||[].filter.call(document.querySelectorAll('#bd .sec'),function(h){return /^Posição e tipo do módulo/.test(h.textContent)})[0]},cv=function(){return vis(document.querySelector('#bd [data-corner]'))};g().click();var a=g().lastElementChild.textContent+' '+cv();panel();var b=g().lastElementChild.textContent+' '+cv();g().click();R.grupo=a+' · '+b+' · '+g().lastElementChild.textContent+' '+cv()}
+        loadState(initLimpo());draw();S.tab=0;panel();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["vazias"] as? String, "", "antes: Tamponamentos › Tamponamento inferior do módulo (111×, módulo de baixo suspenso) e Estrutura › Posição e tipo do módulo (262×)")
+        XCTAssertEqual(o["casos"] as? Bool, true, "o catálogo inteiro, as abas do ambiente e o editor por vãos foram conferidos")
+        XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
+        XCTAssertEqual(o["tbn"] as? Bool, true)
+        XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 6 de 6")
+        XCTAssertEqual(o["modelos"] as? Int, 23, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

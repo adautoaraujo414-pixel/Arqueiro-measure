@@ -14233,12 +14233,15 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
-    func testMedidaComTamponamentoEhAPontaDasPecasEmTodoOCatalogo() async throws {
-        // TEMPO (Chefe 29/11, CI iOS 722): percorre o catálogo inteiro e no simulador passou de 120 s (passou). Só o tempo deste teste sobe
-        // para o máximo do CI (240 s); nenhuma conferência muda.
-        executionTimeAllowance = 240
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: 178 s no simulador): a mesma varredura em 5 partes, item i do catálogo na parte i % 5. Mesmo código e mesmos
+    // asserts; "mais de 800 cenários" e "mais de 200 com lixo" viram mínimos por parte cuja soma mantém os totais (cada parte tem 200 e 75: > 160 e
+    // > 40, soma ≥ 801 e ≥ 201). A demora era volume (125 itens × 8 configurações, mediana 2,3 s por item a CPU 4×),
+    // não lentidão do app. União das 5 partes = os 125 itens do original.
+    func testMedidaComTamponamentoEhAPontaDasPecasEmTodoOCatalogo1de5() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={n:5,r:0,nmin:160,lmin:40};/* parte 1 de 5: itens com índice % 5 = 0 */
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         /* PROTOCOLO 16/11 09:33 · regra universal: a medida "com tamponamento" (lt/rt) é a ponta das peças de tamponamento que existem de verdade na lista.
            Todo o catálogo (menos canto) × tamponamento esquerdo, direito, de cima, de baixo (com "aumentar comprimento") em módulo com base, sem base no chão e suspenso,
@@ -14246,16 +14249,121 @@ final class EditorWebKitTests: XCTestCase {
         var RM={inf:'cozinha',sup:'cozinha',alto:'cozinha',quarto:'quarto',dArm:'quarto',dCan:'quarto',dFec:'quarto',dEsp:'quarto',dPas:'quarto',banho:'banho',sala:'sala',salaT:'sala',tv:'sala',escr:'escr'};
         var items=[];CATS.forEach(function(c){if(!RM[c.id])return;(c.it||[]).forEach(function(x){var t=typeof x==='number'?TPL[x]:x;if(t&&!t.act&&t.w&&t.h&&!t.corner)items.push([c.id,t])})});
         var cfg=[{tl:1,tr:1},{tl:1,tr:1,tt:1},{tr:1,tb:1,tbR:100,tbL:50},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false},{tb:1,tbR:80,base:false,b:0},{tl:1,tr:1,tt:1,lixo:'Tamponamento direito'},{tl:1,tr:1,lixo:'Tamponamento esquerdo'},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false,lixo:'Tamponamento de baixo'}];
-        var bad=[],n=0,lix=0;
-        for(var ii=0;ii<items.length;ii++){var it=items[ii][1];for(var ci=0;ci<cfg.length;ci++){try{loadState(initLimpo());S.room=RM[items[ii][0]];S.env=S.room;S.W=5000;S.H=2700;S.stones=[];S.rp=[];S.mods=[];S.fr=[];newTpl(JSON.parse(JSON.stringify(it)));var m=S.mods[0];m.x=1500;m.tl=false;m.tr=false;m.tt=false;m.tb=false;m.tlM=1;m.trM=1;var c=cfg[ci];Object.keys(c).forEach(function(k){if(k==='lixo')return;m[k]=/^(tl|tr|tt|tb)$/.test(k)?true:c[k]});S.m=m;draw();
+        var bad=[],n=0,lix=0,NM_=[],TI_=[];
+        for(var ii=0;ii<items.length;ii++){if(ii%PARTE.n!==PARTE.r)continue;var t1_=performance.now();var it=items[ii][1];NM_.push(items[ii][0]+':'+it.n);for(var ci=0;ci<cfg.length;ci++){try{loadState(initLimpo());S.room=RM[items[ii][0]];S.env=S.room;S.W=5000;S.H=2700;S.stones=[];S.rp=[];S.mods=[];S.fr=[];newTpl(JSON.parse(JSON.stringify(it)));var m=S.mods[0];m.x=1500;m.tl=false;m.tr=false;m.tt=false;m.tb=false;m.tlM=1;m.trM=1;var c=cfg[ci];Object.keys(c).forEach(function(k){if(k==='lixo')return;m[k]=/^(tl|tr|tt|tb)$/.test(k)?true:c[k]});S.m=m;draw();
          if(c.lixo){var q=partsOf(m).filter(function(p){return p.name===c.lixo})[0];if(!q)continue;pcDelAt(0,q.pk);draw();lix++}n++;
          var P=partsOf(m).filter(function(p){return /^Tamponamento/.test(p.name)&&!(m.sup&&p.name==='Tamponamento de baixo')});var L=0,Rr=0;P.forEach(function(p){L=Math.max(L,-p.x);Rr=Math.max(Rr,p.x+p.w-m.w)});L=Math.round(L*10)/10;Rr=Math.round(Rr*10)/10;
-         if(!(Math.abs(L-lt(m))<0.6&&Math.abs(Rr-rt(m))<0.6)&&bad.length<8)bad.push(it.n+' '+JSON.stringify(c)+' · medida L'+lt(m)+'/R'+rt(m)+' · peças L'+L+'/R'+Rr)}catch(e){bad.push(it.n+' ERRO '+e.message)}}}
-        R.cenariosMaisDe800=n>800;R.comLixoMaisDe200=lix>200;R.medidaDiferenteDasPecas=bad.join(' || ')||'nenhum';R.errs=__errs.slice(e0).length;return JSON.stringify(R,null,1);
+         if(!(Math.abs(L-lt(m))<0.6&&Math.abs(Rr-rt(m))<0.6)&&bad.length<8)bad.push(it.n+' '+JSON.stringify(c)+' · medida L'+lt(m)+'/R'+rt(m)+' · peças L'+L+'/R'+Rr)}catch(e){bad.push(it.n+' ERRO '+e.message)}}TI_.push(Math.round(performance.now()-t1_))}
+        R.cenariosMaisDe800=n>PARTE.nmin;R.comLixoMaisDe200=lix>PARTE.lmin;R.modelos=NM_.length;R.ncen=n;R.nlix=lix;if(PARTE.nomes){R.nomes=NM_;R.ti=TI_}R.medidaDiferenteDasPecas=bad.join(' || ')||'nenhum';R.errs=__errs.slice(e0).length;return JSON.stringify(R,null,1);
         """#)
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testMedidaComTamponamentoEhAPontaDasPecasEmTodoOCatalogo2de5() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:5,r:1,nmin:159,lmin:39};/* parte 2 de 5: itens com índice % 5 = 1 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        /* PROTOCOLO 16/11 09:33 · regra universal: a medida "com tamponamento" (lt/rt) é a ponta das peças de tamponamento que existem de verdade na lista.
+           Todo o catálogo (menos canto) × tamponamento esquerdo, direito, de cima, de baixo (com "aumentar comprimento") em módulo com base, sem base no chão e suspenso,
+           e depois do 🗑 em cada tamponamento. Antes: o 🗑 deixava a medida contando (TAMP-XP) e o aumentar comprimento do de baixo contava sem a peça (TB-MED). */
+        var RM={inf:'cozinha',sup:'cozinha',alto:'cozinha',quarto:'quarto',dArm:'quarto',dCan:'quarto',dFec:'quarto',dEsp:'quarto',dPas:'quarto',banho:'banho',sala:'sala',salaT:'sala',tv:'sala',escr:'escr'};
+        var items=[];CATS.forEach(function(c){if(!RM[c.id])return;(c.it||[]).forEach(function(x){var t=typeof x==='number'?TPL[x]:x;if(t&&!t.act&&t.w&&t.h&&!t.corner)items.push([c.id,t])})});
+        var cfg=[{tl:1,tr:1},{tl:1,tr:1,tt:1},{tr:1,tb:1,tbR:100,tbL:50},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false},{tb:1,tbR:80,base:false,b:0},{tl:1,tr:1,tt:1,lixo:'Tamponamento direito'},{tl:1,tr:1,lixo:'Tamponamento esquerdo'},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false,lixo:'Tamponamento de baixo'}];
+        var bad=[],n=0,lix=0,NM_=[],TI_=[];
+        for(var ii=0;ii<items.length;ii++){if(ii%PARTE.n!==PARTE.r)continue;var t1_=performance.now();var it=items[ii][1];NM_.push(items[ii][0]+':'+it.n);for(var ci=0;ci<cfg.length;ci++){try{loadState(initLimpo());S.room=RM[items[ii][0]];S.env=S.room;S.W=5000;S.H=2700;S.stones=[];S.rp=[];S.mods=[];S.fr=[];newTpl(JSON.parse(JSON.stringify(it)));var m=S.mods[0];m.x=1500;m.tl=false;m.tr=false;m.tt=false;m.tb=false;m.tlM=1;m.trM=1;var c=cfg[ci];Object.keys(c).forEach(function(k){if(k==='lixo')return;m[k]=/^(tl|tr|tt|tb)$/.test(k)?true:c[k]});S.m=m;draw();
+         if(c.lixo){var q=partsOf(m).filter(function(p){return p.name===c.lixo})[0];if(!q)continue;pcDelAt(0,q.pk);draw();lix++}n++;
+         var P=partsOf(m).filter(function(p){return /^Tamponamento/.test(p.name)&&!(m.sup&&p.name==='Tamponamento de baixo')});var L=0,Rr=0;P.forEach(function(p){L=Math.max(L,-p.x);Rr=Math.max(Rr,p.x+p.w-m.w)});L=Math.round(L*10)/10;Rr=Math.round(Rr*10)/10;
+         if(!(Math.abs(L-lt(m))<0.6&&Math.abs(Rr-rt(m))<0.6)&&bad.length<8)bad.push(it.n+' '+JSON.stringify(c)+' · medida L'+lt(m)+'/R'+rt(m)+' · peças L'+L+'/R'+Rr)}catch(e){bad.push(it.n+' ERRO '+e.message)}}TI_.push(Math.round(performance.now()-t1_))}
+        R.cenariosMaisDe800=n>PARTE.nmin;R.comLixoMaisDe200=lix>PARTE.lmin;R.modelos=NM_.length;R.ncen=n;R.nlix=lix;if(PARTE.nomes){R.nomes=NM_;R.ti=TI_}R.medidaDiferenteDasPecas=bad.join(' || ')||'nenhum';R.errs=__errs.slice(e0).length;return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
+        XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
+        XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testMedidaComTamponamentoEhAPontaDasPecasEmTodoOCatalogo3de5() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:5,r:2,nmin:159,lmin:39};/* parte 3 de 5: itens com índice % 5 = 2 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        /* PROTOCOLO 16/11 09:33 · regra universal: a medida "com tamponamento" (lt/rt) é a ponta das peças de tamponamento que existem de verdade na lista.
+           Todo o catálogo (menos canto) × tamponamento esquerdo, direito, de cima, de baixo (com "aumentar comprimento") em módulo com base, sem base no chão e suspenso,
+           e depois do 🗑 em cada tamponamento. Antes: o 🗑 deixava a medida contando (TAMP-XP) e o aumentar comprimento do de baixo contava sem a peça (TB-MED). */
+        var RM={inf:'cozinha',sup:'cozinha',alto:'cozinha',quarto:'quarto',dArm:'quarto',dCan:'quarto',dFec:'quarto',dEsp:'quarto',dPas:'quarto',banho:'banho',sala:'sala',salaT:'sala',tv:'sala',escr:'escr'};
+        var items=[];CATS.forEach(function(c){if(!RM[c.id])return;(c.it||[]).forEach(function(x){var t=typeof x==='number'?TPL[x]:x;if(t&&!t.act&&t.w&&t.h&&!t.corner)items.push([c.id,t])})});
+        var cfg=[{tl:1,tr:1},{tl:1,tr:1,tt:1},{tr:1,tb:1,tbR:100,tbL:50},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false},{tb:1,tbR:80,base:false,b:0},{tl:1,tr:1,tt:1,lixo:'Tamponamento direito'},{tl:1,tr:1,lixo:'Tamponamento esquerdo'},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false,lixo:'Tamponamento de baixo'}];
+        var bad=[],n=0,lix=0,NM_=[],TI_=[];
+        for(var ii=0;ii<items.length;ii++){if(ii%PARTE.n!==PARTE.r)continue;var t1_=performance.now();var it=items[ii][1];NM_.push(items[ii][0]+':'+it.n);for(var ci=0;ci<cfg.length;ci++){try{loadState(initLimpo());S.room=RM[items[ii][0]];S.env=S.room;S.W=5000;S.H=2700;S.stones=[];S.rp=[];S.mods=[];S.fr=[];newTpl(JSON.parse(JSON.stringify(it)));var m=S.mods[0];m.x=1500;m.tl=false;m.tr=false;m.tt=false;m.tb=false;m.tlM=1;m.trM=1;var c=cfg[ci];Object.keys(c).forEach(function(k){if(k==='lixo')return;m[k]=/^(tl|tr|tt|tb)$/.test(k)?true:c[k]});S.m=m;draw();
+         if(c.lixo){var q=partsOf(m).filter(function(p){return p.name===c.lixo})[0];if(!q)continue;pcDelAt(0,q.pk);draw();lix++}n++;
+         var P=partsOf(m).filter(function(p){return /^Tamponamento/.test(p.name)&&!(m.sup&&p.name==='Tamponamento de baixo')});var L=0,Rr=0;P.forEach(function(p){L=Math.max(L,-p.x);Rr=Math.max(Rr,p.x+p.w-m.w)});L=Math.round(L*10)/10;Rr=Math.round(Rr*10)/10;
+         if(!(Math.abs(L-lt(m))<0.6&&Math.abs(Rr-rt(m))<0.6)&&bad.length<8)bad.push(it.n+' '+JSON.stringify(c)+' · medida L'+lt(m)+'/R'+rt(m)+' · peças L'+L+'/R'+Rr)}catch(e){bad.push(it.n+' ERRO '+e.message)}}TI_.push(Math.round(performance.now()-t1_))}
+        R.cenariosMaisDe800=n>PARTE.nmin;R.comLixoMaisDe200=lix>PARTE.lmin;R.modelos=NM_.length;R.ncen=n;R.nlix=lix;if(PARTE.nomes){R.nomes=NM_;R.ti=TI_}R.medidaDiferenteDasPecas=bad.join(' || ')||'nenhum';R.errs=__errs.slice(e0).length;return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
+        XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
+        XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testMedidaComTamponamentoEhAPontaDasPecasEmTodoOCatalogo4de5() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:5,r:3,nmin:159,lmin:39};/* parte 4 de 5: itens com índice % 5 = 3 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        /* PROTOCOLO 16/11 09:33 · regra universal: a medida "com tamponamento" (lt/rt) é a ponta das peças de tamponamento que existem de verdade na lista.
+           Todo o catálogo (menos canto) × tamponamento esquerdo, direito, de cima, de baixo (com "aumentar comprimento") em módulo com base, sem base no chão e suspenso,
+           e depois do 🗑 em cada tamponamento. Antes: o 🗑 deixava a medida contando (TAMP-XP) e o aumentar comprimento do de baixo contava sem a peça (TB-MED). */
+        var RM={inf:'cozinha',sup:'cozinha',alto:'cozinha',quarto:'quarto',dArm:'quarto',dCan:'quarto',dFec:'quarto',dEsp:'quarto',dPas:'quarto',banho:'banho',sala:'sala',salaT:'sala',tv:'sala',escr:'escr'};
+        var items=[];CATS.forEach(function(c){if(!RM[c.id])return;(c.it||[]).forEach(function(x){var t=typeof x==='number'?TPL[x]:x;if(t&&!t.act&&t.w&&t.h&&!t.corner)items.push([c.id,t])})});
+        var cfg=[{tl:1,tr:1},{tl:1,tr:1,tt:1},{tr:1,tb:1,tbR:100,tbL:50},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false},{tb:1,tbR:80,base:false,b:0},{tl:1,tr:1,tt:1,lixo:'Tamponamento direito'},{tl:1,tr:1,lixo:'Tamponamento esquerdo'},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false,lixo:'Tamponamento de baixo'}];
+        var bad=[],n=0,lix=0,NM_=[],TI_=[];
+        for(var ii=0;ii<items.length;ii++){if(ii%PARTE.n!==PARTE.r)continue;var t1_=performance.now();var it=items[ii][1];NM_.push(items[ii][0]+':'+it.n);for(var ci=0;ci<cfg.length;ci++){try{loadState(initLimpo());S.room=RM[items[ii][0]];S.env=S.room;S.W=5000;S.H=2700;S.stones=[];S.rp=[];S.mods=[];S.fr=[];newTpl(JSON.parse(JSON.stringify(it)));var m=S.mods[0];m.x=1500;m.tl=false;m.tr=false;m.tt=false;m.tb=false;m.tlM=1;m.trM=1;var c=cfg[ci];Object.keys(c).forEach(function(k){if(k==='lixo')return;m[k]=/^(tl|tr|tt|tb)$/.test(k)?true:c[k]});S.m=m;draw();
+         if(c.lixo){var q=partsOf(m).filter(function(p){return p.name===c.lixo})[0];if(!q)continue;pcDelAt(0,q.pk);draw();lix++}n++;
+         var P=partsOf(m).filter(function(p){return /^Tamponamento/.test(p.name)&&!(m.sup&&p.name==='Tamponamento de baixo')});var L=0,Rr=0;P.forEach(function(p){L=Math.max(L,-p.x);Rr=Math.max(Rr,p.x+p.w-m.w)});L=Math.round(L*10)/10;Rr=Math.round(Rr*10)/10;
+         if(!(Math.abs(L-lt(m))<0.6&&Math.abs(Rr-rt(m))<0.6)&&bad.length<8)bad.push(it.n+' '+JSON.stringify(c)+' · medida L'+lt(m)+'/R'+rt(m)+' · peças L'+L+'/R'+Rr)}catch(e){bad.push(it.n+' ERRO '+e.message)}}TI_.push(Math.round(performance.now()-t1_))}
+        R.cenariosMaisDe800=n>PARTE.nmin;R.comLixoMaisDe200=lix>PARTE.lmin;R.modelos=NM_.length;R.ncen=n;R.nlix=lix;if(PARTE.nomes){R.nomes=NM_;R.ti=TI_}R.medidaDiferenteDasPecas=bad.join(' || ')||'nenhum';R.errs=__errs.slice(e0).length;return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
+        XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
+        XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testMedidaComTamponamentoEhAPontaDasPecasEmTodoOCatalogo5de5() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:5,r:4,nmin:159,lmin:39};/* parte 5 de 5: itens com índice % 5 = 4 */
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        /* PROTOCOLO 16/11 09:33 · regra universal: a medida "com tamponamento" (lt/rt) é a ponta das peças de tamponamento que existem de verdade na lista.
+           Todo o catálogo (menos canto) × tamponamento esquerdo, direito, de cima, de baixo (com "aumentar comprimento") em módulo com base, sem base no chão e suspenso,
+           e depois do 🗑 em cada tamponamento. Antes: o 🗑 deixava a medida contando (TAMP-XP) e o aumentar comprimento do de baixo contava sem a peça (TB-MED). */
+        var RM={inf:'cozinha',sup:'cozinha',alto:'cozinha',quarto:'quarto',dArm:'quarto',dCan:'quarto',dFec:'quarto',dEsp:'quarto',dPas:'quarto',banho:'banho',sala:'sala',salaT:'sala',tv:'sala',escr:'escr'};
+        var items=[];CATS.forEach(function(c){if(!RM[c.id])return;(c.it||[]).forEach(function(x){var t=typeof x==='number'?TPL[x]:x;if(t&&!t.act&&t.w&&t.h&&!t.corner)items.push([c.id,t])})});
+        var cfg=[{tl:1,tr:1},{tl:1,tr:1,tt:1},{tr:1,tb:1,tbR:100,tbL:50},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false},{tb:1,tbR:80,base:false,b:0},{tl:1,tr:1,tt:1,lixo:'Tamponamento direito'},{tl:1,tr:1,lixo:'Tamponamento esquerdo'},{tr:1,tb:1,tbR:100,base:false,b:400,rod:false,lixo:'Tamponamento de baixo'}];
+        var bad=[],n=0,lix=0,NM_=[],TI_=[];
+        for(var ii=0;ii<items.length;ii++){if(ii%PARTE.n!==PARTE.r)continue;var t1_=performance.now();var it=items[ii][1];NM_.push(items[ii][0]+':'+it.n);for(var ci=0;ci<cfg.length;ci++){try{loadState(initLimpo());S.room=RM[items[ii][0]];S.env=S.room;S.W=5000;S.H=2700;S.stones=[];S.rp=[];S.mods=[];S.fr=[];newTpl(JSON.parse(JSON.stringify(it)));var m=S.mods[0];m.x=1500;m.tl=false;m.tr=false;m.tt=false;m.tb=false;m.tlM=1;m.trM=1;var c=cfg[ci];Object.keys(c).forEach(function(k){if(k==='lixo')return;m[k]=/^(tl|tr|tt|tb)$/.test(k)?true:c[k]});S.m=m;draw();
+         if(c.lixo){var q=partsOf(m).filter(function(p){return p.name===c.lixo})[0];if(!q)continue;pcDelAt(0,q.pk);draw();lix++}n++;
+         var P=partsOf(m).filter(function(p){return /^Tamponamento/.test(p.name)&&!(m.sup&&p.name==='Tamponamento de baixo')});var L=0,Rr=0;P.forEach(function(p){L=Math.max(L,-p.x);Rr=Math.max(Rr,p.x+p.w-m.w)});L=Math.round(L*10)/10;Rr=Math.round(Rr*10)/10;
+         if(!(Math.abs(L-lt(m))<0.6&&Math.abs(Rr-rt(m))<0.6)&&bad.length<8)bad.push(it.n+' '+JSON.stringify(c)+' · medida L'+lt(m)+'/R'+rt(m)+' · peças L'+L+'/R'+Rr)}catch(e){bad.push(it.n+' ERRO '+e.message)}}TI_.push(Math.round(performance.now()-t1_))}
+        R.cenariosMaisDe800=n>PARTE.nmin;R.comLixoMaisDe200=lix>PARTE.lmin;R.modelos=NM_.length;R.ncen=n;R.nlix=lix;if(PARTE.nomes){R.nomes=NM_;R.ti=TI_}R.medidaDiferenteDasPecas=bad.join(' || ')||'nenhum';R.errs=__errs.slice(e0).length;return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
+        XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
+        XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

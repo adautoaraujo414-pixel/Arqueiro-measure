@@ -28392,13 +28392,17 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     // parede) decidiam com a camada 📐 na tela e o "Parede" andava por causa de um número dela: o 2D de hoje mudava com a camada ligada. Mesmo teste da P02 (com × sem a camada)
     // no catálogo e nas demos, com o desenho na largura de hoje e alargado pra 553 e 853 px (as escalas das telas de 600 e 900). Falha em 2f098ae4 com 553 px:
     // "Guarda-roupa 4 vãos … <text data-q="W" … x="377.2"> × x="390""; passa com o CAMADA-FORA-DESVIOS.
-    func testCAMADAFORADESVIOS_DesviosDoDrawNaoMudamO2DDeHojeComACamada() async throws {
+    // DIVIDIDO (Chefe 03/12/2026, iOS 748: 115 s no simulador): os mesmos 3 larguras (0, 553, 853) em 3 partes, um por parte. Mesmo código e mesmos asserts:
+    // cada parte confere o seu trecho exato do texto "r" do original (as 3 juntas são o texto inteiro). A demora era volume (6 demos + o catálogo
+    // inteiro em cada um dos 3 larguras, sem espera parada), não lentidão do app.
+    func testCAMADAFORADESVIOS_DesviosDoDrawNaoMudamO2DDeHojeComACamada1de3() async throws {
         executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={v:[0]};/* parte 1 de 3: hoje */
           window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
           var cv_=document.getElementById('svg').parentElement,st0_=cv_.getAttribute('style'),R=[],EX=[];
-          for(const wd of [0,553,853]){if(wd){cv_.style.width=wd+'px';cv_.style.maxWidth='none';cv_.style.flex='none'}var q=await (async function(){
+          for(const wd of PARTE.v){if(wd){cv_.style.width=wd+'px';cv_.style.maxWidth='none';cv_.style.flex='none'}var q=await (async function(){
           var N={c:0,m:0,ex:[]};
           var semCamada=function(){var c=document.getElementById('svg').cloneNode(true),g=c.querySelector('#cotas2');if(g)g.remove();[].forEach.call(c.querySelectorAll('[data-cedeu]'),function(t){t.removeAttribute('data-cedeu');t.style.display='';if(!t.getAttribute('style'))t.removeAttribute('style');if(t.hasAttribute('data-cedeu-st')){var st_=t.getAttribute('data-cedeu-st');if(st_)t.setAttribute('style',st_);else t.removeAttribute('style');t.removeAttribute('data-cedeu-st')}/* Chefe 03/12/2026 (aria-hidden na cota cedida): volta o aria-hidden de antes, como o style */if(t.hasAttribute('data-cedeu-ah')){var ah_=t.getAttribute('data-cedeu-ah');if(ah_==='-')t.removeAttribute('aria-hidden');else t.setAttribute('aria-hidden',ah_);t.removeAttribute('data-cedeu-ah')}});return c.innerHTML};
           var confere=function(nome){draw();N.c++;var com=semCamada();PR.cotas={on:0};draw();var sem=semCamada();PR.cotas={on:1,f:'todas'};draw();if(com!==sem){N.m++;var a_=com.split('<'),b_=sem.split('<');for(var k=0;k<Math.max(a_.length,b_.length);k++){if(a_[k]!==b_[k]){if(N.ex.length<5)N.ex.push(nome+' #'+k+' com <'+String(a_[k]).slice(0,160)+' × sem <'+String(b_[k]).slice(0,160));break}}}};
@@ -28409,7 +28413,51 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           PR.cotas={on:1,f:'todas'};draw();
           return JSON.stringify({r:R.join(' | '),ex:EX.slice(0,4).join(' ; '),erros:__errs.length});
         """#)
-        XCTAssertEqual(o["r"] as? String, "hoje: cenas true · mudou 0 | 553: cenas true · mudou 0 | 853: cenas true · mudou 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["r"] as? String, "hoje: cenas true · mudou 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    func testCAMADAFORADESVIOS_DesviosDoDrawNaoMudamO2DDeHojeComACamada2de3() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={v:[553]};/* parte 2 de 3: 553 */
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
+          var cv_=document.getElementById('svg').parentElement,st0_=cv_.getAttribute('style'),R=[],EX=[];
+          for(const wd of PARTE.v){if(wd){cv_.style.width=wd+'px';cv_.style.maxWidth='none';cv_.style.flex='none'}var q=await (async function(){
+          var N={c:0,m:0,ex:[]};
+          var semCamada=function(){var c=document.getElementById('svg').cloneNode(true),g=c.querySelector('#cotas2');if(g)g.remove();[].forEach.call(c.querySelectorAll('[data-cedeu]'),function(t){t.removeAttribute('data-cedeu');t.style.display='';if(!t.getAttribute('style'))t.removeAttribute('style');if(t.hasAttribute('data-cedeu-st')){var st_=t.getAttribute('data-cedeu-st');if(st_)t.setAttribute('style',st_);else t.removeAttribute('style');t.removeAttribute('data-cedeu-st')}/* Chefe 03/12/2026 (aria-hidden na cota cedida): volta o aria-hidden de antes, como o style */if(t.hasAttribute('data-cedeu-ah')){var ah_=t.getAttribute('data-cedeu-ah');if(ah_==='-')t.removeAttribute('aria-hidden');else t.setAttribute('aria-hidden',ah_);t.removeAttribute('data-cedeu-ah')}});return c.innerHTML};
+          var confere=function(nome){draw();N.c++;var com=semCamada();PR.cotas={on:0};draw();var sem=semCamada();PR.cotas={on:1,f:'todas'};draw();if(com!==sem){N.m++;var a_=com.split('<'),b_=sem.split('<');for(var k=0;k<Math.max(a_.length,b_.length);k++){if(a_[k]!==b_[k]){if(N.ex.length<5)N.ex.push(nome+' #'+k+' com <'+String(a_[k]).slice(0,160)+' × sem <'+String(b_[k]).slice(0,160));break}}}};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(0);confere(fn)}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();await W(0);confere(L[i].n)}
+          return N})();R.push((wd||'hoje')+': cenas '+(q.c>100)+' · mudou '+q.m);EX=EX.concat(q.ex);if(st0_==null)cv_.removeAttribute('style');else cv_.setAttribute('style',st0_)}
+          PR.cotas={on:1,f:'todas'};draw();
+          return JSON.stringify({r:R.join(' | '),ex:EX.slice(0,4).join(' ; '),erros:__errs.length});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "553: cenas true · mudou 0", (o["ex"] as? String) ?? "")
+        XCTAssertEqual(o["erros"] as? Int, 0)
+    }
+
+    func testCAMADAFORADESVIOS_DesviosDoDrawNaoMudamO2DDeHojeComACamada3de3() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={v:[853]};/* parte 3 de 3: 853 */
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};delete PR.cotas;
+          var cv_=document.getElementById('svg').parentElement,st0_=cv_.getAttribute('style'),R=[],EX=[];
+          for(const wd of PARTE.v){if(wd){cv_.style.width=wd+'px';cv_.style.maxWidth='none';cv_.style.flex='none'}var q=await (async function(){
+          var N={c:0,m:0,ex:[]};
+          var semCamada=function(){var c=document.getElementById('svg').cloneNode(true),g=c.querySelector('#cotas2');if(g)g.remove();[].forEach.call(c.querySelectorAll('[data-cedeu]'),function(t){t.removeAttribute('data-cedeu');t.style.display='';if(!t.getAttribute('style'))t.removeAttribute('style');if(t.hasAttribute('data-cedeu-st')){var st_=t.getAttribute('data-cedeu-st');if(st_)t.setAttribute('style',st_);else t.removeAttribute('style');t.removeAttribute('data-cedeu-st')}/* Chefe 03/12/2026 (aria-hidden na cota cedida): volta o aria-hidden de antes, como o style */if(t.hasAttribute('data-cedeu-ah')){var ah_=t.getAttribute('data-cedeu-ah');if(ah_==='-')t.removeAttribute('aria-hidden');else t.setAttribute('aria-hidden',ah_);t.removeAttribute('data-cedeu-ah')}});return c.innerHTML};
+          var confere=function(nome){draw();N.c++;var com=semCamada();PR.cotas={on:0};draw();var sem=semCamada();PR.cotas={on:1,f:'todas'};draw();if(com!==sem){N.m++;var a_=com.split('<'),b_=sem.split('<');for(var k=0;k<Math.max(a_.length,b_.length);k++){if(a_[k]!==b_[k]){if(N.ex.length<5)N.ex.push(nome+' #'+k+' com <'+String(a_[k]).slice(0,160)+' × sem <'+String(b_[k]).slice(0,160));break}}}};
+          for(const fn of ['demoScene','demoSala','demoCloset','demoLed','demoCores','demoMat']){loadState(initLimpo());window[fn]();await W(400);var v3=document.getElementById('v3m');if(v3&&!v3.hidden&&document.getElementById('v3x')){document.getElementById('v3x').click();await W(200)}S.m=null;draw();await W(0);confere(fn)}
+          var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h&&L.map(function(x){return x.n}).indexOf(t.n)<0)L.push(JSON.parse(JSON.stringify(t)))})});
+          for(var i=0;i<L.length;i++){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();try{newTpl(L[i])}catch(_){continue}draw();await W(0);confere(L[i].n)}
+          return N})();R.push((wd||'hoje')+': cenas '+(q.c>100)+' · mudou '+q.m);EX=EX.concat(q.ex);if(st0_==null)cv_.removeAttribute('style');else cv_.setAttribute('style',st0_)}
+          PR.cotas={on:1,f:'todas'};draw();
+          return JSON.stringify({r:R.join(' | '),ex:EX.slice(0,4).join(' ; '),erros:__errs.length});
+        """#)
+        XCTAssertEqual(o["r"] as? String, "853: cenas true · mudou 0", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 

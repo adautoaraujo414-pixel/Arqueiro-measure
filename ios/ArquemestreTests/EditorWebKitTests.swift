@@ -21324,6 +21324,48 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 
+    /* SUG-VELHA 2 (Code 2/Chefe 03/12, mutantes M2/M4/M6 do parecer do 5d64049c): (M2/M4) barra que NÃO é a da junta (viz, folga) e ficou velha (um móvel dela
+       mudou) continua na tela com o botão, mas deixa de tirar os móveis dela da colisão: com ela aberta, o resultado é IGUAL ao com ela fechada (torre e GR);
+       (M6) a assinatura é tirada DEPOIS que a ação que criou a barra termina: o "Rack 2 portas + 2 gavetas" criado ao lado de outro móvel passa por um estado
+       intermediário na criação, e a barra dele não pode ficar velha sem ninguém mexer em nada. */
+    func testSUGVELHA2_BarraQueNaoEJuntaVelhaSemProtecaoEAssinaturaDepoisDaCriacao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var caso=async function(nome,env,tipo,fecha){loadState(initLimpo());S.env=env;S.room=env;S.W=6000;S.H=2700;S.mods=[];draw();await W(40);atArm();newTpl(T(nome));draw();await W(60);atArm();newTpl(T(nome));draw();await W(150);var a=S.mods[0],b=S.mods[1];libSugLimpa();
+            S.m=b;libSugere([[a,{d:(+a.d)+40}]],tipo);await W(60);if(fecha)libSugLimpa();a.x=Math.max(0,a.x-35);draw();await W(80);var sv=libSug();b.x=a.x+a.w;draw();await W(150);
+            return {r:Math.round(b.x-(a.x+a.w))+' do vizinho · '+(window.libColide(b).indexOf(a)>=0?'por cima':'sem sobrepor'),tela:!!libSug(),sp:sv?sv.sp:undefined}};
+          var ig=0,n=0,tela=0,dif=[];for(const t of ['viz','folga']){for(const p of [['Torre quente (forno)','cozinha'],['Guarda-roupa 2 vãos','quarto']]){var A=await caso(p[0],p[1],t,false),F=await caso(p[0],p[1],t,true);n++;if(A.r===F.r)ig++;else dif.push(t+' '+p[0]+': aberta '+A.r+' × fechada '+F.r);if(A.tela&&A.sp===false)tela++}}
+          R.outras='barra viz/folga velha: aberta = fechada '+ig+'/'+n+' · continua na tela sem proteger '+tela+'/'+n+(dif.length?' · '+dif.join(' | '):'');
+          var ok=0,m=0;for(const env of ['sala','cozinha']){for(const viz of ['Rack 2 portas + 2 gavetas','Balcão 2 portas']){loadState(initLimpo());S.env=env;S.room=env;S.W=6000;S.H=2700;S.mods=[];draw();await W(40);atArm();newTpl(T(viz));draw();await W(80);libSugLimpa();atArm();newTpl(T('Rack 2 portas + 2 gavetas'));draw();await W(150);var s0=libSug();draw();await W(80);var s1=libSug();m++;if(s0&&s1===s0&&s1.sp!==false)ok++}}
+          R.rack='Rack 2 portas + 2 gavetas ao lado de outro móvel: barra continua valendo sem mudança '+ok+'/'+m;
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["outras"] as? String, "barra viz/folga velha: aberta = fechada 4/4 · continua na tela sem proteger 4/4")
+        XCTAssertEqual(o["rack"] as? String, "Rack 2 portas + 2 gavetas ao lado de outro móvel: barra continua valendo sem mudança 4/4")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /* MV3-FECHA (Code 2/Chefe 03/12, pré-existente desde antes do DIGITA-TAMP): fechar o 3D com a barra "Mover no 3D" ligada deixava a #mv3bar visível por
+       cima do 2D e o MV3ON ligado. O ✕ Fechar desliga a barra, como os outros modos do 3D. Abrir o 3D de novo e ligar a barra continua funcionando. */
+    func testMV3FECHA_FecharO3DDesligaABarraMoverNo3D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var vis=function(){var b=document.getElementById('mv3bar');return !!(b&&!b.hidden)};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));draw();open3D();await W(400);mv3On(0);await W(100);R.aberto='barra '+vis()+' · MV3ON '+!!window.MV3ON;
+          document.getElementById('v3x').click();await W(200);R.fechou='3D '+(document.getElementById('v3').hidden?'fechado':'aberto')+' · barra '+(vis()?'VISÍVEL':'escondida')+' · MV3ON '+(window.MV3ON?'ligado':'desligado');
+          open3D();await W(400);mv3On(0);await W(100);R.deNovo='barra '+vis()+' · MV3ON '+!!window.MV3ON;document.getElementById('v3x').click();await W(100);
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["aberto"] as? String, "barra true · MV3ON true")
+        XCTAssertEqual(o["fechou"] as? String, "3D fechado · barra escondida · MV3ON desligado")
+        XCTAssertEqual(o["deNovo"] as? String, "barra true · MV3ON true")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
     /* DIGITA-TAMP (Chefe 03/12, §12): digitar a posição encostando a CAIXA na do vizinho (o tamponamento dele fica no meio). Os dois caminhos de digitar usam
        a MESMA colisão (com tamponamento) e a MESMA pergunta: o campo X do painel (coordAplica → mover) e o "Da parede" da barra do 3D (antes setv('x'), que só
        via as caixas: torre/GR voltavam +60 sozinhos e balcão/aéreo ficavam por cima sem pergunta, com toast falso de "tamponamento tirado").

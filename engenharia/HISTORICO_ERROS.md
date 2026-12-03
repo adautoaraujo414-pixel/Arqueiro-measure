@@ -6365,3 +6365,21 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste novo:** `testDIGITATAMP_PosicaoDigitadaComTamponamentoNoVizinhoPerguntaUmaVezEGravaODigitado`, com 10 famílias × 2 caminhos × parede do fundo e lateral = 40 casos.
   - Antes (5d64049c): pergunta 20/40, espera 24/40, Cancelar 14/20, de novo 10/20, ↶ 10/20, reabrir 1/20, vizinho 30/40, toast falso 12.
   - Depois: tudo verde.
+
+## SUG-VELHA 2 + MV3-FECHA (Code 2/Chefe 03/12, depois da aprovação do SUG-VELHA 5d64049c e do DIGITA-TAMP a4500c6c)
+- **(1) Mutantes M2/M4/M6 do parecer, que só a sonda do Code 2 pegava:**
+  - Entrou o `testSUGVELHA2_BarraQueNaoEJuntaVelhaSemProtecaoEAssinaturaDepoisDaCriacao`.
+  - M2 (barras que não são a junta sem `sp=false`) e M4 (`placeFree` sem o `sp!==false`):
+    - Cena: barra viz/folga em torre e GR, o vizinho muda (fica velha), e o x do outro encosta a caixa.
+    - Correto: aberta = fechada (65 do vizinho, sem sobrepor) 4/4, e a barra continua na tela sem proteger 4/4.
+    - M2 deu 0/4 e 0/4. M4 deu 0/4 e 4/4.
+  - M6 (assinatura síncrona):
+    - Cena: "Rack 2 portas + 2 gavetas" criado ao lado de outro rack ou de um balcão, em sala e cozinha.
+    - Correto: a barra viz continua valendo depois de redesenhar sem mudança, 4/4.
+    - M6 deu 0/4: a barra ficava velha sem ninguém mexer.
+  - O `aplicaSug` sem o `sugExpira` é equivalente (Code 2), por isso não tem assert.
+- **(2) MV3-FECHA, erro pré-existente que já estava na base:**
+  - Fechar o 3D (✕) com a barra "Mover no 3D" ligada deixava a `#mv3bar` visível por cima do 2D e o `MV3ON` ligado.
+  - Causa: o `#v3x` desligava os outros modos do 3D (RLED, CUT3, OCU3), mas não o `mv3On`.
+  - Correção: um listener no `#v3x` chama o `mv3Off()` (o mesmo do botão Pronto).
+  - Teste: `testMV3FECHA_FecharO3DDesligaABarraMoverNo3D`. Antes: "barra VISÍVEL · MV3ON ligado". Depois: escondida e desligado. Abrir de novo e ligar continua funcionando.

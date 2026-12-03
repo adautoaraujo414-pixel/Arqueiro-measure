@@ -6714,7 +6714,7 @@ final class EditorWebKitTests: XCTestCase {
         document.getElementById('und').click();await W(300);R.undo='hg '+S.xw[0].ops[0].hg;
         xop3api.pick(1);await W(50);X=document.getElementById('xob3');var inp=X.querySelector('[data-xof="w"]');inp.value='900';inp.dispatchEvent(new Event('change',{bubbles:true}));await W(50);R.prevW=S.xw[0].ops[0].w;X.querySelector('[data-xob="cancel"]').click();await W(50);R.cancel=S.xw[0].ops[0].w+' · '+JSON.stringify(S.xw[0].ops[0]);
         try{__cam(2.3,.45,1.7)}catch(_){}await W(300);xop3api.pick(1);await W(50);R.lado2=xop3api.lado(1);R.q2=bts();R.hgDepois=S.xw[0].ops[0].hg+'/'+S.xw[0].ops[0].out;
-        S.xw[0].ops[0].lk=1;xop3api.pick(1);await W(50);X=document.getElementById('xob3');var b_=X.querySelector('[data-xhg]');b_.click();await W(50);R.trava='hg '+S.xw[0].ops[0].hg+' · ed '+xop3api.ed();delete S.xw[0].ops[0].lk;
+        /* gancho do nome do cômodo (base da planta, Claude 4: planRoomAt(x,z)): os dois lados da parede viram "Abre para a cozinha" / "Abre para a lavanderia" */var w0_=S.xw[0],g0_=xop3api.sw(1).g;window.planRoomAt=function(x,z){return ((x-w0_.a[0])*g0_.nx+(z-w0_.a[1])*g0_.nz)>0?'a cozinha':'a lavanderia'};xop3api.pick(1);await W(50);R.comodo=[].map.call(document.querySelectorAll('#xob3 [data-xout]'),function(b){return b.textContent}).join(' / ');delete window.planRoomAt;S.xw[0].ops[0].lk=1;xop3api.pick(1);await W(50);X=document.getElementById('xob3');var b_=X.querySelector('[data-xhg]');b_.click();await W(50);R.trava='hg '+S.xw[0].ops[0].hg+' · ed '+xop3api.ed();delete S.xw[0].ops[0].lk;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["lado"] as? Int, 1)
@@ -6728,6 +6728,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["lado2"] as? Int, -1)
         XCTAssertEqual(o["q2"] as? String, "▁ | ✕ | ◧ Esquerda | Direita ◨* | Pro lado de cá (de onde você olha) | Pro outro lado da parede* | Abrir a porta | 🗑 Apagar", "do outro lado: a dobradiça 'e' aparece à direita e o sentido como o outro lado")
         XCTAssertEqual(o["hgDepois"] as? String, "e/undefined", "girar a câmera não muda a porta")
+        XCTAssertEqual(o["comodo"] as? String, "Abre para a lavanderia / Abre para a cozinha", "com a base da planta, o nome do cômodo de cada lado (olhando do lado da lavanderia, o 1º botão é o lado de cá)")
         XCTAssertEqual(o["trava"] as? String, "hg e · ed null", "porta travada não muda")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

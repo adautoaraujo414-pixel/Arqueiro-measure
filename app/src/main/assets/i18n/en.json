@@ -7977,5 +7977,15 @@
 "Altura dos pés (e do rodapé) deste móvel": "Height of this unit feet (and plinth)",
 "Lado dos pés deste móvel": "Side of this unit feet",
 "muda os": "changes the",
-"fora do padrão (15 a 150 mm)": "outside the standard (15 to 150 mm)"
+"fora do padrão (15 a 150 mm)": "outside the standard (15 to 150 mm)",
+"amadeirada": "wood-grain",
+"sem valor cadastrado": "with no price registered",
+"chapa(s) calculada(s) com o valor da de 15": "board(s) priced with the 15 mm price",
+"cadastre em ⚙ Configurações": "register it in ⚙ Settings",
+"vazio = o de 15": "empty = the 15 mm price",
+"Chapa MDF na cor 15 mm": "Coloured MDF board 15 mm",
+"Chapa MDF amadeirado 15 mm": "Wood-grain MDF board 15 mm",
+"Chapa MDF branco 18 mm": "White MDF board 18 mm",
+"Chapa MDF na cor 18 mm": "Coloured MDF board 18 mm",
+"Chapa MDF amadeirado 18 mm": "Wood-grain MDF board 18 mm"
 }

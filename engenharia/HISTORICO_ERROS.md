@@ -6384,3 +6384,22 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Base 1351afb4 sem mudança: 2 falhas em 15. Versão corrigida: 3 falhas em 72.
   - Só na parte "mult", antes da rolagem. Não aparece com o teste sozinho nem a 1× e 4×.
   - Levado ao Chefe.
+
+## MULT-ESPERA · "mult" dos testes do ArqueCut vinha false a 6× de CPU (risco de teste; 03/12/2026, Claude 5 com ok do Chefe)
+- **Módulo:** bateria (`ios/ArquemestreTests/EditorWebKitTests.swift`), testes `…ArqueCutNaoRolaAoTrocarOJeitoDeCortar` e `…ArqueCutLadosDaFitaAplicaSemRolar`, parte "mult" (clicar 2,5× quando já está em 2,5×). O editor não muda.
+- **Como reproduzir:** Chromium 430x900x3, CPU 6× via CDP, os dois testes em sequência.
+  - Base 1351afb4: 2 falhas em 15.
+  - Falha `mult: "Já está em 2,5× o material · false"`. O aviso vinha certo; o PR é que tinha mudado.
+- **Causa raiz (comprovada com diagnóstico da diferença):**
+  - A única chave diferente era `PR.brain.p[projeto].t`, a hora do aprendizado do 🧠.
+  - O `draw()` agenda `learn()` para 700 ms depois (debounce), e o `learn()` grava `Date.now()` em `PR.brain`.
+  - Com a CPU lenta, esse timer, armado por ações ANTERIORES ao clique, disparava entre a foto do PR e a comparação.
+  - O clique no 2,5× não mudou nada do usuário. **Comportamento do app correto.**
+- **Correção (só teste):**
+  - Antes da foto, espera o PR ficar quieto: 2 leituras iguais com 1 s de intervalo, até 4 s.
+  - Depois do clique, espera o aviso aparecer (até 1 s) em vez de 50 ms fixos.
+  - Compara o PR inteiro, com `brain` incluído. Expectativa igual.
+- **Outros testes (risco identificado, não mexidos sem pedido):** comparam o PR inteiro depois de `draw()` também `testArquivoIlegivelGuardaCopiaEAvisaAntesDeGravarPorCima` e `testCustosFixosSemDuplicidade…`. Nunca falharam nesta medição, que não os rodou sob CPU lenta.
+- **Validação:**
+  - Chromium 430x900x3, os dois testes em sequência: 35/35 pares ok (5 a 1×, 30 a 6×). Antes, a base dava 2 falhas em 15 a 6×.
+  - iOS: pendente, até o próximo run do CI.

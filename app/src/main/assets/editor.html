@@ -19232,6 +19232,29 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  window.addEventListener('keydown',function(e){if(/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End| |Spacebar)$/.test(e.key))ALVO=null},true);
 })();
 
+/* BARRA-TIPO (Chefe 03/12, item a'' da varredura iPad 1024 do Claude 7): o título "Editor de Móveis · Tipo: Base|Superior" muda de largura com o tipo do módulo
+   (Base→Superior +27 px). Perto de 1020–1050 px de tela isso fazia a barra de cima quebrar uma linha a mais (ou a menos) e a tela toda pulava 52 px ao escolher
+   outro módulo ou no ↶. Agora, depois do primeiro toque da pessoa, a altura da barra fica a mesma ao trocar o tipo: se o tipo novo faria a barra crescer, ele
+   aparece cortado com "…" (texto inteiro no title/aria-label); se faria encolher, a barra guarda a altura (min-height). Girar o aparelho, mudar o tamanho da
+   janela ou trocar o idioma solta tudo e mede de novo. Fora dessa faixa nada muda (com Base, a barra fica como sempre). */
+(function(){var bar=document.querySelector('.bar'),tp=document.getElementById('tipo');if(!bar||!tp)return;
+ var H=0,W=0,ARM=0,BUSY=0,ST=['maxWidth','overflow','textOverflow','whiteSpace','display','verticalAlign'];
+ var solta=function(){bar.style.minHeight='';ST.forEach(function(k){tp.style[k]=''});tp.removeAttribute('title');tp.removeAttribute('aria-label')};
+ var mede=function(){BUSY=1;try{solta();H=bar.offsetHeight;W=bar.clientWidth}finally{BUSY=0}};
+ var corta=function(px){tp.style.display='inline-block';tp.style.verticalAlign='bottom';tp.style.whiteSpace='nowrap';tp.style.overflow='hidden';tp.style.textOverflow='ellipsis';tp.style.maxWidth=px+'px'};
+ var reav=function(){if(!ARM||BUSY)return;if(!bar.offsetParent&&!bar.getClientRects().length)return;BUSY=1;try{if(bar.clientWidth!==W){BUSY=0;mede();return}
+   solta();var h=bar.offsetHeight;if(h>H){/* cresceria: o tipo encolhe com "…" até a barra caber na altura de antes */var t=tp.textContent,lo=0,hi=Math.ceil(tp.getBoundingClientRect().width);corta(0);if(bar.offsetHeight>H){solta();return}while(hi-lo>1){var mid=(lo+hi)>>1;corta(mid);if(bar.offsetHeight>H)hi=mid;else lo=mid}corta(lo);tp.title=t;tp.setAttribute('aria-label',t)}
+   else if(h<H)bar.style.minHeight=H+'px'}finally{BUSY=0}};
+ try{new MutationObserver(reav).observe(tp,{childList:true,characterData:true,subtree:true})}catch(_){}
+ /* primeiro toque: antes dele a tela ainda está sendo montada (o HTML nasce com "Superior" e o app troca), então a altura de referência é a desse momento */
+ ['pointerdown','keydown'].forEach(function(n){window.addEventListener(n,function(){if(!ARM){ARM=1;mede()}},true)});
+ var novo=function(){if(ARM)mede()};window.addEventListener('resize',novo);window.addEventListener('orientationchange',novo);
+ try{new MutationObserver(novo).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}catch(_){}
+ /* a largura da barra mudou sem evento de janela (painel lateral, zoom do sistema): mede de novo no quadro seguinte (evita o erro "ResizeObserver loop") */
+ try{var RQ=0;new ResizeObserver(function(){if(!ARM||BUSY||RQ)return;RQ=requestAnimationFrame(function(){RQ=0;if(bar.clientWidth!==W)mede()})}).observe(bar)}catch(_){}
+ window.barraTipo={mede:function(){ARM=1;mede()},estado:function(){return {H:H,W:W,arm:ARM,min:bar.style.minHeight,corte:tp.style.maxWidth}}};
+})();
+
 /* TXT-MIN (Chefe 02/12, varredura do Claude 8 "textos miúdos"): os textos do desenho 2D FORA da camada 📐 (cotas data-q e os outros: totais, pedra, cuba,
    setas, vão livre…) encolhiam com o desenho (3 a 7 px em 800×1280, 430 e 375). Regra igual à da camada: no mínimo 9 px na tela. Depois, todo texto meu
    (ampliado ou não) que bate em outro texto (inclusive da camada), fica colado (< 3 px), riscado por linha de outra cota, embaixo de botão ou fora do desenho

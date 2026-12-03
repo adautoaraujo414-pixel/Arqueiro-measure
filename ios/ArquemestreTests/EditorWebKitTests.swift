@@ -30663,6 +30663,44 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // BARRA-TIPO (Chefe 03/12, item a'' da varredura iPad 1024 do Claude 7): o título "Tipo: Base|Superior" muda de largura e, perto de 1020–1050 px, a barra
+    // de cima ganhava ou perdia uma linha ao escolher outro módulo ou no ↶ (a tela toda pulava 52 px). Varre larguras de 900 a 1100 (de 8 em 8) trocando o
+    // tipo por toque e por ↶, nos dois sentidos (começando com Base e com Superior): a altura da barra não muda. Começando com Base nada fica cortado nem
+    // travado (a barra fica como sempre). Cortado tem "…" e o texto inteiro no title/aria-label. Mudar a largura (girar/janela) e trocar o idioma soltam tudo.
+    @MainActor
+    func testBARRATIPO_TrocarOTipoNaoMudaAAlturaDaBarra() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var bar=document.querySelector('.bar'),tp=document.getElementById('tipo'),hb=function(){return Math.round(bar.getBoundingClientRect().height)};
+        var tap=function(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6,o={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:3,isPrimary:true,pointerType:'touch',buttons:1};el.dispatchEvent(new PointerEvent('pointerdown',o));o.buttons=0;el.dispatchEvent(new PointerEvent('pointerup',o));el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}))};
+        var rc=function(i){return document.querySelector('#svg #mod[data-mi="'+i+'"] rect[data-mi]')};
+        var larg=function(w){[document.documentElement,document.body].forEach(function(e){e.style.width=w?w+'px':'';e.style.minWidth=w?w+'px':''})};
+        var cena=function(ini){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;newTpl(T('Balcão 2 portas'));if(window.SOLO2)soloOff();newTpl(T('Aéreo 2 portas'));if(window.SOLO2)soloOff();S.mods[1].x=1200;S.m=S.mods[ini==='Base'?0:1];S.tab=0;draw();panel()};
+        var ruim=[],cortes=[],faixa=[],travaBase=[],semTexto=[];
+        for(var w=900;w<=1100;w+=8){for(var k=0;k<2;k++){var ini=k?'Superior':'Base';
+          larg(w);cena(ini);await W(120);if(window.barraTipo)barraTipo.mede();await W(60);var h0=hb(),hs=[h0],cort=0;
+          var oi=ini==='Base'?1:0,mi=1-oi,passos=[function(){tap(rc(oi))},function(){tap(rc(mi))},function(){tap(document.body);newTpl(T(ini==='Base'?'Aéreo 2 portas':'Balcão 2 portas'));if(window.SOLO2)soloOff()},function(){tap(document.getElementById('und'))}];
+          for(var p=0;p<passos.length;p++){passos[p]();await W(120);hs.push(hb());if(tp.style.maxWidth){cort=1;var tt=tp.textContent;if(tp.title!==tt||tp.getAttribute('aria-label')!==tt||getComputedStyle(tp).textOverflow!=='ellipsis')semTexto.push(w+' '+ini)}}
+          if(hs.some(function(h){return Math.abs(h-h0)>1}))ruim.push(w+' '+ini+' '+hs.join('/'));if(cort)cortes.push(w);
+          if(ini==='Base'&&tp.textContent!==''&&S.m&&!S.m.sup&&(tp.style.maxWidth||bar.style.minHeight))travaBase.push(w);
+        }}
+        R.altura=ruim.length?'MUDOU: '+ruim.join(' · '):'igual';R.textoInteiro=semTexto.length?'sem texto inteiro: '+semTexto.join(','):'ok';R.baseComoSempre=travaBase.length?'Base cortada/travada em '+travaBase.join(','):'ok';R.cortou=cortes.length?cortes[0]+'–'+cortes[cortes.length-1]:'nenhuma';
+        /* soltar: depois de cortar, outra largura (girar/janela) e o idioma soltam tudo e medem de novo */
+        var wc=cortes.length?cortes[0]:1036;larg(wc);cena('Base');await W(120);if(window.barraTipo)barraTipo.mede();await W(60);tap(rc(1));await W(150);var c1=!!tp.style.maxWidth;larg(wc+64);await W(250);R.soltaLargura=(tp.style.maxWidth||bar.style.minHeight||tp.title)?'ficou preso':'solto';
+        tap(rc(0));await W(150);larg(wc);await W(250);tap(rc(1));await W(150);var c2=!!tp.style.maxWidth;document.documentElement.setAttribute('lang','en');await W(150);R.soltaIdioma=(tp.style.maxWidth||bar.style.minHeight||tp.title)?'ficou preso':'solto';document.documentElement.setAttribute('lang','pt-BR');R.cortouNoTeste=String(c1&&c2);
+        larg(0);window.scrollTo(0,0);R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["altura"] as? String, "igual", "antes: 1020–1044 px no Chromium a barra ia de 55 pra 107 px ao trocar Base↔Superior")
+        XCTAssertEqual(o["textoInteiro"] as? String, "ok")
+        XCTAssertEqual(o["baseComoSempre"] as? String, "ok")
+        XCTAssertEqual(o["soltaLargura"] as? String, "solto")
+        XCTAssertEqual(o["soltaIdioma"] as? String, "solto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+        print("BARRA-TIPO cortou em \(o["cortou"] ?? "?") · corte no teste de soltar: \(o["cortouNoTeste"] ?? "?")")
+    }
+
     /* I18N do guarda-roupa livre (Chefe 02/12): os textos do GR-LIVRE (44534c12) entraram sem chave em inglês/espanhol e o teste geral só via 4 deles. Este abre o que o geral
        não abre: a seção "🧩 Guarda-roupa: módulos", a chave "Dividir sozinho ao passar de 2700 mm" nas duas posições, o aviso de módulo maior que a chapa, as prévias de Dividir,
        Unir lado a lado e Unir maleiro + baixo, os avisos de aplicar e todos os motivos de "não une". Faltavam 50 pedaços em cada idioma. */

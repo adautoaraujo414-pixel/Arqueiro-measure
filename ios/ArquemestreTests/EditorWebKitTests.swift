@@ -6706,7 +6706,7 @@ final class EditorWebKitTests: XCTestCase {
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;draw();
         var ang=45*Math.PI/180,a=[800,2600],L=2000;S.xw=[{id:1,a:a,b:[a[0]+L*Math.cos(ang),a[1]-L*Math.sin(ang)],t:150,ops:[{id:1,t:'porta',w:800,h:2100,b:0,x:500,hg:'e'}]}];draw();
         open3D();await W(400);try{__cam(-.6,.45,1.7)}catch(_){}await W(200);xop3api.pick(1);await W(100);
-        var X=document.getElementById('xob3'),bts=function(){return [].map.call(X.querySelectorAll('button'),function(b){return b.textContent+(b.style.background?'*':'')}).join(' | ')};
+        var X=document.getElementById('xob3'),bts=function(){/* REVISÃO Code 1 (03/12): o botão de minimizar (▁/▢) entra pelo qMin conforme o momento; não é da porta */return [].filter.call(X.querySelectorAll('button'),function(b){return !/^[▁▢]/.test(b.textContent.trim())}).map(function(b){return b.textContent+(b.style.background?'*':'')}).join(' | ')};
         R.lado=xop3api.lado(1);R.q0=bts();
         var o=S.xw[0].ops[0],h0=HIST.length;
         X.querySelector('[data-xhg="d"]').click();await W(50);R.prev='hg '+o.hg+' · ed '+xop3api.ed()+' · hist '+(HIST.length-h0);R.q1=bts();
@@ -6718,17 +6718,18 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["lado"] as? Int, 1)
-        XCTAssertEqual(o["q0"] as? String, "▁ | ✕ | ◧ Esquerda* | Direita ◨ | Pro lado de cá (de onde você olha)* | Pro outro lado da parede | Abrir a porta | 🗑 Apagar")
+        XCTAssertEqual(o["q0"] as? String, "✕ | ◧ Esquerda* | Direita ◨ | Pro lado de cá (de onde você olha)* | Pro outro lado da parede | Abrir a porta | 🗑 Apagar")
         XCTAssertEqual(o["prev"] as? String, "hg d · ed 1 · hist 0", "prévia: muda a porta no 3D sem passo no ↶")
-        XCTAssertEqual(o["q1"] as? String, "▁ | ✕ | ◧ Esquerda | Direita ◨* | Pro lado de cá (de onde você olha)* | Pro outro lado da parede | ✓ Confirmar* | ✕ Cancelar | Abrir a porta")
+        XCTAssertEqual(o["q1"] as? String, "✕ | ◧ Esquerda | Direita ◨* | Pro lado de cá (de onde você olha)* | Pro outro lado da parede | ✓ Confirmar* | ✕ Cancelar | Abrir a porta")
         XCTAssertEqual(o["conf"] as? String, "hg d · ed null · hist +1", "✓ Confirmar = um passo do ↶")
         XCTAssertEqual(o["undo"] as? String, "hg e")
         XCTAssertEqual(o["prevW"] as? Int, 900)
         XCTAssertEqual(o["cancel"] as? String, "800 · {\"id\":1,\"t\":\"porta\",\"w\":800,\"h\":2100,\"b\":0,\"x\":500,\"hg\":\"e\"}", "✕ Cancelar: a porta igual, byte a byte")
         XCTAssertEqual(o["lado2"] as? Int, -1)
-        XCTAssertEqual(o["q2"] as? String, "▁ | ✕ | ◧ Esquerda | Direita ◨* | Pro lado de cá (de onde você olha) | Pro outro lado da parede* | Abrir a porta | 🗑 Apagar", "do outro lado: a dobradiça 'e' aparece à direita e o sentido como o outro lado")
+        XCTAssertEqual(o["q2"] as? String, "✕ | ◧ Esquerda | Direita ◨* | Pro lado de cá (de onde você olha) | Pro outro lado da parede* | Abrir a porta | 🗑 Apagar", "do outro lado: a dobradiça 'e' aparece à direita e o sentido como o outro lado")
         XCTAssertEqual(o["hgDepois"] as? String, "e/undefined", "girar a câmera não muda a porta")
-        XCTAssertEqual(o["comodo"] as? String, "Abre para a lavanderia / Abre para a cozinha", "com a base da planta, o nome do cômodo de cada lado (olhando do lado da lavanderia, o 1º botão é o lado de cá)")
+        // REVISÃO Code 1 (03/12/2026, i18n): o botão mostra só o nome do cômodo (a linha já diz "Abre para:"); antes "Abre para a lavanderia / Abre para a cozinha"
+        XCTAssertEqual(o["comodo"] as? String, "a lavanderia / a cozinha", "com a base da planta, o nome do cômodo de cada lado (olhando do lado da lavanderia, o 1º botão é o lado de cá)")
         XCTAssertEqual(o["trava"] as? String, "hg e · ed null", "porta travada não muda")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -6830,6 +6831,36 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["undo2"] as? String, "null")
         XCTAssertEqual(o["fundo"] as? String, "janela f x1400 w1200 b1000")
         XCTAssertEqual(o["q3"] as? String, "✕")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /// REVISÃO Code 1 (03/12/2026, PORTA-ANGULO reprovado em 95fd5920: "a prévia vaza pro projeto"): com a prévia aberta (◨ Direita), tocar no vazio do 3D
+    /// ou fechar o 3D fechava o quadro sem cancelar; o próximo draw punha um passo no ↶ e o salvo levava hg "d" sem ✓. Agora: salvar durante a prévia leva o
+    /// valor de antes; fechar sem ✓ cancela (nenhum passo no ↶); ↶ com prévia não deixa o orig vivo (o ✕ depois não regrava nada); abrir outro projeto zera
+    /// a abertura de vista (XOVIEW); a prévia do quadro da planta também não vai pro salvo. Falha no 95fd5920 ("vazio hg d · ed 1 · ↶ +1 · salvo d").
+    func testPORTAANGULO_PreviaNaoVazaProProjetoAoFecharSemConfirmar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;
+        var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;var ang=45*Math.PI/180;S.xw=[{id:1,a:[800,2600],b:[Math.round(800+2000*Math.cos(ang)),Math.round(2600-2000*Math.sin(ang))],t:150,ops:[{id:1,t:'porta',w:800,h:2100,b:0,x:500,hg:'e'}]}];draw()};
+        var hgS=function(){return JSON.parse(JSON.stringify(snapState())).xw[0].ops[0].hg},X=function(){return document.getElementById('xob3')};
+        /* 1) prévia (◨ Direita) e toque no vazio do 3D: a caixa fecha e a porta volta; nenhum passo no ↶; o salvo não leva a prévia */
+        cena();open3D();await W(500);try{__cam(-.6,.45,1.7)}catch(_){}await W(200);xop3api.pick(1);await W(80);X().querySelector('[data-xhg="d"]').click();await W(50);R.salvoNaPrevia=hgS();var h0=HIST.length;
+        org3api.one(3,3);await W(200);draw();await W(900);draw();R.vazio='hg '+S.xw[0].ops[0].hg+' · ed '+xop3api.ed()+' · ↶ +'+(HIST.length-h0)+' · salvo '+hgS();
+        /* 2) prévia e fechar o 3D */xop3api.pick(1);await W(80);X().querySelector('[data-xhg="d"]').click();await W(50);document.getElementById('v3x').click();await W(100);draw();await W(900);draw();R.fechou3D='hg '+S.xw[0].ops[0].hg+' · ed '+xop3api.ed()+' · ↶ +'+(HIST.length-h0)+' · salvo '+hgS();
+        /* 3) prévia e ↶ (com um passo antes pra desfazer): o ↶ não deixa a prévia viva; o ✕ depois não regrava nada */cena();await W(900);S.xw[0].ops[0].w=700;draw();await W(900);draw();open3D();await W(400);xop3api.pick(1);await W(80);X().querySelector('[data-xhg="d"]').click();await W(50);document.getElementById('und').click();await W(300);R.undo='w'+S.xw[0].ops[0].w+' hg '+S.xw[0].ops[0].hg+' · ed '+xop3api.ed();xop3api.pick(1);await W(80);var bx_=X().querySelector('[data-xob="x"]');if(bx_)bx_.click();await W(50);R.depoisDoX='w'+S.xw[0].ops[0].w+' hg '+S.xw[0].ops[0].hg;document.getElementById('v3x').click();await W(100);
+        /* 4) abrir outro projeto zera a abertura de vista */xopAbrir(1,60);var v1=xopAbrirVer(1);cena();R.vista=v1+' → '+xopAbrirVer(1);
+        /* 5) planta: prévia no quadro da planta e salvar: o salvo não leva a prévia; fechar sem ✓ volta */cena();delete S.xw[0].ops;draw();planPortaFluxo('porta',{});var o=__plPortaToque(800+Math.cos(Math.PI/4)*1000,2600-Math.sin(Math.PI/4)*1000,250);var P=document.getElementById('plporta'),inp=P.querySelector('[data-plpf="w"]');inp.value='900';inp.dispatchEvent(new Event('change',{bubbles:true}));await W(50);R.plantaSalvo=JSON.parse(JSON.stringify(snapState())).xw[0].ops[0].w+' (prévia '+S.xw[0].ops[0].w+')';P.querySelector('[data-plpx]').click();await W(50);draw();R.plantaFechou=S.xw[0].ops[0].w;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["salvoNaPrevia"] as? String, "e", "salvar durante a prévia leva a porta de antes")
+        XCTAssertEqual(o["vazio"] as? String, "hg e · ed null · ↶ +0 · salvo e", "toque no vazio do 3D cancela a prévia")
+        XCTAssertEqual(o["fechou3D"] as? String, "hg e · ed null · ↶ +0 · salvo e", "fechar o 3D cancela a prévia")
+        XCTAssertEqual(o["undo"] as? String, "w800 hg e · ed null", "↶ com prévia: sem prévia viva")
+        XCTAssertEqual(o["depoisDoX"] as? String, "w800 hg e", "o ✕ depois do ↶ não regrava nada")
+        XCTAssertEqual(o["vista"] as? String, "60 → null", "abrir outro projeto zera a abertura de vista")
+        XCTAssertEqual(o["plantaSalvo"] as? String, "800 (prévia 900)", "prévia da planta não vai pro salvo")
+        XCTAssertEqual(o["plantaFechou"] as? Int, 800, "fechar o quadro da planta sem ✓ volta")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

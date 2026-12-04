@@ -730,7 +730,7 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 - As peças viram `face3`/`face3id`, sem `rpid`, `fr`, `sid` nem `nm` de módulo: o toque do 3D não escolhe nada por elas.
 - Contornos girados (`pf` em x, `poly`, `gp`) ficam como caixa, igual às laterais de hoje (`opWall3`).
 - **Pendente:**
-  - face inclinada (fora do eixo): não desenha e fica em `window.FACE3P`;
-  - luz de LED de painel em face nova;
+  - ~~face inclinada (fora do eixo)~~ → **feito em 04/12** (FACE-INCLINADA): gira com o `rotY` de sempre (o mesmo do móvel livre em ângulo) em volta da origem da face e é levada até `p0`. Peça `gq` (sem giro no `rotY`) fica de fora. `window.FACE3P` só lista face com a orientação trocada (não acontece com `faceFrame` de hoje). Evidência: `engenharia/evidencias/planta_base/face3d_inclinada.png`;
+  - ~~luz de LED de painel em face nova~~ → **feito em 04/12** (FACE-LED): a faixa acesa do ripado e a luz da prateleira (`led3rp`, que não leva `rpid`; agora marcada `rpled`) vão junto pra face, e a entrada da luz (`LEDS`) é refeita apontando pra peça da face;
   - pedra em ambiente 'livre' (hoje a pedra não aparece no 3D em ambiente livre, nem nas paredes de hoje).
 - Teste: testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D (falha em e80764ae, passa depois).

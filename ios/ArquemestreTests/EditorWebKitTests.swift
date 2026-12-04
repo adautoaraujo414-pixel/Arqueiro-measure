@@ -33175,6 +33175,67 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // DEDO2-ALCA (Chefe 04/12, família do PINCA-NUMERO, §11): ouvintes em captura que pegavam o toque de alças do desenho também pegavam o 2º dedo e a
+    // pinça não começava: ponta da trena (data-trh), parede da planta (data-plwall, que ainda escolhia a parede) e, no 3D, as alças da camada ao lado do
+    // quadro (bolinha do ambiente data-rh mudava a parede; ↔ do módulo data-mv o mudava de lugar; alça de borda data-hk mudava a medida). Agora o 2º dedo
+    // é pinça (zoom) e nada muda; 1 dedo na alça faz o de sempre. Antes (abef4b08): "SEM ZOOM" nos 5 e "MUDOU" na parede, na sala e no módulo.
+    // Também o "livre até o chão" do painel (data-rpfree, Chefe 04/12): o 2º dedo abria a caixa e a pinça não dava zoom. Fora: régua de medir (MED2: ligada, o 1º dedo mede).
+    func testDEDO2ALCA_SegundoDedoNaAlcaDaZoomEUmDedoContinuaIgual() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var sv=document.getElementById('svg'),pe=function(t,id,x,y,pri,el){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,clientX:x,clientY:y,isPrimary:pri,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        /* os dois dedos se afastam na linha entre eles (pinça de abrir = zoom pra perto) */var un=function(p,q){var dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1;return [dx/d,dy/d]};
+        var fecha3=async function(){var x=document.getElementById('v3x');if(x&&getComputedStyle(document.getElementById('v3')).display!=='none'){x.click();await W(300)}};
+        var livre=function(){var s=sv.getBoundingClientRect(),i,j,x,y,e;for(i=19;i>0;i--)for(j=1;j<19;j++){x=s.left+s.width*j/20;y=s.top+s.height*i/20;if(document.elementFromPoint(x,y)===sv)return [x,y]}for(i=19;i>0;i--)for(j=1;j<19;j++){x=s.left+s.width*j/20;y=s.top+s.height*i/20;e=document.elementFromPoint(x,y);if(e&&sv.contains(e)&&!Object.keys(e.dataset).length&&!e.closest('[data-rpfree],[data-trh],[data-q],[data-h]'))return [x,y]}return null};
+        /* 2D: 1º dedo num lugar livre do desenho, 2º dedo em cima do alvo, os dois se afastam */
+        var pinca2=async function(sel){VB={x:0,y:0,w:900,h:560};setVB();draw();await W(200);sv.scrollIntoView({block:'center'});await W(150);var el=sv.querySelector(sel),p=livre();if(!el||!p)return 'sem '+(el?'lugar livre':'alvo');var r=el.getBoundingClientRect(),q=[r.left+r.width/2,r.top+r.height/2],vb0=sv.getAttribute('viewBox');
+          var u=un(p,q);pe('pointerdown',11,p[0],p[1],true,sv);await W(30);pe('pointerdown',12,q[0],q[1],false,el);for(var k=1;k<=8;k++){pe('pointermove',11,p[0]-u[0]*5*k,p[1]-u[1]*5*k,true,sv);pe('pointermove',12,q[0]+u[0]*5*k,q[1]+u[1]*5*k,false,sv);await W(16)}pe('pointerup',12,q[0]+u[0]*40,q[1]+u[1]*40,false,sv);pe('pointerup',11,p[0]-u[0]*40,p[1]-u[1]*40,true,sv);await W(300);
+          return sv.getAttribute('viewBox')!==vb0?'deu zoom':'SEM ZOOM'};
+        var toque1=async function(sel,dx){VB={x:0,y:0,w:900,h:560};setVB();draw();await W(200);var el=sv.querySelector(sel);if(!el)return false;var r=el.getBoundingClientRect(),q=[r.left+r.width/2,r.top+r.height/2];pe('pointerdown',13,q[0],q[1],true,el);for(var k=1;k<=4;k++){pe('pointermove',13,q[0]+dx*k/4,q[1],true,el);await W(16)}pe('pointerup',13,q[0]+dx,q[1],true,el);el.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:q[0]+dx,clientY:q[1]}));await W(300);return true};
+        /* trena (sala) */
+        loadState(initLimpo());S.env='sala';S.room='sala';S.W=4000;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));S.mods[0].x=1500;S.m=null;draw();await W(300);
+        var t0=JSON.stringify(trGet());R.trena=await pinca2('[data-trh="1"]')+' · trena '+(JSON.stringify(trGet())===t0?'igual':'MUDOU');/* 150 px: com menos, a 1366 o ímã da parede segura a ponta (igual antes) */await toque1('[data-trh="1"]',-150);R.trena1=JSON.stringify(trGet())!==t0?'1 dedo puxa a trena':'1 dedo NÃO puxa';
+        /* livre até o chão do painel (data-rpfree): o painel escolhido; o 1º dedo fica EM CIMA do painel (no desenho vazio o painel perde a escolha e o alvo some) */
+        demoSala();await W(600);await fecha3();var rp=S.rp[0];rp.b=300;rp.h=2000;VB={x:0,y:0,w:900,h:560};setVB();draw();await W(200);sv.scrollIntoView({block:'center'});await W(150);var re=sv.querySelector('[data-rp="'+rp.id+'"]'),br=re.getBoundingClientRect();pe('pointerdown',5,br.left+br.width/2,br.top+br.height/2,true,re);pe('pointerup',5,br.left+br.width/2,br.top+br.height/2,true,re);re.dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(400);
+        var rb=function(){var b=document.getElementById('rpfbox');return !!b&&!b.hidden},rph=function(){if(document.getElementById('rpfbox'))document.getElementById('rpfbox').hidden=true};rph();var rp0=JSON.stringify(S.rp);
+        var rf=sv.querySelector('[data-rpfree]');if(!rf)R.rpfree='sem alvo';else{var rr=rf.getBoundingClientRect(),q2=[rr.left+rr.width/2,rr.top+rr.height/2],e1=sv.querySelector('[data-rp="'+rp.id+'"]'),s1=sv.getBoundingClientRect(),p1=[s1.left+s1.width*.5,s1.top+s1.height*.5],vb0=sv.getAttribute('viewBox'),u=un(p1,q2);
+          pe('pointerdown',41,p1[0],p1[1],true,e1);await W(30);pe('pointerdown',42,q2[0],q2[1],false,rf);for(var k=1;k<=8;k++){pe('pointermove',41,p1[0]-u[0]*5*k,p1[1]-u[1]*5*k,true,sv);pe('pointermove',42,q2[0]+u[0]*5*k,q2[1]+u[1]*5*k,false,sv);await W(16)}pe('pointerup',42,q2[0]+u[0]*40,q2[1]+u[1]*40,false,sv);pe('pointerup',41,p1[0]-u[0]*40,p1[1]-u[1]*40,true,sv);await W(400);
+          R.rpfree=(sv.getAttribute('viewBox')!==vb0?'deu zoom':'SEM ZOOM')+' · '+(rb()?'ABRIU o livre até o chão':'nada aberto')+' · painel '+(JSON.stringify(S.rp)===rp0?'igual':'MUDOU')}
+        rph();VB={x:0,y:0,w:900,h:560};setVB();draw();await W(300);rf=sv.querySelector('[data-rpfree]');if(rf){var r1=rf.getBoundingClientRect();pe('pointerdown',43,r1.left+r1.width/2,r1.top+r1.height/2,true,rf);pe('pointerup',43,r1.left+r1.width/2,r1.top+r1.height/2,true,rf);await W(300)}R.rpfree1=rb()?'1 dedo abre o livre até o chão':'1 dedo NÃO abre';rph();
+        /* parede da planta */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));S.mods[0].x=600;S.m=null;draw();await W(200);document.getElementById('plv').click();await W(400);
+        var pw0=window.PLWV;R.planta=await pinca2('[data-plwall]')+' · parede escolhida '+(window.PLWV===pw0?'igual':'MUDOU');await toque1('[data-plwall]',0);R.planta1=window.PLWV!==pw0?'1 dedo escolhe a parede':'1 dedo NÃO escolhe';document.getElementById('plv').click();await W(200);
+        /* 3D: 1º dedo no quadro, 2º dedo em cima da alça (os movimentos vão pro quadro, que fica com o dedo) */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));S.mods[0].x=600;S.m=null;draw();open3D();await W(600);
+        var cv=document.getElementById('cv3'),M3=cv.parentNode,PJ=function(c){var P=window.PM3,d=function(r){return r[0]*c[0]+r[1]*c[1]+r[2]*c[2]+r[3]},w=d(P.W);return [(d(P.X)/w+1)/2*P.w,(1-d(P.Y)/w)/2*P.h]},esc=function(){try{re3()}catch(_){}var a=PJ([0,0,0]),b=PJ([1000,0,0]);return Math.hypot(a[0]-b[0],a[1]-b[1])};
+        var sala=function(){return S.W+'x'+S.H},mod=function(){return JSON.stringify(S.mods[0])};
+        var pinca3=async function(sel){/* mede antes de pegar a alça: o re3 refaz as alças */var e1=esc(),h=M3.querySelector(sel);if(!h)return 'sem alça '+sel;var s0=sala(),m0=mod(),r=cv.getBoundingClientRect(),p=[r.left+r.width*.15,r.top+r.height*.85],hr=h.getBoundingClientRect(),q=[hr.left+hr.width/2,hr.top+hr.height/2];
+          var u=un(p,q);pe('pointerdown',31,p[0],p[1],true,cv);await W(30);pe('pointerdown',32,q[0],q[1],false,h);for(var k=1;k<=12;k++){pe('pointermove',31,p[0]-u[0]*6*k,p[1]-u[1]*6*k,true,cv);pe('pointermove',32,q[0]+u[0]*6*k,q[1]+u[1]*6*k,false,cv);await W(16)}pe('pointerup',32,q[0]+u[0]*72,q[1]+u[1]*72,false,cv);pe('pointerup',31,p[0]-u[0]*72,p[1]-u[1]*72,true,cv);await W(300);
+          return (esc()/e1>1.1?'deu zoom':'SEM ZOOM')+' · sala '+(sala()===s0?'igual':'MUDOU')+' · módulo '+(mod()===m0?'igual':'MUDOU')};
+        var arrasta3=async function(sel){var h=M3.querySelector(sel);if(!h)return 'sem alça';var hr=h.getBoundingClientRect(),q=[hr.left+hr.width/2,hr.top+hr.height/2];pe('pointerdown',33,q[0],q[1],true,h);for(var k=1;k<=6;k++){pe('pointermove',33,q[0]+8*k,q[1],true,h);await W(16)}pe('pointerup',33,q[0]+48,q[1],true,h);await W(300);return 'ok'};
+        document.getElementById('v3amb').click();await W(200);R.rh=await pinca3('[data-rh="w"]');var s1=sala();await arrasta3('[data-rh="w"]');R.rh1=sala()!==s1?'1 dedo muda a parede':'1 dedo NÃO muda';document.getElementById('v3amb').click();await W(200);
+        S.W=4000;S.H=2700;try{re3()}catch(_){}await W(200);
+        var bx=__boxes().filter(function(b){return b.pk}),bb={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z1:-1e9};bx.forEach(function(b){bb.x0=Math.min(bb.x0,b.x0);bb.x1=Math.max(bb.x1,b.x1);bb.y0=Math.min(bb.y0,b.y0);bb.y1=Math.max(bb.y1,b.y1);bb.z1=Math.max(bb.z1,b.z1)});
+        var sel3=async function(){var c=PJ([(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,bb.z1]);window.SEL3=null;__sel3(c[0],c[1]);await W(200);try{re3()}catch(_){}await W(100)};
+        await sel3();R.mv=await pinca3('[data-mv]');await sel3();R.hk=await pinca3('[data-hk="er"]');await sel3();var m1=mod();await arrasta3('[data-mv]');R.mv1=mod()!==m1?'1 dedo move o módulo':'1 dedo NÃO move';
+        window.SEL3=null;document.getElementById('v3x').click();R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["trena"] as? String, "deu zoom · trena igual", "2º dedo na ponta da trena: pinça")
+        XCTAssertEqual(o["trena1"] as? String, "1 dedo puxa a trena")
+        XCTAssertEqual(o["rpfree"] as? String, "deu zoom · nada aberto · painel igual", "2º dedo no livre até o chão do painel: pinça (antes abria a caixa)")
+        XCTAssertEqual(o["rpfree1"] as? String, "1 dedo abre o livre até o chão")
+        XCTAssertEqual(o["planta"] as? String, "deu zoom · parede escolhida igual", "2º dedo na parede da planta: pinça e a escolha não muda")
+        XCTAssertEqual(o["planta1"] as? String, "1 dedo escolhe a parede")
+        XCTAssertEqual(o["rh"] as? String, "deu zoom · sala igual · módulo igual", "3D: 2º dedo na bolinha do ambiente não muda a parede")
+        XCTAssertEqual(o["rh1"] as? String, "1 dedo muda a parede")
+        XCTAssertEqual(o["mv"] as? String, "deu zoom · sala igual · módulo igual", "3D: 2º dedo no ↔ do módulo não muda o módulo de lugar")
+        XCTAssertEqual(o["hk"] as? String, "deu zoom · sala igual · módulo igual", "3D: 2º dedo na alça de borda: pinça")
+        XCTAssertEqual(o["mv1"] as? String, "1 dedo move o módulo")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

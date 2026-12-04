@@ -1,0 +1,12 @@
+commit 870d47860d8c7fbfc110d8133ac2751d5f07f616 · execução 750 · ipad
+ABERTURA-DIAG WebKit frio: 2.06 s (rede 0.69 s · página em branco pronta) · antes do 1º editor, sem limite
+ABERTURA-DIAG pt: página começou em 4.97 s · DOM pronto em 9.23 s · carregou em 9.27 s · editor sozinho 4.30 s
+ABERTURA-DIAG en: página começou em 0.91 s · DOM pronto em 1.87 s · carregou em 1.89 s · editor sozinho 0.97 s
+ABERTURA-DIAG es: página começou em 0.77 s · DOM pronto em 1.74 s · carregou em 1.76 s · editor sozinho 1.00 s
+ABERTURA-DIAG pt: página começou em 0.91 s · DOM pronto em 1.90 s · carregou em 1.91 s · editor sozinho 1.00 s
+ABERTURA-DIAG pt: página começou em 0.90 s · DOM pronto em 1.62 s · carregou em 1.64 s · editor sozinho 0.74 s
+ABERTURA-DIAG bateria: -[EditorWebKitTests test3DSOLIDO_FrenteFechadaNaoEntraNaCaixaEPerfilBateComAPeca2de3] abriu o editor em 23.92 s
+ABERTURA-DIAG bateria: -[EditorWebKitTests testARRED_Parte1_TodaContaDaProducaoELoteFechaComOMostrado] abriu o editor em 8.52 s
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.025 (0.054) seconds
+	 Executed 1021 tests, with 2 tests skipped and 0 failures (0 unexpected) in 10933.550 (10938.394) seconds
+	 Executed 1021 tests, with 2 tests skipped and 0 failures (0 unexpected) in 10933.550 (10938.395) seconds

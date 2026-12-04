@@ -32614,6 +32614,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // NO-PURO (Chefe 04/12, risco anotado pelo Claude 5; §4 uma fonte de verdade): mostrar não muda os dados. Antes (abef4b08): (1) desenhar o plano das chapas
+    // gravava o número da etiqueta (u.no) dentro do plano que o budget() devolve, e o budget() seguinte vinha com "no":1, 3, 2… a mais; (2) tocar em ✂ Corte
+    // logo depois de abrir o 3D fazia o diagnóstico do 3D (peças cortadas = "3D quebrado") reler o projeto, e o reler gravava wing:0 nos módulos sem wing.
+    // Confere budget + partsOf + cutGroups + cutLines + projeto iguais antes e depois de cada tela: plano, valores, orçamento, DXF, todas as abas, corte no 3D.
+    func testNOPURO_MostrarPlanoListaOrcamentoDXFECorteNaoMudaOsDados() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var foto=function(){var o={};try{o.b=budget()}catch(e){o.b='ERR'}try{o.p=S.mods.map(function(m){return partsOf(m)})}catch(e){o.p='ERR'}try{o.g=cutGroups()}catch(e){o.g='ERR'}try{o.l=S.mods.map(function(m){return cutLines(m)})}catch(e){o.l='ERR'}o.s=snapState();return JSON.stringify(o)};
+        for(const c of ['demoScene','demoSala']){var r=[];loadState(initLimpo());window[c]();await W(800);var x3=document.getElementById('v3x');if(x3&&getComputedStyle(document.getElementById('v3')).display!=='none'){x3.click();await W(200)}
+          var f0=foto(),chk=function(n){var f=foto();if(f!==f0)r.push(n+' MUDOU');f0=f};chk('2ª chamada');
+          var vis=[['plano',function(){planHtml(budget().plan)}],['plano com números',function(){planHtml(budget().plan,1)}],['valores',function(){vlRender()}],['orçamento',function(){budgetHtml()}],['dxf',function(){var p=dxfPecas();dxfTexto(p.pecas,'t')}],['abas',function(){var t0=S.tab;for(var t=0;t<8;t++){S.tab=t;try{panel()}catch(_){}}S.tab=t0;panel()}]];
+          for(const v of vis){try{v[1]()}catch(e){r.push(v[0]+' ERRO '+String(e).slice(0,60))}chk(v[0])}
+          open3D();await W(300);document.getElementById('v3cut').click();await W(1300);chk('✂ Corte logo depois de abrir o 3D');window.cut3(false);document.getElementById('v3x').click();await W(200);chk('fechar o 3D');
+          R[c]=r.length?r.join(' · '):'nada mudou'}
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["demoScene"] as? String, "nada mudou", "cozinha: mostrar plano/valores/orçamento/DXF/abas/corte não muda budget, partsOf, corte nem projeto")
+        XCTAssertEqual(o["demoSala"] as? String, "nada mudou", "sala: idem")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

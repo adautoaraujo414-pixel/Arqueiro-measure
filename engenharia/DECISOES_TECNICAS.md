@@ -734,3 +734,18 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ~~luz de LED de painel em face nova~~ → **feito em 04/12** (FACE-LED): a faixa acesa do ripado e a luz da prateleira (`led3rp`, que não leva `rpid`; agora marcada `rpled`) vão junto pra face, e a entrada da luz (`LEDS`) é refeita apontando pra peça da face;
   - pedra em ambiente 'livre' (hoje a pedra não aparece no 3D em ambiente livre, nem nas paredes de hoje).
 - Teste: testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D (falha em e80764ae, passa depois).
+
+## ÁREA LIVRE · modelo de dados (levantamento aprovado pelo Chefe 04/12/2026; padrões provisórios dele, o Adauto confirma)
+- **Módulo da área livre:** o móvel livre de hoje (wing 'L', lx/lz/rot em mm do mundo, rotY), fora de face de parede. Sem parede fictícia e sem migração.
+- **Campos novos, opcionais, gravados só quando a pessoa usa:**
+  - `m.area`: id do cômodo, 'C0' = ambiente de hoje;
+  - `m.grp`: grupo, que move e gira junto e se desagrupa;
+  - `S.wall.B`: 4ª parede (posterior) do ambiente de hoje, que nasce desligada.
+  - Sem `m.area`, o ambiente é o cômodo onde o centro do móvel está.
+- **Origem da medida:** canto esquerdo-fundo do piso (C0: 0,0; desenhado: o contorno da planta + meia espessura, na face). É só exibição; o dado fica em mm do mundo.
+- **Padrões provisórios do Chefe:**
+  - "vincular módulos" = agrupar (encostar/encaixar só por ação com confirmação);
+  - 0,5 mm só na POSIÇÃO; a peça continua em mm inteiro (§5);
+  - ⧉ nasce ao lado (lx + largura + 50 no sentido do giro), com aviso se bater.
+- **Leitores, sem gravar nada:** `window.AREALIVRE` = {livre, area, origem, pos, paredes, mods, parede4, grupo}. partsOf continua a fonte única.
+- **Teste:** testAREALIVRE_DadosEProjetoAntigo.

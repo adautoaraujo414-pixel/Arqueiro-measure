@@ -20304,5 +20304,33 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    try{var R_=planRooms().filter(function(q){return q.faces.indexOf(fid)>=0})[0];toast('🧱 '+nomeFace(fid)+(R_?' ('+R_.nome+')':'')+' escolhida · feche o 3D (✕) pra trabalhar nela no 2D')}catch(_){}},true)})();
 })();
 </script>
+<script>
+/* ===== ÁREA LIVRE — MODELO (pedido do Adauto 04/12 "módulos livres dentro dos ambientes"; levantamento aprovado pelo Chefe 04/12) =====
+   Sem parede fictícia e sem migração. Só LEITORES (nada é gravado aqui; o projeto antigo abre byte a byte igual):
+   - módulo da área livre = o móvel livre de hoje (wing 'L', lx/lz/rot em mm do mundo) que não está numa face de parede (m.face);
+   - m.area (opcional, gravado só quando a pessoa escolhe a área livre de um ambiente) = id do cômodo ('C0' = o ambiente de hoje, 'Cn' = desenhado);
+     sem m.area, o ambiente é o cômodo onde o centro do móvel está (C0 se não cair em nenhum desenhado);
+   - origem da medida = canto esquerdo-fundo do piso do ambiente (C0: 0,0; desenhado: menor x e menor z do contorno) — só pra mostrar; o dado fica no mundo;
+   - 4ª parede (posterior) do ambiente de hoje: S.wall.B opcional, desligada até a pessoa ligar ({on:1,…}); nos desenhados, as faces do cômodo;
+   - m.grp (opcional) = id do grupo (agrupar: mover/girar juntos). partsOf continua a fonte única. */
+(function(){
+ var num=function(v,d){v=+v;return isFinite(v)?v:d};
+ var centro=function(m){try{if(window.lvFoot){var f=lvFoot(m);if(f)return [(f.x0+f.x1)/2,(f.z0+f.z1)/2]}}catch(_){}return [num(m.lx,0),num(m.lz,0)]};
+ var salaDe=function(p){try{var r=window.planRoomAt?planRoomAt(p[0],p[1]):null;if(r&&!r.impl)return r.id}catch(_){}return 'C0'};
+ var livre=function(m){return !!(m&&m.wing==='L'&&!m.face)};
+ var area=function(m){if(!livre(m))return null;if(m.area)return String(m.area);return salaDe(centro(m))};
+ var loopDe=function(rid){try{var r=(window.planRooms?planRooms():[]).filter(function(q){return q.id===rid})[0];if(!r||r.impl||!r.pt)return null;var f=(window.PLANTA&&PLANTA.planLoop)||window.planLoop,q=f?f(r.pt):null;return q&&q.poly?{poly:q.poly,faces:q.faces||r.faces}:null}catch(_){return null}};
+ /* o contorno da planta passa no meio das paredes: o piso começa meia espessura pra dentro (a face, onde a trena encosta) */var origem=function(rid){if(!rid||rid==='C0')return [0,0];var L=loopDe(rid);if(!L||!L.poly||!L.poly.length)return [0,0];var t=150;try{var w=(S.xw||[]).filter(function(q){return (L.faces||[]).some(function(f){return String(f).split(':')[0]==='X'+q.id})})[0];if(w&&+w.t>0)t=+w.t}catch(_){}var xs=L.poly.map(function(q){return q[0]}),zs=L.poly.map(function(q){return q[1]});return [Math.min.apply(null,xs)+t/2,Math.min.apply(null,zs)+t/2]};
+ var r10=function(v){return Math.round(v*10)/10};
+ var pos=function(m){var a=area(m);if(!a)return null;var o=origem(a);return {area:a,x:r10(num(m.lx,0)-o[0]),z:r10(num(m.lz,0)-o[1]),rot:num(m.rot,0)}};
+ var parede4=function(){var b=S.wall&&S.wall.B;return b&&b.on?b:null};
+ var paredes=function(rid){rid=rid||'C0';var o=[];if(rid==='C0'){o.push({id:'f',nome:'Parede frontal'});if(!((S.wl||{}).L==='n'))o.push({id:'e',nome:'Parede esquerda'});if(!((S.wl||{}).R==='n'))o.push({id:'d',nome:'Parede direita'});if(parede4())o.push({id:'B',nome:'Parede posterior'})}
+  else{var r=(window.planRooms?planRooms():[]).filter(function(q){return q.id===rid})[0];(r?r.faces:[]).forEach(function(f){var nm=f;try{nm=PLANTA.nomeFace(f)}catch(_){}o.push({id:f,nome:nm})})}
+  o.push({id:'livre',nome:'Área livre — centro do ambiente'});return o};
+ var mods=function(rid){return (S.mods||[]).filter(function(m){return area(m)===rid})};
+ var grupo=function(m){return m&&m.grp!=null?(S.mods||[]).filter(function(q){return q&&q.grp===m.grp}):(m?[m]:[])};
+ window.AREALIVRE={livre:livre,area:area,origem:origem,pos:pos,paredes:paredes,mods:mods,parede4:parede4,grupo:grupo};
+})();
+</script>
 </body></html>
 

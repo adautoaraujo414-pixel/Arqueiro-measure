@@ -236,3 +236,34 @@ Fotos de um tablet com a interface desejada. Sem escala: nenhuma medida foi tira
 2. **Tela "Desenhar planta 2D".** Faixa clara no topo: título "Desenhar planta 2D" à esquerda; à direita "− Minimizar" (claro) e "→ Abrir 3D" (azul cheio). Logo abaixo, barra compacta de botões claros: "+ Parede", "+ Porta", "+ Janela", "+ Cômodo". Área de desenho escura (azul-marinho), vista de cima, paredes em linha branca grossa: Sala (esquerda, altura inteira), Cozinha (direita em cima), Lavanderia (direita embaixo); nomes dos cômodos em branco no meio de cada um; porta de giro com folha e arco de 1/4 entre Sala e Cozinha e outra entre Cozinha e Lavanderia; janela (retângulo duplo) na parede de cima da Cozinha e na parede direita da Lavanderia. Parede sendo desenhada: trecho azul com uma bolinha azul em cada ponta, e um balão claro embaixo "Toque onde a parede termina".
 - O pedido posterior (item 8) acrescenta "+ Mais" à barra (Mureta, Ilha, Coluna).
 - Sem medidas visíveis na tela 2: o pedido diz "Mostre as medidas detalhadas só quando a pessoa estiver criando ou selecionando um elemento".
+
+## Área livre e Escritórios (pedido do Adauto, 04/12/2026; via Chefe)
+- **Pedido 1, "Criação de módulos livres dentro dos ambientes":** ao escolher um ambiente, oferecer Parede frontal, esquerda, direita, posterior (4ª parede, atrás da câmera) e "Área livre — centro do ambiente".
+  - A área livre usa o piso do ambiente como referência e pertence ao ambiente; não é parede fictícia.
+  - Paredes em qualquer formato, quantidade e ângulo (as da planta).
+  - Catálogo completo de módulos que não dependem de parede, sem limite.
+  - Mover em qualquer direção, girar 360° (inclusive digitado), posição com 0,5 mm, medidas, duplicar, agrupar, estrutura interna completa, dois toques no 3D.
+  - Entra no 2D, 3D, corte, orçamento, materiais, etiquetas, lista, exportação, backup e primeira pessoa.
+  - Nada muda sozinho e projeto antigo não muda.
+- **Pedido 2, biblioteca de Escritórios** (Ambiente → Área livre → Escritórios), com o Promob como referência só FUNCIONAL (geometria e componentes próprios):
+  - tampos (reto, L, ergonômico, curvo, semicircular, trapezoidal, engrossurado);
+  - pés (painel, engrossurado, tubular, metálico, U, T, cavalete);
+  - estruturas, gaveteiros (fixo, suspenso, volante), complementos;
+  - mesas completas;
+  - construir do zero.
+- **Print A** ("Pés e estruturas independentes"; só a descrição, a imagem não entra no repositório público):
+  - pé painel: 2 chapas de madeira com furos;
+  - pé em U: tubo metálico preto com 2 sapatas no topo;
+  - pé em T: coluna metálica regulável com base;
+  - pé tubular: tubo preto com flange;
+  - pé cavalete: madeira em A sob um tampo;
+  - painel frontal: chapa com 2 suportes metálicos;
+  - "Módulos complementares": gaveteiro volante de 3 gavetas com rodízios e chave, mesa reta com gaveteiro suspenso de 3 gavetas e passa-fios, armário de apoio 2 portas com tampo e chave.
+- **Print B** ("Mesas completas"):
+  - mesa executiva: tampo sobre pé painel + módulo lateral de nichos;
+  - mesa de canto: L com curva ergonômica, gaveteiro, porta-teclado, suporte CPU;
+  - estação de trabalho: 4 postos em cruz com divisórias com vidro;
+  - mesa de reunião: tampo grande com caixa de tomadas central e base painel;
+  - mesa de recepção: balcão com frente alta;
+  - mesa em U.
+- Sem escala: nenhuma medida foi tirada dos prints (§2).

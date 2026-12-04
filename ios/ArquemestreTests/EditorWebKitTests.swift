@@ -33862,6 +33862,35 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     /* CASA item 10 (Adauto, "validar uma casa completa"; Claude 4, 04/12/2026): sala, corredor, cozinha, lavanderia e 2 quartos, ilha, mureta com granito,
        coluna, 5 portas com dobradiças e sentidos diferentes. Na visita: sala → corredor → os 2 quartos → cozinha, para diante da ilha e da mureta;
        saindo, câmera e projeto iguais. Planta, 3D e vista frontal com as mesmas portas. Evidências em engenharia/evidencias/planta_base/casa_*. */
+    /* ÁREA LIVRE — modelo (pedido do Adauto 04/12/2026; levantamento aprovado pelo Chefe 04/12): só leitores, nada gravado. Móvel livre de hoje = módulo da
+       área livre; m.area opcional; origem no canto esquerdo-fundo do piso; 4ª parede (S.wall.B) só quando ligada; m.grp opcional. Projeto antigo igual. */
+    func testAREALIVRE_DadosEProjetoAntigo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,A=window.AREALIVRE;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        R.api=Object.keys(A||{}).join(',');
+        /* projeto de hoje: módulo na parede + móvel livre; ler não grava nada */loadState(initLimpo());S.W=3000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));var f=S.mods[1];f.wing='L';f.lx=1200;f.lz=1500;f.rot=30;draw();var Z=JSON.stringify(snapState());
+        R.hoje='parede '+A.area(S.mods[0])+' · livre '+A.area(f)+' · pos '+JSON.stringify(A.pos(f))+' · paredes '+A.paredes('C0').map(function(p){return p.id}).join(',')+' · mods C0 '+A.mods('C0').length+' · 4ª '+!!A.parede4();
+        var w0=S.wall,tem=Object.prototype.hasOwnProperty.call(S,'wall');S.wall=Object.assign({},w0||{},{B:{on:1}});R.quarta=A.paredes('C0').map(function(p){return p.nome}).join(' | ');if(tem)S.wall=w0;else delete S.wall;
+        R.naoGrava='igual '+(JSON.stringify(snapState())===Z);var lim=function(s){var x=JSON.parse(s);(x.mods||[]).concat(x.m?[x.m]:[]).forEach(function(q){if(!q.wing)delete q.wing});return JSON.stringify(x)};loadState(JSON.parse(Z));draw();R.reabre='igual '+(lim(JSON.stringify(snapState()))===lim(Z))+' · área '+A.area(S.mods[1]);
+        /* casa desenhada: móvel livre dentro do Quarto 2 */loadState(initLimpo());S.W=3000;S.mods=[];draw();[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]],[[7000,3000],[7000,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8200,1500],'Quarto 2','quarto');var rid=planRooms().filter(function(r){return !r.impl})[0].id;
+        newTpl(T('Balcão 2 portas'));var g=S.mods[0];g.wing='L';g.lx=8000;g.lz=1200;g.rot=0;draw();R.casa='área '+(A.area(g)===rid)+' · origem '+JSON.stringify(A.origem(rid))+' · pos '+JSON.stringify(A.pos(g))+' · paredes '+A.paredes(rid).length+' · última '+A.paredes(rid).slice(-1)[0].nome;
+        g.area='C0';R.escolhida='área '+A.area(g);delete g.area;
+        /* grupo */newTpl(T('Balcão 2 portas'));var h=S.mods[1];h.wing='L';h.lx=8000;h.lz=2000;g.grp=7;h.grp=7;newTpl(T('Balcão 2 portas'));R.grupo=A.grupo(g).length+' · sem grupo '+A.grupo(S.mods[2]).length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["api"] as? String, "livre,area,origem,pos,paredes,mods,parede4,grupo")
+        XCTAssertEqual(o["hoje"] as? String, "parede null · livre C0 · pos {\"area\":\"C0\",\"x\":1200,\"z\":1500,\"rot\":30} · paredes f,e,d,livre · mods C0 1 · 4ª false", "projeto de hoje: o móvel livre é da área livre do ambiente; o da parede não; sem 4ª parede")
+        XCTAssertEqual(o["quarta"] as? String, "Parede frontal | Parede esquerda | Parede direita | Parede posterior | Área livre — centro do ambiente", "a 4ª parede só aparece quando ligada")
+        XCTAssertEqual(o["naoGrava"] as? String, "igual true", "ler não grava nada")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · área C0", "salvar e reabrir: igual, sem campo novo")
+        XCTAssertEqual(o["casa"] as? String, "área true · origem [7075,175] · pos {\"area\":\"C1\",\"x\":925,\"z\":1025,\"rot\":0} · paredes 5 · última Área livre — centro do ambiente", "cômodo desenhado: medida a partir do canto esquerdo-fundo do piso (face das paredes); as 4 faces + área livre")
+        XCTAssertEqual(o["escolhida"] as? String, "área C0", "m.area escolhido vale")
+        XCTAssertEqual(o["grupo"] as? String, "2 · sem grupo 1", "m.grp junta o grupo")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testCASAITEM10_AndarPelaCasaCompleta() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

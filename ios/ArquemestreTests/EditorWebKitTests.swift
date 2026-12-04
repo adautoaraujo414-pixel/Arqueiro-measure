@@ -20987,6 +20987,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         loadState(initLimpo());S.env='livre';S.W=3000;S.mods=[];draw();[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});var idL=S.xw.filter(function(q){return q.a[0]===9500&&q.b[0]===9500})[0].id;
         wvGo('X'+idL+':+');S.rp.push({id:950,x:500,b:0,w:600,h:2400,jt:{t:'seca',w:0},rled:{c:'3000',pf:'alu',on:1,v:{1:'t',3:'mb'}}});S.rp.push({id:951,prat:true,x:1500,b:900,w:700,h:25,d:250,led:1,jt:{t:'seca',w:0}});draw();__build();var lv=fx3api.leds(),ev=__boxes().filter(function(b){return b.em}).length;wvGo('f');draw();__build();
         R.led='luzes vista '+lv+' casa '+fx3api.leds()+' · faixas acesas vista '+ev+' casa '+__boxes().filter(function(b){return b.em&&b.face3}).length;
+        /* mancha de luz (gq) do LED: no eixo e na face inclinada vai pro lugar certo (achado do Code 2 04/12) */
+        var cenaL=function(inc){loadState(initLimpo());if(inc)planAddWall([5000,1000],[8000,5000],{});else planAddWall([9500,100],[9500,3000],{});var f='X'+S.xw[S.xw.length-1].id+':+',fr=faceFrame(f);wvGo(f);S.rp.push({id:950,x:500,b:0,w:600,h:2400,jt:{t:'seca',w:0},rled:{c:'3000',pf:'alu',on:1,v:{1:'t',3:'mb'}}});S.rp.push({id:951,prat:true,x:1100,b:900,w:700,h:25,d:250,led:1,jt:{t:'seca',w:0}});draw();__build();
+        var gv=__boxes().filter(function(b){return b.gq});var v=__boxes().filter(function(b){return b.em}).length+' gq '+gv.length;var cx=gv.map(function(b){return Math.round((b.x0+b.x1)/2)+','+Math.round((b.z0+b.z1)/2)});wvGo('f');draw();__build();var gc=__boxes().filter(function(b){return b.gq&&b.face3});
+        /* centro da mancha na casa = centro na vista levado pra face */var ok=gv.every(function(b,i){var c=gc[i];if(!c)return false;var px=(b.x0+b.x1)/2,pz=(b.z0+b.z1)/2,w=[fr.p0[0]+fr.u[0]*px+fr.n[0]*pz,fr.p0[1]+fr.u[1]*px+fr.n[1]*pz];return Math.abs((c.x0+c.x1)/2-w[0])<5&&Math.abs((c.z0+c.z1)/2-w[1])<5});
+        return 'vista '+v+' · casa '+__boxes().filter(function(b){return b.em&&b.face3}).length+' gq '+gc.length+' · no lugar '+ok+' · pendente '+JSON.stringify(window.FACE3P)};
+        R.ledLugar='eixo: '+cenaL(0)+' | inclinada: '+cenaL(1);
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["fv"] as? String, "painéis 2 · objetos 1", "o que foi posto na vista fica guardado na face")
@@ -20997,6 +21003,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["pedra"] as? String, "cozinha · na vista 2 · na planta 2 · 8819,9425,820,860", "pedra da face nova no 3D: as mesmas peças da vista da parede (achado do Code 2 04/12)")
         XCTAssertEqual(o["inclinada"] as? String, "+ true perto true · - true perto true · pendente []", "face inclinada: o eletro aparece no lugar certo dos dois lados (rotY de sempre), nada fica pendente")
         XCTAssertEqual(o["led"] as? String, "luzes vista 1 casa 1 · faixas acesas vista 11 casa 11", "LED do painel e da prateleira da face nova aceso no 3D da casa, igual à vista")
+        XCTAssertEqual(o["ledLugar"] as? String, "eixo: vista 11 gq 2 · casa 11 gq 2 · no lugar true · pendente [] | inclinada: vista 11 gq 2 · casa 11 gq 2 · no lugar true · pendente []", "a mancha de luz do LED vai pra face no lugar certo, no eixo e inclinada (achado do Code 2 04/12)")
         XCTAssertEqual(o["rapido"] as? Bool, true, "com cache: o 3D não fica lento")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }

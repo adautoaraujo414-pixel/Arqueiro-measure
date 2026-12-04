@@ -34059,6 +34059,34 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // TELAS-TABLET (Chefe 04/12, passada 375/820/1024 nas telas novas da leva): (1) "↩ Voltar ao 3D" ficava por cima da barra do 3D (a 375 cobria o ↶);
+    // (2) a barra do "+ Porta/+ Janela" (fixa no rodapé) cobria o rodapé da planta (Cômodo, Em cima/Esquerda/Direita/Embaixo); (3) trocar pra "+ Mais" com o
+    // "+ Porta" só armado deixava a barra por cima das opções Mureta/Ilha/Coluna; (4) "→ Abrir 3D" com o "+ Porta" armado deixava a barra solta por cima do 3D.
+    // Confere pelo que está por cima de cada controle (elementFromPoint no meio dele), na tela da bateria. O projeto não muda.
+    @MainActor
+    func testTELASTABLET_ControlesDaPlantaEDaVisitaNaoFicamCobertos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var cobertos=function(L){var o=[];L.forEach(function(e){var r=e.getBoundingClientRect();if(!(r.width>0&&r.height>0))return;var x=(Math.max(0,r.left)+Math.min(innerWidth,r.right))/2,y=(Math.max(0,r.top)+Math.min(innerHeight,r.bottom))/2,t=document.elementFromPoint(x,y);if(t&&t!==e&&!e.contains(t)&&!t.contains(e))o.push((e.textContent||'').trim().slice(0,16)+' por '+((t.closest&&t.closest('button')||t).textContent||t.tagName).trim().slice(0,16))});return o};
+        var vis=function(q){return [].filter.call(document.querySelectorAll(q),function(e){return e.getClientRects().length})};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.RD=4000;S.H=2700;S.wl={L:'s',R:'s'};S.xw=[{id:1,a:[0,2200],b:[5000,2200],t:150,ops:[]}];draw();try{planAddRoom([2500,1000],'Cozinha','cozinha')}catch(_){}draw();var Z=JSON.stringify(snapState());
+        /* 1) visita: nada da barra do 3D fica debaixo do "Voltar ao 3D" */open3D();await W(500);fp3api.start();await W(300);var vb=vis('#v3 button').filter(function(b){return /Voltar ao 3D/.test(b.textContent)})[0],top3=vis('#v3 button').filter(function(b){return b!==vb&&!/Voltar ao 3D/.test(b.textContent)&&b.getBoundingClientRect().top<(document.getElementById('cv3').getBoundingClientRect().top)});
+        var c1=cobertos(top3),rv=vb?vb.getBoundingClientRect():null,cvt=document.getElementById('cv3').getBoundingClientRect().top,enc=top3.filter(function(b){var q=b.getBoundingClientRect();return rv&&q.left<rv.right&&q.right>rv.left&&q.top<rv.bottom&&q.bottom>rv.top}).map(function(b){return b.textContent.trim().slice(0,10)});R.visita=(vb?'Voltar visível':'sem Voltar')+' · '+(rv&&rv.top>=cvt-1?'no desenho, abaixo da barra':'em cima da barra do 3D')+' · '+(c1.length||enc.length?'cobre: '+c1.concat(enc).join(', '):'barra do 3D livre');fp3api.stop();await W(200);document.getElementById('v3x').click();await W(300);
+        /* 2) + Porta armado: rodapé da planta livre */PLANTA.abre();await W(400);document.querySelector('#planta2d [data-pl2modo="porta"]').click();await W(300);var B=document.getElementById('plporta'),rod=vis('#planta2d [data-pl2info] button, #planta2d [data-pl2info] [data-pl2room], #planta2d [data-pl2lado]');
+        var c2=cobertos(rod);R.porta=(B&&!B.hidden?'barra aberta':'sem barra')+' · '+(rod.length?'':'sem rodapé · ')+(c2.length?'cobre: '+c2.join(', '):'rodapé livre');
+        /* 3) troca pra + Mais: a barra do + Porta sai e Mureta/Ilha/Coluna ficam livres */document.querySelector('#planta2d [data-pl2modo="mais"]').click();await W(300);B=document.getElementById('plporta');var mk=vis('#planta2d [data-pl2mk]'),c3=cobertos(mk);R.mais=(B&&!B.hidden?'barra do + Porta ficou':'barra do + Porta saiu')+' · '+(mk.length?(c3.length?'cobre: '+c3.join(', '):'opções livres'):'sem opções');
+        /* 4) + Janela armado e "→ Abrir 3D": a barra não fica por cima do 3D */document.querySelector('#planta2d [data-pl2modo="janela"]').click();await W(200);document.querySelector('#planta2d [data-pl2_3d]').click();await W(500);B=document.getElementById('plporta');R.abrir3D=(B&&!B.hidden&&B.getClientRects().length)?'barra solta por cima do 3D':'barra fechou';document.getElementById('v3x').click();await W(300);
+        R.projeto=JSON.stringify(snapState())===Z?'igual':'mudou';R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["visita"] as? String, "Voltar visível · no desenho, abaixo da barra · barra do 3D livre", "o Voltar ao 3D ficava por cima da barra do 3D (título; a 375 o ↶)")
+        XCTAssertEqual(o["porta"] as? String, "barra aberta · rodapé livre", "a barra do + Porta cobria Esquerda/Direita/Embaixo")
+        XCTAssertEqual(o["mais"] as? String, "barra do + Porta saiu · opções livres")
+        XCTAssertEqual(o["abrir3D"] as? String, "barra fechou")
+        XCTAssertEqual(o["projeto"] as? String, "igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // 2D-RAPIDO · ARRASTO (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A). Medido (CPU 4×, 430x900x3): arrastar módulo 2 qps a 30 módulos
     // (um desenho inteiro por quadro, 31 por gesto). Agora o modelo resolve a posição a cada quadro como sempre (ímã, confine, solidez) e o que o módulo
     // escolhido desenhou (grupo, distâncias vivas, alças) anda por transform até a posição RESOLVIDA; o desenho do núcleo volta a cada ~110 ms (números e

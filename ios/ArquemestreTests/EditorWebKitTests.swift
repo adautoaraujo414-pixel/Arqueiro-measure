@@ -34011,6 +34011,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // ANDAR-CASA · PONTO INICIAL (item 9 "comece num ponto livre do cômodo selecionado"; Chefe 04/12, pendente da visita): com cômodos na planta (base de
+    // cômodos do Claude 4), "Andar pela casa" começa no cômodo escolhido na planta (planNavAtual), num lugar livre perto do ponto dele (coluna no ponto: sai
+    // dela); sem cômodos começa onde começava (meio da parede do fundo, ~0,8 da profundidade). O projeto não muda.
+    @MainActor
+    func testANDARCASA_ComecaNoComodoEscolhidoNaPlanta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var cena=function(com){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.RD=5000;S.H=2700;S.mods=[];S.stones=[];S.wl={L:'s',R:'s'};
+          if(com){S.xw=[{id:1,a:[0,2500],b:[6000,2500],t:150,ops:[]},{id:2,a:[3000,0],b:[3000,2500],t:150,ops:[]}];S.geo=[{id:1,x:4350,z:1050,w:300,d:300,b:0,h:2700,c:'#d9d4ca',col:1}];draw();planAddRoom([1500,1200],'Quarto 1','quarto');planAddRoom([4500,1200],'Quarto 2','quarto')}draw()};
+        var visita=async function(){var Z=JSON.stringify(snapState());open3D();await W(500);fp3api.start();await W(300);var f=window.FPV,x=f.e[0],z=f.e[2],r=(typeof planRoomAt==='function')?planRoomAt(x,z):null,livre=fp3api.livre(x,z);fp3api.stop();await W(200);var ig=JSON.stringify(snapState())===Z;document.getElementById('v3x').click();await W(200);return {x:Math.round(x),z:Math.round(z),nome:r?r.nome:'fora de cômodo',livre:livre,ig:ig}};
+        cena(1);planNav({room:'C1'});var a=await visita();R.quarto1=a.nome+' · '+(a.livre?'livre':'dentro de algo')+' · '+(a.ig?'projeto igual':'projeto MUDOU');
+        planNav({room:'C2'});var b=await visita();R.quarto2=b.nome+' · '+(b.livre?'livre':'dentro de algo')+' · '+(b.ig?'projeto igual':'projeto MUDOU')+' · '+(Math.abs(b.x-4500)<=600&&Math.abs(b.z-1200)<=600?'perto do ponto':'longe do ponto ('+b.x+','+b.z+')');
+        cena(0);var c=await visita();R.semComodo=(c.x===3000?'meio da parede':'x '+c.x)+' · '+(c.livre?'livre':'dentro de algo');
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["quarto1"] as? String, "Quarto 1 · livre · projeto igual", "começa no cômodo escolhido na planta")
+        XCTAssertEqual(o["quarto2"] as? String, "Quarto 2 · livre · projeto igual · perto do ponto", "coluna no ponto do cômodo: começa livre, ainda no cômodo")
+        XCTAssertEqual(o["semComodo"] as? String, "meio da parede · livre", "sem cômodos: como antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // 2D-RAPIDO · ARRASTO (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A). Medido (CPU 4×, 430x900x3): arrastar módulo 2 qps a 30 módulos
     // (um desenho inteiro por quadro, 31 por gesto). Agora o modelo resolve a posição a cada quadro como sempre (ímã, confine, solidez) e o que o módulo
     // escolhido desenhou (grupo, distâncias vivas, alças) anda por transform até a posição RESOLVIDA; o desenho do núcleo volta a cada ~110 ms (números e

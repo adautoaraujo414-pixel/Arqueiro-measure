@@ -1,0 +1,10 @@
+commit b57dba552e4ce60a0ff97ed7bcc8efc98ac8263d · execução 752 · ipad ·     6317 linhas no log
+==== falhas (mensagem completa) ====
+2026-12-04 01:40:34.921635+0000 Arquemestre[8655:338494] [XPC] Handle connection with error: Connection interrupted
+c Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=64009, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.ZipBackupTests testZipIdaEVolta]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.070 (0.070) seconds
+	 Executed 1041 tests, with 2 tests skipped and 0 failures (0 unexpected) in 12266.428 (12272.465) seconds
+	 Executed 1041 tests, with 2 tests skipped and 0 failures (0 unexpected) in 12266.428 (12272.469) seconds

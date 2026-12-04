@@ -26,7 +26,7 @@ permissions:
 jobs:
   ios:
     runs-on: macos-26
-    timeout-minutes: 300  # 29/11: bateria com 841 testes; os passos A e B (75 min cada) estouraram no CI 720. O limite por teste (120/240 s) não muda
+    timeout-minutes: 360  # 04/12 (CI-4-LOTES, iOS 756): 4 passos de iPhone de até 120 min cada; 360 é o máximo do runner. 29/11: bateria com 841 testes; os passos A e B (75 min cada) estouraram no CI 720. O limite por teste (120/240 s) não muda
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -79,13 +79,20 @@ jobs:
       # BATERIA-2-PASSOS (Chefe 25/11): a bateria inteira não cabe nos 75 min do passo e nenhum limite muda. O iPhone roda em 2 passos com os
       # mesmos 75 min e a mesma tolerância por teste: A (tudo menos a metade B do EditorWebKitTests) e B (a metade B, test-without-building).
       # scripts/metade_testes.py divide pela lista do código e prova a contagem (A + B = todos, sem repetir) antes e depois.
-      - name: Compilar e rodar os testes no simulador (iPhone, passo A)
+      # CI-3-LOTES (Chefe 04/12, CI-LENTO-UNIDADE): o app de teste do passo B se degrada depois de ~450 testes (o Xcode o reinicia perto do fim
+      # e os testes seguintes ficam 4x mais lentos). A metade B passa a rodar em 2 passos (B e C) com metade dos testes cada, cada um com o seu
+      # app de teste. Mesmos testes, mesmos limites por teste (120/240 s), mesma repetição; só a divisão muda. A+B+C = todos, sem repetir.
+      # CI-4-LOTES (Chefe 04/12, iOS 756): o passo A (575 testes + compilação) estourou os 120 min do passo (511 começaram). O A também vira 2
+      # passos, cada um com app de teste novo: A1 (compila e roda a 1ª metade do A) e A2 (2ª metade, test-without-building). Ficam 4 lotes
+      # A1/A2/B1/B2 (passos A, A2, B, C). Mesmos testes, mesmos limites por teste, mesma repetição; A1+A2+B1+B2 = todos, sem repetir.
+      - name: Compilar e rodar os testes no simulador (iPhone, passo A1)
         if: ${{ !inputs.testado_em }}
         id: build_tests
         timeout-minutes: 120
         run: |
           cd ios && mkdir -p build
           python3 scripts/metade_testes.py contagem
+          python3 -c "import sys; sys.path.insert(0,'scripts'); import metade_testes as m; T,A,B=m.metades(); a=len(A)//2; h=len(B)//2; L={'A1':A[:a],'A2':A[a:],'B1':B[:h],'B2':B[h:]}; t=sum(len(v) for v in T.values()); S=[set(L[k]) for k in ('A1','A2','B1','B2')]; u=set().union(*S); r=sum(len(S[i]&S[j]) for i in range(4) for j in range(i+1,4)); print('CONTAGEM 4 LOTES iPhone: esperado %d · A1 %d · A2 %d · B1 %d · B2 %d · soma %d · repetidos %d' % (t,len(S[0]),len(S[1]),len(S[2]),len(S[3]),len(u),r)); sys.exit(0 if len(u)==t and r==0 and len(A)+len(B)==t else 1)"
           UDID=$(python3 scripts/pick_sim.py iphone)
           echo "$UDID" > build/udid-iphone.txt
           # 25/11 (Chefe/Adauto): aquece o simulador do iPhone antes da bateria, como o do iPad. A 1ª abertura do editor levou 47,6 s
@@ -100,7 +107,7 @@ jobs:
           xcodebuild -project Arquemestre.xcodeproj -scheme Arquemestre -configuration Debug \
             -destination "id=$UDID" -derivedDataPath build/dd -resultBundlePath build/Testes.xcresult \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 240 \
-            -skip-testing:ArquemestreTests/SubscriptionTests $(python3 scripts/metade_testes.py args A) -retry-tests-on-failure -test-iterations 2 \
+            -skip-testing:ArquemestreTests/SubscriptionTests $(python3 scripts/metade_testes.py args A) $(python3 -c "import sys; sys.path.insert(0,'scripts'); import metade_testes as m; T,A,B=m.metades(); a=len(A)//2; h=len(B)//2; L={'A1':A[:a],'A2':A[a:],'B1':B[:h],'B2':B[h:]}; print(' '.join('-skip-testing:ArquemestreTests/%s/%s' % ct for ct in L[sys.argv[1]]))" A2) -retry-tests-on-failure -test-iterations 2 \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
             test > build/xcodebuild-test.log 2>&1
           RC=$?
@@ -113,19 +120,49 @@ jobs:
           echo "==== CADERNO (medidas) ===="; grep -hE "CADERNO-PERF|Test Case .*CadernoTests" build/xcodebuild-test.log | head -n 80
           exit $RC
 
+      - name: Testes no simulador (iPhone, passo A2)
+        id: build_tests_a2
+        if: ${{ !inputs.testado_em && (always() && (steps.build_tests.outcome == 'success' || steps.build_tests.outcome == 'failure')) }}
+        timeout-minutes: 120
+        run: |
+          cd ios && mkdir -p build
+          # CI-4-LOTES: 2ª metade do A, com um app de teste novo. Antes, encerra o que sobrou do passo A1 (QUEDA-PARALELO). Nenhum limite muda.
+          SOBRA=$(pgrep -f "xcodebuild.*build/Testes.xcresult" | wc -l | tr -d ' ')
+          echo "ABERTURA-DIAG xcodebuild do passo A1 ainda rodando antes do A2: $SOBRA"
+          if [ "$SOBRA" != "0" ]; then echo "::warning title=iPhone::o passo A1 acabou por tempo e o xcodebuild dele continuava rodando; encerrado antes do A2"; fi
+          pkill -f "xcodebuild.*build/Testes.xcresult" 2>/dev/null || true; pkill -f "amostra_processos.sh build/processos-iphone.log" 2>/dev/null || true; sleep 5
+          UDID=$(cat build/udid-iphone.txt 2>/dev/null || python3 scripts/pick_sim.py iphone)
+          xcrun simctl boot "$UDID" 2>/dev/null || true; xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || true
+          bash scripts/amostra_processos.sh build/processos-iphone-a2.log & AMOSTRA=$!
+          echo "######## passo A2 ########" >> build/xcodebuild-test.log
+          set +e
+          xcodebuild -project Arquemestre.xcodeproj -scheme Arquemestre -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build/dd -resultBundlePath build/TestesA2.xcresult \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 240 \
+            $(python3 -c "import sys; sys.path.insert(0,'scripts'); import metade_testes as m; T,A,B=m.metades(); a=len(A)//2; h=len(B)//2; L={'A1':A[:a],'A2':A[a:],'B1':B[:h],'B2':B[h:]}; print(' '.join('-only-testing:ArquemestreTests/%s/%s' % ct for ct in L[sys.argv[1]]))" A2) -retry-tests-on-failure -test-iterations 2 \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            test-without-building > build/xcodebuild-test-a2.log 2>&1
+          RC=$?
+          kill $AMOSTRA 2>/dev/null
+          cat build/xcodebuild-test-a2.log >> build/xcodebuild-test.log
+          grep -E "error:|Test Case .*(passed|failed)|Executed|\*\* " build/xcodebuild-test-a2.log | grep -v -E "ProcessAssertion|makeImagePlus|WEBP"  | tail -n 300
+          echo "==== FALHAS ===="; grep -E "error:|Test Case .*failed" build/xcodebuild-test-a2.log | grep -v -E "ProcessAssertion|makeImagePlus|WEBP" | head -n 80
+          echo "==== QUEDAS ===="; grep -n -E "Restarting after unexpected exit|crashed|unexpected exit|Test crashed|Testing failed|lost connection|was interrupted|Test Case .*started" build/xcodebuild-test-a2.log | grep -B1 -E "Restarting|crash|unexpected|Testing failed|lost connection|interrupted" | grep -v -E "ProcessAssertion|makeImagePlus|WEBP" | head -n 60
+          exit $RC
+
       - name: Testes no simulador (iPhone, passo B)
         id: build_tests_b
-        if: ${{ !inputs.testado_em && (always() && (steps.build_tests.outcome == 'success' || steps.build_tests.outcome == 'failure')) }}
+        if: ${{ !inputs.testado_em && (always() && (steps.build_tests_a2.outcome == 'success' || steps.build_tests_a2.outcome == 'failure')) }}
         timeout-minutes: 120
         run: |
           cd ios && mkdir -p build
           # QUEDA-PARALELO (iOS 701, 25/11): quando um passo acaba por tempo, o xcodebuild dele NÃO morre e continua rodando junto com o
           # seguinte (dois apps de teste, WebContent de até 1 GB): o Mac troca memória com o disco, para 1 a 2 min, o teste do momento passa
           # de 120 s e o Xcode reinicia o app de teste. Antes do passo B, encerra o que sobrou do A. Nenhum limite muda.
-          SOBRA=$(pgrep -f "xcodebuild.*build/Testes.xcresult" | wc -l | tr -d ' ')
-          echo "ABERTURA-DIAG xcodebuild do passo A ainda rodando antes do B: $SOBRA"
-          if [ "$SOBRA" != "0" ]; then echo "::warning title=iPhone::o passo A acabou por tempo e o xcodebuild dele continuava rodando; encerrado antes do B"; fi
-          pkill -f "xcodebuild.*build/Testes.xcresult" 2>/dev/null || true; pkill -f "amostra_processos.sh build/processos-iphone.log" 2>/dev/null || true; sleep 5
+          SOBRA=$(pgrep -f "xcodebuild.*build/TestesA2?.xcresult" | wc -l | tr -d ' ')
+          echo "ABERTURA-DIAG xcodebuild do passo A1/A2 ainda rodando antes do B: $SOBRA"
+          if [ "$SOBRA" != "0" ]; then echo "::warning title=iPhone::o passo A2 acabou por tempo e o xcodebuild dele continuava rodando; encerrado antes do B"; fi
+          pkill -f "xcodebuild.*build/TestesA2?.xcresult" 2>/dev/null || true; pkill -f "amostra_processos.sh build/processos-iphone(-a2)?.log" 2>/dev/null || true; sleep 5
           UDID=$(cat build/udid-iphone.txt 2>/dev/null || python3 scripts/pick_sim.py iphone)
           # (bash -e: boot de simulador já ligado e pkill sem processo devolvem erro; aqui não é falha)
           xcrun simctl boot "$UDID" 2>/dev/null || true; xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || true
@@ -135,7 +172,7 @@ jobs:
           xcodebuild -project Arquemestre.xcodeproj -scheme Arquemestre -configuration Debug \
             -destination "id=$UDID" -derivedDataPath build/dd -resultBundlePath build/TestesB.xcresult \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 240 \
-            $(python3 scripts/metade_testes.py args B) -retry-tests-on-failure -test-iterations 2 \
+            $(python3 -c "import sys; sys.path.insert(0,'scripts'); import metade_testes as m; T,A,B=m.metades(); a=len(A)//2; h=len(B)//2; L={'A1':A[:a],'A2':A[a:],'B1':B[:h],'B2':B[h:]}; print(' '.join('-only-testing:ArquemestreTests/%s/%s' % ct for ct in L[sys.argv[1]]))" B1) -retry-tests-on-failure -test-iterations 2 \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
             test-without-building > build/xcodebuild-test-b.log 2>&1
           RC=$?
@@ -143,8 +180,38 @@ jobs:
           cat build/xcodebuild-test-b.log >> build/xcodebuild-test.log
           grep -E "error:|Test Case .*(passed|failed)|Executed|\*\* " build/xcodebuild-test-b.log | grep -v -E "ProcessAssertion|makeImagePlus|WEBP"  | tail -n 300
           echo "==== FALHAS ===="; grep -E "error:|Test Case .*failed" build/xcodebuild-test-b.log | grep -v -E "ProcessAssertion|makeImagePlus|WEBP" | head -n 80
-          # prova (Chefe 25/11): A + B rodaram todos os testes de antes
-          python3 scripts/metade_testes.py contagem; python3 scripts/metade_testes.py confere build/xcodebuild-test.log | tee build/contagem-iphone.txt
+          exit $RC
+
+      - name: Testes no simulador (iPhone, passo C)
+        id: build_tests_c
+        if: ${{ !inputs.testado_em && (always() && (steps.build_tests_b.outcome == 'success' || steps.build_tests_b.outcome == 'failure')) }}
+        timeout-minutes: 120
+        run: |
+          cd ios && mkdir -p build
+          # CI-3-LOTES: 2ª metade da metade B, com um app de teste novo. Antes, encerra o que sobrou do passo B (QUEDA-PARALELO). Nenhum limite muda.
+          SOBRA=$(pgrep -f "xcodebuild.*build/TestesB.xcresult" | wc -l | tr -d ' ')
+          echo "ABERTURA-DIAG xcodebuild do passo B ainda rodando antes do C: $SOBRA"
+          if [ "$SOBRA" != "0" ]; then echo "::warning title=iPhone::o passo B acabou por tempo e o xcodebuild dele continuava rodando; encerrado antes do C"; fi
+          pkill -f "xcodebuild.*build/TestesB.xcresult" 2>/dev/null || true; pkill -f "amostra_processos.sh build/processos-iphone-b.log" 2>/dev/null || true; sleep 5
+          UDID=$(cat build/udid-iphone.txt 2>/dev/null || python3 scripts/pick_sim.py iphone)
+          xcrun simctl boot "$UDID" 2>/dev/null || true; xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || true
+          bash scripts/amostra_processos.sh build/processos-iphone-c.log & AMOSTRA=$!
+          echo "######## passo C ########" >> build/xcodebuild-test.log
+          set +e
+          xcodebuild -project Arquemestre.xcodeproj -scheme Arquemestre -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build/dd -resultBundlePath build/TestesC.xcresult \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 240 \
+            $(python3 -c "import sys; sys.path.insert(0,'scripts'); import metade_testes as m; T,A,B=m.metades(); a=len(A)//2; h=len(B)//2; L={'A1':A[:a],'A2':A[a:],'B1':B[:h],'B2':B[h:]}; print(' '.join('-only-testing:ArquemestreTests/%s/%s' % ct for ct in L[sys.argv[1]]))" B2) -retry-tests-on-failure -test-iterations 2 \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            test-without-building > build/xcodebuild-test-c.log 2>&1
+          RC=$?
+          kill $AMOSTRA 2>/dev/null
+          cat build/xcodebuild-test-c.log >> build/xcodebuild-test.log
+          grep -E "error:|Test Case .*(passed|failed)|Executed|\*\* " build/xcodebuild-test-c.log | grep -v -E "ProcessAssertion|makeImagePlus|WEBP"  | tail -n 300
+          echo "==== FALHAS ===="; grep -E "error:|Test Case .*failed" build/xcodebuild-test-c.log | grep -v -E "ProcessAssertion|makeImagePlus|WEBP" | head -n 80
+          # prova (Chefe 25/11; 3 lotes e 4 lotes 04/12): A1 + A2 + B + C rodaram todos os testes de antes
+          python3 scripts/metade_testes.py contagem; python3 -c "import sys; sys.path.insert(0,'scripts'); import metade_testes as m; T,A,B=m.metades(); a=len(A)//2; h=len(B)//2; L={'A1':A[:a],'A2':A[a:],'B1':B[:h],'B2':B[h:]}; t=sum(len(v) for v in T.values()); S=[set(L[k]) for k in ('A1','A2','B1','B2')]; u=set().union(*S); r=sum(len(S[i]&S[j]) for i in range(4) for j in range(i+1,4)); print('CONTAGEM 4 LOTES iPhone: esperado %d · A1 %d · A2 %d · B1 %d · B2 %d · soma %d · repetidos %d' % (t,len(S[0]),len(S[1]),len(S[2]),len(S[3]),len(u),r)); sys.exit(0 if len(u)==t and r==0 and len(A)+len(B)==t else 1)"
+          python3 scripts/metade_testes.py confere build/xcodebuild-test.log | tee build/contagem-iphone.txt
           exit $RC
 
       # Adauto 21/11 ("não esconda falhas com repetição automática"): todo teste que falhou na 1ª tentativa e só passou
@@ -283,10 +350,10 @@ jobs:
           { for L in build/xcodebuild-test.log build/xcodebuild-test-ipad.log; do [ -f "$L" ] || continue; echo "######## $L";
               grep -n -E "Restarting after unexpected exit|crashed|Test crashed|lost connection" "$L" | cut -d: -f1 | head -n 6 | while read N; do
                 echo "==== linhas $((N>80?N-80:1))..$((N+5))"; sed -n "$((N>80?N-80:1)),$((N+5))p" "$L" | grep -v -E "makeImagePlus|WEBP|CHHapticPattern" | cut -c1-400; done; done;
-            echo "######## xcresult (iPhone A)"; xcrun xcresulttool get test-results summary --path build/Testes.xcresult 2>&1 | head -n 120; echo "######## xcresult (iPhone B)"; xcrun xcresulttool get test-results summary --path build/TestesB.xcresult 2>&1 | head -n 120;
+            echo "######## xcresult (iPhone A1)"; xcrun xcresulttool get test-results summary --path build/Testes.xcresult 2>&1 | head -n 120; echo "######## xcresult (iPhone A2)"; xcrun xcresulttool get test-results summary --path build/TestesA2.xcresult 2>&1 | head -n 120; echo "######## xcresult (iPhone B)"; xcrun xcresulttool get test-results summary --path build/TestesB.xcresult 2>&1 | head -n 120; echo "######## xcresult (iPhone C)"; xcrun xcresulttool get test-results summary --path build/TestesC.xcresult 2>&1 | head -n 120;
           } > "$OUT/QUEDAS.txt" 2>&1 || true
           # RECURSO-DIAG: processos do WebKit e do app ao longo da bateria, e as linhas RECURSO-DIAG que os testes imprimem
-          for D in iphone ipad; do { [ -f build/processos-$D.log ] && cat build/processos-$D.log; [ $D = iphone ] && [ -f build/processos-iphone-b.log ] && { echo "######## passo B"; cat build/processos-iphone-b.log; }; L=build/xcodebuild-test.log; [ $D = ipad ] && L=build/xcodebuild-test-ipad.log;
+          for D in iphone ipad; do { [ -f build/processos-$D.log ] && cat build/processos-$D.log; [ $D = iphone ] && [ -f build/processos-iphone-a2.log ] && { echo "######## passo A2"; cat build/processos-iphone-a2.log; }; [ $D = iphone ] && [ -f build/processos-iphone-b.log ] && { echo "######## passo B"; cat build/processos-iphone-b.log; }; [ $D = iphone ] && [ -f build/processos-iphone-c.log ] && { echo "######## passo C"; cat build/processos-iphone-c.log; }; L=build/xcodebuild-test.log; [ $D = ipad ] && L=build/xcodebuild-test-ipad.log;
             echo "==== RECURSO-DIAG dos testes ===="; grep -hE "RECURSO-DIAG|Restarting after|exceeded execution|didBecomeUnresponsive" "$L" 2>/dev/null | cut -c1-300 | head -n 400; } > "$OUT/PROCESSOS-$D.txt" 2>&1 || true; done
           mkdir -p "$OUT/crash"
           find ~/Library/Logs/DiagnosticReports -maxdepth 2 -type f \( -name "*.ips" -o -name "*.crash" \) -mmin -240 2>/dev/null | grep -i -E "Arquemestre|WebContent|xctest|WebKit|GPU|Jetsam" | head -n 12 | while read F; do head -c 400000 "$F" > "$OUT/crash/$(basename "$F")"; done || true
@@ -319,7 +386,9 @@ jobs:
             ios/build/capturas/
             ios/build/*.log
             ios/build/Testes.xcresult
+            ios/build/TestesA2.xcresult
             ios/build/TestesB.xcresult
+            ios/build/TestesC.xcresult
           if-no-files-found: ignore
 
       # ---- só com a conta Apple paga e com confirmação manual (botão "Run workflow") ----

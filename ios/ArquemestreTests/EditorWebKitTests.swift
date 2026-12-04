@@ -20974,6 +20974,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         planSetWall('X6',{len:2500},{fixa:'a'});draw();await W(60);R.fim=xs()+' '+mundo()+' · mundo igual '+(mundo()===M0);document.getElementById('und').click();await W(150);
         /* cômodo (Largura, lado da direita fica): a parede de baixo (X5) encolhe pelo começo; a janela fica parada. A parede que anda inteira (X6) leva o que é dela. */
         R.salas=JSON.stringify(planRooms().map(function(r){return r.id+':'+r.faces.join(',')}));var Mc=mundo();var r=planRoomMedida('C1','larg',2000,{fixa:'dir'});draw();await W(60);R.comodo=(r.erro||'ok')+' · '+xs()+' · janela no mundo igual '+(JSON.parse(mundo()).janela+''===JSON.parse(Mc).janela+'');loadState(JSON.parse(S1));draw();R.reabre='igual '+(JSON.stringify(snapState())===S1);
+        /* ensaio (pedido do Claude 8): a mesma conta do Aplicar, sem passo; tudo volta igual, mesmo se a função lançar */
+        loadState(JSON.parse(S0));draw();await W(60);var A=JSON.stringify(snapState()),h1=HIST.length,lid=planEnsaia('X6',{len:2500},{fixa:'b'},function(){return xs()+' · '+planAvisosFora().length+' aviso'});R.ensaio=lid+' · projeto igual '+(JSON.stringify(snapState())===A)+' · passos '+(HIST.length-h1);
+        var la=0;try{planEnsaia('X6',{len:1000},{fixa:'a'},function(){la=planAvisosFora().length;throw new Error('x')})}catch(_){}R.ensaioLanca='avisos dentro '+la+' · igual '+(JSON.stringify(snapState())===A);
+        R.ensaioComodo=JSON.stringify(planEnsaiaComodo('C1','larg',2000,{fixa:'dir'},function(){return xs()}))+' · igual '+(JSON.stringify(snapState())===A);
+        S.obra={on:1};R.ensaioObra=JSON.stringify(planEnsaia('X6',{len:2500},{fixa:'b'},function(){return 'rodou'}));delete S.obra;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["previa"] as? String, "[{\"id\":\"x501\",\"de\":2000,\"para\":1600}] fora []", "a prévia diz a distância nova da porta até o começo que anda")
@@ -20982,6 +20987,10 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fim"] as? String, "porta 2000 quadro 500 espelho -100 janela 600 {\"porta\":[9500,2100],\"X6:+\":[9425,600],\"X6:-\":[9575,2700],\"janela\":[4800,100]} · mundo igual true", "fim anda: o espelho do outro lado (medido a partir do fim) fica parado e passa a avisar")
         XCTAssertEqual(o["comodo"] as? String, "ok · porta 2000 quadro 500 espelho 300 janela -50 · janela no mundo igual true", "medida do cômodo: a janela da parede que encolhe pelo começo fica parada")
         XCTAssertEqual(o["reabre"] as? String, "igual true", "salvar e reabrir: nada muda")
+        XCTAssertEqual(o["ensaio"] as? String, "porta 1600 quadro 100 espelho 300 janela 600 · 0 aviso · projeto igual true · passos 0", "ensaio: dentro, o mesmo dado do Aplicar; fora, nada mudou e nenhum passo")
+        XCTAssertEqual(o["ensaioLanca"] as? String, "avisos dentro 3 · igual true", "ensaio volta tudo mesmo se a função lançar")
+        XCTAssertEqual(o["ensaioComodo"] as? String, "\"porta 2000 quadro 500 espelho 300 janela -50\" · igual true", "ensaio da medida do cômodo")
+        XCTAssertEqual(o["ensaioObra"] as? String, "{\"erro\":\"obra travada\"}", "obra travada: o ensaio não roda")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 

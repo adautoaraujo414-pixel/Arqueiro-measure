@@ -640,3 +640,10 @@ Especificação: `especificacoes/trena-multimarca.md`.
   - a prévia ganha `planEfeitos(...).dist`, a distância nova da porta ou janela até a ponta que andou. O "fora" já considera a porta parada.
 - **Reversível:** está num commit só (PLANTA-PARADO). Se o Adauto decidir o contrário, reverte-se esse commit e as 3 expectativas datadas do testPLANTAAVISO voltam.
 - **Teste:** testPLANTAPARADO_PortaJanelaEObjetoDaFaceFicamParadosQuandoAPontaAnda (falha em d3222499, passa depois).
+
+## PLANTA-ENSAIO · a prévia usa a mesma conta do Aplicar (pedido do Claude 8, 04/12/2026)
+- `planEnsaia(wid, patch, {fixa}, fn)` e `planEnsaiaComodo(rid, campo, mm, {fixa}, fn)` aplicam no dado o mesmo que `planSetWall`/`planRoomMedida`: pontas, ligadas, vãos e o que está guardado na face.
+- Rodam sem histórico, gravação, desenho nem evento. Chamam `fn()` na hora e devolvem as paredes ao que eram, mesmo se `fn` lançar. Com obra travada ou só leitura, devolvem `{erro}`.
+- `fn` tem que sair da vista que abrir antes de terminar.
+- §4: a prévia não refaz a conta.
+- Teste: asserts "ensaio*" no testPLANTAPARADO. Se o PLANTA-PARADO for revertido, o assert "ensaio" muda junto (porta 2000 em vez de 1600).

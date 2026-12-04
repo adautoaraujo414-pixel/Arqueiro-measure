@@ -19497,8 +19497,16 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    q.outro=null;planRooms().forEach(function(R){if(R.id!==rid&&R.faces.some(function(f){return f.split(':')[0]===wid})){q.outro={room:R.id,nome:R.nome};vizinhos[R.id]=R.nome}})});
   var vaos=[];Object.keys(lista).forEach(function(wid){var q=lista[wid],w=xwDe(wid);(w.ops||[]).forEach(function(op){if((+op.x||0)+(+op.w||0)>q.depois.len)vaos.push('x'+op.id)})});
   return {campo:campo,mm:mm,paredes:Object.keys(lista).map(function(k){var q=lista[k];return {id:q.id,antes:q.antes,depois:q.depois,outro:q.outro,_a:q.a,_b:q.b,_h:q.patch&&q.patch.h}}),vaosFora:vaos,vizinhos:Object.keys(vizinhos).map(function(k){return {room:k,nome:vizinhos[k]}})}}
- function planRoomMedida(rid,campo,mm,o){if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var ef=planRoomEfeitos(rid,campo,mm,o);if(ef.erro)return ef;try{histCorta()}catch(_){}var F_=seguraAntes();
-  ef.paredes.forEach(function(p){var w=xwDe(p.id);if(!w)return;if(p._a){w.a=p._a;w.b=p._b}if(p._h){if(p._h===Math.round(+S.H||0)){delete w.h0;delete w.h1}else{w.h0=p._h;w.h1=p._h}}});seguraDepois(F_);
+ function aplicaComodo(ef){var F_=seguraAntes();ef.paredes.forEach(function(p){var w=xwDe(p.id);if(!w)return;if(p._a){w.a=p._a;w.b=p._b}if(p._h){if(p._h===Math.round(+S.H||0)){delete w.h0;delete w.h1}else{w.h0=p._h;w.h1=p._h}}});seguraDepois(F_)}
+ /* ENSAIO (pedido do Claude 8, 04/12): a prévia usa a MESMA conta do Aplicar (§4, uma fonte só). Aplica no dado exatamente o que planSetWall/planRoomMedida
+    aplicam (pontas, ligadas, vãos e guardados da face), SEM histórico, gravação, desenho nem evento; chama fn() na hora e devolve tudo ao que era (as mesmas
+    paredes, com o conteúdo de antes), mesmo se fn lançar. fn tem que voltar pro projeto inteiro antes de terminar (sair da vista que abriu). Devolve o retorno de fn. */
+ function ensaio(apl,fn){if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var arr=(S.xw||[]).slice(),K=arr.map(function(w){return JSON.stringify(w)});
+  try{var e=apl();if(e&&e.erro)return e;return typeof fn==='function'?fn(e):e}finally{if(!S.xw)S.xw=[];S.xw.length=0;arr.forEach(function(w,i){var z=JSON.parse(K[i]);Object.keys(w).forEach(function(k){if(!(k in z))delete w[k]});Object.keys(z).forEach(function(k){w[k]=z[k]});S.xw.push(w)})}}
+ function planEnsaia(wid,patch,o,fn){if(!xwDe(wid))return {erro:'só parede nova (S.xw)'};return ensaio(function(){return aplicaParede(wid,patch,o||{})},fn)}
+ function planEnsaiaComodo(rid,campo,mm,o,fn){return ensaio(function(){var ef=planRoomEfeitos(rid,campo,mm,o||{});if(ef.erro)return ef;aplicaComodo(ef);return ef},fn)}
+ window.planEnsaia=planEnsaia;window.planEnsaiaComodo=planEnsaiaComodo;
+ function planRoomMedida(rid,campo,mm,o){if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var ef=planRoomEfeitos(rid,campo,mm,o);if(ef.erro)return ef;try{histCorta()}catch(_){}aplicaComodo(ef);
   try{draw()}catch(_){}try{histTick();histCorta()}catch(_){}try{if(BOX&&!BOX.hidden)desenha()}catch(_){}return {ok:1,efeitos:ef}}
  Object.assign(PL,{planSetWalls:planSetWalls,planRoomEfeitos:planRoomEfeitos,planRoomMedida:planRoomMedida});['planSetWalls','planRoomEfeitos','planRoomMedida'].forEach(function(k){window[k]=PL[k]});
  /* 3D da casa: piso dos cômodos desenhados e a extensão da casa (só quando há cômodo desenhado; projeto de hoje fica igual) */

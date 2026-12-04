@@ -6677,3 +6677,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - "só o módulo" no 3D escolhe o módulo focado.
 - **Teste:** `testRELEOLHAR_SoAPedraEPreviaDoOrcamentoNaoMudamOProjeto`. No 73314298 falha: "NÃO LIGOU · PROJETO MUDOU" e "calculou · PROJETO MUDOU · escolha TROCOU". Depois passa em 430/820/1366.
 - **Risco que fica (não mexido):** quando o 3D quebra de verdade (módulo sem caixa fora dos modos acima), o diagnóstico ainda relê, e o reler normaliza campos vazios. É o conserto automático do PEDIDO 45; mudar isso precisa de decisão.
+- **Reprovação do Code 2 em e11f9e1e (vista de parede lateral aberta) · corrigida:**
+  - **Erro:** com `wvGo('e'|'d')` a conta (`orcCalcProjeto`) ainda gravava `wing:0` no móvel do fundo. Com a vista lateral aberta, os móveis das outras paredes ficam guardados fora do `S` (estado da vista), e o reler do fim normalizava esses objetos.
+  - **Achado a mais, ERRO COMPROVADO já no 73314298:** com a vista lateral aberta, o `loadState` do ambiente (com `UNDOING`) entrava na mesma parede lateral, e o `budget()` da conta contava SÓ os móveis daquela parede. O valor do orçamento do cliente saía menor que o do projeto: 1602,68 × 1663,18 no teste; 1722,68 × 1903,18 na cena do Code 2 com preços.
+  - **Correção:** o `calc` sai da vista antes de guardar o projeto (`__wvCanon`) e volta pra mesma parede no fim (`__wvTo`). A conta é feita sempre com o projeto inteiro, e os objetos são os mesmos de antes.
+  - **Teste:** `testRELEOLHAR_` com a vista esquerda e a direita: "projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo". No 73314298 falha nas quatro partes; depois passa em 430/820/1366.

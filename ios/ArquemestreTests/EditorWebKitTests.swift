@@ -32653,8 +32653,15 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         await cena();try{saveNow()}catch(_){}j0=J();h0=H();var p=pLoadAll().filter(function(q){return q.id===CUR})[0],c=p?orcCalcProjeto(p.id):null;
         R.previa=(c?'calculou':'sem conta')+' · '+(J()===j0?'projeto igual':'PROJETO MUDOU')+' · escolha '+(S.m===null?'igual':'TROCOU')+' · desfazer '+(H()===h0?'igual':'MUDOU');
         var m0=S.mods[0],x0=m0.x;S.m=m0;m0.x+=50;draw();await W(800);document.getElementById('und').click();await W(100);R.desfazDepois=S.mods[0].x===x0?'desfaz certo':'DESFAZ ERRADO '+S.mods[0].x+'≠'+x0;
+        /* vista de parede lateral aberta (Code 2 04/12): os móveis das outras paredes ficam guardados fora do S; a conta não pode mexer neles nem contar só a parede da vista */
+        var T_=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};var p0={mdfB:PR.mdfB,mdfC:PR.mdfC,fundo:PR.fundo,fitaB:PR.fitaB,fitaC:PR.fitaC};PR.mdfB=420;PR.mdfC=380;PR.fundo=150;PR.fitaB=3;PR.fitaC=2.5;var lat=[];
+        for(const lado of ['e','d']){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.wl={L:'s',R:'s'};S.mods=[];draw();newTpl(T_('Balcão 2 portas'));S.mods[0].x=200;delete S.mods[0].wing;S.m=null;draw();await W(300);wvGo(lado);await W(300);newTpl(T_('Balcão 2 portas'));S.mods[S.mods.length-1].x=600;S.m=null;draw();await W(300);try{saveNow()}catch(_){}
+          var jl=J(),c1=orcCalcProjeto(CUR),vist=__wvAt();var igual=J()===jl;wvGo('f');await W(300);var fundo=S.mods.filter(function(m){return Math.round(m.x)===200})[0],c2=orcCalcProjeto(CUR);
+          lat.push(lado+': '+(igual?'projeto igual':'PROJETO MUDOU')+' · vista '+(vist===lado?'igual':'TROCOU')+' · fundo wing '+(fundo&&Object.prototype.hasOwnProperty.call(fundo,'wing')?'GRAVADO '+fundo.wing:'vazio como antes')+' · valor '+(c1&&c2&&c1.sug===c2.sug&&c1.sug>0?'igual ao do fundo':'DIFERENTE '+(c1&&c1.sug)+' × '+(c2&&c2.sug)))}
+        Object.assign(PR,p0);R.lateral=lat.join(' | ');
         R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
+        XCTAssertEqual(o["lateral"] as? String, "e: projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo | d: projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo", "conta com a vista da parede lateral aberta: nada muda e o valor é o do projeto inteiro (antes contava só a parede da vista)")
         XCTAssertEqual(o["soAPedra"] as? String, "ligou · projeto igual · desfazer igual · módulos sem wing na cena true", "só a pedra logo depois de abrir o 3D não relê o projeto")
         XCTAssertEqual(o["previa"] as? String, "calculou · projeto igual · escolha igual · desfazer igual", "calcular o valor do ambiente não muda o projeto aberto")
         XCTAssertEqual(o["desfazDepois"] as? String, "desfaz certo")

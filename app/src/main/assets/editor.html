@@ -7672,6 +7672,24 @@ window.cupTrim=function(B){var ob=B.filter(function(q){return q&&!q.cup&&q.a>=.9
 var build_stOnly=build;build=function(){build_stOnly.apply(this,arguments);if(!window.ST3ONLY)return;for(var i=boxes.length-1;i>=0;i--){if(boxes[i].sid==null)boxes.splice(i,1)}};
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-qstonly]');if(!t)return;e.stopImmediatePropagation();window.ST3ONLY=window.ST3ONLY?0:1;try{build();render()}catch(_){}try{if(ISX)itRender()}catch(_){}try{ambMsg(window.ST3ONLY?'Só a pedra: toque de novo em 👁 pra voltar tudo':'Voltou tudo')}catch(_){}},true);
 window.__build=function(){build()};window.__matTx=function(b){return matTx(b)};window.__woodT=function(b){return woodT(b)};/* teste: textura das peças de perfil (pf: porta do canto, portas na parede lateral) vem do woodT no pfFill */
+/* FACE-3D (Chefe 04/12, "painel/pedra/eletro de face nova no 3D"): o que está guardado numa face de parede nova (painel, pedra, eletro/objeto) aparece no 3D
+   com a MESMA conta da vista da parede (§4: o 3D não inventa peça): o 3D monta a vista da face, pega as peças do painel/pedra/objeto e põe na face
+   (x ao longo da face a partir da ponta esquerda de quem olha; profundidade saindo da face). Só faces retas no eixo (como as laterais de hoje, opWall3);
+   face inclinada fica pendente (não desenha, sem inventar). Nada é gravado: a vista abre e fecha dentro do desenho, sem passo e sem aviso. */
+(function(){if(typeof build!=='function')return;var bP=build,F3=0,CACHE={};
+ var temFv=function(w,f){var q=w.fv&&w.fv[f];return !!(q&&((q.rp||[]).length||(q.fr||[]).length||(q.stones||[]).length))};
+ var face3=function(){if(F3||!window.__wvTo||!window.__wvCanon)return;try{if(window.__wvAt&&__wvAt())return}catch(_){}var L=[];(S.xw||[]).forEach(function(w){['+','-'].forEach(function(s){var f='X'+w.id+':'+s;if(temFv(w,f))L.push(f)})});if(!L.length)return;
+  var B=boxes,G=bg,LD=LEDS,CR=window.CORS,ER=window.ERR3S,out=[];window.FACE3P=[];
+  L.forEach(function(f){var fr=null;try{fr=faceFrame(f)}catch(_){}if(!fr)return;var ax=Math.abs(fr.u[0])>0.9999||Math.abs(fr.u[1])>0.9999;if(!ax){window.FACE3P.push(f);return}
+   var key=JSON.stringify([f,fr.p0,fr.u,fr.L,fr.H,S.H,S.env,(S.xw||[]).filter(function(w){return 'X'+w.id===f.split(':')[0]})[0],(S.mods||[]).filter(function(m){return m&&m.face===f})]);
+   var got=CACHE[key];if(!got){var A=[];F3=1;try{__wvTo(f);try{bP()}catch(_){}A=boxes.filter(function(b){return b&&(b.rpid!=null||b.fr!=null||b.sid!=null)})}finally{try{__wvCanon()}catch(_){}F3=0}
+    var P=function(x,z){return [fr.p0[0]+fr.u[0]*x+fr.n[0]*z,fr.p0[1]+fr.u[1]*x+fr.n[1]*z]};got=A.map(function(b){var c=JSON.parse(JSON.stringify(b)),p0=P(c.x0,c.z0),p1=P(c.x1,c.z1);c.x0=Math.min(p0[0],p1[0]);c.x1=Math.max(p0[0],p1[0]);c.z0=Math.min(p0[1],p1[1]);c.z1=Math.max(p0[1],p1[1]);
+     if(c.pf&&c.pf.ax==='y')c.pf={ax:'y',pts:c.pf.pts.map(function(q){return P(q[0],q[1])})};else if(c.pf||c.poly||c.gp){delete c.pf;delete c.poly;delete c.gp}/* contorno girado: fica a caixa (como as laterais de hoje) */
+     if(c.nm&&/^\d+:/.test(String(c.nm)))delete c.nm/* não é módulo do projeto: o toque do 3D não escolhe módulo por ela */;c.face3=f;c.face3id=c.rpid!=null?'rp'+c.rpid:c.fr!=null?'fr'+c.fr:'st'+c.sid;delete c.rpid;delete c.fr;delete c.sid;return c});
+    var ks=Object.keys(CACHE);if(ks.length>40)ks.slice(0,20).forEach(function(k){delete CACHE[k]});CACHE[key]=got}
+   got.forEach(function(c){out.push(JSON.parse(JSON.stringify(c)))})});
+  boxes=B;bg=G;LEDS=LD;window.CORS=CR;window.ERR3S=ER;out.forEach(function(c){boxes.push(c)});gDirty=true};
+ build=function(){var r=bP.apply(this,arguments);if(!F3){try{face3()}catch(_){}}return r};window.__face3cache=function(){return Object.keys(CACHE).length}})();
 window.addEventListener('resize',function(){if(!M.hidden)render()});
 /* ===== Peça solta (Caixa · Placa MDF · Tamponamento) =====
    • Minimizar vira uma bolinha flutuante arrastável: o painel some, mas a peça continua

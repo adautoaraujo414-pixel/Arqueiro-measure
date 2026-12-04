@@ -647,3 +647,14 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - `fn` tem que sair da vista que abrir antes de terminar.
 - §4: a prévia não refaz a conta.
 - Teste: asserts "ensaio*" no testPLANTAPARADO. Se o PLANTA-PARADO for revertido, o assert "ensaio" muda junto (porta 2000 em vez de 1600).
+
+## FACE-3D · painel, pedra e eletro de face nova no 3D (Chefe 04/12/2026)
+- O que está guardado numa face de parede nova (`xw.fv[face]`: painel, pedra, objeto ou eletro) aparece no 3D com a mesma conta da vista da parede (§4). Dentro do desenho, o 3D abre a vista da face, monta, pega as peças de painel (`rpid`), objeto (`fr`) e pedra (`sid`) e põe na face: x a partir de `p0` ao longo de `u`, profundidade ao longo de `n`. Depois fecha a vista.
+- Nada é gravado, nenhum passo vai pro ↶, e há cache por face (cômodo, móveis e guardados).
+- As peças viram `face3`/`face3id`, sem `rpid`, `fr`, `sid` nem `nm` de módulo: o toque do 3D não escolhe nada por elas.
+- Contornos girados (`pf` em x, `poly`, `gp`) ficam como caixa, igual às laterais de hoje (`opWall3`).
+- **Pendente:**
+  - face inclinada (fora do eixo): não desenha e fica em `window.FACE3P`;
+  - luz de LED de painel em face nova;
+  - pedra em ambiente 'livre' (hoje a pedra não aparece no 3D em ambiente livre, nem nas paredes de hoje).
+- Teste: testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D (falha em e80764ae, passa depois).

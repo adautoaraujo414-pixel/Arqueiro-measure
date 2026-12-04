@@ -32618,7 +32618,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     // pinça não começava: ponta da trena (data-trh), parede da planta (data-plwall, que ainda escolhia a parede) e, no 3D, as alças da camada ao lado do
     // quadro (bolinha do ambiente data-rh mudava a parede; ↔ do módulo data-mv o mudava de lugar; alça de borda data-hk mudava a medida). Agora o 2º dedo
     // é pinça (zoom) e nada muda; 1 dedo na alça faz o de sempre. Antes (abef4b08): "SEM ZOOM" nos 5 e "MUDOU" na parede, na sala e no módulo.
-    // Fora daqui: régua de medir (MED2: ligada, o 1º dedo mede e não há pinça) e "livre até o chão" do painel (data-rpfree: pendente no HISTORICO).
+    // Também o "livre até o chão" do painel (data-rpfree, Chefe 04/12): o 2º dedo abria a caixa e a pinça não dava zoom. Fora: régua de medir (MED2: ligada, o 1º dedo mede).
     func testDEDO2ALCA_SegundoDedoNaAlcaDaZoomEUmDedoContinuaIgual() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -32636,6 +32636,13 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* trena (sala) */
         loadState(initLimpo());S.env='sala';S.room='sala';S.W=4000;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));S.mods[0].x=1500;S.m=null;draw();await W(300);
         var t0=JSON.stringify(trGet());R.trena=await pinca2('[data-trh="1"]')+' · trena '+(JSON.stringify(trGet())===t0?'igual':'MUDOU');/* 150 px: com menos, a 1366 o ímã da parede segura a ponta (igual antes) */await toque1('[data-trh="1"]',-150);R.trena1=JSON.stringify(trGet())!==t0?'1 dedo puxa a trena':'1 dedo NÃO puxa';
+        /* livre até o chão do painel (data-rpfree): o painel escolhido; o 1º dedo fica EM CIMA do painel (no desenho vazio o painel perde a escolha e o alvo some) */
+        demoSala();await W(600);await fecha3();var rp=S.rp[0];rp.b=300;rp.h=2000;VB={x:0,y:0,w:900,h:560};setVB();draw();await W(200);sv.scrollIntoView({block:'center'});await W(150);var re=sv.querySelector('[data-rp="'+rp.id+'"]'),br=re.getBoundingClientRect();pe('pointerdown',5,br.left+br.width/2,br.top+br.height/2,true,re);pe('pointerup',5,br.left+br.width/2,br.top+br.height/2,true,re);re.dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(400);
+        var rb=function(){var b=document.getElementById('rpfbox');return !!b&&!b.hidden},rph=function(){if(document.getElementById('rpfbox'))document.getElementById('rpfbox').hidden=true};rph();var rp0=JSON.stringify(S.rp);
+        var rf=sv.querySelector('[data-rpfree]');if(!rf)R.rpfree='sem alvo';else{var rr=rf.getBoundingClientRect(),q2=[rr.left+rr.width/2,rr.top+rr.height/2],e1=sv.querySelector('[data-rp="'+rp.id+'"]'),s1=sv.getBoundingClientRect(),p1=[s1.left+s1.width*.5,s1.top+s1.height*.5],vb0=sv.getAttribute('viewBox'),u=un(p1,q2);
+          pe('pointerdown',41,p1[0],p1[1],true,e1);await W(30);pe('pointerdown',42,q2[0],q2[1],false,rf);for(var k=1;k<=8;k++){pe('pointermove',41,p1[0]-u[0]*5*k,p1[1]-u[1]*5*k,true,sv);pe('pointermove',42,q2[0]+u[0]*5*k,q2[1]+u[1]*5*k,false,sv);await W(16)}pe('pointerup',42,q2[0]+u[0]*40,q2[1]+u[1]*40,false,sv);pe('pointerup',41,p1[0]-u[0]*40,p1[1]-u[1]*40,true,sv);await W(400);
+          R.rpfree=(sv.getAttribute('viewBox')!==vb0?'deu zoom':'SEM ZOOM')+' · '+(rb()?'ABRIU o livre até o chão':'nada aberto')+' · painel '+(JSON.stringify(S.rp)===rp0?'igual':'MUDOU')}
+        rph();VB={x:0,y:0,w:900,h:560};setVB();draw();await W(300);rf=sv.querySelector('[data-rpfree]');if(rf){var r1=rf.getBoundingClientRect();pe('pointerdown',43,r1.left+r1.width/2,r1.top+r1.height/2,true,rf);pe('pointerup',43,r1.left+r1.width/2,r1.top+r1.height/2,true,rf);await W(300)}R.rpfree1=rb()?'1 dedo abre o livre até o chão':'1 dedo NÃO abre';rph();
         /* parede da planta */
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];newTpl(T('Balcão 2 portas'));S.mods[0].x=600;S.m=null;draw();await W(200);document.getElementById('plv').click();await W(400);
         var pw0=window.PLWV;R.planta=await pinca2('[data-plwall]')+' · parede escolhida '+(window.PLWV===pw0?'igual':'MUDOU');await toque1('[data-plwall]',0);R.planta1=window.PLWV!==pw0?'1 dedo escolhe a parede':'1 dedo NÃO escolhe';document.getElementById('plv').click();await W(200);
@@ -32656,6 +32663,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         """#)
         XCTAssertEqual(o["trena"] as? String, "deu zoom · trena igual", "2º dedo na ponta da trena: pinça")
         XCTAssertEqual(o["trena1"] as? String, "1 dedo puxa a trena")
+        XCTAssertEqual(o["rpfree"] as? String, "deu zoom · nada aberto · painel igual", "2º dedo no livre até o chão do painel: pinça (antes abria a caixa)")
+        XCTAssertEqual(o["rpfree1"] as? String, "1 dedo abre o livre até o chão")
         XCTAssertEqual(o["planta"] as? String, "deu zoom · parede escolhida igual", "2º dedo na parede da planta: pinça e a escolha não muda")
         XCTAssertEqual(o["planta1"] as? String, "1 dedo escolhe a parede")
         XCTAssertEqual(o["rh"] as? String, "deu zoom · sala igual · módulo igual", "3D: 2º dedo na bolinha do ambiente não muda a parede")

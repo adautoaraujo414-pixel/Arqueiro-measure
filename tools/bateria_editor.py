@@ -303,6 +303,10 @@ def main():
                 try: c.chama('Storage.clearDataForOrigin', {'origin': origem.group(0), 'storageTypes': 'local_storage,indexeddb,cache_storage'}, 20)
                 except Exception: pass
             c.eventos = []
+            # aba do teste na frente (04/12, achado com o Code 1: com outra aba na frente o Chromium não dá quadros pra esta,
+            # requestAnimationFrame para e o que anda por quadro (Modo pessoa, animação de porta) fica parado)
+            try: c.chama('Page.bringToFront', {}, 20)
+            except Exception: pass
             c.chama('Page.navigate', {'url': url}, 60)
             if not c.espera_evento('Page.loadEventFired', 90):
                 raise TimeoutError('a página não carregou')

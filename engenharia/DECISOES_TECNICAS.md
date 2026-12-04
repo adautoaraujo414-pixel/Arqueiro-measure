@@ -742,7 +742,10 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - `m.grp`: grupo, que move e gira junto e se desagrupa;
   - `S.wall.B`: 4ª parede (posterior) do ambiente de hoje, que nasce desligada.
   - Sem `m.area`, o ambiente é o cômodo onde o centro do móvel está.
-- **Origem da medida:** canto esquerdo-fundo do piso (C0: 0,0; desenhado: o contorno da planta + meia espessura, na face). É só exibição; o dado fica em mm do mundo.
+- **Origem da medida:** canto esquerdo-fundo do piso. É só exibição; o dado fica em mm do mundo.
+  - C0: 0,0.
+  - Cômodo desenhado: o piso é o contorno da planta recuado meia espessura de cada parede, com os cantos no cruzamento das vizinhas (achado do Code 2, 04/12). A origem é o canto com menor x+z (empate: menor z), sempre dentro do cômodo, também girado.
+  - pos() tem 1 casa; na tela, mostrar em mm inteiro.
 - **Padrões provisórios do Chefe:**
   - "vincular módulos" = agrupar (encostar/encaixar só por ação com confirmação);
   - 0,5 mm só na POSIÇÃO; a peça continua em mm inteiro (§5);

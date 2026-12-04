@@ -33878,6 +33878,11 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         newTpl(T('Balcão 2 portas'));var g=S.mods[0];g.wing='L';g.lx=8000;g.lz=1200;g.rot=0;draw();R.casa='área '+(A.area(g)===rid)+' · origem '+JSON.stringify(A.origem(rid))+' · pos '+JSON.stringify(A.pos(g))+' · paredes '+A.paredes(rid).length+' · última '+A.paredes(rid).slice(-1)[0].nome;
         g.area='C0';R.escolhida='área '+A.area(g);delete g.area;
         /* grupo */newTpl(T('Balcão 2 portas'));var h=S.mods[1];h.wing='L';h.lx=8000;h.lz=2000;g.grp=7;h.grp=7;newTpl(T('Balcão 2 portas'));R.grupo=A.grupo(g).length+' · sem grupo '+A.grupo(S.mods[2]).length;
+        /* origem em cômodo girado (achado do Code 2 04/12): canto de verdade do piso, recuado meia espessura de cada parede */
+        var cena=function(W,pt){loadState(initLimpo());W.forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom(pt,'C','sala');var r=planRooms().filter(function(r){return !r.impl})[0];return r?r.id:null};
+        var rid=cena([[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]],[[7000,3000],[7000,100]]],[8200,1500]);R.eixo=JSON.stringify(A.origem(rid));
+        rid=cena([[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[6500,3000]],[[6500,3000],[7000,100]]],[8200,1500]);R.inclinada=JSON.stringify(A.origem(rid));
+        rid=cena([[[8000,0],[10000,2000]],[[10000,2000],[8000,4000]],[[8000,4000],[6000,2000]],[[6000,2000],[8000,0]]],[8000,2000]);var o=A.origem(rid);R.losango=JSON.stringify(o)+' dentro '+(planRoomAt(o[0]+1,o[1]+1)&&planRoomAt(o[0]+1,o[1]+1).id===rid);
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["api"] as? String, "livre,area,origem,pos,paredes,mods,parede4,grupo")
@@ -33886,6 +33891,9 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["naoGrava"] as? String, "igual true", "ler não grava nada")
         XCTAssertEqual(o["reabre"] as? String, "igual true · área C0", "salvar e reabrir: igual, sem campo novo")
         XCTAssertEqual(o["casa"] as? String, "área true · origem [7075,175] · pos {\"area\":\"C1\",\"x\":925,\"z\":1025,\"rot\":0} · paredes 5 · última Área livre — centro do ambiente", "cômodo desenhado: medida a partir do canto esquerdo-fundo do piso (face das paredes); as 4 faces + área livre")
+        XCTAssertEqual(o["eixo"] as? String, "[7075,175]", "cômodo no eixo: canto esquerdo-fundo na face das paredes")
+        XCTAssertEqual(o["inclinada"] as? String, "[7063.2,175]", "parede esquerda inclinada: o canto do piso no cruzamento das faces (antes o retângulo envolvente dava 6575, fora do piso)")
+        XCTAssertEqual(o["losango"] as? String, "[8000,106.1] dentro true", "cômodo girado: a origem é um canto do piso e fica dentro (antes [6075,75], fora)")
         XCTAssertEqual(o["escolhida"] as? String, "área C0", "m.area escolhido vale")
         XCTAssertEqual(o["grupo"] as? String, "2 · sem grupo 1", "m.grp junta o grupo")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")

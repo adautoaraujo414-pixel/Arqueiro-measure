@@ -6914,3 +6914,21 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Causa:** `loadState` calcula o próximo id (SID) e o próximo id de recorte (NID) só com `S.stones` e `S.stw`. As pedras da face (`S.xw[].fv[face].stones`) ficavam de fora. Na mesma página não aparecia, porque o registro global do `idNovo` lembrava os ids já dados.
 - **Correção:** o `loadState` conta também as pedras e os recortes das faces. Nada salvo é renumerado. Projeto que já tenha ids repetidos fica como está; é risco anotado, não muda sozinho.
 - **Teste:** `testFAMPEDRA_PedraDaFaceReabrirCriarOutraIdsUnicosEEmQualPedraCerto`. Falha em 907cf140 ("ids únicos false", "cuba na face 1→1 · no fundo 1→2") e passa depois.
+
+## FAMPEDRA-FACE3D · tocar na pedra da parede da planta no 3D não abria o quadro (risco da auditoria FAMPEDRA; correção pedida pelo Chefe 04/12/2026; Claude 5)
+- **Reproduzido (907cf140):** tocar na pedra da face (parede inclinada) não abre nada. Se o quadro de outra pedra estava aberto, o campo mudava a outra, e o ↶ seguinte levava a pedra da face embora.
+- **Causa:** o 3D tira o `sid` das caixas da face (`face3id='st<id>'`). O `pickItem` só via `sid`, o `itObj` só procurava em `S.stones`/`S.stw`, e o mesmo valia pros tratadores dos botões com `data-stid` (saia, frontão, lateral) e pras seções de área molhada e lateral do quadro.
+- **Correção (mesmo caminho, sem lógica nova):**
+  - o toque devolve `{k:'st',id,face}`;
+  - o `itObj` acha a pedra naquela face;
+  - o limite de comprimento/posição é o comprimento da face;
+  - o destaque fica só nas caixas da face;
+  - as seções de área molhada e lateral usam `itObj()`;
+  - os botões com `data-stid` dentro do quadro da face usam a pedra da face (`window.__itFace`) e reabrem o quadro nela;
+  - os botões do PEDRA3D (`dispara`/`naPedra`) já entravam na vista da face.
+- **Pendente (declarado, não feito):**
+  - formato em L (`qlsh`/`qlfill`: usa `S.W` e refaz os módulos pela parede do fundo);
+  - setinhas e arrasto (a face é girada);
+  - aviso de diferença com os módulos (`difMods`: o x dos módulos da face é `lx`/`lz`). No 3D não aparece pra pedra da face; a conta certa está na vista 2D da face;
+  - toque no cooktop/cuba da face abre o quadro da pedra (não o do item).
+- **Teste:** `testFAMPEDRA_TocarNaPedraDaFaceNo3DAbreOMesmoQuadroEMudaSoEla`. Falha em eb9c8a7d/907cf140 (toque "não abriu", ↶ "face 0") e passa depois.

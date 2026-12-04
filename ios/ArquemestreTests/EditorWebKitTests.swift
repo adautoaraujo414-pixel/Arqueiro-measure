@@ -35821,4 +35821,57 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["escolha"] as? String, "lista 2 · cuba na face 1→2 · no fundo 1→1", "\"Em qual pedra?\": a da face recebe a cuba")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* FAMPEDRA-FACE3D (Chefe 04/12/2026, risco da auditoria FAMPEDRA): tocar na pedra da parede desenhada na planta (face, inclinada) no 3D abre o mesmo quadro
+       da pedra das outras paredes, pelo mesmo caminho (pickItem → itOpen {k:'st',id,face}; itObj acha a pedra na face; botões com data-stid e dispara/naPedra
+       na pedra certa). Campo, saia (= aba Pedra na vista 2D da face), área molhada e lateral mudam só a pedra da face; a do fundo não muda; ↶ exato.
+       Fora do quadro da face por ora (pendente, sem lógica nova): formato em L (data-qlsh/qlfill: refaz os módulos pela parede do fundo), setinhas/arrasto
+       e o aviso de diferença com os módulos. Antes (907cf140): toque "não abriu" e ↶ depois do campo levava a pedra da face embora. */
+    func testFAMPEDRA_TocarNaPedraDaFaceNo3DAbreOMesmoQuadroEMudaSoEla() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        wvGo(f);await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);wvGo('f');await W(40);
+        /* uma pedra no fundo também (mesmo id possível em projeto antigo): pra conferir que o toque acha a da face */
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);draw();
+        var ponto=function(){__build();var b=__boxes().filter(function(b){return b.face3&&b.face3id==='st'+fst.id&&b.g==='stc'})[0];if(!b)return [0,0];return window.__p3((b.x0+b.x1)/2,b.y1,(b.z0+b.z1)/2)};var fst;var toque=async function(c){c=ponto();var cv=document.getElementById('cv3'),r=cv.getBoundingClientRect(),o={pointerId:7,isPrimary:true,bubbles:true,clientX:r.left+c[0],clientY:r.top+c[1],button:0,pointerType:'touch'};cv.dispatchEvent(new PointerEvent('pointerdown',o));await W(40);cv.dispatchEvent(new PointerEvent('pointerup',o));await W(450)};
+        fst=faceSt()[0].st;var sv=J(snapState());
+        var atrs=function(){var E=document.getElementById('it4');if(!E||E.hidden)return 'fechado';var s=new Set();[].forEach.call(E.querySelectorAll('*'),function(n){[].forEach.call(n.attributes,function(a){if(/^data-/.test(a.name))s.add(a.name)})});return Array.from(s).sort().join(',')};
+        open3D();await W(400);__build();
+        var fb=__boxes().filter(function(b){return b.face3&&b.face3id==='st'+fst.id&&b.g==='stc'})[0];var c=window.__p3((fb.x0+fb.x1)/2,fb.y1,(fb.z0+fb.z1)/2);await toque(c);
+        R.toque=(document.getElementById('it4')&&!document.getElementById('it4').hidden?'abriu':'não abriu');var aF=atrs();
+        /* quadro da pedra do fundo pra comparar */
+        var bst=S.stones[0];window.__itOpen({k:'st',id:bst.id});await W(150);var aB=atrs();var sF=aF.split(',').filter(function(a){return a!=='data-minb'}),sB=aB.split(',').filter(function(a){return a!=='data-minb'});R.quadro='falta na face: '+(sB.filter(function(a){return sF.indexOf(a)<0}).join(',')||'nada')+' · a mais: '+(sF.filter(function(a){return sB.indexOf(a)<0}).join(',')||'nada');
+        /* editar pelo campo na pedra da face */
+        var xb=[].filter.call(document.querySelectorAll('#it4 button'),function(b){return /✕|Fechar/.test(b.textContent)})[0];if(xb)xb.click();await W(700);await toque(c);var i=document.querySelector('#it4 [data-qf="w"]');var w0=fst.w;i.value=String(w0-100);i.dispatchEvent(new Event('change',{bubbles:true}));await W(200);
+        __build();var B=__boxes().filter(function(b){return b.face3&&b.face3id==='st'+fst.id&&b.g==='stc'});R.campo='w '+w0+'→'+fst.w+' · fundo igual '+(J(S.stones[0])===J(JSON.parse(sv).stones[0]))+' · 3D caixas '+B.length;
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfaz='face '+faceSt().length+' · w '+(faceSt()[0]||{st:{}}).st.w+' · projeto igual '+(J(snapState())===sv);
+        /* botões do quadro na pedra da face: saia (igual à aba Pedra da vista 2D da face), área molhada, lateral */
+        var sb=document.querySelector('#it4 [data-stsaia]');var sv0=sb?sb.getAttribute('data-stsaia'):null;
+        var bF=J(S.stones[0]);var pega=function(){return (faceSt()[0]||{st:{}}).st};
+        if(document.getElementById('it4').hidden)await toque(c);await W(1100);sb=document.querySelector('#it4 [data-stsaia="'+sv0+'"]');if(sb)sb.click();await W(250);var s3=J(pega());R.quadroDepois=!document.getElementById('it4').hidden;
+        var w=document.querySelector('#it4 [data-qwet="1"]');if(w)w.click();await W(200);var l3=document.querySelector('#it4 [data-stlat3]');if(l3)l3.click();await W(200);
+        R.botoes='saia '+(s3!==J(JSON.parse(sv).xw[0].fv[f].stones[0]))+' · molhada '+!!pega().wet+' · lateral '+((pega().lat||[]).length)+' · fundo igual '+(J(S.stones[0])===bF);
+        fecha3();await W(150);var s3d=JSON.parse(s3);
+        /* a mesma saia pela aba Pedra na vista 2D da face */
+        loadState(JSON.parse(sv));draw();wvGo(f);await W(40);S.st=S.stones[0];S.tab=6;panel();var b2=document.querySelector('#bd [data-stsaia="'+sv0+'"]');if(b2)b2.click();await W(60);wvGo('f');await W(40);R.saiaIgual2D=!!b2&&J(pega())===J(s3d);
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["toque"] as? String, "abriu", "tocar na pedra da face abre o quadro")
+        XCTAssertEqual(o["quadro"] as? String, "falta na face: data-qlfill,data-qlsh · a mais: nada", "o mesmo quadro da pedra do fundo, menos o formato em L (pendente)")
+        XCTAssertEqual(o["campo"] as? String, "w 960→860 · fundo igual true · 3D caixas 1", "o campo muda só a pedra da face")
+        XCTAssertEqual(o["desfaz"] as? String, "face 1 · w 960 · projeto igual true", "↶ volta exato")
+        XCTAssertEqual(o["quadroDepois"] as? Bool, true, "depois do botão o quadro continua na pedra da face")
+        XCTAssertEqual(o["botoes"] as? String, "saia true · molhada true · lateral 1 · fundo igual true", "saia, área molhada e lateral na pedra da face; a do fundo não muda")
+        XCTAssertEqual(o["saiaIgual2D"] as? Bool, true, "saia pelo quadro do 3D = saia pela aba Pedra na vista 2D da face")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

@@ -34243,6 +34243,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // RELE-OLHAR (Chefe 04/12, auditoria §11.8 do risco anotado no NO-PURO: pontos que releem o projeto sem a pessoa pedir). Olhar não muda o projeto.
+    // Antes (73314298): (1) ligar "só a pedra no 3D" logo depois de abrir o 3D fazia o diagnóstico do 3D (móveis sem caixa = "3D quebrado") reler o projeto,
+    // gravando wing:0 nos módulos sem wing; (2) a prévia do valor de um ambiente (orcCalcProjeto, orçamento do cliente) relia o projeto aberto no fim:
+    // wing:0 e a escolha trocada. O valor calculado é o mesmo; editar e desfazer depois continuam certos.
+    func testRELEOLHAR_SoAPedraEPreviaDoOrcamentoNaoMudamOProjeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var fecha3=async function(){var x=document.getElementById('v3x');if(x&&getComputedStyle(document.getElementById('v3')).display!=='none'){x.click();await W(250)}};
+        var cena=async function(){loadState(initLimpo());demoScene();await W(900);await fecha3();S.m=S.mods[0];S.mods[0].x+=10;draw();await W(800);S.m=null;draw();await W(100)};
+        var J=function(){return JSON.stringify(snapState())},H=function(){return HIST.length+'/'+FUT.length};
+        var stOn=function(){var b=document.createElement('button');b.setAttribute('data-qstonly','1');document.body.appendChild(b);b.click();b.remove()};
+        await cena();var j0=J(),h0=H(),semWing=S.mods.filter(function(m){return !Object.prototype.hasOwnProperty.call(m,'wing')}).length;open3D();await W(300);stOn();await W(1500);var liga=window.ST3ONLY;if(window.ST3ONLY)stOn();await fecha3();
+        R.soAPedra=(liga?'ligou':'NÃO LIGOU')+' · '+(J()===j0?'projeto igual':'PROJETO MUDOU')+' · desfazer '+(H()===h0?'igual':'MUDOU')+' · módulos sem wing na cena '+(semWing>0);
+        await cena();try{saveNow()}catch(_){}j0=J();h0=H();var p=pLoadAll().filter(function(q){return q.id===CUR})[0],c=p?orcCalcProjeto(p.id):null;
+        R.previa=(c?'calculou':'sem conta')+' · '+(J()===j0?'projeto igual':'PROJETO MUDOU')+' · escolha '+(S.m===null?'igual':'TROCOU')+' · desfazer '+(H()===h0?'igual':'MUDOU');
+        var m0=S.mods[0],x0=m0.x;S.m=m0;m0.x+=50;draw();await W(800);document.getElementById('und').click();await W(100);R.desfazDepois=S.mods[0].x===x0?'desfaz certo':'DESFAZ ERRADO '+S.mods[0].x+'≠'+x0;
+        /* vista de parede lateral aberta (Code 2 04/12): os móveis das outras paredes ficam guardados fora do S; a conta não pode mexer neles nem contar só a parede da vista */
+        var T_=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};var p0={mdfB:PR.mdfB,mdfC:PR.mdfC,fundo:PR.fundo,fitaB:PR.fitaB,fitaC:PR.fitaC};PR.mdfB=420;PR.mdfC=380;PR.fundo=150;PR.fitaB=3;PR.fitaC=2.5;var lat=[];
+        for(const lado of ['e','d']){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.wl={L:'s',R:'s'};S.mods=[];draw();newTpl(T_('Balcão 2 portas'));S.mods[0].x=200;delete S.mods[0].wing;S.m=null;draw();await W(300);wvGo(lado);await W(300);newTpl(T_('Balcão 2 portas'));S.mods[S.mods.length-1].x=600;S.m=null;draw();await W(300);try{saveNow()}catch(_){}
+          var jl=J(),c1=orcCalcProjeto(CUR),vist=__wvAt();var igual=J()===jl;wvGo('f');await W(300);var fundo=S.mods.filter(function(m){return Math.round(m.x)===200})[0],c2=orcCalcProjeto(CUR);
+          lat.push(lado+': '+(igual?'projeto igual':'PROJETO MUDOU')+' · vista '+(vist===lado?'igual':'TROCOU')+' · fundo wing '+(fundo&&Object.prototype.hasOwnProperty.call(fundo,'wing')?'GRAVADO '+fundo.wing:'vazio como antes')+' · valor '+(c1&&c2&&c1.sug===c2.sug&&c1.sug>0?'igual ao do fundo':'DIFERENTE '+(c1&&c1.sug)+' × '+(c2&&c2.sug)))}
+        Object.assign(PR,p0);R.lateral=lat.join(' | ');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["lateral"] as? String, "e: projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo | d: projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo", "conta com a vista da parede lateral aberta: nada muda e o valor é o do projeto inteiro (antes contava só a parede da vista)")
+        XCTAssertEqual(o["soAPedra"] as? String, "ligou · projeto igual · desfazer igual · módulos sem wing na cena true", "só a pedra logo depois de abrir o 3D não relê o projeto")
+        XCTAssertEqual(o["previa"] as? String, "calculou · projeto igual · escolha igual · desfazer igual", "calcular o valor do ambiente não muda o projeto aberto")
+        XCTAssertEqual(o["desfazDepois"] as? String, "desfaz certo")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

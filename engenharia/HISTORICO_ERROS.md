@@ -6868,3 +6868,33 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Família conferida (demoScene e demoSala; budget + partsOf + cutGroups + cutLines + snapState antes e depois de cada tela):** plano com números, valores (`vlRender`), orçamento (`budgetHtml`), DXF (`dxfPecas`/`dxfTexto`, `dxfAbre`), todas as abas do painel (0–7) e fechar o 3D: nada muda, antes e depois.
 - **Teste:** `testNOPURO_MostrarPlanoListaOrcamentoDXFECorteNaoMudaOsDados`. No abef4b08 falha: "plano MUDOU · ✂ Corte logo depois de abrir o 3D MUDOU" e "plano MUDOU". Depois passa em 430/820/1366.
 - **Risco identificado (não mexido):** o `loadState` normaliza campos vazios (`wing` → 0). Qualquer outro caminho que "relê" o projeto sem a pessoa pedir muda o JSON salvo sem mudar o desenho. Hoje o único achado foi este.
+
+## RELE-OLHAR · auditoria dos pontos que releem/normalizam o projeto sem a pessoa pedir (Chefe 04/12, §11.8 do risco do NO-PURO) — Claude 6
+- **Método:**
+  - Estático: as 16 chamadas de `loadState(` no editor, cada uma com o seu gatilho.
+  - Dinâmico: cena `demoScene` (5 módulos sem `wing`) com uma edição no desfazer. Para cada ação de "só olhar", `snapState()` JSON e `HIST/FUT` antes × depois.
+- **Estático — CORRETO (pedido explícito da pessoa):**
+  - L469 desfazer/refazer (`histGo`).
+  - L1231 / L3435 / L3908 / L8632 abrir projeto (`cutEnter`, lista, `arqueOpenClient`, `clientEnter`).
+  - L3437 "voltar ao original" (com confirmação).
+  - L3442 excluir o projeto aberto (com confirmação).
+  - L3909 / L3910 projeto novo.
+  - L13330 restaurar versão do histórico (com confirmação).
+  - L3225 `arqueView` (o app abre um projeto pra ver).
+  - A normalização ao abrir projeto antigo NÃO foi mexida (compatibilidade, pedido do Chefe).
+- **Estático — ERRO COMPROVADO (corrigidos):**
+  - **L14462 diagnóstico do 3D (PEDIDO 45, 900 ms depois do `open3D`):** relê o projeto quando algum módulo fica sem caixa. Com ✂ Corte (corrigido no NO-PURO) ou com **"só a pedra no 3D"** ligado logo depois de abrir, os móveis somem de propósito. O reler gravava `wing:0` nos módulos sem `wing` e ainda desligava o "só a pedra" ("NÃO LIGOU"). Correção: com `window.ST3ONLY` ele não relê, igual ao corte e ao "só o módulo".
+  - **L17321/17324 `calc` do orçamento do cliente (`orcCalcProjeto`, incluir ambiente, prévia do ↻ Atualizar valores):** carrega o ambiente pra fazer a conta e no fim relia o projeto aberto (`loadState(sv.st)`): `wing:0` e a escolha trocada. Correção: depois do reler (que continua registrando os móveis como conhecidos pra guarda do item 31), o projeto aberto volta com os MESMOS objetos de antes (`sv.S0`). Valor calculado igual (R$ 8.733,43 / material 3.493,37 antes e depois, com preço). Desfazer depois igual. O `UNDOING` já protegia a pilha.
+- **Dinâmico — nada muda (correto):**
+  - abrir o 3D e esperar; vistas do 3D; ✂ Corte (depois do NO-PURO); diagnóstico do 3D aberto pela pessoa;
+  - lista de corte (`openCut`); valores e orçamento; DXF; planta (abrir/fechar); parado 6 s (temporizadores, salvar automático).
+- **Dinâmico — muda só a escolha (correto, efeito da própria ação):**
+  - abrir a aba do módulo sem nada escolhido escolhe um módulo (`mi`/`m`);
+  - "só o módulo" no 3D escolhe o módulo focado.
+- **Teste:** `testRELEOLHAR_SoAPedraEPreviaDoOrcamentoNaoMudamOProjeto`. No 73314298 falha: "NÃO LIGOU · PROJETO MUDOU" e "calculou · PROJETO MUDOU · escolha TROCOU". Depois passa em 430/820/1366.
+- **Risco que fica (não mexido):** quando o 3D quebra de verdade (módulo sem caixa fora dos modos acima), o diagnóstico ainda relê, e o reler normaliza campos vazios. É o conserto automático do PEDIDO 45; mudar isso precisa de decisão.
+- **Reprovação do Code 2 em e11f9e1e (vista de parede lateral aberta) · corrigida:**
+  - **Erro:** com `wvGo('e'|'d')` a conta (`orcCalcProjeto`) ainda gravava `wing:0` no móvel do fundo. Com a vista lateral aberta, os móveis das outras paredes ficam guardados fora do `S` (estado da vista), e o reler do fim normalizava esses objetos.
+  - **Achado a mais, ERRO COMPROVADO já no 73314298:** com a vista lateral aberta, o `loadState` do ambiente (com `UNDOING`) entrava na mesma parede lateral, e o `budget()` da conta contava SÓ os móveis daquela parede. O valor do orçamento do cliente saía menor que o do projeto: 1602,68 × 1663,18 no teste; 1722,68 × 1903,18 na cena do Code 2 com preços.
+  - **Correção:** o `calc` sai da vista antes de guardar o projeto (`__wvCanon`) e volta pra mesma parede no fim (`__wvTo`). A conta é feita sempre com o projeto inteiro, e os objetos são os mesmos de antes.
+  - **Teste:** `testRELEOLHAR_` com a vista esquerda e a direita: "projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo". No 73314298 falha nas quatro partes; depois passa em 430/820/1366.

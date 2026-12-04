@@ -21,3 +21,7 @@
 - Na bateria (leitura simulada): cômodo no destino, Largura/Profundidade/Pé-direito do cômodo retangular de hoje, "Aplicar esta altura ao cômodo" com as paredes afetadas, troca de cômodo.
 - **Pendente:** cômodo desenhado com paredes novas, parede compartilhada (efeito no cômodo vizinho), cômodo irregular, "dois toques na parede no 3D" abrindo o painel do cômodo certo. Dependem da gravação da base.
 
+## Passo 2b (cômodo desenhado e parede compartilhada, pela API da base)
+- Na bateria (`testPLANTATRENA_Passo2b_…`, leitura simulada): parede nova compartilhada (comprimento pela trena, pontas ligadas e cômodo vizinho na prévia, planta intacta até aplicar, 1 passo, desfazer); validação 2 num cômodo desenhado (3.240 mm na Largura, vizinho avisado antes); "Aplicar esta altura ao cômodo" nas 4 paredes num passo; validação 3 trocando de cômodo e de parede; validação 4 no caso "parede compartilhada".
+- **Pendente:** validação 4 nos casos "parede com porta e armário" em parede nova e "parede travada" em parede nova (a API recusa com obra travada; não pus no teste); cômodo irregular; dois toques na parede no 3D abrindo o painel (depende da vista frontal de parede nova, E3 da base); décimo nas paredes novas (a base guarda mm inteiros).
+

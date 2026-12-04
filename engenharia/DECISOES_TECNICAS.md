@@ -653,5 +653,11 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **"↔ Aplicar esta altura ao cômodo"** (na aba da parede): leva a altura do campo pro Pé-direito do cômodo. É ação explícita, com a lista "Paredes afetadas na prévia" (antes → depois de cada parede), e só grava no Aplicar; um desfazer devolve todas.
 - **"Paredes afetadas na prévia"** aparece pra qualquer prévia (parede ou cômodo): compara `wallCfg` de cada parede antes e depois.
 - **Mesma regra da prévia do passo 1:** só as chaves escritas pertencem à prévia (agora também `S.RD`).
-- **Pendente (precisa da API de gravação do Claude 4):** cômodo desenhado com paredes novas (`S.xw`): medidas por parede e do cômodo, parede compartilhada com o efeito no vizinho, cômodo irregular. Pra esses cômodos a aba "Cômodo inteiro" e o botão "Aplicar ao cômodo" não aparecem (nenhum botão sem função).
+- **Passo 2b · cômodo desenhado e parede nova (`S.xw`), pela API da base** (`planEfeitos`, `planSetWall`, `planRoomEfeitos`, `planRoomMedida`, `planRoomWalls`, evento `planta:nav`):
+  - O painel **não escreve no dado da planta**. A prévia é a lista do que a API diz que muda: a parede, as pontas ligadas que acompanham, portas/janelas que passariam do fim, e o **cômodo vizinho** quando a parede é compartilhada. Só o Aplicar grava (`planSetWall` / `planRoomMedida`), em 1 passo de desfazer. Cancelar não tem o que desfazer.
+  - Uma operação por Aplicar: medida da parede OU uma dimensão do cômodo (a API grava uma por passo). Digitar numa limpa a outra.
+  - Ponta fixa escolhida no painel: começo/fim da parede; lado esquerdo/direito (largura) e de cima/de baixo (profundidade) do cômodo.
+  - Entrada: botão "📐 Medidas" por cima da tela da planta (elemento deste bloco; a tela da planta não é alterada). Com parede escolhida abre a parede; sem parede, num cômodo desenhado, abre o cômodo. Parede de hoje (F/L/R) escolhida na planta abre o painel de sempre.
+  - Trocar de cômodo ou de parede na planta encerra o pedido da trena, descarta a prévia e fecha o painel.
+  - **Limites honestos:** a API da base guarda mm inteiros (o décimo da trena é arredondado nessas paredes; nas paredes de hoje fica inteiro). Cômodo não retangular: a API recusa a medida do cômodo ("mude parede por parede") e a aba "Cômodo inteiro" não aparece. Vista frontal de parede nova ainda não existe na base (E3 do Claude 4): por enquanto o painel dessas paredes abre só pela planta.
 

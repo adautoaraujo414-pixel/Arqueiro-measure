@@ -22597,6 +22597,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         open3D();await W(300);__build();var F=__boxes().filter(function(b){return b.face3});R.tipos=Object.keys(F.reduce(function(o,b){o[b.face3id.replace(/\d+/g,'')]=1;return o},{})).sort().join(',')+' · módulo por nm '+F.some(function(b){return /^\d+:/.test(String(b.nm||''))});R.rpX=F.filter(function(b){return /^rp/.test(b.face3id)}).map(function(b){return Math.round(b.z0)+'-'+Math.round(b.z1)+'/'+Math.round(b.x0)+'-'+Math.round(b.x1)}).slice(0,1).join(' ');R.face3=F.slice(0,1).map(function(b){return [Math.round(b.x0),Math.round(b.x1),Math.round(b.z0),Math.round(b.z1),b.face3,b.face3id].join(',')}).join(' ')+' · fr '+JSON.stringify(faceFrame('X6:+'));
         var S0=JSON.stringify(snapState());var h1=HIST.length;__build();__build();R.igual='passos '+(HIST.length-h1)+' · '+'projeto igual '+(JSON.stringify(snapState())===S0)+' · cache '+(window.__face3cache?__face3cache():0)+' · hist '+HIST.length;
         var t0=performance.now();for(var i=0;i<10;i++)__build();R.rapido=(performance.now()-t0)/10<50;
+        /* pedra da face (achado do Code 2 04/12): ambiente cozinha (em 'livre' a pedra não vai pro 3D, nem nas paredes de hoje), balcão + pedra na face X6:+ */
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        try{document.getElementById('v3x').click()}catch(_){}await W(100);loadState(initLimpo());[[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
+        planAddRoom([8200,1500],'Quarto 2','quarto');wvGo('X6:+');newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=0;addStone();draw();__build();var nv=__boxes().filter(function(b){return b.sid!=null}).length;wvGo('f');draw();__build();
+        var ps=__boxes().filter(function(b){return b.face3&&/^st/.test(b.face3id)});R.pedra=S.env+' · na vista '+nv+' · na planta '+ps.length+' · '+ps.slice(0,1).map(function(b){return [Math.round(b.x0),Math.round(b.x1),Math.round(b.y0),Math.round(b.y1)].join(',')}).join('');
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["fv"] as? String, "painéis 2 · objetos 1", "o que foi posto na vista fica guardado na face")
@@ -22604,6 +22609,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["rpX"] as? String, "1600-2600/9419-9425", "painel na face X6:+ (x 1500 da vista → z 1600; colado na face 9425, virado pro Quarto 2)")
         XCTAssertEqual(o["face3"] as? String, "8765,9425,603,1297,X6:+,fr91 · fr {\"id\":\"X6:+\",\"p0\":[9425,100],\"u\":[0,1],\"n\":[-1,0],\"L\":2900,\"H\":2600}", "geladeira de 700 a 500 mm do começo da face: z 603–1297, profundidade pra dentro do Quarto 2")
         XCTAssertEqual(o["igual"] as? String, "passos 0 · projeto igual true · cache 1 · hist 11", "desenhar o 3D não grava nada")
+        XCTAssertEqual(o["pedra"] as? String, "cozinha · na vista 2 · na planta 2 · 8819,9425,820,860", "pedra da face nova no 3D: as mesmas peças da vista da parede (achado do Code 2 04/12)")
         XCTAssertEqual(o["rapido"] as? Bool, true, "com cache: o 3D não fica lento")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }

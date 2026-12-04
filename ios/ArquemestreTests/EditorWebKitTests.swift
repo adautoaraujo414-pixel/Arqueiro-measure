@@ -30758,6 +30758,37 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // ANDAR-CASA · QUADROS (Chefe 04/12, ressalva do Code 1 na aprovação de 67d70cac): o testANDARCASA conduz o relógio (fp3api.passo); este confere o
+    // caminho de verdade, com os quadros do navegador: a tecla W segurada anda pelo laço requestAnimationFrame do fpGo (que chama o mesmo fpPasso) e a folha
+    // da porta aberta na visita gira no 3D (do plano da parede pra dentro do cômodo, respeitando a dobradiça) e volta fechada ao sair. Espera o estado (até
+    // 12 s, máquina com 3D por software dá ~1 quadro a cada 2 s), sem tempo fixo.
+    @MainActor
+    func testANDARCASA_QuadrosDeVerdadeAndamEGiramAFolha() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})},ate=async function(c,ms){var t0=Date.now();while(!c()&&Date.now()-t0<(ms||12000))await W(50);return c()};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.RD=3600;S.H=2700;S.mods=[];S.stones=[];S.wl={L:'s',R:'s'};
+        S.xw=[{id:1,a:[0,2800],b:[4000,2800],t:150,dir:'x',sx:0,sz:2800,sL:4000,ops:[{id:1,t:'porta',x:2600,w:800,h:2100,b:0,hg:'e'}]}];
+        draw();open3D();await W(500);fp3api.start();await W(300);var f=window.FPV;f.e[0]=1800;f.e[2]=3500;
+        /* quadros que o navegador deu durante o teste (só conta, não troca nada) */var nq=0,on=true;(function q(){if(!on)return;nq++;requestAnimationFrame(q)})();
+        /* 1) W segurada: anda pelo laço de quadros (sem fp3api.passo) */var z0=f.e[2],kd=function(tp,k){window.dispatchEvent(new KeyboardEvent(tp,{key:k,code:'Key'+k.toUpperCase(),bubbles:true}))};kd('keydown','w');var andou=await ate(function(){return z0-f.e[2]>30});kd('keyup','w');R.lacoDeQuadros=andou?'anda pelo quadro':'parado ('+nq+' quadros)';
+        /* espera o andar parar (desaceleração do fpGo) */var zp=null;await ate(function(){var r=zp!==null&&Math.abs(f.e[2]-zp)<0.5;zp=f.e[2];return r},6000);
+        /* 2) folha da porta: fechada no plano da parede; o toque abre só na visita e ela GIRA no 3D (anim3 por quadro) */var folha=function(){var B=__boxes().filter(function(b){return b.xop===1&&!b.em}),z1=-1e9,x0=1e9;B.forEach(function(b){z1=Math.max(z1,b.z1);x0=Math.min(x0,b.x0)});return {z1:Math.round(z1),n:B.length}};
+        f.e[0]=3000;f.e[2]=3500;await W(200);var fz0=folha().z1,p=org3api.proj([3000,1050,2880]);if(p)org3api.one(p[0],p[1]);
+        var girou=await ate(function(){return (window.ang3&&ang3()['odx1']||0)>=89}),fz1=folha().z1;
+        /* parede: linha z 2800, face da sala em 2875; folha de 800 aberta a 90° chega a 2875+800 (fechada, o mais longe é o batente) */R.folhaGira=(girou?'gira até 90°':'ângulo '+Math.round(window.ang3&&ang3()['odx1']||0))+' · '+(Math.abs(fz1-(2875+800))<=3?'entra no cômodo a largura da folha':'chega em z '+fz1+' (fechada '+fz0+')');
+        /* 3) sai da visita: a folha volta fechada (projeto: porta fechada) */window.fp3api.stop();var fechou=await ate(function(){return (window.ang3&&ang3()['odx1']||0)<=0.01}),fz2=folha().z1;
+        R.sair=(fechou?'folha fecha':'ângulo '+Math.round(window.ang3&&ang3()['odx1']||0))+' · '+(Math.abs(fz2-fz0)<=2?'no plano da parede':'fora do plano ('+(fz2-fz0)+' mm)');
+        R.quadros=nq>=2?'teve quadros':'sem quadros';on=false;
+        R.errs=(window.__errs||[]).length-e0;document.getElementById('v3x').click();return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["quadros"] as? String, "teve quadros")
+        XCTAssertEqual(o["lacoDeQuadros"] as? String, "anda pelo quadro", "a tecla segurada anda pelo laço requestAnimationFrame do fpGo")
+        XCTAssertEqual(o["folhaGira"] as? String, "gira até 90° · entra no cômodo a largura da folha", "a porta aberta na visita gira no 3D")
+        XCTAssertEqual(o["sair"] as? String, "folha fecha · no plano da parede", "ao sair a porta volta fechada como no projeto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // 2D-RAPIDO · ARRASTO (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A). Medido (CPU 4×, 430x900x3): arrastar módulo 2 qps a 30 módulos
     // (um desenho inteiro por quadro, 31 por gesto). Agora o modelo resolve a posição a cada quadro como sempre (ímã, confine, solidez) e o que o módulo
     // escolhido desenhou (grupo, distâncias vivas, alças) anda por transform até a posição RESOLVIDA; o desenho do núcleo volta a cada ~110 ms (números e

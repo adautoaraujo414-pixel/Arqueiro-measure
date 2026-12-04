@@ -272,4 +272,5 @@
 # • Produção e "Produzir em quantidade": prévia com as contas do lote completas (passadas, sobra, tira fina, refilo), em português, inglês e espanhol.
 • Medidas da parede: na vista de frente de cada parede (fundo, esquerda, direita) tem o botão "📐 Medidas". Dá pra digitar Comprimento, Altura e Espessura com vírgula, ver a prévia e só gravar no Aplicar. Cancelar deixa tudo como estava e desfazer volta num passo.
 • Trena no painel de medidas: toque em "Medir com trena" ao lado do campo e a leitura vai só pra ele. Leitura que chega depois de trocar de parede ou de campo, ou sem pedido, não preenche nada. Fora desse painel a trena continua como sempre.
-
+• Medidas do cômodo: no painel "📐 Medidas", a aba "Cômodo inteiro" tem Largura, Profundidade e Pé-direito, também com a trena. Cada medida mexe só na dimensão dela e mostra as paredes afetadas antes de gravar. "Aplicar esta altura ao cômodo" deixa todas as paredes com o mesmo pé-direito.
+• Medidas da parede nova: na vista de frente de uma parede desenhada na planta, o "📐 Medidas" abre essa parede. Porta, janela ou móvel que passaria do fim da parede aparece como aviso antes de gravar e nada sai do lugar. Medida com décimo mostra o valor inteiro que vai ser gravado antes do Aplicar.

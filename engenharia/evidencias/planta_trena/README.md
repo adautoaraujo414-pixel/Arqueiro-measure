@@ -25,3 +25,8 @@
 - Na bateria (`testPLANTATRENA_Passo2b_…`, leitura simulada): parede nova compartilhada (comprimento pela trena, pontas ligadas e cômodo vizinho na prévia, planta intacta até aplicar, 1 passo, desfazer); validação 2 num cômodo desenhado (3.240 mm na Largura, vizinho avisado antes); "Aplicar esta altura ao cômodo" nas 4 paredes num passo; validação 3 trocando de cômodo e de parede; validação 4 no caso "parede compartilhada".
 - **Pendente:** validação 4 nos casos "parede com porta e armário" em parede nova e "parede travada" em parede nova (a API recusa com obra travada; não pus no teste); cômodo irregular; dois toques na parede no 3D abrindo o painel (depende da vista frontal de parede nova, E3 da base); décimo nas paredes novas (a base guarda mm inteiros).
 
+## Passo 2c (parede nova pela vista de frente; porta, móvel, obra travada e décimo)
+- Na bateria (`testPLANTATRENA_Passo2c_…`, leitura simulada): "📐 Medidas" na faixa da vista de frente da Parede 6 abre a parede certa; parede com porta e guarda-roupa encurtada pra 2.000 mm lista os dois avisos, nada é movido, "Aplicar mesmo assim", 1 passo, desfazer; décimo da trena (2500,4) e digitado (2600,5) mostram o valor que vai ser gravado antes do Aplicar; obra travada abre só leitura, recusa trena e Aplicar e não bloqueia o app.
+- Validação 4 agora completa no simulado: compartilhada (2b), com porta e armário (2c), travada (passo 1 e 2c).
+- Não verificado: trena física; iPhone, iPad, Android e Windows de verdade.
+

@@ -6854,3 +6854,17 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - **Correção:** no livre, a seção mostra o mesmo aviso da aba Pedra e o mesmo botão de ligar (dispara o `data-stlv` do 2D, com ↶) e remonta o 3D. O resto do painel fica igual.
   - **Teste:** `testPEDRA3DLIVRE_…`. Falha em abef4b08 (criar/lista true, ligar false) e passa depois.
 - **Risco identificado (não mexido):** `budget()` dá JSON diferente entre duas chamadas seguidas sem mudança no projeto (campo `"no":1` no plano das chapas). Pode ser cache/memo, mas confunde comparações "igual × igual".
+
+## NO-PURO · mostrar o plano das chapas (e o ✂ Corte do 3D) mudava os dados (Chefe 04/12, risco anotado pelo Claude 5) — Claude 6
+- **Classificação:** ERRO COMPROVADO (2 casos), §4 uma fonte de verdade. Nenhuma medida, peça, preço ou chapa mudava. Mudava o resultado guardado (budget) e o arquivo do projeto, sem a pessoa pedir.
+- **(1) Plano das chapas:**
+  - **Erro (abef4b08, demoScene e demoSala):** `budget()` → desenhar o plano (`planHtml(budget().plan)`) → `budget()` vinha com `plan.groups[].sheets[].used[].no` = 1, 3, 2… a mais.
+  - **Causa:** o desenho do plano gravava o número da etiqueta direto no plano em cache (`u.no=e.n`).
+  - **Correção:** o número fica numa variável do desenho (`no_`). O HTML do plano sai idêntico ao de antes (comparado com os ids de hora trocados por X).
+- **(2) ✂ Corte logo depois de abrir o 3D:**
+  - **Erro (abef4b08, demoScene):** 5 módulos sem `wing` ficavam com `wing:0` no projeto e no `budget().rows[].m`.
+  - **Causa:** o diagnóstico que roda 900 ms depois do `open3D` (PEDIDO 45) via as peças cortadas como "módulo sem caixa / 0 visíveis" e relia o projeto (`loadState(snapState())`). O reler normaliza `wing` (vazio → 0).
+  - **Correção:** com o plano de corte ligado (`window.CUT3`), o diagnóstico não relê, igual à exceção do "só o módulo" (FOCO-3D). O mesmo diagnóstico sem corte continua como antes.
+- **Família conferida (demoScene e demoSala; budget + partsOf + cutGroups + cutLines + snapState antes e depois de cada tela):** plano com números, valores (`vlRender`), orçamento (`budgetHtml`), DXF (`dxfPecas`/`dxfTexto`, `dxfAbre`), todas as abas do painel (0–7) e fechar o 3D: nada muda, antes e depois.
+- **Teste:** `testNOPURO_MostrarPlanoListaOrcamentoDXFECorteNaoMudaOsDados`. No abef4b08 falha: "plano MUDOU · ✂ Corte logo depois de abrir o 3D MUDOU" e "plano MUDOU". Depois passa em 430/820/1366.
+- **Risco identificado (não mexido):** o `loadState` normaliza campos vazios (`wing` → 0). Qualquer outro caminho que "relê" o projeto sem a pessoa pedir muda o JSON salvo sem mudar o desenho. Hoje o único achado foi este.

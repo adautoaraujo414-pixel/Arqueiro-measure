@@ -20978,6 +20978,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         try{document.getElementById('v3x').click()}catch(_){}await W(100);loadState(initLimpo());[[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
         planAddRoom([8200,1500],'Quarto 2','quarto');wvGo('X6:+');newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=0;addStone();draw();__build();var nv=__boxes().filter(function(b){return b.sid!=null}).length;wvGo('f');draw();__build();
         var ps=__boxes().filter(function(b){return b.face3&&/^st/.test(b.face3id)});R.pedra=S.env+' · na vista '+nv+' · na planta '+ps.length+' · '+ps.slice(0,1).map(function(b){return [Math.round(b.x0),Math.round(b.x1),Math.round(b.y0),Math.round(b.y1)].join(',')}).join('');
+        /* face inclinada (04/12): gira com o rotY de sempre; a geladeira a 1000 mm do começo da face fica no lugar certo, dos dois lados */
+        try{document.getElementById('v3x').click()}catch(_){}await W(80);loadState(initLimpo());S.env='livre';S.W=3000;S.mods=[];draw();planAddWall([5000,1000],[8000,5000],{});var idI=S.xw[S.xw.length-1].id,INC=[];
+        for(const sd of ['+','-']){var fI='X'+idI+':'+sd,frI=faceFrame(fI);wvGo(fI);S.fr.push({id:sd==='+'?91:92,t:'geladeira',x:1000,w:700,h:1800,d:700,b:0});draw();wvGo('f');draw();__build();var BI=__boxes().filter(function(b){return b.face3===fI}),x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;BI.forEach(function(b){x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);z0=Math.min(z0,b.z0);z1=Math.max(z1,b.z1)});
+         var ex=[frI.p0[0]+frI.u[0]*1350+frI.n[0]*350,frI.p0[1]+frI.u[1]*1350+frI.n[1]*350];INC.push(sd+' '+(BI.length>0)+' perto '+(Math.abs((x0+x1)/2-ex[0])<3&&Math.abs((z0+z1)/2-ex[1])<3))}
+        R.inclinada=INC.join(' · ')+' · pendente '+JSON.stringify(window.FACE3P||[]);
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["fv"] as? String, "painéis 2 · objetos 1", "o que foi posto na vista fica guardado na face")
@@ -20986,6 +20991,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["face3"] as? String, "8765,9425,603,1297,X6:+,fr91 · fr {\"id\":\"X6:+\",\"p0\":[9425,100],\"u\":[0,1],\"n\":[-1,0],\"L\":2900,\"H\":2600}", "geladeira de 700 a 500 mm do começo da face: z 603–1297, profundidade pra dentro do Quarto 2")
         XCTAssertEqual(o["igual"] as? String, "passos 0 · projeto igual true · cache 1 · hist 11", "desenhar o 3D não grava nada")
         XCTAssertEqual(o["pedra"] as? String, "cozinha · na vista 2 · na planta 2 · 8819,9425,820,860", "pedra da face nova no 3D: as mesmas peças da vista da parede (achado do Code 2 04/12)")
+        XCTAssertEqual(o["inclinada"] as? String, "+ true perto true · - true perto true · pendente []", "face inclinada: o eletro aparece no lugar certo dos dois lados (rotY de sempre), nada fica pendente")
         XCTAssertEqual(o["rapido"] as? Bool, true, "com cache: o 3D não fica lento")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }

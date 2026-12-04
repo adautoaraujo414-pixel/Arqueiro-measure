@@ -33859,6 +33859,59 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     // reais: porta aberta ou vão passa, porta fechada para até ser aberta pelo toque (só na visita), janela não passa. Celular: arrastar no lado esquerdo anda
     // (joystick), no direito olha; computador: WASD/setas andam. "Voltar ao 3D" volta à câmera de antes. Nada da visita entra no projeto (byte a byte).
     @MainActor
+    /* CASA item 10 (Adauto, "validar uma casa completa"; Claude 4, 04/12/2026): sala, corredor, cozinha, lavanderia e 2 quartos, ilha, mureta com granito,
+       coluna, 5 portas com dobradiças e sentidos diferentes. Na visita: sala → corredor → os 2 quartos → cozinha, para diante da ilha e da mureta;
+       saindo, câmera e projeto iguais. Planta, 3D e vista frontal com as mesmas portas. Evidências em engenharia/evidencias/planta_base/casa_*. */
+    func testCASAITEM10_AndarPelaCasaCompleta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        window.CASA=function(){loadState(initLimpo());S.env='livre';S.room='sala';S.W=3000;S.H=2700;S.mods=[];S.stones=[];S.isl=[];S.geo=[];draw();
+        var W=[[5000,0,9000,0],[9000,0,10200,0],[10200,0,13500,0],[13500,0,13500,3800],[13500,3800,13500,8000],[13500,8000,10200,8000],[10200,8000,9000,8000],[9000,8000,7000,8000],[7000,8000,7000,10000],[7000,10000,5000,10000],[5000,10000,5000,8000],[5000,8000,5000,4000],[5000,4000,5000,0],
+        [5000,4000,9000,4000],[9000,0,9000,4000],[9000,4000,9000,8000],[10200,0,10200,3800],[10200,3800,10200,8000],[10200,3800,13500,3800],[5000,8000,7000,8000]];
+        W.forEach(function(q){planAddWall([q[0],q[1]],[q[2],q[3]],{})});
+        var wl=function(a,b){return S.xw.filter(function(w){return w.a[0]===a[0]&&w.a[1]===a[1]&&w.b[0]===b[0]&&w.b[1]===b[1]})[0]};
+        /* portas: dobradiças e sentidos diferentes */
+        wl([9000,0],[9000,4000]).ops=[{id:101,t:'porta',x:1500,w:900,h:2100,b:0,hg:'e'}];
+        wl([10200,0],[10200,3800]).ops=[{id:102,t:'porta',x:2000,w:800,h:2100,b:0,hg:'d',out:true}];
+        wl([10200,3800],[10200,8000]).ops=[{id:103,t:'porta',x:1000,w:800,h:2100,b:0,hg:'e',out:true}];
+        wl([9000,4000],[9000,8000]).ops=[{id:104,t:'porta',x:2000,w:900,h:2100,b:0,hg:'d'}];
+        wl([5000,8000],[7000,8000]).ops=[{id:105,t:'porta',x:600,w:800,h:2100,b:0,hg:'e'}];
+        wl([5000,0],[9000,0]).ops=[{id:106,t:'janela',x:1200,w:1500,h:1200,b:1000}];
+        [['Sala',[7000,2000],'sala'],['Corredor',[9600,4000],'corredor'],['Quarto 1',[11800,1900],'quarto'],['Quarto 2',[11800,5900],'quarto'],['Cozinha',[7000,6000],'cozinha'],['Lavanderia',[6000,9000],'lavanderia']].forEach(function(r){planAddRoom(r[1],r[0],r[2])});
+        /* cozinha: ilha no meio, mureta com granito separando, coluna no canto da sala */
+        var il=islNew('ilha');il.x=6200;il.z=5800;il.w=1800;S.isl.push(il);var mu=islNew('mur');mu.x=5300;mu.z=4400;mu.w=1500;mu.st.on=1;mu.st.c='#3b3b3b';S.isl.push(mu);
+        S.geo.push({id:1,x:8500,z:200,w:300,d:300,b:0,h:2700,c:'#d9d4ca'});draw();try{histCorta()}catch(_){}};
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var f=function(){return window.FPV},poe=function(x,z){f().e[0]=x;f().e[2]=z},pos=function(){return [Math.round(f().e[0]),Math.round(f().e[2])]};
+        var cv=document.getElementById('cv3'),ev=function(tp,x,y,id){cv.dispatchEvent(new PointerEvent(tp,{clientX:x,clientY:y,pointerId:id,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',buttons:tp==='pointerup'?0:1}))};
+        var drag=async function(px){var r=cv.getBoundingClientRect(),lx=r.left+r.width*.8,ly=r.top+r.height*.5,n=6;ev('pointerdown',lx,ly,8);for(var i=1;i<=n;i++){ev('pointermove',lx+px*i/n,ly,8);await W(25)}ev('pointerup',lx+px,ly,8);await W(60)};
+        var vira=async function(alvo){for(var t=0;t<10;t++){var d=alvo-org3api.cam().yaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<0.02)return true;await drag(Math.max(-300,Math.min(300,d/0.008)))}return false};
+        var rend=function(){var c_=org3api.cam();org3api.setCam(c_.zoom,c_.px,c_.py)};
+        var abre=async function(id,p){rend();await W(150);var q=org3api.proj(p);if(q)org3api.one(q[0],q[1]);await W(900);return !!fp3api.portas()['x'+id]};
+        var R={},e0=__errs.length,LOG=[];CASA();await W(300);var Z=JSON.stringify(snapState());
+        open3D();await W(800);var cam0=JSON.stringify(org3api.cam());R.abrir3D=JSON.stringify(snapState())===Z?'projeto igual':'mudou';fp3api.start();await W(400);
+        var anda=function(n){for(var i=0;i<n;i++)fp3api.walk(1,0)},E=Math.PI/2,Oe=-Math.PI/2,a,tenta=async function(id,ps){for(var i=0;i<ps.length;i++){if(await abre(id,ps[i]))return true}return false};
+        poe(7600,1950);await vira(E);a=await tenta(101,[[8930,1050,1950],[8930,1500,1950]]);anda(40);LOG.push('sala→corredor '+a+' x '+pos()[0]);
+        poe(9600,2400);await vira(E);a=await tenta(102,[[10130,1050,2400],[10130,1500,2400]]);anda(40);LOG.push('quarto 1 '+a+' x '+pos()[0]);
+        poe(9600,5200);await vira(E);a=await tenta(103,[[10130,1050,5200],[10140,1500,5200],[10130,800,5000]]);anda(40);LOG.push('quarto 2 '+a+' x '+pos()[0]);
+        poe(9600,6450);await vira(Oe);a=await tenta(104,[[9070,1050,6450],[9070,1500,6450]]);anda(40);LOG.push('cozinha '+a+' x '+pos()[0]);
+        poe(8600,6100);await vira(Oe);anda(40);LOG.push('ilha para em x '+pos()[0]);
+        poe(6000,5300);await vira(0);anda(40);LOG.push('mureta para em z '+pos()[1]);
+        R.rota=LOG.join(' | ');
+        fp3api.stop();await W(800);R.saida='câmera '+(JSON.stringify(org3api.cam())===cam0?'a de antes':'mudou')+' · projeto '+(JSON.stringify(snapState())===Z?'igual':'mudou')+' · portas fechadas '+S.xw.every(function(w){return (w.ops||[]).every(function(o){return !o.open})});try{document.getElementById('v3x').click()}catch(_){}await W(100);
+        /* planta, 3D e vista frontal com os mesmos elementos */var fw=[];S.xw.forEach(function(w){if(!(w.ops||[]).length)return;var fid='X'+w.id+':+';wvGo(fid);fw.push(S.ops.map(function(o){return o.id+(o.t==='porta'?'('+o.hg+(o.out?',fora':'')+')':'')}).join(','));wvGo('f')});R.frontal=fw.join(' | ');
+        open3D();await W(500);__build();var B=__boxes();R.d3=[101,102,103,104,105,106].map(function(i){return i+':'+(B.filter(function(b){return b.xop===i}).length>0)}).join(' ');try{document.getElementById('v3x').click()}catch(_){}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["abrir3D"] as? String, "projeto igual", "abrir o 3D não muda a ilha nem a mureta da casa (ILHA-CASA)")
+        XCTAssertEqual(o["rota"] as? String, "sala→corredor true x 9880 | quarto 1 true x 12000 | quarto 2 true x 12000 | cozinha true x 8280 | ilha para em x 8240 | mureta para em z 4940", "passa pelas portas abertas na visita e para diante da ilha e da mureta")
+        XCTAssertEqual(o["saida"] as? String, "câmera a de antes · projeto igual · portas fechadas true", "saindo da visita: tudo igual a antes de entrar")
+        XCTAssertEqual(o["frontal"] as? String, "106 | 101(e) | 104(d) | 102(d,fora) | 103(e,fora) | 105(e)", "vista frontal: as portas com a dobradiça e o sentido de cada uma")
+        XCTAssertEqual(o["d3"] as? String, "101:true 102:true 103:true 104:true 105:true 106:true", "3D: todas as portas e a janela")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testANDARCASA_ParedesPortasEJanelasDeVerdadeNoModoPessoa() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

@@ -20955,6 +20955,47 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     /* PLANTA-AVISO (Chefe 04/12/2026, achados do Claude 8): parede encurtada avisa o que ficou fora dela, igual em toda parede, sem mover nada.
        1) porta/janela de parede nova que passa do fim depois do Aplicar; 2) começo da parede anda e o móvel fica antes do começo;
        3) na vista da face o aviso do móvel escolhido não depende de passada anterior; família: parede de hoje (fundo e lateral) também avisa porta. */
+    /* PLANTA-PARADO (decisão provisória do Chefe 04/12/2026, aguardando o Adauto; commit separado e reversível): quando UMA ponta da parede nova anda,
+       porta, janela e o que está guardado na face ficam parados no lugar (a distância até a ponta que ficou não muda), como o móvel da face.
+       O número guardado muda só no Aplicar (1 passo do ↶); reabrir não muda nada; a prévia lista a distância nova. */
+    func testPLANTAPARADO_PortaJanelaEObjetoDaFaceFicamParadosQuandoAPontaAnda() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        loadState(initLimpo());S.env='livre';S.room='quarto';S.W=3000;S.mods=[];draw();
+        [[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
+        planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');
+        var X=function(id){return S.xw.filter(function(q){return q.id===id})[0]};X(6).ops=[{id:501,t:'porta',x:2000,w:800,h:2100,b:0}];X(6).fv={'X6:+':{fr:[{n:'quadro',x:500,w:600,h:400,b:1200}]},'X6:-':{fr:[{n:'espelho',x:300,w:500,h:400,b:1200}]}};X(1).ops=[{id:502,t:'janela',x:600,w:1000,h:1000,b:1000}];
+        draw();try{histCorta()}catch(_){}await W(200);
+        var mundo=function(){var o={},w=X(6),L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]),u=[(w.b[0]-w.a[0])/L,(w.b[1]-w.a[1])/L];o.porta=[Math.round(w.a[0]+u[0]*w.ops[0].x),Math.round(w.a[1]+u[1]*w.ops[0].x)];['X6:+','X6:-'].forEach(function(f){var fr=faceFrame(f),it=w.fv[f].fr[0];o[f]=[Math.round(fr.p0[0]+fr.u[0]*it.x),Math.round(fr.p0[1]+fr.u[1]*it.x)]});var w5=X(1),L5=Math.hypot(w5.b[0]-w5.a[0],w5.b[1]-w5.a[1]);o.janela=[Math.round(w5.a[0]+(w5.b[0]-w5.a[0])/L5*w5.ops[0].x),Math.round(w5.a[1]+(w5.b[1]-w5.a[1])/L5*w5.ops[0].x)];return JSON.stringify(o)};
+        var xs=function(){var w=X(6);return 'porta '+w.ops[0].x+' quadro '+w.fv['X6:+'].fr[0].x+' espelho '+w.fv['X6:-'].fr[0].x+' janela '+X(1).ops[0].x};
+        var S0=JSON.stringify(snapState()),M0=mundo(),x0=xs();R.x0=x0;
+        var ef=planEfeitos('X6',{len:2500},{fixa:'b'});R.previa=JSON.stringify(ef.dist)+' fora '+JSON.stringify(ef.vaos);
+        var h0=HIST.length;planSetWall('X6',{len:2500},{fixa:'b'});draw();await W(60);R.comeco=xs()+' · mundo igual '+(mundo()===M0)+' · passos '+(HIST.length-h0);
+        R.M=M0+' → '+mundo();var S1=JSON.stringify(snapState());document.getElementById('und').click();await W(150);R.desfaz='1 ↶ volta '+(JSON.stringify(snapState())===S0)+' · '+xs();
+        planSetWall('X6',{len:2500},{fixa:'a'});draw();await W(60);R.fim=xs()+' '+mundo()+' · mundo igual '+(mundo()===M0);document.getElementById('und').click();await W(150);
+        /* cômodo (Largura, lado da direita fica): a parede de baixo (X5) encolhe pelo começo; a janela fica parada. A parede que anda inteira (X6) leva o que é dela. */
+        R.salas=JSON.stringify(planRooms().map(function(r){return r.id+':'+r.faces.join(',')}));var Mc=mundo();var r=planRoomMedida('C1','larg',2000,{fixa:'dir'});draw();await W(60);R.comodo=(r.erro||'ok')+' · '+xs()+' · janela no mundo igual '+(JSON.parse(mundo()).janela+''===JSON.parse(Mc).janela+'');loadState(JSON.parse(S1));draw();R.reabre='igual '+(JSON.stringify(snapState())===S1);
+        /* ensaio (pedido do Claude 8): a mesma conta do Aplicar, sem passo; tudo volta igual, mesmo se a função lançar */
+        loadState(JSON.parse(S0));draw();await W(60);var A=JSON.stringify(snapState()),h1=HIST.length,lid=planEnsaia('X6',{len:2500},{fixa:'b'},function(){return xs()+' · '+planAvisosFora().length+' aviso'});R.ensaio=lid+' · projeto igual '+(JSON.stringify(snapState())===A)+' · passos '+(HIST.length-h1);
+        var la=0;try{planEnsaia('X6',{len:1000},{fixa:'a'},function(){la=planAvisosFora().length;throw new Error('x')})}catch(_){}R.ensaioLanca='avisos dentro '+la+' · igual '+(JSON.stringify(snapState())===A);
+        R.ensaioComodo=JSON.stringify(planEnsaiaComodo('C1','larg',2000,{fixa:'dir'},function(){return xs()}))+' · igual '+(JSON.stringify(snapState())===A);
+        S.obra={on:1};R.ensaioObra=JSON.stringify(planEnsaia('X6',{len:2500},{fixa:'b'},function(){return 'rodou'}));delete S.obra;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["previa"] as? String, "[{\"id\":\"x501\",\"de\":2000,\"para\":1600}] fora []", "a prévia diz a distância nova da porta até o começo que anda")
+        XCTAssertEqual(o["comeco"] as? String, "porta 1600 quadro 100 espelho 300 janela 600 · mundo igual true · passos 1", "começo anda: porta e objetos ficam no mesmo lugar; muda só o número a partir da ponta de referência; 1 passo")
+        XCTAssertEqual(o["desfaz"] as? String, "1 ↶ volta true · porta 2000 quadro 500 espelho 300 janela 600")
+        XCTAssertEqual(o["fim"] as? String, "porta 2000 quadro 500 espelho -100 janela 600 {\"porta\":[9500,2100],\"X6:+\":[9425,600],\"X6:-\":[9575,2700],\"janela\":[4800,100]} · mundo igual true", "fim anda: o espelho do outro lado (medido a partir do fim) fica parado e passa a avisar")
+        XCTAssertEqual(o["comodo"] as? String, "ok · porta 2000 quadro 500 espelho 300 janela -50 · janela no mundo igual true", "medida do cômodo: a janela da parede que encolhe pelo começo fica parada")
+        XCTAssertEqual(o["reabre"] as? String, "igual true", "salvar e reabrir: nada muda")
+        XCTAssertEqual(o["ensaio"] as? String, "porta 1600 quadro 100 espelho 300 janela 600 · 0 aviso · projeto igual true · passos 0", "ensaio: dentro, o mesmo dado do Aplicar; fora, nada mudou e nenhum passo")
+        XCTAssertEqual(o["ensaioLanca"] as? String, "avisos dentro 3 · igual true", "ensaio volta tudo mesmo se a função lançar")
+        XCTAssertEqual(o["ensaioComodo"] as? String, "\"porta 2000 quadro 500 espelho 300 janela -50\" · igual true", "ensaio da medida do cômodo")
+        XCTAssertEqual(o["ensaioObra"] as? String, "{\"erro\":\"obra travada\"}", "obra travada: o ensaio não roda")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testPLANTAAVISO_ParedeEncurtadaAvisaOQueFicouForaSemMoverNada() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -20979,9 +21020,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["fim"] as? String, "Atenção: Porta (Parede 6): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. · nada andou true", "1) porta da parede nova que passa do fim: o app avisa depois do Aplicar, igual à prévia; nada é movido")
-        XCTAssertEqual(o["comeco"] as? String, "Atenção: Porta (Parede 6): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. | Atenção: Superior 1000 × 750 (Parede 6 · lado A): passa 200 mm antes do começo da parede. Nenhuma medida foi alterada.", "2) começo andou: o móvel antes do começo é avisado (o quê, onde, quanto)")
-        XCTAssertEqual(o["comecoToast"] as? String, "Atenção: Porta (Parede 6): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. (+1 outro)")
-        XCTAssertEqual(o["comecoVista"] as? String, "Atenção: Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 235 mm. Nenhuma medida foi alterada. (+1 outro)", "na vista da face o móvel e a porta também avisam")
+        XCTAssertEqual(o["comeco"] as? String, "Atenção: Superior 1000 × 750 (Parede 6 · lado A): passa 200 mm antes do começo da parede. Nenhuma medida foi alterada.", "2) começo andou: o móvel antes do começo é avisado (o quê, onde, quanto) · expectativa mudada pela decisão provisória do Chefe 04/12/2026 (PLANTA-PARADO): a porta fica parada (x 2000 → 1600 a partir do novo começo) e cabe")
+        XCTAssertEqual(o["comecoToast"] as? String, "Atenção: Superior 1000 × 750 (Parede 6 · lado A): passa 200 mm antes do começo da parede. Nenhuma medida foi alterada.", "expectativa mudada pela decisão provisória do Chefe 04/12/2026 (PLANTA-PARADO): a porta fica parada (x 2000 → 1600 a partir do novo começo) e cabe")
+        XCTAssertEqual(o["comecoVista"] as? String, "Atenção: Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 235 mm. Nenhuma medida foi alterada.", "na vista da face o móvel também avisa · expectativa mudada pela decisão provisória do Chefe 04/12/2026 (PLANTA-PARADO): a porta fica parada (x 2000 → 1600 a partir do novo começo) e cabe")
         XCTAssertEqual(o["escolhido"] as? String, "igual nos 4 · Atenção: Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 435 mm. Nenhuma medida foi alterada. (+1 outro)", "3) o aviso do móvel na vista da face não depende de escolha nem de passada anterior")
         XCTAssertEqual(o["fundo"] as? String, "Atenção: Porta (parede do fundo): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. · porta x 2000", "família: parede de hoje também avisa a porta que passa, sem mover")
         XCTAssertTrue((o["lateral"] as? String ?? "").contains("Janela (parede da esquerda): passa 150 mm antes do começo da parede"), "família: lateral de hoje (planta) \(o["lateral"] ?? "")")

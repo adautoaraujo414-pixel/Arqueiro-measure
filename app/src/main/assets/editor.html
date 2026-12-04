@@ -12681,7 +12681,7 @@ function toViewF(w){var fr=window.faceFrame&&faceFrame(w),xw=xwDeF(w);if(!fr||!x
  /* aberturas da parede: x de quem olha (p0 pode ser a ponta b) */var fa=fr.p0,Lw=Math.hypot(xw.b[0]-xw.a[0],xw.b[1]-xw.a[1]),doA=Math.hypot(fa[0]-xw.a[0],fa[1]-xw.a[1])<=Math.hypot(fa[0]-xw.b[0],fa[1]-xw.b[1])+1e-6;st.doA=doA;st.Lw=Lw;st.temOps=Object.prototype.hasOwnProperty.call(xw,'ops');
  S.ops=(xw.ops||[]).map(function(o){var c=JSON.parse(JSON.stringify(o)),xv=doA?(+o.x||0):Lw-(+o.x||0)-(+o.w||0);c.x=Math.round(xv*10)/10;st.V.add(c);st.x0.set(c,c.x);st.KO.set(c,Object.keys(o));c.__xop=o;return c});
  var fv=(xw.fv&&xw.fv[w])||{};S.rp=(fv.rp||[]).slice();S.fr=(fv.fr||[]).slice();OTH.forEach(function(k){S[k]=[]});S.stones=(fv.stones||[]).slice();S.stw=[];
- S.W=st.L;S.H=st.Hv;S.Wm=1;S.wall={F:{}};if(st.wall&&st.wall.plan)S.wall.plan=st.wall.plan/* os cômodos continuam legíveis na vista (nome na faixa); a volta restaura o S.wall inteiro */;S.wl={L:'n',R:'n'};if(!(S.m&&st.V.has(S.m))&&S.mods.length){S.m=S.mods[S.mods.length-1];st.auto=S.m}S.st=S.stones[0]||null;WV={w:w,st:st};try{document.body.classList.add('wv')}catch(_){}}
+ S.W=st.L;S.H=st.Hv;S.Wm=1;S.wall={F:{}};if(st.wall&&st.wall.plan)S.wall.plan=st.wall.plan/* os cômodos continuam legíveis na vista (nome na faixa); a volta restaura o S.wall inteiro */;S.wl={L:'n',R:'n'};if(!(S.m&&st.V.has(S.m))&&S.mods.length){S.m=S.mods[S.mods.length-1];st.auto=S.m}S.st=S.stones[0]||null;WV={w:w,st:st};try{document.body.classList.add('wv')}catch(_){}try{if(window.__fgVisto)__fgVisto()}catch(_){}}
 function toCanonF(){var st=WV.st,w=WV.w,fr=st.ff/* st.fr e st.xw são as listas S.fr/S.xw (KEYS/OTH) */,xw=st.xwo,m=S.m,ang=Math.round(Math.atan2(fr.u[1],fr.u[0])*180/Math.PI*10)/10;if(ang<0)ang+=360;
  /* módulos: os desta face (e os novos feitos aqui) voltam como móvel livre + face; o que foi mandado de propósito pra outra parede vai pra lá */
  var cur=S.mods||[],inC=new Set(cur),out=[];st.mods.forEach(function(o){if(st.V.has(o)){if(inC.has(o))out.push(o)}else out.push(o)});
@@ -12691,7 +12691,7 @@ function toCanonF(){var st=WV.st,w=WV.w,fr=st.ff/* st.fr e st.xw são as listas 
   if(!(st.x0.has(c)&&st.x0.get(c)===c.x))o.x=Math.round((st.doA?(+c.x||0):st.Lw-(+c.x||0)-(+c.w||0))*10)/10;if(!orig&&(xw.ops||[]).some(function(q){return q.id===o.id}))o.id=(xw.ops||[]).reduce(function(a,q){return Math.max(a,+q.id||0)},0)+1;if(orig)koFix(st,o);ops.push(o)});if(ops.length||st.temOps)xw.ops=ops;else delete xw.ops/* parede sem a chave ops continua sem ela (byte a byte) */;
  /* painel, pedra e objeto desta face: guardados na parede */var fv={};['rp','fr','stones'].forEach(function(k){var L=(S[k]||[]).filter(Boolean);if(L.length)fv[k]=L});if(Object.keys(fv).length){xw.fv=xw.fv||{};xw.fv[w]=fv}else if(xw.fv){delete xw.fv[w];if(!Object.keys(xw.fv).length)delete xw.fv}
  S.rp=st.rp;S.fr=st.fr;S.ops=st.ops;S.stones=[];S.stw=st.stw;OTH.forEach(function(k){var c2=S[k]||[];S[k]=st[k].concat(c2.filter(function(o){return st[k].indexOf(o)<0}))});
- S.W=st.W;S.H=st.H;S.Wm=st.Wm;S.Hm=st.Hm;S.wall=st.wall;S.wl=st.wl;if(st.auto&&m===st.auto)m=st.m;S.m=m&&S.mods.indexOf(m)>=0?m:st.m;S.st=st.st&&S.stones.indexOf(st.st)>=0?st.st:(S.stones[0]||null);WV=null;try{document.body.classList.remove('wv')}catch(_){}}
+ S.W=st.W;S.H=st.H;S.Wm=st.Wm;S.Hm=st.Hm;S.wall=st.wall;S.wl=st.wl;if(st.auto&&m===st.auto)m=st.m;S.m=m&&S.mods.indexOf(m)>=0?m:st.m;S.st=st.st&&S.stones.indexOf(st.st)>=0?st.st:(S.stones[0]||null);WV=null;try{document.body.classList.remove('wv')}catch(_){}try{if(window.__fgVisto)__fgVisto()}catch(_){}}
 function toView(w){if(!WV&&isF(w)){toViewF(w);return}if(WV||(w!=='e'&&w!=='d'))return;var sw0_={L:null,R:null};try{sw0_=sideWalls()}catch(_){}var ws0_=0;try{ws0_=wingStart(w)}catch(_){}var st={ws:ws0_,xl:sw0_.L===null?0:sw0_.L,xr:sw0_.R===null?S.W:sw0_.R,w:w,W:S.W,H:S.H,Wm:S.Wm,Hm:S.Hm,wall:S.wall?JSON.parse(JSON.stringify(S.wall)):S.wall,wl:S.wl,m:S.m,st:S.st,V:new Set(),L:wlen(w),Hv:whgt(w)};
  st.KO=new Map();KEYS.concat(OTH.map(function(k){return [k,null]})).forEach(function(q){st[q[0]]=(S[q[0]]||[]).slice()});
  KEYS.forEach(function(q){var k=q[0],key=q[1];S[k]=(S[k]||[]).filter(function(o){if(o&&!(o.corner&&k==='mods')&&wOf(o,key)===w){st.V.add(o);st.KO.set(o,Object.keys(o));delete o[key];return true}return false})});
@@ -14445,7 +14445,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
  var nome=function(m){return (m.n||(m.sup?'Superior':'Base'))+' '+Math.round(m.w)+' × '+Math.round(m.h)};
  var mm=function(v){return String(Math.round(+v||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
  /* o que a pessoa está mexendo agora: só esses campos podem ser encaixados */
- var KN=new WeakSet(),CARR=0,PEND=0,LX=new Map(),MOV=null,ID=function(q){return q&&q.uid?'u'+q.uid:q};
+ var KN=new WeakSet(),CARR=0,PEND=0,LX=new Map(),MOV=null,ID=function(q){return q&&q.uid?'u'+q.uid:q};/* PLANTA-AVISO item 3 (Chefe 04/12): trocar pra vista de face nova muda o x do móvel por conta da vista (não é a pessoa mexendo): a posição vista é registrada na troca, e o aviso do móvel escolhido não depende de ter havido passada antes */window.__fgVisto=function(){(S.mods||[]).forEach(function(q){LX.set(ID(q),q.x)})};
  /* encaixe da posição que acabou de mudar: o módulo escolhido (S.m) cuja posição mudou fora das passadas de restrição (campo, arrasto, encaixe do canto do
     PEDIDO 52, posição posta pelo app ao mexer) tem o x encaixado na primeira passada seguinte (canto: "módulo de baixo na parede do lado começa depois do canto").
     Mudança de ambiente não muda o x de ninguém, então não autoriza nada; abrir projeto e desfazer marcam tudo como visto. */
@@ -19627,7 +19627,28 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
     (ex.: −400) e o confineAll do desenho "corrigia" pro começo; na volta isso virava lx/lz novos (o móvel andava sozinho, e o ↶ da parede não o
     devolvia). Regra §12/§4: posição é do marceneiro, parede = aviso. Dentro da vista de face nova, o que o confineAll mudar em x/w de um módulo volta
     ao que estava (o arrasto da pessoa não passa por aqui e continua valendo); o aviso de sempre continua saindo */
- (function(){var ca=window.confineAll;if(typeof ca!=='function')return;window.confineAll=confineAll=function(){var fv=false;try{fv=!!(window.wvIsFace&&window.wvCur&&wvIsFace(wvCur()))}catch(_){}if(!fv)return ca.apply(this,arguments);var G=(S.mods||[]).map(function(m){return [m,m.x,m.w]}),r=ca.apply(this,arguments);G.forEach(function(q){if(q[0].x!==q[1])q[0].x=q[1];if(q[0].w!==q[2])q[0].w=q[2]});return r}})();
+ /* PLANTA-AVISO itens 1 e 2 (Chefe 04/12, achados do Claude 8): parede nova encurtada (pelo fim ou pelo COMEÇO) avisa o que ficou fora dela, na mesma
+   lista do aviso de sempre (fgForaParede): porta e janela da parede, móvel da face, painel, pedra e objeto da face. O quê, onde e quanto. Só aviso: nada é movido.
+   Na vista de uma face nova, os módulos daquela face já são avisados pela conta de sempre (fgConflitos); aqui entram as portas e janelas dela. */
+(function(){var fp=window.fgForaParede;if(typeof fp!=='function')return;var r=function(v){return Math.round(v)},cap=function(s){s=String(s||'objeto');return s.charAt(0).toUpperCase()+s.slice(1)},
+ nf=function(f){try{return PLANTA.nomeFace(f)}catch(_){return f}},np=function(wid){return nf(wid+':+').replace(/ · lado [AB].*$/,'')},
+ txt=function(nm,onde,x0,x1,L){var d0=-x0,d1=x1-L;if(d0>0.5)return 'Atenção: '+nm+' ('+onde+'): passa '+r(d0)+' mm antes do começo da parede. Nenhuma medida foi alterada.';if(d1>0.5)return 'Atenção: '+nm+' ('+onde+'): passa '+r(d1)+' mm da parede (a parede tem '+r(L)+' mm). Nenhuma medida foi alterada.';return null},
+ put=function(Lst,nm,onde,x0,x1,L){var t=txt(nm,onde,x0,x1,L);if(t)Lst.push({modulo:nm,mi:-1,campos:{x:{tem:r(x1),cabe:r(L)}},texto:t})};
+ window.planAvisosFora=function(){var L=[],at=null;try{at=window.__wvAt?__wvAt():null}catch(_){}
+  /* na vista da face, S.xw fica vazio (as paredes voltam na saída): a parede é a da vista */if(at&&window.wvIsFace&&wvIsFace(at)){var wid=at.split(':')[0];(S.ops||[]).forEach(function(o){if(o&&+o.w>0)put(L,cap(o.t),np(wid),+o.x||0,(+o.x||0)+(+o.w),+S.W||0)});return L}
+  /* família (§11): parede de hoje também avisa porta e janela que ficaram fora depois de encurtar (fundo: S.W; laterais: comprimento da lateral). Na vista da lateral, a parede é a da vista */
+  var NL={f:'parede do fundo',e:'parede da esquerda',d:'parede da direita'},lenL=function(k){if(k==='f')return +S.W||0;try{var c=wallCfg(k==='e'?'L':'R');return Math.round(+c.len>0?+c.len:(typeof roomD==='function'?roomD():0))}catch(_){return 0}};
+  if(at==='e'||at==='d'){(S.ops||[]).forEach(function(o){if(o&&+o.w>0)put(L,cap(o.t),NL[at],+o.x||0,(+o.x||0)+(+o.w),+S.W||0)});return L}
+  if(!at)(S.ops||[]).forEach(function(o){if(!o||!(+o.w>0))return;var k=o.wall==='e'||o.wall==='d'?o.wall:'f';if(k!=='f'&&(S.wl||{})[k==='e'?'L':'R']==='n')return;var Lk=lenL(k);if(Lk>0)put(L,cap(o.t),NL[k],+o.x||0,(+o.x||0)+(+o.w),Lk)});
+  if(at||!(S.xw||[]).length)return L;
+  (S.xw||[]).forEach(function(w){var wid='X'+w.id,Lw=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);(w.ops||[]).forEach(function(o){if(o&&+o.w>0)put(L,cap(o.t),np(wid),+o.x||0,(+o.x||0)+(+o.w),Lw)});
+   [wid+':+',wid+':-'].forEach(function(f){var fr=null;try{fr=faceFrame(f)}catch(_){}if(!fr)return;var on=nf(f);
+    (S.mods||[]).forEach(function(m){if(!m||m.face!==f)return;var xv=(+m.lx-fr.p0[0])*fr.u[0]+(+m.lz-fr.p0[1])*fr.u[1];put(L,(m.n||(m.sup?'Superior':'Base'))+' '+r(m.w)+' × '+r(m.h),on,xv,xv+(+m.w||0),fr.L)});
+    var fv=(w.fv&&w.fv[f])||{};(fv.rp||[]).forEach(function(a,i){if(a&&!a.prat&&+a.w>0)put(L,'Painel '+(i+1)+' ('+r(a.w)+' × '+r(a.h)+')',on,+a.x||0,(+a.x||0)+(+a.w),fr.L)});
+    (fv.stones||[]).forEach(function(s,i){if(s&&+s.w>0)put(L,(fv.stones.length>1?'Pedra '+(i+1):'Pedra da bancada'),on,+s.x||0,(+s.x||0)+(+s.w),fr.L)});
+    (fv.fr||[]).forEach(function(o){if(o&&+o.w>0)put(L,cap(o.n||o.nm||o.t),on,+o.x||0,(+o.x||0)+(+o.w),fr.L)})})});return L};
+ window.fgForaParede=function(){var L=fp.apply(this,arguments)||[];try{L=L.concat(planAvisosFora())}catch(_){}return L}})();
+(function(){var ca=window.confineAll;if(typeof ca!=='function')return;window.confineAll=confineAll=function(){var fv=false;try{fv=!!(window.wvIsFace&&window.wvCur&&wvIsFace(wvCur()))}catch(_){}if(!fv)return ca.apply(this,arguments);var G=(S.mods||[]).map(function(m){return [m,m.x,m.w]}),r=ca.apply(this,arguments);G.forEach(function(q){if(q[0].x!==q[1])q[0].x=q[1];if(q[0].w!==q[2])q[0].w=q[2]});return r}})();
  /* E3 · 2 toques numa parede nova na Edição ambiente 3D (o gesto de hoje das paredes F/L/R): escolhe a face do lado em que a câmera está; ao fechar o 3D
     (✕) abre a vista frontal dela, pelo mesmo WVNEXT das laterais. Só escolhe: nada é gravado */
  (function(){var T=null,D=null;document.addEventListener('pointerdown',function(e){if(!window.AMBSET)return;var c=window.__cv3&&__cv3();if(!c||e.target!==c)return;D={x:e.clientX,y:e.clientY}},true);

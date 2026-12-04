@@ -6638,3 +6638,77 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Risco identificado (já existia, não mexido):** com cuba na pedra da parede do lado, a vista do 2D daquela parede mostra o módulo de baixo sem fundo (regra `baseSemFundo`), e o projeto normal volta a ter fundo (`if(m.wing)return false`). O desenho da parede e a lista/corte discordam.
 - **Teste:** `testPEDRA3DFIX_TravasMortasPedraCertaNaLateralAjusteSoDaPedraAlvoZeraOrdemDoStw`. Falha em todos os itens em f059d568 e passa depois.
   - `testPEDRA3D_Quadro…`: `ajAlt`/`ajProf` agora comparam só os módulos sob a pedra (comentário Code 1/Chefe 03/12).
+## PLANTA-11/12 · dois toques pra mover e rotacionar qualquer objeto + inserir com prévia (pedido do Adauto 03/12/2026, itens 11 e 12; plano aceito pelo Chefe)
+- **Classificação:** função nova, aditiva. Não é correção de erro.
+- **Como era (sonda em ac64e8a4, 3D):**
+  - Dois toques no módulo: com a câmera longe, abre o tamanho do módulo todo (it4); perto, escolhe a peça (SEL3 + e3).
+  - Dois toques num S.fr (cama, eletro…): arma "toque 2 vezes onde quer ele". Os próximos dois toques põem o item lá, inclusive EM CIMA de outro, sem pergunta. Isso é existente e ficou como risco §12 avisado ao Chefe.
+  - Dois toques na parede: abre porta/janela/vão (opch3).
+  - Segurar 2 s: menu m3Render, só pra módulo.
+  - Três toques: configurações.
+- **O que entrou (bloco PLANTA-12 no fim do editor.html):**
+  - Barra do item (`#pl12bar`):
+    - Aparece depois dos dois toques num módulo ou S.fr, sem 3º toque e sem gesto pendente.
+    - Diz "Peça: … · Móvel: …" ou "o item inteiro".
+    - Botões: [Mover] [Rotacionar] [Mais opções…]. O "Mais opções" abre o menu de segurar (módulo) ou o quadro do item (S.fr).
+    - O alvo é a superfície visível sob o toque (`__pickAlvo3`, mesmo rayHits do S.fr).
+    - Os dois toques de hoje continuam iguais.
+    - Usar a barra desarma o toque 2× pendente (`__frmvLimpa`, `__mdmvLimpa`).
+  - Mover:
+    - Usa o MESMO núcleo do ✥ Movimentar (`window.mov3d`), com campos → lados, ↕ frente/trás, ↑ sobe/desce. Aceita 0,5.
+    - Prévia: foto objeto a objeto, sem loadState, então nada é normalizado. Aplicar/Cancelar.
+    - "Arrastar no 3D" = `mv3On`.
+  - Rotacionar:
+    - S.fr: pelo `f.ang` (o mesmo campo do GIRAR-TODOS de 29/11, somado ao giro antigo, que não é convertido). 90/−90/180, livre (régua) e ângulo digitado.
+    - Módulo livre: pelo `lvGira`.
+    - Módulo preso à parede: SEM Rotacionar, ponto C aguardando o Adauto.
+  - Histórico: a prévia não grava passo (histTick embrulhado). Aplicar/Inserir cortam o passo antes de soltar a prévia, então são sempre um passo próprio do ↶/↷.
+  - B (troca de parede pelos dois toques no lugar novo, MDMV/mdDropAt):
+    - Se o módulo iria pra OUTRA parede, ele volta como estava e aparece "Trocar o módulo de parede? Destino: …" com [Levar pra lá]/[Cancelar].
+    - Na mesma parede continua direto.
+    - O `__mdDrop` (API de teste) não mudou.
+  - PLANTA-11 (inserir com prévia), atrás da chave `PR.insPrevia`:
+    - 'nao' é o padrão e funciona igual a hoje. 'sempre' vale pra toda inserção pelo catálogo. 'casa' vale só com `window.PLANTA_CASA`. O ponto E aguarda o Adauto.
+    - Entradas: catálogo `data-tpl`, catálogo novo, Criar do 3D `data-cmod`.
+    - A prévia mostra o módulo no lugar, com o conflito (`libNovos`), e deixa corrigir a posição. [Inserir aqui]/[Cancelar].
+    - O que já existia volta intacto depois que a ação da criação termina. Ex.: hoje a criação tira o `tr` do balcão vizinho; na prévia ele fica.
+    - O `newTpl()` não mudou.
+- **Regressão minha achada na bateria e corrigida antes de entregar:** eu tinha criado `window.__itOpen`, mas esse nome já existia (API de teste que devolve `{h,bdr}`). Os testes de geladeira, pedra e micro-ondas travados quebraram, 876/879. Tirei o meu, e o "Mais opções" usa o de sempre. Conferi que nenhum outro nome novo existia na base.
+- **Teste existente com expectativa mudada:**
+  - `testTorrePortasSeparadasPortasAbremMoverDe2ToquesEPlantaSemSobrepor`: agora confere a pergunta e confirma em "Levar pra lá". O resultado continua "d".
+  - Comentário no teste: "pedido do Adauto 03/12/2026, item 12".
+- **Testes novos:**
+  - `testPLANTA12_DoisToquesNaCamaMoverRotacionarCancelarDesfazerEParedeAoLado` (casos 2 e 3 do item 13).
+  - `testPLANTA12_ModuloBarraPecaEMovelMaisOpcoesLivreGiraEOutraParedeConfirma` (B).
+  - `testPLANTA11_InserirComPreviaPreservaOsExistentesEChaveDesligadaIgualHoje` (caso 1 do item 13).
+  - Na base ac64e8a4 os três falham. Depois: 3/3.
+- **Pendente:**
+  - C e E: resposta do Adauto.
+  - Barra na planta 2D (hoje só no 3D).
+  - Vídeos e plataformas reais (iPhone/iPad/Android/Windows).
+  - Medição de desempenho do item 13.
+
+### PLANTA-11/12 · adendo C e E (03/12/2026, respostas do Adauto: "1 e 2 livre escolha do cliente"; ver DECISOES_TECNICAS)
+- **C · Rotacionar no módulo de parede:**
+  - Girar solta o módulo no mesmo lugar (`window.__mv3Solta` = `solta(m,0)`) e gira em volta do centro.
+  - Se o `lvTenta` recusar (ex.: "entraria na parede do fundo (200 mm)"), gira assim mesmo pelo `window.__lvGiraForca` (a mesma conta do `lvGira`, sem a recusa) e a prévia avisa. Só grava no Aplicar (§12).
+  - Isso vale também pro módulo que já era livre: antes, o giro recusado pelo `lvGira` não acontecia e não avisava nada.
+- **E:** `STDOPT.insPrevia` mais `stdChips('insPrevia')` nos Ajustes. O `insPreviaLiga` lê o `PR.insPrevia` ou o `STD().insPrevia`. O padrão é 'nao'.
+- **Tradução:** 46 chaves novas em en/es (barras, prévia, ajuste). Os rótulos ⟳/↕/↑ viraram 🔄 e texto puro, porque esses símbolos não são separadores do tradutor.
+- **Testes:** `testPLANTA12C_RotacionarModuloDaParedeSoltaComPreviaEConfirmacao` e `testPLANTA11E_AjusteInserirDiretoOuComPreviaEscolhaDoCliente`. Os dois falham em c1d48d59, de antes de C/E, e passam agora.
+- **Teste meu ajustado:** `testPLANTA12_Modulo…` passou de "rotacionar false" pra "rotacionar true", com o comentário C (Adauto 03/12/2026).
+
+### PLANTA-DONO · reprovação do Code 2 no c50f6d05 (03/12/2026)
+- **Erro comprovado 1: a prévia perdia edições feitas com ela aberta.**
+  - (a) Barra do item com prévia no módulo 0, e outro módulo muda pelo "Da parede" da barra do 3D (3500 → 3300): voltava a 3500 no Aplicar e no Cancelar.
+  - (b) Prévia de inserção, e a altura de um módulo existente muda (820 → 720): voltava a 820 no "Inserir aqui" e no Cancelar.
+  - Causa: a prévia guardava a foto de TODOS os objetos e restaurava todos (`restaura(PREV.st)`, `insOk` com `F.k`, `insNo` com `restauraL`).
+- **Correção 1: a prévia é dona só do que ela mexeu.**
+  - `dono(K)` guarda, por objeto e por chave, o valor de antes e o da prévia. `devolveDono` devolve só essas chaves, e só se ainda estiverem como a prévia deixou.
+  - Na inserção, o Cancelar tira só o que a criação acrescentou em cada lista. O "Inserir" não toca em mais nada; o existente já foi devolvido logo depois da criação.
+- **Erro comprovado 2: fechar o 3D (✕) com a prévia da barra aberta.**
+  - A barra continuava visível, o módulo ficava na posição da prévia e o `snapState` gravava a prévia.
+  - Correção: o `#v3x` cancela a prévia da barra e fecha a barra.
+- **Teste:** `testPLANTADONO_PreviaSoDesfazOQueElaMexeuEFecharO3DCancela` cobre os dois caminhos, com Aplicar/Inserir e Cancelar, mais o fechar do 3D.
+  - Antes (c50f6d05): outro x 3500, altura 820, "x 300 · gravado 300 · barra VISÍVEL".
+  - Depois: tudo verde, na 1366. Os testes da planta (9) passam na 430.

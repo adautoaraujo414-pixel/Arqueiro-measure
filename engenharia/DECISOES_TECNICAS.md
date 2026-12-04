@@ -578,3 +578,20 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **Trava da obra:** campos só leitura, "Medir com trena" e "Aplicar" recusam com o aviso de sempre; travar com pedido aberto encerra o pedido.
 - **Fica pro passo 2 (depende da base de cômodos):** nome do cômodo no destino, "Aplicar ao cômodo", Largura/Profundidade/Pé-direito do cômodo, parede compartilhada.
 
+## PLANTA-11/12 · decisões C e E (Adauto, 03/12/2026 por volta de 21:30 UTC, repassadas pelo Chefe)
+Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolha do cliente"**.
+
+**C · Rotacionar um módulo preso à parede**
+- O botão Rotacionar aparece também no módulo preso à parede, com TODAS as opções: 90°, −90°, 180°, livre e ângulo digitado.
+- O 180° também está incluído. Complemento do Chefe: "nenhum atalho fica de fora".
+- Girar solta o módulo no MESMO lugar, de costas pra parede (o `solta` de sempre), e gira em volta do centro dele.
+- A prévia diz isso claramente: "sai da parede X e fica solto em x … · z …". No 180° acrescenta "de frente pra parede".
+- Só grava no Aplicar. Cancelar deixa o módulo na parede como era. O ↶ desfaz num passo.
+- Nada é bloqueado: se o giro entra na parede ou em outro móvel, a prévia avisa quanto, e o Aplicar grava mesmo assim (§12).
+- Nada é automático, e os vizinhos ficam intocados.
+
+**E · Prévia ao inserir módulo pelo catálogo**
+- Vira escolha do cliente nos Ajustes (seção Alturas e medidas): "Inserir módulo pelo catálogo".
+- Opções: **Inserir direto** (padrão, igual a sempre; evolutivo), **Mostrar prévia antes de inserir**, **Prévia só na planta da casa** (vale quando `window.PLANTA_CASA` estiver ligado).
+- Gravado em `PR.std.insPrevia`. O `PR.insPrevia` continua aceito.
+- Os textos têm chave em inglês e espanhol.

@@ -1899,7 +1899,7 @@ final class EditorWebKitTests: XCTestCase {
           document.querySelector('#it4 [data-qtqr$="|rgI"]').click();R.regua=partsOf(d).some(function(p){return /régua da torre \(embaixo/.test(p.name)});
           document.querySelector('#it4 [data-qtqsep^="0"]').click();R.inteira=d.v[0].k;try{itClose()}catch(_){}
           /* 2 toques no módulo e 2 toques perto da parede da direita: o módulo vai pra lá */
-          S.mods=[];newTpl(tpl('Balcão 2 portas'));var m=S.mods[0];m.x=1200;draw();__build();var b=__boxes().filter(function(q){return String(q.nm)==='0:Lateral esquerda'})[0];var c=__p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1);__sel3(c[0],c[1]);var f=__p3(4000,0,1300);__sel3(f[0],f[1]);R.parede=m.wing||'';
+          S.mods=[];newTpl(tpl('Balcão 2 portas'));var m=S.mods[0];m.x=1200;draw();__build();var b=__boxes().filter(function(q){return String(q.nm)==='0:Lateral esquerda'})[0];var c=__p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1);__sel3(c[0],c[1]);var f=__p3(4000,0,1300);__sel3(f[0],f[1]);/* PLANTA-12 · B (pedido do Adauto 03/12/2026, item 12: "mostre o destino e confirme a troca de vínculo"): indo pra OUTRA parede, os dois toques mostram o destino e pedem confirmação; o teste confirma em "Levar pra lá" e o resultado continua o mesmo (parede d) */R.pergunta=!!(document.getElementById('mdtroca')&&!document.getElementById('mdtroca').hidden);try{document.querySelector('#mdtroca [data-mdt="ok"]').click()}catch(_){}R.parede=m.wing||'';
           /* planta em ângulo: nenhuma peça de baixo por cima da pedra */
           demoScene();PLV=true;PLANG=true;draw();var L=window.__plL||[],e=.6,st=function(q){return q.g==='stc'||q.g==='st'},nb=0;
           for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){var A=L[i],B=L[j];if(!st(A.b)||st(B.b))continue;var a=A.b,q=B.b;if(q.x0<a.x1-e&&q.x1>a.x0+e&&q.z0<a.z1-e&&q.z1>a.z0+e&&q.y1<=a.y1+e&&A.s0<B.s1-.3&&B.s0<A.s1-.3&&A.t0<B.t1-.3&&B.t0<A.t1-.3)nb++}
@@ -1911,6 +1911,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["div"] as? Bool, true, "prateleira fixa dividindo as portas")
         XCTAssertEqual(o["regua"] as? Bool, true, "régua do cava embaixo da divisão")
         XCTAssertEqual(o["inteira"] as? String, "door", "volta pra portas inteiras")
+        XCTAssertEqual(o["pergunta"] as? Bool, true, "PLANTA-12 · B (pedido do Adauto 03/12/2026, item 12): outra parede mostra o destino e pede confirmação")
         XCTAssertEqual(o["parede"] as? String, "d", "2 toques no módulo e 2 toques perto da parede da direita: foi pra lá")
         XCTAssertEqual(o["planta"] as? Int, 0, "planta em ângulo: a pedra sempre por cima do módulo")
         XCTAssertEqual((o["errs"] as? [String])?.count, 0, "errs: \(((o["errs"] as? [String]) ?? []).joined(separator: " || ").replacingOccurrences(of: "\n", with: " "))")
@@ -33614,4 +33615,194 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfazerNoMeio"] as? String, "parede 4000 · móveis 100/900 · painel fechado")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* PLANTA-12 (pedido do Adauto 03/12/2026, item 12 · casos obrigatórios 2 e 3 do item 13): dois toques na cama encostada na parede abrem a barra do item
+       (Mover/Rotacionar/Mais opções); Rotacionar 90°, ângulo digitado, Mover 500,5 mm com prévia; Cancelar volta igual; Aplicar é um passo do ↶/↷; só a cama muda.
+       Dois toques na parede ao lado da cama: a barra não abre e nada anda. O "toque 2 vezes onde quer ele" de hoje continua (e a barra desarma ele quando usada). */
+    func testPLANTA12_DoisToquesNaCamaMoverRotacionarCancelarDesfazerEParedeAoLado() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cv=function(){return document.getElementById('cv3')},tap2=async function(p){var r=cv().getBoundingClientRect();for(var k=0;k<2;k++){var o={bubbles:true,cancelable:true,pointerId:9,isPrimary:true,pointerType:'touch',clientX:r.left+p[0],clientY:r.top+p[1]};cv().dispatchEvent(new PointerEvent('pointerdown',o));cv().dispatchEvent(new PointerEvent('pointerup',o));await W(90)}await W(700)};
+          var ctr=function(f){var B=__boxes().filter(f);if(!B.length)return null;var b=B.sort(function(a,c){return (c.x1-c.x0)*(c.y1-c.y0)-(a.x1-a.x0)*(a.y1-a.y0)})[0];return __p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1)};
+          var bar=function(){var b=document.getElementById('pl12bar');return b&&!b.hidden?b:null},bt=function(s){var b=bar();return b&&b.querySelector(s)},G=function(o){return o?JSON.stringify([o.x,o.y,o.b,o.w,o.h,o.d,o.ang||0,o.giro||0,o.rot||0,o.wing||'f',!!o.tl,!!o.tr,o.cor||'',o.veio||'']):'sumiu'};
+          loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=5000;S.H=2700;S.RD=4000;S.mods=[];S.fr=[];draw();newTpl(T('2P 600mm'));draw();apAdd('cama',1);var cama=S.fr[S.fr.length-1];cama.x=2500;cama.y=0;draw();open3D();await W(600);__build();
+          var cm=function(){return S.fr.filter(function(q){return q.id===cama.id})[0]},m0=G(S.mods[0]),c0=G(cm());
+          await tap2(ctr(function(b){return b.fr===cama.id}));R.barra=(bar()?'abriu':'NÃO abriu')+' · '+(bar()&&/o item inteiro/.test(bar().textContent)?'item inteiro':'?')+' · mover '+!!bt('[data-pl="mover"]')+' · rotacionar '+!!bt('[data-pl="girar"]')+' · mais '+!!bt('[data-pl="mais"]')+' · toque 2× de hoje '+(window.__frmv()?'armado':'-');
+          bt('[data-pl="girar"]').click();await W(50);R.desarmou=window.__frmv()?'ainda armado':'desarmado';bt('[data-plg="90"]').click();await W(150);var pv=G(cm());bt('[data-pl="no"]').click();await W(150);R.cancelar=(pv!==c0?'prévia girou':'prévia NÃO girou')+' · cancelar '+(G(cm())===c0?'volta igual':'MUDOU');
+          await W(800);bt('[data-pl="girar"]').click();await W(50);bt('[data-plg="90"]').click();await W(100);bt('[data-pl="ok"]').click();await W(250);var a90=cm().ang;await W(800);bt('[data-pl="girar"]').click();await W(50);bt('[data-pl="ang"]').value='37,5';bt('[data-pl="ok"]').click();await W(250);R.girar='90 → ang '+a90+' · digitado 37,5 → ang '+cm().ang+' · giro antigo '+(cm().giro==null?'sem':'mudou');
+          await W(800);bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='500,5';bt('[data-pl="ver"]').click();await W(150);R.previa=bt('[data-plmsg]').textContent;bt('[data-pl="ok"]').click();await W(250);var x1=cm().x;
+          await W(800);document.getElementById('und').click();await W(300);var xu=cm().x,au=cm().ang;document.getElementById('red').click();await W(300);R.mover='x '+(x1-2500)+' · ↶ x '+(xu-2500)+' ang '+au+' · ↷ x '+(cm().x-2500)+' · módulo '+(G(S.mods[0])===m0?'igual':'MUDOU');
+          __pl12.fecha();var g1=G(cm()),m1=G(S.mods[0]);await tap2([800,240]);R.parede='barra '+(bar()?'ABRIU':'não abre')+' · cama '+(G(cm())===g1?'parada':'ANDOU')+' · módulo '+(G(S.mods[0])===m1?'parado':'ANDOU');
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["barra"] as? String, "abriu · item inteiro · mover true · rotacionar true · mais true · toque 2× de hoje armado")
+        XCTAssertEqual(o["desarmou"] as? String, "desarmado")
+        XCTAssertEqual(o["cancelar"] as? String, "prévia girou · cancelar volta igual")
+        XCTAssertEqual(o["girar"] as? String, "90 → ang 90 · digitado 37,5 → ang 37.5 · giro antigo sem")
+        XCTAssertEqual(o["previa"] as? String, "Prévia: → 500,5 mm · Aplicar grava, Cancelar volta")
+        XCTAssertEqual(o["mover"] as? String, "x 500.5 · ↶ x 0 ang 37.5 · ↷ x 500.5 · módulo igual")
+        XCTAssertEqual(o["parede"] as? String, "barra não abre · cama parada · módulo parado")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /* PLANTA-12 (item 12): dois toques num módulo (câmera perto: escolhe a peça, como sempre) abrem a barra dizendo "Peça: … · Móvel: …"; Mais opções abre o
+       menu de segurar de sempre; módulo preso à parede não tem Rotacionar (ponto C, aguardando o Adauto); módulo livre gira pelo lvGira com prévia.
+       · B (pedido do Adauto 03/12/2026, item 12): os dois toques no lugar novo que levam o módulo pra OUTRA parede mostram o destino e pedem confirmação
+       (Cancelar = nada muda; Levar = troca, ↶ volta); na MESMA parede continua direto. */
+    func testPLANTA12_ModuloBarraPecaEMovelMaisOpcoesLivreGiraEOutraParedeConfirma() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cv=function(){return document.getElementById('cv3')},tap2=async function(p){var r=cv().getBoundingClientRect();for(var k=0;k<2;k++){var o={bubbles:true,cancelable:true,pointerId:9,isPrimary:true,pointerType:'touch',clientX:r.left+p[0],clientY:r.top+p[1]};cv().dispatchEvent(new PointerEvent('pointerdown',o));cv().dispatchEvent(new PointerEvent('pointerup',o));await W(90)}await W(700)};
+          var ctr=function(f){var B=__boxes().filter(f);if(!B.length)return null;var b=B.sort(function(a,c){return (c.x1-c.x0)*(c.y1-c.y0)-(a.x1-a.x0)*(a.y1-a.y0)})[0];return __p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1)};
+          var bar=function(){var b=document.getElementById('pl12bar');return b&&!b.hidden?b:null},bt=function(s){var b=bar();return b&&b.querySelector(s)},G=function(o){return o?JSON.stringify([o.x,o.y,o.b,o.w,o.h,o.d,o.ang||0,o.giro||0,o.rot||0,o.wing||'f',!!o.tl,!!o.tr,o.cor||'',o.veio||'']):'sumiu'};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;S.mods=[];S.fr=[];draw();newTpl(T('Balcão 2 portas'));var m=S.mods[0];m.x=1500;draw();open3D();await W(600);__build();
+          var p=ctr(function(b){return /^0:Porta/.test(String(b.nm))});__sel3(p[0],p[1]);__pl12.abre(__pl12.alvoEm(p[0],p[1]));R.barra=(bar()&&/Peça: Porta/.test(bar().textContent)&&/Móvel: módulo 1/.test(bar().textContent)?'peça e móvel':'?')+' · rotacionar '+!!bt('[data-pl="girar"]');
+          bt('[data-pl="mais"]').click();await W(200);R.mais='menu de segurar '+(__lp3.aberto()?'aberto':'fechado')+' (mi '+__lp3.mi()+')';try{__lp3.fecha()}catch(_){}
+          var e=__p3(0,1200,1700);__sel3(p[0],p[1]);__sel3(e[0],e[1]);await W(100);var q=document.getElementById('mdtroca');R.outra='pergunta '+!!(q&&!q.hidden)+' · '+(q&&/Destino: Na parede da esquerda/.test(q.textContent)?'mostra o destino':'?')+' · enquanto pergunta '+(m.wing||'f')+' x '+m.x;
+          q.querySelector('[data-mdt="no"]').click();await W(100);R.cancelar=(m.wing||'f')+' x '+m.x;
+          __sel3(p[0],p[1]);__sel3(e[0],e[1]);await W(100);document.querySelector('#mdtroca [data-mdt="ok"]').click();await W(200);var lev=(m.wing||'f');await W(800);document.getElementById('und').click();await W(300);R.levar=lev+' · ↶ '+(S.mods[0].wing||'f')+' x '+S.mods[0].x;
+          try{document.getElementById('v3x').click()}catch(_){}open3D();await W(500);__build();p=ctr(function(b){return /^0:Porta/.test(String(b.nm))});var f=__p3(500,1200,0);__sel3(p[0],p[1]);__sel3(f[0],f[1]);await W(100);q=document.getElementById('mdtroca');R.mesma='pergunta '+!!(q&&!q.hidden)+' · '+(S.mods[0].wing||'f')+' · andou '+(S.mods[0].x!==1500);
+          var L=S.mods[0];L.wing='L';L.lx=2000;L.lz=1500;L.rot=0;draw();__pl12.abre({k:'mod',mi:0});bt('[data-pl="girar"]').click();await W(50);bt('[data-plg="90"]').click();await W(150);bt('[data-pl="ok"]').click();await W(200);R.livre='rot '+S.mods[0].rot;
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        /* C (Adauto 03/12/2026 21:3x, "livre escolha do cliente"): o módulo preso à parede também tem Rotacionar (antes deste pedido ficava sem o botão) */
+        XCTAssertEqual(o["barra"] as? String, "peça e móvel · rotacionar true")
+        XCTAssertEqual(o["mais"] as? String, "menu de segurar aberto (mi 0)")
+        XCTAssertEqual(o["outra"] as? String, "pergunta true · mostra o destino · enquanto pergunta f x 1500")
+        XCTAssertEqual(o["cancelar"] as? String, "f x 1500")
+        XCTAssertEqual(o["levar"] as? String, "e · ↶ f x 1500")
+        XCTAssertEqual(o["mesma"] as? String, "pergunta false · f · andou true")
+        XCTAssertEqual(o["livre"] as? String, "rot 90")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /* PLANTA-11 (pedido do Adauto 03/12/2026, item 11 · caso obrigatório 1 do item 13): com a chave PR.insPrevia ligada, inserir pelo catálogo mostra a prévia
+       (conflito em vermelho), Cancelar devolve tudo, Inserir grava só o módulo novo na posição escolhida, num passo do ↶; o móvel que já existia fica com
+       posição, rotação, tamponamento, cor e veio iguais antes, depois e ao reabrir. Chave desligada (padrão, até a resposta do Adauto): igual a hoje. */
+    func testPLANTA11_InserirComPreviaPreservaOsExistentesEChaveDesligadaIgualHoje() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cv=function(){return document.getElementById('cv3')},tap2=async function(p){var r=cv().getBoundingClientRect();for(var k=0;k<2;k++){var o={bubbles:true,cancelable:true,pointerId:9,isPrimary:true,pointerType:'touch',clientX:r.left+p[0],clientY:r.top+p[1]};cv().dispatchEvent(new PointerEvent('pointerdown',o));cv().dispatchEvent(new PointerEvent('pointerup',o));await W(90)}await W(700)};
+          var ctr=function(f){var B=__boxes().filter(f);if(!B.length)return null;var b=B.sort(function(a,c){return (c.x1-c.x0)*(c.y1-c.y0)-(a.x1-a.x0)*(a.y1-a.y0)})[0];return __p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1)};
+          var bar=function(){var b=document.getElementById('pl12bar');return b&&!b.hidden?b:null},bt=function(s){var b=bar();return b&&b.querySelector(s)},G=function(o){return o?JSON.stringify([o.x,o.y,o.b,o.w,o.h,o.d,o.ang||0,o.giro||0,o.rot||0,o.wing||'f',!!o.tl,!!o.tr,o.cor||'',o.veio||'']):'sumiu'};
+          var ti=TPL.map(function(t,i){return [t,i]}).filter(function(q){return q[0]&&!q[0].act&&!q[0].sup&&/balcão/i.test(q[0].n||'')})[0][1];
+          var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];S.fr=[];draw();newTpl(T('Balcão 2 portas'));var a=S.mods[0];a.cor='#7a4a2a';a.veio='v';a.x=0;draw();return a};
+          var clica=function(){var b=document.createElement('button');b.dataset.tpl=String(ti);document.getElementById('bd').appendChild(b);b.click();b.remove()};
+          var a=cena();PR.insPrevia='nao';clica();await W(100);R.desligada='módulos '+S.mods.length+' · prévia '+__ins.aberta();
+          a=cena();var a0=G(a);PR.insPrevia='sempre';clica();await W(100);R.previa='prévia '+__ins.aberta()+' · novos '+__ins.novos().length+' · existente '+(G(S.mods[0])===a0?'igual':'MUDOU');__ins.no();await W(100);R.cancelar='módulos '+S.mods.length+' · existente '+(G(S.mods[0])===a0?'igual':'MUDOU');
+          clica();await W(100);var bx=document.querySelector('#insbar [data-ins="x"]');bx.value='100';bx.dispatchEvent(new Event('change',{bubbles:true}));await W(100);var c1=__ins.conflitos();bx=document.querySelector('#insbar [data-ins="x"]');bx.value='2000';bx.dispatchEvent(new Event('change',{bubbles:true}));await W(100);R.conflito='em cima '+c1+' · livre '+__ins.conflitos();
+          await W(800);document.querySelector('#insbar [data-ins="ok"]').click();await W(300);R.inserir='módulos '+S.mods.length+' · novo x '+S.mods[1].x+' · existente '+(G(S.mods[0])===a0?'igual':'MUDOU');
+          var z=JSON.stringify(snapState());await W(800);document.getElementById('und').click();await W(300);R.desfazer='módulos '+S.mods.length;
+          UNDOING=true;try{loadState(initLimpo());loadState(JSON.parse(z))}finally{UNDOING=false}draw();R.reabrir='existente '+(G(S.mods[0])===a0?'igual':'MUDOU')+' · novo x '+S.mods[1].x;
+          PR.insPrevia='nao';R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["desligada"] as? String, "módulos 2 · prévia false")
+        XCTAssertEqual(o["previa"] as? String, "prévia true · novos 1 · existente igual")
+        XCTAssertEqual(o["cancelar"] as? String, "módulos 1 · existente igual")
+        XCTAssertEqual(o["conflito"] as? String, "em cima 1 · livre 0")
+        XCTAssertEqual(o["inserir"] as? String, "módulos 2 · novo x 2000 · existente igual")
+        XCTAssertEqual(o["reabrir"] as? String, "existente igual · novo x 2000")
+        XCTAssertEqual(o["desfazer"] as? String, "módulos 1")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /* PLANTA-12 · C (Adauto 03/12/2026 21:3x: "livre escolha do cliente"; Chefe: 180° também, solta e gira): Rotacionar no módulo PRESO à parede com todas as
+       opções (90/−90/180/livre/digitado). Girar solta o módulo no mesmo lugar, de costas pra parede, e a prévia diz isso ("sai da parede X e fica solto…",
+       "de frente pra parede" no 180°); se o giro entra na parede ou em outro móvel, avisa e não bloqueia. Só grava no Aplicar; Cancelar = na parede como era;
+       ↶ num passo; vizinho intocado. */
+    func testPLANTA12C_RotacionarModuloDaParedeSoltaComPreviaEConfirmacao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cv=function(){return document.getElementById('cv3')},tap2=async function(p){var r=cv().getBoundingClientRect();for(var k=0;k<2;k++){var o={bubbles:true,cancelable:true,pointerId:9,isPrimary:true,pointerType:'touch',clientX:r.left+p[0],clientY:r.top+p[1]};cv().dispatchEvent(new PointerEvent('pointerdown',o));cv().dispatchEvent(new PointerEvent('pointerup',o));await W(90)}await W(700)};
+          var ctr=function(f){var B=__boxes().filter(f);if(!B.length)return null;var b=B.sort(function(a,c){return (c.x1-c.x0)*(c.y1-c.y0)-(a.x1-a.x0)*(a.y1-a.y0)})[0];return __p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1)};
+          var bar=function(){var b=document.getElementById('pl12bar');return b&&!b.hidden?b:null},bt=function(s){var b=bar();return b&&b.querySelector(s)},G=function(o){return o?JSON.stringify([o.x,o.y,o.b,o.w,o.h,o.d,o.ang||0,o.giro||0,o.rot||0,o.wing||'f',!!o.tl,!!o.tr,o.cor||'',o.veio||'']):'sumiu'};
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.mods[0].x=0;newTpl(T('Balcão 2 portas'));S.mods[1].x=1500;draw();open3D();await W(500);
+          var g=function(q){return [q.x,q.wing||'f',q.lx,q.lz,q.rot,!!q.tl,!!q.tr].join(',')},v0=g(S.mods[0]),m0=g(S.mods[1]);
+          __pl12.abre({k:'mod',mi:1});R.botao='rotacionar '+!!bt('[data-pl="girar"]');bt('[data-pl="girar"]').click();await W(50);
+          var pv=function(sel,v){if(v!=null){bt('[data-pl="ang"]').value=v;bt('[data-pl="ver"]').click()}else bt(sel).click()};
+          pv('[data-plg="90"]');await W(150);var t=bt('[data-plmsg]').textContent;R.p90=(/sai da parede do fundo e fica solto em x/.test(t)?'sai da parede':'?')+' · '+(/só grava no Aplicar/.test(t)?'só no Aplicar':'?')+' · '+(/entraria na parede do fundo/.test(t)?'avisa que entra na parede':'sem aviso')+' · na prévia '+(S.mods[1].wing==='L'?'solto':'preso');
+          bt('[data-pl="no"]').click();await W(150);R.cancelar=g(S.mods[1])===m0?'na parede como era':'MUDOU';
+          await W(800);bt('[data-pl="girar"]').click();await W(50);pv('[data-plg="180"]');await W(150);R.p180=/de frente pra parede/.test(bt('[data-plmsg]').textContent)?'de frente pra parede':'?';pv(null,'45');await W(150);R.p45=/ângulo 45°/.test(bt('[data-plmsg]').textContent)?'ângulo 45':'?';bt('[data-pl="no"]').click();await W(150);
+          await W(800);bt('[data-pl="girar"]').click();await W(50);pv('[data-plg="90"]');await W(100);bt('[data-pl="ok"]').click();await W(250);R.aplicar=(S.mods[1].wing==='L'?'solto':'preso')+' rot '+S.mods[1].rot+' · vizinho '+(g(S.mods[0])===v0?'intocado':'MUDOU');
+          await W(800);document.getElementById('und').click();await W(300);R.desfazer=g(S.mods[1])===m0?'de volta na parede igual':'→ '+g(S.mods[1]);
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["botao"] as? String, "rotacionar true")
+        XCTAssertEqual(o["p90"] as? String, "sai da parede · só no Aplicar · avisa que entra na parede · na prévia solto")
+        XCTAssertEqual(o["cancelar"] as? String, "na parede como era")
+        XCTAssertEqual(o["p180"] as? String, "de frente pra parede")
+        XCTAssertEqual(o["p45"] as? String, "ângulo 45")
+        XCTAssertEqual(o["aplicar"] as? String, "solto rot 90 · vizinho intocado")
+        XCTAssertEqual(o["desfazer"] as? String, "de volta na parede igual")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /* PLANTA-11 · E (Adauto 03/12/2026 21:3x: "livre escolha do cliente"): nos Ajustes (Alturas e medidas) "Inserir módulo pelo catálogo" com Inserir direto
+       (padrão, igual a sempre) / Mostrar prévia antes de inserir / Prévia só na planta da casa; o toque grava no ajuste (PR.std.insPrevia) e muda a inserção;
+       os textos têm chave em inglês e espanhol. */
+    func testPLANTA11E_AjusteInserirDiretoOuComPreviaEscolhaDoCliente() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var cv=function(){return document.getElementById('cv3')},tap2=async function(p){var r=cv().getBoundingClientRect();for(var k=0;k<2;k++){var o={bubbles:true,cancelable:true,pointerId:9,isPrimary:true,pointerType:'touch',clientX:r.left+p[0],clientY:r.top+p[1]};cv().dispatchEvent(new PointerEvent('pointerdown',o));cv().dispatchEvent(new PointerEvent('pointerup',o));await W(90)}await W(700)};
+          var ctr=function(f){var B=__boxes().filter(f);if(!B.length)return null;var b=B.sort(function(a,c){return (c.x1-c.x0)*(c.y1-c.y0)-(a.x1-a.x0)*(a.y1-a.y0)})[0];return __p3((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.z1)};
+          var bar=function(){var b=document.getElementById('pl12bar');return b&&!b.hidden?b:null},bt=function(s){var b=bar();return b&&b.querySelector(s)},G=function(o){return o?JSON.stringify([o.x,o.y,o.b,o.w,o.h,o.d,o.ang||0,o.giro||0,o.rot||0,o.wing||'f',!!o.tl,!!o.tr,o.cor||'',o.veio||'']):'sumiu'};
+          var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+          var ti=TPL.map(function(t,i){return [t,i]}).filter(function(q){return q[0]&&!q[0].act&&!q[0].sup&&/balcão/i.test(q[0].n||'')})[0][1];
+          var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.mods[0].x=0;draw()};
+          var clica=function(){var b=document.createElement('button');b.dataset.tpl=String(ti);document.getElementById('bd').appendChild(b);b.click();b.remove()};
+          delete PR.insPrevia;delete STD().insPrevia;stdOpen();await W(200);var m=document.getElementById('stdm'),ch=m?[].map.call(m.querySelectorAll('[data-std="insPrevia"]'),function(b){return (b.classList.contains('on')?'*':'')+b.textContent}):[];R.ajuste=ch.join(' / ');
+          R.traduzido=['Inserir módulo pelo catálogo','Inserir direto','Mostrar prévia antes de inserir','Prévia só na planta da casa'].every(function(k){return EN[k]&&ES[k]})?'en e es':'FALTA';
+          cena();clica();await W(100);R.padrao='módulos '+S.mods.length+' · prévia '+__ins.aberta();
+          m.querySelector('[data-std="insPrevia"][data-v="sempre"]').click();await W(100);R.gravou=STD().insPrevia;cena();clica();await W(100);R.comPrevia='prévia '+__ins.aberta()+' · módulos '+S.mods.length;__ins.no();await W(50);
+          m=document.getElementById('stdm');m.querySelector('[data-std="insPrevia"][data-v="casa"]').click();await W(100);window.PLANTA_CASA=0;cena();clica();await W(100);var c0=__ins.aberta();__ins.no();window.PLANTA_CASA=1;cena();clica();await W(100);R.soCasa='fora da casa '+c0+' · na casa '+__ins.aberta();__ins.no();window.PLANTA_CASA=0;
+          m=document.getElementById('stdm');m.querySelector('[data-std="insPrevia"][data-v="nao"]').click();await W(50);try{stdSave()}catch(_){}
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["ajuste"] as? String, "*Inserir direto / Mostrar prévia antes de inserir / Prévia só na planta da casa")
+        XCTAssertEqual(o["traduzido"] as? String, "en e es")
+        XCTAssertEqual(o["padrao"] as? String, "módulos 2 · prévia false")
+        XCTAssertEqual(o["gravou"] as? String, "sempre")
+        XCTAssertEqual(o["comPrevia"] as? String, "prévia true · módulos 2")
+        XCTAssertEqual(o["soCasa"] as? String, "fora da casa false · na casa true")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /* PLANTA-DONO (Code 2/Chefe 03/12, reprovação do c50f6d05): a prévia é dona SÓ do que ela mexeu. (a) prévia da barra do item no módulo 0 e, com ela
+       aberta, o "Da parede" da barra do 3D muda OUTRO módulo (3500 → 3300): Aplicar e Cancelar mantêm o 3300. (b) prévia de inserção aberta e a altura
+       de um módulo que já existia muda (820 → 720): Inserir aqui e Cancelar mantêm o 720. (c) fechar o 3D com a prévia da barra aberta cancela a prévia
+       (nada é gravado sem o Aplicar) e a barra some. */
+    func testPLANTADONO_PreviaSoDesfazOQueElaMexeuEFecharO3DCancela() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+          var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==="number"?TPL[it]:it;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+          var bar=function(){var b=document.getElementById('pl12bar');return b&&!b.hidden?b:null},bt=function(s){var b=bar();return b&&b.querySelector(s)};
+          var cena=async function(){try{if(window.MV3ON)mv3Off()}catch(_){}try{document.getElementById('v3x').click()}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=6000;S.H=2700;S.RD=4000;S.mods=[];draw();[0,1500,3500].forEach(function(x){newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=x});draw();open3D();await W(400)};
+          var outro=async function(v){mv3On(2);await W(60);var j=document.querySelector('#mv3bar [data-mv3="wx"]');j.value=String(v);j.dispatchEvent(new Event('change',{bubbles:true}));await W(150);var ok=document.querySelector('#mv3bar [data-pfok]');if(ok){ok.click();await W(150)}};
+          var A=[];for(const fim of ['ok','no']){await cena();var a0=S.mods[0].x;__pl12.abre({k:'mod',mi:0});bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='300';bt('[data-pl="ver"]').click();await W(150);var pv=S.mods[0].x-a0;await outro(3300);__pl12.abre({k:'mod',mi:0});if(fim==='ok'){bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='300';bt('[data-pl="ok"]').click()}else{__pl12.fecha()}await W(200);A.push((fim==='ok'?'Aplicar':'Cancelar')+': módulo 0 andou '+(S.mods[0].x-a0)+' · outro x '+S.mods[2].x)}
+          R.barra='prévia '+pv+' · '+A.join(' | ');
+          var B=[];for(const fim of ['ok','no']){await cena();try{document.getElementById('v3x').click()}catch(_){}PR.insPrevia='sempre';var ti=TPL.map(function(t,i){return [t,i]}).filter(function(q){return q[0]&&!q[0].act&&!q[0].sup&&/balcão/i.test(q[0].n||'')})[0][1];var b_=document.createElement('button');b_.dataset.tpl=String(ti);document.getElementById('bd').appendChild(b_);b_.click();b_.remove();await W(120);
+            S.m=S.mods[1];setv('h',720);draw();await W(80);if(fim==='ok')__ins.ok();else __ins.no();await W(150);B.push((fim==='ok'?'Inserir':'Cancelar')+': módulos '+S.mods.length+' · altura do existente '+S.mods[1].h)}
+          PR.insPrevia='nao';R.insercao=B.join(' | ');
+          /* mesmo móvel: com a prévia de Mover aberta no módulo 0, a pessoa digita x = 505 (lugar livre nesta cena) nele mesmo (campo X do mover de sempre); Cancelar mantém o 505 (Code 2 03/12: mutante sem a checagem de dono voltava pra 5) */
+          await cena();__pl12.abre({k:'mod',mi:0});bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='300';bt('[data-pl="ver"]').click();await W(150);window.p05Mover(S.mods[0],505,+S.mods[0].b||0,'X');try{draw()}catch(_){}await W(100);__pl12.abre({k:'mod',mi:0});__pl12.fecha();await W(150);R.mesmo='digitou 505 com a prévia aberta · Cancelar: x '+S.mods[0].x;
+          await cena();var x0=S.mods[0].x;__pl12.abre({k:'mod',mi:0});bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='300';bt('[data-pl="ver"]').click();await W(150);var px=S.mods[0].x;document.getElementById('v3x').click();await W(150);var sx=JSON.parse(JSON.stringify(snapState())).mods[0].x;R.fechar='prévia '+(px-x0)+' · depois do ✕: x '+(S.mods[0].x-x0)+' · gravado '+(sx-x0)+' · barra '+(bar()?'VISÍVEL':'escondida');
+          R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+          """#)
+        XCTAssertEqual(o["barra"] as? String, "prévia 300 · Aplicar: módulo 0 andou 300 · outro x 3300 | Cancelar: módulo 0 andou 0 · outro x 3300")
+        XCTAssertEqual(o["insercao"] as? String, "Inserir: módulos 4 · altura do existente 720 | Cancelar: módulos 3 · altura do existente 720")
+        XCTAssertEqual(o["fechar"] as? String, "prévia 300 · depois do ✕: x 0 · gravado 0 · barra escondida")
+        XCTAssertEqual(o["mesmo"] as? String, "digitou 505 com a prévia aberta · Cancelar: x 505")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
 }

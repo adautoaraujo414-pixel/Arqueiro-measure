@@ -6308,3 +6308,13 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (na causa, sem mexer nos outros caminhos):** dentro da vista de face nova, o que o `confineAll` mudar em x/w de um módulo volta ao que estava. O arrasto da pessoa não passa pelo `confineAll` e continua valendo. O aviso de sempre ("cabem apenas … Nenhuma medida foi alterada") continua saindo. Fora das vistas de face nova nada muda.
 - **Módulos semelhantes:** as laterais 'e'/'d' seguem o caminho de hoje. Nelas o x é da própria lateral e o comprimento da lateral não muda a origem, então não há conversão de referencial.
 - **Teste:** testPLANTABASE_E3 "paredeAnda": x na vista −1200, posição real igual.
+
+## PLANTA-E3-HIST · abrir a vista da face gravava um passo no histórico depois que o começo da parede andava (Claude 8, 04/12/2026; corrigido por Claude 4)
+- **Erro comprovado** (reproduzido em 38c58ce3):
+  - cena E3 com móvel na X6:+;
+  - planSetWall('X6',{len:1500},{fixa:'b'}) faz o histórico +1 (certo);
+  - abrir a vista X6:+ e voltar faz o histórico +1 a mais. O dado só tinha mudado o x de vista do móvel (−400); lx/lz iguais;
+  - efeito: o primeiro ↶ parecia não fazer nada.
+- **Causa:** o `toViewF` escrevia o x de vista no móvel, e o `toCanonF` deixava esse x no dado quando a pessoa não mexia. Como a origem da face mudou, o x mudou, e o `histTick` via diferença.
+- **Correção:** o `toCanonF` devolve o x guardado (ou a falta da chave) quando a pessoa não mexeu. Quando mexeu, segue como antes (lx/lz novos).
+- **Teste:** testPLANTABASE_E3 "paredeAndaHist". Falha em 38c58ce3 ("passos 2 · … false") e passa depois.

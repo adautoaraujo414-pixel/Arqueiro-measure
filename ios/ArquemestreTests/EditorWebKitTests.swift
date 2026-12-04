@@ -34033,6 +34033,32 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // I18N-PLANTA (Chefe 04/12): "Andar pela casa" (botão, sair, "↩ Voltar ao 3D", Em pé/Agachar/Sentar e os avisos do caminho) e os textos novos da planta,
+    // de porta/janela e dos avisos da leva têm tradução en/es no dicionário. Os botões da visita são lidos da tela; os avisos, da lista do código.
+    @MainActor
+    func testI18N_AndarPelaCasaEPlantaTemTraducao() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.RD=3600;draw();open3D();await W(400);fp3api.start();await W(300);
+        var tela=[].map.call(document.querySelectorAll('#v3 button'),function(b){return b.getClientRects().length?b.textContent:null}).filter(Boolean);var fp=document.getElementById('v3fp');if(fp)tela.push(fp.textContent);fp3api.stop();await W(200);if(fp)tela.push(fp.textContent);document.getElementById('v3x').click();await W(200);
+        var lista=['🧱 Parede no caminho','🚪 Porta fechada · toque nela pra abrir','🪟 Janela: por ela não dá pra passar','🧱 Coluna no caminho','🚧 Ilha no caminho','🚧 Mureta no caminho','🚧 Móvel no caminho','🚪 Porta aberta (só na visita)','🚪 Porta fechada','🚶 Arraste pra olhar em volta · setas pra andar · toque nas portas, gavetas, eletros e torneira',
+          'Escolha Mureta, Ilha ou Coluna','Toque onde fica','Toque na planta onde fica a ilha.','Toque na planta onde fica a coluna.','Toque onde a mureta começa.','cômodo não retangular: mude parede por parede','lado de fora das paredes de hoje','tem parede de hoje: use os campos de hoje','Módulo novo · mude o tamanho aqui ou arraste no 3D','🔒 Projeto recebido · só quem criou pode mudar',
+          'trocou de cômodo','trocou de parede','trocou de campo','medida inválida','cômodo não existe','lado não achado','⚠ Assim o módulo entra dentro do vizinho','Aplicar mesmo assim: fica com a medida digitada, por cima do vizinho (o aviso de interseção continua).','🧲 Ímã ligado','🧲 Ímã desligado'];
+        var fEn=[],fEs=[];tela.concat(lista).forEach(function(v){falta(EN,v,[]).forEach(function(x){if(fEn.indexOf(x)<0)fEn.push(x)});falta(ES,v,[]).forEach(function(x){if(fEs.indexOf(x)<0)fEs.push(x)})});
+        R.botoesDaVisita=tela.filter(function(s){return /Andar pela casa|Voltar ao 3D|Em pé|Agachar|Sentar/.test(s)}).length>=5?'lidos da tela':'faltou botão: '+tela.join(' | ');
+        R.en=fEn.join(' | ')||'tudo traduzido';R.es=fEs.join(' | ')||'tudo traduzido';R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["botoesDaVisita"] as? String, "lidos da tela")
+        XCTAssertEqual(o["en"] as? String, "tudo traduzido")
+        XCTAssertEqual(o["es"] as? String, "tudo traduzido")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // 2D-RAPIDO · ARRASTO (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A). Medido (CPU 4×, 430x900x3): arrastar módulo 2 qps a 30 módulos
     // (um desenho inteiro por quadro, 31 por gesto). Agora o modelo resolve a posição a cada quadro como sempre (ímã, confine, solidez) e o que o módulo
     // escolhido desenhou (grupo, distâncias vivas, alças) anda por transform até a posição RESOLVIDA; o desenho do núcleo volta a cada ~110 ms (números e

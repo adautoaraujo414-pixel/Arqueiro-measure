@@ -1,0 +1,635 @@
+commit f4b34a736eaab698385bb8102392783a1f04b27f · execução 756
+Xcode 26.6
+Build version 17F113
+2026-12-04 07:50:57.070730+0000 Arquemestre[50597:934342] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=98291, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPRODUCAO_A5_AplicarRecalcularEscolhasDoClienteSemDuplicarComDesfazer]' passed (16.258 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testPRODUCAO_A_PrecosDeProducaoChapaInteiraPassadasEColagemPorMetro]' passed (5.679 seconds).
+2026-12-04 07:51:09.107770+0000 Arquemestre[50597:938311] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=98998, error: (null)
+2026-12-04 07:51:09.108904+0000 Arquemestre[50597:938311] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=98998, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPRODUCAO_CaixaDaTiraFinaComOsTotaisProntos]' passed (6.340 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testPRODUCAO_CamposNoProjetoDesfazReabrirETrocaDeProjeto]' passed (30.102 seconds).
+2026-12-04 07:51:45.782794+0000 Arquemestre[50597:932183] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=695, error: (null)
+2026-12-04 07:51:45.783955+0000 Arquemestre[50597:932183] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=695, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPRODUCAO_ChapaSemCorteDePontaAPontaAvisaETrocaComDesfazer]' passed (6.570 seconds).
+2026-12-04 07:52:12.230534+0000 Arquemestre[50597:938310] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=1318, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPRODUCAO_LoteSemSaidaEPecaForaDoPlanoBloqueiam]' passed (26.461 seconds).
+2026-12-04 07:52:18.331361+0000 Arquemestre[50597:938311] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=2415, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPRODUCAO_PassadasPelaSequenciaRealDoPlano]' passed (6.081 seconds).
+2026-12-04 07:52:23.208058+0000 Arquemestre[50597:938311] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=2527, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPRODUCAO_PreviaDoLoteParcelaAParcelaEAvisoDoSomando]' passed (4.786 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testPRODUCAO_SubstituirTiraSoAChapaFerragensEFitaFicam]' passed (4.085 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testProjetoAntigoComMoveisNaParedeEsquerdaAbreIgual]' passed (7.998 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testProjetoAntigoCorrigeDivisoriasNaBeiraComUmToque]' passed (5.070 seconds).
+2026-12-04 07:52:42.453903+0000 Arquemestre[50597:938310] [ProcessSuspension] 0x12617c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=3135, error: (null)
+2026-12-04 07:52:42.457617+0000 Arquemestre[50597:938310] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=3135, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testProjetoAntigoSemPrateleirasSoltasAbreComAsMesmasMedidasEGeraPecas]' passed (2.190 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testProjetoGravadoPelaVersaoPublicadaAbreComOMesmoPlanoDeCorte]' passed (2.341 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testProjetoNaoSomeAoTrocarDeParedeOuAmbienteEHistoricoRestaura]' passed (4.132 seconds).
+2026-12-04 07:53:00.952450+0000 Arquemestre[50597:947318] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=3707, error: (null)
+2026-12-04 07:53:00.961130+0000 Arquemestre[50597:947318] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=3707, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testProjetoNovoComecaLimpoESoPerguntaOAmbiente]' passed (12.004 seconds).
+2026-12-04 07:53:07.856010+0000 Arquemestre[50597:945417] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=4273, error: (null)
+2026-12-04 07:53:07.857624+0000 Arquemestre[50597:945417] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=4273, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testProtecaoDosProjetosHistoricoSenhaELixeira]' passed (6.907 seconds).
+2026-12-04 07:53:11.988122+0000 Arquemestre[50597:945417] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=4551, error: (null)
+2026-12-04 07:53:11.991451+0000 Arquemestre[50597:945417] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=4551, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testProvencalNaBordaConchaDesviradaEPortasDeCantoAlinhadas]' passed (4.254 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testPuxadorArrastaABolinhaNo2DEAsOutrasAcompanham]' passed (3.169 seconds).
+2026-12-04 07:53:31.311079+0000 Arquemestre[50597:947318] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=4844, error: (null)
+2026-12-04 07:53:31.312330+0000 Arquemestre[50597:947318] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=4844, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPuxadorBolaNaoEngoleOToqueNemOsDoisToquesDoMovel]' passed (15.976 seconds).
+2026-12-04 07:53:35.593424+0000 Arquemestre[50597:949667] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=5334, error: (null)
+2026-12-04 07:53:35.600985+0000 Arquemestre[50597:949667] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=5334, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPuxadorEscolhidoNumaPortaValeProProjetoTodo]' passed (4.331 seconds).
+2026-12-04 07:53:38.710943+0000 Arquemestre[50597:949667] [ProcessSuspension] 0x12617c180 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Background Assertion' for process with PID=5435, error: (null)
+2026-12-04 07:53:38.725040+0000 Arquemestre[50597:949667] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=5435, error: (null)
+2026-12-04 07:53:38.727451+0000 Arquemestre[50597:949667] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=5435, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPuxadoresDescontamCertoEConchaNoMeio]' passed (3.116 seconds).
+2026-12-04 07:53:43.244254+0000 Arquemestre[50597:945417] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=5446, error: (null)
+2026-12-04 07:53:43.247262+0000 Arquemestre[50597:945417] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=5446, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPuxadoresNaPortaEAcabamentosProntos]' passed (4.538 seconds).
+2026-12-04 07:53:47.251477+0000 Arquemestre[50597:949667] [ProcessSuspension] 0x12617c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=5462, error: (null)
+2026-12-04 07:53:47.254147+0000 Arquemestre[50597:949667] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=5462, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPuxadoresReaisModeloLugarEMedidasNosQuatroCantos]' passed (4.003 seconds).
+2026-12-04 07:53:51.236419+0000 Arquemestre[50597:949666] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=5621, error: (null)
+2026-12-04 07:53:51.242239+0000 Arquemestre[50597:949666] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=5621, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPuxadorIgualComPortaAbertaEFechada]' passed (3.965 seconds).
+2026-12-04 07:53:55.287183+0000 Arquemestre[50597:945417] [ProcessSuspension] 0x12617c180 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Background Assertion' for process with PID=6012, error: (null)
+2026-12-04 07:53:55.305989+0000 Arquemestre[50597:945417] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6012, error: (null)
+2026-12-04 07:53:55.321929+0000 Arquemestre[50597:945417] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=6012, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPuxadorPassantePortaPassaDoModuloPeloAjuste]' passed (4.063 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testPUXPONTOS_PeDoPuxadorNaoFicaSoltoNo3DEmNenhumaParede]' passed (77.692 seconds).
+2026-12-04 07:55:17.903826+0000 Arquemestre[50597:947318] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=8908, error: (null)
+2026-12-04 07:55:17.906286+0000 Arquemestre[50597:947318] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=8908, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testPXROTULO_QuadroDoPuxadorComONomeDoCartaoESemFraseContraditoria]' passed (4.891 seconds).
+2026-12-04 07:55:35.356241+0000 Arquemestre[50597:963222] [ProcessSuspension] 0x12617c240 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Background Assertion' for process with PID=9352, error: (null)
+2026-12-04 07:55:35.367103+0000 Arquemestre[50597:963222] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=9352, error: (null)
+2026-12-04 07:55:35.379485+0000 Arquemestre[50597:963222] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=9352, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testQuadro3DMostraAMedidaDaPecaSemAFitaDoDesenhoEmTodoOCatalogo]' passed (17.467 seconds).
+2026-12-04 07:55:38.152608+0000 Arquemestre[50597:963226] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=10244, error: (null)
+2026-12-04 07:55:38.156473+0000 Arquemestre[50597:963226] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=10244, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testQuadroDaPecaMostraCorteEAcabadaComFitaDe1mmSemMudarOCorte]' passed (2.807 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testQuadroDaPecaNoModuloDaParedeLateralMostraAsMedidasDaPeca]' passed (16.562 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testQuadroEditandoSoMinimizaEmUmaLinhaEAbreDeNovo]' passed (4.640 seconds).
+2026-12-04 07:56:03.359009+0000 Arquemestre[50597:963223] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=10744, error: (null)
+2026-12-04 07:56:03.369733+0000 Arquemestre[50597:963223] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=10744, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRackDoZeroAbreSoEleParaMontar]' passed (3.953 seconds).
+2026-12-04 07:56:08.006784+0000 Arquemestre[50597:963222] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=10796, error: (null)
+2026-12-04 07:56:08.018816+0000 Arquemestre[50597:963222] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=10796, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRackNoMeioDoPainelSuspensoECentralizar]' passed (4.675 seconds).
+2026-12-04 07:56:11.048170+0000 Arquemestre[50597:960133] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=10813, error: (null)
+2026-12-04 07:56:11.051998+0000 Arquemestre[50597:960133] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=10813, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRasgosDaUsinadaDeixamFolgaDaCavaEDoPuxador]' passed (3.129 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testRebaixoDoPerfilGGolaFacetadoNaCaixaVarreduraZeroInterseccaoListaCorteEDxfPrimeiroTerco]' passed (83.820 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testRebaixoDoPerfilGGolaFacetadoNaCaixaVarreduraZeroInterseccaoListaCorteEDxfSegundoTerco]' passed (60.361 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testRebaixoDoPerfilGGolaFacetadoNaCaixaVarreduraZeroInterseccaoListaCorteEDxfTerceiroTerco]' passed (75.539 seconds).
+2026-12-04 07:59:51.322968+0000 Arquemestre[50597:971183] [ProcessSuspension] 0x12617c0c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=96728, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRebaixoDoTetoComDente]' passed (9.795 seconds).
+2026-12-04 08:00:04.481753+0000 Arquemestre[50597:977108] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=18379, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRebaixoDoTetoEPainelAcompanha]' passed (3.736 seconds).
+2026-12-04 08:00:07.297333+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=18593, error: (null)
+2026-12-04 08:00:07.387462+0000 Arquemestre[50597:982388] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acTest Case '-[ArquemestreTests.EditorWebKitTests testRebaixoNaoCriaTiraEEtiquetasDosPaineisNaoSeSobrepoem]' passed (2.829 seconds).
+quireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=18161, error: (null)
+2026-12-04 08:00:12.283275+0000 Arquemestre[50597:982388] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=18635, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRecuperarProjetosDeUmBackupSemTrocarNada]' passed (4.983 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testRefazerModulosDaPedraPedeSegundoToque]' passed (3.981 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testREFAZNOVO_PrimeiraEdicaoETrocaDeParedeDesfazERefazEmUmPasso]' passed (59.433 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testReflexoDoEspelhoSemContornoEscuroNaQuina]' passed (4.781 seconds).
+2026-12-04 08:01:30.837227+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=21544, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testReg12CriarAoLadoNaoMudaOsVizinhosSemOToqueEOToqueFazODeAntes]' passed (10.456 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testRegra12ArrastarAteEncostarNaoMudaOsModulosESugereAjustarTamponamentoDaJuncao]' passed (4.195 seconds).
+2026-12-04 08:01:42.059867+0000 Arquemestre[50597:981674] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=22117, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRegra12PainelNaoEhCortadoPelaParedeNemPeloTetoNemAoAbrir]' passed (6.907 seconds).
+2026-12-04 08:01:50.953048+0000 Arquemestre[50597:990910] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=22320, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testREGUA8_ModuloNovoNasceSemAReguaEmPeDoTamponamentoCorteIgual3DEAntigoSoNoBotao]' passed (8.883 seconds).
+2026-12-04 08:01:54.588317+0000 Arquemestre[50597:990911] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=22789, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testReguaDoRebaixoPintaEVaoNaParedeDoLado]' passed (3.649 seconds).
+2026-12-04 08:01:57.602868+0000 Arquemestre[50597:977108] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=22891, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testReguaDoTamponamentoEscolheEApagaSoElaNo3D]' passed (3.017 seconds).
+2026-12-04 08:02:02.629652+0000 Arquemestre[50597:990911] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=22964, error: (null)
+2026-12-04 08:02:02.634416+0000 Arquemestre[50597:990911] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=22964, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testReguaEspacadoraEditavelEDobradicaRetaOuCurva]' passed (5.005 seconds).
+2026-12-04 08:02:09.553460+0000 Arquemestre[50597:993095] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=23000, error: (null)
+2026-12-04 08:02:09.555188+0000 Arquemestre[50597:993095] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=23000, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testREGUAPAREDE_ParedeEscolhidaNaVistaDoLadoEOlharAsParedesNaoMuda]' passed (6.942 seconds).
+2026-12-04 08:02:11.928543+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=23279, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testReguaTamponamentoRenteEEletrosReais]' passed (2.377 seconds).
+2026-12-04 08:02:14.144189+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.144999+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.145605+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.145864+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.146032+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.146351+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.186417+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.187259+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.187938+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.188248+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.188453+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.188881+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.290587+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.291276+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:14.291547+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.445574+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.445906+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.447013+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.447621+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.448211+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.449064+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.534350+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.534638+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.534868+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.535305+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:16.535575+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[23430] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:02:19.487833+0000 Arquemestre[50597:993095] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=23430, error: (null)
+2026-12-04 08:02:19.489813+0000 Arquemestre[50597:993095] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=23430, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRIPA3D_EspessuraDaRipaNo3DIgualAoCorteEmTodoRipadoDoCatalogo]' passed (7.558 seconds).
+2026-12-04 08:02:22.020017+0000 Arquemestre[50597:993095] [ProcessSuspension] 0x12617c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=23512, error: (null)
+2026-12-04 08:02:22.021283+0000 Arquemestre[50597:993095] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=23512, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRipadoERodaTetoSeguemOCaminhoDoMovel]' passed (2.534 seconds).
+2026-12-04 08:02:25.065152+0000 Arquemestre[50597:992772] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=23520, error: (null)
+2026-12-04 08:02:25.066707+0000 Arquemestre[50597:992772] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=23520, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRipadoNoPlanoOtimizadoComPlacasDaBaseEParedeLateralAteOMovel]' passed (3.038 seconds).
+2026-12-04 08:02:31.621338+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=23620, error: (null)
+2026-12-04 08:02:31.678223+0000 Arquemestre[50597:992539] [ProcessSuspension] 0x12617c9c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=18636, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRipadoOuPainelLisoTocaNoVaoEJaCriaNaFrenteOuNaParede]' passed (6.549 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testRLEDVAZIO_RipadoSemLedNaoGravaNadaAoTocarOsControles]' passed (7.871 seconds).
+2026-12-04 08:02:47.152091+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=24037, error: (null)
+2026-12-04 08:02:47.153983+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=24037, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRodapeContinuoComFolgaDoTamponamentoCatalogoEUnirPeloProprioRodape]' passed (7.660 seconds).
+2026-12-04 08:02:56.868518+0000 Arquemestre[50597:992539] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=24524, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRodapeContinuoDaFrenteParte1ModulosNovosEncostadosEBasesSeparadas]' passed (9.731 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testRodapeContinuoDaFrenteParte2SepararJuntarAjustesCopiaEProjetoAntigo]' passed (11.821 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testRodapeDeMdfFaceandoOuEmbutidoDosDoisLadosOuDeUmSoESecaoFechada]' passed (6.307 seconds).
+2026-12-04 08:03:18.212134+0000 Arquemestre[50597:992772] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=25946, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRodapeDePedraNaFrenteEMontarOAmbienteNo3D]' passed (3.218 seconds).
+2026-12-04 08:03:21.451943+0000 Arquemestre[50597:992539] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=25958, error: (null)
+2026-12-04 08:03:21.500827+0000 Arquemestre[50597:992539] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=25958, error: (null)
+2026-12-04 08:03:21.501329+0000 Arquemestre[50597:992539] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=24012, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRodapeDoCantoNaMesmaCorDosOutros]' passed (3.235 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testRodapeIgualPintarPorDentroEletroSemAzulEPortaAmortecida]' passed (8.055 seconds).
+2026-12-04 08:03:36.644601+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=26445, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRPSUGESTAO_PainelExistenteNaoMudaSozinhoAvisoEBotaoAjustar]' passed (7.229 seconds).
+2026-12-04 08:03:42.851097+0000 Arquemestre[50597:992539] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=26471, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testRPVISTA_OlharParedeLateralNaoRecortaPainelNemMexeEmNada]' passed (6.117 seconds).
+2026-12-04 08:03:45.708568+0000 Arquemestre[50597:992772] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=26776, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSaiaDaPedraSemDivisaoNo3DENo2DEJuntaDoLEscondida]' passed (2.815 seconds).
+2026-12-04 08:04:02.547713+0000 Arquemestre[50597:1001534] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=26926, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSalvarLeveCadaMexidaGravaSoOProjetoAbertoEABibliotecaQuandoPara]' passed (16.872 seconds).
+2026-12-04 08:04:08.264846+0000 Arquemestre[50597:1001534] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=27469, error: (null)
+2026-12-04 08:04:08.266060+0000 Arquemestre[50597:1001534] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=27469, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSalvarLeveRecuperaNaAberturaAMexidaQueNaoChegouNaBiblioteca]' passed (5.816 seconds).
+2026-12-04 08:04:23.691719+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=27487, error: (null)
+2026-12-04 08:04:23.695440+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=27487, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSalvarSozinhoSoGravaQuandoMudaERespondeRapido]' passed (15.314 seconds).
+2026-12-04 08:04:25.861183+0000 Arquemestre[50597:996452] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=28408, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSCRIPTINTEIRO_NenhumBlocoDeCodigoFicaForaDeScript]' passed (2.189 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSECFICA_RecolherOuAbrirSecaoNaoTiraOTituloDeBaixoDoDedo]' passed (71.310 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSegurarOMovel2SegundosAbreOMenuSemMexerEPreservaToqueEArrasto]' passed (48.525 seconds).
+2026-12-04 08:06:30.457356+0000 Arquemestre[50597:1005276] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=33391, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSelecaoDivisoriaDeOutroModuloSoEscolheEleENaoMexeEmNinguem]' passed (4.716 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSelecaoEExclusaoApagaSoOEscolhidoEmTodasAsCombinacoes]' passed (58.605 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSelecaoEscolhasDeTelaZeramAoAbrirOutroProjeto]' passed (6.862 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSelecaoLixeiraNaoUsaPecaEscolhidaNoOutroProjeto]' passed (3.776 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSelecaoPortaDeCimaDaTorreMudaSoAPortaDeCima]' passed (21.333 seconds).
+2026-12-04 08:08:04.743042+0000 Arquemestre[50597:1016354] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=37772, error: (null)
+2026-12-04 08:08:04.747647+0000 Arquemestre[50597:1016354] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=37772, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSelecaoPrateleiraDeOutroModuloMexeSoNela]' passed (3.685 seconds).
+2026-12-04 08:08:18.746978+0000 Arquemestre[50597:1016354] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=37785, error: (null)
+2026-12-04 08:08:18.749695+0000 Arquemestre[50597:1016354] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=37785, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSelecaoTorrePortaDeCimaPeloVaoDaTorreMudaSoEla]' passed (14.006 seconds).
+2026-12-04 08:08:22.581744+0000 Arquemestre[50597:1016214] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=38296, error: (null)
+2026-12-04 08:08:22.592699+0000 Arquemestre[50597:1016214] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=38296, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSelecaoVaoEscolhidoExisteNoModuloEscolhidoDepoisDoToqueNo3D]' passed (3.819 seconds).
+2026-12-04 08:08:26.979224+0000 Arquemestre[50597:981704] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=38501, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSELM_SelecaoMultiplaPorToqueEAreaSemMudarOProjeto]' passed (4.417 seconds).
+2026-12-04 08:08:38.262554+0000 Arquemestre[50597:1028239] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=26002, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSetasDo3DNaParedeLateralMexemNaMedidaCertaEModuloTravadoNaoEstica]' passed (11.262 seconds).
+2026-12-04 08:08:50.404095+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[39207] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:08:50.404971+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[39207] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:08:50.405628+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[39207] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:08:50.406572+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[39207] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:08:50.407545+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[39207] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:08:50.408002+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[39207] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:08:50.426597+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[39207] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:08:50.427017+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[39207] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:08:50.427485+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[39207] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+Test Case '-[ArquemestreTests.EditorWebKitTests testSetinhaDoTituloDaSecaoFechaEAbreEmTodasAsAbas]' passed (14.569 seconds).
+2026-12-04 08:08:56.822181+0000 Arquemestre[50597:1016354] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=39629, error: (null)
+2026-12-04 08:08:56.824760+0000 Arquemestre[50597:1016354] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=39629, error: (null)
+2026-12-04 08:08:56.845789+0000 Arquemestre[50597:1028239] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=39227, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSETINHAPAREDES_SecaoFechadaNosAjustesNaoPiscaAbertaNoRedesenho]' passed (3.992 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSetinhasDoPisoAparecemEFuncionamEmQualquerFormatoDeTela]' passed (5.331 seconds).
+2026-12-04 08:09:05.751254+0000 Arquemestre[50597:1030575] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=39807, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSetinhasParedesECaixa]' passed (3.584 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSoAPedraNo3DDesligaAoFecharO3DEmTodoCiclo]' passed (7.634 seconds).
+2026-12-04 08:09:20.160825+0000 Arquemestre[50597:1016354] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=40556, error: (null)
+2026-12-04 08:09:20.163783+0000 Arquemestre[50597:1016354] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=40556, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSobraQueEuTenhoEntraNoPlanoDeCorteETrocaChapaInteira]' passed (6.776 seconds).
+2026-12-04 08:09:23.366195+0000 Arquemestre[50597:1028239] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=40710, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSoEmbaixoDaPiaSemFundoETorreComBaseETeto]' passed (3.211 seconds).
+2026-12-04 08:09:25.960619+0000 Arquemestre[50597:1028239] [ProcessSuspension] 0x12617c9c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=40870, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSofaSolidoGiraSalvaExcluiEm2DE3D]' passed (2.593 seconds).
+2026-12-04 08:09:30.471951+0000 Arquemestre[50597:1028220] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=41133, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testSolidoNadaEntraEmNadaEPainelSaiEmPlacasDaChapa]' passed (4.493 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSomaDasPlacasConfereComATrenaEAJunta]' passed (8.380 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSoOModulo3DE2DComPortaGavetaEDivisoriaSoNele]' passed (8.423 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSTWCLAMP_AbrirO3DTrocarVistaSalvarEReabrirNaoMudaPedraDaParedeDoLadoNemOResto]' passed (9.968 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSUGVELHA2_BarraQueNaoEJuntaVelhaSemProtecaoEAssinaturaDepoisDaCriacao]' passed (13.642 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testSUGVELHA_BarraDaJuntaVelhaNaoTiraOVizinhoDaColisaoAoDigitarAPosicao]' passed (16.984 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamanhoDoModuloInteiroNo3DAoVivoSemFurarAPedra]' passed (6.176 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMP3D_SoltarNo3DEncostadoNaoTiraTamponamentoDoVizinhoViraSugestaoComoNo2D]' passed (9.264 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTampaCegaContinuaCegaNoEditorPorVaosNaoAbreSemDobradicaNemPuxador]' passed (23.017 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTampaCegaEGeladeiraIguaisEmTodosOsModulosParecidosDoCatalogo]' passed (17.610 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTampaCegaNaoAbreDeJeitoNenhumEmTodoOCatalogo]' passed (65.920 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos1de6]' passed (20.651 seconds).
+2026-12-04 08:13:06.427325+0000 Arquemestre[50597:1049445] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=47350, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos2de6]' passed (15.650 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos3de6]' passed (14.309 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos4de6]' passed (16.863 seconds).
+2026-12-04 08:13:53.208401+0000 Arquemestre[50597:1054128] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=49363, erTest Case '-[ArquemestreTests.EditorWebKitTests testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos5de6]' passed (15.560 seconds).
+2026-12-04 08:14:06.671891+0000 Arquemestre[50597:1049445] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=49863, erroTest Case '-[ArquemestreTests.EditorWebKitTests testTAMPINF_NenhumaSecaoAbertaVaziaEmNenhumTipoEAbaETamponamentoInferiorEmTodos6de6]' passed (13.470 seconds).
+2026-12-04 08:14:06.817911+0000 Arquemestre[50597:1049445] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=49863, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMPLIVRE_EspessuraDoTamponamentoEditavelNoQuadroDaPeca]' passed (7.502 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoAutomaticoSaiDaJuntaQuandoOModuloEncostaNoOutroEOManualFica]' passed (24.007 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDaTorreNoLixoDesmarcaAMedidaSegueAPecaEProjetoAntigoSoAvisa]' passed (7.365 seconds).
+2026-12-04 08:14:49.516553+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=52241, error: (null)
+2026-12-04 08:14:49.518791+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=52241, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDe25No3DIgualAoCorteSemEntrarNoModulo]' passed (3.822 seconds).
+2026-12-04 08:14:51.624408+0000 Arquemestre[50597:1056539] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=52249, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDeBaixoPassaPorBaixoDoVizinhoSemAfastar]' passed (2.164 seconds).
+2026-12-04 08:14:53.985930+0000 Arquemestre[50597:1054128] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=52302, error: (null)
+2026-12-04 08:14:53.986712+0000 Arquemestre[50597:1054128] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=52302, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDeBaixoSoOndeViraPecaComBaseSuspensoTemPecaNoChaoNaoSeAplica]' passed (2.363 seconds).
+2026-12-04 08:14:58.980931+0000 Arquemestre[50597:1061041] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=52494, error: (null)
+2026-12-04 08:14:58.982622+0000 Arquemestre[50597:1061041] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=52494, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDesligarERelegarNaoDesfazOutraMudanca]' passed (4.985 seconds).
+2026-12-04 08:15:02.382235+0000 Arquemestre[50597:1055342] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=52740, error: (null)
+2026-12-04 08:15:02.390512+0000 Arquemestre[50597:1055342] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=52740, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDireitoLigadoNoModuloEncostadoNaParedeSegueARegra]' passed (3.392 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDoAereoAfastadoDaParedeEsticaAteOFundoPelaSeta]' passed (5.838 seconds).
+2026-12-04 08:15:13.177092+0000 Arquemestre[50597:1034411] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=52838, error: (null)
+2026-12-04 08:15:13.177806+0000 Arquemestre[50597:1034411] [ProcessSuspension] 0x12617ca80 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=52838, error: (null)
+2026-12-04 08:15:13.220161+0000 Arquemestre[50597:1034411] [ProcessSuspension] 0x12617cb40 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=52751, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoDoAereoEsticaPelaSetaDo3DMesmoTocandoNaReguaListaCorteE3DReabre]' passed (4.947 seconds).
+2026-12-04 08:15:17.680873+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617ca80 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=53133, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoEsquerdoLigadoNoModuloEncostadoNaParedeSegueARegra]' passed (4.506 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoEsticadoNo3DEntraNoPlanoDeCorteNaHora]' passed (3.158 seconds).
+2026-12-04 08:15:23.270649+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=53275, error: (null)
+2026-12-04 08:15:23.271967+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617ca80 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=53275, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoInferiorEmModuloSemBase]' passed (2.441 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoInferiorReconheceACavaSozinhoSemSecaoPosCava]' passed (3.242 seconds).
+2026-12-04 08:15:30.623341+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=53641, error: (null)
+2026-12-04 08:15:30.628452+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617ca80 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=53641, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoInvertidoAPecaEAMesmaSoViraNaAbaENos3Toques]' passed (4.081 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoInvertidoNaoMudaTamanhoDeNadaEmTodoOCatalogo1de3]' passed (26.545 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoInvertidoNaoMudaTamanhoDeNadaEmTodoOCatalogo2de3]' passed (18.708 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoInvertidoNaoMudaTamanhoDeNadaEmTodoOCatalogo3de3]' passed (18.440 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoInvertidoPeloToqueNaCozinhaEPecaUnicaViraInteira]' passed (25.304 seconds).
+2026-12-04 08:17:04.292344+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=57639, error: (null)
+2026-12-04 08:17:04.294123+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=57639, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoLateralDoMeioAlinhaComODeBaixo]' passed (4.599 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoLigadoSalvarReabrirDesfazerRefazer]' passed (8.120 seconds).
+2026-12-04 08:17:15.404327+0000 Arquemestre[50597:1060725] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=57880, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoLivreSobeEAtualizaNaHoraNoPlanoDeCorte]' passed (2.989 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoMovelExistenteNaoEEmpurradoSozinho]' passed (3.363 seconds).
+2026-12-04 08:17:24.901235+0000 Arquemestre[50597:1056539] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=58154, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoNaoEntraNaPedraNemEmOutroModuloESemEspacoNaoLiga]' passed (6.134 seconds).
+2026-12-04 08:17:29.916779+0000 Arquemestre[50597:1054128] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=58173, error: (null)
+2026-12-04 08:17:29.919064+0000 Arquemestre[50597:1054128] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=58173, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoNo2DMudaSoAAlturaDeleNaoMoveOMovelNemApagaABase]' passed (5.000 seconds).
+2026-12-04 08:17:33.407365+0000 Arquemestre[50597:1073519] [ProcessSuspension] 0x12617c9c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=58303, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoSemEspacoAvisaEDeixaOProjetoIgual]' passed (3.499 seconds).
+2026-12-04 08:18:31.915284+0000 Arquemestre[50597:1073474] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=58530, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTamponamentoSempreForaDoModuloEmTodosOsModelosComReguasDe80]' passed (58.386 seconds).
+2026-12-04 08:18:36.280315+0000 Arquemestre[50597:1079542] [ProcessSuspension] 0x12617c480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=60245, error: (null)
+2026-12-04 08:18:36.284773+0000 Arquemestre[50597:1079542] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=60245, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTAMPORDEM_EsquerdoDireitoCavaInferiorDepoisODemais]' passed (4.449 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTecladoNumericoNuncaCobreOCampo]' passed (17.127 seconds).
+2026-12-04 08:18:56.975637+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:56.976461+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:56.976982+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:56.981396+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:56.988711+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:56.996398+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:57.016862+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:57.017099+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:57.017405+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:57.017938+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:18:57.018460+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[61172] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+Test Case '-[ArquemestreTests.EditorWebKitTests testTELAFICA_DesfazerETrocarDeAbaNaoMexemODesenhoNaTela]' passed (5.726 seconds).
+2026-12-04 08:19:03.304573+0000 Arquemestre[50597:1073520] [ProcessSuspension] 0x12617c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=61213, error: (null)
+2026-12-04 08:19:03.307085+0000 Arquemestre[50597:1073520] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=61213, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTELAFICAROLAR_TecladoEArrasteCancelamOSeguraDaRolagem]' passed (4.144 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTELAMEXE_DesenhoQueMudaDeLugarNoToqueNaoViraArrasto]' passed (9.568 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTelaValoresTodaFerragemQueEntraNoTotalTemLinhaNaTabela]' passed (6.739 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTEMPEROFOLGA_GradeDoPortaTemperoSobeComFolgaSemMudarAPecaEProjetoAntigoIgual]' passed (2.630 seconds).
+2026-12-04 08:19:25.441722+0000 Arquemestre[50597:1073520] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=62308, error: (null)
+2026-12-04 08:19:25.443097+0000 Arquemestre[50597:1073520] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=62308, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTEMPEROPECA_EditarPecaEscolheAGradeDoPortaTemperoEElaSaiBrancaNo3D]' passed (3.217 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTEXTOINTERNO_NenhumTextoVisivelComNomeDataOuTarefaInterna]' passed (13.421 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTIPOSEGUE_TituloEPainelSeguemOModuloEscolhidoNo3D]' passed (5.744 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTirarTamponamentoEsquerdoDevolveOModuloSemDeixarVaoNaParede]' passed (22.418 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTLAUTO_SoNaCriacaoProjetoReabertoEDesenhosSeguintesNaoMudam]' passed (2.840 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTocarEmQualquerMedidaDoVaoEDigitar]' passed (7.785 seconds).
+2026-12-04 08:20:25.070664+0000 Arquemestre[50597:1073520] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=64576, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTocarOuSegurarOModuloNaoFechaFolgaSozinhoSoArrastandoDeLado]' passed (7.369 seconds).
+2026-12-04 08:20:29.836757+0000 Arquemestre[50597:1083132] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=64625, error: (null)
+2026-12-04 08:20:29.838663+0000 Arquemestre[50597:1083132] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=64625, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTodaReguaDoEngrossoDaPrateleiraApareceNo3D]' passed (4.792 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTodoModuloCadastradoApareceNo3DEmQualquerCaminho]' passed (12.416 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTomadasRegistroChurrasqueiraBotaoDoLEDETVComLogo]' passed (11.689 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testToPecaQueO3DOfereceApagarSaiDe2D3DListaECorteSemFantasma]' passed (27.072 seconds).
+2026-12-04 08:21:42.255990+0000 Arquemestre[50597:1090565] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=66941, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTOQUEALCA_EletroPainelEFornoNaoAndamComTremida]' passed (21.181 seconds).
+2026-12-04 08:22:00.658846+0000 Arquemestre[50597:1091872] [ProcessSuspension] 0x12617c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=67476, error: (null)
+2026-12-04 08:22:00.660442+0000 Arquemestre[50597:1091872] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=67476, error: (null)
+2026-12-04 08:22:00.690428+0000 Arquemestre[50597:1073520] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=57653, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTOQUEALCA_TremidaPincaEOutroDedoNaoMexemNoModulo]' passed (18.384 seconds).
+2026-12-04 08:22:15.228655+0000 Arquemestre[50597:1097496] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=68051, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTOQUEJANELA_UmToqueSelecionaDoisAbremConfigArrastoSoSelecionada]' passed (14.582 seconds).
+2026-12-04 08:22:21.700081+0000 Arquemestre[50597:1097495] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=68875, error: (null)
+2026-12-04 08:22:21.702971+0000 Arquemestre[50597:1097495] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=68875, error: (null)
+2026-12-04 08:22:21.754419+0000 Arquemestre[50597:1097495] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=68052, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testToqueNo3DAchaAPecaCertaEBordaFina]' passed (6.447 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testToqueNoRodapeDaFrenteEscolheEleEnaoOTraseiroEmTodoOCatalogo]' passed (17.839 seconds).
+2026-12-04 08:22:43.677275+0000 Arquemestre[50597:1091872] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=69681, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testToqueNoTamponamentoFinoTemToleranciaSoPraForaSemMexerEmOutraPeca]' passed (4.174 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testToqueNoVaoComoNoIPhoneSemClickEscolheOVaoEmTodosOsModelosDoCatalogo1de3]' passed (52.324 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testToqueNoVaoComoNoIPhoneSemClickEscolheOVaoEmTodosOsModelosDoCatalogo2de3]' passed (48.062 seconds).
+2026-12-04 08:24:34.860496+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:34.860815+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:34.861108+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:34.861346+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:34.861429+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:35.313942+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:36.323909+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:36.324186+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:36.324463+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:36.324670+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:36.334437+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:24:36.334682+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[73024] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+Test Case '-[ArquemestreTests.EditorWebKitTests testToqueNoVaoComoNoIPhoneSemClickEscolheOVaoEmTodosOsModelosDoCatalogo3de3]' passed (39.323 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTOQUEPECA_DoisToquesNoMeioAcessoRapidoNaPecaEdicaoDela]' passed (25.467 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTOQUERAPIDO_SelecaoNoTresDeSemRefazerACenaIgualAoBuildCheio]' passed (12.071 seconds).
+2026-12-04 08:25:45.253628+0000 Arquemestre[50597:1113713] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=75358, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorreDaGeladeiraQueJaVirouPortaInteiraAvisaENaoMudaSozinho]' passed (4.225 seconds).
+2026-12-04 08:25:50.079878+0000 Arquemestre[50597:1101204] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=75579, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorreDaGeladeiraTrocarAPortaMexeSoNaPortaDeCimaETamponamentoSegueATorre]' passed (4.810 seconds).
+2026-12-04 08:25:53.225654+0000 Arquemestre[50597:1106212] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=75602, error: (null)
+2026-12-04 08:25:53.227607+0000 Arquemestre[50597:1106212] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=75602, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorreDoFornoTrocaAPortaDeCadaVaoEGeladeira]' passed (3.150 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorreNichoDeEmbutirEReguaDoCavaEmCimaEEmbaixo]' passed (2.867 seconds).
+2026-12-04 08:25:58.957867+0000 Arquemestre[50597:1106210] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=75730, error: (null)
+2026-12-04 08:25:58.959935+0000 Arquemestre[50597:1106210] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=75730, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorrePedestalDesceAteOChaoEPrateleiraArrasta]' passed (2.965 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorrePorDentroDoGuardaRoupaMedidaRealEMaisUmaPrateleira]' passed (4.119 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorrePortasSeparadasPortasAbremMoverDe2ToquesEPlantaSemSobrepor]' passed (14.304 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorrePorVaosRecorteMeioRecortePortaNormalEModelosReais]' passed (6.377 seconds).
+2026-12-04 08:26:26.812486+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[76626] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:26:26.814049+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[76626] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:26:26.820696+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[76626] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:26:26.831377+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[76626] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:26:26.834808+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[76626] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:26:26.835267+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[76626] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorreQuenteEditavelPelaLupaComNichosEMicroOndas]' passed (3.997 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTorreTocadaNoProjetoMostraPainelPorVaosSemIrPro2DIsolado]' passed (9.336 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTORRETR_TorreNovaAoLadoNaoMexeNaExistenteSugestaoComBotaoEDesfazer]' passed (20.192 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTransferenciaEBackupLevamOProjetoInteiro]' passed (6.810 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTRAVA75_ModuloTravadoNaoMudaPorCampoLixeiraNemLote]' passed (5.214 seconds).
+2026-12-04 08:27:15.486335+0000 Arquemestre[50597:1120969] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=78360, erTest Case '-[ArquemestreTests.EditorWebKitTests testTRAVAP07_PainelDeCoordenadasNaoRecalculaOProjetoACadaAbrirMesmoValor]' passed (5.878 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTravarPortaJanelaEProjetoRecebidoTudoTravado]' passed (6.093 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTRAVATODOS_TravarEmTodoEletroEObjetoMesmoCampoMesmoEfeito]' passed (21.928 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTRENACAMPO_TrenaIgualAoCampoDaLarguraSemAvisoQueNaoBate]' passed (10.471 seconds).
+2026-12-04 08:27:57.549957+0000 Arquemestre[50597:1120969] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=79995, erTest Case '-[ArquemestreTests.EditorWebKitTests testTrenaGrudaNoCantoPorDentroEPorFora]' passed (3.467 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTrenaNaParedeEsquerdaEspelhadaECadaParedeComAsMedidasDela]' passed (4.377 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTresToquesEncaixaNaPedraComPingadeiraEEsticaOMovel]' passed (3.341 seconds).
+2026-12-04 08:28:09.286251+0000 Arquemestre[50597:1120969] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=80397, error: (null)
+2026-12-04 08:28:09.287352+0000 Arquemestre[50597:1120969] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=80397, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTrocaDeParedeSoPeloCabecalhoDo2DSempreVisivelEPainelGuardado]' passed (4.030 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTrocarDeParedeEMexerNaGeladeiraNaoMoveNenhumMovel]' passed (9.235 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTudoQueSeCriaNo3DSelecionaEApagaDepoisDeSairEVoltar]' passed (5.164 seconds).
+2026-12-04 08:28:27.692635+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:27.693406+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:27.693650+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:27.693879+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:27.694285+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:27.694797+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:29.058277+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:29.059560+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:29.060245+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:29.060395+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-04 08:28:29.060737+0000 Arquemestre[50597:601575] [com.apple.WebKit.WebContent] WebContent[80940] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+Test Case '-[ArquemestreTests.EditorWebKitTests testTVJuntoComEletrodomesticosNumaAbaSo]' passed (5.918 seconds).
+2026-12-04 08:28:33.077813+0000 Arquemestre[50597:1115654] [ProcessSuspension] 0x12617c180 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Background Assertion' for process with PID=81015, error: (null)
+2026-12-04 08:28:33.085987+0000 Arquemestre[50597:1115654] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=81015, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTVNaSalaETravarModulo]' passed (3.539 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testTXTMIN_TextoDo2DLegivelSemColarSemRiscarComESemSelecao]' passed (7.132 seconds).
+2026-12-04 08:28:42.945411+0000 Arquemestre[50597:1127668] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=81374, error: (null)
+2026-12-04 08:28:42.949701+0000 Arquemestre[50597:1127668] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=81374, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testTZID_RebaixoComIdsQueColidiriamFazODenteNaZonaCerta]' passed (2.658 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUmToqueNaPortaDaParedeAbreEFechaComoAntes]' passed (4.313 seconds).
+2026-12-04 08:28:56.912254+0000 Arquemestre[50597:1127668] [ProcessSuspension] 0x12617c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=81464, erroTest Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_Alternar20VezesProjetoIgualEProjetoAntigoIgual]' passed (9.617 seconds).
+2026-12-04 08:28:57.064260+0000 Arquemestre[50597:1127668] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=81464, error: (null)
+2026-12-04 08:29:23.002732+0000 Arquemestre[50597:1127062] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=81599, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm1de7]' passed (25.938 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm2de7]' passed (20.282 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm3de7]' passed (20.431 seconds).
+2026-12-04 08:30:27.235230+0000 Arquemestre[50597:1130994] [ProcessSuspension] 0x12617c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=83671, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm4de7]' passed (23.475 seconds).
+40 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=83671, error: (null)
+2026-12-04 08:30:52.360455+0000 Arquemestre[50597:1134073] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=84335, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm5de7]' passed (25.113 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm6de7]' passed (23.370 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm7de7]' passed (25.818 seconds).
+2026-12-04 08:31:52.123244+0000 Arquemestre[50597:1140665] [ProcessSuspension] 0x12617c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=85896, error: (null)
+2026-12-04 08:31:52.126343+0000 Arquemestre[50597:1140665] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=85896, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm1de7]' passed (10.598 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm2de7]' passed (9.653 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm3de7]' passed (10.174 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm4de7]' passed (9.854 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm5de7]' passed (9.400 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm6de7]' passed (9.412 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm7de7]' passed (10.117 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CotasDaPedraCubaListaEQuadrosDo3DEmCmEMmIgualAntes]' passed (12.790 seconds).
+2026-12-04 08:33:08.612076+0000 Arquemestre[50597:1145275] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=88506, error: (null)
+2026-12-04 08:33:08.626232+0000 Arquemestre[50597:1145275] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=69149, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_EmCmMostraOMmExatoEODigitadoGravaMm]' passed (4.924 seconds).
+2026-12-04 08:33:13.147187+0000 Arquemestre[50597:1145275] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=88522, error: (null)
+2026-12-04 08:33:13.149450+0000 Arquemestre[50597:1145275] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=88522, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_PrecoQuantidadeAnguloENomesIguaisEmMmECm]' passed (4.530 seconds).
+2026-12-04 08:33:17.452837+0000 Arquemestre[50597:1142141] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=88541, error: (null)
+2026-12-04 08:33:17.459270+0000 Arquemestre[50597:1142141] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=88541, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUnirSoNoBotaoCopiaDeModuloUnidoNaoUneSozinhaEncostadaNemAoReabrir]' passed (4.328 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVALORCALADO_CampoQueNaoFicaComOValorDigitadoAvisaComONomeQueAPessoaLe]' passed (34.378 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testValoresCobraAChapaPeloQueFoiUsadoNaoAChapaInteira]' passed (8.046 seconds).
+2026-12-04 08:34:04.073230+0000 Arquemestre[50597:1145281] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=90284, error: (null)
+2026-12-04 08:34:04.075936+0000 Arquemestre[50597:1145281] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=90284, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testVaoDePortasComCaixoteViraGavetasSemCaixoteFantasmaEVoltaAoTrocar]' passed (4.140 seconds).
+2026-12-04 08:34:07.059560+0000 Arquemestre[50597:1148415] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=90400, error: (null)
+2026-12-04 08:34:07.062017+0000 Arquemestre[50597:1148415] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=90400, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testVaoEscolhidoMostraAMedidaLivreReal]' passed (3.008 seconds).
+2026-12-04 08:34:10.571516+0000 Arquemestre[50597:1152229] [ProcessSuspension] 0x12617c780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=90529, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testVaoEstreitoAvisaETiraADivisoriaSoNoToque]' passed (3.520 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVAOSMENU_DoisToquesNoVaoAbremOQueVaiNesteVaoComOpcoesDiretas]' passed (43.323 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVAOSREC_RecuoZeroSeparaRecuadaEInternaDoisToquesEAvisoAoMudar]' passed (16.614 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVAOSRT_VaosIndependentesDoisToquesMatrizDoAdautoPreviaLedProjetoAntigo]' passed (12.549 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVAOSTOQUE_DuploToqueNoMeioDoVaoEscolheEleSemMudarOProjeto]' passed (33.411 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVarreduraAutonomiaA2AbrirNaoMudaAChapaDoArquivoERipadoUsaAMesmaChapaDoPlano]' passed (9.535 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVarreduraAutonomiaA3EletroECooktopDoArquivoNaoMudamAoAbrirAvisoComBotaoEDesfazer]' passed (7.332 seconds).
+2026-12-04 08:36:18.702266+0000 Arquemestre[50597:1153621] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=92903, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testVarreduraAutonomiaA4MolduraDoCantoFicaAoAbrirAvisoComBotaoEDesfazer]' passed (5.181 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVarreduraAutonomiaA5SoAbrirNaoMarcaAlteradoNemGravaNemMudaAData]' passed (23.325 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVarreduraAutonomiaA7FilhoPresoNaoAlinhaAoAbrirAvisoComBotaoEMoverOPaiLevaJunto]' passed (6.604 seconds).
+2026-12-04 08:36:53.468211+0000 Arquemestre[50597:1154920] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=94043, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testVarreduraAutonomiaListaDeCorteSoLeOVeioNaoCriaCampoNoProjeto]' passed (4.816 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVisorComNumerosNoFornoMicroEGeladeira]' passed (3.667 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVizinhoIgualProfundidadeDigitadaSoNoModuloEPosicaoDigitadaPerguntaSemMoverCalado]' passed (9.764 seconds).
+2026-12-04 08:37:11.408365+0000 Arquemestre[50597:1154920] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=94417, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testVMENUCABE_MenuDeDoisToquesDoVaoInteiroNaTelaTodoItemTocavel]' passed (4.539 seconds).
+2026-12-04 08:37:14.477055+0000 Arquemestre[50597:1162636] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=94601, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMCONTINUO_RodaETrackpadDaoZoomNaMedidaDoQueRolouComOMesmoPassoPorClique]' passed (3.085 seconds).
+2026-12-04 08:37:17.665002+0000 Arquemestre[50597:1161125] [ProcessSuspension] 0x12617c840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=94739, error: (null)
+2026-12-04 08:37:17.699294+0000 Arquemestre[50597:1161125] [ProcessSuspension] 0x12617c900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=94739, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testZoomDo3DChegaBemPertoDaPeca]' passed (3.207 seconds).
+2026-12-04 08:37:23.435006+0000 Arquemestre[50597:1158890] [ProcessSuspension] 0x12617c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=94760, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMNAOSELECIONA_PincaComecandoNoModuloNaoTrocaAEscolha]' passed (5.774 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testZoomNoPlanoDeCortePincaRodaBotoesArrastoComLimiteSemDispararToqueEPlanoIgual]' passed (12.142 seconds).
+2026-12-04 08:37:40.668672+0000 Arquemestre[50597:1158890] [ProcessSuspension] 0x12617c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=95135, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' passed (4.980 seconds).
+	 Executed 482 tests, with 0 failures (0 unexpected) in 6691.914 (6695.866) seconds
+2026-12-04 08:37:40.723345+0000 Arquemestre[50597:1158890] [ProcessSuspension] 0x12617c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=95135, error: (null)
+	 Executed 482 tests, with 0 failures (0 unexpected) in 6691.914 (6695.933) seconds
+	 Executed 482 tests, with 0 failures (0 unexpected) in 6691.914 (6695.935) seconds
+** TEST EXECUTE SUCCEEDED **
+==== Repetidos (falharam na 1ª tentativa) ====
+==== Abertura do editor (ABERTURA-DIAG) ====
+iPhone · ABERTURA-DIAG WebKit frio: 2.46 s (rede 0.95 s · página em branco pronta) · antes do 1º editor, sem limite
+iPhone · ABERTURA-DIAG pt: página começou em 6.12 s · DOM pronto em 12.35 s · carregou em 12.46 s · editor sozinho 6.34 s
+iPhone · ABERTURA-DIAG en: página começou em 0.90 s · DOM pronto em 2.16 s · carregou em 2.18 s · editor sozinho 1.28 s
+iPhone · ABERTURA-DIAG es: página começou em 0.85 s · DOM pronto em 2.12 s · carregou em 2.15 s · editor sozinho 1.29 s
+iPhone · ABERTURA-DIAG pt: página começou em 0.91 s · DOM pronto em 1.81 s · carregou em 1.82 s · editor sozinho 0.91 s
+iPhone · ABERTURA-DIAG pt: página começou em 1.06 s · DOM pronto em 1.90 s · carregou em 1.91 s · editor sozinho 0.85 s
+iPhone · ABERTURA-DIAG bateria: -[EditorWebKitTests test3DSOLIDO_FrenteFechadaNaoEntraNaCaixaEPerfilBateComAPeca2de3] abriu o editor em 9.45 s
+iPhone · ABERTURA-DIAG WebKit frio: 1.63 s (rede 0.73 s · página em branco pronta) · antes do 1º editor, sem limite
+iPhone · ABERTURA-DIAG bateria: -[EditorWebKitTests testConchaSeteModelosFuracaoPorModeloECorPorEscopo] abriu o editor em 45.42 s
+iPhone · ABERTURA-DIAG WebKit frio: 1.72 s (rede 0.70 s · página em branco pronta) · antes do 1º editor, sem limite
+==== Contagem do iPhone (passos A + B) ====
+CONTAGEM iPhone: começaram 993 de 1057 esperados · faltaram 64 (ex.: EditorWebKitTests/testLOTEREFCABE_CampoRefilosDoLoteMostraOTextoInteiro, EditorWebKitTests/testLOTE_SubstituirNasceMarcadoNoLote, EditorWebKitTests/testLUGARNOVO_LugarNovoDeCotaNaoTiraQuemJaCabia, EditorWebKitTests/testLupaDeBuscaEmCoresParedesEPisosPorNomeMarcaMedidaETipo, EditorWebKitTests/testMEDIDAOPC_DistanciaDigitadaMostraMoverOuRedimensionar)
+==== Caderno (medidas, iPhone e iPad) ====
+Test Case '-[ArquemestreTests.CadernoTests testEscreverNaoRedesenhaAFolhaInteiraACadaTraco]' started (Iteration 1 of 2).
+Test Case '-[ArquemestreTests.CadernoTests testEscreverNaoRedesenhaAFolhaInteiraACadaTraco]' passed (3.757 seconds).
+Test Case '-[ArquemestreTests.CadernoTests testFolhaAtivaEACameraAndamJuntas]' started (Iteration 1 of 2).
+Test Case '-[ArquemestreTests.CadernoTests testFolhaAtivaEACameraAndamJuntas]' passed (0.004 seconds).
+Test Case '-[ArquemestreTests.CadernoTests testFolhaParadaNaoERedesenhadaEMostraOMesmoQueODesenhoDireto]' started (Iteration 1 of 2).
+Test Case '-[ArquemestreTests.CadernoTests testFolhaParadaNaoERedesenhadaEMostraOMesmoQueODesenhoDireto]' passed (0.847 seconds).
+Test Case '-[ArquemestreTests.CadernoTests testFotoNaTelaUsaOTamanhoEmQueApareceEAMemoriaTemLimite]' started (Iteration 1 of 2).
+CADERNO-PERF foto na tela (1170 px de largura): foto de 2400 px 31.70 ms por desenho · foto no tamanho da tela 27.18 ms
+Test Case '-[ArquemestreTests.CadernoTests testFotoNaTelaUsaOTamanhoEmQueApareceEAMemoriaTemLimite]' passed (4.844 seconds).
+Test Case '-[ArquemestreTests.CadernoTests testListaDeProjetosSoReleOArquivoQuandoEleMuda]' started (Iteration 1 of 2).
+Test Case '-[ArquemestreTests.CadernoTests testListaDeProjetosSoReleOArquivoQuandoEleMuda]' passed (0.222 seconds).
+Test Case '-[ArquemestreTests.CadernoTests testMoverAFolhaNaoRecalculaOsPaineisACadaMovimento]' started (Iteration 1 of 2).
+Test Case '-[ArquemestreTests.CadernoTests testMoverAFolhaNaoRecalculaOsPaineisACadaMovimento]' passed (0.006 seconds).
+Test Case '-[ArquemestreTests.CadernoTests testOutrosGestosMostramAFolhaCertaDuranteEDepois]' started (Iteration 1 of 2).
+Test Case '-[ArquemestreTests.CadernoTests testOutrosGestosMostramAFolhaCertaDuranteEDepois]' passed (1.754 seconds).
+Test Case '-[ArquemestreTests.CadernoTests testTempoDaListaDeProjetosComArquivoGrande]' started (Iteration 1 of 2).
+CADERNO-PERF lista de projetos: arquivo 1.4 MB · ler e interpretar 76.4 ms (era isso a cada redesenho) · agora 1.139 ms por pedido
+Test Case '-[ArquemestreTests.CadernoTests testTempoDaListaDeProjetosComArquivoGrande]' passed (0.489 seconds).
+Test Case '-[ArquemestreTests.CadernoTests testTempoDeEscreverNumaFolhaCheia]' started (Iteration 1 of 2).
+CADERNO-PERF folha cheia (700 traços, tela de iPad): redesenhar a folha inteira 305.6 ms · escrevendo 22.5 ms por quadro · folha inteira redesenhada 0 vezes em 6 traços (antes: 12)
+Test Case '-[ArquemestreTests.CadernoTests testTempoDeEscreverNumaFolhaCheia]' passed (6.758 seconds).
+==== Assinatura (StoreKit) ====
+SKT: storefront=BRA locale=pt_BR bundle=br.com.arque.measure
+SKT: Product.products → ["arquemestre_mensal R$ 29,90"]
+Test Case '-[ArquemestreTests.SubscriptionTests test00_DiagnosticoDaLojaDeTeste]' passed (22.164 seconds).
+SKT: -[SubscriptionTests test01_AntesDeAssinarMostraPrecoTesteENaoLibera] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=3 status=notStarted
+Test Case '-[ArquemestreTests.SubscriptionTests test01_AntesDeAssinarMostraPrecoTesteENaoLibera]' passed (0.460 seconds).
+SKT: -[SubscriptionTests test02_TesteGratisComecaSoDepoisDaConfirmacao] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=3 status=notStarted
+SKT: -[SubscriptionTests test02_TesteGratisComecaSoDepoisDaConfirmacao] → comprar (Product.purchase)
+SKT: depois da compra status=trial fim=Optional(2026-12-07 08:47:30 +0000) msg=Assinatura ativa. Obrigado!
+Test Case '-[ArquemestreTests.SubscriptionTests test02_TesteGratisComecaSoDepoisDaConfirmacao]' passed (1.253 seconds).
+SKT: -[SubscriptionTests test03_CompraPendenteNaoLibera] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=0 status=notStarted
+SKT: -[SubscriptionTests test03_CompraPendenteNaoLibera] → comprar (Product.purchase)
+SKT: depois da compra status=notStarted fim=nil msg=Compra pendente (aguardando aprovação). O app libera sozinho quando for aprovada.
+Test Case '-[ArquemestreTests.SubscriptionTests test03_CompraPendenteNaoLibera]' passed (0.875 seconds).
+SKT: -[SubscriptionTests test04_RenovacaoDepoisDoTesteViraAssinaturaPaga] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=3 status=notStarted
+SKT: -[SubscriptionTests test04_RenovacaoDepoisDoTesteViraAssinaturaPaga] → comprar (Product.purchase)
+SKT: depois da compra status=trial fim=Optional(2026-12-07 08:47:32 +0000) msg=Assinatura ativa. Obrigado!
+SKT: -[SubscriptionTests test04_RenovacaoDepoisDoTesteViraAssinaturaPaga] → renovação paga
+Test Case '-[ArquemestreTests.SubscriptionTests test04_RenovacaoDepoisDoTesteViraAssinaturaPaga]' passed (1.467 seconds).
+SKT: -[SubscriptionTests test05_CancelarMantemAcessoAteOFimDoPeriodo] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=3 status=notStarted
+SKT: -[SubscriptionTests test05_CancelarMantemAcessoAteOFimDoPeriodo] → comprar (Product.purchase)
+SKT: depois da compra status=trial fim=Optional(2026-12-07 08:47:33 +0000) msg=Assinatura ativa. Obrigado!
+SKT: -[SubscriptionTests test05_CancelarMantemAcessoAteOFimDoPeriodo] → renovação desligada
+SKT: -[SubscriptionTests test05_CancelarMantemAcessoAteOFimDoPeriodo] → renovação desligada
+Test Case '-[ArquemestreTests.SubscriptionTests test05_CancelarMantemAcessoAteOFimDoPeriodo]' passed (1.605 seconds).
+SKT: -[SubscriptionTests test06_ExpirarBloqueiaMasNaoApagaOsProjetos] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=3 status=notStarted
+SKT: -[SubscriptionTests test06_ExpirarBloqueiaMasNaoApagaOsProjetos] → comprar (Product.purchase)
+SKT: depois da compra status=trial fim=Optional(2026-12-07 08:47:35 +0000) msg=Assinatura ativa. Obrigado!
+SKT: -[SubscriptionTests test06_ExpirarBloqueiaMasNaoApagaOsProjetos] → assinatura expirada
+Test Case '-[ArquemestreTests.SubscriptionTests test06_ExpirarBloqueiaMasNaoApagaOsProjetos]' passed (1.558 seconds).
+SKT: -[SubscriptionTests test07_AssinarDeNovoDepoisDeExpirarNaoTemSegundoTeste] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=3 status=notStarted
+SKT: -[SubscriptionTests test07_AssinarDeNovoDepoisDeExpirarNaoTemSegundoTeste] → comprar (Product.purchase)
+SKT: depois da compra status=trial fim=Optional(2026-12-07 08:47:37 +0000) msg=Assinatura ativa. Obrigado!
+SKT: -[SubscriptionTests test07_AssinarDeNovoDepoisDeExpirarNaoTemSegundoTeste] → assinatura expirada
+SKT: -[SubscriptionTests test07_AssinarDeNovoDepoisDeExpirarNaoTemSegundoTeste] → assinatura expirada
+SKT: -[SubscriptionTests test07_AssinarDeNovoDepoisDeExpirarNaoTemSegundoTeste] → recarregar
+SKT: -[SubscriptionTests test07_AssinarDeNovoDepoisDeExpirarNaoTemSegundoTeste] → comprar (Product.purchase)
+SKT: depois da compra status=unlocked fim=Optional(2027-01-04 08:47:38 +0000) msg=Assinatura ativa. Obrigado!
+Test Case '-[ArquemestreTests.SubscriptionTests test07_AssinarDeNovoDepoisDeExpirarNaoTemSegundoTeste]' passed (2.670 seconds).
+SKT: -[SubscriptionTests test08_ReembolsoTiraOAcesso] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=3 status=notStarted
+SKT: -[SubscriptionTests test08_ReembolsoTiraOAcesso] → comprar (Product.purchase)
+SKT: depois da compra status=trial fim=Optional(2026-12-07 08:47:39 +0000) msg=Assinatura ativa. Obrigado!
+SKT: -[SubscriptionTests test08_ReembolsoTiraOAcesso] → acesso revogado
+SKT: -[SubscriptionTests test08_ReembolsoTiraOAcesso] → acesso revogado
+Test Case '-[ArquemestreTests.SubscriptionTests test08_ReembolsoTiraOAcesso]' passed (1.656 seconds).
+SKT: -[SubscriptionTests test09_RestaurarEmOutraInstalacao] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=3 status=notStarted
+SKT: -[SubscriptionTests test09_RestaurarEmOutraInstalacao] → comprar (Product.purchase)
+SKT: depois da compra status=trial fim=Optional(2026-12-07 08:47:41 +0000) msg=Assinatura ativa. Obrigado!
+SKT: -[SubscriptionTests test09_RestaurarEmOutraInstalacao] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=0 status=trial
+SKT: -[SubscriptionTests test09_RestaurarEmOutraInstalacao] → restaurar (AppStore.sync)
+Test Case '-[ArquemestreTests.SubscriptionTests test09_RestaurarEmOutraInstalacao]' passed (1.469 seconds).
+SKT: -[SubscriptionTests test10_RestaurarSemAssinaturaNaoLibera] → carregar o produto da loja
+SKT: produto=arquemestre_mensal preço=R$ 29,90 teste=3 status=notStarted
+SKT: -[SubscriptionTests test10_RestaurarSemAssinaturaNaoLibera] → restaurar (AppStore.sync)
+Test Case '-[ArquemestreTests.SubscriptionTests test10_RestaurarSemAssinaturaNaoLibera]' passed (0.641 seconds).
+	 Executed 11 tests, with 0 failures (0 unexpected) in 35.817 (35.833) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 35.817 (35.838) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 35.817 (35.841) seconds
+** TEST SUCCEEDED **
+==== Conferência App Store ====
+✓ Info.plist e versão conferidos
+✓ textos das permissões conferidos
+✓ roda no iPad com as 4 orientações
+✓ ícone 1024 sem transparência
+✓ manifesto de privacidade cobre as APIs usadas
+✓ assinatura mensal R$ 29,90 com 3 dias grátis, restaurar, gerenciar, termos e privacidade
+✓ nenhum texto na tela fala de Android/Play/APK/beta
+✓ links conferidos (2 páginas do site usadas no app)
+✓ atalhos de teste só no DEBUG
+
+Tudo certo: nenhum dos pontos que mais dão recusa na App Store.
+==== Capturas vazias? ====
+==== Simuladores ====
+== Runtimes ==
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+tvOS 26.2 (26.2 - 23K51) - com.apple.CoreSimulator.SimRuntime.tvOS-26-2
+tvOS 26.4 (26.4 - 23L243a) - com.apple.CoreSimulator.SimRuntime.tvOS-26-4
+tvOS 26.5 (26.5 - 23L470) - com.apple.CoreSimulator.SimRuntime.tvOS-26-5
+watchOS 26.2 (26.2 - 23S303) - com.apple.CoreSimulator.SimRuntime.watchOS-26-2
+watchOS 26.4 (26.4 - 23T240b) - com.apple.CoreSimulator.SimRuntime.watchOS-26-4
+watchOS 26.5 (26.5 - 23T570) - com.apple.CoreSimulator.SimRuntime.watchOS-26-5
+visionOS 26.2 (26.2 - 23N301) - com.apple.CoreSimulator.SimRuntime.xrOS-26-2
+visionOS 26.4 (26.4.1 - 23O249a) - com.apple.CoreSimulator.SimRuntime.xrOS-26-4
+visionOS 26.5 (26.5 - 23O470) - com.apple.CoreSimulator.SimRuntime.xrOS-26-5

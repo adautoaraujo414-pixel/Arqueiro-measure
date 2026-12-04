@@ -1,0 +1,14 @@
+commit f4b34a736eaab698385bb8102392783a1f04b27f · execução 756 · iphone ·     7326 linhas no log
+==== falhas (mensagem completa) ====
+Assertion' for process with PID=64448, error: (null)
+on 'WebProcess NearSuspended Assertion' for process with PID=82431, error: (null)
+ion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=72730, error: (null)
+to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=65312, error: (null)
+quireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=80984, error: (null)
+quireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=18161, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 482 tests, with 0 failures (0 unexpected) in 6691.914 (6695.866) seconds
+	 Executed 482 tests, with 0 failures (0 unexpected) in 6691.914 (6695.933) seconds
+	 Executed 482 tests, with 0 failures (0 unexpected) in 6691.914 (6695.935) seconds

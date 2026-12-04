@@ -22585,6 +22585,42 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
        E (item 2 do Chefe): o aviso do Aplicar fora da vista = a lista de sempre = o ensaio (planEnsaia). */
     /* FACE-3D (Chefe 04/12/2026): painel, prateleira e eletro guardados numa face de parede nova aparecem no 3D, na face, com a conta da vista da parede;
        nada é gravado (sem passo), e o toque do 3D não confunde com módulo. Face inclinada: pendente (não desenha). */
+    /* CASA (item 10 "validar uma casa completa", 04/12/2026): sala, corredor, cozinha, lavanderia e 2 quartos, ilha, mureta com granito, coluna e 5 portas.
+       ILHA-CASA: abrir o 3D empurrava a ilha e a mureta da casa pra dentro da largura da cozinha de hoje (islClamp a cada build; §12). CASA-RÓTULO: o nome
+       do cômodo cabe dentro dele. O andar pela casa (visita) é conferido no sabado-planta, onde a visita existe. */
+    func testPLANTACASA_IlhaMuretaFicamNoLugarENomeCabeNoComodo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        window.CASA=function(){loadState(initLimpo());S.env='livre';S.room='sala';S.W=3000;S.H=2700;S.mods=[];S.stones=[];S.isl=[];S.geo=[];draw();
+        var W=[[5000,0,9000,0],[9000,0,10200,0],[10200,0,13500,0],[13500,0,13500,3800],[13500,3800,13500,8000],[13500,8000,10200,8000],[10200,8000,9000,8000],[9000,8000,7000,8000],[7000,8000,7000,10000],[7000,10000,5000,10000],[5000,10000,5000,8000],[5000,8000,5000,4000],[5000,4000,5000,0],
+        [5000,4000,9000,4000],[9000,0,9000,4000],[9000,4000,9000,8000],[10200,0,10200,3800],[10200,3800,10200,8000],[10200,3800,13500,3800],[5000,8000,7000,8000]];
+        W.forEach(function(q){planAddWall([q[0],q[1]],[q[2],q[3]],{})});
+        var wl=function(a,b){return S.xw.filter(function(w){return w.a[0]===a[0]&&w.a[1]===a[1]&&w.b[0]===b[0]&&w.b[1]===b[1]})[0]};
+        /* portas: dobradiças e sentidos diferentes */
+        wl([9000,0],[9000,4000]).ops=[{id:101,t:'porta',x:1500,w:900,h:2100,b:0,hg:'e'}];
+        wl([10200,0],[10200,3800]).ops=[{id:102,t:'porta',x:2000,w:800,h:2100,b:0,hg:'d',out:true}];
+        wl([10200,3800],[10200,8000]).ops=[{id:103,t:'porta',x:1000,w:800,h:2100,b:0,hg:'e',out:true}];
+        wl([9000,4000],[9000,8000]).ops=[{id:104,t:'porta',x:2000,w:900,h:2100,b:0,hg:'d'}];
+        wl([5000,8000],[7000,8000]).ops=[{id:105,t:'porta',x:600,w:800,h:2100,b:0,hg:'e'}];
+        wl([5000,0],[9000,0]).ops=[{id:106,t:'janela',x:1200,w:1500,h:1200,b:1000}];
+        [['Sala',[7000,2000],'sala'],['Corredor',[9600,4000],'corredor'],['Quarto 1',[11800,1900],'quarto'],['Quarto 2',[11800,5900],'quarto'],['Cozinha',[7000,6000],'cozinha'],['Lavanderia',[6000,9000],'lavanderia']].forEach(function(r){planAddRoom(r[1],r[0],r[2])});
+        /* cozinha: ilha no meio, mureta com granito separando, coluna no canto da sala */
+        var il=islNew('ilha');il.x=6200;il.z=5800;il.w=1800;S.isl.push(il);var mu=islNew('mur');mu.x=5300;mu.z=4400;mu.w=1500;mu.st.on=1;mu.st.c='#3b3b3b';S.isl.push(mu);
+        S.geo.push({id:1,x:8500,z:200,w:300,d:300,b:0,h:2700,c:'#d9d4ca'});draw();try{histCorta()}catch(_){}};
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;CASA();await W(200);var Z=JSON.stringify(snapState()),I0=JSON.stringify(S.isl);
+        open3D();await W(600);__build();R.ilha='ilha/mureta '+S.isl.map(function(a){return a.k+' '+a.x+','+a.z}).join(' · ')+' · igual '+(JSON.stringify(S.isl)===I0)+' · projeto '+(JSON.stringify(snapState())===Z?'igual':'mudou');try{document.getElementById('v3x').click()}catch(_){}await W(100);
+        /* sem casa desenhada: igual a antes (a ilha fora da largura de hoje continua sendo trazida pra dentro, como sempre foi) */loadState(initLimpo());S.W=3000;S.isl=[];var il=islNew('ilha');il.x=6200;il.z=5800;S.isl.push(il);draw();open3D();await W(400);__build();R.semCasa='ilha x '+S.isl[0].x;try{document.getElementById('v3x').click()}catch(_){}await W(100);
+        CASA();await W(100);PLANTA.abre();await W(150);PLANTA.desenha();var sv=document.querySelector('#planta2d svg'),M=sv.getScreenCTM(),t=[].filter.call(sv.querySelectorAll('text'),function(q){return q.textContent==='Corredor'})[0],bb=t.getBoundingClientRect(),p0=sv.createSVGPoint(),p1=sv.createSVGPoint();p0.x=9000;p1.x=10200;var a0=p0.matrixTransform(M).x,a1=p1.matrixTransform(M).x;
+        R.rotulo='Corredor cabe '+(bb.left>=a0-1&&bb.right<=a1+1);try{PLANTA.fecha&&PLANTA.fecha()}catch(_){}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["ilha"] as? String, "ilha/mureta ilha 6200,5800 · mur 5300,4400 · igual true · projeto igual", "casa desenhada: abrir o 3D não muda a ilha nem a mureta (antes iam pra x 1200 e 1500)")
+        XCTAssertEqual(o["semCasa"] as? String, "ilha x 1200", "projeto de hoje sem casa desenhada: igual a antes")
+        XCTAssertEqual(o["rotulo"] as? String, "Corredor cabe true", "o nome do cômodo cabe dentro dele na planta")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -22602,6 +22638,21 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         try{document.getElementById('v3x').click()}catch(_){}await W(100);loadState(initLimpo());[[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
         planAddRoom([8200,1500],'Quarto 2','quarto');wvGo('X6:+');newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=0;addStone();draw();__build();var nv=__boxes().filter(function(b){return b.sid!=null}).length;wvGo('f');draw();__build();
         var ps=__boxes().filter(function(b){return b.face3&&/^st/.test(b.face3id)});R.pedra=S.env+' · na vista '+nv+' · na planta '+ps.length+' · '+ps.slice(0,1).map(function(b){return [Math.round(b.x0),Math.round(b.x1),Math.round(b.y0),Math.round(b.y1)].join(',')}).join('');
+        /* face inclinada (04/12): gira com o rotY de sempre; a geladeira a 1000 mm do começo da face fica no lugar certo, dos dois lados */
+        try{document.getElementById('v3x').click()}catch(_){}await W(80);loadState(initLimpo());S.env='livre';S.W=3000;S.mods=[];draw();planAddWall([5000,1000],[8000,5000],{});var idI=S.xw[S.xw.length-1].id,INC=[];
+        for(const sd of ['+','-']){var fI='X'+idI+':'+sd,frI=faceFrame(fI);wvGo(fI);S.fr.push({id:sd==='+'?91:92,t:'geladeira',x:1000,w:700,h:1800,d:700,b:0});draw();wvGo('f');draw();__build();var BI=__boxes().filter(function(b){return b.face3===fI}),x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;BI.forEach(function(b){x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);z0=Math.min(z0,b.z0);z1=Math.max(z1,b.z1)});
+         var ex=[frI.p0[0]+frI.u[0]*1350+frI.n[0]*350,frI.p0[1]+frI.u[1]*1350+frI.n[1]*350];INC.push(sd+' '+(BI.length>0)+' perto '+(Math.abs((x0+x1)/2-ex[0])<3&&Math.abs((z0+z1)/2-ex[1])<3))}
+        R.inclinada=INC.join(' · ')+' · pendente '+JSON.stringify(window.FACE3P||[]);
+        /* LED da face (04/12): ripado com LED e prateleira com LED na face X6:+ acendem no 3D da casa igual na vista */
+        loadState(initLimpo());S.env='livre';S.W=3000;S.mods=[];draw();[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});var idL=S.xw.filter(function(q){return q.a[0]===9500&&q.b[0]===9500})[0].id;
+        wvGo('X'+idL+':+');S.rp.push({id:950,x:500,b:0,w:600,h:2400,jt:{t:'seca',w:0},rled:{c:'3000',pf:'alu',on:1,v:{1:'t',3:'mb'}}});S.rp.push({id:951,prat:true,x:1500,b:900,w:700,h:25,d:250,led:1,jt:{t:'seca',w:0}});draw();__build();var lv=fx3api.leds(),ev=__boxes().filter(function(b){return b.em}).length;wvGo('f');draw();__build();
+        R.led='luzes vista '+lv+' casa '+fx3api.leds()+' · faixas acesas vista '+ev+' casa '+__boxes().filter(function(b){return b.em&&b.face3}).length;
+        /* mancha de luz (gq) do LED: no eixo e na face inclinada vai pro lugar certo (achado do Code 2 04/12) */
+        var cenaL=function(inc){loadState(initLimpo());if(inc)planAddWall([5000,1000],[8000,5000],{});else planAddWall([9500,100],[9500,3000],{});var f='X'+S.xw[S.xw.length-1].id+':+',fr=faceFrame(f);wvGo(f);S.rp.push({id:950,x:500,b:0,w:600,h:2400,jt:{t:'seca',w:0},rled:{c:'3000',pf:'alu',on:1,v:{1:'t',3:'mb'}}});S.rp.push({id:951,prat:true,x:1100,b:900,w:700,h:25,d:250,led:1,jt:{t:'seca',w:0}});draw();__build();
+        var gv=__boxes().filter(function(b){return b.gq});var v=__boxes().filter(function(b){return b.em}).length+' gq '+gv.length;var cx=gv.map(function(b){return Math.round((b.x0+b.x1)/2)+','+Math.round((b.z0+b.z1)/2)});wvGo('f');draw();__build();var gc=__boxes().filter(function(b){return b.gq&&b.face3});
+        /* centro da mancha na casa = centro na vista levado pra face */var ok=gv.every(function(b,i){var c=gc[i];if(!c)return false;var px=(b.x0+b.x1)/2,pz=(b.z0+b.z1)/2,w=[fr.p0[0]+fr.u[0]*px+fr.n[0]*pz,fr.p0[1]+fr.u[1]*px+fr.n[1]*pz];return Math.abs((c.x0+c.x1)/2-w[0])<5&&Math.abs((c.z0+c.z1)/2-w[1])<5});
+        return 'vista '+v+' · casa '+__boxes().filter(function(b){return b.em&&b.face3}).length+' gq '+gc.length+' · no lugar '+ok+' · pendente '+JSON.stringify(window.FACE3P)};
+        R.ledLugar='eixo: '+cenaL(0)+' | inclinada: '+cenaL(1);
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["fv"] as? String, "painéis 2 · objetos 1", "o que foi posto na vista fica guardado na face")
@@ -22610,6 +22661,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["face3"] as? String, "8765,9425,603,1297,X6:+,fr91 · fr {\"id\":\"X6:+\",\"p0\":[9425,100],\"u\":[0,1],\"n\":[-1,0],\"L\":2900,\"H\":2600}", "geladeira de 700 a 500 mm do começo da face: z 603–1297, profundidade pra dentro do Quarto 2")
         XCTAssertEqual(o["igual"] as? String, "passos 0 · projeto igual true · cache 1 · hist 11", "desenhar o 3D não grava nada")
         XCTAssertEqual(o["pedra"] as? String, "cozinha · na vista 2 · na planta 2 · 8819,9425,820,860", "pedra da face nova no 3D: as mesmas peças da vista da parede (achado do Code 2 04/12)")
+        XCTAssertEqual(o["inclinada"] as? String, "+ true perto true · - true perto true · pendente []", "face inclinada: o eletro aparece no lugar certo dos dois lados (rotY de sempre), nada fica pendente")
+        XCTAssertEqual(o["led"] as? String, "luzes vista 1 casa 1 · faixas acesas vista 11 casa 11", "LED do painel e da prateleira da face nova aceso no 3D da casa, igual à vista")
+        XCTAssertEqual(o["ledLugar"] as? String, "eixo: vista 11 gq 2 · casa 11 gq 2 · no lugar true · pendente [] | inclinada: vista 11 gq 2 · casa 11 gq 2 · no lugar true · pendente []", "a mancha de luz do LED vai pra face no lugar certo, no eixo e inclinada (achado do Code 2 04/12)")
         XCTAssertEqual(o["rapido"] as? Bool, true, "com cache: o 3D não fica lento")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }

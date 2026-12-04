@@ -35785,4 +35785,40 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["lista"] as? String, "ok · aberto 1 · guardado igual true", "abrir pela lista de clientes não regrava o projeto guardado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* FAMPEDRA-SID (Chefe 04/12/2026, risco da auditoria FAMPEDRA): pedra na parede desenhada na planta (face) + reabrir com o app aberto do zero (SID=2, NID=1,
+       registro do idNovo vazio, como no carregamento da página) + ＋ Pedra no fundo: a pedra nova ganhava o MESMO id da pedra da face, e "Em qual pedra?" do 3D
+       escolhendo a da face punha a cuba na do fundo. Agora o loadState conta as pedras (e recortes) da face no próximo id; nada salvo é renumerado.
+       Antes (907cf140): "pedras 2 · ids únicos false …" e "cuba na face 1→1 · no fundo 1→2". */
+    func testFAMPEDRA_PedraDaFaceReabrirCriarOutraIdsUnicosEEmQualPedraCerto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        /* pedra na face pelo 2D, com cuba */
+        wvGo(f);await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);S.st=S.stones[0];catAct2({act:'cuba',cm:'mar2'});wvGo('f');await W(40);
+        var sv=J(snapState());var fs0=faceSt()[0].st,fid=fs0.id,iid=(fs0.items[0]||{}).id;
+        /* o app abrindo do zero: SID começa em 2 e NID igual ao começo (linha do S.stones inicial); reabre o projeto */
+        SID=2;NID=1;window.__idDados={};loadState(JSON.parse(sv));draw();
+        /* pedra nova no fundo pelo 2D (＋ Pedra) e cuba nela */
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);var nb=S.stones[S.stones.length-1];S.st=nb;catAct2({act:'cuba',cm:'mar2'});draw();
+        var ids=pd3Api.todasF().map(function(q){return q.id}),its=[];pd3Api.todasF().forEach(function(q){(q.items||[]).forEach(function(i){its.push(i.id)})});
+        R.ids='pedras '+ids.length+' · ids únicos '+(new Set(ids).size===ids.length)+' · itens únicos '+(new Set(its).size===its.length)+' · pedra da face guardada '+(faceSt()[0].st.id===fid)+' · cuba da face '+((faceSt()[0].st.items[0]||{}).id===iid);
+        /* 3D "Em qual pedra?": duas pedras → lista; escolher a da face põe a cuba nela */
+        open3D();await W(400);SEL3=null;try{ISX=null}catch(_){}var r=pd3Api.item('cuba');var lst=r&&r.escolher?r.escolher.length:0;var n0=faceSt()[0].st.items.length,b0=nb.items.length;
+        var r2=pd3Api.item('cuba',fid);await W(150);var q=document.querySelector('#cbpk [data-cbm]');if(q)q.click();await W(200);
+        R.escolha='lista '+lst+' · cuba na face '+n0+'→'+faceSt()[0].st.items.length+' · no fundo '+b0+'→'+nb.items.length;fecha3();await W(150);
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["ids"] as? String, "pedras 2 · ids únicos true · itens únicos true · pedra da face guardada true · cuba da face true", "ids únicos; a pedra da face guardada não é renumerada")
+        XCTAssertEqual(o["escolha"] as? String, "lista 2 · cuba na face 1→2 · no fundo 1→1", "\"Em qual pedra?\": a da face recebe a cuba")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

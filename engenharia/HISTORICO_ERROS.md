@@ -6905,3 +6905,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** a mesma linha do `S.stw` no `S.stones`: lista vazia só em memória. Abrir não grava (o projeto guardado fica igual, conferido pelo Abrir da lista). Medida e posição não mudam.
 - **Classificação:** erro comprovado em dado montado à mão. Não achei versão do app que salve pedra sem `items` (toda criação põe `items:[]`), então o caso real é arquivo editado ou corrompido.
 - **Teste:** `testFAMPEDRA_PedraSemItemsAbreSemErroSemMudarOArquivo`. Falha em 907cf140 e passa depois.
+
+## FAMPEDRA-SID · pedra nova com o mesmo id de uma pedra da parede da planta (risco da auditoria FAMPEDRA; correção pedida pelo Chefe 04/12/2026; Claude 5)
+- **Reproduzido (907cf140):**
+  - pedra com cuba na face da planta, salvar, e abrir o app do zero (SID=2, NID=1, registro do `idNovo` vazio, como no carregamento da página);
+  - reabrir o projeto e dar ＋ Pedra no fundo: a nova ganha id 2, igual ao da pedra da face;
+  - 3D, "Em qual pedra?" › a da face: a cuba vai pra pedra do fundo.
+- **Causa:** `loadState` calcula o próximo id (SID) e o próximo id de recorte (NID) só com `S.stones` e `S.stw`. As pedras da face (`S.xw[].fv[face].stones`) ficavam de fora. Na mesma página não aparecia, porque o registro global do `idNovo` lembrava os ids já dados.
+- **Correção:** o `loadState` conta também as pedras e os recortes das faces. Nada salvo é renumerado. Projeto que já tenha ids repetidos fica como está; é risco anotado, não muda sozinho.
+- **Teste:** `testFAMPEDRA_PedraDaFaceReabrirCriarOutraIdsUnicosEEmQualPedraCerto`. Falha em 907cf140 ("ids únicos false", "cuba na face 1→1 · no fundo 1→2") e passa depois.

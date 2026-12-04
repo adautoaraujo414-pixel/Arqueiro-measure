@@ -31906,12 +31906,24 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     private static let arredRoda = #"""
         var e0=__errs.length,r=await window.__arrMatriz(I0,I1),R={};R.cen=r.cen+' cenários · '+r.ok+' ok';R.ruins=r.ruins.length+(r.ruins.length?': '+r.ruins.slice(0,4).join(' || '):'');R.catalogo=r.nT>=142;R.errs=__errs.length-e0;return JSON.stringify(R)
         """#
-    func testARRED_Parte1_TodaContaDaProducaoELoteFechaComOMostrado() async throws {
-        executionTimeAllowance = 240
+    // DIVIDIDO (Chefe 04/12/2026, iOS 750 iPhone: 93,5 s): a mesma faixa 0–48 da Parte1 em 2 metades (0–24 e 24–48), como a Parte2. Mesmo código e mesmos
+    // asserts, com o número exato de cenários de cada metade (288 + 288 = os 576 da Parte1). Volume (48 móveis × 12 cenários), não lentidão do app.
+    func testARRED_Parte1a_TodaContaDaProducaoELoteFechaComOMostrado() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
-        let o = try await run(web, Self.arredMatriz + "var I0=0,I1=48;\n" + Self.arredRoda)
+        let o = try await run(web, Self.arredMatriz + "var I0=0,I1=24;\n" + Self.arredRoda)
         XCTAssertEqual(o["catalogo"] as? Bool, true)
-        XCTAssertEqual(o["cen"] as? String, "576 cenários · 576 ok", "48 móveis × 2 margens × 2 modos × 3 lotes")
+        XCTAssertEqual(o["cen"] as? String, "288 cenários · 288 ok", "24 móveis × 2 margens × 2 modos × 3 lotes (as 2 metades somam os 576 da Parte1)")
+        XCTAssertEqual(o["ruins"] as? String, "0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testARRED_Parte1b_TodaContaDaProducaoELoteFechaComOMostrado() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, Self.arredMatriz + "var I0=24,I1=48;\n" + Self.arredRoda)
+        XCTAssertEqual(o["catalogo"] as? Bool, true)
+        XCTAssertEqual(o["cen"] as? String, "288 cenários · 288 ok", "24 móveis × 2 margens × 2 modos × 3 lotes (as 2 metades somam os 576 da Parte1)")
         XCTAssertEqual(o["ruins"] as? String, "0")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

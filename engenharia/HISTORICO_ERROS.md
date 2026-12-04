@@ -6770,3 +6770,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **"+ Porta" / "+ Janela" da planta (Chefe 03/12):** `window.planPortaFluxo(tipo,{nav})` (gancho da barra da E2 do Claude 4) arma o toque; o toque na planta (`#planta2d [data-pl2svg]`, mesmo `getScreenCTM` da base) acha a parede pelo `planHit` da base e cria a abertura pelo MESMO caminho do 3D (parede criada: `xopNew`; paredes do ambiente: `add3Op` + `opPlace`), um passo do ↶. Quadro da planta (`#plporta`): medidas, "Lado da dobradiça" e "Abre para" em prévia (só a planta redesenha) até o ✓ (1 passo); ✕ volta. Lado de quem olha = face tocada (`X5:+`/`X5:-`). `planRoomAt` da base devolve o cômodo (objeto): usa `.nome`; se os dois lados dão o mesmo cômodo, fica "lado de cá / outro lado". Teste `testPORTAANGULO_MaisPortaEMaisJanelaDaPlantaComQuadroPreviaEConfirmar` (sem a base); com a base, conferido num merge local com `claude/planta-base` @ 08546cec (foto `planta_mais_porta.png`).
 - **REVISÃO Code 1 (03/12, 95fd5920 reprovado) · PREVIA-VAZA:** com a prévia aberta, tocar no vazio do 3D (`one3`: `XOSEL=null; XOB.hidden=true` sem `xopCancel`) ou fechar o 3D deixava a prévia no op real; o próximo `draw()` punha passo no ↶ e o `snapState` salvava a prévia sem ✓. **Causa:** a prévia mexe no op de `S.xw` e só o ✕/troca de seleção cancelava. **Correção (causa, não sintoma):** `snapState` sempre lê a porta como estava antes da prévia (`XOED.orig`/`PLQ.orig`), então nem histórico nem salvar nem backup levam prévia; `draw` com prévia sem quadro à vista cancela; o toque no vazio cancela; `loadState` (abrir projeto, ↶/↷) descarta a prévia pendente sem regravar e, fora do ↶, zera `XOVIEW`; `XOCONF` zera ao fechar; `xopConf` usa o contorno da peça girada (gp) e não a caixa alinhada; textos novos no en/es (botões do "Abre para" com o nome do cômodo só, títulos compostos com " · "). Teste `testPORTAANGULO_PreviaNaoVazaProProjetoAoFecharSemConfirmar` (falha no 95fd5920 com "vazio hg d · ed 1 · ↶ +1 · salvo d"). Instável "▁": é o botão de minimizar que o `qMin` põe conforme o momento; o teste passa a ignorar ▁/▢.
 - **Pendente / não verificado:** o nome do cômodo no "Abre para" espera o `planRoomAt` da base; a parede criada não tem vista 2D de frente (o "de frente" é o 3D); aparelho real não testado.
+
+## APAGA-PAREDE · parede nova apagada deixava o móvel da face sem parede e sem aviso (nota do Code 2 no 048cf713; Chefe 04/12/2026; corrigido por Claude 4)
+- **Erro comprovado:**
+  - depois de apagar uma parede nova (o ✕ da parede no ambiente), o móvel continua com `m.face` apontando pra ela, sem aviso;
+  - `wvGo` nessa face deixava a tela sem vista (de dentro de outra vista ia pra `null`);
+  - reabrir o projeto também não avisava.
+- **Correção:**
+  - nada some e nada anda: o móvel continua no lugar, como móvel livre (planta e 3D iguais), e o dado não muda (§12);
+  - `planAvisosFora` avisa quais móveis estavam na parede que não existe mais;
+  - `wvGo` não abre face de parede apagada: fica onde está, com aviso;
+  - ↶ volta a parede.
+- **Item 2 do mesmo pedido:** o aviso do Aplicar fora da vista é igual à lista de sempre e ao `planEnsaia`. Comprovado em assert.
+- **Teste:** testPLANTAAPAGA_ParedeApagadaMovelContinuaNoLugarComAviso (falha em 048cf713, passa depois).

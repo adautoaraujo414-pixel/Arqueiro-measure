@@ -21965,6 +21965,44 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     /* PLANTA-PARADO (decisão provisória do Chefe 04/12/2026, aguardando o Adauto; commit separado e reversível): quando UMA ponta da parede nova anda,
        porta, janela e o que está guardado na face ficam parados no lugar (a distância até a ponta que ficou não muda), como o móvel da face.
        O número guardado muda só no Aplicar (1 passo do ↶); reabrir não muda nada; a prévia lista a distância nova. */
+    /* APAGA-PAREDE (Chefe 04/12/2026, nota do Code 2 no 048cf713): apagar uma parede nova não apaga nem move o móvel da face dela — ele continua no lugar
+       como móvel livre (planta e 3D iguais), o aviso diz quais; a face apagada não abre (antes a vista ficava sem parede); ↶ volta tudo; reabrir avisa sem erro.
+       E (item 2 do Chefe): o aviso do Aplicar fora da vista = a lista de sempre = o ensaio (planEnsaia). */
+    func testPLANTAAPAGA_ParedeApagadaMovelContinuaNoLugarComAviso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var base=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!base&&t&&!t.act&&!t.sup&&+t.h<1000)base=t})});
+        loadState(initLimpo());S.env='livre';S.room='quarto';S.W=3000;S.mods=[];draw();
+        [[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
+        planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');draw();wvGo('X6:+');newTpl(JSON.parse(JSON.stringify(base)));var m=S.mods[S.mods.length-1];m.x=1000;draw();wvGo('f');draw();try{histCorta()}catch(_){}await W(300);MS.length=0;
+        var mm=S.mods[S.mods.length-1],p0=mm.lx+','+mm.lz+','+mm.rot+','+mm.face,S0=JSON.stringify(snapState()),h0=HIST.length;
+        /* lista e aviso do Aplicar = ensaio (achado 2 do Chefe) */
+        var lista=function(){var L=[];try{L=L.concat(fgConflitos())}catch(_){}try{L=L.concat(fgForaParede())}catch(_){}return L.map(function(c){return c.texto})};
+        var en=typeof planEnsaia!=='function'?'sem ensaio':planEnsaia('X6',{len:1500},{fixa:'a'},function(){return lista().join(' | ')});planSetWall('X6',{len:1500},{fixa:'a'});await W(80);R.ensaioIgual=(en===MS.filter(function(t){return /Atenção/.test(t)}).join(' | ')&&en===lista().join(' | '))+' · '+en;document.getElementById('und').click();await W(150);MS.length=0;mm=S.mods[S.mods.length-1];R.undoAplicar='igual '+(JSON.stringify(snapState())===S0)+' · '+(mm.lx+','+mm.lz+','+mm.rot+','+mm.face===p0);
+        open3D();await W(300);R.d3antes=(function(){__build();var mi=S.mods.indexOf(mm);return __boxes().filter(function(b){return parseInt(String(b.nm||''),10)===mi}).map(function(b){return Math.round(b.x1)+','+Math.round(b.z0)}).join(' ')})();try{document.getElementById('v3x').click()}catch(_){}
+        /* apaga a parede 6 (o ✕ da parede no ambiente) */
+        var i6=S.xw.findIndex(function(q){return q.id===6});S.xw.splice(i6,1);draw();try{histTick();histCorta()}catch(_){}await W(80);R.apaga=MS.filter(function(t){return /Atenção/.test(t)}).join(' | ')+' · lugar igual '+(mm.lx+','+mm.lz+','+mm.rot+','+mm.face===p0)+' · mods '+S.mods.length;
+        MS.length=0;wvGo('X6:+');await W(50);R.abre='vista '+(wvCur()||'planta')+' · '+MS.join(' | ');
+        wvGo('X2:+');await W(50);var cx=wvCur();wvGo('X6:+');await W(50);R.deOutraVista=cx+' → '+wvCur();wvGo('f');
+        var bx3=function(){__build();var mi=S.mods.indexOf(mm);return __boxes().filter(function(b){return parseInt(String(b.nm||''),10)===mi}).map(function(b){return Math.round(b.x1)+','+Math.round(b.z0)}).join(' ')};open3D();await W(300);var d3b=bx3();R.d3='igual '+(d3b===R.d3antes&&d3b.length>0);delete R.d3antes;try{document.getElementById('v3x').click()}catch(_){}await W(100);
+        PLANTA.abre();await W(80);PLANTA.desenha();R.planta='ok';try{PLANTA.fecha&&PLANTA.fecha()}catch(_){}
+        var S1=JSON.stringify(snapState());document.getElementById('und').click();await W(150);R.desfaz='parede volta '+S.xw.some(function(q){return q.id===6})+' · igual '+(JSON.stringify(snapState())===S0);
+        loadState(initLimpo());draw();await W(50);MS.length=0;loadState(JSON.parse(S1));draw();await W(80);R.reabre='igual '+(JSON.stringify(snapState())===S1)+' · aviso '+(MS.some(function(t){return /não existe mais/.test(t)}));
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["ensaioIgual"] as? String, "true · Atenção: Base 900 × 820 (Parede 6 · lado A): passa 400 mm da parede (a parede tem 1500 mm). Nenhuma medida foi alterada.", "aviso do Aplicar = lista de sempre = ensaio (mesma realidade prévia × app)")
+        XCTAssertEqual(o["undoAplicar"] as? String, "igual true · true")
+        XCTAssertEqual(o["apaga"] as? String, "Atenção: 1 móvel estava na parede 6, que não existe mais (Base 900 × 820): continua no lugar, como móvel livre. Nenhuma medida foi alterada. · lugar igual true · mods 1", "apagar a parede: o móvel fica, no mesmo lugar, e o aviso diz qual")
+        XCTAssertEqual(o["abre"] as? String, "vista planta · 🧱 A parede 6 não existe mais: o móvel dela continua no lugar, como móvel livre.", "a face apagada não abre: fica onde está, com aviso")
+        XCTAssertEqual(o["deOutraVista"] as? String, "X2:+ → X2:+", "de dentro de outra vista também não abre")
+        XCTAssertEqual(o["d3"] as? String, "igual true", "no 3D o móvel continua igual")
+        XCTAssertEqual(o["planta"] as? String, "ok")
+        XCTAssertEqual(o["desfaz"] as? String, "parede volta true · igual true", "↶ volta a parede e tudo")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · aviso true", "projeto salvo com a parede apagada reabre igual, com aviso")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testPLANTAPARADO_PortaJanelaEObjetoDaFaceFicamParadosQuandoAPontaAnda() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -21983,6 +22021,11 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         planSetWall('X6',{len:2500},{fixa:'a'});draw();await W(60);R.fim=xs()+' '+mundo()+' · mundo igual '+(mundo()===M0);document.getElementById('und').click();await W(150);
         /* cômodo (Largura, lado da direita fica): a parede de baixo (X5) encolhe pelo começo; a janela fica parada. A parede que anda inteira (X6) leva o que é dela. */
         R.salas=JSON.stringify(planRooms().map(function(r){return r.id+':'+r.faces.join(',')}));var Mc=mundo();var r=planRoomMedida('C1','larg',2000,{fixa:'dir'});draw();await W(60);R.comodo=(r.erro||'ok')+' · '+xs()+' · janela no mundo igual '+(JSON.parse(mundo()).janela+''===JSON.parse(Mc).janela+'');loadState(JSON.parse(S1));draw();R.reabre='igual '+(JSON.stringify(snapState())===S1);
+        /* ensaio (pedido do Claude 8): a mesma conta do Aplicar, sem passo; tudo volta igual, mesmo se a função lançar */
+        loadState(JSON.parse(S0));draw();await W(60);var A=JSON.stringify(snapState()),h1=HIST.length,lid=planEnsaia('X6',{len:2500},{fixa:'b'},function(){return xs()+' · '+planAvisosFora().length+' aviso'});R.ensaio=lid+' · projeto igual '+(JSON.stringify(snapState())===A)+' · passos '+(HIST.length-h1);
+        var la=0;try{planEnsaia('X6',{len:1000},{fixa:'a'},function(){la=planAvisosFora().length;throw new Error('x')})}catch(_){}R.ensaioLanca='avisos dentro '+la+' · igual '+(JSON.stringify(snapState())===A);
+        R.ensaioComodo=JSON.stringify(planEnsaiaComodo('C1','larg',2000,{fixa:'dir'},function(){return xs()}))+' · igual '+(JSON.stringify(snapState())===A);
+        S.obra={on:1};R.ensaioObra=JSON.stringify(planEnsaia('X6',{len:2500},{fixa:'b'},function(){return 'rodou'}));delete S.obra;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["previa"] as? String, "[{\"id\":\"x501\",\"de\":2000,\"para\":1600}] fora []", "a prévia diz a distância nova da porta até o começo que anda")
@@ -21991,6 +22034,10 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fim"] as? String, "porta 2000 quadro 500 espelho -100 janela 600 {\"porta\":[9500,2100],\"X6:+\":[9425,600],\"X6:-\":[9575,2700],\"janela\":[4800,100]} · mundo igual true", "fim anda: o espelho do outro lado (medido a partir do fim) fica parado e passa a avisar")
         XCTAssertEqual(o["comodo"] as? String, "ok · porta 2000 quadro 500 espelho 300 janela -50 · janela no mundo igual true", "medida do cômodo: a janela da parede que encolhe pelo começo fica parada")
         XCTAssertEqual(o["reabre"] as? String, "igual true", "salvar e reabrir: nada muda")
+        XCTAssertEqual(o["ensaio"] as? String, "porta 1600 quadro 100 espelho 300 janela 600 · 0 aviso · projeto igual true · passos 0", "ensaio: dentro, o mesmo dado do Aplicar; fora, nada mudou e nenhum passo")
+        XCTAssertEqual(o["ensaioLanca"] as? String, "avisos dentro 3 · igual true", "ensaio volta tudo mesmo se a função lançar")
+        XCTAssertEqual(o["ensaioComodo"] as? String, "\"porta 2000 quadro 500 espelho 300 janela -50\" · igual true", "ensaio da medida do cômodo")
+        XCTAssertEqual(o["ensaioObra"] as? String, "{\"erro\":\"obra travada\"}", "obra travada: o ensaio não roda")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 

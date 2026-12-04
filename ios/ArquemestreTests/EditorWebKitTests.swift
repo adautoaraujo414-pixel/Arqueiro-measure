@@ -33866,6 +33866,27 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
        (no eixo e inclinada), com ilha e coluna: partsOf = 2D = 3D = lista = plano de corte = orçamento = DXF; salvar/reabrir; desfazer; apagar a parede;
        projeto antigo. Achados corrigidos: FACE-CORTE (painel da face fora do corte/lista/DXF/orçamento) e APAGA-GUARDADOS (parede apagada levava calada o
        que estava nela). */
+    /* ILHA-AVISO (Chefe 04/12/2026, nota do Code 2): com parede desenhada a ilha não tem limite automático (§12) — o app avisa, sem bloquear: fora dos
+       cômodos ou atravessando parede. O aviso sai uma vez (não repete a cada passo do arrasto). */
+    func testILHAAVISO_ComCasaIlhaSemLimiteEAvisaForaOuAtravessando() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.isl=[];draw();[[[5000,0],[9000,0]],[[9000,0],[9000,4000]],[[9000,4000],[5000,4000]],[[5000,4000],[5000,0]],[[9000,0],[12000,0]],[[12000,0],[12000,4000]],[[12000,4000],[9000,4000]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([7000,2000],'Cozinha','cozinha');planAddRoom([10500,2000],'Sala','sala');
+        var il=islNew('ilha');il.x=6000;il.z=1500;S.isl.push(il);draw();await W(50);R.dentro=planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).length;
+        il.x=8500;MS.length=0;for(var k_=0;k_<5;k_++){il.x=8500+k_*10;draw()}R.umaVez=MS.filter(function(t){return /atravessa/.test(t)}).length;await W(50);R.atravessa=planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).map(function(c){return c.texto}).join('|')+' · x '+il.x;
+        il.x=20000;draw();await W(50);R.fora=planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).map(function(c){return c.texto}).join('|')+' · x '+il.x;
+        open3D();await W(300);__build();R.d3x=il.x;try{document.getElementById('v3x').click()}catch(_){}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["dentro"] as? NSNumber)?.intValue, 0, "ilha dentro de um cômodo: sem aviso")
+        XCTAssertEqual(o["atravessa"] as? String, "Atenção: Ilha 1800 × 600 atravessa uma parede (passa de um cômodo pro outro). Nenhuma medida foi alterada. · x 8540", "atravessando a parede entre dois cômodos: aviso e nada muda")
+        XCTAssertEqual((o["umaVez"] as? NSNumber)?.intValue, 1, "arrastando: o aviso sai uma vez só")
+        XCTAssertEqual(o["fora"] as? String, "Atenção: Ilha 1800 × 600 fica fora dos cômodos desenhados. Nenhuma medida foi alterada. · x 20000", "fora de todos os cômodos: aviso e nada muda")
+        XCTAssertEqual((o["d3x"] as? NSNumber)?.intValue, 20000, "abrir o 3D não puxa a ilha")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testPLANTASINC_14ErrosNaPlantaFonteUnicaAteODxf() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

@@ -734,3 +734,9 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ~~luz de LED de painel em face nova~~ → **feito em 04/12** (FACE-LED): a faixa acesa do ripado e a luz da prateleira (`led3rp`, que não leva `rpid`; agora marcada `rpled`) vão junto pra face, e a entrada da luz (`LEDS`) é refeita apontando pra peça da face;
   - pedra em ambiente 'livre' (hoje a pedra não aparece no 3D em ambiente livre, nem nas paredes de hoje).
 - Teste: testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D (falha em e80764ae, passa depois).
+
+## ILHA-AVISO · com casa desenhada, a ilha não tem limite automático e o app avisa (Chefe 04/12/2026, nota do Code 2)
+- Com parede desenhada (`S.xw`), o `islClamp` não mexe na ilha nem na mureta (ILHA-CASA/ILHA-ABERTO), e nada as bloqueia (§12).
+- Aviso na lista de sempre (`planAvisosFora`): "fica fora dos cômodos desenhados" (nenhum canto em cômodo) ou "atravessa uma parede" (cantos em cômodos diferentes ou fora).
+- O texto não leva medida que muda a cada passo, então sai uma vez no arrasto (assinatura do aviso).
+- Teste: testILHAAVISO_ComCasaIlhaSemLimiteEAvisaForaOuAtravessando (falha em 409c837c, passa depois).

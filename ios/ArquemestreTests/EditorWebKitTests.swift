@@ -20938,6 +20938,42 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /// PLANTA-BASE E3 (Adauto 03/12/2026 itens 3, 4 e 6; proposta (d), OK do Chefe 03/12): a vista frontal abre QUALQUER face de parede nova pelo mesmo
+    /// mecanismo das laterais (wvGo/toView/toCanon), com esquerda/direita de quem olha. Parede compartilhada: a porta é uma só e aparece espelhada em
+    /// cada face; o módulo fica na face em que foi inserido (móvel livre de hoje + m.face, o 3D já desenha). Trocar de cômodo e voltar mantém o módulo;
+    /// entrar e sair das vistas não muda o projeto (byte a byte); 1 ↶ tira o módulo. "Trabalhar nesta parede" e 2 toques no 3D chegam na face certa.
+    func testPLANTABASE_E3_VistaFrontalDeParedeNovaEModuloNaFace() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='livre';S.room='quarto';S.W=3000;S.mods=[];draw();
+        [[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
+        planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();try{histCorta()}catch(_){}await W(800);
+        var S0=JSON.stringify(snapState()),faixa=function(){return ((document.getElementById('wvbar')||{}).textContent||'').replace(/◀.*$/,'').trim()};
+        /* parede livre do Quarto 2 pela planta ("Trabalhar nesta parede") */PLANTA.abre();await W(100);planNav({room:'C2',face:'X6:+'});PLANTA.desenha();var tb=document.querySelector('#planta2d [data-pl2trab="X6:+"]');R.botao=!!tb;tb.click();await W(150);
+        R.vista=wvCur()+' · '+S.W+' × '+S.H+' · '+faixa();
+        var h0=HIST.length;newTpl(achar('Guarda-roupa 2 vãos'));var m=S.mods[S.mods.length-1];m.x=200;draw();try{histCorta()}catch(_){}await W(50);var uid=m.uid;
+        /* troca de cômodo (Quarto 1, parede compartilhada) e volta */wvGo('X2:+');await W(80);R.q1=wvCur()+' mods '+S.mods.length;S.ops.push({id:501,t:'porta',x:1800,w:800,h:2100,b:0});draw();await W(50);
+        wvGo('X2:-');await W(80);R.outroLado=wvCur()+' · '+faixa()+' · porta x '+S.ops.map(function(q){return q.x}).join(',');wvGo('X6:+');await W(80);R.volta=wvCur()+' mods '+S.mods.length+' · x '+(S.mods[0]&&S.mods[0].x)+' · mesmo '+(S.mods[0]&&S.mods[0].uid===uid);
+        wvGo('f');await W(80);var mm=S.mods.filter(function(q){return q.uid===uid})[0];R.salvo=mm.wing+' '+mm.face+' lx '+mm.lx+' lz '+mm.lz+' rot '+mm.rot+' · porta na parede X2 '+JSON.stringify((S.xw[1].ops||[]).map(function(q){return q.x}));
+        /* 3D: o móvel encostado na face X6:+ (x 9425, olhando pra dentro do Quarto 2) */open3D();await W(300);__build();var mi=S.mods.indexOf(mm),bx=__boxes().filter(function(b){return parseInt(String(b.nm||''),10)===mi});R.d3='x max '+Math.round(Math.max.apply(null,bx.map(function(b){return b.x1})))+' · z min '+Math.round(Math.min.apply(null,bx.map(function(b){return b.z0})));try{document.getElementById('v3x').click()}catch(_){}await W(150);
+        /* ida e volta: nada muda */var A=JSON.stringify(snapState());for(var i=0;i<3;i++){wvGo('X2:+');await W(20);wvGo('X6:+');await W(20);wvGo('X2:-');await W(20);wvGo('f');await W(20)}R.idaVolta='igual '+(JSON.stringify(snapState())===A);
+        /* projeto sem vista de face nova nenhuma: entrar e sair não grava */loadState(JSON.parse(S0));draw();wvGo('X1:+');await W(30);wvGo('f');await W(30);R.semNada='igual '+(JSON.stringify(snapState())===S0);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["botao"] as? Bool, true, "\"Trabalhar nesta parede\" também nas paredes novas")
+        XCTAssertEqual(o["vista"] as? String, "X6:+ · 2900 × 2600 · 🧱 Parede 6 · lado A (Quarto 2) · 2900 × 2600", "vista frontal da parede livre do Quarto 2, com o cômodo na faixa")
+        XCTAssertEqual(o["q1"] as? String, "X2:+ mods 0", "na parede do Quarto 1 o módulo do Quarto 2 não aparece")
+        XCTAssertEqual(o["outroLado"] as? String, "X2:- · 🧱 Parede 2 · lado B (Quarto 2) · 2900 × 2600 · porta x 300", "a porta da parede compartilhada aparece espelhada do outro lado (2900 − 1800 − 800)")
+        XCTAssertEqual(o["volta"] as? String, "X6:+ mods 1 · x 200 · mesmo true", "trocar de cômodo e voltar: o módulo continua na mesma face e posição")
+        XCTAssertEqual(o["salvo"] as? String, "L X6:+ lx 9425 lz 300 rot 90 · porta na parede X2 [1800]", "móvel livre na face (o app publicado mostra no lugar certo) e a porta na parede")
+        XCTAssertEqual(o["d3"] as? String, "x max 9425 · z min 270", "no 3D encostado na face, virado pro Quarto 2")
+        XCTAssertEqual(o["idaVolta"] as? String, "igual true", "entrar e sair das vistas não muda o projeto")
+        XCTAssertEqual(o["semNada"] as? String, "igual true")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     /// LED-CAIXA (Etapa 3 · 3.3, Adauto 28/11): o LED nasce só no trecho livre da face escolhida — não entra no módulo vizinho, não atravessa outra peça do
     /// próprio módulo e não fica maior que a face; o trecho é o do ponto tocado (intenção da pessoa). Antes: na face encostada entrava na lateral do vizinho,
     /// na lateral de dentro atravessava as 5 prateleiras e na borda de 6 mm do fundo o perfil de 12 mm passava da face.

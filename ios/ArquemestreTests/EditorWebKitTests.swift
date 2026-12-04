@@ -31463,4 +31463,29 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["alvo"] as? String, "fundo +1 · lado +0", "fechar o seletor sem escolher zera o alvo")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* PEDRA3D-LIVRE (Chefe 04/12/2026): no ambiente sem pedra (S.env 'livre': Sala, Quarto, Escritório, Livre) a pedra fica guardada e escondida em tudo
+       (2D, 3D, lista, corte, orçamento: comportamento de sempre, conferido). O painel "＋ Criar › Pedras" do 3D criava/editava pedra que não aparecia;
+       agora mostra o mesmo aviso da aba Pedra e o mesmo botão de ligar a pedra (data-stlv), com ↶. */
+    func testPEDRA3DLIVRE_AmbienteSemPedraPainelDo3DOfereceLigarAPedraENaoCriaPedraInvisivel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var sid=function(){return window.__boxes().filter(function(q){return q.sid!=null}).length};
+        demoScene();await W(500);fecha3();await W(200);S.tab=9;panel();document.querySelector('#bd [data-room="sala"]').click();await W(200);
+        var n0=S.stones.length,s0=JSON.stringify(S.stones);open3D();await W(400);await pedras();
+        var bts=[].filter.call(document.querySelectorAll('#crp3 [data-crpcat="pedras"] button'),function(b){return b.offsetParent}).map(function(b){return b.textContent.trim()});
+        R.livre=S.env+' · criar '+!!document.querySelector('#crp3 [data-c3pd]')+' · lista '+!!document.querySelector('#crp3 [data-c3pe]')+' · ligar '+!!document.querySelector('#crp3 [data-c3stlv]')+' · outras '+bts.filter(function(t){return /Só a pedra|Ilha com|Península com|Desenhar no chão/.test(t)}).length+' · 3D '+sid();
+        var b=document.querySelector('#crp3 [data-c3stlv]');if(b)b.click();await W(300);
+        R.ligou=S.env+' · pedra guardada igual '+(JSON.stringify(S.stones)===s0)+' · 3D '+(sid()>0)+' · criar agora '+!!document.querySelector('#crp3 [data-c3pd="base"]');
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfaz=S.env+' · '+S.stones.length;
+        fecha3();await W(150);R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["livre"] as? String, "livre · criar false · lista false · ligar true · outras 4 · 3D 0", "sem pedra: não cria nem lista pedra invisível; oferece ligar; o resto do painel igual")
+        XCTAssertEqual(o["ligou"] as? String, "cozinha · pedra guardada igual true · 3D true · criar agora true", "ligar pelo 3D = aba Pedra: a pedra guardada aparece, sem mudar")
+        XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

@@ -6897,3 +6897,7 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
 - (c) Ao reabrir, o projeto antigo difere no `wing` ausente → 0. Já conhecido (Chefe 25/11), e fabrica igual.
 
 **Não verificado:** preço em R$ (preços vazios no teste: conferidas as chapas e a fita), aparelho real.
+- **Reprovação do Code 2 no APAGA-GUARDADOS (04/12):**
+  - aviso falso ao abrir outro projeto ou criar projeto novo (`arqueNewProject`), porque o `loadState` desenha por dentro antes do resumo ser atualizado;
+  - correção: carregar não compara (`LD`), e o resumo é gravado depois de carregar;
+  - assert "carregarSemAviso" no testPLANTASINC (2 avisos falsos em dda2145f, 0 depois).

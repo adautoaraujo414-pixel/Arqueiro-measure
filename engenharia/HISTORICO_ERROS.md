@@ -6800,3 +6800,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Desfazer/§3 conferido:** criar o guarda-roupa e desfazer volta ao vazio (1 passo); apagar a divisória escolhida e desfazer volta igual (430 e 820 com a alça tocada fora do número). Nenhum dado do usuário errado.
 - **Correção (só teste, asserções iguais):** o `tap` procura um ponto do próprio alvo que esteja à vista (perto do centro); sem nenhum, o centro como antes. Passa em 375/430/768/820/1366.
 - **Risco identificado (não mexido):** a 820 o número da largura cobre o meio da alça da divisória do guarda-roupa; a pessoa escolhe a divisória tocando acima/abaixo do número. Se o Adauto quiser, o número pode ceder pra alça (família LARG-*).
+
+## ESPERA-PRONTO · testSoAPedraNo3DDesligaAoFecharO3DEmTodoCiclo oscilava sob carga (Chefe 04/12, sugestão do Code 2) — Claude 6
+- **Erro:** 1 vez na bateria 430 em 4 navegadores (sabado-mover): "0/false→0 1/true→0 1/true→0". Sozinho 7/7.
+- **Causa (teste):** esperas fixas (300 ms depois do open3D, 150 ms depois de ligar). Com a máquina carregada, a 1ª abertura do 3D ainda não estava pronta e o "só a pedra" não pegava a tempo. Não é defeito do app.
+- **Correção (só teste, asserções iguais):** espera até o 3D estar pronto (`#v3` à vista e `__boxes()` com caixas), até ligar (ST3ONLY e só caixas de pedra) e até fechar (3D escondido e ST3ONLY desligado), com limite de 3 s. Se fechar não desligar, a espera acaba no limite e o teste continua falhando como antes. Passa em 430/820/1366.

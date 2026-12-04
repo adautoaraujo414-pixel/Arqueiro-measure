@@ -740,3 +740,12 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 - Aviso na lista de sempre (`planAvisosFora`): "fica fora dos cômodos desenhados" (nenhum canto em cômodo) ou "atravessa uma parede" (cantos em cômodos diferentes ou fora).
 - O texto não leva medida que muda a cada passo, então sai uma vez no arrasto (assinatura do aviso).
 - Teste: testILHAAVISO_ComCasaIlhaSemLimiteEAvisaForaOuAtravessando (falha em 409c837c, passa depois).
+
+## ILHA-MANUAL · sem casa desenhada, a ilha fora do ambiente não é mais puxada sozinha (Chefe 04/12/2026, §12 + pedido "nenhum móvel muda de posição sozinho")
+- **Antes:** o `islClamp` rodava no 3D (cada `build`, inclusive pelo DXF), no campo digitado e no arrasto, e levava pra dentro da largura S.W a ilha ou mureta que passava, sem a pessoa pedir.
+- **Agora:**
+  - o `islClamp` só age na criação (`islNew`) e no botão "↘ Trazer pra dentro" do quadro da ilha no 3D (com ↶);
+  - fora do ambiente, aviso na lista de sempre: o quanto passa, e onde está o botão;
+  - projeto com a ilha dentro abre igual.
+- **Expectativa mudada:** testPLANTACASA "semCasa" passou de 1200 pra 6200, com comentário datado.
+- **Teste:** testILHAMANUAL_SemCasaIlhaForaAvisaEBotaoTrazComDesfazer (falha em 409c837c, passa depois). Família da ilha: 23/23.

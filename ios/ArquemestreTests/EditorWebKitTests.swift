@@ -22616,7 +22616,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["ilha"] as? String, "ilha/mureta ilha 6200,5800 · mur 5300,4400 · igual true · projeto igual", "casa desenhada: abrir o 3D não muda a ilha nem a mureta (antes iam pra x 1200 e 1500)")
-        XCTAssertEqual(o["semCasa"] as? String, "ilha x 1200", "projeto de hoje sem casa desenhada: igual a antes")
+        XCTAssertEqual(o["semCasa"] as? String, "ilha x 6200", "projeto de hoje sem casa desenhada: a ilha também não é mais puxada sozinha · expectativa mudada pela decisão do Chefe 04/12/2026 (ILHA-MANUAL: aviso + botão Trazer pra dentro); antes 1200")
         XCTAssertEqual(o["rotulo"] as? String, "Corredor cabe true", "o nome do cômodo cabe dentro dele na planta")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
@@ -33868,6 +33868,25 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
        que estava nela). */
     /* ILHA-AVISO (Chefe 04/12/2026, nota do Code 2): com parede desenhada a ilha não tem limite automático (§12) — o app avisa, sem bloquear: fora dos
        cômodos ou atravessando parede. O aviso sai uma vez (não repete a cada passo do arrasto). */
+    /* ILHA-MANUAL (Chefe 04/12/2026, §12 + pedido "nenhum móvel muda de posição sozinho"): sem casa desenhada, a ilha que passa da largura do ambiente não
+       é mais puxada pra dentro pelo 3D/DXF/campo/arrasto — o app avisa e o quadro da ilha tem "Trazer pra dentro" (com ↶). Projeto com ilha dentro abre igual. */
+    func testILHAMANUAL_SemCasaIlhaForaAvisaEBotaoTrazComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        /* projeto antigo com ilha dentro: abre igual e o 3D não muda nada */loadState(initLimpo());S.env='cozinha';S.W=3000;S.isl=[];var a=islNew('ilha');S.isl.push(a);draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();open3D();await W(300);__build();R.dentro='igual '+(JSON.stringify(snapState())===Z)+' · avisos '+planAvisosFora().length;try{document.getElementById('v3x').click()}catch(_){}
+        /* ilha passando da largura: o 3D não puxa; aviso; botão traz pra dentro com ↶ */loadState(initLimpo());S.env='cozinha';S.W=3000;S.isl=[];var b=islNew('ilha');b.x=2500;S.isl.push(b);draw();try{histCorta()}catch(_){}await W(900);var Z2=JSON.stringify(snapState());open3D();await W(300);__build();R.fora='x '+S.isl[0].x+' · '+planAvisosFora().map(function(c){return c.texto}).join('|');
+        isl3api.sel(S.isl[0].id);await W(100);var bt=document.querySelector('[data-iin]');if(!S.isl[0])S.isl.push(b);R.botao=!!bt;if(bt)bt.click();await W(300);R.trouxe='x '+S.isl[0].x+' · avisos '+planAvisosFora().length;document.getElementById('v3und')?document.getElementById('v3und').click():document.getElementById('und').click();await W(300);R.desfaz='x '+S.isl[0].x+' · igual '+(JSON.stringify(snapState())===Z2);try{document.getElementById('v3x').click()}catch(_){}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["dentro"] as? String, "igual true · avisos 0", "projeto antigo com a ilha dentro: abre e abre o 3D igual, sem aviso")
+        XCTAssertEqual(o["fora"] as? String, "x 2500 · Atenção: Ilha 1800 × 600 passa 1300 mm da largura do ambiente (o ambiente tem 3000 mm). No quadro dela tem \"Trazer pra dentro\". Nenhuma medida foi alterada.", "o 3D não puxa mais a ilha (antes ia pra x 1200 sozinha); aviso com o quanto")
+        XCTAssertEqual(o["botao"] as? Bool, true, "o quadro da ilha tem o botão Trazer pra dentro")
+        XCTAssertEqual(o["trouxe"] as? String, "x 1200 · avisos 0", "o botão traz pra dentro")
+        XCTAssertEqual(o["desfaz"] as? String, "x 2500 · igual true", "↶ volta")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testILHAAVISO_ComCasaIlhaSemLimiteEAvisaForaOuAtravessando() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

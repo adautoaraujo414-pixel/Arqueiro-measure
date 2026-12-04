@@ -6310,3 +6310,40 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Decisão pro Chefe (levantada pelo Code 1):** antes a porta aberta no Modo pessoa ficava no projeto (o.open); agora fica só na visita, como o item 9 pede ("a abertura temporária da porta não altera o projeto salvo"). Fora da visita e na vista do cliente, igual a antes.
 - **Porta da parede criada:** usa o abrir-só-na-vista do Claude 3 (xopAbrir/xopAbrirVer, claude/planta-porta) quando existir; mescla de prova: 1 conflito na linha ANT do OPD_ → `(window.fpPortaAb?fpPortaAb(o):o.open)?(o.__ang>0?o.__ang:90):0`; ANDARCASA + PORTAANGULO 7/7 a 1366 e 375.
 - **Pendências:** tradução en/es dos textos do 3D (o 3D hoje não passa pelo dicionário: "Modo pessoa", "Em pé"… também não estão lá); escolher o ponto inicial na planta (opcional no pedido); cômodo selecionado depende da base de cômodos; porta em parede criada diagonal não existe ainda (xopOk recusa), então ali não há vão.
+
+## PLANTA-E3-POSICAO · móvel da face nova andava sozinho quando o começo da parede andava (Claude 8, 04/12/2026; corrigido por Claude 4)
+- **Erro comprovado** (reproduzido em d872952a, sem o painel da trena):
+  - cena do testPLANTABASE_E3, móvel na face X6:+ com x 1000;
+  - planSetWall('X6',{len:1500},{fixa:'b'}): a ponta a anda;
+  - abrir e fechar a vista da face → lz do móvel mudou (1000 → 1435);
+  - o ↶ da parede não devolvia o móvel.
+- **Causa:** na vista de face nova o x do móvel fica fora da face (negativo). O `confineAll` do `draw()` (`confine`/`placeFree`/`stPush`) puxa o x pra dentro da parede, e na volta o `toCanonF` lia o x novo como se fosse da pessoa e recalculava lx/lz.
+- **Correção (na causa, sem mexer nos outros caminhos):** dentro da vista de face nova, o que o `confineAll` mudar em x/w de um módulo volta ao que estava. O arrasto da pessoa não passa pelo `confineAll` e continua valendo. O aviso de sempre ("cabem apenas … Nenhuma medida foi alterada") continua saindo. Fora das vistas de face nova nada muda.
+- **Módulos semelhantes:** as laterais 'e'/'d' seguem o caminho de hoje. Nelas o x é da própria lateral e o comprimento da lateral não muda a origem, então não há conversão de referencial.
+- **Teste:** testPLANTABASE_E3 "paredeAnda": x na vista −1200, posição real igual.
+
+## PLANTA-E3-HIST · abrir a vista da face gravava um passo no histórico depois que o começo da parede andava (Claude 8, 04/12/2026; corrigido por Claude 4)
+- **Erro comprovado** (reproduzido em 38c58ce3):
+  - cena E3 com móvel na X6:+;
+  - planSetWall('X6',{len:1500},{fixa:'b'}) faz o histórico +1 (certo);
+  - abrir a vista X6:+ e voltar faz o histórico +1 a mais. O dado só tinha mudado o x de vista do móvel (−400); lx/lz iguais;
+  - efeito: o primeiro ↶ parecia não fazer nada.
+- **Causa:** o `toViewF` escrevia o x de vista no móvel, e o `toCanonF` deixava esse x no dado quando a pessoa não mexia. Como a origem da face mudou, o x mudou, e o `histTick` via diferença.
+- **Correção:** o `toCanonF` devolve o x guardado (ou a falta da chave) quando a pessoa não mexeu. Quando mexeu, segue como antes (lx/lz novos).
+- **Teste:** testPLANTABASE_E3 "paredeAndaHist". Falha em 38c58ce3 ("passos 2 · … false") e passa depois.
+
+## PLANTA-AVISO · parede encurtada não avisava o que ficou fora dela (Chefe 04/12/2026, achados do Claude 8; corrigido por Claude 4)
+- **Erros comprovados** (reproduzidos em 38c58ce3/5767f915, teste novo falha lá):
+  1. porta e janela de parede nova que ficavam fora depois de encurtar: a prévia da trena avisava, mas depois do Aplicar o app não avisava;
+  2. o COMEÇO da parede anda e o móvel fica antes do começo: ninguém avisava;
+  3. na vista da face, o aviso do móvel saía ou não conforme o histórico. A vista escolhe o móvel sozinha (`st.auto`), e a guarda (`MOV`) tratava a troca de x da vista como "a pessoa mexendo".
+  - **Família:** parede de hoje (fundo e laterais) também não avisava porta e janela fora depois de encurtar.
+- **Causa:**
+  - `fgForaParede` só olha a parede da vista (pedra, objeto, painel), e nunca olhou portas e janelas nem as paredes novas fora da vista delas;
+  - a guarda registrava a posição vista (`LX`) só nas passadas, não na troca de vista.
+- **Correção:**
+  - `planAvisosFora()` entra na mesma lista do aviso de sempre (`fgForaParede`). Na planta: portas e janelas de toda parede (de hoje e nova), móveis da face nova (posição real projetada na face), painel, pedra e objeto da face. Na vista: a parede da vista. Texto: o quê, onde, quanto;
+  - a guarda ganhou `__fgVisto()`, chamada na entrada e na saída da vista de face nova;
+  - só aviso: nada é movido nem medido de novo.
+- **Risco identificado (não mexido, decisão do Adauto/Chefe):** porta, janela e o que está guardado na face (painel, pedra, objeto) são medidos a partir de uma ponta da parede. Quando ESSA ponta anda, eles acompanham a ponta no mundo (o móvel da face não acompanha, fica no lugar). Ver o relatório ao Chefe.
+- **Teste:** testPLANTAAVISO_ParedeEncurtadaAvisaOQueFicouForaSemMoverNada (falha em 38c58ce3, passa depois).

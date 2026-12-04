@@ -603,3 +603,29 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - S.isl só gira 0°/90° (formato de hoje): a mureta deita no eixo mais perto do traço e a ilha tem 0°/90°. O giro livre fica com a frente "mover/rotacionar" (Claude 6).
 - Obra travada: mureta e coluna (obra) são recusadas com aviso; a ilha (móvel) entra.
 - A Porta/Janela da barra continua com o fluxo do Claude 3 (`window.planPortaFluxo`).
+
+## PLANTA-BASE · E3 vista frontal de parede nova e módulo na face (Adauto 03/12/2026 itens 3, 4 e 6; proposta (d), OK do Chefe 03/12)
+- Vista frontal de qualquer face de parede nova (`'X<n>:+'`/`'X<n>:-'`) pelo MESMO mecanismo das laterais: `wvGo`/`toView`/`toCanon`/`WV`/faixa `#wvbar`/embrulhos do `snapState`, `loadState` e `open3D`.
+  - Só o referencial muda: `faceFrame` da planta (`p0` = ponta da esquerda de quem olha, `u` esquerda→direita, `n` pra fora da face).
+  - 'e'/'d' seguem o caminho de sempre: nenhuma linha deles mudou. Família de troca de parede (136 testes) ok em 1366/375.
+- **Módulo da face** = móvel livre de hoje (`wing:'L'`, `lx`/`lz`/`rot` reais; o 3D já desenha com `lvX`) + `m.face`.
+  - Na vista ele é módulo de fundo com `x` ao longo da face.
+  - Na volta, `lx`/`lz`/`rot` só são recalculados se o `x` mudou na vista: sem deriva no vaivém e byte a byte sem mexer.
+  - Inserido na vista = vai pra essa face. Mandado de propósito pra outra parede (botões de hoje) = vai pra lá.
+- **Aberturas** = as da própria parede (`w.ops`), as mesmas pras duas faces. Na vista entram com `x` de quem olha (do outro lado: L − x − w) e voltam pra `w.ops`. Parede sem a chave `ops` continua sem ela.
+- **Painel, pedra e objeto/eletro** postos numa face nova ficam guardados na própria parede (`w.fv[face]`), que o app publicado preserva. **Pendente:** ainda não aparecem no 3D.
+- Durante a vista de face nova o `S.wall.plan` fica legível (nome do cômodo na faixa). A volta restaura o `S.wall` inteiro.
+- Mudar `S.W`/`S.H` dentro da vista de face nova não muda a parede (comprimento/altura de parede nova: planta ou "Medidas da parede").
+- **Entradas:**
+  - planta, "Trabalhar nesta parede" (agora também nas paredes novas);
+  - 3D, 2 toques numa parede nova na Edição ambiente 3D: escolhe a face do lado da câmera e abre ao fechar o 3D (mesmo `WVNEXT` das laterais).
+
+## PLANTA-BASE · 3D da casa desenhada e parecer do Code 2 (04/12/2026)
+- **Piso de cada cômodo desenhado no 3D:** o contorno das paredes dele (`planLoop(pt)`), com a mesma `BH` do piso de hoje.
+- **Enquadramento:** com cômodo desenhado, o `ext` da cena ganha a origem (`x0`/`z0`) e cobre a casa inteira. O centro da câmera e os usos do centro (`renderGL`, `render2d`, `wallVis` e 2 funções de geometria) passam a somar a origem. Sem cômodo desenhado, `x0`/`z0` ficam ausentes e tudo fica igual (família 3D/parede/planta: 237/238 em 1366 e 375; a 1 que faltou era a contagem de pisos do próprio teste, já corrigida).
+- **Parecer do Code 2 (d08917a8, APROVADO com ressalva de testes):** os 3 mutantes dele viraram assert no testPLANTABASE_E2 e cada um derruba o teste:
+  - M1: obraFix restaurando o plan;
+  - M2: parede nova sem histCorta antes;
+  - M3: planRoomAt pela caixa em vez do contorno.
+- planRoomEfeitos/planRoomMedida recusam campo fora de larg/prof/pe.
+- **Pendente:** cômodo que perdeu uma parede deveria avisar que ficou aberto.

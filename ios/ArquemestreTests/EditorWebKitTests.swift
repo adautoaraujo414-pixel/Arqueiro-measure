@@ -20849,7 +20849,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var xwq=function(id){var w=S.xw.filter(function(q){return 'X'+q.id===id})[0];return w.a.join(',')+'→'+w.b.join(',')};
         var tapW=function(x,z){var M=sv.getScreenCTM(),p=sv.createSVGPoint();p.x=x;p.y=z;var c=p.matrixTransform(M),q={bubbles:true,cancelable:true,pointerId:3,isPrimary:true,clientX:c.x,clientY:c.y,pointerType:'touch'};sv.dispatchEvent(new PointerEvent('pointerdown',Object.assign({buttons:1},q)));sv.dispatchEvent(new PointerEvent('pointerup',Object.assign({buttons:0},q)))};
         var btn=function(sel){var q=X.querySelector(sel);if(q)q.click();return !!q},emModo=function(k){var b=X.querySelector('[data-pl2modo="'+k+'"]');return b&&b.style.background};
-        R.barra=[].map.call(X.querySelectorAll('[data-pl2bar] button'),function(b){return b.textContent}).join(' / ');
+        R.barra=[].map.call(X.querySelectorAll('[data-pl2bar] button'),function(b){return b.textContent}).join(' / ');/* "+ Porta"/"+ Janela" só existem com o fluxo do Claude 3 (window.planPortaFluxo, claude/planta-porta): com ele a barra tem os 5 botões (§12: sem botão sem função) */if(typeof window.planPortaFluxo==='function')R.barra=R.barra.indexOf(' / + Porta / + Janela')>0?R.barra.replace(' / + Porta / + Janela',''):'FALTOU + Porta/+ Janela: '+R.barra;
         var parede=async function(a,b){if(!emModo('parede'))btn('[data-pl2modo="parede"]');await W(30);tapW(a[0],a[1]);await W(30);tapW(b[0],b[1]);await W(30);var ok=btn('[data-pl2okp]');await W(60);return ok};
         /* quarto 1 com toques tortos (o encaixe junta nas pontas) */var h0=HIST.length;await parede([4200,100],[7000,100]);await parede([7010,110],[7000,3000]);await parede([7000,3000],[4200,3000]);await parede([4200,3000],[4205,95]);
         R.paredes=S.xw.map(function(w){return w.a.join(',')+'→'+w.b.join(',')}).join(' | ')+' · passos '+(HIST.length-h0)+' · formato '+Object.keys(S.xw[0]).join(',');
@@ -20869,12 +20869,17 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var re=planRoomEfeitos('C1','larg',3240);R.salaEfeitos=re.paredes.map(function(q){return q.id+' '+q.antes.len+'→'+q.depois.len}).join(',')+' · vizinho '+re.vizinhos.map(function(v){return v.nome}).join(',');
         var hr=HIST.length,SR=JSON.stringify(S.xw);planRoomMedida('C1','larg',3240);var fx=planFaces().filter(function(q){return q.id==='X2:+'||q.id==='X4:+'}).map(function(q){return q.a[0]});R.salaLarg='largura '+Math.abs(fx[0]-fx[1])+' · passos '+(HIST.length-hr);document.getElementById('und').click();await W(150);R.salaDesfaz='igual '+(JSON.stringify(S.xw)===SR);
         var hp=HIST.length;planRoomMedida('C2','pe',2615);R.salaPe=S.xw.filter(function(w){return w.h0}).map(function(w){return 'X'+w.id+':'+w.h0}).join(',')+' · passos '+(HIST.length-hp);document.getElementById('und').click();await W(150);
-        R.salaHoje=planRoomEfeitos('C0','larg',3000).erro;
+        R.salaHoje=planRoomEfeitos('C0','larg',3000).erro;R.campoRuim=planRoomEfeitos('C1','largura',3000).erro;
         btn('[data-pl2modo="comodo"]');tapW(20000,20000);await W(30);R.fora=X.querySelector('[data-pl2info]').textContent.replace(/\s+/g,' ').trim();btn('[data-pl2modo="comodo"]');
         /* cancelar a prévia: nada muda */var SC=JSON.stringify(snapState()),hc=HIST.length;btn('[data-pl2modo="parede"]');tapW(100,5000);tapW(2000,5000);await W(30);btn('[data-pl2cancel]');btn('[data-pl2modo="parede"]');await W(50);R.cancelar='projeto igual '+(JSON.stringify(snapState())===SC)+' · passos '+(HIST.length-hc);
         /* desfazer/refazer: 1 parede por passo */var n1=S.xw.length;btn('[data-pl2modo="comodo"]');btn('[data-pl2modo="comodo"]');document.getElementById('und').click();await W(150);var n2=(S.xw||[]).length,c2=(((S.wall||{}).plan||{}).rooms||[]).length;document.getElementById('red').click();await W(150);R.desfazer='cômodos '+c2+' · refaz '+(S.wall.plan.rooms.length);
         /* 3D: as mesmas paredes */open3D();await W(300);__build();var ids={};__bg().forEach(function(b){if(b&&b.wl)ids[b.wl]=1});R.d3='paredes no 3D '+S.xw.filter(function(w){return ids['X'+w.id]}).length+'/'+S.xw.length;try{document.getElementById('v3x').click()}catch(_){}await W(100);
-        /* obra travada: parede nova recusada com aviso; cômodo continua depois do desenho */S.obra={on:1,at:1,snap:{W:S.W,H:S.H,RD:S.RD,wall:JSON.parse(JSON.stringify(S.wall||{})),wl:{},stones:[],ops:[],pts:[]}};draw();PLANTA.abre();await W(100);var nx=S.xw.length;MS=[];await parede([100,6000],[2000,6000]);btn('[data-pl2cancel]');draw();await W(50);R.obra='paredes '+(S.xw.length-nx)+' · aviso '+MS.some(function(t){return /travadas/.test(t)})+' · cômodos '+S.wall.plan.rooms.length;delete S.obra;
+        /* mutantes do Code 2 (04/12): M2 = uma edição e logo em seguida uma parede nova (sem esperar) são 2 passos do ↶; M3 = cômodo em L: ponto fora do L (dentro da caixa) não é do cômodo */
+        var ht0=S.xw[0].t;S.xw[0].t=120;draw();planAddWall([20000,9000],[21000,9000],{});document.getElementById('und').click();await W(150);R.m2='parede desfeita '+!S.xw.some(function(w){return w.a[0]===20000&&w.a[1]===9000})+' · edição antes ficou '+(S.xw[0].t===120);S.xw[0].t=ht0;draw();
+        [[[20000,0],[24000,0]],[[24000,0],[24000,2000]],[[24000,2000],[22000,2000]],[[22000,2000],[22000,4000]],[[22000,4000],[20000,4000]],[[20000,4000],[20000,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});var rl=planAddRoom([21000,1000],'Sala em L','sala');var fl=planRoomAt(23000,3000),dl=planRoomAt(21000,3000);R.m3='L com '+planRooms().filter(function(r){return r.id===rl.id})[0].faces.length+' paredes · fora do L '+(fl?fl.nome:'nenhum')+' · dentro do L '+(dl?dl.nome:'nenhum');
+        /* obra travada: parede nova recusada com aviso; cômodo CRIADO com a obra travada continua depois do desenho (mutante M1 do Code 2) */[[[12000,100],[14000,100]],[[14000,100],[14000,2000]],[[14000,2000],[12000,2000]],[[12000,2000],[12000,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});draw();
+        S.obra={on:1,at:1,snap:{W:S.W,H:S.H,RD:S.RD,wall:JSON.parse(JSON.stringify(S.wall||{})),wl:{},stones:[],ops:[],pts:[]}};draw();PLANTA.abre();await W(100);var nx=S.xw.length,nc=S.wall.plan.rooms.length;MS=[];await parede([100,6000],[2000,6000]);btn('[data-pl2cancel]');
+        if(!emModo('comodo'))btn('[data-pl2modo="comodo"]');await W(30);tapW(13000,1000);await W(50);btn('[data-pl2okc]');await W(50);draw();await W(50);draw();R.obra='paredes '+(S.xw.length-nx)+' · aviso '+MS.some(function(t){return /travadas/.test(t)})+' · cômodo novo depois do desenho '+(S.wall.plan.rooms.length-nc);delete S.obra;
         PLANTA.fecha();R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         // 03/12 (PLANTA-BASE E2b, pedido do Adauto 03/12 item 8): "+ Mais" (Mureta, Ilha, Coluna) entrou na barra
@@ -20895,11 +20900,14 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["salaDesfaz"] as? String, "igual true")
         XCTAssertEqual(o["salaPe"] as? String, "X2:2615,X5:2615,X6:2615,X7:2615 · passos 1", "pé-direito do cômodo em 1 passo")
         XCTAssertEqual(o["salaHoje"] as? String, "cômodo de hoje: use os campos de hoje (S.W, S.RD, S.H)")
+        XCTAssertEqual(o["campoRuim"] as? String, "campo inválido (larg, prof ou pe)", "campo que não existe não vira profundidade (Code 2 04/12)")
+        XCTAssertEqual(o["m2"] as? String, "parede desfeita true · edição antes ficou true", "a parede nova é um passo próprio do ↶ (mutante M2 do Code 2)")
+        XCTAssertEqual(o["m3"] as? String, "L com 6 paredes · fora do L nenhum · dentro do L Sala em L", "cômodo em L pelo contorno, não pela caixa (mutante M3 do Code 2)")
         XCTAssertEqual(o["fora"] as? String, "+ Cômodo · Esse ponto não está dentro de um contorno fechado de paredes.")
         XCTAssertEqual(o["cancelar"] as? String, "projeto igual true · passos 0", "cancelar a prévia não muda nada")
         XCTAssertEqual(o["desfazer"] as? String, "cômodos 1 · refaz 2", "↶ desfaz só o último cômodo; ↷ refaz")
         XCTAssertEqual(o["d3"] as? String, "paredes no 3D 7/7", "as mesmas paredes no 3D")
-        XCTAssertEqual(o["obra"] as? String, "paredes 0 · aviso true · cômodos 2", "obra travada: sem parede nova; cômodo não some")
+        XCTAssertEqual(o["obra"] as? String, "paredes 0 · aviso true · cômodo novo depois do desenho 1", "obra travada: sem parede nova; cômodo criado com a obra travada não some (mutante M1 do Code 2)")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
@@ -20914,7 +20922,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         PLANTA.abre();await W(200);var X=document.getElementById('planta2d'),sv=X.querySelector('[data-pl2svg]');
         var tapW=function(x,z){var M=sv.getScreenCTM(),p=sv.createSVGPoint();p.x=x;p.y=z;var c=p.matrixTransform(M),q={bubbles:true,cancelable:true,pointerId:3,isPrimary:true,clientX:c.x,clientY:c.y,pointerType:'touch'};sv.dispatchEvent(new PointerEvent('pointerdown',Object.assign({buttons:1},q)));sv.dispatchEvent(new PointerEvent('pointerup',Object.assign({buttons:0},q)))};
         var btn=function(sel){var q=X.querySelector(sel);if(q)q.click();return !!q},f=function(k,v){var i=X.querySelector('[data-pl2m="'+k+'"]');i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))};
-        R.barra=[].map.call(X.querySelectorAll('[data-pl2bar] button'),function(b){return b.textContent}).join(' / ');btn('[data-pl2modo="mais"]');await W(30);R.menu=[].map.call(X.querySelectorAll('[data-pl2mk]'),function(b){return b.textContent}).join(',');
+        R.barra=[].map.call(X.querySelectorAll('[data-pl2bar] button'),function(b){return b.textContent}).join(' / ');/* "+ Porta"/"+ Janela" só existem com o fluxo do Claude 3 (window.planPortaFluxo, claude/planta-porta): com ele a barra tem os 5 botões (§12: sem botão sem função) */if(typeof window.planPortaFluxo==='function')R.barra=R.barra.indexOf(' / + Porta / + Janela')>0?R.barra.replace(' / + Porta / + Janela',''):'FALTOU + Porta/+ Janela: '+R.barra;btn('[data-pl2modo="mais"]');await W(30);R.menu=[].map.call(X.querySelectorAll('[data-pl2mk]'),function(b){return b.textContent}).join(',');
         var h0=HIST.length;
         /* coluna: 1 toque no meio, distâncias até as paredes na prévia */btn('[data-pl2mk="coluna"]');tapW(1000,1000);await W(30);R.distancias=[].map.call(sv.querySelectorAll('text'),function(t){return t.textContent}).filter(function(t){return /mm$/.test(t)}).join(',');btn('[data-pl2mok]');await W(50);var g=S.geo[S.geo.length-1];R.coluna=JSON.stringify(g)+' · passos '+(HIST.length-h0);
         /* ilha: 1 toque, girada 90°, largura digitada */var h1=HIST.length;btn('[data-pl2mk="ilha"]');tapW(2500,2000);await W(30);btn('[data-pl2mrot="90"]');f('w','2000');await W(30);btn('[data-pl2mok]');await W(50);var il=S.isl[S.isl.length-1];R.ilha=il.k+' '+il.w+'×'+il.d+' rot '+il.rot+' em '+il.x+','+il.z+' · granito '+il.st.on+' · passos '+(HIST.length-h1);
@@ -20935,6 +20943,85 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["desfazer"] as? String, "ilhas/muretas 1 · colunas 1", "↶ tira só o último")
         XCTAssertEqual(o["d3"] as? String, "coluna no 3D true")
         XCTAssertEqual(o["obra"] as? String, "colunas +0 · ilhas +1 · aviso true", "obra travada: coluna recusada, ilha entra")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /// PLANTA-BASE E3 (Adauto 03/12/2026 itens 3, 4 e 6; proposta (d), OK do Chefe 03/12): a vista frontal abre QUALQUER face de parede nova pelo mesmo
+    /// mecanismo das laterais (wvGo/toView/toCanon), com esquerda/direita de quem olha. Parede compartilhada: a porta é uma só e aparece espelhada em
+    /// cada face; o módulo fica na face em que foi inserido (móvel livre de hoje + m.face, o 3D já desenha). Trocar de cômodo e voltar mantém o módulo;
+    /// entrar e sair das vistas não muda o projeto (byte a byte); 1 ↶ tira o módulo. "Trabalhar nesta parede" e 2 toques no 3D chegam na face certa.
+    /* PLANTA-AVISO (Chefe 04/12/2026, achados do Claude 8): parede encurtada avisa o que ficou fora dela, igual em toda parede, sem mover nada.
+       1) porta/janela de parede nova que passa do fim depois do Aplicar; 2) começo da parede anda e o móvel fica antes do começo;
+       3) na vista da face o aviso do móvel escolhido não depende de passada anterior; família: parede de hoje (fundo e lateral) também avisa porta. */
+    func testPLANTAAVISO_ParedeEncurtadaAvisaOQueFicouForaSemMoverNada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var sup=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!sup&&t&&!t.act&&t.sup)sup=t})});
+        var cena=async function(mx){loadState(initLimpo());S.env='livre';S.room='quarto';S.W=3000;S.mods=[];draw();
+         [[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
+         planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');draw();wvGo('X6:+');newTpl(JSON.parse(JSON.stringify(sup)));var m=S.mods[S.mods.length-1];m.x=mx;S.ops.push({id:501,t:'porta',x:2000,w:800,h:2100,b:0});draw();wvGo('f');draw();try{histCorta()}catch(_){}await W(300);MS.length=0};
+        var PA=function(){return window.planAvisosFora?planAvisosFora():[{texto:'sem a conta'}]},av=function(){return MS.filter(function(t){return /Atenção/.test(t)}).join(' | ')},pos=function(){return JSON.stringify(S.mods.map(function(q){return [q.lx,q.lz,q.x,q.w]}))+JSON.stringify(S.xw[5].ops)};
+        /* 1) fim da parede anda: a porta passa → o app avisa depois do Aplicar (planta), nada muda de lugar */
+        await cena(200);var p0=pos();planSetWall('X6',{len:2500},{fixa:'a'});draw();await W(80);R.fim=av()+' · nada andou '+(pos()===p0);
+        /* 2) começo da parede anda: o móvel fica antes do começo → avisa (o quê, onde, quanto) */
+        await cena(200);planSetWall('X6',{len:2500},{fixa:'b'});draw();await W(80);R.comeco=PA().map(function(c){return c.texto}).join(' | ');R.comecoToast=av();
+        MS.length=0;wvGo('X6:+');draw();await W(80);R.comecoVista=av();wvGo('f');
+        /* 3) vista da face: aviso do móvel escolhido igual com e sem passada antes, escolhido ou não */
+        var V=[];for(const sel of [1,0])for(const pas of [1,0]){await cena(1800);planSetWall('X6',{len:2500},{fixa:'b'});planSetWall('X6',{len:2000},{fixa:'a'});if(pas){try{confineAll()}catch(_){}draw()}await W(50);var mm=S.mods.filter(function(q){return q.face==='X6:+'})[0];S.m=sel?mm:null;MS.length=0;wvGo('X6:+');draw();await W(80);V.push(av())}
+        R.escolhido=(V.every(function(t){return t===V[0]})?'igual nos 4 · ':'diferente · ')+V[0];
+        /* família: parede de hoje — fundo (S.W) e lateral esquerda (vista e) */
+        loadState(initLimpo());S.env='livre';S.W=3000;S.mods=[];S.ops=[{id:1,t:'porta',x:2000,w:800,h:2100,b:0}];draw();await W(300);MS.length=0;S.W=2500;draw();await W(80);R.fundo=av()+' · porta x '+S.ops[0].x;
+        loadState(initLimpo());S.env='livre';S.W=3000;S.mods=[];S.ops=[];draw();await W(300);MS.length=0;S.ops=[{id:2,t:'janela',x:-150,w:1000,h:1000,b:1000,wall:'e'}];draw();await W(80);R.lateral=av();wvGo('e');draw();await W(80);R.lateralVista=PA().map(function(c){return c.texto}).join(' | ')+' · janela x '+S.ops[0].x;wvGo('f');
+        /* projeto sem nada fora: nenhum aviso novo */await cena(200);draw();await W(80);R.semNada='avisos '+PA().length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["fim"] as? String, "Atenção: Porta (Parede 6): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. · nada andou true", "1) porta da parede nova que passa do fim: o app avisa depois do Aplicar, igual à prévia; nada é movido")
+        XCTAssertEqual(o["comeco"] as? String, "Atenção: Porta (Parede 6): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. | Atenção: Superior 1000 × 750 (Parede 6 · lado A): passa 200 mm antes do começo da parede. Nenhuma medida foi alterada.", "2) começo andou: o móvel antes do começo é avisado (o quê, onde, quanto)")
+        XCTAssertEqual(o["comecoToast"] as? String, "Atenção: Porta (Parede 6): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. (+1 outro)")
+        XCTAssertEqual(o["comecoVista"] as? String, "Atenção: Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 235 mm. Nenhuma medida foi alterada. (+1 outro)", "na vista da face o móvel e a porta também avisam")
+        XCTAssertEqual(o["escolhido"] as? String, "igual nos 4 · Atenção: Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 435 mm. Nenhuma medida foi alterada. (+1 outro)", "3) o aviso do móvel na vista da face não depende de escolha nem de passada anterior")
+        XCTAssertEqual(o["fundo"] as? String, "Atenção: Porta (parede do fundo): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. · porta x 2000", "família: parede de hoje também avisa a porta que passa, sem mover")
+        XCTAssertTrue((o["lateral"] as? String ?? "").contains("Janela (parede da esquerda): passa 150 mm antes do começo da parede"), "família: lateral de hoje (planta) \(o["lateral"] ?? "")")
+        XCTAssertEqual(o["lateralVista"] as? String, "Atenção: Janela (parede da esquerda): passa 150 mm antes do começo da parede. Nenhuma medida foi alterada. · janela x -150", "família: na vista da lateral a mesma conta avisa, e a janela não anda")
+        XCTAssertEqual(o["semNada"] as? String, "avisos 0")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    func testPLANTABASE_E3_VistaFrontalDeParedeNovaEModuloNaFace() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.env='livre';S.room='quarto';S.W=3000;S.mods=[];draw();
+        [[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
+        planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();try{histCorta()}catch(_){}await W(800);
+        var S0=JSON.stringify(snapState()),faixa=function(){return ((document.getElementById('wvbar')||{}).textContent||'').replace(/◀.*$/,'').trim()};
+        /* parede livre do Quarto 2 pela planta ("Trabalhar nesta parede") */PLANTA.abre();await W(100);planNav({room:'C2',face:'X6:+'});PLANTA.desenha();var tb=document.querySelector('#planta2d [data-pl2trab="X6:+"]');R.botao=!!tb;tb.click();await W(150);
+        R.vista=wvCur()+' · '+S.W+' × '+S.H+' · '+faixa();
+        var h0=HIST.length;newTpl(achar('Guarda-roupa 2 vãos'));var m=S.mods[S.mods.length-1];m.x=200;draw();try{histCorta()}catch(_){}await W(50);var uid=m.uid;
+        /* troca de cômodo (Quarto 1, parede compartilhada) e volta */wvGo('X2:+');await W(80);R.q1=wvCur()+' mods '+S.mods.length;S.ops.push({id:501,t:'porta',x:1800,w:800,h:2100,b:0});draw();await W(50);
+        wvGo('X2:-');await W(80);R.outroLado=wvCur()+' · '+faixa()+' · porta x '+S.ops.map(function(q){return q.x}).join(',');wvGo('X6:+');await W(80);R.volta=wvCur()+' mods '+S.mods.length+' · x '+(S.mods[0]&&S.mods[0].x)+' · mesmo '+(S.mods[0]&&S.mods[0].uid===uid);
+        wvGo('f');await W(80);var mm=S.mods.filter(function(q){return q.uid===uid})[0];R.salvo=mm.wing+' '+mm.face+' lx '+mm.lx+' lz '+mm.lz+' rot '+mm.rot+' · porta na parede X2 '+JSON.stringify((S.xw[1].ops||[]).map(function(q){return q.x}));
+        /* 3D: o móvel encostado na face X6:+ (x 9425, olhando pra dentro do Quarto 2) */open3D();await W(300);__build();var mi=S.mods.indexOf(mm),bx=__boxes().filter(function(b){return parseInt(String(b.nm||''),10)===mi});R.d3='x max '+Math.round(Math.max.apply(null,bx.map(function(b){return b.x1})))+' · z min '+Math.round(Math.min.apply(null,bx.map(function(b){return b.z0})));/* piso de cada cômodo desenhado e a casa inteira no enquadramento */R.piso='pisos '+__bg().filter(function(b){return b.fl&&b.y0===-30&&b.y1===0}).length+' · casa x '+JSON.stringify(planCasaExt());try{document.getElementById('v3x').click()}catch(_){}await W(150);
+        /* ida e volta: nada muda */var A=JSON.stringify(snapState());for(var i=0;i<3;i++){wvGo('X2:+');await W(20);wvGo('X6:+');await W(20);wvGo('X2:-');await W(20);wvGo('f');await W(20)}R.idaVolta='igual '+(JSON.stringify(snapState())===A);
+        /* achado do Claude 8 (04/12): a parede encurta pelo COMEÇO (ponta a anda) → o móvel da face não pode andar sozinho (antes o x negativo era "corrigido" e virava lx/lz novos) */
+        var mz=S.mods.filter(function(q){return q.uid===uid})[0],pos0=mz.lx+','+mz.lz,h0_=HIST.length,lw_=function(){var q=(S.xw||[]).filter(function(x){return x.id===6})[0];return Math.round(Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1]))},len0_=lw_();planSetWall('X6',{len:1500},{fixa:'b'});draw();wvGo('X6:+');await W(60);var xv=S.mods.filter(function(q){return q.uid===uid})[0].x;draw();await W(30);wvGo('f');await W(60);mz=S.mods.filter(function(q){return q.uid===uid})[0];R.paredeAnda='x na vista '+xv+' · posição igual '+(mz.lx+','+mz.lz===pos0);var dh_=HIST.length-h0_;document.getElementById('und').click();await W(150);R.paredeAndaHist='passos '+dh_+' · 1 ↶ volta a parede '+(lw_()===len0_);
+        /* projeto sem vista de face nova nenhuma: entrar e sair não grava */loadState(JSON.parse(S0));draw();wvGo('X1:+');await W(30);wvGo('f');await W(30);R.semNada='igual '+(JSON.stringify(snapState())===S0);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["botao"] as? Bool, true, "\"Trabalhar nesta parede\" também nas paredes novas")
+        XCTAssertEqual(o["vista"] as? String, "X6:+ · 2900 × 2600 · 🧱 Parede 6 · lado A (Quarto 2) · 2900 × 2600", "vista frontal da parede livre do Quarto 2, com o cômodo na faixa")
+        XCTAssertEqual(o["q1"] as? String, "X2:+ mods 0", "na parede do Quarto 1 o módulo do Quarto 2 não aparece")
+        XCTAssertEqual(o["outroLado"] as? String, "X2:- · 🧱 Parede 2 · lado B (Quarto 2) · 2900 × 2600 · porta x 300", "a porta da parede compartilhada aparece espelhada do outro lado (2900 − 1800 − 800)")
+        XCTAssertEqual(o["volta"] as? String, "X6:+ mods 1 · x 200 · mesmo true", "trocar de cômodo e voltar: o módulo continua na mesma face e posição")
+        XCTAssertEqual(o["salvo"] as? String, "L X6:+ lx 9425 lz 300 rot 90 · porta na parede X2 [1800]", "móvel livre na face (o app publicado mostra no lugar certo) e a porta na parede")
+        XCTAssertEqual(o["d3"] as? String, "x max 9425 · z min 270", "no 3D encostado na face, virado pro Quarto 2")
+        XCTAssertEqual(o["piso"] as? String, "pisos 3 · casa x {\"x0\":4200,\"x1\":9500,\"z0\":100,\"z1\":3000}", "piso do cômodo de hoje + 1 por cômodo desenhado; a câmera cobre a casa")
+        XCTAssertEqual(o["idaVolta"] as? String, "igual true", "entrar e sair das vistas não muda o projeto")
+        XCTAssertEqual(o["paredeAnda"] as? String, "x na vista -1200 · posição igual true", "a parede encurtou pelo começo: o móvel fica onde estava (aviso, nada anda sozinho) · achado do Claude 8 04/12")
+        XCTAssertEqual(o["paredeAndaHist"] as? String, "passos 1 · 1 ↶ volta a parede true", "abrir a vista da face não grava passo no histórico: o primeiro ↶ desfaz a parede · achado do Claude 8 04/12")
+        XCTAssertEqual(o["semNada"] as? String, "igual true")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 

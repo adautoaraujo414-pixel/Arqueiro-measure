@@ -628,7 +628,7 @@ Especificação: `especificacoes/trena-multimarca.md`.
   - M2: parede nova sem histCorta antes;
   - M3: planRoomAt pela caixa em vez do contorno.
 - planRoomEfeitos/planRoomMedida recusam campo fora de larg/prof/pe.
-- **Pendente:** cômodo que perdeu uma parede deveria avisar que ficou aberto.
+- **Pendente:** cômodo que perdeu uma parede deveria avisar que ficou aberto. → **Feito em 04/12** (CÔMODO-ABERTO): `planAvisosFora` avisa "o cômodo X ficou aberto: a parede N não existe mais". Nada é refeito sozinho. Assert "lista" no testPLANTAAPAGA.
 
 ## PLANTA-PARADO · porta, janela e objeto da face ficam parados quando uma ponta da parede nova anda (decisão PROVISÓRIA do Chefe 04/12/2026, aguardando o Adauto)
 - **Antes:** porta e janela eram medidas a partir da ponta `a` da parede, e painel, pedra e objeto da face a partir da ponta esquerda de quem olha. Quando essa ponta andava, eles iam junto no mundo. O móvel da face ficava parado.

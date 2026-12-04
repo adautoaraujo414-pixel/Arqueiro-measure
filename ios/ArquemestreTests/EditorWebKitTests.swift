@@ -35716,4 +35716,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["reabre"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* CUBA-FORA · cooktop (Code 1/Chefe 04/12/2026, auditoria FAMPEDRA): o testCUBAFORA confere só a cuba. Mesma regra pro COOKTOP: diminuir a pedra (2D e 3D)
+       não empurra o cooktop; aviso diz qual e quanto; resumo da marmoraria informa; o botão do item traz pra dentro (itClamp) com ↶. Passou já na primeira rodada
+       (eb9c8a7d + FAMPEDRA-FACE): é cobertura que faltava, não correção. */
+    func testCUBAFORA_CooktopForaDaPedraNaoAndaAvisaQuantoResumoBotaoE3D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var txt=function(sel){return ((document.querySelector(sel)||{}).innerText||'sem aviso').replace(/\s+/g,' ').trim()};
+        demoScene();await W(500);fecha3();await W(200);var st=S.stones[0];st.shape='reta';S.st=st;catAct2({act:'cook',cm:'b5t'});draw();
+        var ck=st.items.filter(function(i){return i.k==='cook'})[0];ck.x=st.w-ck.w-20;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();var s0=JSON.stringify(snapState());
+        st=S.stones[0];ck=st.items.filter(function(i){return i.k==='cook'})[0];var x0=ck.x,w0=st.w;
+        /* projeto como está: nada muda, sem aviso */
+        S.st=st;S.tab=6;panel();R.antigo=(JSON.stringify(snapState())===s0)+' · aviso '+!!document.querySelector('#bd [data-cbforabox]');
+        /* 2D: diminuir a pedra 300 mm: o cooktop não anda; aviso diz qual e quanto */
+        setv('stW',w0-300);R.d2='cooktop '+(ck.x===x0)+' · '+txt('#bd [data-cbforabox]').split(' Trazer')[0];
+        R.resumo=/Cooktop 1: o recorte passa da borda da pedra · 280 mm pra fora no lado direito/.test(marmHtml(st));
+        await W(1100);var bb=document.querySelector('#bd [data-cbfora="'+st.id+'|'+ck.id+'"]');if(bb)bb.click();await W(100);var c=itClamp(st,ck,x0,ck.y);R.botao=(bb?'botão':'sem botão')+' · '+ck.x+' = '+c[0]+' · aviso '+!!document.querySelector('#bd [data-cbforabox]');
+        /* 3D: comprimento no quadro da pedra */
+        loadState(JSON.parse(s0));draw();open3D();await W(400);st=S.stones[0];ck=st.items.filter(function(i){return i.k==='cook'})[0];window.__itOpen({k:'st',id:st.id});await W(100);var i=document.querySelector('#it4 [data-qf="w"]');i.value=String(w0-300);i.dispatchEvent(new Event('change',{bubbles:true}));await W(100);
+        R.d3=(ck.x===x0)+' · '+txt('#it4 [data-cbforabox]').split(' Trazer')[0];await W(1100);var b3=document.querySelector('#it4 [data-cbfora="'+st.id+'|'+ck.id+'"]');if(b3)b3.click();await W(150);R.botao3D=(b3?'botão':'sem botão')+' · '+ck.x+' · aviso '+!!document.querySelector('#it4 [data-cbforabox]');
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfaz=S.stones[0].items.filter(function(i){return i.k==='cook'})[0].x===x0;fecha3();await W(150);
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "true · aviso false", "projeto com o cooktop dentro: nada muda, sem aviso")
+        XCTAssertEqual(o["d2"] as? String, "cooktop true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 280 mm pra fora no lado direito", "2D: o cooktop não anda; aviso diz qual e quanto")
+        XCTAssertEqual(o["resumo"] as? Bool, true, "resumo pra marmoraria informa o recorte do cooktop que passa da borda")
+        XCTAssertEqual(o["botao"] as? String, "botão · 1735 = 1735 · aviso false", "o botão do cooktop traz pra dentro com a mesma conta")
+        XCTAssertEqual(o["d3"] as? String, "true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 280 mm pra fora no lado direito", "3D: igual ao 2D")
+        XCTAssertEqual(o["botao3D"] as? String, "botão · 1735 · aviso false")
+        XCTAssertEqual(o["desfaz"] as? Bool, true, "↶ volta o cooktop pra onde estava")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

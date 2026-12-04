@@ -595,3 +595,81 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 - Opções: **Inserir direto** (padrão, igual a sempre; evolutivo), **Mostrar prévia antes de inserir**, **Prévia só na planta da casa** (vale quando `window.PLANTA_CASA` estiver ligado).
 - Gravado em `PR.std.insPrevia`. O `PR.insPrevia` continua aceito.
 - Os textos têm chave em inglês e espanhol.
+## PLANTA-BASE · E1 leitura (Adauto 03/12/2026 "Desenhar planta 2D"; proposta `engenharia/PROPOSTA_PLANTA_BASE.md`, OK do Chefe 03/12)
+- Botão azul "Desenhar planta 2D" logo abaixo do título da seção Ambiente. A tela segue a 2ª imagem: faixa com "− Minimizar" e "→ Abrir 3D", área azul-marinho vista de cima, paredes brancas.
+- A tela mostra o que o projeto já tem: paredes de hoje F/L/R, paredes novas S.xw, portas com folha e arco, janelas, colunas, ilhas/muretas e os móveis pelas caixas do 3D.
+- Navegação: cômodo (seletor) e parede (toque na planta, atalhos Em cima/Esquerda/Direita/Embaixo pela orientação da planta). "Trabalhar nesta parede" abre a vista frontal das paredes de hoje pelo wvGo.
+- **Só leitura:** cômodo e parede ativos ficam em `window.PLNAV`, fora do projeto e do histórico. Abrir, olhar, trocar e minimizar deixam o projeto igual byte a byte (teste com 15 projetos variados).
+- Aberta de dentro da vista lateral, volta pra vista do fundo antes de ler (achado do Code 2: o toView troca S.wall e esvazia S.xw).
+- A barra "+ Parede/+ Porta/+ Janela/+ Cômodo/+ Mais" entra na E2: sem botão sem função (§12).
+- Padrões do Chefe enquanto o Adauto não responde, fáceis de trocar: projeto antigo = 1 cômodo implícito com o nome do ambiente (não fecha sozinho); paredes de hoje editam pelos caminhos atuais; catálogo como hoje; coordenada negativa permitida.
+- API de leitura (window): planWalls, planFaces, faceFrame, planRooms, planRoomAt, planHit, planLado, planNav, planNavAtual (+ PLANTA.abre/fecha/desenha).
+
+## PLANTA-BASE · E2 desenhar paredes e cômodos (Adauto 03/12/2026 itens 2 e 8; OK do Chefe 03/12)
+- **+ Parede:** toque no começo e no fim, com prévia em azul e uma bolinha em cada ponta. Antes de confirmar, dá pra digitar comprimento, altura, espessura e ângulo.
+  - Encaixe sugerido, mostrado antes de aplicar: ponta de outra parede ou linha de outra parede (T), até 22 px do dedo (150 a 300 mm). Sem encaixe, ângulo a menos de 4° de um múltiplo de 45° alinha.
+  - "Sem encaixe" usa o ponto tocado.
+  - Cria a mesma S.xw da "✏ Nova parede" do 3D (`{id,a,b,t}` pelo mesmo nid; `h0/h1` só se a altura for diferente do pé-direito).
+- **+ Cômodo:** toque dentro de um contorno fechado. O contorno sai das linhas das paredes, divididas nos cruzamentos e nos T. Nome sugerido "<categoria> N" e categoria pelos botões de ambiente.
+  - Grava em `S.wall.plan.rooms`: `{id:'C'+n, nome, cat, faces, pt}`. O ponto de dentro recalcula o contorno das paredes: uma fonte só.
+  - Parede compartilhada = 1 parede com uma face pra cada cômodo (`X2:+` / `X2:-`).
+  - O lado de fora das paredes de hoje (F/L/R) não vira cômodo nesta entrega (avisa).
+- Cada confirmação é 1 passo do ↶. Cancelar a prévia não toca no projeto.
+- O cômodo do projeto de hoje (implícito) continua no seletor enquanto as paredes dele não estão num cômodo gravado.
+- **Obra travada:** parede nova é recusada com aviso. O `obraFix` deixa o `S.wall.plan` (nomes/contornos de cômodo, não é medida) fora da comparação e da restauração. Antes, o cômodo criado com a obra travada sumia no próximo desenho (achado do Code 2). Trava antiga sem plan compara igual.
+- **Barra:** "+ Parede" e "+ Cômodo". "+ Porta"/"+ Janela" aparecem quando `window.planPortaFluxo(tipo,{nav})` existir (Claude 3). "+ Mais" aparece quando `window.planMaisFluxo({nav})` existir (E2b). Sem botão sem função.
+- **API nova (window):**
+  - `planAddWall(a,b,{t,h})` → 'X<id>';
+  - `planAddRoom(pt,nome,cat)` → `{id}` ou `{erro}`;
+  - `planLoop(pt)` → `{poly,faces,fora}`;
+  - `planEncaixe(p,tol)`;
+  - `planSegs()` (paredes com os vãos, pra visita);
+  - `planOpLabel(paredeId,lado)` (nome do cômodo daquele lado).
+- **Pendências:** piso por cômodo e enquadramento da casa no 3D (hoje a câmera enquadra o cômodo de hoje); unidade cm nos campos novos não testada.
+
+## PLANTA-BASE · E2b "+ Mais": Mureta, Ilha, Coluna (Adauto 03/12/2026 item 8; Chefe 03/12: reusar islNew/addcol)
+- Na planta, "+ Mais" abre Mureta (toque no começo e no fim), Ilha e Coluna (1 toque). Prévia com as distâncias até as paredes mais perto (esquerda, direita, cima, baixo, quando há parede), medidas digitáveis e confirmar. Cancelar não muda nada.
+- Cria o MESMO elemento da Edição ambiente 3D:
+  - mureta/ilha = `islNew('mur'|'ilha')` em S.isl;
+  - coluna = o mesmo S.geo do "addcol" (`{id,x,z,w,d,b,h,c,col:1}`).
+  - Editar continua no 3D como sempre. 1 passo do ↶ cada.
+- S.isl só gira 0°/90° (formato de hoje): a mureta deita no eixo mais perto do traço e a ilha tem 0°/90°. O giro livre fica com a frente "mover/rotacionar" (Claude 6).
+- Obra travada: mureta e coluna (obra) são recusadas com aviso; a ilha (móvel) entra.
+- A Porta/Janela da barra continua com o fluxo do Claude 3 (`window.planPortaFluxo`).
+
+## PLANTA-BASE · E3 vista frontal de parede nova e módulo na face (Adauto 03/12/2026 itens 3, 4 e 6; proposta (d), OK do Chefe 03/12)
+- Vista frontal de qualquer face de parede nova (`'X<n>:+'`/`'X<n>:-'`) pelo MESMO mecanismo das laterais: `wvGo`/`toView`/`toCanon`/`WV`/faixa `#wvbar`/embrulhos do `snapState`, `loadState` e `open3D`.
+  - Só o referencial muda: `faceFrame` da planta (`p0` = ponta da esquerda de quem olha, `u` esquerda→direita, `n` pra fora da face).
+  - 'e'/'d' seguem o caminho de sempre: nenhuma linha deles mudou. Família de troca de parede (136 testes) ok em 1366/375.
+- **Módulo da face** = móvel livre de hoje (`wing:'L'`, `lx`/`lz`/`rot` reais; o 3D já desenha com `lvX`) + `m.face`.
+  - Na vista ele é módulo de fundo com `x` ao longo da face.
+  - Na volta, `lx`/`lz`/`rot` só são recalculados se o `x` mudou na vista: sem deriva no vaivém e byte a byte sem mexer.
+  - Inserido na vista = vai pra essa face. Mandado de propósito pra outra parede (botões de hoje) = vai pra lá.
+- **Aberturas** = as da própria parede (`w.ops`), as mesmas pras duas faces. Na vista entram com `x` de quem olha (do outro lado: L − x − w) e voltam pra `w.ops`. Parede sem a chave `ops` continua sem ela.
+- **Painel, pedra e objeto/eletro** postos numa face nova ficam guardados na própria parede (`w.fv[face]`), que o app publicado preserva. **Pendente:** ainda não aparecem no 3D.
+- Durante a vista de face nova o `S.wall.plan` fica legível (nome do cômodo na faixa). A volta restaura o `S.wall` inteiro.
+- Mudar `S.W`/`S.H` dentro da vista de face nova não muda a parede (comprimento/altura de parede nova: planta ou "Medidas da parede").
+- **Entradas:**
+  - planta, "Trabalhar nesta parede" (agora também nas paredes novas);
+  - 3D, 2 toques numa parede nova na Edição ambiente 3D: escolhe a face do lado da câmera e abre ao fechar o 3D (mesmo `WVNEXT` das laterais).
+
+## PLANTA-BASE · 3D da casa desenhada e parecer do Code 2 (04/12/2026)
+- **Piso de cada cômodo desenhado no 3D:** o contorno das paredes dele (`planLoop(pt)`), com a mesma `BH` do piso de hoje.
+- **Enquadramento:** com cômodo desenhado, o `ext` da cena ganha a origem (`x0`/`z0`) e cobre a casa inteira. O centro da câmera e os usos do centro (`renderGL`, `render2d`, `wallVis` e 2 funções de geometria) passam a somar a origem. Sem cômodo desenhado, `x0`/`z0` ficam ausentes e tudo fica igual (família 3D/parede/planta: 237/238 em 1366 e 375; a 1 que faltou era a contagem de pisos do próprio teste, já corrigida).
+- **Parecer do Code 2 (d08917a8, APROVADO com ressalva de testes):** os 3 mutantes dele viraram assert no testPLANTABASE_E2 e cada um derruba o teste:
+  - M1: obraFix restaurando o plan;
+  - M2: parede nova sem histCorta antes;
+  - M3: planRoomAt pela caixa em vez do contorno.
+- planRoomEfeitos/planRoomMedida recusam campo fora de larg/prof/pe.
+- **Pendente:** cômodo que perdeu uma parede deveria avisar que ficou aberto.
+
+## PLANTA-PARADO · porta, janela e objeto da face ficam parados quando uma ponta da parede nova anda (decisão PROVISÓRIA do Chefe 04/12/2026, aguardando o Adauto)
+- **Antes:** porta e janela eram medidas a partir da ponta `a` da parede, e painel, pedra e objeto da face a partir da ponta esquerda de quem olha. Quando essa ponta andava, eles iam junto no mundo. O móvel da face ficava parado.
+- **Agora:**
+  - a mesma regra do móvel vale pra todos: a distância até a ponta que ficou não muda (§12, o app não move nada sozinho);
+  - o número guardado é recalculado só no Aplicar (`aplicaParede`/`planRoomMedida`), em 1 passo do ↶;
+  - abrir projeto antigo ou salvo não muda nada;
+  - parede que anda inteira (medida do cômodo) ou que gira (ponta ligada) leva o que é dela, como antes;
+  - a prévia ganha `planEfeitos(...).dist`, a distância nova da porta ou janela até a ponta que andou. O "fora" já considera a porta parada.
+- **Reversível:** está num commit só (PLANTA-PARADO). Se o Adauto decidir o contrário, reverte-se esse commit e as 3 expectativas datadas do testPLANTAAVISO voltam.
+- **Teste:** testPLANTAPARADO_PortaJanelaEObjetoDaFaceFicamParadosQuandoAPontaAnda (falha em d3222499, passa depois).

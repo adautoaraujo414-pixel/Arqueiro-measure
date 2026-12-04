@@ -661,7 +661,7 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - M2: parede nova sem histCorta antes;
   - M3: planRoomAt pela caixa em vez do contorno.
 - planRoomEfeitos/planRoomMedida recusam campo fora de larg/prof/pe.
-- **Pendente:** cômodo que perdeu uma parede deveria avisar que ficou aberto.
+- **Pendente:** cômodo que perdeu uma parede deveria avisar que ficou aberto. → **Feito em 04/12** (CÔMODO-ABERTO): `planAvisosFora` avisa "o cômodo X ficou aberto: a parede N não existe mais". Nada é refeito sozinho. Assert "lista" no testPLANTAAPAGA.
 ## Planta 2D · item 7, passo 1: captura armada da trena e painel "Medidas da parede" (Adauto 03/12/2026, pelo Chefe) — Claude 8
 - **Captura armada (`window.trenaCap`):** "Medir com trena" ao lado de um campo abre um pedido com destino `{roomId?, wallId, campo}`. A leitura (`window.arqueLaser(mm)`, 0,1 mm) vai só pra esse destino e o pedido acaba. Encerram o pedido: outro pedido, trocar de campo, trocar de parede, Cancelar, fechar o painel, abrir/desfazer/refazer projeto, travar a obra, sair do app. Leitura inválida (zero) não preenche e o pedido continua.
 - **Leitura sem pedido com o painel aberto:** não preenche nada (nem o painel, nem o campo tocado antes) e avisa. **Painel fechado:** a trena continua como sempre (campo tocado nos últimos 3 min, senão o quadro "Escolha onde ela vai"). Nada foi tirado.
@@ -723,3 +723,14 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 - `fn` tem que sair da vista que abrir antes de terminar.
 - §4: a prévia não refaz a conta.
 - Teste: asserts "ensaio*" no testPLANTAPARADO. Se o PLANTA-PARADO for revertido, o assert "ensaio" muda junto (porta 2000 em vez de 1600).
+
+## FACE-3D · painel, pedra e eletro de face nova no 3D (Chefe 04/12/2026)
+- O que está guardado numa face de parede nova (`xw.fv[face]`: painel, pedra, objeto ou eletro) aparece no 3D com a mesma conta da vista da parede (§4). Dentro do desenho, o 3D abre a vista da face, monta, pega as peças de painel (`rpid`), objeto (`fr`) e pedra (`sid`) e põe na face: x a partir de `p0` ao longo de `u`, profundidade ao longo de `n`. Depois fecha a vista.
+- Nada é gravado, nenhum passo vai pro ↶, e há cache por face (cômodo, móveis e guardados).
+- As peças viram `face3`/`face3id`, sem `rpid`, `fr`, `sid` nem `nm` de módulo: o toque do 3D não escolhe nada por elas.
+- Contornos girados (`pf` em x, `poly`, `gp`) ficam como caixa, igual às laterais de hoje (`opWall3`).
+- **Pendente:**
+  - face inclinada (fora do eixo): não desenha e fica em `window.FACE3P`;
+  - luz de LED de painel em face nova;
+  - pedra em ambiente 'livre' (hoje a pedra não aparece no 3D em ambiente livre, nem nas paredes de hoje).
+- Teste: testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D (falha em e80764ae, passa depois).

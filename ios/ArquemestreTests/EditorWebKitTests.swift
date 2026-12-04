@@ -21968,6 +21968,31 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     /* APAGA-PAREDE (Chefe 04/12/2026, nota do Code 2 no 048cf713): apagar uma parede nova não apaga nem move o móvel da face dela — ele continua no lugar
        como móvel livre (planta e 3D iguais), o aviso diz quais; a face apagada não abre (antes a vista ficava sem parede); ↶ volta tudo; reabrir avisa sem erro.
        E (item 2 do Chefe): o aviso do Aplicar fora da vista = a lista de sempre = o ensaio (planEnsaia). */
+    /* FACE-3D (Chefe 04/12/2026): painel, prateleira e eletro guardados numa face de parede nova aparecem no 3D, na face, com a conta da vista da parede;
+       nada é gravado (sem passo), e o toque do 3D não confunde com módulo. Face inclinada: pendente (não desenha). */
+    func testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        loadState(initLimpo());S.env='livre';S.room='quarto';S.W=3000;S.mods=[];draw();
+        [[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
+        planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');draw();
+        wvGo('X6:+');S.fr.push({id:91,t:'geladeira',x:500,w:700,h:1800,d:700,b:0});var np_=rpNew({x:1500,b:0,w:1000,h:2600});if(S.rp.indexOf(np_)<0)S.rp.push(np_);S.rp.push({id:77,prat:true,x:1600,w:900,b:1600,h:40,pd:250,rd:60});draw();open3D();await W(300);__build();
+        try{document.getElementById('v3x').click()}catch(_){}await W(100);wvGo('f');draw();var fv_=S.xw.filter(function(q){return q.id===6})[0].fv['X6:+'];R.fv='painéis '+fv_.rp.length+' · objetos '+fv_.fr.length;
+        open3D();await W(300);__build();var F=__boxes().filter(function(b){return b.face3});R.tipos=Object.keys(F.reduce(function(o,b){o[b.face3id.replace(/\d+/g,'')]=1;return o},{})).sort().join(',')+' · módulo por nm '+F.some(function(b){return /^\d+:/.test(String(b.nm||''))});R.rpX=F.filter(function(b){return /^rp/.test(b.face3id)}).map(function(b){return Math.round(b.z0)+'-'+Math.round(b.z1)+'/'+Math.round(b.x0)+'-'+Math.round(b.x1)}).slice(0,1).join(' ');R.face3=F.slice(0,1).map(function(b){return [Math.round(b.x0),Math.round(b.x1),Math.round(b.z0),Math.round(b.z1),b.face3,b.face3id].join(',')}).join(' ')+' · fr '+JSON.stringify(faceFrame('X6:+'));
+        var S0=JSON.stringify(snapState());var h1=HIST.length;__build();__build();R.igual='passos '+(HIST.length-h1)+' · '+'projeto igual '+(JSON.stringify(snapState())===S0)+' · cache '+(window.__face3cache?__face3cache():0)+' · hist '+HIST.length;
+        var t0=performance.now();for(var i=0;i<10;i++)__build();R.rapido=(performance.now()-t0)/10<50;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["fv"] as? String, "painéis 2 · objetos 1", "o que foi posto na vista fica guardado na face")
+        XCTAssertEqual(o["tipos"] as? String, "fr,rp · módulo por nm false", "painel e eletro no 3D; nenhuma peça se passa por módulo")
+        XCTAssertEqual(o["rpX"] as? String, "1600-2600/9419-9425", "painel na face X6:+ (x 1500 da vista → z 1600; colado na face 9425, virado pro Quarto 2)")
+        XCTAssertEqual(o["face3"] as? String, "8765,9425,603,1297,X6:+,fr91 · fr {\"id\":\"X6:+\",\"p0\":[9425,100],\"u\":[0,1],\"n\":[-1,0],\"L\":2900,\"H\":2600}", "geladeira de 700 a 500 mm do começo da face: z 603–1297, profundidade pra dentro do Quarto 2")
+        XCTAssertEqual(o["igual"] as? String, "passos 0 · projeto igual true · cache 1 · hist 11", "desenhar o 3D não grava nada")
+        XCTAssertEqual(o["rapido"] as? Bool, true, "com cache: o 3D não fica lento")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testPLANTAAPAGA_ParedeApagadaMovelContinuaNoLugarComAviso() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -21982,7 +22007,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var en=typeof planEnsaia!=='function'?'sem ensaio':planEnsaia('X6',{len:1500},{fixa:'a'},function(){return lista().join(' | ')});planSetWall('X6',{len:1500},{fixa:'a'});await W(80);R.ensaioIgual=(en===MS.filter(function(t){return /Atenção/.test(t)}).join(' | ')&&en===lista().join(' | '))+' · '+en;document.getElementById('und').click();await W(150);MS.length=0;mm=S.mods[S.mods.length-1];R.undoAplicar='igual '+(JSON.stringify(snapState())===S0)+' · '+(mm.lx+','+mm.lz+','+mm.rot+','+mm.face===p0);
         open3D();await W(300);R.d3antes=(function(){__build();var mi=S.mods.indexOf(mm);return __boxes().filter(function(b){return parseInt(String(b.nm||''),10)===mi}).map(function(b){return Math.round(b.x1)+','+Math.round(b.z0)}).join(' ')})();try{document.getElementById('v3x').click()}catch(_){}
         /* apaga a parede 6 (o ✕ da parede no ambiente) */
-        var i6=S.xw.findIndex(function(q){return q.id===6});S.xw.splice(i6,1);draw();try{histTick();histCorta()}catch(_){}await W(80);R.apaga=MS.filter(function(t){return /Atenção/.test(t)}).join(' | ')+' · lugar igual '+(mm.lx+','+mm.lz+','+mm.rot+','+mm.face===p0)+' · mods '+S.mods.length;
+        var i6=S.xw.findIndex(function(q){return q.id===6});S.xw.splice(i6,1);draw();try{histTick();histCorta()}catch(_){}await W(80);R.lista=planAvisosFora().map(function(c){return c.texto}).join(' | ');R.apaga=MS.filter(function(t){return /Atenção/.test(t)}).join(' | ')+' · lugar igual '+(mm.lx+','+mm.lz+','+mm.rot+','+mm.face===p0)+' · mods '+S.mods.length;
         MS.length=0;wvGo('X6:+');await W(50);R.abre='vista '+(wvCur()||'planta')+' · '+MS.join(' | ');
         wvGo('X2:+');await W(50);var cx=wvCur();wvGo('X6:+');await W(50);R.deOutraVista=cx+' → '+wvCur();wvGo('f');
         var bx3=function(){__build();var mi=S.mods.indexOf(mm);return __boxes().filter(function(b){return parseInt(String(b.nm||''),10)===mi}).map(function(b){return Math.round(b.x1)+','+Math.round(b.z0)}).join(' ')};open3D();await W(300);var d3b=bx3();R.d3='igual '+(d3b===R.d3antes&&d3b.length>0);delete R.d3antes;try{document.getElementById('v3x').click()}catch(_){}await W(100);
@@ -21993,7 +22018,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["ensaioIgual"] as? String, "true · Atenção: Base 900 × 820 (Parede 6 · lado A): passa 400 mm da parede (a parede tem 1500 mm). Nenhuma medida foi alterada.", "aviso do Aplicar = lista de sempre = ensaio (mesma realidade prévia × app)")
         XCTAssertEqual(o["undoAplicar"] as? String, "igual true · true")
-        XCTAssertEqual(o["apaga"] as? String, "Atenção: 1 móvel estava na parede 6, que não existe mais (Base 900 × 820): continua no lugar, como móvel livre. Nenhuma medida foi alterada. · lugar igual true · mods 1", "apagar a parede: o móvel fica, no mesmo lugar, e o aviso diz qual")
+        XCTAssertEqual(o["lista"] as? String, "Atenção: 1 móvel estava na parede 6, que não existe mais (Base 900 × 820): continua no lugar, como móvel livre. Nenhuma medida foi alterada. | Atenção: o cômodo Quarto 2 ficou aberto: a parede 6 não existe mais. Nenhuma medida foi alterada.", "cômodo que perdeu parede avisa que ficou aberto (pendente do E3)")
+        XCTAssertEqual(o["apaga"] as? String, "Atenção: 1 móvel estava na parede 6, que não existe mais (Base 900 × 820): continua no lugar, como móvel livre. Nenhuma medida foi alterada. (+1 outro) · lugar igual true · mods 1", "apagar a parede: o móvel fica, no mesmo lugar, e o aviso diz qual")
         XCTAssertEqual(o["abre"] as? String, "vista planta · 🧱 A parede 6 não existe mais: o móvel dela continua no lugar, como móvel livre.", "a face apagada não abre: fica onde está, com aviso")
         XCTAssertEqual(o["deOutraVista"] as? String, "X2:+ → X2:+", "de dentro de outra vista também não abre")
         XCTAssertEqual(o["d3"] as? String, "igual true", "no 3D o móvel continua igual")

@@ -6838,3 +6838,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Família:** coluna (S.geo) conferida, não muda. O mesmo `islClamp` roda no campo da ilha e no arrasto do 3D, e com casa desenhada não mexe mais em nenhum dos três.
 - **Junto:** CASA-RÓTULO. Na planta, o nome do cômodo passa a caber dentro dele ("Corredor" saía por cima das paredes).
 - **Teste:** testPLANTACASA_IlhaMuretaFicamNoLugarENomeCabeNoComodo (falha em 2718ffc0, passa depois).
+
+## PEDRA3D-LIVRE · pedra no ambiente sem pedra (S.env 'livre') · investigação do Chefe (04/12/2026; Claude 5)
+- **Pergunta:** com `S.env='livre'` a pedra não aparece no 3D. É o erro 3 do §11.4 ("existe no projeto e some no 3D")?
+- **Reproduzido** no publicado (1351afb4) e no claude/sabado-b-lentos (f4b34a73), cena demo trocada pra Sala:
+  - a pedra continua nos dados (`S.stones` 1);
+  - 2D (`#svg [data-st]`) 0; 3D (caixas com `sid`) 0;
+  - lista, corte e aba Pedra iguais com e sem a pedra guardada (ela não é contada);
+  - os dados do projeto pro cliente levam a pedra guardada.
+- **Classificação:** **comportamento correto (intencional)**.
+  - `S.env` vira 'livre' em Sala, Quarto, Escritório e Livre se a pedra não foi ligada. Trocar o ambiente nunca apaga nada; a pedra fica guardada.
+  - A aba Pedra diz "Este ambiente está sem pedra" e oferece "🪨 Usar pedra neste ambiente" (`data-stlv`), que traz a pedra guardada de volta ("Pedra ligada: apareceu a pedra que estava guardada").
+  - Todo lugar que desenha ou conta pedra checa `S.env!=='livre'` (draw, planta, build, saia/frontão/lateral, limX, stoneLim…). Nada mostra uma coisa e conta outra.
+- **Erro comprovado (do PEDRA3D):** no livre, o painel "＋ Criar › Pedras" do 3D mostrava "＋ Pedra em cima dos armários", cuba, cooktop e a lista. O ＋ criava pedra nos dados (1 → 2) que não aparecia em lugar nenhum, sem aviso.
+  - **Correção:** no livre, a seção mostra o mesmo aviso da aba Pedra e o mesmo botão de ligar (dispara o `data-stlv` do 2D, com ↶) e remonta o 3D. O resto do painel fica igual.
+  - **Teste:** `testPEDRA3DLIVRE_…`. Falha em abef4b08 (criar/lista true, ligar false) e passa depois.
+- **Risco identificado (não mexido):** `budget()` dá JSON diferente entre duas chamadas seguidas sem mudança no projeto (campo `"no":1` no plano das chapas). Pode ser cache/memo, mas confunde comparações "igual × igual".

@@ -27090,22 +27090,28 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
 
     // UNIDADE (Adauto 25/11): em todo o catálogo, partsOf, corte, orçamento e DXF são idênticos com a tela em mm e em cm
     // (a unidade é só da tela: nada de cálculo passa por ela). Lista e plano de corte aparecem em cm.
-    func testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm() async throws {
+    // DIVIDIDO (Chefe 04/12/2026, iOS 750 iPhone: 199,6 s; na 749 foi 54,9 s — o laço do catálogo é um bloco só, sem espera; a diferença é a máquina, 3,6×
+    // mais lenta): o mesmo catálogo em 7 partes, modelo i na parte i % 7; a lista e o plano de corte em cm só na parte 1. Mesmo código e mesmos asserts;
+    // "mais de 50 módulos" vira um mínimo por parte cuja soma mantém o total (> 7/7/6/6/6/6/6, soma ≥ 51); assert novo do número exato
+    // de módulos por parte (21+21+20×5 = 142). União das 7 partes = os 142 modelos do original. Cerca de 25 s por parte a CPU 4× (o inteiro: 142 s).
+    func testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm1de7() async throws {
+        executionTimeAllowance = 600
         let web = try await editor()
         let o = try await run(web, #"""
+        var PARTE={n:7,r:0,min:7,lista:1};/* parte 1 de 7: modelos com índice % 7 = 0 + lista e plano de corte em cm */
         var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
         var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
         PR.dxf={dobP:'13',uniao:'cavilha',cavD:'8',cavPF:'12',cavPT:'25',cavOff:'32',cavEsp:'128',pxOutros:'montagem'};
         var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget(),dxfTexto(dxfPecas().pecas,'t')])};
-        var dif=[],n=0;
-        for(var i=0;i<L.length;i++){loadState(initLimpo());S.W=5000;draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){continue}draw();n++;
+        var dif=[],n=0,NM_=[];
+        for(var i=0;i<L.length;i++){if(i%PARTE.n!==PARTE.r)continue;loadState(initLimpo());S.W=5000;draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){continue}draw();n++;NM_.push(L[i].n);
          arqueUnidade('mm');var a=calc();arqueUnidade('cm');for(var tb=0;tb<=5;tb++){S.tab=tb;panel()}draw();var b=calc();arqueUnidade('mm');if(a!==b)dif.push(L[i].n)}
-        R.catalogo=n+' módulos · diferentes '+dif.length+(dif.length?' ('+dif.slice(0,5).join(', ')+')':'');R.temModulos=n>50;
-        /* lista e plano de corte em cm */loadState(initLimpo());S.W=4000;draw();var T0=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        R.catalogo=n+' módulos · diferentes '+dif.length+(dif.length?' ('+dif.slice(0,5).join(', ')+')':'');R.temModulos=n>PARTE.min;R.nmod=n;if(PARTE.nomes)R.nomes=NM_;
+        /* lista e plano de corte em cm */if(PARTE.lista){loadState(initLimpo());S.W=4000;draw();var T0=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
         newTpl(T0('Balcão 2 portas'));draw();arqueUnidade('cm');openCut();await W(80);var cb=document.getElementById('cutbody')||document.body,tx=cb.innerText;
         R.lista=/90 × 56 cm/.test(tx)+' · '+/69 × 56 cm/.test(tx)+' · sem "900 × 560" '+(tx.indexOf('900 × 560')<0)+' · chapa '+/275 × 184/.test(tx);
         var sv=[].slice.call(cb.querySelectorAll('svg text')).map(function(t){return t.textContent});R.corte=(sv.indexOf('90')>=0)+' · '+(sv.indexOf('56')>=0)+' · sem 900 '+(sv.indexOf('900')<0)+' · número da peça '+(sv.indexOf('#1')>=0);
-        arqueUnidade('mm');openCut();await W(80);tx=(document.getElementById('cutbody')||document.body).innerText;R.listaMm=/900 × 560 mm/.test(tx);
+        arqueUnidade('mm');openCut();await W(80);tx=(document.getElementById('cutbody')||document.body).innerText;R.listaMm=/900 × 560 mm/.test(tx)}
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
@@ -27113,6 +27119,163 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["lista"] as? String, "true · true · sem \"900 × 560\" true · chapa true", "lista em cm")
         XCTAssertEqual(o["corte"] as? String, "true · true · sem 900 true · número da peça true", "plano de corte em cm, #1 continua #1")
         XCTAssertEqual(o["listaMm"] as? Bool, true, "em mm a lista continua igual a antes")
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm2de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:1,min:7,lista:0};/* parte 2 de 7: modelos com índice % 7 = 1 */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        PR.dxf={dobP:'13',uniao:'cavilha',cavD:'8',cavPF:'12',cavPT:'25',cavOff:'32',cavEsp:'128',pxOutros:'montagem'};
+        var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget(),dxfTexto(dxfPecas().pecas,'t')])};
+        var dif=[],n=0,NM_=[];
+        for(var i=0;i<L.length;i++){if(i%PARTE.n!==PARTE.r)continue;loadState(initLimpo());S.W=5000;draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){continue}draw();n++;NM_.push(L[i].n);
+         arqueUnidade('mm');var a=calc();arqueUnidade('cm');for(var tb=0;tb<=5;tb++){S.tab=tb;panel()}draw();var b=calc();arqueUnidade('mm');if(a!==b)dif.push(L[i].n)}
+        R.catalogo=n+' módulos · diferentes '+dif.length+(dif.length?' ('+dif.slice(0,5).join(', ')+')':'');R.temModulos=n>PARTE.min;R.nmod=n;if(PARTE.nomes)R.nomes=NM_;
+        /* lista e plano de corte em cm */if(PARTE.lista){loadState(initLimpo());S.W=4000;draw();var T0=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        newTpl(T0('Balcão 2 portas'));draw();arqueUnidade('cm');openCut();await W(80);var cb=document.getElementById('cutbody')||document.body,tx=cb.innerText;
+        R.lista=/90 × 56 cm/.test(tx)+' · '+/69 × 56 cm/.test(tx)+' · sem "900 × 560" '+(tx.indexOf('900 × 560')<0)+' · chapa '+/275 × 184/.test(tx);
+        var sv=[].slice.call(cb.querySelectorAll('svg text')).map(function(t){return t.textContent});R.corte=(sv.indexOf('90')>=0)+' · '+(sv.indexOf('56')>=0)+' · sem 900 '+(sv.indexOf('900')<0)+' · número da peça '+(sv.indexOf('#1')>=0);
+        arqueUnidade('mm');openCut();await W(80);tx=(document.getElementById('cutbody')||document.body).innerText;R.listaMm=/900 × 560 mm/.test(tx)}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["temModulos"] as? Bool, true)
+        XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm3de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:2,min:6,lista:0};/* parte 3 de 7: modelos com índice % 7 = 2 */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        PR.dxf={dobP:'13',uniao:'cavilha',cavD:'8',cavPF:'12',cavPT:'25',cavOff:'32',cavEsp:'128',pxOutros:'montagem'};
+        var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget(),dxfTexto(dxfPecas().pecas,'t')])};
+        var dif=[],n=0,NM_=[];
+        for(var i=0;i<L.length;i++){if(i%PARTE.n!==PARTE.r)continue;loadState(initLimpo());S.W=5000;draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){continue}draw();n++;NM_.push(L[i].n);
+         arqueUnidade('mm');var a=calc();arqueUnidade('cm');for(var tb=0;tb<=5;tb++){S.tab=tb;panel()}draw();var b=calc();arqueUnidade('mm');if(a!==b)dif.push(L[i].n)}
+        R.catalogo=n+' módulos · diferentes '+dif.length+(dif.length?' ('+dif.slice(0,5).join(', ')+')':'');R.temModulos=n>PARTE.min;R.nmod=n;if(PARTE.nomes)R.nomes=NM_;
+        /* lista e plano de corte em cm */if(PARTE.lista){loadState(initLimpo());S.W=4000;draw();var T0=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        newTpl(T0('Balcão 2 portas'));draw();arqueUnidade('cm');openCut();await W(80);var cb=document.getElementById('cutbody')||document.body,tx=cb.innerText;
+        R.lista=/90 × 56 cm/.test(tx)+' · '+/69 × 56 cm/.test(tx)+' · sem "900 × 560" '+(tx.indexOf('900 × 560')<0)+' · chapa '+/275 × 184/.test(tx);
+        var sv=[].slice.call(cb.querySelectorAll('svg text')).map(function(t){return t.textContent});R.corte=(sv.indexOf('90')>=0)+' · '+(sv.indexOf('56')>=0)+' · sem 900 '+(sv.indexOf('900')<0)+' · número da peça '+(sv.indexOf('#1')>=0);
+        arqueUnidade('mm');openCut();await W(80);tx=(document.getElementById('cutbody')||document.body).innerText;R.listaMm=/900 × 560 mm/.test(tx)}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["temModulos"] as? Bool, true)
+        XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
+        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm4de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:3,min:6,lista:0};/* parte 4 de 7: modelos com índice % 7 = 3 */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        PR.dxf={dobP:'13',uniao:'cavilha',cavD:'8',cavPF:'12',cavPT:'25',cavOff:'32',cavEsp:'128',pxOutros:'montagem'};
+        var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget(),dxfTexto(dxfPecas().pecas,'t')])};
+        var dif=[],n=0,NM_=[];
+        for(var i=0;i<L.length;i++){if(i%PARTE.n!==PARTE.r)continue;loadState(initLimpo());S.W=5000;draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){continue}draw();n++;NM_.push(L[i].n);
+         arqueUnidade('mm');var a=calc();arqueUnidade('cm');for(var tb=0;tb<=5;tb++){S.tab=tb;panel()}draw();var b=calc();arqueUnidade('mm');if(a!==b)dif.push(L[i].n)}
+        R.catalogo=n+' módulos · diferentes '+dif.length+(dif.length?' ('+dif.slice(0,5).join(', ')+')':'');R.temModulos=n>PARTE.min;R.nmod=n;if(PARTE.nomes)R.nomes=NM_;
+        /* lista e plano de corte em cm */if(PARTE.lista){loadState(initLimpo());S.W=4000;draw();var T0=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        newTpl(T0('Balcão 2 portas'));draw();arqueUnidade('cm');openCut();await W(80);var cb=document.getElementById('cutbody')||document.body,tx=cb.innerText;
+        R.lista=/90 × 56 cm/.test(tx)+' · '+/69 × 56 cm/.test(tx)+' · sem "900 × 560" '+(tx.indexOf('900 × 560')<0)+' · chapa '+/275 × 184/.test(tx);
+        var sv=[].slice.call(cb.querySelectorAll('svg text')).map(function(t){return t.textContent});R.corte=(sv.indexOf('90')>=0)+' · '+(sv.indexOf('56')>=0)+' · sem 900 '+(sv.indexOf('900')<0)+' · número da peça '+(sv.indexOf('#1')>=0);
+        arqueUnidade('mm');openCut();await W(80);tx=(document.getElementById('cutbody')||document.body).innerText;R.listaMm=/900 × 560 mm/.test(tx)}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["temModulos"] as? Bool, true)
+        XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
+        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm5de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:4,min:6,lista:0};/* parte 5 de 7: modelos com índice % 7 = 4 */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        PR.dxf={dobP:'13',uniao:'cavilha',cavD:'8',cavPF:'12',cavPT:'25',cavOff:'32',cavEsp:'128',pxOutros:'montagem'};
+        var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget(),dxfTexto(dxfPecas().pecas,'t')])};
+        var dif=[],n=0,NM_=[];
+        for(var i=0;i<L.length;i++){if(i%PARTE.n!==PARTE.r)continue;loadState(initLimpo());S.W=5000;draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){continue}draw();n++;NM_.push(L[i].n);
+         arqueUnidade('mm');var a=calc();arqueUnidade('cm');for(var tb=0;tb<=5;tb++){S.tab=tb;panel()}draw();var b=calc();arqueUnidade('mm');if(a!==b)dif.push(L[i].n)}
+        R.catalogo=n+' módulos · diferentes '+dif.length+(dif.length?' ('+dif.slice(0,5).join(', ')+')':'');R.temModulos=n>PARTE.min;R.nmod=n;if(PARTE.nomes)R.nomes=NM_;
+        /* lista e plano de corte em cm */if(PARTE.lista){loadState(initLimpo());S.W=4000;draw();var T0=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        newTpl(T0('Balcão 2 portas'));draw();arqueUnidade('cm');openCut();await W(80);var cb=document.getElementById('cutbody')||document.body,tx=cb.innerText;
+        R.lista=/90 × 56 cm/.test(tx)+' · '+/69 × 56 cm/.test(tx)+' · sem "900 × 560" '+(tx.indexOf('900 × 560')<0)+' · chapa '+/275 × 184/.test(tx);
+        var sv=[].slice.call(cb.querySelectorAll('svg text')).map(function(t){return t.textContent});R.corte=(sv.indexOf('90')>=0)+' · '+(sv.indexOf('56')>=0)+' · sem 900 '+(sv.indexOf('900')<0)+' · número da peça '+(sv.indexOf('#1')>=0);
+        arqueUnidade('mm');openCut();await W(80);tx=(document.getElementById('cutbody')||document.body).innerText;R.listaMm=/900 × 560 mm/.test(tx)}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["temModulos"] as? Bool, true)
+        XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
+        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm6de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:5,min:6,lista:0};/* parte 6 de 7: modelos com índice % 7 = 5 */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        PR.dxf={dobP:'13',uniao:'cavilha',cavD:'8',cavPF:'12',cavPT:'25',cavOff:'32',cavEsp:'128',pxOutros:'montagem'};
+        var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget(),dxfTexto(dxfPecas().pecas,'t')])};
+        var dif=[],n=0,NM_=[];
+        for(var i=0;i<L.length;i++){if(i%PARTE.n!==PARTE.r)continue;loadState(initLimpo());S.W=5000;draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){continue}draw();n++;NM_.push(L[i].n);
+         arqueUnidade('mm');var a=calc();arqueUnidade('cm');for(var tb=0;tb<=5;tb++){S.tab=tb;panel()}draw();var b=calc();arqueUnidade('mm');if(a!==b)dif.push(L[i].n)}
+        R.catalogo=n+' módulos · diferentes '+dif.length+(dif.length?' ('+dif.slice(0,5).join(', ')+')':'');R.temModulos=n>PARTE.min;R.nmod=n;if(PARTE.nomes)R.nomes=NM_;
+        /* lista e plano de corte em cm */if(PARTE.lista){loadState(initLimpo());S.W=4000;draw();var T0=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        newTpl(T0('Balcão 2 portas'));draw();arqueUnidade('cm');openCut();await W(80);var cb=document.getElementById('cutbody')||document.body,tx=cb.innerText;
+        R.lista=/90 × 56 cm/.test(tx)+' · '+/69 × 56 cm/.test(tx)+' · sem "900 × 560" '+(tx.indexOf('900 × 560')<0)+' · chapa '+/275 × 184/.test(tx);
+        var sv=[].slice.call(cb.querySelectorAll('svg text')).map(function(t){return t.textContent});R.corte=(sv.indexOf('90')>=0)+' · '+(sv.indexOf('56')>=0)+' · sem 900 '+(sv.indexOf('900')<0)+' · número da peça '+(sv.indexOf('#1')>=0);
+        arqueUnidade('mm');openCut();await W(80);tx=(document.getElementById('cutbody')||document.body).innerText;R.listaMm=/900 × 560 mm/.test(tx)}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["temModulos"] as? Bool, true)
+        XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
+        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    func testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm7de7() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={n:7,r:6,min:6,lista:0};/* parte 7 de 7: modelos com índice % 7 = 6 */
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var L=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L.indexOf(t)<0)L.push(t)})});
+        PR.dxf={dobP:'13',uniao:'cavilha',cavD:'8',cavPF:'12',cavPT:'25',cavOff:'32',cavEsp:'128',pxOutros:'montagem'};
+        var calc=function(){return JSON.stringify([S.mods.map(partsOf),S.mods.map(cutLines),cutGroups(),budget(),dxfTexto(dxfPecas().pecas,'t')])};
+        var dif=[],n=0,NM_=[];
+        for(var i=0;i<L.length;i++){if(i%PARTE.n!==PARTE.r)continue;loadState(initLimpo());S.W=5000;draw();try{newTpl(JSON.parse(JSON.stringify(L[i])))}catch(e){continue}draw();n++;NM_.push(L[i].n);
+         arqueUnidade('mm');var a=calc();arqueUnidade('cm');for(var tb=0;tb<=5;tb++){S.tab=tb;panel()}draw();var b=calc();arqueUnidade('mm');if(a!==b)dif.push(L[i].n)}
+        R.catalogo=n+' módulos · diferentes '+dif.length+(dif.length?' ('+dif.slice(0,5).join(', ')+')':'');R.temModulos=n>PARTE.min;R.nmod=n;if(PARTE.nomes)R.nomes=NM_;
+        /* lista e plano de corte em cm */if(PARTE.lista){loadState(initLimpo());S.W=4000;draw();var T0=function(nm){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        newTpl(T0('Balcão 2 portas'));draw();arqueUnidade('cm');openCut();await W(80);var cb=document.getElementById('cutbody')||document.body,tx=cb.innerText;
+        R.lista=/90 × 56 cm/.test(tx)+' · '+/69 × 56 cm/.test(tx)+' · sem "900 × 560" '+(tx.indexOf('900 × 560')<0)+' · chapa '+/275 × 184/.test(tx);
+        var sv=[].slice.call(cb.querySelectorAll('svg text')).map(function(t){return t.textContent});R.corte=(sv.indexOf('90')>=0)+' · '+(sv.indexOf('56')>=0)+' · sem 900 '+(sv.indexOf('900')<0)+' · número da peça '+(sv.indexOf('#1')>=0);
+        arqueUnidade('mm');openCut();await W(80);tx=(document.getElementById('cutbody')||document.body).innerText;R.listaMm=/900 × 560 mm/.test(tx)}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["temModulos"] as? Bool, true)
+        XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
+        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

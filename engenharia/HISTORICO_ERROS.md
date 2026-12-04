@@ -6712,3 +6712,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** `testPLANTADONO_PreviaSoDesfazOQueElaMexeuEFecharO3DCancela` cobre os dois caminhos, com Aplicar/Inserir e Cancelar, mais o fechar do 3D.
   - Antes (c50f6d05): outro x 3500, altura 820, "x 300 · gravado 300 · barra VISÍVEL".
   - Depois: tudo verde, na 1366. Os testes da planta (9) passam na 430.
+
+## INS-FICA · no merge sabado-mover a prévia de inserção não ficava na posição digitada (04/12, família do item 31 × SUG-VELHA × PLANTA-11) — Claude 6
+- **Erro (800b3bb0, 1366/430/820, 3/3):** `testPLANTA11_InserirComPrevia…` veio "em cima 0 · livre 0", esperado "em cima 1 · livre 0". Na prévia de inserção, digitar a posição em cima do móvel que já existia (x=100) jogava o módulo novo de volta pro lugar livre (935) e o conflito vermelho não aparecia. Nos dois pais passa: 61e51a20 (sem SUG-VELHA) e abef4b08 (sem a prévia).
+- **Causa raiz (comprovada com rastro do setter):** o x digitado na barra (`#insbar [data-ins=x]`) é visto pela guarda do item 31 como movimento da pessoa (MOV: posição ≠ a última vista), então a passada pode mexer no x. No 61e51a20, a barra de sugestão da junta, criada junto com o módulo novo, tirava o vizinho da lista do `placeFree` e o módulo ficava; com o SUG-VELHA (abef4b08), digitar a posição expira a barra e o `confineAll → placeFree` (linha ~17523) empurrava o módulo pro lugar livre.
+- **Correção:** o `placeFree` não mexe no módulo da prévia de inserção (`window.__insFica(m)`: INS aberta e m é um dos módulos novos). Ele fica onde a pessoa digitou, e a barra mostra o conflito (§12, item 11). Nada muda fora da prévia: criar sem prévia, arrastar e o SUG-VELHA continuam iguais.
+- **Teste:** o próprio `testPLANTA11_InserirComPrevia…` (falha no 800b3bb0 3/3 a 1366; passa depois). Também conferidos PLANTA12, PLANTADONO e SUGVELHA (8/8) em 1366/430/820.

@@ -6898,3 +6898,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - tocar na pedra da face no 3D não abre quadro (as caixas dela não têm `sid`): editar a pedra da face fica no 2D;
   - `loadState` faz `q.items.forEach` sem `items||[]` em `S.stones` (no `S.stw` tem). Uma pedra sem `items` quebraria a abertura, mas toda pedra criada pelo app nasce com `items:[]`; não achei formato salvo sem ele;
   - o SID depois de reabrir olha só fundo e lado: uma pedra nova no fundo pode ganhar o mesmo id de uma pedra da face. Só importa na lista "Em qual pedra?" do 3D, que procura primeiro no fundo/lado.
+
+## FAMPEDRA-ITEMS · pedra sem `items` quebrava a abertura do projeto (risco da auditoria FAMPEDRA; correção pedida pelo Chefe 04/12/2026; Claude 5)
+- **Reproduzido (907cf140):** projeto com `S.stones=[{id,x,w,d,t,e}]` (sem `items`). `loadState` dá "Cannot read properties of undefined (reading 'forEach')". Pela lista de clientes (Abrir) também. A aba Pedra quebra em seguida.
+- **Causa:** em `loadState`, `S.stones.forEach(... q.items.forEach ...)` sem `||[]`. O `S.stw`, logo antes, já fazia `q.items=q.items||[]`.
+- **Correção:** a mesma linha do `S.stw` no `S.stones`: lista vazia só em memória. Abrir não grava (o projeto guardado fica igual, conferido pelo Abrir da lista). Medida e posição não mudam.
+- **Classificação:** erro comprovado em dado montado à mão. Não achei versão do app que salve pedra sem `items` (toda criação põe `items:[]`), então o caso real é arquivo editado ou corrompido.
+- **Teste:** `testFAMPEDRA_PedraSemItemsAbreSemErroSemMudarOArquivo`. Falha em 907cf140 e passa depois.

@@ -35750,4 +35750,39 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? Bool, true, "↶ volta o cooktop pra onde estava")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* FAMPEDRA-ITEMS (Chefe 04/12/2026, risco da auditoria FAMPEDRA): pedra do fundo sem "items" no arquivo quebrava o loadState (q.items.forEach), na
+       abertura pela lista de clientes também. Agora a lista vazia entra só em memória (como já era no S.stw); medida e posição iguais ao arquivo; o projeto
+       guardado não é regravado ao abrir. Antes (907cf140): abre "ERRO Cannot read properties of undefined (reading 'forEach')". */
+    func testFAMPEDRA_PedraSemItemsAbreSemErroSemMudarOArquivo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        demoScene();await W(500);fecha3();await W(200);
+        var old=JSON.parse(J(snapState()));old.stones=[{id:1,x:0,w:2400,d:600,t:850,e:20}];old.stw=[{id:2,wall:'e',x:200,w:900,d:600,t:850,e:20}];var arq=J(old);
+        var ok='ok';try{loadState(JSON.parse(arq));draw()}catch(e){ok='ERRO '+e.message}R.abre=ok;
+        var semIt=function(L){return J(L.map(function(q){var c=JSON.parse(J(q));if(J(c.items)==='[]')delete c.items;return c}))};var dado=function(){return semIt(S.stones)+semIt(S.stw)};var d0=semIt(JSON.parse(arq).stones)+semIt(JSON.parse(arq).stw);R.mem=S.stones.concat(S.stw).map(function(q){return J(q.items)}).join(',');
+        R.dado='igual ao arquivo '+(dado()===d0);
+        var p='ok';try{S.st=S.stones[0];S.tab=6;panel();marmHtml(S.stones[0]);marmHtml(S.stw[0])}catch(e){p='ERRO '+e.message}R.aba=p+' · 2D '+document.querySelectorAll('#svg [data-st]').length;
+        var t3='ok';try{open3D();await W(400);__build();t3=new Set(__boxes().filter(function(b){return b.sid!=null&&b.g==='stc'}).map(function(b){return b.sid})).size}catch(e){t3='ERRO '+e.message}fecha3();await W(150);R.d3='pedras no 3D '+t3;
+        R.depois='dado igual '+(dado()===d0);
+        var o2='ok';try{var s=J(snapState());loadState(JSON.parse(s));draw()}catch(e){o2='ERRO '+e.message}R.reabre=o2;
+        /* caminho real: lista de clientes › Abrir; o arquivo guardado não é regravado */
+        var a=pLoadAll();var pj={id:'pSemItems',client:{nome:'Teste sem items',end:'',cidade:'',tel:''},current:JSON.parse(arq),updated:1};a.push(pj);pSaveAll(a);var g0=J(pLoadAll().filter(function(q){return q.id==='pSemItems'})[0].current.stones);
+        clRender();document.getElementById('clm').hidden=false;await W(50);var bo=document.querySelector('#clm [data-po="pSemItems"]');var ab='ok';try{bo.click()}catch(e){ab='ERRO '+e.message}await W(2500);document.getElementById('clm').hidden=true;
+        R.lista=ab+' · aberto '+S.stones.length+' · guardado igual '+(J(pLoadAll().filter(function(q){return q.id==='pSemItems'})[0].current.stones)===g0);
+        pSaveAll(pLoadAll().filter(function(q){return q.id!=='pSemItems'}));
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["abre"] as? String, "ok", "pedra sem items abre sem erro")
+        XCTAssertEqual(o["mem"] as? String, "[],[]", "lista vazia só em memória (fundo e lado)")
+        XCTAssertEqual(o["dado"] as? String, "igual ao arquivo true", "nenhuma medida/posição muda")
+        XCTAssertEqual(o["aba"] as? String, "ok · 2D 1", "aba Pedra e resumo da marmoraria abrem; pedra no 2D")
+        XCTAssertEqual(o["d3"] as? String, "pedras no 3D 2")
+        XCTAssertEqual(o["depois"] as? String, "dado igual true")
+        XCTAssertEqual(o["reabre"] as? String, "ok")
+        XCTAssertEqual(o["lista"] as? String, "ok · aberto 1 · guardado igual true", "abrir pela lista de clientes não regrava o projeto guardado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

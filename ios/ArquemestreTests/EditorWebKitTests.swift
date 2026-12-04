@@ -31237,12 +31237,15 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
           var B=[];for(const fim of ['ok','no']){await cena();try{document.getElementById('v3x').click()}catch(_){}PR.insPrevia='sempre';var ti=TPL.map(function(t,i){return [t,i]}).filter(function(q){return q[0]&&!q[0].act&&!q[0].sup&&/balcão/i.test(q[0].n||'')})[0][1];var b_=document.createElement('button');b_.dataset.tpl=String(ti);document.getElementById('bd').appendChild(b_);b_.click();b_.remove();await W(120);
             S.m=S.mods[1];setv('h',720);draw();await W(80);if(fim==='ok')__ins.ok();else __ins.no();await W(150);B.push((fim==='ok'?'Inserir':'Cancelar')+': módulos '+S.mods.length+' · altura do existente '+S.mods[1].h)}
           PR.insPrevia='nao';R.insercao=B.join(' | ');
+          /* mesmo móvel: com a prévia de Mover aberta no módulo 0, a pessoa digita x = 505 (lugar livre nesta cena) nele mesmo (campo X do mover de sempre); Cancelar mantém o 505 (Code 2 03/12: mutante sem a checagem de dono voltava pra 5) */
+          await cena();__pl12.abre({k:'mod',mi:0});bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='300';bt('[data-pl="ver"]').click();await W(150);window.p05Mover(S.mods[0],505,+S.mods[0].b||0,'X');try{draw()}catch(_){}await W(100);__pl12.abre({k:'mod',mi:0});__pl12.fecha();await W(150);R.mesmo='digitou 505 com a prévia aberta · Cancelar: x '+S.mods[0].x;
           await cena();var x0=S.mods[0].x;__pl12.abre({k:'mod',mi:0});bt('[data-pl="mover"]').click();await W(50);bt('[data-pl="dx"]').value='300';bt('[data-pl="ver"]').click();await W(150);var px=S.mods[0].x;document.getElementById('v3x').click();await W(150);var sx=JSON.parse(JSON.stringify(snapState())).mods[0].x;R.fechar='prévia '+(px-x0)+' · depois do ✕: x '+(S.mods[0].x-x0)+' · gravado '+(sx-x0)+' · barra '+(bar()?'VISÍVEL':'escondida');
           R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
           """#)
         XCTAssertEqual(o["barra"] as? String, "prévia 300 · Aplicar: módulo 0 andou 300 · outro x 3300 | Cancelar: módulo 0 andou 0 · outro x 3300")
         XCTAssertEqual(o["insercao"] as? String, "Inserir: módulos 4 · altura do existente 720 | Cancelar: módulos 3 · altura do existente 720")
         XCTAssertEqual(o["fechar"] as? String, "prévia 300 · depois do ✕: x 0 · gravado 0 · barra escondida")
+        XCTAssertEqual(o["mesmo"] as? String, "digitou 505 com a prévia aberta · Cancelar: x 505")
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 

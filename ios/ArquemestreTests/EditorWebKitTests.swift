@@ -33862,6 +33862,57 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     /* CASA item 10 (Adauto, "validar uma casa completa"; Claude 4, 04/12/2026): sala, corredor, cozinha, lavanderia e 2 quartos, ilha, mureta com granito,
        coluna, 5 portas com dobradiças e sentidos diferentes. Na visita: sala → corredor → os 2 quartos → cozinha, para diante da ilha e da mureta;
        saindo, câmera e projeto iguais. Planta, 3D e vista frontal com as mesmas portas. Evidências em engenharia/evidencias/planta_base/casa_*. */
+    /* PLANTA-SINC (Chefe 04/12/2026, §11.4: os 14 erros de sincronização NA PLANTA): móvel, painel, prateleira, pedra, porta e janela numa parede desenhada
+       (no eixo e inclinada), com ilha e coluna: partsOf = 2D = 3D = lista = plano de corte = orçamento = DXF; salvar/reabrir; desfazer; apagar a parede;
+       projeto antigo. Achados corrigidos: FACE-CORTE (painel da face fora do corte/lista/DXF/orçamento) e APAGA-GUARDADOS (parede apagada levava calada o
+       que estava nela). */
+    func testPLANTASINC_14ErrosNaPlantaFonteUnicaAteODxf() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var semId=function(k,v){return /^(uid|id|ids|pk|key|src|face3id)$/.test(k)?undefined:v};
+        var fab=function(){PR.dxf={dobP:'13',uniao:'nenhuma'};var G=cutGroups(),gn=0;G.ord.forEach(function(k){gn+=G.map[k].qty||0});var b=budget();return {p:S.mods.map(function(m){return partsOf(m).length}).join('+'),c:gn,cf:G.ord.filter(function(k){return /^face\|/.test(k)}).length,d:dxfPecas().pecas.length,o:[b.nB,b.nC,b.nF,Math.round((b.rp&&b.rp.fita)||0)].join('/'),csv:(function(){try{return csvTexto().split('\n').filter(function(l){return /Parede/.test(l)}).length}catch(_){return 'x'}})()}};
+        var s=function(o){return 'partsOf '+o.p+' · corte '+o.c+' (face '+o.cf+') · DXF '+o.d+' · orçamento chapas '+o.o+' · lista '+o.csv};
+        var cena=function(inc){loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];S.rp=[];S.stones=[];S.isl=[];S.geo=[];draw();
+        var Ws=inc?[[[5000,1000],[8000,5000]]]:[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]];Ws.forEach(function(q){planAddWall(q[0],q[1],{})});if(!inc)planAddRoom([8200,1500],'Quarto','quarto');
+        var w=inc?S.xw[0]:S.xw.filter(function(q){return q.a[0]===9500&&q.b[0]===9500})[0];w.ops=[{id:301,t:'porta',x:1800,w:800,h:2100,b:0,hg:'e'},{id:302,t:'janela',x:200,w:600,h:600,b:1200}];var fid='X'+w.id+':+';
+        S.isl.push(Object.assign(islNew('ilha'),{x:7200,z:1200}));S.geo.push({id:1,x:7100,z:200,w:300,d:300,b:0,h:2600,c:'#d9d4ca'});
+        wvGo(fid);newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=100;S.rp.push({id:950,x:1100,b:0,w:600,h:2400,jt:{t:'seca',w:0}});S.rp.push({id:951,prat:true,x:1100,b:1200,w:600,h:25,d:250,jt:{t:'seca',w:0}});addStone();draw();wvGo('f');draw();try{histCorta()}catch(_){}return fid};
+        for(const inc of [0,1]){var fid=cena(inc),K=inc?'inc':'eixo';await W(200);var f0=fab();R[K]=s(f0);
+        /* 3D */open3D();await W(400);__build();var B=__boxes(),u=S.mods[0].uid;R[K+'_3D']='móvel '+(B.filter(function(b){return b.pid&&b.pid.indexOf(u+'|')===0}).length>0)+' · painel '+(B.filter(function(b){return b.face3===fid&&/^rp/.test(b.face3id)}).length>0)+' · pedra '+(B.filter(function(b){return b.face3===fid&&/^st/.test(b.face3id)}).length>0)+' · porta '+(B.filter(function(b){return b.xop===301}).length>0)+' · janela '+(B.filter(function(b){return b.xop===302}).length>0);try{document.getElementById('v3x').click()}catch(_){}await W(80);
+        /* 2D da face */wvGo(fid);R[K+'_2D']='mods '+S.mods.length+' · painéis '+S.rp.length+' · pedras '+S.stones.length+' · vãos '+S.ops.length;var fv=fab();wvGo('f');R[K+'_vistaIgual']=JSON.stringify(fv)===JSON.stringify(f0);R[K+'_dxfIgualCorte']=f0.d===f0.c;
+        /* salvar, fechar e reabrir */var st=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(st));draw();R[K+'_reabre']=JSON.stringify(fab())===JSON.stringify(f0)&&JSON.stringify(snapState())===st;
+        /* desfazer: põe outro painel na face e desfaz */wvGo(fid);S.rp.push({id:952,x:1800,b:0,w:400,h:2400,jt:{t:'seca',w:0}});draw();try{histTick();histCorta()}catch(_){}wvGo('f');var f1=fab();document.getElementById('und').click();await W(200);if(window.__wvAt&&__wvAt())wvGo('f');R[K+'_desfaz']='mudou '+(JSON.stringify(f1)!==JSON.stringify(f0))+' · volta '+(JSON.stringify(fab())===JSON.stringify(f0));
+        }
+        var fid=cena(0);await W(200);var f0=fab(),Z=JSON.stringify(snapState());R.ilhaAberto='cômodos '+planRooms().filter(function(r){return !r.impl}).length+' · ilha x '+S.isl[0].x+' · coluna x '+S.geo[0].x;
+        var w=S.xw.filter(function(q){return 'X'+q.id===fid.split(':')[0]})[0];MS.length=0;S.xw.splice(S.xw.indexOf(w),1);draw();try{histTick();histCorta()}catch(_){}await W(80);
+        R.apaga='móvel fica '+(S.mods.length===1)+' · aviso '+MS.filter(function(t){return /saíram junto/.test(t)}).join('|');document.getElementById('und').click();await W(250);var Z2=JSON.stringify(snapState());R.apagaDesfaz=Z2===Z&&JSON.stringify(fab())===JSON.stringify(f0);if(Z2!==Z){var a_=JSON.parse(Z),b_=JSON.parse(Z2);R.apagaDif=Object.keys(Object.assign({},a_,b_)).filter(function(k){return JSON.stringify(a_[k])!==JSON.stringify(b_[k])}).map(function(k){var x_=JSON.stringify(a_[k]),y_=JSON.stringify(b_[k]),i_=0;while(i_<x_.length&&x_[i_]===y_[i_])i_++;return k+':'+x_.slice(Math.max(0,i_-60),i_+80)+' → '+y_.slice(Math.max(0,i_-60),i_+80)}).join(' || ')}
+        loadState(initLimpo());S.W=3000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.rp.push({id:960,x:1500,b:0,w:600,h:2400,jt:{t:'seca',w:0}});draw();var SA=JSON.stringify(snapState()),fA=fab();loadState(initLimpo());draw();loadState(JSON.parse(SA));draw();R.antigo='fabrica igual '+(JSON.stringify(fab())===JSON.stringify(fA))+' · '+s(fA);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        let linha = "partsOf 15 · corte 66 (face 5) · DXF 66 · orçamento chapas 1/3/1/43 · lista 5"
+        XCTAssertEqual(o["eixo"] as? String, linha, "eixo: o painel e a prateleira da parede desenhada entram no corte, no DXF, no orçamento e na lista (erros 3/4)")
+        XCTAssertEqual(o["eixo_3D"] as? String, "móvel true · painel true · pedra true · porta true · janela true", "eixo: tudo no 3D (erro 2)")
+        XCTAssertEqual(o["eixo_2D"] as? String, "mods 1 · painéis 2 · pedras 1 · vãos 2", "eixo: tudo na vista da parede")
+        XCTAssertEqual(o["eixo_vistaIgual"] as? Bool, true, "eixo: da vista da parede, a mesma fabricação (erro 13)")
+        XCTAssertEqual(o["eixo_dxfIgualCorte"] as? Bool, true, "eixo: DXF = corte")
+        XCTAssertEqual(o["eixo_reabre"] as? Bool, true, "eixo: salvar, fechar e reabrir: igual (erro 9)")
+        XCTAssertEqual(o["eixo_desfaz"] as? String, "mudou true · volta true", "eixo: peça posta e desfeita sai de tudo (erros 5/10/14)")
+        XCTAssertEqual(o["inc"] as? String, linha, "inc: o painel e a prateleira da parede desenhada entram no corte, no DXF, no orçamento e na lista (erros 3/4)")
+        XCTAssertEqual(o["inc_3D"] as? String, "móvel true · painel true · pedra true · porta true · janela true", "inc: tudo no 3D (erro 2)")
+        XCTAssertEqual(o["inc_2D"] as? String, "mods 1 · painéis 2 · pedras 1 · vãos 2", "inc: tudo na vista da parede")
+        XCTAssertEqual(o["inc_vistaIgual"] as? Bool, true, "inc: da vista da parede, a mesma fabricação (erro 13)")
+        XCTAssertEqual(o["inc_dxfIgualCorte"] as? Bool, true, "inc: DXF = corte")
+        XCTAssertEqual(o["inc_reabre"] as? Bool, true, "inc: salvar, fechar e reabrir: igual (erro 9)")
+        XCTAssertEqual(o["inc_desfaz"] as? String, "mudou true · volta true", "inc: peça posta e desfeita sai de tudo (erros 5/10/14)")
+        XCTAssertEqual(o["ilhaAberto"] as? String, "cômodos 0 · ilha x 7200 · coluna x 7100", "cômodo aberto (paredes sem fechar): calcular o corte/DXF não leva a ilha pra dentro da cozinha de hoje (antes x 1200)")
+        XCTAssertEqual(o["apaga"] as? String, "móvel fica true · aviso Atenção: a parede 2 tinha 2 painéis/prateleiras, 1 pedra, que saíram junto com ela. O ↶ volta a parede com tudo.", "apagar a parede: o móvel fica e o que estava guardado nela é avisado (antes saía calado)")
+        XCTAssertEqual(o["apagaDesfaz"] as? Bool, true, "↶ volta a parede com tudo, e a fabricação fica igual")
+        XCTAssertEqual(o["antigo"] as? String, "fabrica igual true · partsOf 14 · corte 29 (face 0) · DXF 29 · orçamento chapas 1/2/1/43 · lista 0", "projeto antigo sem planta: fabrica igual ao reabrir")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testCASAITEM10_AndarPelaCasaCompleta() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

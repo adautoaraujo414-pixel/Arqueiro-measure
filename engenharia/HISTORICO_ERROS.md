@@ -6347,3 +6347,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - ↶ volta a parede.
 - **Item 2 do mesmo pedido:** o aviso do Aplicar fora da vista é igual à lista de sempre e ao `planEnsaia`. Comprovado em assert.
 - **Teste:** testPLANTAAPAGA_ParedeApagadaMovelContinuaNoLugarComAviso (falha em 048cf713, passa depois).
+
+## ILHA-CASA · abrir o 3D tirava a ilha e a mureta da casa desenhada do lugar (validação da casa, item 10; Claude 4, 04/12/2026)
+- **Erro comprovado** (reproduzido em 2718ffc0 e no sabado-planta 22fc8180):
+  - casa desenhada na planta, ilha em x 6200 e mureta em x 5300;
+  - abrir o 3D leva as duas pra x 1200 e 1500 (dentro da largura S.W da cozinha de hoje);
+  - o projeto muda sem ação da pessoa. Na visita, a pessoa "atravessava" a ilha, porque ela já tinha sido levada pra outro lugar.
+- **Causa:** o `build()` do 3D chama `islFix` + `islClamp` em cada ilha a cada desenho. O `islClamp` limita x a [0, S.W − largura], uma regra da cozinha retangular de hoje.
+- **Correção:** com cômodos gravados na planta (`S.wall.plan.rooms`), o `islClamp` não mexe. Sem casa desenhada, tudo igual a antes.
+- **Risco identificado (não mexido, regra antiga):** sem casa desenhada, ilha fora da largura S.W continua sendo trazida pra dentro a cada 3D. É a regra de hoje e fica pra decisão do Adauto/Chefe (§12).
+- **Família:** coluna (S.geo) conferida, não muda. O mesmo `islClamp` roda no campo da ilha e no arrasto do 3D, e com casa desenhada não mexe mais em nenhum dos três.
+- **Junto:** CASA-RÓTULO. Na planta, o nome do cômodo passa a caber dentro dele ("Corredor" saía por cima das paredes).
+- **Teste:** testPLANTACASA_IlhaMuretaFicamNoLugarENomeCabeNoComodo (falha em 2718ffc0, passa depois).

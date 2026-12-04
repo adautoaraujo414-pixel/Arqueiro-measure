@@ -20961,6 +20961,42 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
        E (item 2 do Chefe): o aviso do Aplicar fora da vista = a lista de sempre = o ensaio (planEnsaia). */
     /* FACE-3D (Chefe 04/12/2026): painel, prateleira e eletro guardados numa face de parede nova aparecem no 3D, na face, com a conta da vista da parede;
        nada é gravado (sem passo), e o toque do 3D não confunde com módulo. Face inclinada: pendente (não desenha). */
+    /* CASA (item 10 "validar uma casa completa", 04/12/2026): sala, corredor, cozinha, lavanderia e 2 quartos, ilha, mureta com granito, coluna e 5 portas.
+       ILHA-CASA: abrir o 3D empurrava a ilha e a mureta da casa pra dentro da largura da cozinha de hoje (islClamp a cada build; §12). CASA-RÓTULO: o nome
+       do cômodo cabe dentro dele. O andar pela casa (visita) é conferido no sabado-planta, onde a visita existe. */
+    func testPLANTACASA_IlhaMuretaFicamNoLugarENomeCabeNoComodo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        window.CASA=function(){loadState(initLimpo());S.env='livre';S.room='sala';S.W=3000;S.H=2700;S.mods=[];S.stones=[];S.isl=[];S.geo=[];draw();
+        var W=[[5000,0,9000,0],[9000,0,10200,0],[10200,0,13500,0],[13500,0,13500,3800],[13500,3800,13500,8000],[13500,8000,10200,8000],[10200,8000,9000,8000],[9000,8000,7000,8000],[7000,8000,7000,10000],[7000,10000,5000,10000],[5000,10000,5000,8000],[5000,8000,5000,4000],[5000,4000,5000,0],
+        [5000,4000,9000,4000],[9000,0,9000,4000],[9000,4000,9000,8000],[10200,0,10200,3800],[10200,3800,10200,8000],[10200,3800,13500,3800],[5000,8000,7000,8000]];
+        W.forEach(function(q){planAddWall([q[0],q[1]],[q[2],q[3]],{})});
+        var wl=function(a,b){return S.xw.filter(function(w){return w.a[0]===a[0]&&w.a[1]===a[1]&&w.b[0]===b[0]&&w.b[1]===b[1]})[0]};
+        /* portas: dobradiças e sentidos diferentes */
+        wl([9000,0],[9000,4000]).ops=[{id:101,t:'porta',x:1500,w:900,h:2100,b:0,hg:'e'}];
+        wl([10200,0],[10200,3800]).ops=[{id:102,t:'porta',x:2000,w:800,h:2100,b:0,hg:'d',out:true}];
+        wl([10200,3800],[10200,8000]).ops=[{id:103,t:'porta',x:1000,w:800,h:2100,b:0,hg:'e',out:true}];
+        wl([9000,4000],[9000,8000]).ops=[{id:104,t:'porta',x:2000,w:900,h:2100,b:0,hg:'d'}];
+        wl([5000,8000],[7000,8000]).ops=[{id:105,t:'porta',x:600,w:800,h:2100,b:0,hg:'e'}];
+        wl([5000,0],[9000,0]).ops=[{id:106,t:'janela',x:1200,w:1500,h:1200,b:1000}];
+        [['Sala',[7000,2000],'sala'],['Corredor',[9600,4000],'corredor'],['Quarto 1',[11800,1900],'quarto'],['Quarto 2',[11800,5900],'quarto'],['Cozinha',[7000,6000],'cozinha'],['Lavanderia',[6000,9000],'lavanderia']].forEach(function(r){planAddRoom(r[1],r[0],r[2])});
+        /* cozinha: ilha no meio, mureta com granito separando, coluna no canto da sala */
+        var il=islNew('ilha');il.x=6200;il.z=5800;il.w=1800;S.isl.push(il);var mu=islNew('mur');mu.x=5300;mu.z=4400;mu.w=1500;mu.st.on=1;mu.st.c='#3b3b3b';S.isl.push(mu);
+        S.geo.push({id:1,x:8500,z:200,w:300,d:300,b:0,h:2700,c:'#d9d4ca'});draw();try{histCorta()}catch(_){}};
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})},R={},e0=__errs.length;CASA();await W(200);var Z=JSON.stringify(snapState()),I0=JSON.stringify(S.isl);
+        open3D();await W(600);__build();R.ilha='ilha/mureta '+S.isl.map(function(a){return a.k+' '+a.x+','+a.z}).join(' · ')+' · igual '+(JSON.stringify(S.isl)===I0)+' · projeto '+(JSON.stringify(snapState())===Z?'igual':'mudou');try{document.getElementById('v3x').click()}catch(_){}await W(100);
+        /* sem casa desenhada: igual a antes (a ilha fora da largura de hoje continua sendo trazida pra dentro, como sempre foi) */loadState(initLimpo());S.W=3000;S.isl=[];var il=islNew('ilha');il.x=6200;il.z=5800;S.isl.push(il);draw();open3D();await W(400);__build();R.semCasa='ilha x '+S.isl[0].x;try{document.getElementById('v3x').click()}catch(_){}await W(100);
+        CASA();await W(100);PLANTA.abre();await W(150);PLANTA.desenha();var sv=document.querySelector('#planta2d svg'),M=sv.getScreenCTM(),t=[].filter.call(sv.querySelectorAll('text'),function(q){return q.textContent==='Corredor'})[0],bb=t.getBoundingClientRect(),p0=sv.createSVGPoint(),p1=sv.createSVGPoint();p0.x=9000;p1.x=10200;var a0=p0.matrixTransform(M).x,a1=p1.matrixTransform(M).x;
+        R.rotulo='Corredor cabe '+(bb.left>=a0-1&&bb.right<=a1+1);try{PLANTA.fecha&&PLANTA.fecha()}catch(_){}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["ilha"] as? String, "ilha/mureta ilha 6200,5800 · mur 5300,4400 · igual true · projeto igual", "casa desenhada: abrir o 3D não muda a ilha nem a mureta (antes iam pra x 1200 e 1500)")
+        XCTAssertEqual(o["semCasa"] as? String, "ilha x 1200", "projeto de hoje sem casa desenhada: igual a antes")
+        XCTAssertEqual(o["rotulo"] as? String, "Corredor cabe true", "o nome do cômodo cabe dentro dele na planta")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

@@ -31466,6 +31466,9 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         await cena();S.xw=[{id:1,a:[5000,0],b:[5000,3000],t:150}];S.wall=Object.assign({},S.wall||{},{plan:{rooms:[{id:'R2',nome:'Quarto 2',cat:'quarto',faces:['X1:-'],pt:null}]}});draw();await W(300);R.comodos=planRooms().map(function(r){return r.id+'='+r.nome}).join(', ');planNav({room:planRooms()[0].id});z0=foto();
         await abre();R.onde1=(bt('[data-pmwonde]')||{}).textContent;await medir('h');var ped=JSON.stringify(trenaCap.ativa().dest);TL.length=0;planNav({room:'R2'});await W(200);R.trocouComodo='pedido '+ped+' → '+(trenaCap.ativa()?'aberto':'encerrado')+' · '+(trenaCap.ultima()||{}).motivo+' · painel '+(pmw.aberto()?'aberto':'fechado')+' · '+(TL[0]||'sem aviso');
         arqueLaser(3000);await W(300);var lz=document.getElementById('lzm');R.atrasada='projeto igual '+(foto()===z0)+' · painel novo '+(pmw.aberto()?'aberto':'fechado')+' · quadro de sempre '+(lz&&!lz.hidden?'abriu pra pessoa escolher':'fechado');if(lz)lz.hidden=true;
+        /* pedido do Code 2 (04/12/2026, mutante que passava): lateral com comprimento gravado IGUAL à profundidade acompanha a Profundidade do cômodo e aparece nas afetadas */
+        await cena();S.RD=3000;S.wall=S.wall||{};S.wall.L=Object.assign({},S.wall.L||{},{len:3000});S.wall.R=Object.assign({},S.wall.R||{},{len:3000});draw();await W(300);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0;var lat=function(){return 'RD '+S.RD+' · esquerda '+S.wall.L.len+' · direita '+S.wall.R.len};
+        await abre();bt('[data-pmwaba="comodo"]').click();await W(60);await digita('rD','2000');R.profLateraisPrevia=JSON.stringify(pmw.estado().afetadas);var hp=HIST.length;bt('[data-pmwok]').click();await W(400);R.profLaterais=lat()+' · passos '+(HIST.length-hp);await und();R.profLateraisDesfez=lat();
         R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["onde"] as? String, "Quarto · Parede do fundo")
@@ -31488,6 +31491,9 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["trocouComodo"] as? String, "pedido {\"roomId\":\"C0\",\"wallId\":\"F\",\"campo\":\"h\"} → encerrado · trocou de cômodo · painel fechado · Você trocou de cômodo: o painel de medidas fechou", "validação 3: trocar de cômodo encerra o pedido da trena")
         XCTAssertEqual(o["atrasada"] as? String, "projeto igual true · painel novo fechado · quadro de sempre abriu pra pessoa escolher", "validação 3: a leitura atrasada não muda nada no outro cômodo")
         XCTAssertEqual(o["erros"] as? String, "")
+        XCTAssertEqual(o["profLateraisPrevia"] as? String, "[\"Parede da esquerda: comprimento 3000 → 2000\",\"Parede da direita: comprimento 3000 → 2000\"]", "Code 2 04/12: laterais com comprimento gravado igual à profundidade aparecem nas afetadas")
+        XCTAssertEqual(o["profLaterais"] as? String, "RD 2000 · esquerda 2000 · direita 2000 · passos 1", "e acompanham a Profundidade do cômodo num passo só")
+        XCTAssertEqual(o["profLateraisDesfez"] as? String, "RD 3000 · esquerda 3000 · direita 3000")
     }
 
     /* PLANTA-TRENA · passo 2b (pedido do Adauto 03/12/2026, item 7): cômodos DESENHADOS na planta e parede COMPARTILHADA, pela API da base do Claude 4

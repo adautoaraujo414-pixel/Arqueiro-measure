@@ -6898,3 +6898,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - **Achado a mais, ERRO COMPROVADO já no 73314298:** com a vista lateral aberta, o `loadState` do ambiente (com `UNDOING`) entrava na mesma parede lateral, e o `budget()` da conta contava SÓ os móveis daquela parede. O valor do orçamento do cliente saía menor que o do projeto: 1602,68 × 1663,18 no teste; 1722,68 × 1903,18 na cena do Code 2 com preços.
   - **Correção:** o `calc` sai da vista antes de guardar o projeto (`__wvCanon`) e volta pra mesma parede no fim (`__wvTo`). A conta é feita sempre com o projeto inteiro, e os objetos são os mesmos de antes.
   - **Teste:** `testRELEOLHAR_` com a vista esquerda e a direita: "projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo". No 73314298 falha nas quatro partes; depois passa em 430/820/1366.
+
+## CONFERIDOR-STR · o conferidor da bateria do Chromium não lia string crua nem string de várias linhas (ferramenta; Claude 3, 04/12/2026, pedido do Chefe)
+- **Módulo:** `tools/swift_expr.py` (o avaliador dos XCTAssert de expressão da `tools/bateria_editor.py`). Nenhum teste nem assert mudou.
+- **Como aparecia:** na bateria completa da 9e317c77, "não conferido pela expressão" em `testP02_ReferenciaDoAdauto…` (`#"{"ext":…}"#`) e `testMOV3DTIPOS_…` (`"""` de 10 linhas). O teste passava, mas aquele assert não era comparado no Chromium.
+- **Causa:** o leitor de símbolos recusava `"""` ("string de várias linhas") e não conhecia `#"…"#` ("símbolo #"); o separador de comandos e o de argumentos também não pulavam esses literais.
+- **Correção:** `_fim_lit` acha o fim de `"…"`, `#"…"#`, `"""…"""` e `#"""…"""#` (usado no leitor, no `separa` e no `comandos`). `_lit_especial` dá o valor com as regras do Swift:
+  - crua sem escape;
+  - várias linhas sem o recuo da linha do fecha-aspas, sem a 1ª e a última quebra, `\` no fim da linha juntando com a seguinte;
+  - escapes e `\(…)` como na string normal.
+  - O que não dá pra ter certeza continua "não conferido": `\#(` em string crua, recuo menor que o do fecha-aspas.
+- **Validação:**
+  - Conferi à mão os 2 asserts contra a saída gravada: iguais, em 1366 e 430.
+  - Antigo × novo sobre todas as saídas gravadas da bateria completa (1366 e 430): falhas 0 × 0; conferidos 1264 × 1280; não conferidos 82 × 68.
+  - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
+  - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.

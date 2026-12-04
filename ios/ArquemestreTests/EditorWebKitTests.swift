@@ -20983,6 +20983,10 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         for(const sd of ['+','-']){var fI='X'+idI+':'+sd,frI=faceFrame(fI);wvGo(fI);S.fr.push({id:sd==='+'?91:92,t:'geladeira',x:1000,w:700,h:1800,d:700,b:0});draw();wvGo('f');draw();__build();var BI=__boxes().filter(function(b){return b.face3===fI}),x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;BI.forEach(function(b){x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);z0=Math.min(z0,b.z0);z1=Math.max(z1,b.z1)});
          var ex=[frI.p0[0]+frI.u[0]*1350+frI.n[0]*350,frI.p0[1]+frI.u[1]*1350+frI.n[1]*350];INC.push(sd+' '+(BI.length>0)+' perto '+(Math.abs((x0+x1)/2-ex[0])<3&&Math.abs((z0+z1)/2-ex[1])<3))}
         R.inclinada=INC.join(' · ')+' · pendente '+JSON.stringify(window.FACE3P||[]);
+        /* LED da face (04/12): ripado com LED e prateleira com LED na face X6:+ acendem no 3D da casa igual na vista */
+        loadState(initLimpo());S.env='livre';S.W=3000;S.mods=[];draw();[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});var idL=S.xw.filter(function(q){return q.a[0]===9500&&q.b[0]===9500})[0].id;
+        wvGo('X'+idL+':+');S.rp.push({id:950,x:500,b:0,w:600,h:2400,jt:{t:'seca',w:0},rled:{c:'3000',pf:'alu',on:1,v:{1:'t',3:'mb'}}});S.rp.push({id:951,prat:true,x:1500,b:900,w:700,h:25,d:250,led:1,jt:{t:'seca',w:0}});draw();__build();var lv=fx3api.leds(),ev=__boxes().filter(function(b){return b.em}).length;wvGo('f');draw();__build();
+        R.led='luzes vista '+lv+' casa '+fx3api.leds()+' · faixas acesas vista '+ev+' casa '+__boxes().filter(function(b){return b.em&&b.face3}).length;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["fv"] as? String, "painéis 2 · objetos 1", "o que foi posto na vista fica guardado na face")
@@ -20992,6 +20996,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["igual"] as? String, "passos 0 · projeto igual true · cache 1 · hist 11", "desenhar o 3D não grava nada")
         XCTAssertEqual(o["pedra"] as? String, "cozinha · na vista 2 · na planta 2 · 8819,9425,820,860", "pedra da face nova no 3D: as mesmas peças da vista da parede (achado do Code 2 04/12)")
         XCTAssertEqual(o["inclinada"] as? String, "+ true perto true · - true perto true · pendente []", "face inclinada: o eletro aparece no lugar certo dos dois lados (rotY de sempre), nada fica pendente")
+        XCTAssertEqual(o["led"] as? String, "luzes vista 1 casa 1 · faixas acesas vista 11 casa 11", "LED do painel e da prateleira da face nova aceso no 3D da casa, igual à vista")
         XCTAssertEqual(o["rapido"] as? Bool, true, "com cache: o 3D não fica lento")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }

@@ -6638,3 +6638,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Risco identificado (já existia, não mexido):** com cuba na pedra da parede do lado, a vista do 2D daquela parede mostra o módulo de baixo sem fundo (regra `baseSemFundo`), e o projeto normal volta a ter fundo (`if(m.wing)return false`). O desenho da parede e a lista/corte discordam.
 - **Teste:** `testPEDRA3DFIX_TravasMortasPedraCertaNaLateralAjusteSoDaPedraAlvoZeraOrdemDoStw`. Falha em todos os itens em f059d568 e passa depois.
   - `testPEDRA3D_Quadro…`: `ajAlt`/`ajProf` agora comparam só os módulos sob a pedra (comentário Code 1/Chefe 03/12).
+
+## ESPERA-PRONTO · testSoAPedraNo3DDesligaAoFecharO3DEmTodoCiclo oscilava sob carga (Chefe 04/12, sugestão do Code 2) — Claude 6
+- **Erro:** 1 vez na bateria 430 em 4 navegadores (sabado-mover): "0/false→0 1/true→0 1/true→0". Sozinho 7/7.
+- **Causa (teste):** esperas fixas (300 ms depois do open3D, 150 ms depois de ligar). Com a máquina carregada, a 1ª abertura do 3D ainda não estava pronta e o "só a pedra" não pegava a tempo. Não é defeito do app.
+- **Correção (só teste, asserções iguais):** espera até o 3D estar pronto (`#v3` à vista e `__boxes()` com caixas), até ligar (ST3ONLY e só caixas de pedra) e até fechar (3D escondido e ST3ONLY desligado), com limite de 3 s. Se fechar não desligar, a espera acaba no limite e o teste continua falhando como antes. Passa em 430/820/1366.

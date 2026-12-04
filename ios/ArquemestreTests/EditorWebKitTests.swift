@@ -23967,10 +23967,13 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* ESPERA-PRONTO (Chefe 04/12, sugestão do Code 2): no lugar das esperas fixas (300/150/250 ms), espera até o 3D estar pronto (__boxes com caixas) e até o
+           estado mudar, com limite de 3 s; sob carga a 1ª abertura passava dos 300 ms e o teste caía em "0/false" sem defeito do app. Asserções iguais */
+        var ate=async function(f){for(var t=0;t<100;t++){try{if(f())return true}catch(_){}await W(30)}return false},pronto=function(){var v=document.getElementById('v3');return v&&getComputedStyle(v).display!=='none'&&__boxes().length>0},aberto=function(){var v=document.getElementById('v3');return v&&getComputedStyle(v).display!=='none'};
         draw();demoScene();await W(400);draw();var on=function(){var b=document.createElement('button');b.setAttribute('data-qstonly','1');document.body.appendChild(b);b.click();b.remove()};var c=[];
-        for(var i=0;i<3;i++){open3D();await W(300);if(!window.ST3ONLY)on();await W(150);var a=window.ST3ONLY,sem=__boxes().every(function(b){return b.sid!=null});document.getElementById('v3x').click();await W(250);c.push(a+'/'+sem+'→'+window.ST3ONLY)}
-        R.ciclos=c.join(' ');open3D();await W(300);R.moveis=__boxes().some(function(b){return b.sid==null});document.getElementById('v3x').click();
-        var b=document.createElement('button');b.setAttribute('data-stonly3','1');document.body.appendChild(b);b.click();b.remove();await W(400);R.verSoAPedra=window.ST3ONLY;document.getElementById('v3x').click();await W(200);R.fechou=window.ST3ONLY;
+        for(var i=0;i<3;i++){open3D();await ate(pronto);if(!window.ST3ONLY)on();await ate(function(){return window.ST3ONLY&&__boxes().length>0&&__boxes().every(function(b){return b.sid!=null})});var a=window.ST3ONLY,sem=__boxes().every(function(b){return b.sid!=null});document.getElementById('v3x').click();await ate(function(){return !aberto()&&!window.ST3ONLY});c.push(a+'/'+sem+'→'+window.ST3ONLY)}
+        R.ciclos=c.join(' ');open3D();await ate(pronto);R.moveis=__boxes().some(function(b){return b.sid==null});document.getElementById('v3x').click();await ate(function(){return !aberto()});
+        var b=document.createElement('button');b.setAttribute('data-stonly3','1');document.body.appendChild(b);b.click();b.remove();await ate(function(){return window.ST3ONLY&&pronto()});R.verSoAPedra=window.ST3ONLY;document.getElementById('v3x').click();await ate(function(){return !aberto()&&!window.ST3ONLY});R.fechou=window.ST3ONLY;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["ciclos"] as? String, "1/true→0 1/true→0 1/true→0", "liga (só pedra no 3D) e fechar desliga, em todo ciclo")

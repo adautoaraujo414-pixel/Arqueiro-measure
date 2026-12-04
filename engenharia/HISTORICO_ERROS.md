@@ -6638,3 +6638,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Risco identificado (já existia, não mexido):** com cuba na pedra da parede do lado, a vista do 2D daquela parede mostra o módulo de baixo sem fundo (regra `baseSemFundo`), e o projeto normal volta a ter fundo (`if(m.wing)return false`). O desenho da parede e a lista/corte discordam.
 - **Teste:** `testPEDRA3DFIX_TravasMortasPedraCertaNaLateralAjusteSoDaPedraAlvoZeraOrdemDoStw`. Falha em todos os itens em f059d568 e passa depois.
   - `testPEDRA3D_Quadro…`: `ajAlt`/`ajProf` agora comparam só os módulos sob a pedra (comentário Code 1/Chefe 03/12).
+
+## SELEXCL-820 · testSelecaoEExclusao… "undo ok 1" a 820x1180x2 (Chefe 04/12; pré-existente no abef4b08) — Claude 6
+- **Erro:** a 820x1180x2 (2/2 no abef4b08) `desfazer` veio diferente de "antes" em "Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)". A 430/375/768/1366 passava.
+- **Causa raiz (comprovada):** TESTE. O `tap` do teste tocava no CENTRO da alça da divisória (`[data-d="0"]`, 24×127 px). A 820x1180x2 o número da largura do módulo (`text data-q="mw"`, "1592") fica em cima desse centro: `elementFromPoint` devolve o número, a divisória não é escolhida, a 🗑 só avisa "vai apagar o MÓDULO INTEIRO… toque de novo" (nada apagado) e o ↶ do teste desfaz o passo ANTERIOR (de outra rodada do teste). O app faz o certo: número de medida ganha o toque (CAMPO-NUM), a 🗑 sem escolha pede confirmação, nada é apagado.
+- **Desfazer/§3 conferido:** criar o guarda-roupa e desfazer volta ao vazio (1 passo); apagar a divisória escolhida e desfazer volta igual (430 e 820 com a alça tocada fora do número). Nenhum dado do usuário errado.
+- **Correção (só teste, asserções iguais):** o `tap` procura um ponto do próprio alvo que esteja à vista (perto do centro); sem nenhum, o centro como antes. Passa em 375/430/768/820/1366.
+- **Risco identificado (não mexido):** a 820 o número da largura cobre o meio da alça da divisória do guarda-roupa; a pessoa escolhe a divisória tocando acima/abaixo do número. Se o Adauto quiser, o número pode ceder pra alça (família LARG-*).

@@ -19623,6 +19623,11 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  function botao(){try{if(S.tab!==9)return;var bd=$('bd');if(!bd||bd.querySelector('[data-pl2btn]'))return;var sec=[].filter.call(bd.querySelectorAll('.sec'),function(e){return /^Ambiente/.test(e.textContent.trim())})[0];if(!sec)return;
   var b=document.createElement('button');b.setAttribute('data-pl2btn','1');b.innerHTML=ICO+'<span style="white-space:nowrap;flex:none;width:auto">Desenhar planta 2D</span>';b.style.cssText='display:flex;align-items:center;justify-content:center;width:100%;margin:6px 0 8px;padding:10px 12px;min-height:44px;background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:700;font-size:15px;text-align:center';b.addEventListener('click',function(e){e.stopPropagation();abre()});sec.parentNode.insertBefore(b,sec.nextSibling)}catch(_){}}
  if(window.EM&&EM.G&&EM.G.panel)EM.G.panel.push(botao);
+ /* E3 · achado do Claude 8 (04/12, reproduzido em d872952a): na vista de face nova, se a parede encurtou pelo começo o x do móvel fica fora da face
+    (ex.: −400) e o confineAll do desenho "corrigia" pro começo; na volta isso virava lx/lz novos (o móvel andava sozinho, e o ↶ da parede não o
+    devolvia). Regra §12/§4: posição é do marceneiro, parede = aviso. Dentro da vista de face nova, o que o confineAll mudar em x/w de um módulo volta
+    ao que estava (o arrasto da pessoa não passa por aqui e continua valendo); o aviso de sempre continua saindo */
+ (function(){var ca=window.confineAll;if(typeof ca!=='function')return;window.confineAll=confineAll=function(){var fv=false;try{fv=!!(window.wvIsFace&&window.wvCur&&wvIsFace(wvCur()))}catch(_){}if(!fv)return ca.apply(this,arguments);var G=(S.mods||[]).map(function(m){return [m,m.x,m.w]}),r=ca.apply(this,arguments);G.forEach(function(q){if(q[0].x!==q[1])q[0].x=q[1];if(q[0].w!==q[2])q[0].w=q[2]});return r}})();
  /* E3 · 2 toques numa parede nova na Edição ambiente 3D (o gesto de hoje das paredes F/L/R): escolhe a face do lado em que a câmera está; ao fechar o 3D
     (✕) abre a vista frontal dela, pelo mesmo WVNEXT das laterais. Só escolhe: nada é gravado */
  (function(){var T=null,D=null;document.addEventListener('pointerdown',function(e){if(!window.AMBSET)return;var c=window.__cv3&&__cv3();if(!c||e.target!==c)return;D={x:e.clientX,y:e.clientY}},true);

@@ -20967,6 +20967,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         wvGo('f');await W(80);var mm=S.mods.filter(function(q){return q.uid===uid})[0];R.salvo=mm.wing+' '+mm.face+' lx '+mm.lx+' lz '+mm.lz+' rot '+mm.rot+' · porta na parede X2 '+JSON.stringify((S.xw[1].ops||[]).map(function(q){return q.x}));
         /* 3D: o móvel encostado na face X6:+ (x 9425, olhando pra dentro do Quarto 2) */open3D();await W(300);__build();var mi=S.mods.indexOf(mm),bx=__boxes().filter(function(b){return parseInt(String(b.nm||''),10)===mi});R.d3='x max '+Math.round(Math.max.apply(null,bx.map(function(b){return b.x1})))+' · z min '+Math.round(Math.min.apply(null,bx.map(function(b){return b.z0})));/* piso de cada cômodo desenhado e a casa inteira no enquadramento */R.piso='pisos '+__bg().filter(function(b){return b.fl&&b.y0===-30&&b.y1===0}).length+' · casa x '+JSON.stringify(planCasaExt());try{document.getElementById('v3x').click()}catch(_){}await W(150);
         /* ida e volta: nada muda */var A=JSON.stringify(snapState());for(var i=0;i<3;i++){wvGo('X2:+');await W(20);wvGo('X6:+');await W(20);wvGo('X2:-');await W(20);wvGo('f');await W(20)}R.idaVolta='igual '+(JSON.stringify(snapState())===A);
+        /* achado do Claude 8 (04/12): a parede encurta pelo COMEÇO (ponta a anda) → o móvel da face não pode andar sozinho (antes o x negativo era "corrigido" e virava lx/lz novos) */
+        var mz=S.mods.filter(function(q){return q.uid===uid})[0],pos0=mz.lx+','+mz.lz;planSetWall('X6',{len:1500},{fixa:'b'});draw();wvGo('X6:+');await W(60);var xv=S.mods.filter(function(q){return q.uid===uid})[0].x;draw();await W(30);wvGo('f');await W(60);mz=S.mods.filter(function(q){return q.uid===uid})[0];R.paredeAnda='x na vista '+xv+' · posição igual '+(mz.lx+','+mz.lz===pos0);document.getElementById('und').click();await W(150);
         /* projeto sem vista de face nova nenhuma: entrar e sair não grava */loadState(JSON.parse(S0));draw();wvGo('X1:+');await W(30);wvGo('f');await W(30);R.semNada='igual '+(JSON.stringify(snapState())===S0);
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
@@ -20979,6 +20981,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["d3"] as? String, "x max 9425 · z min 270", "no 3D encostado na face, virado pro Quarto 2")
         XCTAssertEqual(o["piso"] as? String, "pisos 3 · casa x {\"x0\":4200,\"x1\":9500,\"z0\":100,\"z1\":3000}", "piso do cômodo de hoje + 1 por cômodo desenhado; a câmera cobre a casa")
         XCTAssertEqual(o["idaVolta"] as? String, "igual true", "entrar e sair das vistas não muda o projeto")
+        XCTAssertEqual(o["paredeAnda"] as? String, "x na vista -1200 · posição igual true", "a parede encurtou pelo começo: o móvel fica onde estava (aviso, nada anda sozinho) · achado do Claude 8 04/12")
         XCTAssertEqual(o["semNada"] as? String, "igual true")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }

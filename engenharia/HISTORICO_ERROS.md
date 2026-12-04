@@ -6297,3 +6297,14 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Validação:**
   - Chromium nas 3 telas (1366x768x1, 430x900x3, 820x1180x2): TORRETR + GELCRIA + I18N + TEXTOINTERNO deram 7/7 em cada.
   - No iOS: pendente, até o próximo run do CI.
+
+## PLANTA-E3-POSICAO · móvel da face nova andava sozinho quando o começo da parede andava (Claude 8, 04/12/2026; corrigido por Claude 4)
+- **Erro comprovado** (reproduzido em d872952a, sem o painel da trena):
+  - cena do testPLANTABASE_E3, móvel na face X6:+ com x 1000;
+  - planSetWall('X6',{len:1500},{fixa:'b'}): a ponta a anda;
+  - abrir e fechar a vista da face → lz do móvel mudou (1000 → 1435);
+  - o ↶ da parede não devolvia o móvel.
+- **Causa:** na vista de face nova o x do móvel fica fora da face (negativo). O `confineAll` do `draw()` (`confine`/`placeFree`/`stPush`) puxa o x pra dentro da parede, e na volta o `toCanonF` lia o x novo como se fosse da pessoa e recalculava lx/lz.
+- **Correção (na causa, sem mexer nos outros caminhos):** dentro da vista de face nova, o que o `confineAll` mudar em x/w de um módulo volta ao que estava. O arrasto da pessoa não passa pelo `confineAll` e continua valendo. O aviso de sempre ("cabem apenas … Nenhuma medida foi alterada") continua saindo. Fora das vistas de face nova nada muda.
+- **Módulos semelhantes:** as laterais 'e'/'d' seguem o caminho de hoje. Nelas o x é da própria lateral e o comprimento da lateral não muda a origem, então não há conversão de referencial.
+- **Teste:** testPLANTABASE_E3 "paredeAnda": x na vista −1200, posição real igual.

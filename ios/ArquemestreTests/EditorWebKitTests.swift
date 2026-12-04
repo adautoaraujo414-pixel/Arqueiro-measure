@@ -33985,6 +33985,32 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // ANDAR-CASA · PAREDE DIAGONAL (Chefe 04/12, pendente da visita; a porta em parede criada de qualquer ângulo é do PORTA-ANGULO do Claude 3): na visita, a
+    // porta de uma parede criada a 30°, 45° e 60° funciona como na reta: fechada para a pessoa, o toque abre só na visita e ela passa; a janela da mesma
+    // parede não deixa passar; o projeto fica igual byte a byte.
+    @MainActor
+    func testANDARCASA_PortaEJanelaEmParedeDiagonalNaVisita() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var out=[];
+        for(const ang of [30,45,60]){
+          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=7000;S.RD=7000;S.H=2700;S.mods=[];S.stones=[];S.wl={L:'s',R:'s'};
+          /* parede de 4000 com o meio em (3500,3500), girada ang graus; porta no meio, janela antes dela */var r_=ang*Math.PI/180,u=[Math.cos(r_),Math.sin(r_)],L=4000,c=[3500,3500],a=[c[0]-u[0]*L/2,c[1]-u[1]*L/2],b=[c[0]+u[0]*L/2,c[1]+u[1]*L/2];
+          S.xw=[{id:1,a:[Math.round(a[0]),Math.round(a[1])],b:[Math.round(b[0]),Math.round(b[1])],t:150,ops:[{id:1,t:'porta',x:1600,w:800,h:2100,b:0,hg:'e'},{id:2,t:'janela',x:300,w:1000,h:1000,b:1000}]}];
+          draw();open3D();await W(500);var Z=JSON.stringify(snapState());fp3api.start();await W(300);var f=window.FPV,n=[-u[1],u[0]];
+          /* ponto do vão a s mm do começo da parede, d mm pra fora (lado +n); olha e anda na direção −n (atravessando a parede) */var em=function(s,d){var A=S.xw[0].a;f.e[0]=A[0]+u[0]*s+n[0]*d;f.e[2]=A[1]+u[1]*s+n[1]*d;fp3api.olha(Math.atan2(-n[0],n[1]))},lado=function(){var A=S.xw[0].a;return (f.e[0]-A[0])*n[0]+(f.e[2]-A[1])*n[1]},anda=function(k){for(var i=0;i<k;i++)fp3api.walk(1,0)};
+          em(2000,900);anda(40);var fech=lado()>=75+150?'fechada para':'fechada passou ('+Math.round(lado())+')';
+          em(2000,700);await W(150);var A=S.xw[0].a,pc=[A[0]+u[0]*2000,1050,A[1]+u[1]*2000],p=org3api.proj(pc);if(p)org3api.one(p[0],p[1]);await W(200);var ab=fp3api.portas()['x1']?'abre':'não abre';
+          em(2000,900);anda(40);var pas=lado()<-75-150?'passa':'parou em '+Math.round(lado());
+          em(800,900);anda(40);var jan=lado()>=75+150?'janela não passa':'janela passou ('+Math.round(lado())+')';
+          fp3api.stop();await W(300);var igual=JSON.stringify(snapState())===Z?'projeto igual':'projeto MUDOU';document.getElementById('v3x').click();await W(200);
+          out.push(ang+'°: '+[fech,ab,pas,jan,igual].join(' · '))}
+        R.diagonal=out.join(' | ');R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["diagonal"] as? String, "30°: fechada para · abre · passa · janela não passa · projeto igual | 45°: fechada para · abre · passa · janela não passa · projeto igual | 60°: fechada para · abre · passa · janela não passa · projeto igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // 2D-RAPIDO · ARRASTO (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A). Medido (CPU 4×, 430x900x3): arrastar módulo 2 qps a 30 módulos
     // (um desenho inteiro por quadro, 31 por gesto). Agora o modelo resolve a posição a cada quadro como sempre (ímã, confine, solidez) e o que o módulo
     // escolhido desenhou (grupo, distâncias vivas, alças) anda por transform até a posição RESOLVIDA; o desenho do núcleo volta a cada ~110 ms (números e

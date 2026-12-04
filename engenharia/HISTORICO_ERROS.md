@@ -6318,3 +6318,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Causa:** o `toViewF` escrevia o x de vista no móvel, e o `toCanonF` deixava esse x no dado quando a pessoa não mexia. Como a origem da face mudou, o x mudou, e o `histTick` via diferença.
 - **Correção:** o `toCanonF` devolve o x guardado (ou a falta da chave) quando a pessoa não mexeu. Quando mexeu, segue como antes (lx/lz novos).
 - **Teste:** testPLANTABASE_E3 "paredeAndaHist". Falha em 38c58ce3 ("passos 2 · … false") e passa depois.
+
+## PLANTA-AVISO · parede encurtada não avisava o que ficou fora dela (Chefe 04/12/2026, achados do Claude 8; corrigido por Claude 4)
+- **Erros comprovados** (reproduzidos em 38c58ce3/5767f915, teste novo falha lá):
+  1. porta e janela de parede nova que ficavam fora depois de encurtar: a prévia da trena avisava, mas depois do Aplicar o app não avisava;
+  2. o COMEÇO da parede anda e o móvel fica antes do começo: ninguém avisava;
+  3. na vista da face, o aviso do móvel saía ou não conforme o histórico. A vista escolhe o móvel sozinha (`st.auto`), e a guarda (`MOV`) tratava a troca de x da vista como "a pessoa mexendo".
+  - **Família:** parede de hoje (fundo e laterais) também não avisava porta e janela fora depois de encurtar.
+- **Causa:**
+  - `fgForaParede` só olha a parede da vista (pedra, objeto, painel), e nunca olhou portas e janelas nem as paredes novas fora da vista delas;
+  - a guarda registrava a posição vista (`LX`) só nas passadas, não na troca de vista.
+- **Correção:**
+  - `planAvisosFora()` entra na mesma lista do aviso de sempre (`fgForaParede`). Na planta: portas e janelas de toda parede (de hoje e nova), móveis da face nova (posição real projetada na face), painel, pedra e objeto da face. Na vista: a parede da vista. Texto: o quê, onde, quanto;
+  - a guarda ganhou `__fgVisto()`, chamada na entrada e na saída da vista de face nova;
+  - só aviso: nada é movido nem medido de novo.
+- **Risco identificado (não mexido, decisão do Adauto/Chefe):** porta, janela e o que está guardado na face (painel, pedra, objeto) são medidos a partir de uma ponta da parede. Quando ESSA ponta anda, eles acompanham a ponta no mundo (o móvel da face não acompanha, fica no lugar). Ver o relatório ao Chefe.
+- **Teste:** testPLANTAAVISO_ParedeEncurtadaAvisaOQueFicouForaSemMoverNada (falha em 38c58ce3, passa depois).

@@ -20952,6 +20952,44 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     /// mecanismo das laterais (wvGo/toView/toCanon), com esquerda/direita de quem olha. Parede compartilhada: a porta é uma só e aparece espelhada em
     /// cada face; o módulo fica na face em que foi inserido (móvel livre de hoje + m.face, o 3D já desenha). Trocar de cômodo e voltar mantém o módulo;
     /// entrar e sair das vistas não muda o projeto (byte a byte); 1 ↶ tira o módulo. "Trabalhar nesta parede" e 2 toques no 3D chegam na face certa.
+    /* PLANTA-AVISO (Chefe 04/12/2026, achados do Claude 8): parede encurtada avisa o que ficou fora dela, igual em toda parede, sem mover nada.
+       1) porta/janela de parede nova que passa do fim depois do Aplicar; 2) começo da parede anda e o móvel fica antes do começo;
+       3) na vista da face o aviso do móvel escolhido não depende de passada anterior; família: parede de hoje (fundo e lateral) também avisa porta. */
+    func testPLANTAAVISO_ParedeEncurtadaAvisaOQueFicouForaSemMoverNada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var sup=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!sup&&t&&!t.act&&t.sup)sup=t})});
+        var cena=async function(mx){loadState(initLimpo());S.env='livre';S.room='quarto';S.W=3000;S.mods=[];draw();
+         [[[4200,100],[7000,100]],[[7000,100],[7000,3000]],[[7000,3000],[4200,3000]],[[4200,3000],[4200,100]],[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]].forEach(function(q){planAddWall(q[0],q[1],{})});
+         planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');draw();wvGo('X6:+');newTpl(JSON.parse(JSON.stringify(sup)));var m=S.mods[S.mods.length-1];m.x=mx;S.ops.push({id:501,t:'porta',x:2000,w:800,h:2100,b:0});draw();wvGo('f');draw();try{histCorta()}catch(_){}await W(300);MS.length=0};
+        var PA=function(){return window.planAvisosFora?planAvisosFora():[{texto:'sem a conta'}]},av=function(){return MS.filter(function(t){return /Atenção/.test(t)}).join(' | ')},pos=function(){return JSON.stringify(S.mods.map(function(q){return [q.lx,q.lz,q.x,q.w]}))+JSON.stringify(S.xw[5].ops)};
+        /* 1) fim da parede anda: a porta passa → o app avisa depois do Aplicar (planta), nada muda de lugar */
+        await cena(200);var p0=pos();planSetWall('X6',{len:2500},{fixa:'a'});draw();await W(80);R.fim=av()+' · nada andou '+(pos()===p0);
+        /* 2) começo da parede anda: o móvel fica antes do começo → avisa (o quê, onde, quanto) */
+        await cena(200);planSetWall('X6',{len:2500},{fixa:'b'});draw();await W(80);R.comeco=PA().map(function(c){return c.texto}).join(' | ');R.comecoToast=av();
+        MS.length=0;wvGo('X6:+');draw();await W(80);R.comecoVista=av();wvGo('f');
+        /* 3) vista da face: aviso do móvel escolhido igual com e sem passada antes, escolhido ou não */
+        var V=[];for(const sel of [1,0])for(const pas of [1,0]){await cena(1800);planSetWall('X6',{len:2500},{fixa:'b'});planSetWall('X6',{len:2000},{fixa:'a'});if(pas){try{confineAll()}catch(_){}draw()}await W(50);var mm=S.mods.filter(function(q){return q.face==='X6:+'})[0];S.m=sel?mm:null;MS.length=0;wvGo('X6:+');draw();await W(80);V.push(av())}
+        R.escolhido=(V.every(function(t){return t===V[0]})?'igual nos 4 · ':'diferente · ')+V[0];
+        /* família: parede de hoje — fundo (S.W) e lateral esquerda (vista e) */
+        loadState(initLimpo());S.env='livre';S.W=3000;S.mods=[];S.ops=[{id:1,t:'porta',x:2000,w:800,h:2100,b:0}];draw();await W(300);MS.length=0;S.W=2500;draw();await W(80);R.fundo=av()+' · porta x '+S.ops[0].x;
+        loadState(initLimpo());S.env='livre';S.W=3000;S.mods=[];S.ops=[];draw();await W(300);MS.length=0;S.ops=[{id:2,t:'janela',x:-150,w:1000,h:1000,b:1000,wall:'e'}];draw();await W(80);R.lateral=av();wvGo('e');draw();await W(80);R.lateralVista=PA().map(function(c){return c.texto}).join(' | ')+' · janela x '+S.ops[0].x;wvGo('f');
+        /* projeto sem nada fora: nenhum aviso novo */await cena(200);draw();await W(80);R.semNada='avisos '+PA().length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["fim"] as? String, "Atenção: Porta (Parede 6): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. · nada andou true", "1) porta da parede nova que passa do fim: o app avisa depois do Aplicar, igual à prévia; nada é movido")
+        XCTAssertEqual(o["comeco"] as? String, "Atenção: Porta (Parede 6): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. | Atenção: Superior 1000 × 750 (Parede 6 · lado A): passa 200 mm antes do começo da parede. Nenhuma medida foi alterada.", "2) começo andou: o móvel antes do começo é avisado (o quê, onde, quanto)")
+        XCTAssertEqual(o["comecoToast"] as? String, "Atenção: Porta (Parede 6): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. (+1 outro)")
+        XCTAssertEqual(o["comecoVista"] as? String, "Atenção: Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 235 mm. Nenhuma medida foi alterada. (+1 outro)", "na vista da face o móvel e a porta também avisam")
+        XCTAssertEqual(o["escolhido"] as? String, "igual nos 4 · Atenção: Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 435 mm. Nenhuma medida foi alterada. (+1 outro)", "3) o aviso do móvel na vista da face não depende de escolha nem de passada anterior")
+        XCTAssertEqual(o["fundo"] as? String, "Atenção: Porta (parede do fundo): passa 300 mm da parede (a parede tem 2500 mm). Nenhuma medida foi alterada. · porta x 2000", "família: parede de hoje também avisa a porta que passa, sem mover")
+        XCTAssertTrue((o["lateral"] as? String ?? "").contains("Janela (parede da esquerda): passa 150 mm antes do começo da parede"), "família: lateral de hoje (planta) \(o["lateral"] ?? "")")
+        XCTAssertEqual(o["lateralVista"] as? String, "Atenção: Janela (parede da esquerda): passa 150 mm antes do começo da parede. Nenhuma medida foi alterada. · janela x -150", "família: na vista da lateral a mesma conta avisa, e a janela não anda")
+        XCTAssertEqual(o["semNada"] as? String, "avisos 0")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testPLANTABASE_E3_VistaFrontalDeParedeNovaEModuloNaFace() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

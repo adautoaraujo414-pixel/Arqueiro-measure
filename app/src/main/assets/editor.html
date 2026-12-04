@@ -19465,10 +19465,19 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  function planEfeitos(wid,patch,o){o=o||{};var w=xwDe(wid);if(!w)return {erro:'só parede nova (S.xw); as de hoje mudam pelos campos de hoje'};var r={paredes:[wid],ligadas:[],vaos:[],comodos:[],novo:null},L0=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]),u=[(w.b[0]-w.a[0])/L0,(w.b[1]-w.a[1])/L0];
   if(patch&&+patch.len>0){var fixa=o.fixa==='b'?'b':'a',L=+patch.len,nv=fixa==='a'?[w.a[0]+u[0]*L,w.a[1]+u[1]*L]:[w.b[0]-u[0]*L,w.b[1]-u[1]*L],velho=fixa==='a'?w.b:w.a;r.novo={ponta:fixa==='a'?'b':'a',de:velho.slice(),para:[Math.round(nv[0]),Math.round(nv[1])]};
    (S.xw||[]).forEach(function(q){if(q===w)return;['a','b'].forEach(function(k){if(Math.hypot(q[k][0]-velho[0],q[k][1]-velho[1])<=TOLV)r.ligadas.push({wall:'X'+q.id,ponta:k})})});
-   (w.ops||[]).forEach(function(op){if((+op.x||0)+(+op.w||0)>L)r.vaos.push('x'+op.id)})}
+   /* PLANTA-PARADO: a ponta a anda → porta/janela ficam paradas (x a partir de a muda); a prévia lista a distância nova até a ponta que andou */var s_=fixa==='b'?L0-L:0;r.dist=[];(w.ops||[]).forEach(function(op){var x1=(+op.x||0)-s_;if(s_)r.dist.push({id:'x'+op.id,de:Math.round(+op.x||0),para:Math.round(x1)});if(x1<-0.5||x1+(+op.w||0)>L+0.5)r.vaos.push('x'+op.id)})}
   var ws=[wid].concat(r.ligadas.map(function(q){return q.wall}));planRooms().forEach(function(rm){if(rm.faces.some(function(f){return ws.indexOf(f.split(':')[0])>=0}))r.comodos.push(rm.id)});return r}
  /* aplica (1 passo do ↶): patch {len, h, t}; o.fixa = 'a'|'b' (ponta que fica). Obra travada: recusa */
- function aplicaParede(wid,patch,o){var w=xwDe(wid),ef=planEfeitos(wid,patch,o);if(ef.novo){var nv=ef.novo.para;ef.ligadas.forEach(function(l){var q=xwDe(l.wall);if(q)q[l.ponta]=[nv[0],nv[1]]});w[ef.novo.ponta]=[nv[0],nv[1]]}
+ /* PLANTA-PARADO (decisão provisória do Chefe 04/12, aguardando o Adauto; reversível neste commit): quando UMA ponta da parede nova anda (o comprimento muda e a
+    parede fica na mesma linha), porta, janela e o que está guardado na face (painel, pedra, objeto) ficam PARADOS no lugar, como o móvel da face: a distância até a
+    ponta que ficou não muda. O número guardado (x a partir da ponta de referência) é recalculado só aqui, no Aplicar (1 passo do ↶). Parede que anda inteira leva tudo junto. */
+ function seguraAntes(){var F={};(S.xw||[]).forEach(function(w){var fr={};['+','-'].forEach(function(s){try{fr[s]=faceFrame('X'+w.id+':'+s)}catch(_){}});F[w.id]={w:w,a:w.a.slice(),b:w.b.slice(),fr:fr}});return F}
+ function seguraDepois(F){var r1=function(v){return Math.round(v*10)/10};Object.keys(F).forEach(function(k){var q=F[k],w=q.w;if(!w||(S.xw||[]).indexOf(w)<0)return;var ma=Math.hypot(w.a[0]-q.a[0],w.a[1]-q.a[1])>0.5,mb=Math.hypot(w.b[0]-q.b[0],w.b[1]-q.b[1])>0.5;if(ma===mb)return;
+   var L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]),L0=Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1]);if(!(L>0)||!(L0>0))return;var u=[(w.b[0]-w.a[0])/L,(w.b[1]-w.a[1])/L],u0=[(q.b[0]-q.a[0])/L0,(q.b[1]-q.a[1])/L0];if(u[0]*u0[0]+u[1]*u0[1]<0.9999)return/* girou: não é só comprimento */;
+   if(ma){var s=(q.a[0]-w.a[0])*u[0]+(q.a[1]-w.a[1])*u[1];(w.ops||[]).forEach(function(op){if(op)op.x=r1((+op.x||0)+s)})}
+   ['+','-'].forEach(function(sd){var f0=q.fr[sd],f1=null;try{f1=faceFrame('X'+w.id+':'+sd)}catch(_){}var fv=w.fv&&w.fv['X'+w.id+':'+sd];if(!f0||!f1||!fv)return;var s2=(f0.p0[0]-f1.p0[0])*f1.u[0]+(f0.p0[1]-f1.p0[1])*f1.u[1];if(Math.abs(s2)<0.05)return;
+    ['rp','fr','stones'].forEach(function(c){(fv[c]||[]).forEach(function(it){if(it&&it.x!==undefined)it.x=r1((+it.x||0)+s2)})})})})}
+ function aplicaParede(wid,patch,o){var w=xwDe(wid),ef=planEfeitos(wid,patch,o),F_=seguraAntes();if(ef.novo){var nv=ef.novo.para;ef.ligadas.forEach(function(l){var q=xwDe(l.wall);if(q)q[l.ponta]=[nv[0],nv[1]]});w[ef.novo.ponta]=[nv[0],nv[1]];seguraDepois(F_)}
   if(patch&&+patch.h>0){var H=Math.round(+patch.h);if(H===Math.round(+S.H||0)){delete w.h0;delete w.h1}else{w.h0=H;w.h1=H}}if(patch&&+patch.t>0)w.t=Math.round(+patch.t);return ef}
  function planSetWall(wid,patch,o){o=o||{};if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var w=xwDe(wid);if(!w)return {erro:'só parede nova (S.xw); as de hoje mudam pelos campos de hoje'};try{histCorta()}catch(_){}var ef=aplicaParede(wid,patch,o);
   try{draw()}catch(_){}try{histTick();histCorta()}catch(_){}try{if(BOX&&!BOX.hidden)desenha()}catch(_){}return {ok:1,efeitos:ef}}
@@ -19488,8 +19497,8 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    q.outro=null;planRooms().forEach(function(R){if(R.id!==rid&&R.faces.some(function(f){return f.split(':')[0]===wid})){q.outro={room:R.id,nome:R.nome};vizinhos[R.id]=R.nome}})});
   var vaos=[];Object.keys(lista).forEach(function(wid){var q=lista[wid],w=xwDe(wid);(w.ops||[]).forEach(function(op){if((+op.x||0)+(+op.w||0)>q.depois.len)vaos.push('x'+op.id)})});
   return {campo:campo,mm:mm,paredes:Object.keys(lista).map(function(k){var q=lista[k];return {id:q.id,antes:q.antes,depois:q.depois,outro:q.outro,_a:q.a,_b:q.b,_h:q.patch&&q.patch.h}}),vaosFora:vaos,vizinhos:Object.keys(vizinhos).map(function(k){return {room:k,nome:vizinhos[k]}})}}
- function planRoomMedida(rid,campo,mm,o){if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var ef=planRoomEfeitos(rid,campo,mm,o);if(ef.erro)return ef;try{histCorta()}catch(_){}
-  ef.paredes.forEach(function(p){var w=xwDe(p.id);if(!w)return;if(p._a){w.a=p._a;w.b=p._b}if(p._h){if(p._h===Math.round(+S.H||0)){delete w.h0;delete w.h1}else{w.h0=p._h;w.h1=p._h}}});
+ function planRoomMedida(rid,campo,mm,o){if(window.RO)return {erro:'só leitura'};if(obraTravada())return {erro:'obra travada'};var ef=planRoomEfeitos(rid,campo,mm,o);if(ef.erro)return ef;try{histCorta()}catch(_){}var F_=seguraAntes();
+  ef.paredes.forEach(function(p){var w=xwDe(p.id);if(!w)return;if(p._a){w.a=p._a;w.b=p._b}if(p._h){if(p._h===Math.round(+S.H||0)){delete w.h0;delete w.h1}else{w.h0=p._h;w.h1=p._h}}});seguraDepois(F_);
   try{draw()}catch(_){}try{histTick();histCorta()}catch(_){}try{if(BOX&&!BOX.hidden)desenha()}catch(_){}return {ok:1,efeitos:ef}}
  Object.assign(PL,{planSetWalls:planSetWalls,planRoomEfeitos:planRoomEfeitos,planRoomMedida:planRoomMedida});['planSetWalls','planRoomEfeitos','planRoomMedida'].forEach(function(k){window[k]=PL[k]});
  /* 3D da casa: piso dos cômodos desenhados e a extensão da casa (só quando há cômodo desenhado; projeto de hoje fica igual) */

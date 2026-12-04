@@ -629,3 +629,14 @@ Especificação: `especificacoes/trena-multimarca.md`.
   - M3: planRoomAt pela caixa em vez do contorno.
 - planRoomEfeitos/planRoomMedida recusam campo fora de larg/prof/pe.
 - **Pendente:** cômodo que perdeu uma parede deveria avisar que ficou aberto.
+
+## PLANTA-PARADO · porta, janela e objeto da face ficam parados quando uma ponta da parede nova anda (decisão PROVISÓRIA do Chefe 04/12/2026, aguardando o Adauto)
+- **Antes:** porta e janela eram medidas a partir da ponta `a` da parede, e painel, pedra e objeto da face a partir da ponta esquerda de quem olha. Quando essa ponta andava, eles iam junto no mundo. O móvel da face ficava parado.
+- **Agora:**
+  - a mesma regra do móvel vale pra todos: a distância até a ponta que ficou não muda (§12, o app não move nada sozinho);
+  - o número guardado é recalculado só no Aplicar (`aplicaParede`/`planRoomMedida`), em 1 passo do ↶;
+  - abrir projeto antigo ou salvo não muda nada;
+  - parede que anda inteira (medida do cômodo) ou que gira (ponta ligada) leva o que é dela, como antes;
+  - a prévia ganha `planEfeitos(...).dist`, a distância nova da porta ou janela até a ponta que andou. O "fora" já considera a porta parada.
+- **Reversível:** está num commit só (PLANTA-PARADO). Se o Adauto decidir o contrário, reverte-se esse commit e as 3 expectativas datadas do testPLANTAAVISO voltam.
+- **Teste:** testPLANTAPARADO_PortaJanelaEObjetoDaFaceFicamParadosQuandoAPontaAnda (falha em d3222499, passa depois).

@@ -6334,3 +6334,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - só aviso: nada é movido nem medido de novo.
 - **Risco identificado (não mexido, decisão do Adauto/Chefe):** porta, janela e o que está guardado na face (painel, pedra, objeto) são medidos a partir de uma ponta da parede. Quando ESSA ponta anda, eles acompanham a ponta no mundo (o móvel da face não acompanha, fica no lugar). Ver o relatório ao Chefe.
 - **Teste:** testPLANTAAVISO_ParedeEncurtadaAvisaOQueFicouForaSemMoverNada (falha em 38c58ce3, passa depois).
+
+## APAGA-PAREDE · parede nova apagada deixava o móvel da face sem parede e sem aviso (nota do Code 2 no 048cf713; Chefe 04/12/2026; corrigido por Claude 4)
+- **Erro comprovado:**
+  - depois de apagar uma parede nova (o ✕ da parede no ambiente), o móvel continua com `m.face` apontando pra ela, sem aviso;
+  - `wvGo` nessa face deixava a tela sem vista (de dentro de outra vista ia pra `null`);
+  - reabrir o projeto também não avisava.
+- **Correção:**
+  - nada some e nada anda: o móvel continua no lugar, como móvel livre (planta e 3D iguais), e o dado não muda (§12);
+  - `planAvisosFora` avisa quais móveis estavam na parede que não existe mais;
+  - `wvGo` não abre face de parede apagada: fica onde está, com aviso;
+  - ↶ volta a parede.
+- **Item 2 do mesmo pedido:** o aviso do Aplicar fora da vista é igual à lista de sempre e ao `planEnsaia`. Comprovado em assert.
+- **Teste:** testPLANTAAPAGA_ParedeApagadaMovelContinuaNoLugarComAviso (falha em 048cf713, passa depois).

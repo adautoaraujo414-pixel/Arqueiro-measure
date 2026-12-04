@@ -619,3 +619,13 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **Entradas:**
   - planta, "Trabalhar nesta parede" (agora também nas paredes novas);
   - 3D, 2 toques numa parede nova na Edição ambiente 3D: escolhe a face do lado da câmera e abre ao fechar o 3D (mesmo `WVNEXT` das laterais).
+
+## PLANTA-BASE · 3D da casa desenhada e parecer do Code 2 (04/12/2026)
+- **Piso de cada cômodo desenhado no 3D:** o contorno das paredes dele (`planLoop(pt)`), com a mesma `BH` do piso de hoje.
+- **Enquadramento:** com cômodo desenhado, o `ext` da cena ganha a origem (`x0`/`z0`) e cobre a casa inteira. O centro da câmera e os usos do centro (`renderGL`, `render2d`, `wallVis` e 2 funções de geometria) passam a somar a origem. Sem cômodo desenhado, `x0`/`z0` ficam ausentes e tudo fica igual (família 3D/parede/planta: 237/238 em 1366 e 375; a 1 que faltou era a contagem de pisos do próprio teste, já corrigida).
+- **Parecer do Code 2 (d08917a8, APROVADO com ressalva de testes):** os 3 mutantes dele viraram assert no testPLANTABASE_E2 e cada um derruba o teste:
+  - M1: obraFix restaurando o plan;
+  - M2: parede nova sem histCorta antes;
+  - M3: planRoomAt pela caixa em vez do contorno.
+- planRoomEfeitos/planRoomMedida recusam campo fora de larg/prof/pe.
+- **Pendente:** cômodo que perdeu uma parede deveria avisar que ficou aberto.

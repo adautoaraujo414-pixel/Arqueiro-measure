@@ -1,0 +1,195 @@
+######## build/xcodebuild-test.log
+==== linhas 7322..7407
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm4de7]' passed (36.018 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm5de7]' started (Iteration 1 of 2).
+2026-12-04 03:55:24.872005+0000 Arquemestre[69536:630513] [Process] WebContent process (0x1280e40c0) took 1.890885 seconds to launch
+2026-12-04 03:55:52.614932+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm5de7]' passed (34.342 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm6de7]' started (Iteration 1 of 2).
+2026-12-04 03:55:57.200898+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 03:55:57.224255+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 03:55:57.239905+0000 Arquemestre[69536:1152909] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement
+2026-12-04 03:55:57.300715+0000 Arquemestre[69536:1152909] [ProcessSuspension] 0x1281843c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=95370, error: (null)
+2026-12-04 03:55:57.763990+0000 Arquemestre[69536:1152909] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 95370 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 95370 does not exist}>
+2026-12-04 03:55:57.764364+0000 Arquemestre[69536:1152909] [ProcessSuspension] 0x128184480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=95370, error: (null)
+2026-12-04 03:55:59.012591+0000 Arquemestre[69536:630513] [Process] WebContent process (0x1280e40c0) took 1.675837 seconds to launch
+2026-12-04 03:56:27.486906+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 03:56:27.727240+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 03:56:27.729197+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 03:56:27.754801+0000 Arquemestre[69536:1155183] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement
+2026-12-04 03:56:27.835408+0000 Arquemestre[69Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm6de7]' passed (30.763 seconds).
+536:1155183] [ProcessSuspension] 0x128184540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=96227, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm7de7]' started (Iteration 1 of 2).
+2026-12-04 03:56:29.695877+0000 Arquemestre[69536:630513] [Process] WebContent process (0x1280e40c0) took 1.725674 seconds to launch
+2026-12-04 03:56:57.775261+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 03:57:00.732342+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 03:57:00.737426+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 03:57:00.813253+0000 Arquemestre[69536:1153224] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement
+2026-12-04 03:57:00.846600+0000 Arquemestre[69536:1153224] [ProcessSuspension] 0x1281843c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=97193, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm7de7]' passed (32.944 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDAD2026-12-04 03:57:00.907038+0000 Arquemestre[69536:1153224] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networ
+E_CatalogoInteiroIgualEmMmECmEListaECorteEmCm]' started (Iteration 1 of 2).
+2026-12-04 03:57:01.083424+0000 Arquemestre[69536:1153224] [ProcessSuspension] 0x128184480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=97193, error: (null)
+2026-12-04 03:57:03.005284+0000 Arquemestre[69536:630513] [Process] WebContent process (0x1280e40c0) took 1.789422 seconds to launch
+2026-12-04 03:57:30.739311+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm]' exceeded execution time allowance of 2 minutes. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+2026-12-04 04:01:07.377999+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:01:07.460989+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm]' passed (246.643 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CotasDaPedraCubaListaEQuadrosDo3DEmCmEMmIgualAntes]' started (Iteration 1 of 2).
+2026-12-04 04:01:11.999918+0000 Arquemestre[69536:630513] [Process] WebContent process (0x1280e40c0) took 2.798060 seconds to launch
+2026-12-04 04:01:32.746435+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:01:32.800989+0000 Arquemestre[69536:1153224] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement
+.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-04 04:01:36.256236+0000 Arquemestre[69536:1153224] [ProcessSuspension] 0x128184540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=1086, error: Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CotasDaPedraCubaListaEQuadrosDo3DEmCmEMmIgualAntes]' passed (28.948 seconds).
+(null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_EmCmMostraOMmExatoEODigitadoGravaMm]' started (Iteration 1 of 2).
+2026-12-04 04:01:39.791060+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:01:42.430934+0000 Arquemestre[69536:630513] [Process] WebContent process (0x1280e40c0) took 2.367534 seconds to launch
+2026-12-04 04:01:48.761299+0000 Arquemestre[69536:1166696] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement
+2026-12-04 04:01:48.766648+0000 Arquemestre[69536:1166696] [ProcessSuspension] 0x1281843c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=1100, error: (null)
+2026-12-04 04:01:48.928459+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:01:48.991072+0000 Arquemestre[69536:630513] [Process] 0x12812c1e0 - GPUProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-04 04:01:48.994114+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:01:48.995511+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:01:49.789528+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:01:49.790215+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_EmCmMostraOMmExatoEODigitadoGravaMm]' passed (10.500 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_PrecoQuantidadeAnguloENomesIguaisEmMmECm]' started (Iteration 1 of 2).
+2026-12-04 04:01:51.516227+0000 Arquemestre[69536:630513] [Process] GPU process (0x12812c1e0) took 1.151749 seconds to launch
+2026-12-04 04:01:58.364376+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:01:58.368060+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+RECURSO-DIAG teste 450 (-[EditorWebKitTests testUNIDADE_PrecoQuantidadeAnguloENomesIguaisEmMmECm]) · WKWebView vivos 0 de 451 criados · memória do app 51 MB · processos com.apple.WebKit no Mac 3
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_PrecoQuantidadeAnguloENomesIguaisEmMmECm]' passed (8.230 seconds).
+2026-12-04 04:01:58.547837+0000 Arquemestre[69536:1166696] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement
+Test Case '-[ArquemestreTests.EditorWebKitTests testUnirSoNoBotaoCopiaDeModuloUnidoNaoUneSozinhaEncostadaNemAoReabrir]' started (Iteration 1 of 2).
+2026-12-04 04:01:58.712301+0000 Arquemestre[69536:1166696] [ProcessSuspension] 0x128184600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=1156, error: (null)
+2026-12-04 04:01:59.019983+0000 Arquemestre[69536:1166696] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 1156 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 1156 does not exist}>
+2026-12-04 04:01:59.020474+0000 Arquemestre[69536:1166696] [ProcessSuspension] 0x1281846c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=1156, error: (null)
+2026-12-04 04:02:02.677740+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:02:06.245583+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:02:06.248562+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testUnirSoNoBotaoCopiaDeModuloUnidoNaoUneSozinhaEncostadaNemAoReabrir]' passed (7.669 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testVALORCALADO_CampoQueNaoFicaComOValorDigitadoAvisaComONomeQueAPessoaLe]' started (Iteration 1 of 2).
+2026-12-04 04:02:18.684605+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+2026-12-04 04:02:18.769652+0000 Arquemestre[69536:630513] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x152e982a0 {Error Domain=RBSServiceErrorDomain Code=1 "Client not entitled" UserInfo={RBSEntitlement=com.apple.runningboard.terminateprocess, NSLocalizedFailureReason=Client not entitled, RBSPermanent=true}}}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/build/TestesB.xcresult
+
+2026-12-04 04:02:37.847170+0000 Arquemestre[1759:1171179] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-04 04:02:38.147259+0000 Arquemestre[1759:1171297] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-04 04:02:39.693.
+Test Suite 'ArquemestreTests.xctest' started at 2026-12-04 04:02:39.697.
+Test Suite 'EditorWebKitTests' started at 2026-12-04 04:02:39.701.
+Test Case '-[ArquemestreTests.EditorWebKitTests testUNIDADE_CotasDaPedraCubaListaEQuadrosDo3DEmCmEMmIgualAntes]' started (Iteration 1 of 2).
+######## xcresult (iPhone A)
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "53F06185-FD9D-4901-B900-E241B9D45EB6",
+        "deviceName" : "iPhone 17 Pro Max",
+        "modelName" : "iPhone 17 Pro Max",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 0,
+      "passedTests" : 565,
+      "skippedTests" : 2,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Arquemestre · Built with macOS 26.7.2",
+  "expectedFailures" : 0,
+  "failedTests" : 0,
+  "finishTime" : 1796350383.166,
+  "passedTests" : 565,
+  "result" : "Passed",
+  "skippedTests" : 2,
+  "startTime" : 1796344553.449,
+  "statistics" : [
+    {
+      "subtitle" : "567 test runs",
+      "title" : "1 configuration ran with test repetitions"
+    }
+  ],
+  "testFailures" : [
+
+  ],
+  "title" : "Test - Arquemestre",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "20% of duration",
+      "text" : "17 longest test runs with outlier durations exceeding 51.62s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 567
+}
+######## xcresult (iPhone B)
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "53F06185-FD9D-4901-B900-E241B9D45EB6",
+        "deviceName" : "iPhone 17 Pro Max",
+        "modelName" : "iPhone 17 Pro Max",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 473,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Arquemestre · Built with macOS 26.7.2",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1796357315.952,
+  "passedTests" : 473,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1796350417.321,
+  "statistics" : [
+    {
+      "subtitle" : "474 test runs",
+      "title" : "1 configuration ran with test repetitions"
+    }
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Test exceeded execution time allowance of 2 minutes",
+      "targetName" : "ArquemestreTests",
+      "testIdentifier" : 447,
+      "testIdentifierString" : "EditorWebKitTests/testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm()",
+      "testIdentifierURL" : "test://com.apple.xcode/Arquemestre/ArquemestreTests/EditorWebKitTests/testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm",
+      "testName" : "testUNIDADE_CatalogoInteiroIgualEmMmECmEListaECorteEmCm()"
+    }
+  ],
+  "title" : "Test - Arquemestre",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "19% of duration",
+      "text" : "15 longest test runs with outlier durations exceeding 69.81s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 474
+}

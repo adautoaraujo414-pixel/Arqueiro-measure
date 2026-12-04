@@ -1,0 +1,14 @@
+commit b57dba552e4ce60a0ff97ed7bcc8efc98ac8263d · execução 752 · iphone ·     7557 linhas no log
+==== falhas (mensagem completa) ====
+e RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=14636, error: (null)
+on::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=60101, error: (null)
+2026-12-04 01:10:44.016575+0000 Arquemestre[10871:225656] [XPC] Handle connection with error: Connection interrupted
+cessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=12179, error: (null)
+tion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=73174, error: (null)
+sAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=76013, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 27 tests, with 0 failures (0 unexpected) in 286.497 (286.810) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 286.497 (286.823) seconds
+	 Executed 27 tests, with 0 failures (0 unexpected) in 286.497 (286.829) seconds

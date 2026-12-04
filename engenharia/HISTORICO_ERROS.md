@@ -6868,3 +6868,33 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Família conferida (demoScene e demoSala; budget + partsOf + cutGroups + cutLines + snapState antes e depois de cada tela):** plano com números, valores (`vlRender`), orçamento (`budgetHtml`), DXF (`dxfPecas`/`dxfTexto`, `dxfAbre`), todas as abas do painel (0–7) e fechar o 3D: nada muda, antes e depois.
 - **Teste:** `testNOPURO_MostrarPlanoListaOrcamentoDXFECorteNaoMudaOsDados`. No abef4b08 falha: "plano MUDOU · ✂ Corte logo depois de abrir o 3D MUDOU" e "plano MUDOU". Depois passa em 430/820/1366.
 - **Risco identificado (não mexido):** o `loadState` normaliza campos vazios (`wing` → 0). Qualquer outro caminho que "relê" o projeto sem a pessoa pedir muda o JSON salvo sem mudar o desenho. Hoje o único achado foi este.
+
+## FAMPEDRA · auditoria §11.4 da família Pedra (Chefe 04/12/2026; Claude 5) · base claude/sabado-planta @ eb9c8a7d
+- **Pedido:** pedra, cuba e cooktop criadas pelo 2D e pelo 3D na parede do fundo, na parede do lado, na parede desenhada na planta (no eixo e inclinada), na ilha e na mureta com granito. Provar aba Pedra = 3D = resumo da marmoraria = orçamento; salvar/fechar/reabrir; duplicar; desfazer; ambiente livre ligando e desligando; projeto antigo abre igual.
+- **Medidor** (uma pedra de cada vez): dado (w×d, t, e, itens) × 3D (caixas `stc`: extensão, y de t a t+e, recortes `cb`/`ck`) × `marmHtml` (Placa W×D, m², recortes).
+- **Comportamento correto (conferido):**
+  - fundo e lado pelo 2D e pelo 3D, com cuba e cooktop (também pelo seletor do 3D na pedra do lado): dado = 3D = resumo;
+  - salvar/reabrir igual; ↶ volta exato; livre → ligar devolve as pedras iguais (fundo, lado e face da planta);
+  - face da planta no eixo e inclinada pela vista 2D: 3D igual ao dado (inclinada: 1130×971 = 960×606 girada 26,6°) e resumo igual;
+  - ilha: islArea = topo 3D. Mureta: islArea 2,023 m² = topo 2735×415 + 2 cascatas 1070×415, igual às 3 caixas do 3D (a medição "1,160" da primeira rodada só olhava a sombra no chão);
+  - duplicar módulo (modCopy) não mexe em pedra; duplicar projeto (cópia JSON) reabre igual;
+  - projeto antigo (pedra só com id/x/w/d/t/e/items) abre sem mudar uma vírgula, 3D = resumo;
+  - orçamento: não precifica pedra (é da marmoraria; o resumo é o lugar dela), por projeto.
+  - A diferença "reabrir igual false" da primeira rodada era só `wing` vazio → 0 do loadState, que é normalização já registrada (risco do NO-PURO). Não é dado de pedra.
+- **ERRO COMPROVADO (FAMPEDRA-FACE):**
+  - Parede desenhada na planta com balcão na face e 3D › Criar › Pedras › "＋ Pedra em cima dos armários":
+    - com o módulo da face escolhido → a pedra nascia na parede do fundo (face 0, fundo 1);
+    - sem nada escolhido e só a face com balcão → idem;
+    - a cuba pelo 3D ia junto pro fundo.
+  - **Causa:** no bloco PEDRA3D, `paredeDe(m)` só conhecia `m.wing` e/d (o resto virava 'f'), `paredeNova` só listava f/e/d e `criaEm` só entrava na vista e/d. A face 'X<id>:±' (que a vista 2D já sabe criar) nunca era alvo.
+  - **Correção (só no PEDRA3D):**
+    - `paredeDe` devolve `m.face` quando é face de parede que existe;
+    - `paredeNova` inclui as faces com balcão;
+    - `criaEm` entra na vista da face (`__wvTo`, o mesmo caminho do 2D) e roda o mesmo `addStone`;
+    - `wOf`, `todasF` e `item`/`nome`/lista de escolha enxergam a pedra da face; nome "Parede da planta N (lado ±)" com i18n.
+    - O quadro da pedra não abre pra pedra da face (o 3D ainda não edita pedra da face).
+  - **Teste:** `testFAMPEDRA_MaisPedraNo3DNaParedeDaPlantaNasceNaFaceIgualAo2D`. Em eb9c8a7d falha: "face 0 · fundo/lado 1 · igual ao 2D false" e "itens na face -". Depois passa: a pedra é igual à do ＋ Pedra da vista 2D (sem id), ↶ volta igual, cuba vai pra face, reabre igual.
+- **Riscos identificados (não mexidos):**
+  - tocar na pedra da face no 3D não abre quadro (as caixas dela não têm `sid`): editar a pedra da face fica no 2D;
+  - `loadState` faz `q.items.forEach` sem `items||[]` em `S.stones` (no `S.stw` tem). Uma pedra sem `items` quebraria a abertura, mas toda pedra criada pelo app nasce com `items:[]`; não achei formato salvo sem ele;
+  - o SID depois de reabrir olha só fundo e lado: uma pedra nova no fundo pode ganhar o mesmo id de uma pedra da face. Só importa na lista "Em qual pedra?" do 3D, que procura primeiro no fundo/lado.

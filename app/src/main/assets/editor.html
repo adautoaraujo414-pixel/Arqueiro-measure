@@ -7732,8 +7732,13 @@ window.__foc=function(){return window.FOC3?{mi:FOC3.mi,v:FOC3.v,n:boxes.length,b
    Pedra solta (§4/§12, Chefe 03/12): mexer na pedra pelo 3D não mexe em módulo; diferença com os módulos de baixo vira aviso
    (o quê, quanto) com botão de sugestão que chama a função que o 2D já usa (stFollowT / dSobPedra). ===== */
 (function(){
- var wOf=function(st){return st&&(st.wall==='e'||st.wall==='d')?st.wall:'f'};
+ /* FAMPEDRA-FACE (auditoria da família Pedra, Chefe 04/12/2026): a pedra e o balcão da parede desenhada na planta (face 'X<id>:+|-') também contam aqui.
+    Antes o 3D só conhecia fundo/esquerda/direita: com o módulo da face escolhido (ou só a face com balcão) o ＋ Pedra criava a pedra na parede do fundo. */
+ var ehFace=function(w){return typeof w==='string'&&/^X\d+:[+-]$/.test(w)&&(S.xw||[]).some(function(q){return 'X'+q.id===w.split(':')[0]})};
+ var faceDe=function(st){var r=null;(S.xw||[]).forEach(function(q){Object.keys(q.fv||{}).forEach(function(f){if(!r&&((q.fv[f]||{}).stones||[]).indexOf(st)>=0)r=f})});return r};
+ var wOf=function(st){return st&&(st.wall==='e'||st.wall==='d')?st.wall:(st&&faceDe(st))||'f'};
  var todas=function(){return (S.stones||[]).concat(S.stw||[]).filter(Boolean)};
+ var todasF=function(){var L=todas();(S.xw||[]).forEach(function(q){Object.keys(q.fv||{}).forEach(function(f){((q.fv[f]||{}).stones||[]).forEach(function(st){if(st)L.push(st)})})});return L};
  var achaSt=function(id){return todas().filter(function(q){return q.id===+id})[0]||null};
  var esc_=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
  /* roda fn com S.st = st; pedra de parede do lado: dentro da vista daquela parede (o projeto volta pro normal no fim, mesmo com erro) */
@@ -7746,20 +7751,22 @@ window.__foc=function(){return window.FOC3?{mi:FOC3.mi,v:FOC3.v,n:boxes.length,b
  var rpt=function(){try{draw();panel()}catch(_){}build();render()};
  /* ---- parede da pedra nova (PEDRA3D 2/3, Chefe 03/12: fácil de trocar) ---- */
  var balcao=function(m){return !m.sup&&!m.nicho&&(+m.h||0)<1200&&(+m.b||0)<50};
- var paredeDe=function(m){return m&&(m.wing==='e'||m.wing==='d')?m.wing:'f'};
+ var paredeDe=function(m){return m&&(m.wing==='e'||m.wing==='d')?m.wing:m&&ehFace(m.face)?m.face:'f'};
  var temBalcao=function(w){return (S.mods||[]).some(function(m){return m&&balcao(m)&&paredeDe(m)===w})};
  var NOMEP={f:'Parede do fundo',e:'Parede da esquerda',d:'Parede da direita'};
+ var nomeP=function(w){if(NOMEP[w])return TQ(NOMEP[w]);var i=(S.xw||[]).findIndex(function(q){return 'X'+q.id===String(w).split(':')[0]});return TQ('Parede da planta')+' '+(i+1)+' ('+TQ(String(w).slice(-1)==='+'?'lado +':'lado −')+')'};
+ var facesBalcao=function(){var L=[];(S.mods||[]).forEach(function(m){var f=m&&m.face;if(ehFace(f)&&L.indexOf(f)<0&&balcao(m))L.push(f)});return L};
  function modEscolhido(){var mi=-1;try{if(SEL3&&SEL3.mi>=0)mi=SEL3.mi}catch(_){}try{if(mi<0&&ISX&&ISX.k==='mod')mi=+ISX.mi}catch(_){}return mi>=0?S.mods[mi]||null:null}
  /* devolve a parede, ou a lista pra perguntar (só as que têm balcão) */
- function paredeNova(){var m=modEscolhido();if(m)return {w:paredeDe(m)};var P=['f','e','d'].filter(temBalcao);if(P.length===1)return {w:P[0]};if(!P.length)return {w:'f'};return {pergunta:P}}
- function criaEm(w){if(window.RO)return null;try{snap()}catch(_){}var ant=todas().map(function(q){return q.id});if(w==='e'||w==='d'){entra(w);try{addStone()}finally{__wvCanon()}}else addStone();
-  var novas=todas().filter(function(q){return ant.indexOf(q.id)<0}),st=novas[0]||null;rpt();try{if(window.re3)re3()}catch(_){}
-  if(st){try{itOpen({k:'st',id:st.id})}catch(_){}ambMsg('🪨 '+TQ('Pedra em cima dos armários')+' ('+TQ(NOMEP[w])+'): '+novas.map(function(q){return Math.round(q.w)+' × '+Math.round(q.d)}).join(' + ')+' mm')}return st}
+ function paredeNova(){var m=modEscolhido();if(m)return {w:paredeDe(m)};var P=['f','e','d'].concat(facesBalcao()).filter(temBalcao);if(P.length===1)return {w:P[0]};if(!P.length)return {w:'f'};return {pergunta:P}}
+ function criaEm(w){if(window.RO)return null;try{snap()}catch(_){}var ant=todasF();if(w==='e'||w==='d'||ehFace(w)){entra(w);try{addStone()}finally{__wvCanon()}}else addStone();
+  var novas=todasF().filter(function(q){return ant.indexOf(q)<0}),st=novas[0]||null;rpt();try{if(window.re3)re3()}catch(_){}
+  if(st){if(!ehFace(w))try{itOpen({k:'st',id:st.id})}catch(_){}ambMsg('🪨 '+TQ('Pedra em cima dos armários')+' ('+nomeP(w)+'): '+novas.map(function(q){return Math.round(q.w)+' × '+Math.round(q.d)}).join(' + ')+' mm')}return st}
  /* ---- cuba e cooktop: o seletor do 2D (cookPick/cubaPick) na pedra escolhida ---- */
  var ALVO=null;
  function poeItem(k,st){if(window.RO||!st)return;ALVO=st;S.st=st;if(k==='cook'){var bk=document.getElementById('ckpk');if(bk){delete bk.dataset.rep;delete bk.dataset.nb}cookPick()}else cubaPick();
   /* PEDRA3D-FIX (4): fechou o seletor sem escolher → ALVO zera (senão a próxima cuba do 2D iria pra esta pedra) */var bx=document.getElementById(k==='cook'?'ckpk':'cbpk');if(bx&&!bx.__pd3mo){bx.__pd3mo=1;try{new MutationObserver(function(){if(bx.hidden)ALVO=null}).observe(bx,{attributes:true,attributeFilter:['hidden']})}catch(_){}}}
- if(typeof stItemAdd==='function'){var sia0=stItemAdd;stItemAdd=window.stItemAdd=function(k,M){var a=ALVO;ALVO=null;if(!a||todas().indexOf(a)<0)return sia0.apply(this,arguments);var r=naPedra(a,function(){return sia0(k,M)});try{if(!M3hidden())rpt()}catch(_){}try{if(window.re3)re3()}catch(_){}return r}}
+ if(typeof stItemAdd==='function'){var sia0=stItemAdd;stItemAdd=window.stItemAdd=function(k,M){var a=ALVO;ALVO=null;if(!a||todasF().indexOf(a)<0)return sia0.apply(this,arguments);var r=naPedra(a,function(){return sia0(k,M)});try{if(!M3hidden())rpt()}catch(_){}try{if(window.re3)re3()}catch(_){}return r}}
  function M3hidden(){try{return M.hidden}catch(_){return true}}
  /* ---- os botões da aba Pedra, disparados na pedra tocada (o mesmo tratador do 2D) ---- */
  function dispara(st,at){if(window.RO||!st)return;var bd=document.getElementById('bd')||document.body,b=document.createElement('button');b.style.display='none';Object.keys(at).forEach(function(k){b.setAttribute('data-'+k,at[k])});
@@ -7802,12 +7809,12 @@ window.__foc=function(){return window.FOC3?{mi:FOC3.mi,v:FOC3.v,n:boxes.length,b
   it4Box().addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||t.dataset.pd3ed===undefined||!ISX||ISX.k!=='st')return;var st=itObj();if(st)lado(st,+t.dataset.pd3ed,+String(t.value).replace(',','.'))},true)}
  /* ---- API pro painel "＋ Criar no 3D › Pedras" (fora deste bloco) ---- */
  window.__it3Refresh=function(){try{if(ISX&&it4Box()&&!it4Box().hidden){build();render();itRender()}}catch(_){}};
- window.pd3Api={todas:todas,paredeNova:paredeNova,criaEm:criaEm,NOMEP:NOMEP,
+ window.pd3Api={todas:todas,todasF:todasF,paredeNova:paredeNova,criaEm:criaEm,NOMEP:NOMEP,nomeP:nomeP,
   base:function(){var p=paredeNova();if(p.pergunta)return p;criaEm(p.w);return {w:p.w}},
-  item:function(k,id){var st=id!=null?achaSt(id):null;if(!st&&ISX&&ISX.k==='st')st=itObj();var L=todas();if(!st&&L.length===1)st=L[0];if(!st&&!L.length){var p=paredeNova();if(p.pergunta)return {pergunta:p.pergunta,item:k};st=criaEm(p.w)}if(!st)return {escolher:L.map(function(q){return q.id}),item:k};poeItem(k,st);return {st:st.id}},
+  item:function(k,id){var st=id!=null?(achaSt(id)||todasF().filter(function(q){return q.id===+id})[0]||null):null;if(!st&&ISX&&ISX.k==='st')st=itObj();var L=todasF();if(!st&&L.length===1)st=L[0];if(!st&&!L.length){var p=paredeNova();if(p.pergunta)return {pergunta:p.pergunta,item:k};st=criaEm(p.w)}if(!st)return {escolher:L.map(function(q){return q.id}),item:k};poeItem(k,st);return {st:st.id}},
   itemEm:function(k,w){var st=criaEm(w);if(st)poeItem(k,st)},
   edita:function(id){var st=achaSt(id);if(!st)return;try{if(CRP)CRP.hidden=true}catch(_){}itOpen({k:'st',id:st.id})},
-  nome:function(st){var w=wOf(st),L=todas().filter(function(q){return wOf(q)===w});return TQ('Pedra')+' '+(L.indexOf(st)+1)+(w!=='f'?' · '+TQ(NOMEP[w]):'')+' · '+Math.round(st.w)+' × '+Math.round(st.d)+' · '+((st.items||[]).map(function(it){return it.k==='cook'?TQ('cooktop'):TQ('cuba')}).join(', ')||TQ('sem recorte'))},
+  nome:function(st){var w=wOf(st),L=todasF().filter(function(q){return wOf(q)===w});return TQ('Pedra')+' '+(L.indexOf(st)+1)+(w!=='f'?' · '+nomeP(w):'')+' · '+Math.round(st.w)+' × '+Math.round(st.d)+' · '+((st.items||[]).map(function(it){return it.k==='cook'?TQ('cooktop'):TQ('cuba')}).join(', ')||TQ('sem recorte'))},
   aj:function(){try{if(CRP)CRP.hidden=true}catch(_){}try{stdOpen(0,'pedra');$('stdm').style.zIndex='95'}catch(_){}},
   __dif:difMods,__naPedra:naPedra,__alvo:function(){return ALVO}};
 })();
@@ -16060,7 +16067,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
   /* PEDRA3D-LIVRE (Chefe 04/12): no ambiente sem pedra (Sala, Quarto, Escritório, Livre) a pedra fica guardada e escondida em tudo (2D, 3D, lista, corte, orçamento).
      Aqui vai o mesmo aviso da aba Pedra e o mesmo botão de ligar a pedra (data-stlv do 2D): antes os botões criavam/editavam pedra que não aparecia */
   if(S.env==='livre'){h+='<div style="font-size:12px;color:#7a4b00;background:#fff6e0;border-radius:8px;padding:6px 8px;margin-bottom:6px"><b>'+TQ('Este ambiente está sem pedra')+'</b><br>'+TQ('Em Sala, Quarto, Escritório e Livre o projeto começa sem pedra. Se aqui vai pedra (bancada, aparador, bar), ligue no botão abaixo.')+'</div>'+(ro?'':B('data-c3stlv="1"',TQ('🪨 Usar pedra neste ambiente')));return h}
-  if(PQ&&PQ.P){h+='<div style="font-size:13px;margin:4px 0">'+TQ('Em qual parede?')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'+PQ.P.map(function(w){return B('data-c3pw="'+w+'"',TQ(A.NOMEP[w]))}).join('')+B('data-c3px="1"',TQ('Cancelar'))+'</div>'}
+  if(PQ&&PQ.P){h+='<div style="font-size:13px;margin:4px 0">'+TQ('Em qual parede?')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'+PQ.P.map(function(w){return B('data-c3pw="'+w+'"',A.nomeP?A.nomeP(w):TQ(A.NOMEP[w]))}).join('')+B('data-c3px="1"',TQ('Cancelar'))+'</div>'}
   else if(PQ&&PQ.L){h+='<div style="font-size:13px;margin:4px 0">'+TQ('Em qual pedra?')+'</div><div style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px">'+PQ.L.map(function(st){return B('data-c3ps="'+st.id+'"',A.nome(st))}).join('')+B('data-c3px="1"',TQ('Cancelar'))+'</div>'}
   else if(!ro)h+='<div style="display:flex;gap:6px;flex-wrap:wrap">'+B('data-c3pd="base"','＋ '+TQ('Pedra em cima dos armários'))+B('data-c3pd="cook"','🔥 '+TQ('Cooktop'))+B('data-c3pd="cuba"','🚰 '+TQ('Cuba'))+'</div>';
   var L=A.todas();h+=L.length?'<div style="font-size:12px;color:#555;margin:8px 0 4px">'+TQ('Pedras do projeto (toque pra editar):')+'</div><div style="display:flex;flex-direction:column;gap:5px">'+L.map(function(st){return B('data-c3pe="'+st.id+'" style="text-align:left"','✎ '+A.nome(st))}).join('')+'</div>':'';
@@ -16091,7 +16098,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
    if(d.c3px){PQ=null;re_();return}if(d.c3pe){PQ=null;A.edita(+d.c3pe);return}if(window.RO)return;
    if(d.c3pd==='aj'){PQ=null;A.aj();return}
    if(d.c3pd==='base'){r=A.base();PQ=r&&r.pergunta?{P:r.pergunta}:null;re_();return}
-   if(d.c3pd==='cook'||d.c3pd==='cuba'){r=A.item(d.c3pd);PQ=r&&r.pergunta?{P:r.pergunta,item:d.c3pd}:r&&r.escolher?{L:A.todas().filter(function(q){return r.escolher.indexOf(q.id)>=0}),item:d.c3pd}:null;re_();return}
+   if(d.c3pd==='cook'||d.c3pd==='cuba'){r=A.item(d.c3pd);PQ=r&&r.pergunta?{P:r.pergunta,item:d.c3pd}:r&&r.escolher?{L:(A.todasF||A.todas)().filter(function(q){return r.escolher.indexOf(q.id)>=0}),item:d.c3pd}:null;re_();return}
    if(d.c3pw){var it=PQ&&PQ.item;PQ=null;if(it)A.itemEm(it,d.c3pw);else A.criaEm(d.c3pw);re_();return}
    if(d.c3ps){var it2=PQ&&PQ.item;PQ=null;if(it2)A.item(it2,+d.c3ps);re_();return}},true);
   C.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='crpfind')filtra()},true);aplica()}

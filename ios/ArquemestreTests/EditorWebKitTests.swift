@@ -35679,4 +35679,41 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* FAMPEDRA-FACE (auditoria §11.4 da família Pedra, Chefe 04/12/2026): parede desenhada na planta (inclinada), balcão na face, nenhuma pedra.
+       No 3D, ＋ Pedra (painel Criar › Pedras) com o módulo da face escolhido — e sem nada escolhido, só a face com balcão — criava a pedra na parede do fundo
+       (paredeDe só via m.wing e/d). Agora nasce na face, igual ao ＋ Pedra do 2D na vista da face (mesma pedra, sem id); ↶ volta o projeto igual;
+       cuba pelo 3D vai pra pedra da face; salvar/reabrir igual. Antes (eb9c8a7d): comMod/semMod "face 0 · fundo/lado 1 · igual ao 2D false". */
+    func testFAMPEDRA_MaisPedraNo3DNaParedeDaPlantaNasceNaFaceIgualAo2D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        /* referência: ＋ Pedra do 2D na vista da face */
+        var base=J(snapState());wvGo(f);await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);wvGo('f');await W(40);var ref=faceSt().map(function(q){return q.f+' '+semId(q.st)}).join('|');loadState(JSON.parse(base));draw();
+        /* 1) 3D com o módulo da face escolhido: ＋ Pedra (painel) */
+        var mi=S.mods.findIndex(function(m){return m.face===f});open3D();await W(400);SEL3={mi:mi,pk:'x'};await pedras();document.querySelector('#crp3 [data-c3pd="base"]').click();await W(300);
+        var fs=faceSt();R.comMod='face '+fs.length+' · fundo/lado '+(S.stones.length+(S.stw||[]).length)+' · igual ao 2D '+(fs.map(function(q){return q.f+' '+semId(q.st)}).join('|')===ref);
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfaz='face '+faceSt().length+' · projeto igual '+(J(snapState())===base);
+        /* 2) nada escolhido, só a face tem balcão: nasce na face */
+        SEL3=null;try{ISX=null}catch(_){}await pedras();document.querySelector('#crp3 [data-c3pd="base"]').click();await W(300);fs=faceSt();R.semMod='face '+fs.length+' · fundo/lado '+(S.stones.length+(S.stw||[]).length)+' · igual ao 2D '+(fs.map(function(q){return q.f+' '+semId(q.st)}).join('|')===ref);
+        /* 3) cuba pelo 3D: vai pra pedra da face (única pedra) */
+        var r=pd3Api.item('cuba');await W(150);var q=document.querySelector('#cbpk [data-cbm]');if(q)q.click();await W(200);fs=faceSt();R.cuba=J(r&&r.escolher?'escolher':r&&r.st!=null?'st':r)+' · itens na face '+(fs[0]?(fs[0].st.items||[]).length:'-')+' · fundo/lado '+(S.stones.length+(S.stw||[]).length);
+        fecha3();await W(150);var sv=J(snapState());loadState(JSON.parse(sv));draw();R.reabre=J(snapState())===sv;
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["comMod"] as? String, "face 1 · fundo/lado 0 · igual ao 2D true", "módulo da face escolhido: a pedra nasce na face, igual ao 2D")
+        XCTAssertEqual(o["desfaz"] as? String, "face 0 · projeto igual true", "↶ num passo")
+        XCTAssertEqual(o["semMod"] as? String, "face 1 · fundo/lado 0 · igual ao 2D true", "só a face tem balcão: nasce na face")
+        XCTAssertEqual(o["cuba"] as? String, "\"st\" · itens na face 1 · fundo/lado 0", "cuba pelo 3D na pedra da face")
+        XCTAssertEqual(o["reabre"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

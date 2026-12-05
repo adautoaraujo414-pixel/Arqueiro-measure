@@ -36076,4 +36076,40 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["decimal"] as? String, "1001×801 área 800720.16", "envolvente com décimo sobe pro milímetro inteiro (mutante ceil→round)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITÓRIO · ETAPA 6 · textos (Chefe 05/12): a frente 2D do móvel-tampo não mostra "vão livre" (ele não tem vão); no orçamento os nomes das linhas da chapa de 25
+       e da fita larga dizem que também são do tampo de mesa (só texto, mesma conta); todos os textos novos (quadro, fita, avisos, plano, catálogo, peças) têm
+       tradução em inglês e espanhol. Abre pelo arque:// do app pra ler os dicionários, como os outros testI18N_ (em file:// o fetch falha). */
+    func testESCRITORIO_TampoContornoTextosETraducao() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},T=window.TAMPO;
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var fEn=[],fEs=[],n=0,texto=function(v){if(!v||!String(v).trim())return;n++;falta(EN,String(v),[]).forEach(function(x){if(fEn.indexOf(x)<0)fEn.push(x)});falta(ES,String(v),[]).forEach(function(x){if(fEs.indexOf(x)<0)fEs.push(x)})},colhe=function(el){if(!el)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),k;while((k=w.nextNode()))texto(k.nodeValue);[].forEach.call(el.querySelectorAll('[title],[aria-label]'),function(e){texto(e.getAttribute('title'));texto(e.getAttribute('aria-label'))})};
+        loadState(initLimpo());S.W=14000;S.mods=[];draw();var F=['red','semi','trap','ergo','curvo','pts'],C=CATS.filter(function(c){return c.id==='escr'})[0];
+        for(var i=0;i<F.length;i++){catAct2(C.it.filter(function(q){return q.act==='tampo'&&q.tf===F[i]})[0]);await W(60);colhe(document.querySelector('#bd [data-tampo]'));T.fitaAbre(S.mods.length-1);colhe(document.getElementById('tpfita'));T.fitaFecha()}
+        S.mods.forEach(function(m,i){m.lx=500+(i%3)*4000;m.lz=500+Math.floor(i/3)*3500});draw();
+        /* frente 2D do tampo escolhido: sem o rótulo "vão livre" (ele não tem vão); módulo comum continua com o dele */S.m=S.mods[3];draw();R.vao='tampo: '+((document.getElementById('svg').textContent.match(/vão livre/g)||[]).length);
+        /* orçamento: os nomes das linhas dizem que a chapa de 25 e a fita larga também são do tampo — só texto, mesma conta */var b=budget(),rw=prAuto(b).filter(function(r){return r[0]==='mdf25'||r[0]==='fitaT'});R.linhas=rw.map(function(r){return r[1]}).join(' | ')+' | '+String(rw[1][4]).split(' · ')[0];rw.forEach(function(r){texto(r[1]);texto(r[4])});
+        /* nomes, notas, avisos e quadros */C.it.forEach(function(q){if(q.act==='tampo')texto(q.n)});texto(CATGRP[CATGRP.length-1][0]);S.mods.forEach(function(m){partsOf(m).forEach(function(p){texto(p.name);texto(p.note)})});
+        [T.confere({f:'red',d:99999}),T.confere({f:'red',d:0.4}),T.confere({f:'red'}),T.confere({f:'trap',a:1}),T.confere({f:'ergo',w:1}),T.confere({f:'ergo',w:1400,d:1400,ba:600,bb:600,r:900}),T.confere({f:'ergo',w:1000,d:1000,ba:300,bb:300,r:-2}),T.confere({f:'curvo',w:1}),T.confere({f:'curvo',w:1000,p:500,fl:900}),T.confere({f:'curvo',w:1000,p:500,fl:-1}),T.confere({f:'pts',pts:[[0,0],[1,1]]}),T.confere({f:'pts',pts:[[0,0],[1000,0],[200,700],[800,700]]}),T.confere({f:'pts',pts:[[0,0],[1000,0],[2000,0]]}),T.muda(S.mods[3],function(q){q.e=1})].forEach(texto);
+        var X=JSON.parse(JSON.stringify(snapState()));X.mods[2].w=2222;loadState(X);draw();draw();S.m=S.mods[2];S.tab=0;panel();await W(40);colhe(document.querySelector('#bd [data-tampo]'));
+        T.muda(S.mods[0],function(q){q.d=3000});S.m=S.mods[0];panel();await W(40);colhe(document.querySelector('#bd [data-tampo]'));T.muda(S.mods[0],function(q){q.d=1200});
+        S.mods[1].tampo.fita=['curva'];S.mods[5].tampo.fita=[];openCut();await W(1200);colhe(document.querySelector('#cutm [data-ctresumo]'));[].forEach.call(document.querySelectorAll('#cutm [data-ctfitacel]'),function(e){colhe(e.closest('td'))});T.SOBRA='aproveitavel';openCut();await W(900);colhe(document.querySelector('#cutm [data-ctresumo]'));T.SOBRA='perda';try{$('cutm').hidden=true}catch(_){}
+        TS.filter(function(t){return /[Tt]ampo/.test(t)}).forEach(texto);
+        R.textos=n>150;R.en=fEn.join(' | ')||'tudo traduzido';R.es=fEs.join(' | ')||'tudo traduzido';
+        /* módulo comum: rótulo e nomes de sempre */loadState(initLimpo());S.W=3000;S.mods=[];draw();var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});newTpl(JSON.parse(JSON.stringify(it)));draw();R.comum='vão livre '+((document.getElementById('svg').textContent.match(/vão livre/g)||[]).length)+' · '+prAuto(budget()).filter(function(r){return r[0]==='mdf25'||r[0]==='fitaT'}).map(function(r){return r[1]}).join(' | ');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["vao"] as? String, "tampo: 0", "móvel-tampo sem o rótulo de vão livre")
+        XCTAssertEqual(o["linhas"] as? String, "Chapa MDF 25 mm (tamponamento e tampo de mesa) | Fita larga 35 mm · tamponamento e tampo de mesa | tamponamentos de 25 e 30 mm e tampos de mesa de 25 mm ou mais", "orçamento: nomes das linhas com o tampo de mesa")
+        XCTAssertEqual(o["textos"] as? Bool, true, "passou por mais de 150 textos")
+        XCTAssertEqual(o["en"] as? String, "tudo traduzido", "inglês")
+        XCTAssertEqual(o["es"] as? String, "tudo traduzido", "espanhol")
+        XCTAssertEqual(o["comum"] as? String, "vão livre 1 · Chapa MDF 25 mm (tamponamento) | Fita larga 35 mm · tamponamento", "módulo comum: rótulo e nomes de sempre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

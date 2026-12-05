@@ -767,9 +767,14 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 - **Orçamento (não mudou):** chapa = nº de chapas do `sheetPlan` × aproveitamento do empacotamento (`chUso`) × preço; rateio por módulo pelas `cutLines` (ORC-CORTE 29/11). Logo a área cobrada do tampo é a do **retângulo envolvente**.
 - **Fita:** por borda do contorno (`m.tampo.fita` = nomes das bordas; sem escolha = todas). Comprimento = soma dos trechos escolhidos. Tampo de 25 mm ou mais entra na fita larga (mesma regra do tamponamento de 25) — **decisão minha, o Adauto confirma**.
 - **DXF:** camada `CONTORNO` com reta e arco exato (bulge do R12). `DXF_OFF` continua ligado.
-- **Edição:** quadro "Tampo" na aba Estrutura. Medida que não fecha um contorno: aviso, nada gravado. Largura/altura/profundidade do módulo são resultado do tampo: digitadas direto, voltam com aviso.
+- **Edição:** quadro "Tampo" na aba Estrutura. Medida que não fecha um contorno: aviso, nada gravado.
+- **Uma fonte só (decisão do Chefe 05/12, depois das auditorias do Code 2 e do Code 3):** o contorno é a verdade; `m.w/m.d/m.h/m.esp` do móvel-tampo derivam dele. Largura e Profundidade digitadas no painel do módulo escalam o contorno no eixo (mm inteiro; braço do L e lado menor do trapézio na proporção; redondo e semicircular levam o outro eixo junto). Altura = topo do tampo a partir do piso (move o tampo). "Espessura das chapas" = espessura do tampo. Projeto salvo com módulo ≠ contorno não muda ao abrir: aviso + botão.
+- **Opções do módulo no tampo:** nenhuma aba some. A caixa do módulo sai por opções desligadas + `m.xp` (o mecanismo da mesa reta do Claude 5); o que a pessoa ligar gera a peça dela.
+- **Peça maior que a chapa:** o plano de corte de hoje divide em partes qualquer peça maior que a chapa; no tampo o quadro avisa e o contorno não é desenhado nas partes. **Pendente do Adauto:** como emendar tampo com contorno.
+- **Textos:** frente 2D do tampo sem "vão livre"; no orçamento, "Chapa MDF 25 mm (tamponamento e tampo de mesa)" e "Fita larga 35 mm · tamponamento e tampo de mesa" quando há tampo de 25 mm ou mais (só texto). EN/ES feitos.
+- **LIVRE-FILEIRA:** `rowFix` não se aplica a móvel livre (ver HISTORICO_ERROS).
 - **Provisórios (o Adauto confirma):** curvo = 1400 × 600 com a frente em arco de flecha 100; topo do tampo a 750 do chão; trapézio isósceles; ângulo do trapézio é resultado dos lados em mm inteiro (digitando o ângulo, o lado da frente vai pro milímetro mais perto).
 - **Cuidados achados na implementação:** o desenho do corte não pode chamar `partsOf` por peça (PERF-CORTE): só o móvel-tampo é consultado, pela cópia que o plano já guarda.
-- **Não verificado:** iOS e aparelho real. **Pendente:** a vista de frente (2D) do móvel-tampo escolhido ainda mostra o rótulo "vão livre" da caixa do módulo.
-- **Testes:** `testESCRITORIO_TampoContorno…` (DadoEProjetoAntigo, 3DEPlanta, NoPlanoDeCorte, NoDxf, FitaPeloPerimetro, EditarPorNumero).
+- **Não verificado:** iOS e aparelho real; os dois testes de tradução não rodam no Chromium em `file://` (o `fetch` do dicionário falha, igual aos outros `testI18N_`).
+- **Testes:** `testESCRITORIO_TampoContorno…` (DadoEProjetoAntigo, 3DEPlanta, NoPlanoDeCorte, NoDxf, FitaPeloPerimetro, EditarPorNumero, CamposDoModulo, TextosETraducao).
 

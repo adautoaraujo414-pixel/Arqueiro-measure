@@ -6987,3 +6987,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** `testABRIRSOMEMORIA_AbrirEFecharNaoRegravaProjetoAntigoEdicaoSempreGrava`, com as 3 sementes embutidas.
   - A ponte da bateria simula o app: a lista mora no armazenamento do app (`pLoadAll`/`pSaveAll`), e o salvar leve grava um arquivo antes da lista (o teste descarrega e limpa entre os casos).
   - No b5ebd593 falha: "cab1ff4e: REGRAVADO" e "referências: … REGRAVADO". Depois passa em 430/820/1366.
+
+## PORTA-CORRER-SOZINHA · abrir projeto com porta de correr mudava os painéis sozinho (varredura do Chefe 05/12/2026; Claude 4)
+- **Erro comprovado** (reproduzido em c02216e8, sabado-planta-2):
+  - painel liso (x 0, w 480) + painel com porta de correr (x 500, w 1200, lado esquerdo);
+  - só abrir o projeto e desenhar: o vizinho ia pra largura 840 e a porta pra x 840 / w 860 (`rpSeamDoor`);
+  - abrir o 3D punha o afastamento do vizinho em 40 (`rpAlignAf`);
+  - o `rpMergeClose` podia juntar e APAGAR painel vizinho;
+  - a conversão `rc` + `supFit` mudava x/w/b/h.
+  - Tudo isso no `roomClamp` (todo desenho e 3D), antes da proteção dos painéis que já existem (`rpConhecido`).
+- **Correção:**
+  - `rpPodeAjustar(a)`: as quatro contas só agem em painel novo (criação), no que está sendo arrastado e no 🔧 Ajustar painel (`__RPAJ`, prévia + ↶);
+  - painel que já existe: aviso na lista de sempre ("a porta de correr pede ajuste nos painéis …"), calculado numa cópia com a mesma conta.
+- **Teste:** testPORTACORRERSOZINHA_ProjetoAntigoNaoMudaAvisoEBotaoAjusta (falha em c02216e8, passa depois). Família de painéis 52/52.

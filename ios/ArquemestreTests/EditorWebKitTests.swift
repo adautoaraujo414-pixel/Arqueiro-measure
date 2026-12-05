@@ -18123,7 +18123,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["tirar"] as? String, "livre · medidas iguais · peças e corte iguais · vizinho igual")
         XCTAssertEqual(o["girar"] as? String, "90/0/180/90/180/0 · centro no lugar · medidas, peças e corte iguais · vizinho igual")
         XCTAssertEqual(o["salvou"] as? String, "salvo igual")
-        XCTAssertEqual(o["bateria"] as? String, "não girou · oferece mover · outros iguais")
+        /* expectativa trocada por pedido do Adauto (27/11/2026, §12: não bloquear, avisar) — SEM-BLOQUEIO I, Chefe 05/12/2026. Antes: "não girou · oferece mover · outros iguais" (o giro que faria o móvel entrar em outro era
+           recusado e o menu oferecia "Mover livremente"). Agora o giro acontece, o aviso diz o motivo e vai pra ⚠ avisos; só ESTE móvel gira e os outros ficam iguais ("outros iguais" continua exigido). */
+        XCTAssertEqual(o["bateria"] as? String, "girou · sem alternativa · outros iguais")
         XCTAssertEqual(o["vincular"] as? String, "3 paredes · na esquerda · medidas iguais · sem sobrepor · outros iguais")
         XCTAssertEqual(o["medidas"] as? String, "abriu o quadro de medidas")
         XCTAssertEqual(o["mover"] as? String, "Planta com ele escolhido · vizinho igual")
@@ -39204,9 +39206,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["refaz"] as? String, "móveis 2 · peças 5", "↷ refaz")
         XCTAssertEqual(o["largura"] as? String, "[1600,25,600] · dado 1600 · po true", "QUADRO-LIVRE: a largura digitada no quadro grava na peça (antes ia pra m.po e a peça ficava igual)")
         XCTAssertEqual(o["espessura"] as? String, "[1600,18,600] · esp 18 · corte 1× Tampo da mesa 1600×600 18 · pe true", "espessura por peça: 18 → chapa de 18 no corte")
-        XCTAssertEqual(o["bate"] as? String, "ok false · [25,725,600] · dado 725", "medida que faria a peça entrar em outra: avisa e não muda")
+        /* expectativa trocada por pedido do Adauto (27/11/2026, §12: não bloquear, avisar) — SEM-BLOQUEIO B/F, Chefe 05/12/2026. Antes: "ok false · [25,725,600] · dado 725" (a medida que faria a peça entrar em outra era
+           recusada e a peça ficava em 725). Agora a medida digitada fica (760), o resultado diz "ok true" e a peça entra no aviso de sobreposição (⚠ avisos); só ESTA peça muda — conferido em "vizinhas" abaixo. */
+        XCTAssertEqual(o["bate"] as? String, "ok true · [25,760,600] · dado 760", "medida que faria a peça entrar em outra: fica como digitada (760) e o app avisa")
         XCTAssertEqual(o["profundidade"] as? String, "[600,25,900]", "profundidade do braço B")
-        XCTAssertEqual(o["vizinhas"] as? String, "1375,25,0 25×725×600 | 0,25,1375 600×725×25 | 0,25,0 25×725×600", "nada se move sozinho: os pés ficam onde estavam")
+        /* mesma troca (SEM-BLOQUEIO F, 05/12/2026): antes as 3 peças eram "25×725×600"; agora SÓ a peça pedida (a 1ª) vai pra 25×760×600 — as outras duas ficam exatamente iguais (nada se move sozinho) */
+        XCTAssertEqual(o["vizinhas"] as? String, "1375,25,0 25×760×600 | 0,25,1375 600×725×25 | 0,25,0 25×725×600", "nada se move sozinho: só a peça pedida muda (760); os pés e as outras peças ficam onde estavam")
         XCTAssertEqual(o["original"] as? String, "braço B prof 800 · po true", "botão Original funciona em peça livre (antes: botão sem efeito)")
         XCTAssertEqual(o["posicao"] as? String, "true x 200 · 3D true", "posição da peça")
         XCTAssertEqual(o["material"] as? String, "{\"c\":\"#3a3a3a\",\"n\":\"Grafite\"} · fita do braço B LR = 1200 mm (padrão 2800)", "material (pintura por peça) e fita (lados) pelos mecanismos de sempre")

@@ -36843,4 +36843,31 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["comPedra"] as? String, "catálogo true · balcão igual true · 14 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100 · móveis 1 · pergunta aberta true", "E1 com pedra: o Balcão não vira mesa (antes: mesa reta 900×820×560 com 4 peças livres)")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+
+    /* MESA-INTEIRA (Chefe 05/12/2026, item c, §12): parede cheia (1700 com Balcão 2 portas e Balcão 1 porta) + catálogo › Escritório › Mesa reta 120/140/160.
+       "Colocar mesmo assim" é a confirmação da sobreposição: a mesa nasce INTEIRA (4 peças na lista, no 3D e no corte) com o aviso de sobreposição; nenhuma
+       peça falta calada. "Usar N mm" continua com as 4. Os balcões que já existiam não mudam e o ↶ volta. Antes (478e5728): com "Colocar mesmo assim" só
+       entrava o "Pé painel" (as peças que batiam nos balcões eram recusadas pela colisão e sumiam sem aviso). */
+    func testESCRITORIO_MesaRetaColocarMesmoAssimNasceInteiraComAviso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length,TO=[];var t0=window.toast;window.toast=function(s){TO.push(String(s));return t0.apply(this,arguments)};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(J(r))};
+        var clicaCat=function(nm){var ce=CATS.filter(function(x){return x.id==='escr'})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="escr"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="escr"]')}if(tb)tb.click();var b=document.querySelector('[data-cati="escr|'+k+'"]');if(!b)return false;b.click();return true};
+        var foto=function(L){return L.map(function(m){return J(m)+'|'+J(partsOf(m))})},geo=function(L){return L.map(function(m){return [m.x,m.b,m.w,m.h,m.d,m.mesa||''].join(',')+'|'+J(partsOf(m))})};var out=[];
+        for(const nm of ['Mesa reta 120 × 60','Mesa reta 140 × 60','Mesa reta 160 × 60']){for(const op of ['fitqf','usar']){
+         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));draw();await W(1100);var F0=foto(S.mods),G0=geo(S.mods),n0=S.mods.length;TO=[];
+         clicaCat(nm);await W(250);var q=document.getElementById('fitq'),dl=!!(q&&!q.hidden);if(dl){var b=q.querySelector(op==='fitqf'?'[data-fitqf]':'[data-fitq="usar"]');if(b)b.click();await W(400)}
+         var m=S.mods.length>n0?S.mods[S.mods.length-1]:null;if(!m){out.push(nm+' · '+op+': nada nasceu');continue}var mi=S.mods.indexOf(m);__build();
+         var pks=(m.pl||[]).map(function(p){return EM.pkDe(p)}),bx=__boxes().filter(function(x){return String(x.nm).indexOf(mi+':')===0}).map(function(x){return x.ppk||x.pk}),
+             no3D=pks.filter(function(k){return bx.indexOf(k)>=0}).length,lista=partsOf(m).map(function(p){return p.name}),corte=0;cutLines(m).forEach(function(l){(l.pks||[]).forEach(function(k){if(pks.indexOf(k)>=0)corte++})});
+         var ex=foto(S.mods.slice(0,n0)).every(function(f,i){return f===F0[i]}),av=TO.some(function(s){return /Colocado mesmo assim: fica por cima/.test(s)}),cal=TO.some(function(s){return /peça\(s\) não entraram/.test(s)});
+         await W(1100);document.getElementById('und').click();await W(200);/* ↶: o snapshot normaliza chaves vazias (wing undefined→0); confere peças, medidas e posição */var limpo=S.mods.length===n0&&geo(S.mods).every(function(f,i){return f===G0[i]});
+         out.push(nm+' · '+op+': pergunta '+dl+' · peças '+(m.pl||[]).length+' ['+lista.join(', ')+'] · no 3D '+no3D+' · no corte '+corte+' · existentes iguais '+ex+' · aviso de sobreposição '+av+' · aviso de peça faltando '+cal+' · ↶ limpo '+limpo)}}
+        R.L=out.join('\n');R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Mesa reta 120 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 120 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true\nMesa reta 140 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 140 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true\nMesa reta 160 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 160 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true", "a mesa nasce inteira nas duas respostas, com aviso quando sobrepõe; existentes iguais; ↶ limpo")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

@@ -39751,10 +39751,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? String, "")
     }
 
-    /* ESCR-MENU-AVISOS-SOMADOS (achado do Claude 3 na árvore juntada área livre + escritórios; decisão do Chefe 05/12/2026: "UM aviso só por criação"):
-       criando pelo menu 💼 Escritórios saíam 3 avisos — "⬜ Área livre · … escolha o módulo" (falso ali: o módulo já foi escolhido), o da função e
-       "⬜ Criado na área livre · …". Agora quem chama informa que já avisa (alivre.ligar + alivre.comAviso): fica só o aviso da função, com nome e medida.
-       Pelo fluxo normal da Área livre (Onde criar → Área livre → catálogo) os dois avisos do modo continuam como são. */
+    /* ESCR-MENU-AVISOS-SOMADOS + ESCR-MENU-SEM-LUGAR (achados do Claude 3 e do Code 3 na árvore juntada área livre + escritórios; decisões do Chefe 05/12/2026).
+       1) "UM aviso só por criação": pelo menu 💼 Escritórios saíam 3 avisos — "⬜ Área livre · … escolha o módulo" (falso ali: o módulo já foi escolhido), o da função
+          e "⬜ Criado na área livre · …". Agora quem chama informa que já avisa (alivre.ligar + alivre.comAviso): fica só o aviso da função, com nome e medida; o tampo
+          (função muda) ganha o aviso dele pelo menu. Pelo fluxo normal da Área livre (Onde criar → Área livre → catálogo) os dois avisos do modo continuam como são.
+       2) SEM LUGAR pelo BOTÃO: com o modo ligado, a 2ª Mesa em L / Tampo em L sem lugar livre nascia com 0 peças por cima da 1ª. Agora o ESCR9 pergunta ao modo
+          (alivre.semLugar) e monta pelo MESMO EM.criaSemBater: nasce inteira, com o ⚠ (nunca calado), e o que já existia fica igual. */
     func testESCRITORIOMENU_UmAvisoSoPorCriacaoEOFluxoNormalDaAreaLivreContinuaComOsAvisosDele() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -39773,6 +39775,16 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.fluxoNormal='ao ligar: '+a1.join(' / ')+' · ao criar: '+TL.filter(function(t){return /^⬜/.test(t)}).join(' / ')+' · novos '+S.mods.length+' · solto '+(S.mods[0]&&S.mods[0].wing==='L');
         /* e logo depois, pelo menu, continua um aviso só (o contador não fica preso) */
         abre();await W(40);var k2=null;alivreEsc.grupos().forEach(function(g){g.it.forEach(function(x){if(x.n==='Mesa em L')k2=x.k})});TL.length=0;document.querySelector('[data-alesi="'+k2+'"]').click();await W(500);R.depois='avisos '+TL.filter(function(t){return !/^Projeto salvo/.test(t)}).length+': '+TL.filter(function(t){return !/^Projeto salvo/.test(t)}).join(' / ');
+        /* tampo pelo menu: a função do tampo não avisa, então sai UM aviso daqui, com o nome e a medida que nasceu */
+        R.tampo=await pelo('Tampo redondo');
+        /* SEM LUGAR pelo BOTÃO (Code 3/Chefe 05/12/2026): sala de 1700 com um armário de 1650; Mesa em L ×2 e Tampo em L ×2 pelo menu, com o modo Área livre ligado.
+           A 2ª de cada (sem lugar livre, fica no centro por cima da 1ª) nasce INTEIRA, o ⚠ sai (nunca é calado) e o que já existia fica igual */
+        try{alivre.sai()}catch(_){}loadState(initLimpo());S.env='livre';S.room='escr';S.W=1700;S.H=2700;S.RD=3000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Armário da parede',w:1650,h:720,d:500,b:0,keep:true,v:[{k:'door',n:2}]});draw();await W(400);
+        var SL=[],bt=function(nm){var k=null;alivreEsc.grupos().forEach(function(g){g.it.forEach(function(x){if(x.n===nm)k=x.k})});return document.querySelector('[data-alesi="'+k+'"]')};
+        var seq=['Mesa em L','Mesa em L','Tampo em L','Tampo em L','Tampo redondo','Tampo redondo','Tampo redondo'];
+        for(var i=0;i<seq.length;i++){var pre=JSON.stringify(S.mods),n=S.mods.length;abre();await W(40);TL.length=0;bt(seq[i]).click();await W(500);var m=S.mods[S.mods.length-1],A=TL.filter(function(t){return !/^Projeto salvo|^Atenção: /.test(t)});
+         SL.push(seq[i]+' → novos '+(S.mods.length-n)+' · peças '+partsOf(m).length+' · existentes iguais '+(JSON.stringify(S.mods.slice(0,n))===pre)+' · avisos '+A.length+' · com ⚠ '+A.some(function(t){return t.indexOf('⚠')>=0})+' · sucesso ⬜ '+A.some(function(t){return /^⬜/.test(t)}))}
+        R.semLugar=SL.join('\n');
         try{alivre.sai()}catch(_){}
         R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
         """#)
@@ -39781,6 +39793,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["acessorio"] as? String, "Pé tubular → novos 1 · solto true · modo C0 · catálogo aberto false · avisos 1: ✓ Pé tubular · 100 × 725 × 100 mm · comprado pronto: entra na lista e no orçamento, não no plano de corte")
         XCTAssertEqual(o["fluxoNormal"] as? String, "ao ligar: ⬜ Área livre · Escritório: escolha o módulo · ele nasce solto no piso · ao criar: ⬜ Criado na área livre · Escritório · solto no piso · veja na Planta ou no 3D · novos 1 · solto true")
         XCTAssertEqual(o["depois"] as? String, "avisos 1: ✓ Mesa em L · 1400 × 1400 · braços de 600 · topo a 750 · toque numa peça pra editar")
+        XCTAssertEqual(o["tampo"] as? String, "Tampo redondo → novos 1 · solto true · modo C0 · catálogo aberto false · avisos 1: Tampo redondo criado na área livre · 1200 × 1200 mm")
+        XCTAssertEqual(o["semLugar"] as? String, "Mesa em L → novos 1 · peças 5 · existentes iguais true · avisos 1 · com ⚠ false · sucesso ⬜ false\nMesa em L → novos 1 · peças 5 · existentes iguais true · avisos 1 · com ⚠ true · sucesso ⬜ false\nTampo em L → novos 1 · peças 2 · existentes iguais true · avisos 1 · com ⚠ true · sucesso ⬜ false\nTampo em L → novos 1 · peças 2 · existentes iguais true · avisos 1 · com ⚠ true · sucesso ⬜ false\nTampo redondo → novos 1 · peças 1 · existentes iguais true · avisos 2 · com ⚠ true · sucesso ⬜ false\nTampo redondo → novos 1 · peças 1 · existentes iguais true · avisos 2 · com ⚠ true · sucesso ⬜ false\nTampo redondo → novos 1 · peças 1 · existentes iguais true · avisos 2 · com ⚠ true · sucesso ⬜ false")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 }

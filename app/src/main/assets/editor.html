@@ -20831,16 +20831,18 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   if(t&&t.corner){var rc=nt.apply(this,arguments);av('Canto em L é de parede: foi criado na parede, não na área livre');return rc}
   confere();var rid=AL.rid,w=null;try{w=window.__wvAt&&__wvAt()}catch(_){}CRIANDO++;var r,novos=[],livre=true;
   try{if(w)__wvCanon();var LS=['mods','fr','rp','stones','ops','isl'],K=LS.map(function(c){return (S[c]||[]).map(function(o){return [o,JSON.stringify(o)]})}),a0=new Set(S.mods||[]);
-   r=nt.apply(this,arguments);novos=(S.mods||[]).filter(function(m){return m&&!a0.has(m)});novos.forEach(function(m){if(m.corner)return;if(!poe(m,rid))livre=false});
+   r=nt.apply(this,arguments);novos=(S.mods||[]).filter(function(m){return m&&!a0.has(m)});novos.forEach(function(m){if(m.corner)return;if(!poe(m,rid)){livre=false;SEMLUG.add(m)}});
    /* não empurra ninguém: o que já existia volta exatamente ao que era */LS.forEach(function(c,ci){K[ci].forEach(function(q){if((S[c]||[]).indexOf(q[0])>=0&&JSON.stringify(q[0])!==q[1]){var z=JSON.parse(q[1]);Object.keys(q[0]).forEach(function(k){if(!(k in z))delete q[0][k]});Object.keys(z).forEach(function(k){if(JSON.stringify(q[0][k])!==JSON.stringify(z[k]))q[0][k]=z[k]})}})})}
   finally{if(w){try{__wvTo(w)}catch(_){}}CRIANDO--}
   /* a sugestão "ajustar vizinhos ao novo módulo" nasce na criação na parede; o módulo foi pra área livre, então ela não vale mais */try{if(novos.length&&window.libSugLimpa)libSugLimpa()}catch(_){}
   /* criar é UM passo do ↶, mesmo quando a procura do lugar demora (sala cheia: passava de 0,7 s e o desenho final abria um 2º passo, com o módulo ainda na parede) */var hj=window.__histJunta;window.__histJunta=1;try{draw();panel()}catch(_){}finally{window.__histJunta=hj}try{if(window.re3)re3()}catch(_){}
-  if(novos.length){/* UM aviso só por criação (Chefe 05/12/2026): quando quem mandou criar já avisa (menu 💼 Escritórios, com o nome e a medida do que nasceu), o aviso genérico daqui não repete; o ⚠ de "sem lugar livre" sai sempre */var ja_=JAAVISA>0;setTimeout(function(){if(!livre)av('⚠ Criado no centro do ambiente · '+nomeSala(rid)+' · ficou em cima de outra coisa: não achei lugar livre por perto. Nada foi movido.');else if(!ja_)av('⬜ Criado na área livre · '+nomeSala(rid)+' · solto no piso · veja na Planta ou no 3D')},90)}return r};
- var JAAVISA=0;
+  if(novos.length){/* UM aviso só por criação (Chefe 05/12/2026): quando quem mandou criar já avisa (menu 💼 Escritórios, com o nome e a medida do que nasceu), o aviso genérico daqui não repete; o ⚠ de "sem lugar livre" sai sempre */var ja_=JAAVISA>0;setTimeout(function(){if(!livre){/* quem chamou e perguntou (alivre.semLugar) monta o móvel sabendo disso e avisa ele mesmo, com o ⚠ dele: um aviso só. Se ninguém perguntou, o ⚠ daqui sai sempre */if(ja_&&novos.some(function(m){return VISTO.has(m)}))return;av('⚠ Criado no centro do ambiente · '+nomeSala(rid)+' · ficou em cima de outra coisa: não achei lugar livre por perto. Nada foi movido.')}else if(!ja_)av('⬜ Criado na área livre · '+nomeSala(rid)+' · solto no piso · veja na Planta ou no 3D')},90)}return r};
+ var JAAVISA=0,SEMLUG=new WeakSet(),VISTO=new WeakSet();
  window.alivre={entra:entra,sai:function(){sai(1)},ativo:function(){return AL?AL.rid:null},abre:abreCat,secao:secao,
   /* pra quem cria por fora do catálogo do modo (menu 💼 Escritórios): ligar = entra no modo no ambiente de agora, sem abrir o catálogo e sem o aviso "escolha o módulo" (o módulo já foi escolhido); comAviso(fn) = roda a criação dizendo que quem chamou já avisa */
-  ligar:function(){return entra(ridAtual())},comAviso:function(fn){JAAVISA++;try{return fn()}finally{JAAVISA--}}};
+  ligar:function(){return entra(ridAtual())},
+  /* SEM-LUGAR pela área livre (Code 3/Chefe 05/12/2026): o módulo que o modo deixou no centro por falta de lugar livre. Quem monta as peças do móvel (ESCR9) pergunta aqui e usa o mecanismo dele de criar sem recusa por colisão (EM.criaSemBater) — uma lógica só */
+  semLugar:function(m){var r=!!m&&SEMLUG.has(m);if(r)VISTO.add(m);return r},comAviso:function(fn){JAAVISA++;try{return fn()}finally{JAAVISA--}}};
 })();
 </script>
 <script>
@@ -20937,6 +20939,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   var m=S.mods[S.mods.length-1];if(S.mods.length!==n0_+1||!m||a0_.indexOf(m)>=0){K0_.forEach(function(x){if(JSON.stringify(x[0])!==x[1]){var o_=JSON.parse(x[1]);Object.keys(x[0]).forEach(function(k){delete x[0][k]});Object.keys(o_).forEach(function(k){x[0][k]=o_[k]})}});return null}
   var w=+m.w,d=+m.d;if(o.depois)o.depois(m);
   if(!(window.lvIs&&lvIs(m))){var ok=false;try{ok=window.lvSolta?lvSolta(m):false}catch(_){}if(!ok){m.wing='L';m.rot=0;m.lx=R((+S.W||3000)/2-w/2);m.lz=R((typeof roomD==='function'?roomD():3000)/2-d/2);SEML=m/* SEM-LUGAR-PEÇAS: nasceu no centro, por cima de outro móvel */}}
+   else{/* já veio solto pelo modo Área livre (menu Onde criar / 💼 Escritórios): se o modo não achou lugar livre e deixou no centro, é o mesmo caso — as peças nascem todas pelo mesmo mecanismo (Claude 8, 05/12/2026, achado do Code 3) */try{if(window.alivre&&typeof alivre.semLugar==='function'&&alivre.semLugar(m))SEML=m}catch(_){}}
   K0_.forEach(function(x){if(JSON.stringify(x[0])!==x[1]){var o_=JSON.parse(x[1]);Object.keys(x[0]).forEach(function(k){delete x[0][k]});Object.keys(o_).forEach(function(k){x[0][k]=o_[k]})}});return m};
  var movel=function(nome,w,h,d,b,marca){/* E5 (Code 3, 05/12): o móvel de escritório nasce na ÁREA LIVRE, sem depender de espaço na parede (miolo em nasceSolto) */
   var m=nasceSolto({n:nome,w:w,h:h,d:d,b:b||0,sup:false,keep:true,v:[{k:'free',n:1}]},{depois:function(m){m.mesa=marca||'pecas';m.keep=true/* Meus modelos: volta com a medida dele (o myIns lê t.keep), não com a altura/fundo padrão do ambiente */;   ['tl','tr','tb','fundo','rod','mold','trav','regua'].forEach(function(k){m[k]=false})/* as mesmas opções desligadas da mesa reta (mesaMonta) */;delete m.tlAuto;delete m.trAuto;m.tlM=1;m.trM=1;m.nome=nome;m.w=w;m.h=h;m.d=d;m.b=b||0;delete m.pl;   /* a caixa sai pelo mecanismo de sempre (o 🗑 "só a peça": m.xp), igual à mesa reta */m.xp=[];for(var t_=0;t_<3;t_++){var so_=(partsOf(m)||[]).filter(function(p){return p&&p.pk&&!p.livre&&!p.ac});if(!so_.length)break;so_.forEach(function(p){m.xp.push({pk:p.pk,vi:-1,n:p.name})})}/* confere de novo: o sanM pode trocar uma peça da caixa por outra (ex.: sem base de cima entra a travessa) */}});
@@ -21396,7 +21399,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   try{if(window.histCorta)histCorta()}catch(_){}
   var h0=HIST.length,u0=HIST[HIST.length-1];
   try{
-   if(t==='t'&&T&&typeof T.novo==='function')r=T.novo(x);
+   if(t==='t'&&T&&typeof T.novo==='function'){r=T.novo(x);/* a função do tampo não avisa: o aviso com o nome e a medida que nasceu sai daqui (um só) */var mt_=(S.mods||[]).length>n0?S.mods[S.mods.length-1]:null;if(mt_)av('Tampo '+T.NOME[x]+' criado na área livre · '+Math.round(+mt_.w)+' × '+Math.round(+mt_.d)+' mm')}
    else if(t==='l'&&E9&&typeof E9.tampoL==='function')r=E9.tampoL();
    else if(t==='a'&&E9&&typeof E9.acessorio==='function')r=E9.acessorio(x);
    else if(t==='m'&&E9&&typeof E9.mesaL==='function')r=E9.mesaL();

@@ -34317,6 +34317,47 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // AREALIVRE-ACOES (Chefe 04/12, parte do Claude 6 da Área livre; modelo window.AREALIVRE do Claude 4, padrões provisórios do Chefe em DECISOES_TECNICAS):
+    // no menu de 2 toques do 3D, no móvel da área livre: posição por número a partir das paredes de referência (0,5 mm só na posição), ângulo digitado
+    // (graus inteiros, 0–360, como o desenho), ⧉ ao lado (lx + largura + 50 no sentido do giro, só avisa se bater) e agrupar/desagrupar (m.grp: move e
+    // gira junto). Cada ação é um passo do ↶/↷; salvar e reabrir guarda; as peças (partsOf) não mudam. Antes (4ff254f9): sem esses botões/campos.
+    func testAREALIVREACOES_PosicaoAnguloDuplicarAoLadoAgruparComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='livre';S.room='livre';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));draw();await W(300);
+        S.mods.forEach(function(m,i){lvSolta(m);m.lx=1000+i*1500;m.lz=800;m.rot=0});draw();await W(300);var pc=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]}))},pc0=pc(S.mods[0]);open3D();await W(700);
+        var B=function(){return document.getElementById('pl12bar')},cl=function(k){var b=B()&&B().querySelector('[data-pl="'+k+'"]');if(!b)return false;b.click();return true},set=function(k,v){var e=B()&&B().querySelector('[data-pl="'+k+'"]');if(e){e.value=v;return true}return false};
+        var P=function(i){var p=AREALIVRE.pos(S.mods[i]);return p?p.x+' / '+p.z+' · '+p.rot+'°':'-'},U=async function(){document.getElementById('und').click();await W(200)},Rd=async function(){var r=document.getElementById('red');if(r)r.click();await W(200)};
+        __pl12.abre({k:'mod',mi:0});cl('mover');var cx=set('ax','1234,5')&&set('az','600,5');cl('ver');await W(50);cl('ok');await W(800);draw();await W(200);
+        R.posicao=(cx?'':'SEM CAMPOS · ')+P(0);await U();R.posicaoDesfaz=P(0);await Rd();R.posicaoRefaz=P(0);
+        __pl12.abre({k:'mod',mi:0});cl('girar');set('ang','37');cl('ok');await W(300);R.angulo=String(S.mods[0].rot);
+        __pl12.abre({k:'mod',mi:0});var ga=cl('algrp'),cb=B()&&B().querySelector('[data-alsel="1"]');if(cb)cb.checked=true;cl('algok');await W(200);R.agrupar=(ga?'':'SEM BOTÃO · ')+(S.mods[0].grp!=null&&S.mods[0].grp===S.mods[1].grp?'mesmo grupo':'SEM GRUPO');
+        var d0=[S.mods[1].lx-S.mods[0].lx,S.mods[1].lz-S.mods[0].lz];__pl12.abre({k:'mod',mi:0});cl('mover');set('dx','100');set('dz','-50');cl('ok');await W(300);var d1=[S.mods[1].lx-S.mods[0].lx,S.mods[1].lz-S.mods[0].lz];R.grupoMove=JSON.stringify(d0)===JSON.stringify(d1)?'distância igual':'DISTÂNCIA MUDOU';
+        var r0=[S.mods[0].rot,S.mods[1].rot];__pl12.abre({k:'mod',mi:0});cl('girar');var b9=B().querySelector('[data-plg="90"]');if(b9)b9.click();await W(50);cl('ok');await W(300);R.grupoGira=r0.join('/')+' → '+S.mods[0].rot+'/'+S.mods[1].rot;await U();R.grupoGiraDesfaz=S.mods[0].rot+'/'+S.mods[1].rot;await Rd();
+        var n0=S.mods.length,o1=S.mods[1];__pl12.abre({k:'mod',mi:1});var dp=cl('aldup');await W(900);draw();await W(200);var c=S.mods[S.mods.length-1],a=Math.round(+o1.rot||0)*Math.PI/180,ex=Math.round(((+o1.lx)+Math.cos(a)*(o1.w+50))*2)/2,ez=Math.round(((+o1.lz)+Math.sin(a)*(o1.w+50))*2)/2;
+        R.duplicar=(dp?'':'SEM BOTÃO · ')+(S.mods.length===n0+1?'1 cópia':'CÓPIAS '+(S.mods.length-n0))+' · '+(c.lx===ex&&c.lz===ez?'ao lado (largura + 50)':'FORA '+c.lx+','+c.lz+' × '+ex+','+ez)+' · '+(c.grp===undefined?'sem grupo':'COM GRUPO')+' · '+(c.uid&&c.uid!==o1.uid?'uid novo':'UID IGUAL')+' · peças '+(pc(c)===pc(o1)?'iguais ao original':'DIFERENTES');
+        await U();R.duplicarDesfaz=S.mods.length===n0?'sumiu':'FICOU';
+        var st=JSON.stringify(snapState());loadState(JSON.parse(st));draw();await W(200);R.reabrir=P(0)+' · '+(S.mods[0].grp!=null&&S.mods[0].grp===S.mods[1].grp?'grupo guardado':'GRUPO PERDIDO')+' · peças '+(pc(S.mods[0])===pc0?'iguais':'MUDARAM');
+        open3D();await W(500);__pl12.abre({k:'mod',mi:0});var dg=cl('aldes');await W(200);R.desagrupar=(dg?'':'SEM BOTÃO · ')+(S.mods[0].grp===undefined&&S.mods[1].grp===undefined?'soltos':'AINDA EM GRUPO');await U();R.desagruparDesfaz=S.mods[0].grp!=null&&S.mods[0].grp===S.mods[1].grp?'grupo voltou':'NÃO VOLTOU';
+        try{__pl12.fecha()}catch(_){}document.getElementById('v3x').click();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["posicao"] as? String, "1234.5 / 600.5 · 0°", "posição digitada com 0,5 mm a partir das paredes de referência")
+        XCTAssertEqual(o["posicaoDesfaz"] as? String, "1000 / 800 · 0°")
+        XCTAssertEqual(o["posicaoRefaz"] as? String, "1234.5 / 600.5 · 0°")
+        XCTAssertEqual(o["angulo"] as? String, "37", "ângulo digitado")
+        XCTAssertEqual(o["agrupar"] as? String, "mesmo grupo")
+        XCTAssertEqual(o["grupoMove"] as? String, "distância igual", "o grupo anda junto e a distância entre eles não muda")
+        XCTAssertEqual(o["grupoGira"] as? String, "37/0 → 127/90", "o grupo gira junto")
+        XCTAssertEqual(o["grupoGiraDesfaz"] as? String, "37/0")
+        XCTAssertEqual(o["duplicar"] as? String, "1 cópia · ao lado (largura + 50) · sem grupo · uid novo · peças iguais ao original")
+        XCTAssertEqual(o["duplicarDesfaz"] as? String, "sumiu")
+        XCTAssertEqual(o["desagrupar"] as? String, "soltos")
+        XCTAssertEqual(o["desagruparDesfaz"] as? String, "grupo voltou")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

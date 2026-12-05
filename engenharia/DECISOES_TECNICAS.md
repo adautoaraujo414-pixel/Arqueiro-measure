@@ -757,3 +757,8 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ⧉ nasce ao lado (lx + largura + 50 no sentido do giro), com aviso se bater.
 - **Leitores, sem gravar nada:** `window.AREALIVRE` = {livre, area, origem, pos, paredes, mods, parede4, grupo}. partsOf continua a fonte única.
 - **Teste:** testAREALIVRE_DadosEProjetoAntigo.
+- **Ações (Claude 6, 04/12, a confirmar com o Adauto):**
+  - **Agrupar:** pela lista de marcação dos móveis livres do mesmo ambiente, no "🔗 Agrupar…" da barra do 2 toques.
+  - **Grupo:** gira em volta do centro do móvel tocado.
+  - **Ângulo digitado:** em graus inteiros (o desenho usa inteiro).
+  - **⧉ ao lado:** sem grupo e com uid novo.

@@ -7062,3 +7062,5 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Cobre: abrir/desenhar/3D byte a byte; pé-direito menor sem cortar, com aviso; módulo que cabe sem botão; prévia; clique; ↶; torre mais alta.
   - Falha na base (sem botão); passa depois.
 - **Observação:** a 1ª carga de projeto criado na hora grava `wing:0` (antigo, não é do roomClamp; o arquivo salvo já vem com ele).
+- **Reprovação do Code 1 (05/12):** com o módulo travado (`m.lock`) o botão aparecia e não fazia nada (§12, nenhum botão sem função). Agora o módulo travado não mostra o botão; assert `travado` no teste (falha em 0f4db271).
+- **Risco anotado pelo Code 1 (igual na base):** mudar o `b` do módulo e baixar o pé-direito na mesma janela de ação (sem `histCorta`) ainda deixa o roomClamp descer o módulo; é a exceção "campo do próprio módulo" do item 31. Depois de reabrir ou de fechar a ação, não mexe.

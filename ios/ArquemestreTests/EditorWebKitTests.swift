@@ -36299,7 +36299,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         loadState(JSON.parse(Z));draw();open3D();await W(300);__build();try{document.getElementById('v3x').click()}catch(_){}draw();R.abre='igual '+(JSON.stringify(snapState())===Z)+' · '+st();
         a=S.mods[1];tz=S.mods[2];S.H=2300;draw();open3D();await W(300);__build();try{document.getElementById('v3x').click()}catch(_){}draw();R.pe=st()+' · '+teto();
         S.m=S.mods[0];panel();R.semConflito='botão '+!!document.querySelector('[data-peajb]')+' · '+st();
-        S.m=a;panel();var pv=document.querySelector('[data-peajprev]');R.previa=(document.querySelector('[data-peajb]')?'botão · ':'sem botão · ')+(pv?pv.textContent:'-');
+        S.m=a;a.lock=1;panel();R.travado='botão '+!!document.querySelector('[data-peajb]');delete a.lock;S.m=a;panel();var pv=document.querySelector('[data-peajprev]');R.previa=(document.querySelector('[data-peajb]')?'botão · ':'sem botão · ')+(pv?pv.textContent:'-');
         var Z2=JSON.stringify(snapState());document.querySelector('[data-peajb]').click();await W(200);R.ajusta=st()+' · aviso ['+teto().replace(/Atenção: Superior[^|]*\|\| ?/,'')+'] · botão '+!!document.querySelector('[data-peajb]');
         document.getElementById('und').click();await W(300);R.desfaz='igual '+(JSON.stringify(snapState())===Z2);
         S.m=S.mods[2];panel();pv=document.querySelector('[data-peajprev]');R.previaAlta=pv?pv.textContent:'-';
@@ -36308,6 +36308,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["abre"] as? String, "igual true · b0 h820 | b1900 h700 | b0 h2500", "projeto antigo: abrir, desenhar e o 3D não mexem em nada (byte a byte)")
         XCTAssertEqual(o["pe"] as? String, "b0 h820 | b1900 h700 | b0 h2500 · Atenção: Superior 1000 × 700: está a 1.900 mm do chão e passa do teto (o máximo é 1.600 mm). Diferença: 300 mm. Nenhuma medida foi alterada. || Atenção: Base 900 × 2500: a altura é 2.500 mm, mas o ambiente permite apenas 2.300 mm. Diferença: 200 mm. Nenhuma medida foi alterada.", "baixar o pé-direito não corta nem desce ninguém; avisa com o quanto")
         XCTAssertEqual(o["semConflito"] as? String, "botão false · b0 h820 | b1900 h700 | b0 h2500", "módulo escolhido que cabe: sem botão; escolher não muda nada")
+        XCTAssertEqual(o["travado"] as? String, "botão false", "módulo travado: sem botão (nenhum botão sem função, §12; Code 1 05/12)")
         XCTAssertEqual(o["previa"] as? String, "botão · passa do teto · do chão 1.900 → 1.600 mm · ↶ desfaz", "o quadro do módulo tem o botão com a prévia")
         XCTAssertEqual(o["ajusta"] as? String, "b0 h820 | b1600 h700 | b0 h2500 · aviso [Atenção: Base 900 × 2500: a altura é 2.500 mm, mas o ambiente permite apenas 2.300 mm. Diferença: 200 mm. Nenhuma medida foi alterada.] · botão false", "o botão muda só o módulo escolhido")
         XCTAssertEqual(o["desfaz"] as? String, "igual true", "↶ volta")

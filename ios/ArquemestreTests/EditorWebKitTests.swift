@@ -40273,6 +40273,26 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro de script")
     }
 
+    /* FORA-UMA-LINHA (Chefe 05/12/2026, na junção da leva-4): o aviso 'fora' do móvel livre vem de 2 ramos (LIVRE-FORA do livre-fora-canto-10 e o
+       centro-com-aviso do recusas-divisoes) — na árvore juntada tem que sair UMA linha por móvel, em qualquer lado (direita, esquerda, fundo, frente,
+       canto), pro móvel comum e pro de escritório. Conta as linhas da lista de avisos que citam o móvel e falam de passar da parede. */
+    func testFORAUMALINHA_MovelLivreForaDaSalaTemUmaLinhaSoNosAvisos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r};
+        var conta=function(m){return p06Avisos().filter(function(x){return (x.mods||[]).indexOf(m)>=0&&(x.tipo==='fora'||/passa da parede|passando da parede|fora da sala/.test(String(x.oque)+' '+String(x.onde)))}).length};
+        var lados=function(m){var L=[];[['direita',2400,1000],['esquerda',-150,1000],['fundo',1000,-80],['frente',1000,2700],['canto',2500,2800]].forEach(function(q){m.lx=q[1];m.lz=q[2];draw();L.push(q[0]+' '+conta(m))});m.lx=1000;m.lz=1000;draw();L.push('dentro '+conta(m));return L.join(' · ')};
+        loadState(initLimpo());S.W=8000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(T('Balcão 2 portas'))));var b=S.mods[0];b.wing='L';b.rot=0;b.w=900;b.d=560;S.W=3000;S.RD=3000;S.H=2600;draw();
+        R.comum=lados(b);
+        var e=T('Mesa reta 120 × 60');if(e){loadState(initLimpo());S.W=8000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(e)));var m=S.mods[S.mods.length-1];m.wing='L';m.rot=0;S.W=3000;S.RD=3000;S.H=2600;draw();R.escritorio=lados(m)}else R.escritorio='SEM MESA NO CATÁLOGO';
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["comum"] as? String, "direita 1 · esquerda 1 · fundo 1 · frente 1 · canto 1 · dentro 0", "móvel livre comum: uma linha por móvel em cada lado")
+        XCTAssertEqual(o["escritorio"] as? String, "direita 1 · esquerda 1 · fundo 1 · frente 1 · canto 1 · dentro 0", "móvel de escritório: uma linha por móvel em cada lado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /* LIVRE-FORA (Adauto via Chefe, 05/12/2026): móvel livre COMUM (não de escritório) que passa da sala não entrava na lista de avisos (só o de escritório,
        pelo foraSala do Claude 9). Agora o MESMO mecanismo vale pra todo móvel livre: aviso 'fora' com o lado e quanto passou. Só aviso: nada muda sozinho, sem botão de ajuste. */
     func testLIVREFORA_MovelLivreComumForaDaSalaEntraNosAvisos() async throws {

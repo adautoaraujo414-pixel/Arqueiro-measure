@@ -7079,3 +7079,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** as peças do MODELO nascem sempre todas (`EM.criaSemBater`, o mesmo mecanismo único). O aviso monta o motivo real: outro móvel × parede (quanto de cada lado) × teto × chão. Móvel de escritório livre que passa da sala entra em `p06Avisos` (tipo `fora`). O `roomClamp` não corta mais a altura do móvel de escritório por peças (`movelEsc` com `m.xp`); os outros módulos seguem iguais.
 - **Família:** Mesa em L, Tampo em L, móvel do zero e acessório sozinho (no teste). Mesa reta do catálogo com pé-direito 600: nasce com 600 de altura, 4 peças coerentes, e o aviso diz a medida que nasceu — comportamento de criação do catálogo, não mexido. Gaveteiros (caixa de verdade): seguem a regra de sempre. **Risco identificado, não mexido:** os outros móveis livres (não de escritório) fora da sala continuam sem registro na lista de avisos.
 - **Teste:** `testESCRITORIO_SalaPequenaOuTetoBaixoMovelNasceInteiroComMotivoRealNaLista`. Falha em 30d2ad99 nos dois casos; passa depois, igual nas 4 telas.
+
+### AVISO-FALSO (achado do Code 3, 05/12/2026) · "nasceu inteiro, mas por cima de outro móvel" sem tocar em nada
+- **Módulo:** bloco "ESCRITÓRIOS 3 e 5" (`semLugar`, `toca`).
+- **Como reproduzir:** sala 1700 × 3000, armário de 1650 na parede do fundo; "Mesa em L". A mesa nasce 240 mm na frente do armário (pegada z 800–2200, armário z 0–560), sem tocar, mas o aviso de criação dizia "por cima de outro móvel".
+- **Causa raiz:** o aviso do NASCE-INTEIRO confiava no `libColide`, que acusa o par móvel livre × módulo da parede do fundo sem as pegadas se cruzarem.
+- **Correção:** o aviso só diz "por cima de outro móvel" se a pegada no chão e a altura se cruzam de verdade (`toca`: móvel livre pelo `lvFoot`; módulo da parede do fundo pela largura × profundidade). Parede lateral e canto: continua valendo o `libColide`.
+- **Erro comprovado, NÃO corrigido aqui (não é do meu bloco):** a lista de avisos (`p06Avisos`, tipo `sobre`, pelo `libCol3`) mostra "Módulo 1 e Módulo 2 estão um dentro do outro" nesse mesmo cenário; já era assim antes (30d2ad99). Fica com o dono da colisão da área livre.
+- **Teste:** `testESCRITORIO_SalaPequenaOuTetoBaixoMovelNasceInteiroComMotivoRealNaLista`, chave `semFalso` (falha em 7e981a62: aviso de "por cima" true).

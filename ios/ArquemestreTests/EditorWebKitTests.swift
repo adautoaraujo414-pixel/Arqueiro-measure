@@ -37096,6 +37096,10 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         loadState(initLimpo());S.W=4000;S.RD=4000;S.mods=[];draw();await W(300);LOG.length=0;var r3=E.mesaL();await W(400);R.normal='ok '+r3.ok+' · '+partsOf(r3.m).length+' peças · aviso de fora '+/⚠/.test(LOG.join('|'))+' · lista ['+av(r3.m)+']';
         /* ↶ e salvar/reabrir */
         loadState(initLimpo());S.W=1000;S.RD=1000;S.mods=[];draw();await W(300);E.mesaL();await W(1000);var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);R.reabre=partsOf(S.mods[0]).length+' peças · lista '+(av(S.mods[0]).length>0);
+        /* AVISO-FALSO (Code 3, 05/12/2026): sala 1700 × 3000 com armário de 1650 na parede do fundo; a mesa nasce na frente dele, sem tocar: o aviso de criação não pode dizer "por cima de outro móvel" (antes dizia, pelo libColide) */
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.W=1700;S.RD=3000;S.mods=[];draw();var tb=T('Balcão 2 portas');tb.w=1650;newTpl(tb);await W(700);var arm=S.mods[0],fa=lvFoot,zA=JSON.stringify(arm);LOG.length=0;var r5=E.mesaL();await W(400);var f5=lvFoot(r5.m);
+        R.semFalso='mesa na frente do armário '+(f5.z0>=(+arm.d||0))+' · 5 peças '+(partsOf(r5.m).length===5)+' · aviso de "por cima" '+/por cima de outro móvel/.test(LOG.join('|'))+' · armário igual '+(JSON.stringify(arm)===zA);
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["salaPequena"] as? String, "ok true · 5 peças · 3D 5 · h 750 b 0", "sala menor que o móvel: nasce inteiro (5 peças em partsOf e no 3D), com a medida pedida")
@@ -37108,6 +37112,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["tetoBaixoZero"] as? String, "h 750 · … · ⚠ nasceu inteiro, mas passa do teto (150 mm). Arraste pra ajustar; o aviso de interseção continua · lista true", "móvel do zero no pé-direito baixo: altura pedida, aviso e lista")
         XCTAssertEqual(o["tetoBaixoAcess"] as? String, "Pé metálico em U 725×50 · h 725 · … · ⚠ nasceu inteiro, mas passa do teto (125 mm). Arraste pra ajustar; o aviso de interseção continua · lista true", "acessório sozinho no pé-direito baixo: medida dele, aviso e lista")
         XCTAssertEqual(o["normal"] as? String, "ok true · 5 peças · aviso de fora false · lista []", "sala normal: nenhum aviso a mais")
+        XCTAssertEqual(o["semFalso"] as? String, "mesa na frente do armário true · 5 peças true · aviso de \"por cima\" false · armário igual true", "AVISO-FALSO (Code 3, 05/12/2026): sem tocar em nada, o aviso de criação não diz \"por cima de outro móvel\"")
         XCTAssertEqual(o["reabre"] as? String, "5 peças · lista true", "salvar e reabrir: as 5 peças e o registro na lista continuam")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }

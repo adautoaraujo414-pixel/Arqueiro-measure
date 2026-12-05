@@ -35837,4 +35837,44 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["comum"] as? String, "com contorno 0", "módulo comum não ganha contorno")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITÓRIO · ETAPA 6 (3/6): plano de corte. A peça com contorno ocupa o RETÂNGULO ENVOLVENTE (mm inteiro; o empacotamento não mudou);
+       dentro dele aparece o contorno do dado (girado de verdade quando a peça entra em pé) e a sobra entre os dois é marcada.
+       Regra da sobra num ponto só (TAMPO.SOBRA, padrão 'perda': o Adauto ainda decide); os dois números aparecem sempre e a conta da chapa não lê a regra. */
+    func testESCRITORIO_TampoContornoNoPlanoDeCorte() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,T=window.TAMPO,F=['red','semi','trap','ergo','curvo','pts'],r3=function(v){return Math.round(v/1e3)/1e3};
+        loadState(initLimpo());S.W=5400;S.mods=[];draw();
+        var POS={red:[300,300],semi:[1900,300],trap:[3500,300],ergo:[300,1800],curvo:[2100,1900],pts:[3800,1800]};F.forEach(function(f){var m=T.novo(f);m.lx=POS[f][0];m.lz=POS[f][1]});S.m=null;draw();
+        var dSeg=function(s,p){if(s.t==='L'){var vx=s.b[0]-s.a[0],vy=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((p[0]-s.a[0])*vx+(p[1]-s.a[1])*vy)/(vx*vx+vy*vy)));return Math.hypot(p[0]-s.a[0]-t*vx,p[1]-s.a[1]-t*vy)}return Math.abs(Math.hypot(p[0]-s.c[0],p[1]-s.c[1])-s.r)};
+        var dCt=function(ct,p){return Math.min.apply(null,ct.segs.map(function(s){return dSeg(s,p)}))};
+        /* na chapa a peça é o retângulo envolvente em mm inteiro (o que o empacotamento usa) */
+        var pl=sheetPlan(1),U=[];pl.groups.forEach(function(g){g.sheets.forEach(function(s){s.used.forEach(function(u){U.push(u)})})});
+        R.chapa=pl.groups.map(function(g){return g.label+' · '+g.n+' chapas · '+g.pieces+' peças'}).join(' | ')+' · área das peças '+r3(U.reduce(function(a,u){return a+u.w*u.h},0));
+        R.env=S.mods.map(function(m){var p=partsOf(m)[0],u=U.filter(function(q){return q.p.src&&q.p.src[0].pk===p.pk})[0];return p.cl+'×'+p.cw+(u&&u.p.w===p.cl&&u.p.h===p.cw&&u.p.w%1===0&&u.p.h%1===0?' ok':' DIFERENTE')}).join(' · ');
+        /* plano aberto: dentro de cada retângulo, o contorno do dado (girado de verdade quando a peça entra em pé) e a sobra marcada */
+        openCut();await W(1200);var G=[].slice.call(document.querySelectorAll('#cutm g[data-cp]')).filter(function(g){return g.querySelector('[data-ctcorte]')});
+        R.desenho=G.length+' peças com contorno · sobra marcada '+document.querySelectorAll('#cutm [data-ctsobra]').length+' · '+G.map(function(g){var src=g.getAttribute('data-src').split('|'),m=S.mods[+src[0]],p=partsOf(m)[0],ct=p.ct,rc=g.querySelector('rect'),x=+rc.getAttribute('x'),y=+rc.getAttribute('y'),w=+rc.getAttribute('width'),h=+rc.getAttribute('height'),gir=!(w===ct.L&&h===ct.W),mx=0,den=true;
+         g.querySelector('[data-ctcorte]').getAttribute('d').replace(/^M|Z$/g,'').split('L').forEach(function(t){var q=t.trim().split(/\s+/).map(Number);if(q[0]<x-0.06||q[0]>x+w+0.06||q[1]<y-0.06||q[1]>y+h+0.06)den=false;var l=gir?[q[1]-y,ct.W-(q[0]-x)]:[q[0]-x,q[1]-y];mx=Math.max(mx,dCt(ct,l))});return m.tampo.f+(gir?' em pé':'')+' '+(den&&mx<0.08)}).sort().join(' · ');
+        var el=document.querySelector('#cutm [data-ctresumo]');R.quadro=el?[].slice.call(el.querySelectorAll('tr')).slice(1).map(function(tr){return [].slice.call(tr.children).map(function(td){return td.textContent}).join(' ; ')}).join(' | '):'sem quadro';
+        R.regra=el?el.querySelector('[data-ctregra]').getAttribute('data-ctregra')+' · '+el.querySelector('[data-ctregra]').textContent.slice(0,44):'';
+        /* os dois números: retângulo − contorno, exatos */var sb=T.sobras();R.numeros=sb.L.map(function(q){return q.L*q.W===q.env&&Math.abs(q.env-q.ct-q.sobra)<1e-6&&q.sobra>0}).join(',')+' · total '+r3(sb.t.env)+' − '+r3(sb.t.ct)+' = '+r3(sb.t.sobra);
+        /* ponto único da regra: trocar muda o texto e mais nada (chapas e orçamento iguais) */var b0=budget(),k0=JSON.stringify([b0.tot,b0.T,b0.nC,b0.cC,sheetPlan(1).groups.map(function(g){return [g.n,g.use,g.pieces]})]);T.SOBRA='aproveitavel';openCut();await W(800);var e2=document.querySelector('#cutm [data-ctregra]'),b1=budget();
+        R.troca=T.SOBRA+' · '+(e2?e2.textContent.slice(0,40):'')+' · conta igual '+(JSON.stringify([b1.tot,b1.T,b1.nC,b1.cC,sheetPlan(1).groups.map(function(g){return [g.n,g.use,g.pieces]})])===k0);T.SOBRA='qualquer coisa';R.troca+=' · valor inválido vira '+T.SOBRA;
+        /* lista de corte do módulo: a mesma peça, medida do retângulo */R.lista=S.mods.map(function(m){var l=cutLines(m);return l.length+'×'+l[0].qty+' '+l[0].L+'×'+l[0].W}).join(' · ');
+        /* projeto sem tampo: plano sem quadro e sem contorno */try{$('cutm').hidden=true}catch(_){}loadState(initLimpo());S.W=3000;S.mods=[];draw();var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});newTpl(JSON.parse(JSON.stringify(it)));openCut();await W(800);R.semTampo='quadro '+document.querySelectorAll('#cutm [data-ctresumo]').length+' · contorno '+document.querySelectorAll('#cutm [data-ctcorte]').length+' · peças '+document.querySelectorAll('#cutm g[data-cp]').length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["chapa"] as? String, "MDF 25 mm · Cor · 2 chapas · 6 peças · área das peças 7.06", "chapa de 25 na cor; a área das peças no plano é a dos retângulos (7,06 m²)")
+        XCTAssertEqual(o["env"] as? String, "1200×1200 ok · 1200×600 ok · 1400×600 ok · 1400×1400 ok · 1400×700 ok · 1400×800 ok", "no plano cada peça tem exatamente o retângulo envolvente da peça do partsOf")
+        XCTAssertEqual(o["desenho"] as? String, "6 peças com contorno · sobra marcada 6 · curvo em pé true · ergo true · pts true · red true · semi true · trap em pé true", "contorno do dado dentro do retângulo, também na peça em pé; sobra marcada")
+        XCTAssertEqual(o["quadro"] as? String, "Tampo redondo ; 1200 × 1200 mm ; 1,440 m² ; 1,131 m² ; 0,309 m² | Tampo semicircular ; 1200 × 600 mm ; 0,720 m² ; 0,565 m² ; 0,155 m² | Tampo trapezoidal ; 1400 × 600 mm ; 0,840 m² ; 0,720 m² ; 0,120 m² | Tampo ergonômico em L ; 1400 × 1400 mm ; 1,960 m² ; 1,339 m² ; 0,621 m² | Tampo curvo ; 1400 × 700 mm ; 0,980 m² ; 0,934 m² ; 0,046 m² | Tampo personalizado ; 1400 × 800 mm ; 1,120 m² ; 0,980 m² ; 0,140 m² | Total ;  ; 7,060 m² ; 5,669 m² ; 1,391 m²", "os dois números por peça: retângulo de corte × contorno, e a sobra")
+        XCTAssertEqual(o["regra"] as? String, "perda · Sobra do contorno contada como perda (1,391 ", "padrão: perda (não inventa aproveitamento)")
+        XCTAssertEqual(o["numeros"] as? String, "true,true,true,true,true,true · total 7.06 − 5.669 = 1.391", "sobra = retângulo − contorno, com as áreas exatas")
+        XCTAssertEqual(o["troca"] as? String, "aproveitavel · Sobra do contorno contada como aproveitá · conta igual true · valor inválido vira perda", "ponto único: trocar a regra muda o texto e nada da conta")
+        XCTAssertEqual(o["lista"] as? String, "1×1 1200×1200 · 1×1 1200×600 · 1×1 1400×600 · 1×1 1400×1400 · 1×1 1400×700 · 1×1 1400×800", "lista de corte: a mesma peça, uma vez, na medida do retângulo")
+        XCTAssertEqual(o["semTampo"] as? String, "quadro 0 · contorno 0 · peças 19", "projeto sem tampo: plano igual, sem quadro nem contorno")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

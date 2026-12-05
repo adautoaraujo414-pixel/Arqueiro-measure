@@ -20412,7 +20412,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  /* cria o móvel-tampo como móvel livre (wing 'L'), no meio do ambiente, na altura de mesa (750 em cima). É criação: recebe os padrões; nada que já existe muda. */
  var novo=function(f,op){if(!NOME[f]||window.RO||typeof newTpl!=='function')return null;var t={f:f,e:E_PADRAO},P=PADRAO[f];for(var k in P)t[k]=JSON.parse(JSON.stringify(P[k]));if(op)for(var k2 in op)t[k2]=op[k2];var ct=tampoCt(t);if(!ct)return null;
   var n0=(S.mods||[]).length;newTpl({n:nomePeca(t),w:ct.L,h:t.e,d:ct.W,b:750-t.e,keep:true,v:[{k:'free',n:1}]});var m=S.mods[S.mods.length-1];if(!m||S.mods.length<=n0)return null;
-  m.tampo=t;m.w=ct.L;m.d=ct.W;m.h=t.e;m.b=750-t.e;m.base=false;m.fundo=false;m.rod=false;m.trav=false;m.tl=false;m.tr=false;m.tb=false;m.tt=false;delete m.trAuto;delete m.tlAuto;
+  m.tampo=t;m.w=ct.L;m.d=ct.W;m.h=t.e;m.b=750-t.e;m.esp=t.e;m.base=false;m.fundo=false;m.rod=false;m.trav=false;m.tl=false;m.tr=false;m.tb=false;m.tt=false;delete m.trAuto;delete m.tlAuto;
   var D=typeof roomD==='function'?roomD():3000;m.wing='L';m.rot=0;m.lx=I(S.W/2-ct.L/2);m.lz=I(D/2-ct.W/2);S.m=m;try{draw()}catch(_){}return m};
  /* ---------- 3D: a caixa reta que o motor montou pra peça vira o prisma do contorno (mesma peça, mesmo pk, mesma altura e posição) ----------
     Vale pra QUALQUER peça com p.ct deitada (rpz): móvel livre em qualquer giro (lvP, a mesma conta do 3D) e módulo de parede (pela própria caixa).
@@ -20428,10 +20428,32 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
     delete b.gp;delete b.poly;b.pf={ax:'y',pts:Wp,tri:(Wp.length>3&&window.espTri)?espTri(Wp):null};b.hv=Q.liso.slice();b.ct3=1;
     b.x0=Math.min.apply(null,Wp.map(function(q){return q[0]}));b.x1=Math.max.apply(null,Wp.map(function(q){return q[0]}));b.z0=Math.min.apply(null,Wp.map(function(q){return q[1]}));b.z1=Math.max.apply(null,Wp.map(function(q){return q[1]}))});
    if(fora.length)for(var i=boxes.length-1;i>=0;i--)if(fora.indexOf(boxes[i])>=0)boxes.splice(i,1)}catch(e){try{console.warn('TAMPO3D',e)}catch(_){}}};
+ /* ---------- PLANO DE CORTE: a peça ocupa o RETÂNGULO ENVOLVENTE (é o que a serra corta e o que o empacotamento usa — nada muda nele);
+    dentro do retângulo aparece o contorno, e o que fica entre os dois é marcado como sobra do contorno.
+    PONTO ÚNICO da regra da sobra (o Adauto ainda decide): TAMPO.SOBRA = 'perda' (padrão: não inventa aproveitamento) ou 'aproveitavel'.
+    Hoje a regra só muda o TEXTO do quadro (os dois números aparecem sempre); a conta da chapa e do orçamento não lê isso. ---------- */
+ var SOBRA_REGRA='perda';
+ var pecaCt=function(src){try{if(!src||src.length!==1||typeof src[0].mi!=='number'||!src[0].pk)return null;var m=S.mods[src[0].mi];/* PERF-CORTE: módulo comum não tem peça com contorno — não recalcula as peças dele a cada peça do plano; no móvel-tampo usa a cópia que o desenho do plano já guarda (__furPO) */if(!m||!ehTampo(m))return null;var po=window.__furPO,ps=(po&&po.get&&po.get(m))||partsOf(m);return ps.filter(function(q){return q.pk===src[0].pk&&q.ct})[0]||null}catch(_){return null}};
+ /* contorno dentro da peça posta na chapa (x, y = canto da peça; u.r = girada 90°: giro de verdade, não espelho) */
+ var corteSvg=function(u,x,y){var p=u&&u.p&&pecaCt(u.p.src);if(!p)return '';var ct=p.ct,Q=tampoPoli(ct),f1=function(v){return Math.round(v*10)/10},P=Q.map(function(q){return u.r?[x+(ct.W-q[1]),y+q[0]]:[x+q[0],y+q[1]]}),d='M'+P.map(function(q){return f1(q[0])+' '+f1(q[1])}).join('L')+'Z';
+  return '<path data-ctsobra="1" fill-rule="evenodd" d="M'+x+' '+y+'h'+u.w+'v'+u.h+'h'+(-u.w)+'Z'+d+'" fill="#8d96a3" fill-opacity=".45" stroke="none" pointer-events="none"/><path data-ctcorte="1" d="'+d+'" fill="none" stroke="#0b3d91" stroke-width="5" stroke-dasharray="22 12" pointer-events="none"/>'};
+ var instCorte=function(){if(instCorte.ok)return;instCorte.ok=1;var r0=window.recPcSvg;window.recPcSvg=function(u,x,y){var a='';try{a=r0?(r0.apply(this,arguments)||''):''}catch(_){}var b='';try{b=corteSvg(u,x,y)}catch(_){}return a+b};
+  if(typeof planHtml==='function'){var ph0=planHtml;planHtml=function(){var h=ph0.apply(this,arguments);try{if(h)h+=sobraHtml()}catch(_){}return h}}};
+ /* os dois números de cada peça com contorno: retângulo de corte × contorno (áreas exatas, m² com 3 casas só na tela) */
+ var sobras=function(){var L=[];(S.mods||[]).forEach(function(m,mi){if(!ehTampo(m))return;var ps=[];try{ps=partsOf(m)}catch(_){}ps.forEach(function(p){if(!p.ct||p.noCut)return;var env=p.cl*p.cw;L.push({mi:mi,pk:p.pk,nome:p.name,L:p.cl,W:p.cw,env:env,ct:p.ct.area,sobra:env-p.ct.area})})});
+  var t={env:0,ct:0,sobra:0};L.forEach(function(q){t.env+=q.env;t.ct+=q.ct;t.sobra+=q.sobra});return {L:L,t:t,regra:SOBRA_REGRA}};
+ var m2=function(mm2){return (Math.round(mm2/1e3)/1e3).toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+' m²'};
+ var sobraHtml=function(){var r=sobras();if(!r.L.length)return '';var td='style="border:1px solid #888;padding:4px 6px;text-align:right"',th='style="border:1px solid #888;background:#e9e9e9;padding:4px 6px;text-align:left"';
+  return '<div data-ctresumo="1" style="margin:14px 0 6px"><div style="font-size:15px"><b>Tampos com contorno</b></div><div class="note" style="margin:2px 0 6px">A serra corta o <b>retângulo</b> (é ele que ocupa a chapa e entra na conta da chapa). O contorno tracejado azul é cortado depois, dentro dele; a parte cinza é a sobra do contorno.</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th '+th+'>Peça</th><th '+th+'>Retângulo de corte</th><th '+th+'>Área do retângulo</th><th '+th+'>Área do contorno</th><th '+th+'>Sobra do contorno</th></tr>'
+   +r.L.map(function(q){return '<tr><td style="border:1px solid #888;padding:4px 6px">'+q.nome+'</td><td '+td+'>'+q.L+' × '+q.W+' mm</td><td '+td+'>'+m2(q.env)+'</td><td '+td+'>'+m2(q.ct)+'</td><td '+td+'>'+m2(q.sobra)+'</td></tr>'}).join('')
+   +(r.L.length>1?'<tr><td style="border:1px solid #888;padding:4px 6px"><b>Total</b></td><td '+td+'></td><td '+td+'><b>'+m2(r.t.env)+'</b></td><td '+td+'><b>'+m2(r.t.ct)+'</b></td><td '+td+'><b>'+m2(r.t.sobra)+'</b></td></tr>':'')+'</table></div>'
+   +'<div class="note" data-ctregra="'+r.regra+'" style="margin-top:4px">'+(r.regra==='aproveitavel'?'Sobra do contorno contada como <b>aproveitável</b> ('+m2(r.t.sobra)+').':'Sobra do contorno contada como <b>perda</b> ('+m2(r.t.sobra)+'): não entra nas sobras que voltam pro estoque. Nos números da chapa acima, o retângulo inteiro aparece como peça.')+'</div></div>'};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(instCorte,0)});else setTimeout(instCorte,0);
  /* contorno do tampo no chão (x, z do mundo): a MESMA conta do 3D (lvP), pra planta desenhar igual */
  var planta=function(m){if(!ehTampo(m)||!(window.lvIs&&lvIs(m))||typeof lvP!=='function')return null;var p=pecaDe(m);if(!p)return null;var ox=(+m.x||0)+(+p.x||0),oz=p.rpz?+p.rpz[0]:0;return tampoPoli(p.ct).map(function(q){return lvP(m,ox+q[0],oz+q[1])})};
- window.TAMPO={NOME:NOME,PADRAO:PADRAO,ct:tampoCt,poli:tampoPoli,eh:ehTampo,confere:confere,novo:novo,planta:planta,peca:function(m){return ehTampo(m)?pecaDe(m):null}};
+ window.TAMPO={NOME:NOME,PADRAO:PADRAO,ct:tampoCt,poli:tampoPoli,eh:ehTampo,confere:confere,novo:novo,planta:planta,sobras:sobras,corteSvg:corteSvg,peca:function(m){return ehTampo(m)?pecaDe(m):null}};
  window.tampoCt=tampoCt;window.tampoPoli=tampoPoli;
+ Object.defineProperty(window.TAMPO,'SOBRA',{get:function(){return SOBRA_REGRA},set:function(v){SOBRA_REGRA=v==='aproveitavel'?'aproveitavel':'perda'},enumerable:true});
 })();
 </script>
 </body></html>

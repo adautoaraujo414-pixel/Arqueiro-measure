@@ -20223,6 +20223,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    [[A,PV.ea],[B,PV.eb]].forEach(function(q){if(!q[0])return;h+='<circle cx="'+q[0][0]+'" cy="'+q[0][1]+'" r="'+(px*7)+'" fill="#2f7bff" stroke="#fff" stroke-width="'+(px*2)+'"/>';if(q[1])h+='<circle cx="'+q[0][0]+'" cy="'+q[0][1]+'" r="'+(px*14)+'" fill="none" stroke="#9fd0ff" stroke-width="'+(px*2)+'" stroke-dasharray="'+(px*4)+' '+(px*3)+'"/>'})}
   if(MODO==='comodo'&&CPV&&CPV.L)h+='<polygon points="'+CPV.L.poly.map(function(q){return q[0]+','+q[1]}).join(' ')+'" fill="#2f7bff" fill-opacity=".28" stroke="#9fd0ff" stroke-width="'+(px*3)+'" stroke-dasharray="'+(px*6)+' '+(px*4)+'"/>';
   if(MODO==='mais')h+=maisSvg(px);
+  /* ÁREA LIVRE · Planta 2D (Claude 3, 04/12): móveis da área livre por cima, no cômodo deles (bloco __pl2Livre) */try{if(window.__pl2Livre)h+=__pl2Livre.svg(px,nav)}catch(_){}
   SV.innerHTML=h;balao();info()}
  function balao(){var b=BOX&&BOX.querySelector('[data-pl2balao]');if(!b)return;var t='';if(MODO==='parede')t=!PV?'Toque onde a parede começa':!PV.b?'Toque onde a parede termina':'Ajuste as medidas e confirme';else if(MODO==='comodo')t=!CPV||CPV.erro?'Toque dentro de um contorno fechado':'Dê um nome e confirme';else if(MODO==='mais')t=!MAIS||!MAIS.k?'Escolha Mureta, Ilha ou Coluna':!maisPe()?(MAIS.k==='mureta'?(MAIS.p?'Toque onde a mureta termina':'Toque onde a mureta começa'):'Toque onde fica'):'Ajuste as medidas e confirme';b.textContent=t;b.hidden=!t}
  function infoModo(I){var bt=function(a,t,on,az){return '<button '+a+' style="padding:6px 12px;min-height:36px;font-size:13px'+(az||on?';background:#1f6feb;color:#fff;border-color:#1f6feb':'')+'">'+t+'</button>'},num=function(k,lab,v){return '<label style="display:inline-flex;align-items:center;gap:6px;margin:3px 10px 3px 0;font-size:13px">'+lab+' <input data-pl2f="'+k+'" data-calc="1" type="text" inputmode="decimal" value="'+v+'" style="width:84px;min-height:34px;text-align:center"></label>'},h='';
@@ -20239,6 +20240,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   var h='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:13px">Cômodo:</b>'+R.map(function(r){return bt('data-pl2room="'+r.id+'"',esc_(r.nome),r.id===nav.room)}).join('')+'</div>';
   if(rm){var L={cima:'Em cima',esq:'Esquerda',dir:'Direita',baixo:'Embaixo'};h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+['cima','esq','dir','baixo'].map(function(ld){var fs=planLado(rm.id,ld);if(!fs.length)return '';return bt('data-pl2lado="'+ld+'"',L[ld]+(fs.length>1?' ('+fs.length+')':''),fs.indexOf(nav.face)>=0)}).join('')+'</div>';
    h+='<div style="margin-top:6px;font-size:13px">'+(fc?'<b>'+esc_(nomeFace(fc.id))+'</b> · '+UN.len(Math.round(fc.len))+' × '+UN.len(Math.round(fc.h))+' '+bt('data-pl2trab="'+fc.id+'"','Trabalhar nesta parede',false):'Selecione uma parede')+'</div>'}
+  /* ÁREA LIVRE: quadro do móvel livre escolhido */try{if(window.__pl2Livre)h+=__pl2Livre.info()}catch(_){}
   I.innerHTML=h}
  /* E3: as faces das paredes novas abrem a vista frontal delas pelo mesmo wvGo (esquerda/direita de quem olha, do lado escolhido) */
  function abrirFace(fid){var w={F:'f',L:'e',R:'d'}[fid]||(window.wvIsFace&&wvIsFace(fid)?fid:null);if(!w)return;fecha();try{if(typeof wvGo==='function')wvGo(w)}catch(_){}}
@@ -20255,7 +20257,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   BOX.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.pl2f)campoParede(t.dataset.pl2f,t.value);if(t&&t.dataset&&t.dataset.pl2m)campoMais(t.dataset.pl2m,t.value);if(t&&t.dataset&&t.dataset.pl2mgran!==undefined&&MAIS){MAIS.gran=t.checked;desenha()}});
   var d0=null;SV.addEventListener('pointerdown',function(e){d0={x:e.clientX,y:e.clientY}});
   SV.addEventListener('pointerup',function(e){if(!d0||Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>10){d0=null;return}d0=null;var M=SV.getScreenCTM();if(!M)return;var p=SV.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(M.inverse());
-   var px=Math.max((VB.x1-VB.x0)/Math.max(300,SV.clientWidth||600),(VB.z1-VB.z0)/Math.max(200,SV.clientHeight||400));if(MODO==='parede'&&!window.RO){toqueParede([p.x,p.y],px);return}if(MODO==='comodo'&&!window.RO){toqueComodo([p.x,p.y]);return}if(MODO==='mais'&&!window.RO){toqueMais([p.x,p.y]);return}var hit=planHit(p.x,p.y,px*22);if(hit){var r=planRooms().filter(function(q){return q.faces.indexOf(hit.face)>=0})[0];planNav(r?{room:r.id,face:hit.face}:{face:hit.face})}else{var rr=planRoomAt(p.x,p.y);if(rr)planNav({room:rr.id})}desenha()});
+   var px=Math.max((VB.x1-VB.x0)/Math.max(300,SV.clientWidth||600),(VB.z1-VB.z0)/Math.max(200,SV.clientHeight||400));if(MODO==='parede'&&!window.RO){toqueParede([p.x,p.y],px);return}if(MODO==='comodo'&&!window.RO){toqueComodo([p.x,p.y]);return}if(MODO==='mais'&&!window.RO){toqueMais([p.x,p.y]);return}/* ÁREA LIVRE: toque no móvel livre escolhe ele (só na tela) */if(window.__pl2Livre&&__pl2Livre.toque([p.x,p.y],px))return;var hit=planHit(p.x,p.y,px*22);if(hit){var r=planRooms().filter(function(q){return q.faces.indexOf(hit.face)>=0})[0];planNav(r?{room:r.id,face:hit.face}:{face:hit.face})}else{var rr=planRoomAt(p.x,p.y);if(rr)planNav({room:rr.id})}desenha()});
   return BOX}
  function minimiza(v){MIN=v?1:0;if(!BOX)return;var c=BOX.querySelector('[data-pl2corpo]'),b=BOX.querySelector('[data-pl2min]');c.style.display=MIN?'none':'flex';b.textContent=MIN?'▢ Abrir':'− Minimizar';BOX.style.inset=MIN?'auto 8px 8px auto':'0';BOX.style.borderRadius=MIN?'12px':'0';BOX.style.boxShadow=MIN?'0 6px 20px rgba(0,0,0,.25)':'none';if(!MIN)desenha()}
  function abre(){/* achado do Code 2 (03/12): numa vista de parede lateral o toView troca S.W/S.wall e esvazia S.xw/S.isl/S.geo; a planta lê o projeto inteiro, então volta pra vista do fundo antes (a troca de vista não grava nada: koFix/toCanon) */try{if(typeof wvCur==='function'&&wvCur()&&wvCur()!=='f'&&typeof wvGo==='function')wvGo('f')}catch(_){}cria();BOX.hidden=false;minimiza(0);planNavAtual();desenha()}
@@ -20358,6 +20360,49 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var mods=function(rid){return (S.mods||[]).filter(function(m){return area(m)===rid})};
  var grupo=function(m){return m&&m.grp!=null?(S.mods||[]).filter(function(q){return q&&q.grp===m.grp}):(m?[m]:[])};
  window.AREALIVRE={livre:livre,area:area,origem:origem,eixos:eixos,pos:pos,paredes:paredes,mods:mods,parede4:parede4,grupo:grupo};
+})();
+</script>
+<script>
+/* ===== ÁREA LIVRE · PLANTA 2D (pedido do Adauto 04/12 "módulos livres dentro dos ambientes"; plano aprovado pelo Chefe 04/12; Claude 3) =====
+   Na janela "Desenhar planta 2D": cada móvel da área livre (AREALIVRE.livre) desenhado com os 4 cantos de verdade (já girado) e a frente em
+   branco, mais forte no cômodo ativo; um toque escolhe o móvel (só na tela: nada se move, nada é gravado, nenhum passo no histórico) e leva a
+   planta pro cômodo dele (AREALIVRE.area); o quadro mostra a posição a partir do canto esquerdo-fundo do piso do cômodo (AREALIVRE.pos/origem)
+   e no desenho a origem e as duas cotas aparecem tracejadas. Só lê o modelo do Claude 4; os 3 ganchos ficam em desenha(), no toque e em info().
+   Modelo final (af812a7c, Chefe 05/12): a medida é a da TRENA — distância perpendicular à face de cada uma das duas paredes do canto (AREALIVRE.pos/eixos);
+   o quadro diz "da <parede>: … · da <parede>: …" e cada cota tracejada sai do móvel perpendicular àquela face. Nenhuma conta refeita aqui: só pos()/eixos(). */
+(function(){
+ var SEL=null,A=function(){return window.AREALIVRE||null};
+ var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var cantos=function(m){var e=(typeof extOf==='function')?extOf(m):[+m.x||0,(+m.x||0)+(+m.w||0)],d=+m.d||0;return [lvP(m,e[0],0),lvP(m,e[1],0),lvP(m,e[1],d),lvP(m,e[0],d)]};
+ var dentro=function(p,pg){var c=false;for(var i=0,j=pg.length-1;i<pg.length;j=i++){var a=pg[i],b=pg[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+ var lista=function(){var L=[],a=A();if(!a)return L;(S.mods||[]).forEach(function(m,i){try{if(a.livre(m))L.push({m:m,i:i})}catch(_){}});return L};
+ var vale=function(){if(SEL&&(S.mods||[]).indexOf(SEL)<0)SEL=null;if(SEL&&A()&&!A().livre(SEL))SEL=null;return SEL};
+ var fmt=function(v){return (window.UN&&UN.u&&UN.u()==='cm')?UN.len(v):String(v).replace('.',',')+' mm'};
+ var nome=function(m){var i=(S.mods||[]).indexOf(m),n=m.nome||m.n||'';return 'Móvel livre '+(i+1)+(n?' · '+n:'')};
+ var nomeRef=function(f){if(!f)return 'parede';var C={e:'Parede esquerda',f:'Parede do fundo',d:'Parede direita',B:'Parede posterior'};if(C[f])return C[f];try{return PLANTA.nomeFace(f)}catch(_){return 'Parede '+f}};
+ var nomeSala=function(rid){try{var r=planRooms().filter(function(q){return q.id===rid})[0];return r?r.nome:rid}catch(_){return rid}};
+ var pts=function(pg){return pg.map(function(q){return q[0]+','+q[1]}).join(' ')};
+ window.__pl2Livre={
+  svg:function(px,nav){var h='',a=A();if(!a)return h;var sel=vale();lista().forEach(function(q){var m=q.m,pg,ar;try{pg=cantos(m);ar=a.area(m)}catch(_){return}var s=m===sel,at=ar===(nav&&nav.room);
+    h+='<polygon data-pl2lv="'+q.i+'" data-pl2lva="'+esc(ar)+'" points="'+pts(pg)+'" fill="'+(s?'#ffb020':'#f2c879')+'" fill-opacity="'+(s?.8:at?.55:.25)+'" stroke="'+(s?'#ff8a00':'#c9a256')+'" stroke-width="'+(px*(s?3:1.5))+'"/>';
+    h+='<line data-pl2lvf="'+q.i+'" x1="'+pg[3][0]+'" y1="'+pg[3][1]+'" x2="'+pg[2][0]+'" y2="'+pg[2][1]+'" stroke="#ffffff" stroke-width="'+(px*3)+'" stroke-linecap="round" pointer-events="none"/>'});
+   if(sel){try{var ar=a.area(sel),E=a.eixos?a.eixos(ar):null,ps=a.pos(sel),P=[+sel.lx||0,+sel.lz||0];if(E&&ps){/* cada cota: do ponto do móvel (lx,lz) até a face, perpendicular a ela (comprimento = pos().x / pos().z) */
+     [['x',E.ex,ps.x],['z',E.ez,ps.z]].forEach(function(q){var n=q[1].n,d=q[2],Q=[P[0]-n[0]*d,P[1]-n[1]*d];h+='<line data-pl2lvcota="'+q[0]+'" x1="'+P[0]+'" y1="'+P[1]+'" x2="'+Q[0]+'" y2="'+Q[1]+'" stroke="#ff8a00" stroke-width="'+(px*2)+'" stroke-dasharray="'+(px*6)+' '+(px*4)+'" pointer-events="none"/>'});
+     h+='<circle data-pl2lvorig="1" cx="'+E.o[0]+'" cy="'+E.o[1]+'" r="'+(px*6)+'" fill="#ff8a00" stroke="#ffffff" stroke-width="'+(px*2)+'" pointer-events="none"/>'}}catch(_){}}
+   return h},
+  toque:function(p,px){var a=A();if(!a)return false;var L=lista(),ach=null;for(var k=L.length-1;k>=0&&!ach;k--){try{if(dentro(p,cantos(L[k].m)))ach=L[k].m}catch(_){}}
+   if(!ach){if(vale()){SEL=null}return false}
+   SEL=ach;try{var ar=a.area(ach),nv=planNavAtual();if(ar&&nv.room!==ar)planNav({room:ar})}catch(_){}try{PLANTA.desenha()}catch(_){}return true},
+  /* i18n (achado do Code 1 05/12): o tradutor da tela quebra o texto nos números e na pontuação e traduz cada pedaço; aqui cada rótulo fixo fica no seu
+     próprio pedaço (chaves en/es: "Móvel livre", "área livre de", "da Parede …", "giro", "medida da trena", "perpendicular a cada parede", "Fechar") */
+  info:function(){var m=vale(),a=A();if(!m||!a)return '';var p=a.pos(m);if(!p)return '';var i=(S.mods||[]).indexOf(m),n=m.nome||m.n||'';
+   var dist=function(f,v){var nm=nomeRef(f),mm_=/^Parede \d/.test(nm)?['da Parede',nm.replace(/^Parede /,'')]:['da '+nm,''];return '<span data-pl2lvref="1">'+esc(mm_[0])+'</span>'+(mm_[1]?' '+esc(mm_[1]):'')+': '+fmt(v)};
+   return '<div data-pl2lvinfo="1" style="margin-top:8px;padding:8px;border-radius:8px;background:#fff4df;color:#3b2a0a;font-size:13px;line-height:1.5"><b><span>Móvel livre</span> '+(i+1)+(n?' · '+esc(n):'')+'</b> · <span>área livre de</span> <b>'+esc(nomeSala(p.area))+'</b><br> '
+    +dist(p.refX,p.x)+' · '+dist(p.refZ,p.z)+' · <span>giro</span> '+String(p.rot).replace('.',',')+'° <span style="color:#7a6233">(<span>medida da trena</span>, <span>perpendicular a cada parede</span>)</span> '
+    +'<button data-pl2lvx="1" style="padding:4px 10px;min-height:32px;font-size:13px">Fechar</button></div>'},
+  sel:function(){return vale()}
+ };
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-pl2lvx]');if(!b)return;SEL=null;try{PLANTA.desenha()}catch(_){}},true);
 })();
 </script>
 </body></html>

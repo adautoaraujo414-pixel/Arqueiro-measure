@@ -33904,6 +33904,88 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /// ÁREA LIVRE · Planta 2D (pedido do Adauto 04/12 "módulos livres dentro dos ambientes"; plano aprovado pelo Chefe 04/12; Claude 3).
+    /// Na janela "Desenhar planta 2D" o móvel da área livre aparece no cômodo dele (m.area quando a pessoa escolheu; senão o cômodo onde está o
+    /// centro), com os 4 cantos de verdade (mesma pegada do 3D) e a frente marcada. Um toque escolhe o móvel e leva a planta pro cômodo dele; o quadro
+    /// mostra a posição a partir do canto esquerdo-fundo do piso (0,5 mm aparece). Nada se move, nada é gravado, nenhum passo no histórico; o projeto
+    /// antigo abre e fecha igual byte a byte. Antes (a6a35066): o livre não era desenhado nem escolhível na planta 2D.
+    func testAREALIVRE_Planta2D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,A=window.AREALIVRE;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.W=3000;S.mods=[];draw();[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]],[[7000,3000],[7000,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8200,1500],'Quarto 2','quarto');var rid=planRooms().filter(function(r){return !r.impl})[0].id;
+        newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));var g=S.mods[1];g.wing='L';g.lx=8000;g.lz=1200;g.rot=0;newTpl(T('Balcão 2 portas'));var f=S.mods[2];f.wing='L';f.lx=1200;f.lz=1500;f.rot=30;draw();
+        /* o projeto já salvo e reaberto (o que a pessoa tem) */loadState(JSON.parse(JSON.stringify(snapState())));draw();g=S.mods[1];f=S.mods[2];S.tab=9;panel();await W(150);try{histCorta()}catch(_){}await W(300);var S0=JSON.stringify(snapState()),h0=HIST.length,L0=[g.lx,g.lz,g.rot,f.lx,f.lz,f.rot].join(',');
+        PLANTA.abre();await W(250);var X=document.getElementById('planta2d'),SV=X.querySelector('[data-pl2svg]');
+        var P=[].map.call(SV.querySelectorAll('[data-pl2lv]'),function(e){return e.getAttribute('data-pl2lv')+':'+e.getAttribute('data-pl2lva')});R.desenho=P.join(' ')+' · frentes '+SV.querySelectorAll('[data-pl2lvf]').length;
+        /* a pegada desenhada é a mesma do 3D (lvFoot = caixa dos 4 cantos girados) */var bb=function(i){var q=SV.querySelector('[data-pl2lv="'+i+'"]').getAttribute('points').split(' ').map(function(s){return s.split(',').map(Number)}),xs=q.map(function(v){return v[0]}),zs=q.map(function(v){return v[1]});return [Math.min.apply(null,xs),Math.max.apply(null,xs),Math.min.apply(null,zs),Math.max.apply(null,zs)]},fo=function(m){var t=lvFoot(m);return [t.x0,t.x1,t.z0,t.z1]},ig=function(a,b){return a.every(function(v,k){return Math.abs(v-b[k])<0.5})};
+        R.pegada='girado 30° '+ig(bb(2),fo(f))+' · reto '+ig(bb(1),fo(g));
+        var toca=function(x,z){var M=SV.getScreenCTM(),pt=SV.createSVGPoint();pt.x=x;pt.y=z;pt=pt.matrixTransform(M);['pointerdown','pointerup'].forEach(function(t){SV.dispatchEvent(new PointerEvent(t,{clientX:pt.x,clientY:pt.y,bubbles:true,pointerId:1}))})};
+        var meio=function(m){var t=lvFoot(m);return [(t.x0+t.x1)/2,(t.z0+t.z1)/2]},inf=function(){var e=X.querySelector('[data-pl2lvinfo]');return e?e.textContent.replace(/\s+/g,' ').trim():'sem quadro'};
+        planNav({room:'C0'});PLANTA.desenha();toca.apply(null,meio(g));await W(80);R.toqueQuarto='cômodo '+(planNavAtual().room===rid?'Quarto 2':planNavAtual().room)+' · '+inf()+' · origem '+SV.querySelectorAll('[data-pl2lvorig]').length+' · cotas '+SV.querySelectorAll('[data-pl2lvcota]').length;
+        toca.apply(null,meio(f));await W(80);R.toqueSala='cômodo '+planNavAtual().room+' · '+inf();
+        /* toque no piso vazio do Quarto 2: deixa de escolher e a planta segue como antes (escolhe o cômodo) */toca(9200,2800);await W(80);R.vazio=inf()+' · cômodo '+(planNavAtual().room===rid?'Quarto 2':planNavAtual().room);
+        toca.apply(null,meio(g));await W(50);var bf=X.querySelector('[data-pl2lvx]');if(bf)bf.click();await W(50);R.fechar=inf();
+        R.igual='projeto igual '+(JSON.stringify(snapState())===S0)+' · passos '+(HIST.length-h0)+' · posições '+([g.lx,g.lz,g.rot,f.lx,f.lz,f.rot].join(',')===L0)+' · campo novo '+(/"area"|"grp"/.test(JSON.stringify(snapState())));
+        /* área escolhida pela pessoa (m.area) vale mais que o lugar; 0,5 mm na posição aparece */var Z1=JSON.stringify(snapState());g.area='C0';g.lx=7575.5;PLANTA.desenha();toca.apply(null,meio(g));await W(80);R.escolhida='desenho '+SV.querySelector('[data-pl2lv="1"]').getAttribute('data-pl2lva')+' · cômodo '+planNavAtual().room+' · '+inf();
+        loadState(JSON.parse(Z1));draw();PLANTA.desenha();await W(50);R.recarregado=inf();
+        /* cômodo em losango (paredes a 45°): o quadro mostra exatamente AREALIVRE.pos() (distâncias perpendiculares às faces das 2 paredes do canto, com o nome delas) e cada cota tracejada vai do móvel até a face, perpendicular, com o comprimento da medida */
+        PLANTA.fecha();loadState(initLimpo());S.W=3000;S.mods=[];draw();[[[8000,0],[10000,2000]],[[10000,2000],[8000,4000]],[[8000,4000],[6000,2000]],[[6000,2000],[8000,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8000,2000],'Losango','sala');var lid=planRooms().filter(function(r){return !r.impl})[0].id;
+        newTpl(T('Balcão 2 portas'));var k=S.mods[0];k.wing='L';k.lx=7800;k.lz=1500;k.rot=45;draw();var VL=JSON.stringify(snapState());PLANTA.abre();await W(200);SV=X.querySelector('[data-pl2svg]');toca.apply(null,meio(k));await W(80);
+        var pz=A.pos(k),EE=A.eixos(lid),nm=function(f){return PLANTA.nomeFace(f)},esp='da '+nm(pz.refX)+': '+String(pz.x).replace('.',',')+' mm · da '+nm(pz.refZ)+': '+String(pz.z).replace('.',',')+' mm · giro 45°';
+        var cot=function(c,e,d){var l=SV.querySelector('[data-pl2lvcota="'+c+'"]');if(!l)return 'sem cota';var P0=[+l.getAttribute('x1'),+l.getAttribute('y1')],Q=[+l.getAttribute('x2'),+l.getAttribute('y2')],L=Math.hypot(Q[0]-P0[0],Q[1]-P0[1]),naFace=Math.abs((Q[0]-e.p[0])*e.n[0]+(Q[1]-e.p[1])*e.n[1]),perp=Math.abs(((Q[0]-P0[0])*e.n[1]-(Q[1]-P0[1])*e.n[0]));return 'comprimento=medida '+(Math.abs(L-Math.abs(d))<0.5)+' · na face '+(naFace<0.5)+' · perpendicular '+(perp<0.5)};
+        R.losango='cômodo '+(planNavAtual().room===lid?'Losango':planNavAtual().room)+' · quadro=pos() '+(inf().indexOf(esp)>=0)+' · faces '+(pz.refX&&pz.refZ&&pz.refX!==pz.refZ?'2 diferentes':'?')+' · medidas positivas '+(pz.x>0&&pz.z>0)+' · x '+cot('x',EE.ex,pz.x)+' · z '+cot('z',EE.ez,pz.z)+' · projeto igual '+(JSON.stringify(snapState())===VL);
+        PLANTA.fecha();loadState(JSON.parse(S0));draw();R.reaberto='salvar e reabrir igual '+(JSON.stringify(snapState())===S0);
+        /* projeto antigo (sem livre, sem cômodo desenhado): abrir e fechar a planta não muda nada */loadState(initLimpo());S.W=3200;S.mods=[];newTpl(T('Balcão 2 portas'));draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();var V=JSON.stringify(snapState());PLANTA.abre();await W(100);R.antigo='livres '+X.querySelectorAll('[data-pl2lv]').length+' · igual '+(JSON.stringify(snapState())===V);PLANTA.fecha();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["desenho"] as? String, "1:C1 2:C0 · frentes 2", "os 2 móveis livres desenhados, cada um no cômodo dele; o da parede não")
+        XCTAssertEqual(o["pegada"] as? String, "girado 30° true · reto true", "mesma pegada do 3D (lvFoot), girada de verdade")
+        XCTAssertEqual(o["toqueQuarto"] as? String, "cômodo Quarto 2 · Móvel livre 2 · área livre de Quarto 2 da Parede 4 · lado A: 925 mm · da Parede 1 · lado A: 1025 mm · giro 0° (medida da trena, perpendicular a cada parede) Fechar · origem 1 · cotas 2", "toque escolhe e leva ao cômodo dele; medida da trena até a face da parede esquerda (Parede 4, x 7075) e do fundo (Parede 1, z 175), com o nome delas (modelo af812a7c; Chefe 05/12)")
+        XCTAssertEqual(o["toqueSala"] as? String, "cômodo C0 · Móvel livre 3 · área livre de Cozinha da Parede esquerda: 1200 mm · da Parede do fundo: 1500 mm · giro 30° (medida da trena, perpendicular a cada parede) Fechar", "o do ambiente de hoje: esquerda e fundo")
+        XCTAssertEqual(o["vazio"] as? String, "sem quadro · cômodo Quarto 2", "toque fora dos móveis: deixa de escolher e a planta segue como antes")
+        XCTAssertEqual(o["fechar"] as? String, "sem quadro", "Fechar do quadro")
+        XCTAssertEqual(o["igual"] as? String, "projeto igual true · passos 0 · posições true · campo novo false", "olhar e tocar não movem nem gravam nada")
+        XCTAssertEqual(o["escolhida"] as? String, "desenho C0 · cômodo C0 · Móvel livre 2 · área livre de Cozinha da Parede esquerda: 7575,5 mm · da Parede do fundo: 1200 mm · giro 0° (medida da trena, perpendicular a cada parede) Fechar", "m.area escolhido pela pessoa manda; 0,5 mm aparece")
+        XCTAssertEqual(o["losango"] as? String, "cômodo Losango · quadro=pos() true · faces 2 diferentes · medidas positivas true · x comprimento=medida true · na face true · perpendicular true · z comprimento=medida true · na face true · perpendicular true · projeto igual true", "cômodo a 45°: o quadro mostra exatamente AREALIVRE.pos() e cada cota tracejada é perpendicular à face dela, com o comprimento da medida (pedido do Chefe 05/12)")
+        XCTAssertEqual(o["recarregado"] as? String, "sem quadro", "projeto recarregado: a escolha de tela não fica presa a objeto velho")
+        XCTAssertEqual(o["reaberto"] as? String, "salvar e reabrir igual true")
+        XCTAssertEqual(o["antigo"] as? String, "livres 0 · igual true", "projeto antigo abre e fecha igual")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /// ÁREA LIVRE · Planta 2D · textos (achado do Code 1, 05/12; pedido do Chefe 05/12): o quadro do móvel livre escolhido passa pelo tradutor do
+    /// editor (que troca cada pedaço de texto entre números e pontuação pelo dicionário i18n/en.json e es.json). Cada rótulo fixo fica no próprio
+    /// pedaço e tem chave nos dois idiomas; o texto em inglês e em espanhol sai inteiro, sem português. Antes (31d05dee): "Móvel livre", "área livre de",
+    /// "da Parede …", "giro", "medida da trena" e "perpendicular a cada parede" ficavam em português.
+    func testAREALIVRE_Planta2DTextosTraduzidos() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json(),DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        /* o mesmo jeito do tradutor da tela: texto a texto, pedaço a pedaço entre números e pontuação */
+        var tra=function(D,el){var out='',falta=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var v=n.nodeValue,t=v.trim();if(D[t]!=null){out+=v.replace(t,D[t]);continue}
+          out+=v.split(DL).map(function(q,k){var qt=q.trim();if(k%2||!qt||!/[A-Za-zÀ-ÿ]/.test(qt))return q;if(D[qt]==null){falta.push(qt);return q}return q.replace(qt,D[qt])}).join('')}return {t:out.replace(/\s+/g,' ').trim(),falta:falta}};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];draw();[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]],[[7000,3000],[7000,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8200,1500],'Quarto','quarto');
+        newTpl(T('Balcão 2 portas'));var g=S.mods[0];g.wing='L';g.lx=8000;g.lz=1200;g.rot=0;newTpl(T('Balcão 2 portas'));var f=S.mods[1];f.wing='L';f.lx=1200.5;f.lz=1500;f.rot=30;draw();var S0=JSON.stringify(snapState());
+        PLANTA.abre();await W(250);var X=document.getElementById('planta2d'),SV=X.querySelector('[data-pl2svg]');
+        var toca=function(m){var t=lvFoot(m),M=SV.getScreenCTM(),pt=SV.createSVGPoint();pt.x=(t.x0+t.x1)/2;pt.y=(t.z0+t.z1)/2;pt=pt.matrixTransform(M);['pointerdown','pointerup'].forEach(function(k){SV.dispatchEvent(new PointerEvent(k,{clientX:pt.x,clientY:pt.y,bubbles:true,pointerId:1}))})};
+        var Q=function(){return X.querySelector('[data-pl2lvinfo]')};
+        toca(f);await W(80);var a=tra(EN,Q()),b=tra(ES,Q());R.salaEN=a.t+(a.falta.length?' · FALTA '+a.falta.join('/'):'');R.salaES=b.t+(b.falta.length?' · FALTA '+b.falta.join('/'):'');
+        toca(g);await W(80);a=tra(EN,Q());b=tra(ES,Q());R.quartoEN=a.t+(a.falta.length?' · FALTA '+a.falta.join('/'):'');R.quartoES=b.t+(b.falta.length?' · FALTA '+b.falta.join('/'):'');
+        R.pt=Q().textContent.replace(/\s+/g,' ').trim();PLANTA.fecha();R.igual='projeto igual '+(JSON.stringify(snapState())===S0);R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["salaEN"] as? String, "Free unit 2 · free area of Kitchen from the Left wall: 1200,5 mm · from the Back wall: 1500 mm · rotation 30° (laser measurement, perpendicular to each wall) Close", "inglês inteiro, sem português")
+        XCTAssertEqual(o["salaES"] as? String, "Mueble libre 2 · área libre de Cocina de la Pared izquierda: 1200,5 mm · de la Pared del fondo: 1500 mm · giro 30° (medida del láser, perpendicular a cada pared) Cerrar", "espanhol inteiro, sem português")
+        XCTAssertEqual(o["quartoEN"] as? String, "Free unit 1 · free area of Bedroom from Wall 4 · side A: 925 mm · from Wall 1 · side A: 1025 mm · rotation 0° (laser measurement, perpendicular to each wall) Close", "parede desenhada: \"da Parede\" + número + lado")
+        XCTAssertEqual(o["quartoES"] as? String, "Mueble libre 1 · área libre de Recámara de la Pared 4 · lado A: 925 mm · de la Pared 1 · lado A: 1025 mm · giro 0° (medida del láser, perpendicular a cada pared) Cerrar")
+        XCTAssertEqual(o["pt"] as? String, "Móvel livre 1 · área livre de Quarto da Parede 4 · lado A: 925 mm · da Parede 1 · lado A: 1025 mm · giro 0° (medida da trena, perpendicular a cada parede) Fechar", "em português o texto não mudou")
+        XCTAssertEqual(o["igual"] as? String, "projeto igual true")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testCASAITEM10_AndarPelaCasaCompleta() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

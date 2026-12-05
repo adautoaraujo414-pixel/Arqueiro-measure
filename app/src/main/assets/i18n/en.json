@@ -8278,5 +8278,15 @@
 "e não em": "and not at",
 "tem móvel ou pedra ou ilha ou abertura até lá.": "there is furniture, stone, an island or an opening up to there.",
 "O app não encolhe o cômodo por cima deles.": "The app does not shrink the room over them.",
-"A profundidade do cômodo guarda milímetro inteiro": "The room depth stores whole millimeters"
+"A profundidade do cômodo guarda milímetro inteiro": "The room depth stores whole millimeters",
+"Móvel livre": "Free unit",
+"área livre de": "free area of",
+"giro": "rotation",
+"medida da trena": "laser measurement",
+"perpendicular a cada parede": "perpendicular to each wall",
+"da Parede esquerda": "from the Left wall",
+"da Parede do fundo": "from the Back wall",
+"da Parede direita": "from the Right wall",
+"da Parede posterior": "from the Rear wall",
+"da Parede": "from Wall"
 }

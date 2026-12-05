@@ -13219,7 +13219,9 @@ final class EditorWebKitTests: XCTestCase {
         document.getElementById("v3x").click();await W(100);S.tab=6;draw();panel();document.getElementById("plan").scrollIntoView({block:"center"});await W(200);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         XCTAssertEqual(o["cuba2Toques"] as? String, "abriu: ⟳ Girar 90° | 🔁 Trocar a cuba | 📏 Medidas | 🗑 Tirar")
-        XCTAssertEqual(o["girouCuba"] as? String, "580x440 → 440x580 · centro igual · rot 90 · ⟳ Cuba girada: 440 × 580 mm")
+        /* COOKTOPGIRA (Adauto 04/12/2026 via Chefe; regra do CUBA-FORA confirmada pelo Chefe 05/12): girar não empurra mais pra dentro — a cuba girada fica no lugar e
+           o aviso diz que passa 10 mm da borda do fundo (antes ela andava 10 mm sozinha, sem aviso). Antes: "… · ⟳ Cuba girada: 440 × 580 mm" */
+        XCTAssertEqual(o["girouCuba"] as? String, "580x440 → 440x580 · centro igual · rot 90 · ⟳ Cuba girada: 440 × 580 mm · ⚠ Cuba 1: o recorte passa da borda da pedra · 10 mm pra fora no fundo")
         XCTAssertEqual(o["cooktop2Toques"] as? String, "abriu: ⟳ Girar 90° | 🔁 Trocar o cooktop | 📏 Medidas | 🗑 Tirar")
         XCTAssertEqual(o["girouCooktop"] as? String, "302x514 → 514x302")
         XCTAssertEqual(o["trocarAbre"] as? String, "abriu a lista de cubas (trocando a 2)")

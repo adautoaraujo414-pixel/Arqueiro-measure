@@ -25800,7 +25800,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         await W(900);var rt=pcDelAt(0,pkDe(m,/^Travessa frontal$/));draw();var lT=tem(m,/^Travessa frontal$/),oT=!!m.trav;await W(900);document.getElementById('und').click();await W(300);m=S.mods[0];R.volta=volR&&!!(m&&m.rod&&m.trav&&tem(m,/^Travessa frontal$/))&&cutLines(m).length===c0;
         m=novo('Balcão 2 portas');pcDelAt(0,pkDe(m,/^Rodapé/));pcDelAt(0,pkDe(m,/^Travessa frontal$/));draw();var d3R=no3D(m,/Rodapé|pedestal/);m=S.mods[0];var d3T=no3D(m,/Travessa frontal/);
         R.rodape=/^🗑 Rodapé tirado/.test(rr)+' · rod '+oR+' · lista '+lR+' · corte '+cR+' · 3D '+d3R+' · só a peça '+xR;R.travessa=/^🗑 Travessa frontal tirada/.test(rt)+' · trav '+oT+' · lista '+lT+' · 3D '+d3T;
-        /* travessa que segura o módulo sem base de cima (balcão com pedra, sem tampo): não sai */m=novo('Balcão 2 portas');addStone();draw();var nt=(typeof noTop==='function'&&noTop(m));if(nt){var rb=pcDelAt(0,pkDe(m,/^Travessa frontal$/));draw();R.segura=/^⚠ A travessa frontal não sai/.test(rb)+' · trav '+!!m.trav}else R.segura='sem caso';
+        /* travessa do módulo sem base de cima (balcão com pedra, sem tampo). TRAV-NOTOP (decisão do Chefe em 05/12/2026 pela regra do Adauto de 27/11: o app não recusa): o 🗑 agora TIRA a travessa (só ela, m.travOff; m.trav continua) e avisa que nada segura as laterais em cima. Antes: recusava com "⚠ A travessa frontal não sai…" */m=novo('Balcão 2 portas');addStone();draw();var nt=(typeof noTop==='function'&&noTop(m));if(nt){var rb=pcDelAt(0,pkDe(m,/^Travessa frontal$/));draw();R.segura=/^⚠ A travessa frontal não sai/.test(rb)+' · trav '+!!m.trav+' · saiu '+(partsOf(m).filter(function(p){return p.name==='Travessa frontal'}).length===0)+' · avisa '+/nada segura as laterais/.test(rb)}else R.segura='sem caso';
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["forno1"] as? String, "true · igual true · só a peça false", "1º toque: motivo, nada muda")
@@ -25812,7 +25812,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["rodape"] as? String, "true · rod false · lista false · corte false · 3D false · só a peça false")
         XCTAssertEqual(o["travessa"] as? String, "true · trav false · lista false · 3D false")
         XCTAssertEqual(o["volta"] as? Bool, true, "↶ devolve rodapé e travessa")
-        XCTAssertEqual(o["segura"] as? String, "true · trav true")
+        /* TRAV-NOTOP (Chefe 05/12/2026, regra do Adauto de 27/11): era "true · trav true" (o 🗑 recusava). Agora o 🗑 tira só a travessa e avisa */
+        XCTAssertEqual(o["segura"] as? String, "false · trav true · saiu true · avisa true")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

@@ -35753,4 +35753,49 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITÓRIO · ETAPA 6 (Adauto 04/12/2026, pelo Chefe): tampo não retangular. 1ª parte: o DADO (m.tampo, opcional), o contorno exato da peça
+       (p.ct por tampoCt: reta e arco, retângulo envolvente em mm inteiro, área e perímetro pela fórmula) e a entrada no partsOf.
+       Corpus antigo: a impressão digital das peças e do corte dos 142 modelos do catálogo foi tirada ANTES desta etapa (commit 4ff254f) e tem que ser a mesma. */
+    func testESCRITORIO_TampoContornoDadoEProjetoAntigo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,T=window.TAMPO,r2=function(v){return Math.round(v*100)/100};
+        /* corpus antigo: cada modelo do catálogo, peças e corte, com a impressão digital tirada ANTES desta etapa (commit 4ff254f) */
+        var L_=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L_.indexOf(t)<0)L_.push(t)})});var hh=5381,n=0,comCt=0,comTampo=0,H=function(s){for(var i=0;i<s.length;i++)hh=((hh*33)^s.charCodeAt(i))>>>0};
+        for(var i=0;i<L_.length;i++){loadState(initLimpo());S.W=4000;S.mods=[];try{newTpl(JSON.parse(JSON.stringify(L_[i])))}catch(_){continue}draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();
+         S.mods.forEach(function(m){partsOf(m).forEach(function(p){if(p.ct)comCt++;H([p.name,p.x,p.y,p.w,p.h,p.cl,p.cw,p.mat,p.pk,p.noCut?1:0].join('|'))});cutLines(m).forEach(function(l){H([l.name,l.L,l.W,l.qty,l.mat,l.fin].join('|'))});H([m.w,m.h,m.d,m.b].join('|'));if(m.tampo!==undefined)comTampo++});n++}
+        R.corpus=n+' modelos · '+hh+' · com contorno '+comCt+' · com tampo '+comTampo;
+        /* dado → contorno exato: retângulo envolvente em mm inteiro, área e perímetro pela fórmula */
+        loadState(initLimpo());S.W=4000;S.mods=[];draw();var Z0=JSON.stringify(snapState());R.semTampo='tampo no projeto '+/"tampo"/.test(Z0);
+        var F=['red','semi','trap','ergo','curvo','pts'];R.ct=F.map(function(f){var c=T.ct(Object.assign({f:f,e:25},T.PADRAO[f]));return f+' '+c.L+'×'+c.W+' área '+r2(c.area)+' perím '+r2(c.per)+' segs '+c.segs.map(function(s){return s.t}).join('')}).join(' · ');
+        /* contas à mão */var P=Math.PI;R.mao=[r2(P*600*600),r2(2*P*600),r2(P*600*600/2),r2(1200+P*600),r2((1400+1000)/2*600),r2(1400+1000+2*Math.hypot(200,600)),r2(1400*600+600*800+(300*300-P*300*300/4)),r2(1400+600+500+P*300/2+500+600+1400)].join(' ');
+        /* fechado: o fim de cada trecho é o começo do próximo */R.fecha=F.map(function(f){var c=T.ct(Object.assign({f:f},T.PADRAO[f])),ok=c.segs.every(function(s,i){var n=c.segs[(i+1)%c.segs.length];return Math.hypot(s.b[0]-n.a[0],s.b[1]-n.a[1])<1e-6}),den=c.segs.every(function(s){return [s.a,s.b].every(function(q){return q[0]>-1e-6&&q[0]<c.L+1e-6&&q[1]>-1e-6&&q[1]<c.W+1e-6})});return ok&&den}).join(',');
+        /* o polígono (só desenho) fica dentro do envolvente e a área dele chega na da fórmula por baixo, nos formatos de curva pra fora */
+        R.poli=['red','semi','curvo'].map(function(f){var c=T.ct(Object.assign({f:f},T.PADRAO[f])),Q=T.poli(c,1),a=0;Q.forEach(function(q,i){var n=Q[(i+1)%Q.length];a+=q[0]*n[1]-n[0]*q[1]});a=Math.abs(a)/2;return f+' '+(a<=c.area+1e-6&&a>c.area*0.999)}).join(' ');
+        /* Ø ímpar: o envolvente sobe pro milímetro inteiro (nunca menor que o contorno) */var ci=T.ct({f:'semi',d:1201});R.impar=ci.L+'×'+ci.W+' área '+r2(ci.area);
+        /* medida que não fecha: avisa e não inventa */R.naoFecha=[T.confere({f:'ergo',w:1400,d:1400,ba:600,bb:600,r:900}),T.confere({f:'curvo',w:1400,p:600,fl:800}),T.confere({f:'pts',pts:[[0,0],[10,0]]}),String(T.ct({f:'ergo',w:1400,d:1400,ba:600,bb:600,r:900}))].join(' | ');
+        /* peça: uma só, medida de corte = envolvente, contorno junto; lista de corte e chapa de 25 */
+        R.pecas=F.map(function(f){var m=T.novo(f),ps=partsOf(m),cl=cutLines(m);return ps.length+' '+ps[0].name+' '+ps[0].cl+'×'+ps[0].cw+' e'+ps[0].mat+' ct '+(ps[0].ct===undefined?'não':ps[0].ct.L+'×'+ps[0].ct.W)+' corte '+cl.length+' '+cl[0].L+'×'+cl[0].W+' módulo '+[m.w,m.h,m.d].join('×')+' topo '+(m.b+m.h)+' '+m.wing}).join(' · ');
+        R.chapa=sheetPlan(1).groups.map(function(g){return g.label+' '+g.pieces+' peças'}).join(' · ');
+        /* espelhado: mesma área e mesmo perímetro, braço do outro lado */var e1=T.ct(Object.assign({f:'ergo'},T.PADRAO.ergo)),e2=T.ct(Object.assign({f:'ergo',inv:1},T.PADRAO.ergo));R.inv=(r2(e1.area)===r2(e2.area)&&r2(e1.per)===r2(e2.per))+' · curva em x '+Math.round(e1.segs[3].c[0])+' → '+Math.round(e2.segs[3].c[0]);
+        /* salvar e reabrir · desfazer */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · tampos '+S.mods.filter(T.eh).length+' · peça '+partsOf(S.mods[3])[0].cl+'×'+partsOf(S.mods[3])[0].cw;
+        /* peça livre no móvel-tampo continua; módulo comum ao lado não muda */var mt=S.mods[0];mt.pl=[{id:'p1',k:'peca',ax:'z',x:0,y:0,w:300,h:200,z:0,d:15,n:1}];R.livre=partsOf(mt).map(function(p){return p.name}).join(' + ');delete mt.pl;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["corpus"] as? String, "142 modelos · 160387959 · com contorno 0 · com tampo 0", "peça antiga idêntica: mesma impressão digital do commit anterior à etapa (4ff254f), nenhuma peça com contorno")
+        XCTAssertEqual(o["semTampo"] as? String, "tampo no projeto false", "projeto sem tampo não ganha campo novo")
+        XCTAssertEqual(o["ct"] as? String, "red 1200×1200 área 1130973.36 perím 3769.91 segs AA · semi 1200×600 área 565486.68 perím 3084.96 segs LA · trap 1400×600 área 720000 perím 3664.91 segs LLLL · ergo 1400×1400 área 1339314.17 perím 5471.24 segs LLLALLL · curvo 1400×700 área 933713.18 perím 4018.97 segs LLAL · pts 1400×800 área 980000 perím 4056.02 segs LLLLL", "padrões iniciais: envolvente, área e perímetro de cada formato")
+        XCTAssertEqual(o["mao"] as? String, "1130973.36 3769.91 565486.68 3084.96 720000 3664.91 1339314.17 5471.24", "as mesmas contas feitas à mão no teste (π·r², 2·π·r, trapézio, L com o canto de raio 300)")
+        XCTAssertEqual(o["fecha"] as? String, "true,true,true,true,true,true", "contorno fechado e dentro do retângulo envolvente")
+        XCTAssertEqual(o["poli"] as? String, "red true semi true curvo true", "o polígono é só desenho: fica por dentro e não é a área")
+        XCTAssertEqual(o["impar"] as? String, "1201×601 área 566429.55", "Ø ímpar: envolvente em mm inteiro, nunca menor que o contorno; a área continua a exata")
+        XCTAssertEqual(o["naoFecha"] as? String, "o raio de dentro não cabe: braço + raio passa da medida de fora | a flecha passa de meia largura (a curva deixaria de ser um arco só) | o contorno precisa de 3 pontos ou mais | null", "medida que não fecha: aviso, sem inventar contorno")
+        XCTAssertEqual(o["pecas"] as? String, "1 Tampo redondo 1200×1200 e25 ct 1200×1200 corte 1 1200×1200 módulo 1200×25×1200 topo 750 L · 1 Tampo semicircular 1200×600 e25 ct 1200×600 corte 1 1200×600 módulo 1200×25×600 topo 750 L · 1 Tampo trapezoidal 1400×600 e25 ct 1400×600 corte 1 1400×600 módulo 1400×25×600 topo 750 L · 1 Tampo ergonômico em L 1400×1400 e25 ct 1400×1400 corte 1 1400×1400 módulo 1400×25×1400 topo 750 L · 1 Tampo curvo 1400×700 e25 ct 1400×700 corte 1 1400×700 módulo 1400×25×700 topo 750 L · 1 Tampo personalizado 1400×800 e25 ct 1400×800 corte 1 1400×800 módulo 1400×25×800 topo 750 L", "uma peça por tampo, corte = retângulo envolvente, 25 mm, móvel livre com o topo a 750")
+        XCTAssertEqual(o["chapa"] as? String, "MDF 25 mm · Cor 6 peças", "vai pra chapa de 25 mm na cor")
+        XCTAssertEqual(o["inv"] as? String, "true · curva em x 900 → 500", "L espelhado: mesma área e perímetro")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · tampos 6 · peça 1400×1400", "salvar e reabrir")
+        XCTAssertEqual(o["livre"] as? String, "Tampo redondo + Peça 15 mm · livre", "peça livre posta no móvel-tampo continua")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

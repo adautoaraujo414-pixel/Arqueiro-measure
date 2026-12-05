@@ -957,7 +957,7 @@ function latMeioFam(m){try{return !!m&&!m.sup&&!m.corner&&(!m.wing||m.latMeioW==
 function latMeioDiv(m,i){var v=m.v||[];return !!((v[i]&&v[i].k==='drawers')||(v[i+1]&&v[i+1].k==='drawers'))}
 function latMeioOn(m,i){return m&&m.latMeio===1&&latMeioFam(m)&&latMeioDiv(m,i)}
 function tampLock(n){return /^Tamponamento (de cima|de baixo)/.test(n)?1:/^Tamponamento do lado do canto/.test(n)?2:/^Tamponamento/.test(n)?0:-1}
-function sanM(m){var sn_=function(v){v=+v;/* TAMP-LIVRE (Adauto 02/12: qualquer peça editável, §12): espessura de tamponamento fora de 15/25/30 escolhida pela pessoa fica (antes virava 30 calada); 15/25/30 seguem iguais; vazio ou absurdo continua 30 */return (v>=3&&v<=200)?v:30};try{var ovn_=(m.v||[]).filter(function(v){return v&&v.k==='oven'})[0];if(ovn_){var wmin_=(+ovn_.ow||560)+2*(+m.esp||15)+10;if(+m.w<wmin_){/* GEO-AVISA (regra de 16/11): módulo recém-criado (catálogo, forno escolhido agora) ganha a largura mínima como sempre; módulo que já existe não muda sozinho, a guarda avisa a falta */if(window.fgNovo&&fgNovo(m)){m.w=wmin_;try{toast('Módulo do forno: largura mínima '+wmin_+' mm (forno de '+(+ovn_.ow||560)+' + laterais).')}catch(_){}}else{try{if(window.fgFalta)fgFalta(m,'forno',+m.w,wmin_,'o forno de '+(+ovn_.ow||560)+' mm mais as laterais precisa de '+wmin_+' mm de largura')}catch(_){}}}}}catch(_){}m.tlW=sn_(m.tlW);m.trW=sn_(m.trW);m.tbW=sn_(m.tbW===undefined?30:m.tbW);if(!(+m.fundoMm>=2&&+m.fundoMm<=30))m.fundoMm=6;if(!(+m.rasgoP>=2&&+m.rasgoP<=20))m.rasgoP=8;if(!(+m.rasgoR>=0&&+m.rasgoR<=200))m.rasgoR=10;if(!m.sup&&+m.b>0&&!m.corner&&!m.wing&&!m.mv3Conj){/* MOV3D (28/11): módulo que a pessoa subiu/desceu pelo "Movimentar" (m.mv3Conj) anda com o conjunto inteiro (rodapé, travessa e moldura ficam como estão); sem a marca, igual a antes */ /* TAMP-2D-ALVO (16/11): erguer o módulo guarda o que ele tinha no chão; voltar pro chão devolve (antes um arrasto pra cima apagava rodapé, travessa e moldura de vez) */if(!m._noChao&&(m.rod||(!m.rack&&(m.trav||m.mold))))m._noChao={rod:!!m.rod,trav:!!m.trav,mold:!!m.mold};m.rod=false;/* rack suspenso: moldura e régua continuam de escolha (liga e desliga) */if(!m.rack){m.trav=false;m.mold=false}}else if(!m.sup&&!(+m.b>0)&&m._noChao&&!m.mv3Conj){var nc_=m._noChao;delete m._noChao;m.rod=!!nc_.rod;if(!m.rack){m.trav=!!nc_.trav;m.mold=!!nc_.mold}}if(m.rack&&!m.sup&&m.trav&&!m.corner){/* B24 (20/11): a folga do rack sobe junto com a espessura e volta quando a espessura volta (antes ficava presa: catraca). _fgR0 = a folga de antes, _fgR = a que o app pôs */var es_=+m.esp||15;if((+m.folga||0)<es_){if(m._fgR===undefined)m._fgR0=+m.folga||0;m.folga=es_;m._fgR=es_}else if(m._fgR!==undefined&&+m.folga===+m._fgR&&es_<+m._fgR){var vo_=Math.max(+m._fgR0||0,es_);m.folga=vo_;if(vo_===+m._fgR0){delete m._fgR;delete m._fgR0}else m._fgR=vo_}};if(!m.trav&&noTop(m))m.trav=true;/* regra: sem régua de 70 e sem moldura, fecha em cima com a base igual à de baixo (sem folga) */if(!m.sup&&!m.trav&&!m.mold){if(+m.folga){m._fg=+m.folga;m.folga=0}}else if(!m.sup&&m._fg!==undefined&&!+m.folga){m.folga=m._fg;delete m._fg}function c(k,lo,hi,df){var v=+m[k];if(!isFinite(v))v=df;m[k]=Math.max(lo,Math.min(hi,v))}c('w',100,6000,600);c('h',100,3000,700);c('d',100,1200,550);c('esp',3,50,15);c('x',-6000,20000,0);c('b',m.mv3Livre?-3000:0,3000,0)/* MOV3D: abaixo do piso só pelo Movimentar (aviso) */;m.h=Math.max(m.h,(m.rod?(+m.rodMm||0):0)+(+m.folga||0)+3*m.esp+(m.trav?(+m.travMm||0):0)+((m.regua&&m.sup)?4*m.esp:0)+60);if(m.corner){if(m.d2!==undefined&&m.d2!==null&&m.d2!==''){var d2_=+m.d2;if(!isFinite(d2_))delete m.d2;else m.d2=Math.round(Math.max(150,Math.min(1200,d2_)))}m.w=Math.max(m.w,cD2(m)+200);m.cw2=Math.max(isFinite(+m.cw2)?+m.cw2:900,m.d+200)}}
+function sanM(m){var sn_=function(v){v=+v;/* TAMP-LIVRE (Adauto 02/12: qualquer peça editável, §12): espessura de tamponamento fora de 15/25/30 escolhida pela pessoa fica (antes virava 30 calada); 15/25/30 seguem iguais; vazio ou absurdo continua 30 */return (v>=3&&v<=200)?v:30};try{var ovn_=(m.v||[]).filter(function(v){return v&&v.k==='oven'})[0];if(ovn_){var wmin_=(+ovn_.ow||560)+2*(+m.esp||15)+10;if(+m.w<wmin_){/* GEO-AVISA (regra de 16/11): módulo recém-criado (catálogo, forno escolhido agora) ganha a largura mínima como sempre; módulo que já existe não muda sozinho, a guarda avisa a falta */if(window.fgNovo&&fgNovo(m)){m.w=wmin_;try{toast('Módulo do forno: largura mínima '+wmin_+' mm (forno de '+(+ovn_.ow||560)+' + laterais).')}catch(_){}}else{try{if(window.fgFalta)fgFalta(m,'forno',+m.w,wmin_,'o forno de '+(+ovn_.ow||560)+' mm mais as laterais precisa de '+wmin_+' mm de largura')}catch(_){}}}}}catch(_){}m.tlW=sn_(m.tlW);m.trW=sn_(m.trW);m.tbW=sn_(m.tbW===undefined?30:m.tbW);if(!(+m.fundoMm>=2&&+m.fundoMm<=30))m.fundoMm=6;if(!(+m.rasgoP>=2&&+m.rasgoP<=20))m.rasgoP=8;if(!(+m.rasgoR>=0&&+m.rasgoR<=200))m.rasgoR=10;if(!m.sup&&+m.b>0&&!m.corner&&!m.wing&&!m.mv3Conj){/* MOV3D (28/11): módulo que a pessoa subiu/desceu pelo "Movimentar" (m.mv3Conj) anda com o conjunto inteiro (rodapé, travessa e moldura ficam como estão); sem a marca, igual a antes */ /* TAMP-2D-ALVO (16/11): erguer o módulo guarda o que ele tinha no chão; voltar pro chão devolve (antes um arrasto pra cima apagava rodapé, travessa e moldura de vez) */if(!m._noChao&&(m.rod||(!m.rack&&(m.trav||m.mold))))m._noChao={rod:!!m.rod,trav:!!m.trav,mold:!!m.mold};m.rod=false;/* rack suspenso: moldura e régua continuam de escolha (liga e desliga) */if(!m.rack){m.trav=false;m.mold=false}}else if(!m.sup&&!(+m.b>0)&&m._noChao&&!m.mv3Conj){var nc_=m._noChao;delete m._noChao;m.rod=!!nc_.rod;if(!m.rack){m.trav=!!nc_.trav;m.mold=!!nc_.mold}}if(m.rack&&!m.sup&&m.trav&&!m.corner){/* B24 (20/11): a folga do rack sobe junto com a espessura e volta quando a espessura volta (antes ficava presa: catraca). _fgR0 = a folga de antes, _fgR = a que o app pôs */var es_=+m.esp||15;if((+m.folga||0)<es_){if(m._fgR===undefined)m._fgR0=+m.folga||0;m.folga=es_;m._fgR=es_}else if(m._fgR!==undefined&&+m.folga===+m._fgR&&es_<+m._fgR){var vo_=Math.max(+m._fgR0||0,es_);m.folga=vo_;if(vo_===+m._fgR0){delete m._fgR;delete m._fgR0}else m._fgR=vo_}};if(!m.trav&&noTop(m))m.trav=true;/* regra: sem régua de 70 e sem moldura, fecha em cima com a base igual à de baixo (sem folga) */if(!m.sup&&!m.trav&&!m.mold){if(+m.folga){m._fg=+m.folga;m.folga=0}}else if(!m.sup&&m._fg!==undefined&&!+m.folga){m.folga=m._fg;delete m._fg}function c(k,lo,hi,df){var v=+m[k];if(!isFinite(v))v=df;m[k]=Math.max(lo,Math.min(hi,v))}/* TAMPO (escritório, etapa 6 · 05/12): o móvel-tampo é só a chapa do tampo — a altura é a espessura dela e a profundidade é a do contorno (o L ergonômico passa de 1200); os outros módulos seguem os limites de sempre */var tp_=!!(m.tampo&&window.TAMPO&&TAMPO.eh(m));c('w',100,6000,600);c('h',tp_?3:100,3000,700);c('d',100,tp_?6000:1200,550);c('esp',3,50,15);c('x',-6000,20000,0);c('b',m.mv3Livre?-3000:0,3000,0)/* MOV3D: abaixo do piso só pelo Movimentar (aviso) */;if(!tp_)m.h=Math.max(m.h,(m.rod?(+m.rodMm||0):0)+(+m.folga||0)+3*m.esp+(m.trav?(+m.travMm||0):0)+((m.regua&&m.sup)?4*m.esp:0)+60);if(m.corner){if(m.d2!==undefined&&m.d2!==null&&m.d2!==''){var d2_=+m.d2;if(!isFinite(d2_))delete m.d2;else m.d2=Math.round(Math.max(150,Math.min(1200,d2_)))}m.w=Math.max(m.w,cD2(m)+200);m.cw2=Math.max(isFinite(+m.cw2)?+m.cw2:900,m.d+200)}}
 function partsOf(m){sanM(m);if(m&&+m.tpMm===2&&!m.tpMm20){m.tpMm=20;m.tpMm20=1}var pm0=CURM;CURM=m;try{pxSync(m);return montMerge(m,pxPost(m,partsOf0(m)))}finally{CURM=pm0}}
 /* ajuste livre de peça no 3D: deslocamento de cada face (mm). x esq/dir, y baixo/cima, z trás/frente */
 function fE(m){return poEdges((m.po&&m.po['Fundo#1'])||{v2:1})}
@@ -20339,6 +20339,78 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var mods=function(rid){return (S.mods||[]).filter(function(m){return area(m)===rid})};
  var grupo=function(m){return m&&m.grp!=null?(S.mods||[]).filter(function(q){return q&&q.grp===m.grp}):(m?[m]:[])};
  window.AREALIVRE={livre:livre,area:area,origem:origem,eixos:eixos,pos:pos,paredes:paredes,mods:mods,parede4:parede4,grupo:grupo};
+})();
+</script>
+<script>
+/* ===== ESCRITÓRIO · ETAPA 6 · TAMPOS NÃO RETANGULARES (Adauto 04/12/2026, pelo Chefe · desenho aprovado 05/12) =====
+   DADO (opcional, só no móvel que a pessoa criou como tampo): m.tampo={f,e,...} em mm inteiro.
+     red  (redondo):        d
+     semi (semicircular):   d
+     trap (trapezoidal):    a (lado maior, atrás), b (lado menor, na frente), p (profundidade)
+     ergo (L com curva):    w, d (as duas medidas de fora), ba (braço de trás), bb (braço do lado), r (raio de dentro), inv (1 = espelhado)
+     curvo (frente curva):  w, p, fl (flecha da curva da frente)
+     pts  (personalizado):  pts [[x,y]…] (pontos do contorno, retas entre eles)
+   Módulo sem m.tampo: nada daqui roda (projeto antigo idêntico, sem migração).
+   CONTORNO = propriedade da PEÇA (p.ct), calculado por tampoCt(): segmentos EXATOS (reta 'L' e arco 'A' com centro, raio e ângulos),
+   retângulo envolvente L × W em mm inteiro (é a medida de corte), área e perímetro pela fórmula (nunca pelo polígono).
+   O polígono (tampoPoli) existe só pra desenhar. Qualquer peça pode ganhar p.ct depois (ex.: o tampo de dentro de um módulo-mesa) e
+   2D, 3D, plano de corte, DXF e fita leem o mesmo p.ct — sem segunda lógica.
+   Eixos do contorno: x ao longo do comprimento (0…L), y da traseira pra frente (0…W). */
+(function(){
+ var PI=Math.PI,H=Math.hypot,I=function(v){v=Math.round(+v);return isFinite(v)?v:0};
+ var NOME={red:'redondo',semi:'semicircular',trap:'trapezoidal',ergo:'ergonômico em L',curvo:'curvo',pts:'personalizado'};
+ /* padrões iniciais (Adauto 04/12, pelo Chefe): todos editáveis. curvo: 1400 × 600 com flecha 100 é provisório (não veio medida) */
+ var PADRAO={red:{d:1200},semi:{d:1200},trap:{a:1400,b:1000,p:600},ergo:{w:1400,d:1400,ba:600,bb:600,r:300},curvo:{w:1400,p:600,fl:100},pts:{pts:[[0,0],[1400,0],[1400,600],[700,800],[0,600]]}};
+ var E_PADRAO=25;
+ var reta=function(a,b,bd){return {t:'L',a:a,b:b,bd:bd,len:H(b[0]-a[0],b[1]-a[1])}};
+ /* arco de a0 até a1 (radianos; a1>a0 = anti-horário no eixo x→, y↓ do contorno) */
+ var arco=function(c,r,a0,a1,bd){var P=function(t){return [c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)]};return {t:'A',c:c,r:r,a0:a0,a1:a1,a:P(a0),b:P(a1),bd:bd,len:r*Math.abs(a1-a0)}};
+ /* o que falta ou não fecha na medida: devolve o texto do aviso (o dado NÃO é mexido) */
+ var confere=function(t){var f=t&&t.f,p=function(k){return +t[k]>0};if(!NOME[f])return 'formato desconhecido';
+  if(f==='red'||f==='semi')return p('d')?'':'falta o diâmetro';
+  if(f==='trap')return !(p('a')&&p('b')&&p('p'))?'faltam os lados ou a profundidade':'';
+  if(f==='ergo'){if(!(p('w')&&p('d')&&p('ba')&&p('bb')))return 'faltam medidas';var r=+t.r||0;if(r<0)return 'raio negativo';if(+t.bb+r>+t.w||+t.ba+r>+t.d)return 'o raio de dentro não cabe: braço + raio passa da medida de fora';return ''}
+  if(f==='curvo'){if(!(p('w')&&p('p')))return 'faltam medidas';var fl=+t.fl||0;if(fl<0)return 'flecha negativa';if(fl>+t.w/2)return 'a flecha passa de meia largura (a curva deixaria de ser um arco só)';return ''}
+  if(f==='pts'){var P=t.pts;if(!Array.isArray(P)||P.length<3)return 'o contorno precisa de 3 pontos ou mais';if(P.some(function(q){return !q||!isFinite(+q[0])||!isFinite(+q[1])}))return 'ponto sem medida';var A=0;P.forEach(function(q,i){var n=P[(i+1)%P.length];A+=q[0]*n[1]-n[0]*q[1]});if(Math.abs(A)<1)return 'os pontos não fecham uma área';return ''}
+  return ''};
+ /* contorno exato do tampo. Devolve null quando a medida não fecha (quem chama avisa). */
+ var tampoCt=function(t){if(!t||confere(t))return null;var f=t.f,S_=[],A=0,L=0,W=0;
+  if(f==='red'){var r=t.d/2;L=W=+t.d;S_=[arco([r,r],r,0,PI,'curva'),arco([r,r],r,PI,2*PI,'curva')];A=PI*r*r}
+  else if(f==='semi'){var r2=t.d/2;L=+t.d;W=r2;S_=[reta([0,0],[L,0],'reta'),arco([r2,0],r2,0,PI,'curva')];A=PI*r2*r2/2}
+  else if(f==='trap'){var a=+t.a,b=+t.b,p=+t.p;L=Math.max(a,b);W=p;var xa=(L-a)/2,xb=(L-b)/2;S_=[reta([xa,0],[xa+a,0],'lado de trás'),reta([xa+a,0],[xb+b,p],'lado direito'),reta([xb+b,p],[xb,p],'lado da frente'),reta([xb,p],[xa,0],'lado esquerdo')];A=(a+b)/2*p}
+  else if(f==='ergo'){var w=+t.w,d=+t.d,ba=+t.ba,bb=+t.bb,rr=+t.r||0;L=w;W=d;
+   S_=[reta([0,0],[w,0],'lado de trás'),reta([w,0],[w,ba],'ponta do braço de trás'),reta([w,ba],[bb+rr,ba],'frente do braço de trás')];
+   if(rr>0)S_.push(arco([bb+rr,ba+rr],rr,-PI/2,-PI,'curva de dentro'));
+   S_.push(reta([bb,ba+rr],[bb,d],'frente do braço do lado'),reta([bb,d],[0,d],'ponta do braço do lado'),reta([0,d],[0,0],'lado de fora'));
+   A=w*ba+bb*(d-ba)+(rr*rr-PI*rr*rr/4);
+   if(t.inv)S_=S_.map(function(s){var mx=function(q){return [w-q[0],q[1]]};return s.t==='L'?reta(mx(s.a),mx(s.b),s.bd):arco(mx(s.c),s.r,PI-s.a0,PI-s.a1,s.bd)})}
+  else if(f==='curvo'){var w2=+t.w,p2=+t.p,fl=+t.fl||0;L=w2;W=p2+fl;S_=[reta([0,0],[w2,0],'lado de trás'),reta([w2,0],[w2,p2],'lado direito')];
+   if(fl>0){var R=(w2*w2/4+fl*fl)/(2*fl),cy=p2+fl-R,h=Math.asin(Math.min(1,w2/(2*R)));/* arco pela corda w e flecha fl: raio R=(w²/4+fl²)/(2·fl) */S_.push(arco([w2/2,cy],R,PI/2-h,PI/2+h,'curva da frente'));A=w2*p2+R*R/2*(2*h-Math.sin(2*h))}else{S_.push(reta([w2,p2],[0,p2],'lado da frente'));A=w2*p2}
+   S_.push(reta([0,p2],[0,0],'lado esquerdo'))}
+  else{var P=t.pts.map(function(q){return [+q[0],+q[1]]}),x0=Math.min.apply(null,P.map(function(q){return q[0]})),y0=Math.min.apply(null,P.map(function(q){return q[1]}));P=P.map(function(q){return [q[0]-x0,q[1]-y0]});
+   L=Math.max.apply(null,P.map(function(q){return q[0]}));W=Math.max.apply(null,P.map(function(q){return q[1]}));var s2=0;P.forEach(function(q,i){var n=P[(i+1)%P.length];S_.push(reta(q,n,'lado '+(i+1)));s2+=q[0]*n[1]-n[0]*q[1]});A=Math.abs(s2)/2}
+  var per=0;S_.forEach(function(s){per+=s.len});
+  /* retângulo envolvente em mm inteiro, nunca menor que o contorno (meio milímetro do semicírculo de Ø ímpar sobe) */
+  return {f:f,segs:S_,L:Math.ceil(L-1e-9),W:Math.ceil(W-1e-9),area:A,per:per}};
+ /* polígono só pra DESENHAR (2D, 3D, miniatura do corte): cada arco em pedaços de até 'passo' graus */
+ var tampoPoli=function(ct,passo){var o=[],st=(passo||6)*PI/180;(ct&&ct.segs||[]).forEach(function(s){if(s.t==='L'){o.push(s.a);return}var n=Math.max(2,Math.ceil(Math.abs(s.a1-s.a0)/st));for(var i=0;i<n;i++){var a=s.a0+(s.a1-s.a0)*i/n;o.push([s.c[0]+s.r*Math.cos(a),s.c[1]+s.r*Math.sin(a)])}});return o};
+ var ehTampo=function(m){return !!(m&&m.tampo&&typeof m.tampo==='object'&&NOME[m.tampo.f])};
+ var nomePeca=function(t){return 'Tampo '+NOME[t.f]};
+ /* a peça: UMA, com a medida de corte = retângulo envolvente e o contorno junto (p.ct). O móvel-tampo é só o tampo: a caixa que o
+    módulo comum monta (laterais, bases, fundo) não existe nele; peças livres que a pessoa puser (m.pl) continuam. */
+ var pecaDe=function(m){var t=m.tampo,ct=tampoCt(t),e=I(t.e)>0?I(t.e):E_PADRAO;if(!ct)return null;
+  return {name:nomePeca(t),x:0,y:0,w:ct.L,h:e,col:'#cdb98f',cl:ct.L,cw:ct.W,qty:1,mat:e,rpz:[0,ct.W],pk:nomePeca(t)+'#1',ct:ct,tampo:1,
+   note:'MDF '+e+' mm · tampo '+NOME[t.f]+' · corta no retângulo '+ct.L+' × '+ct.W+' mm e depois no contorno',base:{w:ct.L,h:e,d:ct.W,x:0,y:0}}};
+ if(window.EM&&EM.G&&EM.G.parts)EM.G.parts.push(function(m,r){if(!ehTampo(m)||!Array.isArray(r))return;var fica=r.filter(function(p){return p&&p.livre}),p=pecaDe(m);r.length=0;if(p)r.push(p);fica.forEach(function(q){r.push(q)})});
+ /* acabamento: o tampo aparece → na cor (mesmo caminho das peças livres, encadeado sem tirar o delas) */
+ var X=window.ARQ_EXT=window.ARQ_EXT||{},fin0=X.fin;X.fin=function(n){if(/^Tampo (redondo|semicircular|trapezoidal|ergonômico em L|curvo|personalizado)$/.test(String(n||'')))return 'c';return fin0?fin0.apply(this,arguments):undefined};
+ /* cria o móvel-tampo como móvel livre (wing 'L'), no meio do ambiente, na altura de mesa (750 em cima). É criação: recebe os padrões; nada que já existe muda. */
+ var novo=function(f,op){if(!NOME[f]||window.RO||typeof newTpl!=='function')return null;var t={f:f,e:E_PADRAO},P=PADRAO[f];for(var k in P)t[k]=JSON.parse(JSON.stringify(P[k]));if(op)for(var k2 in op)t[k2]=op[k2];var ct=tampoCt(t);if(!ct)return null;
+  var n0=(S.mods||[]).length;newTpl({n:nomePeca(t),w:ct.L,h:t.e,d:ct.W,b:750-t.e,keep:true,v:[{k:'free',n:1}]});var m=S.mods[S.mods.length-1];if(!m||S.mods.length<=n0)return null;
+  m.tampo=t;m.w=ct.L;m.d=ct.W;m.h=t.e;m.b=750-t.e;m.base=false;m.fundo=false;m.rod=false;m.trav=false;m.tl=false;m.tr=false;m.tb=false;m.tt=false;delete m.trAuto;delete m.tlAuto;
+  var D=typeof roomD==='function'?roomD():3000;m.wing='L';m.rot=0;m.lx=I(S.W/2-ct.L/2);m.lz=I(D/2-ct.W/2);S.m=m;try{draw()}catch(_){}return m};
+ window.TAMPO={NOME:NOME,PADRAO:PADRAO,ct:tampoCt,poli:tampoPoli,eh:ehTampo,confere:confere,novo:novo,peca:function(m){return ehTampo(m)?pecaDe(m):null}};
+ window.tampoCt=tampoCt;window.tampoPoli=tampoPoli;
 })();
 </script>
 </body></html>

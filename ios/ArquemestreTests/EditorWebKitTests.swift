@@ -40033,4 +40033,42 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semAjusteAutomatico"] as? Bool, true, "só aviso: sem sugestão automática")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* LIVRE-CANTO (risco registrado no LIVRE-PAREDE; Chefe 05/12/2026: reproduzir, classificar e corrigir na causa): móvel livre dentro de um canto em L
+       não dava aviso nenhum (o par com canto nunca era comparado). Erro comprovado. Agora o canto entra na conta única (libCol3) pelos dois braços do L,
+       com a MESMA conta do desenho da planta (confere com as caixas do 3D); no vão do L, fora dos dois braços, não avisa. Só leitura. */
+    func testLIVRECANTO_MovelLivreDentroDoCantoEmLAvisaENoVaoDoLNao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='sobre'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var cx=function(){__build();var r={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};__boxes().forEach(function(b){if(parseInt(String(b.nm),10)!==0||!b.pk)return;r.x0=Math.min(r.x0,b.x0);r.x1=Math.max(r.x1,b.x1);r.z0=Math.min(r.z0,b.z0);r.z1=Math.max(r.z1,b.z1)});return Math.round(r.x0)+'–'+Math.round(r.x1)+' × '+Math.round(r.z0)+'–'+Math.round(r.z1)};
+        ['e','d'].forEach(function(sd){loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];draw();mkCorner(sd);draw();var c=S.mods[0];
+         newTpl(JSON.parse(JSON.stringify(it)));var b=S.mods[S.mods.length-1];b.wing='L';b.rot=0;b.w=900;b.d=560;draw();
+         var P=libPe(c),A=P.rs[0],B=P.rs[1],T={};T.canto='lado '+c.corner+' · braço do fundo x '+Math.round(A.x0)+'–'+Math.round(A.x1)+' z 0–'+Math.round(A.z1)+' · braço do lado x '+Math.round(B.x0)+'–'+Math.round(B.x1)+' z 0–'+Math.round(B.z1)+' · 3D '+cx();
+         /* dentro do braço do fundo */b.lx=Math.round(A.x0+100);b.lz=100;draw();T.fundo=av();
+         /* dentro do braço do lado (abaixo do braço do fundo) */b.w=300;b.d=200;b.lx=Math.round(B.x0+100);b.lz=Math.round(A.z1+100);draw();T.lado=av();
+         /* no vão do L (dentro do retângulo em volta, fora dos dois braços) */b.lx=Math.round(sd==='e'?B.x1+20:B.x0-320);b.lz=Math.round(A.z1+20);draw();T.vaoDoL=av()+' · retângulo em volta cruza '+(b.lx<P.x1&&b.lx+300>P.x0&&b.lz<P.z1);
+         /* longe */b.lx=2000;b.lz=2000;draw();T.longe=av();
+         /* em cima, sem tocar na altura */b.lx=Math.round(A.x0+100);b.lz=100;b.b=1500;draw();T.emCima=av()+' · do chão '+b.b;
+         Object.keys(T).forEach(function(k){R[sd+'_'+k]=T[k]})});
+        /* canto × módulo de parede: igual a antes (não comparado aqui) */
+        var j0=JSON.stringify(S.mods);av();R.soLeitura=JSON.stringify(S.mods)===j0;R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["e_canto"] as? String, "lado e · braço do fundo x 5–905 z 0–566 · braço do lado x 5–571 z 0–900 · 3D 5–905 × 0–901", "canto esquerdo: os dois braços batem com as caixas do 3D")
+        XCTAssertEqual(o["e_fundo"] as? String, "Canto 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 800 × 820 × 466 mm (largura × altura × profundidade)", "livre dentro do braço do fundo: avisa (antes: nenhum)")
+        XCTAssertEqual(o["e_lado"] as? String, "Canto 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 330 × 820 × 200 mm (largura × altura × profundidade)", "livre dentro do braço do lado: avisa")
+        XCTAssertEqual(o["e_vaoDoL"] as? String, "nenhum · retângulo em volta cruza true", "no vão do L (retângulo em volta cruza, braços não): sem aviso")
+        XCTAssertEqual(o["e_longe"] as? String, "nenhum", "longe: sem aviso")
+        XCTAssertEqual(o["e_emCima"] as? String, "nenhum · do chão 1500", "em cima sem tocar na altura: sem aviso")
+        XCTAssertEqual(o["d_canto"] as? String, "lado d · braço do fundo x 3095–3995 z 0–566 · braço do lado x 3429–3995 z 0–900 · 3D 3095–3995 × 0–901", "canto direito: os dois braços batem com as caixas do 3D")
+        XCTAssertEqual(o["d_fundo"] as? String, "Canto 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 830 × 820 × 466 mm (largura × altura × profundidade)", "livre dentro do braço do fundo: avisa (antes: nenhum)")
+        XCTAssertEqual(o["d_lado"] as? String, "Canto 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 330 × 820 × 200 mm (largura × altura × profundidade)", "livre dentro do braço do lado: avisa")
+        XCTAssertEqual(o["d_vaoDoL"] as? String, "nenhum · retângulo em volta cruza true", "no vão do L (retângulo em volta cruza, braços não): sem aviso")
+        XCTAssertEqual(o["d_longe"] as? String, "nenhum", "longe: sem aviso")
+        XCTAssertEqual(o["d_emCima"] as? String, "nenhum · do chão 1500", "em cima sem tocar na altura: sem aviso")
+        XCTAssertEqual(o["soLeitura"] as? Bool, true, "olhar os avisos não muda o projeto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

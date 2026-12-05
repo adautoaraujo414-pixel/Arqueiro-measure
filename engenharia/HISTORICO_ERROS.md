@@ -7752,6 +7752,14 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção (na causa, sem calar aviso por tempo):** o modo ganhou `alivre.ligar()` (entra no modo sem abrir catálogo e sem "escolha o módulo") e `alivre.comAviso(fn)` (quem chama diz que já avisa: o aviso genérico "Criado na área livre" não repete; o ⚠ de sem lugar livre sai sempre). O menu 💼 usa os dois e não repete mais o aviso da função.
 - **Família:** os 33 botões do menu passam pelo mesmo `cria()`. Fluxo normal da Área livre (Onde criar → Área livre → catálogo): os dois avisos ⬜ continuam iguais.
 - **Teste:** `testESCRITORIOMENU_UmAvisoSoPorCriacaoEOFluxoNormalDaAreaLivreContinuaComOsAvisosDele` (novo) e o `…ItemDoCatalogoPeloMenu…` do Claude 5.
+- **Complemento (parecer do Code 3, 05/12):** os 6 tampos pelo menu ficavam com ZERO aviso (a função do tampo é muda e o genérico do modo não sai mais): o menu avisa "Tampo … criado na área livre · L × P mm". O ⚠ nunca é calado (conferido no teste: 2ª mesa/tampo sem lugar).
+
+## ESCR-MENU-SEM-LUGAR · pelo botão do menu 💼, com o modo Área livre ligado, a 2ª Mesa em L / Tampo em L sem lugar nascia com 0 peças (05/12/2026 · achado do Code 3 · teste e aviso: Claude 8)
+- **Erro:** sala de 1700 com um armário de 1650; pelo menu 💼, Mesa em L duas vezes (ou Tampo em L duas vezes): a 2ª ficava no centro por cima da 1ª SEM as peças ("uma peça não entrou").
+- **Correção do erro:** é a do NASCE-INTEIRO (Claude 9, 7e981a62, com o AVISO-FALSO 2bc923a4): as peças do modelo nascem todas pelo `EM.criaSemBater` e o "por cima de outro móvel" só sai quando as pegadas se cruzam. Não há segunda lógica no menu nem no modo.
+- **O que entrou daqui:** (1) o teste pelo BOTÃO; (2) com a função avisando "⚠ nasceu inteiro, mas por cima de outro móvel", o ⚠ genérico do modo ("Criado no centro do ambiente…") saía junto, 90 ms depois, por cima do aviso dela. O menu agora declara `alivre.comAviso(fn, true)` nas funções do ESCR9 (o aviso delas já traz o ⚠) e o do modo não repete; no tampo (`TAMPO.novo`, que não avisa sem lugar) o ⚠ do modo continua saindo. Fora do menu, o ⚠ do modo sai sempre.
+- **Risco identificado (não mexi, é do TAMPO.novo):** o tampo redondo pelo menu, na sala cheia, ficou em lx 0, lz 2350 e 3600 numa sala de 3000 de profundidade — fora do piso (mesma família do SOLTA-FORA), e o ⚠ do modo diz "centro".
+- **Teste:** `testESCRITORIOMENU_UmAvisoSoPorCriacaoEOFluxoNormalDaAreaLivreContinuaComOsAvisosDele` (parte "sem lugar pelo botão"). No 676d93b4: "Mesa em L → … peças 0".
 
 
 ### AVISO-FALSO (achado do Code 3, 05/12/2026) · "nasceu inteiro, mas por cima de outro móvel" sem tocar em nada

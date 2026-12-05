@@ -20836,11 +20836,11 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   finally{if(w){try{__wvTo(w)}catch(_){}}CRIANDO--}
   /* a sugestão "ajustar vizinhos ao novo módulo" nasce na criação na parede; o módulo foi pra área livre, então ela não vale mais */try{if(novos.length&&window.libSugLimpa)libSugLimpa()}catch(_){}
   /* criar é UM passo do ↶, mesmo quando a procura do lugar demora (sala cheia: passava de 0,7 s e o desenho final abria um 2º passo, com o módulo ainda na parede) */var hj=window.__histJunta;window.__histJunta=1;try{draw();panel()}catch(_){}finally{window.__histJunta=hj}try{if(window.re3)re3()}catch(_){}
-  if(novos.length){/* UM aviso só por criação (Chefe 05/12/2026): quando quem mandou criar já avisa (menu 💼 Escritórios, com o nome e a medida do que nasceu), o aviso genérico daqui não repete; o ⚠ de "sem lugar livre" sai sempre */var ja_=JAAVISA>0;setTimeout(function(){if(!livre)av('⚠ Criado no centro do ambiente · '+nomeSala(rid)+' · ficou em cima de outra coisa: não achei lugar livre por perto. Nada foi movido.');else if(!ja_)av('⬜ Criado na área livre · '+nomeSala(rid)+' · solto no piso · veja na Planta ou no 3D')},90)}return r};
- var JAAVISA=0;
+  if(novos.length){/* UM aviso só por criação (Chefe 05/12/2026): quando quem mandou criar já avisa (menu 💼 Escritórios, com o nome e a medida do que nasceu), o aviso genérico daqui não repete; o ⚠ de "sem lugar livre" sai sempre */var ja_=JAAVISA>0,jaSL_=JASEMLUGAR>0;setTimeout(function(){if(!livre){/* o ⚠ de "sem lugar" só não sai daqui quando quem chamou disse que o aviso dele já traz esse ⚠ (comAviso(fn,true): funções do ESCR9, "nasceu inteiro, mas por cima de outro móvel") — um aviso só. Sem essa declaração, sai sempre */if(jaSL_)return;av('⚠ Criado no centro do ambiente · '+nomeSala(rid)+' · ficou em cima de outra coisa: não achei lugar livre por perto. Nada foi movido.')}else if(!ja_)av('⬜ Criado na área livre · '+nomeSala(rid)+' · solto no piso · veja na Planta ou no 3D')},90)}return r};
+ var JAAVISA=0,JASEMLUGAR=0;
  window.alivre={entra:entra,sai:function(){sai(1)},ativo:function(){return AL?AL.rid:null},abre:abreCat,secao:secao,
-  /* pra quem cria por fora do catálogo do modo (menu 💼 Escritórios): ligar = entra no modo no ambiente de agora, sem abrir o catálogo e sem o aviso "escolha o módulo" (o módulo já foi escolhido); comAviso(fn) = roda a criação dizendo que quem chamou já avisa */
-  ligar:function(){return entra(ridAtual())},comAviso:function(fn){JAAVISA++;try{return fn()}finally{JAAVISA--}}};
+  /* pra quem cria por fora do catálogo do modo (menu 💼 Escritórios): ligar = entra no modo no ambiente de agora, sem abrir o catálogo e sem o aviso "escolha o módulo" (o módulo já foi escolhido); comAviso(fn, avisaSemLugar) = roda a criação dizendo que quem chamou já avisa (e, se avisaSemLugar, que o aviso dele já traz o ⚠ de sem lugar livre) */
+  ligar:function(){return entra(ridAtual())},comAviso:function(fn,avisaSemLugar){JAAVISA++;if(avisaSemLugar)JASEMLUGAR++;try{return fn()}finally{JAAVISA--;if(avisaSemLugar)JASEMLUGAR--}}};
 })();
 </script>
 <script>
@@ -21408,7 +21408,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   try{if(window.histCorta)histCorta()}catch(_){}
   var h0=HIST.length,u0=HIST[HIST.length-1];
   try{
-   if(t==='t'&&T&&typeof T.novo==='function')r=T.novo(x);
+   if(t==='t'&&T&&typeof T.novo==='function'){r=T.novo(x);/* a função do tampo não avisa: o aviso com o nome e a medida que nasceu sai daqui (um só) */var mt_=(S.mods||[]).length>n0?S.mods[S.mods.length-1]:null;if(mt_)av('Tampo '+T.NOME[x]+' criado na área livre · '+Math.round(+mt_.w)+' × '+Math.round(+mt_.d)+' mm')}
    else if(t==='l'&&E9&&typeof E9.tampoL==='function')r=E9.tampoL();
    else if(t==='a'&&E9&&typeof E9.acessorio==='function')r=E9.acessorio(x);
    else if(t==='m'&&E9&&typeof E9.mesaL==='function')r=E9.mesaL();
@@ -21420,7 +21420,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   return r||true};
  /* UM aviso só por criação (Chefe 05/12/2026): pelo menu o módulo já foi escolhido e a função que cria avisa com o nome e a medida; o modo Área livre é avisado disso
     (comAviso) e não manda os avisos genéricos dele. Pelo fluxo normal da Área livre (Onde criar → catálogo) os avisos dele continuam como são. */
- var cria=function(k){var a=AL_();return a&&typeof a.comAviso==='function'?a.comAviso(function(){return cria0(k)}):cria0(k)};
+ var cria=function(k){var a=AL_();/* o tampo (TAMPO.novo) não avisa o "sem lugar": aí o ⚠ do modo continua saindo; as funções do ESCR9 avisam elas mesmas */return a&&typeof a.comAviso==='function'?a.comAviso(function(){return cria0(k)},String(k).charAt(0)!=='t'):cria0(k)};
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-alesc],[data-alesi]');if(!b)return;e.stopPropagation();
   if(b.dataset.alesi!==undefined){cria(b.dataset.alesi);return}
   ABERTO=!ABERTO;try{pinta()}catch(_){}},true);

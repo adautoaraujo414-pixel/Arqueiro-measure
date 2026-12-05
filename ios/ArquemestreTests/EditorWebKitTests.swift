@@ -39974,14 +39974,16 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
         var linhas=function(m,rx){var o=hwOf(m);return Object.keys(o).filter(function(k){return rx.test(k)}).map(function(k){return k+' = '+o[k].n}).join(' | ')||'nenhuma'};
         /* mesa de Escritório com 1 acessório metálico + aéreo com espelho na porta 2 (bronze, bisotê, 6 mm), no MESMO projeto */
-        loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();await W(800);var r=E.mesaL();await W(1100);var mesa=r.m;E.acessorio('peU',{m:mesa,x:650,z:650});await W(900);
+        loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();await W(800);var r=E.mesaL();await W(1100);var mesa=r.m;E.acessorio('peU',{m:mesa,x:650,z:650});await W(900);E.acessorio('cpu',{m:mesa,x:900,z:300});await W(900);
         newTpl(T('Aéreo 2 portas'));var ae=S.mods[S.mods.length-1],ai=S.mods.indexOf(ae),mi=S.mods.indexOf(mesa);ae.x=3200;ae.b=1400;draw();
-        var REG={w:300,h:500,x:60,y:80,d:6,ac:'bronze',bo:'bisotado'};var tot0=(function(){Object.keys(PRAVG).forEach(function(k){PR[k]=PRAVG[k]});PR.mult=1;PR.acPU=100;PR.espBronze=200;PR.espBis=50;return budget().tot})();
+        var REG={w:300,h:500,x:60,y:80,d:6,ac:'bronze',bo:'bisotado'};var tot0=(function(){Object.keys(PRAVG).forEach(function(k){PR[k]=PRAVG[k]});PR.mult=1;PR.acPU=100;PR.acCpu=70;PR.espBronze=200;PR.espBis=50;return budget().tot})();
         ae.v[0].espP={1:JSON.parse(JSON.stringify(REG))};draw();
-        R.espelhoNaLista=linhas(ae,/Espelho/);R.acessorioNaLista=linhas(mesa,/Pé metálico/);
+        R.espelhoNaLista=linhas(ae,/Espelho/);R.acessorioNaLista=linhas(mesa,/Pé metálico|CPU/);R.vidracaria=espPortaVidros().L.length+' linha · '+espPortaVidros().L.map(function(x){return x.txt}).join(' | ');
+        R.marcaAc='peças com p.ac: '+S.mods.map(function(m,i){return partsOf(m).filter(function(p){return p.ac}).map(function(p){return 'mód. '+(i+1)+' '+p.name+' ('+p.ac+')'}).join(', ')}).filter(Boolean).join(' · ');
+        var cg=cutGroups().map;R.corte='no corte: espelho '+Object.keys(cg).filter(function(k){return /Espelho/.test(cg[k].names.join(' '))}).length+' · acessório '+Object.keys(cg).filter(function(k){return /Pé metálico|CPU/.test(cg[k].names.join(' '))}).length+' · linhas do aéreo '+cutLines(ae).length;
         var pe=partsOf(ae).filter(function(p){return p.espP})[0];R.peca=pe.name+' · marca de acessório '+(pe.ac===undefined&&pe.acId===undefined?'não tem':'TEM ('+pe.ac+')')+' · acabamento '+pe.eac+' · borda '+pe.ebo;
         R.listaDeAcessorios='do aéreo '+acLista(ae).length+' · da mesa '+acLista(mesa).length;
-        var b1=budget(),mc=mCost(ae);R.custo='total subiu '+r2(b1.tot-tot0)+' (vidro: 0,15 m² × 200 + 1,6 m × 50 = 110) · vidraçaria '+r2(b1.esp.c)+' · pés em U contados no aéreo '+(mc.acPU||0)+' · na mesa '+(mCost(mesa).acPU||0);
+        var b1=budget(),mc=mCost(ae);R.custo='total subiu '+r2(b1.tot-tot0)+' (vidro: 0,15 m² × 200 + 1,6 m × 50 = 110) · vidraçaria '+r2(b1.esp.c)+' · pés em U contados no aéreo '+(mc.acPU||0)+' · na mesa: pé U '+(mCost(mesa).acPU||0)+', CPU '+(mCost(mesa).acCpu||0);
         open3D();await W(300);__build();var bx=__boxes(),em=bx.filter(function(b){return b.espP&&parseInt(b.nm,10)===ai});R.tresD='espelho '+em.length+' caixas · tratadas como acessório '+em.filter(function(b){return b.ac!==undefined}).length+' · acessório da mesa '+(bx.some(function(b){return parseInt(b.nm,10)===mi&&b.ac==='peU'})?'desenhado':'SUMIU');
         __e3open(ai,'Porta#2');var q3=document.getElementById('v3');R.quadro='botão do espelho '+(q3.querySelector('[data-ep3]')?'tem':'NÃO TEM')+' · barra de acessório/peça livre '+(typeof pcLivreSet==='function'&&pcLivreSet(ae,pe,0,10)!==null?'ACEITOU O ESPELHO':'não vale pro espelho');document.getElementById('v3x').click();
         /* projeto SALVO com espelho de porta (registro ac/bo de antes) abre igual: o dado não muda, a lista e o custo também não */
@@ -39990,10 +39992,13 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["espelhoNaLista"] as? String, "Espelho 6 mm bronze bisotê · 300 × 500 (porta 2) = 1", "espelho da porta: 1 linha só (a da vidraçaria)")
-        XCTAssertEqual(o["acessorioNaLista"] as? String, "Pé metálico em U · 50 × 725 × 600 mm · Preto · comprado pronto (não é peça de corte) = 1", "acessório de Escritório: 1 linha")
+        XCTAssertEqual(o["acessorioNaLista"] as? String, "Pé metálico em U · 50 × 725 × 600 mm · Preto · comprado pronto (não é peça de corte) = 1 | Suporte de CPU · 220 × 450 × 450 mm · Preto · comprado pronto (não é peça de corte) = 1", "acessórios de Escritório: 1 linha cada (pé em U e suporte de CPU)")
+        XCTAssertEqual(o["vidracaria"] as? String, "1 linha · Porta 2 do módulo 2 300 × 500 · 6 mm · bronze · bisotê", "1 linha na vidraçaria")
+        XCTAssertEqual(o["marcaAc"] as? String, "peças com p.ac: mód. 1 Pé metálico em U (peU), mód. 1 Suporte de CPU (cpu)", "p.ac só nos acessórios (pé U e CPU)")
+        XCTAssertEqual(o["corte"] as? String, "no corte: espelho 0 · acessório 0 · linhas do aéreo 5", "nada de espelho nem de acessório no plano de corte")
         XCTAssertEqual(o["peca"] as? String, "Espelho da porta 2 · marca de acessório não tem · acabamento bronze · borda bisotado", "a peça do espelho não leva a marca de acessório")
-        XCTAssertEqual(o["listaDeAcessorios"] as? String, "do aéreo 0 · da mesa 1", "lista de acessórios: 0 no aéreo, 1 na mesa")
-        XCTAssertEqual(o["custo"] as? String, "total subiu 110 (vidro: 0,15 m² × 200 + 1,6 m × 50 = 110) · vidraçaria 110 · pés em U contados no aéreo 0 · na mesa 1", "custo: só o vidro (110); nenhum pé contado no aéreo")
+        XCTAssertEqual(o["listaDeAcessorios"] as? String, "do aéreo 0 · da mesa 2", "lista de acessórios: 0 no aéreo, 2 na mesa")
+        XCTAssertEqual(o["custo"] as? String, "total subiu 110 (vidro: 0,15 m² × 200 + 1,6 m × 50 = 110) · vidraçaria 110 · pés em U contados no aéreo 0 · na mesa: pé U 1, CPU 1", "custo: só o vidro (110); acessórios contados só na mesa (pé U 1, CPU 1)")
         XCTAssertEqual(o["tresD"] as? String, "espelho 5 caixas · tratadas como acessório 0 · acessório da mesa desenhado", "3D: espelho sem tratamento de acessório; acessório continua desenhado")
         XCTAssertEqual(o["quadro"] as? String, "botão do espelho tem · barra de acessório/peça livre não vale pro espelho", "quadro da peça: botão do espelho; barra de acessório não vale pra ele")
         XCTAssertEqual(o["salvo"] as? String, "registro igual ao salvo (ac/bo) · lista igual · total igual · salvo de novo igual", "projeto salvo com espelho (registro ac/bo) abre e salva igual")

@@ -7288,6 +7288,14 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
 - **Correção:** se a vista da face não abriu, não cria nada, tira o passo do ↶ e avisa "Não deu pra abrir a parede da planta pra pôr a pedra (…). Nada foi criado." (i18n).
 - **Teste:** `testFAMPEDRA_PedraNaFaceQueNaoAbreNaoCriaNoFundo`. Falha antes e passa depois.
 
+## PAREDE-4-SEGUE · a parede posterior não acompanhava a mudança do ambiente e nada avisava (Chefe 05/12/2026; Claude 4)
+- **Módulo:** ambiente de hoje / área livre (parede posterior = `S.xw` ligada por `S.wall.B`).
+- **Como reproduzir (antes, b34bf05e):** ambiente 3000 × 2800, ligar a Parede posterior, mudar a largura pra 3600 (ou a profundidade pra 3200) → a parede fica em 3000 × 2800, sem aviso e sem botão.
+- **Regra (Chefe 05/12):** a parede nunca muda sozinha. Aviso "ficou em X; o ambiente agora tem Y" + botão "Ajustar parede posterior" com prévia e ↶.
+- **Correção:** `AREALIVRE.parede4Conf()` compara a linha da parede com a largura `S.W` e a profundidade `roomD()` (tolerância 1 mm); `planAvisosFora` avisa (também com a parede oculta); o quadro do Ambiente mostra `↔ Ajustar parede posterior` + prévia "de A × B pra C × D mm · ↶ desfaz"; `parede4Ajustar()` muda só a linha da parede, num passo do ↶ (oculta continua oculta).
+- **Decisão do Chefe (05/12, resposta b) — PAREDE-4-FOLGA:** o botão ajusta SÓ a parede; o móvel da face fica onde está. A prévia diz a folga ("Base 900 × 820 vai ficar a 400 mm da Parede posterior") e, depois, `planAvisosFora` avisa "ficou a 400 mm da Parede posterior (o móvel não anda sozinho)" ou "entra N mm". Antes (5c1b216d) nenhum aviso mostrava a folga. Teste `testPAREDE4FOLGA_AjustarSoAParedeMovelFicaEAvisoDizAFolga`.
+- **Teste:** `testPAREDE4SEGUE_AmbienteMudaParedeFicaAvisaEBotaoAjusta` (falha em b34bf05e: sem botão; passa depois) + `testAREALIVRE_*` (lista da API ganhou 2 nomes, comentário datado).
+
 ## CENTRO-BOTAO · toque no vazio do 3D reiniciava a vista sozinho ("Vista reiniciada") (pedido do Adauto de 04/12/2026 via Chefe — câmera só centraliza por botão) — Claude 7
 - **Gesto (e5bc9870 e de452b10):** `sel3` sem peça e sem nada no ponto tocado (fundo, fora do ambiente) clicava a Isométrica com `__V3RESET` e mostrava "Vista reiniciada".
   - Modo Normal: 2 toques no vazio (com a câmera perto, o 2 toques cai no `sel3`). Vale também com ✥ Mover ligado.

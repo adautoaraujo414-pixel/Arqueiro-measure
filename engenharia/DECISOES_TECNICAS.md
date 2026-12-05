@@ -817,3 +817,19 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - projeto com a ilha dentro abre igual.
 - **Expectativa mudada:** testPLANTACASA "semCasa" passou de 1200 pra 6200, com comentário datado.
 - **Teste:** testILHAMANUAL_SemCasaIlhaForaAvisaEBotaoTrazComDesfazer (falha em 409c837c, passa depois). Família da ilha: 23/23.
+
+## PAREDE-4 · parede posterior do ambiente de hoje (Chefe 04/12/2026, opção A)
+- **Ligar** ("✓ Parede posterior" no painel Ambiente do 3D, ao lado das laterais): cria uma parede da planta de verdade (S.xw), de lado a lado, com a face de dentro na profundidade do ambiente (o campo Profundidade do mesmo painel, editável). Não move nem muda nada. `S.wall.B = {on:1, xw:id}`, em 1 passo do ↶.
+- **Depois disso:** é uma parede nova como as outras: vista de frente, móvel na face, painel/pedra/eletro, porta/janela, 3D, corte/DXF, medidas e avisos.
+- **No ambiente de hoje (C0):** a face aparece como "Parede posterior" (nomeFace) e nas paredes da Área livre.
+- **Desligar** = esconder (`on:0` + `xw.oculta`):
+  - o corpo sai do 3D (room3xw), a planta desenha só o contorno e a visita passa;
+  - nada é apagado, e o que está nela continua na lista, no corte e no orçamento, com o aviso "N móveis na Parede posterior (oculta)";
+  - religar traz a mesma parede.
+- **No 3D:** a câmera não é mexida (é do Claude 7). Esconder a posterior quando a câmera está atrás dela fica com o tratamento de parede nova de hoje (room3xw); pendente de conferir com o Claude 7.
+- Projeto sem `S.wall.B` abre igual.
+- **Teste:** testAREALIVRE_Parede4.
+
+## PAREDE-4-SEGUE · a parede posterior não acompanha o ambiente sozinha (Chefe 05/12/2026)
+- Mudou largura (`S.W`) ou profundidade (`roomD()`) depois de ligar: a parede fica onde está. Aviso "a Parede posterior ficou em X; o ambiente agora tem Y" + botão "↔ Ajustar parede posterior" no quadro do Ambiente, com prévia (de → pra) e ↶.
+- O ajuste muda só a linha da parede; oculta continua oculta; móvel na face dela fica onde está (a prévia diz). Decisão do Chefe 05/12 (b): o móvel não anda junto; prévia e aviso dizem a folga exata (ou quanto entra).

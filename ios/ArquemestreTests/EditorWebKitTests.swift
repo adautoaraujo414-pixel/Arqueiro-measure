@@ -34085,6 +34085,93 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
        saindo, câmera e projeto iguais. Planta, 3D e vista frontal com as mesmas portas. Evidências em engenharia/evidencias/planta_base/casa_*. */
     /* ÁREA LIVRE — modelo (pedido do Adauto 04/12/2026; levantamento aprovado pelo Chefe 04/12): só leitores, nada gravado. Móvel livre de hoje = módulo da
        área livre; m.area opcional; origem no canto esquerdo-fundo do piso; 4ª parede (S.wall.B) só quando ligada; m.grp opcional. Projeto antigo igual. */
+    /* PAREDE-4-FOLGA (Chefe 05/12, resposta b): "Ajustar parede posterior" mexe SÓ na parede; o móvel da face dela fica onde está e a
+       prévia + o aviso depois dizem a folga exata ("… ficou a 400 mm da Parede posterior"). ↶ volta e o aviso some. */
+    func testPAREDE4FOLGA_AjustarSoAParedeMovelFicaEAvisoDizAFolga() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,A=window.AREALIVRE;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var fol=function(){return planAvisosFora().filter(function(c){return /da Parede posterior \(o móvel|na Parede posterior \(o móvel/.test(c.texto)}).map(function(c){return c.texto}).join('|')};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.RD=2800;S.mods=[];draw();var f=A.parede4Liga();wvGo(f);newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=500;draw();wvGo('f');draw();var m=S.mods[0],P0=Math.round(m.lx)+','+Math.round(m.lz);
+        R.encostado='folga ['+fol()+']';S.RD=3200;draw();R.mudou='móvel '+Math.round(m.lx)+','+Math.round(m.lz)+' · folga ['+fol()+']';
+        delete S.ambOk;S.tab=9;draw();panel();var ob=document.querySelector('#bd [data-ambopen]');if(ob)ob.click();await W(400);var AM=document.getElementById('ambset'),pv=AM.querySelector('[data-badjprev]');R.previa=pv?pv.textContent:'-';
+        var Z=JSON.stringify(snapState());AM.querySelector('[data-ambsb="Badj"]').click();await W(300);R.ajusta='parede z '+S.xw[0].a[1]+' · móvel '+Math.round(m.lx)+','+Math.round(m.lz)+' igual '+(Math.round(m.lx)+','+Math.round(m.lz)===P0)+' · '+fol();
+        document.getElementById('und').click();await W(300);R.desfaz='igual '+(JSON.stringify(snapState())===Z)+' · folga ['+fol()+']';
+        /* parede pra dentro: o móvel entra nela, o aviso diz quanto */S.mods[0].lz=2800;S.RD=2600;draw();A.parede4Ajustar();R.entra=fol();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["encostado"] as? String, "folga []", "móvel encostado na parede: sem aviso de folga")
+        XCTAssertEqual(o["mudou"] as? String, "móvel 2500,2800 · folga []", "mudar o ambiente não mexe no móvel nem na parede (ele continua encostado nela)")
+        XCTAssertEqual(o["previa"] as? String, "de 3000 × 2800 pra 3000 × 3200 mm · 1 móvel da parede fica onde está (Base 900 × 820 vai ficar a 400 mm da Parede posterior) · ↶ desfaz", "a prévia diz a folga exata")
+        XCTAssertEqual(o["ajusta"] as? String, "parede z 3275 · móvel 2500,2800 igual true · Atenção: Base 900 × 820 ficou a 400 mm da Parede posterior (o móvel não anda sozinho). Nenhuma medida foi alterada.", "o botão mexe só na parede; o aviso diz a folga")
+        XCTAssertEqual(o["desfaz"] as? String, "igual true · folga []", "↶ volta e o aviso some")
+        XCTAssertEqual(o["entra"] as? String, "Atenção: Base 900 × 820 entra 200 mm na Parede posterior (o móvel não anda sozinho). Nenhuma medida foi alterada.", "parede pra dentro: diz quanto o móvel entra")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* PAREDE-4-SEGUE (Chefe 05/12): a parede posterior nunca muda sozinha. Mudou a largura/profundidade do ambiente depois de ligar: ela fica onde
+       estava, o aviso diz "ficou em X; o ambiente agora tem Y" e o quadro do Ambiente tem "Ajustar parede posterior" com prévia (de → pra) e ↶. */
+    func testPAREDE4SEGUE_AmbienteMudaParedeFicaAvisaEBotaoAjusta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,A=window.AREALIVRE;
+        var av=function(){return planAvisosFora().filter(function(c){return /Parede posterior( \(oculta\))? ficou em/.test(c.texto)}).map(function(c){return c.texto}).join('|')},ln=function(){var w=S.xw[0];return JSON.stringify([w.a,w.b])};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.RD=2800;S.mods=[];draw();A.parede4Liga();await W(50);R.liga=ln()+' · aviso ['+av()+']';
+        /* muda a largura: a parede fica, avisa */S.W=3600;draw();R.largura=ln()+' · '+av();
+        var S1=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(S1));draw();R.reabre='igual '+(JSON.stringify(snapState())===S1)+' · '+ln();
+        /* quadro do Ambiente: botão com prévia */S.mods=[];delete S.ambOk;S.tab=9;draw();panel();var rb=document.querySelector('#bd [data-room="cozinha"]');if(rb)rb.click();await W(400);var AM=document.getElementById('ambset'),b=AM.querySelector('[data-ambsb="Badj"]'),pv=AM.querySelector('[data-badjprev]');
+        R.botao=!!b+' · '+(pv?pv.textContent:'-');var Z=JSON.stringify(snapState());b.click();await W(300);R.ajusta=ln()+' · aviso ['+av()+'] · botão '+!!document.querySelector('#ambset [data-ambsb="Badj"]');
+        document.getElementById('und').click();await W(300);R.desfaz=ln()+' · igual '+(JSON.stringify(snapState())===Z);
+        /* profundidade, com a parede desligada (oculta) */A.parede4Desliga();S.W=3000;S.RD=3200;draw();R.prof=ln()+' · '+av();A.parede4Ajustar();R.ajustaProf=ln()+' · oculta '+!!S.xw[0].oculta+' · aviso ['+av()+']';
+        /* móvel na parede: a prévia diz que ele fica onde está (o ajuste não move móvel) */S.RD=3300;S.mods=[{face:'X'+S.wall.B.xw+':+'}];R.movel='móveis '+A.parede4Conf().nm;S.mods=[];S.RD=3200;
+        /* projeto sem parede posterior: nada */loadState(initLimpo());S.env='cozinha';S.W=2500;draw();R.semParede='conf '+A.parede4Conf()+' · aviso ['+av()+']';
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["liga"] as? String, "[[3000,2875],[0,2875]] · aviso []", "ligada na medida do ambiente: sem aviso")
+        XCTAssertEqual(o["largura"] as? String, "[[3000,2875],[0,2875]] · Atenção: a Parede posterior ficou em 3000 mm de largura e 2800 mm de profundidade; o ambiente agora tem 3600 mm de largura e 2800 mm de profundidade. No quadro do Ambiente tem \"Ajustar parede posterior\". Nenhuma medida foi alterada.", "mudar a largura não mexe na parede; o aviso diz quanto")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · [[3000,2875],[0,2875]]", "salvar e reabrir não ajusta sozinho")
+        XCTAssertEqual(o["botao"] as? String, "true · de 3000 × 2800 pra 3600 × 2800 mm · ↶ desfaz", "o quadro do Ambiente tem o botão com a prévia")
+        XCTAssertEqual(o["ajusta"] as? String, "[[3600,2875],[0,2875]] · aviso [] · botão false", "o botão põe a parede na medida do ambiente")
+        XCTAssertEqual(o["desfaz"] as? String, "[[3000,2875],[0,2875]] · igual true", "↶ volta")
+        XCTAssertEqual(o["prof"] as? String, "[[3000,2875],[0,2875]] · Atenção: a Parede posterior (oculta) ficou em 3000 mm de largura e 2800 mm de profundidade; o ambiente agora tem 3000 mm de largura e 3200 mm de profundidade. No quadro do Ambiente tem \"Ajustar parede posterior\". Nenhuma medida foi alterada.", "profundidade também avisa, com a parede oculta")
+        XCTAssertEqual(o["ajustaProf"] as? String, "[[3000,3275],[0,3275]] · oculta true · aviso []", "ajustar a oculta muda só a linha; continua oculta")
+        XCTAssertEqual(o["movel"] as? String, "móveis 1", "conta o móvel da parede pra prévia dizer que ele fica onde está")
+        XCTAssertEqual(o["semParede"] as? String, "conf null · aviso []", "projeto sem parede posterior não muda nada")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* PAREDE-4 (Chefe 04/12/2026, opção A): a parede posterior do ambiente de hoje, ao ligar, vira parede da planta (S.xw) na profundidade do ambiente,
+       sem mexer em nada; móvel nela = móvel de face (2D, 3D, corte, DXF); desligar = esconder (nada apagado, continua contando, com aviso); salvar e reabrir;
+       religar; ↶. Projeto antigo sem S.wall.B: igual. */
+    func testAREALIVRE_Parede4() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,A=window.AREALIVRE;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var fab=function(){var G=cutGroups(),n=0;G.ord.forEach(function(k){n+=G.map[k].qty||0});return 'mods '+S.mods.length+' corte '+n+' DXF '+dxfPecas().pecas.length};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.RD=2800;S.mods=[];draw();var Z0=JSON.stringify(snapState());R.antigo='4ª '+!!A.parede4()+' · paredes '+A.paredes('C0').map(function(p){return p.id}).join(',');
+        var h0=HIST.length;var f=A.parede4Liga();await W(50);var w=S.xw[S.xw.length-1];R.liga=f+' · linha '+JSON.stringify([w.a,w.b])+' · S.wall.B '+JSON.stringify(S.wall.B)+' · passos '+(HIST.length-h0)+' · paredes '+A.paredes('C0').map(function(p){return p.nome}).join('|')+' · C0 faces '+planRooms()[0].faces.join(',')+' · nome '+PLANTA.nomeFace(f);
+        /* móvel na posterior pela vista dela */wvGo(f);R.vista=wvCur()+' '+S.W+'×'+S.H;newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=500;draw();wvGo('f');draw();var m=S.mods[0];R.movel='face '+m.face+' · lx/lz '+Math.round(m.lx)+','+Math.round(m.lz)+' rot '+m.rot+' · '+fab();
+        open3D();await W(300);__build();var u=m.uid,B=__boxes();R.d3='móvel '+(B.filter(function(b){return b.pid&&b.pid.indexOf(u+'|')===0}).length>0)+' · z max '+Math.round(Math.max.apply(null,B.filter(function(b){return b.pid&&b.pid.indexOf(u+'|')===0}).map(function(b){return b.z1})))+' · parede bg '+__bg().filter(function(b){return Math.min(b.z0,b.z1)>2790&&Math.max(b.z0,b.z1)<2960}).length;try{document.getElementById('v3x').click()}catch(_){}
+        var f1=fab();var h1=HIST.length;A.parede4Desliga();await W(50);open3D();await W(300);__build();R.desliga='on '+S.wall.B.on+' · '+fab()+' igual '+(fab()===f1)+' · parede bg '+__bg().filter(function(b){return Math.min(b.z0,b.z1)>2790&&Math.max(b.z0,b.z1)<2960}).length+' · aviso '+planAvisosFora().filter(function(c){return /posterior/.test(c.texto)}).map(function(c){return c.texto}).join('')+' · passos '+(HIST.length-h1);try{document.getElementById('v3x').click()}catch(_){}
+        var S1=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(S1));draw();R.reabre='igual '+(JSON.stringify(snapState())===S1)+' · '+fab();
+        A.parede4Liga();await W(50);R.religa='on '+S.wall.B.on+' · paredes '+S.xw.length+' · oculta '+!!S.xw[S.xw.length-1].oculta+' · '+fab();
+        document.getElementById('und').click();await W(200);R.desfaz='on '+(S.wall&&S.wall.B?S.wall.B.on:'-');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "4ª false · paredes f,e,d,livre", "projeto de hoje: sem 4ª parede")
+        XCTAssertEqual(o["liga"] as? String, "X1:+ · linha [[3000,2875],[0,2875]] · S.wall.B {\"on\":1,\"xw\":1} · passos 1 · paredes Parede frontal|Parede esquerda|Parede direita|Parede posterior|Área livre — centro do ambiente · C0 faces F,L,R,X1:+ · nome Parede posterior", "ligar: parede da planta com a face de dentro na profundidade (2800), 1 passo, no ambiente de hoje")
+        XCTAssertEqual(o["vista"] as? String, "X1:+ 3000×2600", "vista de frente da parede posterior")
+        XCTAssertEqual(o["movel"] as? String, "face X1:+ · lx/lz 2500,2800 rot 180 · mods 1 corte 24 DXF 24", "móvel na posterior, virado pra dentro, no corte e no DXF")
+        XCTAssertEqual(o["d3"] as? String, "móvel true · z max 2800 · parede bg 1", "no 3D encostado na posterior")
+        XCTAssertEqual(o["desliga"] as? String, "on 0 · mods 1 corte 24 DXF 24 igual true · parede bg 0 · aviso Atenção: 1 móvel na Parede posterior (oculta): continuam no projeto (lista, corte e orçamento). Ligue a parede pra ver e mexer. Nenhuma medida foi alterada. · passos 1", "desligar esconde a parede; o móvel continua contando, com aviso")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · mods 1 corte 24 DXF 24", "salvar e reabrir")
+        XCTAssertEqual(o["religa"] as? String, "on 1 · paredes 1 · oculta false · mods 1 corte 24 DXF 24", "religar: a mesma parede volta com tudo")
+        XCTAssertEqual(o["desfaz"] as? String, "on 0", "↶ desfaz o religar")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testAREALIVRE_DadosEProjetoAntigo() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -34110,7 +34197,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         loadState(initLimpo());var mc=mv(1200,1500),pc=A.pos(mc);R.c0='x '+pc.x+' z '+pc.z+' · '+pc.refX+'/'+pc.refZ;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["api"] as? String, "livre,area,origem,eixos,pos,paredes,mods,parede4,grupo", "API do modelo · eixos/refX/refZ pela decisão do Chefe 04/12 (medida da trena)")
+        /* PAREDE-4-SEGUE (Chefe 05/12): a API ganha parede4Conf e parede4Ajustar (aviso + botão manual da parede posterior); PAREDE-4-FOLGA (Chefe 05/12, resposta b): parede4Folgas e folgaTx (folga do móvel da parede); nada foi tirado */
+        XCTAssertEqual(o["api"] as? String, "livre,area,origem,eixos,pos,paredes,mods,parede4,grupo,parede4Liga,parede4Desliga,parede4Face,parede4Conf,parede4Ajustar,parede4Folgas,folgaTx", "API do modelo · eixos/refX/refZ pela decisão do Chefe 04/12 (medida da trena) · ligar/desligar a parede posterior (opção A, Chefe 04/12)")
         XCTAssertEqual(o["hoje"] as? String, "parede null · livre C0 · pos {\"area\":\"C0\",\"x\":1200,\"z\":1500,\"rot\":30,\"refX\":\"e\",\"refZ\":\"f\"} · paredes f,e,d,livre · mods C0 1 · 4ª false", "projeto de hoje: o móvel livre é da área livre do ambiente; o da parede não; sem 4ª parede")
         XCTAssertEqual(o["quarta"] as? String, "Parede frontal | Parede esquerda | Parede direita | Parede posterior | Área livre — centro do ambiente", "a 4ª parede só aparece quando ligada")
         XCTAssertEqual(o["naoGrava"] as? String, "igual true", "ler não grava nada")

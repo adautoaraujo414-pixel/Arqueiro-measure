@@ -34424,6 +34424,76 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    @MainActor
+    // PARTICIPA (Chefe 05/12, item "participa de tudo" da Área livre): o móvel livre (sozinho, girado 37°, em grupo, em cômodo inclinado, com m.area C0
+    // e Cn) entra IGUAL ao mesmo módulo na parede em: peças (partsOf), corte, plano/etiquetas, orçamento, fitas, ferragens, lista de peças, CSV, DXF,
+    // link do cliente e do cortador, salvar/reabrir, backup + recuperar, duplicar projeto e "Só ele no 2D". Base de comparação: os mesmos módulos na
+    // parede, afastados (cada um com o rodapé dele) — e, lado a lado, o rodapé contínuo. Erros achados (antes, em 1eaf6df5):
+    // (1) RODAPÉ CONTÍNUO: rfRuns juntava os livres pelo m.x de antes de soltar → espalhados/girados saíam com uma peça de 2600 no corte, plano, DXF,
+    //     orçamento e 3D (desenhada atravessando o vazio). Agora os livres só juntam lado a lado de verdade (mesmo ângulo, mesma linha, no mundo).
+    // (2) SÓ ELE NO 2D: as cotas do módulo (rodapé 100, vão 870 × 620) não saíam no livre (a camada pulava todo m.wing).
+    func testPARTICIPA_LivreIgualParedeEmTodasAsSaidas() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var J=function(o){return JSON.stringify(o,function(k,v){return typeof v==='number'?Math.round(v*1e4)/1e4:v})},txt=function(h){var d=document.createElement('div');d.innerHTML=h||'';return d.textContent.replace(/\s+/g,' ').trim()};
+        var PC=function(m){return J(partsOf(m).map(function(p){return [p.name,p.x,p.y,p.w,p.h,p.cl,p.cw,p.qty,p.mat,p.col,p.pk,p.note]}))};
+        var FP=function(){var F={};F.pecas=J(S.mods.map(function(m){return m.uid+'='+PC(m)}).sort());
+         var G=cutGroups();F.corte=J(G.ord.map(function(k){var g=G.map[k];return [k,g.qty,g.names.join('/'),J(g.where)]}).sort());
+         var pl=sheetPlan(1);F.plano=J(pl.groups.map(function(g){return [g.key,g.n,(g.sheets||[]).length,(g.pieces||[]).length]}).sort());
+         F.etiquetas=J([].concat.apply([],pl.groups.map(function(g){return (g.sheets||[]).map(function(s){return (s.used||[]).map(function(u){return [u.n||u.name||'',u.w,u.h].join(':')}).sort().join(',')})})).sort());
+         var b=budget();F.orcamento=J({T:b.T,tot:b.tot,sale:b.sale,rows:b.rows.map(function(r){return [r.m&&r.m.uid,r.r,r.c]}).sort(function(a,c){return String(a[0])<String(c[0])?-1:1}),nB:b.nB,nC:b.nC,nF:b.nF,cB:b.cB,cC:b.cC,cF:b.cF,rp:b.rp,esp:b.esp});
+         F.fitas=J([b.T.tB,b.T.tC,b.T.tT]);F.ferragens=J(S.mods.map(function(m){return m.uid+'='+J(hwOf(m))}).sort())+'|'+txt(hwHtml());F.lista=J(csvLinhas());F.csv=csvTexto();
+         var d=dxfPecas();F.dxf=J(d.pecas.map(function(p){return [p.nome,p.L,p.W,p.esp,(p.furos||[]).length,(p.rasgos||[]).length,(p.ids||[]).join('+')]}).sort())+'|'+J(d.falta);return F};
+        var dif=function(X,Y,ks){var o=(ks||Object.keys(X)).filter(function(k){return X[k]!==Y[k]});return o.length?'DIFERENTE: '+o.join(','):'igual'};
+        var campos=function(){return J(S.mods.map(function(m){return [m.uid,m.wing||'',m.lx,m.lz,m.rot,m.grp,m.area]}))};
+        var rod=function(){var G=cutGroups();return G.ord.filter(function(k){return /Rodapé \(pedestal\)/.test(G.map[k].names.join())}).map(function(k){var g=G.map[k];return g.names[0].replace('Rodapé (pedestal)','R')+' '+g.L+'×'+g.qty}).sort().join(', ')};
+        var bx=async function(){open3D();await W(700);var o=__boxes().filter(function(b){return /Rodapé \(pedestal\)#1$/.test(String(b.ppk||b.pk||''))}).map(function(b){return String(b.nm).split(':')[0]+':'+Math.round(Math.max(Math.abs(b.x1-b.x0),Math.abs(b.z1-b.z0)))}).sort().join(',');document.getElementById('v3x').click();await W(100);return o};
+        var solo=async function(m){soloOn(m);draw();await W(150);var sv=document.getElementById('svg'),n=[].filter.call(sv.querySelectorAll('rect,line'),function(e){var k=e.getAttribute('stroke');return k==='#4a3f2b'||k==='#3a3328'}).length,c=[].map.call(sv.querySelectorAll('[data-cota]'),function(g){return g.getAttribute('data-cota')+g.getAttribute('data-val')}).sort().join(',');try{soloOff()}catch(_){window.SOLO2=null}draw();return n+' peças · cotas '+c};
+        loadState(initLimpo());S.mods=[];draw();['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas','Aéreo 2 portas'].forEach(function(n){newTpl(T(n));draw()});await W(300);
+        var JUNTO=J(snapState());R.parede=rod();R.parede3D=await bx();var Aj=FP();
+        /* (1) rodapé contínuo */
+        loadState(JSON.parse(JUNTO));S.mods.forEach(function(m,i){lvSolta(m);m.lx=500+i*1300;m.lz=1500+i*300;m.rot=0});draw();await W(150);R.livresEspalhados=rod();R.livresEspalhados3D=await bx();
+        loadState(JSON.parse(JUNTO));S.mods.forEach(function(m,i){lvSolta(m);m.lx=500+i*1300;m.lz=1500;m.rot=i*37});draw();await W(150);R.livresGirados=rod();
+        loadState(JSON.parse(JUNTO));var u=0;S.mods.forEach(function(m){if(m.sup)return;lvSolta(m);m.rot=0;m.lx=2000+u;m.lz=1000;u+=m.w});var ms=S.mods.filter(function(m){return m.sup})[0];lvSolta(ms);ms.lx=500;ms.lz=3000;draw();await W(150);R.ladoALado=rod();R.ladoALado3D=await bx();
+        loadState(JSON.parse(JUNTO));var a=37*Math.PI/180;u=0;S.mods.forEach(function(m){if(m.sup)return;lvSolta(m);m.rot=37;m.lx=2000+Math.cos(a)*u;m.lz=1000+Math.sin(a)*u;u+=m.w});ms=S.mods.filter(function(m){return m.sup})[0];lvSolta(ms);ms.lx=500;ms.lz=3000;draw();await W(150);R.ladoALado37=rod()+' · saídas '+dif(Aj,FP());
+        /* (2) todas as saídas × parede (afastados: cada um com o rodapé dele) */
+        loadState(JSON.parse(JUNTO));S.mods.forEach(function(m,i){if(!m.sup)m.x=5+i*2000});draw();await W(100);var A0=J(snapState()),A=FP(),soloA=[];R.paredeAfastada=rod();for(var i=0;i<4;i++)soloA.push(await solo(S.mods[i]));R.soloParede=soloA[0];
+        var losango=function(){[[[8000,0],[10000,2000]],[[10000,2000],[8000,4000]],[[8000,4000],[6000,2000]],[[6000,2000],[8000,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8000,2000],'C','sala')};
+        var C={sozinho:function(){var m=S.mods[0];lvSolta(m);m.lx=1500;m.lz=1200;m.rot=0},
+         girado37:function(){var m=S.mods[0];lvSolta(m);m.lx=1500;m.lz=1200;m.rot=37},
+         grupo:function(){[1,2].forEach(function(i){var m=S.mods[i];lvSolta(m);m.lx=1000+i*1200;m.lz=1500;m.rot=37;m.grp='g1'})},
+         inclinada:function(){losango();S.mods.forEach(function(m,i){lvSolta(m);m.lx=7000+i*300;m.lz=1500+i*400;m.rot=45})},
+         areaC0:function(){S.mods.forEach(function(m,i){lvSolta(m);m.lx=500+i*1200;m.lz=1500;m.rot=i*37;m.area='C0'})},
+         areaCn:function(){losango();var rid=(planRooms().filter(function(r){return !r.impl})[0]||{}).id;S.mods.forEach(function(m,i){lvSolta(m);m.lx=7000+i*300;m.lz=1500+i*400;m.rot=45;m.area=rid})}};
+        var recarrega=function(st){loadState(JSON.parse(J(st)));draw()},K=['pecas','corte','plano','etiquetas','lista','dxf','ferragens','fitas'];
+        for(const nome of Object.keys(C)){var r=[];loadState(JSON.parse(A0));draw();await W(80);C[nome]();draw();await W(150);var B=FP(),cB=campos(),stB=snapState(),ok=function(){return campos()===cB?'':' CAMPOS MUDARAM'};
+         r.push('saídas '+dif(A,B));var sl=[];for(var i=0;i<4;i++)if(S.mods[i].wing==='L'){var s_=await solo(S.mods[i]);if(s_!==soloA[i])sl.push(i+': '+s_+' × parede '+soloA[i])}r.push('só ele no 2D '+(sl.length?sl.join(' ; '):'igual'));
+         recarrega(clientPayload().st);await W(80);r.push('link cliente '+dif(B,FP(),K)+ok());recarrega(stB);recarrega(cutPayload().st);await W(80);r.push('link corte '+dif(B,FP(),K)+ok());recarrega(stB);
+         var pid='pPT'+nome;pSaveAll(pLoadAll().concat([{id:pid,client:{nome:'Teste '+nome},titulo:'t',status:'orc',current:JSON.parse(J(stB)),updated:Date.now()}]));var lido=pLoadAll().filter(function(p){return p.id===pid})[0];recarrega(lido.current);await W(80);r.push('salvar/reabrir '+dif(B,FP())+ok());
+         var rb=await projBk.ler(new File([JSON.stringify(pLoadAll())],'projects.json',{type:'application/json'})),po=rb.projs.filter(function(q){return q.p.id===pid})[0],rec=po&&projBk.recuperar(po);if(rec){recarrega(rec.current);await W(80)}r.push('backup '+(rec?dif(B,FP())+ok():'NÃO RECUPEROU'));
+         try{clRender()}catch(_){}var bd=document.querySelector('[data-pd="'+pid+'"]');if(bd){bd.click();await W(100)}var cp=pLoadAll().filter(function(p){return p.client&&p.client.nome==='Teste '+nome+' (cópia)'});if(cp.length===1){recarrega(cp[0].current);await W(80);r.push('duplicar projeto '+dif(B,FP())+ok())}else r.push('duplicar projeto CÓPIAS '+cp.length);
+         R[nome]=r.join(' | ')}
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["parede"] as? String, "R contínuo · frente 2600×1", "base: na parede, os 3 balcões juntos têm o rodapé contínuo")
+        XCTAssertEqual(o["parede3D"] as? String, "0:2600")
+        XCTAssertEqual(o["livresEspalhados"] as? String, "R 800×1, R 900×2", "livres espalhados: cada um com o rodapé dele (antes: uma peça de 2600 pelo x de antes de soltar)")
+        XCTAssertEqual(o["livresEspalhados3D"] as? String, "0:900,1:800,2:900", "3D: cada livre desenha o rodapé dele (antes: 2600 atravessando o vazio)")
+        XCTAssertEqual(o["livresGirados"] as? String, "R 800×1, R 900×2", "livres girados em ângulos diferentes não juntam rodapé")
+        XCTAssertEqual(o["ladoALado"] as? String, "R contínuo · frente 2600×1", "livres lado a lado de verdade: o mesmo rodapé contínuo da parede")
+        XCTAssertEqual(o["ladoALado3D"] as? String, "0:2600")
+        XCTAssertEqual(o["ladoALado37"] as? String, "R contínuo · frente 2600×1 · saídas igual", "lado a lado girados 37°: todas as saídas iguais às da parede")
+        XCTAssertEqual(o["paredeAfastada"] as? String, "R 800×1, R 900×2")
+        XCTAssertEqual(o["soloParede"] as? String, "16 peças · cotas ext100,int620,int870")
+        let tudo = "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual"
+        for c in ["sozinho", "girado37", "grupo", "inclinada", "areaC0", "areaCn"] {
+            XCTAssertEqual(o[c] as? String, tudo, "livre (\(c)) participa igual ao módulo da parede em todas as saídas")
+        }
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // AREALIVRE-ACOES (Chefe 04/12, parte do Claude 6 da Área livre; modelo window.AREALIVRE do Claude 4, padrões provisórios do Chefe em DECISOES_TECNICAS):
     // no menu de 2 toques do 3D, no móvel da área livre: posição por número a partir das paredes de referência (0,5 mm só na posição), ângulo digitado
     // (graus inteiros, 0–360, como o desenho), ⧉ ao lado (lx + largura + 50 no sentido do giro, só avisa se bater) e agrupar/desagrupar (m.grp: move e

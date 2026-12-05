@@ -6985,3 +6985,36 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Revisão do Code 2 (9f1d9210):**
   - grupo descendo com alturas diferentes: um parava no chão e os outros seguiam (a distância vertical mudava sem aviso). Agora o grupo inteiro para quando o mais baixo encosta, com aviso. Assert `grupoDesce`: sem a correção "0/100 · SEM AVISO", depois "0/300 · avisa".
   - Posição digitada em parede INCLINADA gravava decimal cheio no mundo (lx 7449,863097…). DECISÃO do Chefe (04/12, opção B): o digitado manda. `pos()`/trena/quadro/planta = exatamente o digitado; o mundo é gravado a 0,001 mm (`r3`), nunca arredondado a mm inteiro; as peças não mudam. Assert `inclinada`: cômodo em losango, 4 posições com ,5 → pos() exato, sem cauda, desfazer/refazer exatos, reabrir igual, peças iguais. Sem a correção: "CAUDA" nas 4. Planta 2D do Claude 3 (31d05dee, juntada numa cópia) mostra o mesmo número: "da Parede 4 · lado A: 812,5 mm · da Parede 1 · lado A: 333,5 mm".
+
+## PARTICIPA · móvel da área livre "participa de tudo" igual ao módulo da parede (Chefe 05/12, item da Área livre) — Claude 6
+- **Pedido:** provar com teste, e corrigir na causa o que falhar, que o móvel livre (sozinho, girado 37°, em grupo, em cômodo inclinado, com `m.area` C0 e Cn) entra igual ao mesmo módulo na parede em: corte, plano/etiquetas, orçamento, lista de materiais, ferragens, fitas, lista de peças/CSV, DXF, link (cliente e cortador), backup + recuperar, salvar/reabrir, duplicar projeto e "Só ele no 2D". Critério: `partsOf` igual e cada saída contando as mesmas peças (14 erros do §11.4).
+- **Base:** `claude/area-livre` @ 1eaf6df5. Comparação: os mesmos módulos na parede, afastados (cada um com o rodapé dele); lado a lado, com o rodapé contínuo.
+- **Erro 1 (comprovado; já existe na publicada apk-780/781) — rodapé contínuo pelo x de antes de soltar.**
+  - Reproduzir: 3 balcões juntos na parede → soltar os 3 e espalhar (ou girar cada um num ângulo).
+  - Antes: corte, plano, DXF, CSV, orçamento e 3D continuavam com UMA peça "Rodapé (pedestal) contínuo · frente" de 2600. No 3D ela saía do primeiro móvel atravessando o vazio, e os outros ficavam sem rodapé (erros 3/4/5/10 do §11.4).
+  - Ao contrário, livres colados de verdade, mas soltos de lugares afastados da parede, saíam com rodapés separados.
+  - Causa: `rfRuns`/`rfGap` agrupavam por `m.wing` e ordenavam/mediam pelo `m.x`. No livre (wing 'L') o `m.x` é o da parede antiga; a posição real é `lx/lz/rot`.
+  - Correção (componente compartilhado, sem segunda lógica):
+    - `rfX`/`rfLinha` dão a posição do livre ao longo da própria frente e a linha da frente, no mundo (mesma convenção do `lvP`).
+    - `rfGap` entre livres = folga real se tiverem o mesmo ângulo e a mesma linha (±0,5 mm); senão infinita, e `rfPorque` diz "não estão lado a lado".
+    - `rfRuns` faz um trecho por ângulo dos livres e mede pelo `rfX`.
+    - `rfSig` inclui lx/lz/rot.
+    - O 3D desenha a peça contínua com o comprimento do trecho (`m.x+(x1−x0)`), o que dá o mesmo número para os da parede.
+  - Parede: nada muda.
+- **Erro 2 (comprovado) — "Só ele no 2D" do livre sem as cotas do módulo.**
+  - Antes: faltavam o rodapé 100 e o vão 870 × 620 (camada 📐).
+  - Causa: a camada pulava todo `m.wing`, mesmo isolado e desenhado de frente.
+  - Correção:
+    - Pula só quando o módulo não é o isolado (`SOLO2`). Isso vale para a família toda: livre e paredes laterais.
+    - Na conta "livre até o móvel de cima", os livres não contam pelo x antigo.
+  - Ficam de fora só as referências de parede: distância até a parede e os avisos de parede/pé-direito não medidos.
+- **Teste:** `testPARTICIPA_LivreIgualParedeEmTodasAsSaidas`.
+  - Rodapé: espalhados, girados, lado a lado com 0° e 37°, mais o 3D.
+  - 6 cenários × saídas (peças, corte, plano, etiquetas, orçamento, fitas, ferragens, lista, CSV, DXF), link do cliente e do cortador, salvar/reabrir, backup (`projBk.ler`+`recuperar`), duplicar projeto (botão `data-pd`) e "Só ele no 2D". Confere também se lx/lz/rot/grp/area ficam iguais.
+  - Em 1eaf6df5 falha (rodapé 2600 e cotas faltando); depois passa.
+- **Versão publicada (apk-780/781) abrindo projeto com livres (só relato, sem correção):**
+  - Abre e guarda `wing 'L'`, lx/lz, rot 37, `grp` e `area` (campos iguais depois de salvar nela).
+  - Desenha os 4 módulos no 3D.
+  - Peças, corte, plano, orçamento e DXF ficam iguais nos livres espalhados e no cômodo inclinado.
+  - Diferença: livres lado a lado (soltos de lugares afastados) saem nela com rodapés separados (900+800+900), em vez do contínuo de 2600. O contrário também acontece: espalhados soltos de lugares juntos saem nela com o 2600 fantasma (Erro 1). Agrupar, ⧉, mover/girar por número e a 4ª parede não existem nela; os dados ficam guardados.
+- **Risco identificado (não mexido):** `moldRuns` (base inferior contínua e rodapé frente+trás) só junta módulos da parede da frente, nem de parede lateral nem livres. Com livres lado a lado, as saídas deram iguais às da parede no teste (nenhum trecho desses no catálogo usado).

@@ -7330,3 +7330,10 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
 - **Correção:** `rowFix` não se aplica a móvel livre. Módulo de parede: igual.
 - **Teste:** `testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale` (antes: "largura 905 · aviso de vizinho 1" e "905×290×700").
 
+## LIVRE-SOBRE · móvel livre dentro de outro não aparecia nos avisos — e afastados davam aviso falso (05/12/2026) — Claude 10
+- **ERRO COMPROVADO, já existia no 4ff254f.** Reprovação do Code 2 no item 4 do LIVRE-FILEIRA; aprovado por ele no `claude/escritorios-10` (cf3fb72f) e trazido sozinho pra área livre a pedido do Chefe.
+- **Como reproduzir:** dois Balcões 2 portas livres lado a lado (500 e 1400 em x). Digitar Largura 1500 no primeiro: entra 600 mm no segundo e não saía aviso nenhum. E o contrário: dois livres afastados podiam aparecer como "um dentro do outro · parede do fundo" (aviso falso).
+- **Causa:** `libCol3` (a conta de sobreposição da lista `p06Avisos`) comparava módulos do mesmo `wing` pela fileira (`extOf`, pelo `m.x`); em móvel livre o `m.x` é só o ponto de giro.
+- **Correção:** em `libCol3`, dois móveis livres se comparam pela pegada de verdade no chão (`lvFoot`; girado fora de 90°, pelos 4 cantos) e pela altura. Em `p06Avisos`, o quanto vem da pegada (marcado "aproximado" quando há móvel girado fora de 90° — ressalva do Code 2) e o lugar é "área livre". Ao confirmar um campo do painel num móvel livre, sobreposição nova dá UM aviso; não bloqueia e a medida fica.
+- **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`.
+

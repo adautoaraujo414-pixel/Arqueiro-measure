@@ -35804,4 +35804,36 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["reabre"] as? String, "igual")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITORIOS-MESA · espessura da peça livre (Chefe 05/12/2026, nota do Claude 10: "a peça livre tem espessura fixa de 15"; o Adauto quer espessura editável
+       por peça): campo opcional q.e. Peça livre de projeto antigo (sem q.e) abre igual, 15, partsOf/3D/arquivo idênticos; espessura pelo quadro (ESP-PECA)
+       grava q.e e muda partsOf, 3D, lista, DXF e plano (chapa 25); ↶ volta ao formato antigo (sem o campo); reabrir igual. */
+    func testESCRITORIO_PecaLivreEspessuraPropriaCompativel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        /* projeto antigo: peça livre criada como o app criava (EM.pecaNova, sem "e") e reaberta */
+        newTpl(achar('Caixa livre vazia'));var m=S.mods[0];var r0=EM.pecaNova(m,{k:'peca',ax:'z',x:100,y:100,z:200,w:300,h:200,d:15});draw();var arq=J(snapState());R.criou=!!(r0&&r0.ok);
+        loadState(JSON.parse(arq));draw();m=S.mods[0];var pk=EM.pkDe(m.pl[0]),P=function(){return partsOf(m).filter(function(p){return p.pk===pk})[0]};
+        var t3=async function(){open3D();await W(300);__build();var mi=S.mods.indexOf(m),B=__boxes().filter(function(b){return b.pk===pk&&String(b.nm||'').indexOf(mi+':')===0});fecha3();await W(80);return B.length?Math.round(Math.max.apply(0,B.map(function(b){return b.z1}))-Math.min.apply(0,B.map(function(b){return b.z0}))):-1};
+        var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa)};dif(JSON.parse(arq),JSON.parse(J(snapState())),'');
+        R.antiga='mat '+P().mat+' · '+P().cl+'×'+P().cw+' · 3D esp '+(await t3())+' · sem campo e '+!('e' in m.pl[0])+' · arquivo '+(o_.filter(function(p){return !/\.wing$/.test(p)}).join(',')||'igual');
+        /* espessura própria pela mesma função do quadro (ESP-PECA) */
+        await W(1100);espPecaSet(m,pk,2,25,15);var L=cutLines(m).filter(function(l){return (l.pks||[]).indexOf(pk)>=0||(l.names||[]).join().indexOf('Peça 15 mm · livre')>=0})[0];
+        var D=dxfPecas().pecas.filter(function(d){return (d.ori||'').indexOf(pk)>=0})[0],G=(budget().plan.groups||[]).map(function(g){return g.mat}).filter(function(x){return +x===25}).length;
+        R.e25='mat '+P().mat+' · e '+m.pl[0].e+' · 3D esp '+(await t3())+' · lista '+(L?L.mat:'-')+' · DXF '+(D?D.esp:'-')+' · plano chapa 25 '+(G>0);
+        await W(1100);document.getElementById('und').click();await W(150);m=S.mods[0];R.desfaz='mat '+partsOf(m).filter(function(p){return p.pk===pk})[0].mat+' · sem campo e '+!('e' in m.pl[0]);
+        await W(1100);espPecaSet(m,pk,2,25,15);var sv=J(snapState());loadState(JSON.parse(sv));draw();m=S.mods[0];R.reabre=(J(snapState())===sv)+' · e '+m.pl[0].e;
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["criou"] as? Bool, true)
+        XCTAssertEqual(o["antiga"] as? String, "mat 15 · 300×200 · 3D esp 15 · sem campo e true · arquivo igual")
+        XCTAssertEqual(o["e25"] as? String, "mat 25 · e 25 · 3D esp 25 · lista 25 · DXF 25 · plano chapa 25 true")
+        XCTAssertEqual(o["desfaz"] as? String, "mat 15 · sem campo e true")
+        XCTAssertEqual(o["reabre"] as? String, "true · e 25")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

@@ -1,0 +1,8 @@
+commit 5364d537873e1d376806091b5a1174d6969e9877 · execução 773 · iPhone 375 ·   EditorWebKitTests/testDoisToquesFuncionamNaGeladeiraENasTorresComPrateleira
+CONTAGEM iPhone 375: 38 testes de toque/2D
+==== falhas (mensagem completa) ====
+==== totais ====
+	 Executed 38 tests, with 0 failures (0 unexpected) in 717.329 (717.654) seconds
+	 Executed 38 tests, with 0 failures (0 unexpected) in 717.329 (717.910) seconds
+	 Executed 38 tests, with 0 failures (0 unexpected) in 717.329 (717.912) seconds
+CONFERE iPhone 375: esperado 38 · começaram 38 · faltaram 0

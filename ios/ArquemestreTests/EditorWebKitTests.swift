@@ -40139,4 +40139,42 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["umaCabe"] as? String, "devolveu 1 · criou y", "quando uma cabe: cria direto, como antes")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* SEM-BLOQUEIO E (regra do Adauto 27/11, §12; levantado pelo Claude 8, Chefe 05/12/2026): "Livre montagem" num módulo com gaveta no vão era RECUSADA
+       ("Este módulo não vira livre montagem do jeito que está … Nada mudou"). Agora vai pelo mesmo "Converter mesmo assim" do editor por vãos (rgConvertTry):
+       peças iguais → converte direto; peças que mudam → UMA pergunta com a prévia (sai/entra), nada muda antes da resposta; ↶ desfaz; salvar e reabrir mantém.
+       Pelo botão de verdade da aba. */
+    func testSEMBLOQUEIO_E_LivreMontagemComGavetaConverteOuPerguntaUmaVez() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var its={};CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n)its[t.n]=t})});
+        var cena=async function(n){loadState(initLimpo());S.W=5000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its[n])));newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(40)};
+        var toca=async function(){S.m=S.mods[0];S.sv=0;S.tab=0;panel();await W(60);var b=document.querySelector('#bd [data-fc="livre"]');if(!b)return 'sem botão';b.click();await W(150);return 'tocou'};
+        var pcs=function(){return cutLines(S.mods[0]).map(function(l){return l.name+' '+l.L+'×'+l.W+'×'+l.qty}).join(';')};
+        var est=function(){var q=document.getElementById('fclvq');return 'livre montagem '+!!rgIs(S.mods[0])+' · pergunta '+!!q+(q?' (sai '+q.querySelectorAll('ul')[0].children.length+' · entra '+(q.querySelectorAll('ul')[1]?q.querySelectorAll('ul')[1].children.length:0)+')':'')};
+        /* 1. gaveteiro (gavetas no vão): antes era recusado; as peças no editor por vãos são as mesmas → converte direto, sem pergunta */
+        await cena('Gaveteiro 3 gavetas');var p0=pcs(),jv=JSON.stringify(S.mods[1]);var n0=TS.length;R.toque=await toca();R.gaveteiro=est()+' · peças iguais às de antes '+(pcs()===p0)+' · vizinho igual '+(JSON.stringify(S.mods[1])===jv);R.toast1=TS.slice(n0).join(' | ');
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(100);R.desfaz='livre montagem '+!!rgIs(S.mods[0])+' · peças iguais às de antes '+(pcs()===p0);
+        loadState(st);draw();R.reabriu='livre montagem '+!!rgIs(S.mods[0])+' · gavetas '+partsOf(S.mods[0]).filter(function(p){return /^Frente de gaveta/.test(p.name)}).length;
+        /* 2. porta + gavetas: no editor por vãos algumas peças mudam → UMA pergunta com a prévia; nada muda antes da resposta */
+        await cena('Balcão porta + gavetas');p0=pcs();var jm=JSON.stringify(S.mods[0]);jv=JSON.stringify(S.mods[1]);n0=TS.length;await toca();R.pergunta=est()+' · módulo igual '+(JSON.stringify(S.mods[0])===jm)+' · recusas '+TS.slice(n0).filter(function(t){return /não vira/.test(t)}).length;
+        var q=document.getElementById('fclvq');if(q){q.querySelector('[data-fclv="x"]').click();await W(80)}R.cancelar=est()+' · módulo igual '+(JSON.stringify(S.mods[0])===jm);
+        n0=TS.length;await toca();q=document.getElementById('fclvq');if(q){q.querySelector('[data-fclv="ok"]').click();await W(150)}R.converteu=est()+' · vizinho igual '+(JSON.stringify(S.mods[1])===jv)+' · '+TS.slice(n0).join(' | ');
+        document.getElementById('und').click();await W(100);R.desfaz2='livre montagem '+!!rgIs(S.mods[0])+' · peças iguais às de antes '+(pcs()===p0);
+        /* 3. balcão só de portas: igual a antes */await cena('Balcão 2 portas');n0=TS.length;await toca();R.portas=est()+' · '+TS.slice(n0).join(' | ');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["toque"] as? String, "tocou", "o botão Livre montagem existe no gaveteiro")
+        XCTAssertEqual(o["gaveteiro"] as? String, "livre montagem true · pergunta false · peças iguais às de antes true · vizinho igual true", "gaveteiro vira livre montagem com as MESMAS peças (antes: recusado)")
+        XCTAssertEqual(o["toast1"] as? String, "Livre montagem: toque no vão no desenho e divida como quiser · ↶ desfaz", "aviso de sempre da livre montagem")
+        XCTAssertEqual(o["desfaz"] as? String, "livre montagem false · peças iguais às de antes true", "↶ volta com as peças de antes")
+        XCTAssertEqual(o["reabriu"] as? String, "livre montagem true · gavetas 3", "salvar e reabrir mantém")
+        XCTAssertEqual(o["pergunta"] as? String, "livre montagem false · pergunta true (sai 5 · entra 4) · módulo igual true · recusas 0", "porta + gavetas: uma pergunta com a prévia; nada muda antes da resposta; sem recusa")
+        XCTAssertEqual(o["cancelar"] as? String, "livre montagem false · pergunta false · módulo igual true", "Cancelar: nada muda")
+        XCTAssertEqual(o["converteu"] as? String, "livre montagem true · pergunta false · vizinho igual true · Livre montagem: toque no vão no desenho e divida como quiser · ↶ desfaz", "Converter mesmo assim: converte; o vizinho não muda")
+        XCTAssertEqual(o["desfaz2"] as? String, "livre montagem false · peças iguais às de antes true", "↶ volta com as peças de antes")
+        XCTAssertEqual(o["portas"] as? String, "livre montagem true · pergunta false · Livre montagem: toque no vão no desenho e divida como quiser", "balcão só de portas: igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

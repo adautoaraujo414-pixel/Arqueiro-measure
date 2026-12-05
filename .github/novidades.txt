@@ -315,3 +315,4 @@
 • Peça livre: a medida ou posição que você digita agora fica mesmo quando a peça passa a entrar em outra. O app avisa em quê entra e registra em ⚠ avisos (o quê, onde, quanto); ↶ desfaz.
 • Criar peça ou régua (segurar 2 segundos): a peça agora nasce onde você segurou, mesmo quando entra em outra. O app avisa em quê entra e registra em ⚠ avisos; ↶ desfaz.
 • Peça 15 mm: quando nenhuma orientação cabe sem entrar em outra peça, ela agora nasce na orientação da vista e o app avisa em quê entra (antes dizia "não cabe" e não criava).
+• Livre montagem: módulo com gaveta agora também vira livre montagem. Se as peças ficam iguais, converte direto; se alguma muda, o app mostra o que sai e o que entra e pergunta uma vez. ↶ desfaz.

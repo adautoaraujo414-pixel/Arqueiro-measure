@@ -6959,3 +6959,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Depois passa: 4 tamanhos, 5 tipos de cuba, lado, face, ↶, salvar/reabrir, borda, troca de modelo.
 - **Imagens (geradas pelo app):** `engenharia/evidencias/cooktop_gira/antes_eb9c8a7d_2d.png` (não gira, aviso do eleFix) e `depois_2d.png` (460 × 565, bocas giradas). Também `_3d.png`.
 - **Risco (não mexido):** trocar o modelo de um cooktop que passa da borda ainda puxa pra dentro (`cookRep` tem clamp antigo, girado ou não).
+
+## COOKTOPGIRA-TROCA · trocar o modelo do cooktop encolhia e empurrava pra dentro (risco do COOKTOPGIRA; correção pedida pelo Chefe 05/12/2026; Claude 5)
+- **Reproduzido (be0b85e9):**
+  - cooktop de 4 bocas encostado na ponta direita → 🔁 Trocar pelo de 5 bocas (730): foi empurrado pra dentro (centro mudou), sem aviso;
+  - girado perto da frente: o vidro foi encolhido pra 586 (o modelo tem 730) e mudou de lugar.
+- **Causa:** `cookRep` fazia `w=min(modelo, pedra)`, `d=min(modelo, pedra−20)` e prendia x/y dentro da pedra (clamp antigo).
+- **Correção:** medida real do modelo (girada se `rot`), mesmo centro em x e mesmo y. Passou da borda: aviso do CUBA-FORA (qual, quanto) + botão "Trazer pra dentro" com ↶.
+- **Expectativa mudada (pedido do Chefe, 05/12):** `testCOOKTOPGIRA_…` "troca": y −32.5 em vez de 0 (antes era empurrado).
+- **Teste:** `testCOOKTOPGIRA_TrocarOModeloNaoMoveNemEncolheAvisaSePassarDaBorda`. Falha em be0b85e9 e passa depois.

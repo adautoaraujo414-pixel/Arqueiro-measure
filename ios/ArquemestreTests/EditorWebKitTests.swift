@@ -35934,7 +35934,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "true · girado 952.5/-32.5/460/565/90 · ↶ 900/20/565/460/0", "↶ num passo")
         XCTAssertEqual(o["reabre"] as? String, "igual · 952.5/-32.5/460/565/90", "salvar/reabrir igual, girado")
         XCTAssertEqual(o["fora"] as? String, "centro true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 62 mm pra fora no fundo", "gira no lugar; passou da borda: aviso, não move")
-        XCTAssertEqual(o["troca"] as? String, "ke4 960/0/445/554/90 · desenho não muda true · recorte 390x520x445x554", "trocar o modelo do girado continua girado")
+        /* Chefe 05/12/2026 (COOKTOPGIRA-TROCA): trocar o modelo não empurra mais pra dentro: o y fica onde estava (-32.5, passa da borda → aviso). Antes: "ke4 960/0/…" */
+        XCTAssertEqual(o["troca"] as? String, "ke4 960/-32.5/445/554/90 · desenho não muda true · recorte 390x520x445x554", "trocar o modelo do girado continua girado")
         XCTAssertEqual(o["menuRapido"] as? Bool, true, "menu rápido = botão da aba Pedra")
         XCTAssertEqual(o["cuba_sob"] as? String, "940×440 → 440/940/90 · 3D 440x940 · volta true", "cuba sob: gira, 3D e volta")
         XCTAssertEqual(o["cuba_emb"] as? String, "650×450 → 450/650/90 · 3D 474x674 · volta true", "cuba emb: gira, 3D e volta")
@@ -35943,6 +35944,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cuba_lix"] as? String, "235×235 → 235/235/90 · 3D 235x235 · volta true", "cuba lix: gira, 3D e volta")
         XCTAssertEqual(o["lado"] as? String, "460/565/90 · recorte 350x530x460x565 · 3D 565x460", "pedra da parede do lado")
         XCTAssertEqual(o["face"] as? String, "460/565/90 · recorte 350x530x460x565", "pedra da parede da planta (inclinada)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* COOKTOPGIRA-TROCA (Chefe 05/12/2026, risco anotado no COOKTOPGIRA): trocar o modelo do cooktop (🔁 Trocar modelo) encolhia o vidro pra caber na pedra
+       e empurrava pra dentro. Agora (§12/CUBA-FORA): medida real do modelo, mesmo centro e mesmo y; passou da borda = aviso (qual, quanto) + botão de trazer
+       com ↶; girado continua girado. Antes (be0b85e9): ponta "2005/50/730/460/0 · centro false … sem aviso", girado "460/586 · centro false". */
+    func testCOOKTOPGIRA_TrocarOModeloNaoMoveNemEncolheAvisaSePassarDaBorda() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pos=function(it){return [it.x,it.y,it.w,it.d,it.rot?90:0].join('/')};
+        var troca=async function(ck,cm){window.cookPickRep(ck.id);var bx=document.getElementById('ckpk');var nb_=bx&&bx.querySelector('[data-cknb="'+cookM(cm).nb+'"]');if(nb_){nb_.click();await W(60)}bx=document.getElementById('ckpk');var q=bx&&bx.querySelector('[data-ckm="'+cm+'"]');if(q)q.click();await W(80);draw();await W(30);return !!q};
+        var aviso=function(){S.tab=6;panel();return ((document.querySelector('#bd [data-cbforabox]')||{}).innerText||'sem aviso').replace(/\s+/g,' ').split(' Trazer')[0]};
+        demoScene();await W(500);fecha3();await W(200);var st=S.stones[0];st.shape='reta';st.items=[];S.items=st.items;S.st=st;draw();
+        /* 1) cooktop de 4 bocas encostado na ponta direita; trocar pelo de 5 bocas (730): mesmo centro, medida do modelo, aviso */
+        catAct2({act:'cook',cm:'bdd61'});draw();var ck=st.items[0];ck.x=st.w-ck.w-5;ck.y=50;draw();var cx=ck.x+ck.w/2,y0=ck.y;var p0=pos(ck);await W(1100);var ok=await troca(ck,'bdd75');
+        R.ponta=(ok?'trocou':'sem seletor')+' · '+pos(ck)+' · centro '+((ck.x+ck.w/2)===cx)+' · y '+(ck.y===y0)+' · medida do modelo '+(ck.w===730&&ck.d===460)+' · '+aviso();
+        var bf=document.querySelector('#bd [data-cbfora]');if(bf)bf.click();await W(80);R.botao=(bf?'botão':'sem botão')+' · '+pos(ck)+' · '+aviso();
+        await W(1100);document.getElementById('und').click();await W(150);R.desfaz=pos(S.stones[0].items[0])===p0;
+        /* 2) girado perto do fundo: trocar mantém girado, sem mover */
+        st=S.stones[0];st.items=[];S.items=st.items;S.st=st;catAct2({act:'cook',cm:'bdd61'});draw();ck=st.items[0];ck.x=1200;ck.y=60;draw();itGira(st,ck);await W(50);var p2=[ck.x+ck.w/2,ck.y];await troca(ck,'bdd75');
+        R.girado=pos(ck)+' · centro '+((ck.x+ck.w/2)===p2[0])+' · y '+(ck.y===p2[1])+' · '+aviso();
+        /* 3) cabe: troca no mesmo centro e nada de aviso */
+        st.items=[];S.items=st.items;catAct2({act:'cook',cm:'bdd61'});draw();ck=st.items[0];ck.x=900;ck.y=50;draw();cx=ck.x+ck.w/2;await troca(ck,'ke4');R.cabe=pos(ck)+' · centro '+(Math.abs(ck.x+ck.w/2-cx)<=0.5)+' · '+aviso();
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["ponta"] as? String, "trocou · 2082.5/50/730/460/0 · centro true · y true · medida do modelo true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 78 mm pra fora no lado direito")
+        XCTAssertEqual(o["botao"] as? String, "botão · 2005/50/730/460/0 · sem aviso")
+        XCTAssertEqual(o["desfaz"] as? Bool, true)
+        XCTAssertEqual(o["girado"] as? String, "1252.5/7.5/460/730/90 · centro true · y true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 8 mm pra fora na frente")
+        XCTAssertEqual(o["cabe"] as? String, "905.5/50/554/445/0 · centro true · sem aviso")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

@@ -131,7 +131,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          arch: x86_64
+          # API 27 só tem imagem x86 (não existe google_apis x86_64: run 47569483254); as outras usam x86_64
+          arch: ${{ matrix.api == 27 && 'x86' || 'x86_64' }}
           target: google_apis
           disable-animations: true
           script: bash .github/scripts/rotacao_chave_emulador.sh

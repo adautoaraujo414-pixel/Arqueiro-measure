@@ -833,3 +833,11 @@ O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/
 - **Não verificado:** iOS e aparelho real; os dois testes de tradução não rodam no Chromium em `file://` (o `fetch` do dicionário falha, igual aos outros `testI18N_`).
 - **Testes:** `testESCRITORIO_TampoContorno…` (DadoEProjetoAntigo, 3DEPlanta, NoPlanoDeCorte, NoDxf, FitaPeloPerimetro, EditarPorNumero, CamposDoModulo, TextosETraducao).
 
+## ESCRITÓRIOS · entrada do menu na aba Ambiente (pedido do Adauto 04/12/2026; Chefe 05/12; Claude 8)
+- **Onde:** aba Ambiente → "💼 Escritórios" (logo depois da escolha do ambiente; quando existir a seção "Onde criar os módulos" da área livre, fica logo abaixo dela e liga o modo Área livre de sempre ao criar). Fechada por padrão; aberta, mostra as 7 categorias do pedido: Tampos, Pés, Estruturas, Gaveteiros, Complementos, Mesas completas, Construir do zero.
+- **Não é editor separado e não tem regra própria.** Cada botão chama o que já existe: item da categoria 💼 Escritório do catálogo (o toque de sempre no item), `ESCR9.mesaL/tampoL/acessorio/doZero` e `TAMPO.novo(f)`. A lista é montada na hora a partir do que existe (catálogo + funções): botão só aparece se a função dele existe; categoria sem item não aparece. Nada do catálogo foi tirado nem mudado.
+- **Classificação dos itens do catálogo (decisão minha, o Chefe confirma):** com marca de mesa → Mesas completas; "Tampo …" → Tampos; gaveteiro → Gaveteiros; "do zero / vazio" → Construir do zero; prateleira suspensa e aéreos → Complementos; o resto (armários, estante) → Estruturas. Rodízio ficou em Pés.
+- **Medidas:** as padrão de cada função (sem pergunta nova). A pessoa muda depois, tocando no móvel.
+- **Criação:** o menu só chama a função (uma lógica só): nascer na área livre sem depender da parede é regra do próprio `ESCR9`/`TAMPO` (E5, Claude 9). O menu garante um passo só do desfazer e deixa na tela a mensagem da função. Itens do catálogo: caminho do catálogo, sem mudança.
+- **Não verificado:** junto com o menu "Onde criar" da área livre (ramo claude/area-livre) só em ensaio local, não na bateria; aparelho real.
+- **Teste:** `testESCRITORIOMENU_…`.

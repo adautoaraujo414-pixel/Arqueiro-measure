@@ -20809,5 +20809,73 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-fech]');if(!t||window.RO)return;var m=S.m;if(!m)return;e.stopImmediatePropagation();try{snap()}catch(_){}var v=+t.dataset.fech;if(v>0)m.fech=v;else delete m.fech;try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}try{toast(v>0?'🔒 '+TQ('Fechadura na lista e no orçamento')+' · ↶':TQ('Sem fechadura')+' · ↶')}catch(_){}},true);
 })();
 </script>
+<script>
+/* ===== ÁREA LIVRE — 💼 ESCRITÓRIOS (pedido do Adauto 04/12/2026: biblioteca de Escritórios na Área livre; entrada do menu, Claude 8, pelo Chefe 05/12) =====
+   ADITIVO. Aba Ambiente → Área livre → 💼 Escritórios: uma lista só, por categoria (tampos, pés, estruturas, gaveteiros, complementos, mesas completas, construir do zero).
+   NÃO é editor separado e não tem regra própria: cada botão chama o que já existe —
+     · itens da categoria 💼 Escritório do catálogo (mesas retas, gaveteiros, armários…): o toque de sempre no item do catálogo;
+     · window.ESCR9.mesaL / tampoL / acessorio / doZero (mesa e tampo em L, pés e acessórios comprados prontos, móvel do zero);
+     · window.TAMPO.novo(f) (tampos não retangulares).
+   Cada botão só aparece se a função dele existe nesta versão (nenhum botão vazio); categoria sem nenhum item não aparece. O catálogo de sempre continua inteiro, igual.
+   Criar por aqui liga o modo Área livre quando ele existe nesta versão (o de sempre: só da tela, nada gravado); o móvel nasce solto no piso do ambiente, com as medidas
+   padrão de cada função. Nascer na área livre sem depender da parede é regra das próprias funções (ESCR9 e TAMPO): aqui não tem caminho de criação próprio.
+   Não muda nenhum módulo que já existe, nem medida, nem posição. */
+(function(){
+ if(typeof panel!=='function'||typeof newTpl!=='function')return;
+ var AL_=function(){return window.alivre||null};/* o modo Área livre da aba Ambiente, se estiver nesta versão (conferido na hora do toque) */
+ var ABERTO=false;
+ var av=function(t){try{toast(t)}catch(_){}};
+ var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var catEscr=function(){try{return (CATS||[]).filter(function(c){return c&&c.id==='escr'})[0]||null}catch(_){return null}};
+ var GR=[['tampos','Tampos'],['pes','Pés'],['estr','Estruturas'],['gav','Gaveteiros'],['comp','Complementos'],['mesas','Mesas completas'],['zero','Construir do zero']];
+ /* a lista sai do que existe AGORA: o catálogo 💼 Escritório + as funções dos escritórios, se estiverem nesta versão */
+ var grupos=function(){var G=GR.map(function(g){return {id:g[0],n:g[1],it:[]}}),g=function(k){return G.filter(function(x){return x.id===k})[0].it};
+  var E9=window.ESCR9,T=window.TAMPO,A=window.ACESS,temT=!!(T&&typeof T.novo==='function'&&T.NOME),temA=!!(E9&&typeof E9.acessorio==='function'&&A);
+  if(temT)Object.keys(T.NOME).forEach(function(f){g('tampos').push({k:'t:'+f,n:'Tampo '+T.NOME[f]})});
+  if(E9&&typeof E9.tampoL==='function')g('tampos').push({k:'l:',n:'Tampo em L'});
+  if(temA)Object.keys(A).forEach(function(k){if(A[k]&&A[k].n)g(/^pe/.test(k)||k==='rod'?'pes':'comp').push({k:'a:'+k,n:A[k].n})});
+  if(E9&&typeof E9.doZero==='function')g('zero').push({k:'z:',n:'Móvel do zero'});
+  var c=catEscr();if(c)(c.it||[]).forEach(function(it,i){if(!it||!it.n)return;var tp=it.act==='tampo'||/^tampo /i.test(it.n);if(tp&&temT&&it.tf&&T.NOME[it.tf])return;/* o mesmo tampo já está na lista pela função dele */
+   g(it.mesa?'mesas':tp?'tampos':(it.escMarca==='gaveteiro'||/gaveteiro/i.test(it.n))?'gav':/do zero|vazi[oa]/i.test(it.n)?'zero':(it.act==='prat'||it.act==='pratr'||it.sup)?'comp':'estr').push({k:'c:'+i,n:it.n})});
+  if(E9&&typeof E9.mesaL==='function')g('mesas').push({k:'m:',n:'Mesa em L'});
+  return G.filter(function(x){return x.it.length})};
+ var pinta=function(){var bd=document.getElementById('bd');if(!bd||S.tab!==9)return;var sec=bd.querySelector('[data-alsec]'),ex=bd.querySelector('[data-alescsec]');if(!sec){/* sem a seção "Onde criar": logo depois da escolha do ambiente */var rs=bd.querySelectorAll('[data-room]'),ult=rs.length?rs[rs.length-1]:null;sec=ult&&ult.parentNode&&ult.parentNode!==bd?ult.parentNode:ult}if(!sec||!sec.parentNode){if(ex)ex.remove();return}
+  var G=grupos();if(!G.length){if(ex)ex.remove();return}
+  var bt='min-height:38px;padding:6px 10px',h='<button data-alesc aria-expanded="'+(ABERTO?'true':'false')+'" style="'+bt+';width:100%;text-align:left'+(ABERTO?';background:#1b1f27;color:#fff;border-color:#1b1f27':'')+'">💼 Escritórios'+(AL_()?' · criar na área livre ':' ')+(ABERTO?'▴':'▾')+'</button>';
+  if(ABERTO)h+='<div data-alescp style="margin-top:6px">'+G.map(function(g){return '<div data-alescg="'+g.id+'" style="font-size:12px;color:#475467;margin:8px 0 4px">'+esc(g.n)+'</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+g.it.map(function(q){return '<button data-alesi="'+esc(q.k)+'" style="'+bt+'">'+esc(q.n)+'</button>'}).join('')+'</div>'}).join('')+'<div style="font-size:12px;color:#475467;margin:8px 0 0">'+(AL_()?'Nasce solto no piso do ambiente, com a medida padrão. Depois é só tocar nele pra mudar.':'Tampos, pés, acessórios, mesa em L e móvel do zero nascem soltos no piso, com a medida padrão. Os itens do catálogo nascem como no catálogo de sempre.')+'</div></div>';
+  if(!ex){ex=document.createElement('div');ex.setAttribute('data-alescsec','1');ex.style.cssText='margin:8px 0;padding:8px 10px;border:1px solid #d0d5dd;border-radius:10px';sec.parentNode.insertBefore(ex,sec.nextSibling)}else if(ex.previousElementSibling!==sec){sec.parentNode.insertBefore(ex,sec.nextSibling)}
+  if(ex.__h!==h){ex.__h=h;ex.innerHTML=h}};
+ try{var p0=window.panel||panel;if(typeof p0==='function')window.panel=panel=function(){var r=p0.apply(this,arguments);try{pinta()}catch(_){}return r}}catch(_){}
+ var fechaCat=function(){try{var m=document.getElementById('catm');if(m)m.hidden=true}catch(_){}};
+ /* liga o modo Área livre pelo botão de sempre da seção (uma lógica só) */
+ var modo=function(){var a=AL_();if(!a)return true;/* sem o modo: as funções dos escritórios já soltam o móvel no piso */if(a.ativo())return true;var b=document.querySelector('[data-alsec] [data-alop="livre"]');if(!b)return false;b.click();fechaCat();return !!a.ativo()};
+ var cria=function(k){if(window.RO){av('Projeto só pra ver: não dá pra criar');return null}
+  var p=String(k).split(':'),t=p[0],x=p.slice(1).join(':'),E9=window.ESCR9,T=window.TAMPO;
+  if(!modo()){av('⚠ A área livre não abriu aqui. Nada foi criado.');return null}
+  var n0=(S.mods||[]).length,r=null,msg=null,t0=window.toast,j0=window.__histJunta;
+  if(t==='c'){/* item do catálogo: o toque de sempre no item da categoria 💼 Escritório */var a_=AL_(),c0=null;try{if(a_)a_.abre();else{c0=!!CATALL;CATALL=true}catOpen('escr');var b=document.querySelector('#catm [data-cati="escr|'+(+x)+'"]');if(b){b.click();r=true}}catch(e){try{console.warn('ALESC',e)}catch(_){}}finally{if(c0!==null){try{CATALL=c0}catch(_){}}}fechaCat();if(!r)av('⚠ Esse item não está no catálogo desta versão. Nada foi criado.');return r}
+  /* funções dos escritórios: um passo só do desfazer; a mensagem da função (medidas, lista, corte) é a que fica na tela */
+  try{if(typeof t0==='function')window.toast=toast=function(m){msg=m;return t0.apply(this,arguments)}}catch(_){}
+  /* um passo só do desfazer: corta antes (não gruda no passo anterior); a função cria o passo dela ao desenhar; o acerto final daqui entra nesse mesmo passo */
+  try{if(window.histCorta)histCorta()}catch(_){}
+  var h0=HIST.length,u0=HIST[HIST.length-1];
+  try{
+   if(t==='t'&&T&&typeof T.novo==='function')r=T.novo(x);
+   else if(t==='l'&&E9&&typeof E9.tampoL==='function')r=E9.tampoL();
+   else if(t==='a'&&E9&&typeof E9.acessorio==='function')r=E9.acessorio(x);
+   else if(t==='m'&&E9&&typeof E9.mesaL==='function')r=E9.mesaL();
+   else if(t==='z'&&E9&&typeof E9.doZero==='function')r=E9.doZero()}
+  catch(e){try{console.warn('ALESC',e)}catch(_){}}
+  finally{
+   try{if(HIST.length>h0||HIST[HIST.length-1]!==u0)window.__histJunta=1;draw();panel()}catch(_){}window.__histJunta=j0;try{if(typeof t0==='function')window.toast=toast=t0}catch(_){}}
+  if((S.mods||[]).length<=n0){av('⚠ Não foi criado. Nada mudou no projeto.');return null}
+  if(msg)setTimeout(function(){try{var el=document.getElementById('toast');/* aviso de "sem lugar livre" da área livre tem prioridade */if(el&&!el.hidden&&/^⚠/.test(el.textContent||''))return}catch(_){}av(msg)},160);
+  return r||true};
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-alesc],[data-alesi]');if(!b)return;e.stopPropagation();
+  if(b.dataset.alesi!==undefined){cria(b.dataset.alesi);return}
+  ABERTO=!ABERTO;try{pinta()}catch(_){}},true);
+ window.alivreEsc={grupos:grupos,cria:cria,abre:function(v){ABERTO=v!==false;try{pinta()}catch(_){}},aberto:function(){return ABERTO},pinta:pinta};
+})();
+</script>
 </body></html>
 

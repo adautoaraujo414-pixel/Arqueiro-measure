@@ -8786,5 +8786,10 @@
 "Travessa frontal ligada: ela entra": "Front rail turned on: it goes",
 "mm na gaveta de cima": "mm into the top drawer",
 "na frente do módulo, de": "at the front of the unit, from",
-"mm do topo. A gaveta e as outras peças não foram mexidas · veja em ⚠ avisos": "mm from the top. The drawer and the other parts were not changed · see ⚠ warnings"
+"mm do topo. A gaveta e as outras peças não foram mexidas · veja em ⚠ avisos": "mm from the top. The drawer and the other parts were not changed · see ⚠ warnings",
+"Travessa frontal tirada: sem travessa e sem teto nada segura as laterais em cima. O aviso fica na lista": "Front rail removed: with no rail and no top panel nothing holds the sides at the top. The warning stays in the list",
+"Travessa frontal ligada": "Front rail turned on",
+"Sem travessa e sem teto: nada segura as laterais em cima.": "No rail and no top panel: nothing holds the sides at the top.",
+"Travessa frontal tirada (só ela)": "Front rail removed (only it)",
+"sem travessa e sem teto nada segura as laterais em cima: o aviso fica na lista": "with no rail and no top panel nothing holds the sides at the top: the warning stays in the list"
 }

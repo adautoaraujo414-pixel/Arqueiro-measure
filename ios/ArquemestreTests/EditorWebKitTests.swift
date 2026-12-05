@@ -40108,4 +40108,50 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["comum"] as? String, "balcão: travessa true · marca nova false", "módulo de baixo comum: sem marca nova, travessa como sempre")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* TRAV-NOTOP (lote 3; decisão do Chefe em 05/12/2026 pela regra do Adauto de 27/11: o app não religa nem recusa): módulo sem tampo (debaixo da pedra).
+       A travessa fica como a pessoa deixou — caixinha própria que tira só ela, 🗑 que remove, desligada continua desligada ao redesenhar/reabrir e quando a
+       pedra vem por cima depois; aviso na tela e registro permanente "sem travessa e sem teto, nada segura as laterais em cima". Módulo novo debaixo da
+       pedra nasce com travessa; projeto antigo abre igual.
+       Antes (a0e9a2b2): não havia caixinha; o 🗑 dizia "⚠ A travessa frontal não sai: este módulo não tem base de cima…"; "desmarcada no chão 0 · com a
+       pedra por cima 1" (religava sozinha). */
+    func testESTRUTURA_TravessaEmModuloSemTampoFicaComoAPessoaDeixou() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var outras=function(m){return JSON.stringify(partsOf(m).filter(function(p){return p.name!=='Travessa frontal'}).map(function(p){return [p.name,p.pk,p.x,p.y,p.w,p.h,p.cl,p.cw]}))};
+        var tem=function(m,n){return partsOf(m).filter(function(p){return p.name===n}).length};
+        var tres=function(){__build();return __boxes().filter(function(b){return parseInt(b.nm,10)===0&&b.a>=.95&&String(b.pk).indexOf('Travessa frontal#')===0}).length};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='estru'}).map(function(a){return a.oque.replace(/^Módulo \d+( · [^:]*)?: /,'')+' — '+a.onde}).join(' ; ')};
+        var abre=function(){S.m=S.mods[0];S.mi=0;S.tab=0;panel()};var ckN=function(){return document.querySelector('#bd input[data-ntp]')};var und=async function(){document.getElementById('und').click();await W(250)};
+        var pedra=function(){var m=S.mods[0];S.stones=[{id:1,x:0,w:1500,d:600,t:m.h,e:30,shape:'reta',items:[]}];draw()};
+        /* 1) balcão debaixo da pedra (sem tampo): nasce com travessa; a caixinha existe */
+        loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];S.stones=[];draw();newTpl(T('Balcão 2 portas'));await W(600);pedra();await W(200);var m=S.mods[0],o0=outras(m),z0=JSON.stringify(m);abre();
+        R.nasce='sem tampo '+noTop(m)+' · travessa '+tem(m,'Travessa frontal')+' · caixinha '+(ckN()?ckN().checked:'não tem');
+        /* 2) tocar no texto da caixinha: tira SÓ a travessa; fica assim ao redesenhar e reabrir; aviso na tela e registro permanente */
+        await W(900);LOG.length=0;ckN().parentNode.click();await W(300);m=S.mods[0];abre();
+        R.desliga='caixinha '+ckN().checked+' · travessa '+tem(m,'Travessa frontal')+' · 3D '+tres()+' · teto '+tem(m,'Base superior')+' · resto igual '+(outras(m)===o0);R.aviso=String(LOG[LOG.length-1]||'');R.lista=lista();
+        draw();draw();var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);m=S.mods[0];abre();R.fica='depois de redesenhar e reabrir: caixinha '+ckN().checked+' · travessa '+tem(m,'Travessa frontal')+' · na lista '+(lista().length>0);
+        /* 3) ligar de novo: volta exatamente */await W(900);ckN().parentNode.click();await W(300);m=S.mods[0];R.religa='travessa '+tem(m,'Travessa frontal')+' · resto igual '+(outras(m)===o0)+' · na lista '+(lista().length>0);
+        /* 4) 🗑 na peça: tira (antes recusava "A travessa frontal não sai…") */
+        await W(900);try{snap()}catch(_){}var msg=String(pcDelAt(0,'Travessa frontal#1')||'');draw();m=S.mods[0];R.lixeira='recusa '+/não sai/.test(msg)+' · travessa '+tem(m,'Travessa frontal')+' · resto igual '+(outras(m)===o0)+' · '+msg.slice(0,48);
+        /* 5) travessa desmarcada no chão, depois a pedra vem por cima: continua desmarcada (antes voltava sozinha) */
+        loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];S.stones=[];draw();newTpl(T('Balcão 2 portas'));await W(600);abre();var c=document.querySelector('#bd input[tt="trav"]');c.parentNode.click();await W(300);var antes=tem(S.mods[0],'Travessa frontal');pedra();await W(200);draw();
+        R.pedraDepois='desmarcada no chão '+antes+' · com a pedra por cima '+tem(S.mods[0],'Travessa frontal')+' · sem tampo '+noTop(S.mods[0]);
+        /* 6) projeto antigo debaixo da pedra (travessa ligada, sem marca nova): igual; módulo novo debaixo da pedra nasce com travessa */
+        loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[JSON.parse(z0)];S.m=S.mods[0];pedra();draw();R.antigo='peças iguais '+(outras(S.mods[0])===o0&&tem(S.mods[0],'Travessa frontal')===1)+' · dado igual '+(JSON.stringify(S.mods[0])===z0);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["nasce"] as? String, "sem tampo true · travessa 1 · caixinha true", "módulo debaixo da pedra nasce com travessa (padrão de criação) e agora tem a caixinha")
+        XCTAssertEqual(o["desliga"] as? String, "caixinha false · travessa 0 · 3D 0 · teto 0 · resto igual true", "tocar no texto tira SÓ a travessa: nenhuma outra peça muda")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ Travessa frontal tirada: sem travessa e sem teto nada segura as laterais em cima. O aviso fica na lista · ↶ desfaz", "aviso técnico na tela")
+        XCTAssertEqual(o["lista"] as? String, "sem travessa e sem teto, nada segura as laterais em cima — debaixo da pedra", "registro permanente na lista de avisos (Estrutura)")
+        XCTAssertEqual(o["fica"] as? String, "depois de redesenhar e reabrir: caixinha false · travessa 0 · na lista true", "desligada continua desligada ao redesenhar e reabrir")
+        XCTAssertEqual(o["religa"] as? String, "travessa 1 · resto igual true · na lista false", "ligar de novo devolve tudo como era; o registro sai")
+        XCTAssertEqual(o["lixeira"] as? String, "recusa false · travessa 0 · resto igual true · 🗑 Travessa frontal tirada (só ela) · ⚠ sem trav", "🗑 na travessa tira a peça (antes recusava)")
+        XCTAssertEqual(o["pedraDepois"] as? String, "desmarcada no chão 0 · com a pedra por cima 0 · sem tampo true", "travessa desmarcada no chão continua desmarcada quando a pedra vem por cima (antes voltava sozinha)")
+        XCTAssertEqual(o["antigo"] as? String, "peças iguais true · dado igual true", "projeto antigo debaixo da pedra: peças e dado idênticos")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

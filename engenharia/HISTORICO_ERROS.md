@@ -6997,3 +6997,21 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - a face vai junto no `pd3it` e no setter da cuba;
   - setinhas da cuba/cooktop da face ficam desligadas (pendente, como as da pedra da face).
 - **Teste:** `testFAMPEDRA_BotoesDoQuadroDaPedraDaFaceNaoFechamEQuadroDaCubaDaFace`. Falha em 20c8f9ef ("quadro FECHOU", "quadro fechado") e passa depois.
+
+## COOKTOPGIRA-ANTIGO · cooktop girado de projeto antigo mudava o recorte ao abrir (risco 1 do Code 1; decisão do Chefe 05/12/2026, §3/§12; Claude 5)
+- **Reproduzido** (semente: cooktop girado pelo menu rápido antigo, `rot` 90 com w/d trocados, sem `rotV`). Na eb9c8a7d: 4 bocas genéricas, recorte = vidro 514 × 302. Na a7047cd5 (COOKTOPGIRA): "Fit Line 2 bocas", recorte 470 × 260, posição do recorte e 3D diferentes. O dado era igual, mas o resumo da marmoraria, as bocas e o 3D mudavam ao abrir.
+- **Causa:** o `cookModel` do COOKTOPGIRA reconhecia qualquer `rot` como o modelo de lado.
+- **Correção:**
+  - só o giro feito a partir de agora marca `it.rotV`; `cookModel`, `cookLay` e `cookNb` usam a conta girada só com `rotV`;
+  - o girado antigo fica exatamente como antes (assinatura igual à eb9c8a7d: bocas, nome, resumo, 3D, arquivo);
+  - o girado antigo ganha aviso do GA + botão "Usar o recorte do modelo girado" (manual, ↶);
+  - `cookRep` (trocar modelo, ação da pessoa) marca `rotV`.
+- **Teste:** `testCOOKTOPGIRA_ProjetoAntigoComCooktopGiradoAbreIgualAvisoEBotao`. Falha em a7047cd5 e passa depois.
+
+## PEDRA-ID · id repetido fundo/face: lista e escolha do 3D pela pedra errada (risco 2 do Code 1, 05/12/2026; Claude 5)
+- **Reproduzido (a7047cd5),** projeto antigo com o mesmo id numa pedra do fundo e numa da face:
+  - a lista "Pedras do projeto (toque pra editar)" do Criar › Pedras não mostra a da face;
+  - "Em qual pedra?" escolhendo a da face põe a cuba na do fundo.
+- **Causa:** as duas listas passavam o id, e `achaSt`/`todas()` olham só fundo e lado.
+- **Correção:** as listas guardam a pedra pelo índice (`itemSt`/`editaSt`), a lista "toque pra editar" usa `todasF()`, e editar a pedra da face abre o quadro com a face. Nada é renumerado.
+- **Teste:** `testFAMPEDRA_IdRepetidoFundoEFaceListaEEscolhaPelaPedraCerta`. Falha em a7047cd5 e passa depois.

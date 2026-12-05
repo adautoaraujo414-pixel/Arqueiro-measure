@@ -7552,6 +7552,7 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
   - Mudança visível registrada pelo Code 2: o módulo de parede lateral isolado em "Só ele" agora também tem a camada de cotas.
 
 ## LIVRE-FILEIRA · medida digitada num móvel livre parava "no vizinho" que não é vizinho (05/12/2026) — Claude 10
+> Integração 05/12/2026 (Claude 3): mesmo erro registrado pelos dois ramos (area-livre-10 e escritórios) — as duas entradas ficam; o código é um só (versão area-livre-10) e o teste foi unido (assert do tampo do ramo escritórios + o resto da versão area-livre-10).
 - **ERRO COMPROVADO, já existia no 4ff254f.** Achado na etapa 6 do escritório (tampos); aprovado pelo Code 2 no `claude/escritorios-10` (8f7c06b) e trazido sozinho pra área livre a pedido do Chefe.
 - **Como reproduzir:** dois Balcões 2 portas soltos na área livre, um em (500, 1500) e outro em (5000, 3000). Digitar Largura 1500 no primeiro. Antes: largura 905 e "Não cabe mais: a largura ficou 905 (encostou no vizinho)"; digitar Altura 900 dava 290.
 - **Causa:** `rowFix` (medida digitada não entra no vizinho da fileira) juntava como fileira todos os módulos com o mesmo `wing` — inclusive `'L'` (livre), em que o `m.x` é só o ponto de giro e não posição em parede.
@@ -7559,6 +7560,7 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Teste:** `testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale` (antes: "largura 905 · aviso de vizinho 1" e "905×290×700").
 
 ## LIVRE-SOBRE · móvel livre dentro de outro não aparecia nos avisos — e afastados davam aviso falso (05/12/2026) — Claude 10
+> Integração 05/12/2026 (Claude 3): mesmo erro registrado pelos dois ramos (area-livre-10 e escritórios) — as duas entradas ficam; o código é um só (versão area-livre-10) e o teste foi unido (assert do tampo do ramo escritórios + o resto da versão area-livre-10).
 - **ERRO COMPROVADO, já existia no 4ff254f.** Reprovação do Code 2 no item 4 do LIVRE-FILEIRA; aprovado por ele no `claude/escritorios-10` (cf3fb72f) e trazido sozinho pra área livre a pedido do Chefe.
 - **Como reproduzir:** dois Balcões 2 portas livres lado a lado (500 e 1400 em x). Digitar Largura 1500 no primeiro: entra 600 mm no segundo e não saía aviso nenhum. E o contrário: dois livres afastados podiam aparecer como "um dentro do outro · parede do fundo" (aviso falso).
 - **Causa:** `libCol3` (a conta de sobreposição da lista `p06Avisos`) comparava módulos do mesmo `wing` pela fileira (`extOf`, pelo `m.x`); em móvel livre o `m.x` é só o ponto de giro.
@@ -7573,3 +7575,131 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Família:** todo móvel livre (inclusive tampos e mesas de escritório). **Não verificado:** os botões de alinhar (⇤ parede, centro) num móvel livre.
 - **Teste:** `testLIVRESETAS_MoverComPrecisaoAndaOMovelLivreDeVerdade` (antes: "pegada 1000,1500 → 1000,1500").
 
+
+## ESCRITORIOS-SAN · subir/descer o gaveteiro ligava/desligava rodapé, travessa e moldura sozinho (achado do Claude 10; pedido do Chefe 05/12/2026; Claude 5)
+- **Reproduzido (24513854):**
+  - gaveteiro volante com rodízio subindo (b=300): perde os 4 rodízios e a travessa frontal, e ganha base superior;
+  - gaveteiro suspenso descendo ao chão (b=0): ganha rodapé, moldura e 8 peças de pedestal.
+  - Mesa reta: nada mudava (as peças da caixa estão em m.xp).
+- **Causa:** o `sanM` guarda e devolve rodapé, travessa e moldura pela altura (`_noChao`), liga a travessa pela regra "sem régua e sem moldura fecha com travessa" e mexe na folga (`_fg`). Isso valia pra todo módulo de caixa.
+- **Correção num lugar só:** `movelEsc(m)` = marca única `m.mesa` (mesa e gaveteiro; combinado com Claude 9/10). O `sanM` pula essas regras pro móvel de escritório. Os gaveteiros do catálogo nascem com `m.mesa='gaveteiro'` (escMarca), sem passar pela montagem da mesa.
+- **Teste:** `testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho` (b 300 → 0 → 500 → 0, largura, altura, profundidade). Falha em 24513854 e passa depois.
+
+## QUADRO-LIVRE · no quadro da peça (3D), digitar a medida, o ajuste fino, a bolinha laranja e o 🗑 "Só esta peça" não mudavam a peça livre (achado ao fazer a Mesa em L; Claude 9, 05/12/2026)
+- **Módulo:** quadro da peça no 3D (`e3Type`, `e3Fine`, o arrasto das bolinhas `[data-hk]` e o `pcDelAt` do 🗑), com peça livre (`m.pl`, bloco ESTRUTURA DO MÓDULO · PEÇAS LIVRES).
+- **Como reproduzir (em 508c68e e antes):** Balcão 2 portas; pôr uma "Peça 15 mm" livre de 300 × 300; no 3D tocar nela e (a) digitar Larg. 350, (b) tocar "+ 1" no ajuste fino, (c) arrastar a bolinha laranja da direita, (d) tocar "🗑 Só esta peça".
+  - Nos quatro, o quadro aceita e a peça continua 300 × 300 no desenho, no corte e no orçamento.
+  - No projeto fica lixo sem efeito: `m.po["Peça 15 mm · livre#1"] = {v2:1, er:50}` (ou `er:1`, `er:239`). Digitando no campo "Esp.", fica `m.pe[...]`. No 🗑, fica `m.xp=[{pk:"Peça 15 mm · livre#1",…}]`.
+- **Causa raiz:** os quatro caminhos gravam em `m.po` (deslocamento de borda), `m.pe` (ESP-PECA) ou `m.xp` (peça tirada). Os três são aplicados por dentro do `partsOf`; as peças livres entram na camada de fora (gancho `EM.G.parts`), então nunca recebem `m.po`/`m.pe`/`m.xp`. Erros 5 e 7 da lista do §11.4 (removida e ainda contada; ajuste não aplicado), com dado gravado sem efeito.
+- **Por que não aplicar o `m.po` na peça livre:** projeto antigo em que a pessoa já tentou e deixou esse lixo mudaria sozinho ao abrir. Por isso a correção é na entrada (os quatro caminhos), não na leitura.
+- **Família conferida:** toda peça livre, em qualquer módulo (peça 15, réguas, prateleira, travessa, lateral de acabamento, fechamentos, tampo, pé painel, painel frontal) e os acessórios metálicos (mesmo gancho). Comportamento correto que já existia: o "Movimentar" do 3D (`mv3livre`), o "⧉ Duplicar" de peça livre e o "Medidas"/arrasto das peças livres no 2D gravam na peça; a peça da caixa continua pelo `m.po`/`m.xp`.
+- **Correção:**
+  - `e3Type` chama primeiro `window.pcLivreSet`: largura/altura/profundidade pelo `EM.pecaMuda` (a regra de sólido de sempre: se entraria em outra, avisa e não muda); o eixo da espessura fica com o `espPecaSet` (grava `q.e`, caminho único da espessura).
+  - `e3Fine` e o arrasto das bolinhas usam `window.pcLivreGeo` + `window.pcLivreEdge` (a borda anda na própria peça, em mm inteiro; a espessura não estica por aí).
+  - O 🗑 (`pcDelAt`) apaga a própria peça livre (`EM.pecaApaga`) ou o acessório (`ESCR9.acApaga`), com ↶.
+  - O "⧉ Duplicar" num acessório cria outro acessório igual (antes do acessório existir, a regra "qualquer peça vira cópia em MDF 15" o transformaria em peça de chapa).
+  - O botão "Original" (`pcLivreOrig`): a 1ª mudança feita pelo quadro guarda como a peça estava (memória da sessão) e o botão volta a isso; antes ele só limpava o `m.po` e não fazia nada na peça livre.
+  - No móvel livre girado 90°/180°/270° e na parede lateral, a borda/eixo do mundo é convertido para o da peça. Nada vai para `m.po`/`m.pe`.
+- **Projeto antigo:** `m.po`/`m.pe`/`m.xp` que já tenham ficado gravados para uma peça livre continuam sem efeito e não são apagados.
+- **Testes:** `testQUADROLIVRE_PecaLivreNoQuadroDo3DDigitarAjusteFinoBolinhaEApagarMudamAPeca` (falha em 508c68e: "peça 1000,100,0 300×300×15 · po false" nos três caminhos de medida e "pl 1 · xp [...] · peças livres 1" no 🗑; passa depois) e `testESCRITORIO_MesaEmL` (asserts `largura`, `espessura`, `bate`, `profundidade`, `familia`).
+- **Não verificado:** móvel livre em ângulo oblíquo (ex.: 37°): o quadro mede a caixa que envolve a peça girada (limite que já existia) e a borda é convertida pelo múltiplo de 90° mais perto; a edição pelo painel e pelo `ESCR9` não depende disso.
+
+## MESA-TRAVESSA · a mesa reta solta na área livre ganhava a "Travessa frontal" da caixa no corte (conferência do contrato pedida pelo Chefe; Claude 9, 05/12/2026)
+- **Módulo:** mesa reta dos Escritórios (`mesaMonta`, `m.mesa`), `sanM` + `noTop`.
+- **Como reproduzir (a0315ed5):** ambiente cozinha; catálogo → "Mesa reta 140 × 60" (4 peças: tampo, 2 pés, painel frontal); soltar na área livre (`lvSolta`). `partsOf` passa a ter "Travessa frontal 1400×70" e o plano de corte "1× Travessa frontal 1400×70 15".
+- **Causa raiz:** `sanM` faz `if(!m.trav&&noTop(m))m.trav=true`; `noTop` devolve verdadeiro para todo módulo de baixo com `wing` (inclusive o livre 'L'). A travessa não estava no `m.xp` (na criação a peça de cima era a "Base superior"). Erro 1/10 do §11.4 (peça que aparece depois de mudar a configuração).
+- **Família:** todo móvel com `m.mesa` (mesa em L, tampo em L, acessório sozinho, do zero) tinha o mesmo efeito ao nascer livre. Módulo comum (sem `m.mesa`) continua com a regra de sempre (conferido no teste).
+- **Correção:** no `sanM`, a travessa automática não vale com `movelEsc(m)` (marca única `m.mesa`).
+- **Teste:** `testESCRITORIO_MesaRetaSoltaNaAreaLivreEEmMeusModelosContinuaSoComAsPecas` (asserts `livre`, `corte`, `maior`, `comum`). Falha em a0315ed5.
+
+## MESA-XP · a mesa reta salva em Meus modelos voltava com peça da caixa e peças pendentes (Claude 9, 05/12/2026)
+- **Módulo:** `m.xp` do móvel por peças + `clPoFollow` (acompanhamento das chaves de peça).
+- **Como reproduzir (a0315ed5):** "Mesa reta 140 × 60" → 💾 Salvar nos meus modelos → usar o modelo. Volta com "Travessa frontal 1400×70" (ou "Base superior 1400×560"), só o painel frontal, "pendentes 3" e `m.xp` com 3 entradas (eram 4).
+- **Causa raiz:** ao usar o modelo, o módulo nasce com a travessa e depois recebe as opções do modelo; a "Base superior" some e volta. O `clPoFollow` trata chave de `m.xp` que cairia numa "peça nova" como chave velha e devolve a peça ("guarda, não esconde a peça nova"). A caixa reaparece e as peças livres que batem nela vão para `plPend`. Erro 14/10 do §11.4.
+- **Correção:** no `clPoFollow` (e na cópia mais antiga da mesma regra), com `movelEsc(m)` a entrada do `m.xp` fica. Vale só para `m.mesa`.
+- **Teste:** o mesmo teste acima (asserts `modelo`, `reabre`) e `testESCRITORIO_ConstruirDoZeroESalvarConjuntoEmMeusModelos` (`modeloUm`, `usa`).
+- **Risco identificado (não mexido, é do Claude 5):** a mesa reta não grava `m.keep`, então volta do Meus modelos com a altura/fundo padrão do ambiente.
+
+## TAMPO-E1 · móvel-tampo com duas fontes de medida (auditorias do Code 2 e do Code 3 no e3288ac/1124e39, 05/12/2026) — Claude 10
+- **Módulo:** tampos não retangulares (ESCRITÓRIO etapa 6), `editor.html`, bloco TAMPO. Nunca foi publicado.
+- **Como reproduzir:** criar um tampo redondo Ø 1200 e digitar 1500 na Largura da aba Estrutura. Antes: módulo 1500 (2D, 3D, colisão) e peça/corte/DXF 1200 × 1200. No 549c3c2 o campo voltava pro valor de antes com aviso (campo que recusa o que a pessoa digitou — reprovado pelo Chefe, §12).
+- **Causa:** `m.w/m.d/m.h` do módulo e `m.tampo` eram duas fontes; o painel do módulo escreve em `m.w/m.d/m.h` e a peça lê `m.tampo`.
+- **Correção:** fonte única = contorno. No `EM.G.pre`, a medida digitada no painel do módulo vira comando sobre o tampo (`escala`: o contorno escala naquele eixo, mm inteiro, raio e flecha coerentes); Altura = topo do tampo a partir do piso (move o tampo); "Espessura das chapas" = espessura do tampo. `m.w/m.d/m.h/m.esp` voltam a ser o resultado do contorno. Projeto já salvo com módulo ≠ contorno não muda ao abrir (a base de comparação é o que foi aberto): aviso + botão "Ajustar o módulo ao tampo".
+- **Família:** os 6 formatos (redondo, semicircular, trapezoidal, L, curvo, por pontos). Mesa reta do Claude 5: não usa este bloco.
+- **Teste:** `testESCRITORIO_TampoContornoCamposDoModulo` (largura, profundidade, altura, espessura, desfazer/refazer, salvar/reabrir, projeto antigo inconsistente). Falha no 549c3c2 (o campo voltava).
+
+## TAMPO-E2 · campos Altura/Profundidade mostravam o limite antigo (Code 3, e3288ac) — Claude 10
+- **Como aparecia:** tampo 25 × 1400 com o painel mostrando Altura 105 e Profundidade 1200.
+- **Causa:** o `sanM` cortava todo módulo em altura ≥ 105 e profundidade ≤ 1200 e o móvel-tampo ainda não estava fora desses limites naquele ponto da tela.
+- **Correção:** exceção do `sanM` só pro módulo com `m.tampo`; o campo Altura do tampo mostra o topo a partir do piso. **Teste:** parte "campos" do `…CamposDoModulo`.
+
+## TAMPO-E3 · opção ligada no tampo sumia calada (Code 3, e3288ac) — Claude 10
+- **Como reproduzir:** ligar tamponamento esquerdo/direito ou rodapé no móvel-tampo. Antes: nenhuma peça e nenhum aviso (o gancho do `partsOf` descartava tudo que não fosse peça livre).
+- **Correção:** o gancho só ACRESCENTA a peça do tampo. A caixa do módulo sai pelo mesmo mecanismo da mesa reta do Claude 5 (opções desligadas + peças da caixa em `m.xp`, o 🗑 "só a peça"); o que a pessoa ligar depois gera a peça dela e entra no corte.
+- **Teste:** parte "e3" do `…CamposDoModulo`.
+
+## LIVRE-FILEIRA · largura digitada num móvel livre parava "no vizinho" que não é vizinho (achado na etapa 6, 05/12/2026) — Claude 10
+> Integração 05/12/2026 (Claude 3): mesmo erro registrado pelos dois ramos (area-livre-10 e escritórios) — as duas entradas ficam; o código é um só (versão area-livre-10) e o teste foi unido (assert do tampo do ramo escritórios + o resto da versão area-livre-10).
+- **ERRO COMPROVADO, já existia no 4ff254f** (não veio dos tampos).
+- **Como reproduzir:** dois Balcões 2 portas soltos na área livre, um em (500, 1500) e outro em (5000, 3000). Digitar Largura 1500 no primeiro. Antes: largura 905, aviso "Não cabe mais: a largura ficou 905 (encostou no vizinho)" e o `m.x` do móvel mudava.
+- **Causa:** `rowFix` (medida digitada não entra no vizinho da fileira) juntava como fileira todos os módulos com o mesmo `wing` — inclusive `'L'` (livre), em que o `m.x` é só o ponto de giro e não posição em parede.
+- **Correção:** `rowFix` não se aplica a móvel livre (ele tem a conferência dele; sobreposição avisa, §12). Módulo de parede: igual (o teste confere que continua parando no vizinho).
+- **Família investigada:** largura (w) e posição (x) no `rowFix`; altura/profundidade do `rowFix` usam a mesma função e também deixam de se aplicar ao livre. **Não verificado:** os outros pontos que usam `m.x` de móvel livre (ex.: "Centralizar este móvel na parede").
+- **Teste:** partes "fileira" e "parede" do `testESCRITORIO_TampoContornoCamposDoModulo`. No 4ff254f: "largura 905 · aviso de vizinho 1".
+
+## TAMPO-R · riscos apontados pelo Code 3 (e3288ac), tratados em 05/12 — Claude 10
+- **R1** tampos novos nasciam no mesmo ponto → nascem lado a lado (50 mm depois do último móvel livre; passou da largura do ambiente, outra fileira).
+- **R2** `confere()` aceitava Ø 99999, Ø 0,4 e contorno que se cruza → aviso com o quê e quanto, dado igual. Peça maior que a chapa: avisada no quadro; o plano de corte divide em partes como faz com qualquer peça (o contorno não é desenhado nas partes).
+- **Mutante ceil→round** → caso com décimo no teste (1000,4 × 800,4 → 1001 × 801).
+- **Achados meus pegos pela bateria antes do commit:** desenho do corte chamando `partsOf` por peça (PERFCORTE); itens do catálogo sem foto e no grupo errado.
+
+## LIVRE-SOBRE · móvel livre dentro de outro não aparecia nos avisos (reprovação do Code 2 no LIVRE-FILEIRA, 05/12/2026) — Claude 10
+> Integração 05/12/2026 (Claude 3): mesmo erro registrado pelos dois ramos (area-livre-10 e escritórios) — as duas entradas ficam; o código é um só (versão area-livre-10) e o teste foi unido (assert do tampo do ramo escritórios + o resto da versão area-livre-10).
+- **ERRO COMPROVADO, já existia no 4ff254f** (a lista de avisos nunca viu sobreposição entre dois móveis livres); ficou à vista quando o LIVRE-FILEIRA deixou a largura digitada valer.
+- **Como reproduzir:** dois Balcões 2 portas livres lado a lado (500 e 1400 em x, mesma profundidade). Digitar Largura 1500 no primeiro: entra 600 mm no segundo. Antes: nenhum aviso (nem na lista ⚠, nem na tela).
+- **Causa:** `libCol3` (a conta de sobreposição da lista `p06Avisos`) comparava módulos do mesmo `wing` pela fileira (`extOf`, pelo `m.x`); em móvel livre o `m.x` é só o ponto de giro. O quanto e o lugar do aviso também vinham da conta de parede.
+- **Correção:** em `libCol3`, dois móveis livres se comparam pela pegada de verdade no chão (`lvFoot`; girado fora de 90°, pelos 4 cantos) e pela altura. Em `p06Avisos`, o quanto vem da pegada e o lugar é "área livre". Ao confirmar um campo do painel num móvel livre, se apareceu sobreposição nova, sai UM aviso ("Módulo 1 entra 600 mm na largura e 560 mm na profundidade em Módulo 2"); não bloqueia e a medida fica. Par já sobreposto ou confirmado não avisa de novo.
+- **Família:** móvel livre × móvel livre (inclusive tampo). Livre × módulo de parede já era conferido no espaço (`modOv`). **Risco que fica:** tampo redondo/em L é comparado pelo retângulo em volta (pode avisar num canto onde o contorno não toca).
+- **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`. No 4ff254f: "largura 905 (digitada 1500) · nenhum · toast 0".
+
+
+## MESA-TT · na mesa reta, as caixinhas "Travessa" e "Teto" apareciam e não faziam nada (bateria completa do tronco; Claude 9, 05/12/2026)
+- **Módulo:** mesa reta dos Escritórios (`m.mesa`, sem caixa) + Travessa e Teto independentes (`ttOk`, `ttSet`).
+- **Como apareceu:** `testEtapa2TravessaETetoIndependentesSoAPropriaPecaTelaNaoPula` no tronco: "false · trocas 271 …". Nas 3 "Mesa reta" na parede, ligar a Travessa ou desligar o Teto não mudava nenhuma peça (a "Base superior" está tirada em `m.xp` e a travessa automática não vale com `m.mesa`): botão sem efeito.
+- **Causa raiz:** `ttOk(m)` oferecia as duas opções a todo módulo de baixo que não fosse canto; o móvel por peças não tem caixa pra elas agirem.
+- **Família:** todo móvel com `m.mesa` e só vão livre (mesa reta, mesa em L, tampo em L, tampo, do zero). O gaveteiro (tem caixa) continua com as opções.
+- **Correção:** `ttOk` devolve falso pro móvel de escritório por peças (`movelEsc(m)` com todos os vãos livres): as caixinhas não aparecem nele.
+- **Teste:** o próprio `testEtapa2…` (laço do catálogo inteiro): "true · trocas 265 · fora 11 · gaveta no lugar 7".
+
+## TAMPO-E4 · tampo pelo catálogo com a parede cheia virava armário (Code 3, 05/12/2026, erro do 549c3c2) — Claude 10
+- **Como reproduzir:** cozinha de 1700 com Balcão 2 portas + Balcão 1 porta; catálogo › Escritório › "Tampo redondo Ø 1200". Antes: pergunta "Não tem espaço livre… 310 mm", aviso "O módulo novo foi ajustado pra caber" com 0 criados; "Usar 310 mm" criava um módulo de PAREDE 310 × 105 × 1200 sem `m.tampo` (bases e laterais); "Colocar mesmo assim" criava um armário por cima dos móveis.
+- **Causa:** `TAMPO.novo` criava o molde pelo `newTpl` comum, que aplica a regra de fileira da parede e pode abrir a pergunta; com a pergunta aberta o `novo` devolvia nada e quem criava depois era o botão da pergunta, sem o tampo.
+- **Correção:** o molde é criado no tamanho dele pelo caminho forçado de sempre (`FITENCOLHE` + `FITFORCA`) e vira móvel livre na hora; os módulos existentes são conferidos byte a byte; se não nascer exatamente um módulo novo, nada é criado. Pergunta de outro módulo que já estava aberta fica como estava.
+- **Família:** os 6 tampos (mesmo caminho). Mesa reta/gaveteiros do Claude 5 e mesa em L do Claude 9 criam por caminho próprio — **não verificado por mim**.
+- **Teste:** `testESCRITORIO_TampoContornoNasceNaAreaLivreSemPerguntaDeParede`. Antes: "perguntas de espaço 18 · avisos falsos 18" e nenhum tampo criado.
+
+
+## E1-CATÁLOGO · mesa reta ou gaveteiro do catálogo que não cabia desmontava o módulo que já existia (Code 3, 05/12/2026; correção do Claude 9 a pedido do Chefe)
+- **Módulo:** embrulho do `newTpl` dos Escritórios (ESCRITORIOS-MESA / ESCRITORIOS-GAV).
+- **Como reproduzir (d8eeb4e5):** cozinha de 1700 com Balcão 2 portas + Balcão 1 porta; catálogo → "Mesa reta 160 × 60". Abre a pergunta "Não tem espaço livre" (a mesa não nasceu) e o Balcão 1 porta vira mesa: 4 peças, `mesa:'reta'`, 4 peças livres. Com "Gaveteiro volante 3 gavetas com rodízio": o Balcão ganha rodízio (`pes.t='z'`), fechadura e a marca de gaveteiro.
+- **Causa raiz:** depois de chamar o `newTpl` de sempre, o embrulho pegava `S.mods[S.mods.length-1]` sem conferir se um módulo tinha nascido. Erro 12 do §11.4 (uma ação mexendo em outro módulo) e §3 (projeto do usuário).
+- **Família:** o mesmo defeito existia no `movel()` do `ESCR9` (mesa em L, tampo em L, do zero, acessório) e no tampo do catálogo (TAMPO-E4, Claude 10); os três corrigidos.
+- **Correção:** o embrulho só age no módulo que nasceu naquela chamada (contagem + identidade). Quando a pessoa responde a pergunta ("Usar N mm" / "Colocar mesmo assim"), a criação passa de novo pelo embrulho e o móvel novo recebe o padrão do modelo.
+- **Teste:** `testESCRITORIO_E1_CatalogoQueNaoCabeNaoMexeNoModuloQueJaExiste` (catálogo real, pergunta real, Cancelar e resposta). Falha em d8eeb4e5.
+- **Risco identificado (não mexido):** com "Colocar mesmo assim" a mesa reta nasce por cima dos balcões e só as peças que não entram em nada são criadas (a regra de sólido das peças livres); as outras não entram e não há aviso por peça.
+
+### MESA-INTEIRA (Chefe 05/12/2026, item c) · mesa reta com "Colocar mesmo assim" nascia só com as peças que não batiam
+- **Módulo:** catálogo › Escritório › Mesa reta 120/140/160 (`mesaMonta`).
+- **Como reproduzir:** cozinha, parede 1700, Balcão 2 portas + Balcão 1 porta. Catálogo › Mesa reta 160 × 60 › pergunta de espaço › "Colocar mesmo assim". Antes (478e5728): a mesa nascia só com o "Pé painel" (1 de 4 peças). Tampo, outro pé e saia sumiam sem aviso. A lista, o 3D e o corte ficavam sem eles.
+- **Causa raiz:** `mesaMonta` cria as peças com `EM.pecaNova`, que recusa a peça que bate em outro móvel (`EM.pecaBate`). Com a sobreposição já confirmada pela pessoa, a criação das peças da mesa ainda passava pela checagem de colisão das edições. O `ok=0` era descartado sem aviso.
+- **Correção:** dentro do `mesaMonta`, a checagem de colisão fica desligada só enquanto as 4 peças são criadas (criação do modelo, §12). Ela volta no `finally` e vale para as edições depois. O aviso "Colocado mesmo assim: fica por cima de…" continua. Se alguma peça ainda não entrar por outro motivo (ex.: medida zero), aparece "⚠ Mesa: N peça(s) não entraram: …". Textos em en/es.
+- **Família:** "Usar N mm" e criação com espaço: as 4 peças, sem mudança. Os gaveteiros não usam peças livres. Os móveis por peças do Claude 9 (`E9.poe`, `movel()`) têm caminho próprio (FITFORCA dentro do `movel()`). **Não verificado** aqui.
+- **Teste:** `testESCRITORIO_MesaRetaColocarMesmoAssimNasceInteiraComAviso`. No 478e5728: "peças 1 [Pé painel · livre]" nas 3 mesas. Depois: 4 peças na lista, no 3D e no corte, com aviso de sobreposição.
+
+### FIT-AVISO (achado do Claude 8, Chefe 05/12/2026) · "O módulo novo foi ajustado pra caber (N mm)" com nada criado
+- **Módulo:** `fitNew` (encaixe de módulo novo na parede), compartilhado por todo módulo criado pelo `newTpl` (catálogo, direto).
+- **Como reproduzir:** cozinha, parede 2000, 2 Balcões 1 porta (sobra 1100). Catálogo › Balcão 2 portas + 4 gavetas (1200). Abre "Não tem espaço livre" e nada nasce, mas sai também "O módulo novo foi ajustado pra caber no espaço livre (1060 mm)." Já acontecia no 4ff254f9 com módulo comum (erro antigo), e também com a mesa reta.
+- **Causa raiz:** a pergunta calcula o "Usar N mm" com um ensaio (`newTpl` com FITENCOLHE) que depois é desfeito. O `fitNew` do ensaio agenda o aviso num `setTimeout`, que dispara depois que o módulo de ensaio já saiu do projeto. O mesmo vale para "Não cabia na parede do fundo: foi pra parede da…".
+- **Correção:** os dois avisos de sucesso do `fitNew` só saem se o módulo ainda está em `S.mods` quando o timeout dispara (nasceu de verdade). O "⚠ Não tem espaço" não mudou.
+- **Família:** todo módulo do catálogo e do `newTpl` direto; Balcão 2 portas + 4 gavetas e Balcão 3 portas + 4 gavetas conferidos (e a mesa reta na sonda). Não conferido: o caso "foi pra parede da esquerda/direita" (precisa de cozinha em L), coberto só pela mesma guarda.
+- **Teste:** `testFITAVISO_AjustadoPraCaberSoDepoisDeNascerComAMedidaQueNasceu`. Falha no 478e5728 (o aviso sai nas 6 situações com a pergunta aberta) e passa depois. Respondendo "Usar N mm", o aviso sai com 1060.

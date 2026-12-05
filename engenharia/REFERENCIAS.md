@@ -276,3 +276,5 @@ Fotos de um tablet com a interface desejada. Sem escala: nenhuma medida foi tira
 - **Analisada:** sim (05/12, por descrição recebida do Chefe).
 - **Comparação e evidência:** `engenharia/evidencias/espelho_porta/` (LEIAME; a cena da referência é `2_so_na_porta_direita.png`).
 - **Testes:** `testESPPORTA_*` (5). Registro: `HISTORICO_ERROS.md` › ESPELHO NA PORTA; `DECISOES_TECNICAS.md` › ESPELHO NA PORTA.
+- **Etapa 6, tampos não retangulares (Claude 10, 05/12):** nenhuma medida saiu dos prints. Padrões iniciais passados pelo Chefe (editáveis): semicircular Ø 1200; redondo de reunião Ø 1200; trapezoidal 1400/1000 × 600; ergonômico em L 1400 × 1400 com braços de 600 e raio interno 300; tampo de 25 mm. O "curvo" (1400 × 600, flecha 100) não veio com medida: é provisório. Comparação com os prints: formas próprias, só a função (tampo de canto com curva de dentro, tampo de reunião redondo). Evidências geradas pelo app em `engenharia/evidencias/escritorio_tampos/`.
+

@@ -60,3 +60,36 @@ Cada regra tem a fonte. **(A)** é o Adauto, com a data. **(código)** é confer
   - 142 módulos do catálogo e 2971 peças: nenhuma medida de corte de 1 a 4 mm menor que a peça.
 - **Teste permanente:** `testPlanoDeCorteNaoDescontaAFitaDeBorda`.
 - **Decisão anterior (DECISOES, 17/11):** a fita de 1 mm como padrão continua valendo só pro desenho e pro acabamento, nunca pra encurtar a peça de corte.
+
+## Escritórios · mesa reta (padrão inicial editável, Adauto 04/12/2026 autorizou medidas convencionais; via Chefe)
+- Módulo livre editável por peça: caixa livre sem as peças da caixa + 4 peças livres. Cada peça tem medidas, espessura e posição próprias, editáveis ao tocar.
+- Padrões ao criar (todos editáveis depois; nada se move sozinho):
+  - topo do tampo 750 mm; tampo 25 mm;
+  - larguras 1200, 1400 e 1600 mm × profundidade 600 mm;
+  - pé painel 25 mm, profundidade = tampo − 50, recuo de 50 na frente, altura = topo − tampo (725);
+  - painel frontal (saia) 350 mm de altura, entre os pés, encostado embaixo do tampo, recuado 100 do fundo, 15 mm.
+- **A confirmar com o Adauto:** a espessura da saia (15) e o lado do recuo de 100 (do fundo) não vieram no pedido. Ficaram como padrão editável.
+- Peça sempre em mm inteiro (§5). A espessura da peça livre (`q.e`) vale em tudo que lê `partsOf` (lista, corte por chapa, orçamento, 3D). Sem `q.e`, continua 15 como sempre.
+
+## Escritórios · gaveteiros (padrão inicial editável, Adauto 04/12/2026 autorizou medidas convencionais; via Chefe)
+- Volante: 400 × 500 × 600 de altura total (caixa sobre rodízio de 50), 3 gavetas (a gaveta de sempre), 4 rodízios Ø 50, 1 fechadura.
+- Suspenso: 400 × 450 × 300, 2 gavetas, criado a 425 do chão (embaixo de tampo a 750 com 25). Não se encaixa sozinho em mesa nenhuma.
+- Rodízio = tipo de pé (`m.pes.t='z'`): mesma regra do pé de metal (peça sem corte, lista e orçamento por unidade, preço "Rodízio").
+- Fechadura = acessório do módulo (`m.fech`): lista e orçamento (preço "Fechadura (gaveteiro)"). Sem peça e sem corte.
+- O volante antigo ("Gaveteiro volante 3 gavetas", 400 × 600 × 500 sem rodízio) continua no catálogo.
+
+## Escritórios · padrões iniciais editáveis (Adauto, 04/12/2026)
+Medidas convencionais só como ponto de partida; tudo é editável por peça e nada muda sozinho. Geometria própria do Arquemestre (o Promob é referência só funcional).
+- **Mesa em L** (padrão inicial editável, Adauto 04/12): 1400 × 1400, braços de 600, topo do tampo a 750, tampo de 25 mm, pé painel de 25 mm. (código: `ESCR9.mesaL`)
+  - **Tampo em L em 2 peças retas com junção, sem curva:** braço A de 1400 × 600 (no fundo, de ponta a ponta) e braço B de 800 × 600, de topo no braço A. A junção é reta.
+  - **3 pés painel de 725 × 600** (na mesa em L o pé vai até a frente do braço; na mesa reta do Claude 5 ele recua 50): ponta do braço A, ponta do braço B e canto.
+  - Fita nos 4 lados de cada peça por padrão (a pessoa tira a da junção no "✎ lados", se quiser).
+- **Acessórios metálicos comprados prontos** (padrão inicial editável, Adauto 04/12): não geram corte de MDF, DXF nem etiqueta; entram no 3D, na lista e no orçamento com preço por unidade (Valores). (código: `ACESS`, `ac3`)
+  - Pé metálico em U: 50 × 725 × 600 (largura × altura × profundidade).
+  - Pé metálico em T: 70 × 725 × 600.
+  - Pé tubular: 100 × 725 × 100 (flange de 100, tubo de Ø 60).
+  - Pé cavalete: 700 × 725 × 400.
+  - Rodízio: 50 × 65 × 50.
+  - Suporte de CPU: 220 × 450 × 450.
+  - Passa-fios: Ø 60, tampa de 4 mm em cima do tampo. O furo no tampo não entra no corte nem no DXF (fica por conta de quem fabrica).
+  - Cores: as do pé de metal (preto, preto brilhante, grafite, branco, champagne, cromado).

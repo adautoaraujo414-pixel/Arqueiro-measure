@@ -41655,4 +41655,152 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["antigoMonta"] as? String, "travessa 1 · marca nova true", "marcar a caixinha monta a travessa e grava a marca nova")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* CANTO-PORTAS (ordem do Adauto pelo Chefe, 05/12/2026; varredura do Claude 11) — E1 · botão mudo: 1/3/4 portas e Sem porta marcavam e não mudavam nada. No canto em L (aéreo e guarda-roupa, esquerdo e direito)
+       o que não existe no canto fica DESLIGADO com o motivo escrito, sem gravar dado, sem ferragem e sem alterar nada; projeto antigo abre igual,
+       com aviso. No 9c0a70e8 este teste falha. */
+    func testCANTOPORTAS_NumeroDePortasESemPortaFicamDesligadosNoCantoEmL() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var MODS=[['aéreo esq','Canto em L (aéreo) · esquerdo'],['aéreo dir','Canto em L (aéreo) · direito'],['guarda-roupa esq','Canto L guarda-roupa · esquerdo'],['guarda-roupa dir','Canto L guarda-roupa · direito']];
+        var go=function(nome){loadState(initLimpo());S.W=5000;S.H=2700;S.D=3500;draw();newTpl(T(nome));draw();S.m=S.mods[0];S.sv=0;S.tab=3;window.LAST='mod';draw();panel()};
+        var bd=function(){return document.getElementById('bd')};
+        var sig=function(){var m=S.mods[0];return JSON.stringify(m)+'#'+partsOf(m).map(function(p){return [p.name,p.pk,Math.round(p.w*10),Math.round(p.h*10),p.cl,p.cw,p.px||'',p.glass?1:0].join(',')}).join(';')+'#'+JSON.stringify(hwOf(m))};
+        var altP=function(){return Math.round(partsOf(S.mods[0]).filter(function(p){return p.name==='Porta'})[0].h)};
+        var avisos=function(){try{return (window.p06Avisos()||[]).map(function(a){return String(a.oque)}).join(' || ')}catch(e){return 'ERRO '+e.message}};
+        for(var q of MODS){go(q[1]);var L=[].slice.call(bd().querySelectorAll('[data-door]')),s0=sig();L.forEach(function(b){b.click()});await W(120);
+         R[q[0]]=L.length+' botões · desligados '+L.filter(function(b){return b.disabled}).length+' · '+(sig()===s0?'dado, peças e lista iguais':'MUDOU')+' · motivo escrito: '+(/Canto em L: a porta é sempre a do canto/.test(bd().textContent)&&/Nº de portas e .Sem porta. não existem/.test(bd().textContent)?'sim':'NÃO')}
+        go('Aéreo 2 portas');var b1=bd().querySelector('[data-door="1"]'),n0=S.mods[0].v[0].n;b1.click();await W(80);R.reto='aéreo reto: botão '+(b1.disabled?'DESLIGADO':'ligado')+' · n '+n0+' → '+S.mods[0].v[0].n;
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["aéreo esq"] as? String, "5 botões · desligados 5 · dado, peças e lista iguais · motivo escrito: sim", "E1 · botão mudo: 1/3/4 portas e Sem porta marcavam e não mudavam nada")
+        XCTAssertEqual(o["aéreo dir"] as? String, "5 botões · desligados 5 · dado, peças e lista iguais · motivo escrito: sim", "E1 · botão mudo: 1/3/4 portas e Sem porta marcavam e não mudavam nada")
+        XCTAssertEqual(o["guarda-roupa esq"] as? String, "5 botões · desligados 5 · dado, peças e lista iguais · motivo escrito: sim", "E1 · botão mudo: 1/3/4 portas e Sem porta marcavam e não mudavam nada")
+        XCTAssertEqual(o["guarda-roupa dir"] as? String, "5 botões · desligados 5 · dado, peças e lista iguais · motivo escrito: sim", "E1 · botão mudo: 1/3/4 portas e Sem porta marcavam e não mudavam nada")
+        XCTAssertEqual(o["reto"] as? String, "aéreo reto: botão ligado · n 2 → 1", "E1 · botão mudo: 1/3/4 portas e Sem porta marcavam e não mudavam nada")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "E1 · botão mudo: 1/3/4 portas e Sem porta marcavam e não mudavam nada")
+    }
+
+    /* CANTO-PORTAS (ordem do Adauto pelo Chefe, 05/12/2026; varredura do Claude 11) — E4 · alteração calada: Correr não cria porta de correr mas tirava a cava e mudava a altura da porta. No canto em L (aéreo e guarda-roupa, esquerdo e direito)
+       o que não existe no canto fica DESLIGADO com o motivo escrito, sem gravar dado, sem ferragem e sem alterar nada; projeto antigo abre igual,
+       com aviso. No 9c0a70e8 este teste falha. */
+    func testCANTOPORTAS_CorrerFicaDesligadoNoCantoEmLENaoTiraACavaNemMudaAAltura() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var MODS=[['aéreo esq','Canto em L (aéreo) · esquerdo'],['aéreo dir','Canto em L (aéreo) · direito'],['guarda-roupa esq','Canto L guarda-roupa · esquerdo'],['guarda-roupa dir','Canto L guarda-roupa · direito']];
+        var go=function(nome){loadState(initLimpo());S.W=5000;S.H=2700;S.D=3500;draw();newTpl(T(nome));draw();S.m=S.mods[0];S.sv=0;S.tab=3;window.LAST='mod';draw();panel()};
+        var bd=function(){return document.getElementById('bd')};
+        var sig=function(){var m=S.mods[0];return JSON.stringify(m)+'#'+partsOf(m).map(function(p){return [p.name,p.pk,Math.round(p.w*10),Math.round(p.h*10),p.cl,p.cw,p.px||'',p.glass?1:0].join(',')}).join(';')+'#'+JSON.stringify(hwOf(m))};
+        var altP=function(){return Math.round(partsOf(S.mods[0]).filter(function(p){return p.name==='Porta'})[0].h)};
+        var avisos=function(){try{return (window.p06Avisos()||[]).map(function(a){return String(a.oque)}).join(' || ')}catch(e){return 'ERRO '+e.message}};
+        for(var q of MODS){go(q[1]);var L=[].slice.call(bd().querySelectorAll('[data-slide]')),s0=sig(),h0=altP(),c0=S.mods[0].v[0].cava;L.forEach(function(b){b.click()});await W(120);
+         R[q[0]]=L.length+' botões · desligados '+L.filter(function(b){return b.disabled}).length+' · '+(sig()===s0?'dado, peças e lista iguais':'MUDOU')+' · cava '+c0+' → '+S.mods[0].v[0].cava+' · altura da porta '+h0+' → '+altP()+' · motivo escrito: '+(/Porta de correr não existe no canto em L/.test(bd().textContent)?'sim':'NÃO')}
+        go('Aéreo 2 portas');var b2=bd().querySelector('[data-slide="2"]');b2.click();await W(80);R.reto='aéreo reto: botão '+(b2.disabled?'DESLIGADO':'ligado')+' · tipo '+S.mods[0].v[0].k;
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["aéreo esq"] as? String, "2 botões · desligados 2 · dado, peças e lista iguais · cava true → true · altura da porta 750 → 750 · motivo escrito: sim", "E4 · alteração calada: Correr não cria porta de correr mas tirava a cava e mudava a altura da porta")
+        XCTAssertEqual(o["aéreo dir"] as? String, "2 botões · desligados 2 · dado, peças e lista iguais · cava true → true · altura da porta 750 → 750 · motivo escrito: sim", "E4 · alteração calada: Correr não cria porta de correr mas tirava a cava e mudava a altura da porta")
+        XCTAssertEqual(o["guarda-roupa esq"] as? String, "2 botões · desligados 2 · dado, peças e lista iguais · cava true → true · altura da porta 2300 → 2300 · motivo escrito: sim", "E4 · alteração calada: Correr não cria porta de correr mas tirava a cava e mudava a altura da porta")
+        XCTAssertEqual(o["guarda-roupa dir"] as? String, "2 botões · desligados 2 · dado, peças e lista iguais · cava true → true · altura da porta 2300 → 2300 · motivo escrito: sim", "E4 · alteração calada: Correr não cria porta de correr mas tirava a cava e mudava a altura da porta")
+        XCTAssertEqual(o["reto"] as? String, "aéreo reto: botão ligado · tipo slide", "E4 · alteração calada: Correr não cria porta de correr mas tirava a cava e mudava a altura da porta")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "E4 · alteração calada: Correr não cria porta de correr mas tirava a cava e mudava a altura da porta")
+    }
+
+    /* CANTO-PORTAS (ordem do Adauto pelo Chefe, 05/12/2026; varredura do Claude 11) — E2 · dado sujo: Porta de vidro gravava v.vidro e a porta continuava de MDF. No canto em L (aéreo e guarda-roupa, esquerdo e direito)
+       o que não existe no canto fica DESLIGADO com o motivo escrito, sem gravar dado, sem ferragem e sem alterar nada; projeto antigo abre igual,
+       com aviso. No 9c0a70e8 este teste falha. */
+    func testCANTOPORTAS_VidroFicaDesligadoNoCantoEmLEProjetoAntigoAvisaSemMudar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var MODS=[['aéreo esq','Canto em L (aéreo) · esquerdo'],['aéreo dir','Canto em L (aéreo) · direito'],['guarda-roupa esq','Canto L guarda-roupa · esquerdo'],['guarda-roupa dir','Canto L guarda-roupa · direito']];
+        var go=function(nome){loadState(initLimpo());S.W=5000;S.H=2700;S.D=3500;draw();newTpl(T(nome));draw();S.m=S.mods[0];S.sv=0;S.tab=3;window.LAST='mod';draw();panel()};
+        var bd=function(){return document.getElementById('bd')};
+        var sig=function(){var m=S.mods[0];return JSON.stringify(m)+'#'+partsOf(m).map(function(p){return [p.name,p.pk,Math.round(p.w*10),Math.round(p.h*10),p.cl,p.cw,p.px||'',p.glass?1:0].join(',')}).join(';')+'#'+JSON.stringify(hwOf(m))};
+        var altP=function(){return Math.round(partsOf(S.mods[0]).filter(function(p){return p.name==='Porta'})[0].h)};
+        var avisos=function(){try{return (window.p06Avisos()||[]).map(function(a){return String(a.oque)}).join(' || ')}catch(e){return 'ERRO '+e.message}};
+        for(var q of MODS){go(q[1]);var c=bd().querySelector('input[data-vidro]'),s0=sig();c.click();await W(120);
+         R[q[0]]='caixinha '+(c.disabled?'desligada':'LIGADA')+' · '+(sig()===s0?'dado, peças e lista iguais':'MUDOU')+' · motivo escrito: '+(/Porta de vidro: não existe no canto em L/.test(bd().textContent)?'sim':'NÃO')}
+        go('Canto em L (aéreo) · esquerdo');S.mods[0].v[0].vidro=true;draw();panel();var sj=JSON.stringify(S),o0=sig();loadState(JSON.parse(sj));S.m=S.mods[0];S.sv=0;S.tab=3;window.LAST='mod';draw();panel();var c2=bd().querySelector('input[data-vidro]');
+        R.antigo=(sig()===o0?'abre igual':'ABRIU DIFERENTE')+' · caixinha '+(c2.checked?'marcada':'desmarcada')+' e '+(c2.disabled?'DESLIGADA':'ainda ligada')+' · aviso na lista: '+(/vidro marcado mas não montado no canto em L/.test(avisos())?'sim':'NÃO')+' · aviso na caixinha: '+(/Vidro marcado, mas não montado/.test(bd().textContent)?'sim':'NÃO');
+        c2.click();await W(100);R.antigoTira='desmarcar: v.vidro '+S.mods[0].v[0].vidro+' · aviso na lista: '+(/vidro marcado/.test(avisos())?'AINDA':'saiu');
+        go('Aéreo 2 portas');var c3=bd().querySelector('input[data-vidro]');c3.click();await W(80);R.reto='aéreo reto: caixinha '+(c3.disabled?'DESLIGADA':'ligada')+' · vidro '+S.mods[0].v[0].vidro+' · sem aviso: '+(/vidro marcado/.test(avisos())?'AVISOU':'sim');
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["aéreo esq"] as? String, "caixinha desligada · dado, peças e lista iguais · motivo escrito: sim", "E2 · dado sujo: Porta de vidro gravava v.vidro e a porta continuava de MDF")
+        XCTAssertEqual(o["aéreo dir"] as? String, "caixinha desligada · dado, peças e lista iguais · motivo escrito: sim", "E2 · dado sujo: Porta de vidro gravava v.vidro e a porta continuava de MDF")
+        XCTAssertEqual(o["guarda-roupa esq"] as? String, "caixinha desligada · dado, peças e lista iguais · motivo escrito: sim", "E2 · dado sujo: Porta de vidro gravava v.vidro e a porta continuava de MDF")
+        XCTAssertEqual(o["guarda-roupa dir"] as? String, "caixinha desligada · dado, peças e lista iguais · motivo escrito: sim", "E2 · dado sujo: Porta de vidro gravava v.vidro e a porta continuava de MDF")
+        XCTAssertEqual(o["antigo"] as? String, "abre igual · caixinha marcada e ainda ligada · aviso na lista: sim · aviso na caixinha: sim", "E2 · dado sujo: Porta de vidro gravava v.vidro e a porta continuava de MDF")
+        XCTAssertEqual(o["antigoTira"] as? String, "desmarcar: v.vidro false · aviso na lista: saiu", "E2 · dado sujo: Porta de vidro gravava v.vidro e a porta continuava de MDF")
+        XCTAssertEqual(o["reto"] as? String, "aéreo reto: caixinha ligada · vidro true · sem aviso: sim", "E2 · dado sujo: Porta de vidro gravava v.vidro e a porta continuava de MDF")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "E2 · dado sujo: Porta de vidro gravava v.vidro e a porta continuava de MDF")
+    }
+
+    /* CANTO-PORTAS (ordem do Adauto pelo Chefe, 05/12/2026; varredura do Claude 11) — E3 · ferragem fantasma: Basculante punha pistão/articulador na lista sem a peça existir. No canto em L (aéreo e guarda-roupa, esquerdo e direito)
+       o que não existe no canto fica DESLIGADO com o motivo escrito, sem gravar dado, sem ferragem e sem alterar nada; projeto antigo abre igual,
+       com aviso. No 9c0a70e8 este teste falha. */
+    func testCANTOPORTAS_BasculanteFicaDesligadoSemFerragemFantasmaEProjetoAntigoAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var MODS=[['aéreo esq','Canto em L (aéreo) · esquerdo'],['aéreo dir','Canto em L (aéreo) · direito'],['guarda-roupa esq','Canto L guarda-roupa · esquerdo'],['guarda-roupa dir','Canto L guarda-roupa · direito']];
+        var go=function(nome){loadState(initLimpo());S.W=5000;S.H=2700;S.D=3500;draw();newTpl(T(nome));draw();S.m=S.mods[0];S.sv=0;S.tab=3;window.LAST='mod';draw();panel()};
+        var bd=function(){return document.getElementById('bd')};
+        var sig=function(){var m=S.mods[0];return JSON.stringify(m)+'#'+partsOf(m).map(function(p){return [p.name,p.pk,Math.round(p.w*10),Math.round(p.h*10),p.cl,p.cw,p.px||'',p.glass?1:0].join(',')}).join(';')+'#'+JSON.stringify(hwOf(m))};
+        var altP=function(){return Math.round(partsOf(S.mods[0]).filter(function(p){return p.name==='Porta'})[0].h)};
+        var avisos=function(){try{return (window.p06Avisos()||[]).map(function(a){return String(a.oque)}).join(' || ')}catch(e){return 'ERRO '+e.message}};
+        var pist=function(){return Object.keys(hwOf(S.mods[0])).filter(function(k){return /Pistão|Articulador/.test(k)}).join(',')||'nenhuma'};
+        for(var q of MODS){go(q[1]);var c=bd().querySelector('input[data-bas]'),s0=sig();c.click();await W(120);
+         R[q[0]]='caixinha '+(c.disabled?'desligada':'LIGADA')+' · '+(sig()===s0?'dado, peças e lista iguais':'MUDOU')+' · ferragem de basculante: '+pist()+' · motivo escrito: '+(/Porta basculante: não existe no canto em L/.test(bd().textContent)?'sim':'NÃO')}
+        go('Canto em L (aéreo) · esquerdo');S.mods[0].v[0].bas=true;draw();panel();var sj=JSON.stringify(S),o0=sig(),f0=pist();loadState(JSON.parse(sj));S.m=S.mods[0];S.sv=0;S.tab=3;window.LAST='mod';draw();panel();var c2=bd().querySelector('input[data-bas]');
+        R.antigo=(sig()===o0?'abre igual':'ABRIU DIFERENTE')+' · caixinha '+(c2.checked?'marcada':'desmarcada')+' e '+(c2.disabled?'DESLIGADA':'ainda ligada')+' · lista de ferragens como antes ('+f0+'): '+(pist()===f0?'sim':'MUDOU')+' · aviso na lista: '+(/basculante marcado mas não montado no canto em L/.test(avisos())?'sim':'NÃO')+' · aviso na caixinha: '+(/Basculante marcado, mas não montado/.test(bd().textContent)?'sim':'NÃO');
+        c2.click();await W(100);R.antigoTira='desmarcar: v.bas '+S.mods[0].v[0].bas+' · aviso na lista: '+(/basculante marcado/.test(avisos())?'AINDA':'saiu');
+        go('Aéreo 2 portas');var c3=bd().querySelector('input[data-bas]');c3.click();await W(80);R.reto='aéreo reto: caixinha '+(c3.disabled?'DESLIGADA':'ligada')+' · bas '+S.mods[0].v[0].bas+' · ferragem '+pist();
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["aéreo esq"] as? String, "caixinha desligada · dado, peças e lista iguais · ferragem de basculante: nenhuma · motivo escrito: sim", "E3 · ferragem fantasma: Basculante punha pistão/articulador na lista sem a peça existir")
+        XCTAssertEqual(o["aéreo dir"] as? String, "caixinha desligada · dado, peças e lista iguais · ferragem de basculante: nenhuma · motivo escrito: sim", "E3 · ferragem fantasma: Basculante punha pistão/articulador na lista sem a peça existir")
+        XCTAssertEqual(o["guarda-roupa esq"] as? String, "caixinha desligada · dado, peças e lista iguais · ferragem de basculante: nenhuma · motivo escrito: sim", "E3 · ferragem fantasma: Basculante punha pistão/articulador na lista sem a peça existir")
+        XCTAssertEqual(o["guarda-roupa dir"] as? String, "caixinha desligada · dado, peças e lista iguais · ferragem de basculante: nenhuma · motivo escrito: sim", "E3 · ferragem fantasma: Basculante punha pistão/articulador na lista sem a peça existir")
+        XCTAssertEqual(o["antigo"] as? String, "abre igual · caixinha marcada e ainda ligada · lista de ferragens como antes (Pistão a gás (basculante · abre pra cima)): sim · aviso na lista: sim · aviso na caixinha: sim", "E3 · ferragem fantasma: Basculante punha pistão/articulador na lista sem a peça existir")
+        XCTAssertEqual(o["antigoTira"] as? String, "desmarcar: v.bas false · aviso na lista: saiu", "E3 · ferragem fantasma: Basculante punha pistão/articulador na lista sem a peça existir")
+        XCTAssertEqual(o["reto"] as? String, "aéreo reto: caixinha ligada · bas true · ferragem Pistão a gás (basculante · abre pra cima)", "E3 · ferragem fantasma: Basculante punha pistão/articulador na lista sem a peça existir")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "E3 · ferragem fantasma: Basculante punha pistão/articulador na lista sem a peça existir")
+    }
+
+    /* CANTO-PORTAS (ordem do Adauto pelo Chefe, 05/12/2026; varredura do Claude 11) — R3 · botão desligado sem motivo. No canto em L (aéreo e guarda-roupa, esquerdo e direito)
+       o que não existe no canto fica DESLIGADO com o motivo escrito, sem gravar dado, sem ferragem e sem alterar nada; projeto antigo abre igual,
+       com aviso. No 9c0a70e8 este teste falha. */
+    func testCANTOPORTAS_DividirPorIgualDesligadoDizPorQue() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var MODS=[['aéreo esq','Canto em L (aéreo) · esquerdo'],['aéreo dir','Canto em L (aéreo) · direito'],['guarda-roupa esq','Canto L guarda-roupa · esquerdo'],['guarda-roupa dir','Canto L guarda-roupa · direito']];
+        var go=function(nome){loadState(initLimpo());S.W=5000;S.H=2700;S.D=3500;draw();newTpl(T(nome));draw();S.m=S.mods[0];S.sv=0;S.tab=3;window.LAST='mod';draw();panel()};
+        var bd=function(){return document.getElementById('bd')};
+        var sig=function(){var m=S.mods[0];return JSON.stringify(m)+'#'+partsOf(m).map(function(p){return [p.name,p.pk,Math.round(p.w*10),Math.round(p.h*10),p.cl,p.cw,p.px||'',p.glass?1:0].join(',')}).join(';')+'#'+JSON.stringify(hwOf(m))};
+        var altP=function(){return Math.round(partsOf(S.mods[0]).filter(function(p){return p.name==='Porta'})[0].h)};
+        var avisos=function(){try{return (window.p06Avisos()||[]).map(function(a){return String(a.oque)}).join(' || ')}catch(e){return 'ERRO '+e.message}};
+        go('Aéreo 2 portas');newTpl(T('Aéreo 2 portas'));draw();S.m=S.mods[0];S.sv=0;S.tab=3;window.LAST='mod';draw();panel();
+        var g=function(){return bd().querySelector('[data-eqgo="1"]')},ms=function(){return [].slice.call(bd().querySelectorAll('[data-eqm]'))};
+        R.ligado=(g().disabled?'DESLIGADO':'ligado')+' · '+g().textContent.trim();
+        ms()[0].click();await W(80);panel();R.umMarcado=(g().disabled?'desligado':'LIGADO')+' · '+g().textContent.trim()+' · motivo escrito: '+(/Desligado: marque pelo menos 2 módulos/.test(bd().textContent)?'sim':'NÃO');
+        ms()[1].click();await W(80);panel();R.nenhum=(g().disabled?'desligado':'LIGADO')+' · '+g().textContent.trim()+' · motivo escrito: '+(/Desligado: marque pelo menos 2 módulos/.test(bd().textContent)?'sim':'NÃO');
+        ms()[0].click();await W(80);panel();ms()[1].click();await W(80);panel();R.dois=(g().disabled?'DESLIGADO':'ligado')+' · '+g().textContent.trim()+' · sem motivo: '+(/Desligado: marque pelo menos 2 módulos/.test(bd().textContent)?'NÃO':'sim');
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["ligado"] as? String, "ligado · ÷ Dividir 2 por igual → 1000 mm cada", "R3 · botão desligado sem motivo")
+        XCTAssertEqual(o["umMarcado"] as? String, "desligado · ÷ Dividir 1 por igual · motivo escrito: sim", "R3 · botão desligado sem motivo")
+        XCTAssertEqual(o["nenhum"] as? String, "desligado · ÷ Dividir 0 por igual · motivo escrito: sim", "R3 · botão desligado sem motivo")
+        XCTAssertEqual(o["dois"] as? String, "ligado · ÷ Dividir 2 por igual → 1000 mm cada · sem motivo: sim", "R3 · botão desligado sem motivo")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "R3 · botão desligado sem motivo")
+    }
 }

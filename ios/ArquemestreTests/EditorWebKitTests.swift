@@ -39999,4 +39999,55 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["salvo"] as? String, "registro igual ao salvo (ac/bo) · lista igual · total igual · salvo de novo igual", "projeto salvo com espelho (registro ac/bo) abre e salva igual")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
     }
+
+    /* PRATELEIRA-CABIDEIRO (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; varredura de recusas pedida pelo Chefe em 05/12/2026).
+       Aba do vão (interno do guarda-roupa) → toque na parte → "＋ Mais uma prateleira aqui". Antes: "Não cabe mais uma prateleira aqui: o cabideiro precisa de 600 mm"
+       e "Essa parte tem N mm: pequena demais" recusavam. Agora a prateleira entra, sai o aviso técnico (o quê, onde, quanto) e o cabideiro abaixo do mínimo fica na
+       lista de avisos (tipo 'interno'). Só o vão tocado muda; desfazer, salvar e reabrir e projeto antigo conferidos. Limite que fica (com motivo): parte < 120 mm. */
+    func testPRATELEIRACABIDEIRO_MaisUmaPrateleiraEntraComAvisoEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n==='Guarda-roupa 2 vãos')it=t})});
+        var monta=async function(int0){loadState(initLimpo());S.env='quarto';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl(JSON.parse(JSON.stringify(it)));draw();await W(400);var m=S.mods[0],A=Math.round(vIntH(m,m.v[0]));m.v[0].int=int0(A);draw();await W(300);try{histCorta()}catch(_){}await W(40);return m};
+        /* o resto do módulo: peças do vão 2 e medidas (o vão 1 é o que a pessoa mexeu) */
+        var resto=function(m){return hx(JSON.stringify([m.v[1],m.w,m.h,m.d,m.x,m.b,m.div])+partsOf(m).filter(function(p){return p.vi===1}).map(function(p){return p.name+p.cl+'x'+p.cw}).join('|'))};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo/.test(t)}).join(' / ')};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='interno'}).map(function(a){return a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        var toca=async function(m,yDoTopo){S.tab=2;ibTap(0,200,vTop(m)+yDoTopo);await W(250);var b=document.querySelector('#ibbox [data-ibsp]');TL.length=0;if(!b)return 'sem botão';b.click();await W(300);return 'ok'};
+        var partes=function(m){return m.v[0].int.map(function(o){return o.t+' '+o.h}).join(', ')};
+        var m,A,r0,pre;
+        /* 1) cabideiro de 800: a prateleira ENTRA (antes: "Não cabe… o cabideiro precisa de 600 mm"), o cabideiro fica com 500 e sai o aviso técnico; entra na lista de avisos */
+        m=await monta(function(A){return [{t:'nic',h:A-800},{t:'cab',h:800}]});A=Math.round(vIntH(m,m.v[0]));r0=resto(m);pre=JSON.stringify(m.v[0].int);
+        R.c800=await toca(m,A-300)+' · partes: '+partes(m)+' · resto igual '+(resto(m)===r0)+' · avisos: '+av();R.c800lista=lista();
+        /* salvar e reabrir: igual, e o aviso continua na lista */
+        /* a 1ª carga de projeto criado na hora grava wing:0 (antigo, não é daqui): compara a partir da 2ª */loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(200);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · partes: '+partes(S.mods[0])+' · lista '+(lista()!=='nada');
+        /* desfazer volta ao cabideiro de 800 */
+        loadState(JSON.parse(Z));draw();await W(100);m=await monta(function(A){return [{t:'nic',h:A-800},{t:'cab',h:800}]});pre=JSON.stringify(m.v[0].int);await toca(m,A-300);document.getElementById('und').click();await W(300);R.desfaz='partes de antes '+(JSON.stringify(S.mods[0].v[0].int)===pre)+' · lista '+lista();
+        /* 2) cabideiro de roupa longa 1200: entra, fica com 900 (< 1000) e avisa */
+        m=await monta(function(A){return [{t:'nic',h:A-1200},{t:'cabl',h:1200}]});R.longa=await toca(m,A-300)+' · partes: '+partes(m)+' · avisos: '+av();
+        /* 3) cabideiro com folga (1200 de roupa curta): entra sem aviso, como sempre */
+        m=await monta(function(A){return [{t:'nic',h:A-1200},{t:'cab',h:1200}]});R.folga=await toca(m,A-300)+' · partes: '+partes(m)+' · avisos: '+av()+' · lista '+lista();
+        /* 4) parte de prateleira de 260: entra (antes: "pequena demais") com aviso das duas alturas */
+        m=await monta(function(A){return [{t:'nic',h:260},{t:'nic',h:A-260}]});r0=resto(m);R.p260=await toca(m,100)+' · partes: '+partes(m)+' · resto igual '+(resto(m)===r0)+' · avisos: '+av();
+        /* 5) limite que fica: parte ficaria com menos de 120 mm (o desenho do vão não representa) — não entra e diz por quê */
+        m=await monta(function(A){return [{t:'nic',h:A-400},{t:'cab',h:400}]});pre=JSON.stringify(m.v[0].int);R.c400=await toca(m,A-200)+' · mudou '+(JSON.stringify(m.v[0].int)!==pre)+' · avisos: '+av();
+        m=await monta(function(A){return [{t:'nic',h:200},{t:'nic',h:A-200}]});pre=JSON.stringify(m.v[0].int);R.p200=await toca(m,100)+' · mudou '+(JSON.stringify(m.v[0].int)!==pre)+' · avisos: '+av();
+        /* 6) projeto antigo que já tinha cabideiro baixo: abre igual, só aparece o aviso na lista */
+        m=await monta(function(A){return [{t:'nic',h:A-450},{t:'cab',h:450}]});loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();await W(200);R.antigo='igual '+(JSON.stringify(snapState())===Z2)+' · partes: '+partes(S.mods[0])+' · lista: '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["c800"] as? String, "ok · partes: nic 1470, nic 300, cab 500 · resto igual true · avisos: ＋ Mais uma prateleira (parte 2) / ⚠ Prateleira de 300 mm posta em cima do cabideiro · o cabideiro ficou com 500 mm e o mínimo pra pendurar é 600 mm (faltam 100 mm). Nada mais mudou.")
+        XCTAssertEqual(o["c800lista"] as? String, "Base 1800 × 2400 · cabideiro com 500 mm de altura | módulo 1 · vão 1 · parte 3 de cima pra baixo | faltam 100 mm pro mínimo de pendurar (600 mm)")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · partes: nic 1470, nic 300, cab 500 · lista true")
+        XCTAssertEqual(o["desfaz"] as? String, "partes de antes true · lista nada")
+        XCTAssertEqual(o["longa"] as? String, "ok · partes: nic 1070, nic 300, cabl 900 · avisos: ＋ Mais uma prateleira (parte 2) / ⚠ Prateleira de 300 mm posta em cima do cabideiro · o cabideiro ficou com 900 mm e o mínimo pra pendurar é 1000 mm (faltam 100 mm). Nada mais mudou.")
+        XCTAssertEqual(o["folga"] as? String, "ok · partes: nic 1070, nic 300, cab 900 · avisos: ＋ Mais uma prateleira (parte 2) · lista nada")
+        XCTAssertEqual(o["p260"] as? String, "ok · partes: nic 130, nic 130, nic 2010 · resto igual true · avisos: ＋ Mais uma prateleira (parte 2) / ⚠ Prateleira posta numa parte de 260 mm · as duas partes ficaram com 130 e 130 mm (menos de 150 mm de altura cada). Nada mais mudou.")
+        XCTAssertEqual(o["c400"] as? String, "ok · mudou false · avisos: ⚠ A prateleira não entra aqui: o cabideiro tem 400 mm e ficaria com 100 mm (uma parte do vão não pode ter menos de 120 mm). Nada mudou.")
+        XCTAssertEqual(o["p200"] as? String, "ok · mudou false · avisos: ⚠ A prateleira não entra aqui: essa parte tem 200 mm e cada metade ficaria com menos de 120 mm. Nada mudou.")
+        XCTAssertEqual(o["antigo"] as? String, "igual true · partes: nic 1820, cab 450 · lista: Base 1800 × 2400 · cabideiro com 450 mm de altura | módulo 1 · vão 1 · parte 2 de cima pra baixo | faltam 150 mm pro mínimo de pendurar (600 mm)")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

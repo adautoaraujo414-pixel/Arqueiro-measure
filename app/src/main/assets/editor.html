@@ -2890,9 +2890,11 @@ function ibSplit(v,A,k){var L=ibNorm(v,A);v.int=v.int||[];var it=v.int;if(v.k===
  var ok=function(j){var q=it[j];return q&&(q.t==='nic'||q.t==='mal'||/^cab/.test(q.t))};
  if(!(k>=0&&k<it.length)||!ok(k)){var b=-1;it.forEach(function(q,j){if((q.t==='nic'||q.t==='mal')&&(b<0||q.h>it[b].h))b=j});if(b<0)it.forEach(function(q,j){if(b<0&&/^cab/.test(q.t))b=j});if(b<0)return false;k=b}
  var o=it[k];
- if(/^cab/.test(o.t)){var nh=300;if(o.h-nh<ibMin(o)){try{toast('Não cabe mais uma prateleira aqui: o cabideiro precisa de '+ibMin(o)+' mm')}catch(_){}return false}o.h-=nh;it.splice(k,0,{t:'nic',h:nh});return k}
- if(o.h<300){try{toast('Essa parte tem '+Math.round(o.h)+' mm: pequena demais pra mais uma prateleira')}catch(_){}return false}
- var h1=Math.round(o.h/2);it.splice(k+1,0,{t:'nic',h:Math.round(o.h-h1)});o.h=h1;return k+1}
+ /* PRATELEIRA-CABIDEIRO (Adauto 27/11, §12; Chefe 05/12/2026): "não cabe" informa, não impede. A prateleira entra mesmo deixando o cabideiro abaixo do mínimo de pendurar (600 / 1000) ou a parte abaixo de 300; o aviso diz o quê, onde e quanto, e fica na lista de avisos (p06Avisos, tipo 'interno'). Só o efeito direto de sempre: a parte tocada cede o lugar da prateleira; nada mais muda. Limite que fica: uma parte não pode ficar com menos de 120 mm (o desenho do vão não representa menos e reescalaria as outras partes) — aí continua não entrando, com o motivo */
+  var avisaDepois=function(t){setTimeout(function(){try{toast(t)}catch(_){}},70)};
+  if(/^cab/.test(o.t)){var nh=300,sobra=Math.round(o.h-nh);if(sobra<120){try{toast('⚠ A prateleira não entra aqui: o cabideiro tem '+Math.round(o.h)+' mm e ficaria com '+sobra+' mm (uma parte do vão não pode ter menos de 120 mm). Nada mudou.')}catch(_){}return false}o.h-=nh;it.splice(k,0,{t:'nic',h:nh});if(sobra<ibMin(o))avisaDepois('⚠ Prateleira de '+nh+' mm posta em cima do cabideiro · o cabideiro ficou com '+sobra+' mm e o mínimo pra pendurar é '+ibMin(o)+' mm (faltam '+(ibMin(o)-sobra)+' mm). Nada mais mudou.');return k}
+  if(o.h<300){if(o.h<240){try{toast('⚠ A prateleira não entra aqui: essa parte tem '+Math.round(o.h)+' mm e cada metade ficaria com menos de 120 mm. Nada mudou.')}catch(_){}return false}avisaDepois('⚠ Prateleira posta numa parte de '+Math.round(o.h)+' mm · as duas partes ficaram com '+Math.round(o.h/2)+' e '+Math.round(o.h-Math.round(o.h/2))+' mm (menos de 150 mm de altura cada). Nada mais mudou.')}
+  var h1=Math.round(o.h/2);it.splice(k+1,0,{t:'nic',h:Math.round(o.h-h1)});o.h=h1;return k+1}
 window.ibSplit=ibSplit;
 /* parte do vão na altura ym (mm do topo do módulo) · it.length = a sobra livre embaixo */
 function ibAt(m,vi,ym){var v=gv(vi,m);if(!v.int||!v.int.length)return -1;var L=intLayout(v,vIntH(m,v)),y=ym-vTop(m),k=-1;L.it.forEach(function(o,j){if(y>=o.y&&y<o.y+o.h)k=j});if(k<0&&L.free>=60&&y>=0&&y<=vIntH(m,v)+5){var lo=L.it[L.it.length-1];if(y>=lo.y+lo.h)k=L.it.length}if(k<0&&y>=0)k=y<L.it[0].y+1?0:L.it.length-1;return k}
@@ -21446,6 +21448,14 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   ABERTO=!ABERTO;try{pinta()}catch(_){}},true);
  window.alivreEsc={grupos:grupos,cria:cria,abre:function(v){ABERTO=v!==false;try{pinta()}catch(_){}},aberto:function(){return ABERTO},pinta:pinta};
 })();
+</script>
+<script>
+/* ===== PRATELEIRA-CABIDEIRO · registro na lista de avisos (Chefe 05/12/2026, §12) =====
+   Cabideiro com menos altura que o mínimo de pendurar (600 mm; roupa longa 1000 mm) entra na lista de avisos — só informa, não muda nada.
+   Tipo do registro: 'interno' ({tipo, mods:[m], oque, onde, quanto, sug:null, alvo:m}), o mesmo formato dos outros itens do p06Avisos. */
+(function(){try{var p0=window.p06Avisos;if(typeof p0!=='function'||typeof intLayout!=='function'||typeof ibMin!=='function')return;
+ window.p06Avisos=function(){var A=p0.apply(this,arguments);try{if(Array.isArray(A)&&!window.CUTMODE)(S.mods||[]).forEach(function(m,mi){if(!m||!Array.isArray(m.v))return;m.v.forEach(function(v,vi){if(!v||!Array.isArray(v.int)||!v.int.length)return;var L;try{L=intLayout(v,vIntH(m,v))}catch(_){return}
+   L.it.forEach(function(o,k){if(!/^cab/.test(o.t))return;var mn=ibMin(o),h=Math.round(o.h);if(h>=mn)return;A.push({tipo:'interno',mods:[m],oque:(m.n||m.nome||(m.sup?'Superior':'Base'))+' '+Math.round(+m.w||0)+' × '+Math.round(+m.h||0)+' · cabideiro'+(o.t==='cabl'?' de roupa longa':'')+' com '+h+' mm de altura',onde:'módulo '+(mi+1)+' · vão '+(vi+1)+' · parte '+(k+1)+' de cima pra baixo',quanto:'faltam '+(mn-h)+' mm pro mínimo de pendurar ('+mn+' mm)',sug:null,alvo:m})})})})}catch(_){}return A}}catch(_){}})();
 </script>
 </body></html>
 

@@ -290,3 +290,4 @@
 • 3D: o botão "🚶 Modo pessoa" agora se chama "🚶 Andar pela casa". Com a visita ligada, ele mostra "✕ Sair de Andar pela casa". A função é a mesma.
 • Tamponamento da junta: a sugestão "Tirar tamponamento da junta" vale pra situação em que apareceu. Se o projeto mudar depois, ela some, e o tamponamento continua dando pra ajustar pelo módulo.
 • Porta e janela em parede criada: largura e posição digitadas no quadro são prévia até tocar em ✓ Confirmar. Fechar no ✕ ou tocar fora descarta sem mudar o projeto. Enquanto há prévia, o 🗑 Apagar fica escondido.
+• Canto em L: criado com outra parede na tela (lateral ou parede desenhada na planta), o canto agora nasce igual ao criado na parede do fundo, com as mesmas peças, corte e orçamento. Canto que já estava no projeto não muda.

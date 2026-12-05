@@ -6998,11 +6998,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Família:** móvel livre × móvel livre (inclusive tampo). Livre × módulo de parede já era conferido no espaço (`modOv`). **Risco que fica:** tampo redondo/em L é comparado pelo retângulo em volta (pode avisar num canto onde o contorno não toca).
 - **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`. No 4ff254f: "largura 905 (digitada 1500) · nenhum · toast 0".
 
-## ESCR-PAREDE-CHEIA · função de escritório não cria quando a parede está cheia (05/12/2026 · Claude 8, achado ao ligar o menu 💼 Escritórios)
-- **Erro:** com a parede do ambiente cheia (sala de 1700 com um armário de 1650), `ESCR9.mesaL()`, `ESCR9.acessorio(…)` e `ESCR9.doZero()` não criavam nada: "⚠ … não foi criado: o móvel novo não entrou" + a pergunta "não tem espaço livre". O móvel é da área livre (nasce solto no piso), mas o molde passava antes pela regra de fileira da parede.
-- **Como reproduzir (tronco 5be548aa):** ambiente livre 1700 × 3000, um armário de 1650 na parede, chamar `ESCR9.mesaL()` → 0 módulo novo, pergunta aberta. `ESCR9.tampoL()` e `TAMPO.novo('red')` criavam (nascem acima do armário).
-- **Causa raiz:** `movel()` do bloco ESCRITÓRIOS 3 e 5 cria o molde com `newTpl` pelo caminho da parede (`fitNew`), que recusa quando não sobra lugar; só depois o móvel é solto (`lvSolta`).
-- **Correção (no caminho do menu):** os botões de função do menu 💼 Escritórios criam pelo caminho forçado de sempre (`FITENCOLHE` + `FITFORCA`, o do "Colocar mesmo assim", o mesmo do TAMPO-E4), repõem byte a byte qualquer módulo antigo tocado e não deixam pergunta aberta. Um passo só do desfazer.
-- **Risco que fica (não mexi, é a função do Claude 9):** quem chamar `ESCR9.mesaL/acessorio/doZero` FORA do menu (ex.: outro botão) com a parede cheia ainda recebe a recusa. Sugestão: pôr o mesmo caminho forçado dentro do `movel()`.
-- **Família:** tampos (`TAMPO.novo`, já tratado no TAMPO-E4), Tampo em L, Mesa em L, pés e acessórios, Móvel do zero — os 16 botões de função conferidos com a parede cheia. Itens do catálogo seguem a regra do catálogo (pergunta de espaço de sempre).
-- **Teste:** `testESCRITORIOMENU_AmbienteEscritoriosSeteCategoriasCadaBotaoCriaSoltoComParedeCheiaEDesfazNumPasso` (parte 2). No 5be548aa não existe a entrada (falha) e a sonda direta deu "mesaL → novos 0 · pergunta true".
+
+## MESA-TT · na mesa reta, as caixinhas "Travessa" e "Teto" apareciam e não faziam nada (bateria completa do tronco; Claude 9, 05/12/2026)
+- **Módulo:** mesa reta dos Escritórios (`m.mesa`, sem caixa) + Travessa e Teto independentes (`ttOk`, `ttSet`).
+- **Como apareceu:** `testEtapa2TravessaETetoIndependentesSoAPropriaPecaTelaNaoPula` no tronco: "false · trocas 271 …". Nas 3 "Mesa reta" na parede, ligar a Travessa ou desligar o Teto não mudava nenhuma peça (a "Base superior" está tirada em `m.xp` e a travessa automática não vale com `m.mesa`): botão sem efeito.
+- **Causa raiz:** `ttOk(m)` oferecia as duas opções a todo módulo de baixo que não fosse canto; o móvel por peças não tem caixa pra elas agirem.
+- **Família:** todo móvel com `m.mesa` e só vão livre (mesa reta, mesa em L, tampo em L, tampo, do zero). O gaveteiro (tem caixa) continua com as opções.
+- **Correção:** `ttOk` devolve falso pro móvel de escritório por peças (`movelEsc(m)` com todos os vãos livres): as caixinhas não aparecem nele.
+- **Teste:** o próprio `testEtapa2…` (laço do catálogo inteiro): "true · trocas 265 · fora 11 · gaveta no lugar 7".
+
+## TAMPO-E4 · tampo pelo catálogo com a parede cheia virava armário (Code 3, 05/12/2026, erro do 549c3c2) — Claude 10
+- **Como reproduzir:** cozinha de 1700 com Balcão 2 portas + Balcão 1 porta; catálogo › Escritório › "Tampo redondo Ø 1200". Antes: pergunta "Não tem espaço livre… 310 mm", aviso "O módulo novo foi ajustado pra caber" com 0 criados; "Usar 310 mm" criava um módulo de PAREDE 310 × 105 × 1200 sem `m.tampo` (bases e laterais); "Colocar mesmo assim" criava um armário por cima dos móveis.
+- **Causa:** `TAMPO.novo` criava o molde pelo `newTpl` comum, que aplica a regra de fileira da parede e pode abrir a pergunta; com a pergunta aberta o `novo` devolvia nada e quem criava depois era o botão da pergunta, sem o tampo.
+- **Correção:** o molde é criado no tamanho dele pelo caminho forçado de sempre (`FITENCOLHE` + `FITFORCA`) e vira móvel livre na hora; os módulos existentes são conferidos byte a byte; se não nascer exatamente um módulo novo, nada é criado. Pergunta de outro módulo que já estava aberta fica como estava.
+- **Família:** os 6 tampos (mesmo caminho). Mesa reta/gaveteiros do Claude 5 e mesa em L do Claude 9 criam por caminho próprio — **não verificado por mim**.
+- **Teste:** `testESCRITORIO_TampoContornoNasceNaAreaLivreSemPerguntaDeParede`. Antes: "perguntas de espaço 18 · avisos falsos 18" e nenhum tampo criado.
+

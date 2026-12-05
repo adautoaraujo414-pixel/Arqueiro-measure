@@ -8464,5 +8464,9 @@
 "com a medida padrão. Os itens do catálogo nascem como no catálogo de sempre.": "with the default size. Catalog items are created as in the usual catalog.",
 "⚠ A área livre não abriu aqui. Nada foi criado.": "⚠ The free area did not open here. Nothing was created.",
 "⚠ Esse item não está no catálogo desta versão. Nada foi criado.": "⚠ This item is not in this version's catalog. Nothing was created.",
-"⚠ Não foi criado. Nada mudou no projeto.": "⚠ It was not created. Nothing changed in the project."
+"⚠ Não foi criado. Nada mudou no projeto.": "⚠ It was not created. Nothing changed in the project.",
+"Mesa": "Desk",
+"peça(s) não entraram": "part(s) were not added",
+"Painel frontal": "Front panel",
+"medida zero": "zero size"
 }

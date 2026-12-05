@@ -7023,3 +7023,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** o embrulho só age no módulo que nasceu naquela chamada (contagem + identidade). Quando a pessoa responde a pergunta ("Usar N mm" / "Colocar mesmo assim"), a criação passa de novo pelo embrulho e o móvel novo recebe o padrão do modelo.
 - **Teste:** `testESCRITORIO_E1_CatalogoQueNaoCabeNaoMexeNoModuloQueJaExiste` (catálogo real, pergunta real, Cancelar e resposta). Falha em d8eeb4e5.
 - **Risco identificado (não mexido):** com "Colocar mesmo assim" a mesa reta nasce por cima dos balcões e só as peças que não entram em nada são criadas (a regra de sólido das peças livres); as outras não entram e não há aviso por peça.
+
+### MESA-INTEIRA (Chefe 05/12/2026, item c) · mesa reta com "Colocar mesmo assim" nascia só com as peças que não batiam
+- **Módulo:** catálogo › Escritório › Mesa reta 120/140/160 (`mesaMonta`).
+- **Como reproduzir:** cozinha, parede 1700, Balcão 2 portas + Balcão 1 porta. Catálogo › Mesa reta 160 × 60 › pergunta de espaço › "Colocar mesmo assim". Antes (478e5728): a mesa nascia só com o "Pé painel" (1 de 4 peças). Tampo, outro pé e saia sumiam sem aviso. A lista, o 3D e o corte ficavam sem eles.
+- **Causa raiz:** `mesaMonta` cria as peças com `EM.pecaNova`, que recusa a peça que bate em outro móvel (`EM.pecaBate`). Com a sobreposição já confirmada pela pessoa, a criação das peças da mesa ainda passava pela checagem de colisão das edições. O `ok=0` era descartado sem aviso.
+- **Correção:** dentro do `mesaMonta`, a checagem de colisão fica desligada só enquanto as 4 peças são criadas (criação do modelo, §12). Ela volta no `finally` e vale para as edições depois. O aviso "Colocado mesmo assim: fica por cima de…" continua. Se alguma peça ainda não entrar por outro motivo (ex.: medida zero), aparece "⚠ Mesa: N peça(s) não entraram: …". Textos em en/es.
+- **Família:** "Usar N mm" e criação com espaço: as 4 peças, sem mudança. Os gaveteiros não usam peças livres. Os móveis por peças do Claude 9 (`E9.poe`, `movel()`) têm caminho próprio (FITFORCA dentro do `movel()`). **Não verificado** aqui.
+- **Teste:** `testESCRITORIO_MesaRetaColocarMesmoAssimNasceInteiraComAviso`. No 478e5728: "peças 1 [Pé painel · livre]" nas 3 mesas. Depois: 4 peças na lista, no 3D e no corte, com aviso de sobreposição.

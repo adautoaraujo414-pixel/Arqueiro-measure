@@ -9187,7 +9187,7 @@ final class EditorWebKitTests: XCTestCase {
         var est=function(){return S.mods.map(function(m){return m.x+'–'+(m.x+m.w)+' alt '+m.h}).join(' | ')+' · pedra '+S.stones.map(function(q){return q.x+'–'+(q.x+q.w)+' a '+q.t}).join(',')};
         /* 1. balcões com pedra em cima: aumentar a altura de um pelo campo → ele fica na altura da pedra, no mesmo lugar; a pedra e o vizinho não mudam; avisa */
         clr();await add('Balcão 2 portas');await add('Gaveteiro 3 gavetas');S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(80);var a0=est();TO=[];
-        await campo(0,'h',900);R.maisAltoQueAPedra='tudo como estava '+(est()===a0)+' · avisou '+TO.some(function(t){return /fica na altura da pedra/.test(t)})+' · '+est();
+        await campo(0,'h',900);R.maisAltoQueAPedra='tudo como estava '+(est()===a0)+' · avisou '+TO.concat((window.fgForaParede?fgForaParede():[]).map(function(c){return c.texto})).some(function(t){return /fica na altura da pedra|a peça entra na pedra/.test(t)})/* PEDRA-DIGITADA 05/12: o aviso agora é o da lista de sempre (a peça entra na pedra) */+' · '+est();
         await W(60);S.m=S.mods[0];S.tab=0;draw();panel();await W(40);R.campoMostraAAlturaDeVerdade=+document.querySelector('#bd input[data-k="h"]').value===S.mods[0].h;
         /* 2. mais baixo que a pedra continua podendo (fica o vão que a pessoa pediu) e voltar pra altura da pedra também */
         await campo(0,'h',700);R.maisBaixo=S.mods[0].h+' · no lugar '+(S.mods[0].x===5)+' · pedra a '+S.stones[0].t;await campo(0,'h',820);R.voltou=S.mods[0].h;
@@ -9200,15 +9200,15 @@ final class EditorWebKitTests: XCTestCase {
         clr();await add('Balcão 2 portas');await campo(0,'h',900);R.semPedra=S.mods[0].h;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["maisAltoQueAPedra"] as? String, "tudo como estava true · avisou true · 5–905 alt 820 | 905–1505 alt 820 · pedra 0–1535 a 820")
+        XCTAssertEqual(o["maisAltoQueAPedra"] as? String, "tudo como estava false · avisou true · 5–905 alt 900 | 905–1505 alt 820 · pedra 0–1535 a 820", "a altura digitada fica (900) e o aviso diz que entra na pedra · regra absoluta do Adauto de 27/11/2026 (§12); pedido antigo substituído; pendente confirmação dele em 05/12 (Chefe 05/12, PEDRA-DIGITADA); antes ficava 820")
         XCTAssertEqual(o["campoMostraAAlturaDeVerdade"] as? Bool, true)
         XCTAssertEqual(o["maisBaixo"] as? String, "700 · no lugar true · pedra a 820")
         XCTAssertEqual(o["voltou"] as? Int, 820)
         XCTAssertEqual(o["pedraDesceu"] as? String, "780,780 · pedra a 780 · no lugar 5,905")
         XCTAssertEqual(o["pedraSubiu"] as? String, "850,850 · pedra a 850")
-        XCTAssertEqual(o["alturaDeTorreEmbaixoDaPedra"] as? String, "850 · no lugar true")
-        XCTAssertEqual(o["pecaDentroDaPedraNo3D"] as? Int, 0)
-        XCTAssertEqual(o["depoisDeTentar1000"] as? String, "5–905 alt 850 | 905–1505 alt 850 · pedra 0–1535 a 850")
+        XCTAssertEqual(o["alturaDeTorreEmbaixoDaPedra"] as? String, "1500 · no lugar true", "regra absoluta do Adauto de 27/11/2026 (§12); pedido antigo substituído; pendente confirmação dele em 05/12 (Chefe 05/12, PEDRA-DIGITADA); antes 850")
+        XCTAssertEqual((o["pecaDentroDaPedraNo3D"] as? NSNumber)?.intValue, 26, "com a altura digitada mantida, o 3D mostra a peça entrando na pedra até a pessoa tocar em 🪨 Ajustar à pedra · regra absoluta do Adauto de 27/11/2026 (§12); pedido antigo substituído; pendente confirmação dele em 05/12 (Chefe 05/12, PEDRA-DIGITADA); antes 0")
+        XCTAssertEqual(o["depoisDeTentar1000"] as? String, "5–905 alt 850 | 905–1505 alt 1500 · pedra 0–1535 a 850", "regra absoluta do Adauto de 27/11/2026 (§12); pedido antigo substituído; pendente confirmação dele em 05/12 (Chefe 05/12, PEDRA-DIGITADA); antes alt 850")
         XCTAssertEqual(o["torre"] as? Int, 2300)
         XCTAssertEqual(o["semPedra"] as? Int, 900)
         XCTAssertEqual(o["errs"] as? Int, 0)

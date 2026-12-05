@@ -734,3 +734,9 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ~~luz de LED de painel em face nova~~ → **feito em 04/12** (FACE-LED): a faixa acesa do ripado e a luz da prateleira (`led3rp`, que não leva `rpid`; agora marcada `rpled`) vão junto pra face, e a entrada da luz (`LEDS`) é refeita apontando pra peça da face;
   - pedra em ambiente 'livre' (hoje a pedra não aparece no 3D em ambiente livre, nem nas paredes de hoje).
 - Teste: testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D (falha em e80764ae, passa depois).
+
+## PEDRA-DIGITADA · a altura digitada do módulo não é mais cortada pra altura da pedra (Chefe 05/12/2026, PROVISÓRIO)
+- Regra absoluta do Adauto de 27/11/2026 (§12): medida digitada nunca é cortada. Substitui o pedido antigo ("o módulo de baixo fica na altura da pedra"). Pendente confirmação dele em 05/12.
+- **Agora:** o campo da altura fica com o que foi digitado. Aviso na lista de sempre (módulo, altura, o que cabe embaixo da pedra, diferença, "a peça entra na pedra") + 🪨 Ajustar à pedra no quadro do módulo (↶).
+- **Commit separado:** reverter volta a regra antiga, que é a exceção do campo no commit PEDRA-SOZINHA.
+- **Expectativas mudadas, com comentário datado:** 4 do testModuloDeBaixoSeAdaptaAAlturaDaPedraNaoEJogadoProLado (900/1500 ficam; 26 peças entrando na pedra no 3D até ajustar).

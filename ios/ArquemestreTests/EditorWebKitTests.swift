@@ -35736,4 +35736,230 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESPELHO NA PORTA (pedido do Adauto, 05/12/2026: "ao criar espelho no 3d e chegar próximo da porta o app reconhece, e pergunta espelho só em uma
+       porta ou nas duas, e opção de enquadrar na porta total, aí ficam todas igual, e opção livre que a pessoa arrasta e coloca o tamanho que quiser").
+       Antes: espelho solto perto da porta ficava só por cima (ou dentro) do módulo — não reconhecia a porta, não acompanhava ao abrir. Agora pergunta UMA vez
+       depois do gesto; "Deixar solto" não pergunta de novo pra mesma porta; a escolha vira dado do vão (espP) → peça "Espelho da porta N" do partsOf (fora do
+       corte de MDF) → 2D, 3D (colado na folha, gira junto), lista de ferragens (medida e m²). Porta, módulo e corte não mudam. ↶/↷, salvar e reabrir,
+       duplicar, Política B (link v2) e tirar (volta igual). */
+    func testESPPORTA_EspelhoPertoDaPortaPerguntaUmaVezEnquadraNasDuasSemMudarPortaNemModulo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[],AM=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var corte=function(m){return cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')},semE=function(m){var c=JSON.parse(JSON.stringify(m));(c.v||[]).forEach(function(v){delete v.espP});return JSON.stringify(c)};
+        var esps=function(m){return partsOf(m).filter(function(p){return p.espP}).map(function(p){return p.name+' '+p.cl+'×'+p.cw+' em '+p.x+','+p.y+(p.noCut?' fora do corte':' NO CORTE')}).join(' · ')||'nenhum'};
+        var perg=function(){var q=espPorta.pergunta();return q?'porta '+q.n+' do módulo '+(q.mi+1):'sem pergunta'},cl=function(a){var b=document.querySelector('#epq [data-epq="'+a+'"]');if(b)b.click();return !!b};
+        var bruto=async function(c){c=String(c||'').trim();var u=unb64u(c.slice(1));if(c[0]==='j')return JSON.parse(new TextDecoder().decode(u));try{return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}catch(_){return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Aéreo 2 portas'));var ae=S.mods[0];ae.x=800;ae.b=1400;draw();open3D();await W(300);
+        var m0=JSON.stringify(ae),c0=corte(ae),np0=partsOf(ae).length,hw0=JSON.stringify(hwOf(ae));__build();var nb0=__boxes().filter(function(b){return /^0:/.test(String(b.nm||''))}).length;
+        /* 1 · espelho criado longe da porta: nenhuma pergunta */
+        var es=espWallAdd(0);es.x=3000;es.b=300;draw();re3();espPorta.vigia();R.longe=perg()+' · espelhos soltos '+S.fr.length;
+        /* 2 · chega perto da porta 2 (Movimentar): pergunta, e nada muda enquanto ela está aberta */
+        mov3d({t:'fr',id:es.id},-1600,1200,0);espPorta.vigia();var bx=document.getElementById('epq');R.perto=perg();R.opcoes=bx?[].map.call(bx.querySelectorAll('button[data-epq]'),function(b){return b.textContent}).join(' | '):'sem quadro';R.semMudar=(JSON.stringify(ae)===m0&&S.fr.length===1&&esps(ae)==='nenhum')?'nada mudou':'MUDOU';
+        /* 3 · "Deixar solto": nada muda e não pergunta de novo pra mesma porta */
+        cl('nao');mov3d({t:'fr',id:es.id},10,5,0);espPorta.vigia();R.solto=perg()+' · '+((JSON.stringify(ae)===m0&&S.fr.length===1)?'nada mudou':'MUDOU');
+        /* 4 · perto da porta 1: pergunta de novo (é outra porta) → nas duas, enquadrar */
+        mov3d({t:'fr',id:es.id},-500,0,0);espPorta.vigia();R.outra=perg();cl('onde|todas');cl('tam|enq');await W(800);cl('ok');await W(800);
+        R.reg=JSON.stringify(ae.v[0].espP);R.pecas=esps(ae);R.soltos='espelhos soltos '+S.fr.length;R.modulo=semE(ae)===m0?'porta e módulo iguais':'MÓDULO MUDOU';R.corte=corte(ae)===c0?'corte igual':'CORTE MUDOU';
+        var hw=hwOf(ae);R.lista=Object.keys(hw).filter(function(k){return /Espelho/.test(k)}).map(function(k){return k+' = '+hw[k].n+' '+hw[k].u}).join(' · ');
+        var cx=espPorta.caixas(0);R.c3d=cx.length+' caixas · vidro '+cx.filter(function(b){return b.s==='g'}).map(function(b){return (b.x1-b.x0)+'×'+(b.y1-b.y0)+'×'+(b.z1-b.z0)+' '+b.bpk}).join(' e ');
+        /* o vidro fica colado na frente da folha: começa onde a folha termina */var folha=function(pk){var f=null;__boxes().forEach(function(b){if(b.espP||b.pk!==pk||!/^0:Porta$/.test(b.nm))return;var v=(b.x1-b.x0)*(b.y1-b.y0)*(b.z1-b.z0);if(!f||v>f.v)f={v:v,b:b}});return f.b},f2=folha('Porta#2'),g2=cx.filter(function(b){return b.s==='g'&&b.pk==='Porta#2'})[0];R.colado='vidro a '+Math.round((g2.z0-f2.z1)*10)/10+' mm da frente da folha · '+Math.round(g2.x0-f2.x0)+' da esquerda · '+Math.round(g2.y0-f2.y0)+' de baixo';
+        /* 6 · ↶ e ↷ */
+        $('und').click();await W(250);R.desfaz='espelhos soltos '+S.fr.length+' · na porta '+esps(S.mods[0]);await W(300);$('red').click();await W(300);ae=S.mods[0];R.refaz='espelhos soltos '+S.fr.length+' · na porta '+partsOf(S.mods[0]).filter(function(p){return p.espP}).length;
+        /* 5 · abre a porta 2: o espelho gira junto (vira prisma da folha aberta), o dado não muda */
+        var r0=JSON.stringify(ae.v[0].espP);__open1(0,'Porta#2');__anim();var cxA=espPorta.caixas(0,'Porta#2'),fA=folha('Porta#2'),gA=cxA.filter(function(b){return b.s==='g'})[0];R.aberta=cxA.length+' caixas · giradas '+cxA.filter(function(b){return b.pf}).length+' · vidro '+((gA.z1-gA.z0)>400&&(gA.x1-gA.x0)<6?'em pé na folha aberta':'NÃO GIROU')+' · dentro da folha '+(gA.z0>=fA.z0-1&&gA.z1<=fA.z1+1?'sim':'NÃO')+' · dado '+(JSON.stringify(ae.v[0].espP)===r0?'igual':'MUDOU');
+        __open1(0,'Porta#2');__anim();R.fechou=espPorta.caixas(0,'Porta#2').filter(function(b){return b.pf}).length+' giradas';
+        /* 7 · salvar e reabrir */
+        var z=JSON.parse(JSON.stringify(snapState()));UNDOING=true;try{loadState(initLimpo());loadState(z)}finally{UNDOING=false}draw();ae=S.mods[0];R.reabre=JSON.stringify(ae.v[0].espP)+' · '+esps(ae);
+        /* 8 · duplicar leva o espelho junto */
+        var c=modCopy(ae);draw();R.duplica=c?esps(c):'não copiou';
+        /* 9 · Política B: o link sai com o tipo novo (a versão antiga recusa em vez de abrir sem o espelho) */
+        R.politicaB='espelhos '+pbNovos(snapState()).E+' · '+(await bruto(await cutEncode(cutPayload()))).k;
+        /* 10 · tirar: o módulo volta exatamente ao que era (módulo novo, pelo quadro) */
+        loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var bl=S.mods[0];draw();__build();var b0=JSON.stringify(bl),bp0=partsOf(bl).length,bh0=JSON.stringify(hwOf(bl)),bn0=__boxes().length;
+        espPorta.abre(0,'Porta#1');espPorta.acao(['livre']);espPorta.acao(['set','w','300']);R.pos=esps(bl);espPorta.acao(['off']);__build();
+        R.tira=(JSON.stringify(bl)===b0?'módulo igual':'MÓDULO DIFERENTE')+' · '+(partsOf(bl).length===bp0&&JSON.stringify(hwOf(bl))===bh0?'peças e lista iguais':'PEÇAS DIFERENTES')+' · '+(__boxes().length===bn0?'3D igual':'3D DIFERENTE')+' · '+(await bruto(await cutEncode(cutPayload()))).k;
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["longe"] as? String, "sem pergunta · espelhos soltos 1", "espelho criado longe da porta: nenhuma pergunta")
+        XCTAssertEqual(o["perto"] as? String, "porta 2 do módulo 1", "chegou perto da porta 2: pergunta")
+        XCTAssertEqual(o["opcoes"] as? String, "✕ | Só nesta porta | Nas duas portas | Enquadrar na porta total | Tamanho livre | ✓ Colocar na porta | Deixar solto", "opções da pergunta")
+        XCTAssertEqual(o["semMudar"] as? String, "nada mudou", "com a pergunta aberta nada muda no projeto")
+        XCTAssertEqual(o["solto"] as? String, "sem pergunta · nada mudou", "\"Deixar solto\": nada muda e não pergunta de novo pra mesma porta")
+        XCTAssertEqual(o["outra"] as? String, "porta 1 do módulo 1", "perto de outra porta: pergunta de novo")
+        XCTAssertEqual(o["reg"] as? String, "{\"0\":{\"f\":1,\"mg\":20,\"d\":4},\"1\":{\"f\":1,\"mg\":20,\"d\":4}}", "nas duas, enquadrado: registro igual nas duas portas (margem 20)")
+        XCTAssertEqual(o["pecas"] as? String, "Espelho da porta 1 450×710 em 29,20 fora do corte · Espelho da porta 2 450×710 em 521,20 fora do corte", "partsOf: 2 espelhos 450 × 710 (porta 490 × 750 − 40), fora do corte")
+        XCTAssertEqual(o["soltos"] as? String, "espelhos soltos 0", "o espelho solto virou o espelho da porta")
+        XCTAssertEqual(o["modulo"] as? String, "porta e módulo iguais", "porta e módulo não mudam (só o registro do espelho)")
+        XCTAssertEqual(o["corte"] as? String, "corte igual", "plano de corte do MDF igual")
+        XCTAssertEqual(o["lista"] as? String, "Espelho 4 mm lapidado · 450 × 710 (porta 1) = 1 un · Espelho 4 mm (m²) = 0.64 m² · Espelho 4 mm lapidado · 450 × 710 (porta 2) = 1 un", "lista de ferragens: a medida de cada um e o m²")
+        XCTAssertEqual(o["c3d"] as? String, "10 caixas · vidro 450×710×4 Porta#1 e 450×710×4 Porta#2", "3D: vidro de cada porta com a chave da porta (toque/abrir valem pra porta)")
+        XCTAssertEqual(o["colado"] as? String, "vidro a 0 mm da frente da folha · 20 da esquerda · 20 de baixo", "3D: colado na frente da folha, 20 mm de margem")
+        XCTAssertEqual(o["desfaz"] as? String, "espelhos soltos 1 · na porta nenhum", "↶ volta o espelho solto e tira da porta")
+        XCTAssertEqual(o["refaz"] as? String, "espelhos soltos 0 · na porta 2", "↷ põe de novo")
+        XCTAssertEqual(o["aberta"] as? String, "5 caixas · giradas 5 · vidro em pé na folha aberta · dentro da folha sim · dado igual", "porta aberta: o espelho gira junto com a folha; o dado não muda")
+        XCTAssertEqual(o["fechou"] as? String, "0 giradas", "fechou: volta reto")
+        XCTAssertEqual(o["reabre"] as? String, "{\"0\":{\"f\":1,\"mg\":20,\"d\":4},\"1\":{\"f\":1,\"mg\":20,\"d\":4}} · Espelho da porta 1 450×710 em 29,20 fora do corte · Espelho da porta 2 450×710 em 521,20 fora do corte", "salvar e reabrir")
+        XCTAssertEqual(o["duplica"] as? String, "Espelho da porta 1 450×710 em 29,20 fora do corte · Espelho da porta 2 450×710 em 521,20 fora do corte", "duplicar o módulo leva o espelho")
+        XCTAssertEqual(o["politicaB"] as? String, "espelhos 4 · arque-corte-v2", "Política B: link v2 (a versão antiga recusa em vez de abrir sem o espelho)")
+        XCTAssertEqual(o["pos"] as? String, "Espelho da porta 1 300×665 em 29,25 fora do corte", "pelo quadro: livre 300 de largura")
+        XCTAssertEqual(o["tira"] as? String, "módulo igual · peças e lista iguais · 3D igual · arque-corte", "tirar o espelho: módulo, peças, lista e 3D voltam ao que eram; link volta ao tipo de sempre")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
+
+    /* ESPELHO NA PORTA · opção "Tamanho livre" (Adauto 05/12/2026: "opção livre que a pessoa arrasta e coloca o tamanho que quiser"): fica na porta com a
+       medida do espelho, no lugar em que foi solto; alças no 3D (esticar e ✥ mudar de lugar) e medida digitada, sempre mm inteiro (§5). Passar da porta só
+       avisa (§12): nada é cortado, a porta não muda. "Igual nas duas portas". "Enquadrar na porta total" tem margem editável e acompanha a medida da porta; o
+       livre não. Quadro da porta no 3D ganha o botão do espelho (só na porta que tem); no 2D o espelho é desenhado por cima da porta. */
+    func testESPPORTA_LivreAlcasEMedidaEmMmInteiroAvisaSemCortarEEnquadradoAcompanhaAPorta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var corte=function(m){return cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')},semE=function(m){var c=JSON.parse(JSON.stringify(m));(c.v||[]).forEach(function(v){delete v.espP});return JSON.stringify(c)};
+        var perg=function(){var q=espPorta.pergunta();return q?'porta '+q.n+' do módulo '+(q.mi+1):'sem pergunta'},cl=function(a){var b=document.querySelector('#epq [data-epq="'+a+'"]');if(b)b.click();return !!b};
+        var reg=function(m){return JSON.stringify(m.v[0].espP||null)};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Aéreo 2 portas'));var ae=S.mods[0];ae.x=800;ae.b=1400;draw();open3D();await W(300);var m0=JSON.stringify(ae),c0=corte(ae);
+        /* 1 · Livre: fica na porta com a medida do espelho, no lugar em que foi solto */
+        var es=espWallAdd(0);es.w=300;es.h=500;es.x=1350;es.b=1500;draw();re3();espPorta.vigia();R.perto=perg();cl('tam|livre');cl('ok');await W(300);R.livre=reg(ae)+' · quadro '+(espPorta.aberto()?'aberto na '+espPorta.aberto().pk:'fechado')+' · soltos '+S.fr.length;
+        /* 2 · alças no 3D (porta fechada): esticar e mudar de lugar, sempre mm inteiro */
+        var H=espPorta.alcas();R.alcas=H.map(function(h){return h.k}).join('');
+        var arr=function(k,dx,dy){var h=espPorta.alcas().filter(function(q){return q.k===k})[0],el=document.querySelector('[data-eph="'+k+'"]'),M3=document.getElementById('v3');if(!h||!el)return false;var ev=function(t,x,y,alvo){alvo.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,isPrimary:true,clientX:x,clientY:y,pointerType:'touch'}))};ev('pointerdown',h.x,h.y,el);for(var i=1;i<=4;i++)ev('pointermove',h.x+dx*i/4,h.y+dy*i/4,M3);ev('pointerup',h.x+dx,h.y+dy,M3);return true};
+        var e1=JSON.parse(reg(ae))['1'];arr('r',14,0);await W(120);var e2=JSON.parse(reg(ae))['1'];arr('t',0,-12);await W(120);var e3=JSON.parse(reg(ae))['1'];arr('m',-9,0);await W(120);var e4=JSON.parse(reg(ae))['1'];
+        var int=function(e){return ['w','h','x','y','d'].every(function(k){return e[k]===Math.round(e[k])})};
+        R.estica=(e2.w>e1.w&&e2.x===e1.x&&e2.h===e1.h?'direita estica a largura':'direita NÃO')+' · '+(e3.h>e2.h&&e3.y===e2.y&&e3.w===e2.w?'de cima estica a altura':'de cima NÃO')+' · '+(e4.x<e3.x&&e4.w===e3.w&&e4.h===e3.h?'✥ muda só o lugar':'✥ NÃO')+' · '+([e2,e3,e4].every(int)?'mm inteiro':'COM DÉCIMO');
+        /* 3 · medida digitada: arredonda pro mm; passar da porta só avisa (não corta, não muda a porta) */
+        var dig=function(k,v){var i=document.querySelector('#epcfg [data-epci="'+k+'"]');i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))};
+        dig('w','333,6');dig('h','600');dig('x','200');dig('y','10');var q3=espPorta.de(0,'Porta#2');R.digita=q3.med.w+' × '+q3.med.h+' a '+q3.med.x+' e '+q3.med.y+' · '+reg(ae);
+        var nota=partsOf(ae).filter(function(p){return p.espP})[0].note;R.aviso=(/passa 44 mm à direita da porta/.test(nota)?'avisa que passa 44 mm à direita':'SEM AVISO: '+nota)+' · '+(/passa 44 mm/.test(document.getElementById('epcfg').textContent)?'no quadro também':'QUADRO SEM AVISO')+' · '+(semE(ae)===m0&&corte(ae)===c0?'porta, módulo e corte iguais':'MUDOU');
+        /* 4 · "Igual nas duas portas" e a volta pro enquadrado (margem editável; a medida vem da porta) */
+        espPorta.acao(['todas']);R.iguais=reg(ae);espPorta.acao(['enq']);dig('mg','0');var q4=espPorta.de(0,'Porta#2');R.enquadra=reg(ae)+' · '+q4.med.w+' × '+q4.med.h+' (porta '+q4.porta.w+' × '+q4.porta.h+')';
+        ae.w=1200;draw();var q5=espPorta.de(0,'Porta#2'),q5b=espPorta.de(0,'Porta#1');R.acompanha='porta '+q5.porta.w+' → enquadrado '+q5.med.w+' · livre da porta 1 continua '+q5b.med.w+' × '+q5b.med.h;ae.w=1000;draw();
+        /* 5 · quadro da porta no 3D ganha o botão do espelho; no 2D o espelho é desenhado por cima da porta */
+        espPorta.fecha();__e3open(0,'Porta#2');R.botao3d=document.querySelector('#v3 [data-ep3]')?'tem':'NÃO TEM';__e3open(0,'Lateral esquerda#1');R.botaoSoNaPorta=document.querySelector('#v3 [data-ep3]')?'APARECEU NA LATERAL':'só na porta';
+        var P=partsOf(ae),ip=-1;P.forEach(function(p,i){if(p.espP&&p.dn===2)ip=i});var rc=document.querySelector('#svg rect[data-p="'+ip+'"]');R.no2d=rc?'desenhado '+Math.round(+rc.getAttribute('width')/(+document.querySelector('#svg rect[data-p="'+P.indexOf(P.filter(function(p){return p.pk==='Porta#2'})[0])+'"]').getAttribute('width'))*100)+' % da largura da porta':'NÃO DESENHADO';
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["perto"] as? String, "porta 2 do módulo 1", "pergunta na porta 2")
+        XCTAssertEqual(o["livre"] as? String, "{\"1\":{\"w\":300,\"h\":500,\"d\":4,\"x\":49,\"y\":100}} · quadro aberto na Porta#2 · soltos 0", "livre: medida do espelho (300 × 500) no lugar em que foi solto; abre o quadro")
+        XCTAssertEqual(o["alcas"] as? String, "lrbtm", "5 alças: esquerda, direita, baixo, cima e ✥")
+        XCTAssertEqual(o["estica"] as? String, "direita estica a largura · de cima estica a altura · ✥ muda só o lugar · mm inteiro", "alças: esticam e mudam de lugar em mm inteiro")
+        XCTAssertEqual(o["digita"] as? String, "334 × 600 a 200 e 10 · {\"1\":{\"w\":334,\"h\":600,\"x\":200,\"y\":10,\"d\":4}}", "medida digitada: 333,6 vira 334 (mm inteiro)")
+        XCTAssertEqual(o["aviso"] as? String, "avisa que passa 44 mm à direita · no quadro também · porta, módulo e corte iguais", "passou da porta: avisa na peça e no quadro; porta, módulo e corte iguais")
+        XCTAssertEqual(o["iguais"] as? String, "{\"0\":{\"w\":334,\"h\":600,\"x\":200,\"y\":10,\"d\":4},\"1\":{\"w\":334,\"h\":600,\"x\":200,\"y\":10,\"d\":4}}", "\"Igual nas duas portas\"")
+        XCTAssertEqual(o["enquadra"] as? String, "{\"0\":{\"w\":334,\"h\":600,\"x\":200,\"y\":10,\"d\":4},\"1\":{\"f\":1,\"mg\":0,\"d\":4}} · 490 × 750 (porta 490 × 750)", "enquadrado com margem 0 = porta inteira")
+        XCTAssertEqual(o["acompanha"] as? String, "porta 590 → enquadrado 590 · livre da porta 1 continua 334 × 600", "módulo mais largo: o enquadrado acompanha a porta, o livre fica como a pessoa pôs")
+        XCTAssertEqual(o["botao3d"] as? String, "tem", "quadro da porta no 3D: botão do espelho")
+        XCTAssertEqual(o["botaoSoNaPorta"] as? String, "só na porta", "não aparece em outra peça")
+        XCTAssertEqual(o["no2d"] as? String, "desenhado 100 % da largura da porta", "2D: espelho desenhado por cima da porta")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
+
+    /* ESPELHO NA PORTA · família (§11): portas de giro de inferior, superior, torre, guarda-roupa e maleiro, basculante (aéreo e rack), painel cego (fixo:
+       o espelho não gira) e porta de vidro recebem o espelho: peça no partsOf, 5 caixas no 3D fechado e aberto (giradas com a folha), corte igual; tirar
+       volta tudo igual (módulo, peças, lista, 3D). Canto em L ainda não recebe (0 de 2): perto dele o app só avisa, não pergunta e não muda nada.
+       Espelhar o módulo leva o espelho livre pra porta do outro lado, na posição espelhada; 2 vezes volta igual. */
+    func testESPPORTA_FamiliaDePortasEspelharModuloECantoEmLSoAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[],AM=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var corte=function(m){return cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')};
+        var perg=function(){var q=espPorta.pergunta();return q?'porta '+q.n+' do módulo '+(q.mi+1):'sem pergunta'},cl=function(a){var b=document.querySelector('#epq [data-epq="'+a+'"]');if(b)b.click();return !!b};
+        /* 1 · família: giro (inferior, superior, torre, guarda-roupa), basculante (sobe e desce), canto cego, vidro; canto em L fica de fora */
+        var FAM=['Balcão 2 portas','Balcão 1 porta','Buffet 3 portas','Aéreo 1 porta','Aéreo basculante','Rack com portas basculantes','Torre de prateleiras do guarda-roupa','Guarda-roupa 3 vãos','Maleiro (sobre o armário)','Balcão canto cego · cego na direita (porta na esquerda)','Cristaleira (porta de vidro)','Canto em L (aéreo) · esquerdo','Canto L guarda-roupa · direito'],F=[],ruim=[];
+        for(var i=0;i<FAM.length;i++){loadState(initLimpo());S.W=5000;S.H=2700;draw();newTpl(T(FAM[i]));var m=S.mods[S.mods.length-1],mi=S.mods.indexOf(m),d=partsOf(m).filter(function(p){return p.name==='Porta'}),c0=corte(m),np0=partsOf(m).length,hw0=JSON.stringify(hwOf(m)),j0=JSON.stringify(m);open3D();__build();var nb0=__boxes().length,n=0;
+         d.forEach(function(p){if(espPorta.abre(mi,p.pk)){if(espPorta.acao(['enq']))n++;espPorta.fecha()}});var ne=partsOf(m).filter(function(p){return p.espP}).length,cx=espPorta.caixas(mi).length;var ab=(m.v||[]).map(function(v){return v.open});(m.v||[]).forEach(function(v){v.open=true});draw();__anim();var cA=espPorta.caixas(mi),gi=cA.filter(function(b){return b.pf}).length;(m.v||[]).forEach(function(v,k){if(ab[k]===undefined)delete v.open;else v.open=ab[k]});draw();__anim();var fixas=d.filter(function(p){return p.cego}).length;
+         /* painel cego é fixo: não abre, o espelho dele fica parado */var ok=ne===n&&cx===5*n&&cA.length===5*n&&gi===5*(n-fixas)&&corte(m)===c0;d.forEach(function(p){if(espPorta.abre(mi,p.pk))espPorta.acao(['off'])});__build();var volta=partsOf(m).length===np0&&JSON.stringify(hwOf(m))===hw0&&__boxes().length===nb0&&JSON.stringify(m)===j0;
+         F.push(d.length+'→'+n);if(!ok||!volta)ruim.push(FAM[i]+(ok?'':' (espelho)')+(volta?'':' (não voltou)'));document.getElementById('v3x').click()}
+        R.familia=F.join(' ');R.familiaOk=ruim.length?'RUIM: '+ruim.join(', '):'todos certos';
+        /* 2 · espelhar o módulo: o espelho livre vai pra porta do outro lado, na posição espelhada; 2 vezes volta */
+        loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var bl=S.mods[0];draw();espPorta.abre(0,'Porta#1');espPorta.acao(['livre']);espPorta.acao(['set','w','300']);espPorta.acao(['set','x','30']);espPorta.fecha();
+        var onde=function(){return partsOf(bl).filter(function(p){return p.espP}).map(function(p){var d=partsOf(bl).filter(function(q){return q.pk===p.dpk})[0];return 'porta '+p.dn+' · '+p.cl+'×'+p.cw+' · '+Math.round(p.x-d.x)+' da esquerda e '+Math.round(d.x+d.w-p.x-p.w)+' da direita'}).join(' | ')};
+        var a0=onde(),s0=JSON.stringify(bl.v);modEspelhar(bl);draw();var a1=onde();modEspelhar(bl);draw();R.espelha=a0+' → '+a1+' → '+(onde()===a0?'volta igual':'NÃO VOLTOU: '+onde());
+        /* 3 · porta de canto em L: não pergunta, avisa, nada muda */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Canto em L (aéreo) · esquerdo'));var cn=S.mods[0];draw();open3D();await W(300);var am=[];var amEl=function(){var a=document.getElementById('amsg');return a?a.textContent:''};
+        __build();var pc=null;__boxes().forEach(function(b){if(!/^0:Porta$/.test(String(b.nm||''))||!b.pk)return;var v=(b.x1-b.x0)*(b.y1-b.y0)*(b.z1-b.z0);if(!pc||v>pc.v)pc={v:v,b:b}});var j1=JSON.stringify(cn),ec=espWallAdd(0);ec.w=200;ec.h=300;draw();re3();var D=pc.b,fz=(D.z1-D.z0)<=(D.x1-D.x0);
+        if(fz){ec.x=Math.round((D.x0+D.x1)/2-100);ec.b=Math.round((D.y0+D.y1)/2-150)}else{ec.wall='e';ec.x=Math.round((D.z0+D.z1)/2-100);ec.b=Math.round((D.y0+D.y1)/2-150)}draw();re3();espPorta.vigia();R.canto=perg()+' · '+(/canto em L/.test(amEl())?'avisou':'SEM AVISO: '+amEl())+' · '+(JSON.stringify(cn)===j1&&S.fr.length===1?'nada mudou':'MUDOU');
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["familia"] as? String, "2→2 1→1 3→3 1→1 1→1 2→2 1→1 6→6 2→2 2→2 2→2 2→0 2→0", "portas → espelhos por módulo (canto em L: 0)")
+        XCTAssertEqual(o["familiaOk"] as? String, "todos certos", "família: peça, 3D fechado/aberto, corte igual e volta ao tirar")
+        XCTAssertEqual(o["espelha"] as? String, "porta 1 · 300×665 · 30 da esquerda e 110 da direita → porta 2 · 300×665 · 110 da esquerda e 30 da direita → volta igual", "espelhar o módulo: porta do outro lado, posição espelhada; 2 vezes volta")
+        XCTAssertEqual(o["canto"] as? String, "sem pergunta · avisou · nada mudou", "porta de canto em L: só avisa")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
+
+    /* ESPELHO NA PORTA · gestos de verdade no 3D: arrastar o espelho com o dedo até a frente da porta não pergunta nada no meio do gesto (não interrompe);
+       a pergunta aparece sozinha depois de soltar. "2 toques no espelho + 2 toques em cima da porta" escolhe aquela porta. "Deixar solto" deixa como está. */
+    func testESPPORTA_ArrastarComODedoSoPerguntaAoSoltarEDoisToquesEmCimaDaPorta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var perg=function(){var q=espPorta.pergunta();return q?'porta '+q.n+' do módulo '+(q.mi+1):'sem pergunta'},cl=function(a){var b=document.querySelector('#epq [data-epq="'+a+'"]');if(b)b.click();return !!b};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var bl=S.mods[0];bl.x=1500;draw();open3D();await W(300);
+        var cvs=__cv3(),rc=cvs.getBoundingClientRect(),ev=function(t,x,y,id){cvs.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id||5,isPrimary:true,clientX:rc.left+x,clientY:rc.top+y,pointerType:'touch',button:0}))};
+        /* espelho no chão, longe; arrasta com o dedo até a frente da porta 1 */
+        var es=espWallAdd(0);es.w=300;es.h=500;es.x=300;es.b=100;es.y=900;draw();re3();espPorta.base();await W(100);
+        __build();var E=__boxes().filter(function(b){return b.fr===es.id})[0],pe=__p3((E.x0+E.x1)/2,(E.y0+E.y1)/2,E.z1);
+        /* destino: na frente da porta 1 (mesmo y do chão do espelho) */var D=null;__boxes().forEach(function(b){if(b.pk!=='Porta#1'||!/^0:Porta$/.test(b.nm))return;var v=(b.x1-b.x0)*(b.y1-b.y0)*(b.z1-b.z0);if(!D||v>D.v)D={v:v,b:b}});D=D.b;
+        var alvoX=(D.x0+D.x1)/2-150,alvoY=D.z1+30,durante=[],n=0;
+        for(var k=0;k<5&&(Math.abs(es.x-alvoX)>40||Math.abs((+es.y||0)-alvoY)>60);k++){__build();var E2=__boxes().filter(function(q){return q.fr===es.id})[0],p0=__p3((E2.x0+E2.x1)/2,(E2.y0+E2.y1)/2,E2.z1),a=__p3(es.x+150,100,+es.y||0),b=__p3(alvoX+150,100,alvoY);
+         ev('pointerdown',p0[0],p0[1]);for(var i=1;i<=10;i++){ev('pointermove',p0[0]+(b[0]-a[0])*i/10,p0[1]+(b[1]-a[1])*i/10);await W(20)}durante.push(perg());ev('pointerup',p0[0]+(b[0]-a[0]),p0[1]+(b[1]-a[1]));n++;await W(1100);if(espPorta.pergunta())break}
+        R.arrasto='durante o arrasto: '+(durante.every(function(t){return t==='sem pergunta'})?'sem pergunta':'PERGUNTOU NO MEIO')+' · ao soltar: '+perg();R.arrastoOnde=n+' arrasto(s) · espelho em x '+Math.round(es.x)+' y '+Math.round(es.y)+' · porta 1 de '+Math.round(D.x0)+' a '+Math.round(D.x1)+', frente em '+Math.round(D.z1);
+        cl('ok');await W(300);R.ok='soltos '+S.fr.length+' · '+JSON.stringify(bl.v[0].espP);
+        /* 2 toques no espelho e 2 toques em cima da porta (o jeito "toque 2 vezes onde quer ele") */
+        var e2=espWallAdd(0);e2.w=300;e2.h=500;e2.x=300;e2.b=100;e2.y=900;draw();re3();espPorta.base();await W(100);__build();var E3=__boxes().filter(function(q){return q.fr===e2.id})[0],p3=__p3((E3.x0+E3.x1)/2,(E3.y0+E3.y1)/2,E3.z1);
+        var D2=null;__boxes().forEach(function(q){if(q.espP||q.pk!=='Porta#2'||!/^0:Porta$/.test(q.nm))return;var v=(q.x1-q.x0)*(q.y1-q.y0)*(q.z1-q.z0);if(!D2||v>D2.v)D2={v:v,b:q}});D2=D2.b;var pd=__p3((D2.x0+D2.x1)/2,(D2.y0+D2.y1)/2,D2.z1);
+        __sel3(p3[0],p3[1]);R.escolhido=__frmv()===e2.id?'espelho escolhido':'NÃO ESCOLHEU';__sel3(pd[0],pd[1]);espPorta.vigia();R.doisToques=perg();cl('nao');R.soltoFica='soltos '+S.fr.length+' · porta 2 '+(bl.v[0].espP&&bl.v[0].espP[1]?'COM ESPELHO':'sem espelho');
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["arrasto"] as? String, "durante o arrasto: sem pergunta · ao soltar: porta 1 do módulo 1", "arrasto com o dedo: sem pergunta durante, pergunta ao soltar")
+        XCTAssertEqual(o["ok"] as? String, "soltos 0 · {\"0\":{\"f\":1,\"mg\":20,\"d\":4}}", "✓ Colocar na porta (só nesta, enquadrado)")
+        XCTAssertEqual(o["escolhido"] as? String, "espelho escolhido", "2 toques no espelho: escolhido")
+        XCTAssertEqual(o["doisToques"] as? String, "porta 2 do módulo 1", "2 toques em cima da porta 2: pergunta pra ela")
+        XCTAssertEqual(o["soltoFica"] as? String, "soltos 1 · porta 2 sem espelho", "\"Deixar solto\": continua solto, porta sem espelho")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
+
+    /* ESPELHO NA PORTA · família "giro e correr" (Adauto 05/12/2026) e parede lateral. Folha de correr: a mesma pergunta (com "folha") grava o espelho da
+       folha que já existia (v.esp[dq]: "total" = Folha inteira, folha − 40; livre fica dentro da folha, regra de sempre dela) e abre o quadro da folha —
+       não cria segundo modelo (espP) nem muda o corte. Módulo na parede da esquerda: o espelho da parede lateral perto da porta dele é reconhecido e o 3D
+       põe o vidro colado na folha (virado com o módulo). */
+    func testESPPORTA_FolhaDeCorrerUsaOEspelhoDaFolhaEModuloNaParedeLateral() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var corte=function(m){return cutLines(m).map(function(l){return l.qty+'x'+l.L+'x'+l.W}).sort().join(',')};
+        var perg=function(){var q=espPorta.pergunta();return q?(q.sl?'folha ':'porta ')+q.n+' do módulo '+(q.mi+1):'sem pergunta'},cl=function(a){var b=document.querySelector('#epq [data-epq="'+a+'"]');if(b)b.click();return !!b};
+        var bts=function(){var bx=document.getElementById('epq');return bx?[].map.call(bx.querySelectorAll('button[data-epq]'),function(b){return b.textContent}).join(' | '):'sem quadro'};
+        /* 1 · guarda-roupa de correr: mesma pergunta, grava o espelho da folha que já existia (v.esp), "total" = Folha inteira (folha − 40) */
+        loadState(initLimpo());S.env='livre';S.room='quarto';S.W=4000;S.H=2600;draw();newTpl(T('Guarda-roupa porta de correr'));var gr=S.mods[0];draw();open3D();await W(300);var c0=corte(gr),v0=JSON.stringify(gr.v);
+        __build();var D=null;__boxes().forEach(function(b){if(b.pk!=='Porta de correr#2')return;var v=(b.x1-b.x0)*(b.y1-b.y0)*(b.z1-b.z0);if(!D||v>D.v)D={v:v,b:b}});D=D.b;
+        var es=espWallAdd(0);es.w=400;es.h=1200;es.x=Math.round((D.x0+D.x1)/2-200);es.b=Math.round(D.y0+300);draw();re3();espPorta.vigia();R.correr=perg();R.correrOpcoes=bts();
+        cl('onde|todas');cl('ok');await W(300);R.correrTotal=JSON.stringify(gr.v[0].esp)+' · soltos '+S.fr.length;
+        R.correrPecas=partsOf(gr).filter(function(p){return p.mirror}).map(function(p){return p.name+' '+p.cl+'×'+p.cw}).join(' · ')+' · espP '+(gr.v[0].espP?'CRIOU':'não criou')+' · '+(corte(gr)===c0?'corte igual':'CORTE MUDOU');
+        /* livre na folha: fica com a medida do espelho, sem passar da folha, e abre o quadro da folha (o de sempre) */
+        delete gr.v[0].esp;draw();var e2=espWallAdd(0);e2.w=400;e2.h=1200;e2.x=Math.round((D.x0+D.x1)/2-200);e2.b=Math.round(D.y0+300);draw();re3();espPorta.vigia();cl('tam|livre');cl('ok');await W(300);
+        R.correrLivre=JSON.stringify(gr.v[0].esp)+' · quadro da folha '+(document.getElementById('slcfg')?'aberto':'FECHADO');try{slideCfgClose()}catch(_){}
+        /* 2 · módulo na parede da esquerda: o espelho da parede da esquerda perto da porta dele */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Aéreo 2 portas'));var ae=S.mods[0];ae.wing='e';ae.x=600;ae.b=1400;draw();open3D();await W(300);__build();
+        var Dw=null;__boxes().forEach(function(b){if(b.pk!=='Porta#1'||!/^0:Porta$/.test(String(b.nm)))return;var v=(b.x1-b.x0)*(b.y1-b.y0)*(b.z1-b.z0);if(!Dw||v>Dw.v)Dw={v:v,b:b}});Dw=Dw.b;R.wingFolha=[Dw.x0,Dw.x1,Dw.y0,Dw.y1,Dw.z0,Dw.z1].map(Math.round).join(',');
+        var ew=espWallAdd(0);ew.wall='e';ew.w=300;ew.h=500;ew.x=Math.round((Dw.z0+Dw.z1)/2-150);ew.b=Math.round(Dw.y0+100);draw();re3();espPorta.vigia();R.lateral=perg();cl('ok');await W(300);
+        var cx=espPorta.caixas(0),g=cx.filter(function(b){return b.s==='g'})[0];R.lateral3d=g?('vidro '+(g.x1-g.x0)+'×'+(g.y1-g.y0)+'×'+(g.z1-g.z0)+' · '+(Math.abs(g.x0-Dw.x1)<0.6||Math.abs(g.x1-Dw.x0)<0.6?'colado na folha':'LONGE DA FOLHA '+g.x0+'..'+g.x1)+' · dentro da folha '+(g.z0>=Dw.z0-0.6&&g.z1<=Dw.z1+0.6&&g.y0>=Dw.y0-0.6&&g.y1<=Dw.y1+0.6?'sim':'NÃO')):'SEM VIDRO';
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["correr"] as? String, "folha 2 do módulo 1", "espelho perto da folha 2 da porta de correr: pergunta")
+        XCTAssertEqual(o["correrOpcoes"] as? String, "✕ | Só nesta folha | Nas duas folhas | Enquadrar na folha total | Tamanho livre | ✓ Colocar na folha | Deixar solto", "opções com \"folha\"")
+        XCTAssertEqual(o["correrTotal"] as? String, "{\"0\":{\"w\":866,\"h\":2260,\"x\":20,\"y\":20},\"1\":{\"w\":866,\"h\":2260,\"x\":20,\"y\":20}} · soltos 0", "nas duas, total: Folha inteira (906 × 2300 − 40) nas duas")
+        XCTAssertEqual(o["correrPecas"] as? String, "Espelho da folha 1 866×2260 · Espelho da folha 2 866×2260 · espP não criou · corte igual", "peças \"Espelho da folha\" de sempre; sem espP; corte igual")
+        XCTAssertEqual(o["correrLivre"] as? String, "{\"1\":{\"w\":400,\"h\":1200,\"x\":253,\"y\":300}} · quadro da folha aberto", "livre: medida do espelho, dentro da folha; abre o quadro da folha")
+        XCTAssertEqual(o["lateral"] as? String, "porta 1 do módulo 1", "módulo na parede da esquerda: pergunta")
+        XCTAssertEqual(o["lateral3d"] as? String, "vidro 4×710×450 · colado na folha · dentro da folha sim", "3D: vidro colado na folha do módulo da parede lateral")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
 }

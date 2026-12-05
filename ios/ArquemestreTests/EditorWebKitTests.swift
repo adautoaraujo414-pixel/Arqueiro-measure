@@ -40190,4 +40190,50 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["novo"] as? String, "sem tampo true · travessa 1", "módulo NOVO criado debaixo da pedra continua nascendo com travessa (padrão de criação)")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* TRAV-ANTIGA (lote 5; risco comprovado pelo Code 3, Chefe 05/12/2026; §3/§11.7/§12: projeto antigo não muda ao abrir): gabinete de portas com a
+       travessa ligada na versão antiga e depois o vão trocado pra gaveta (pelo menu do vão) — a versão antiga guardava m.travT com a peça ESCONDIDA (18
+       peças). Aberto na versão nova continua com as mesmas peças, corte e custo, sem gravar nada; caixinha desmarcada + nota + registro "Travessa marcada
+       mas não montada neste projeto"; marcar a caixinha monta (marca nova m.travTv). Projeto novo ligado reabre com a peça. E a moldura ligada no módulo
+       erguido continua na volta ao chão. Antes (645bf40d, lote 1): "peças 19 · travessa 1 · peças iguais false · corte igual false · custo igual false". */
+    func testESTRUTURA_ProjetoAntigoComTravessaEscondidaAbreIgualEBotaoManualMonta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sig=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.name,p.pk,p.x,p.y,p.w,p.h,p.cl,p.cw,p.qty]}))};var tem=function(m,n){return partsOf(m).filter(function(p){return p.name===n}).length};
+        var corte=function(){var g=cutGroups().map;return JSON.stringify(Object.keys(g).sort().map(function(k){return [g[k].qty,g[k].names.join('+'),g[k].L,g[k].W]}))};var custo=function(m){return JSON.stringify(mCost(m))};
+        var ck=function(q){return document.querySelector('#bd '+q)},TV='input[tt="trav"]',MD='input[data-rc="mold"]';var abre=function(){S.m=S.mods[0];S.mi=0;S.tab=0;panel()};
+        var reg=function(){return p06Avisos().filter(function(a){return /Travessa marcada mas não montada/.test(a.oque)}).length};
+        /* 1) PROJETO ANTIGO pelo caminho da versão antiga: gabinete de portas com a travessa ligada (m.travT, sem a marca nova), depois o vão trocado pra gaveta pelo menu do vão — a versão antiga escondia a travessa */
+        loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];draw();newTpl(T('Gabinete 2 portas'));await W(600);S.mods[0].travT=true;draw();var comPorta=tem(S.mods[0],'Travessa frontal');
+        vmenuOpen(0,0,300,300);await W(200);document.querySelector('#vmenu [data-vk="drawers"]').click();await W(300);[].slice.call(document.querySelectorAll('#vmenu button')).filter(function(x){return x.dataset.vk==='gv|2'})[0].click();await W(500);
+        var antigo=JSON.stringify(snapState());/* é este o dado que a versão antiga gravava */var mA=JSON.parse(antigo).mods[0];R.dadoAntigo='travT '+mA.travT+' · marca nova '+('travTv' in mA)+' · com porta a travessa existia '+comPorta;
+        /* referência: o mesmo projeto sem a marca da travessa (o que a versão antiga mostrava) */var ref=JSON.parse(antigo);delete ref.mods[0].travT;loadState(ref);draw();await W(200);var sR=sig(S.mods[0]),cR=corte(),kR=custo(S.mods[0]);
+        /* 2) abrir o projeto antigo: mesmas peças, mesmo corte, mesmo custo, dado sem gravação */
+        loadState(JSON.parse(antigo));draw();draw();await W(300);var m=S.mods[0];
+        R.abre='peças '+partsOf(m).length+' · travessa '+tem(m,'Travessa frontal')+' · peças iguais '+(sig(m)===sR)+' · corte igual '+(corte()===cR)+' · custo igual '+(custo(m)===kR)+' · marcas como estavam (travT '+m.travT+', marca nova '+('travTv' in m)+')';
+        abre();R.painel='caixinha '+ck(TV).checked+' · nota '+!!ck('[data-ttant]')+' · registro na lista '+reg();
+        /* 3) botão manual: marcar a caixinha monta a travessa (agora com a marca nova), com o aviso da interferência */
+        await W(900);LOG.length=0;ck(TV).parentNode.click();await W(350);m=S.mods[0];abre();R.manual='caixinha '+ck(TV).checked+' · travessa '+tem(m,'Travessa frontal')+' · marca nova '+(m.travTv===1)+' · aviso '+/Travessa frontal ligada/.test(LOG.join('|'))+' · registro antigo '+reg();
+        /* 4) projeto NOVO ligado: salvar e reabrir mantém a peça */var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);R.novoReabre='travessa '+tem(S.mods[0],'Travessa frontal')+' · peças '+partsOf(S.mods[0]).length;
+        /* 5) desligar tira a peça e as duas marcas */abre();await W(900);ck(TV).parentNode.click();await W(350);m=S.mods[0];R.desliga='travessa '+tem(m,'Travessa frontal')+' · marcas '+('travT' in m)+'/'+('travTv' in m)+' · peças iguais às do antigo '+(sig(m)===sR);
+        /* 6) travessa antiga SEM gaveta no lugar (aéreo): continua montada como sempre, sem precisar da marca nova */
+        loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];draw();newTpl(T('Aéreo 2 portas'));await W(600);S.mods[0].travT=true;draw();abre();R.semGaveta='travessa '+tem(S.mods[0],'Travessa frontal')+' · caixinha '+ck(TV).checked+' · registro '+reg();
+        /* 7) MOLD-SUSPENSO na volta ao chão (mutante do Code 3): balcão de chão sem moldura → erguido → moldura ligada no ar → volta ao chão: a moldura que a pessoa ligou continua */
+        loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];draw();newTpl(T('Balcão 2 gavetas'));await W(600);var b=S.mods[0],m0=tem(b,'Moldura de acabamento');b.b=300;draw();await W(200);b=S.mods[0];abre();
+        if(!ck(MD).checked)ck(MD).parentNode.click();await W(350);b=S.mods[0];var noAr=tem(b,'Moldura de acabamento');b.b=0;draw();draw();await W(200);b=S.mods[0];
+        R.voltaAoChao='no chão antes '+m0+' · erguido e ligada '+noAr+' (marca '+!!b.moldSus+') · de volta ao chão '+tem(b,'Moldura de acabamento');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["dadoAntigo"] as? String, "travT true · marca nova false · com porta a travessa existia 1", "o dado que a versão antiga gravava: travessa marcada (travT), sem a marca nova")
+        XCTAssertEqual(o["abre"] as? String, "peças 18 · travessa 0 · peças iguais true · corte igual true · custo igual true · marcas como estavam (travT true, marca nova false)", "projeto antigo abre com as MESMAS peças, corte e custo; nenhuma marca é gravada ao abrir (no lote 1 abria com 19 peças)")
+        XCTAssertEqual(o["painel"] as? String, "caixinha false · nota true · registro na lista 1", "caixinha desmarcada (botão manual), nota no painel e registro na lista")
+        XCTAssertEqual(o["manual"] as? String, "caixinha true · travessa 1 · marca nova true · aviso true · registro antigo 0", "marcar a caixinha monta a travessa, grava a marca nova e avisa a interferência; o registro antigo sai")
+        XCTAssertEqual(o["novoReabre"] as? String, "travessa 1 · peças 19", "projeto novo com a travessa ligada: salvar e reabrir mantém a peça")
+        XCTAssertEqual(o["desliga"] as? String, "travessa 0 · marcas false/false · peças iguais às do antigo true", "desligar tira a peça e as duas marcas")
+        XCTAssertEqual(o["semGaveta"] as? String, "travessa 1 · caixinha true · registro 0", "travessa antiga sem gaveta no lugar continua montada como sempre")
+        XCTAssertEqual(o["voltaAoChao"] as? String, "no chão antes 0 · erguido e ligada 1 (marca true) · de volta ao chão 1", "MOLD-SUSPENSO (mutante do Code 3): moldura ligada com o módulo erguido continua quando ele volta ao chão")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

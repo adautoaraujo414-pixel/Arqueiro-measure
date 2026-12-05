@@ -1,6 +1,6 @@
 # ESPELHO NA PORTA · evidências geradas pelo app (Claude 11, 05/12/2026)
 
-Capturas do editor rodando no Chromium (1366 × 768; a 7 em 430 × 900), commit do código `4139057` (a correção `7c9d9a5`, do editor por vãos, não muda estas telas). Nenhuma imagem do usuário está aqui: a referência
+Capturas do editor rodando no Chromium (1366 × 768; a 7 em 430 × 900), commit do código `4139057` (depois dele, no `086d71b`, o quadro da imagem 5 ganhou as linhas Acabamento e Borda e a nota do orçamento; o resto destas telas não mudou). Nenhuma imagem do usuário está aqui: a referência
 do Adauto fica só descrita em `engenharia/REFERENCIAS.md`.
 
 | Arquivo | O que mostra |

@@ -7322,3 +7322,11 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
 - **Ressalva do Code 1 (mutante M1, chave antiga):**
   - `testCAMERAFICA_` ganhou o caso somente leitura: câmera diferente da salva, liga a parede direita e reabre o 3D.
   - Com a chave antiga o mutante agora falha ("mudou -0.8|0.2|2.2|-30|15 → 1.1|0.5|1.76|…"). Com a chave nova passa.
+
+## LIVRE-FILEIRA · medida digitada num móvel livre parava "no vizinho" que não é vizinho (05/12/2026) — Claude 10
+- **ERRO COMPROVADO, já existia no 4ff254f.** Achado na etapa 6 do escritório (tampos); aprovado pelo Code 2 no `claude/escritorios-10` (8f7c06b) e trazido sozinho pra área livre a pedido do Chefe.
+- **Como reproduzir:** dois Balcões 2 portas soltos na área livre, um em (500, 1500) e outro em (5000, 3000). Digitar Largura 1500 no primeiro. Antes: largura 905 e "Não cabe mais: a largura ficou 905 (encostou no vizinho)"; digitar Altura 900 dava 290.
+- **Causa:** `rowFix` (medida digitada não entra no vizinho da fileira) juntava como fileira todos os módulos com o mesmo `wing` — inclusive `'L'` (livre), em que o `m.x` é só o ponto de giro e não posição em parede.
+- **Correção:** `rowFix` não se aplica a móvel livre. Módulo de parede: igual.
+- **Teste:** `testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale` (antes: "largura 905 · aviso de vizinho 1" e "905×290×700").
+

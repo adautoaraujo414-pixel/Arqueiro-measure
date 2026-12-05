@@ -37493,4 +37493,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["falhou"] as? String, "retorno null · face 0→0 · fundo 0→0 · vista f · histórico igual · aviso true")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* LIVRE-FILEIRA (05/12/2026, achado na etapa 6 do escritório; aprovado pelo Code 2 no claude/escritorios-10 e trazido sozinho pra área livre a pedido do Chefe):
+       móvel livre não é fileira de parede. Antes, dois móveis livres em qualquer lugar eram "vizinhos": Largura 1500 num balcão livre a 4,5 m do outro dava 905 e
+       "encostou no vizinho"; a altura digitada 900 virava 290. Módulo de parede continua parando no vizinho. */
+    func testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var campo=async function(m,k,v){S.m=m;S.tab=0;panel();await W(30);var i=document.querySelector('#bd input[data-k="'+k+'"]');i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(60)};
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});var novo=function(){newTpl(JSON.parse(JSON.stringify(it)))};
+        /* dois móveis livres afastados 4,5 m não são vizinhos de fileira: a largura digitada vale */
+        loadState(initLimpo());S.W=8000;S.mods=[];draw();novo();novo();var a=S.mods[0],b=S.mods[1];a.wing='L';a.lx=500;a.lz=1500;a.rot=0;b.wing='L';b.lx=5000;b.lz=3000;b.rot=0;draw();await campo(a,'w',1500);
+        R.fileira='largura '+a.w+' · o outro '+b.w+' em '+b.lx+','+b.lz+' · aviso de vizinho '+TS.filter(function(t){return /vizinho/.test(t)}).length+' · posição '+a.lx+','+a.lz;
+        /* profundidade e altura também */await campo(a,'d',700);await campo(a,'h',900);R.outras=a.w+'×'+a.h+'×'+a.d+' · o outro '+b.w+'×'+b.h+'×'+b.d;
+        /* girado */a.rot=90;draw();await campo(a,'w',1200);R.girado='largura '+a.w+' · aviso de vizinho '+TS.filter(function(t){return /vizinho/.test(t)}).length;
+        /* módulo de parede continua parando no vizinho (regra de sempre) */loadState(initLimpo());S.W=3000;S.mods=[];draw();novo();novo();novo();var n1=TS.length;await campo(S.mods[0],'w',2600);R.parede='pediu 2600 em 3 módulos de 900 numa parede de 3000 → '+S.mods[0].w+' · aviso '+(TS.length>n1);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["fileira"] as? String, "largura 1500 · o outro 900 em 5000,3000 · aviso de vizinho 0 · posição 500,1500", "a largura digitada vale; o outro móvel e a posição não mudam; sem aviso de vizinho (antes: 905 e 1 aviso)")
+        XCTAssertEqual(o["outras"] as? String, "1500×900×700 · o outro 900×820×560", "profundidade e altura digitadas também valem (antes a altura 900 virava 290)")
+        XCTAssertEqual(o["girado"] as? String, "largura 1200 · aviso de vizinho 0", "girado 90°: igual")
+        XCTAssertEqual(o["parede"] as? String, "pediu 2600 em 3 módulos de 900 numa parede de 3000 → 900 · aviso true", "módulo de parede continua parando no vizinho, com aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

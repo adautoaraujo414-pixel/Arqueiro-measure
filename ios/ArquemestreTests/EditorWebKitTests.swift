@@ -37388,6 +37388,61 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /* ESCRITÓRIOS · MENU (pedido do Adauto 04/12/2026, biblioteca de Escritórios na Área livre; entrada do menu pelo Chefe 05/12/2026, Claude 8).
+       Aba Ambiente → 💼 Escritórios: as 7 categorias do pedido; cada botão chama o que já existe (catálogo 💼 Escritório, ESCR9.mesaL/tampoL/acessorio/doZero, TAMPO.novo).
+       Confere: (1) a entrada e as categorias; (2) cada função dos escritórios com a PAREDE CHEIA — nasce o móvel inteiro, solto no piso, sem pergunta de espaço e sem
+       aviso, o armário da parede fica igual, ↶ tira num passo só e ↷ devolve idêntico (Mesa em L e Tampo em L só eram alcançáveis por função, não pela tela; nascer com a
+       parede cheia é regra do ESCR9/TAMPO — o menu só chama a função); (3) todo botão faz alguma coisa (nenhum vazio) e o catálogo fecha; (4) sem as funções, os botões delas não aparecem;
+       (5) projeto só pra ver não cria. */
+    func testESCRITORIOMENU_AmbienteEscritoriosSeteCategoriasCadaBotaoCriaSoltoComParedeCheiaEDesfazNumPasso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var norm=function(L){return JSON.stringify(L,function(k,v){return k==='wing'&&!v?undefined:v})};
+        var abre=function(){S.tab=9;panel();var b=document.querySelector('[data-alesc]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();return !!b};
+        var fq=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)};
+        /* 1) sala pequena com a parede CHEIA: a entrada está na aba Ambiente, fechada; aberta, mostra as 7 categorias do pedido */
+        try{if(window.alivre)alivre.sai()}catch(_){}loadState(initLimpo());S.env='livre';S.room='escr';S.W=1700;S.H=2700;S.RD=3000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];draw();newTpl({n:'Armário da parede',w:1650,h:720,d:500,b:0,keep:true,v:[{k:'door',n:2}]});draw();await W(400);
+        S.tab=9;panel();var b0=document.querySelector('[data-alesc]');R.entrada=b0?'na aba Ambiente · fechada '+(b0.getAttribute('aria-expanded')==='false')+' · itens à mostra '+document.querySelectorAll('[data-alesi]').length:'não tem';
+        abre();R.categorias=[].map.call(document.querySelectorAll('[data-alescg]'),function(d){return d.textContent}).join(' · ');
+        R.itens=alivreEsc.grupos().map(function(g){return g.n+': '+g.it.filter(function(q){return q.k.charAt(0)!=='c'}).map(function(q){return q.n}).join(', ')}).join(' | ');
+        R.doCatalogo=alivreEsc.grupos().map(function(g){return g.n+' '+g.it.filter(function(q){return q.k.charAt(0)==='c'}).length}).join(' · ');
+        R.botoes='botões '+document.querySelectorAll('[data-alesi]').length+' · itens '+alivreEsc.grupos().reduce(function(a,g){return a+g.it.length},0);
+        /* 2) cada função dos escritórios, com a parede cheia: nasce o móvel inteiro, solto no piso, sem pergunta de espaço; o armário da parede fica igual; ↶ tira num passo, ↷ devolve */
+        HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);
+        var nb=S.mods.length,pre=norm(S.mods),L=[],ks=[];alivreEsc.grupos().forEach(function(g){g.it.forEach(function(q){if(q.k.charAt(0)!=='c')ks.push(q)})});
+        for(var i=0;i<ks.length;i++){abre();await W(60);var b=document.querySelector('[data-alesi="'+ks[i].k+'"]');TL.length=0;b.click();await W(350);
+         var m=S.mods[S.mods.length-1],nv=S.mods.length-nb,l=ks[i].n+' → '+nv+' novo'+(nv===1?' · '+m.w+'×'+m.h+'×'+m.d+' · solto '+(m.wing==='L')+' · peças '+partsOf(m).length:'')+' · antigo igual '+(norm(S.mods.slice(0,nb))===pre)+' · pergunta '+fq()+' · aviso ⚠ '+TL.some(function(t){return /^⚠/.test(t)});
+         var foto=nv===1?JSON.stringify(m):'';document.getElementById('und').click();await W(250);l+=' · ↶ '+(S.mods.length===nb&&norm(S.mods)===pre);
+         document.getElementById('red').click();await W(250);l+=' · ↷ '+(S.mods.length===nb+1&&JSON.stringify(S.mods[S.mods.length-1])===foto);
+         document.getElementById('und').click();await W(250);if(S.mods.length!==nb){l+=' · SOBROU '+S.mods.length}L.push(l)}
+        R.funcoes=L.join('\n');
+        /* 3) sala larga: TODO botão faz alguma coisa (nenhum vazio) — cria módulo, cria prateleira ou responde com o aviso da própria função */
+        try{if(window.alivre)alivre.sai()}catch(_){}loadState(initLimpo());S.env='livre';S.room='escr';S.W=6000;S.H=2700;S.RD=5000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();await W(300);
+        var todos=[],vazios=[],cat=[];alivreEsc.grupos().forEach(function(g){g.it.forEach(function(q){todos.push(q)})});
+        for(var j=0;j<todos.length;j++){/* cada um num projeto vazio: parede cheia é outro assunto (parte 2) */S.mods=[];S.rp=[];S.m=null;var q0=document.getElementById('fitq');if(q0)q0.hidden=true;draw();await W(120);abre();await W(40);var b2=document.querySelector('[data-alesi="'+todos[j].k+'"]'),n1=S.mods.length,r1=(S.rp||[]).length;TL.length=0;if(!b2){vazios.push(todos[j].n+' (sem botão)');continue}b2.click();await W(300);
+         var fez=S.mods.length>n1||(S.rp||[]).length>r1||TL.length>0;if(!fez)vazios.push(todos[j].n);if(todos[j].k.charAt(0)==='c'&&/^Mesa reta 120|^Gaveteiro suspenso/.test(todos[j].n)){var mm=S.mods[S.mods.length-1];cat.push(todos[j].n+' → '+(S.mods.length-n1)+' novo · '+mm.w+'×'+mm.h+' · marca '+mm.mesa)}
+         var cm=document.getElementById('catm');if(cm&&!cm.hidden)vazios.push(todos[j].n+' (catálogo ficou aberto)');var q2=document.getElementById('fitq');if(q2)q2.hidden=true}
+        R.todos='tocados '+todos.length+' · sem efeito: '+(vazios.join(', ')||'nenhum');R.catalogo=cat.join(' | ');
+        /* 4) versão sem as funções dos escritórios: os botões delas não aparecem (nenhum botão vazio); os do catálogo continuam */
+        var e9=window.ESCR9,tp=window.TAMPO;window.ESCR9=null;window.TAMPO=null;var G=alivreEsc.grupos();R.semFuncoes=G.map(function(g){return g.n+' '+g.it.length}).join(' · ')+' · de função '+G.reduce(function(a,g){return a+g.it.filter(function(q){return q.k.charAt(0)!=='c'}).length},0);window.ESCR9=e9;window.TAMPO=tp;
+        /* 5) projeto só pra ver: não cria */
+        await W(200);var n9=S.mods.length;window.RO=1;abre();TL.length=0;var b9=document.querySelector('[data-alesi="m:"]');if(b9)b9.click();else alivreEsc.cria('m:');await W(200);window.RO=0;R.soVer='criou '+(S.mods.length-n9)+' · '+TL.join(' / ');
+        try{if(window.alivre)alivre.sai()}catch(_){}
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["entrada"] as? String, "na aba Ambiente · fechada true · itens à mostra 0")
+        XCTAssertEqual(o["categorias"] as? String, "Tampos · Pés · Estruturas · Gaveteiros · Complementos · Mesas completas · Construir do zero")
+        XCTAssertEqual(o["itens"] as? String, "Tampos: Tampo redondo, Tampo semicircular, Tampo trapezoidal, Tampo ergonômico em L, Tampo curvo, Tampo personalizado, Tampo em L | Pés: Pé metálico em U, Pé metálico em T, Pé tubular, Pé cavalete, Rodízio | Estruturas:  | Gaveteiros:  | Complementos: Suporte de CPU, Passa-fios | Mesas completas: Mesa em L | Construir do zero: Móvel do zero")
+        XCTAssertEqual(o["doCatalogo"] as? String, "Tampos 0 · Pés 0 · Estruturas 4 · Gaveteiros 5 · Complementos 3 · Mesas completas 3 · Construir do zero 2")
+        XCTAssertEqual(o["botoes"] as? String, "botões 33 · itens 33")
+        XCTAssertEqual(o["funcoes"] as? String, "Tampo redondo → 1 novo · 1200×25×1200 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nTampo semicircular → 1 novo · 1200×25×600 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nTampo trapezoidal → 1 novo · 1400×25×600 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nTampo ergonômico em L → 1 novo · 1400×25×1400 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nTampo curvo → 1 novo · 1400×25×700 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nTampo personalizado → 1 novo · 1400×25×800 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nTampo em L → 1 novo · 1400×25×1400 · solto true · peças 2 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nPé metálico em U → 1 novo · 50×725×600 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nPé metálico em T → 1 novo · 70×725×600 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nPé tubular → 1 novo · 100×725×100 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nPé cavalete → 1 novo · 700×725×400 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nRodízio → 1 novo · 50×65×50 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nSuporte de CPU → 1 novo · 220×450×450 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nPassa-fios → 1 novo · 60×4×60 · solto true · peças 1 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nMesa em L → 1 novo · 1400×750×1400 · solto true · peças 5 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true\nMóvel do zero → 1 novo · 1200×750×600 · solto true · peças 0 · antigo igual true · pergunta false · aviso ⚠ false · ↶ true · ↷ true")
+        XCTAssertEqual(o["todos"] as? String, "tocados 33 · sem efeito: nenhum")
+        XCTAssertEqual(o["catalogo"] as? String, "Gaveteiro suspenso 2 gavetas → 1 novo · 400×300 · marca gaveteiro | Mesa reta 120 × 60 → 1 novo · 1200×750 · marca reta")
+        XCTAssertEqual(o["semFuncoes"] as? String, "Tampos 6 · Estruturas 4 · Gaveteiros 5 · Complementos 3 · Mesas completas 3 · Construir do zero 2 · de função 0")
+        XCTAssertEqual(o["soVer"] as? String, "criou 0 · Projeto só pra ver: não dá pra criar")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 
     /* MESA-INTEIRA (Chefe 05/12/2026, item c, §12): parede cheia (1700 com Balcão 2 portas e Balcão 1 porta) + catálogo › Escritório › Mesa reta 120/140/160.
        "Colocar mesmo assim" é a confirmação da sobreposição: a mesa nasce INTEIRA (4 peças na lista, no 3D e no corte) com o aviso de sobreposição; nenhuma
@@ -37459,6 +37514,31 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         return J({L:out.join('\n'),errs:__errs.slice(e0).join(' | ')});
         """#)
         XCTAssertEqual(o["L"] as? String, "cheia · nao · pergunta true · dica antes de responder false · nasceu false · dica no fim false · o existente igual true\ncheia · usar · pergunta true · dica antes de responder false · nasceu true · dica no fim true · o existente igual true\ncheia · sem responder · pergunta true · dica antes de responder false · nasceu false · dica no fim false · o existente igual true\nlarga · - · pergunta false · dica antes de responder true · nasceu true · dica no fim true · o existente igual true", "dica só com o módulo nascido")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    /* ESCRITORIOS-LIVRE (pedido do Adauto via Chefe 05/12/2026): Ambiente › Área livre › 💼 Escritórios, sala de 1700 com a parede CHEIA (armário de 1650).
+       Cada item do CATÁLOGO chamado pelo menu (mesas retas, escrivaninha, gaveteiros, caixa livre, armário livre, nicho, 2 prateleiras), tocado no botão do menu:
+       o móvel nasce solto na área livre (mesma lógica do E5 do movel(): nasceSolto), sem a pergunta de parede, com UM aviso de sucesso com a medida que nasceu
+       (sem "não tem espaço"/"ajustado pra caber"/"adicionado" falsos), a mesa com as 4 peças, o armário que já existia igual e o ↶ num passo. A dica do
+       Armário livre continua. Prateleiras seguem pelo catálogo (não são módulo). Antes (31a932de = tronco 478e5728 + menu 06ab4e72): os 8 móveis abriam
+       a pergunta "Não tem espaço livre", nada nascia e saíam 2 avisos "⚠ Não tem espaço"; o nicho nascia na parede. */
+    func testESCRITORIOMENU_ItemDoCatalogoPeloMenuNasceNaAreaLivreSemPerguntaNemAvisoFalso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];var t0=window.toast;window.toast=function(t){TL.push(String(t))};
+        var norm=function(L){return JSON.stringify(L,function(k,v){return k==='wing'&&!v?undefined:v})};
+        var abre=function(){S.tab=9;panel();var b=document.querySelector('[data-alesc]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();return !!b};
+        var fq=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)};
+        var prep=function(){try{if(window.alivre)alivre.sai()}catch(_){}loadState(initLimpo());S.env='livre';S.room='escr';S.W=1700;S.H=2700;S.RD=3000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Armário da parede',w:1650,h:720,d:500,b:0,keep:true,v:[{k:'door',n:2}]});draw()};
+        prep();await W(400);abre();var ks=[];alivreEsc.grupos().forEach(function(g){g.it.forEach(function(q){if(q.k.charAt(0)==='c')ks.push(q)})});var L=[];
+        for(var i=0;i<ks.length;i++){prep();await W(300);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var nb=S.mods.length,rb=S.rp.length,pre=norm(S.mods);abre();await W(60);var b=document.querySelector('[data-alesi="'+ks[i].k+'"]');TL.length=0;b.click();await W(650);
+         var nv=S.mods.length-nb,m=S.mods[S.mods.length-1],pq=fq();var q=document.getElementById('fitq');if(q)q.hidden=true;
+         var l=ks[i].n+' → '+(nv?nv+' novo · '+m.w+'×'+m.h+'×'+m.d+' · solto '+(m.wing==='L')+' · peças '+partsOf(m).length:(S.rp.length>rb?'prateleira':'nada'))+' · antigo igual '+(norm(S.mods.slice(0,nb))===pre)+' · pergunta '+pq+' · toasts ['+TL.join(' / ').slice(0,260)+']';
+         if(nv||S.rp.length>rb){document.getElementById('und').click();await W(250);l+=' · ↶ '+(S.mods.length===nb&&S.rp.length===rb&&norm(S.mods)===pre)}L.push(l)}
+        R.L=L.join('\n');R.errs=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Armário baixo 2 portas → 1 novo · 800×740×450 · solto true · peças 14 · antigo igual true · pergunta false · toasts [Armário baixo 2 portas adicionado na área livre · 800 × 740 × 450 mm] · ↶ true\nArmário de correr (arquivo) → 1 novo · 1600×740×450 · solto true · peças 14 · antigo igual true · pergunta false · toasts [Armário de correr (arquivo) adicionado na área livre · 1600 × 740 × 450 mm] · ↶ true\nEstante de livros alta → 1 novo · 900×2100×350 · solto true · peças 18 · antigo igual true · pergunta false · toasts [Estante de livros alta adicionado na área livre · 900 × 2100 × 350 mm] · ↶ true\nArmário alto 2 portas (arquivo) → 1 novo · 900×2100×450 · solto true · peças 24 · antigo igual true · pergunta false · toasts [Armário alto 2 portas (arquivo) adicionado na área livre · 900 × 2100 × 450 mm] · ↶ true\nGaveteiro de escrivaninha → 1 novo · 450×720×500 · solto true · peças 32 · antigo igual true · pergunta false · toasts [Gaveteiro de escrivaninha adicionado na área livre · 450 × 720 × 500 mm] · ↶ true\nGaveteiro volante 3 gavetas com rodízio → 1 novo · 400×600×500 · solto true · peças 29 · antigo igual true · pergunta false · toasts [Gaveteiro volante 3 gavetas com rodízio adicionado na área livre · 400 × 600 × 500 mm] · ↶ true\nGaveteiro suspenso 2 gavetas → 1 novo · 400×300×450 · solto true · peças 18 · antigo igual true · pergunta false · toasts [Gaveteiro suspenso 2 gavetas adicionado na área livre · 400 × 300 × 450 mm] · ↶ true\nGaveteiro volante 3 gavetas → 1 novo · 400×600×500 · solto true · peças 32 · antigo igual true · pergunta false · toasts [Gaveteiro volante 3 gavetas adicionado na área livre · 400 × 600 × 500 mm] · ↶ true\nEscrivaninha com gaveteiro → 1 novo · 1400×750×600 · solto true · peças 33 · antigo igual true · pergunta false · toasts [Escrivaninha com gaveteiro adicionado na área livre · 1400 × 750 × 600 mm] · ↶ true\nPrateleira suspensa · canto quadrado → prateleira · antigo igual true · pergunta false · toasts [Prateleira suspensa · canto quadrado adicionado] · ↶ true\nPrateleira suspensa · canto arredondado → prateleira · antigo igual true · pergunta false · toasts [Prateleira suspensa · canto arredondado adicionado] · ↶ true\nNicho aéreo → 1 novo · 900×350×300 · solto true · peças 6 · antigo igual true · pergunta false · toasts [Nicho aéreo adicionado na área livre · 900 × 350 × 300 mm] · ↶ true\nMesa reta 120 × 60 → 1 novo · 1200×750×600 · solto true · peças 4 · antigo igual true · pergunta false · toasts [Mesa reta 120 × 60 adicionado na área livre · 1200 × 750 × 600 mm] · ↶ true\nMesa reta 140 × 60 → 1 novo · 1400×750×600 · solto true · peças 4 · antigo igual true · pergunta false · toasts [Mesa reta 140 × 60 adicionado na área livre · 1400 × 750 × 600 mm] · ↶ true\nMesa reta 160 × 60 → 1 novo · 1600×750×600 · solto true · peças 4 · antigo igual true · pergunta false · toasts [Mesa reta 160 × 60 adicionado na área livre · 1600 × 750 × 600 mm] · ↶ true\nCaixa livre vazia → 1 novo · 600×600×400 · solto true · peças 13 · antigo igual true · pergunta false · toasts [Caixa livre vazia adicionado na área livre · 600 × 600 × 400 mm] · ↶ true\nArmário livre · montar do zero → 1 novo · 900×2100×450 · solto true · peças 13 · antigo igual true · pergunta false · toasts [Armário livre · montar do zero adicionado na área livre · 900 × 2100 × 450 mm / ✏️ Editando só este módulo · ↩ Voltar mostra o projeto todo / 🧩 Armário livre: toque no vão do desenho (ele fica rosa) e escolha divisão, gavetas, porta… · depois 💾 Salvar nos me] · ↶ true", "pelo menu: nasce solto, sem pergunta, um aviso certo; existente igual; ↶ num passo")
         XCTAssertEqual(o["errs"] as? String, "")
     }
 }

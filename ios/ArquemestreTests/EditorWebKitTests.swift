@@ -36121,7 +36121,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["ladoALado"] as? String, "sobrepostos 0 · 6400,7650,8900,10350,11800,0", "R1: tampos novos nascem lado a lado, sem sobrepor")
         XCTAssertEqual(o["campos"] as? String, "L 1400 · P 1400 · Altura do topo (do piso) 750", "E2: os campos do módulo mostram a medida real; a Altura é a do topo")
         XCTAssertEqual(o["largura"] as? String, "red 1600×1600 = · semi 1600×800 = · trap 1600×600 = · ergo 1600×1400 = · curvo 1600×700 = · pts 1600×800 =", "E1: largura digitada escala o contorno; módulo = peça = corte = DXF = 3D nos 6 formatos")
-        XCTAssertEqual(o["contorno"] as? String, "d1600 | d1600 | a1600 b1143 p600 | d1400 w1600 ba600 bb686 r300 | p600 w1600 fl100 | [[0,0],[1600,0],[1600,600],[800,800],[0,600]]", "o contorno depois da largura 1600 (mm inteiro; braço do L e lado menor do trapézio na proporção)")
+        XCTAssertEqual(o["contorno"] as? String, "d1600 | d1600 | a1600 b1200 p600 | d1400 w1600 ba600 bb600 r300 | p600 w1600 fl100 | [[0,0],[1600,0],[1600,600],[800,800],[0,600]]", "o contorno depois da largura 1600 · D1 (decisão do Chefe 05/12, trocada no mesmo dia): muda só o comprimento do lado — o braço do L fica 600 e o trapézio mantém a diferença dos lados (antes escalava na proporção: bb 686, b 1143)")
         XCTAssertEqual(o["profundidade"] as? String, "red 900×900 = · semi 1800×900 = · trap 1600×900 = · ergo 1600×900 = · curvo 1600×900 = · pts 1600×900 =", "E1: profundidade digitada, nos 6 formatos")
         XCTAssertEqual(o["altura"] as? String, "topo 800 · espessura 25 · peça 1600×900", "Altura digitada = topo do tampo a partir do piso; a peça não muda")
         XCTAssertEqual(o["espessura"] as? String, "tampo e18 · peça e18 · módulo 18 · topo 800", "Espessura das chapas = espessura do tampo; topo parado")
@@ -36400,6 +36400,51 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "módulos 2 · iguais true", "desfazer a criação volta os módulos de antes")
         XCTAssertEqual(o["pergunta"] as? String, "aberta antes true · continua true · tampo L · módulos 1→2", "pergunta de espaço de OUTRO módulo aberta: continua aberta e o tampo nasce na área livre")
         XCTAssertEqual(o["vazio"] as? String, "1400×25×1400 topo 750 L xp 3 lvx true", "ambiente vazio: igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ESCRITÓRIO · ETAPA 6 · D3 (Chefe 05/12): nenhum controle mudo no móvel-tampo. Passa por todas as abas que aparecem (Estrutura, Divisões, Portas, Internos,
+       Tamponamentos, Fundos, Pedra, Eletrodomésticos, Ripado) e toca em cada controle, um por vez, num tampo novo: cada um muda peça/medida/posição/conta,
+       abre prévia ou quadro, muda a tela (modo de ver, passo, referência) ou avisa o porquê ("ficou guardada, vale pra peça que ainda não existe").
+       Conferidos um a um: Base de cima marcada gera a peça; ▶ anda o tampo (antes só mexia no ponto de giro); ⤓ Piso desce com prévia e não liga peça. */
+    func testESCRITORIO_TampoContornoNenhumControleMudoNasAbas() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};window.confirm=function(){return true};window.prompt=function(){return null};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        /* D3 (Chefe 05/12): passa por TODAS as abas que aparecem no móvel-tampo e toca em cada controle (botão, caixa, lista, campo), um por vez, num tampo novo.
+           Cada um tem que: mudar peça/medida/posição/conta, OU abrir prévia/quadro, OU avisar o porquê. Controle só de tela (modo de ver, passo, referência) muda a tela. */
+        var novo=function(){loadState(initLimpo());S.W=5000;S.mods=[];draw();var m=TAMPO.novo('trap');m.lx=1500;m.lz=1500;draw();return m};
+        novo();S.m=S.mods[0];S.tab=0;panel();var tabs=[].slice.call(document.querySelectorAll('[data-t]')).map(function(b){return [b.dataset.t,b.textContent.trim()]}).filter(function(t){return /^\d+$/.test(t[0])&&!/Ambiente|Cores/.test(t[1])});R.abas=tabs.map(function(t){return t[1]}).join(' · ');
+        var ctl=function(){return [].slice.call(document.querySelectorAll('#bd button,#bd input,#bd select')).filter(function(e){return !e.closest('[data-tampo]')&&!e.disabled&&e.offsetParent!==null})};
+        var pecas=function(){var m=S.mods[0],P='';try{P=m?partsOf(m).map(function(p){return p.pk+'|'+p.cl+'x'+p.cw+'|'+p.mat+'|'+p.x+','+p.y+','+p.w+','+p.h}).join(';')+'#'+cutLines(m).map(function(l){return l.name+l.L+'x'+l.W+'q'+l.qty}).join(';')+'#'+JSON.stringify(mCost(m)):''}catch(e){P='ERR'}var s=snapState(),q=s.mods[0]||{};return P+'|'+JSON.stringify([s.fr,s.stones,s.rp,s.geo,s.isl,s.ops,s.env,s.W,s.H,(s.mods||[]).length,q.lx,q.lz,q.b,q.rot,q.wing,q.cor,q.lock])};
+        var tela=function(){return S.tab+'|'+S.sv+'|'+document.querySelectorAll('body > div:not([hidden])').length+'|'+(document.getElementById('bd')||{innerHTML:''}).innerHTML.length+'|'+!!document.querySelector('[data-pfok]')};
+        var toca=function(el){if(el.tagName==='BUTTON')el.click();else if(el.type==='checkbox'||el.type==='radio')el.click();else if(el.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change',{bubbles:true}))}else{var v=parseFloat(String(el.value).replace(',','.'));el.focus();el.value=isFinite(v)?String(v+37):'37';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.blur()}};
+        var fecha=function(){[].forEach.call(document.querySelectorAll('#fitq,#catm,#tpfita,#cutm,#m3d'),function(x){try{x.hidden=true}catch(_){}})};
+        var tot=0,nPeca=0,nAviso=0,nTela=0,nNada=0,rever=[],quebrou=0;
+        for(var ti=0;ti<tabs.length;ti++){var tb=+tabs[ti][0];novo();S.m=S.mods[0];S.tab=tb;panel();await W(20);var n=ctl().length;
+         for(var ci=0;ci<n;ci++){novo();S.m=S.mods[0];S.tab=tb;panel();await W(10);var el=ctl()[ci];if(!el)break;var p0=pecas(),j0=JSON.stringify(S.mods[0]),s0=tela(),t0=TS.length;try{toca(el)}catch(e){quebrou++}await W(15);tot++;
+          if(!S.mods.length||pecas()!==p0)nPeca++;else if(TS.length>t0)nAviso++;else if(JSON.stringify(S.mods[0])!==j0)rever.push([tb,ci]);else if(tela()!==s0)nTela++;else{nNada++;rever.push([tb,ci,1])}fecha()}}
+        /* os que mudaram só o dado guardado (ou nada): de novo, um a um, esperando o aviso do porquê */
+        var mudo=[],nPorque=0,nJa=0;for(var i=0;i<rever.length;i++){novo();S.m=S.mods[0];S.tab=rever[i][0];panel();await W(10);var el=ctl()[rever[i][1]];if(!el)continue;var lab=(el.tagName==='BUTTON'?el.textContent.trim():((el.closest('.g,.chk,label')||el.parentNode).textContent||'').trim()).slice(0,40),t0=TS.length,j0=JSON.stringify(S.mods[0]),s0=tela();try{toca(el)}catch(e){}await W(420);
+          if(TS.length>t0)nPorque++;else if(JSON.stringify(S.mods[0])===j0&&(el.classList.contains('sel')||el.classList.contains('on')||/msave/.test(Object.keys(el.dataset).join()))){nJa++}else if(JSON.stringify(S.mods[0])===j0&&tela()!==s0)nTela++;else mudo.push(tabs.filter(function(t){return +t[0]===rever[i][0]})[0][1]+': '+lab);fecha()}
+        R.controles=tot>200;R.resultado='mudos '+mudo.length+(mudo.length?' ('+mudo.slice(0,6).join(' | ')+')':'')+' · quebraram '+quebrou;R.tipos='peça/medida/posição/conta '+(nPeca>150)+' · aviso '+(nAviso+nPorque>10)+' · avisou o porquê '+(nPorque>=10);
+        /* exemplos conferidos um a um */
+        var m=novo();S.m=m;S.tab=0;panel();await W(20);document.querySelector('#bd [data-tt="teto"]').click();await W(60);R.teto=partsOf(S.mods[0]).map(function(p){return p.name+' '+p.cl+'×'+p.cw}).join(' + ')+' · corte '+cutLines(S.mods[0]).length;
+        m=novo();S.m=m;S.tab=0;panel();await W(20);var x0=m.lx;document.querySelector('#bd [data-pf="d"]').click();await W(60);R.seta='▶ anda '+(S.mods[0].lx-x0)+' mm · ponto de giro igual '+(S.mods[0].x===5||S.mods[0].x===m.x);
+        m=novo();S.m=m;S.tab=0;panel();await W(20);document.querySelector('#bd [data-pfa="pi"]').click();await W(120);var ok=document.querySelector('[data-pfok]');R.piso='prévia '+!!ok;if(ok){ok.click();await W(120)}R.piso+=' · topo '+(S.mods[0].b+S.mods[0].h)+' · peças '+partsOf(S.mods[0]).length;
+        m=novo();S.m=m;S.tab=3;panel();await W(20);var t1=TS.length;document.querySelector('#bd [data-pxc2="preto"]').click();await W(450);R.puxador=(TS.slice(t1).filter(function(t){return /não muda nenhuma peça agora/.test(t)}).length)+' aviso · peças '+partsOf(S.mods[0]).length;
+        m=novo();S.m=m;S.tab=4;panel();await W(20);var cb=document.querySelector('#bd input[type=checkbox]');R.tamponamento=cb?(function(){cb.click();return 1})():0;await W(80);R.tamponamento=partsOf(S.mods[0]).map(function(p){return p.name}).join(' + ');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["abas"] as? String, "Estrutura · Divisões · Portas · Internos · Tamponamentos · Fundos · Pedra · Eletrodomésticos · Ripado", "as 9 abas continuam aparecendo no tampo")
+        XCTAssertEqual(o["controles"] as? Bool, true, "mais de 200 controles tocados")
+        XCTAssertEqual(o["resultado"] as? String, "mudos 0 · quebraram 0", "nenhum controle mudo e nenhum quebrou")
+        XCTAssertEqual(o["tipos"] as? String, "peça/medida/posição/conta true · aviso true · avisou o porquê true", "a maioria muda peça/medida/posição/conta; o resto avisa")
+        XCTAssertEqual(o["teto"] as? String, "Tampo trapezoidal 1400×600 + Base superior 1400×600 · corte 2", "Base de cima (teto) marcada gera a peça e entra no corte")
+        XCTAssertEqual(o["seta"] as? String, "▶ anda 1 mm · ponto de giro igual true", "▶ do mover com precisão anda o tampo 1 mm (o ponto de giro fica)")
+        XCTAssertEqual(o["piso"] as? String, "prévia true · topo 25 · peças 1", "⤓ Piso: prévia, confirma, tampo no chão e nenhuma peça a mais")
+        XCTAssertEqual(o["puxador"] as? String, "1 aviso · peças 1", "cor do puxador sem porta: fica guardada e avisa o porquê")
+        XCTAssertEqual(o["tamponamento"] as? String, "Tampo trapezoidal + Tamponamento esquerdo", "tamponamento marcado gera a peça")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -37115,5 +37160,39 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semFalso"] as? String, "mesa na frente do armário true · 5 peças true · aviso de \"por cima\" false · armário igual true", "AVISO-FALSO (Code 3, 05/12/2026): sem tocar em nada, o aviso de criação não diz \"por cima de outro móvel\"")
         XCTAssertEqual(o["reabre"] as? String, "5 peças · lista true", "salvar e reabrir: as 5 peças e o registro na lista continuam")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* LIVRE-SETAS (05/12/2026, achado na varredura D3 dos tampos; Chefe: botão sem função é proibido, corrigir na causa compartilhada): ◀ ▶ do "Mover com precisão"
+       num móvel livre mexiam no m.x (só o ponto de giro) e nada andava na tela. Agora o passo anda o móvel (lx/lz) ao longo da largura dele, no giro em que está;
+       ▲ ▼ como sempre. Módulo de parede igual. */
+    func testLIVRESETAS_MoverComPrecisaoAndaOMovelLivreDeVerdade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var seta=async function(k){var b=document.querySelector('#bd [data-pf="'+k+'"]');if(!b){var d=[].slice.call(document.querySelectorAll('#bd details')).filter(function(x){return /Mover com precis/.test(x.textContent)})[0];if(d){d.open=true;await W(30)}b=document.querySelector('#bd [data-pf="'+k+'"]')}if(!b)return 'sem botão';b.click();await W(60);return 'ok'};
+        var pe=function(m){var f=lvFoot(m);return Math.round(f.x0*10)/10+','+Math.round(f.z0*10)/10};
+        loadState(initLimpo());S.W=6000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.wing='L';a.lx=1000;a.lz=1500;a.rot=0;b.wing='L';b.lx=4000;b.lz=3000;b.rot=0;draw();S.m=a;S.tab=0;panel();await W(40);
+        var x0=a.x,p0=pe(a),Zb=JSON.stringify(b);R.botoes=await seta('d');R.direita='lx '+a.lx+' · pegada '+p0+' → '+pe(a)+' · ponto de giro igual '+(a.x===x0);
+        await seta('e');await seta('e');R.esquerda='lx '+a.lx+' · pegada '+pe(a);
+        var b0=a.b;await seta('c');R.sobe='do chão '+b0+' → '+a.b+' · lx '+a.lx;await seta('b');R.desce='do chão '+a.b;var n0=TS.length;await seta('b');R.piso='do chão '+a.b+' · aviso '+TS.slice(n0).filter(function(t){return /Abaixo do piso/.test(t)}).length;
+        /* girado 90°: ▶ anda ao longo da largura do móvel (que agora aponta pro fundo) */a.rot=90;draw();S.m=a;panel();await W(40);var l0=[a.lx,a.lz];await seta('d');R.girado='lx '+(a.lx-l0[0])+' · lz '+(a.lz-l0[1]);
+        /* o outro móvel não mexe · travado não anda · desfazer volta */R.outro='igual '+(JSON.stringify(b)===Zb);a.lock=1;var l1=a.lx,z1=a.lz;await seta('d');R.travado=(a.lx===l1&&a.lz===z1)+' · aviso '+TS.some(function(t){return /travado/.test(t)});delete a.lock;
+        a.rot=0;draw();S.m=a;panel();await W(900);var l2=a.lx;await seta('d');await W(900);$('und').click();await W(150);R.desfaz='andou e voltou '+(S.mods[0].lx===l2);
+        /* módulo de parede: ◀ ▶ como sempre (pelo x da parede) */loadState(initLimpo());S.W=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));var w=S.mods[0];w.x=1000;draw();S.m=w;S.tab=0;panel();await W(40);var wx=w.x;await seta('d');R.parede='x '+wx+' → '+w.x+' · livre '+(w.wing==='L');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["botoes"] as? String, "ok", "as setas aparecem no móvel livre")
+        XCTAssertEqual(o["direita"] as? String, "lx 1001 · pegada 1000,1500 → 1001,1500 · ponto de giro igual true", "▶ anda 1 mm de verdade (pegada 1000 → 1001); o ponto de giro não muda (antes: nada andava)")
+        XCTAssertEqual(o["esquerda"] as? String, "lx 999 · pegada 999,1500", "◀ ◀ volta e passa 1 mm")
+        XCTAssertEqual(o["sobe"] as? String, "do chão 0 → 1 · lx 999", "▲ sobe 1 mm sem mexer na posição")
+        XCTAssertEqual(o["desce"] as? String, "do chão 0", "▼ desce de volta")
+        XCTAssertEqual(o["piso"] as? String, "do chão 0 · aviso 1", "abaixo do piso: aviso, nada muda")
+        XCTAssertEqual(o["girado"] as? String, "lx 0 · lz 1", "girado 90°: ▶ anda ao longo da largura do móvel")
+        XCTAssertEqual(o["outro"] as? String, "igual true", "o outro móvel livre não mexe")
+        XCTAssertEqual(o["travado"] as? String, "true · aviso true", "travado não anda e avisa")
+        XCTAssertEqual(o["desfaz"] as? String, "andou e voltou true", "desfazer volta o passo")
+        XCTAssertEqual(o["parede"] as? String, "x 1000 → 1001 · livre false", "módulo de parede: ◀ ▶ como sempre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

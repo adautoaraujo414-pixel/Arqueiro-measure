@@ -6913,3 +6913,29 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Antigo × novo sobre todas as saídas gravadas da bateria completa (1366 e 430): falhas 0 × 0; conferidos 1264 × 1280; não conferidos 82 × 68.
   - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
   - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.
+## RELE-CONSERTO · o conserto automático do 3D (PEDIDO 45) mudava o projeto salvo (Chefe 04/12, decisão sobre o risco do RELE-OLHAR) — Claude 6
+- **Decisão do Chefe:** o conserto pode continuar existindo, mas NÃO pode mudar o projeto salvo (§3, §12).
+- **Erro (comprovado no d4c14ebf, quebra forçada: o 1º diagnóstico depois do `open3D` acusa o módulo 1 sem caixas):**
+  - o conserto relia o projeto (`loadState(snapState())`) e o reler normalizava: `wing` vazio → 0 em 5 módulos da cozinha;
+  - trocava a escolha (nenhuma → módulo 1), também na sala;
+  - o salvar automático gravava tudo isso no projeto salvo;
+  - o desfazer já ficava intacto (DESFAZER-3D).
+- **Causa:** pra refazer o 3D o conserto precisa de objetos NOVOS (é o "fechar e abrir" do PEDIDO 45). Mas o caminho usado pra criá-los era o `loadState`, que normaliza e escolhe.
+- **Correção:**
+  - o conserto continua relendo (objetos novos, 3D refeito), e logo depois iguala os objetos novos ao JSON de antes (`igl_`): chave que o reler acrescentou sai, valor que ele trocou volta;
+  - a escolha volta a ser a de antes (nenhuma → nenhuma);
+  - confere `snapState()` antes = depois e registra em `window.__diag3Rele` ('igual' / 'DIFERENTE'); não repete.
+  - A normalização ao ABRIR projeto antigo não foi mexida.
+- **Teste:** `testRELECONSERTO_ConsertoDo3DRefazSemMudarProjetoSalvoNemDesfazer` (cozinha sem escolha, cozinha com módulo escolhido, sala). Confere: consertou (objetos novos), 3D com caixas, projeto igual, escolha igual, salvo igual, desfazer igual, desfaz certo. No d4c14ebf falha nos 3 casos (projeto e salvo MUDOU; escolha TROCOU onde não havia). Depois passa em 430/820/1366.
+
+## EXPORTAR-OLHAR · auditoria "exportar/compartilhar não muda dados" (Chefe 04/12) — Claude 6
+- **Método:** cozinha (`demoScene`) e sala (`demoSala`), com edição no desfazer e projeto salvo, preços ligados. `window.print`/`window.open` neutralizados. Antes × depois de cada ação: `snapState()`, projeto salvo, `HIST/FUT` e `budget()`.
+- **CORRETO, nada muda:**
+  - PDF do plano (`cutPrint`);
+  - dados do orçamento (`quoteData`) e orçamento PDF (`makeQuote`);
+  - DXF (`dxfPecas`/`dxfTexto` e baixar `dxfShare`);
+  - lista CSV (`csvTexto`/`csvBaixa`) e lista de corte (`openCut`, depois do NO-PURO);
+  - link do cliente (`clientPayload`), mandar o corte (`cutPayload`), ao vivo (`shareSend`);
+  - orçamento do cliente (`orcPayload`) e resumo da marmoraria (`marmHtml`).
+- **Só a escolha (correto, mesmo caso das abas no RELE-OLHAR):** abrir a aba da pedra pelo painel escolhe um módulo, e o salvar automático guarda a escolha. Nenhum dado de fabricação muda.
+- **NÃO VERIFICÁVEL aqui:** o arquivo de backup é gerado pelo app nativo a partir dos projetos salvos. O editor só tem "recuperar backup" (entra como cópia).

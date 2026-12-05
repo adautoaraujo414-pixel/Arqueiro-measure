@@ -34275,6 +34275,31 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // RELE-CONSERTO (Chefe 04/12, decisão: o conserto automático do 3D pode existir, mas NÃO muda o projeto; §3, §12). Quando o 3D sai quebrado (PEDIDO 45),
+    // ele se refaz relendo o projeto em objetos novos. Antes (d4c14ebf) o reler normalizava (wing vazio → 0 em 5 módulos da cozinha), trocava a escolha
+    // (nenhuma → módulo 1) e o salvar gravava isso. Aqui a quebra é forçada: o 1º diagnóstico depois de abrir acusa o módulo 1 sem caixas.
+    func testRELECONSERTO_ConsertoDo3DRefazSemMudarProjetoSalvoNemDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var fecha3=async function(){var x=document.getElementById('v3x');if(x&&getComputedStyle(document.getElementById('v3')).display!=='none'){x.click();await W(250)}};
+        var salvo=function(){var p=pLoadAll().filter(function(q){return q.id===CUR})[0];return p?JSON.stringify(p.current):''};
+        for(const c of [['cozinha',function(){demoScene()},-1],['cozinha com módulo escolhido',function(){demoScene()},2],['sala',function(){demoSala()},-1]]){
+          loadState(initLimpo());c[1]();await W(900);await fecha3();S.m=S.mods[0];S.mods[0].x+=10;draw();await W(800);S.m=c[2]>=0?S.mods[c[2]]:null;draw();await W(100);try{saveNow()}catch(_){}
+          var j0=JSON.stringify(snapState()),s0=salvo(),h0=HIST.length+'/'+FUT.length,ob0=S.mods[0],x0=S.mods[0].x,sel0=S.m;
+          var d3=window.diag3,n=0;window.diag3=function(){var d=d3.apply(this,arguments);if(n++===0&&d.mods[0])d.mods[0].caixas=0;return d};window.__diag3Antes=null;
+          open3D();await W(1600);window.diag3=d3;var cons=!!window.__diag3Antes&&S.mods[0]!==ob0,cx=__boxes().length>0;var j1=JSON.stringify(snapState()),h1=HIST.length+'/'+FUT.length,esc=(sel0===null?S.m===null:S.mods.indexOf(S.m)===c[2]);
+          await fecha3();try{saveNow()}catch(_){}await W(200);var s1=salvo();document.getElementById('und').click();await W(100);
+          R[c[0]]=(cons?'consertou':'NÃO CONSERTOU')+' · 3D '+(cx?'com caixas':'SEM CAIXAS')+' · projeto '+(j1===j0?'igual':'MUDOU')+' · escolha '+(esc?'igual':'TROCOU')+' · salvo '+(s1===s0?'igual':'MUDOU')+' · desfazer '+(h1===h0?'igual':'MUDOU')+' · '+(Math.round(S.mods[0].x)===Math.round(x0-10)?'desfaz certo':'DESFAZ ERRADO')}
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        let ok = "consertou · 3D com caixas · projeto igual · escolha igual · salvo igual · desfazer igual · desfaz certo"
+        XCTAssertEqual(o["cozinha"] as? String, ok)
+        XCTAssertEqual(o["cozinha com módulo escolhido"] as? String, ok)
+        XCTAssertEqual(o["sala"] as? String, ok)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.

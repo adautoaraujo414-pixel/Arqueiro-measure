@@ -322,3 +322,9 @@
 • Avisos: móvel solto na área livre que passa da sala (parede, teto ou chão) agora aparece em ⚠ avisos, com o lado e quanto passou. Vale pra qualquer móvel, não só os de escritório. Nada muda sozinho.
 • Avisos: móvel solto na área livre que entra num canto em L agora aparece em ⚠ avisos (antes não avisava).
 • Arrastar módulo na parede: móvel solto na área livre que está longe não segura mais o módulo; o que está de verdade na frente da parede é respeitado.
+• Mover com precisão: com o módulo encostado no vizinho, a seta de 1 mm agora pergunta "Aplicar mesmo assim" (antes não fazia nada pra um lado e entrava sem perguntar pro outro). Aplicando, só o módulo escolhido anda e a sobreposição fica na lista de avisos.
+• Forno em vão estreito: o app não anda mais a divisória sozinho. O nicho entra, sai o aviso com quanto falta e o painel mostra o botão "Abrir o vão", com prévia antes de confirmar. Vale também nas torres, que antes não avisavam.
+• "Livre (no meio da sala)" sem lugar no piso: o móvel agora vai pro centro e o app avisa se ficou por cima de outro móvel ou passando da parede (com os mm). Antes recusava. Nenhum outro móvel anda.
+• Painel: quando a junta escolhida não cabe na fileira de placas, o aviso agora diz quanto cada placa ficaria, o mínimo (50 mm) e quanto falta.
+• Trocar o módulo de parede sem lugar na parede escolhida: em vez de recusar, o app pergunta e oferece "Colocar mesmo assim". O módulo vai inteiro, nenhum outro anda e a sobreposição fica na lista de avisos.
+• Painel: junta que deixaria uma placa abaixo de 50 mm agora pergunta "Aplicar mesmo assim" (com o motivo e quanto falta) em vez de só recusar. Aplicando, as placas saem em mm inteiro, o tamanho total não muda e o aviso fica na lista. Se não sobra largura nenhuma pra placa, o app só explica.

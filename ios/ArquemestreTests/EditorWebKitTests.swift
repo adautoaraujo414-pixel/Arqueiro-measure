@@ -9038,7 +9038,7 @@ final class EditorWebKitTests: XCTestCase {
         /* 2. ligar tamponamento do lado sem espaço: não liga, nada entra em nada, nada muda de medida, e avisa */
         clr(1810);await add('Balcão 2 portas');await add('Balcão 2 portas');await toca(0,'tl',false);await toca(0,'tr',false);await toca(1,'tl',false);await toca(1,'tr',false);S.mods[0].x=5;S.mods[1].x=905;S.mods[0].w=900;S.mods[1].w=900;draw();
         var antes=S.mods.map(function(q){return q.x+'/'+q.w}).join(' | ');TO=[];var r1=await toca(1,'tl',true);
-        R.semEspaco=r1+' · tudo como estava '+(S.mods.map(function(q){return q.x+'/'+q.w}).join(' | ')===antes)+' · avisou '+TO.some(function(t){return /Não cabe/.test(t)});
+        /* RÉGUA-SEM-ESPAÇO (regra do Adauto de 27/11/2026; ordem do Chefe em 05/12/2026): sem espaço a régua não é mais recusada — liga, ninguém anda nem muda de medida, e avisa (o nome do teste ficou do comportamento antigo) */await new Promise(function(r){setTimeout(r,500)});R.semEspaco=r1+' · tudo como estava '+(S.mods.map(function(q){return q.x+'/'+q.w}).join(' | ')===antes)+' · avisou '+TO.filter(function(t){return /^⚠ Régua de tamponamento/.test(t)}).join(' / ');
         /* com espaço: liga e o módulo anda a régua */
         clr(3000);await add('Balcão 2 portas');await add('Balcão 2 portas');await toca(0,'tl',false);await toca(0,'tr',false);await toca(1,'tl',false);await toca(1,'tr',false);var x1=S.mods[1].x;TO=[];var r2=await toca(1,'tl',true);
         R.comEspaco=r2+' · andou '+(S.mods[1].x-x1)+' · larguras '+S.mods.map(function(q){return q.w}).join(',')+' · avisou '+TO.some(function(t){return /Não cabe/.test(t)});
@@ -9052,7 +9052,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["no3D"] as? Int, 0)
         XCTAssertEqual(o["subiuAPedra"] as? String, "faltava 30 · peça 1 · topo do tamponamento 850 · pedra começa em 850")
         XCTAssertEqual(o["semPedra"] as? String, "ligado · peça 1")
-        XCTAssertEqual(o["semEspaco"] as? String, "desligado · tudo como estava true · avisou true")
+        XCTAssertEqual(o["semEspaco"] as? String, "ligado · tudo como estava true · avisou ⚠ Régua de tamponamento esquerda ligada sem espaço: 30 mm por cima do que está ao lado (ou passando da parede). Nada foi movido nem diminuído; veja a lista de avisos.")
         XCTAssertEqual(o["comEspaco"] as? String, "ligado · andou 30 · larguras 900,900 · avisou false")
         XCTAssertEqual(o["sugPedra"] as? Bool, true, "PEDRA-SUG (§12, 25/11): a pedra não cresce sozinha; aparece a sugestão")
         XCTAssertEqual(o["pedraAcompanha"] as? String, "ligado · larguras iguais true · pedra cresceu 30")
@@ -12887,14 +12887,14 @@ final class EditorWebKitTests: XCTestCase {
         var novo=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2600;draw();newTpl(T('Balcão 2 portas'));draw();if(window.SOLO2)soloOff();var m=S.mods[0];m.x=35;m.w=1935;m.v=[{k:'drawers',n:3,cava:true},{k:'free',n:1},{k:'free',n:1},{k:'free',n:1},{k:'free',n:1}];m.div=[0.24,0.48,0.62,0.9];draw();S.m=m;return m};
         var vz=function(m){return vaoRanges(m).map(function(r){return Math.round(r[1]-r[0])}).join(',')};
         var menu=function(){return document.getElementById('vmenu')};
-        var corte=function(m,vi){var c=partsOf(m).filter(function(p){return p.name==='Corte do forno'&&p.vi===vi})[0];return c?c.w+'×'+c.h:'sem forno'};
+        var corte=function(m,vi){var c=partsOf(m).filter(function(p){return p.name==='Corte do forno'&&p.vi===vi})[0];/* 05/12/2026 (Code 2 / Chefe): w e h aqui são a GEOMETRIA DO DESENHO do recorte (peça noCut, fora do plano de corte; a medida de corte dela é cl/cw, mm inteiro). Compara com 1 décimo pra não gravar ruído de ponto flutuante (251.69999999999993) no esperado */return c?(Math.round(c.w*10)/10)+'×'+(Math.round(c.h*10)/10):'sem forno'};
         /* 1. vão de 183 (o do print): escolhe o forno de 60 */
         var m=novo();R.antes=vz(m);vmenuOpen(0,4,200,300);menu().querySelector('[data-vk="oven"]').click();var tx=menu()?menu().textContent:'';R.lista='aparelhos '+menu().querySelectorAll('[data-vk^="ov|"]').length+' · tem micro-ondas '+/Micro-ondas de embutir/.test(tx)+' · tem só o nicho '+/Só o nicho/.test(tx);
         menu().querySelector('[data-vk="ov|f_bo67"]').click();R.forno60NoVaoDe183='vãos '+vz(m)+' · forno '+corte(m,4)+' · '+m.v[4].mdl;
         /* 2. micro-ondas no vão de 252 */
         vmenuOpen(0,2,200,300);menu().querySelector('[data-vk="oven"]').click();menu().querySelector('[data-vk="ov|x_bm146"]').click();R.microNoVao3='vãos '+vz(m)+' · micro '+corte(m,2);
         /* 3. não cabe: módulo de 1 vão de 450 */
-        loadState(initLimpo());S.env='cozinha';S.W=3200;S.H=2600;draw();newTpl(T('Balcão 1 porta'));draw();if(window.SOLO2)soloOff();var m2=S.mods[0];TT=[];vmenuOpen(0,0,200,300);menu().querySelector('[data-vk="oven"]').click();menu().querySelector('[data-vk="ov|f_bo67"]').click();R.naoCabe='vão '+vz(m2)+' · continua '+m2.v[0].k+' · aviso '+(TT.filter(function(t){return /Não cabe/.test(t)}).length?'sim':'não');
+        loadState(initLimpo());S.env='cozinha';S.W=3200;S.H=2600;draw();newTpl(T('Balcão 1 porta'));draw();if(window.SOLO2)soloOff();/* NICHO-MAIOR (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir"; ordem do Chefe em 05/12/2026): o aparelho maior que o vão não é mais recusado ("Não cabe" + continua porta). Agora entra, o módulo NÃO muda de medida e sai o aviso de sempre com o quanto falta. A espera é pra o módulo recém-criado já ser um módulo do projeto (na mesma ação da criação o app ainda encaixa o novo, regra da criação) */await new Promise(function(r){setTimeout(r,80)});var m2=S.mods[0],md2=[m2.x,m2.w,m2.h,m2.d].join('/');TT=[];vmenuOpen(0,0,200,300);menu().querySelector('[data-vk="oven"]').click();menu().querySelector('[data-vk="ov|f_bo67"]').click();await new Promise(function(r){setTimeout(r,300)});R.naoCabe='vão '+vz(m2)+' · agora '+m2.v[0].k+' · módulo igual '+([m2.x,m2.w,m2.h,m2.d].join('/')===md2)+' · aviso: '+TT.filter(function(t){return /^Atenção/.test(t)}).join(' / ');
         /* 4. arrastar a divisória pra apertar o forno: para no nicho */
         m=novo();vmenuOpen(0,4,200,300);menu().querySelector('[data-vk="oven"]').click();menu().querySelector('[data-vk="ov|f_bo67"]').click();draw();S.m=m;draw();
         var sv=document.getElementById('svg'),ev=function(t,x,y,el){(el||document.elementFromPoint(x,y)||sv).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:5,isPrimary:true,pointerType:'touch'}))};
@@ -12910,11 +12910,12 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["antes"] as? String, "450,442,252,518,183")
         XCTAssertEqual(o["lista"] as? String, "aparelhos 26 · tem micro-ondas true · tem só o nicho true")
-        XCTAssertEqual(o["forno60NoVaoDe183"] as? String, "vãos 450,442,252,141,560 · forno 560×580 · f_bo67")
-        XCTAssertEqual(o["microNoVao3"] as? String, "vãos 450,175,560,100,560 · micro 560×380")
-        XCTAssertEqual(o["naoCabe"] as? String, "vão 420 · continua door · aviso sim")
+        /* VÃO-ABRE (ordem do Chefe em 05/12/2026 11:29; regra do Adauto de 27/11/2026 "o app não altera uma vírgula sozinho"): escolher o aparelho NÃO abre mais o vão andando as divisórias dos vãos ao lado (antes: 518,183 virava 141,560). Os vãos ficam como estavam, o nicho pedido fica gravado (560) e o corte sai na largura do vão até a pessoa usar o botão "Abrir o vão" (aviso, lista e botão conferidos no testVAOABRE_…). Mudaram por isso as 3 linhas: forno60NoVaoDe183, microNoVao3 e soONicho */
+        XCTAssertEqual(o["forno60NoVaoDe183"] as? String, "vãos 450,442,252,518,183 · forno 183×580 · f_bo67")
+        XCTAssertEqual(o["microNoVao3"] as? String, "vãos 450,442,252,518,183 · micro 251.7×380")
+        XCTAssertEqual(o["naoCabe"] as? String, "vão 420 · agora oven · módulo igual true · aviso: Atenção: Base 450 × 820: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 450 mm. Diferença: 150 mm. Nenhuma medida foi alterada.")
         XCTAssertEqual(o["apertarComDivisoria"] as? String, "vãos 450,442,252,141,560 · forno 560×580")
-        XCTAssertEqual(o["soONicho"] as? String, "vão oven · 560×595")
+        XCTAssertEqual(o["soONicho"] as? String, "vão oven · 518.4×595")
         XCTAssertEqual(o["duasPortas"] as? String, "vãos 450,442,785,183 · portas 397+397 · pedestal em 922 · embaixo de divisória true · dentro de porta false")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -17193,13 +17194,15 @@ final class EditorWebKitTests: XCTestCase {
           return p?('2D/peça '+Math.round(p.x)+'+'+Math.round(p.w)+' · 3D '+(bx.length?Math.round(x0)+'→'+Math.round(x1):'FALTA')+' · corte '+cl.length+' linha(s)'):'sem peça'};
         var lado=function(mi,d){var m=S.mods[mi];return d==='e'?Math.round(m.x):Math.round(m.x+m.w)};
         var cena=function(W_,itens){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=W_;S.H=2700;S.stones=[];draw();itens.forEach(function(n){newTpl(T(n))});['tl','tr'].forEach(function(k){S.mods.forEach(function(m){m[k]=false;delete m[k+'Auto'];m[k+'M']=1})});draw()};
-        cena(1810,['Balcão 2 portas','Balcão 2 portas']);S.mods[1].w=900;S.mods[1].x=905;draw();await W(50);R.parede='módulos '+pos()+' · larguras '+S.mods.map(function(m){return m.w}).join(',')+' · parede 1810';var st0=histKey(snapState());TL=[];
-        await usar(0,'tl',true);R.ligado=!!S.mods[0].tl;R.igual=histKey(snapState())===st0;R.aviso=TL.filter(function(t){return /Não cabe/.test(t)}).length>0;
+        cena(1810,['Balcão 2 portas','Balcão 2 portas']);S.mods[1].w=900;S.mods[1].x=905;draw();await W(50);R.parede='módulos '+pos()+' · larguras '+S.mods.map(function(m){return m.w}).join(',')+' · parede 1810';var st0=histKey(snapState());TL=[];var pm0=pos()+' '+med();
+        /* RÉGUA-SEM-ESPAÇO (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir"; ordem do Chefe em 05/12/2026): sem espaço a régua não é mais recusada. Agora liga no lugar, NINGUÉM anda nem muda de medida (o "igual" passou a conferir posição e medida de todos; o projeto muda só na opção ligada) e sai o aviso técnico */
+        await usar(0,'tl',true);await W(500);R.ligado=!!S.mods[0].tl;R.igual=(pos()+' '+med())===pm0;R.soAOpcao=histKey(snapState())!==st0;R.aviso=TL.filter(function(t){return /^⚠ Régua de tamponamento esquerda ligada sem espaço: 30 mm por cima do que está ao lado \(ou passando da parede\)\. Nada foi movido nem diminuído; veja a lista de avisos\.$/.test(t)}).length===1;
         R.errs=__errs.length;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["parede"] as? String, "módulos 5,905 · larguras 900,900 · parede 1810")
-        XCTAssertEqual(o["ligado"] as? Bool, false)
-        XCTAssertEqual(o["igual"] as? Bool, true, "sem espaço: o projeto fica exatamente como estava")
+        XCTAssertEqual(o["ligado"] as? Bool, true)
+        XCTAssertEqual(o["igual"] as? Bool, true, "sem espaço: ninguém anda nem muda de medida")
+        XCTAssertEqual(o["soAOpcao"] as? Bool, true)
         XCTAssertEqual(o["aviso"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -19907,7 +19910,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["desfazBit"] as? Bool, true)
         XCTAssertEqual(o["refazBit"] as? Bool, true)
         XCTAssertEqual(o["travado"] as? String, "não andou · 🔒 Módulo travado · 4 toques em cima destrava")
-        XCTAssertEqual(o["colisao"] as? String, "⚠ Fica por cima de: Superior 1000 × 750 (sobrepõe 2 mm).")
+        /* PASSO-ENCOSTADO (ordem do Chefe em 05/12/2026, item b; §12 "nenhum botão mudo"): encostado no vizinho, a pergunta agora sai já no 1º mm que entra (antes o 1º passo de 1 mm passava calado por ficar abaixo da folga de colisão e a pergunta só vinha no 2º: "sobrepõe 2 mm") */
+        XCTAssertEqual(o["colisao"] as? String, "⚠ Fica por cima de: Superior 1000 × 750 (sobrepõe 1 mm).")
         XCTAssertEqual(o["colisaoNaoAplicou"] as? Bool, true)
         XCTAssertEqual(o["cancelar"] as? Bool, true)
         XCTAssertEqual(o["tampIgual"] as? Bool, true)
@@ -24690,7 +24694,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){if(q&&q.n===n&&!r&&!q.act)r=q})});return JSON.parse(JSON.stringify(r))};
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;draw();newTpl(T('Balcão porta + gavetas'));var m=S.mods[0],gi=m.v.map(function(v){return v.k}).indexOf('drawers');S.m=m;S.sv=gi;
         R.colisoes=[2,3,4,5,6,7,8].map(function(n){var c=JSON.parse(JSON.stringify(m));c.v[gi].n=n;return n+':'+gavColide(c,gi).length}).join(' ');
-        S.tab=2;panel();var plus=function(){S.m=S.mods[0];S.sv=gi;S.tab=2;panel();var b=document.querySelector('#bd [data-n="1"]');if(b)b.click();return S.mods[0].v[gi].n};R.mais=[plus(),plus(),plus()].join(',')+' · '+/Cabem até 4/.test(TL.slice(-1)[0]||'');
+        S.tab=2;panel();var plus=function(){S.m=S.mods[0];S.sv=gi;S.tab=2;panel();var b=document.querySelector('#bd [data-n="1"]');if(b)b.click();return S.mods[0].v[gi].n};/* GAVETA-CAVA (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir", que vale sobre a de 23/11; ordem do Chefe em 05/12/2026, item a): o "+" não é mais barrado em 4. As gavetas pedidas entram (5, 6…) e sai o aviso técnico com a interferência e quantas cabem sem ela; o quadro do vão e o botão "Usar N gavetas" continuam conferidos abaixo */R.mais=[plus(),plus(),plus()].join(',');await W(1500);R.mais+=' · '+(TL.filter(function(t){return /^⚠ \d+ gavetas/.test(t)}).slice(-1)[0]||'sem aviso');
         var an=JSON.parse(JSON.stringify(snapState()));an.mods[0].v[gi].n=7;loadState(an);draw();R.antigoAbre=S.mods[0].v[gi].n;S.m=S.mods[0];S.sv=gi;S.tab=2;panel();var w=document.querySelector('#bd [data-gvcol]');R.aviso=!!w&&/não cabem/.test(w.textContent);
         await W(800);document.querySelector('#bd [data-gvfix]').click();await W(60);R.botao=S.mods[0].v[gi].n+' · '+gavColide(S.mods[0],gi).length;await W(800);document.getElementById('und').click();await W(100);R.desfez=S.mods[0].v[gi].n;
         m=S.mods[0];m.v[gi].cava=false;m.v[gi].n=4;draw();S.m=m;S.tab=2;panel();var sc=function(){S.m=S.mods[0];S.sv=gi;S.tab=2;panel();var b=document.querySelector('#bd [data-n="1"]');if(b)b.click();return S.mods[0].v[gi].n};R.semCava=[sc(),sc(),sc(),sc()].join(',');
@@ -24698,7 +24702,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["colisoes"] as? String, "2:0 3:0 4:0 5:1 6:1 7:2 8:10", "Balcão porta + gavetas com cava: cabem até 4")
-        XCTAssertEqual(o["mais"] as? String, "4,4,4 · true", "o + para em 4 e diz quantas cabem")
+        XCTAssertEqual(o["mais"] as? String, "4,5,6 · ⚠ 5 gavetas no vão 2: a caixa da gaveta 1 entra 10 mm na travessa frontal. Sem interferência cabem até 4. Nada mais mudou; veja a lista de avisos.", "o + não é mais barrado (27/11): entra e avisa quantas cabem sem interferência")
         XCTAssertEqual(o["antigoAbre"] as? Int, 7, "projeto antigo não muda sozinho")
         XCTAssertEqual(o["aviso"] as? Bool, true)
         XCTAssertEqual(o["botao"] as? String, "4 · 0", "botão: o máximo que cabe, sem colisão")
@@ -31660,7 +31664,8 @@ return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat
         for(const w of ['e','d']){wvGo(w);await W(200);MI=S.mods.findIndex(function(q){return !q.sup});L.push(await caso((w==='e'?'esquerda':'direita')+' largura esquerda','w',['9','6','0'],'esq'));L.push(await caso((w==='e'?'esquerda':'direita')+' largura centro','w',['9','6','0'],'centro'));wvGo('f');await W(150)}
         R.r=L.join('\n');R.errs=__errs.length-e0;delete PR.cotas;return JSON.stringify(R)
         """#)
-        XCTAssertEqual(o["r"] as? String, "fundo largura esquerda · chip true · prévia: Largura 450 → 550: anda a lateral ESQUERDA (de quem olha) +100; a direita fica parada. | Folga esquerda 970 → 870 · nada antes do ✓ true · resultado = prévia true (900/550/1560/750) · tela: esq anda ←, dir parada, topo parado, base parada · ↶ volta\nfundo largura centro · chip true · prévia: Largura 450 → 550: as duas laterais andam +50 (centro fica no lugar). | Folga esquerda 970 → 920 · direita 920 → 870 · nada antes do ✓ true · resultado = prévia true (950/550/1560/750) · tela: esq anda ←, dir anda →, topo parado, base parada · ↶ volta\nfundo altura baixo · chip true · prévia: Altura 750 → 850: a BASE desce 100; o topo fica no lugar. | Do chão: 1560 → 1460 · nada antes do ✓ true · resultado = prévia true (1000/450/1460/850) · tela: esq parada, dir parada, topo parado, base desce · ↶ volta\nfundo altura centro · chip true · prévia: Altura 750 → 850: topo e base andam 50 cada (centro fica no lugar). | Até o teto: 390 → 340 | Do chão: 1560 → 1510 · nada antes do ✓ true · resultado = prévia true (1000/450/1510/850) · tela: esq parada, dir parada, topo sobe, base desce · ↶ volta\nfundo profundidade trás · chip true · prévia: Profundidade 350 → 400: o FUNDO anda +50 (pra parede); a frente fica no lugar. | Afastamento da parede: 100 → 50 · nada antes do ✓ true · afastamento 100 → 50 · d 400 · tela: esq parada, dir parada, topo parado, base parada · ↶ volta\nfundo profundidade centro · chip true · prévia: Profundidade 350 → 400: frente e fundo andam 25 cada. | Afastamento da parede: 100 → 75 · nada antes do ✓ true · afastamento 100 → 75 · d 400 · tela: esq parada, dir parada, topo parado, base parada · ↶ volta\nfundo profundidade trás sem lugar · chip true · prévia: Profundidade 350 → 500: o FUNDO anda +150 (pra parede); a frente fica no lugar. | Afastamento da parede: 100 → -50 | ⚠ Pra esse lado não cabe: entra na parede de trás (afastamento -50). Assim nada muda: escolha outro lado ou outra medida. · nada antes do ✓ true · não cabe → nada mudou true · tela: esq parada, dir parada, topo parado, base parada · aviso: ⚠ Pra esse lado não cabe (entra na parede de trás (afastamento -50)): nada mudou · ↶ volta\nfundo largura esquerda sem lugar · chip true · prévia: Largura 450 → 550: anda a lateral ESQUERDA (de quem olha) +100; a direita fica parada. | Folga esquerda 5 → -95 | ⚠ Pra esse lado não cabe: passa da parede. Assim nada muda: escolha outro lado ou outra medida. · nada antes do ✓ true · não cabe → nada mudou true · tela: esq parada, dir parada, topo parado, base parada · aviso: ⚠ Pra esse lado não cabe (passa da parede): nada mudou · ↶ volta\nfundo largura padrão sem lugar · chip true · prévia: Largura 450 → 550: anda a lateral DIREITA (de quem olha) +100; a esquerda fica parada. | Folga direita 5 → -95 | ⚠ Assim passa da parede. Escolha outra direção acima; confirmando assim, vale a regra de hoje: o app procura um lugar livre pro módulo ou não aplica. · nada antes do ✓ true · confirmado: vale a regra de sempre (posição não conferida aqui: achado separado, 29/11) · ↶ volta\nesquerda largura esquerda · chip true · prévia: Largura 860 → 960: anda a lateral ESQUERDA (de quem olha) +100; a direita fica parada. | Folga esquerda 560 → 460 · nada antes do ✓ true · resultado = prévia true (1500/960/0/820) · tela: esq anda ←, dir parada, topo parado, base parada · ↶ volta\nesquerda largura centro · chip true · prévia: Largura 860 → 960: as duas laterais andam +50 (centro fica no lugar). | Folga esquerda 560 → 510 · direita 1500 → 1450 · nada antes do ✓ true · resultado = prévia true (1450/960/0/820) · tela: esq anda ←, dir anda →, topo parado, base parada · ↶ volta\ndireita largura esquerda · chip true · prévia: Largura 800 → 960: anda a lateral ESQUERDA (de quem olha) +160; a direita fica parada. | Folga esquerda 1170 → 1010 · nada antes do ✓ true · resultado = prévia true (1040/960/0/2400) · tela: esq anda ←, dir parada, topo parado, base parada · ↶ volta\ndireita largura centro · chip true · prévia: Largura 800 → 960: as duas laterais andam +80 (centro fica no lugar). | Folga esquerda 1170 → 1090 · direita 890 → 810 · nada antes do ✓ true · resultado = prévia true (1120/960/0/2400) · tela: esq anda ←, dir anda →, topo parado, base parada · ↶ volta", "prévia = resultado em cada direção; sem lugar avisa e não muda; ↶ volta; na esquerda espelhada a esquerda é a de quem olha")
+        /* 05/12/2026 (COTA-DIREÇÃO-FORA, regra do Adauto de 27/11 pelo Chefe: "não cabe = informar, nunca impedir"): nos 2 casos "sem lugar" (passa da parede; entra na parede de trás) o ✓ não recusa mais com "nada mudou": abre a pergunta "Aplicar mesmo assim / Cancelar". Aqui a pergunta não é respondida, então "nada mudou" continua true; mudaram só o texto da prévia e o aviso de recusa (que não sai mais). As outras 11 linhas ficaram iguais. */
+        XCTAssertEqual(o["r"] as? String, "fundo largura esquerda · chip true · prévia: Largura 450 → 550: anda a lateral ESQUERDA (de quem olha) +100; a direita fica parada. | Folga esquerda 970 → 870 · nada antes do ✓ true · resultado = prévia true (900/550/1560/750) · tela: esq anda ←, dir parada, topo parado, base parada · ↶ volta\nfundo largura centro · chip true · prévia: Largura 450 → 550: as duas laterais andam +50 (centro fica no lugar). | Folga esquerda 970 → 920 · direita 920 → 870 · nada antes do ✓ true · resultado = prévia true (950/550/1560/750) · tela: esq anda ←, dir anda →, topo parado, base parada · ↶ volta\nfundo altura baixo · chip true · prévia: Altura 750 → 850: a BASE desce 100; o topo fica no lugar. | Do chão: 1560 → 1460 · nada antes do ✓ true · resultado = prévia true (1000/450/1460/850) · tela: esq parada, dir parada, topo parado, base desce · ↶ volta\nfundo altura centro · chip true · prévia: Altura 750 → 850: topo e base andam 50 cada (centro fica no lugar). | Até o teto: 390 → 340 | Do chão: 1560 → 1510 · nada antes do ✓ true · resultado = prévia true (1000/450/1510/850) · tela: esq parada, dir parada, topo sobe, base desce · ↶ volta\nfundo profundidade trás · chip true · prévia: Profundidade 350 → 400: o FUNDO anda +50 (pra parede); a frente fica no lugar. | Afastamento da parede: 100 → 50 · nada antes do ✓ true · afastamento 100 → 50 · d 400 · tela: esq parada, dir parada, topo parado, base parada · ↶ volta\nfundo profundidade centro · chip true · prévia: Profundidade 350 → 400: frente e fundo andam 25 cada. | Afastamento da parede: 100 → 75 · nada antes do ✓ true · afastamento 100 → 75 · d 400 · tela: esq parada, dir parada, topo parado, base parada · ↶ volta\nfundo profundidade trás sem lugar · chip true · prévia: Profundidade 350 → 500: o FUNDO anda +150 (pra parede); a frente fica no lugar. | Afastamento da parede: 100 → -50 | ⚠ Pra esse lado o módulo entra na parede de trás (afastamento -50). Confirmando, o app pergunta se aplica mesmo assim ou cancela. · nada antes do ✓ true · não cabe → nada mudou true · tela: esq parada, dir parada, topo parado, base parada · ↶ volta\nfundo largura esquerda sem lugar · chip true · prévia: Largura 450 → 550: anda a lateral ESQUERDA (de quem olha) +100; a direita fica parada. | Folga esquerda 5 → -95 | ⚠ Pra esse lado o módulo passa da parede. Confirmando, o app pergunta se aplica mesmo assim ou cancela. · nada antes do ✓ true · não cabe → nada mudou true · tela: esq parada, dir parada, topo parado, base parada · ↶ volta\nfundo largura padrão sem lugar · chip true · prévia: Largura 450 → 550: anda a lateral DIREITA (de quem olha) +100; a esquerda fica parada. | Folga direita 5 → -95 | ⚠ Assim passa da parede. Escolha outra direção acima; confirmando assim, vale a regra de hoje: o app procura um lugar livre pro módulo ou não aplica. · nada antes do ✓ true · confirmado: vale a regra de sempre (posição não conferida aqui: achado separado, 29/11) · ↶ volta\nesquerda largura esquerda · chip true · prévia: Largura 860 → 960: anda a lateral ESQUERDA (de quem olha) +100; a direita fica parada. | Folga esquerda 560 → 460 · nada antes do ✓ true · resultado = prévia true (1500/960/0/820) · tela: esq anda ←, dir parada, topo parado, base parada · ↶ volta\nesquerda largura centro · chip true · prévia: Largura 860 → 960: as duas laterais andam +50 (centro fica no lugar). | Folga esquerda 560 → 510 · direita 1500 → 1450 · nada antes do ✓ true · resultado = prévia true (1450/960/0/820) · tela: esq anda ←, dir anda →, topo parado, base parada · ↶ volta\ndireita largura esquerda · chip true · prévia: Largura 800 → 960: anda a lateral ESQUERDA (de quem olha) +160; a direita fica parada. | Folga esquerda 1170 → 1010 · nada antes do ✓ true · resultado = prévia true (1040/960/0/2400) · tela: esq anda ←, dir parada, topo parado, base parada · ↶ volta\ndireita largura centro · chip true · prévia: Largura 800 → 960: as duas laterais andam +80 (centro fica no lugar). | Folga esquerda 1170 → 1090 · direita 890 → 810 · nada antes do ✓ true · resultado = prévia true (1120/960/0/2400) · tela: esq anda ←, dir anda →, topo parado, base parada · ↶ volta", "prévia = resultado em cada direção; sem lugar avisa e não muda; ↶ volta; na esquerda espelhada a esquerda é a de quem olha")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
     // TRENA-CAMPO (Chefe 29/11, achado do P03): a leitura da 📏 Trena na largura do módulo dá o MESMO resultado do campo do painel (setv + encaixe da
@@ -40361,5 +40366,576 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["dentro_modHit"] as? Bool, true, "livre de verdade na frente: bate")
         XCTAssertEqual(o["dentro_modSlide"] as? String, "true · ficou em 569 · livre 1500/300", "encosta ao lado do livre pela pegada real; o livre não mexe")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* PRATELEIRA-CABIDEIRO (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; varredura de recusas pedida pelo Chefe em 05/12/2026).
+       Aba do vão (interno do guarda-roupa) → toque na parte → "＋ Mais uma prateleira aqui". Antes: "Não cabe mais uma prateleira aqui: o cabideiro precisa de 600 mm"
+       e "Essa parte tem N mm: pequena demais" recusavam. Agora a prateleira entra, sai o aviso técnico (o quê, onde, quanto) e o cabideiro abaixo do mínimo fica na
+       lista de avisos (tipo 'interno'). Só o vão tocado muda; desfazer, salvar e reabrir e projeto antigo conferidos. Limite que fica (com motivo): parte < 120 mm. */
+    func testPRATELEIRACABIDEIRO_MaisUmaPrateleiraEntraComAvisoEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n==='Guarda-roupa 2 vãos')it=t})});
+        var monta=async function(int0){loadState(initLimpo());S.env='quarto';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl(JSON.parse(JSON.stringify(it)));draw();await W(400);var m=S.mods[0],A=Math.round(vIntH(m,m.v[0]));m.v[0].int=int0(A);draw();await W(300);try{histCorta()}catch(_){}await W(40);return m};
+        /* o resto do módulo: peças do vão 2 e medidas (o vão 1 é o que a pessoa mexeu) */
+        var resto=function(m){return hx(JSON.stringify([m.v[1],m.w,m.h,m.d,m.x,m.b,m.div])+partsOf(m).filter(function(p){return p.vi===1}).map(function(p){return p.name+p.cl+'x'+p.cw}).join('|'))};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo/.test(t)}).join(' / ')};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='interno'}).map(function(a){return a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        var toca=async function(m,yDoTopo){S.tab=2;ibTap(0,200,vTop(m)+yDoTopo);await W(250);var b=document.querySelector('#ibbox [data-ibsp]');TL.length=0;if(!b)return 'sem botão';b.click();await W(300);return 'ok'};
+        var partes=function(m){return m.v[0].int.map(function(o){return o.t+' '+o.h}).join(', ')};
+        var m,A,r0,pre;
+        /* 1) cabideiro de 800: a prateleira ENTRA (antes: "Não cabe… o cabideiro precisa de 600 mm"), o cabideiro fica com 500 e sai o aviso técnico; entra na lista de avisos */
+        m=await monta(function(A){return [{t:'nic',h:A-800},{t:'cab',h:800}]});A=Math.round(vIntH(m,m.v[0]));r0=resto(m);pre=JSON.stringify(m.v[0].int);
+        R.c800=await toca(m,A-300)+' · partes: '+partes(m)+' · resto igual '+(resto(m)===r0)+' · avisos: '+av();R.c800lista=lista();
+        /* salvar e reabrir: igual, e o aviso continua na lista */
+        /* a 1ª carga de projeto criado na hora grava wing:0 (antigo, não é daqui): compara a partir da 2ª */loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(200);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · partes: '+partes(S.mods[0])+' · lista '+(lista()!=='nada');
+        /* desfazer volta ao cabideiro de 800 */
+        loadState(JSON.parse(Z));draw();await W(100);m=await monta(function(A){return [{t:'nic',h:A-800},{t:'cab',h:800}]});pre=JSON.stringify(m.v[0].int);await toca(m,A-300);document.getElementById('und').click();await W(300);R.desfaz='partes de antes '+(JSON.stringify(S.mods[0].v[0].int)===pre)+' · lista '+lista();
+        /* 2) cabideiro de roupa longa 1200: entra, fica com 900 (< 1000) e avisa */
+        m=await monta(function(A){return [{t:'nic',h:A-1200},{t:'cabl',h:1200}]});R.longa=await toca(m,A-300)+' · partes: '+partes(m)+' · avisos: '+av();
+        /* 3) cabideiro com folga (1200 de roupa curta): entra sem aviso, como sempre */
+        m=await monta(function(A){return [{t:'nic',h:A-1200},{t:'cab',h:1200}]});R.folga=await toca(m,A-300)+' · partes: '+partes(m)+' · avisos: '+av()+' · lista '+lista();
+        /* 4) parte de prateleira de 260: entra (antes: "pequena demais") com aviso das duas alturas */
+        m=await monta(function(A){return [{t:'nic',h:260},{t:'nic',h:A-260}]});r0=resto(m);R.p260=await toca(m,100)+' · partes: '+partes(m)+' · resto igual '+(resto(m)===r0)+' · avisos: '+av();
+        /* 5) limite que fica: parte ficaria com menos de 120 mm (o desenho do vão não representa) — não entra e diz por quê */
+        m=await monta(function(A){return [{t:'nic',h:A-400},{t:'cab',h:400}]});pre=JSON.stringify(m.v[0].int);R.c400=await toca(m,A-200)+' · mudou '+(JSON.stringify(m.v[0].int)!==pre)+' · avisos: '+av();
+        m=await monta(function(A){return [{t:'nic',h:200},{t:'nic',h:A-200}]});pre=JSON.stringify(m.v[0].int);R.p200=await toca(m,100)+' · mudou '+(JSON.stringify(m.v[0].int)!==pre)+' · avisos: '+av();
+        /* 6) projeto antigo que já tinha cabideiro baixo: abre igual, só aparece o aviso na lista */
+        m=await monta(function(A){return [{t:'nic',h:A-450},{t:'cab',h:450}]});loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();await W(200);R.antigo='igual '+(JSON.stringify(snapState())===Z2)+' · partes: '+partes(S.mods[0])+' · lista: '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["c800"] as? String, "ok · partes: nic 1470, nic 300, cab 500 · resto igual true · avisos: ＋ Mais uma prateleira (parte 2) / ⚠ Prateleira de 300 mm posta em cima do cabideiro · o cabideiro ficou com 500 mm e o mínimo pra pendurar é 600 mm (faltam 100 mm). Nada mais mudou.")
+        XCTAssertEqual(o["c800lista"] as? String, "Base 1800 × 2400 · cabideiro com 500 mm de altura | módulo 1 · vão 1 · parte 3 de cima pra baixo | faltam 100 mm pro mínimo de pendurar (600 mm)")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · partes: nic 1470, nic 300, cab 500 · lista true")
+        XCTAssertEqual(o["desfaz"] as? String, "partes de antes true · lista nada")
+        XCTAssertEqual(o["longa"] as? String, "ok · partes: nic 1070, nic 300, cabl 900 · avisos: ＋ Mais uma prateleira (parte 2) / ⚠ Prateleira de 300 mm posta em cima do cabideiro · o cabideiro ficou com 900 mm e o mínimo pra pendurar é 1000 mm (faltam 100 mm). Nada mais mudou.")
+        XCTAssertEqual(o["folga"] as? String, "ok · partes: nic 1070, nic 300, cab 900 · avisos: ＋ Mais uma prateleira (parte 2) · lista nada")
+        XCTAssertEqual(o["p260"] as? String, "ok · partes: nic 130, nic 130, nic 2010 · resto igual true · avisos: ＋ Mais uma prateleira (parte 2) / ⚠ Prateleira posta numa parte de 260 mm · as duas partes ficaram com 130 e 130 mm (menos de 150 mm de altura cada). Nada mais mudou.")
+        XCTAssertEqual(o["c400"] as? String, "ok · mudou false · avisos: ⚠ A prateleira não entra aqui: o cabideiro tem 400 mm e ficaria com 100 mm (uma parte do vão não pode ter menos de 120 mm). Nada mudou.")
+        XCTAssertEqual(o["p200"] as? String, "ok · mudou false · avisos: ⚠ A prateleira não entra aqui: essa parte tem 200 mm e cada metade ficaria com menos de 120 mm. Nada mudou.")
+        XCTAssertEqual(o["antigo"] as? String, "igual true · partes: nic 1820, cab 450 · lista: Base 1800 × 2400 · cabideiro com 450 mm de altura | módulo 1 · vão 1 · parte 2 de cima pra baixo | faltam 150 mm pro mínimo de pendurar (600 mm)")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* COTA-DIREÇÃO + COTA-DIREÇÃO-FORA (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; decisões do Chefe em 05/12/2026).
+       Medida do módulo com direção escolhida na prévia (P03) que entra no vizinho, passa da parede/fim da pedra/teto ou entra na parede de trás: o ✓ respondia
+       "⚠ Pra esse lado não cabe (…): nada mudou". Agora abre a MESMA pergunta do campo digitado ("Aplicar mesmo assim" / "Cancelar"): aplicando, ficam a medida e
+       o lado escolhido (por cima do vizinho, ou pra fora), nada puxa de volta, e a lista registra a interseção ('sobre') ou o 'fora'. Desfazer, cancelar, salvar
+       e reabrir conferidos. Limite que fica: abaixo do piso (a altura do chão não fica negativa no modelo) continua não aplicando, com o motivo. */
+    func testCOTADIRECAO_MedidaComDirecaoQueEntraNoVizinhoPerguntaEAplicaMesmoAssim() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[],e0=__errs.length;window.toast=function(t){TL.push(String(t))};delete PR.cotas;
+        var tecla=async function(cs){for(const c of cs){var b=document.querySelector('#calcbar [data-c="'+c+'"]');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await W(40)}await W(350)};
+        var chip=async function(d){var b=document.querySelector('#cotprev [data-cdir="'+d+'"]');if(!b)return false;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await W(300);return true};
+        var est=function(){return S.mods.map(function(m){return 'x '+Math.round(m.x)+' largura '+m.w+' do chão '+m.b+' altura '+m.h}).join(' | ')};
+        var fq=function(){var q=document.getElementById('fitq');if(!q||q.hidden)return 'sem pergunta';return [].map.call(q.querySelectorAll('b,div:not(.note)'),function(x){return x.textContent}).join(' | ')+' | botões: '+[].map.call(q.querySelectorAll('button'),function(x){return x.textContent}).join(', ')};
+        var lista=function(){return p06Avisos().map(function(a){return a.tipo+(a.conf?' confirmada':'')+' · '+a.quanto}).join(' // ')||'nada'};
+        var cena=async function(){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.Hm=1;S.RD=4000;S.mods=[];S.stones=[];draw();newTpl({n:'A',w:800,h:720,d:550,b:0,keep:true,v:[{k:'door',n:2}]});newTpl({n:'B',w:800,h:720,d:550,b:0,keep:true,v:[{k:'door',n:2}]});draw();await W(400)};
+        /* pelo toque: campo do painel → teclado do app → direção na prévia → ✓ */
+        var digita=async function(i,k,dig,dir){S.m=S.mods[i];draw();S.tab=0;panel();await W(150);HIST=[];FUT=[];LASTS=null;histTick();await W(800);var inp=document.querySelector('#bd input[data-k="'+k+'"]');inp.focus();inp.dispatchEvent(new Event('focusin',{bubbles:true}));await W(250);await tecla(dig);var ok=await chip(dir);TL.length=0;await tecla(['ok']);await W(500);return ok};
+        var dir=function(){return TL.filter(function(t){return /Pra esse lado|aplicada mesmo assim/.test(t)}).join(' / ')||'nenhum'};
+        /* dois balcões encostados; o da direita cresce 100 pra ESQUERDA: entra no vizinho */
+        await cena();R.cena=est();var a0=JSON.stringify(S.mods[0]),m0=JSON.stringify(snapState().mods);
+        R.chip=String(await digita(1,'w',['9','0','0'],'esq'));R.depoisDoOk=est()+' · '+fq()+' · aviso de recusa: '+dir();
+        /* Aplicar mesmo assim: fica a medida e o lado escolhido (a lateral esquerda andou 100), por cima; o vizinho não muda; a lista de avisos mostra a interseção */
+        var b=document.querySelector('#fitq [data-fitqs]');TL.length=0;if(b)b.click();await W(500);R.aplicou=est()+' · vizinho igual '+(JSON.stringify(S.mods[0])===a0)+' · aviso: '+dir()+' · lista: '+lista();
+        /* salvar e reabrir igual; desfazer volta ao começo */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(200);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · '+est();
+        await cena();await digita(1,'w',['9','0','0'],'esq');var b2=document.querySelector('#fitq [data-fitqs]');if(b2)b2.click();await W(900);document.getElementById('und').click();await W(400);R.desfaz=est();
+        /* Cancelar: nada muda */
+        await cena();await digita(1,'w',['9','0','0'],'esq');var c=document.querySelector('#fitq [data-fitq="nao"]');if(c)c.click();await W(300);R.cancelou=est()+' · '+fq();
+        /* pro lado que cabe (direita): aplica direto, sem pergunta, como sempre */
+        await cena();await digita(1,'w',['9','0','0'],'dir');R.cabe=est()+' · '+fq();
+        /* o que continua não aplicando (sairia do ambiente): altura pra baixo, abaixo do chão */
+        await cena();await digita(0,'h',['9','0','0'],'baixo');R.chao=est()+' · '+fq()+' · aviso: '+dir();
+        /* COTA-DIREÇÃO-FORA (Chefe 05/12/2026): parede e parede de trás também perguntam; aplicando, o módulo fica PRA FORA como pedido, nada puxa de volta, e a lista registra 'fora' */
+        var est3=function(){var m=S.mods[0];return 'x '+Math.round(m.x)+' largura '+m.w+' profundidade '+m.d+' afastamento '+(m.zo===undefined?'padrão':m.zo)};
+        var listaF=function(){return p06Avisos().filter(function(a){return a.tipo==='fora'}).map(function(a){return a.oque+' · '+a.quanto}).join(' // ')||'nada'};
+        await cena();S.mods.pop();draw();await W(300);await digita(0,'w',['9','0','0'],'esq');R.paredePergunta=est3()+' · '+fq().split(' | botões')[0];var bp=document.querySelector('#fitq [data-fitqs]');if(bp)bp.click();await W(500);draw();await W(200);draw();panel();await W(200);R.paredeAplicou=est3()+' · lista: '+listaF();
+        await W(600);document.getElementById('und').click();await W(400);R.paredeDesfaz=est3()+' · lista: '+listaF();
+        await cena();S.mods.pop();draw();await W(300);await digita(0,'d',['7','0','0'],'tras');R.trasPergunta=est3()+' · '+fq().split(' | ')[0];var bt2=document.querySelector('#fitq [data-fitqs]');if(bt2)bt2.click();await W(500);draw();await W(200);R.trasAplicou=est3()+' · lista: '+listaF();
+        await cena();S.mods.pop();draw();await W(300);await digita(0,'w',['9','0','0'],'esq');var cc=document.querySelector('#fitq [data-fitq="nao"]');if(cc)cc.click();await W(300);R.paredeCancelou=est3()+' · lista: '+listaF();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);delete PR.cotas;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720")
+        XCTAssertEqual(o["chip"] as? String, "true")
+        XCTAssertEqual(o["depoisDoOk"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720 · ⚠ Pra esse lado o módulo entra dentro do vizinho | Largura 800 → 900 mm pro lado escolhido. | A medida ainda não foi aplicada. Os outros móveis não mudam. | botões: Aplicar mesmo assim, Cancelar · aviso de recusa: nenhum")
+        XCTAssertEqual(o["aplicou"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 705 largura 900 do chão 0 altura 720 · vizinho igual true · aviso: Medida aplicada mesmo assim: fica por cima de 1 móvel (o aviso de interseção continua). · lista: sobre confirmada · 100 × 720 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · x 5 largura 800 do chão 0 altura 720 | x 705 largura 900 do chão 0 altura 720")
+        XCTAssertEqual(o["desfaz"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720")
+        XCTAssertEqual(o["cancelou"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720 · sem pergunta")
+        XCTAssertEqual(o["cabe"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 900 do chão 0 altura 720 · sem pergunta")
+        XCTAssertEqual(o["chao"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720 · sem pergunta · aviso: ⚠ Pra esse lado não cabe (passa do chão): nada mudou")
+        XCTAssertEqual(o["paredePergunta"] as? String, "x 5 largura 800 profundidade 550 afastamento padrão · ⚠ Pra esse lado o módulo passa da parede ou do fim da pedra | Largura 800 → 900 mm pro lado escolhido. | A medida ainda não foi aplicada. Os outros móveis não mudam.")
+        XCTAssertEqual(o["paredeAplicou"] as? String, "x -95 largura 900 profundidade 550 afastamento padrão · lista: Módulo 1 passa da parede · 95 mm")
+        XCTAssertEqual(o["paredeDesfaz"] as? String, "x 5 largura 800 profundidade 550 afastamento padrão · lista: nada")
+        XCTAssertEqual(o["trasPergunta"] as? String, "x 5 largura 800 profundidade 550 afastamento padrão · ⚠ Pra esse lado o módulo entra na parede de trás (afastamento -150)")
+        XCTAssertEqual(o["trasAplicou"] as? String, "x 5 largura 800 profundidade 700 afastamento -150 · lista: Base 800 × 720 entra na parede de trás · 150 mm")
+        XCTAssertEqual(o["paredeCancelou"] as? String, "x 5 largura 800 profundidade 550 afastamento padrão · lista: nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* NICHO-MAIOR (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; varredura de recusas pedida pelo Chefe em 05/12/2026).
+       Menu do vão → Forno → "Só o nicho" ou um aparelho, num vão mais estreito que o nicho e sem vizinho pra ceder: antes "⚠ Não cabe: o vão tem 470 mm e o nicho
+       do forno precisa de 560 mm" e nada acontecia. Agora o nicho entra; o módulo e o vizinho não mudam; o aviso é o de sempre do app (fgConflitos:
+       "o forno de 560 mm mais as laterais precisa de 600 mm… Diferença: 100 mm. Nenhuma medida foi alterada."). Desfazer, salvar e reabrir conferidos. */
+    func testNICHOMAIOR_NichoDoFornoMaiorQueOVaoEntraEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var monta=async function(w){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Balcão',w:w,h:720,d:580,b:0,keep:true,v:[{k:'door',n:1}]});newTpl({n:'Vizinho',w:600,h:720,d:580,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(400);try{histCorta()}catch(_){}await W(40);return S.mods[0]};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo/.test(t)}).join(' / ')};
+        var conf=function(){return fgConflitos().map(function(c){return c.texto}).join(' // ')||'nada'};
+        /* pelo toque: menu do vão → Forno → escolha */
+        var escolhe=async function(sel){vmenuOpen(0,0,200,200);await W(200);var b=document.querySelector('#vmenu [data-vk="oven"]');if(!b)return 'sem botão de forno';b.click();await W(250);var c=sel==='nicho'?document.querySelector('#vmenu [data-vk="ov|nicho"]'):[].filter.call(document.querySelectorAll('#vmenu [data-vk^="ov|"]'),function(x){return x.dataset.vk!=='ov|nicho'})[0];if(!c)return 'sem a escolha';TL.length=0;c.click();await W(450);return 'ok'};
+        var m,viz,medidas=function(m){return m.x+'/'+m.w+'/'+m.h+'/'+m.d+'/'+JSON.stringify(m.div)};
+        /* 1) balcão de 500 (vão de 470): "Só o nicho" de 560 ENTRA (antes: "⚠ Não cabe: o vão tem 470 mm e o nicho do forno precisa de 560 mm" e nada acontecia) */
+        m=await monta(500);viz=hx(JSON.stringify(S.mods[1]));var md=medidas(m);
+        R.nicho=await escolhe('nicho')+' · vão '+m.v[0].k+' '+m.v[0].ow+'×'+m.v[0].oh+' · medidas do módulo iguais '+(medidas(m)===md)+' · vizinho igual '+(hx(JSON.stringify(S.mods[1]))===viz)+' · peças sem medida '+partsOf(m).filter(function(p){return !(p.cl>0)||!(p.cw>0)}).length;
+        R.nichoAviso=av();R.nichoLista=conf();
+        /* salvar e reabrir igual; a lista continua avisando */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · vão '+S.mods[0].v[0].k+' · lista avisa '+(conf()!=='nada');
+        /* desfazer volta à porta */
+        m=await monta(500);await escolhe('nicho');await W(800);document.getElementById('und').click();await W(400);R.desfaz='vão '+S.mods[0].v[0].k+' · lista '+conf();
+        /* 2) um aparelho escolhido no mesmo vão estreito: também entra, com o nicho dele */
+        m=await monta(500);md=medidas(m);R.aparelho=await escolhe('modelo')+' · vão '+m.v[0].k+' · nicho '+m.v[0].ow+'×'+m.v[0].oh+' · modelo '+(m.v[0].mdl?'sim':'não')+' · medidas do módulo iguais '+(medidas(m)===md)+' · lista avisa '+(conf()!=='nada');
+        /* 3) balcão de 700 (cabe): entra sem aviso, como sempre */
+        m=await monta(700);R.cabe=await escolhe('nicho')+' · vão '+m.v[0].k+' '+m.v[0].ow+'×'+m.v[0].oh+' · avisos: '+(av()||'nenhum')+' · lista '+conf();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["nicho"] as? String, "ok · vão oven 560×595 · medidas do módulo iguais true · vizinho igual true · peças sem medida 0")
+        XCTAssertEqual(o["nichoAviso"] as? String, "Atenção: Base 500 × 720: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 500 mm. Diferença: 100 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["nichoLista"] as? String, "Atenção: Base 500 × 720: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 500 mm. Diferença: 100 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · vão oven · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "vão door · lista nada")
+        XCTAssertEqual(o["aparelho"] as? String, "ok · vão oven · nicho 560×600 · modelo sim · medidas do módulo iguais true · lista avisa true")
+        XCTAssertEqual(o["cabe"] as? String, "ok · vão oven 560×595 · avisos: nenhum · lista nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* RÉGUA-SEM-ESPAÇO (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; varredura de recusas pedida pelo Chefe em 05/12/2026).
+       Aba Tamponamentos → caixinha da régua esquerda/direita com a parede cheia: antes "⚠ Não cabe: falta espaço pra essa régua de tamponamento… Abra espaço
+       primeiro" e nada acontecia. Agora a régua liga no lugar, a peça nasce no partsOf, ninguém é movido nem diminuído, sai o aviso técnico e a interseção
+       (30 mm) fica na lista de avisos. Desenhar de novo, salvar e reabrir, desfazer e desligar conferidos. Com espaço, tudo como sempre. */
+    func testREGUASEMESPACO_ReguaDeTamponamentoLigaSemMoverNinguemEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var est=function(){return S.mods.map(function(m){return 'x '+Math.round(m.x)+' largura '+m.w+' régua esq '+(m.tl?'sim':'não')}).join(' | ')};
+        var cena=async function(Wp){loadState(initLimpo());S.env='cozinha';S.W=Wp;S.H=2700;S.RD=4000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();['A','B'].forEach(function(n){window.FITFORCA=1;window.FITENCOLHE=1;try{newTpl({n:n,w:800,h:720,d:550,b:0,keep:true,v:[{k:'door',n:2}]})}finally{window.FITFORCA=0;window.FITENCOLHE=0}});S.mods.forEach(function(m,i){m.tl=false;m.tr=false;delete m.tlAuto;delete m.trAuto;m.tlM=1;m.trM=1;m.x=5+800*i});draw();await W(400);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: aba Tamponamentos → caixinha da régua esquerda do módulo B */
+        var liga=async function(){S.m=S.mods[1];S.tab=4;panel();await W(60);var c=document.querySelector('#bd input[data-c="tl"]');TL.length=0;if(!c)return 'sem a caixinha';c.click();await W(450);return 'ok'};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo|^Atenção: /.test(t)}).join(' / ')||'nenhum'};
+        var lista=function(){return p06Avisos().map(function(a){return a.tipo+' · '+a.quanto}).join(' // ')||'nada'};
+        var regua=function(){return partsOf(S.mods[1]).filter(function(p){return /Tamponamento esquerdo/.test(p.name)}).map(function(p){return p.name+' '+p.cl+'×'+p.cw}).join(', ')||'sem peça'};
+        /* 1) parede cheia (1610, dois balcões de 800 encostados): a régua LIGA sem mover nem diminuir ninguém (antes: "⚠ Não cabe: falta espaço pra essa régua de tamponamento…") */
+        await cena(1610);R.cena=est();var a0=hx(JSON.stringify(S.mods[0])),pA=hx(partsOf(S.mods[0]).map(function(p){return p.name+p.cl+'x'+p.cw}).join('|'));
+        R.ligou=await liga()+' · '+est()+' · vizinho igual '+(hx(JSON.stringify(S.mods[0]))===a0&&hx(partsOf(S.mods[0]).map(function(p){return p.name+p.cl+'x'+p.cw}).join('|'))===pA)+' · peça: '+regua();R.aviso=av();R.lista=lista();
+        /* desenhar de novo não mexe em nada */
+        draw();await W(200);draw();panel();await W(200);R.firme=est();
+        /* salvar e reabrir igual */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · '+est()+' · lista '+lista();
+        /* desfazer volta ao começo */
+        await cena(1610);await liga();await W(800);document.getElementById('und').click();await W(400);R.desfaz=est()+' · lista '+lista();
+        /* desligar a régua pela mesma caixinha: sai a peça, ninguém anda */
+        await cena(1610);await liga();await W(800);S.m=S.mods[1];S.tab=4;panel();await W(60);var c2=document.querySelector('#bd input[data-c="tl"]');if(c2)c2.click();await W(450);R.desligou=est()+' · peça: '+regua()+' · lista '+lista();
+        /* 2) com espaço (parede de 2000): tudo como sempre (o módulo abre o lugar da régua) e sem aviso */
+        await cena(2000);R.comEspaco=await liga()+' · '+est()+' · aviso: '+av()+' · lista '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 5 largura 800 régua esq não | x 805 largura 800 régua esq não")
+        XCTAssertEqual(o["ligou"] as? String, "ok · x 5 largura 800 régua esq não | x 805 largura 800 régua esq sim · vizinho igual true · peça: Tamponamento esquerdo 620×575")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ Régua de tamponamento esquerda ligada sem espaço: 30 mm por cima do que está ao lado (ou passando da parede). Nada foi movido nem diminuído; veja a lista de avisos.")
+        XCTAssertEqual(o["lista"] as? String, "sobre · 30 × 720 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["firme"] as? String, "x 5 largura 800 régua esq não | x 805 largura 800 régua esq sim")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · x 5 largura 800 régua esq não | x 805 largura 800 régua esq sim · lista sobre · 30 × 720 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["desfaz"] as? String, "x 5 largura 800 régua esq não | x 805 largura 800 régua esq não · lista nada")
+        XCTAssertEqual(o["desligou"] as? String, "x 5 largura 800 régua esq não | x 805 largura 800 régua esq não · peça: sem peça · lista nada")
+        XCTAssertEqual(o["comEspaco"] as? String, "ok · x 5 largura 800 régua esq não | x 835 largura 800 régua esq sim · aviso: nenhum · lista nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* PLACA-NA-PAREDE (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; varredura de recusas pedida pelo Chefe em 05/12/2026).
+       Painel liso → barra do painel → "mais uma placa" pro lado em que não sobra nada até a parede: antes "Não cabe mais placa desse lado (chegou na parede)" e
+       nada acontecia. Agora a placa entra INTEIRA ao lado, passando da parede; as outras não mudam; aviso técnico e o "passa da parede" de sempre do app na
+       lista. Com lugar parcial continua nascendo cortada no limite. Desenhar de novo, salvar e reabrir e desfazer conferidos. */
+    func testPLACANAPAREDE_MaisUmaPlacaSemLugarEntraInteiraEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var est=function(){return (S.rp||[]).map(function(a){return 'x '+a.x+' largura '+a.w+' altura '+a.h}).join(' | ')};
+        var cena=async function(){loadState(initLimpo());S.env='sala';S.W=2000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();CATALL=true;catOpen('painel');var c=CATS.filter(function(x){return x.id==='painel'})[0],i=-1;c.it.forEach(function(q,k){if(i<0&&q.act==='pl')i=k});document.querySelector('#catm [data-cati="painel|'+i+'"]').click();document.getElementById('catm').hidden=true;await W(400);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: barra do painel → "mais uma placa à direita" */
+        var mais=async function(){var cur=S.rp[S.rp.length-1];RPSEL=cur.id;LAST='rp';rpBar();var b=document.querySelector('#rpbar [data-rpb="add|1"]');TL.length=0;if(!b)return 'sem botão';b.click();await W(350);return 'ok'};
+        var av=function(){return TL.filter(function(t){return /placa|Placa/.test(t)}).join(' / ')||'nenhum'};
+        var fora=function(){return fgForaParede().map(function(f){return f.texto}).join(' // ')||'nada'};
+        await cena();R.cena=est()+' · parede '+S.W;
+        /* 1ª a mais: ainda tem 100 mm até a parede → nasce cortada no limite, como sempre */
+        R.cortada=await mais()+' · '+est().split(' | ').slice(-1)[0]+' · aviso: '+av();
+        /* 2ª a mais: não sobra nada (antes: "Não cabe mais placa desse lado (chegou na parede)") → entra INTEIRA ao lado, passando da parede; as outras não mudam */
+        var antes=JSON.stringify(S.rp);R.semLugar=await mais()+' · placas '+S.rp.length+' · nova: '+est().split(' | ').slice(-1)[0]+' · as de antes iguais '+(JSON.stringify(S.rp.slice(0,2))===antes)+' · aviso: '+av();R.lista=fora();
+        /* desenhar de novo não corta nem empurra */
+        draw();await W(200);draw();await W(200);R.firme=est();
+        /* salvar e reabrir igual */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · placas '+S.rp.length+' · lista avisa '+(fora()!=='nada');
+        /* desfazer tira só a última */
+        await cena();await mais();await W(800);await mais();await W(800);document.getElementById('und').click();await W(400);R.desfaz=est();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 100 largura 1800 altura 2400 · parede 2000")
+        XCTAssertEqual(o["cortada"] as? String, "ok · x 1900 largura 100 altura 2400 · aviso: Mais uma placa de 100 × 2400 (cortada no limite da parede)")
+        XCTAssertEqual(o["semLugar"] as? String, "ok · placas 3 · nova: x 2000 largura 100 altura 2400 · as de antes iguais true · aviso: ⚠ Mais uma placa de 100 × 2400 posta sem lugar: passa 100 mm da parede à direita. Nada foi cortado nem movido; veja a lista de avisos.")
+        XCTAssertEqual(o["lista"] as? String, "Atenção: Painel 3 (100 × 2400): passa da parede · tem 100 mm, cabem 0 · diferença 100 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["firme"] as? String, "x 100 largura 1800 altura 2400 | x 1900 largura 100 altura 2400 | x 2000 largura 100 altura 2400")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · placas 3 · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "x 100 largura 1800 altura 2400 | x 1900 largura 100 altura 2400")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* GAVETA-CAVA (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; achado da varredura dinâmica, ordem do Chefe em 05/12/2026).
+       Aba Gavetas → "+" num vão em que a gaveta a mais entra na régua do cava (ou em outra caixa): antes "⚠ 4 gavetas não cabem neste vão: a caixa da gaveta 1
+       entra 19 mm na régua do cava. Cabem até 1. Nada mudou." e o toque era barrado. Agora as gavetas pedidas entram, o módulo e o vizinho não mudam, sai o aviso
+       técnico (qual gaveta, quantos mm, em quê) e a interferência fica no quadro do vão e na lista de avisos ('interno'). Desfazer, salvar e reabrir conferidos. */
+    func testGAVETACAVA_MaisUmaGavetaQueEntraNaReguaDoCavaEntraEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var monta=async function(h){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Gaveteiro',w:600,h:h,d:550,b:0,keep:true,v:[{k:'drawers',n:3}]});newTpl({n:'Vizinho',w:600,h:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(400);try{histCorta()}catch(_){}await W(40);return S.mods[0]};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo|^Atenção: /.test(t)}).join(' / ')||'nenhum'};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='interno'}).map(function(a){return a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        /* pelo toque: aba Gavetas → botão "+" */
+        var mais=async function(){S.m=S.mods[0];S.sv=0;S.tab=2;panel();await W(80);var b=[].filter.call(document.querySelectorAll('#bd [data-n]'),function(x){return +x.dataset.n===1})[0];TL.length=0;if(!b)return 'sem o +';b.click();await W(400);return 'ok'};
+        var fora=function(m){return hx(JSON.stringify([m.x,m.w,m.h,m.d,m.b,m.div]))};
+        var m;
+        /* gaveteiro baixo (400): 3 gavetas cabem; a 4ª entra na régua do cava. Antes: "⚠ 4 gavetas não cabem neste vão… Nada mudou." Agora entra e avisa */
+        m=await monta(400);R.antes='gavetas '+m.v[0].n+' · interferências '+gavColide(m,0).length+' · lista '+lista();var md=fora(m),viz=hx(JSON.stringify(S.mods[1]));
+        R.mais=await mais()+' · gavetas '+m.v[0].n+' · medidas do módulo iguais '+(fora(m)===md)+' · vizinho igual '+(hx(JSON.stringify(S.mods[1]))===viz)+' · frentes '+partsOf(m).filter(function(p){return p.name==='Frente de gaveta'}).length+' · peças sem medida '+partsOf(m).filter(function(p){return p.vi===0&&(!(+p.cl>0)||!(+p.cw>0))}).length;
+        R.aviso=av();R.lista=lista();R.quadro=String(!!document.querySelector('#bd [data-gvcol]'));
+        /* salvar e reabrir; desfazer */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · gavetas '+S.mods[0].v[0].n+' · lista avisa '+(lista()!=='nada');
+        m=await monta(400);await mais();await W(800);document.getElementById('und').click();await W(400);R.desfaz='gavetas '+S.mods[0].v[0].n+' · lista '+lista();
+        /* com folga (720): a 4ª entra sem aviso, como sempre */
+        m=await monta(720);R.folga=await mais()+' · gavetas '+m.v[0].n+' · aviso: '+av()+' · lista '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "gavetas 3 · interferências 3 · lista Base 600 × 400 · gavetas: a caixa da gaveta 1 entra 34 mm na caixa da gaveta 2 (e mais 2) | módulo 1 · vão 1 · 3 gavetas | 34 mm")
+        XCTAssertEqual(o["mais"] as? String, "ok · gavetas 4 · medidas do módulo iguais true · vizinho igual true · frentes 4 · peças sem medida 0")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ 4 gavetas no vão 1: a caixa da gaveta 1 entra 19 mm na régua do cava (e mais 5 interferências). Sem interferência cabem até 1. Nada mais mudou; veja a lista de avisos.")
+        XCTAssertEqual(o["lista"] as? String, "Base 600 × 400 · gavetas: a caixa da gaveta 1 entra 19 mm na régua do cava (e mais 5) | módulo 1 · vão 1 · 4 gavetas | 19 mm")
+        XCTAssertEqual(o["quadro"] as? String, "true")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · gavetas 4 · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "gavetas 3 · lista Base 600 × 400 · gavetas: a caixa da gaveta 1 entra 34 mm na caixa da gaveta 2 (e mais 2) | módulo 1 · vão 1 · 3 gavetas | 34 mm")
+        XCTAssertEqual(o["folga"] as? String, "ok · gavetas 4 · aviso: nenhum · lista nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* PASSO-ENCOSTADO (regra do Adauto de 27/11/2026, §12 "nenhum botão mudo"; achado da varredura dinâmica, ordem do Chefe em 05/12/2026, item b).
+       Mover com precisão → seta ◀/▶ de 1 mm com o módulo encostado no vizinho. Antes: ◀ não fazia nada e não dizia nada (o módulo andava 1 mm, abaixo da folga
+       de colisão, e a passada de encaixe devolvia calada); ▶ andava 1 mm pra dentro do vizinho sem perguntar e saía só "não cabe onde está" do vizinho.
+       Agora os dois lados caem na MESMA pergunta do quadro ("Aplicar mesmo assim" / Cancelar), só o módulo escolhido anda, os vizinhos ficam idênticos, o par fica
+       confirmado (não pergunta de novo) e a sobreposição entra na lista de avisos ('sobre' confirmada, com o quanto). Cancelar, desfazer, salvar e reabrir conferidos. */
+    func testPASSOENCOSTADO_SetaDe1mmContraOVizinhoPerguntaAndaERegistraEmVezDeFicarCalada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        /* três balcões encostados numa parede sem folga sobrando: 5 | 805 | 1105, parede 1915. O do meio é o escolhido */
+        var cena=async function(){loadState(initLimpo());S.env='cozinha';S.W=1915;S.H=2700;S.RD=4000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();[['E',800],['M',300],['D',800]].forEach(function(q){window.FITFORCA=1;window.FITENCOLHE=1;try{newTpl({n:q[0],w:q[1],h:q[0]==='M'?400:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]})}finally{window.FITFORCA=0;window.FITENCOLHE=0}});S.mods.forEach(function(m,i){m.tl=false;m.tr=false;m.x=5+[0,800,1100][i]});draw();await W(400);try{histCorta()}catch(_){}await W(40)};
+        var est=function(){return S.mods.map(function(m){return 'x'+m.x+' largura '+m.w}).join(' | ')};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='sobre'}).map(function(a){return a.oque+' | '+a.quanto}).join(' // ')||'nada'};
+        var bt=function(re){return [].filter.call(document.querySelectorAll('#bd button'),function(x){return re.test(x.textContent.trim())})[0]};
+        var abre=async function(){S.m=S.mods[1];S.sv=0;S.tab=0;draw();panel();await W(80)};
+        /* pelo toque: seta do passo fino (1 mm) */
+        var seta=async function(k){var b=document.querySelector('#bd [data-pf="'+k+'"]');TL.length=0;if(!b)return 'sem a seta';b.click();await W(250);var q=document.querySelector('#bd [data-pfpv]');return q?q.textContent.replace(/\s+/g,' ').trim():'sem pergunta'};
+        var viz=function(){return hx(JSON.stringify([S.mods[0],S.mods[2]]))};
+        for(var k of ['e','d']){await cena();await abre();var v0=viz();
+         R[k+'_pergunta']=await seta(k)+' · '+est()+' · toast '+(TL.join(' / ')||'nenhum');
+         var c=bt(/^Cancelar$/);if(c){c.click();await W(150)}R[k+'_cancela']=est()+' · vizinhos iguais '+(viz()===v0)+' · lista '+lista();
+         await seta(k);var a=bt(/^Aplicar mesmo assim$/);if(a){a.click();await W(300)}R[k+'_aplica']=est()+' · vizinhos iguais '+(viz()===v0)+' · conflitos de medida '+fgConflitos().length+' · lista '+lista();
+         /* par já confirmado: o passo seguinte anda sem perguntar de novo */
+         R[k+'_denovo']=await seta(k)+' · '+est()+' · vizinhos iguais '+(viz()===v0)+' · lista '+lista();
+         /* salvar e reabrir */
+         var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R[k+'_reabre']='igual '+(JSON.stringify(snapState())===Z)+' · '+est()+' · lista '+lista()}
+        /* desfazer o "Aplicar mesmo assim" */
+        await cena();await abre();await seta('e');var a2=bt(/^Aplicar mesmo assim$/);if(a2){a2.click();await W(800)}document.getElementById('und').click();await W(400);R.desfaz=est()+' · lista '+lista();
+        /* sem vizinho do lado: anda direto, sem pergunta, como sempre */
+        await cena();S.mods.splice(0,1);draw();await W(150);S.m=S.mods[0];S.sv=0;S.tab=0;draw();panel();await W(80);R.livre=await seta('e')+' · '+est()+' · lista '+lista();
+        /* passo de 10 mm encostado: a pergunta de sempre (não mudou) */
+        await cena();await abre();var p10=document.querySelector('#bd [data-pfp="10"]');if(p10){p10.click();await W(120)}R.dez=await seta('e')+' · '+est();var c2=bt(/^Cancelar$/);if(c2)c2.click();var p1=document.querySelector('#bd [data-pfp="1"]');if(p1)p1.click();await W(80);
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["e_pergunta"] as? String, "⚠ Assim o módulo entra no vizinhoSó este módulo: anda 1 mm pra esquerda. A medida dele e os outros móveis não mudam.⚠ Fica por cima de: Base 800 × 720 (sobrepõe 1 mm).Aplicar mesmo assimCancelar · x5 largura 800 | x805 largura 300 | x1105 largura 800 · toast nenhum")
+        XCTAssertEqual(o["e_cancela"] as? String, "x5 largura 800 | x805 largura 300 | x1105 largura 800 · vizinhos iguais true · lista nada")
+        XCTAssertEqual(o["e_aplica"] as? String, "x5 largura 800 | x804 largura 300 | x1105 largura 800 · vizinhos iguais true · conflitos de medida 0 · lista Módulo 1 e Módulo 2 estão um dentro do outro (sobreposição confirmada) | 1 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["e_denovo"] as? String, "sem pergunta · x5 largura 800 | x803 largura 300 | x1105 largura 800 · vizinhos iguais true · lista Módulo 1 e Módulo 2 estão um dentro do outro (sobreposição confirmada) | 2 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["e_reabre"] as? String, "igual true · x5 largura 800 | x803 largura 300 | x1105 largura 800 · lista Módulo 1 e Módulo 2 estão um dentro do outro (sobreposição confirmada) | 2 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["d_pergunta"] as? String, "⚠ Assim o módulo entra no vizinhoSó este módulo: anda 1 mm pra direita. A medida dele e os outros móveis não mudam.⚠ Fica por cima de: Base 800 × 720 (sobrepõe 1 mm).Aplicar mesmo assimCancelar · x5 largura 800 | x805 largura 300 | x1105 largura 800 · toast nenhum")
+        XCTAssertEqual(o["d_cancela"] as? String, "x5 largura 800 | x805 largura 300 | x1105 largura 800 · vizinhos iguais true · lista nada")
+        XCTAssertEqual(o["d_aplica"] as? String, "x5 largura 800 | x806 largura 300 | x1105 largura 800 · vizinhos iguais true · conflitos de medida 0 · lista Módulo 2 e Módulo 3 estão um dentro do outro (sobreposição confirmada) | 1 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["d_denovo"] as? String, "sem pergunta · x5 largura 800 | x807 largura 300 | x1105 largura 800 · vizinhos iguais true · lista Módulo 2 e Módulo 3 estão um dentro do outro (sobreposição confirmada) | 2 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["d_reabre"] as? String, "igual true · x5 largura 800 | x807 largura 300 | x1105 largura 800 · lista Módulo 2 e Módulo 3 estão um dentro do outro (sobreposição confirmada) | 2 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["desfaz"] as? String, "x5 largura 800 | x805 largura 300 | x1105 largura 800 · lista nada")
+        XCTAssertEqual(o["livre"] as? String, "sem pergunta · x804 largura 300 | x1105 largura 800 · lista nada")
+        XCTAssertEqual(o["dez"] as? String, "⚠ Assim o módulo entra no vizinhoSó este módulo: anda 10 mm pra esquerda. A medida dele e os outros móveis não mudam.⚠ Fica por cima de: Base 800 × 720 (sobrepõe 10 mm).Aplicar mesmo assimCancelar · x5 largura 800 | x805 largura 300 | x1105 largura 800")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* VÃO-ABRE (ordem do Chefe em 05/12/2026 11:29; regra do Adauto de 27/11/2026, §12 "o app não altera uma vírgula sozinho").
+       Forno/"só o nicho" num vão mais estreito que o nicho. Antes: no balcão a divisória do vão ao lado andava sozinha, calada (428 | 428 virava 560 | 295); na torre
+       (o forno entra direto) o nicho ficava maior que o vão sem aviso nenhum. Agora, nos dois: nada se move ao escolher; sai o aviso técnico (nicho, vão, quanto
+       falta), o item na lista de avisos e o quadro no painel com o botão manual "Abrir o vão (move a divisória N mm)" → prévia → ✓ Confirmar / Cancelar.
+       Sem tocar no botão, divisória e vizinho ficam idênticos (inclusive depois de salvar e reabrir). Confirmar anda só as divisórias deste módulo e sai no ↶. */
+    func testVAOABRE_NichoMaiorQueOVaoNaoMoveADivisoriaSozinhoAvisaEAbreSoPeloBotaoComPrevia() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var vz=function(m){return vaoRanges(m).map(function(r){return Math.round(r[1]-r[0])}).join(' | ')};
+        var monta=async function(h,w,div){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:h>1400?'Torre':'Balcão',w:w,h:h,d:580,b:0,keep:true,div:div,v:div.map(function(){return {k:'door',n:1}}).concat([{k:'door',n:1}])});newTpl({n:'Vizinho',w:600,h:720,d:580,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(400);try{histCorta()}catch(_){}await W(40);return S.mods[0]};
+        var av=function(){return TL.filter(function(t){return /^⚠/.test(t)}).join(' / ')||'nenhum'};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='interno'}).map(function(a){return a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        var quadro=function(){var d=document.querySelector('#bd [data-vaf]');return d?d.textContent.replace(/\s+/g,' ').trim():'sem quadro'};
+        /* pelo toque: menu do vão → Forno → (no balcão) "Só o nicho" */
+        var forno=async function(vi){TL.length=0;vmenuOpen(0,vi,200,200);await W(200);var b=document.querySelector('#vmenu [data-vk="oven"]');if(!b)return 'sem botão de forno';b.click();await W(300);var n=document.querySelector('#vmenu [data-vk="ov|nicho"]');if(n){n.click();await W(300)}await W(900);return 'ok'};
+        var fora=function(m){return hx(JSON.stringify([m.x,m.w,m.h,m.d,m.b,m.div]))};
+        var m,md,viz;
+        /* 1) balcão de 900 com 1 divisória no meio (vãos 428 | 428): o nicho de 560 entra e NADA se move (antes a divisória andava sozinha: 560 | 295) */
+        m=await monta(720,900,[0.5]);md=fora(m);viz=hx(JSON.stringify(S.mods[1]));
+        R.escolhe=await forno(0)+' · vão 1 '+m.v[0].k+' '+m.v[0].ow+' · vãos '+vz(m)+' · módulo e divisória iguais '+(fora(m)===md)+' · vizinho igual '+(hx(JSON.stringify(S.mods[1]))===viz);
+        R.aviso=av();R.lista=lista();R.quadro=quadro();
+        /* salvar e reabrir sem tocar no botão: tudo igual, a lista continua avisando */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);m=S.mods[0];R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · vãos '+vz(m)+' · lista avisa '+(lista()!=='nada');
+        /* botão → prévia (nada muda) → Cancelar (nada muda) */
+        S.m=m;S.sv=0;draw();panel();await W(100);md=fora(m);var a=document.querySelector('#bd [data-vafa]');if(a){a.click();await W(200)}R.previa=quadro()+' · nada mudou '+(fora(m)===md);
+        var c=document.querySelector('#bd [data-vafno]');if(c){c.click();await W(200)}R.cancela=quadro()+' · nada mudou '+(fora(m)===md);
+        /* botão → prévia → ✓ Confirmar: só a divisória deste módulo anda; ↶ volta */
+        a=document.querySelector('#bd [data-vafa]');if(a){a.click();await W(200)}var ok=document.querySelector('#bd [data-vafok]');TL.length=0;viz=hx(JSON.stringify(S.mods[1]));var w0=[m.x,m.w,m.h,m.d].join('/');if(ok){ok.click();await W(500)}
+        R.confirma='vãos '+vz(m)+' · medidas do módulo iguais '+([m.x,m.w,m.h,m.d].join('/')===w0)+' · vizinho igual '+(hx(JSON.stringify(S.mods[1]))===viz)+' · aviso: '+TL.join(' / ')+' · lista '+lista()+' · '+quadro();
+        await W(700);document.getElementById('und').click();await W(400);R.desfaz='vãos '+vz(S.mods[0])+' · vão 1 '+S.mods[0].v[0].k+' · lista avisa '+(lista()!=='nada');
+        /* 2) torre de 2100 com divisória (o forno entra direto, sem lista de aparelhos): o MESMO aviso, registro e botão (antes: entrava maior que o vão sem aviso nenhum) */
+        m=await monta(2100,900,[0.5]);md=fora(m);R.torre=await forno(0)+' · vão 1 '+m.v[0].k+' · vãos '+vz(m)+' · módulo e divisória iguais '+(fora(m)===md)+' · aviso: '+av()+' · lista '+lista()+' · '+quadro();
+        /* 3) três vãos, forno no do meio: a prévia diz as duas divisórias */
+        m=await monta(720,900,[0.33,0.66]);md=fora(m);await forno(1);var a3=document.querySelector('#bd [data-vafa]');R.tres='vãos '+vz(m)+' · iguais '+(fora(m)===md)+' · botão: '+(a3?a3.textContent.trim():'sem botão');var q3=quadro(),f3=+(q3.match(/Faltam (\d+) mm/)||[])[1],b3=((a3?a3.textContent:'').match(/(\d+) e (\d+) mm/)||[]);R.tresConta='faltam '+f3+' · botão '+b3[1]+' + '+b3[2]+' · fecha '+(+b3[1]+ +b3[2]===f3);if(a3){a3.click();await W(200)}R.tresPrevia=quadro()+' · nada mudou '+(fora(m)===md);
+        /* 3b) duas divisórias com vãos quebrados (253,7 | 265,0 | 321,3 reais): os mm do botão e da prévia somam exatamente o "faltam" do aviso (Chefe 05/12/2026 12:13; antes 75 e 232 = 307 com o aviso dizendo 308) */
+        m=await monta(720,900,[0.302,0.61]);md=fora(m);await forno(1);var a4=document.querySelector('#bd [data-vafa]'),q4=quadro(),f4=+(q4.match(/Faltam (\d+) mm/)||[])[1],b4=((a4?a4.textContent:'').match(/(\d+) e (\d+) mm/)||[]);R.duasFecha='faltam '+f4+' · botão '+b4[1]+' + '+b4[2]+' · fecha '+(+b4[1]+ +b4[2]===f4)+' · iguais '+(fora(m)===md);if(a4){a4.click();await W(200)}var p4=(quadro().match(/anda (\d+) mm; A divisória entre os vãos 2 e 3 anda (\d+) mm/)||[]);R.duasPrevia='prévia '+p4[1]+' + '+p4[2]+' · fecha '+(+p4[1]+ +p4[2]===f4);
+        /* 4) sem de onde tirar (700 com divisória): avisa e explica, sem botão */
+        m=await monta(720,700,[0.5]);md=fora(m);await forno(0);R.semDeOnde='iguais '+(fora(m)===md)+' · aviso: '+av()+' · '+quadro();
+        /* 5) cabe (1200 com divisória): entra sem aviso, sem quadro, como sempre */
+        m=await monta(720,1200,[0.5]);R.cabe=await forno(0)+' · vãos '+vz(m)+' · aviso: '+av()+' · lista '+lista()+' · '+quadro();
+        /* 6) balcão de 450 com 1 vão só (420): o forno entra, o módulo não muda, e o aviso do nicho aparece nas DUAS listas (a do módulo e a geral), uma linha em cada (Chefe 05/12/2026) */
+        m=await monta(720,450,[]);md=fora(m);await forno(0);R.umVao='vão '+m.v[0].k+' · módulo igual '+(fora(m)===md)+' · lista geral: '+lista()+' · lista do módulo: '+fgConflitos().map(function(c){return c.texto}).join(' // ');
+        /* a conta do aviso fecha com os números exibidos: precisa − tem = faltam (o vão arredonda pra baixo) */
+        m=await monta(720,900,[0.5]);await forno(0);var nn=(quadro().match(/de (\d+) mm num vão de (\d+) mm.*?Faltam (\d+) mm/)||[]);R.conta=nn.slice(1).join(' − ')+' · fecha '+(+nn[1]-+nn[2]===+nn[3])+' · vão real '+(Math.round((vaoRanges(m)[0][1]-vaoRanges(m)[0][0])*10)/10);
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["escolhe"] as? String, "ok · vão 1 oven 560 · vãos 428 | 428 · módulo e divisória iguais true · vizinho igual true")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ Nicho do forno de 560 mm num vão de 427 mm: faltam 133 mm. Nada foi movido; no painel do módulo tem o botão \"Abrir o vão\" e o aviso fica na lista.")
+        XCTAssertEqual(o["lista"] as? String, "Base 900 × 720 · nicho do forno de 560 mm num vão de 427 mm | módulo 1 · vão 1 | 133 mm")
+        XCTAssertEqual(o["quadro"] as? String, "⚠ Nicho do forno de 560 mm num vão de 427 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm)")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · vãos 428 | 428 · lista avisa true")
+        XCTAssertEqual(o["previa"] as? String, "Prévia · abrir o vão 1 pra 560 mmA divisória entre os vãos 1 e 2 anda 133 mm. Vãos: 428 | 428 → 560 | 295 mm. Mais nada muda (↶ desfaz).✓ ConfirmarCancelar · nada mudou true")
+        XCTAssertEqual(o["cancela"] as? String, "⚠ Nicho do forno de 560 mm num vão de 427 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm) · nada mudou true")
+        XCTAssertEqual(o["confirma"] as? String, "vãos 560 | 295 · medidas do módulo iguais true · vizinho igual true · aviso: Vão 1 aberto pra 560 mm · só as divisórias deste módulo andaram · ↶ desfaz · lista nada · sem quadro")
+        XCTAssertEqual(o["desfaz"] as? String, "vãos 428 | 428 · vão 1 oven · lista avisa true")
+        XCTAssertEqual(o["torre"] as? String, "ok · vão 1 oven · vãos 428 | 428 · módulo e divisória iguais true · aviso: ⚠ Nicho do forno de 560 mm num vão de 427 mm: faltam 133 mm. Nada foi movido; no painel do módulo tem o botão \"Abrir o vão\" e o aviso fica na lista. · lista Base 900 × 2100 · nicho do forno de 560 mm num vão de 427 mm | módulo 1 · vão 1 | 133 mm · ⚠ Nicho do forno de 560 mm num vão de 427 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm)")
+        XCTAssertEqual(o["tres"] as? String, "vãos 280 | 272 | 288 · iguais true · botão: Abrir o vão (move 2 divisórias: 100 e 188 mm)")
+        XCTAssertEqual(o["tresConta"] as? String, "faltam 288 · botão 100 + 188 · fecha true")
+        XCTAssertEqual(o["tresPrevia"] as? String, "Prévia · abrir o vão 2 pra 560 mmA divisória entre os vãos 1 e 2 anda 100 mm; A divisória entre os vãos 2 e 3 anda 188 mm. Vãos: 280 | 272 | 288 → 180 | 560 | 100 mm. Mais nada muda (↶ desfaz).✓ ConfirmarCancelar · nada mudou true")
+        XCTAssertEqual(o["duasFecha"] as? String, "faltam 308 · botão 75 + 233 · fecha true · iguais true")
+        XCTAssertEqual(o["duasPrevia"] as? String, "prévia 75 + 233 · fecha true")
+        XCTAssertEqual(o["semDeOnde"] as? String, "iguais true · aviso: ⚠ Nicho do forno de 560 mm num vão de 327 mm: faltam 233 mm. Nada foi movido; o aviso fica no painel do módulo e na lista. · ⚠ Nicho do forno de 560 mm num vão de 327 mmFaltam 233 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Não dá pra abrir tirando dos vãos ao lado (ficariam com menos de 100 mm, ou não há vão ao lado). A largura do módulo e a medida do nicho ficam por sua conta.")
+        XCTAssertEqual(o["cabe"] as? String, "ok · vãos 578 | 578 · aviso: nenhum · lista nada · sem quadro")
+        XCTAssertEqual(o["umVao"] as? String, "vão oven · módulo igual true · lista geral: Base 450 × 720 · nicho do forno de 560 mm num vão de 420 mm | módulo 1 · vão 1 | 140 mm · lista do módulo: Atenção: Base 450 × 720: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 450 mm. Diferença: 150 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["conta"] as? String, "560 − 427 − 133 · fecha true · vão real 427.5")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* LIVRE-SALA-CHEIA (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir"; achado da varredura dinâmica, ordem do Chefe em 05/12/2026 12:19).
+       Painel do módulo → "Livre (no meio da sala)" sem lugar livre no piso. Antes: "⚠ Não tem lugar livre no meio da sala pra esse móvel" e o móvel ficava na parede.
+       Agora ele vai pro centro (o mesmo destino do nascer-sem-lugar da área livre), com as mesmas medidas e peças; nenhum outro móvel anda; o aviso diz o motivo
+       (por cima de outro móvel / passa da parede, com os mm) e fica na lista de avisos ('sobre' ou 'fora'). Desenhar de novo, salvar/reabrir e desfazer conferidos. */
+    func testLIVRESALACHEIA_MandarProMeioDaSalaSemLugarVaiProCentroEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo|^Atenção: /.test(t)}).join(' / ')||'nenhum'};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='sobre'||a.tipo==='fora'}).map(function(a){return a.tipo+': '+a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        var onde=function(m){return m.wing==='L'?'livre em '+m.lx+','+m.lz+' giro '+(+m.rot||0):'parede '+(m.wing||'fundo')+' x'+m.x};
+        var med=function(m){return [m.w,m.h,m.d,m.b||0].join('/')};
+        /* pelo toque: painel do módulo → "Livre (no meio da sala)" */
+        var livre=async function(mi){S.m=S.mods[mi];S.sv=0;S.tab=0;draw();panel();await W(150);var b=document.querySelector('#bd [data-wing="L"]');TL.length=0;if(!b)return 'sem o botão';b.click();await W(500);return 'ok'};
+        /* 1) sala cheia de móvel: um livre grande ocupa o piso todo; o balcão da parede mandado pra "Livre" não tem lugar (antes: "⚠ Não tem lugar livre no meio da sala pra esse móvel" e ficava na parede) */
+        var cena1=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=2000;S.H=2700;S.RD=1300;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Balcão',w:600,h:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]});window.FITFORCA=1;window.FITENCOLHE=1;try{newTpl({n:'Ilha',w:1900,h:900,d:1400,b:0,keep:true,v:[{k:'door',n:1}]})}finally{window.FITFORCA=0;window.FITENCOLHE=0}draw();await W(300);var g=S.mods[1];S.mods[0].x=35;g.wing='L';g.rot=0;g.lx=50;g.lz=300;draw();await W(300);try{histCorta()}catch(_){}await W(40)};
+        await cena1();var m=S.mods[0],g=S.mods[1],md=med(m),gz=hx(JSON.stringify(g)),pe=partsOf(m).length;R.cena='sala '+S.W+' × '+roomD()+' · balcão '+onde(m)+' · ilha '+onde(g)+' · lista '+lista();
+        R.toque=await livre(0)+' · balcão '+onde(m)+' · medidas iguais '+(med(m)===md)+' · peças '+partsOf(m).length+' (eram '+pe+') · a ilha igual '+(hx(JSON.stringify(g))===gz);
+        R.aviso=av();R.lista=lista();
+        /* desenhar de novo não tira do lugar; salvar e reabrir igual */
+        draw();await W(200);draw();R.firme='balcão '+onde(m)+' · a ilha igual '+(hx(JSON.stringify(g))===gz);
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · balcão '+onde(S.mods[0])+' · lista avisa '+(lista()!=='nada');
+        /* desfazer devolve pra parede */
+        await cena1();await livre(0);await W(800);document.getElementById('und').click();await W(400);R.desfaz='balcão '+onde(S.mods[0])+' · ilha '+onde(S.mods[1])+' · lista '+lista();
+        /* 2) móvel mais largo que a sala (guarda-roupa de 1800 + laterais numa sala de 1810): vai pro centro e o registro diz quanto passa de cada lado */
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=1810;S.H=2400;S.RD=4000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();window.FITFORCA=1;window.FITENCOLHE=1;try{newTpl(T('Guarda-roupa 2 vãos'))}finally{window.FITFORCA=0;window.FITENCOLHE=0}draw();await W(500);try{histCorta()}catch(_){}
+        m=S.mods[0];md=med(m);R.largo=await livre(0)+' · '+onde(m)+' · medidas iguais '+(med(m)===md)+' · aviso: '+av()+' · lista '+lista();
+        /* 3) com lugar livre: como sempre, sem ⚠ e sem registro */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Balcão',w:600,h:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(300);R.cabe=await livre(0)+' · '+onde(S.mods[0])+' · aviso: '+av()+' · lista '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "sala 2000 × 1995 · balcão parede fundo x35 · ilha livre em 50,300 giro 0 · lista sobre: Módulo 1 e Módulo 2 estão um dentro do outro | parede do fundo e área livre | 630 × 720 × 256 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["toque"] as? String, "ok · balcão livre em 700,723 giro 0 · medidas iguais true · peças 13 (eram 13) · a ilha igual true")
+        XCTAssertEqual(o["aviso"] as? String, "Móvel livre no meio da sala · ⚠ sem lugar livre na sala: ficou no centro, por cima de outro móvel. Arraste pra ajustar; o aviso de interseção continua. Nenhum outro móvel foi movido.")
+        XCTAssertEqual(o["lista"] as? String, "sobre: Módulo 1 e Módulo 2 estão um dentro do outro | área livre | 630 × 720 × 550 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["firme"] as? String, "balcão livre em 700,723 giro 0 · a ilha igual true")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · balcão livre em 700,723 giro 0 · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "balcão parede fundo x35 · ilha livre em 50,300 giro 0 · lista sobre: Módulo 1 e Módulo 2 estão um dentro do outro | parede do fundo e área livre | 630 × 720 × 256 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["largo"] as? String, "ok · livre em 5,1725 giro 0 · medidas iguais true · aviso: Móvel livre no meio da sala · ⚠ sem lugar livre na sala: ficou no centro, passa da parede (esquerda 25 mm, direita 25 mm). Arraste pra ajustar; o aviso de interseção continua. Nenhum outro móvel foi movido. · lista fora: Módulo 1 passa da parede | área livre · sala 1810 × 4000 mm | esquerda 25 mm, direita 25 mm")
+        XCTAssertEqual(o["cabe"] as? String, "ok · livre em 1700,1725 giro 0 · aviso: Móvel livre no meio da sala · arraste e gire na Planta (vista de cima) · lista nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* JUNTA-MOTIVO (regra do Adauto de 27/11/2026: aviso técnico claro — o quê, onde, quanto; ordem do Chefe em 05/12/2026 12:19, item 3).
+       Barra do painel → junta "Vão aberto"/"Rebaixo" → "Aplicar nesta fileira de placas" com placas estreitas demais: o aviso era só "Não cabe essa junta".
+       A regra NÃO mudou (mínimo de 50 mm por placa; nada é alterado). Agora o aviso diz quanto cada placa ficaria, o mínimo e quanto falta, com a conta fechando. */
+    func testJUNTAMOTIVO_JuntaQueNaoCabeDizQuantoCadaPlacaFicariaOMinimoEQuantoFalta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var est=function(){return (S.rp||[]).map(function(o){return 'x '+o.x+' largura '+o.w}).join(' | ')};
+        var sel=function(o){RPSEL=o.id;LAST='rp';rpBar()};
+        /* duas placas estreitas (55 mm cada) lado a lado */
+        var cena=async function(w){loadState(initLimpo());S.env='sala';S.W=2000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();CATALL=true;catOpen('painel');var c=CATS.filter(function(x){return x.id==='painel'})[0],i=-1;c.it.forEach(function(q,k){if(i<0&&q.act==='pl')i=k});document.querySelector('#catm [data-cati="painel|'+i+'"]').click();document.getElementById('catm').hidden=true;await W(400);var a=S.rp[0];a.x=100;a.w=w;draw();await W(150);sel(a);document.querySelector('#rpbar [data-rpb="add|1"]').click();await W(350);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: barra do painel → junta "Vão aberto" → "Aplicar nesta fileira de placas" */
+        var aplica=async function(tipo){sel(S.rp[0]);await W(80);var v=document.querySelector('#rpbar [data-rpb="jt|'+tipo+'"]');if(!v)return 'sem o tipo';v.click();await W(150);var ap=document.querySelector('#rpbar [data-rpb="jtap"]');TL.length=0;if(!ap)return 'sem o Aplicar';ap.click();await W(300);/* JUNTA-MESMO-ASSIM (Chefe 05/12/2026 12:33): o motivo agora vem no quadro com "Aplicar mesmo assim"; o teste lê o motivo dele e cancela (o que o quadro faz está no testJUNTAMESMOASSIM_) */var fq=document.getElementById('fitq');if(fq&&!fq.hidden){var bb=fq.querySelector('b');if(bb)TL.push(bb.textContent+' Nada foi alterado.');var cn=fq.querySelector('[data-fitq="nao"]');if(cn){cn.click();await W(100)}}return 'ok'};
+        await cena(55);var z=est();R.cena=z;
+        R.naoCabe=await aplica('vao')+' · placas iguais '+(est()===z)+' · aviso: '+(TL.join(' / ')||'nenhum');
+        var nn=((TL[0]||'').match(/ficariam com (\d+) mm cada · o mínimo é (\d+) mm por placa · faltam (\d+) mm/)||[]);R.conta='tem '+nn[1]+' · precisa '+nn[2]+' · faltam '+nn[3]+' · fecha '+(+nn[2]-+nn[1]===+nn[3]);
+        R.rebaixo=await aplica('reb')+' · placas iguais '+(est()===z)+' · aviso: '+(TL.join(' / ')||'nenhum');
+        /* cabendo (placas de 300): aplica como sempre */
+        await cena(300);R.cabe=await aplica('vao')+' · '+est()+' · aviso: '+(TL.join(' / ')||'nenhum');
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 100 largura 55 | x 155 largura 55")
+        XCTAssertEqual(o["naoCabe"] as? String, "ok · placas iguais true · aviso: ⚠ Não cabe essa junta: 2 placas com vão de 15 mm ficariam com 47 mm cada · o mínimo é 50 mm por placa · faltam 3 mm por placa. Nada foi alterado.")
+        XCTAssertEqual(o["conta"] as? String, "tem 47 · precisa 50 · faltam 3 · fecha true")
+        XCTAssertEqual(o["rebaixo"] as? String, "ok · placas iguais true · aviso: ⚠ Não cabe essa junta: 2 placas com rebaixo de 15 mm ficariam com 47 mm cada · o mínimo é 50 mm por placa · faltam 3 mm por placa. Nada foi alterado.")
+        XCTAssertEqual(o["cabe"] as? String, "ok · x 100 largura 300 | x 415 largura 300 · aviso: 2 placas com vão de 15 mm · tamanho total igual")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* PAREDE-CHEIA (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir"; ordem do Chefe em 05/12/2026 12:33).
+       Painel do módulo → "Lateral esquerda" com a parede de destino sem lugar. Antes: "⚠ Nessa parede ele entraria dentro de outro módulo · libere espaço primeiro"
+       e nada acontecia. Agora nada muda e abre o quadro (largura do módulo, por cima de quem ficaria) com "Colocar mesmo assim" / "Cancelar". Colocando: o módulo vai
+       inteiro (mesmas peças), o outro não anda, o par fica confirmado e a sobreposição entra na lista de avisos; desenhar de novo, salvar/reabrir e ↶ conferidos.
+       Família: balcão, aéreo, torre e guarda-roupa. Com lugar na parede, tudo como sempre (sem quadro). */
+    func testPAREDECHEIA_TrocarDeParedeSemLugarPerguntaEColocaMesmoAssimEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var est=function(){return S.mods.map(function(m){return (m.wing||'fundo')+' x'+m.x+' largura '+m.w}).join(' | ')};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='sobre'}).map(function(a){return a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        var quadro=function(){var q=document.getElementById('fitq');return q&&!q.hidden?q.textContent.replace(/\s+/g,' ').trim():'fechado'};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo|^Atenção: /.test(t)}).join(' / ')||'nenhum'};
+        /* sala 3000 × 2000: balcão de 800 no fundo; a parede esquerda tomada por um módulo de 1440 a partir de 560 (o balcão de 800 não cabe em lugar nenhum dela) */
+        var cena=async function(sup){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.RD=2000;S.mods=[];S.stones=[];S.rp=[];draw();var alt=sup==='torre'?2100:sup==='gr'?2400:0;if(sup==='gr'){S.env='quarto';S.room='quarto'}var ae=sup===true;var t=function(n){return {n:n,w:800,h:alt||(ae?700:720),d:ae?350:550,b:ae?1500:0,sup:ae,keep:true,v:[{k:'door',n:1}]}};newTpl(t('Móvel'));newTpl(t('Lado'));draw();await W(300);S.m=S.mods[1];S.sv=0;S.tab=0;draw();panel();await W(120);document.querySelector('#bd [data-wing="e"]').click();await W(400);var L=S.mods[1];L.x=560;L.w=Math.round(roomD()-560);draw();await W(300);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: painel do módulo → "Lateral esquerda" */
+        var manda=async function(){S.m=S.mods[0];S.sv=0;S.tab=0;draw();panel();await W(150);var b=document.querySelector('#bd [data-wing="e"]');TL.length=0;if(!b)return 'sem o botão';b.click();await W(500);return 'ok'};
+        await cena(false);var z=est(),lz=hx(JSON.stringify(S.mods[1])),pe=partsOf(S.mods[0]).length;R.cena=z+' · lista '+lista();
+        R.toque=await manda()+' · nada mudou '+(est()===z)+' · aviso: '+av();R.quadro=quadro();
+        /* Cancelar: nada muda, quadro fecha */
+        var c=document.querySelector('#fitq [data-fitq="nao"]');if(c){c.click();await W(200)}R.cancela=quadro()+' · nada mudou '+(est()===z)+' · lista '+lista();
+        /* Colocar mesmo assim: o módulo vai inteiro, o outro não anda, par confirmado na lista */
+        await manda();var f=document.querySelector('#fitq [data-fitqw]');TL.length=0;if(f){f.click();await W(600)}var m=S.mods[0];
+        R.coloca=est()+' · o outro igual '+(hx(JSON.stringify(S.mods[1]))===lz)+' · peças '+partsOf(m).length+' (eram '+pe+') · quadro '+quadro();R.colocaAviso=av();R.lista=lista();
+        /* desenhar de novo não tira do lugar; salvar e reabrir igual */
+        draw();await W(200);draw();R.firme=est();
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · '+est()+' · lista avisa '+(lista()!=='nada');
+        /* desfazer devolve */
+        await cena(false);await manda();var f2=document.querySelector('#fitq [data-fitqw]');if(f2){f2.click();await W(900)}document.getElementById('und').click();await W(400);R.desfaz=est()+' · lista '+lista();
+        /* família: aéreo */
+        await cena(true);z=est();R.aereo=await manda()+' · nada mudou '+(est()===z)+' · '+(quadro()!=='fechado'?'quadro abriu':'SEM QUADRO');var f3=document.querySelector('#fitq [data-fitqw]');if(f3){f3.click();await W(600)}R.aereoColoca=est()+' · lista '+lista();
+        /* família: torre (2100) e guarda-roupa (2400, quarto) */
+        for(var fam of ['torre','gr']){await cena(fam);z=est();var r0=await manda()+' · nada mudou '+(est()===z)+' · '+(quadro()!=='fechado'?'quadro abriu':'SEM QUADRO');var f4=document.querySelector('#fitq [data-fitqw]'),o4=hx(JSON.stringify(S.mods[1]));if(f4){f4.click();await W(600)}R[fam]=r0+' → '+est()+' · o outro igual '+(hx(JSON.stringify(S.mods[1]))===o4)+' · lista avisa '+(lista()!=='nada')}
+        /* com lugar: vai direto, sem quadro, como sempre */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.RD=2000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Móvel',w:800,h:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(300);R.cabe=await manda()+' · '+est()+' · quadro '+quadro()+' · aviso: '+av();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "fundo x5 largura 800 | e x560 largura 1440 · lista nada")
+        XCTAssertEqual(o["toque"] as? String, "ok · nada mudou true · aviso: nenhum")
+        XCTAssertEqual(o["quadro"] as? String, "⚠ Não tem lugar livre na parede esquerdaO módulo tem 800 mm de largura e ali ficaria por cima de: Base 1440 × 720. Nada foi movido; os móveis que já estão não mudam.Colocar mesmo assimCancelarColocar mesmo assim: o módulo vai inteiro pra essa parede, por cima do que estiver ali (a sobreposição fica marcada no aviso de interseção). Nada que já está muda.")
+        XCTAssertEqual(o["cancela"] as? String, "fechado · nada mudou true · lista nada")
+        XCTAssertEqual(o["coloca"] as? String, "e x600 largura 800 | e x560 largura 1440 · o outro igual true · peças 13 (eram 13) · quadro fechado")
+        XCTAssertEqual(o["colocaAviso"] as? String, "Colocado mesmo assim na parede esquerda: fica por cima de Base 1440 × 720 (o aviso de interseção continua). Nenhum outro móvel foi movido · ↶ desfaz / ⚠ Lateral esquerda: a posição na parede passou de 5 para 600 mm.")
+        XCTAssertEqual(o["lista"] as? String, "Módulo 1 e Módulo 2 estão um dentro do outro (sobreposição confirmada) | parede esquerda | 556 × 720 × 800 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["firme"] as? String, "e x600 largura 800 | e x560 largura 1440")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · e x600 largura 800 | e x560 largura 1440 · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "fundo x5 largura 800 | e x560 largura 1440 · lista nada")
+        XCTAssertEqual(o["aereo"] as? String, "ok · nada mudou true · quadro abriu")
+        XCTAssertEqual(o["aereoColoca"] as? String, "e x600 largura 800 | e x560 largura 1440 · lista Aéreo 1 e Aéreo 2 estão um dentro do outro (sobreposição confirmada) | parede esquerda | 356 × 700 × 800 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["torre"] as? String, "ok · nada mudou true · quadro abriu → e x600 largura 800 | e x560 largura 1440 · o outro igual true · lista avisa true")
+        XCTAssertEqual(o["gr"] as? String, "ok · nada mudou true · quadro abriu → e x600 largura 800 | e x560 largura 1440 · o outro igual true · lista avisa true")
+        XCTAssertEqual(o["cabe"] as? String, "ok · e x600 largura 800 · quadro fechado · aviso: ⚠ Lateral esquerda: a posição na parede passou de 5 para 600 mm.")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* JUNTA-MESMO-ASSIM (decisão do Chefe em 05/12/2026 12:33; regra do Adauto de 27/11/2026, §12 "medida fora do padrão não bloqueia").
+       Barra do painel → junta "Vão aberto" → "Aplicar nesta fileira de placas" com placas que ficariam abaixo de 50 mm. Antes (inclusive depois do JUNTA-MOTIVO): só o aviso
+       "Não cabe essa junta… Nada foi alterado" e nada acontecia. Agora abre o quadro com o motivo (ficariam com 47 mm · mínimo 50 · faltam 3) + "Aplicar mesmo assim" / "Cancelar".
+       Cancelar não muda nada. Aplicando: placas em mm inteiro (47 e 48), o tamanho total da fileira não muda, aviso + registro na lista (fgForaParede); lista de corte com as medidas;
+       desenhar de novo, salvar/reabrir e ↶ conferidos. Placa sem largura nenhuma (vão maior que a fileira) continua informando o motivo sem gerar peça. Cabendo, tudo como sempre. */
+    func testJUNTAMESMOASSIM_JuntaComPlacaAbaixoDe50PerguntaEAplicaMesmoAssimEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var est=function(){return (S.rp||[]).map(function(o){return 'x '+o.x+' largura '+o.w}).join(' | ')};
+        var sel=function(o){RPSEL=o.id;LAST='rp';rpBar()};
+        var quadro=function(){var q=document.getElementById('fitq');return q&&!q.hidden?q.textContent.replace(/\s+/g,' ').trim():'fechado'};
+        var lista=function(){return fgForaParede().map(function(c){return c.texto}).join(' // ')||'nada'};
+        var pecas=function(){try{var h=rpCutHtml(),re=/<tr data-src="rp\|[^"]+"[^>]*><td[^>]*><b>(\d+)<\/b><\/td><td>([\s\S]*?)<\/td><td>([^<]*)<\/td>/g,m,L=[];while((m=re.exec(h)))L.push(m[1]+'x '+m[2].replace(/<[^>]+>/g,'').trim().slice(0,28)+' '+m[3].trim());var med=L.map(function(x){return x.split(' ').pop()});return L.join(' | ')+' · mm inteiro '+(L.length>0&&L.every(function(x){var d=x.match(/([\d.]+) × ([\d.]+)$/);return d&&+d[1]===Math.round(+d[1])&&+d[2]===Math.round(+d[2])}))}catch(e){return 'ERRO '+e}};
+        var cena=async function(w){loadState(initLimpo());S.env='sala';S.W=2000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();CATALL=true;catOpen('painel');var c=CATS.filter(function(x){return x.id==='painel'})[0],i=-1;c.it.forEach(function(q,k){if(i<0&&q.act==='pl')i=k});document.querySelector('#catm [data-cati="painel|'+i+'"]').click();document.getElementById('catm').hidden=true;await W(400);var a=S.rp[0];a.x=100;a.w=w;draw();await W(150);sel(a);document.querySelector('#rpbar [data-rpb="jt|seca"]').click();await W(100);sel(S.rp[0]);document.querySelector('#rpbar [data-rpb="add|1"]').click();await W(350);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: barra do painel → junta "Vão aberto" → "Aplicar nesta fileira de placas" */
+        var aplica=async function(tipo){sel(S.rp[0]);await W(80);var v=document.querySelector('#rpbar [data-rpb="jt|'+tipo+'"]');if(!v)return 'sem o tipo';v.click();await W(150);var ap=document.querySelector('#rpbar [data-rpb="jtap"]');TL.length=0;if(!ap)return 'sem o Aplicar';ap.click();await W(300);return 'ok'};
+        /* duas placas de 55 mm encostadas (fileira de 110): vão de 15 deixaria 47 mm por placa */
+        await cena(55);var z=est();R.cena=z+' · lista '+lista();
+        R.pergunta=await aplica('vao')+' · placas iguais '+(est()===z)+' · aviso: '+(TL.join(' / ')||'nenhum');R.quadro=quadro();
+        var nn=(quadro().match(/ficariam com (\d+) mm cada · o mínimo é (\d+) mm por placa · faltam (\d+) mm/)||[]);R.conta='tem '+nn[1]+' · precisa '+nn[2]+' · faltam '+nn[3]+' · fecha '+(+nn[2]-+nn[1]===+nn[3]);
+        /* Cancelar: nada muda */
+        var c=document.querySelector('#fitq [data-fitq="nao"]');if(c){c.click();await W(200)}R.cancela=quadro()+' · placas iguais '+(est()===z)+' · lista '+lista();
+        /* Aplicar mesmo assim: placas em mm inteiro, tamanho total igual, aviso e registro */
+        await aplica('vao');var f=document.querySelector('#fitq [data-fitqj]');TL.length=0;if(f){f.click();await W(500)}
+        R.aplica=est()+' · fim da fileira '+(S.rp[1].x+S.rp[1].w)+' · inteiras '+S.rp.every(function(o){return o.w===Math.round(o.w)})+' · quadro '+quadro();R.aplicaAviso=TL.join(' / ')||'nenhum';R.lista=lista();R.pecas=pecas();
+        /* desenhar de novo, salvar e reabrir: igual, lista continua */
+        draw();await W(200);var e1=est();loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · '+(est()===e1?'placas iguais':'MUDOU: '+est())+' · lista avisa '+(lista()!=='nada');
+        /* desfazer devolve */
+        await cena(55);await aplica('vao');var f2=document.querySelector('#fitq [data-fitqj]');if(f2){f2.click();await W(900)}document.getElementById('und').click();await W(400);R.desfaz=est()+' · lista '+lista();
+        /* peça impossível (placas de 55 com vão de 200): informa o motivo e não gera nada */
+        await cena(55);z=est();sel(S.rp[0]);await W(80);document.querySelector('#rpbar [data-rpb="jt|vao"]').click();await W(150);var inp=document.querySelector('#rpbar [data-jtf="w"]');inp.value='200';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));await W(200);var ap2=document.querySelector('#rpbar [data-rpb="jtap"]');TL.length=0;if(ap2){ap2.click();await W(300)}R.impossivel='placas iguais '+(est()===z)+' · quadro '+quadro()+' · aviso: '+(TL.join(' / ')||'nenhum');
+        var i2=document.querySelector('#rpbar [data-jtf="w"]');if(i2){i2.value='15';i2.dispatchEvent(new Event('input',{bubbles:true}));i2.dispatchEvent(new Event('change',{bubbles:true}));await W(150)}
+        /* cabendo (placas de 300): aplica como sempre, sem quadro e sem registro */
+        await cena(300);R.cabe=await aplica('vao')+' · '+est()+' · quadro '+quadro()+' · aviso: '+(TL.join(' / ')||'nenhum')+' · lista '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 100 largura 55 | x 155 largura 55 · lista nada")
+        XCTAssertEqual(o["pergunta"] as? String, "ok · placas iguais true · aviso: nenhum")
+        XCTAssertEqual(o["quadro"] as? String, "⚠ Não cabe essa junta: 2 placas com vão de 15 mm ficariam com 47 mm cada · o mínimo é 50 mm por placa · faltam 3 mm por placa.Nada foi alterado.Aplicar mesmo assimCancelarAplicar mesmo assim: as placas ficam com a largura que sobra (mm inteiro), o tamanho total da fileira não muda e o aviso fica na lista. ↶ desfaz.")
+        XCTAssertEqual(o["conta"] as? String, "tem 47 · precisa 50 · faltam 3 · fecha true")
+        XCTAssertEqual(o["cancela"] as? String, "fechado · placas iguais true · lista nada")
+        XCTAssertEqual(o["aplica"] as? String, "x 100 largura 47 | x 162 largura 48 · fim da fileira 210 · inteiras true · quadro fechado")
+        XCTAssertEqual(o["aplicaAviso"] as? String, "Atenção: Painel 1 (47 × 2400): placa mais estreita que o mínimo de 50 mm (junta aplicada mesmo assim) · tem 47 mm · faltam 3 mm. Nenhuma medida foi alterada. (+1 outro) / ⚠ Junta aplicada mesmo assim: 2 placas de 47 e 48 mm com vão de 15 mm (abaixo do mínimo de 50 mm por placa) · tamanho total igual · fica na lista de avisos · ↶ desfaz")
+        XCTAssertEqual(o["lista"] as? String, "Atenção: Painel 1 (47 × 2400): placa mais estreita que o mínimo de 50 mm (junta aplicada mesmo assim) · tem 47 mm · faltam 3 mm. Nenhuma medida foi alterada. // Atenção: Painel 2 (48 × 2400): placa mais estreita que o mínimo de 50 mm (junta aplicada mesmo assim) · tem 48 mm · faltam 2 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["pecas"] as? String, "1x Vão aberto à direita da plac 2400 × 15 | 1x Placa do painel liso 1 · 47  2400 × 47 | 1x Placa do painel liso 2 · 48  2400 × 48 · mm inteiro true")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · placas iguais · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "x 100 largura 55 | x 155 largura 55 · lista nada")
+        XCTAssertEqual(o["impossivel"] as? String, "placas iguais true · quadro fechado · aviso: ⚠ Não dá pra aplicar essa junta: 2 placas com vão de 200 mm não deixam largura pras placas (a fileira tem 110 mm e os vãos somam 200 mm). Nada foi alterado.")
+        XCTAssertEqual(o["cabe"] as? String, "ok · x 100 largura 292.5 | x 407.5 largura 292.5 · quadro fechado · aviso: 2 placas com vão de 15 mm · tamanho total igual · lista nada")
+        XCTAssertEqual(o["erros"] as? String, "")
     }
 }

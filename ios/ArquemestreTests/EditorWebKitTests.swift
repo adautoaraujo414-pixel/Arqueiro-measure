@@ -35916,4 +35916,55 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["comum"] as? String, "peças 19 · com contorno 0 · bulge no arquivo false", "módulo comum: retângulo de sempre, sem bulge")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITÓRIO · ETAPA 6 (5/6): fita de borda pelo PERÍMETRO REAL do contorno, por borda escolhida (m.tampo.fita; sem escolha = todas as bordas).
+       Reta: o comprimento; arco: raio × ângulo. Lista, plano de corte e orçamento leem a mesma escolha; tampo de 25 mm ou mais usa a fita larga
+       (a mesma regra do tamponamento de 25). Corpus antigo: fita, áreas e ferragens dos 142 modelos com a impressão digital do commit 4ff254f. */
+    func testESCRITORIO_TampoContornoFitaPeloPerimetro() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,T=window.TAMPO,F=['red','semi','trap','ergo','curvo','pts'],r2=function(v){return Math.round(v*100)/100};
+        /* corpus antigo: fita (branca, cor, larga) e ferragens de cada modelo do catálogo, com a impressão digital tirada ANTES desta etapa (commit 4ff254f) */
+        var L_=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L_.indexOf(t)<0)L_.push(t)})});var hh=5381,n=0,H=function(s){for(var i=0;i<s.length;i++)hh=((hh*33)^s.charCodeAt(i))>>>0};
+        for(var i=0;i<L_.length;i++){loadState(initLimpo());S.W=4000;S.mods=[];try{newTpl(JSON.parse(JSON.stringify(L_[i])))}catch(_){continue}draw();S.mods.forEach(function(m){var c=mCost(m);H([r2(c.tB*1000),r2(c.tC*1000),r2(c.tT*1000),r2(c.aB*1e6),r2(c.aC*1e6),r2(c.aF*1e6),c.dob,c.drw,c.pux].join('|'));partsOf(m).forEach(function(p){H(p.pk+'='+edgeSidesOf(m,p)+'='+r2(edgeMmOf(m,p)))})});n++}
+        R.corpus=n+' modelos · '+hh;
+        if(!T||!T.bordas){return JSON.stringify(R)}
+        loadState(initLimpo());S.W=5400;S.mods=[];draw();
+        var POS={red:[300,300],semi:[1900,300],trap:[3500,300],ergo:[300,1800],curvo:[2100,1900],pts:[3800,1800]};F.forEach(function(f){var m=T.novo(f);m.lx=POS[f][0];m.lz=POS[f][1]});S.m=null;draw();
+        /* padrão: todas as bordas = perímetro real do contorno (não 2 × (comprimento + largura) do retângulo) */
+        R.padrao=S.mods.map(function(m){var p=partsOf(m)[0];return m.tampo.f+' '+r2(edgeMmOf(m,p))+(Math.abs(edgeMmOf(m,p)-p.ct.per)<1e-9?' = perímetro':' ≠')+' (retângulo '+2*(p.cl+p.cw)+')'}).join(' · ');
+        R.bordas=S.mods.map(function(m){return T.bordas(partsOf(m)[0].ct).map(function(b){return b.bd+' '+r2(b.len)}).join(', ')}).join(' | ');
+        /* orçamento: a fita do tampo de 25 vai na fita larga, em metros do contorno */var b0=budget();R.orc='larga '+r2(b0.T.tT*1000)+' · cor '+r2(b0.T.tC*1000)+' · branca '+r2(b0.T.tB*1000)+' · soma dos perímetros '+r2(S.mods.reduce(function(a,m){return a+partsOf(m)[0].ct.per},0));
+        /* escolher por borda: semicircular só na curva; L só nas duas frentes e na curva de dentro */
+        var h0=JSON.stringify(snapState().mods);S.mods[1].tampo.fita=['curva'];S.mods[3].tampo.fita=['frente do braço de trás','curva de dentro','frente do braço do lado'];draw();var b1=budget();
+        R.escolha='semi '+r2(edgeMmOf(S.mods[1],partsOf(S.mods[1])[0]))+' (π·600 = '+r2(Math.PI*600)+') · L '+r2(edgeMmOf(S.mods[3],partsOf(S.mods[3])[0]))+' (500 + π·300/2 + 500 = '+r2(1000+Math.PI*150)+') · orçamento desceu '+r2((b0.T.tT-b1.T.tT)*1000)+' = '+r2(1200+(5471.24-1000-Math.PI*150));
+        /* a medida de corte e a chapa não mudam com a fita (REGRAS: a fita não diminui a peça) */R.corte=S.mods.map(function(m){var l=cutLines(m)[0];return l.L+'×'+l.W}).join(' ')+' · chapas '+b1.nC+'='+b0.nC;
+        /* sem fita nenhuma */S.mods[0].tampo.fita=[];R.semFita=r2(edgeMmOf(S.mods[0],partsOf(S.mods[0])[0]));delete S.mods[0].tampo.fita;
+        /* plano de corte: linha verde só nas bordas escolhidas; a célula diz as bordas e os metros; "✎ lados" abre a escolha por borda (não o L/R/T/B do retângulo) */
+        openCut();await W(1200);var vd=function(mi){return [].slice.call(document.querySelectorAll('#cutm g[data-cp]')).filter(function(g){return g.getAttribute('data-src').indexOf(mi+'|')===0})[0].querySelectorAll('[data-ctfita]').length};
+        R.verde='redondo '+vd(0)+' · semi '+vd(1)+' · trap '+vd(2)+' · L '+vd(3)+' · reta verde do retângulo '+[].slice.call(document.querySelectorAll('#cutm g[data-cp]')).reduce(function(a,g){return a+g.querySelectorAll('line[stroke="#1f9d55"]').length},0);
+        var cel=function(mi){var b=[].slice.call(document.querySelectorAll('#cutm [data-fted]')).filter(function(b){return b.dataset.ftsrc.indexOf(mi+'|')===0})[0];return b};R.celula=cel(1).closest('td').querySelector('[data-ctfitacel]').textContent+' | '+cel(2).closest('td').querySelector('[data-ctfitacel]').textContent;
+        cel(2).click();await W(200);var bx=document.getElementById('tpfita'),old=document.getElementById('ftedm');R.quadro='aberto '+(bx&&!bx.hidden)+' · do retângulo '+!!(old&&!old.hidden)+' · bordas '+bx.querySelectorAll('[data-tpfb]').length+' · '+bx.querySelector('[data-tpfsoma]').textContent;
+        /* desmarca os dois lados inclinados e aplica */[].forEach.call(bx.querySelectorAll('[data-tpfb]'),function(c){if(/direito|esquerdo/.test(c.dataset.tpfb))c.click()});await W(50);R.soma=bx.querySelector('[data-tpfsoma]').textContent;bx.querySelector('[data-tpfk="ok"]').click();await W(600);
+        R.aplicou=JSON.stringify(S.mods[2].tampo.fita)+' · '+r2(edgeMmOf(S.mods[2],partsOf(S.mods[2])[0]))+' · fechou '+document.getElementById('tpfita').hidden+' · plano '+vd(2)+' verdes';
+        /* salvar e reabrir · módulos vizinhos intactos */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();R.reabre='igual '+(JSON.stringify(snapState().mods)===JSON.stringify(JSON.parse(Z).mods))+' · semi '+r2(edgeMmOf(S.mods[1],partsOf(S.mods[1])[0]))+' · trap '+r2(edgeMmOf(S.mods[2],partsOf(S.mods[2])[0]))+' · outros '+[0,4,5].map(function(i){return S.mods[i].tampo.fita===undefined}).join(',');
+        /* formato trocado com escolha antiga: nome de borda que não existe mais não conta nem inventa */S.mods[1].tampo.fita=['curva','lado que não existe'];R.nomeVelho=String(r2(edgeMmOf(S.mods[1],partsOf(S.mods[1])[0])));
+        try{$('cutm').hidden=true}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["corpus"] as? String, "142 modelos · 744973370", "módulos antigos: fita, áreas e ferragens idênticas às do commit anterior à etapa (4ff254f)")
+        XCTAssertEqual(o["padrao"] as? String, "red 3769.91 = perímetro (retângulo 4800) · semi 3084.96 = perímetro (retângulo 3600) · trap 3664.91 = perímetro (retângulo 4000) · ergo 5471.24 = perímetro (retângulo 5600) · curvo 4018.97 = perímetro (retângulo 4200) · pts 4056.02 = perímetro (retângulo 4400)", "todas as bordas = perímetro real do contorno, não o do retângulo")
+        XCTAssertEqual(o["bordas"] as? String, "curva 3769.91 | reta 1200, curva 1884.96 | lado de trás 1400, lado direito 632.46, lado da frente 1000, lado esquerdo 632.46 | lado de trás 1400, ponta do braço de trás 600, frente do braço de trás 500, curva de dentro 471.24, frente do braço do lado 500, ponta do braço do lado 600, lado de fora 1400 | lado de trás 1400, lado direito 600, curva da frente 1418.97, lado esquerdo 600 | lado 1 1400, lado 2 600, lado 3 728.01, lado 4 728.01, lado 5 600", "as bordas de cada formato com o comprimento de cada uma")
+        XCTAssertEqual(o["orc"] as? String, "larga 24066.01 · cor 0 · branca 0 · soma dos perímetros 24066.01", "orçamento: metros de fita = soma dos perímetros, na fita larga (tampo de 25)")
+        XCTAssertEqual(o["escolha"] as? String, "semi 1884.96 (π·600 = 1884.96) · L 1471.24 (500 + π·300/2 + 500 = 1471.24) · orçamento desceu 5200 = 5200", "por borda: só os trechos escolhidos (contas à mão: π·600 e 500 + π·300/2 + 500); o orçamento desce exatamente o que saiu")
+        XCTAssertEqual(o["corte"] as? String, "1200×1200 1200×600 1400×600 1400×1400 1400×700 1400×800 · chapas 2=2", "a fita não muda a medida de corte nem as chapas")
+        XCTAssertEqual(o["semFita"] as? Int, 0, "nenhuma borda marcada = 0")
+        XCTAssertEqual(o["verde"] as? String, "redondo 2 · semi 1 · trap 4 · L 3 · reta verde do retângulo 0", "plano: linha verde só nas bordas escolhidas, seguindo o contorno; sem a reta verde do retângulo")
+        XCTAssertEqual(o["celula"] as? String, "curva · 1,88 m | todas as bordas · 3,66 m", "a lista do plano diz as bordas e os metros")
+        XCTAssertEqual(o["quadro"] as? String, "aberto true · do retângulo false · bordas 4 · Fita: 3,66 m de 3,66 m de contorno", "'✎ lados' abre a escolha por borda do contorno")
+        XCTAssertEqual(o["soma"] as? String, "Fita: 2,40 m de 3,66 m de contorno", "o quadro soma o que está marcado")
+        XCTAssertEqual(o["aplicou"] as? String, "[\"lado de trás\",\"lado da frente\"] · 2400 · fechou true · plano 2 verdes", "aplicar grava a escolha, fecha e o plano acompanha")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · semi 1884.96 · trap 2400 · outros true,true,true", "salvar e reabrir; os outros tampos continuam sem escolha gravada")
+        XCTAssertEqual(o["nomeVelho"] as? String, "1884.96", "nome de borda que não existe no formato não conta")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

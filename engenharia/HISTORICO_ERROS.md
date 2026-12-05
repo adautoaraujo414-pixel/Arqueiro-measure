@@ -7322,3 +7322,93 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
 - **Ressalva do Code 1 (mutante M1, chave antiga):**
   - `testCAMERAFICA_` ganhou o caso somente leitura: câmera diferente da salva, liga a parede direita e reabre o 3D.
   - Com a chave antiga o mutante agora falha ("mudou -0.8|0.2|2.2|-30|15 → 1.1|0.5|1.76|…"). Com a chave nova passa.
+
+## CAMERA-AMB · ✏️ Edição ambiente 3D reenquadrava no 1º toque e a parede não era escolhida (achado do Claude 8, Chefe 05/12/2026; pedido do Adauto de 04/12 — câmera só muda por comando) — Claude 7
+- **Reprodução (5c60b02b, 430):**
+  - Gesto: abre a Edição ambiente, gira a câmera e toca 1 vez numa parede. A câmera descia (py 20→108) e o zoom era cortado (0,9→0,82).
+  - Os 2 toques da parede caíam em pontos diferentes: a parede não era escolhida.
+  - Minimizar e abrir o quadro também desciam a vista.
+- **Causa raiz:**
+  - `camFit()` (enquadra a sala abaixo do quadro) era chamado em todo desenho do quadro (`render_`, 3 lugares).
+  - Na abertura o quadro ainda estava escondido, então não fazia nada. O primeiro desenho com o quadro visível era o do 1º toque.
+- **Correção:**
+  - `camFit` só na abertura (`open_`, depois de mostrar o quadro) e só quando o 3D abriu na vista inicial. Com câmera guardada, salva ou 3D já aberto, não roda (`window.__cam3rest`, marcado no `open3D` do CAM-CONTEXTO). É o enquadramento da primeira abertura.
+  - Tocar, escolher parede, minimizar e abrir o quadro não mexem na câmera.
+- **Achados no caminho (erro comprovado, corrigidos):**
+  - O diagnóstico do 3D (PEDIDO 45) relê o mesmo estado (`loadState(snapState())`). Isso contava como outro projeto (GER++), e a câmera se perdia ao fechar e reabrir.
+    - Agora reler exatamente o mesmo estado não muda a sessão.
+  - Projeto sem nome que ganha id sozinho ("Projeto salvo sozinho") com o 3D aberto era tratado como outro projeto (SES), e a câmera não era guardada.
+    - Agora só conta como outro projeto se já havia id antes.
+- **Teste:** `testCAMERAAMB_EdicaoAmbiente3DNaoReenquadraNoToqueEEscolheAParede`.
+  - Em 5c60b02b falha em abertura, 1 toque, 2 toques, parede escolhida (false), minimizar, abrir quadro e reabrir. Depois passa.
+
+## CAMERA-VARREDURA · todos os pontos do código que mexem na câmera 3D (Chefe 05/12/2026) — Claude 7
+- **Comando da pessoa (ficam):**
+  - Gestos: girar, arrastar, pinça e roda.
+  - Botões de vista Iso/Frente/Cima/Lado e o 📐 orto.
+  - Vistas e "↩" do "Só o módulo" (`focView`/`focOff`).
+  - Andar pela casa entra/sai (guarda e devolve a câmera).
+  - "↺ Só voltar a vista" do menu da parede.
+  - Botões "⌖ Centralizar vista" e "⌖ Ver de frente".
+  - Exemplos/demonstração (abrir um exemplo).
+  - Vistas da perspectiva livre do 2D (`pv2dVista`).
+  - 📸 foto (`__foto3`).
+- **Primeira abertura sem câmera guardada (fica):**
+  - `open3D` (vista inicial pela forma do ambiente).
+  - `camFit` da Edição ambiente na abertura.
+- **Automático, corrigido:**
+  - Chave por forma do ambiente (CAMERA-FICA).
+  - Quadro da porta trocando de parede (CAMERA-FICA).
+  - Toque no vazio (CENTRO-BOTAO).
+  - 📏 Detalhamento (CENTRO-BOTAO).
+  - `camFit` a cada desenho do quadro da Edição ambiente (CAMERA-AMB).
+- **Automático, para decidir (não mexido):**
+  - 🧱 Paredes (`wallMode`): ao ligar, clica a vista de Cima (desenhar as paredes no chão) e devolve a câmera ao sair.
+  - LED do ripado (`rledView`): quando a barra do LED cobre o ponto tocado, a vista sobe só o que precisa.
+- **Limites (não reenquadram):**
+  - Zoom preso entre 0,55 e 80 no desenho.
+  - Câmera presa no modo pessoa (zoom 1 e inclinação limitada).
+- **Fora do 3D:** o editor 2D multivistas tem câmera própria (`camFit` ao escolher a vista e ao trocar a parede). Não é a câmera do 3D.
+
+## VISITA-LIVRES · no Andar pela casa o móvel livre girado bloqueava longe dele (Chefe 05/12/2026: visita com módulos livres) — Claude 7
+- **Reprodução (14b72a14):**
+  - Montagem: balcão livre (`wing 'L'`) girado 45° e 30° no meio da sala.
+  - Andando na diagonal, a ~500 mm do móvel, a pessoa parava com "Móvel no caminho": andou 216 de 300 mm (45°) e 272 de 300 mm (30°).
+  - Em 0° e no móvel de parede, correto.
+- **Causa raiz:**
+  - `fpObs` guarda cada peça como caixa reta (x0..x1, z0..z1), e `fpHit` testa a caixa + raio.
+  - A peça girada pelo `rotY` tem caixa reta bem maior que ela. Na diagonal sobra um triângulo vazio que bloqueava.
+- **Correção (só para móvel livre oblíquo, `lvObl`):**
+  - O obstáculo leva o contorno de verdade da peça no chão: casca convexa dos cantos girados que o `rotY` já guarda em `b.gp`.
+  - `fpHit` passa a testar a distância até esse contorno (< raio), depois do filtro rápido pela caixa.
+  - 0/90/180/270, móvel de parede, paredes e portas: iguais.
+  - O ponto inicial (`fpFree`) usa o mesmo teste, então também começa fora do móvel.
+- **Teste:** `testANDARCASA_MovelLivreGiradoColideNoContornoDeVerdade`.
+  - 45° e 30°: início fora do móvel, diagonal livre anda tudo, quina e frente param a 200–280 mm da peça.
+  - Também confere 0° e o móvel de parede ("como antes", 300 mm, igual antes e depois).
+  - Em 14b72a14 falha nas duas diagonais. Depois passa.
+- **Evidência:** `engenharia/evidencias/visita_livres/comparacao.png`.
+
+## CAMERA-PAREDES · ligar o 🧱 Paredes punha a vista de Cima sozinho (decisão do Chefe 05/12/2026; pedido do Adauto de 04/12 — alternar ferramentas não mexe na câmera) — Claude 7
+- **Reprodução (ef3aa18c):**
+  - Ligar a câmera da pessoa (0,7|0,5|0,9|15|-10) mudava pra 0|1,5|1|0|0 (o `wallMode` clicava a vista de Cima).
+  - Sair (✓ Pronto) devolvia a câmera de antes de entrar, mesmo que a pessoa tivesse mexido depois.
+- **Correção:**
+  - Ligar não mexe na câmera. Aparece o botão "⌖ Ver de cima", que leva à mesma vista de Cima de antes, com "↩ Voltar à vista anterior".
+  - Sair não mexe na câmera.
+  - Desenhar parede nova continua em qualquer vista (`floorAt` é a projeção inversa). Conferido na imagem: a parede cai embaixo dos dedos na perspectiva.
+  - en/es: 2 chaves.
+- **Teste:** `testCAMERAPAREDES_LigarESairDasParedesNaoMexeNaCameraEDesenhaEmQualquerVista`.
+  - Em ef3aa18c falha em ligar, botão, depois de desenhar, ver de cima, voltar e sair. Depois passa.
+  - Os testes de paredes de antes (`testParedeCriadaNo3D…`, `testOrganizacao3D…`, `testEtapa2…`) passam.
+
+## CAMERA-LED · a vista subia sozinha quando a barra do LED do ripado cobria o ponto (decisão do Chefe 05/12/2026; pedido do Adauto de 04/12) — Claude 7
+- **Reprodução (adad0dc4):**
+  - Ripado com o meio embaixo na tela, abre o LED: a câmera ia de py 288 pra 141 (`rledView`: `py-=y-lim`).
+  - Mesmo assim a barra continuava cobrindo o ponto.
+- **Correção:**
+  - A câmera não mexe. Quem sai da frente é a barra: vai pro alto do 3D quando cobre o ponto, e volta pra baixo se lá em cima cobrir.
+- **Testes:**
+  - `testCAMERALED_BarraDoLedSaiDaFrenteEACameraNaoSobe`: em adad0dc4 falha em câmera e "cobre o ponto". Depois passa.
+  - `testLedNoRipadoAbertoUmModoDeCadaVez…`: a parte `vaoAVista` mudou de "ponto acima da barra (vista subiu)" pra "fora da barra · câmera igual · barra no alto", com comentário do pedido e da data.
+  - Os outros testes de LED do ripado passam.

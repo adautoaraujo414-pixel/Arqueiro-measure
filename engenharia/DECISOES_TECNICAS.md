@@ -833,3 +833,16 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 ## PAREDE-4-SEGUE · a parede posterior não acompanha o ambiente sozinha (Chefe 05/12/2026)
 - Mudou largura (`S.W`) ou profundidade (`roomD()`) depois de ligar: a parede fica onde está. Aviso "a Parede posterior ficou em X; o ambiente agora tem Y" + botão "↔ Ajustar parede posterior" no quadro do Ambiente, com prévia (de → pra) e ↶.
 - O ajuste muda só a linha da parede; oculta continua oculta; móvel na face dela fica onde está (a prévia diz). Decisão do Chefe 05/12 (b): o móvel não anda junto; prévia e aviso dizem a folga exata (ou quanto entra).
+
+## TRENA · pendentes do item 7 do pedido de 03/12 (Chefe 05/12/2026) — Claude 8
+- **Pendente 1 · prévia em escala real na parede nova e no cômodo desenhado.** O pedido diz "atualize na hora a prévia da planta 2D e do 3D em escala real".
+  - Mesma regra das paredes de hoje: **a prévia só é dona das chaves que escreveu**; salvar, backup e histórico recebem o projeto real (`snapState` tira a prévia, fotografa e põe de volta).
+  - O estado de depois vem do ensaio da base (`planEnsaia` / `planEnsaiaComodo`, a conta do Aplicar). Depois que o ensaio devolve o dado, o painel escreve de forma provisória só as chaves que mudaram em cada parede (pontas, altura, espessura) e em cada vão dela (posição), guardando o valor de antes de cada uma. Cancelar, trocar de parede, fechar ou travar a obra devolvem só essas chaves. O Aplicar devolve a prévia e grava pela API de sempre (1 passo).
+  - Editar com a prévia aberta (mover a porta da parede, criar móvel) não se perde: as chaves da pessoa não são da prévia.
+  - **Limite registrado (achado no teste):** com a vista de frente de uma face na tela a prévia continua sendo só a lista. Montar a vista com a parede provisória faz as regras da vista empurrarem o que está guardado na face (uma pedra andou de x 1350 pra 500 e não voltou no Cancelar). A escala real entra quando não há vista montada: painel aberto pela planta, com a planta e o 3D. Trocar da planta pra uma vista com a prévia aberta descarta a prévia antes.
+  - Expectativa de teste alterada por este pedido (comentário nos testes 2b e 2c): durante a prévia o que não pode mudar é o projeto salvo; o dado na tela mostra a prévia.
+- **Pendente 2 · cômodo irregular.** O pedido diz "use as medidas de cada trecho e os ângulos definidos na planta": não pede campo de ângulo no painel. Hoje a medida do cômodo inteiro é recusada pela base em cômodo não retangular ("mude parede por parede") e cada parede é medida pelo painel dela, com o ângulo que a planta tem. Nada foi acrescentado.
+- **Pendente 3 · dois toques na parede no 3D até as Medidas.** Validação obrigatória 1 de ponta a ponta, com toque simulado: Edição ambiente 3D → 2 toques na parede → fechar o 3D → vista de frente da face → "📐 Medidas" → 2.615 na Altura → Cancelar → Aplicar → Desfazer.
+  - **Risco identificado, fora deste bloco, não mexido:** o 1º toque depois de abrir a Edição ambiente 3D reenquadra a cena uma vez; nesse primeiro par de toques o 2º pode cair em outro ponto e a parede não é escolhida (na segunda tentativa funciona). Não verificado em aparelho.
+- **Testes:** `testTRENAFAMILIA_PreviaEmEscalaNaPlantaENo3DParedeNovaEComodoDesenhado`, `testTRENAFAMILIA_Validacao1DoisToquesNaParedeNo3DAteMedidasCom2615`.
+

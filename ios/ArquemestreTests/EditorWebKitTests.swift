@@ -36001,4 +36001,32 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // I18N-ILHA-PAREDE4 (Chefe 05/12): os avisos, botões, prévias e toasts novos da ilha (Trazer pra dentro, fora/atravessando) e da Parede
+    // posterior (segue/folga/oculta, Ajustar parede posterior) têm tradução em inglês e espanhol. Colhidos da tela e dos avisos de verdade.
+    @MainActor
+    func testI18N_IlhaEParedePosteriorTemTraducao() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},A=window.AREALIVRE;
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u,NOMES={};
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||NOMES[q]||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var TX=[],av=function(){planAvisosFora().forEach(function(c){TX.push(c.texto)})},tx=function(sel){var e=document.querySelector(sel);if(e)TX.push(e.textContent);return !!e};
+        /* ilha passando da largura: aviso, botão, toast */loadState(initLimpo());S.env='cozinha';S.W=3000;S.isl=[];var b=islNew('ilha');b.x=2500;S.isl.push(b);draw();av();open3D();await W(300);isl3api.sel(b.id);await W(100);R.ilha=tx('[data-iin]');MS.length=0;document.querySelector('[data-iin]').click();await W(200);TX=TX.concat(MS);try{document.getElementById('v3x').click()}catch(_){}
+        /* ilha com casa: fora dos cômodos e atravessando */loadState(initLimpo());S.isl=[];[[[0,0],[3000,0]],[[3000,0],[3000,3000]],[[3000,3000],[0,3000]],[[0,3000],[0,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([1500,1500],'C','sala');var c=islNew('ilha');c.x=5000;c.z=1000;S.isl.push(c);var d=islNew('ilha');d.x=2500;d.z=1000;S.isl.push(d);draw();av();
+        /* parede posterior: segue, folga, oculta, botão com prévia e toast */loadState(initLimpo());S.env='cozinha';S.W=3000;S.RD=2800;S.mods=[];draw();var f=A.parede4Liga();wvGo(f);newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=500;draw();wvGo('f');draw();S.RD=3200;draw();av();
+        delete S.ambOk;S.tab=9;draw();panel();var ob=document.querySelector('#bd [data-ambopen]');if(ob)ob.click();await W(400);R.parede=tx('#ambset [data-ambsb="Badj"]')&&tx('#ambset [data-badjprev]');tx('#ambset [data-ambsb="Boff"]');MS.length=0;document.querySelector('#ambset [data-ambsb="Badj"]').click();await W(300);TX=TX.concat(MS);av();A.parede4Desliga();draw();av();S.RD=3400;draw();av();
+        var fEn=[],fEs=[];TX.forEach(function(v){falta(EN,v,[]).forEach(function(x){if(fEn.indexOf(x)<0)fEn.push(x)});falta(ES,v,[]).forEach(function(x){if(fEs.indexOf(x)<0)fEs.push(x)})});
+        R.colhidos=TX.length>=10;R.en=fEn.join(' | ')||'tudo traduzido';R.es=fEs.join(' | ')||'tudo traduzido';R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["ilha"] as? Bool, true, "o quadro da ilha tem Trazer pra dentro")
+        XCTAssertEqual(o["parede"] as? Bool, true, "o quadro do Ambiente tem Ajustar parede posterior com prévia")
+        XCTAssertEqual(o["colhidos"] as? Bool, true, "textos colhidos da tela e dos avisos")
+        XCTAssertEqual(o["en"] as? String, "tudo traduzido", "inglês")
+        XCTAssertEqual(o["es"] as? String, "tudo traduzido", "espanhol")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

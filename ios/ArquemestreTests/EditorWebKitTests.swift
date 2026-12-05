@@ -40030,4 +40030,35 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["traducao"] as? String, "en: Added | Added to the free area · es: Agregado | Agregado en el área libre")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* ESPACO-PEDRA (risco do "maior espaço livre 900 mm em parede de 4000" depois de mesa + pedra; Chefe 05/12/2026). Não era estado sobrando entre cenas: com pedra
+       na parede, o módulo de baixo novo é medido só contra o vão embaixo da pedra, e a pergunta dizia "o maior espaço livre aqui tem N mm" com a parede livre fora
+       dela. Agora a pergunta diz a verdade (quanto cabe embaixo da pedra, quanto a parede tem fora). A conta do lugar, os botões e a pedra não mudam. */
+    func testESPACOPEDRA_PerguntaDeEspacoDizQueOLimiteEAPedraEQuantoAParedeTemFora() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var cat=function(cid,nm){var c=CATS.filter(function(x){return x.id===cid})[0],i=-1;c.it.forEach(function(q,k){var t=typeof q==='number'?TPL[q]:q;if(i<0&&t&&t.n===nm)i=k});CATALL=true;catOpen(cid);var b=document.querySelector('#catm [data-cati="'+cid+'|'+i+'"]');if(b)b.click();var cm=document.getElementById('catm');if(cm)cm.hidden=true;return !!b};
+        var fq=function(){var q=document.getElementById('fitq');if(!q||q.hidden)return 'sem pergunta';var b=q.querySelector('b'),d=q.querySelector('div');return (b?b.textContent:'')+' | '+(d?d.textContent:'')+' | botões: '+[].map.call(q.querySelectorAll('button'),function(x){return x.textContent}).join(', ')};
+        var fecha=function(){var q=document.getElementById('fitq');if(q)q.hidden=true};
+        var novo=function(w){try{if(window.alivre)alivre.sai()}catch(_){}loadState(initLimpo());S.env='cozinha';S.W=w;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw()};
+        /* parede de 4000 só com uma pedra de 1500: o módulo de 1600 não cabe EMBAIXO DA PEDRA; a parede tem 2500 livres fora dela */
+        novo(4000);await W(300);addStone();await W(300);var p0=JSON.stringify(S.stones);R.pedra=S.stones.map(function(s){return Math.round(s.x)+'+'+Math.round(s.w)}).join(',');
+        cat('escr','Armário de correr (arquivo)');await W(450);R.comPedra=fq();R.nada='módulos '+S.mods.length+' · pedra igual '+(JSON.stringify(S.stones)===p0);fecha();
+        /* mesa solta na área livre + pedra na mesma sessão (o cenário do relato): a mesa solta não entra na conta da parede */
+        novo(4000);await W(300);ESCR9.mesaL();await W(400);addStone();await W(300);var m0=S.mods.length;cat('escr','Armário de correr (arquivo)');await W(450);R.mesaEPedra=fq().split(' | botões')[0]+' · módulos a mais '+(S.mods.length-m0);fecha();
+        /* sem pedra, parede cheia de verdade: o texto de sempre continua */
+        novo(1700);await W(300);newTpl({n:'Armário da parede',w:1650,h:720,d:500,b:0,keep:true,v:[{k:'door',n:2}]});draw();await W(400);cat('escr','Armário de correr (arquivo)');await W(450);R.semPedra=fq().split(' | botões')[0];fecha();
+        /* com pedra e a parede cheia fora dela: também o texto de sempre (não promete vão que não existe) */
+        novo(1700);await W(300);addStone();await W(300);cat('escr','Armário de correr (arquivo)');await W(450);R.pedraParedeCurta=fq().split(' | botões')[0];fecha();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["pedra"] as? String, "0+1500")
+        XCTAssertEqual(o["comPedra"] as? String, "⚠ Não cabe embaixo da pedra | Ele tem 1600 mm e embaixo da pedra cabem 1465 mm. Fora da pedra a parede tem um vão livre de 2500 mm. Os móveis que já estão não mudam. | botões: Usar 1465 mm, Colocar mesmo assim, Cancelar")
+        XCTAssertEqual(o["nada"] as? String, "módulos 0 · pedra igual true")
+        XCTAssertEqual(o["mesaEPedra"] as? String, "⚠ Não cabe embaixo da pedra | Ele tem 1600 mm e embaixo da pedra cabem 1465 mm. Fora da pedra a parede tem um vão livre de 2500 mm. Os móveis que já estão não mudam. · módulos a mais 0")
+        XCTAssertEqual(o["semPedra"] as? String, "⚠ Não tem espaço livre pra esse módulo | Ele tem 1600 mm. Os móveis que já estão não mudam.")
+        XCTAssertEqual(o["pedraParedeCurta"] as? String, "⚠ Não tem espaço livre pra esse módulo | Ele tem 1600 mm e o maior espaço livre aqui tem 1465 mm. Os móveis que já estão não mudam.")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

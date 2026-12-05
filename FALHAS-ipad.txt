@@ -1,0 +1,10 @@
+commit 381ce1e86d12b04b94fb9d19d96acec44920e82f · execução 766 · ipad ·     7067 linhas no log
+==== falhas (mensagem completa) ====
+2026-12-05 08:45:46.353484+0000 Arquemestre[7939:401287] [XPC] Handle connection with error: Connection interrupted
+reSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=74783, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 534 tests, with 0 failures (0 unexpected) in 6363.179 (6364.567) seconds
+	 Executed 534 tests, with 0 failures (0 unexpected) in 6363.179 (6364.578) seconds
+	 Executed 534 tests, with 0 failures (0 unexpected) in 6363.179 (6364.580) seconds

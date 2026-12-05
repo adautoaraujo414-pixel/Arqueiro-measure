@@ -1,0 +1,11 @@
+commit 381ce1e86d12b04b94fb9d19d96acec44920e82f · execução 766 · ipad
+ABERTURA-DIAG WebKit frio: 2.04 s (rede 0.60 s · página em branco pronta) · antes do 1º editor, sem limite
+ABERTURA-DIAG pt: página começou em 3.95 s · DOM pronto em 19.83 s · carregou em 19.90 s · editor sozinho 15.94 s
+ABERTURA-DIAG en: página começou em 1.62 s · DOM pronto em 2.14 s · carregou em 2.15 s · editor sozinho 0.53 s
+ABERTURA-DIAG es: página começou em 0.48 s · DOM pronto em 1.04 s · carregou em 1.05 s · editor sozinho 0.57 s
+ABERTURA-DIAG pt: página começou em 1.75 s · DOM pronto em 2.36 s · carregou em 2.37 s · editor sozinho 0.62 s
+ABERTURA-DIAG pt: página começou em 0.65 s · DOM pronto em 1.45 s · carregou em 1.47 s · editor sozinho 0.82 s
+ABERTURA-DIAG WebKit frio: 1.64 s (rede 0.66 s · página em branco pronta) · antes do 1º editor, sem limite
+	 Executed 534 tests, with 0 failures (0 unexpected) in 6363.179 (6364.567) seconds
+	 Executed 534 tests, with 0 failures (0 unexpected) in 6363.179 (6364.578) seconds
+	 Executed 534 tests, with 0 failures (0 unexpected) in 6363.179 (6364.580) seconds

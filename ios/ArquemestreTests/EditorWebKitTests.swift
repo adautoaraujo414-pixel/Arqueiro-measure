@@ -39793,4 +39793,37 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["reabre"] as? String, "5 peças · lista true", "salvar e reabrir: as 5 peças e o registro na lista continuam")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* ESCR-MENU-AVISOS-SOMADOS (achado do Claude 3 na árvore juntada área livre + escritórios; decisão do Chefe 05/12/2026: "UM aviso só por criação"):
+       criando pelo menu 💼 Escritórios saíam 3 avisos — "⬜ Área livre · … escolha o módulo" (falso ali: o módulo já foi escolhido), o da função e
+       "⬜ Criado na área livre · …". Agora quem chama informa que já avisa (alivre.ligar + alivre.comAviso): fica só o aviso da função, com nome e medida.
+       Pelo fluxo normal da Área livre (Onde criar → Área livre → catálogo) os dois avisos do modo continuam como são. */
+    func testESCRITORIOMENU_UmAvisoSoPorCriacaoEOFluxoNormalDaAreaLivreContinuaComOsAvisosDele() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var abre=function(){S.tab=9;panel();var b=document.querySelector('[data-alesc]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click()};
+        var novo=function(){try{alivre.sai()}catch(_){}loadState(initLimpo());S.env='livre';S.room='escr';S.W=5000;S.H=2700;S.RD=5000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw()};
+        var pelo=async function(nm){novo();await W(300);abre();await W(40);var k=null;alivreEsc.grupos().forEach(function(g){g.it.forEach(function(x){if(x.n===nm)k=x.k})});TL.length=0;var b=document.querySelector('[data-alesi="'+k+'"]');if(!b)return nm+' sem botão';b.click();await W(500);var m=S.mods[S.mods.length-1],cm=document.getElementById('catm');
+         return nm+' → novos '+S.mods.length+' · solto '+(m&&m.wing==='L')+' · modo '+alivre.ativo()+' · catálogo aberto '+!!(cm&&!cm.hidden)+' · avisos '+TL.filter(function(t){return !/^Projeto salvo/.test(t)}).length+': '+TL.filter(function(t){return !/^Projeto salvo/.test(t)}).join(' / ')};
+        /* pelo menu 💼 Escritórios: UM aviso, o da função (nome e medida); nenhum "⬜ escolha o módulo" nem "⬜ Criado na área livre" */
+        R.funcao=await pelo('Mesa em L');
+        R.catalogo=await pelo('Mesa reta 120 × 60');
+        R.acessorio=await pelo('Pé tubular');
+        /* pelo fluxo normal da Área livre (Onde criar → Área livre → catálogo): os dois avisos do modo continuam como são */
+        novo();await W(300);S.tab=9;panel();TL.length=0;document.querySelector('[data-alsec] [data-alop="livre"]').click();await W(150);var a1=TL.slice();TL.length=0;
+        var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n==='Balcão 2 portas')it=JSON.parse(JSON.stringify(t))})});var cm=document.getElementById('catm');if(cm)cm.hidden=true;newTpl(it);await W(400);
+        R.fluxoNormal='ao ligar: '+a1.join(' / ')+' · ao criar: '+TL.filter(function(t){return /^⬜/.test(t)}).join(' / ')+' · novos '+S.mods.length+' · solto '+(S.mods[0]&&S.mods[0].wing==='L');
+        /* e logo depois, pelo menu, continua um aviso só (o contador não fica preso) */
+        abre();await W(40);var k2=null;alivreEsc.grupos().forEach(function(g){g.it.forEach(function(x){if(x.n==='Mesa em L')k2=x.k})});TL.length=0;document.querySelector('[data-alesi="'+k2+'"]').click();await W(500);R.depois='avisos '+TL.filter(function(t){return !/^Projeto salvo/.test(t)}).length+': '+TL.filter(function(t){return !/^Projeto salvo/.test(t)}).join(' / ');
+        try{alivre.sai()}catch(_){}
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["funcao"] as? String, "Mesa em L → novos 1 · solto true · modo C0 · catálogo aberto false · avisos 1: ✓ Mesa em L · 1400 × 1400 · braços de 600 · topo a 750 · toque numa peça pra editar")
+        XCTAssertEqual(o["catalogo"] as? String, "Mesa reta 120 × 60 → novos 1 · solto true · modo C0 · catálogo aberto false · avisos 1: Mesa reta 120 × 60 adicionado na área livre · 1200 × 750 × 600 mm")
+        XCTAssertEqual(o["acessorio"] as? String, "Pé tubular → novos 1 · solto true · modo C0 · catálogo aberto false · avisos 1: ✓ Pé tubular · 100 × 725 × 100 mm · comprado pronto: entra na lista e no orçamento, não no plano de corte")
+        XCTAssertEqual(o["fluxoNormal"] as? String, "ao ligar: ⬜ Área livre · Escritório: escolha o módulo · ele nasce solto no piso · ao criar: ⬜ Criado na área livre · Escritório · solto no piso · veja na Planta ou no 3D · novos 1 · solto true")
+        XCTAssertEqual(o["depois"] as? String, "avisos 1: ✓ Mesa em L · 1400 × 1400 · braços de 600 · topo a 750 · toque numa peça pra editar")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

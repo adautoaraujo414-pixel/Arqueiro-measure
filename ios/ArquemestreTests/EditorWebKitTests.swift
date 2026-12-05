@@ -34342,8 +34342,17 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         await U();R.duplicarDesfaz=S.mods.length===n0?'sumiu':'FICOU';
         var st=JSON.stringify(snapState());loadState(JSON.parse(st));draw();await W(200);R.reabrir=P(0)+' · '+(S.mods[0].grp!=null&&S.mods[0].grp===S.mods[1].grp?'grupo guardado':'GRUPO PERDIDO')+' · peças '+(pc(S.mods[0])===pc0?'iguais':'MUDARAM');
         open3D();await W(500);__pl12.abre({k:'mod',mi:0});var dg=cl('aldes');await W(200);R.desagrupar=(dg?'':'SEM BOTÃO · ')+(S.mods[0].grp===undefined&&S.mods[1].grp===undefined?'soltos':'AINDA EM GRUPO');await U();R.desagruparDesfaz=S.mods[0].grp!=null&&S.mods[0].grp===S.mods[1].grp?'grupo voltou':'NÃO VOLTOU';
-        try{__pl12.fecha()}catch(_){}document.getElementById('v3x').click();R.errs=__errs.length-e0;return JSON.stringify(R)
+        try{__pl12.fecha()}catch(_){}document.getElementById('v3x').click();
+        /* parede INCLINADA (Code 2 04/12; DECISÃO do Chefe 04/12: o digitado manda, a trena dá exatamente o digitado; o mundo vai a 0,001 mm; peças não mudam): cômodo em losango */
+        loadState(initLimpo());S.mods=[];[[[8000,0],[10000,2000]],[[10000,2000],[8000,4000]],[[8000,4000],[6000,2000]],[[6000,2000],[8000,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8000,2000],'C','sala');draw();
+        newTpl(T('Balcão 2 portas'));var ml=S.mods[0];lvSolta(ml);ml.lx=7700;ml.lz=1500;ml.rot=0;draw();await W(300);var pl0=pc(S.mods[0]);open3D();await W(600);var inc=[];
+        for(const v of [[500,700],[500.5,700.5],[812.5,333.5],[1200,950.5]]){var an=JSON.stringify(AREALIVRE.pos(S.mods[0]));__pl12.abre({k:'mod',mi:0});cl('mover');set('ax',String(v[0]).replace('.',','));set('az',String(v[1]).replace('.',','));cl('ok');await W(900);draw();await W(200);
+          var p1=AREALIVRE.pos(S.mods[0]),cauda=[S.mods[0].lx,S.mods[0].lz].some(function(x){return Math.abs(x*1000-Math.round(x*1000))>1e-6});await U();var p2=JSON.stringify(AREALIVRE.pos(S.mods[0]));await Rd();var p3=AREALIVRE.pos(S.mods[0]);
+          inc.push(v.join('/')+(p1.x===v[0]&&p1.z===v[1]?' exato':' DIFERENTE '+p1.x+'/'+p1.z)+(cauda?' CAUDA':'')+(p2===an?'':' DESFAZ≠')+(p3.x===v[0]&&p3.z===v[1]?'':' REFAZ≠'))}
+        var stl=JSON.stringify(snapState());loadState(JSON.parse(stl));draw();await W(100);var pr=AREALIVRE.pos(S.mods[0]);R.inclinada=inc.join(' · ')+' | reaberto '+(pr.x===1200&&pr.z===950.5?'igual':'MUDOU')+' · peças '+(pc(S.mods[0])===pl0?'iguais':'MUDARAM');
+        document.getElementById('v3x').click();R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
+        XCTAssertEqual(o["inclinada"] as? String, "500/700 exato · 500.5/700.5 exato · 812.5/333.5 exato · 1200/950.5 exato | reaberto igual · peças iguais", "parede inclinada: pos() = exatamente o digitado, mundo a 0,001 mm, desfazer/refazer exatos, reabrir igual, peças iguais (decisão do Chefe 04/12)")
         XCTAssertEqual(o["posicao"] as? String, "1234.5 / 600.5 · 0°", "posição digitada com 0,5 mm a partir das paredes de referência")
         XCTAssertEqual(o["posicaoDesfaz"] as? String, "1000 / 800 · 0°")
         XCTAssertEqual(o["posicaoRefaz"] as? String, "1234.5 / 600.5 · 0°")

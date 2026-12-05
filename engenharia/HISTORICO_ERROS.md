@@ -7559,6 +7559,15 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** `rowFix` não se aplica a móvel livre. Módulo de parede: igual.
 - **Teste:** `testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale` (antes: "largura 905 · aviso de vizinho 1" e "905×290×700").
 
+## LIVRE-FORA · móvel livre comum fora da sala não entrava na lista de avisos (Adauto via Chefe, 05/12/2026) — Claude 10
+- **Módulo:** `p06Avisos` (tipo 'fora') × móvel livre (`wing 'L'`) que não é de escritório.
+- **Como reproduzir (a876e471):** sala 3000 × 3000, Balcão 2 portas livre em lx 2400 (passa 330 mm da parede direita). ⚠ avisos: nenhum. O mesmo com mesa de escritório avisava.
+- **Causa raiz:** o registro do Claude 9 (`foraSala` embrulhando o `p06Avisos`) só era chamado pra `movelEsc(m)`; o trecho antigo de 'fora' pula o livre (`ok3`).
+- **Correção:** o MESMO mecanismo (`foraSala`) passa a valer pra todo móvel livre: parede por lado (esquerda, direita, fundo, frente), teto e chão, com quanto passou; girado pela pegada real. Só aviso: sem botão de ajuste, nada muda sozinho.
+- **Família:** livre comum, livre de escritório (texto igual ao de antes), módulo de parede (trecho antigo, não mexido).
+- **Risco identificado (não mexido):** ao redesenhar, o app ainda ajusta sozinho o `b` do móvel livre que passa do teto/chão e a altura dele quando o pé-direito é menor (comportamento que já existia; fere a regra "não altera sozinho" — pendente de decisão).
+- **Teste:** `testLIVREFORA_MovelLivreComumForaDaSalaEntraNosAvisos`. Antes: todas as chaves "nenhum".
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

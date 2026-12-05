@@ -39999,4 +39999,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["salvo"] as? String, "registro igual ao salvo (ac/bo) · lista igual · total igual · salvo de novo igual", "projeto salvo com espelho (registro ac/bo) abre e salva igual")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
     }
+
+    /* LIVRE-FORA (Adauto via Chefe, 05/12/2026): móvel livre COMUM (não de escritório) que passa da sala não entrava na lista de avisos (só o de escritório,
+       pelo foraSala do Claude 9). Agora o MESMO mecanismo vale pra todo móvel livre: aviso 'fora' com o lado e quanto passou. Só aviso: nada muda sozinho, sem botão de ajuste. */
+    func testLIVREFORA_MovelLivreComumForaDaSalaEntraNosAvisos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var it=null,tor=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t;if(!tor&&t&&/^Torre/.test(t.n||'')&&!t.corner)tor=t})});
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='fora'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        loadState(initLimpo());S.W=8000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));var b=S.mods[0];b.wing='L';b.rot=0;b.w=900;b.d=560;S.W=3000;S.RD=3000;S.H=2600;
+        b.lx=1000;b.lz=1000;draw();R.dentro=av()+' · sala '+S.W+' × '+roomD()+' × '+S.H;
+        b.lx=2400;draw();R.direita=av();
+        b.lx=-150;draw();R.esquerda=av();
+        b.lx=1000;b.lz=-80;draw();R.fundo=av();
+        b.lz=2700;draw();R.frente=av();
+        b.lx=2500;b.lz=2800;draw();R.canto=av();
+        b.lx=1000;b.lz=1000;draw();/* sem redesenhar: só a leitura dos avisos com o pé-direito menor */S.H=700;R.teto=av()+' · altura '+b.h;S.H=2600;
+        b.rot=45;b.lx=2600;b.lz=1000;draw();var f=lvFoot(b);R.girado=av()+' · pegada x até '+Math.round(f.x1);b.rot=0;
+        b.lx=2400;b.lz=1000;draw();var j0=JSON.stringify(S.mods);av();av();R.soLeitura=JSON.stringify(S.mods)===j0;
+        var A=p06Avisos().filter(function(x){return x.tipo==='fora'})[0];R.semAjusteAutomatico=!!A&&A.sug===null&&A.alvo===b;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["dentro"] as? String, "nenhum · sala 3000 × 3000 × 2600", "dentro da sala: sem aviso")
+        XCTAssertEqual(o["direita"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · direita 330 mm", "passa da parede direita: lado e quanto")
+        XCTAssertEqual(o["esquerda"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · esquerda 150 mm", "esquerda")
+        XCTAssertEqual(o["fundo"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · fundo 80 mm", "fundo")
+        XCTAssertEqual(o["frente"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · frente 260 mm", "frente")
+        XCTAssertEqual(o["canto"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · direita 430 mm, frente 360 mm", "dois lados no mesmo aviso")
+        XCTAssertEqual(o["teto"] as? String, "Módulo 1 passa do teto · área livre · sala 3000 × 3000 mm · pé-direito 700 mm · 120 mm · altura 820", "pé-direito menor que o móvel: passa do teto")
+        XCTAssertEqual(o["girado"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · direita 258 mm · pegada x até 3258", "girado 45°: pela pegada de verdade")
+        XCTAssertEqual(o["soLeitura"] as? Bool, true, "olhar os avisos não muda o projeto")
+        XCTAssertEqual(o["semAjusteAutomatico"] as? Bool, true, "só aviso: sem sugestão automática")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

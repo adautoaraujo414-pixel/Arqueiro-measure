@@ -15313,7 +15313,7 @@ final class EditorWebKitTests: XCTestCase {
         /* ⌂ (vista isométrica) continua indo pra vista inicial */var iso=document.querySelector('#v3 [data-v="iso"]');if(iso)iso.click();await W(80);R.vistaIso=(cam()!==c1)?'vista inicial':'ficou';
         /* projeto novo sem nome (CUR vazio de novo) também abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();loadState(initLimpo());CUR=null;S.env='cozinha';S.room='cozinha';S.mods=[];newTpl(tpl('Balcão 2 portas'));draw();var cN=await abre();R.projetoNovoSemNome=cN.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+cN;await fecha();loadState(JSON.parse(JSON.stringify(st0_)));CUR='p1';draw();
         /* outro projeto abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();var st=snapState();loadState(JSON.parse(JSON.stringify(st)));CUR='p2';draw();var c4=await abre();R.outroProjeto=c4.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+c4;
-        /* ambiente trocado abre na vista inicial */window.__cam(1.1,.5,1.7);await W(50);await fecha();S.room='sala';draw();var c5=await abre();R.outroAmbiente=c5.split('|')[2]!=='1.7'?'vista inicial':'MANTEVE '+c5;
+        /* ambiente trocado: PEDIDO 04/12/2026 (Adauto via Chefe, CÂMERA-FICA) mudou a expectativa · antes abria na vista inicial; agora a câmera da pessoa fica (ver testCAMERAFICA_) */window.__cam(1.1,.5,1.7);await W(50);await fecha();S.room='sala';draw();var c5=await abre();R.outroAmbiente=c5.split('|')[2]!=='1.7'?'vista inicial':'mantém a câmera';
         /* "Só o módulo" segue com a câmera dele */await fecha();S.room='cozinha';draw();await abre();window.__cam(1.1,.5,1.7);await W(50);if(window.focOn)focOn(0,'front');await W(100);R.soOModulo=(window.FOC3&&cam().split('|')[2]==='1')?'câmera do módulo':'veio '+cam();try{window.focOff&&focOff()}catch(_){}
         /* não grava nada no projeto */R.naoGrava=JSON.stringify(snapState()).indexOf('1.7')<0||!/"cam3"|"yaw"/.test(JSON.stringify(snapState()));
         await fecha();R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
@@ -15327,9 +15327,86 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["vistaIso"] as? String, "vista inicial")
         XCTAssertEqual(o["projetoNovoSemNome"] as? String, "vista inicial")
         XCTAssertEqual(o["outroProjeto"] as? String, "vista inicial")
-        XCTAssertEqual(o["outroAmbiente"] as? String, "vista inicial")
+        XCTAssertEqual(o["outroAmbiente"] as? String, "mantém a câmera") // CÂMERA-FICA 04/12/2026 (Adauto via Chefe): trocar o ambiente não mexe mais na câmera
         XCTAssertEqual(o["soOModulo"] as? String, "câmera do módulo")
         XCTAssertEqual(o["naoGrava"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testCAMERAFICA_ACameraFicaOndeAPessoaDeixouEmCadaAcaoEReabrirVoltaAUltima() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};window.confirm=function(){return true};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 04/12/2026 (Adauto, via Chefe · CÂMERA-FICA): "a câmera 3D fica exatamente onde a pessoa deixou" ao incluir/excluir módulo, editar medida, abrir/fechar Configurações, material, porta/gaveta/LED, ferramentas, ↶/↷, salvar, 2D↔3D, trocar de parede e voltar; reabrir o projeto volta a última câmera salva; sem câmera salva, enquadra como sempre; só o botão de vista centraliza */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());CUR=null;S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];S.ops=[{id:7,t:'porta',w:800,h:2100,x:2900,b:0}];draw();var x=0;['Balcão 2 portas','Gaveteiro 4 gavetas','Aéreo 2 portas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=S.mods[0];draw();panel();
+        var ID='camfica'+Date.now(),st0=snapState(),a0=pLoadAll();a0.push({id:ID,client:{nome:'CAMERA FICA',end:'',cidade:'',tel:''},created:Date.now(),updated:1000,original:st0,current:st0});pSaveAll(a0);CUR=ID;
+        var v3=document.getElementById('v3'),clk=function(id){var e=document.getElementById(id);if(e)e.click();return !!e};
+        var cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')};
+        var fecha=async function(){if(!v3.hidden){clk('v3x');await W(200)}},abre=async function(){if(v3.hidden){clk('b3d');await W(450)}};
+        /* câmera da pessoa: gira/inclina/aproxima e arrasta (roda de verdade no canvas por cima) */
+        var poe=async function(){await abre();window.__cam(1.1,.5,1.6);var cv=document.getElementById('cv3'),r=cv.getBoundingClientRect();cv.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:r.left+r.width*.62,clientY:r.top+r.height*.4,bubbles:true,cancelable:true}));await W(80);return cam()};
+        var item=async function(k,fn){var c=await poe(),err='';try{await fn()}catch(e){err=' (erro '+e.message+')'}await abre();var d=cam();R[k]=(d===c?'fica':'mudou '+c+' → '+d)+err};
+        await item('adicionarModulo',async function(){await fecha();newTpl(tpl('Balcão 2 portas'));draw();panel();await W(200)});
+        await item('excluirModulo',async function(){await fecha();S.m=S.mods[S.mods.length-1];draw();panel();await W(150);clk('delMod');await W(300)});
+        await item('editarMedida',async function(){await fecha();S.m=S.mods[0];S.tab=0;draw();panel();await W(150);var i=document.querySelector('#bd input[data-k="w"]');if(!i)throw new Error('sem campo');i.value=String(+i.value+50);i.dispatchEvent(new Event('change',{bubbles:true}));await W(250)});
+        await item('configuracoes',async function(){await fecha();clk('prb');await W(300);clk('stdx');await W(250)});
+        await item('material',async function(){var m=S.mods[0];m.cor=m.cor==='#d9d4ca'?'#ffffff':'#d9d4ca';draw();re3();await W(300)});
+        await item('porta3D',async function(){clk('v3door');await W(400)});
+        await item('gaveta',async function(){var m=S.mods[0];m.gav=(+m.gav||0)+1;draw();re3();await W(300)});
+        await item('led',async function(){clk('v3add');await W(250);var l=document.querySelector('#crp3 [data-cled="sup"]');if(!l)throw new Error('sem botão LED');l.click();await W(300);if(!document.getElementById('crp3').hidden)clk('v3add');await W(200)});
+        await item('ferramentas',async function(){['v3m','v3m','v3pt','v3pt','v3more','v3more'].forEach(clk);await W(300)});
+        await item('desfazerRefazer',async function(){clk('v3und');await W(300);clk('v3red');await W(300)});
+        await item('salvar',async function(){saveNow();await W(200)});
+        await item('troca2D3D',async function(){await fecha();await W(150)});
+        await item('paredeEVolta',async function(){await fecha();wvGo('e');await W(250);wvGo('f');await W(250)});
+        /* estes quatro voltavam pra vista inicial antes (a câmera era jogada fora quando mudava a forma do ambiente) */
+        await item('moduloParedeLateral',async function(){await fecha();newTpl(tpl('Balcão 2 portas'));var m=S.mods[S.mods.length-1];m.wing='e';m.x=1000;draw();await W(250)});
+        await item('pedraEmL',async function(){await fecha();if(!(S.stones||[]).length)S.stones=[{id:1,x:0,w:1500,d:600,t:820,e:30,shape:'reta',items:[]}];S.stones[0].shape=S.stones[0].shape==='Le'?'reta':'Le';draw();await W(250)});
+        await item('ligarParedeLateral',async function(){await fecha();S.wl=Object.assign({},S.wl||{});S.wl.R=S.wl.R==='n'?'s':'n';draw();await W(250)});
+        await item('trocarAmbiente',async function(){await fecha();S.env='sala';S.room='sala';draw();panel();await W(250)});
+        await item('voltarAmbiente',async function(){await fecha();S.env='cozinha';S.room='cozinha';draw();panel();await W(250)});
+        /* porta do ambiente pra outra parede: antes girava a câmera pra parede nova e zerava zoom/posição */
+        await item('portaOutraParede',async function(){window.__opSel(7);await W(150);var b=v3.querySelector('[data-ow="e"]');if(!b)throw new Error('sem botão');b.click();await W(300);R.portaFoiPraEsquerda=S.ops[0].wall==='e';window.__opSel(0)});
+        await item('andarPelaCasa',async function(){fp3api.start();await W(300);fp3api.stop();await W(300)});
+        /* reabrir pela lista de projetos: volta a última câmera */
+        var cS=await poe();await fecha();saveNow();var gr=(pLoadAll().filter(function(q){return q.id===ID})[0]||{}).cam3;R.gravouNoProjeto=gr&&Math.round(gr.zoom*100)/100===+cS.split('|')[2]?'sim':'não '+JSON.stringify(gr);
+        loadState(initLimpo());CUR=null;draw();await abre();await fecha();clk('clb');await W(300);var bo=document.querySelector('[data-po="'+ID+'"]');if(bo)bo.click();await W(300);clk('clx');await W(150);await abre();R.reabrir=cam()===cS?'volta a última câmera':'veio '+cam()+' (era '+cS+')';
+        /* projeto antigo sem câmera salva: enquadra como sempre e abrir não grava nada */
+        await fecha();var ID2=ID+'v',a2=pLoadAll();a2.push({id:ID2,client:{nome:'ANTIGO',end:'',cidade:'',tel:''},created:1000,updated:1000,original:st0,current:st0});pSaveAll(a2);var lib0=localStorage.getItem('arque.projects.v1');
+        clk('clb');await W(300);var b2=document.querySelector('[data-po="'+ID2+'"]');if(b2)b2.click();await W(300);clk('clx');await W(150);await abre();var cA=cam();await fecha();await abre();await fecha();
+        loadState(initLimpo());CUR=null;draw();await abre();var cI=cam();await fecha();R.antigoSemCamera=cA===cI?'enquadra como sempre':'veio '+cA+' (inicial '+cI+')';var p2=pLoadAll().filter(function(q){return q.id===ID2})[0];R.abrirNaoGrava=(!p2.cam3&&p2.updated===1000)?'nada gravado':'gravou '+JSON.stringify(p2.cam3)+' '+p2.updated;
+        /* botão de vista (Isométrica/Frente/Cima/Lado) continua centralizando */CUR=ID;loadState(JSON.parse(JSON.stringify(st0)));draw();var cV=await poe();var iso=v3.querySelector('[data-v="iso"]');if(iso)iso.click();await W(150);R.botaoVista=cam()!==cV?'centraliza':'ficou';
+        /* somente leitura não grava câmera */await fecha();var cs0=JSON.stringify((pLoadAll().filter(function(q){return q.id===ID})[0]||{}).cam3);window.RO=1;await poe();await fecha();window.RO=0;R.somenteLeitura=JSON.stringify((pLoadAll().filter(function(q){return q.id===ID})[0]||{}).cam3)===cs0?'não grava':'gravou';
+        var aa=pLoadAll().filter(function(q){return q.id!==ID&&q.id!==ID2});pSaveAll(aa);CUR=null;R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["adicionarModulo"] as? String, "fica")
+        XCTAssertEqual(o["excluirModulo"] as? String, "fica")
+        XCTAssertEqual(o["editarMedida"] as? String, "fica")
+        XCTAssertEqual(o["configuracoes"] as? String, "fica")
+        XCTAssertEqual(o["material"] as? String, "fica")
+        XCTAssertEqual(o["porta3D"] as? String, "fica")
+        XCTAssertEqual(o["gaveta"] as? String, "fica")
+        XCTAssertEqual(o["led"] as? String, "fica")
+        XCTAssertEqual(o["ferramentas"] as? String, "fica")
+        XCTAssertEqual(o["desfazerRefazer"] as? String, "fica")
+        XCTAssertEqual(o["salvar"] as? String, "fica")
+        XCTAssertEqual(o["troca2D3D"] as? String, "fica")
+        XCTAssertEqual(o["paredeEVolta"] as? String, "fica")
+        XCTAssertEqual(o["moduloParedeLateral"] as? String, "fica")
+        XCTAssertEqual(o["pedraEmL"] as? String, "fica")
+        XCTAssertEqual(o["ligarParedeLateral"] as? String, "fica")
+        XCTAssertEqual(o["trocarAmbiente"] as? String, "fica")
+        XCTAssertEqual(o["voltarAmbiente"] as? String, "fica")
+        XCTAssertEqual(o["portaOutraParede"] as? String, "fica")
+        XCTAssertEqual(o["andarPelaCasa"] as? String, "fica")
+        XCTAssertEqual(o["portaFoiPraEsquerda"] as? Bool, true)
+        XCTAssertEqual(o["gravouNoProjeto"] as? String, "sim")
+        XCTAssertEqual(o["reabrir"] as? String, "volta a última câmera")
+        XCTAssertEqual(o["antigoSemCamera"] as? String, "enquadra como sempre")
+        XCTAssertEqual(o["abrirNaoGrava"] as? String, "nada gravado")
+        XCTAssertEqual(o["botaoVista"] as? String, "centraliza")
+        XCTAssertEqual(o["somenteLeitura"] as? String, "não grava")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 

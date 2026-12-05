@@ -6898,3 +6898,41 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - **Achado a mais, ERRO COMPROVADO já no 73314298:** com a vista lateral aberta, o `loadState` do ambiente (com `UNDOING`) entrava na mesma parede lateral, e o `budget()` da conta contava SÓ os móveis daquela parede. O valor do orçamento do cliente saía menor que o do projeto: 1602,68 × 1663,18 no teste; 1722,68 × 1903,18 na cena do Code 2 com preços.
   - **Correção:** o `calc` sai da vista antes de guardar o projeto (`__wvCanon`) e volta pra mesma parede no fim (`__wvTo`). A conta é feita sempre com o projeto inteiro, e os objetos são os mesmos de antes.
   - **Teste:** `testRELEOLHAR_` com a vista esquerda e a direita: "projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo". No 73314298 falha nas quatro partes; depois passa em 430/820/1366.
+
+## CAMERA-FICA · a câmera 3D voltava pra vista inicial sem a pessoa pedir (pedido do Adauto via Chefe, 04/12/2026) — Claude 7
+- **Pedido:** a câmera fica exatamente onde a pessoa deixou (zoom, ângulo, rotação, inclinação, enquadramento) em toda ação. Reabrir o projeto volta a última câmera salva. Sem câmera salva, enquadra como hoje. Centralizar só pelo botão.
+- **Módulo:** 3D (bloco CAM-CONTEXTO, `window.open3D`, quadro da porta/janela do ambiente).
+- **Inventário do que mexe na câmera (e5bc9870):**
+  - Gestos (girar/arrastar/pinça/roda): pedido da pessoa, ficam.
+  - Botões de vista (Isométrica/Frente/Cima/Lado), toque no vazio "Vista reiniciada", ortho: é o botão de centralizar que já existe. Fica.
+  - `open3D` zera a câmera e escolhe a vista inicial pela forma da pedra e das paredes: é o enquadramento da primeira abertura. Fica.
+  - "Só o módulo" (`focOn`) e Andar pela casa (`fpStart/fpStop`): câmera própria, devolvem a câmera ao sair. Ficam.
+  - **ERRO 1 · CAM-CONTEXTO:** a chave da câmera guardada levava tipo/cômodo do ambiente, forma da pedra, paredes laterais e ala. Mudar qualquer um jogava a câmera fora e o `open3D` voltava pra vista inicial.
+  - **ERRO 2 · quadro da porta/janela do ambiente, botões Parede Fundo/Esquerda/Direita (`data-ow`):** girava a câmera pra parede nova e zerava zoom/posição.
+  - **ERRO 3:** a câmera não ficava no projeto. Reabrir sempre voltava pra vista inicial.
+- **Reprodução (430×900, gestos e botões reais, antes e depois):**
+  - Ficavam já em e5bc9870 e em c2760777 (loja): incluir/excluir módulo, medida, Configurações, material, + Porta, gaveta, LED, Mover/Pintar/Mais, ↶/↷, salvar, 2D↔3D, trocar de parede e voltar, girar a tela, planta → 3D, Andar pela casa, Só o módulo, toque Módulo 2D/Normal.
+  - Mudavam (e5bc9870 e c2760777): módulo na parede lateral, pedra em L, ligar/desligar parede lateral, trocar o ambiente, reabrir o projeto.
+  - Só em e5bc9870 conferido: porta do ambiente pra outra parede.
+- **Causa raiz:**
+  - A câmera estava presa à forma do ambiente, e não ao projeto.
+  - Um atalho do quadro da porta mexia na câmera.
+  - Nada guardava a câmera no projeto.
+- **Correção (bloco CAM-CONTEXTO, sem remover nada):**
+  - Chave = projeto aberto (`GER` + `CUR`).
+  - 3D chamado de novo com ele aberto mantém a câmera da tela.
+  - Ao sair do 3D, ao salvar, no ✕/Pronto (`svFechar`) e com o app indo pro fundo, grava `p.cam3` no registro do projeto. Só grava se a pessoa mexeu (diferente da câmera de abertura e da já salva). Não mexe em `p.updated` nem no desenho (`current`). Não grava em somente leitura (RO) nem na tela do cliente (CLV).
+  - Na primeira abertura do 3D do projeto usa `p.cam3`. Sem ele, enquadra como sempre.
+  - Outro projeto aberto com o 3D aberto não leva a câmera do anterior.
+  - Quadro da porta: trocar a parede não mexe mais na câmera (a mensagem continua).
+- **Compatibilidade:**
+  - Projeto antigo sem `cam3` abre igual. Abrir não grava nada (teste confere a biblioteca e o `updated`).
+  - Versão antiga que abrir um projeto com `cam3` ignora o campo.
+- **Testes:**
+  - `testCAMERAFICA_ACameraFicaOndeAPessoaDeixouEmCadaAcaoEReabrirVoltaAUltima`: 21 ações + gravou no projeto, reabrir pela lista, projeto antigo, abrir não grava, botão de vista centraliza, somente leitura. Em e5bc9870 falha em 8 itens (parede lateral, pedra em L, ligar parede, trocar ambiente e voltar, porta pra outra parede, gravou no projeto, reabrir). Depois passa.
+  - `testCAMCONTEXTO_`: expectativa "outroAmbiente" mudou de "vista inicial" pra "mantém a câmera", com comentário do pedido e da data.
+- **Evidência:** `engenharia/evidencias/camera_fica/comparacao.png` (antes × depois: câmera da pessoa, módulo na parede lateral, reabrir o projeto).
+- **Outros módulos:**
+  - A câmera do 2D (perspectiva livre `PV2D`) não foi mexida.
+  - "Só o módulo" e Andar pela casa continuam com a câmera deles.
+  - Não foi possível verificar: teclado do aparelho real e app em aparelho (só simulador de navegador).

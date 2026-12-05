@@ -1,6 +1,7 @@
 # Texto do aviso "Atualização disponível" desta publicação. Atualize este arquivo a cada publicação:
 # se ele não mudar, o aviso volta a sair das mensagens dos commits. Linhas com # não aparecem.
 • Peça livre no 3D: a medida digitada no quadro da peça (largura, altura, profundidade ou espessura) agora muda a peça de verdade, no desenho, no corte e no orçamento. Antes o quadro aceitava o número e a peça ficava igual.
+# (entra quando o menu de Escritórios estiver ligado) • Escritórios: as mesas, gaveteiros, caixas, armário livre e nicho do menu de Escritórios nascem soltos na área livre, mesmo com a parede cheia, sem a pergunta de espaço da parede.
 # (entra quando o menu de Escritórios estiver ligado) • Escritórios: Mesa em L (tampo em 2 peças retas com junção e 3 pés painel) e Tampo em L, com cada peça editável ao tocar.
 # (entra quando o menu de Escritórios estiver ligado) • Escritórios: "Construir do zero" começa com o móvel vazio e você põe tampo, pé painel, painel frontal e os acessórios na ordem que quiser. Móveis agrupados podem ser salvos juntos em ⭐ Meus modelos e entram juntos quando usados.
 # (entra quando o menu de Escritórios estiver ligado) • Escritórios: "↔ Espelhar o móvel" troca de lado as peças e os acessórios da mesa, com as mesmas medidas.
@@ -292,3 +293,4 @@
 • 3D › Criar › Pedras: no ambiente sem pedra, a seção avisa e mostra o botão pra ligar a pedra. Antes, ela criava uma pedra que não aparecia em lugar nenhum.
 • Tampos de escritório com forma: no catálogo, em Escritório, tem tampo semicircular, redondo, trapezoidal, em L com curva de dentro, curvo e personalizado por pontos. As medidas (diâmetro, lados, ângulo, raio, espessura) são digitadas no quadro "Tampo". O 3D e a planta mostram a forma de verdade; no plano de corte a peça ocupa o retângulo em volta, com o contorno desenhado dentro e a sobra mostrada à parte. A fita de borda é contada pelo contorno, nas bordas que você escolher.
 • Mesa em L e Tampo em L sem lugar livre na sala: agora nascem com todas as peças, no centro, e o app avisa que ficaram por cima de outro móvel. Antes podiam nascer sem peça nenhuma.
+• Escritórios na aba Ambiente: o botão "💼 Escritórios" abre uma lista por categoria (tampos, pés, estruturas, gaveteiros, complementos, mesas completas e construir do zero). Mesa em L e tampo em L agora são criados por ali. Cada item criado por ali sai do desfazer num passo só.

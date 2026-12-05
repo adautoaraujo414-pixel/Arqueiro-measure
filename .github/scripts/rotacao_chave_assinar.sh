@@ -27,16 +27,16 @@ for L in lineage.bin lineage_semdados.bin; do echo "-- $L"; "$AS" lineage --in $
 G=(--v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true)
 n=0
 for b in "$B1" "$B2"; do n=$((n+1))
-  # A: só a chave antiga (v1/v2/v3), como os APKs publicados · B: v1/v2 com a antiga + v3 com a nova e o lineage
-  # D: igual B, mas o lineage tira da antiga a capacidade de dados instalados
+  # A: só a chave antiga (como os APKs publicados) · B: antiga em v2/v3.0 + nova com lineage; o apksigner novo põe a rotação no v3.1 (Android 13+), padrão
+  # E: o mesmo, mas com --rotation-min-sdk-version 28 (a rotação vale no v3.0, Android 9+) · D / DE: como B / E, com o lineage que tira da antiga a capacidade de dados instalados
+  # (F: assinar só com a nova NÃO existe: o apksigner recusa em v1, v2 e v3 quando a chave mais antiga do lineage não participa; runs 47565164130, 47565713502 e 47566256913)
   "$AS" sign "${G[@]}" --out "$ROT/A$n.apk" "${OLD[@]}" "$b"
   "$AS" sign "${G[@]}" --lineage "$ROT/lineage.bin" --out "$ROT/B$n.apk" "${OLD[@]}" --next-signer "${NEW[@]}" "$b"
-  # C (tudo só com a nova + lineage) NÃO existe: o apksigner recusa em qualquer esquema quando a chave mais antiga do lineage não participa
-  # (v1: "v1 signing enabled but the oldest signer in the SigningCertificateLineage is missing" · v2: idem · v3 puro: "targeted signer configs do not cover the SDK range for V3
-  # support; either provide the original signer…"; runs 47565164130, 47565713502 e 47566256913). Conclusão: com lineage a antiga assina junto, sempre.
+  "$AS" sign "${G[@]}" --lineage "$ROT/lineage.bin" --rotation-min-sdk-version 28 --out "$ROT/E$n.apk" "${OLD[@]}" --next-signer "${NEW[@]}" "$b"
   "$AS" sign "${G[@]}" --lineage "$ROT/lineage_semdados.bin" --out "$ROT/D$n.apk" "${OLD[@]}" --next-signer "${NEW[@]}" "$b"
+  "$AS" sign "${G[@]}" --lineage "$ROT/lineage_semdados.bin" --rotation-min-sdk-version 28 --out "$ROT/DE$n.apk" "${OLD[@]}" --next-signer "${NEW[@]}" "$b"
 done
 echo "== verificação de cada variante (esquemas e certificados)"
 : > "$ROT/verificacao.txt"
-for v in A1 A2 B1 B2 D1 D2; do { echo "---- $v"; "$AS" verify -v --print-certs $([ "${v:0:1}" = X ] && echo "--min-sdk-version 28") "$ROT/$v.apk" 2>&1 | grep -E "^Verifies|Verified using|Number of signers|Signer #[0-9]+ certificate SHA-256|WARNING|ERROR" ; } | tee -a "$ROT/verificacao.txt"; done
+for v in A1 B1 E1 D1 DE1 B2 E2; do { echo "---- $v"; "$AS" verify -v --print-certs "$ROT/$v.apk" 2>&1 | grep -E "^Verifies|Verified using|Number of signers|certificate SHA-256|minSdkVersion|lineage|WARNING|ERROR" | grep -v "in lineage certificate\|in lineage public\|in lineage key" ; } | tee -a "$ROT/verificacao.txt"; done
 echo "ROT=$ROT"

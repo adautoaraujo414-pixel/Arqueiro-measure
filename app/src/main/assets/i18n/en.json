@@ -8782,5 +8782,17 @@
 "por cima de outro móvel": "on top of another piece of furniture",
 "Arraste pra ajustar; o aviso de interseção continua": "Drag to adjust; the overlap warning stays",
 "criado na área livre": "created in the free area",
-"ℹ Nada pra espelhar: este móvel não tem peça livre nem acessório. Nada mudou.": "ℹ Nothing to mirror: this piece has no free part or accessory. Nothing changed."
+"ℹ Nada pra espelhar: este móvel não tem peça livre nem acessório. Nada mudou.": "ℹ Nothing to mirror: this piece has no free part or accessory. Nothing changed.",
+"parede do fundo e área livre": "back wall and free area",
+"área livre e parede do fundo": "free area and back wall",
+"parede esquerda e área livre": "left wall and free area",
+"área livre e parede esquerda": "free area and left wall",
+"parede direita e área livre": "right wall and free area",
+"área livre e parede direita": "free area and right wall",
+"e Módulo": "and Module",
+"e Canto": "and Corner",
+"e Aéreo": "and Wall cabinet",
+"e Torre": "and Tower",
+"estão um dentro do outro": "are inside one another",
+"sobreposição confirmada": "overlap confirmed"
 }

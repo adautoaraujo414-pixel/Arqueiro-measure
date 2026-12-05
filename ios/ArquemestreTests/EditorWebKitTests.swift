@@ -40094,4 +40094,25 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["dentro_modSlide"] as? String, "true · ficou em 569 · livre 1500/300", "encosta ao lado do livre pela pegada real; o livre não mexe")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // LIVRE-FORA/CANTO i18n (Chefe 05/12/2026): os lugares combinados do aviso de sobreposição com a área livre ("parede do fundo e área livre", "área livre e parede esquerda"…) têm tradução em
+    // inglês e espanhol no dicionário do app. Precisa do esquema do app (fetch do dicionário).
+    @MainActor
+    func testLIVREFORA_I18N_LugaresDoAvisoDeSobreposicaoTemTraducao() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){var ok=q.split(/(?<=[.!?])\s+/).every(function(f){return D[f.trim()]!=null});if(ok)return}r.push(q)};
+        var falta=function(D,s){var r=[],t=s.trim();if(!t||D[t]!=null)return r;var ps=s.split(DL);for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var L=["Canto 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 580 × 820 × 516 mm (largura × altura × profundidade)", "Módulo 1 e Módulo 2 estão um dentro do outro · área livre e parede do fundo · 930 × 820 × 166 mm (largura × altura × profundidade)", "Módulo 1 e Módulo 2 estão um dentro do outro · parede esquerda e área livre · 566 × 820 × 560 mm (largura × altura × profundidade)", "Módulo 1 e Módulo 2 estão um dentro do outro · área livre e parede esquerda · 566 × 820 × 560 mm (largura × altura × profundidade)", "Módulo 1 e Módulo 2 estão um dentro do outro · parede direita e área livre · 566 × 820 × 560 mm (largura × altura × profundidade)", "Módulo 1 e Módulo 2 estão um dentro do outro · área livre e parede direita · 566 × 820 × 560 mm (largura × altura × profundidade)"],fEn=[],fEs=[];
+        L.forEach(function(s){falta(EN,s).forEach(function(x){if(fEn.indexOf(x)<0)fEn.push(x)});falta(ES,s).forEach(function(x){if(fEs.indexOf(x)<0)fEs.push(x)})});
+        R.textos=L.length;R.faltaEn=fEn.join(' | ');R.faltaEs=fEs.join(' | ');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["textos"] as? Int, 6, "quantos textos conferidos")
+        XCTAssertEqual(o["faltaEn"] as? String, "", "todo trecho dos avisos novos tem tradução em inglês")
+        XCTAssertEqual(o["faltaEs"] as? String, "", "todo trecho dos avisos novos tem tradução em espanhol")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

@@ -7559,6 +7559,9 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** `rowFix` não se aplica a móvel livre. Módulo de parede: igual.
 - **Teste:** `testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale` (antes: "largura 905 · aviso de vizinho 1" e "905×290×700").
 
+## LIVRE-FORA/CANTO i18n · textos do aviso de sobreposição com a área livre sem tradução (Chefe 05/12/2026, 2ª ordem) — Claude 10
+- **Feito:** chaves en/es dos lugares combinados ("parede do fundo e área livre", "área livre e parede esquerda"…) e do próprio aviso ("e Módulo", "e Canto", "estão um dentro do outro", "sobreposição confirmada"; já estavam sem tradução). Teste `testLIVREFORA_I18N_LugaresDoAvisoDeSobreposicaoTemTraducao` (esquema do app). Verificado com o dicionário injetado no `fetch` (sem servidor); não rodei pelo HTTP.
+
 ## LIVRE-FORA · móvel livre comum fora da sala não entrava na lista de avisos (Adauto via Chefe, 05/12/2026) — Claude 10
 - **Módulo:** `p06Avisos` (tipo 'fora') × móvel livre (`wing 'L'`) que não é de escritório.
 - **Como reproduzir (a876e471):** sala 3000 × 3000, Balcão 2 portas livre em lx 2400 (passa 330 mm da parede direita). ⚠ avisos: nenhum. O mesmo com mesa de escritório avisava.

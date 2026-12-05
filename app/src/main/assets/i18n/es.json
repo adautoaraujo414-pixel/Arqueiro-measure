@@ -8782,5 +8782,17 @@
 "por cima de outro móvel": "encima de otro mueble",
 "Arraste pra ajustar; o aviso de interseção continua": "Arrastra para ajustar; el aviso de intersección sigue",
 "criado na área livre": "creado en el área libre",
-"ℹ Nada pra espelhar: este móvel não tem peça livre nem acessório. Nada mudou.": "ℹ Nada que reflejar: este mueble no tiene pieza libre ni accesorio. Nada cambió."
+"ℹ Nada pra espelhar: este móvel não tem peça livre nem acessório. Nada mudou.": "ℹ Nada que reflejar: este mueble no tiene pieza libre ni accesorio. Nada cambió.",
+"parede do fundo e área livre": "pared del fondo y área libre",
+"área livre e parede do fundo": "área libre y pared del fondo",
+"parede esquerda e área livre": "pared izquierda y área libre",
+"área livre e parede esquerda": "área libre y pared izquierda",
+"parede direita e área livre": "pared derecha y área libre",
+"área livre e parede direita": "área libre y pared derecha",
+"e Módulo": "y Módulo",
+"e Canto": "y Rincón",
+"e Aéreo": "y Aéreo",
+"e Torre": "y Torre",
+"estão um dentro do outro": "están uno dentro del otro",
+"sobreposição confirmada": "superposición confirmada"
 }

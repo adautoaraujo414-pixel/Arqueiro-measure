@@ -40134,4 +40134,47 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cabe"] as? String, "ok · vão oven 560×595 · avisos: nenhum · lista nada")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* RÉGUA-SEM-ESPAÇO (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; varredura de recusas pedida pelo Chefe em 05/12/2026).
+       Aba Tamponamentos → caixinha da régua esquerda/direita com a parede cheia: antes "⚠ Não cabe: falta espaço pra essa régua de tamponamento… Abra espaço
+       primeiro" e nada acontecia. Agora a régua liga no lugar, a peça nasce no partsOf, ninguém é movido nem diminuído, sai o aviso técnico e a interseção
+       (30 mm) fica na lista de avisos. Desenhar de novo, salvar e reabrir, desfazer e desligar conferidos. Com espaço, tudo como sempre. */
+    func testREGUASEMESPACO_ReguaDeTamponamentoLigaSemMoverNinguemEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var est=function(){return S.mods.map(function(m){return 'x '+Math.round(m.x)+' largura '+m.w+' régua esq '+(m.tl?'sim':'não')}).join(' | ')};
+        var cena=async function(Wp){loadState(initLimpo());S.env='cozinha';S.W=Wp;S.H=2700;S.RD=4000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();['A','B'].forEach(function(n){window.FITFORCA=1;window.FITENCOLHE=1;try{newTpl({n:n,w:800,h:720,d:550,b:0,keep:true,v:[{k:'door',n:2}]})}finally{window.FITFORCA=0;window.FITENCOLHE=0}});S.mods.forEach(function(m,i){m.tl=false;m.tr=false;delete m.tlAuto;delete m.trAuto;m.tlM=1;m.trM=1;m.x=5+800*i});draw();await W(400);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: aba Tamponamentos → caixinha da régua esquerda do módulo B */
+        var liga=async function(){S.m=S.mods[1];S.tab=4;panel();await W(60);var c=document.querySelector('#bd input[data-c="tl"]');TL.length=0;if(!c)return 'sem a caixinha';c.click();await W(450);return 'ok'};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo|^Atenção: /.test(t)}).join(' / ')||'nenhum'};
+        var lista=function(){return p06Avisos().map(function(a){return a.tipo+' · '+a.quanto}).join(' // ')||'nada'};
+        var regua=function(){return partsOf(S.mods[1]).filter(function(p){return /Tamponamento esquerdo/.test(p.name)}).map(function(p){return p.name+' '+p.cl+'×'+p.cw}).join(', ')||'sem peça'};
+        /* 1) parede cheia (1610, dois balcões de 800 encostados): a régua LIGA sem mover nem diminuir ninguém (antes: "⚠ Não cabe: falta espaço pra essa régua de tamponamento…") */
+        await cena(1610);R.cena=est();var a0=hx(JSON.stringify(S.mods[0])),pA=hx(partsOf(S.mods[0]).map(function(p){return p.name+p.cl+'x'+p.cw}).join('|'));
+        R.ligou=await liga()+' · '+est()+' · vizinho igual '+(hx(JSON.stringify(S.mods[0]))===a0&&hx(partsOf(S.mods[0]).map(function(p){return p.name+p.cl+'x'+p.cw}).join('|'))===pA)+' · peça: '+regua();R.aviso=av();R.lista=lista();
+        /* desenhar de novo não mexe em nada */
+        draw();await W(200);draw();panel();await W(200);R.firme=est();
+        /* salvar e reabrir igual */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · '+est()+' · lista '+lista();
+        /* desfazer volta ao começo */
+        await cena(1610);await liga();await W(800);document.getElementById('und').click();await W(400);R.desfaz=est()+' · lista '+lista();
+        /* desligar a régua pela mesma caixinha: sai a peça, ninguém anda */
+        await cena(1610);await liga();await W(800);S.m=S.mods[1];S.tab=4;panel();await W(60);var c2=document.querySelector('#bd input[data-c="tl"]');if(c2)c2.click();await W(450);R.desligou=est()+' · peça: '+regua()+' · lista '+lista();
+        /* 2) com espaço (parede de 2000): tudo como sempre (o módulo abre o lugar da régua) e sem aviso */
+        await cena(2000);R.comEspaco=await liga()+' · '+est()+' · aviso: '+av()+' · lista '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 5 largura 800 régua esq não | x 805 largura 800 régua esq não")
+        XCTAssertEqual(o["ligou"] as? String, "ok · x 5 largura 800 régua esq não | x 805 largura 800 régua esq sim · vizinho igual true · peça: Tamponamento esquerdo 620×575")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ Régua de tamponamento esquerda ligada sem espaço: 30 mm por cima do que está ao lado (ou passando da parede). Nada foi movido nem diminuído; veja a lista de avisos.")
+        XCTAssertEqual(o["lista"] as? String, "sobre · 30 × 720 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["firme"] as? String, "x 5 largura 800 régua esq não | x 805 largura 800 régua esq sim")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · x 5 largura 800 régua esq não | x 805 largura 800 régua esq sim · lista sobre · 30 × 720 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["desfaz"] as? String, "x 5 largura 800 régua esq não | x 805 largura 800 régua esq não · lista nada")
+        XCTAssertEqual(o["desligou"] as? String, "x 5 largura 800 régua esq não | x 805 largura 800 régua esq não · peça: sem peça · lista nada")
+        XCTAssertEqual(o["comEspaco"] as? String, "ok · x 5 largura 800 régua esq não | x 835 largura 800 régua esq sim · aviso: nenhum · lista nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

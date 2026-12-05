@@ -8863,7 +8863,7 @@
 "Móvel por peças: a travessa (": "Furniture by parts: the rail (",
 " mm, em pé, na frente) e a base de cima ficam no topo do móvel, na largura dele.": " mm, upright, at the front) and the top panel sit at the top of the furniture, across its width.",
 "O aviso continua na lista": "The warning stays in the list",
-"Com uma porta ou gaveta selecionada no 3D": "With a door or drawer selected in 3D",
+"Com uma porta ou gaveta selecionada no 2D ou no 3D": "With a door or drawer selected in 2D or 3D",
 "pergunta antes": "it asks first",
 "só nela ou em todas.": "only on it or on all of them.",
 "Tem uma porta selecionada.": "A door is selected.",
@@ -8877,5 +8877,12 @@
 "No vão desta porta": "In this door's bay",
 "No vão desta gaveta": "In this drawer's bay",
 "muda a medida das portas e frentes do vão.": "it changes the size of the doors and fronts in the bay.",
-"ou troque o puxador do vão primeiro.": "or change the bay's handle first."
+"ou troque o puxador do vão primeiro.": "or change the bay's handle first.",
+"É do vão": "It belongs to the bay",
+"trocar o puxador troca o das": "changing the handle changes it on all",
+"portas e frentes deste vão.": "doors and fronts in this bay.",
+"O resto do projeto não muda.": "The rest of the project does not change.",
+"só neste vão": "only in this bay",
+"destrave pra mudar só esta porta.": "unlock it to change only this door.",
+"destrave pra mudar só esta gaveta.": "unlock it to change only this drawer."
 }

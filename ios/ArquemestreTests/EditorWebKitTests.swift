@@ -41845,10 +41845,11 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     }
 
     /// PUX-PORTA (pedido do Adauto 05/12/2026, pelo Chefe: "Quero que atualize ao escolher portas não está adicionando ao armário, tipo se tiver uma porta
-    /// selecionada reconhecer e pergunta, somente nessa porta ou todos, aí o usuário escolhe ok"). Com uma porta/frente tocada no 3D, tocar num modelo de alça, no
-    /// tamanho/furação ou num ponto pergunta 1 vez: "Só nesta porta/gaveta" ou "Todas" (Todas = como sempre foi). O "só nesta" vale em 2D, 3D, lista, corte (nota da
-    /// furação), salvar/reabrir, duplicar e ↶/↷; peças, DXF e valor não mudam. Vão com cava/gola/perfil/facetado (mudam a medida das frentes): "só nesta" apagado com aviso.
-    /// Antes (f775307d): sem pergunta, o toque trocava todas as portas ("pergunta": "SEM PERGUNTA").
+    /// selecionada reconhecer e pergunta, somente nessa porta ou todos, aí o usuário escolhe ok"). Com uma porta/frente selecionada (3D, ou 2º toque no 2D), tocar num
+    /// modelo de alça, no tamanho/furação ou num ponto pergunta 1 vez: "Só nesta porta/gaveta" ou "Todas" (Todas = como sempre foi; sem porta selecionada, sem pergunta).
+    /// O "só nesta" vale em 2D, 3D, lista, corte (nota da furação), salvar/reabrir, duplicar e ↶/↷; peças, DXF e valor não mudam. Vão com cava/gola/perfil/facetado
+    /// (mudam a medida das frentes; Chefe 05/12/2026): "Só nesta" mostra antes o que muda e o ✓ Confirmar aplica só naquele vão. Inclui o PUX-TORRE (Todas não chegava
+    /// nas portas das torres de eletro nem do aéreo da caixa da geladeira). Antes (f775307d): "pergunta": "SEM PERGUNTA" e "torre" com "-" nas torres.
     func testPUXPORTA_PuxadorSoNestaPortaOuTodasComPortaSelecionada() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -41893,8 +41894,22 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         U();await W(30);R.desfazDup=S.mods.length+'';if(S.mods.length>2){S.mods.length=2;draw()}
         /* Todas com porta selecionada: todas as portas e gavetas, inclusive as que tinham o seu */
         abre(1,'Porta#1');toca('[data-pxmd="stivo"]');await W(10);toca('[data-pxq="todas"]');await W(10);R.todas=px()+' · '+S.mods.map(function(m){return (m.v||[]).filter(function(v){return v.pxq}).length}).join(',');
-        /* vão com cava: a cava é do vão e muda a medida; "só nesta" fica apagado com o aviso; Todas continua */
-        S.mods[0].v[0].px='cava';S.mods[0].v[0].cava=true;draw();abre(0,'Porta#1');toca('[data-pxmd="mano"]');await W(10);var ub=qb()&&qb().querySelector('[data-pxq="uma"]');R.cava=(ub?(ub.disabled?'só nesta apagado':'só nesta LIGADO'):'SEM PERGUNTA')+' · '+(qb()?(qb().textContent.match(/No vão desta porta[^.]*\./)||['-'])[0]:'');toca('[data-pxq="uma"]');await W(10);R.cavaIgual=px();toca('[data-pxq="x"]');await W(10);
+        /* vão com cava (das gavetas): a cava é do vão e muda a medida das frentes. "Só nesta" continua ativo: mostra antes o que muda (o quê, onde, quanto); Cancelar não muda nada; ✓ Confirmar aplica só neste vão */
+        var med=function(mi){return partsOf(S.mods[mi]).filter(function(p){return FR.test(p.name)}).map(function(p){return p.pk.replace('Frente de gaveta','Fr')+' '+p.cl+'×'+p.cw+'@'+Math.round(p.y)}).join(' ')};
+        S.mods[0].v[1].px='cava';S.mods[0].v[1].cava=true;draw();var c0=med(0)+' | '+px(),c1=med(1);abre(0,'Frente de gaveta#2');toca('[data-pxmd="mano"]');await W(10);var ub=qb()&&qb().querySelector('[data-pxq="uma"]');R.cavaBotao=ub?(ub.disabled?'APAGADO':'ativo'):'SEM PERGUNTA';
+        toca('[data-pxq="uma"]');await W(10);R.cavaPrevia=qb()?qb().textContent.replace(/\s+/g,' ').replace(/^.*?⚠/,'⚠').trim():'SEM PRÉVIA';R.cavaNadaAinda=(med(0)+' | '+px())===c0;
+        toca('[data-pxq="x"]');await W(10);R.cavaCancelar=((med(0)+' | '+px())===c0)+' · '+(qb()?'aberta':'fechou');
+        abre(0,'Frente de gaveta#2');toca('[data-pxmd="mano"]');await W(10);toca('[data-pxq="uma"]');await W(10);toca('[data-pxq="ok"]');await W(10);R.cavaConfirmar=med(0)+' | '+px()+' · '+TS;R.cavaOutroModulo=med(1)===c1;
+        var U2=function(){document.getElementById('und').click()};U2();await W(30);R.cavaDesfaz=(med(0)+' | '+px())===c0;
+        /* módulo travado: o botão funciona e avisa; nada muda */
+        S.mods[1].lock=1;draw();var l0=px();abre(1,'Porta#1');toca('[data-pxmd="bono"]');await W(10);toca('[data-pxq="uma"]');await W(10);R.travado=(qb()?(qb().textContent.match(/Módulo travado[^.]*\./)||['-'])[0]:'-')+' · '+(px()===l0);toca('[data-pxq="x"]');await W(10);S.mods[1].lock=0;draw();
+        /* porta selecionada no 2D (2º toque no módulo = a peça): também pergunta */
+        try{document.getElementById('v3x').click()}catch(_){}SEL3=null;S.m=null;draw();await W(300);
+        var tap2=async function(mi,pk){var m=S.mods[mi],ix=partsOf(m).map(function(p){return p.pk}).indexOf(pk),r=document.querySelector('#mod[data-mi="'+mi+'"] rect[data-p="'+ix+'"]');if(!r)return;var b=r.getBoundingClientRect(),x=b.left+b.width*.5,y=b.top+b.height*.5,el=document.elementFromPoint(x,y);['pointerdown','pointerup'].forEach(function(t){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,clientX:x,clientY:y,isPrimary:true,pointerType:'touch'}))});el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));await W(400)};
+        await tap2(1,'Porta#1');await tap2(1,'Porta#1');S.tab=3;panel();toca('[data-pxmd="casuale"]');await W(10);R.pergunta2D=(qb()?'perguntou':'SEM PERGUNTA')+' · peça '+(window.PSEL&&window.PSEL.pk);toca('[data-pxq="uma"]');await W(10);R.soNesta2D=px();
+        /* PUX-TORRE: Todas chega na porta da torre de eletro (vão oven) e no aéreo da caixa da geladeira (vão gel); porta de correr fica de fora (como sempre) */
+        loadState(initLimpo());S.W=6000;S.mods=[];draw();newTpl(T('Torre forno + micro-ondas (embutir)'));newTpl(T('Caixa da geladeira side by side (laterais + aéreo)'));newTpl(T('Guarda-roupa porta de correr'));draw();SEL3=null;window.PSEL=null;abre(0,null);toca('[data-pxmd="bono"]');await W(10);
+        R.torre=S.mods.map(function(m,i){return partsOf(m).filter(function(p){return /^Porta/.test(p.name)}).map(function(p){return i+':'+p.pk+'='+(p.px==='externo'?(p.pxm||S.pxm):(p.px||'-'))}).join(' ')}).join(' | ')+' · nota: '+((partsOf(S.mods[0])[partsOf(S.mods[0]).map(function(p){return p.pk}).indexOf('Porta#1')].note||'').match(/Bono · furação \d+/)||['-'])[0];
         try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         XCTAssertEqual(o["antigo"] as? String, "b42bba8b · 68aadeb5 · pxq -1", "projeto antigo (sem puxador por porta): peças e orçamento iguais ao f775307d (antes desta mudança) e nenhuma chave nova no dado")
@@ -41921,8 +41936,17 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["duplica"] as? String, "3 · 2:Porta#1=mano128 2:Porta#2=luce192", "duplicar o módulo leva o puxador da porta")
         XCTAssertEqual(o["desfazDup"] as? String, "2", "↶ tira a cópia")
         XCTAssertEqual(o["todas"] as? String, "0:Porta#1=stivo160 0:Fr#1=stivo160 0:Fr#2=stivo160 0:Fr#3=stivo160 | 1:Porta#1=stivo160 1:Porta#2=stivo160 · 0,0", "\"Todas\" com porta selecionada: todas as portas e gavetas, inclusive as que tinham o seu (o dado por porta sai)")
-        XCTAssertEqual(o["cava"] as? String, "só nesta apagado · No vão desta porta: Cava usinada 30° · muda a medida das portas e frentes do vão.", "vão com cava (muda a medida das frentes): \"só nesta\" apagado, com o aviso")
-        XCTAssertEqual(o["cavaIgual"] as? String, "0:Porta#1=cava 0:Fr#1=stivo160 0:Fr#2=stivo160 0:Fr#3=stivo160 | 1:Porta#1=stivo160 1:Porta#2=stivo160", "tocar no botão apagado não muda nada")
+        XCTAssertEqual(o["cavaBotao"] as? String, "ativo", "vão com cava: \"Só nesta\" continua ativo (Chefe 05/12/2026, §12: nenhum botão apagado)")
+        XCTAssertEqual(o["cavaPrevia"] as? String, "⚠ No vão desta gaveta: Cava usinada 30°.É do vão: trocar o puxador troca o das 3 portas e frentes deste vão. O resto do projeto não muda.– Frente de gaveta 1: 440 × 218 → 440 × 232 mm– Frente de gaveta 2: 440 × 218 → 440 × 232 mm · muda de lugar 7 mm– Frente de gaveta 3: 440 × 218 → 440 × 232 mm · muda de lugar 14 mm✓ ConfirmarCancelar", "antes de aplicar: o quê, onde e quanto muda (medidas pelas fórmulas de sempre do vão)")
+        XCTAssertEqual(o["cavaNadaAinda"] as? Bool, true, "a prévia não muda nada")
+        XCTAssertEqual(o["cavaCancelar"] as? String, "true · fechou", "Cancelar não muda nada")
+        XCTAssertEqual(o["cavaConfirmar"] as? String, "Porta#1 440×705@10 Fr#1 440×232@10 Fr#2 440×232@246 Fr#3 440×232@483 | 0:Porta#1=stivo160 0:Fr#1=mano128 0:Fr#2=mano128 0:Fr#3=mano128 | 1:Porta#1=stivo160 1:Porta#2=stivo160 · 🔧 Mano · furação 128 · comp. 137 · só neste vão", "✓ Confirmar: só este vão passa pra alça, com a medida das fórmulas de sempre; a porta do outro vão continua como estava")
+        XCTAssertEqual(o["cavaOutroModulo"] as? Bool, true, "o outro módulo não muda")
+        XCTAssertEqual(o["cavaDesfaz"] as? Bool, true, "↶ volta tudo")
+        XCTAssertEqual(o["travado"] as? String, "Módulo travado · destrave pra mudar só esta porta. · true", "módulo travado: o botão avisa e nada muda")
+        XCTAssertEqual(o["pergunta2D"] as? String, "perguntou · peça Porta#1", "porta selecionada no 2D (2º toque): também pergunta")
+        XCTAssertEqual(o["soNesta2D"] as? String, "0:Porta#1=stivo160 0:Fr#1=cava 0:Fr#2=cava 0:Fr#3=cava | 1:Porta#1=casuale288 1:Porta#2=stivo160", "\"Só nesta porta\" pelo 2D")
+        XCTAssertEqual(o["torre"] as? String, "0:Porta#1=bono224 0:Porta#2=bono224 | 1:Porta#1=bono224 1:Porta#2=bono224 | 2:Porta de correr#1=- 2:Porta de correr#2=- · nota: Bono · furação 224", "PUX-TORRE: o Todas chega na porta da torre de eletro (vão oven) e no aéreo da caixa da geladeira (vão gel); porta de correr fica de fora, como sempre. Antes (f775307d): \"-\" nessas portas")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

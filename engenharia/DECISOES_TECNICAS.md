@@ -758,38 +758,30 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 - **Leitores, sem gravar nada:** `window.AREALIVRE` = {livre, area, origem, pos, paredes, mods, parede4, grupo}. partsOf continua a fonte única.
 - **Teste:** testAREALIVRE_DadosEProjetoAntigo.
 
-## ESCRITÓRIOS · contrato do "móvel por peças" (Adauto 04/12/2026, biblioteca de Escritórios; decisão do Chefe 05/12; Claude 9)
-Vale para mesa reta (Claude 5), mesa em L (Claude 9), tampos curvos (Claude 10) e qualquer móvel montado só por peças.
-- **Não existia módulo sem caixa.** A "Caixa livre vazia" e os "montar do zero" do catálogo ainda geram a caixa de sempre (13 peças: laterais, base, rodapé, travessa, moldura, tamponamento), só com o vão vazio. Por isso a marca abaixo é nova (conferido no código em 05/12).
-- **`m.semCx = 1` (opcional, no módulo):** móvel por peças. A caixa de sempre NÃO é gerada; o `partsOf` devolve só as peças livres (`m.pl`) e os acessórios comprados (`p.ac`). O filtro é um gancho `EM.G.parts` (a camada de fora do `partsOf`), então 2D, 3D, lista, plano de corte, orçamento e DXF leem a mesma coisa.
-  - O módulo continua sendo o módulo de sempre (`v:[{k:'free',n:1}]`, `wing:'L'`, `lx/lz/rot`). `m.w/m.h/m.d` são o volume do móvel: pegada na planta, giro, posição na área livre.
-  - O fundo é o campo de sempre: quem cria põe `m.fundo=false`.
-  - Sem a marca nada muda. Tirar a marca devolve a caixa inteira.
-- **`q.esp` (opcional, na peça livre de `m.pl`):** espessura da peça em mm inteiro. Sem o campo (ou inválido) vale 15, como sempre. `EM.espDe(q)` lê; `EM.fixa(q)` põe a espessura no eixo da peça (`q.ax`); o `partsOf` devolve `mat` = espessura (a peça vai pra chapa dessa espessura no corte, na lista e no orçamento) e a nota "MDF N mm".
-  - O ESP-PECA (`m.pe[pk]`) não serve pra peça livre: ele roda por dentro do `partsOf`, antes das peças livres entrarem.
-- **Tipos novos em `EM.TIPOS`** (o nome da peça é `nome + ' · livre'`, pk `nome · livre#N`):
-  - `tampo` = "Tampo" (deitado, `ax:'y'`, padrão 25);
-  - `pepn` = "Pé painel" (em pé de lado, `ax:'x'`, padrão 25);
-  - `pfront` = "Painel frontal" (de frente, `ax:'z'`, padrão 15).
-  - Os três: cor de fora (`fin 'c'`) e fita nos 4 lados por padrão; a pessoa muda pelo "✎ lados", pela pintura da peça e pela fita de sempre (todos por pk).
-  - O `esp` do tipo é só o padrão ao criar; quem cria grava `q.esp` na peça.
-- **Forma do tampo:** o contorno é `p.ct` via `tampoCt` (Claude 10). Este contrato não cria campo de forma.
-- **Como criar (exemplo):** `m.semCx=1; m.fundo=false; EM.pecaNova(m,{k:'tampo',ax:'y',esp:25,x:0,y:0,w:1400,h:25,z:0,d:600})`. x da esquerda do módulo, y de cima pra baixo, z da traseira pra frente (o sistema das peças livres).
-- **Risco identificado (não corrigido aqui):** `EM.FMT` continua 1. Um app de versão anterior que abrir um projeto com `q.esp` ou `m.semCx` ignora os campos (peça em 15, caixa de volta). Subir `EM.FMT` muda o `emFmt` gravado em todo projeto com peça livre; fica pra decisão do Chefe.
-- **Teste:** `testESCRITORIO_ContratoMovelPorPecasEspessuraPorPecaLivreECorpusAntigo`. O corpus antigo (4 peças livres sem `esp` num módulo com caixa) dá o mesmo hash de peças na versão anterior (4ff254f) e nesta: `1ua249l`.
+## ESCRITÓRIOS · contrato único do móvel por peças (decisão final do Chefe, 05/12/2026: vale o formato do Claude 5)
+O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/`pfront`) foi SUPERADO e saiu do código no merge de `claude/escritorios` (a0315ed5). Vale isto, para a mesa reta (Claude 5), a mesa em L, o tampo solto, o acessório sozinho e o "do zero" (Claude 9) e os tampos curvos (Claude 10):
+- **Caixa:** a caixa livre de sempre (`v:[{k:'free',n:1}]`) com as opções desligadas (`tl, tr, tb, fundo, rod, mold, trav, regua`), tamponamento manual (`tlM`, `trM`) e as peças que sobram tiradas em `m.xp` (o 🗑 "só a peça" de sempre).
+- **Marca única:** `m.mesa` (`'reta'` do Claude 5; `'L'`, `'tampoL'`, `'acess'`, `'zero'` do Claude 9). Helper único: `ehEscr(m)`.
+  - `sanM`: com `m.mesa` não valem as medidas mínimas/máximas da caixa (tampo solto de 25, mesa em L de 1400 de fundo) nem a travessa automática do `noTop`.
+  - `clPoFollow`: com `m.mesa`, peça da caixa tirada em `m.xp` continua tirada quando some e volta.
+- **Peças:** peças livres em `m.pl`, tipos de `EM.TIPOS`: `tampo` ("Tampo da mesa"), `pe` ("Pé painel"), `saia` ("Painel frontal (saia)"). Espessura da peça em `q.e` (sem o campo = 15), lida por `EM.eDe(q)`. Padrões em `window.MESA_PADRAO`.
+- **Espessura no quadro do 3D:** caminho único = `espPecaSet` (grava `q.e`). Largura, altura, profundidade, ajuste fino, bolinhas, 🗑 e "Original" da peça livre = QUADRO-LIVRE (`pcLivreSet`, `pcLivreEdge`, `pcDelAt`, `pcLivreOrig`).
+- **Rodízio:** ficam os dois (pé do módulo do Claude 5, `m.pes.t='z'`; acessório solto do Claude 9, `m.ac` k `rod`) com UMA linha de preço: `PR.rodizio`.
+- **Defeitos achados no contrato e corrigidos no mecanismo dele** (HISTORICO_ERROS: MESA-TRAVESSA e MESA-XP).
+- **Pendência passada ao Claude 5:** a mesa reta não grava `m.keep`; usada pelo Meus modelos ela volta com a altura e o fundo padrão do ambiente (820 × 560 na cozinha), com as peças iguais.
 
 ## ESCRITÓRIOS · etapas 3 e 5: Mesa em L e acessórios metálicos (Adauto 04/12/2026; Claude 9, 05/12)
 - **Acessório = o caminho do "Pé de metal".** `m.ac=[{id,n,k,x,y,z,w,h,d,cor}]` no módulo (mm inteiro; x da esquerda, y de cima pra baixo, z da traseira: o sistema das peças livres). Entra no `partsOf` pelo gancho `EM.G.parts` como `{noCut:true, pe:1, ac:k, acId}`; o 3D passa pelo `pes3` (→ `ac3`), a conta pelo `mCost` (`if(p.pe)`), o preço pelo `hw` do `budget` (`acHw`), a lista pelo `hwOf`, Valores pelo `prAuto` e a produção em quantidade pelo `MATK`. Não há segunda lógica.
-  - Chaves de preço (por unidade, em Valores): `acPU`, `acPT`, `acPTb`, `acPCv`, `acRod`, `acCpu`, `acFio`.
+  - Chaves de preço (por unidade, em Valores): `acPU`, `acPT`, `acPTb`, `acPCv`, `rodizio` (a mesma linha do rodízio do módulo), `acCpu`, `acFio`.
   - As chaves só entram no `T` do orçamento e as linhas só aparecem em Valores quando o projeto tem acessório: projeto antigo fica igual.
   - Qualquer módulo pode receber acessório; sozinho, ele vira um móvel por peças só com ele.
   - Dado estragado em `m.ac` não entra nas peças e não é apagado.
-- **Mesa em L e Tampo em L** = móvel por peças (contrato acima): `ESCR9.mesaL(o)` e `ESCR9.tampoL(o)`, com `o={w,d,braco,braco2,h,esp,espPe}` opcionais.
+- **Mesa em L e Tampo em L** = móvel por peças (contrato único acima: `m.mesa='L'`/`'tampoL'`, peças `tampo`/`pe` com `q.e`): `ESCR9.mesaL(o)` e `ESCR9.tampoL(o)`, com `o={w,d,braco,braco2,h,esp,espPe}` opcionais.
 - **`window.ESCR9`** (para o menu chamar): `mesaL`, `tampoL`, `acessorio(k,{m,x,y,z,w,h,d,cor})`, `acMuda`, `acApaga`, `acDuplica`, `ac`, `pkDe`, `movel`. Cada chamada é um passo do desfazer.
-- **Dependência necessária (B):** o `sanM` não aplica ao móvel sem caixa as medidas mínimas da caixa (altura mínima de ~190, profundidade máxima de 1200). Sem isso a mesa em L de 1400 de fundo virava 1200 e o tampo solto de 25 virava 190. Só com `m.semCx`.
+- **Dependência necessária (B):** o `sanM` não aplica ao móvel por peças as medidas mínimas da caixa (altura mínima de ~190, profundidade máxima de 1200). Sem isso a mesa em L de 1400 de fundo virava 1200 e o tampo solto de 25 virava 190. Só com `m.mesa`.
 - **Regra de sólido mantida:** mudar a medida de uma peça livre pelo quadro segue o `EM.pecaMuda` de sempre (se entraria em outra, avisa e não muda). O acessório não tem essa trava (é ferragem; só o aviso "confira a ferragem comprada").
 - **Riscos identificados (não mexi):**
-  - no "Só ele no 2D" o móvel por peças ainda mostra o texto "vão livre N × N" do vão vazio e o título "Base N";
+  - (fechado em seguida) no "Só ele no 2D" o móvel por peças mostrava "vão livre N × N" e o título "Base N": agora não mostra o rótulo e o título leva o nome do móvel;
   - ao diminuir a altura de um pé metálico, a posição não muda (o pé fica com o topo onde estava); a pessoa ajusta "De cima";
   - o menu (Ambiente → Área livre → Escritórios) é do Claude 8: até ele ligar, as funções só existem em `window.ESCR9`.
 - **Testes:** `testESCRITORIO_MesaEmL`, `testESCRITORIO_AcessoriosMetalicos` (1366, 430, 375 e 820). Evidências: `engenharia/evidencias/escritorios9/`.
@@ -798,7 +790,7 @@ Vale para mesa reta (Claude 5), mesa em L (Claude 9), tampos curvos (Claude 10) 
 - **Construir do zero:** `ESCR9.doZero({w,h,d})` cria um móvel por peças vazio (padrão inicial editável 1200 × 750 × 600), solto na área livre. Na aba Estrutura dele aparece a seção "Componentes do móvel": ＋ Tampo, ＋ Pé painel, ＋ Painel frontal e os 7 comprados prontos. Em qualquer ordem; um passo do desfazer por componente.
   - O componente nasce no lugar convencional dele: tampo em cima; pé painel na ponta esquerda, depois na direita; painel frontal recuado 100 do fundo, entre os pés. O pé e o painel já deixam o lugar do tampo padrão (25), mesmo sem tampo.
   - Lugar ocupado: a peça nasce ao lado do móvel, com aviso (a regra de sólido das peças livres). Nada que já existe muda de lugar ou de medida.
-  - `ESCR9.poe(m,k)` é a função (k: `tampo`, `pepn`, `pfront`).
+  - `ESCR9.poe(m,k)` é a função (k: `tampo`, `pe`, `saia`; espessuras do `MESA_PADRAO`).
 - **Meus modelos com 1 móvel por peças:** o móvel por peças grava `m.keep=true`. O `myIns` de sempre lê `t.keep` e devolve o móvel com a medida dele (sem isso ele voltava com a altura/fundo padrão do ambiente e as peças iam para "pendentes").
 - **Salvar o conjunto:** vale para o grupo do móvel escolhido (`AREALIVRE.grupo(m)`, o `m.grp` do agrupar). O registro é o de sempre (`PR.myMods`), com o 1º móvel em `r.t` (marcado com `t.conjId`) e os outros em `r.conj=[{t,dx,dz,rot}]` (posição e giro relativos ao 1º). Não guarda `uid`, `grp`, `lx/lz/rot` nem `area` do projeto.
   - Usar (catálogo ⭐, lupa ou `myIns`): o 1º entra pelo caminho de sempre; antes do desenho seguinte, os outros entram no lugar relativo, todos livres, com um `m.grp` novo. Um passo do desfazer.

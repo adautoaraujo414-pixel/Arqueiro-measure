@@ -6921,13 +6921,30 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - No projeto fica lixo sem efeito: `m.po["Peça 15 mm · livre#1"] = {v2:1, er:50}` (ou `er:1`, `er:239`). Digitando no campo "Esp.", fica `m.pe[...]`. No 🗑, fica `m.xp=[{pk:"Peça 15 mm · livre#1",…}]`.
 - **Causa raiz:** os quatro caminhos gravam em `m.po` (deslocamento de borda), `m.pe` (ESP-PECA) ou `m.xp` (peça tirada). Os três são aplicados por dentro do `partsOf`; as peças livres entram na camada de fora (gancho `EM.G.parts`), então nunca recebem `m.po`/`m.pe`/`m.xp`. Erros 5 e 7 da lista do §11.4 (removida e ainda contada; ajuste não aplicado), com dado gravado sem efeito.
 - **Por que não aplicar o `m.po` na peça livre:** projeto antigo em que a pessoa já tentou e deixou esse lixo mudaria sozinho ao abrir. Por isso a correção é na entrada (os quatro caminhos), não na leitura.
-- **Família conferida:** toda peça livre, em qualquer módulo (peça 15, réguas, prateleira, travessa, lateral de acabamento, fechamentos, tampo, pé painel, painel frontal) e os acessórios metálicos (mesmo gancho). Comportamento correto que já existia: o "Movimentar" do 3D (`mv3livre`), o "⧉ Duplicar" de peça livre e o "Medidas"/arrasto das peças livres no 2D gravam na peça; a peça da caixa continua pelo `m.po`/`m.xp`. Risco identificado, não mexido: o botão "Original" do quadro limpa só o `m.po`, então numa peça livre ele não faz nada.
+- **Família conferida:** toda peça livre, em qualquer módulo (peça 15, réguas, prateleira, travessa, lateral de acabamento, fechamentos, tampo, pé painel, painel frontal) e os acessórios metálicos (mesmo gancho). Comportamento correto que já existia: o "Movimentar" do 3D (`mv3livre`), o "⧉ Duplicar" de peça livre e o "Medidas"/arrasto das peças livres no 2D gravam na peça; a peça da caixa continua pelo `m.po`/`m.xp`.
 - **Correção:**
-  - `e3Type` chama primeiro `window.pcLivreSet`: largura/altura/profundidade pelo `EM.pecaMuda` (a regra de sólido de sempre: se entraria em outra, avisa e não muda); o eixo da espessura grava `q.esp`.
+  - `e3Type` chama primeiro `window.pcLivreSet`: largura/altura/profundidade pelo `EM.pecaMuda` (a regra de sólido de sempre: se entraria em outra, avisa e não muda); o eixo da espessura fica com o `espPecaSet` (grava `q.e`, caminho único da espessura).
   - `e3Fine` e o arrasto das bolinhas usam `window.pcLivreGeo` + `window.pcLivreEdge` (a borda anda na própria peça, em mm inteiro; a espessura não estica por aí).
   - O 🗑 (`pcDelAt`) apaga a própria peça livre (`EM.pecaApaga`) ou o acessório (`ESCR9.acApaga`), com ↶.
   - O "⧉ Duplicar" num acessório cria outro acessório igual (antes do acessório existir, a regra "qualquer peça vira cópia em MDF 15" o transformaria em peça de chapa).
+  - O botão "Original" (`pcLivreOrig`): a 1ª mudança feita pelo quadro guarda como a peça estava (memória da sessão) e o botão volta a isso; antes ele só limpava o `m.po` e não fazia nada na peça livre.
   - No móvel livre girado 90°/180°/270° e na parede lateral, a borda/eixo do mundo é convertido para o da peça. Nada vai para `m.po`/`m.pe`.
 - **Projeto antigo:** `m.po`/`m.pe`/`m.xp` que já tenham ficado gravados para uma peça livre continuam sem efeito e não são apagados.
 - **Testes:** `testQUADROLIVRE_PecaLivreNoQuadroDo3DDigitarAjusteFinoBolinhaEApagarMudamAPeca` (falha em 508c68e: "peça 1000,100,0 300×300×15 · po false" nos três caminhos de medida e "pl 1 · xp [...] · peças livres 1" no 🗑; passa depois) e `testESCRITORIO_MesaEmL` (asserts `largura`, `espessura`, `bate`, `profundidade`, `familia`).
 - **Não verificado:** móvel livre em ângulo oblíquo (ex.: 37°): o quadro mede a caixa que envolve a peça girada (limite que já existia) e a borda é convertida pelo múltiplo de 90° mais perto; a edição pelo painel e pelo `ESCR9` não depende disso.
+
+## MESA-TRAVESSA · a mesa reta solta na área livre ganhava a "Travessa frontal" da caixa no corte (conferência do contrato pedida pelo Chefe; Claude 9, 05/12/2026)
+- **Módulo:** mesa reta dos Escritórios (`mesaMonta`, `m.mesa`), `sanM` + `noTop`.
+- **Como reproduzir (a0315ed5):** ambiente cozinha; catálogo → "Mesa reta 140 × 60" (4 peças: tampo, 2 pés, painel frontal); soltar na área livre (`lvSolta`). `partsOf` passa a ter "Travessa frontal 1400×70" e o plano de corte "1× Travessa frontal 1400×70 15".
+- **Causa raiz:** `sanM` faz `if(!m.trav&&noTop(m))m.trav=true`; `noTop` devolve verdadeiro para todo módulo de baixo com `wing` (inclusive o livre 'L'). A travessa não estava no `m.xp` (na criação a peça de cima era a "Base superior"). Erro 1/10 do §11.4 (peça que aparece depois de mudar a configuração).
+- **Família:** todo móvel com `m.mesa` (mesa em L, tampo em L, acessório sozinho, do zero) tinha o mesmo efeito ao nascer livre. Módulo comum (sem `m.mesa`) continua com a regra de sempre (conferido no teste).
+- **Correção:** no `sanM`, a travessa automática não vale com `ehEscr(m)` (marca única `m.mesa`).
+- **Teste:** `testESCRITORIO_MesaRetaSoltaNaAreaLivreEEmMeusModelosContinuaSoComAsPecas` (asserts `livre`, `corte`, `maior`, `comum`). Falha em a0315ed5.
+
+## MESA-XP · a mesa reta salva em Meus modelos voltava com peça da caixa e peças pendentes (Claude 9, 05/12/2026)
+- **Módulo:** `m.xp` do móvel por peças + `clPoFollow` (acompanhamento das chaves de peça).
+- **Como reproduzir (a0315ed5):** "Mesa reta 140 × 60" → 💾 Salvar nos meus modelos → usar o modelo. Volta com "Travessa frontal 1400×70" (ou "Base superior 1400×560"), só o painel frontal, "pendentes 3" e `m.xp` com 3 entradas (eram 4).
+- **Causa raiz:** ao usar o modelo, o módulo nasce com a travessa e depois recebe as opções do modelo; a "Base superior" some e volta. O `clPoFollow` trata chave de `m.xp` que cairia numa "peça nova" como chave velha e devolve a peça ("guarda, não esconde a peça nova"). A caixa reaparece e as peças livres que batem nela vão para `plPend`. Erro 14/10 do §11.4.
+- **Correção:** no `clPoFollow` (e na cópia mais antiga da mesma regra), com `ehEscr(m)` a entrada do `m.xp` fica. Vale só para `m.mesa`.
+- **Teste:** o mesmo teste acima (asserts `modelo`, `reabre`) e `testESCRITORIO_ConstruirDoZeroESalvarConjuntoEmMeusModelos` (`modeloUm`, `usa`).
+- **Risco identificado (não mexido, é do Claude 5):** a mesa reta não grava `m.keep`, então volta do Meus modelos com a altura/fundo padrão do ambiente.

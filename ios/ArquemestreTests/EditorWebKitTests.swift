@@ -40362,22 +40362,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         m=await monta(720,700,[0.5]);md=fora(m);await forno(0);R.semDeOnde='iguais '+(fora(m)===md)+' · aviso: '+av()+' · '+quadro();
         /* 5) cabe (1200 com divisória): entra sem aviso, sem quadro, como sempre */
         m=await monta(720,1200,[0.5]);R.cabe=await forno(0)+' · vãos '+vz(m)+' · aviso: '+av()+' · lista '+lista()+' · '+quadro();
+        /* 6) balcão de 450 com 1 vão só (420): o forno entra, o módulo não muda, e o aviso do nicho aparece nas DUAS listas (a do módulo e a geral), uma linha em cada (Chefe 05/12/2026) */
+        m=await monta(720,450,[]);md=fora(m);await forno(0);R.umVao='vão '+m.v[0].k+' · módulo igual '+(fora(m)===md)+' · lista geral: '+lista()+' · lista do módulo: '+fgConflitos().map(function(c){return c.texto}).join(' // ');
+        /* a conta do aviso fecha com os números exibidos: precisa − tem = faltam (o vão arredonda pra baixo) */
+        m=await monta(720,900,[0.5]);await forno(0);var nn=(quadro().match(/de (\d+) mm num vão de (\d+) mm.*?Faltam (\d+) mm/)||[]);R.conta=nn.slice(1).join(' − ')+' · fecha '+(+nn[1]-+nn[2]===+nn[3])+' · vão real '+(Math.round((vaoRanges(m)[0][1]-vaoRanges(m)[0][0])*10)/10);
         R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["escolhe"] as? String, "ok · vão 1 oven 560 · vãos 428 | 428 · módulo e divisória iguais true · vizinho igual true")
-        XCTAssertEqual(o["aviso"] as? String, "⚠ Nicho do forno de 560 mm num vão de 428 mm: faltam 133 mm. Nada foi movido; no painel do módulo tem o botão \"Abrir o vão\" e o aviso fica na lista.")
-        XCTAssertEqual(o["lista"] as? String, "Base 900 × 720 · nicho do forno de 560 mm num vão de 428 mm | módulo 1 · vão 1 | 133 mm")
-        XCTAssertEqual(o["quadro"] as? String, "⚠ Nicho do forno de 560 mm num vão de 428 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm)")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ Nicho do forno de 560 mm num vão de 427 mm: faltam 133 mm. Nada foi movido; no painel do módulo tem o botão \"Abrir o vão\" e o aviso fica na lista.")
+        XCTAssertEqual(o["lista"] as? String, "Base 900 × 720 · nicho do forno de 560 mm num vão de 427 mm | módulo 1 · vão 1 | 133 mm")
+        XCTAssertEqual(o["quadro"] as? String, "⚠ Nicho do forno de 560 mm num vão de 427 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm)")
         XCTAssertEqual(o["reabre"] as? String, "igual true · vãos 428 | 428 · lista avisa true")
         XCTAssertEqual(o["previa"] as? String, "Prévia · abrir o vão 1 pra 560 mmA divisória entre os vãos 1 e 2 anda 133 mm. Vãos: 428 | 428 → 560 | 295 mm. Mais nada muda (↶ desfaz).✓ ConfirmarCancelar · nada mudou true")
-        XCTAssertEqual(o["cancela"] as? String, "⚠ Nicho do forno de 560 mm num vão de 428 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm) · nada mudou true")
+        XCTAssertEqual(o["cancela"] as? String, "⚠ Nicho do forno de 560 mm num vão de 427 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm) · nada mudou true")
         XCTAssertEqual(o["confirma"] as? String, "vãos 560 | 295 · medidas do módulo iguais true · vizinho igual true · aviso: Vão 1 aberto pra 560 mm · só as divisórias deste módulo andaram · ↶ desfaz · lista nada · sem quadro")
         XCTAssertEqual(o["desfaz"] as? String, "vãos 428 | 428 · vão 1 oven · lista avisa true")
-        XCTAssertEqual(o["torre"] as? String, "ok · vão 1 oven · vãos 428 | 428 · módulo e divisória iguais true · aviso: ⚠ Nicho do forno de 560 mm num vão de 428 mm: faltam 133 mm. Nada foi movido; no painel do módulo tem o botão \"Abrir o vão\" e o aviso fica na lista. · lista Base 900 × 2100 · nicho do forno de 560 mm num vão de 428 mm | módulo 1 · vão 1 | 133 mm · ⚠ Nicho do forno de 560 mm num vão de 428 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm)")
+        XCTAssertEqual(o["torre"] as? String, "ok · vão 1 oven · vãos 428 | 428 · módulo e divisória iguais true · aviso: ⚠ Nicho do forno de 560 mm num vão de 427 mm: faltam 133 mm. Nada foi movido; no painel do módulo tem o botão \"Abrir o vão\" e o aviso fica na lista. · lista Base 900 × 2100 · nicho do forno de 560 mm num vão de 427 mm | módulo 1 · vão 1 | 133 mm · ⚠ Nicho do forno de 560 mm num vão de 427 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm)")
         XCTAssertEqual(o["tres"] as? String, "vãos 280 | 272 | 288 · iguais true · botão: Abrir o vão (move 2 divisórias: 100 e 188 mm)")
         XCTAssertEqual(o["tresPrevia"] as? String, "Prévia · abrir o vão 2 pra 560 mmA divisória entre os vãos 1 e 2 anda 100 mm; A divisória entre os vãos 2 e 3 anda 188 mm. Vãos: 280 | 272 | 288 → 180 | 560 | 100 mm. Mais nada muda (↶ desfaz).✓ ConfirmarCancelar · nada mudou true")
-        XCTAssertEqual(o["semDeOnde"] as? String, "iguais true · aviso: ⚠ Nicho do forno de 560 mm num vão de 328 mm: faltam 233 mm. Nada foi movido; o aviso fica no painel do módulo e na lista. · ⚠ Nicho do forno de 560 mm num vão de 328 mmFaltam 233 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Não dá pra abrir tirando dos vãos ao lado (ficariam com menos de 100 mm, ou não há vão ao lado). A largura do módulo e a medida do nicho ficam por sua conta.")
+        XCTAssertEqual(o["semDeOnde"] as? String, "iguais true · aviso: ⚠ Nicho do forno de 560 mm num vão de 327 mm: faltam 233 mm. Nada foi movido; o aviso fica no painel do módulo e na lista. · ⚠ Nicho do forno de 560 mm num vão de 327 mmFaltam 233 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Não dá pra abrir tirando dos vãos ao lado (ficariam com menos de 100 mm, ou não há vão ao lado). A largura do módulo e a medida do nicho ficam por sua conta.")
         XCTAssertEqual(o["cabe"] as? String, "ok · vãos 578 | 578 · aviso: nenhum · lista nada · sem quadro")
+        XCTAssertEqual(o["umVao"] as? String, "vão oven · módulo igual true · lista geral: Base 450 × 720 · nicho do forno de 560 mm num vão de 420 mm | módulo 1 · vão 1 | 140 mm · lista do módulo: Atenção: Base 450 × 720: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 450 mm. Diferença: 150 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["conta"] as? String, "560 − 427 − 133 · fecha true · vão real 427.5")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 }

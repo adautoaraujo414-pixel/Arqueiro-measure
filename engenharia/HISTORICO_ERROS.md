@@ -7896,3 +7896,14 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **Recusa que fica (item d, mover ▼ abaixo do piso):** comprovado com rastro que a altura do chão negativa não existe no modelo — o `sanM` dentro do `partsOf` devolve `b` pra 0 em qualquer leitura das peças (pediu −10, voltou 0; aéreo idem). Trocar isso mexe na fonte das peças (rodapé, pés, 3D): fica o aviso de sempre com motivo ("⚠ Abaixo do piso: N · nada foi alterado") e a decisão vai pro Chefe/Adauto.
 - **Teste:** `testVAOABRE_NichoMaiorQueOVaoNaoMoveADivisoriaSozinhoAvisaEAbreSoPeloBotaoComPrevia` (falha na versão anterior: divisória andou sozinha, torre sem aviso; passa em 1366, 430 e 820).
 - **Expectativa atualizada (pedido: ordem do Chefe 05/12/2026 11:29, regra do Adauto de 27/11):** `testFornoEscolheOAparelhoNuncaEncolheEPedestalSemRiscoSolto`, 3 linhas que conferiam o vão abrindo sozinho (`forno60NoVaoDe183`, `microNoVao3`, `soONicho`): agora os vãos ficam como estavam e o corte sai na largura do vão; comentário no teste.
+
+## VÃO-ABRE · a conta do aviso fecha com os números exibidos + aviso do nicho na lista geral (05/12/2026 · decisões do Chefe 12:08 e 12:09 · Claude 8)
+- **Antes (meu commit 5484871f):** "560 mm num vão de 428 mm: faltam 133 mm" (vão real 427,5 arredondado pra cima; 560 − 428 ≠ 133).
+- **Agora (§5: décimo vira folga, espaço nunca maior que o real):** no aviso, no registro e no botão o vão arredonda PRA BAIXO e faltam = precisa − tem com os números exibidos: "560 mm num vão de 427 mm: faltam 133 mm" · "Abrir o vão (move a divisória 133 mm)". Nenhuma medida de peça mudou; as outras telas mostram o que mostravam.
+- **Aviso do forno na lista geral (decisão 1 do Chefe):** o módulo de 1 vão estreito (450, vão 420) tinha o aviso só na lista do módulo (`fgConflitos`: largura do módulo). Com o item do VÃO-ABRE o nicho aparece também no `p06Avisos` ("nicho do forno de 560 mm num vão de 420 mm · 140 mm"), uma linha em cada lista. São dois fatos (vão × módulo), não a mesma linha repetida.
+- **Risco registrado, não mexido (decisão 2 do Chefe):** forno escolhido no mesmo tique da criação alarga o módulo novo pra 600 (regra de criação; só script).
+- **Teste:** `testVAOABRE_…` ampliado (bloco `umVao` e bloco `conta`: precisa − tem = faltam).
+
+## PENDÊNCIAS · pergunta pro Adauto (registrada a pedido do Chefe, 05/12/2026)
+- **Mover ▼ abaixo do piso:** hoje recusa com motivo ("⚠ Abaixo do piso: N · nada foi alterado"). Pra virar "Aplicar mesmo assim" + registro 'fora' é preciso o modelo aceitar altura do chão negativa — o `sanM` dentro do `partsOf` devolve `b<0` pra 0 (comprovado com rastro). Decisão do Chefe: NÃO mexer no `partsOf`/`sanM`; perguntar ao Adauto se quer móvel abaixo do piso.
+- **Régua de tamponamento "com espaço":** ao ligar, o próprio módulo abre o lugar da régua sozinho (comportamento antigo). O Chefe vai perguntar ao Adauto; não mexido.

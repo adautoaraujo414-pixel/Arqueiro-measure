@@ -20322,16 +20322,25 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var livre=function(m){return !!(m&&m.wing==='L'&&!m.face)};
  var area=function(m){if(!livre(m))return null;if(m.area)return String(m.area);return salaDe(centro(m))};
  var loopDe=function(rid){try{var r=(window.planRooms?planRooms():[]).filter(function(q){return q.id===rid})[0];if(!r||r.impl||!r.pt)return null;var f=(window.PLANTA&&PLANTA.planLoop)||window.planLoop,q=f?f(r.pt):null;return q&&q.poly?{poly:q.poly,faces:q.faces||r.faces}:null}catch(_){return null}};
- /* o contorno da planta passa no meio das paredes: o piso começa meia espessura pra dentro (a face, onde a trena encosta) */var origem=function(rid){if(!rid||rid==='C0')return [0,0];var L=loopDe(rid);if(!L||!L.poly||!L.poly.length)return [0,0];var t=150;try{var w=(S.xw||[]).filter(function(q){return (L.faces||[]).some(function(f){return String(f).split(':')[0]==='X'+q.id})})[0];if(w&&+w.t>0)t=+w.t}catch(_){}var xs=L.poly.map(function(q){return q[0]}),zs=L.poly.map(function(q){return q[1]});return [Math.min.apply(null,xs)+t/2,Math.min.apply(null,zs)+t/2]};
+ /* piso = contorno da planta (meio das paredes) recuado meia espessura de CADA parede (a face, onde a trena encosta), com os cantos no cruzamento das vizinhas.
+    Origem = o canto do piso mais pra esquerda-fundo (menor x+z; empate: menor z). Achado do Code 2 (04/12): o retângulo envolvente caía fora do cômodo girado */
+ var dentroPg=function(p,pg){var c=false;for(var i=0,j=pg.length-1;i<pg.length;j=i++){var a=pg[i],b=pg[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))c=!c}return c};
+ var piso=function(rid){var L=loopDe(rid);if(!L||!L.poly||L.poly.length<3)return null;var P=L.poly,n=P.length,Ls=[];
+  for(var i=0;i<n;i++){var a=P[i],b=P[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<1e-6)return null;var nx=-dz/l,nz=dx/l,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(!dentroPg([mx+nx*5,mz+nz*5],P)){nx=-nx;nz=-nz}
+   var t=150;try{var fid=(L.faces||[])[i],w=fid?(S.xw||[]).filter(function(q){return 'X'+q.id===String(fid).split(':')[0]})[0]:null;if(w&&+w.t>0)t=+w.t}catch(_){}Ls.push({p:[a[0]+nx*t/2,a[1]+nz*t/2],d:[dx/l,dz/l],n:[nx,nz],f:(L.faces||[])[i]||null})}
+  var V=[];for(var k=0;k<n;k++){var A=Ls[(k+n-1)%n],B=Ls[k],den=A.d[0]*B.d[1]-A.d[1]*B.d[0];if(Math.abs(den)<1e-9){V.push(B.p.slice());continue}var tt=((B.p[0]-A.p[0])*B.d[1]-(B.p[1]-A.p[1])*B.d[0])/den;V.push([A.p[0]+A.d[0]*tt,A.p[1]+A.d[1]*tt])}V.L=Ls;return V};
+ /* eixos da medida (decisão do Chefe 04/12: a medida é a que a TRENA acha): as duas paredes que se encontram no canto de origem; x = distância perpendicular à face da parede "esquerda" (a de face virada mais pra +x), z = à face da outra ("fundo"). C0: as paredes de hoje (x a partir da esquerda, z a partir do fundo) */
+ var eixos=function(rid){if(!rid||rid==='C0')return {o:[0,0],ex:{p:[0,0],n:[1,0],face:'e'},ez:{p:[0,0],n:[0,1],face:'f'}};var V=piso(rid);if(!V||!V.length)return {o:[0,0],ex:{p:[0,0],n:[1,0],face:null},ez:{p:[0,0],n:[0,1],face:null}};var k=0;V.forEach(function(q,i){var o=V[k],s=q[0]+q[1],so=o[0]+o[1];if(s<so-1e-6||(Math.abs(s-so)<=1e-6&&q[1]<o[1]))k=i});var n=V.length,A=V.L[(k+n-1)%n],B=V.L[k],fx=A.n[0]>=B.n[0]?A:B,fz=fx===A?B:A/* a parede da esquerda é a que tem a face virada pra +x (pra dentro, vindo da esquerda); a outra é o fundo */,o=V[k];return {o:[Math.round(o[0]*10)/10,Math.round(o[1]*10)/10],ex:{p:fx.p,n:fx.n,face:fx.f},ez:{p:fz.p,n:fz.n,face:fz.f}}};
+ var origem=function(rid){return eixos(rid).o};
  var r10=function(v){return Math.round(v*10)/10};
- var pos=function(m){var a=area(m);if(!a)return null;var o=origem(a);return {area:a,x:r10(num(m.lx,0)-o[0]),z:r10(num(m.lz,0)-o[1]),rot:num(m.rot,0)}};
+ var pos=function(m){var a=area(m);if(!a)return null;var E=eixos(a),P=[num(m.lx,0),num(m.lz,0)],dd=function(e){return (P[0]-e.p[0])*e.n[0]+(P[1]-e.p[1])*e.n[1]};return {area:a,x:r10(dd(E.ex)),z:r10(dd(E.ez)),rot:num(m.rot,0),refX:E.ex.face,refZ:E.ez.face}};
  var parede4=function(){var b=S.wall&&S.wall.B;return b&&b.on?b:null};
  var paredes=function(rid){rid=rid||'C0';var o=[];if(rid==='C0'){o.push({id:'f',nome:'Parede frontal'});if(!((S.wl||{}).L==='n'))o.push({id:'e',nome:'Parede esquerda'});if(!((S.wl||{}).R==='n'))o.push({id:'d',nome:'Parede direita'});if(parede4())o.push({id:'B',nome:'Parede posterior'})}
   else{var r=(window.planRooms?planRooms():[]).filter(function(q){return q.id===rid})[0];(r?r.faces:[]).forEach(function(f){var nm=f;try{nm=PLANTA.nomeFace(f)}catch(_){}o.push({id:f,nome:nm})})}
   o.push({id:'livre',nome:'Área livre — centro do ambiente'});return o};
  var mods=function(rid){return (S.mods||[]).filter(function(m){return area(m)===rid})};
  var grupo=function(m){return m&&m.grp!=null?(S.mods||[]).filter(function(q){return q&&q.grp===m.grp}):(m?[m]:[])};
- window.AREALIVRE={livre:livre,area:area,origem:origem,pos:pos,paredes:paredes,mods:mods,parede4:parede4,grupo:grupo};
+ window.AREALIVRE={livre:livre,area:area,origem:origem,eixos:eixos,pos:pos,paredes:paredes,mods:mods,parede4:parede4,grupo:grupo};
 })();
 </script>
 <script>

@@ -36174,4 +36174,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["arquivoIgual"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* CRIAEM-FACE (risco 4 do Code 1, 05/12/2026): ＋ Pedra do 3D numa parede da planta cuja vista não abre (faceFrame sem resposta) criava a pedra no FUNDO
+       com o aviso "Parede da planta". Agora não cria nada, avisa ("Nada foi criado.") e não deixa passo vazio no ↶. Antes (ea19e903):
+       "retorno pedra · fundo 0→1 · histórico mudou · aviso false". */
+    func testFAMPEDRA_PedraNaFaceQueNaoAbreNaoCriaNoFundo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        /* a face existe, mas a vista dela não abre (faceFrame sem resposta, ex.: parede degenerada) */
+        var ff0=window.faceFrame;window.faceFrame=function(){return null};var nF=faceSt().length,nS=S.stones.length,h0=(window.hs||[]).length;var r=null;try{r=pd3Api.criaEm(f)}catch(e){r='ERRO '+e.message}window.faceFrame=ff0;draw();
+        R.falhou='retorno '+(r&&r.id?'pedra':J(r))+' · face '+nF+'→'+faceSt().length+' · fundo '+nS+'→'+S.stones.length+' · vista '+(window.__wvAt&&__wvAt()||'f')+' · histórico '+(((window.hs||[]).length===h0)?'igual':'mudou')+' · aviso '+(((document.getElementById('amsg')||{}).textContent||'').indexOf('Nada foi criado')>=0);
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["falhou"] as? String, "retorno null · face 0→0 · fundo 0→0 · vista f · histórico igual · aviso true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

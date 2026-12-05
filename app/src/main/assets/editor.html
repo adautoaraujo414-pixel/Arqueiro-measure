@@ -7759,7 +7759,7 @@ window.__foc=function(){return window.FOC3?{mi:FOC3.mi,v:FOC3.v,n:boxes.length,b
  function modEscolhido(){var mi=-1;try{if(SEL3&&SEL3.mi>=0)mi=SEL3.mi}catch(_){}try{if(mi<0&&ISX&&ISX.k==='mod')mi=+ISX.mi}catch(_){}return mi>=0?S.mods[mi]||null:null}
  /* devolve a parede, ou a lista pra perguntar (só as que têm balcão) */
  function paredeNova(){var m=modEscolhido();if(m)return {w:paredeDe(m)};var P=['f','e','d'].concat(facesBalcao()).filter(temBalcao);if(P.length===1)return {w:P[0]};if(!P.length)return {w:'f'};return {pergunta:P}}
- function criaEm(w){if(window.RO)return null;try{snap()}catch(_){}var ant=todasF();if(w==='e'||w==='d'||ehFace(w)){entra(w);try{addStone()}finally{__wvCanon()}}else addStone();
+ function criaEm(w){if(window.RO)return null;try{snap()}catch(_){}var ant=todasF();if(w==='e'||w==='d'||ehFace(w)){entra(w);/* CRIAEM-FACE (risco 4 do Code 1, 05/12/2026): se a vista da parede da planta não abriu, não cria no fundo: avisa e não muda nada */if(ehFace(w)&&!(window.__wvAt&&__wvAt()===w)){try{hs.pop()}catch(_){}try{ambMsg('⚠ '+TQ('Não deu pra abrir a parede da planta pra pôr a pedra')+' ('+nomeP(w)+'). '+TQ('Nada foi criado.'))}catch(_){}return null}try{addStone()}finally{__wvCanon()}}else addStone();
   var novas=todasF().filter(function(q){return ant.indexOf(q)<0}),st=novas[0]||null;rpt();try{if(window.re3)re3()}catch(_){}
   if(st){if(!ehFace(w))try{itOpen({k:'st',id:st.id})}catch(_){}ambMsg('🪨 '+TQ('Pedra em cima dos armários')+' ('+nomeP(w)+'): '+novas.map(function(q){return Math.round(q.w)+' × '+Math.round(q.d)}).join(' + ')+' mm')}return st}
  /* ---- cuba e cooktop: o seletor do 2D (cookPick/cubaPick) na pedra escolhida ---- */

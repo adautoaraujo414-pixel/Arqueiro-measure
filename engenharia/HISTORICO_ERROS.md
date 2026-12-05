@@ -7021,3 +7021,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Causa:** no `loadState`, o NID só subia com recorte de id maior que o maior id de pedra (`if(i.id>mx)`), no fundo e no lado.
 - **Correção:** o NID passa de todos os recortes (fundo, lado; a face já fazia isso no FAMPEDRA-SID). Nada salvo é renumerado.
 - **Teste:** `testFAMPEDRA_RecorteNovoNaoRepeteIdDeRecorteSalvo`. Falha antes e passa depois.
+
+## CRIAEM-FACE · ＋ Pedra numa face que não abre criava a pedra no fundo (risco 4 do Code 1, 05/12/2026; Claude 5)
+- **Reproduzido (ea19e903):** com `faceFrame` sem resposta, `pd3Api.criaEm(face)` cria a pedra na parede do fundo, com o aviso "Parede da planta N", e deixa um passo no ↶.
+- **Causa:** `criaEm` chamava `entra(face)` e seguia pro `addStone` sem conferir se a vista abriu.
+- **Correção:** se a vista da face não abriu, não cria nada, tira o passo do ↶ e avisa "Não deu pra abrir a parede da planta pra pôr a pedra (…). Nada foi criado." (i18n).
+- **Teste:** `testFAMPEDRA_PedraNaFaceQueNaoAbreNaoCriaNoFundo`. Falha antes e passa depois.

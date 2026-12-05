@@ -6931,3 +6931,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Revisão do Code 2 (9f1d9210):**
   - grupo descendo com alturas diferentes: um parava no chão e os outros seguiam (a distância vertical mudava sem aviso). Agora o grupo inteiro para quando o mais baixo encosta, com aviso. Assert `grupoDesce`: sem a correção "0/100 · SEM AVISO", depois "0/300 · avisa".
   - Posição digitada em parede INCLINADA gravava decimal cheio no mundo (lx 7449,863097…). DECISÃO do Chefe (04/12, opção B): o digitado manda. `pos()`/trena/quadro/planta = exatamente o digitado; o mundo é gravado a 0,001 mm (`r3`), nunca arredondado a mm inteiro; as peças não mudam. Assert `inclinada`: cômodo em losango, 4 posições com ,5 → pos() exato, sem cauda, desfazer/refazer exatos, reabrir igual, peças iguais. Sem a correção: "CAUDA" nas 4. Planta 2D do Claude 3 (31d05dee, juntada numa cópia) mostra o mesmo número: "da Parede 4 · lado A: 812,5 mm · da Parede 1 · lado A: 333,5 mm".
+- **Cobrança do Chefe (05/12): itens do pedido literal sem teste próprio:**
+  - `testAREALIVREEDICAO_MedidasEdicaoInternaAngulosExtremosSemLentidao` (cobertura, o app já fazia, sem correção):
+    - mudar largura/altura do móvel livre: as laterais acompanham e a posição/giro ficam;
+    - edição interna porta→gaveta: peças e 3D com gavetas;
+    - ângulo digitado 0/359/360→0/45/180;
+    - tempo com 30 móveis livres em grupo, medido a 1366: mover ~160 ms, girar ~165 ms, ⧉ ~90 ms (limite do teste: 2 s).
+  - O `pc()` do testAREALIVREACOES_ comparava campos que não existem na peça (L/W/esp). Agora compara cl/cw/qty/w/h.

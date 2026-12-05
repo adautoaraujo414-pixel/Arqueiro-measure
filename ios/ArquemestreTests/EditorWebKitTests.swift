@@ -34327,7 +34327,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
         var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
         loadState(initLimpo());S.env='livre';S.room='livre';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));draw();await W(300);
-        S.mods.forEach(function(m,i){lvSolta(m);m.lx=1000+i*1500;m.lz=800;m.rot=0});draw();await W(300);var pc=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.name,p.L,p.W,p.esp]}))},pc0=pc(S.mods[0]);open3D();await W(700);
+        S.mods.forEach(function(m,i){lvSolta(m);m.lx=1000+i*1500;m.lz=800;m.rot=0});draw();await W(300);var pc=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.name,p.cl,p.cw,p.qty,p.w,p.h]}))},pc0=pc(S.mods[0]);open3D();await W(700);
         var B=function(){return document.getElementById('pl12bar')},cl=function(k){var b=B()&&B().querySelector('[data-pl="'+k+'"]');if(!b)return false;b.click();return true},set=function(k,v){var e=B()&&B().querySelector('[data-pl="'+k+'"]');if(e){e.value=v;return true}return false};
         var P=function(i){var p=AREALIVRE.pos(S.mods[i]);return p?p.x+' / '+p.z+' · '+p.rot+'°':'-'},U=async function(){document.getElementById('und').click();await W(200)},Rd=async function(){var r=document.getElementById('red');if(r)r.click();await W(200)};
         __pl12.abre({k:'mod',mi:0});cl('mover');var cx=set('ax','1234,5')&&set('az','600,5');cl('ver');await W(50);cl('ok');await W(800);draw();await W(200);
@@ -34366,6 +34366,35 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["duplicarDesfaz"] as? String, "sumiu")
         XCTAssertEqual(o["desagrupar"] as? String, "soltos")
         XCTAssertEqual(o["desagruparDesfaz"] as? String, "grupo voltou")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // AREALIVRE-EDICAO (Chefe 05/12, cobrança item a item do pedido literal da Área livre): no móvel livre, mudar medidas e a edição interna funcionam como
+    // no módulo da parede (peças e 3D acompanham) sem mexer na posição/giro; ângulo digitado nos extremos (0, 359, 360→0); e sem lentidão: mover, girar e
+    // ⧉ com 30 móveis livres em grupo, cada um abaixo de 2 s (medido aqui: ~160 ms mover/girar, ~90 ms ⧉ a 1366).
+    func testAREALIVREEDICAO_MedidasEdicaoInternaAngulosExtremosSemLentidao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='livre';S.room='livre';S.W=6000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));var m=S.mods[0];lvSolta(m);m.lx=1500;m.lz=900;m.rot=30;draw();await W(300);
+        var pos0=[m.lx,m.lz,m.rot].join(','),lat=function(){return partsOf(S.mods[0]).filter(function(p){return /^Lateral/.test(p.name)}).map(function(p){return p.cl+'x'+p.cw})};var l0=lat();
+        S.m=m;S.tab=0;panel();var w0=m.w,h0=m.h;m.w=w0+100;m.h=h0+50;if(window.edited)edited();draw();panel();await W(300);var l1=lat();
+        R.medidas='largura '+(S.mods[0].w===w0+100?'+100':'ERRADA')+' · altura '+(S.mods[0].h===h0+50?'+50':'ERRADA')+' · laterais '+(l1.length&&l1.join()!==l0.join()&&l1.every(function(s){return +s.split('x')[0]===+l0[0].split('x')[0]+50})?'acompanham a altura':'NÃO ACOMPANHAM '+l0+' → '+l1)+' · posição/giro '+([m.lx,m.lz,m.rot].join(',')===pos0?'iguais':'MUDARAM');
+        var v=m.v&&m.v[0];if(v){v.k=(v.k==='door'?'drawers':'door');draw();await W(200)}var gv=partsOf(m).some(function(p){return /gaveta/i.test(p.name)});open3D();await W(700);var g3=__boxes().filter(function(b){return /gaveta/i.test(b.nm||'')}).length;
+        R.interna='porta→gaveta: peças de gaveta '+(gv?'sim':'NÃO')+' · 3D '+(g3>0?'com gavetas':'SEM GAVETAS')+' · posição/giro '+([m.lx,m.lz,m.rot].join(',')===pos0?'iguais':'MUDARAM');
+        var B=function(){return document.getElementById('pl12bar')},cl=function(k){var b=B().querySelector('[data-pl="'+k+'"]');if(b)b.click()},set=function(k,x){var e=B().querySelector('[data-pl="'+k+'"]');if(e)e.value=x};var an=[];
+        for(const a of [0,359,360,45,180]){__pl12.abre({k:'mod',mi:0});cl('girar');set('ang',String(a));cl('ok');await W(300);an.push(a+'→'+S.mods[0].rot)}R.angulos=an.join(' ');
+        document.getElementById('v3x').click();await W(200);S.mods=[];for(var i=0;i<30;i++){newTpl(T('Balcão 2 portas'));var q=S.mods[S.mods.length-1];lvSolta(q);q.lx=500+(i%6)*1000;q.lz=500+Math.floor(i/6)*800;q.rot=0;q.grp='gT'}draw();await W(500);open3D();await W(900);
+        var t0=performance.now();__pl12.abre({k:'mod',mi:0});cl('mover');set('dx','100');cl('ok');var t1=performance.now();__pl12.abre({k:'mod',mi:0});cl('girar');B().querySelector('[data-plg="90"]').click();cl('ok');var t2=performance.now();__pl12.abre({k:'mod',mi:0});cl('aldup');var t3=performance.now();
+        R.tempo=[t1-t0,t2-t1,t3-t2].every(function(x){return x<2000})?'mover, girar e ⧉ com 30 em grupo abaixo de 2 s':'LENTO '+[t1-t0,t2-t1,t3-t2].map(Math.round).join('/')+' ms';R.tempoMs=[t1-t0,t2-t1,t3-t2].map(Math.round).join('/');
+        try{__pl12.fecha()}catch(_){}document.getElementById('v3x').click();R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        print("AREALIVRE-EDICAO tempos (mover/girar/⧉, 30 em grupo): \(o["tempoMs"] ?? "")")
+        XCTAssertEqual(o["medidas"] as? String, "largura +100 · altura +50 · laterais acompanham a altura · posição/giro iguais")
+        XCTAssertEqual(o["interna"] as? String, "porta→gaveta: peças de gaveta sim · 3D com gavetas · posição/giro iguais")
+        XCTAssertEqual(o["angulos"] as? String, "0→0 359→359 360→0 45→45 180→180", "ângulo digitado 0–360 (360 = 0)")
+        XCTAssertEqual(o["tempo"] as? String, "mover, girar e ⧉ com 30 em grupo abaixo de 2 s")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

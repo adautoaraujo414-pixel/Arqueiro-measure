@@ -36291,4 +36291,31 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["soLeitura"] as? String, "false · parede · Projeto só pra ver: não dá pra criar", "projeto só pra ver não entra no modo")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* ÁREA LIVRE · sem lugar livre por perto (teste pedido pelo Chefe, 05/12/2026). Sala pequena com o piso todo ocupado por dois móveis soltos: o módulo criado na
+       área livre fica no centro do ambiente e AVISA ("ficou em cima de outra coisa… Nada foi movido"); os que já estavam não mudam; desfazer tira só o novo.
+       Erro achado ao escrever este teste (SEM-LUGAR): a função de hoje de soltar aceitava um lugar FORA da sala (x 1700 numa sala de 1600) e o aviso dizia
+       "criado na área livre". Agora o lugar só vale com a pegada inteira dentro do piso. */
+    func testAREALIVRE_SemLugarLivreFicaNoCentroEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        var fechaCat=function(){var cm=document.getElementById('catm');if(cm)cm.hidden=true};
+        /* sala pequena com um móvel solto grande ocupando o piso: não sobra lugar livre perto do centro */
+        try{alivre.sai()}catch(_){}loadState(initLimpo());S.env='livre';S.room='sala';S.W=1600;S.H=2700;S.RD=2600;S.wl={L:'s',R:'s'};S.mods=[];draw();newTpl(achar('Balcão 2 portas'));var g=S.mods[0];g.w=1500;g.d=1200;lvSolta(g);g.lx=50;g.lz=60;newTpl(achar('Balcão 2 portas'));var g2=S.mods[1];g2.w=1500;g2.d=1200;lvSolta(g2);g2.lx=50;g2.lz=1300;draw();await W(400);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);
+        var antes=JSON.stringify(S.mods.slice(0,2));R.grande='dois soltos de '+g.w+'×'+g.d+' em '+g.lx+','+g.lz+' e '+g2.lx+','+g2.lz+' · sala '+S.W+'×'+roomD();
+        alivre.entra('C0');fechaCat();TL.length=0;newTpl(achar('Balcão 2 portas'));await W(400);var m=S.mods[S.mods.length-1];
+        R.criou='módulos '+S.mods.length+' · wing '+m.wing+' · area '+m.area+' · em '+m.lx+','+m.lz+' · '+m.w+'×'+m.d+' · centro da sala '+Math.round(S.W/2-m.w/2)+','+Math.round(roomD()/2-m.d/2);
+        R.aviso=TL.filter(function(q){return /centro|livre|lugar/i.test(q)}).join(' / ');R.ninguemMexido=JSON.stringify(S.mods.slice(0,2))===antes;
+        document.getElementById('und').click();await W(350);R.desfez='módulos '+S.mods.length+' · os de antes iguais '+(JSON.stringify(S.mods.slice(0,2))===antes);alivre.sai();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["grande"] as? String, "dois soltos de 1500×1200 em 50,60 e 50,1300 · sala 1600×3035")
+        XCTAssertEqual(o["criou"] as? String, "módulos 3 · wing L · area C0 · em 350,1238 · 900×560 · centro da sala 350,1238")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ Criado no centro do ambiente · Sala · ficou em cima de outra coisa: não achei lugar livre por perto. Nada foi movido.")
+        XCTAssertEqual(o["ninguemMexido"] as? Bool, true)
+        XCTAssertEqual(o["desfez"] as? String, "módulos 2 · os de antes iguais true")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

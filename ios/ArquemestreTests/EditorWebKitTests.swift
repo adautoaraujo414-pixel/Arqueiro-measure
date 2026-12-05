@@ -36282,4 +36282,35 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["L"] as? String, "Mesa reta 120 × 60: nada novo\nGaveteiro volante 3 gavetas com rodízio: nada novo\nGaveteiro suspenso 2 gavetas: nada novo", "nada novo em nenhum dos três")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* LIVRE-SOBRE (reprovação do Code 2 no item 4 do LIVRE-FILEIRA, 05/12; decisão do Chefe): móvel livre que passa a entrar em outro por uma medida digitada
+       avisa o quê, onde e quanto — na lista de avisos (⚠) e num aviso só ao confirmar o campo — sem bloquear e sem mexer na medida. Antes (4ff254f) a lista não via
+       um móvel livre dentro de outro (a conta era a de fileira de parede, pelo m.x). Girado fora de 90°: pela pegada de verdade, não pelo retângulo em volta. */
+    func testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var campo=async function(m,k,v){S.m=m;S.tab=0;panel();await W(30);var i=document.querySelector('#bd input[data-k="'+k+'"]');i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(200)};
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='sobre'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'},ts=function(n){return TS.slice(n).filter(function(t){return /entra \d+ mm/.test(t)})};
+        loadState(initLimpo());S.W=8000;S.mods=[];draw();var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.wing='L';a.lx=500;a.lz=1500;a.rot=0;b.wing='L';b.lx=1400;b.lz=1500;b.rot=0;draw();
+        R.ladoALado='avisos: '+av();var n0=TS.length;await campo(a,'w',1500);
+        R.entra='largura '+a.w+' (digitada 1500) · o outro '+b.w+' em '+b.lx+' · '+av();R.toast=ts(n0).length+' · '+(ts(n0)[0]||'');
+        /* digitar de novo sem mudar o par: não repete */var n1=TS.length;await campo(a,'d',600);R.naoRepete=ts(n1).length+' · '+a.d;
+        /* afastado: sem aviso */b.lx=5000;draw();var n2=TS.length;await campo(a,'w',1600);R.longe=av()+' · toasts '+ts(n2).length+' · '+a.w;
+        /* girado 45° com o retângulo em volta cruzando o do vizinho mas sem tocar de verdade: sem aviso; entrando: aviso */b.rot=45;b.lx=2300;b.lz=2000;draw();var fa=lvFoot(a),fb=lvFoot(b);R.girado='retângulos em volta se cruzam '+(Math.min(fa.x1,fb.x1)-Math.max(fa.x0,fb.x0)>1&&Math.min(fa.z1,fb.z1)-Math.max(fa.z0,fb.z0)>1)+' · '+av();b.lx=2100;draw();R.girado+=' → entrando: '+(av()!=='nenhum');
+        /* alturas diferentes (um em cima do outro sem tocar): sem aviso */b.rot=0;b.lx=600;b.lz=1500;b.b=1500;draw();R.emCima=av();
+        /* tampo entrando num livre: mesmo aviso */b.b=0;b.lx=5000;draw();if(window.TAMPO){var t=TAMPO.novo('red');t.lx=600;t.lz=1500;t.b=795;draw();R.tampo=av()}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["ladoALado"] as? String, "avisos: nenhum", "lado a lado sem entrar: nenhum aviso")
+        XCTAssertEqual(o["entra"] as? String, "largura 1500 (digitada 1500) · o outro 900 em 1400 · Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 600 × 820 × 560 mm (largura × altura × profundidade)", "a medida digitada fica (1500), o vizinho não mexe e a lista de avisos diz o quê, onde e quanto")
+        XCTAssertEqual(o["toast"] as? String, "1 · ⚠ Módulo 1 entra 600 mm na largura e 560 mm na profundidade em Módulo 2 (área livre). A medida ficou como você digitou · veja em ⚠ avisos", "um aviso só ao confirmar o campo")
+        XCTAssertEqual(o["naoRepete"] as? String, "0 · 600", "o mesmo par não avisa de novo")
+        XCTAssertEqual(o["longe"] as? String, "nenhum · toasts 0 · 1600", "afastado: sem aviso")
+        XCTAssertEqual(o["girado"] as? String, "retângulos em volta se cruzam true · nenhum → entrando: true", "girado 45°: só avisa quando entra de verdade (não pelo retângulo em volta)")
+        XCTAssertEqual(o["emCima"] as? String, "nenhum", "alturas diferentes sem tocar: sem aviso")
+        XCTAssertEqual(o["tampo"] as? String, "Módulo 1 e Módulo 3 estão um dentro do outro · área livre · 1200 × 25 × 600 mm (largura × altura × profundidade)", "tampo entrando num móvel livre: o mesmo aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

@@ -6955,3 +6955,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Mutante ceil→round** → caso com décimo no teste (1000,4 × 800,4 → 1001 × 801).
 - **Achados meus pegos pela bateria antes do commit:** desenho do corte chamando `partsOf` por peça (PERFCORTE); itens do catálogo sem foto e no grupo errado.
 
+## LIVRE-SOBRE · móvel livre dentro de outro não aparecia nos avisos (reprovação do Code 2 no LIVRE-FILEIRA, 05/12/2026) — Claude 10
+- **ERRO COMPROVADO, já existia no 4ff254f** (a lista de avisos nunca viu sobreposição entre dois móveis livres); ficou à vista quando o LIVRE-FILEIRA deixou a largura digitada valer.
+- **Como reproduzir:** dois Balcões 2 portas livres lado a lado (500 e 1400 em x, mesma profundidade). Digitar Largura 1500 no primeiro: entra 600 mm no segundo. Antes: nenhum aviso (nem na lista ⚠, nem na tela).
+- **Causa:** `libCol3` (a conta de sobreposição da lista `p06Avisos`) comparava módulos do mesmo `wing` pela fileira (`extOf`, pelo `m.x`); em móvel livre o `m.x` é só o ponto de giro. O quanto e o lugar do aviso também vinham da conta de parede.
+- **Correção:** em `libCol3`, dois móveis livres se comparam pela pegada de verdade no chão (`lvFoot`; girado fora de 90°, pelos 4 cantos) e pela altura. Em `p06Avisos`, o quanto vem da pegada e o lugar é "área livre". Ao confirmar um campo do painel num móvel livre, se apareceu sobreposição nova, sai UM aviso ("Módulo 1 entra 600 mm na largura e 560 mm na profundidade em Módulo 2"); não bloqueia e a medida fica. Par já sobreposto ou confirmado não avisa de novo.
+- **Família:** móvel livre × móvel livre (inclusive tampo). Livre × módulo de parede já era conferido no espaço (`modOv`). **Risco que fica:** tampo redondo/em L é comparado pelo retângulo em volta (pode avisar num canto onde o contorno não toca).
+- **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`. No 4ff254f: "largura 905 (digitada 1500) · nenhum · toast 0".
+

@@ -36082,4 +36082,35 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cmGrava"] as? String, "{\"w\":334,\"h\":500,\"x\":55,\"y\":80,\"d\":4}", "33,36 cm vira 334 mm; \"55mm\" vale como escrito")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
     }
+
+    /* ESPELHO NA PORTA · auditoria do Code 1, R1 (05/12/2026): o espelho de porta tem de somar no MESMO ponto do espelho de parede (antes da margem,
+       da produção e dos custos fixos em %). Prova: com preços preenchidos, margem 2 e custo fixo de 5 % dos materiais, o espelho enquadrado na porta
+       (450 × 710, 4 mm prata lapidado) dá exatamente o mesmo total, a mesma venda antes dos fixos e a mesma venda final que o mesmo vidro como espelho de
+       parede. No 086d71b a soma era por fora do budget e a venda final saía diferente (o custo fixo em % não via o espelho). No lote multiplica com o módulo dono. */
+    func testESPPORTA_AUDITORIA_OrcamentoIgualAoEspelhoDeParedeComMargemCustoFixoEmPorcentoELote() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,r2=function(v){return Math.round(v*100)/100};
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        /* projeto com preços preenchidos, margem 2 e custo fixo de 5 % dos materiais */
+        var proj=function(){loadState(initLimpo());S.W=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));draw();Object.keys(PRAVG).forEach(function(k){PR[k]=PRAVG[k]});PR.mult=2;PR.moR=0;PR.cfR=0;PR.dxR=0;delete PR.cfxLib;S.preco=0;PR.espPrata=100;PR.espLap=10;S.cfx=[{id:1,n:'Taxa',v:5,t:'P',base:'mat',on:1}];ensureProj()};
+        var foto=function(){var b=budget();return {tot:r2(b.tot),sale0:r2(b.sale0),sale:r2(b.sale),esp:r2(b.esp?b.esp.c:0)}};
+        proj();var Z=foto();
+        /* A · espelho na PORTA 1 do aéreo, enquadrado (450 × 710, 4 mm prata lapidado) */
+        proj();S.mods[1].v[0].espP={0:{f:1,mg:20,d:4}};draw();var A=foto(),pa=partsOf(S.mods[1]).filter(function(p){return p.espP})[0];
+        /* B · o MESMO vidro como espelho de parede (450 × 710, 4 mm prata lapidado) */
+        proj();var ew=espWallAdd(0);ew.w=450;ew.h=710;ew.d=4;ew.x=3300;ew.b=300;draw();var B=foto();
+        R.medida=pa.cl+' × '+pa.cw;R.custo='vidro '+A.esp+' (0,3195 m² × 100 + 2,32 m × 10)';
+        R.igualParede=(A.tot===B.tot&&A.sale0===B.sale0&&A.sale===B.sale&&A.esp===B.esp)?'total, venda antes dos fixos e venda final iguais ao espelho de parede':'DIFERENTE porta '+JSON.stringify(A)+' parede '+JSON.stringify(B);
+        R.margemEFixo='total +'+r2(A.tot-Z.tot)+' · venda × margem +'+r2(A.sale0-Z.sale0)+' · venda final +'+r2(A.sale-Z.sale)+' (com os 5 % sobre o material, espelho incluído)';
+        /* lote do módulo dono × 3: o vidro multiplica com ele */var lt='sem lote';try{var lm0=window.loteMult,li0=window.loteMultIlha;window.loteMult=function(m){return m===S.mods[1]?3:1};proj();S.mods[1].v[0].espP={0:{f:1,mg:20,d:4}};draw();window.loteMult=function(m){return m===S.mods[1]?3:1};lt='vidro na conta '+r2(espVidros().c)+' (× 3)';window.loteMult=lm0}catch(e){lt='erro '+e.message}R.lote=lt;
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["medida"] as? String, "450 × 710", "espelho enquadrado 450 × 710")
+        XCTAssertEqual(o["custo"] as? String, "vidro 55.15 (0,3195 m² × 100 + 2,32 m × 10)", "custo do vidro: m² + lapidação")
+        XCTAssertEqual(o["igualParede"] as? String, "total, venda antes dos fixos e venda final iguais ao espelho de parede", "igual ao espelho de parede de mesma medida")
+        XCTAssertEqual(o["margemEFixo"] as? String, "total +55.15 · venda × margem +110.3 · venda final +113.06 (com os 5 % sobre o material, espelho incluído)", "margem e custo fixo em % incluem o espelho")
+        XCTAssertEqual(o["lote"] as? String, "vidro na conta 165.45 (× 3)", "lote × 3 do módulo dono")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
 }

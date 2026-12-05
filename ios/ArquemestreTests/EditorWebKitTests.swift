@@ -34348,6 +34348,29 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /* INTEGRA-CASA-AREALIVRE (Chefe 05/12): os dois ramos juntos (planta-sync-audit + area-livre-modelo). A parede posterior ligada de verdade
+       (AREALIVRE.parede4Liga) não vira "casa": ilha dentro sem aviso, ilha fora com aviso e "Trazer pra dentro"; abrir o 3D não mexe na ilha;
+       sem aviso de cômodo aberto; mudar o ambiente avisa a parede posterior e não mexe na ilha nem na parede. */
+    func testINTEGRA_ParedePosteriorLigadaEIlhaSemCasa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,A=window.AREALIVRE;
+        var av=function(re){return planAvisosFora().filter(function(c){return re.test(c.texto)}).length};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.RD=2800;S.mods=[];S.isl=[];draw();A.parede4Liga();await W(50);var il=islNew('ilha');S.isl.push(il);draw();
+        R.dentro='temCasa '+temCasa()+' · ilha '+av(/Ilha/)+' · cômodo aberto '+av(/ficou aberto/)+' · posterior '+av(/Parede posterior/);
+        il.x=2500;draw();open3D();await W(300);__build();isl3api.sel(il.id);await W(100);R.fora='x '+S.isl[0].x+' · ilha '+av(/Ilha/)+' · botão '+!!document.querySelector('[data-iin]');try{document.getElementById('v3x').click()}catch(_){}
+        var Z=JSON.stringify(S.isl),L0=JSON.stringify([S.xw[0].a,S.xw[0].b]);S.W=3600;draw();open3D();await W(300);__build();try{document.getElementById('v3x').click()}catch(_){}
+        R.ambiente='ilha igual '+(JSON.stringify(S.isl)===Z)+' · parede igual '+(JSON.stringify([S.xw[0].a,S.xw[0].b])===L0)+' · posterior '+av(/Parede posterior ficou em/)+' · ilha '+av(/Ilha/);
+        A.parede4Ajustar();R.ajusta='posterior '+av(/Parede posterior ficou em/)+' · ilha igual '+(JSON.stringify(S.isl)===Z)+' · temCasa '+temCasa();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["dentro"] as? String, "temCasa false · ilha 0 · cômodo aberto 0 · posterior 0", "parede posterior ligada não é casa: sem aviso falso")
+        XCTAssertEqual(o["fora"] as? String, "x 2500 · ilha 1 · botão true", "ilha fora: o 3D não puxa, avisa, e o quadro tem Trazer pra dentro")
+        XCTAssertEqual(o["ambiente"] as? String, "ilha igual true · parede igual true · posterior 1 · ilha 1", "mudar o ambiente: nada anda; avisa a parede posterior; a ilha (2500 + 1800 = 4300) ainda passa dos 3600 e continua avisada")
+        XCTAssertEqual(o["ajusta"] as? String, "posterior 0 · ilha igual true · temCasa false", "ajustar a parede posterior não mexe na ilha e continua sem casa")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testILHAMANUAL_SemCasaIlhaForaAvisaEBotaoTrazComDesfazer() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

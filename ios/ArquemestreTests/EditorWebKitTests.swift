@@ -35711,4 +35711,50 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITORIOS-MESA (pedido do Adauto 04/12/2026, etapa 1 dos Escritórios, via Chefe): "Mesa reta" como UM módulo livre editável por peça, sem editor
+       novo e sem geometria nova: caixa livre sem as peças da caixa + 4 peças livres (tampo 25, 2 pés painel 25, saia 350). partsOf = 3D = lista = corte =
+       orçamento = DXF ao criar e depois de editar peça e espessura; salvar/reabrir; duplicar; ↶ desfaz a criação; os itens do Escritório continuam. */
+    func testESCRITORIO_MesaReta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        /* catálogo: os 7 de antes + 3 mesas */
+        var cat=CATS.filter(function(q){return q.id==='escr'})[0];R.catalogo=cat.it.map(function(q){return (typeof q==='number'?TPL[q]:q).n}).join(' | ');
+        /* medidor: partsOf × 3D × lista × corte × orçamento × DXF */
+        var med=async function(m){var mi=S.mods.indexOf(m),P=partsOf(m),pk=P.map(function(p){return p.pk}).sort();
+         var nm=P.map(function(p){return p.name.replace(' · livre','')+' '+p.cl+'×'+p.cw+'×'+p.mat}).join(', ');
+         open3D();await W(350);__build();var B3=new Set(__boxes().filter(function(b){return String(b.nm||'').indexOf(mi+':')===0&&b.pk}).map(function(b){return b.pk}));fecha3();await W(80);
+         var ok3=pk.every(function(k){return B3.has(k)})&&B3.size===pk.length;
+         var L=cutLines(m),nL=L.reduce(function(a,l){return a+l.qty},0),okL=nL===P.length&&L.every(function(l){return P.some(function(p){return p.cl===l.L&&p.cw===l.W&&p.mat===l.mat})});
+         var G=cutGroups(),nG=G.ord.reduce(function(a,k){return a+G.map[k].qty},0);
+         var bg=budget(),nPl=(bg.plan&&bg.plan.groups||[]).reduce(function(a,g){return a+(g.sheets||[]).reduce(function(b,s){return b+(s.used||[]).length},0)},0),esp=(bg.plan&&bg.plan.groups||[]).map(function(g){return g.mat}).sort().join('+');
+         var D=dxfPecas().pecas,okD=D.length===P.length&&D.every(function(d){return P.some(function(p){return p.cl===d.L&&p.cw===d.W&&p.mat===d.esp})});
+         return nm+' · 3D '+ok3+' · lista '+okL+' · corte '+(nG===P.length)+' · orçamento '+(nPl===P.length)+' ('+esp+') · DXF '+okD};
+        /* criar pelo catálogo (o mesmo toque do Criar) */
+        var t=achar('Mesa reta 140 × 60');newTpl(t);var m=S.mods[S.mods.length-1];await W(100);R.criada=await med(m);
+        
+        /* editar uma peça (quadro das peças livres): pé 25 → 18 e saia mais alta */
+        var pe=m.pl.filter(function(q){return q.k==='pe'})[0],sa=m.pl.filter(function(q){return q.k==='saia'})[0];espPecaSet(m,EM.pkDe(pe),0,18,25);var r=EM.pecaMuda(m,sa,{h:400});draw();
+        R.editada='pé '+EM.corte(pe).join('×')+'×'+EM.eDe(pe)+' · saia '+(r.ok?EM.corte(sa).join('×'):'NÃO: '+r.com)+' · '+(await med(m)).split(' · ').slice(1).join(' · ');
+        /* salvar, fechar e reabrir */
+        var sv=J(snapState());loadState(JSON.parse(sv));draw();var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa)};dif(JSON.parse(sv),JSON.parse(J(snapState())),'');
+        R.reabre=(o_.filter(function(p){return !/\.wing$/.test(p)}).join(',')||'igual')+' · '+partsOf(S.mods[0]).length+' peças';
+        /* duplicar (mesma conta do ⧉ Copiar este módulo) */
+        m=S.mods[0];var cp=modCopy(m);draw();R.duplicar=cp?(partsOf(cp).map(function(p){return p.cl+'×'+p.cw+'×'+p.mat}).join(',')===partsOf(m).map(function(p){return p.cl+'×'+p.cw+'×'+p.mat}).join(','))+' · ids '+(cp.pl&&cp.pl[0].id!==m.pl[0].id?'novos':'iguais')+' · '+S.mods.length+' módulos':'não copiou';
+        /* desfazer a criação: some inteira (um passo) */
+        loadState(c);draw();await W(1100);newTpl(achar('Mesa reta 120 × 60'));await W(1100);document.getElementById('und').click();await W(150);R.desfaz=S.mods.length;
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "Prateleira suspensa · canto quadrado | Prateleira suspensa · canto arredondado | Gaveteiro de escrivaninha | Armário baixo 2 portas | Armário de correr (arquivo) | Nicho aéreo | Caixa livre vazia | Mesa reta 120 × 60 | Mesa reta 140 × 60 | Mesa reta 160 × 60 | Estante de livros alta | Armário alto 2 portas (arquivo) | Gaveteiro volante 3 gavetas | Escrivaninha com gaveteiro | Armário livre · montar do zero")
+        XCTAssertEqual(o["criada"] as? String, "Tampo da mesa 1400×600×25, Pé painel 725×550×25, Pé painel 725×550×25, Painel frontal (saia) 1350×350×15 · 3D true · lista true · corte true · orçamento true (15+25) · DXF true")
+        XCTAssertEqual(o["editada"] as? String, "pé 725×550×18 · saia 1350×400 · 3D true · lista true · corte true · orçamento true (15+18+25) · DXF true")
+        XCTAssertEqual(o["reabre"] as? String, "igual · 4 peças")
+        XCTAssertEqual(o["duplicar"] as? String, "true · ids iguais · 2 módulos")
+        XCTAssertEqual(o["desfaz"] as? Int, 0)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

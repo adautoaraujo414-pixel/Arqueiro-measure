@@ -15556,6 +15556,38 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testCAMERAPAREDES_LigarESairDasParedesNaoMexeNaCameraEDesenhaEmQualquerVista() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var MS=[];window.ambMsg=function(t){MS.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 04/12/2026 (Adauto, alternar ferramentas não mexe na câmera) · Chefe 05/12: ligar o 🧱 Paredes clicava a vista de Cima sozinho e sair devolvia a câmera de antes. Agora ligar e sair não mexem na câmera; desenhar parede no chão funciona na vista em que a pessoa está; o botão "⌖ Ver de cima" leva pra vista de cima, com "↩ Voltar à vista anterior" */
+        loadState(initLimpo());CUR=null;S.env='sala';S.room='sala';S.W=4000;S.H=2700;S.mods=[];draw();
+        var v3=document.getElementById('v3'),cv=document.getElementById('cv3'),cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')};
+        document.getElementById('b3d').click();await W(500);window.__camSet({yaw:.7,pitch:.5,zoom:.9,px:15,py:-10});await W(100);var c0=cam();
+        var entra=async function(){var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /Desenhar ou apagar/.test(x.textContent)})[0];if(!b){document.getElementById('v3wal').click();await W(150);b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /Desenhar ou apagar/.test(x.textContent)})[0]}if(b){b.click();await W(300)}return !!document.getElementById('v3wb')};
+        R.entrou=await entra();R.ligar=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();var ce=document.getElementById('v3cen');R.botao=ce&&!ce.hidden?ce.textContent:'sem botão';
+        /* desenhar uma parede nova arrastando no chão, na vista da pessoa (não é a de cima) */
+        var tela=function(x,y,z){var q=[x,y,z,1],P=PM3,d=function(a){return a[0]*q[0]+a[1]*q[1]+a[2]*q[2]+a[3]*q[3]},cw=d(P.W),r=cv.getBoundingClientRect();return [r.left+(d(P.X)/cw+1)/2*r.width,r.top+(1-d(P.Y)/cw)/2*r.height]};
+        var nx0=(S.xw||[]).length;document.querySelector('#v3wb [data-wb="new"]').click();await W(150);var A=tela(1200,0,1500),B=tela(2600,0,1500),ev=function(t,p){cv.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:p[0],clientY:p[1],pointerId:5,isPrimary:true,pointerType:'touch',button:0,buttons:t==='pointerup'?0:1}))};
+        ev('pointerdown',A);for(var i=1;i<=10;i++){ev('pointermove',[A[0]+(B[0]-A[0])*i/10,A[1]+(B[1]-A[1])*i/10]);await W(20)}ev('pointerup',B);await W(300);var nw=(S.xw||[]).length;R.desenhou=nw===nx0+1?'parede nova':'paredes '+nx0+' → '+nw;
+        R.depoisDeDesenhar=cam()===c0?'câmera igual':'mexeu';
+        /* botão ⌖ Ver de cima e ↩ voltar */ce=document.getElementById('v3cen');if(!ce||ce.hidden){try{window.__cenMostra('cima')}catch(_){}}ce=document.getElementById('v3cen');R.botaoAinda=ce&&!ce.hidden?ce.textContent:'sem botão';if(ce&&!ce.hidden){ce.click();await W(250)}var c1=org3api.cam();R.verDeCima=c1.pitch>1.3?'de cima':'veio '+cam();R.depois=ce&&!ce.hidden?ce.textContent:'sem botão';if(ce&&!ce.hidden){ce.click();await W(250)}R.voltar=cam()===c0?'voltou':'veio '+cam();
+        /* sair (✓ Pronto) não mexe na câmera */window.__camSet({yaw:-.4,pitch:.35,zoom:1.2,px:0,py:0});await W(80);var c2=cam();document.querySelector('#v3wb [data-wb="ok"]').click();await W(250);R.sair=cam()===c2?'câmera igual':'mexeu '+c2+' → '+cam();
+        document.getElementById('v3x').click();await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["entrou"] as? Bool, true)
+        XCTAssertEqual(o["ligar"] as? String, "câmera igual")
+        XCTAssertEqual(o["botao"] as? String, "⌖ Ver de cima")
+        XCTAssertEqual(o["desenhou"] as? String, "parede nova")
+        XCTAssertEqual(o["depoisDeDesenhar"] as? String, "câmera igual")
+        XCTAssertEqual(o["botaoAinda"] as? String, "⌖ Ver de cima")
+        XCTAssertEqual(o["verDeCima"] as? String, "de cima")
+        XCTAssertEqual(o["depois"] as? String, "↩ Voltar à vista anterior")
+        XCTAssertEqual(o["voltar"] as? String, "voltou")
+        XCTAssertEqual(o["sair"] as? String, "câmera igual")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testZOOMCONTINUO_RodaETrackpadDaoZoomNaMedidaDoQueRolouComOMesmoPassoPorClique() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

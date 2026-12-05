@@ -7029,3 +7029,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Também confere 0° e o móvel de parede ("como antes", 300 mm, igual antes e depois).
   - Em 14b72a14 falha nas duas diagonais. Depois passa.
 - **Evidência:** `engenharia/evidencias/visita_livres/comparacao.png`.
+
+## CAMERA-PAREDES · ligar o 🧱 Paredes punha a vista de Cima sozinho (decisão do Chefe 05/12/2026; pedido do Adauto de 04/12 — alternar ferramentas não mexe na câmera) — Claude 7
+- **Reprodução (ef3aa18c):**
+  - Ligar a câmera da pessoa (0,7|0,5|0,9|15|-10) mudava pra 0|1,5|1|0|0 (o `wallMode` clicava a vista de Cima).
+  - Sair (✓ Pronto) devolvia a câmera de antes de entrar, mesmo que a pessoa tivesse mexido depois.
+- **Correção:**
+  - Ligar não mexe na câmera. Aparece o botão "⌖ Ver de cima", que leva à mesma vista de Cima de antes, com "↩ Voltar à vista anterior".
+  - Sair não mexe na câmera.
+  - Desenhar parede nova continua em qualquer vista (`floorAt` é a projeção inversa). Conferido na imagem: a parede cai embaixo dos dedos na perspectiva.
+  - en/es: 2 chaves.
+- **Teste:** `testCAMERAPAREDES_LigarESairDasParedesNaoMexeNaCameraEDesenhaEmQualquerVista`.
+  - Em ef3aa18c falha em ligar, botão, depois de desenhar, ver de cima, voltar e sair. Depois passa.
+  - Os testes de paredes de antes (`testParedeCriadaNo3D…`, `testOrganizacao3D…`, `testEtapa2…`) passam.

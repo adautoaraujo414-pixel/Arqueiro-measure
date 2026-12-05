@@ -311,3 +311,4 @@
 • Móvel de escritório maior que a sala ou mais alto que o pé-direito: nasce inteiro e o aviso diz o motivo certo (parede ou teto) e quanto passou. Também fica na lista de avisos.
 • Tampos com forma (redondo, semicircular, trapezoidal, em L, curvo, personalizado): não nascem mais fora do piso da sala. Sem lugar livre, ficam inteiros no centro e o app avisa.
 • Avisos: móvel solto na área livre que está longe de um móvel da parede não aparece mais como "um dentro do outro". Quando ele entra de verdade num móvel de qualquer parede, o aviso sai com o lugar e o quanto certos. Nenhum móvel muda.
+• Afastamento da parede: o número que você digita agora fica mesmo quando o módulo passa a entrar em outro móvel. O app avisa em quê entra e deixa registrado em ⚠ avisos; nada mais muda e ↶ desfaz.

@@ -7559,6 +7559,14 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** `rowFix` não se aplica a móvel livre. Módulo de parede: igual.
 - **Teste:** `testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale` (antes: "largura 905 · aviso de vizinho 1" e "905×290×700").
 
+## SEM-BLOQUEIO A · afastamento da parede que entrava em outro móvel era recusado (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
+- **Regra:** Adauto 27/11 (§12): incompatibilidade física = aviso, preservando o que o cliente fez. Nada de recusar.
+- **Como reproduzir (a876e471):** Balcão na parede do fundo (x 100) + Balcão na parede esquerda a 700 mm do canto. Estrutura do Módulo › Afastamento da parede = 30 cm. Antes: "⚠ Não dá pra afastar 30,0 cm: a peça Base inferior deste módulo entraria em módulo 2… Nada foi alterado" e o campo voltava pra 0.
+- **Causa:** o campo desfazia o que o `EM.afastar`/`EM.tenta` recusava.
+- **Correção:** o afastamento digitado fica (`m.zo`) com a marca `m.zoSb`; aviso na hora dizendo em quê entra; registro em `p06Avisos` (o par de módulos pela conta de sempre; o que não é par de módulos, pelo que passou a entrar por causa do afastamento — a mesma conta do `EM.tenta`). Só o afastamento muda; ↶ desfaz. Projeto antigo não ganha aviso novo (só confere quem tem a marca).
+- **Família:** as outras recusas do editor de peças (B, C, D abaixo) e a de livre montagem (E).
+- **Teste:** `testSEMBLOQUEIO_A_AfastamentoDigitadoFicaEAvisa` (pelo campo de verdade; falha em a876e471).
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

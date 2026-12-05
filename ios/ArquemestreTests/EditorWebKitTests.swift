@@ -39999,4 +39999,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["salvo"] as? String, "registro igual ao salvo (ac/bo) · lista igual · total igual · salvo de novo igual", "projeto salvo com espelho (registro ac/bo) abre e salva igual")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
     }
+
+    /* SEM-BLOQUEIO A (regra do Adauto 27/11, §12: não bloquear, avisar; levantado pelo Claude 8, Chefe 05/12/2026): "Afastamento da parede" digitado que fazia o módulo
+       entrar em outro era RECUSADO ("Não dá pra afastar … Nada foi alterado"). Agora o afastamento fica como a pessoa digitou, só ele muda, o app avisa em quê entra
+       (o quê, onde, quanto) e fica registrado em ⚠ avisos; ↶ desfaz; salvar e reabrir mantém. Sem bater: igual a antes. */
+    func testSEMBLOQUEIO_A_AfastamentoDigitadoFicaEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var digita=async function(v){S.m=S.mods[0];S.tab=0;panel();await W(60);var i=document.querySelector('#bd [data-emzo]');i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(150);var j=document.querySelector('#bd [data-emzo]');return j?j.value:'sem campo'};
+        /* balcão na parede do fundo (x 100–1000, z 0–566) e outro na parede esquerda a partir de 700 mm do canto (x 0–566, z 700–1600): afastar o 1º 30 cm faz ele entrar no 2º */
+        var cena=async function(){loadState(initLimpo());S.W=8000;S.RD=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.x=100;b.wing='e';b.x=700;S.W=5000;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(30)};
+        await cena();var a=S.mods[0],b=S.mods[1];R.antes='afastamento '+zoOf(a)+' · avisos: '+av();var jb=JSON.stringify(b),ja=JSON.stringify(a);
+        var n0=TS.length,campo=await digita(30);a=S.mods[0];b=S.mods[1];
+        R.digitou='campo '+campo+' · afastamento '+zoOf(a)+' mm';R.toast=TS.slice(n0).filter(function(t){return /afast/i.test(t)}).join(' | ');R.aviso=av();
+        var d={},o=JSON.parse(ja),n=JSON.parse(JSON.stringify(a));Object.keys(n).forEach(function(k){if(JSON.stringify(n[k])!==JSON.stringify(o[k]))d[k]=n[k]});R.soOAfastamentoMudou=JSON.stringify(d)+' · o outro igual '+(JSON.stringify(b)===jb);
+        /* ↶ */document.getElementById('und').click();await W(80);R.desfaz='módulos '+S.mods.length+' · afastamento '+(S.mods[0]?zoOf(S.mods[0]):'?')+' · '+av();
+        /* salvar e reabrir com o afastamento aplicado */await cena();await digita(30);var st=JSON.parse(JSON.stringify(snapState()));loadState(st);draw();R.reabriu='afastamento '+zoOf(S.mods[0])+' · '+av();
+        /* voltar digitando 0: o aviso some */await digita(0);R.voltaDigitando='afastamento '+zoOf(S.mods[0])+' · '+av();
+        /* sem bater: igual a antes */await cena();var n1=TS.length;await digita(5);R.semBater='afastamento '+zoOf(S.mods[0])+' · avisos na hora '+TS.slice(n1).filter(function(t){return /⚠/.test(t)}).length+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "afastamento 0 · avisos: abre: As 2 portas de Módulo 1 batem em Módulo 2 ao abrir · parede do fundo · 109 a 549 mm da esquerda · abre só 79 mm de 440 mm", "antes: sem afastamento")
+        XCTAssertEqual(o["digitou"] as? String, "campo 30,0 · afastamento 300 mm", "o afastamento digitado fica (antes: voltava pra 0)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Afastado 30,0 cm, como você digitou: a peça Base inferior deste módulo entra em módulo 2 (Base inferior). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora: em quê entra")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede esquerda · 496 × 820 × 196 mm (largura × altura × profundidade)", "registrado em ⚠ avisos com onde e quanto")
+        XCTAssertEqual(o["soOAfastamentoMudou"] as? String, "{\"zoSb\":1,\"zo\":300} · o outro igual true", "só o afastamento deste módulo muda; o outro igual")
+        XCTAssertEqual(o["desfaz"] as? String, "módulos 2 · afastamento 0 · abre: As 2 portas de Módulo 1 batem em Módulo 2 ao abrir · parede do fundo · 109 a 549 mm da esquerda · abre só 79 mm de 440 mm", "↶ volta")
+        XCTAssertEqual(o["reabriu"] as? String, "afastamento 300 · sobre: Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede esquerda · 496 × 820 × 196 mm (largura × altura × profundidade)", "salvar e reabrir mantém o afastamento e o aviso")
+        XCTAssertEqual(o["voltaDigitando"] as? String, "afastamento 0 · abre: As 2 portas de Módulo 1 batem em Módulo 2 ao abrir · parede do fundo · 109 a 549 mm da esquerda · abre só 79 mm de 440 mm", "digitando 0 de novo o aviso some")
+        XCTAssertEqual(o["semBater"] as? String, "afastamento 50 · avisos na hora 0 · abre: As 2 portas de Módulo 1 batem em Módulo 2 ao abrir · parede do fundo · 109 a 549 mm da esquerda · abre só 29 mm de 440 mm", "sem bater: aplica sem aviso, como antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

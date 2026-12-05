@@ -1,0 +1,78 @@
+==== linhas 1861..1946
+2026-12-05 13:29:16.278817+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x11c212dc0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_MesaRetaSoltaNaAreaLivreEEmMeusModelosContinuaSoComAsPecas]' passed (8.778 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_MesaReta]' started (Iteration 1 of 2).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_MesaReta]' passed (7.208 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_PecaLivreEspessuraPropriaCompativel]' started (Iteration 1 of 2).
+2026-12-05 13:29:37.277828+0000 Arquemestre[9491:421797] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement c
+2026-12-05 13:29:37.278547+0000 Arquemestre[9491:421797] [ProcessSuspension] 0x1311906c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=83686, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_PecaLivreEspessuraPropriaCompativel]' passed (7.382 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_SalaPequenaOuTetoBaixoMovelNasceInteiroComMotivoRealNaLista]' started (Iteration 1 of 2).
+2026-12-05 13:29:43.776023+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x11c210480 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_SalaPequenaOuTetoBaixoMovelNasceInteiroComMotivoRealNaLista]' passed (11.102 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_SemLugarLivreMovelPorPecasNasceInteiroComAviso]' started (Iteration 1 of 2).
+2026-12-05 13:29:52.660035+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5e610 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:29:54.734382+0000 Arquemestre[9491:432312] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 84640 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 84640 does not exist}>
+2026-12-05 13:29:54.734993+0000 Arquemestre[9491:432312] [ProcessSuspension] 0x1311906c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=84640, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_SemLugarLivreMovelPorPecasNasceInteiroComAviso]' passed (6.360 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho]' started (Iteration 1 of 2).
+2026-12-05 13:29:59.863374+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x11c210b70 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho]' passed (5.470 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContorno3DEPlanta]' started (Iteration 1 of 2).
+2026-12-05 13:30:05.567650+0000 Arquemestre[9491:444282] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 85092 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 85092 does not exist}>
+2026-12-05 13:30:05.568913+0000 Arquemestre[9491:444282] [ProcessSuspension] 0x1311906c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=85092, error: (null)
+2026-12-05 13:30:05.571461+0000 Arquemestre[9491:444282] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 85092 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 85092 does not exist}>
+2026-12-05 13:30:05.571894+0000 Arquemestre[9491:444282] [ProcessSuspension] 0x131190780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=85092, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContorno3DEPlanta]' passed (5.350 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoCamposDoModulo]' started (Iteration 1 of 2).
+2026-12-05 13:30:07.272539+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5cd80 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:30:16.834341+0000 Arquemestre[9491:444281] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 85503 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 85503 does not exist}>
+2026-12-05 13:30:16.834691+0000 Arquemestre[9491:444281] [ProcessSuspension] 0x131190780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=85503, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoCamposDoModulo]' passed (11.287 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoDadoEProjetoAntigo]' started (Iteration 1 of 2).
+2026-12-05 13:30:18.362378+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5dd40 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:30:24.725619+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5ff90 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:30:30.198935+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5f390 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:30:35.547110+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5da40 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:30:46.829756+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5d2c0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:30:48.245635+0000 Arquemestre[9491:444281] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 85830 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 85830 does not exist}>
+2026-12-05 13:30:48.246670+0000 Arquemestre[9491:444281] [ProcessSuspension] 0x1311903c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=85830, error: (null)
+2026-12-05 13:30:48.250771+0000 Arquemestre[9491:444281] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 85830 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 85830 does not exist}>
+2026-12-05 13:30:48.251473+0000 Arquemestre[9491:444281] [ProcessSuspension] 0x131190480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=85830, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoDadoEProjetoAntigo]' passed (31.335 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoEditarPorNumero]' started (Iteration 1 of 2).
+RECURSO-DIAG teste 300 (-[EditorWebKitTests testESCRITORIO_TampoContornoEditarPorNumero]) · WKWebView vivos 0 de 302 criados · memória do app 81 MB · processos com.apple.WebKit no Mac 2
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoEditarPorNumero]' passed (8.247 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoFitaPeloPerimetro]' started (Iteration 1 of 2).
+2026-12-05 13:31:18.150743+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x157b9ab20 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:31:19.366179+0000 Arquemestre[9491:452709] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 87368 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 87368 does not exist}>
+2026-12-05 13:31:19.366819+0000 Arquemestre[9491:452709] [ProcessSuspension] 0x1311903c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=87368, error: (null)
+2026-12-05 13:31:19.368628+0000 Arquemestre[9491:452709] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 87368 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 87368 does not exist}>
+2026-12-05 13:31:19.369018+0000 Arquemestre[9491:452709] [ProcessSuspension] 0x131190540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=87368, error: (null)
+2026-12-05 13:31:19.472627+0000 Arquemestre[9491:34476] [Process] 0x1311301e0 - GPUProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-05 13:31:19.480525+0000 Arquemestre[9491:444282] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 78394 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 78394 does not exist}>
+2026-12-05 13:31:19.486709+0000 Arquemestre[9491:444282] [ProcessSuspension] 0x131190600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=78394, error: (null)
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoFitaPeloPerimetro]' passed (22.868 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoNasceNaAreaLivreSemPerguntaDeParede]' started (Iteration 1 of 2).
+2026-12-05 13:31:26.482442+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x11c210870 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoNasceNaAreaLivreSemPerguntaDeParede]' passed (19.595 seconds).
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoNenhumControleMudoNasAbas]' started (Iteration 1 of 2).
+2026-12-05 13:31:49.350583+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5c5a0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:31:49.471866+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5dbf0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-05 13:32:08.969507+0000 Arquemestre[9491:34476] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x15ac5ff90 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoNenhumControleMudoNasAbas]' exceeded execution time allowance of 2 minutes. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+2026-12-05 13:34:30.410295+0000 Arquemestre[9491:444282] [SOServiceConnection] <SOServiceConnection: 0x11c2a45a0>: XPC connection interrupted
+2026-12-05 13:34:31.407755+0000 Arquemestre[9491:444281] [XPC] Handled error from server: Connection interrupted
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/build/TestesIPad.xcresult
+
+2026-12-05 13:35:15.911278+0000 Arquemestre[94354:470157] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-05 13:35:16.177310+0000 Arquemestre[94354:470237] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-05 13:35:19.289.
+Test Suite 'ArquemestreTests.xctest' started at 2026-12-05 13:35:19.290.
+Test Suite 'EditorWebKitTests' started at 2026-12-05 13:35:19.290.
+Test Case '-[ArquemestreTests.EditorWebKitTests testESCRITORIO_TampoContornoNoChaoNaoLigaNada]' started (Iteration 1 of 2).

@@ -35753,4 +35753,55 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* MOVEL-POR-PECAS · contrato dos Escritórios (Adauto 04/12/2026, biblioteca de Escritórios; decisões do Chefe 05/12): móvel montado só por peças
+       (m.semCx=1: a caixa de sempre não é gerada; ficam as peças livres m.pl e os acessórios), espessura opcional na peça livre (q.esp; sem o campo = 15)
+       e tipos Tampo / Pé painel / Painel frontal. Corpus antigo: peça livre sem "esp" e módulo sem a marca saem idênticos (hash das peças conferido
+       na versão anterior, 4ff254f: 1ua249l). */
+    func testESCRITORIO_ContratoMovelPorPecasEspessuraPorPecaLivreECorpusAntigo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var PP=function(m){return partsOf(m).map(function(p){return p.name+'|'+p.pk+'|'+p.x+','+p.y+','+p.w+','+p.h+'|'+p.cl+'x'+p.cw+'|'+p.mat+'|'+(p.rpz||[]).join('-')+'|'+(p.note||'')}).join('\n')};
+        /* CORPUS ANTIGO: projeto gravado antes do contrato (peças livres sem "esp", módulo com a caixa de sempre) */
+        loadState(initLimpo());S.W=3000;S.mods=[];draw();newTpl(T('Caixa livre vazia'));var m=S.m;m.w=800;m.h=820;m.d=560;m.plv=1;m.pl=[{k:'peca',ax:'z',x:100,y:100,w:300,h:300,z:200,d:15,id:'pa1',n:1},{k:'prat',ax:'y',x:15,y:400,w:770,h:15,z:6,d:500,id:'pa2',n:2},{k:'latac',ax:'x',x:830,y:0,w:15,h:820,z:0,d:560,id:'pa3',n:3},{k:'vao',ax:'z',x:845,y:0,w:120,h:820,z:545,d:15,id:'pa4',n:4}];draw();var pl0=JSON.stringify(m.pl);
+        var P=partsOf(m);R.antigo=P.length+' peças · livres '+P.filter(function(p){return p.livre}).map(function(p){return p.name.replace(' · livre','')+' '+p.cl+'×'+p.cw+' mat '+p.mat+' · '+p.note}).join(' ; ');R.antigoHx=hx(PP(m));
+        R.antigoDado='pl igual '+(JSON.stringify(m.pl)===pl0)+' · semCx '+(m.semCx===undefined)+' · esp '+m.pl.every(function(q){return q.esp===undefined});
+        var cg=cutGroups().map;R.antigoCorte=Object.keys(cg).filter(function(k){return cg[k].names.some(function(n){return / · livre$/.test(n)})}).sort().join(' ; ');
+        var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.antigoReabre='igual '+(JSON.stringify(snapState())===Z2)+' · peças '+hx(PP(S.mods[0]))+' · pl igual '+(JSON.stringify(S.mods[0].pl)===pl0);
+        /* espessura inválida vale 15 (nunca peça sem espessura) */R.espDe=[undefined,0,-3,'x',15,18,25,25.4].map(function(v){return EM.espDe?EM.espDe({esp:v}):'-'}).join(',');
+        /* MÓVEL POR PEÇAS: a mesma caixa livre com a marca · só as peças que a pessoa pôs */
+        loadState(initLimpo());S.W=4000;S.mods=[];draw();newTpl(T('Caixa livre vazia'));m=S.m;var n0=partsOf(m).length;
+        m.semCx=1;m.fundo=false;m.w=1400;m.h=750;m.d=600;m.wing='L';m.lx=1000;m.lz=1000;m.rot=0;R.vazio=n0+' → '+partsOf(m).length;
+        var r=[EM.pecaNova(m,{k:'tampo',ax:'y',esp:25,x:0,y:0,w:1400,h:25,z:0,d:600}),EM.pecaNova(m,{k:'pepn',ax:'x',esp:25,x:0,y:25,w:25,h:725,z:0,d:600}),EM.pecaNova(m,{k:'pepn',ax:'x',esp:25,x:1375,y:25,w:25,h:725,z:0,d:600}),EM.pecaNova(m,{k:'pfront',ax:'z',x:25,y:25,w:1350,h:300,z:100,d:15})];
+        draw();await W(150);R.cria=r.map(function(q){return q.ok?'ok':'não: '+q.com}).join(',');
+        R.pecas=partsOf(m).map(function(p){return p.name+' '+p.cl+'×'+p.cw+' mat '+p.mat+' fin '+finOf(p.name)+' fita '+edgeMmOf(m,p)}).join(' | ');
+        __build();var bx={};__boxes().forEach(function(b){if(parseInt(b.nm,10)!==0||b.a<.95)return;var k=String(b.nm).split(':')[1];var d=[b.x1-b.x0,b.y1-b.y0,b.z1-b.z0].map(function(v){return Math.round(v)});if(Math.min.apply(null,d)<2)return;bx[k+' '+d.join('×')]=(bx[k+' '+d.join('×')]||0)+1});R.tresD=Object.keys(bx).sort().map(function(k){return bx[k]+'× '+k}).join(' | ');
+        cg=cutGroups().map;R.corte=Object.keys(cg).sort().map(function(k){return cg[k].qty+'× '+cg[k].L+'×'+cg[k].W+' mm '+cg[k].mat}).join(' | ');
+        var b=budget();R.orc='áreaCor '+b.T.aC+' · caixa '+b.T.aB+' · fundo '+b.T.aF+' · fita '+Math.round(b.T.tC*100)/100;
+        /* fixa: a espessura da peça manda no eixo dela; mudar esp muda a peça e o corte */var q=m.pl[0];await W(1100);q.esp=18;EM.fixa(q);draw();await W(1100);R.muda=partsOf(m)[0].cl+'×'+partsOf(m)[0].cw+' mat '+partsOf(m)[0].mat+' h '+q.h;document.getElementById('und').click();await W(200);m=S.mods[0];R.desfaz=m?'mat '+partsOf(m)[0].mat+' h '+m.pl[0].h+' · peças '+m.pl.length:'sumiu';
+        Z=JSON.stringify(snapState());var h1=hx(PP(m));loadState(JSON.parse(Z));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · peças '+(hx(PP(S.mods[0]))===h1)+' · semCx '+S.mods[0].semCx+' · esp '+S.mods[0].pl.map(function(q){return q.esp||'-'}).join(',');
+        /* sem a marca, a mesma caixa volta inteira (a marca é a única coisa que tira a caixa) */delete S.mods[0].semCx;R.semMarca=partsOf(S.mods[0]).filter(function(p){return !p.livre}).length>0;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "17 peças · livres Peça 15 mm 300×300 mat 15 · MDF 15 mm · peça livre · 300 × 300 mm ; Prateleira 770×500 mat 15 · MDF 15 mm · peça livre · 770 × 500 mm ; Lateral de acabamento 820×560 mat 15 · MDF 15 mm · peça livre · 820 × 560 mm ; Fechamento do vão 820×120 mat 15 · MDF 15 mm · peça livre · 820 × 120 mm", "corpus antigo: peça livre sem esp continua 15, mesma nota e mesma medida")
+        XCTAssertEqual(o["antigoHx"] as? String, "1ua249l", "corpus antigo: todas as peças do módulo (nome, pk, posição, corte, material, nota) iguais às da versão anterior (4ff254f)")
+        XCTAssertEqual(o["antigoDado"] as? String, "pl igual true · semCx true · esp true", "ler não grava campo novo no projeto antigo")
+        XCTAssertEqual(o["antigoCorte"] as? String, "300|300|15|c|Cor ; 770|500|15|b| ; 820|120|15|c|Cor ; 820|560|15|c|Cor", "corpus antigo: plano de corte igual (chapa de 15)")
+        XCTAssertEqual(o["antigoReabre"] as? String, "igual true · peças 1ua249l · pl igual true", "corpus antigo: salvar e reabrir igual")
+        XCTAssertEqual(o["espDe"] as? String, "15,15,15,15,15,18,25,25", "esp ausente ou inválida = 15; mm inteiro")
+        XCTAssertEqual(o["vazio"] as? String, "13 → 0", "com a marca, a caixa de sempre não é gerada")
+        XCTAssertEqual(o["cria"] as? String, "ok,ok,ok,ok")
+        XCTAssertEqual(o["pecas"] as? String, "Tampo · livre 1400×600 mat 25 fin c fita 4000 | Pé painel · livre 725×600 mat 25 fin c fita 2650 | Pé painel · livre 725×600 mat 25 fin c fita 2650 | Painel frontal · livre 1350×300 mat 15 fin c fita 3300", "partsOf: só as peças postas, com a espessura de cada uma")
+        XCTAssertEqual(o["tresD"] as? String, "1× Painel frontal · livre 1350×300×15 | 2× Pé painel · livre 25×725×600 | 1× Tampo · livre 1400×25×600", "3D = partsOf (sem fundo, sem caixa)")
+        XCTAssertEqual(o["corte"] as? String, "1× 1350×300 mm 15 | 1× 1400×600 mm 25 | 2× 725×600 mm 25", "plano de corte = partsOf, na chapa da espessura da peça")
+        XCTAssertEqual(o["orc"] as? String, "áreaCor 2.115 · caixa 0 · fundo 0 · fita 12.6", "orçamento = as mesmas peças")
+        XCTAssertEqual(o["muda"] as? String, "1400×600 mat 18 h 18", "mudar a espessura da peça muda a peça e o material")
+        XCTAssertEqual(o["desfaz"] as? String, "mat 25 h 25 · peças 4", "↶ volta num passo")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · peças true · semCx 1 · esp 25,25,25,-", "salvar e reabrir igual")
+        XCTAssertEqual(o["semMarca"] as? Bool, true, "sem a marca a caixa volta inteira")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

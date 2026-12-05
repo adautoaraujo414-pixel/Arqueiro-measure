@@ -15563,20 +15563,30 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
   latac:{n:'Lateral de acabamento',ax:'x',vis:1,fita:'B',rg:1},
   fsup:{n:'Fechamento superior',ax:'z',vis:1,fita:'LRTB',rg:1},
   finf:{n:'Fechamento inferior',ax:'z',vis:1,fita:'LRTB',rg:1},
-  vao:{n:'Fechamento do vão',vis:1,fita:'B'}};
+  vao:{n:'Fechamento do vão',vis:1,fita:'B'},
+  /* MOVEL-POR-PECAS (contrato dos Escritórios, Adauto 04/12 · Chefe 05/12): tipos da mesa. "esp" é só o padrão inicial ao criar (editável na peça) */
+  tampo:{n:'Tampo',ax:'y',vis:1,fita:'LRTB',esp:25},
+  pepn:{n:'Pé painel',ax:'x',vis:1,fita:'LRTB',esp:25},
+  pfront:{n:'Painel frontal',ax:'z',vis:1,fita:'LRTB',esp:15}};
  var SUF=' · livre',ehLivre=function(n){return String(n||'').slice(-SUF.length)===SUF};
  var tipoDoNome=function(n){n=String(n||'');for(var k in TIPOS)if(n===TIPOS[k].n+SUF)return TIPOS[k];return null};
  EM.ehLivre=ehLivre;
  var R=function(v){return Math.round(+v||0)};
  /* identidade da peça no corte/3D: "nome · livre#N" (N fixo da peça no módulo: não muda quando outra é apagada; o plano de corte mostra o nome) */
  var pkDe=EM.pkDe=function(q){var T=TIPOS[q.k]||TIPOS.peca;return T.n+SUF+'#'+(q.n>0?q.n:q.id)};/* peça em mm inteiro (sem décimo: REGRAS) */
- /* espessura no eixo certo */
- EM.fixa=function(q){if(q.ax==='x')q.w=E;else if(q.ax==='y')q.h=E;else q.d=E;['x','y','w','h','z','d'].forEach(function(k){q[k]=R(q[k])});return q};
+ /* espessura no eixo certo · MOVEL-POR-PECAS: q.esp (opcional, mm inteiro) = espessura escolhida na peça; sem o campo continua 15 (peça antiga idêntica) */
+ var espDe=EM.espDe=function(q){var v=q?Math.round(+q.esp):0;return v>0&&isFinite(v)?v:E};
+ EM.fixa=function(q){var e_=espDe(q);if(q.ax==='x')q.w=e_;else if(q.ax==='y')q.h=e_;else q.d=e_;['x','y','w','h','z','d'].forEach(function(k){q[k]=R(q[k])});return q};
  /* medida de corte: as duas medidas que não são a espessura */
  var corte=EM.corte=function(q){var a=q.ax==='x'?[q.h,q.d]:q.ax==='y'?[q.w,q.d]:[q.w,q.h];return [Math.max(a[0],a[1]),Math.min(a[0],a[1])]};
  /* ---------- entra nas peças do módulo ---------- */
- EM.G.parts.push(function(m,r){try{if(m&&Array.isArray(m.pl)&&m.pl.length&&Array.isArray(r)){m.pl.forEach(function(q){if(!q||!q.id)return;var T=TIPOS[q.k]||TIPOS.peca,c=corte(q);
-    r.push({name:T.n+SUF,x:q.x,y:q.y,w:q.w,h:q.h,col:'#cdb98f',cl:c[0],cw:c[1],qty:1,mat:E,rpz:[q.z,q.z+q.d],pk:pkDe(q),livre:q.id,note:'MDF 15 mm · peça livre · '+c[0]+' × '+c[1]+' mm',base:{w:q.w,h:q.h,d:q.d,x:q.x,y:q.y}})})}}catch(e){try{console.warn('PL',e)}catch(_){}}});
+ EM.G.parts.push(function(m,r){try{if(m&&Array.isArray(m.pl)&&m.pl.length&&Array.isArray(r)){m.pl.forEach(function(q){if(!q||!q.id)return;var T=TIPOS[q.k]||TIPOS.peca,c=corte(q),e_=espDe(q);
+    r.push({name:T.n+SUF,x:q.x,y:q.y,w:q.w,h:q.h,col:'#cdb98f',cl:c[0],cw:c[1],qty:1,mat:e_,rpz:[q.z,q.z+q.d],pk:pkDe(q),livre:q.id,note:'MDF '+e_+' mm · peça livre · '+c[0]+' × '+c[1]+' mm',base:{w:q.w,h:q.h,d:q.d,x:q.x,y:q.y}})})}}catch(e){try{console.warn('PL',e)}catch(_){}}});
+ /* MOVEL-POR-PECAS (contrato dos Escritórios): m.semCx=1 = móvel montado só por peças (mesa, tampo, pés): a caixa de sempre (laterais, base, rodapé,
+    travessa, moldura, tamponamento) NÃO é gerada; ficam só as peças livres (m.pl) e os acessórios comprados (p.ac). O fundo é da marca de sempre (m.fundo=false
+    ao criar). Sem a marca nada muda (projeto antigo bit a bit). m.w/m.h/m.d continuam sendo o volume do móvel (pegada, giro e posição da área livre). */
+ EM.semCx=function(m){return !!(m&&+m.semCx===1)};
+ EM.G.parts.push(function(m,r){if(!EM.semCx(m)||!Array.isArray(r))return;for(var i=r.length-1;i>=0;i--){var p=r[i];if(!p||(!p.livre&&!p.ac))r.splice(i,1)}});
  /* cor de fora (o que aparece) e fita: só pras peças livres; o resto continua pela regra de sempre */
  ARQ_EXT.fin=function(n){var T=ehLivre(n)&&tipoDoNome(n);if(T)return T.vis?'c':'b'};
  ARQ_EXT.edgeSides=function(n){var T=ehLivre(n)&&tipoDoNome(n);if(T)return T.fita};
@@ -15691,7 +15701,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
   if(st.rg)h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+['rv','rh','prat','trav','latac','fsup','finf'].map(function(k){return '<button data-emrg="'+k+'" class="'+(st.modo===k?'sel':'')+'">'+T[k].n+'</button>'}).join('')+'</div>';
   if(st.modo)h+='<div class="note" data-emdica="1">✋ Segure 2 segundos no desenho onde a '+(st.modo==='peca'?'peça':T[st.modo].n.toLowerCase())+' começa. <button data-emtool="sair">Cancelar</button></div>';
   if(st.vaos){var vs=EM.vaos(m);h+='<div style="margin-top:6px">'+(vs.length?vs.map(function(v){return '<button data-emvao="'+v.id+'" style="display:block;width:100%;text-align:left;margin:3px 0">⬚ '+esc(v.t)+'</button>'}).join('')+'<div class="note">A peça nasce do tamanho do vão; depois é só diminuir nas medidas abaixo se quiser menor.</div>':'<div class="note">Este módulo não tem vão livre pra fechar (parede, teto, chão ou vizinho).</div>')+'</div>'}
-  var L=(m.pl||[]);if(L.length){h+='<div style="margin-top:6px">'+L.map(function(q){var c=EM.corte(q),on=st.sel===q.id;var bt='style="width:auto;margin:0;padding:4px 10px"';return '<div data-empc="'+q.id+'" style="border:1px solid '+(on?'#ff9f1a':'#d6dbe3')+';border-radius:8px;padding:6px 8px;margin:4px 0"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:140px"><span style="font-weight:600">'+esc((T[q.k]||T.peca).n)+'</span> · '+c[0]+' × '+c[1]+' mm · MDF 15</span>'+(on?'':'<button '+bt+' data-emsel="'+q.id+'">Editar</button>')+'<button '+bt+' data-emdel="'+q.id+'">🗑</button></div>'+
+  var L=(m.pl||[]);if(L.length){h+='<div style="margin-top:6px">'+L.map(function(q){var c=EM.corte(q),on=st.sel===q.id;var bt='style="width:auto;margin:0;padding:4px 10px"';return '<div data-empc="'+q.id+'" style="border:1px solid '+(on?'#ff9f1a':'#d6dbe3')+';border-radius:8px;padding:6px 8px;margin:4px 0"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:140px"><span style="font-weight:600">'+esc((T[q.k]||T.peca).n)+'</span> · '+c[0]+' × '+c[1]+' mm · MDF '+(EM.espDe?EM.espDe(q):15)+'</span>'+(on?'':'<button '+bt+' data-emsel="'+q.id+'">Editar</button>')+'<button '+bt+' data-emdel="'+q.id+'">🗑</button></div>'+
     (on?campos(q).map(function(f){return '<div class="g"><label>'+f[1]+' (mm)</label><input type="text" inputmode="none" data-calc="1" data-empk="'+q.id+'|'+f[0]+'" value="'+valDe(m,q,f[0])+'"></div>'}).join('')+'<div class="note">Arraste a peça no desenho; pelas bordas aumenta e diminui. Ela não entra em outra peça.</div><button data-emsel="">✓ Pronto</button>':'')+'</div>'}).join('')+'</div>'}
   return h};
  var rp=function(){try{panel()}catch(_){}};

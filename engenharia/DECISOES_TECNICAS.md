@@ -757,3 +757,23 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ⧉ nasce ao lado (lx + largura + 50 no sentido do giro), com aviso se bater.
 - **Leitores, sem gravar nada:** `window.AREALIVRE` = {livre, area, origem, pos, paredes, mods, parede4, grupo}. partsOf continua a fonte única.
 - **Teste:** testAREALIVRE_DadosEProjetoAntigo.
+
+## ESCRITÓRIOS · contrato do "móvel por peças" (Adauto 04/12/2026, biblioteca de Escritórios; decisão do Chefe 05/12; Claude 9)
+Vale para mesa reta (Claude 5), mesa em L (Claude 9), tampos curvos (Claude 10) e qualquer móvel montado só por peças.
+- **Não existia módulo sem caixa.** A "Caixa livre vazia" e os "montar do zero" do catálogo ainda geram a caixa de sempre (13 peças: laterais, base, rodapé, travessa, moldura, tamponamento), só com o vão vazio. Por isso a marca abaixo é nova (conferido no código em 05/12).
+- **`m.semCx = 1` (opcional, no módulo):** móvel por peças. A caixa de sempre NÃO é gerada; o `partsOf` devolve só as peças livres (`m.pl`) e os acessórios comprados (`p.ac`). O filtro é um gancho `EM.G.parts` (a camada de fora do `partsOf`), então 2D, 3D, lista, plano de corte, orçamento e DXF leem a mesma coisa.
+  - O módulo continua sendo o módulo de sempre (`v:[{k:'free',n:1}]`, `wing:'L'`, `lx/lz/rot`). `m.w/m.h/m.d` são o volume do móvel: pegada na planta, giro, posição na área livre.
+  - O fundo é o campo de sempre: quem cria põe `m.fundo=false`.
+  - Sem a marca nada muda. Tirar a marca devolve a caixa inteira.
+- **`q.esp` (opcional, na peça livre de `m.pl`):** espessura da peça em mm inteiro. Sem o campo (ou inválido) vale 15, como sempre. `EM.espDe(q)` lê; `EM.fixa(q)` põe a espessura no eixo da peça (`q.ax`); o `partsOf` devolve `mat` = espessura (a peça vai pra chapa dessa espessura no corte, na lista e no orçamento) e a nota "MDF N mm".
+  - O ESP-PECA (`m.pe[pk]`) não serve pra peça livre: ele roda por dentro do `partsOf`, antes das peças livres entrarem.
+- **Tipos novos em `EM.TIPOS`** (o nome da peça é `nome + ' · livre'`, pk `nome · livre#N`):
+  - `tampo` = "Tampo" (deitado, `ax:'y'`, padrão 25);
+  - `pepn` = "Pé painel" (em pé de lado, `ax:'x'`, padrão 25);
+  - `pfront` = "Painel frontal" (de frente, `ax:'z'`, padrão 15).
+  - Os três: cor de fora (`fin 'c'`) e fita nos 4 lados por padrão; a pessoa muda pelo "✎ lados", pela pintura da peça e pela fita de sempre (todos por pk).
+  - O `esp` do tipo é só o padrão ao criar; quem cria grava `q.esp` na peça.
+- **Forma do tampo:** o contorno é `p.ct` via `tampoCt` (Claude 10). Este contrato não cria campo de forma.
+- **Como criar (exemplo):** `m.semCx=1; m.fundo=false; EM.pecaNova(m,{k:'tampo',ax:'y',esp:25,x:0,y:0,w:1400,h:25,z:0,d:600})`. x da esquerda do módulo, y de cima pra baixo, z da traseira pra frente (o sistema das peças livres).
+- **Risco identificado (não corrigido aqui):** `EM.FMT` continua 1. Um app de versão anterior que abrir um projeto com `q.esp` ou `m.semCx` ignora os campos (peça em 15, caixa de volta). Subir `EM.FMT` muda o `emFmt` gravado em todo projeto com peça livre; fica pra decisão do Chefe.
+- **Teste:** `testESCRITORIO_ContratoMovelPorPecasEspessuraPorPecaLivreECorpusAntigo`. O corpus antigo (4 peças livres sem `esp` num módulo com caixa) dá o mesmo hash de peças na versão anterior (4ff254f) e nesta: `1ua249l`.

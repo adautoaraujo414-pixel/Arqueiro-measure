@@ -40111,4 +40111,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["reabre"] as? Bool, true, "salvar e reabrir igual")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* TAMPO-TT (achado do Code 3; Chefe 05/12/2026: opção sem efeito é proibida): no tampo de contorno (redondo, semicircular, trapezoidal, ergonômico,
+       curvo, personalizado) a caixinha "Travessa frontal" ligava e NÃO gerava peça. Mesmo mecanismo do móvel por peças (MESA-TT): a travessa reta nasce na
+       largura do tampo, no topo, em partsOf, 3D e corte; o tampo fica igual; sai o aviso do que ela atravessa e o registro na lista; desligar devolve o
+       dado como era. Antes (4783b07b): "caixinha true · peça NENHUMA · 3D 0 · corte -". */
+    func testESCRITORIO_TampoContornoTravessaFrontalGeraAPeca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var ck=function(k){return document.querySelector('#bd input[tt="'+k+'"]')};var abre=function(m){S.m=m;S.mi=S.mods.indexOf(m);S.tab=0;panel()};
+        var tres=function(m,n){__build();var mi=S.mods.indexOf(m);return __boxes().filter(function(b){return parseInt(b.nm,10)===mi&&b.a>=.95&&String(b.pk).indexOf(n+'#')===0&&!b.ft}).length};
+        var corte=function(n){var g=cutGroups().map;return Object.keys(g).filter(function(k){return g[k].names.join('+').indexOf(n)>=0}).map(function(k){return g[k].qty+'× '+g[k].L+'×'+g[k].W}).join(',')};
+        var reg=function(q){return p06Avisos().filter(function(x){return x.interna&&x.mods.indexOf(q)>=0}).map(function(x){return x.oque.replace(/^Módulo \d+( · [^:]*)?: /,'')}).join(' ; ')};
+        var FS=Object.keys(TAMPO.NOME),L=[];
+        for(var i=0;i<FS.length;i++){loadState(initLimpo());S.W=6000;S.RD=6000;S.mods=[];draw();var m=TAMPO.novo(FS[i]);await W(300);if(!m){L.push(FS[i]+' não nasceu');continue}var z0=JSON.stringify(m),tp=JSON.stringify(partsOf(m).filter(function(p){return p.name!=='Travessa frontal'}).map(function(p){return [p.name,p.pk,p.cl,p.cw,p.x,p.y]}));abre(m);
+         if(!ck('trav')){L.push(TAMPO.NOME[FS[i]]+' sem caixinha');continue}LOG.length=0;ck('trav').click();await W(300);m=S.mods[0];abre(m);var tv=partsOf(m).filter(function(p){return p.name==='Travessa frontal'})[0];
+         var l=TAMPO.NOME[FS[i]]+' → caixinha '+ck('trav').checked+' · peça '+(tv?Math.round(tv.cl)+'×'+Math.round(tv.cw):'NENHUMA')+' · 3D '+tres(m,'Travessa frontal')+' · corte '+(corte('Travessa frontal')||'-')+' · tampo igual '+(JSON.stringify(partsOf(m).filter(function(p){return p.name!=='Travessa frontal'}).map(function(p){return [p.name,p.pk,p.cl,p.cw,p.x,p.y]}))===tp)+' · aviso '+/^⚠|^✓/.test(LOG[LOG.length-1]||'')+' · registro '+(reg(m).length>0);
+         ck('trav').click();await W(300);m=S.mods[0];l+=' · desligado igual '+(JSON.stringify(m)===z0);L.push(l)}
+        R.tampos=L.join('\n');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["tampos"] as? String, "redondo → caixinha true · peça 1200×70 · 3D 1 · corte 1× 1200×70 · tampo igual true · aviso true · registro true · desligado igual true\nsemicircular → caixinha true · peça 1200×70 · 3D 1 · corte 1× 1200×70 · tampo igual true · aviso true · registro true · desligado igual true\ntrapezoidal → caixinha true · peça 1400×70 · 3D 1 · corte 1× 1400×70 · tampo igual true · aviso true · registro true · desligado igual true\nergonômico em L → caixinha true · peça 1400×70 · 3D 1 · corte 1× 1400×70 · tampo igual true · aviso true · registro true · desligado igual true\ncurvo → caixinha true · peça 1400×70 · 3D 1 · corte 1× 1400×70 · tampo igual true · aviso true · registro true · desligado igual true\npersonalizado → caixinha true · peça 1400×70 · 3D 1 · corte 1× 1400×70 · tampo igual true · aviso true · registro true · desligado igual true", "os 6 tampos de contorno: a travessa liga e gera a peça reta (partsOf = 3D = corte), o tampo não muda, aviso e registro; desligar devolve o dado igual")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

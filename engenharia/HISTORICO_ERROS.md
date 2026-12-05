@@ -7820,3 +7820,11 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **Correção:** quando o modelo é mais alto que o pé-direito e a criação cortou, a altura do modelo volta antes de montar as peças (o `roomClamp` já não corta móvel de escritório por peças — NASCE-INTEIRO). Aviso "nasceu inteiro, mas passa do teto (N mm)"; na parede o registro é o `fora` de sempre da lista de avisos, solta é o do NASCE-INTEIRO. Solta pelo menu sai um aviso só (o de quem criou).
 - **Família:** Mesa reta 120/140/160 (no teste). Gaveteiros e armários do Escritório têm caixa: seguem a regra de sempre da criação (altura ajustada ao pé-direito) — não mexido.
 - **Teste:** `testESCRITORIO_MesaRetaDoCatalogoEmPeDireitoBaixoNasceInteiraComAvisoDoTeto`. Em bdc045fb: "1200×600×600 … Pé painel 575×550", sem aviso; depois: 750, peças iguais às do pé-direito normal, aviso e lista.
+
+### TAMPO-TT (achado do Code 3, Chefe 05/12/2026) · no tampo de contorno a "Travessa frontal" ligava e não gerava peça
+- **Módulo:** tampo de contorno (`m.tampo`) × caixinhas independentes (`ttParts`).
+- **Como reproduzir:** qualquer tampo com forma (redondo, semicircular, trapezoidal, ergonômico em L, curvo, personalizado), aba Estrutura, marcar "Travessa frontal (régua)": a caixinha ficava marcada (`m.travT`) e nenhuma peça nascia.
+- **Causa raiz:** a travessa independente precisa da faixa entre as laterais (`ttFaixa`); o tampo não tem lateral, então a peça não era gerada — opção sem efeito.
+- **Correção:** o mesmo mecanismo do móvel por peças (MESA-TT): a travessa reta nasce na largura do tampo, no topo (`ttParts`), em partsOf, 3D e corte; o tampo não muda; aviso do que ela atravessa e registro na lista de avisos; desligar apaga a marca e o dado volta ao de antes. A "Base de cima (teto)" do tampo continua pelo caminho dele (D3), não mexido.
+- **Declarado:** a travessa é reta, na largura do retângulo que envolve o tampo, e nasce no topo — atravessa o próprio tampo (por isso o aviso). Se ela deve nascer embaixo do tampo ou seguir a forma, é decisão do Adauto.
+- **Teste:** `testESCRITORIO_TampoContornoTravessaFrontalGeraAPeca` (6 tampos; falha em 4783b07b).

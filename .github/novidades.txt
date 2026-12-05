@@ -313,3 +313,4 @@
 • Avisos: móvel solto na área livre que está longe de um móvel da parede não aparece mais como "um dentro do outro". Quando ele entra de verdade num móvel de qualquer parede, o aviso sai com o lugar e o quanto certos. Nenhum móvel muda.
 • Mesas e móveis de escritório por peças: as caixinhas "Travessa frontal" e "Base de cima (teto)" agora criam a peça de verdade, cada uma só a dela, e podem ficar ligadas juntas. Se a peça entrar em outra, o app avisa em qual.
 • Mesa reta do catálogo em ambiente com pé-direito menor que ela: nasce inteira, na altura do modelo, e o app avisa quanto passa do teto. Antes nascia mais baixa sem avisar.
+• Tampos com forma: a caixinha "Travessa frontal" agora cria a peça (reta, na largura do tampo) e avisa em que ela entra. Antes ligava e não criava nada.

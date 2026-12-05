@@ -12910,11 +12910,12 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["antes"] as? String, "450,442,252,518,183")
         XCTAssertEqual(o["lista"] as? String, "aparelhos 26 · tem micro-ondas true · tem só o nicho true")
-        XCTAssertEqual(o["forno60NoVaoDe183"] as? String, "vãos 450,442,252,141,560 · forno 560×580 · f_bo67")
-        XCTAssertEqual(o["microNoVao3"] as? String, "vãos 450,175,560,100,560 · micro 560×380")
+        /* VÃO-ABRE (ordem do Chefe em 05/12/2026 11:29; regra do Adauto de 27/11/2026 "o app não altera uma vírgula sozinho"): escolher o aparelho NÃO abre mais o vão andando as divisórias dos vãos ao lado (antes: 518,183 virava 141,560). Os vãos ficam como estavam, o nicho pedido fica gravado (560) e o corte sai na largura do vão até a pessoa usar o botão "Abrir o vão" (aviso, lista e botão conferidos no testVAOABRE_…). Mudaram por isso as 3 linhas: forno60NoVaoDe183, microNoVao3 e soONicho */
+        XCTAssertEqual(o["forno60NoVaoDe183"] as? String, "vãos 450,442,252,518,183 · forno 183×580 · f_bo67")
+        XCTAssertEqual(o["microNoVao3"] as? String, "vãos 450,442,252,518,183 · micro 251.69999999999993×380")
         XCTAssertEqual(o["naoCabe"] as? String, "vão 420 · agora oven · módulo igual true · aviso: Atenção: Base 450 × 820: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 450 mm. Diferença: 150 mm. Nenhuma medida foi alterada.")
         XCTAssertEqual(o["apertarComDivisoria"] as? String, "vãos 450,442,252,141,560 · forno 560×580")
-        XCTAssertEqual(o["soONicho"] as? String, "vão oven · 560×595")
+        XCTAssertEqual(o["soONicho"] as? String, "vão oven · 518.4000000000001×595")
         XCTAssertEqual(o["duasPortas"] as? String, "vãos 450,442,785,183 · portas 397+397 · pedestal em 922 · embaixo de divisória true · dentro de porta false")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -40318,6 +40319,65 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "x5 largura 800 | x805 largura 300 | x1105 largura 800 · lista nada")
         XCTAssertEqual(o["livre"] as? String, "sem pergunta · x804 largura 300 | x1105 largura 800 · lista nada")
         XCTAssertEqual(o["dez"] as? String, "⚠ Assim o módulo entra no vizinhoSó este módulo: anda 10 mm pra esquerda. A medida dele e os outros móveis não mudam.⚠ Fica por cima de: Base 800 × 720 (sobrepõe 10 mm).Aplicar mesmo assimCancelar · x5 largura 800 | x805 largura 300 | x1105 largura 800")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* VÃO-ABRE (ordem do Chefe em 05/12/2026 11:29; regra do Adauto de 27/11/2026, §12 "o app não altera uma vírgula sozinho").
+       Forno/"só o nicho" num vão mais estreito que o nicho. Antes: no balcão a divisória do vão ao lado andava sozinha, calada (428 | 428 virava 560 | 295); na torre
+       (o forno entra direto) o nicho ficava maior que o vão sem aviso nenhum. Agora, nos dois: nada se move ao escolher; sai o aviso técnico (nicho, vão, quanto
+       falta), o item na lista de avisos e o quadro no painel com o botão manual "Abrir o vão (move a divisória N mm)" → prévia → ✓ Confirmar / Cancelar.
+       Sem tocar no botão, divisória e vizinho ficam idênticos (inclusive depois de salvar e reabrir). Confirmar anda só as divisórias deste módulo e sai no ↶. */
+    func testVAOABRE_NichoMaiorQueOVaoNaoMoveADivisoriaSozinhoAvisaEAbreSoPeloBotaoComPrevia() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var vz=function(m){return vaoRanges(m).map(function(r){return Math.round(r[1]-r[0])}).join(' | ')};
+        var monta=async function(h,w,div){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:h>1400?'Torre':'Balcão',w:w,h:h,d:580,b:0,keep:true,div:div,v:div.map(function(){return {k:'door',n:1}}).concat([{k:'door',n:1}])});newTpl({n:'Vizinho',w:600,h:720,d:580,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(400);try{histCorta()}catch(_){}await W(40);return S.mods[0]};
+        var av=function(){return TL.filter(function(t){return /^⚠/.test(t)}).join(' / ')||'nenhum'};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='interno'}).map(function(a){return a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        var quadro=function(){var d=document.querySelector('#bd [data-vaf]');return d?d.textContent.replace(/\s+/g,' ').trim():'sem quadro'};
+        /* pelo toque: menu do vão → Forno → (no balcão) "Só o nicho" */
+        var forno=async function(vi){TL.length=0;vmenuOpen(0,vi,200,200);await W(200);var b=document.querySelector('#vmenu [data-vk="oven"]');if(!b)return 'sem botão de forno';b.click();await W(300);var n=document.querySelector('#vmenu [data-vk="ov|nicho"]');if(n){n.click();await W(300)}await W(900);return 'ok'};
+        var fora=function(m){return hx(JSON.stringify([m.x,m.w,m.h,m.d,m.b,m.div]))};
+        var m,md,viz;
+        /* 1) balcão de 900 com 1 divisória no meio (vãos 428 | 428): o nicho de 560 entra e NADA se move (antes a divisória andava sozinha: 560 | 295) */
+        m=await monta(720,900,[0.5]);md=fora(m);viz=hx(JSON.stringify(S.mods[1]));
+        R.escolhe=await forno(0)+' · vão 1 '+m.v[0].k+' '+m.v[0].ow+' · vãos '+vz(m)+' · módulo e divisória iguais '+(fora(m)===md)+' · vizinho igual '+(hx(JSON.stringify(S.mods[1]))===viz);
+        R.aviso=av();R.lista=lista();R.quadro=quadro();
+        /* salvar e reabrir sem tocar no botão: tudo igual, a lista continua avisando */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);m=S.mods[0];R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · vãos '+vz(m)+' · lista avisa '+(lista()!=='nada');
+        /* botão → prévia (nada muda) → Cancelar (nada muda) */
+        S.m=m;S.sv=0;draw();panel();await W(100);md=fora(m);var a=document.querySelector('#bd [data-vafa]');if(a){a.click();await W(200)}R.previa=quadro()+' · nada mudou '+(fora(m)===md);
+        var c=document.querySelector('#bd [data-vafno]');if(c){c.click();await W(200)}R.cancela=quadro()+' · nada mudou '+(fora(m)===md);
+        /* botão → prévia → ✓ Confirmar: só a divisória deste módulo anda; ↶ volta */
+        a=document.querySelector('#bd [data-vafa]');if(a){a.click();await W(200)}var ok=document.querySelector('#bd [data-vafok]');TL.length=0;viz=hx(JSON.stringify(S.mods[1]));var w0=[m.x,m.w,m.h,m.d].join('/');if(ok){ok.click();await W(500)}
+        R.confirma='vãos '+vz(m)+' · medidas do módulo iguais '+([m.x,m.w,m.h,m.d].join('/')===w0)+' · vizinho igual '+(hx(JSON.stringify(S.mods[1]))===viz)+' · aviso: '+TL.join(' / ')+' · lista '+lista()+' · '+quadro();
+        await W(700);document.getElementById('und').click();await W(400);R.desfaz='vãos '+vz(S.mods[0])+' · vão 1 '+S.mods[0].v[0].k+' · lista avisa '+(lista()!=='nada');
+        /* 2) torre de 2100 com divisória (o forno entra direto, sem lista de aparelhos): o MESMO aviso, registro e botão (antes: entrava maior que o vão sem aviso nenhum) */
+        m=await monta(2100,900,[0.5]);md=fora(m);R.torre=await forno(0)+' · vão 1 '+m.v[0].k+' · vãos '+vz(m)+' · módulo e divisória iguais '+(fora(m)===md)+' · aviso: '+av()+' · lista '+lista()+' · '+quadro();
+        /* 3) três vãos, forno no do meio: a prévia diz as duas divisórias */
+        m=await monta(720,900,[0.33,0.66]);md=fora(m);await forno(1);var a3=document.querySelector('#bd [data-vafa]');R.tres='vãos '+vz(m)+' · iguais '+(fora(m)===md)+' · botão: '+(a3?a3.textContent.trim():'sem botão');if(a3){a3.click();await W(200)}R.tresPrevia=quadro()+' · nada mudou '+(fora(m)===md);
+        /* 4) sem de onde tirar (700 com divisória): avisa e explica, sem botão */
+        m=await monta(720,700,[0.5]);md=fora(m);await forno(0);R.semDeOnde='iguais '+(fora(m)===md)+' · aviso: '+av()+' · '+quadro();
+        /* 5) cabe (1200 com divisória): entra sem aviso, sem quadro, como sempre */
+        m=await monta(720,1200,[0.5]);R.cabe=await forno(0)+' · vãos '+vz(m)+' · aviso: '+av()+' · lista '+lista()+' · '+quadro();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["escolhe"] as? String, "ok · vão 1 oven 560 · vãos 428 | 428 · módulo e divisória iguais true · vizinho igual true")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ Nicho do forno de 560 mm num vão de 428 mm: faltam 133 mm. Nada foi movido; no painel do módulo tem o botão \"Abrir o vão\" e o aviso fica na lista.")
+        XCTAssertEqual(o["lista"] as? String, "Base 900 × 720 · nicho do forno de 560 mm num vão de 428 mm | módulo 1 · vão 1 | 133 mm")
+        XCTAssertEqual(o["quadro"] as? String, "⚠ Nicho do forno de 560 mm num vão de 428 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm)")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · vãos 428 | 428 · lista avisa true")
+        XCTAssertEqual(o["previa"] as? String, "Prévia · abrir o vão 1 pra 560 mmA divisória entre os vãos 1 e 2 anda 133 mm. Vãos: 428 | 428 → 560 | 295 mm. Mais nada muda (↶ desfaz).✓ ConfirmarCancelar · nada mudou true")
+        XCTAssertEqual(o["cancela"] as? String, "⚠ Nicho do forno de 560 mm num vão de 428 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm) · nada mudou true")
+        XCTAssertEqual(o["confirma"] as? String, "vãos 560 | 295 · medidas do módulo iguais true · vizinho igual true · aviso: Vão 1 aberto pra 560 mm · só as divisórias deste módulo andaram · ↶ desfaz · lista nada · sem quadro")
+        XCTAssertEqual(o["desfaz"] as? String, "vãos 428 | 428 · vão 1 oven · lista avisa true")
+        XCTAssertEqual(o["torre"] as? String, "ok · vão 1 oven · vãos 428 | 428 · módulo e divisória iguais true · aviso: ⚠ Nicho do forno de 560 mm num vão de 428 mm: faltam 133 mm. Nada foi movido; no painel do módulo tem o botão \"Abrir o vão\" e o aviso fica na lista. · lista Base 900 × 2100 · nicho do forno de 560 mm num vão de 428 mm | módulo 1 · vão 1 | 133 mm · ⚠ Nicho do forno de 560 mm num vão de 428 mmFaltam 133 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Abrir o vão (move a divisória 133 mm)")
+        XCTAssertEqual(o["tres"] as? String, "vãos 280 | 272 | 288 · iguais true · botão: Abrir o vão (move 2 divisórias: 100 e 188 mm)")
+        XCTAssertEqual(o["tresPrevia"] as? String, "Prévia · abrir o vão 2 pra 560 mmA divisória entre os vãos 1 e 2 anda 100 mm; A divisória entre os vãos 2 e 3 anda 188 mm. Vãos: 280 | 272 | 288 → 180 | 560 | 100 mm. Mais nada muda (↶ desfaz).✓ ConfirmarCancelar · nada mudou true")
+        XCTAssertEqual(o["semDeOnde"] as? String, "iguais true · aviso: ⚠ Nicho do forno de 560 mm num vão de 328 mm: faltam 233 mm. Nada foi movido; o aviso fica no painel do módulo e na lista. · ⚠ Nicho do forno de 560 mm num vão de 328 mmFaltam 233 mm no vão 1. Nada foi movido: as divisórias e os vãos ao lado continuam como estavam.Não dá pra abrir tirando dos vãos ao lado (ficariam com menos de 100 mm, ou não há vão ao lado). A largura do módulo e a medida do nicho ficam por sua conta.")
+        XCTAssertEqual(o["cabe"] as? String, "ok · vãos 578 | 578 · aviso: nenhum · lista nada · sem quadro")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 }

@@ -312,3 +312,4 @@
 • Tampos com forma (redondo, semicircular, trapezoidal, em L, curvo, personalizado): não nascem mais fora do piso da sala. Sem lugar livre, ficam inteiros no centro e o app avisa.
 • Avisos: móvel solto na área livre que está longe de um móvel da parede não aparece mais como "um dentro do outro". Quando ele entra de verdade num móvel de qualquer parede, o aviso sai com o lugar e o quanto certos. Nenhum móvel muda.
 • Mover com precisão: com o módulo encostado no vizinho, a seta de 1 mm agora pergunta "Aplicar mesmo assim" (antes não fazia nada pra um lado e entrava sem perguntar pro outro). Aplicando, só o módulo escolhido anda e a sobreposição fica na lista de avisos.
+• Forno em vão estreito: o app não anda mais a divisória sozinho. O nicho entra, sai o aviso com quanto falta e o painel mostra o botão "Abrir o vão", com prévia antes de confirmar. Vale também nas torres, que antes não avisavam.

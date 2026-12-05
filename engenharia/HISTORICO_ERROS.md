@@ -7679,6 +7679,15 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** `ttOk` devolve falso pro móvel de escritório por peças (`movelEsc(m)` com todos os vãos livres): as caixinhas não aparecem nele.
 - **Teste:** o próprio `testEtapa2…` (laço do catálogo inteiro): "true · trocas 265 · fora 11 · gaveta no lugar 7".
 
+## ESPELHA-MUDO · "↔ Espelhar o móvel" no tampo de contorno não fazia nem dizia nada (merge do tronco no escritorios-10; Claude 10, 05/12/2026)
+- **Módulo:** `E9.espelha` (botão do bloco "Componentes do móvel", tronco) × tampo de contorno (`m.tampo`, sem peça livre nem acessório).
+- **Como apareceu:** depois do merge do tronco, `testESCRITORIO_TampoContornoNenhumControleMudoNasAbas`: "mudos 1 (Estrutura: ↔ Espelhar o móvel…)".
+- **Causa raiz:** sem peça livre nem acessório a função devolvia `{ok:false}` sem aviso (botão sem efeito e sem explicação).
+- **Família:** todo móvel por peças sem peça livre nem acessório (tampo de contorno; "do zero" vazio). Mesa reta e mesa em L sempre têm peça livre: comportamento correto.
+- **Correção:** aviso "ℹ Nada pra espelhar… Nada mudou." Nada do projeto muda. Espelhar o próprio contorno (ergonômico/personalizado) **não** foi feito: fica como sugestão.
+- **Junto (mesmo merge):** o MESA-TT do tronco escondia também a caixinha "Base de cima (teto)" do tampo de contorno, onde ela age de verdade (D3: põe/tira a "Base superior" pelo `m.xp`). `ttOk` continua falso pra mesa reta/mesa em L e volta a valer pro `m.tampo`. `testEtapa2…` segue "true".
+- **Teste:** `testESCRITORIO_TampoContornoNenhumControleMudoNasAbas` (falha no merge sem as duas correções).
+
 ## TAMPO-E4 · tampo pelo catálogo com a parede cheia virava armário (Code 3, 05/12/2026, erro do 549c3c2) — Claude 10
 - **Como reproduzir:** cozinha de 1700 com Balcão 2 portas + Balcão 1 porta; catálogo › Escritório › "Tampo redondo Ø 1200". Antes: pergunta "Não tem espaço livre… 310 mm", aviso "O módulo novo foi ajustado pra caber" com 0 criados; "Usar 310 mm" criava um módulo de PAREDE 310 × 105 × 1200 sem `m.tampo` (bases e laterais); "Colocar mesmo assim" criava um armário por cima dos móveis.
 - **Causa:** `TAMPO.novo` criava o molde pelo `newTpl` comum, que aplica a regra de fileira da parede e pode abrir a pergunta; com a pergunta aberta o `novo` devolvia nada e quem criava depois era o botão da pergunta, sem o tampo.

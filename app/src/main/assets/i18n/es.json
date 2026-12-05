@@ -8733,6 +8733,11 @@
 "Fechaduras": "Cerraduras",
 "Diâmetro do rodízio (mm)": "Diámetro de la rueda (mm)",
 "1 por móvel com fechadura": "1 por mueble con cerradura",
+"No tampo essa opção ficou guardada": "En el tablero esta opción quedó guardada",
+"mas não muda nenhuma peça agora": "pero no cambia ninguna pieza ahora",
+"ela vale pra peça que ainda não existe neste móvel": "vale para la pieza que todavía no existe en este mueble",
+"tamponamento ou caixa": "panel lateral o caja",
+". ↶ desfaz": ". ↶ deshacer",
 "Pé metálico em U": "Pata metálica en U",
 "Pé metálico em T": "Pata metálica en T",
 "Pé tubular": "Pata tubular",
@@ -8776,5 +8781,6 @@
 "sem lugar livre na sala: ficou no centro,": "sin lugar libre en la sala: quedó en el centro,",
 "por cima de outro móvel": "encima de otro mueble",
 "Arraste pra ajustar; o aviso de interseção continua": "Arrastra para ajustar; el aviso de intersección sigue",
-"criado na área livre": "creado en el área libre"
+"criado na área livre": "creado en el área libre",
+"ℹ Nada pra espelhar: este móvel não tem peça livre nem acessório. Nada mudou.": "ℹ Nada que reflejar: este mueble no tiene pieza libre ni accesorio. Nada cambió."
 }

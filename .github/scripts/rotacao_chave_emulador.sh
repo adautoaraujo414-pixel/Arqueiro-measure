@@ -16,7 +16,9 @@ vcode(){ adb shell dumpsys package $PKG </dev/null | grep -m1 versionCode | tr -
 # assinatura instalada: versão do esquema, certificado atual e certificados passados (hash curto do PackageManager; igual = mesmo certificado)
 sigs(){ adb shell dumpsys package $PKG </dev/null | tr -d '\r' | grep -m1 'PackageSignatures' | sed 's/.*version:\([0-9]*\), signatures:\(\[[^]]*\]\), past signatures:\(\[[^]]*\]\).*/v\1 atual\2 passadas\3/'; }
 zera(){ adb uninstall $PKG >/dev/null 2>&1; adb shell rm -rf /sdcard/Download/ArqueMeasure >/dev/null 2>&1; }
-abre(){ adb shell am start -W -n $PKG/.MainActivity </dev/null >/dev/null 2>&1; sleep "${1:-12}"; }
+abre(){ adb shell am start -W -n $PKG/.MainActivity </dev/null > $OUT/start.txt 2>&1; for i in $(seq 1 20); do [ -n "$(adb shell pidof $PKG </dev/null | tr -d '\r')" ] && break; sleep 3; done; sleep "${1:-12}"; }
+# diagnóstico (vai pro log do job, porque o armazenamento de artefatos não é lido de dentro da sessão): estado do app antes de apertar HOME
+diag(){ echo "   [diag] am start: $(grep -E 'Status|Error|Warning|TotalTime|Exception' $OUT/start.txt | tr '\n' ' ' | cut -c1-200)"; echo "   [diag] processo: $(adb shell pidof $PKG </dev/null | tr -d '\r') · topo: $(adb shell dumpsys activity activities </dev/null | tr -d '\r' | grep -m1 -E 'ResumedActivity' | sed 's/^ *//' | cut -c1-110)"; adb logcat -d </dev/null | grep -iE "fatal|AndroidRuntime|has died|Process $PKG|ANR in|am_crash|am_proc_died|SIGSEGV|tombstone|killing .*$PKG|swap.*$PKG" | grep -i "arque\|$PKG\|fatal" | tail -6 | cut -c1-220 | sed 's/^/   [diag] log: /'; }
 fecha(){ adb shell am force-stop $PKG </dev/null; sleep 1; }
 cat > hash.sh <<'SH'
 find . -type f ! -path './cache/*' ! -path './code_cache/*' | sort | while read f; do sha256sum "$f"; done
@@ -44,14 +46,14 @@ lic_ok(){ adb shell "run-as $PKG cat shared_prefs/arque.lic.xml" </dev/null 2>/d
 parte(){ local apk=$1 id=$2 r nf; zera; r=$(inst "$apk"); [ "$(sim "$r")" = sim ] || { echo "não instalou a base: $r"; return 1; }
   abre 10; fecha; semear; abre 12; adb shell input keyevent 3 </dev/null; sleep 8; fecha; nf=$(snap "$id-antes"); echo "base $id: $nf arquivos"; return 0; }
 # instala o APK por cima (base já instalada e parada), confere dados logo após instalar (sem abrir) e depois de abrir
-atualiza(){ local base=$1 id=$2 apk=$3 rot=$4 r ok d1 pr queda vivo s0 s1 vc0 vc1 l0 l1 dp
+atualiza(){ local base=$1 id=$2 apk=$3 rot=$4 r ok d1 pr queda vivo vivoAntes s0 s1 vc0 vc1 l0 l1 dp
   vc0=$(vcode); s0=$(sigs); l0=$(lic_ok); adb logcat -c </dev/null
   r=$(inst "$apk"); ok=$(sim "$r"); vc1=$(vcode); s1=$(sigs)
   if [ "$ok" = sim ]; then snap "$id-logo" >/dev/null; d1=$(dif "$OUT/$id-antes.sha" "$OUT/$id-logo.sha"); dp=$(diff "$OUT/$id-antes.sha" "$OUT/$id-logo.sha" | grep -c '^[<>]')
-    abre 15; adb exec-out screencap -p > "$OUT/$id.png" 2>/dev/null; adb shell input keyevent 3 </dev/null; sleep 8
+    abre 15; vivoAntes=$(adb shell pidof $PKG </dev/null | tr -d '\r'); diag; adb exec-out screencap -p > "$OUT/$id.png" 2>/dev/null; adb shell input keyevent 3 </dev/null; sleep 8
     queda=$(adb logcat -d </dev/null | grep -A3 "FATAL EXCEPTION" | grep -c "$PKG"); vivo=$(adb shell pidof $PKG </dev/null | tr -d '\r'); fecha
     snap "$id-depois" >/dev/null; pr=$(dif "$OUT/$id-antes.sha" "$OUT/$id-depois.sha"); l1=$(lic_ok)
-    reg "$base" "$rot" "sim ($vc0 → $vc1)" "logo após instalar (sem abrir): $dp linhas diferentes${d1:+ ($d1)} · depois de abrir: mudou [${pr:-nenhum}] · licença paidUntil $([ "$l0" = "$l1" ] && echo igual || echo "MUDOU")" "app vivo: $([ -n "$vivo" ] && echo sim || echo NÃO) · quedas: $queda · assinatura antes $s0 · depois $s1"
+    reg "$base" "$rot" "sim ($vc0 → $vc1)" "logo após instalar (sem abrir): $dp linhas diferentes${d1:+ ($d1)} · depois de abrir: mudou [${pr:-nenhum}] · licença paidUntil $([ "$l0" = "$l1" ] && echo igual || echo "MUDOU")" "app vivo aberto: $([ -n "$vivoAntes" ] && echo sim || echo NÃO) · depois do HOME: $([ -n "$vivo" ] && echo sim || echo NÃO) · quedas: $queda · assinatura antes $s0 · depois $s1"
   else reg "$base" "$rot" "não: $r" "—" "versão instalada continua $(vcode) · assinatura $s1"; fi; }
 # instala por cima do que está instalado e só registra o resultado
 por_cima(){ local base=$1 rot=$2 apk=$3 s0 r ok; s0=$(sigs); r=$(inst "$apk"); ok=$(sim "$r"); reg "$base" "$rot" "$([ "$ok" = sim ] && echo "sim (versionCode $(vcode))" || echo "não: $r")" "—" "assinatura antes $s0 · depois $(sigs)"; }

@@ -40575,4 +40575,33 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cabe"] as? String, "ok · x 100 largura 292.5 | x 407.5 largura 292.5 · quadro fechado · aviso: 2 placas com vão de 15 mm · tamanho total igual · lista nada")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+    /* TB-COM-BASE (pedido do Adauto, 05/12/2026: "Opção de adicionar tamponamento inferior mesmo com base ok"): opção à parte (m.tbx).
+       Chão com base: a regra TB-BASE continua (m.tb sozinho não gera peça). Com a opção, entra a peça deitada por baixo da Base inferior, entre as laterais;
+       sem pedestal e encostado no piso não cabe: informa e não gera. Desligada, tudo igual. */
+    func testTBCOMBASE_OpcaoAdicionaTamponamentoInferiorNoChaoComBaseSemMexerNoResto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={};window.toast=function(t){};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.H=2700;S.RD=4000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();
+        newTpl({n:'A',w:800,h:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]});var m=S.mods[0];
+        var nm=function(){return partsOf(m).filter(function(p){return /Tamponamento de baixo/.test(p.name)}).map(function(p){return p.name+' '+p.w+'x'+p.h+' y'+p.y}).join(' | ')||'nenhuma'};
+        var tot=function(){return partsOf(m).length};
+        R.antes=nm();var n0=tot();m.tb=true;R.soTb=nm()+' · peças '+(tot()===n0);m.tb=false;
+        m.tbx=true;R.liga=nm()+' · uma a mais '+(tot()===n0+1);
+        m.tb=true;R.ligaComTb=nm();m.tb=false;
+        m.rod=false;R.semPedestal=nm()+' · cabe '+tbxRoom(m);m.rod=true;
+        S.m=m;S.tab=4;panel();R.caixa=!!document.querySelector('input[data-c="tbx"]');
+        var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();R.reabre=(S.mods[0].tbx===true)+' · '+(function(){m=S.mods[0];return nm()})();
+        m.tbx=false;R.desliga=nm()+' · peças '+(tot()===n0);
+        return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "nenhuma")
+        XCTAssertEqual(o["soTb"] as? String, "nenhuma · peças true")
+        XCTAssertEqual(o["liga"] as? String, "Tamponamento de baixo (sob a base) 770x30 y620 · uma a mais true")
+        XCTAssertEqual(o["ligaComTb"] as? String, "Tamponamento de baixo (sob a base) 770x30 y620")
+        XCTAssertEqual(o["semPedestal"] as? String, "nenhuma · cabe false")
+        XCTAssertEqual(o["caixa"] as? Bool, true)
+        XCTAssertEqual(o["reabre"] as? String, "true · Tamponamento de baixo (sob a base) 770x30 y620")
+        XCTAssertEqual(o["desliga"] as? String, "nenhuma · peças true")
+    }
 }

@@ -7959,3 +7959,11 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **Não verificado:** botão "Vincular à parede" do menu 3D e "⇱ Tirar da parede" pelo toque; parede direita; canto L virando reto; troca de parede de painel (`S.rp`); junta com mais de 2 placas/prateleira suspensa; varredura dos cantos, maleiro, vão 2, menus de 2 toques, painel com porta embutida e home theater (lançada, resultado não lido).
 - **Perguntas pro Adauto (nada mexido):** mover ▼ abaixo do piso (precisa de altura negativa no `partsOf`); régua "com espaço" (o módulo abre o lugar sozinho); "Corte do forno" segue o vão ou o nicho quando o nicho é maior.
 - **Atenção no merge com o Claude 10 (`23db3926` LIVRE-FORA):** os dois põem 'fora' para móvel livre fora da sala; precisa de teste de uma linha só por móvel.
+
+## TB-COM-BASE: opção de tamponamento inferior mesmo com base (pedido do Adauto, 05/12/2026)
+- Pedido: "Opção de adicionar tamponamento inferior mesmo com base ok". Respostas dele: peça igual aos outros acabamentos, "nas costas da base em baixo", opção como pedida.
+- Interpretação (precisa conferir com ele): peça deitada do tamponamento de baixo (espessura 15/25/30), entre as laterais (largura − 2 × lateral), por baixo da Base inferior, na profundidade do módulo. Não é a tira "só nas costas": se ele quis outra forma, falar.
+- Mudança: flag nova `m.tbx` (caixinha "Adicionar mesmo com base"), `tbxRoom`/`tbxPeca`; peça "Tamponamento de baixo (sob a base)" em `partsOf` (única fonte: 2D, 3D, lista, corte). `m.tb` e a regra TB-BASE não mudaram; projeto antigo igual até ligar.
+- Cabe só com pedestal (ou módulo suspenso) com altura ≥ espessura do tamponamento; senão a caixinha avisa e não gera nada.
+- Teste: `testTBCOMBASE_OpcaoAdicionaTamponamentoInferiorNoChaoComBaseSemMexerNoResto`. Sonda no navegador: antes nenhuma peça, ligada 770×30, sem pedestal nenhuma, desligada volta.
+- NÃO verificado: bateria completa, aparelho real, 3D visual, esticar (aumentar comprimento) e lateral descendo junto não foram feitos pra essa peça; módulo suspenso com base já tem a peça do TB-BASE (a opção não duplica).

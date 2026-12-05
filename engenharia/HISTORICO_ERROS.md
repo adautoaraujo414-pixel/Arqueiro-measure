@@ -7849,3 +7849,12 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **Correção:** sem lugar, a placa entra inteira ao lado (mesma largura da de origem), passando da parede, e já entra como "conhecida" (`rpConheceJa`, o mecanismo do REG12-PAINEIS) pra não ser cortada nem empurrada. Aviso técnico em toast ("passa N mm da parede à direita. Nada foi cortado nem movido") e o registro é o de sempre do app (`fgForaParede`: "Painel 3 (100 × 2400): passa da parede…"). Com lugar parcial, igual a antes (cortada no limite).
 - **Família:** direita e esquerda usam a mesma conta (o teste cobre a direita). **Não verificado:** ripado e prateleira engrossada pelo mesmo botão; painel ligado a porta embutida (`rc.op`).
 - **Teste:** `testPLACANAPAREDE_MaisUmaPlacaSemLugarEntraInteiraEAvisaEmVezDeRecusar`.
+
+## COTA-DIREÇÃO-FORA · medida com direção que passa da parede, do teto ou entra na parede de trás também pergunta (05/12/2026 · decisão do Chefe sobre a regra de 27/11 · Claude 8)
+- **Antes:** "⚠ Pra esse lado não cabe (passa da parede ou do fim da pedra / passa do teto / entra na parede de trás): nada mudou".
+- **Agora:** a mesma pergunta do COTA-DIREÇÃO ("⚠ Pra esse lado o módulo passa da parede…" · Aplicar mesmo assim / Cancelar). Aplicando: a medida e o lado pedidos ficam, o módulo fica pra fora e nada o puxa de volta.
+- **Como fica firme (sem lógica nova de encaixe):** dentro do caminho forçado as passadas têm autorização pra encaixar o módulo (ele voltava pra dentro da parede). Depois do caminho forçado a posição pedida é reposta e registrada como "vista" (`__fgVisto`, o registro do item 31): as passadas seguintes não têm autorização e só avisam.
+- **Registro:** parede e teto já tinham 'fora' no `p06Avisos` ("Módulo 1 passa da parede · 95 mm"); pra parede de trás entrou um item 'fora' novo ("… entra na parede de trás · 150 mm", calculado do afastamento negativo).
+- **Limite conhecido (recusa que fica, com motivo):** "passa do chão" — a altura do chão não fica negativa no modelo (qualquer passada devolve 0), então não há como deixar o módulo abaixo do piso. E, do PRATELEIRA-CABIDEIRO: parte do vão com menos de 120 mm (decisão do Chefe: pode manter).
+- **Expectativa atualizada:** `testP03_…` (2 das 13 linhas: texto da prévia e o aviso de recusa que não sai mais; comentário com pedido e data).
+- **Teste:** `testCOTADIRECAO_…` ampliado (parede: pergunta, aplica, ↶, cancela; parede de trás: pergunta e aplica; chão: continua recusando).

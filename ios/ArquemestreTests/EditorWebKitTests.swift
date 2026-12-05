@@ -41809,4 +41809,37 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["dois"] as? String, "ligado · ÷ Dividir 2 por igual → 1000 mm cada · sem motivo: sim", "R3 · botão desligado sem motivo")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "R3 · botão desligado sem motivo")
     }
+
+    /* GAVETA-DUPLA (erro relatado por cliente no iOS, Adauto via Chefe 05/12/2026: "gavetas estão duplas, somente com peça de 15"): no 3D cada lateral de
+       gaveta aparecia como 2 chapas em pé lado a lado em toda a altura (15 mm: 9 por fora + 6 por dentro; 18: 9 + 9), porque o rebaixo do fundo cortava
+       a caixa da lateral primeiro na espessura. Agora a lateral é 1 chapa inteira e o encaixe do fundo aparece como canal embaixo. Só desenho: peças,
+       corte e custo idênticos. Antes (5364d537): "desenhadas como 2 chapas em pé 276 · desenhadas como 1 chapa inteira false" e "lateral 15 mm em 2
+       caixas: 6×51 + 9×57". */
+    func testGAVETADUPLA_LateralDaGavetaNo3DEUmaChapaSoEm15E18MmSemMudarPecasNemCorte() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&its.indexOf(t)<0&&/gavet/i.test(t.n+JSON.stringify(t.v||'')))its.push(t)})});
+        var corte=function(){var g=cutGroups().map;return JSON.stringify(Object.keys(g).sort().map(function(k){return [g[k].qty,g[k].names.join('+'),g[k].L,g[k].W]}))};
+        /* por lateral de gaveta: quantas caixas 3D e se alguma tem a ALTURA CHEIA da lateral sem ter a espessura cheia (= duas chapas em pé lado a lado) */
+        var exame=function(m,e){__build();var mi=S.mods.indexOf(m),P=partsOf(m),L=P.filter(function(p){return /^Lateral de gaveta$/.test(p.name)}),dup=0,corpos=0,cheia=0,vol=0,volP=0;
+         L.forEach(function(p){var B=__boxes().filter(function(b){return parseInt(b.nm,10)===mi&&String(b.pk)===String(p.pk)&&b.a>=.95&&!b.ft&&!b.pf});if(!B.length)return;corpos+=B.length;var h=Math.max.apply(null,B.map(function(b){return b.y1}))-Math.min.apply(null,B.map(function(b){return b.y0}));var t=Math.max.apply(null,B.map(function(b){return b.x1}))-Math.min.apply(null,B.map(function(b){return b.x0}));
+          var alta=B.filter(function(b){return b.y1-b.y0>h-0.5});if(alta.length>1||(alta.length===1&&alta[0].x1-alta[0].x0<t-0.5))dup++;if(B.some(function(b){return b.x1-b.x0>t-0.5&&b.y1-b.y0>h*0.8}))cheia++;
+          B.forEach(function(b){vol+=(b.x1-b.x0)*(b.y1-b.y0)*(b.z1-b.z0)})});return {n:L.length,dup:dup,cheia:cheia,corpos:corpos,vol:Math.round(vol/1000)}};
+        var L=[],tot={n:0,dup:0,cheia:0},ref={},HX=5381,hx=function(t){for(var k=0;k<t.length;k++)HX=((HX*33)^t.charCodeAt(k))>>>0};
+        for(var i=0;i<its.length;i++)for(var e of [15,18]){loadState(initLimpo());S.env='cozinha';S.W=6000;S.H=2700;S.RD=4000;S.mods=[];try{newTpl(JSON.parse(JSON.stringify(its[i])))}catch(_){continue}var m=S.mods[0];if(!m)continue;m.esp=e;draw();hx(JSON.stringify(partsOf(m).map(function(p){return [p.name,p.pk,p.x,p.y,p.w,p.h,p.cl,p.cw,p.qty]}))+corte()+JSON.stringify(mCost(m)));var x=exame(m,e);tot.n+=x.n;tot.dup+=x.dup;tot.cheia+=x.cheia;if(i<2)L.push(its[i].n+' '+e+' mm: laterais '+x.n+' · duplas '+x.dup+' · inteiras '+x.cheia+' · volume 3D '+x.vol+' cm³ · corte '+corte().length)}
+        R.familia='modelos com gaveta '+(its.length>=30)+' · laterais conferidas (15 e 18) '+(tot.n>200)+' · desenhadas como 2 chapas em pé '+tot.dup+' · desenhadas como 1 chapa inteira '+(tot.cheia===tot.n);
+        R.exemplos=L.join('\n');R.dados='peças, corte e custo dos modelos com gaveta (15 e 18): assinatura '+HX.toString(36)+' (igual antes e depois)';
+        /* o encaixe do fundo continua: o fundo entra na lateral e a lateral tem o canal (uma tira fina por fora, na altura do fundo) */
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.H=2700;S.mods=[];var t=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var u=typeof q==='number'?TPL[q]:q;if(!t&&u&&u.n==='Gaveteiro 4 gavetas'&&!u.act)t=u})});newTpl(JSON.parse(JSON.stringify(t)));var g=S.mods[0];g.esp=15;draw();__build();
+        var lat=partsOf(g).filter(function(p){return p.name==='Lateral de gaveta'})[0],B=__boxes().filter(function(b){return parseInt(b.nm,10)===0&&String(b.pk)===lat.pk&&b.a>=.95}),F=__boxes().filter(function(b){return parseInt(b.nm,10)===0&&/Fundo de gaveta/.test(String(b.nm))&&b.a>=.95&&b.y0<Math.max.apply(null,B.map(function(x){return x.y1}))&&b.y1>Math.min.apply(null,B.map(function(x){return x.y0}))})[0];
+        R.encaixe='lateral 15 mm em '+B.length+' caixas: '+B.map(function(b){return Math.round(b.x1-b.x0)+'×'+Math.round(b.y1-b.y0)}).sort().join(' + ')+' · fundo entra '+Math.round(Math.max.apply(null,B.map(function(b){return b.x1}))-F.x0)+' mm na lateral';
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["familia"] as? String, "modelos com gaveta true · laterais conferidas (15 e 18) true · desenhadas como 2 chapas em pé 0 · desenhadas como 1 chapa inteira true", "toda a família com gaveta (os modelos do catálogo, 15 e 18 mm): nenhuma lateral desenhada como 2 chapas em pé lado a lado; todas como 1 chapa inteira")
+        XCTAssertEqual(o["exemplos"] as? String, "Gaveteiro 3 gavetas 15 mm: laterais 6 · duplas 0 · inteiras 6 · volume 3D 4620 cm³ · corte 688\nGaveteiro 3 gavetas 18 mm: laterais 6 · duplas 0 · inteiras 6 · volume 3D 5465 cm³ · corte 688\nGaveteiro 4 gavetas 15 mm: laterais 8 · duplas 0 · inteiras 8 · volume 3D 3014 cm³ · corte 687\nGaveteiro 4 gavetas 18 mm: laterais 8 · duplas 0 · inteiras 8 · volume 3D 3577 cm³ · corte 687", "exemplos medidos")
+        XCTAssertEqual(o["dados"] as? String, "peças, corte e custo dos modelos com gaveta (15 e 18): assinatura 54i488 (igual antes e depois)", "só desenho: peças (partsOf), lista de corte e custo idênticos antes e depois")
+        XCTAssertEqual(o["encaixe"] as? String, "lateral 15 mm em 2 caixas: 15×51 + 9×6 · fundo entra 6 mm na lateral", "o encaixe do fundo continua visível: a lateral é 1 chapa de 15 acima do fundo + a tira do canal embaixo; o fundo entra 6 mm")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

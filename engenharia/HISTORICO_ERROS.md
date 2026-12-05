@@ -7550,3 +7550,26 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
     - em 0f6f3706 falha a 820x1180x2 (inclinada/areaC0/areaCn: "ext100,int620 × int620");
     - depois passa em 820x1180x2, 1366x768 e 430x900x2. Família 2D/solo/cotas/camada: 23/23.
   - Mudança visível registrada pelo Code 2: o módulo de parede lateral isolado em "Só ele" agora também tem a camada de cotas.
+
+## LIVRE-FILEIRA · medida digitada num móvel livre parava "no vizinho" que não é vizinho (05/12/2026) — Claude 10
+- **ERRO COMPROVADO, já existia no 4ff254f.** Achado na etapa 6 do escritório (tampos); aprovado pelo Code 2 no `claude/escritorios-10` (8f7c06b) e trazido sozinho pra área livre a pedido do Chefe.
+- **Como reproduzir:** dois Balcões 2 portas soltos na área livre, um em (500, 1500) e outro em (5000, 3000). Digitar Largura 1500 no primeiro. Antes: largura 905 e "Não cabe mais: a largura ficou 905 (encostou no vizinho)"; digitar Altura 900 dava 290.
+- **Causa:** `rowFix` (medida digitada não entra no vizinho da fileira) juntava como fileira todos os módulos com o mesmo `wing` — inclusive `'L'` (livre), em que o `m.x` é só o ponto de giro e não posição em parede.
+- **Correção:** `rowFix` não se aplica a móvel livre. Módulo de parede: igual.
+- **Teste:** `testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale` (antes: "largura 905 · aviso de vizinho 1" e "905×290×700").
+
+## LIVRE-SOBRE · móvel livre dentro de outro não aparecia nos avisos — e afastados davam aviso falso (05/12/2026) — Claude 10
+- **ERRO COMPROVADO, já existia no 4ff254f.** Reprovação do Code 2 no item 4 do LIVRE-FILEIRA; aprovado por ele no `claude/escritorios-10` (cf3fb72f) e trazido sozinho pra área livre a pedido do Chefe.
+- **Como reproduzir:** dois Balcões 2 portas livres lado a lado (500 e 1400 em x). Digitar Largura 1500 no primeiro: entra 600 mm no segundo e não saía aviso nenhum. E o contrário: dois livres afastados podiam aparecer como "um dentro do outro · parede do fundo" (aviso falso).
+- **Causa:** `libCol3` (a conta de sobreposição da lista `p06Avisos`) comparava módulos do mesmo `wing` pela fileira (`extOf`, pelo `m.x`); em móvel livre o `m.x` é só o ponto de giro.
+- **Correção:** em `libCol3`, dois móveis livres se comparam pela pegada de verdade no chão (`lvFoot`; girado fora de 90°, pelos 4 cantos) e pela altura. Em `p06Avisos`, o quanto vem da pegada (marcado "aproximado" quando há móvel girado fora de 90° — ressalva do Code 2) e o lugar é "área livre". Ao confirmar um campo do painel num móvel livre, sobreposição nova dá UM aviso; não bloqueia e a medida fica.
+- **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`.
+
+## LIVRE-SETAS · ◀ ▶ do "Mover com precisão" não andavam o móvel livre (05/12/2026) — Claude 10
+- **ERRO COMPROVADO, já existia** (achado na varredura de controles dos tampos, D3). Botão sem função.
+- **Como reproduzir:** balcão solto na área livre, aba Estrutura › Mover com precisão › ▶. Antes: o `m.x` mudava (5 → 6) e a pegada não saía do lugar.
+- **Causa:** `anda()` (bloco do Mover com precisão) sempre movia pelo `m.x`, que no móvel livre é só o ponto de giro; a posição dele é `lx/lz`.
+- **Correção:** em `anda()`, o móvel livre anda por `lx/lz`, ao longo da largura dele no giro em que está; ▲ ▼ mudam a altura do chão como sempre; travado e abaixo do piso avisam. Módulo de parede: igual.
+- **Família:** todo móvel livre (inclusive tampos e mesas de escritório). **Não verificado:** os botões de alinhar (⇤ parede, centro) num móvel livre.
+- **Teste:** `testLIVRESETAS_MoverComPrecisaoAndaOMovelLivreDeVerdade` (antes: "pegada 1000,1500 → 1000,1500").
+

@@ -38374,4 +38374,92 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["es"] as? String, "tudo traduzido", "espanhol")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* LIVRE-FILEIRA (05/12/2026, achado na etapa 6 do escritório; aprovado pelo Code 2 no claude/escritorios-10 e trazido sozinho pra área livre a pedido do Chefe):
+       móvel livre não é fileira de parede. Antes, dois móveis livres em qualquer lugar eram "vizinhos": Largura 1500 num balcão livre a 4,5 m do outro dava 905 e
+       "encostou no vizinho"; a altura digitada 900 virava 290. Módulo de parede continua parando no vizinho. */
+    func testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var campo=async function(m,k,v){S.m=m;S.tab=0;panel();await W(30);var i=document.querySelector('#bd input[data-k="'+k+'"]');i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(60)};
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});var novo=function(){newTpl(JSON.parse(JSON.stringify(it)))};
+        /* dois móveis livres afastados 4,5 m não são vizinhos de fileira: a largura digitada vale */
+        loadState(initLimpo());S.W=8000;S.mods=[];draw();novo();novo();var a=S.mods[0],b=S.mods[1];a.wing='L';a.lx=500;a.lz=1500;a.rot=0;b.wing='L';b.lx=5000;b.lz=3000;b.rot=0;draw();await campo(a,'w',1500);
+        R.fileira='largura '+a.w+' · o outro '+b.w+' em '+b.lx+','+b.lz+' · aviso de vizinho '+TS.filter(function(t){return /vizinho/.test(t)}).length+' · posição '+a.lx+','+a.lz;
+        /* profundidade e altura também */await campo(a,'d',700);await campo(a,'h',900);R.outras=a.w+'×'+a.h+'×'+a.d+' · o outro '+b.w+'×'+b.h+'×'+b.d;
+        /* girado */a.rot=90;draw();await campo(a,'w',1200);R.girado='largura '+a.w+' · aviso de vizinho '+TS.filter(function(t){return /vizinho/.test(t)}).length;
+        /* módulo de parede continua parando no vizinho (regra de sempre) */loadState(initLimpo());S.W=3000;S.mods=[];draw();novo();novo();novo();var n1=TS.length;await campo(S.mods[0],'w',2600);R.parede='pediu 2600 em 3 módulos de 900 numa parede de 3000 → '+S.mods[0].w+' · aviso '+(TS.length>n1);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["fileira"] as? String, "largura 1500 · o outro 900 em 5000,3000 · aviso de vizinho 0 · posição 500,1500", "a largura digitada vale; o outro móvel e a posição não mudam; sem aviso de vizinho (antes: 905 e 1 aviso)")
+        XCTAssertEqual(o["outras"] as? String, "1500×900×700 · o outro 900×820×560", "profundidade e altura digitadas também valem (antes a altura 900 virava 290)")
+        XCTAssertEqual(o["girado"] as? String, "largura 1200 · aviso de vizinho 0", "girado 90°: igual")
+        XCTAssertEqual(o["parede"] as? String, "pediu 2600 em 3 módulos de 900 numa parede de 3000 → 900 · aviso true", "módulo de parede continua parando no vizinho, com aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* LIVRE-SOBRE (reprovação do Code 2 no item 4 do LIVRE-FILEIRA, 05/12; decisão do Chefe): móvel livre que passa a entrar em outro por uma medida digitada
+       avisa o quê, onde e quanto — na lista de avisos (⚠) e num aviso só ao confirmar o campo — sem bloquear e sem mexer na medida. Antes (4ff254f) a lista não via
+       um móvel livre dentro de outro (a conta era a de fileira de parede, pelo m.x). Girado fora de 90°: pela pegada de verdade, não pelo retângulo em volta. */
+    func testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var campo=async function(m,k,v){S.m=m;S.tab=0;panel();await W(30);var i=document.querySelector('#bd input[data-k="'+k+'"]');i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(200)};
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='sobre'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'},ts=function(n){return TS.slice(n).filter(function(t){return /entra \d+ mm/.test(t)})};
+        loadState(initLimpo());S.W=8000;S.mods=[];draw();var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.wing='L';a.lx=500;a.lz=1500;a.rot=0;b.wing='L';b.lx=1400;b.lz=1500;b.rot=0;draw();
+        R.ladoALado='avisos: '+av();var n0=TS.length;await campo(a,'w',1500);
+        R.entra='largura '+a.w+' (digitada 1500) · o outro '+b.w+' em '+b.lx+' · '+av();R.toast=ts(n0).length+' · '+(ts(n0)[0]||'');
+        /* digitar de novo sem mudar o par: não repete */var n1=TS.length;await campo(a,'d',600);R.naoRepete=ts(n1).length+' · '+a.d;
+        /* afastado: sem aviso */b.lx=5000;draw();var n2=TS.length;await campo(a,'w',1600);R.longe=av()+' · toasts '+ts(n2).length+' · '+a.w;
+        /* girado 45° com o retângulo em volta cruzando o do vizinho mas sem tocar de verdade: sem aviso; entrando: aviso */b.rot=45;b.lx=2300;b.lz=2000;draw();var fa=lvFoot(a),fb=lvFoot(b);R.girado='retângulos em volta se cruzam '+(Math.min(fa.x1,fb.x1)-Math.max(fa.x0,fb.x0)>1&&Math.min(fa.z1,fb.z1)-Math.max(fa.z0,fb.z0)>1)+' · '+av();b.lx=2100;draw();R.girado+=' → entrando: '+(av()!=='nenhum')+' · quanto aproximado '+/aproximado, móvel girado/.test(av());
+        /* alturas diferentes (um em cima do outro sem tocar): sem aviso */b.rot=0;b.lx=600;b.lz=1500;b.b=1500;draw();R.emCima=av();
+        /* tampo entrando num livre: mesmo aviso */b.b=0;b.lx=5000;draw();if(window.TAMPO){var t=TAMPO.novo('red');t.lx=600;t.lz=1500;t.b=795;draw();R.tampo=av()}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["ladoALado"] as? String, "avisos: nenhum", "lado a lado sem entrar: nenhum aviso")
+        XCTAssertEqual(o["entra"] as? String, "largura 1500 (digitada 1500) · o outro 900 em 1400 · Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 600 × 820 × 560 mm (largura × altura × profundidade)", "a medida digitada fica (1500), o vizinho não mexe e a lista de avisos diz o quê, onde e quanto")
+        XCTAssertEqual(o["toast"] as? String, "1 · ⚠ Módulo 1 entra 600 mm na largura e 560 mm na profundidade em Módulo 2 (área livre). A medida ficou como você digitou · veja em ⚠ avisos", "um aviso só ao confirmar o campo")
+        XCTAssertEqual(o["naoRepete"] as? String, "0 · 600", "o mesmo par não avisa de novo")
+        XCTAssertEqual(o["longe"] as? String, "nenhum · toasts 0 · 1600", "afastado: sem aviso (antes a conta de fileira dava aviso falso entre móveis livres afastados)")
+        XCTAssertEqual(o["girado"] as? String, "retângulos em volta se cruzam true · nenhum → entrando: true · quanto aproximado true", "girado 45°: só avisa quando entra de verdade (não pelo retângulo em volta); o quanto sai marcado como aproximado")
+        XCTAssertEqual(o["emCima"] as? String, "nenhum", "alturas diferentes sem tocar: sem aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* LIVRE-SETAS (05/12/2026, achado na varredura D3 dos tampos; Chefe: botão sem função é proibido, corrigir na causa compartilhada): ◀ ▶ do "Mover com precisão"
+       num móvel livre mexiam no m.x (só o ponto de giro) e nada andava na tela. Agora o passo anda o móvel (lx/lz) ao longo da largura dele, no giro em que está;
+       ▲ ▼ como sempre. Módulo de parede igual. */
+    func testLIVRESETAS_MoverComPrecisaoAndaOMovelLivreDeVerdade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var seta=async function(k){var b=document.querySelector('#bd [data-pf="'+k+'"]');if(!b){var d=[].slice.call(document.querySelectorAll('#bd details')).filter(function(x){return /Mover com precis/.test(x.textContent)})[0];if(d){d.open=true;await W(30)}b=document.querySelector('#bd [data-pf="'+k+'"]')}if(!b)return 'sem botão';b.click();await W(60);return 'ok'};
+        var pe=function(m){var f=lvFoot(m);return Math.round(f.x0*10)/10+','+Math.round(f.z0*10)/10};
+        loadState(initLimpo());S.W=6000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.wing='L';a.lx=1000;a.lz=1500;a.rot=0;b.wing='L';b.lx=4000;b.lz=3000;b.rot=0;draw();S.m=a;S.tab=0;panel();await W(40);
+        var x0=a.x,p0=pe(a),Zb=JSON.stringify(b);R.botoes=await seta('d');R.direita='lx '+a.lx+' · pegada '+p0+' → '+pe(a)+' · ponto de giro igual '+(a.x===x0);
+        await seta('e');await seta('e');R.esquerda='lx '+a.lx+' · pegada '+pe(a);
+        var b0=a.b;await seta('c');R.sobe='do chão '+b0+' → '+a.b+' · lx '+a.lx;await seta('b');R.desce='do chão '+a.b;var n0=TS.length;await seta('b');R.piso='do chão '+a.b+' · aviso '+TS.slice(n0).filter(function(t){return /Abaixo do piso/.test(t)}).length;
+        /* girado 90°: ▶ anda ao longo da largura do móvel (que agora aponta pro fundo) */a.rot=90;draw();S.m=a;panel();await W(40);var l0=[a.lx,a.lz];await seta('d');R.girado='lx '+(a.lx-l0[0])+' · lz '+(a.lz-l0[1]);
+        /* o outro móvel não mexe · travado não anda · desfazer volta */R.outro='igual '+(JSON.stringify(b)===Zb);a.lock=1;var l1=a.lx,z1=a.lz;await seta('d');R.travado=(a.lx===l1&&a.lz===z1)+' · aviso '+TS.some(function(t){return /travado/.test(t)});delete a.lock;
+        a.rot=0;draw();S.m=a;panel();await W(900);var l2=a.lx;await seta('d');await W(900);$('und').click();await W(150);R.desfaz='andou e voltou '+(S.mods[0].lx===l2);
+        /* módulo de parede: ◀ ▶ como sempre (pelo x da parede) */loadState(initLimpo());S.W=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));var w=S.mods[0];w.x=1000;draw();S.m=w;S.tab=0;panel();await W(40);var wx=w.x;await seta('d');R.parede='x '+wx+' → '+w.x+' · livre '+(w.wing==='L');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["botoes"] as? String, "ok", "as setas aparecem no móvel livre")
+        XCTAssertEqual(o["direita"] as? String, "lx 1001 · pegada 1000,1500 → 1001,1500 · ponto de giro igual true", "▶ anda 1 mm de verdade (pegada 1000 → 1001); o ponto de giro não muda (antes: nada andava)")
+        XCTAssertEqual(o["esquerda"] as? String, "lx 999 · pegada 999,1500", "◀ ◀ volta e passa 1 mm")
+        XCTAssertEqual(o["sobe"] as? String, "do chão 0 → 1 · lx 999", "▲ sobe 1 mm sem mexer na posição")
+        XCTAssertEqual(o["desce"] as? String, "do chão 0", "▼ desce de volta")
+        XCTAssertEqual(o["piso"] as? String, "do chão 0 · aviso 1", "abaixo do piso: aviso, nada muda")
+        XCTAssertEqual(o["girado"] as? String, "lx 0 · lz 1", "girado 90°: ▶ anda ao longo da largura do móvel")
+        XCTAssertEqual(o["outro"] as? String, "igual true", "o outro móvel livre não mexe")
+        XCTAssertEqual(o["travado"] as? String, "true · aviso true", "travado não anda e avisa")
+        XCTAssertEqual(o["desfaz"] as? String, "andou e voltou true", "desfazer volta o passo")
+        XCTAssertEqual(o["parede"] as? String, "x 1000 → 1001 · livre false", "módulo de parede: ◀ ▶ como sempre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

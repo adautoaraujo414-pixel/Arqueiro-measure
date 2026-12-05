@@ -35760,6 +35760,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         mov3d({t:'fr',id:es.id},-1600,1200,0);espPorta.vigia();var bx=document.getElementById('epq');R.perto=perg();R.opcoes=bx?[].map.call(bx.querySelectorAll('button[data-epq]'),function(b){return b.textContent}).join(' | '):'sem quadro';R.semMudar=(JSON.stringify(ae)===m0&&S.fr.length===1&&esps(ae)==='nenhum')?'nada mudou':'MUDOU';
         /* 3 · "Deixar solto": nada muda e não pergunta de novo pra mesma porta */
         cl('nao');mov3d({t:'fr',id:es.id},10,5,0);espPorta.vigia();R.solto=perg()+' · '+((JSON.stringify(ae)===m0&&S.fr.length===1)?'nada mudou':'MUDOU');
+        /* 3b · afastou (longe de qualquer porta) e voltou pra mesma porta: é uma chegada nova, pergunta de novo; fechar no ✕ também não muda nada */
+        mov3d({t:'fr',id:es.id},1500,0,0);espPorta.vigia();var lg=perg();mov3d({t:'fr',id:es.id},-1500,0,0);espPorta.vigia();R.voltou='longe: '+lg+' · voltou: '+perg();cl('x');R.fechouX=perg()+' · '+((JSON.stringify(ae)===m0&&S.fr.length===1)?'nada mudou':'MUDOU');
         /* 4 · perto da porta 1: pergunta de novo (é outra porta) → nas duas, enquadrar */
         mov3d({t:'fr',id:es.id},-500,0,0);espPorta.vigia();R.outra=perg();cl('onde|todas');cl('tam|enq');await W(800);cl('ok');await W(800);
         R.reg=JSON.stringify(ae.v[0].espP);R.pecas=esps(ae);R.soltos='espelhos soltos '+S.fr.length;R.modulo=semE(ae)===m0?'porta e módulo iguais':'MÓDULO MUDOU';R.corte=corte(ae)===c0?'corte igual':'CORTE MUDOU';
@@ -35788,6 +35790,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["opcoes"] as? String, "✕ | Só nesta porta | Nas duas portas | Enquadrar na porta total | Tamanho livre | ✓ Colocar na porta | Deixar solto", "opções da pergunta")
         XCTAssertEqual(o["semMudar"] as? String, "nada mudou", "com a pergunta aberta nada muda no projeto")
         XCTAssertEqual(o["solto"] as? String, "sem pergunta · nada mudou", "\"Deixar solto\": nada muda e não pergunta de novo pra mesma porta")
+        XCTAssertEqual(o["voltou"] as? String, "longe: sem pergunta · voltou: porta 2 do módulo 1", "afastou e voltou pra mesma porta: pergunta de novo")
+        XCTAssertEqual(o["fechouX"] as? String, "sem pergunta · nada mudou", "✕ fecha a pergunta sem mudar nada")
         XCTAssertEqual(o["outra"] as? String, "porta 1 do módulo 1", "perto de outra porta: pergunta de novo")
         XCTAssertEqual(o["reg"] as? String, "{\"0\":{\"f\":1,\"mg\":20,\"d\":4},\"1\":{\"f\":1,\"mg\":20,\"d\":4}}", "nas duas, enquadrado: registro igual nas duas portas (margem 20)")
         XCTAssertEqual(o["pecas"] as? String, "Espelho da porta 1 450×710 em 29,20 fora do corte · Espelho da porta 2 450×710 em 521,20 fora do corte", "partsOf: 2 espelhos 450 × 710 (porta 490 × 750 − 40), fora do corte")

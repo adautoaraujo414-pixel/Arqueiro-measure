@@ -33886,6 +33886,35 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /* TEM-CASA + ILHA-BOTOES (Chefe 05/12): (A) um helper só, temCasa(), decide "tem casa desenhada" e ignora a parede posterior da área livre
+       (S.wall.B.xw); com só ela a ilha continua no modo sem casa: dentro não avisa, fora avisa e o quadro tem "Trazer pra dentro".
+       (B) os botões do quadro (cor da pedra, LED, frente, girar) usam o islFix leve: com casa em coordenada negativa a ilha não sai do lugar
+       (antes a cor da pedra jogava a ilha pra x ≥ 0 / z ≥ 0); girar gira em torno do centro sem puxar pra z ≥ 0. */
+    func testTEMCASA_ParedePosteriorNaoEhCasaEBotoesDoQuadroNaoMexemNaIlha() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var avisos=function(){return planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).length};
+        /* só a parede posterior (S.xw da área livre): não é casa */loadState(initLimpo());S.env='cozinha';S.W=3000;S.RD=2800;S.isl=[];draw();S.xw=[{id:1,a:[3000,2875],b:[0,2875],t:150}];S.wall=Object.assign({},S.wall||{},{B:{on:1,xw:1}});var il=islNew('ilha');S.isl.push(il);draw();
+        R.dentro='temCasa '+(window.temCasa?temCasa():'sem helper')+' · avisos '+avisos();il.x=2500;draw();open3D();await W(300);__build();isl3api.sel(il.id);await W(100);R.fora='x '+il.x+' · avisos '+avisos()+' · botão '+!!document.querySelector('[data-iin]');try{document.getElementById('v3x').click()}catch(_){}
+        /* parede comum continua sendo casa */S.xw.push({id:2,a:[0,0],b:[0,2800],t:150});R.paredeComum='temCasa '+(window.temCasa?temCasa():'sem helper');
+        /* casa em coordenada negativa: botões do quadro */loadState(initLimpo());S.isl=[];[[[-6000,-4000],[-2000,-4000]],[[-2000,-4000],[-2000,-500]],[[-2000,-500],[-6000,-500]],[[-6000,-500],[-6000,-4000]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([-4000,-2000],'C','sala');var b=islNew('ilha');b.x=-4500;b.z=-2500;S.isl.push(b);draw();open3D();await W(300);isl3api.sel(b.id);await W(100);
+        var clica=function(sel){var x=document.querySelector(sel);if(!x)return 'sem botão';x.click();return S.isl[0].x+','+S.isl[0].z};
+        R.temCasa='temCasa '+(window.temCasa?temCasa():'sem helper');document.querySelector('[data-itab="st"]').click();await W(50);R.corPedra=clica('[data-istc]');R.ledPedra=clica('[data-iled]');document.querySelector('[data-itab="fr"]').click();await W(50);R.frente=clica('[data-ifr]');document.querySelector('[data-itab="tam"]').click();await W(50);R.girar=clica('[data-irot]');R.girarDeVolta=clica('[data-irot]');
+        try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["dentro"] as? String, "temCasa false · avisos 0", "só a parede posterior não conta como casa; ilha dentro sem aviso")
+        XCTAssertEqual(o["fora"] as? String, "x 2500 · avisos 1 · botão true", "ilha passando da largura: o 3D não puxa, avisa e o quadro tem Trazer pra dentro")
+        XCTAssertEqual(o["paredeComum"] as? String, "temCasa true", "parede comum desenhada continua sendo casa")
+        XCTAssertEqual(o["temCasa"] as? String, "temCasa true", "cômodo desenhado é casa")
+        XCTAssertEqual(o["corPedra"] as? String, "-4500,-2500", "cor da pedra não mexe na posição (antes ia pra x ≥ 0)")
+        XCTAssertEqual(o["ledPedra"] as? String, "-4500,-2500", "LED da pedra não mexe na posição")
+        XCTAssertEqual(o["frente"] as? String, "-4500,-2500", "frente não mexe na posição")
+        XCTAssertEqual(o["girar"] as? String, "-3900,-3100", "girar 90° em torno do centro, sem puxar pra z ≥ 0")
+        XCTAssertEqual(o["girarDeVolta"] as? String, "-4500,-2500", "girar de volta volta ao lugar")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testILHAMANUAL_SemCasaIlhaForaAvisaEBotaoTrazComDesfazer() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

@@ -6908,3 +6908,13 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
   - Com casa em coordenada negativa, a ilha saía do cômodo e ia pra (−1000, 0).
 - **Correção:** `islFix(a, leve)`. Nos caminhos automáticos (`isl3`, `islVM`), ele só completa o que falta ou é inválido. Limitar e arredondar ficam na criação (`islNew`, mureta nova, desenho) e no gesto da pessoa (campo, arrasto), como antes.
 - **Teste:** testILHAFIXLEVE_3DEContasNaoLimitamAIlha (falha em dda2145f/afd487ae, passa depois). Família da ilha 25/25.
+
+## TEM-CASA + ILHA-BOTOES · parede posterior contava como "casa" e botões do quadro da ilha ainda limitavam posição (Chefe/Code 2 05/12/2026; Claude 4)
+- **Módulo:** ilha/bancada/mureta (quadro do 3D), avisos da planta, área livre (parede posterior).
+- **Como reproduzir (antes, 7d419f70):**
+  1. Ambiente de hoje + parede posterior da área livre (`S.wall.B.xw`, que é uma `S.xw`) + ilha dentro → aviso "fora dos cômodos" falso; ilha fora → sem botão "Trazer pra dentro".
+  2. Casa em coordenada negativa (cômodo -6000..-2000 × -4000..-500), ilha em -4500,-2500 → no quadro, cor da pedra / LED / frente jogavam a ilha pra -1000,0; girar ia pra -400,0.
+- **Causa raiz:** (1) cada guarda olhava `S.xw.length` por conta própria, e a parede posterior é uma `S.xw`; (2) o fim do handler dos botões chamava `islFix(a)` completo (limites de posição/medida) e girar fazia `Math.max(0,z)`.
+- **Correção:** helper único `temCasa()` (cômodos da planta ou alguma `S.xw` que não seja a parede posterior) usado em `islClamp`, no botão/aviso ILHA-MANUAL e na condição ILHA-AVISO; botões e campos do quadro usam `islFix(a,1)` (leve) e os ± / campo limitam só o próprio campo (`islFixCampo`); girar gira em torno do centro sem puxar pra z ≥ 0.
+- **Outros módulos conferidos:** bancada e mureta passam pelo mesmo quadro/handler; `planAvisosFora` não mudou (o retorno cedo sem `S.xw` continua).
+- **Teste:** `testTEMCASA_ParedePosteriorNaoEhCasaEBotoesDoQuadroNaoMexemNaIlha` (falha em 7d419f70: avisos 1, botão false, cor da pedra -1000,0, girar -400,0; passa depois) + família ILHA*.

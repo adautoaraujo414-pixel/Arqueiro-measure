@@ -278,3 +278,12 @@ Fotos de um tablet com a interface desejada. Sem escala: nenhuma medida foi tira
 - **Testes:** `testESPPORTA_*` (5). Registro: `HISTORICO_ERROS.md` › ESPELHO NA PORTA; `DECISOES_TECNICAS.md` › ESPELHO NA PORTA.
 - **Etapa 6, tampos não retangulares (Claude 10, 05/12):** nenhuma medida saiu dos prints. Padrões iniciais passados pelo Chefe (editáveis): semicircular Ø 1200; redondo de reunião Ø 1200; trapezoidal 1400/1000 × 600; ergonômico em L 1400 × 1400 com braços de 600 e raio interno 300; tampo de 25 mm. O "curvo" (1400 × 600, flecha 100) não veio com medida: é provisório. Comparação com os prints: formas próprias, só a função (tampo de canto com curva de dentro, tampo de reunião redondo). Evidências geradas pelo app em `engenharia/evidencias/escritorio_tampos/`.
 
+
+## ESTRUTURA · TRAVESSA RECUSADA · 1 print do Adauto, 05/12/2026 (pelo Chefe; a imagem não vai pro repositório)
+- **Relato (pelo Chefe):** travessa, frontal e moldura "não funcionam / botões vazios".
+- **O print (descrição):** tablet iOS, Editor de Móveis, módulo "Tipo: Base", aba Estrutura. As caixinhas "Moldura de acabamento", "Travessa frontal (régua)" e "Base de cima (teto)" aparecem desmarcadas. Na tela, o aviso: "A travessa não cabe: a gaveta de cima ocupa esse lugar (lateral de gaveta). Nada mudou."
+- **O que define:** marcar "Travessa frontal (régua)" num módulo base com gaveta em cima era recusado (a caixinha voltava desmarcada). O módulo estava unido ao vizinho (informação do Chefe).
+- **O que NÃO define:** o modelo exato do módulo, as medidas, e se o módulo era suspenso. A reprodução usou os modelos do catálogo em que a recusa acontece ("Gabinete com gavetas", "Gaveteiro suspenso 2 gavetas" e os outros da varredura).
+- **Analisada:** sim (05/12, por descrição recebida do Chefe; não vi a imagem).
+- **Comparação:** depois da correção, o mesmo toque liga a travessa, a peça nasce e sai o aviso da interferência (o quê, onde, quanto), sem "Nada mudou". Evidência pelo teste, não por imagem.
+- **Testes:** `testESTRUTURA_TravessaComGavetaLigaComAvisoEMolduraNoSuspensoLigaPeloToque`, `testESTRUTURA_TravessaEmCantoAltoESemLateraisLigaPeloToque`, `testESTRUTURA_TravessaEmModuloSemTampoFicaComoAPessoaDeixou`. Registro: `HISTORICO_ERROS.md` › TRAV-RECUSA + MOLD-SUSPENSO.

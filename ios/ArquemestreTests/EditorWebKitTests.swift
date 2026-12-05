@@ -35870,9 +35870,9 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["env"] as? String, "1200×1200 ok · 1200×600 ok · 1400×600 ok · 1400×1400 ok · 1400×700 ok · 1400×800 ok", "no plano cada peça tem exatamente o retângulo envolvente da peça do partsOf")
         XCTAssertEqual(o["desenho"] as? String, "6 peças com contorno · sobra marcada 6 · curvo em pé true · ergo true · pts true · red true · semi true · trap em pé true", "contorno do dado dentro do retângulo, também na peça em pé; sobra marcada")
         XCTAssertEqual(o["quadro"] as? String, "Tampo redondo ; 1200 × 1200 mm ; 1,440 m² ; 1,131 m² ; 0,309 m² | Tampo semicircular ; 1200 × 600 mm ; 0,720 m² ; 0,565 m² ; 0,155 m² | Tampo trapezoidal ; 1400 × 600 mm ; 0,840 m² ; 0,720 m² ; 0,120 m² | Tampo ergonômico em L ; 1400 × 1400 mm ; 1,960 m² ; 1,339 m² ; 0,621 m² | Tampo curvo ; 1400 × 700 mm ; 0,980 m² ; 0,934 m² ; 0,046 m² | Tampo personalizado ; 1400 × 800 mm ; 1,120 m² ; 0,980 m² ; 0,140 m² | Total ;  ; 7,060 m² ; 5,669 m² ; 1,391 m²", "os dois números por peça: retângulo de corte × contorno, e a sobra")
-        XCTAssertEqual(o["regra"] as? String, "perda · Sobra do contorno contada como perda (1,391 ", "padrão: perda (não inventa aproveitamento)")
+        XCTAssertEqual(o["regra"] as? String, "perda · Sobra do contorno: 1,391 m². Não é descontad", "padrão: perda (não inventa aproveitamento) · texto trocado em 05/12 por decisão do Chefe (ressalva do Code 3): diz o que a tela faz — não é descontada do aproveitamento")
         XCTAssertEqual(o["numeros"] as? String, "true,true,true,true,true,true · total 7.06 − 5.669 = 1.391", "sobra = retângulo − contorno, com as áreas exatas")
-        XCTAssertEqual(o["troca"] as? String, "aproveitavel · Sobra do contorno contada como aproveitá · conta igual true · valor inválido vira perda", "ponto único: trocar a regra muda o texto e nada da conta")
+        XCTAssertEqual(o["troca"] as? String, "aproveitavel · Sobra do contorno: 1,391 m², contada com · conta igual true · valor inválido vira perda", "ponto único: trocar a regra muda o texto e nada da conta (texto de 05/12)")
         XCTAssertEqual(o["lista"] as? String, "1×1 1200×1200 · 1×1 1200×600 · 1×1 1400×600 · 1×1 1400×1400 · 1×1 1400×700 · 1×1 1400×800", "lista de corte: a mesma peça, uma vez, na medida do retângulo")
         XCTAssertEqual(o["semTampo"] as? String, "quadro 0 · contorno 0 · peças 19", "projeto sem tampo: plano igual, sem quadro nem contorno")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -36042,12 +36042,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         S.mods.forEach(function(m,i){m.lx=500+(i%3)*4000;m.lz=500+Math.floor(i/3)*3500});draw();
         var tudo=function(m){var mi=S.mods.indexOf(m),p=partsOf(m)[0],l=cutLines(m)[0],d=dxfPecas().pecas.filter(function(q){return q.ori===mi+':'+p.pk})[0];__build();var bx=__boxes().filter(function(q){return parseInt(String(q.nm),10)===mi&&q.pk===p.pk})[0];return m.w+'×'+m.d+(m.w===p.cl&&m.d===p.cw&&l.L===p.cl&&l.W===p.cw&&d&&d.L===p.cl&&d.W===p.cw&&bx&&Math.round(bx.x1-bx.x0)===p.cl&&Math.round(bx.z1-bx.z0)===p.cw&&m.h===p.mat?' =':' ≠')};
         PR.dxf={uniao:'nenhuma'};
-        /* E2: os campos do módulo mostram a medida real */S.m=S.mods[3];S.tab=0;panel();await W(30);var q=function(k){return document.querySelector('#bd input[data-k="'+k+'"]')};R.campos='L '+q('w').value+' · P '+q('d').value+' · '+q('h').closest('.g').querySelector('label').textContent+' '+q('h').value;
+        /* E2: os campos do módulo mostram a medida real */S.m=S.mods[3];S.tab=0;panel();await W(30);var q=function(k){return document.querySelector('#bd input[data-k="'+k+'"]')};R.campos='L '+q('w').value+' · P '+q('d').value+' · '+document.querySelector('#bd input[data-tptopo]').closest('.g').querySelector('label').textContent+' '+document.querySelector('#bd input[data-tptopo]').value;
         /* E1: Largura digitada = comando sobre o tampo (escala o contorno no eixo), nos 6 formatos; módulo = peça = corte = DXF = 3D */
         var o=[];for(var i=0;i<6;i++){await campo(S.mods[i],'w',1600);o.push(F[i]+' '+tudo(S.mods[i]))}R.largura=o.join(' · ');R.contorno=S.mods.map(function(m){var t=m.tampo;return t.f==='pts'?JSON.stringify(t.pts):['d','a','b','p','w','ba','bb','r','fl'].filter(function(k){return t[k]!==undefined}).map(function(k){return k+t[k]}).join(' ')}).join(' | ');
         o=[];for(var i=0;i<6;i++){await campo(S.mods[i],'d',900);o.push(F[i]+' '+tudo(S.mods[i]))}R.profundidade=o.join(' · ');
-        /* Altura = topo do tampo a partir do piso (move o tampo); Espessura das chapas = espessura do tampo, topo parado */var m=S.mods[2];await campo(m,'h',800);R.altura='topo '+(m.b+m.h)+' · espessura '+m.h+' · peça '+partsOf(m)[0].cl+'×'+partsOf(m)[0].cw;await campo(m,'esp',18,'#bd input[data-r="esp"]');R.espessura='tampo e'+m.tampo.e+' · peça e'+partsOf(m)[0].mat+' · módulo '+m.h+' · topo '+(m.b+m.h);
-        /* altura do topo menor que a espessura: avisa e o tampo fica onde está */var n2=TS.length,mm=S.mods[4];await campo(mm,'h',10);R.naoFecha='topo '+(mm.b+mm.h)+' · espessura '+mm.h+' · aviso '+TS.slice(n2).filter(function(t){return /Tampo: altura do topo 10 mm/.test(t)}).length;
+        /* Altura = topo do tampo a partir do piso (move o tampo); Espessura das chapas = espessura do tampo, topo parado */var m=S.mods[2];await campo(m,'h',800,'#bd input[data-tptopo]');R.altura='topo '+(m.b+m.h)+' · espessura '+m.h+' · peça '+partsOf(m)[0].cl+'×'+partsOf(m)[0].cw;await campo(m,'esp',18,'#bd input[data-r="esp"]');R.espessura='tampo e'+m.tampo.e+' · peça e'+partsOf(m)[0].mat+' · módulo '+m.h+' · topo '+(m.b+m.h);
+        /* altura do topo menor que a espessura: avisa e o tampo fica onde está */var n2=TS.length,mm=S.mods[4];await campo(mm,'h',10,'#bd input[data-tptopo]');R.naoFecha='topo '+(mm.b+mm.h)+' · espessura '+mm.h+' · aviso '+TS.slice(n2).filter(function(t){return /altura do topo 10 mm/.test(t)}).length;
         /* desfazer e refazer a largura digitada */await W(800);var m0=S.mods[0];await campo(m0,'w',1300);await W(800);var d1=tudo(S.mods[0]);$('und').click();await W(120);var d2=tudo(S.mods[0]);$('red').click();await W(120);R.desfaz=d1+' → ↶ '+d2+' → ↷ '+tudo(S.mods[0]);
         /* salvar e reabrir: igual, e nada muda ao abrir */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();R.reabre='igual '+(JSON.stringify(snapState().mods)===JSON.stringify(JSON.parse(Z).mods))+' · '+S.mods.map(tudo).join(' ');
         /* projeto salvo com o módulo diferente do contorno: abre igual, avisa e tem o botão */var X=JSON.parse(Z);X.mods[1].w=2222;X.mods[1].d=333;loadState(X);draw();draw();var m1=S.mods[1];R.antigo='ao abrir '+m1.w+'×'+m1.d+' peça '+partsOf(m1)[0].cl+'×'+partsOf(m1)[0].cw;S.m=m1;S.tab=0;panel();await W(30);var bt=document.querySelector('#bd [data-tpajusta]');R.antigo+=' · aviso '+!!document.querySelector('#bd [data-tpdif]')+' · botão '+!!bt;bt.click();await W(80);R.antigo+=' · depois do botão '+tudo(S.mods[1]);
@@ -36110,6 +36110,29 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["en"] as? String, "tudo traduzido", "inglês")
         XCTAssertEqual(o["es"] as? String, "tudo traduzido", "espanhol")
         XCTAssertEqual(o["comum"] as? String, "vão livre 1 · Chapa MDF 25 mm (tamponamento) | Fita larga 35 mm · tamponamento", "módulo comum: rótulo e nomes de sempre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ESCRITÓRIO · ETAPA 6 · ressalvas do Code 3 (05/12): o móvel-tampo nasce sem a herança do molde (_noChao/_fg) e descer ao chão não liga rodapé, moldura,
+       travessa nem peça nenhuma (antes o sanM religava no dado, calado). O campo "Altura do topo" vale também pra a própria espessura (tampo no chão).
+       m.esp do móvel-tampo = espessura do tampo: é o que o campo "Espessura das chapas" e a lista do módulo mostram. */
+    func testESCRITORIO_TampoContornoNoChaoNaoLigaNada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},T=window.TAMPO,F=['red','semi','trap','ergo','curvo','pts'];
+        loadState(initLimpo());S.W=14000;S.mods=[];draw();F.forEach(function(f){T.novo(f)});S.mods.forEach(function(m,i){m.lx=500+(i%3)*4000;m.lz=500+Math.floor(i/3)*3500});draw();
+        /* nasce sem a herança do molde (_noChao/_fg): nada guardado pra religar depois */R.heranca=S.mods.map(function(m){return (m._noChao===undefined&&m._fg===undefined)?'limpo':'COM HERANÇA'}).join(',');
+        /* descer ao chão (altura do topo = espessura, pelo campo) não liga rodapé, moldura nem peça nenhuma */var o=[];for(var i=0;i<6;i++){var m=S.mods[i];S.m=m;S.tab=0;panel();await W(30);var ih=document.querySelector('#bd input[data-tptopo]');ih.focus();ih.value='25';ih.dispatchEvent(new Event('input',{bubbles:true}));ih.dispatchEvent(new Event('change',{bubbles:true}));ih.blur();await W(60);draw();o.push('b '+m.b+' rod '+!!m.rod+' mold '+!!m.mold+' peças '+partsOf(m).length+' corte '+cutLines(m).length)}R.chao=o.join(' | ');
+        /* e subir de volta também não */var m0=S.mods[0];m0.b=725;draw();draw();R.sobe='rod '+!!m0.rod+' mold '+!!m0.mold+' peças '+partsOf(m0).length;
+        /* m.esp do móvel-tampo = espessura do tampo: é o que o campo "Espessura das chapas" mostra e o que o rodapé da lista do módulo diz (MDF 25 mm) */S.m=m0;S.tab=0;panel();await W(30);var ie=document.querySelector('#bd input[data-r="esp"]');R.esp='módulo '+m0.esp+' · campo '+(ie?ie.value:'sem campo')+' · lista '+(/MDF 25 mm/.test(cutTable(m0))?'MDF 25 mm':'OUTRA')+' · nome da peça no corte '+cutLines(m0)[0].name;
+        /* salvar e reabrir */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();R.reabre='igual '+(JSON.stringify(snapState().mods)===JSON.stringify(JSON.parse(Z).mods))+' · '+S.mods.map(function(m){return partsOf(m).length}).join('');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["heranca"] as? String, "limpo,limpo,limpo,limpo,limpo,limpo", "nasce sem _noChao e sem _fg do molde")
+        XCTAssertEqual(o["chao"] as? String, "b 0 rod false mold false peças 1 corte 1 | b 0 rod false mold false peças 1 corte 1 | b 0 rod false mold false peças 1 corte 1 | b 0 rod false mold false peças 1 corte 1 | b 0 rod false mold false peças 1 corte 1 | b 0 rod false mold false peças 1 corte 1", "descer ao chão pelo campo (topo = espessura): b 0 e nada liga sozinho, 1 peça")
+        XCTAssertEqual(o["sobe"] as? String, "rod false mold false peças 1", "subir de volta também não liga nada")
+        XCTAssertEqual(o["esp"] as? String, "módulo 25 · campo 25 · lista MDF 25 mm · nome da peça no corte Tampo redondo · NA COR", "m.esp = espessura do tampo: campo e lista do módulo dizem 25")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · 111111", "salvar e reabrir")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

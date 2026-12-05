@@ -38248,4 +38248,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["linhas"] as? String, "parede · inferior: criou 1 · ↶ voltou true · ↷ igual true || parede · superior: criou 1 · ↶ voltou true · ↷ igual true || parede · torre: criou 1 · ↶ voltou true · ↷ igual true || parede · guarda-roupa: criou 1 · ↶ voltou true · ↷ igual true || parede · 3 seguidos: criou 3 · ↶ voltou true · ↷ igual true || lateral esquerda · inferior: criou 1 · ↶ voltou true · ↷ igual true || lateral direita · torre: criou 1 · ↶ voltou true · ↷ igual true || livre · inferior solto no meio: criou 1 · ↶ voltou true · ↷ igual true || canto · catálogo aéreo direito: criou 1 · ↶ voltou true · ↷ igual true || canto · botão Canto em L: criou 1 · ↶ voltou true · ↷ igual true || canto · guarda-roupa esquerdo: criou 1 · ↶ voltou true · ↷ igual true || painel liso: criou 1 · ↶ voltou true · ↷ igual true || catálogo · torre (categoria de origem): criou 1 · ↶ voltou true · ↷ igual true")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* RELOGIO-MARCA (Chefe 05/12, "CORTE DO FORNO oscilando" do Code 3): comportamento correto — o visor do forno/micro mostra a hora de verdade
+       (RELOGIO-REAL, Adauto 26/11) e cada segmento aceso é uma tira no 3D, então o número de caixas muda com a hora. Teste de determinismo:
+       mesma hora = mesmo 3D; hora diferente = só mudam as tiras marcadas (q.rel); a marca não entra em peças, lista, corte, orçamento, DXF nem no projeto salvo. */
+    func testRELOGIOMARCA_MesmaHoraMesmo3DHoraDiferenteSoAsTirasDoRelogio() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var c=CATS.filter(function(c){return /Torres e armários altos \(cozinha\)/.test(c.n||c.t||c.nome||'')})[0];
+        loadState(initLimpo());S.env='livre';S.W=60000;S.mods=[];draw();(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act){try{newTpl(JSON.parse(JSON.stringify(t)))}catch(e){}}});draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();Z=JSON.stringify(snapState());/* 2ª volta: o arquivo já tem o que a 1ª carga grava (wing:0) */
+        var sig=function(B){return B.map(function(b){return [b.x0,b.x1,b.y0,b.y1,b.z0,b.z1,b.c,b.nm||b.n||'',b.pid||''].join(',')})};
+        var fab=function(){var G=cutGroups(),n=0;G.ord.forEach(function(k){n+=G.map[k].qty||0});return JSON.stringify([S.mods.map(function(m){return partsOf(m).length}),n,dxfPecas().pecas.length,JSON.stringify(budget()).length])};
+        var em=async function(h){window.__RELOGIO_FIXO=h;loadState(JSON.parse(Z));draw();open3D();await W(600);__build();var B=__boxes(),r={todas:sig(B),fora:sig(B.filter(function(b){return !b.rel})),rel:B.filter(function(b){return b.rel}).length,fab:fab(),salvo:JSON.stringify(snapState())};try{document.getElementById('v3x').click()}catch(_){}return r};
+        var a=await em('2026-12-05T08:08:00'),b=await em('2026-12-05T08:08:00'),d=await em('2026-12-05T11:11:00');
+        R.mesmaHora='igual '+(JSON.stringify(a.todas)===JSON.stringify(b.todas))+' · tiras '+(a.rel>0);
+        R.horaDiferente='todas iguais '+(JSON.stringify(a.todas)===JSON.stringify(d.todas))+' · sem as tiras iguais '+(JSON.stringify(a.fora)===JSON.stringify(d.fora))+' · tiras 08:08 > 11:11 '+(a.rel>d.rel);
+        R.fabrica='igual '+(a.fab===d.fab)+' · salvo igual '+(a.salvo===d.salvo&&a.salvo===Z)+' · marca no salvo '+/"rel"/.test(a.salvo);
+        delete window.__RELOGIO_FIXO;R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["mesmaHora"] as? String, "igual true · tiras true", "mesma hora: o 3D é o mesmo, caixa por caixa")
+        XCTAssertEqual(o["horaDiferente"] as? String, "todas iguais false · sem as tiras iguais true · tiras 08:08 > 11:11 true", "hora diferente: só mudam as tiras marcadas do relógio")
+        XCTAssertEqual(o["fabrica"] as? String, "igual true · salvo igual true · marca no salvo false", "a hora não mexe em peças, corte, DXF, orçamento nem no projeto salvo; a marca não vai pro arquivo")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

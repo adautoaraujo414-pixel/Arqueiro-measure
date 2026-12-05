@@ -7559,6 +7559,18 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** `rowFix` não se aplica a móvel livre. Módulo de parede: igual.
 - **Teste:** `testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale` (antes: "largura 905 · aviso de vizinho 1" e "905×290×700").
 
+## PENDÊNCIAS · pergunta ao Adauto — Livre montagem no que o editor por vãos ainda não representa (SEM-BLOQUEIO E; Chefe 05/12/2026) — Claude 10
+- **Situação:** "Livre montagem" agora converte módulo com gaveta (direto ou com UMA pergunta e prévia). Continua **sem converter**, com o motivo real no aviso ("ℹ Livre montagem ainda não representa este módulo: …. Nada mudou."), nestes casos (`rgFromX`):
+  1. módulo de canto e nicho;
+  2. prateleira que atravessa todos os vãos;
+  3. divisória com recuo;
+  4. engrosso na lateral;
+  5. vão com porta de correr;
+  6. vão de geladeira;
+  7. vão de cama.
+- **Pergunta:** nesses casos, o que o Adauto quer que aconteça ao tocar em "Livre montagem"? (a) continuar só avisando o motivo; (b) converter o que der e deixar o vão especial como está; (c) outra coisa. Não inventei conversão pra eles.
+- **Item D:** testado só no nível do `EM.orienta` (com `EM.pecaNova` de verdade), **não pelo toque**: na vista de frente a criação sempre acha lugar.
+
 ## SEM-BLOQUEIO A · afastamento da parede que entrava em outro móvel era recusado (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
 - **Regra:** Adauto 27/11 (§12): incompatibilidade física = aviso, preservando o que o cliente fez. Nada de recusar.
 - **Como reproduzir (a876e471):** Balcão na parede do fundo (x 100) + Balcão na parede esquerda a 700 mm do canto. Estrutura do Módulo › Afastamento da parede = 30 cm. Antes: "⚠ Não dá pra afastar 30,0 cm: a peça Base inferior deste módulo entraria em módulo 2… Nada foi alterado" e o campo voltava pra 0.

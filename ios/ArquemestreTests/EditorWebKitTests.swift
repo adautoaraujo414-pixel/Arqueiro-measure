@@ -931,7 +931,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(emb["b"] as? Int, 1515, "apoiado na base do armário (1500 + 15)")
         XCTAssertEqual(emb["nicho"] as? Int, 1)
         XCTAssertEqual(o["zmin"] as? Int, 0, "mais fundo que o nicho (366 > 350): encosta no fundo e sobra pra frente")
-        XCTAssertEqual(o["zmin2"] as? Int, o["zmin"] as? Int, "eletro tem a medida real do modelo: mexer na profundidade não muda (volta pro real)")
+        /* ELEFIX-AVISO (Chefe 05/12/2026, regra do Adauto "nada muda sozinho"): a profundidade que a pessoa pôs (300) fica — o 3D acompanha — e vira aviso com
+           botão "Usar a medida do modelo". Antes: "mexer na profundidade não muda (volta pro real)" (zmin2 == zmin) */
+        XCTAssertEqual(o["zmin2"] as? Int, 48, "a profundidade mudada fica (300 em vez de 366): o eletro anda 48 pra trás no 3D, não volta sozinho")
         let ap = o["apoia"] as? [String: Any] ?? [:]
         XCTAssertEqual(ap["x"] as? Int, 850, "só apoiar: não mexe no lado")
         XCTAssertEqual(ap["b"] as? Int, 1515, "só apoiar: desce até a base")
@@ -18231,7 +18233,9 @@ final class EditorWebKitTests: XCTestCase {
         gel().nome=M2[0];draw();o.push('trocar o modelo: medida do modelo novo '+([gel().w,gel().h,gel().d].join('×')===[M2[1],M2[2],M2[3]].join('×'))+' · era outra '+([M[1],M[2],M[3]].join('×')!==[M2[1],M2[2],M2[3]].join('×')));
         o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
         """#)
-        XCTAssertEqual(o["r"] as? String, "abrir: geladeira 656×1670 · cooktop 262/534/50/10 · igual ao arquivo true | 3D e desenho não mudam true | aviso: ele com botão, cook com botão, frst com botão | botão da geladeira: 616×1700×691 (modelo 616×1700×691) · cooktop ainda 262×534 | botão do cooktop: 302×514 (modelo 302×514) | desfazer 2×: igual ao arquivo true | mover a geladeira pra dentro da pedra (ação): sai da pedra true | trocar o modelo: medida do modelo novo true · era outra true | erros 0", "A3: nada muda ao abrir; o botão aplica a conta do modelo; desfaz; trocar o modelo traz a medida")
+        /* ELEFIX-AVISO (Chefe 05/12/2026, regra do Adauto "nada muda sozinho"): só trocar o nome do modelo (o passo simulado do teste; no app o eletro nasce do
+           modelo pelo apAdd) não muda mais a medida sozinho no próximo desenho — fica a medida de antes, com aviso + botão. Antes: "medida do modelo novo true" */
+        XCTAssertEqual(o["r"] as? String, "abrir: geladeira 656×1670 · cooktop 262/534/50/10 · igual ao arquivo true | 3D e desenho não mudam true | aviso: ele com botão, cook com botão, frst com botão | botão da geladeira: 616×1700×691 (modelo 616×1700×691) · cooktop ainda 262×534 | botão do cooktop: 302×514 (modelo 302×514) | desfazer 2×: igual ao arquivo true | mover a geladeira pra dentro da pedra (ação): sai da pedra true | trocar o modelo: medida do modelo novo false · era outra true | erros 0", "A3: nada muda ao abrir; o botão aplica a conta do modelo; desfaz; trocar o modelo traz a medida")
     }
 
     // VARREDURA DE AUTONOMIA · A4 (aprovado pelo Chefe 28/11): balcão de canto salvo com moldura abre COM a moldura (antes saía sozinha);
@@ -35979,6 +35983,43 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? Bool, true)
         XCTAssertEqual(o["girado"] as? String, "1252.5/7.5/460/730/90 · centro true · y true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 8 mm pra fora na frente")
         XCTAssertEqual(o["cabe"] as? String, "905.5/50/554/445/0 · centro true · sem aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ELEFIX-AVISO (Chefe 05/12/2026, item da varredura do Claude 4; regra do Adauto: "nada muda sozinho"): o eleFix (a cada desenho, no 2D e no 3D) voltava
+       a medida do eletrodoméstico e do cooktop pra do modelo e prendia o cooktop dentro da pedra SEM comando (o GA só segurava o que veio do arquivo; depois
+       de mexer, o próximo desenho voltava). Agora: aviso (o quê, quanto) + botão "Usar a medida do modelo" (manual, mesmo centro, com ↶); criar continua
+       com a medida do modelo; projeto antigo abre igual com aviso. Antes (a056cc89): "w 616 · sem aviso", cooktop "w 565 · sem botão". */
+    func testELEFIX_MedidaDoEletroECooktopNaoVoltaSozinhaAvisoEBotaoComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var avisos=function(){return (window.GA?GA.lista():[]).map(function(q){return q.txt}).join(' | ')||'sem aviso'};
+        demoScene();await W(500);fecha3();await W(200);
+        /* 1) eletro criado agora: nasce com a medida do modelo */
+        var f=apAdd('geladeira',0);draw();var M=apModels('geladeira')[0];R.criaEletro=[f.w,f.h,f.d].join('×')+' = modelo '+([f.w,f.h,f.d].join()===[M[1],M[2],M[3]].join());
+        /* 2) a pessoa muda a largura do eletro (quadro do 3D): não volta sozinha, aviso com botão */
+        await W(1100);try{snap()}catch(_){}f.w=M[1]-50;draw();open3D();await W(400);fecha3();await W(150);draw();
+        R.eletroMudado='w '+f.w+' (modelo '+M[1]+') · '+avisos();
+        /* 3) cooktop: a pessoa muda a medida e põe encostado na ponta → não volta nem é preso dentro da pedra; aviso */
+        var st=S.stones[0];st.items=st.items.filter(function(i){return i.k!=='cook'});S.st=st;S.items=st.items;catAct2({act:'cook',cm:'bdd61'});draw();var ck=st.items.filter(function(i){return i.k==='cook'})[0];
+        await W(1100);try{snap()}catch(_){}ck.w=600;ck.x=st.w-590;draw();open3D();await W(400);fecha3();await W(150);draw();
+        R.cookMudado='w '+ck.w+' x '+ck.x+' (pedra '+st.w+') · '+avisos().split(' | ').filter(function(t){return /Cooktop/.test(t)}).join(' | ');
+        /* 4) o botão "Usar a medida do modelo" (manual, com ↶) aplica a medida do modelo, sem empurrar */
+        await W(1100);var L=GA.lista(),i=L.findIndex(function(q){return /Cooktop/.test(q.txt)});if(i>=0){GA.aplica(L[i])}draw();R.botao=(i>=0?'botão':'sem botão')+' · w '+ck.w+' x '+ck.x;
+        await W(1100);document.getElementById('und').click();await W(150);var ck2=S.stones[0].items.filter(function(i){return i.k==='cook'})[0];R.desfaz='w '+ck2.w;
+        /* 5) projeto antigo com medida diferente: abre igual (sem mudar), com aviso */
+        var sv=JSON.parse(J(snapState()));(sv.fr||[]).forEach(function(q){if(q.t==='geladeira')q.w=640});var arq=J(sv);loadState(JSON.parse(arq));draw();open3D();await W(400);fecha3();await W(150);draw();
+        R.antigo='geladeira '+(S.fr.filter(function(q){return q.t==='geladeira'})[0]||{}).w+' · '+(avisos().indexOf('Geladeira')>=0||/geladeira/i.test(avisos())?'com aviso':'sem aviso');
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["criaEletro"] as? String, "616×1700×691 = modelo true")
+        XCTAssertEqual(o["eletroMudado"] as? String, "w 566 (modelo 616) · Geladeira \"Frost free 1 porta 342 L CRB39 (tipo Consul)\": no projeto 566×1700×691 mm; o modelo tem 616×1700×691 mm")
+        XCTAssertEqual(o["cookMudado"] as? String, "w 600 x 2145 (pedra 2735) · Cooktop \"Ative BDD61 4 bocas (tipo Brastemp)\": no projeto 600×460 mm; o modelo tem 565×460 mm")
+        XCTAssertEqual(o["botao"] as? String, "botão · w 565 x 2162.5")
+        XCTAssertEqual(o["desfaz"] as? String, "w 600")
+        XCTAssertEqual(o["antigo"] as? String, "geladeira 640 · com aviso")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

@@ -6968,3 +6968,16 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** medida real do modelo (girada se `rot`), mesmo centro em x e mesmo y. Passou da borda: aviso do CUBA-FORA (qual, quanto) + botão "Trazer pra dentro" com ↶.
 - **Expectativa mudada (pedido do Chefe, 05/12):** `testCOOKTOPGIRA_…` "troca": y −32.5 em vez de 0 (antes era empurrado).
 - **Teste:** `testCOOKTOPGIRA_TrocarOModeloNaoMoveNemEncolheAvisaSePassarDaBorda`. Falha em be0b85e9 e passa depois.
+
+## ELEFIX-AVISO · a medida do eletrodoméstico e do cooktop voltava sozinha pra do modelo (varredura do Claude 4; correção pedida pelo Chefe 05/12/2026; Claude 5)
+- **Reproduzido (a056cc89):**
+  - geladeira com a largura mudada (616 → 566): no próximo desenho volta pra 616, sem aviso;
+  - cooktop mudado (565 → 600) e encostado na ponta: volta pra 565 e é preso dentro da pedra (clamp de x/y), sem aviso nem botão.
+- **Causa:** `eleFix` roda a cada `draw` e grava a medida do modelo. O GA (A3, 28/11) só segurava o que veio do arquivo na abertura. Depois que a pessoa mexia, o "ref" mudava e a conta automática voltava.
+- **Correção:**
+  - o `eleFix` não grava mais nada. A medida diferente da do modelo vira aviso do GA (o quê, quanto) com o botão "Usar a medida do modelo" (manual, `snap` antes = ↶);
+  - no cooktop, o botão aplica a medida no mesmo centro, sem prender na pedra. Se passar da borda, o CUBA-FORA avisa;
+  - o título da barra é "Nada foi mudado sozinho" fora da abertura;
+  - criar continua com a medida do modelo (apAdd/stItemAdd, não é o eleFix);
+  - projeto antigo abre igual, com aviso.
+- **Teste:** `testELEFIX_MedidaDoEletroECooktopNaoVoltaSozinhaAvisoEBotaoComDesfazer`. Falha em a056cc89 ("w 616 · sem aviso", "sem botão") e passa depois.

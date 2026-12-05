@@ -315,3 +315,5 @@
 • Caixinhas de marcar: tocar no texto ao lado da caixinha agora também marca e desmarca (antes só a caixinha pequena respondia).
 • Cantos em L aéreos e de guarda-roupa e armário sem laterais: a caixinha "Travessa frontal (régua) em vez do teto" agora liga de verdade e continua ligada ao reabrir o projeto.
 • Balcão debaixo da pedra: dá pra tirar a travessa da frente pela caixinha ou pela lixeira da peça, e ela continua tirada. O app avisa que sem travessa e sem teto nada segura as laterais em cima.
+• Mesas e móveis de escritório por peças: as caixinhas "Travessa frontal" e "Base de cima (teto)" agora criam a peça de verdade, cada uma só a dela, e podem ficar ligadas juntas. Se a peça entrar em outra, o app avisa em qual.
+• Mesa reta do catálogo em ambiente com pé-direito menor que ela: nasce inteira, na altura do modelo, e o app avisa quanto passa do teto. Antes nascia mais baixa sem avisar.

@@ -19156,7 +19156,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
         /* item 7: os 2 cantos cegos do catálogo nascem com cgTrav (travessas deitadas próprias); travessa/teto do item 22 continuam valendo no cego antigo, sem cgTrav — antes 266/6 (combinado com o Code 2, 28/11; sem a marca ao nascer volta a 266/6) */
         /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (Claude 9, tronco, 05/12): os 2 gaveteiros novos entram no laço (+3 trocas; no suspenso de 2 gavetas a travessa não cabe, como nos outros gaveteiros: gaveta no lugar 6→7) e as 3 mesas retas ficam fora (8→11): móvel por peças não tem caixa, então Travessa/Teto independentes não valem pra ele (MESA-TT no HISTORICO_ERROS: antes as caixinhas apareciam e não faziam nada, e este laço dava false) */
-        XCTAssertEqual(o["catalogo"] as? String, "true · trocas 265 · fora (canto, sem tampo, sem laterais) 11 · gaveta no lugar 7", "catálogo inteiro: cada caixinha mexe só na própria peça")
+        /* MESA-TT (ordem do Adauto 05/12/2026, via Chefe): as 3 "Mesa reta" voltaram a ter as duas caixinhas, agora gerando a peça de verdade — por isso 265 → 271 trocas e 11 → 8 fora; continua "true" (cada troca muda só a própria peça). Antes (tronco, 05/12) as caixinhas eram escondidas nelas */
+        XCTAssertEqual(o["catalogo"] as? String, "true · trocas 271 · fora (canto, sem tampo, sem laterais) 8 · gaveta no lugar 7", "catálogo inteiro: cada caixinha mexe só na própria peça")
         XCTAssertEqual(o["aereo"] as? String, "970×70 y15 · teto 1000×350 y0 · caixa true · só ela true · tela parada true · 3D sobrepõe 0 · corte 1 dxf 1")
         XCTAssertEqual(o["aereoDesfaz"] as? String, "- · true")
         XCTAssertEqual(o["alto"] as? String, "870×70 y15 · teto 900×550 y0 · 3D sobrepõe 0")
@@ -40153,6 +40154,117 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["lixeira"] as? String, "recusa false · travessa 0 · resto igual true · 🗑 Travessa frontal tirada (só ela) · ⚠ sem trav", "🗑 na travessa tira a peça (antes recusava)")
         XCTAssertEqual(o["pedraDepois"] as? String, "desmarcada no chão 0 · com a pedra por cima 0 · sem tampo true", "travessa desmarcada no chão continua desmarcada quando a pedra vem por cima (antes voltava sozinha)")
         XCTAssertEqual(o["antigo"] as? String, "peças iguais true · dado igual true", "projeto antigo debaixo da pedra: peças e dado idênticos")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* MESA-TT (ordem do Adauto 05/12/2026, via Chefe: nenhuma opção sem efeito, todas ativas juntas): no móvel de escritório por peças (mesa em L, mesa reta,
+       tampo em L, do zero) as caixinhas "Travessa frontal" e "Base de cima (teto)" GERAM a peça de verdade (partsOf = 3D = corte = orçamento), cada uma só a
+       própria peça, as duas juntas; se a peça entra em outra, aviso claro sem bloquear; quem não ligou não ganha peça (mesa existente abre igual); desligar
+       devolve o dado exatamente como era; ↶; salvar e reabrir. Antes (a876e471): as caixinhas eram escondidas nesses móveis (o roteiro para em "inicio":
+       não acha a caixinha). */
+    func testESCRITORIO_MesaPorPecasTravessaETetoGeramAPecaDeVerdade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var nomes=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+Math.round(p.cl)+'×'+Math.round(p.cw)}).join(' | ')};
+        var livres=function(m){return JSON.stringify(partsOf(m).filter(function(p){return p.livre||p.ac}).map(function(p){return [p.name,p.pk,p.x,p.y,p.w,p.h,p.cl,p.cw,p.mat]}))};
+        var tres=function(m,n){__build();var mi=S.mods.indexOf(m);return __boxes().filter(function(b){return parseInt(b.nm,10)===mi&&b.a>=.95&&String(b.pk).indexOf(n+'#')===0&&b.z1-b.z0>2}).length};
+        var corte=function(n){var g=cutGroups().map;return Object.keys(g).filter(function(k){return g[k].names.join('+').indexOf(n)>=0}).map(function(k){return g[k].qty+'× '+g[k].L+'×'+g[k].W}).join(',')};
+        var ck=function(k){return document.querySelector('#bd input[tt="'+k+'"]')};var abre=function(m){S.m=m;S.mi=S.mods.indexOf(m);S.tab=0;panel()};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        /* 1) Mesa em L: as duas caixinhas existem, desligadas; nenhuma peça a mais (quem não ligou não ganha peça) */
+        loadState(initLimpo());S.W=5000;S.RD=5000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(700);var bal=S.mods[0],zb=JSON.stringify(bal);
+        var r=E.mesaL();await W(500);var m=r.m,z0=JSON.stringify(m),l0=livres(m);abre(m);
+        R.inicio='caixinhas '+(!!ck('trav')&&!!ck('teto'))+' · ligadas '+ck('trav').checked+'/'+ck('teto').checked+' · peças '+partsOf(m).length;
+        /* 2) Travessa: gera a peça de verdade (partsOf = 3D = corte), avisa em que entra, não mexe em nenhuma outra peça */
+        await W(900);LOG.length=0;ck('trav').click();await W(350);
+        R.travessa=nomes(m).split(' | ')[0]+' · 3D '+tres(m,'Travessa frontal')+' · corte '+corte('Travessa frontal')+' · peças '+partsOf(m).length+' · outras iguais '+(livres(m)===l0)+' · caixinha '+ck('trav').checked;
+        R.travessaAviso=String(LOG[LOG.length-1]||'');
+        /* 3) Base de cima ligada JUNTO com a travessa (uma não desliga a outra) */
+        await W(900);LOG.length=0;ck('teto').click();await W(350);
+        R.teto=nomes(m).split(' | ').slice(0,2).join(' | ')+' · 3D '+tres(m,'Base superior')+' · corte '+corte('Base superior')+' · peças '+partsOf(m).length+' · outras iguais '+(livres(m)===l0)+' · caixinhas '+ck('trav').checked+'/'+ck('teto').checked;
+        R.tetoAviso=String(LOG[LOG.length-1]||'');
+        R.orcamento='área da chapa da base com as 2 peças '+(Math.round(mCost(m).aB*1000)/1000);
+        /* ressalva do Code 3: a interferência fica registrada na lista de avisos (não só no aviso da hora) */var reg=function(q){return p06Avisos().filter(function(x){return x.interna&&x.mods.indexOf(q)>=0}).map(function(x){return x.oque.replace(/^Módulo \d+( · [^:]*)?: /,'')}).join(' ; ')};R.registro=reg(m);
+        R.balcao='módulo que já existia igual '+(JSON.stringify(S.mods[0])===zb);
+        /* 4) salvar e reabrir igual; ↶ um passo por caixinha; desligar volta o dado exatamente ao de antes */
+        var mi=S.mods.indexOf(m),n1=nomes(m),sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);m=S.mods[mi];R.reabre=(nomes(m)===n1)+' · '+partsOf(m).length+' peças · registro continua '+(reg(m).length>0);
+        abre(m);await W(900);ck('teto').click();await W(350);await W(900);ck('trav').click();await W(350);R.desliga='peças '+partsOf(m).length+' · dado igual ao de antes '+(JSON.stringify(m)===z0)+' · registro saiu '+(reg(m).length===0);
+        await und();R.desfaz='↶ volta a travessa '+(partsOf(S.mods[mi]).length===6);m=S.mods[mi];abre(m);ck('trav').click();await W(350);
+        /* 5) família: mesa reta do catálogo (na parede), tampo em L e móvel do zero (vazio: a peça nasce sem entrar em nada) */
+        var fam=[];loadState(initLimpo());S.W=5000;S.RD=5000;S.mods=[];draw();newTpl(T('Mesa reta 120 × 60'));await W(700);var mr=S.mods[S.mods.length-1];
+        var tl=E.tampoL().m;await W(400);var dz=E.doZero().m;await W(400);
+        var L=[['mesa reta',mr],['tampo em L',tl],['do zero',dz]];
+        for(var i=0;i<L.length;i++){var q=L[i][1],p0=partsOf(q).length,lv=livres(q),zq=JSON.stringify(q);abre(q);var tem=!!ck('trav')&&!!ck('teto');if(!tem){fam.push(L[i][0]+' sem caixinhas');continue}
+         await W(900);LOG.length=0;ck('trav').click();await W(350);var a1=/^⚠/.test(LOG[LOG.length-1]||'');await W(900);LOG.length=0;ck('teto').click();await W(350);var a2=/^⚠/.test(LOG[LOG.length-1]||'');
+         var l=L[i][0]+' → +'+(partsOf(q).length-p0)+' peças · 3D '+tres(q,'Travessa frontal')+'+'+tres(q,'Base superior')+' · livres iguais '+(livres(q)===lv)+' · aviso de entrar em outra '+a1+'/'+a2;
+         await W(900);ck('teto').click();await W(350);await W(900);ck('trav').click();await W(350);l+=' · desligado igual '+(JSON.stringify(q)===zq);fam.push(l)}
+        R.familia=fam.join('\n');
+        /* 5b) ressalva do Code 3 (mutantes): a "Base superior" DA CAIXA devolvida (alguém tirou a peça do m.xp) num móvel por peças que não está sem tampo — a caixinha mostra ligada, não cria uma segunda base, e desligar devolve a peça pro m.xp */
+        loadState(initLimpo());S.W=5000;S.RD=5000;S.mods=[];draw();newTpl(T('Mesa reta 120 × 60'));await W(700);var mx=S.mods[0],xp0=JSON.stringify(mx.xp);mx.xp=mx.xp.filter(function(q){return !/^Base superior#/.test(q.pk)});draw();abre(mx);
+        var bs=function(){return partsOf(S.mods[0]).filter(function(p){return p.name==='Base superior'}).map(function(p){return p.pk}).join(',')};var l5='devolvida: caixinha '+ck('teto').checked+' · peça ['+bs()+'] · sem tampo '+noTop(mx);
+        ttSet(mx,'teto',true);l5+=' · ligar com ela presente não cria marca '+!('tetoAdd' in mx);
+        await W(900);ck('teto').click();await W(350);mx=S.mods[0];abre(mx);l5+=' · desligou: peça ['+bs()+'] · voltou pro m.xp '+(JSON.stringify(mx.xp.map(function(q){return q.pk}).sort())===JSON.stringify(JSON.parse(xp0).map(function(q){return q.pk}).sort()))+' · marca '+('tetoAdd' in mx);
+        await W(900);ck('teto').click();await W(350);mx=S.mods[0];l5+=' · ligou de novo: peça ['+bs()+'] · marca '+!!mx.tetoAdd;R.devolvida=l5;
+        /* 6) gaveteiro (tem caixa) e balcão comum: as caixinhas de sempre, sem mudança */
+        loadState(initLimpo());S.W=5000;S.RD=5000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(700);var b2=S.mods[0],pb=nomes(b2);abre(b2);R.comum='balcão: caixinhas '+(!!ck('trav')&&!!ck('teto'))+' · mesaPecas '+mesaPecas(b2)+' · peças iguais '+(nomes(b2)===pb);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["inicio"] as? String, "caixinhas true · ligadas false/false · peças 5", "as duas caixinhas existem no móvel por peças, desligadas; quem não ligou não ganha peça")
+        XCTAssertEqual(o["travessa"] as? String, "Travessa frontal 1400×70 · 3D 1 · corte 1× 900×70,1× 1400×70 · peças 6 · outras iguais true · caixinha true", "Travessa: peça de verdade em partsOf, 3D e corte; nenhuma outra peça muda")
+        XCTAssertEqual(o["travessaAviso"] as? String, "⚠ Travessa frontal criada, mas entra em Tampo da mesa, Pé painel. Nada foi mexido: mova ou ajuste a peça, ou desligue a opção.", "incompatibilidade física = aviso claro (em que entra), sem bloquear")
+        XCTAssertEqual(o["teto"] as? String, "Travessa frontal 1400×70 | Base superior 1400×1400 · 3D 1 · corte 1× 1400×1400 · peças 7 · outras iguais true · caixinhas true/true", "Base de cima ligada junto com a travessa: uma não desliga a outra")
+        XCTAssertEqual(o["tetoAviso"] as? String, "⚠ Base superior criada, mas entra em Travessa frontal, Tampo da mesa. Nada foi mexido: mova ou ajuste a peça, ou desligue a opção.", "aviso do que a base de cima atravessa")
+        XCTAssertEqual(o["orcamento"] as? String, "área da chapa da base com as 2 peças 1.96", "orçamento: a base de cima entra na área da chapa")
+        XCTAssertEqual(o["registro"] as? String, "a Travessa frontal entra em Base superior, Tampo da mesa, Pé painel ; a Base superior entra em Travessa frontal, Tampo da mesa", "ressalva do Code 3: a interferência fica registrada na lista de avisos")
+        XCTAssertEqual(o["balcao"] as? String, "módulo que já existia igual true", "módulo que já existia não muda")
+        XCTAssertEqual(o["reabre"] as? String, "true · 7 peças · registro continua true", "salvar e reabrir igual, com o registro")
+        XCTAssertEqual(o["desliga"] as? String, "peças 5 · dado igual ao de antes true · registro saiu true", "desligar as duas: o dado do móvel volta exatamente ao de antes e o registro sai")
+        XCTAssertEqual(o["desfaz"] as? String, "↶ volta a travessa true", "↶ um passo por caixinha")
+        XCTAssertEqual(o["familia"] as? String, "mesa reta → +2 peças · 3D 1+1 · livres iguais true · aviso de entrar em outra true/true · desligado igual true\ntampo em L → +2 peças · 3D 1+1 · livres iguais true · aviso de entrar em outra true/true · desligado igual true\ndo zero → +2 peças · 3D 1+1 · livres iguais true · aviso de entrar em outra false/true · desligado igual true", "família: mesa reta do catálogo, tampo em L e móvel do zero")
+        XCTAssertEqual(o["devolvida"] as? String, "devolvida: caixinha true · peça [Base superior#1] · sem tampo false · ligar com ela presente não cria marca true · desligou: peça [] · voltou pro m.xp true · marca false · ligou de novo: peça [Base superior#2] · marca true", "ressalva do Code 3 (mutantes): base superior da caixa devolvida — caixinha ligada, sem segunda base, desligar devolve pro m.xp")
+        XCTAssertEqual(o["comum"] as? String, "balcão: caixinhas true · mesaPecas false · peças iguais true", "módulo comum: as caixinhas de sempre, sem mudança")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* MESA-TETO (Chefe 05/12/2026; mesmo princípio do NASCE-INTEIRO, §12): pé-direito de 600 e "Mesa reta" do catálogo (modelo de 750). Nasce INTEIRA, com a
+       altura do modelo e as mesmas peças do pé-direito normal, com aviso de quanto passa do teto e registro na lista — pela parede (catálogo) e solta (menu).
+       Antes (bdc045fb): "1200×600×600 · … Pé painel 575×550 …", sem aviso e sem registro (a criação cortava a altura, calada). */
+    func testESCRITORIO_MesaRetaDoCatalogoEmPeDireitoBaixoNasceInteiraComAvisoDoTeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var nomes=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+Math.round(p.cl)+'×'+Math.round(p.cw)}).join(' | ')};
+        var av=function(m){return p06Avisos().filter(function(a){return a.mods.indexOf(m)>=0&&a.tipo==='fora'}).map(function(a){return a.oque.replace(/^\S+ \d+( · [^ ]+( [^ ]+)*?)? (passa|fica)/,'$3')+' — '+a.quanto}).join(' ; ')};
+        var chao=function(m){__build();var mi=S.mods.indexOf(m),y=1e9;__boxes().forEach(function(b){if(parseInt(b.nm,10)===mi&&b.a>=.95)y=Math.min(y,b.y0)});return Math.round(y)};
+        /* pé-direito normal: a mesa do catálogo nasce como sempre (referência) */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.mods=[];draw();newTpl(T('Mesa reta 120 × 60'));await W(700);var a=S.mods[0];R.normal=a.w+'×'+a.h+'×'+a.d+' · '+nomes(a)+' · aviso '+LOG.some(function(t){return /passa do teto/.test(t)});
+        /* pé-direito 600: pela parede (catálogo) */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();LOG.length=0;newTpl(T('Mesa reta 120 × 60'));await W(800);var m=S.mods[0];
+        R.parede=m.w+'×'+m.h+'×'+m.d+' · '+nomes(m)+' · pé no chão '+(chao(m)===0)+' · peças iguais às do pé-direito normal '+(nomes(m)===nomes(a)||R.normal.indexOf(nomes(m))>=0);
+        R.paredeAviso=LOG.filter(function(t){return /passa do teto/.test(t)}).join(' | ');R.paredeLista=av(m);
+        /* pé-direito 600: pelo menu (nasce solta) */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();LOG.length=0;var s=E.doCatalogo(T('Mesa reta 120 × 60'));await W(800);
+        R.solta=s?(s.w+'×'+s.h+'×'+s.d+' · '+partsOf(s).length+' peças · solta '+!!lvIs(s)+' · pé no chão '+(chao(s)===0)):'não nasceu';R.soltaAviso=LOG.filter(function(t){return /passa do teto/.test(t)}).length+' aviso(s) do teto · '+String(LOG.filter(function(t){return /passa do teto/.test(t)})[0]||'').replace(/^.*?( · ⚠ )/,'…$1');R.soltaLista=s?av(s):'';
+        /* família: as outras mesas retas e a escrivaninha */
+        var F=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.mesa&&!t.act)F.push(t)})});var L=[];
+        for(var i=0;i<F.length;i++){loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(F[i])));await W(500);var q=S.mods[0];L.push(F[i].n+' → altura '+(q?q.h:'-')+' (modelo '+F[i].h+') · '+(q?partsOf(q).length:0)+' peças')}
+        R.familia=L.join('\n');
+        /* salvar e reabrir com o pé-direito baixo: igual */
+        var sv=JSON.stringify(snapState()),n1=nomes(S.mods[0]),h1=S.mods[0].h;loadState(JSON.parse(sv));draw();await W(300);R.reabre=(nomes(S.mods[0])===n1&&S.mods[0].h===h1);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["normal"] as? String, "1200×750×600 · Tampo da mesa 1200×600 | Pé painel 725×550 | Pé painel 725×550 | Painel frontal (saia) 1150×350 · aviso false", "pé-direito normal: a mesa do catálogo nasce como sempre")
+        XCTAssertEqual(o["parede"] as? String, "1200×750×600 · Tampo da mesa 1200×600 | Pé painel 725×550 | Pé painel 725×550 | Painel frontal (saia) 1150×350 · pé no chão true · peças iguais às do pé-direito normal true", "pé-direito 600, pelo catálogo: nasce INTEIRA com a altura do modelo (antes 600, com pés de 575)")
+        XCTAssertEqual(o["paredeAviso"] as? String, "⚠ Mesa reta 120 × 60: nasceu inteiro, mas passa do teto (150 mm). O aviso continua na lista.", "aviso com quanto passa do teto")
+        XCTAssertEqual(o["paredeLista"] as? String, "passa do teto — 150 mm", "registro na lista de avisos")
+        XCTAssertEqual(o["solta"] as? String, "1200×750×600 · 4 peças · solta true · pé no chão true", "pelo menu (solta): inteira, com a altura do modelo")
+        XCTAssertEqual(o["soltaAviso"] as? String, "1 aviso(s) do teto · … · ⚠ nasceu inteiro, mas passa do teto (150 mm). Arraste pra ajustar; o aviso de interseção continua", "um aviso só, com o motivo real")
+        XCTAssertEqual(o["soltaLista"] as? String, "passa do teto — 150 mm", "registro na lista de avisos (móvel solto)")
+        XCTAssertEqual(o["familia"] as? String, "Mesa reta 120 × 60 → altura 750 (modelo 750) · 4 peças\nMesa reta 140 × 60 → altura 750 (modelo 750) · 4 peças\nMesa reta 160 × 60 → altura 750 (modelo 750) · 4 peças", "as 3 mesas retas do catálogo")
+        XCTAssertEqual(o["reabre"] as? Bool, true, "salvar e reabrir igual")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 }

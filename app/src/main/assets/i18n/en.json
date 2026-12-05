@@ -8791,5 +8791,11 @@
 "Travessa frontal ligada": "Front rail turned on",
 "Sem travessa e sem teto: nada segura as laterais em cima.": "No rail and no top panel: nothing holds the sides at the top.",
 "Travessa frontal tirada (só ela)": "Front rail removed (only it)",
-"sem travessa e sem teto nada segura as laterais em cima: o aviso fica na lista": "with no rail and no top panel nothing holds the sides at the top: the warning stays in the list"
+"sem travessa e sem teto nada segura as laterais em cima: o aviso fica na lista": "with no rail and no top panel nothing holds the sides at the top: the warning stays in the list",
+"criada, mas entra em": "created, but it goes into",
+"Nada foi mexido: mova ou ajuste a peça, ou desligue a opção": "Nothing was changed: move or adjust the part, or turn the option off",
+"criada · entra na lista, no corte e no orçamento": "created · it goes into the list, the cut plan and the quote",
+"Móvel por peças: a travessa (": "Furniture by parts: the rail (",
+" mm, em pé, na frente) e a base de cima ficam no topo do móvel, na largura dele.": " mm, upright, at the front) and the top panel sit at the top of the furniture, across its width.",
+"O aviso continua na lista": "The warning stays in the list"
 }

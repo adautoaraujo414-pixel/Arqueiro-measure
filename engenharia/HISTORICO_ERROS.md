@@ -7769,6 +7769,7 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** o aviso só diz "por cima de outro móvel" se a pegada no chão e a altura se cruzam de verdade (`toca`: móvel livre pelo `lvFoot`; módulo da parede do fundo pela largura × profundidade). Parede lateral e canto: continua valendo o `libColide`.
 - **Erro comprovado, NÃO corrigido aqui (não é do meu bloco):** a lista de avisos (`p06Avisos`, tipo `sobre`, pelo `libCol3`) mostra "Módulo 1 e Módulo 2 estão um dentro do outro" nesse mesmo cenário; já era assim antes (30d2ad99). Fica com o dono da colisão da área livre.
 - **Teste:** `testESCRITORIO_SalaPequenaOuTetoBaixoMovelNasceInteiroComMotivoRealNaLista`, chave `semFalso` (falha em 7e981a62: aviso de "por cima" true).
+- **Depois (05/12/2026, na árvore juntada):** com o LIVRE-PAREDE do Claude 10 (db86328c: `libCol3`/`libColide` do par livre × parede pela pegada real) a conferência local `toca` saiu; o aviso de criação usa só o `libColide` (uma conta, §4). O "sobre" falso da lista também some. Os mesmos testes passam antes e depois da retirada.
 
 ### TAMPO-FORA (achado do Code 3 na junção, Chefe 05/12/2026) · tampo com forma nascia fora do piso, calado, e com aviso que não era verdade
 - **Módulo:** `TAMPO.novo` (tampos com forma: redondo, semicircular, trapezoidal, ergonômico em L, curvo, personalizado), chamado pelo catálogo e pelo menu 💼 Escritórios.

@@ -7611,6 +7611,12 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** igual ao B: aplica pelo `EM.criaSemBater`, marca `q.sb`, avisa e registra em `p06Avisos`.
 - **Teste:** `testSEMBLOQUEIO_F_MedidaNoQuadroDo3DFicaEAvisa`.
 
+## SEM-BLOQUEIO G · "Alinhar" peça livre que entraria em outra era recusado (varredura; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** Balcão 2 portas com peça livre 300 × 300 a 100 mm da esquerda; 3D › tocar na peça › Alinhar › Esquerda. Antes: "⚠ Não alinhou: a peça entraria em módulo 1 (Lateral esquerda). Nada foi alterado."
+- **Correção:** `ESCR9.alinha` aplica pelo `EM.criaSemBater`, marca `q.sb`, avisa e registra em `p06Avisos`; o retorno passa a ser `{ok:true, anda, com}`.
+- **Expectativa antiga mudada (com data no teste):** `testESCRITORIO_AlinharPecaNoMovel`, chave "bate": de "avisa e não move" pra "alinha e avisa".
+- **Teste:** `testSEMBLOQUEIO_G_AlinharPecaQueEntraEmOutraAlinhaEAvisa`.
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

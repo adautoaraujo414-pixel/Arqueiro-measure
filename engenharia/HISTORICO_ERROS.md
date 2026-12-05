@@ -7055,3 +7055,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** o miolo do E5 virou `nasceSolto(t,o)` (uma lógica só). Ele cria pelo caminho do "Colocar mesmo assim", vale só o módulo que nasceu, vai pro lugar livre (`lvSolta`) e todo móvel que já existia volta exatamente como estava. O `movel()` passou a usá-lo, sem mudar o comportamento. Novo `ESCR9.doCatalogo(it)`: o menu chama esse para os itens do catálogo que são módulo, num passo do desfazer, com um aviso de sucesso só se nasceu e com a medida que nasceu. Os avisos da tentativa de parede ficam calados só ali. As prateleiras (act) seguem pelo catálogo. O catálogo geral (parede) não mudou.
 - **Risco anotado (não alterado):** no catálogo de parede, a dica "🧩 Armário livre" sai mesmo quando a pergunta abre e nada nasce (o embrulho `free0` olha `S.m`, que é o módulo já existente).
 - **Teste:** `testESCRITORIOMENU_ItemDoCatalogoPeloMenuNasceNaAreaLivreSemPerguntaNemAvisoFalso` (toque no botão do menu). Falha no 31a932de e passa depois.
+
+### COLOCADO-NOME (ressalvas do Code 3 no MESA-INTEIRA, via Chefe 05/12/2026) · "Colocado mesmo assim" dizia "(módulo, módulo)"
+- **Módulo:** pergunta "Não tem espaço livre" › "Colocar mesmo assim" (`refaz`, aviso de sobreposição), para qualquer módulo do catálogo.
+- **Como reproduzir:** parede de 1700 cheia (Balcão 2 portas + Balcão 1 porta) e Mesa reta 160 × 60 › "Colocar mesmo assim". O aviso era "fica por cima de 2 móveis (módulo, módulo)".
+- **Causa:** o nome vinha de `modName(m)`, que não existe no app, e caía no genérico "módulo". O `nomeMod`/`modLabel` existem, mas não são globais.
+- **Correção:** o nome no aviso passa a ser o número do módulo no projeto ("módulo 1", "módulo 2", "aéreo N"), como nos outros avisos, mais o nome do móvel quando ele tem um.
+- **(c) "o aviso de interseção continua":** conferido, é verdade. A sobreposição confirmada fica na lista de avisos (`p06Avisos`, tipo "sobre", `conf:true`), uma por móvel de baixo (2 com a mesa, 1 com o gaveteiro). O `fgConflitos()` é outra lista (folgas), por isso vinha vazio. Frase mantida.
+- **Teste:** `testESCRITORIO_ColocarMesmoAssimDizQuaisModulosEOAvisoContinuaNaLista`. No 3c8a95d3 dá "(módulo, módulo)"; depois "(módulo 1, módulo 2)". Lista de avisos: 2 e 1.

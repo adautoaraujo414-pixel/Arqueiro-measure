@@ -7014,3 +7014,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Família:** os 6 tampos (mesmo caminho). Mesa reta/gaveteiros do Claude 5 e mesa em L do Claude 9 criam por caminho próprio — **não verificado por mim**.
 - **Teste:** `testESCRITORIO_TampoContornoNasceNaAreaLivreSemPerguntaDeParede`. Antes: "perguntas de espaço 18 · avisos falsos 18" e nenhum tampo criado.
 
+
+## E1-CATÁLOGO · mesa reta ou gaveteiro do catálogo que não cabia desmontava o módulo que já existia (Code 3, 05/12/2026; correção do Claude 9 a pedido do Chefe)
+- **Módulo:** embrulho do `newTpl` dos Escritórios (ESCRITORIOS-MESA / ESCRITORIOS-GAV).
+- **Como reproduzir (d8eeb4e5):** cozinha de 1700 com Balcão 2 portas + Balcão 1 porta; catálogo → "Mesa reta 160 × 60". Abre a pergunta "Não tem espaço livre" (a mesa não nasceu) e o Balcão 1 porta vira mesa: 4 peças, `mesa:'reta'`, 4 peças livres. Com "Gaveteiro volante 3 gavetas com rodízio": o Balcão ganha rodízio (`pes.t='z'`), fechadura e a marca de gaveteiro.
+- **Causa raiz:** depois de chamar o `newTpl` de sempre, o embrulho pegava `S.mods[S.mods.length-1]` sem conferir se um módulo tinha nascido. Erro 12 do §11.4 (uma ação mexendo em outro módulo) e §3 (projeto do usuário).
+- **Família:** o mesmo defeito existia no `movel()` do `ESCR9` (mesa em L, tampo em L, do zero, acessório) e no tampo do catálogo (TAMPO-E4, Claude 10); os três corrigidos.
+- **Correção:** o embrulho só age no módulo que nasceu naquela chamada (contagem + identidade). Quando a pessoa responde a pergunta ("Usar N mm" / "Colocar mesmo assim"), a criação passa de novo pelo embrulho e o móvel novo recebe o padrão do modelo.
+- **Teste:** `testESCRITORIO_E1_CatalogoQueNaoCabeNaoMexeNoModuloQueJaExiste` (catálogo real, pergunta real, Cancelar e resposta). Falha em d8eeb4e5.
+- **Risco identificado (não mexido):** com "Colocar mesmo assim" a mesa reta nasce por cima dos balcões e só as peças que não entram em nada são criadas (a regra de sólido das peças livres); as outras não entram e não há aviso por peça.

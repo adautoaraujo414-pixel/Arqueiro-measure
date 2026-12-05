@@ -38153,4 +38153,63 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["salaComLugar"] as? String, "soltou true · em 1550,1470 · dentro do piso true")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    // I18N-VARREDURA (Chefe 05/12): os textos novos da varredura "nada se move sozinho" têm tradução em inglês e espanhol: botão, prévia e toast
+    // do "⤓ Ajustar ao pé-direito" (colhidos da tela), aviso da porta de correr (PORTA-CORRER) e aviso/botão/toast da pedra (PEDRA-SOZINHA).
+    @MainActor
+    func testI18N_VarreduraPeDireitoPortaCorrerEPedraTemTraducao() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var R={},e0=__errs.length,W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u,NOMES={};
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||NOMES[q]||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){q.split(/(?<=[.!?])\s+/).forEach(function(f){falta(D,f,r)});return}r.push(q)};
+        var falta=function(D,s,r){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t)||D[t]!=null)return r;var ps=s.split(DL);if(ps.length<2){folha(D,t,r);return r}for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        /* pé-direito: da tela */loadState(initLimpo());S.H=2600;S.mods=[];draw();newTpl(T('Aéreo 2 portas'));newTpl(T('Balcão 2 portas'));draw();var a=S.mods[0],tz=S.mods[1];a.b=1900;a.h=700;tz.h=2500;draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();S.H=2300;draw();
+        var TX=[],nb=0,np=0,pega=function(){var b=document.querySelector('[data-peajb]'),p=document.querySelector('[data-peajprev]');if(b){nb++;TX.push(b.textContent)}if(p){np++;TX.push(p.textContent)}};S.m=S.mods[0];panel();pega();S.m=S.mods[1];panel();pega();MS.length=0;var bt=document.querySelector('[data-peajb]');if(bt)bt.click();await W(100);TX=TX.concat(MS);R.colhidos='botões '+nb+' · prévias '+np+' · toast '+MS.some(function(t){return /ajustado ao pé-direito/.test(t)});
+        /* porta de correr e pedra: os textos que o código monta */TX=TX.concat(['Atenção: a porta de correr pede ajuste nos painéis 1, 2 (emenda, até a parede ou afastamento). Nenhuma medida foi alterada · toque no painel e em 🔧 Ajustar painel.',
+         'Atenção: Módulo 1 (900 × 820): a altura é 900 mm, mas embaixo da pedra cabem 820 mm. Diferença: 80 mm (a peça entra na pedra). Nenhuma medida foi alterada · no quadro do módulo tem 🪨 Ajustar à pedra.',
+         '🪨 Ajustar à pedra','entra 80 mm na pedra · fica com 820 mm de altura · ↶ desfaz','🪨 Módulo na altura da pedra (820 mm) · ↶ desfaz',
+         '🪨 Tem pedra em cima: o módulo fica na altura da pedra (820 mm). Pra mudar essa altura, mude a altura da pedra na aba Pedra.',
+         '🪨 Pedra com saia em cima: o módulo vai até embaixo da saia (790 mm). Pra mudar, mude a altura da pedra ou da saia na aba Pedra.']);
+        var fEn=[],fEs=[];TX.forEach(function(v){falta(EN,v,[]).forEach(function(x){if(fEn.indexOf(x)<0)fEn.push(x)});falta(ES,v,[]).forEach(function(x){if(fEs.indexOf(x)<0)fEs.push(x)})});
+        R.en=fEn.join(' | ')||'tudo traduzido';R.es=fEs.join(' | ')||'tudo traduzido';R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["colhidos"] as? String, "botões 2 · prévias 2 · toast true", "da tela: botão e prévia dos 2 módulos que passam do teto e o toast do botão (com o aviso do GEO-AVISA que sai junto)")
+        XCTAssertEqual(o["en"] as? String, "tudo traduzido", "inglês")
+        XCTAssertEqual(o["es"] as? String, "tudo traduzido", "espanhol")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* PE-DIREITO-BOTAO (Chefe 05/12, regra absoluta de 27/11 · roomClamp): abrir o projeto, desenhar, abrir o 3D e mudar o pé-direito não cortam a
+       altura nem descem o módulo que já existe (aviso: módulo, medida, máximo, diferença). O quadro do módulo escolhido tem "⤓ Ajustar ao pé-direito"
+       com prévia (de → pra) e ↶; só ele muda, e só quando a pessoa aperta. Projeto antigo abre igual, byte a byte. */
+    func testPEDIREITOBOTAO_RoomClampAvisaENaoCortaBotaoManualComPreviaEDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var st=function(){return S.mods.map(function(m){return 'b'+m.b+' h'+m.h}).join(' | ')};var teto=function(){return fgConflitos().filter(function(c){return /teto|ambiente permite/.test(c.texto)}).map(function(c){return c.texto}).join(' || ')};
+        loadState(initLimpo());S.H=2600;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Aéreo 2 portas'));newTpl(T('Balcão 2 portas'));draw();var a=S.mods[1],tz=S.mods[2];a.b=1900;a.h=700;tz.b=0;tz.h=2500;draw();
+        /* projeto salvo (2ª volta: o arquivo já tem tudo que o abrir grava) */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();Z=JSON.stringify(snapState());
+        loadState(JSON.parse(Z));draw();open3D();await W(300);__build();try{document.getElementById('v3x').click()}catch(_){}draw();R.abre='igual '+(JSON.stringify(snapState())===Z)+' · '+st();
+        a=S.mods[1];tz=S.mods[2];S.H=2300;draw();open3D();await W(300);__build();try{document.getElementById('v3x').click()}catch(_){}draw();R.pe=st()+' · '+teto();
+        S.m=S.mods[0];panel();R.semConflito='botão '+!!document.querySelector('[data-peajb]')+' · '+st();
+        S.m=a;a.lock=1;panel();R.travado='botão '+!!document.querySelector('[data-peajb]');delete a.lock;S.m=a;panel();var pv=document.querySelector('[data-peajprev]');R.previa=(document.querySelector('[data-peajb]')?'botão · ':'sem botão · ')+(pv?pv.textContent:'-');
+        var Z2=JSON.stringify(snapState());document.querySelector('[data-peajb]').click();await W(200);R.ajusta=st()+' · aviso ['+teto().replace(/Atenção: Superior[^|]*\|\| ?/,'')+'] · botão '+!!document.querySelector('[data-peajb]');
+        document.getElementById('und').click();await W(300);R.desfaz='igual '+(JSON.stringify(snapState())===Z2);
+        S.m=S.mods[2];panel();pv=document.querySelector('[data-peajprev]');R.previaAlta=pv?pv.textContent:'-';
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["abre"] as? String, "igual true · b0 h820 | b1900 h700 | b0 h2500", "projeto antigo: abrir, desenhar e o 3D não mexem em nada (byte a byte)")
+        XCTAssertEqual(o["pe"] as? String, "b0 h820 | b1900 h700 | b0 h2500 · Atenção: Superior 1000 × 700: está a 1.900 mm do chão e passa do teto (o máximo é 1.600 mm). Diferença: 300 mm. Nenhuma medida foi alterada. || Atenção: Base 900 × 2500: a altura é 2.500 mm, mas o ambiente permite apenas 2.300 mm. Diferença: 200 mm. Nenhuma medida foi alterada.", "baixar o pé-direito não corta nem desce ninguém; avisa com o quanto")
+        XCTAssertEqual(o["semConflito"] as? String, "botão false · b0 h820 | b1900 h700 | b0 h2500", "módulo escolhido que cabe: sem botão; escolher não muda nada")
+        XCTAssertEqual(o["travado"] as? String, "botão false", "módulo travado: sem botão (nenhum botão sem função, §12; Code 1 05/12)")
+        XCTAssertEqual(o["previa"] as? String, "botão · passa do teto · do chão 1.900 → 1.600 mm · ↶ desfaz", "o quadro do módulo tem o botão com a prévia")
+        XCTAssertEqual(o["ajusta"] as? String, "b0 h820 | b1600 h700 | b0 h2500 · aviso [Atenção: Base 900 × 2500: a altura é 2.500 mm, mas o ambiente permite apenas 2.300 mm. Diferença: 200 mm. Nenhuma medida foi alterada.] · botão false", "o botão muda só o módulo escolhido")
+        XCTAssertEqual(o["desfaz"] as? String, "igual true", "↶ volta")
+        XCTAssertEqual(o["previaAlta"] as? String, "passa do teto · altura 2.500 → 2.300 mm · ↶ desfaz", "módulo mais alto que o pé-direito: a prévia mostra a altura")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

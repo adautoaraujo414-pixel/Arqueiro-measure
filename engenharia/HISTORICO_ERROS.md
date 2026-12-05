@@ -7459,3 +7459,20 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Cômodo desenhado:** já conferia a pegada dentro do piso do cômodo (comportamento correto).
 - **Teste:** `testAREALIVRE_SemLugarLivreFicaNoCentroEAvisa`. No 74890189 falha ("em 1700,1238" e o aviso de sucesso); depois passa.
 
+
+## PE-DIREITO-BOTAO · roomClamp: medida/posição nunca cortada sozinha; faltava o botão manual (Chefe 05/12/2026; Claude 4)
+- **Módulo:** todos os módulos (inferiores, superiores, torres, guarda-roupas): altura `m.h` e altura do chão `m.b` contra o pé-direito menos o forro (`S.H-fgh()`).
+- **Levantamento das chamadas do `roomClamp` (base sabado-planta-2 fba67a83):**
+  - `confineAll()` (fim do desenho), `build()` (3D) e `le()` (leitura de avisos da troca de vista): automáticas;
+  - 🔧 Ajustar painel (`rpAjustar`): gesto sobre o painel; módulo não muda.
+  - Todas passam pelo guarda GEO-AVISA item 31 (27/11). O módulo que já existe só recebe h/b na criação ou no campo/arrasto dele; o resto vira `fgConflitos`.
+- **Como reproduzir:** aéreo b1900 h700, pé-direito 2600 → 2300. Na base o dado já fica e o aviso sai, mas não há botão pra ajustar (só toast).
+- **Correção:** "⤓ Ajustar ao pé-direito" no quadro do módulo escolhido quando ele passa do teto.
+  - Prévia: "do chão 1.900 → 1.600 mm" ou "altura 2.500 → 2.300 mm", e ↶ desfaz.
+  - `peAjustar(m)` aplica a mesma conta do roomClamp (valores `cabe` do `fgConflitos`) só nesse módulo, num passo do ↶ (`histCorta` antes e depois).
+- **Teste:** `testPEDIREITOBOTAO_RoomClampAvisaENaoCortaBotaoManualComPreviaEDesfazer`.
+  - Cobre: abrir/desenhar/3D byte a byte; pé-direito menor sem cortar, com aviso; módulo que cabe sem botão; prévia; clique; ↶; torre mais alta.
+  - Falha na base (sem botão); passa depois.
+- **Observação:** a 1ª carga de projeto criado na hora grava `wing:0` (antigo, não é do roomClamp; o arquivo salvo já vem com ele).
+- **Reprovação do Code 1 (05/12):** com o módulo travado (`m.lock`) o botão aparecia e não fazia nada (§12, nenhum botão sem função). Agora o módulo travado não mostra o botão; assert `travado` no teste (falha em 0f4db271).
+- **Risco anotado pelo Code 1 (igual na base):** mudar o `b` do módulo e baixar o pé-direito na mesma janela de ação (sem `histCorta`) ainda deixa o roomClamp descer o módulo; é a exceção "campo do próprio módulo" do item 31. Depois de reabrir ou de fechar a ação, não mexe.

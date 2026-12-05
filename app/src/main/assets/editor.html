@@ -20824,5 +20824,19 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   var c=0,c1=0;Object.keys(q).forEach(function(k){c+=q[k]*(+PR[k]||0);c1+=q1[k]*(+PR[k]||0)});return {q:q,q1:q1,L:L,c:c,c1:c1}};
  window.espVidros=function(){var v=ev0.apply(this,arguments);try{var d=espPortaVidros();if(d.L.length){var w=1;try{w=window.loteMultIlha?(+loteMultIlha()||1):1}catch(_){}Object.keys(d.q).forEach(function(k){v.q[k]=(+v.q[k]||0)+d.q[k]/w});v.c=(+v.c||0)+d.c/w;v.L=v.L.concat(d.L);v.porta=d}}catch(_){}return v}})();
 </script>
+<script>
+/* PE-DIREITO-BOTAO (Chefe 05/12, regra absoluta de 27/11): o roomClamp (desenho, 3D, avisos) já não corta a altura nem desce o módulo que existe
+   (GEO-AVISA item 31): o que passa do teto vira aviso. Aqui o botão manual "Ajustar ao pé-direito" no quadro do módulo escolhido, com prévia e ↶:
+   aplica só no módulo escolhido a MESMA conta do roomClamp (altura até o teto menos o forro; altura do chão pra caber), só quando a pessoa aperta. */
+(function(){if(window.__peAjOk)return;window.__peAjOk=1;
+ var mm=function(v){return String(Math.round(+v||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+ window.peConflito=function(m){try{if(!m||!window.fgConflitos)return null;var c=fgConflitos().filter(function(q){return S.mods[q.mi]===m})[0];if(!c)return null;var o={};if(c.campos.h&&c.campos.h.cabe!==undefined)o.h=c.campos.h;if(c.campos.b&&c.campos.b.cabe!==undefined)o.b=c.campos.b;return (o.h||o.b)?o:null}catch(_){return null}};
+ window.peAjustar=function(m){var c=peConflito(m);if(!c||window.RO||(m&&m.lock))return false;try{histCorta()}catch(_){}try{snap()}catch(_){}if(c.h)m.h=c.h.cabe;if(c.b)m.b=c.b.cabe;try{draw();panel()}catch(_){}try{histCorta()}catch(_){}/* um passo só do ↶ */try{if(window.re3)re3()}catch(_){}try{toast('⤓ Módulo ajustado ao pé-direito · ↶ desfaz')}catch(_){}return true};
+ var pn=window.panel;if(typeof pn==='function'){window.panel=panel=function(){var r=pn.apply(this,arguments);try{var o=document.getElementById('peajb');if(o)o.remove();var m=S.m;if(!m||window.RO||m.lock||(S.mods||[]).indexOf(m)<0)return r;/* módulo travado: sem botão (nenhum botão sem função, §12; Code 1 05/12) */var c=peConflito(m);if(!c)return r;var bd=document.getElementById('bd');if(!bd)return r;
+   var tx=[];if(c.h)tx.push('altura '+mm(c.h.tem)+' → '+mm(c.h.cabe)+' mm');if(c.b)tx.push('do chão '+mm(c.b.tem)+' → '+mm(c.b.cabe)+' mm');
+   var dv=document.createElement('div');dv.id='peajb';dv.style.cssText='margin:6px 0;padding:6px;border:1px solid #e0c27a;background:#fff8e6;border-radius:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap';dv.innerHTML='<button data-peajb="1" style="font-weight:700">⤓ Ajustar ao pé-direito</button><small data-peajprev="1" style="color:#8a5a00">passa do teto · '+tx.join(' · ')+' · ↶ desfaz</small>';bd.insertBefore(dv,bd.firstChild)}catch(_){}return r}}
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-peajb]');if(!t)return;e.stopPropagation();peAjustar(S.m)},true);
+})();
+</script>
 </body></html>
 

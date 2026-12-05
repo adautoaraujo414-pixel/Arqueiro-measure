@@ -20836,8 +20836,11 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   finally{if(w){try{__wvTo(w)}catch(_){}}CRIANDO--}
   /* a sugestão "ajustar vizinhos ao novo módulo" nasce na criação na parede; o módulo foi pra área livre, então ela não vale mais */try{if(novos.length&&window.libSugLimpa)libSugLimpa()}catch(_){}
   /* criar é UM passo do ↶, mesmo quando a procura do lugar demora (sala cheia: passava de 0,7 s e o desenho final abria um 2º passo, com o módulo ainda na parede) */var hj=window.__histJunta;window.__histJunta=1;try{draw();panel()}catch(_){}finally{window.__histJunta=hj}try{if(window.re3)re3()}catch(_){}
-  if(novos.length)setTimeout(function(){av(livre?'⬜ Criado na área livre · '+nomeSala(rid)+' · solto no piso · veja na Planta ou no 3D':'⚠ Criado no centro do ambiente · '+nomeSala(rid)+' · ficou em cima de outra coisa: não achei lugar livre por perto. Nada foi movido.')},90);return r};
- window.alivre={entra:entra,sai:function(){sai(1)},ativo:function(){return AL?AL.rid:null},abre:abreCat,secao:secao};
+  if(novos.length){/* UM aviso só por criação (Chefe 05/12/2026): quando quem mandou criar já avisa (menu 💼 Escritórios, com o nome e a medida do que nasceu), o aviso genérico daqui não repete; o ⚠ de "sem lugar livre" sai sempre */var ja_=JAAVISA>0;setTimeout(function(){if(!livre)av('⚠ Criado no centro do ambiente · '+nomeSala(rid)+' · ficou em cima de outra coisa: não achei lugar livre por perto. Nada foi movido.');else if(!ja_)av('⬜ Criado na área livre · '+nomeSala(rid)+' · solto no piso · veja na Planta ou no 3D')},90)}return r};
+ var JAAVISA=0;
+ window.alivre={entra:entra,sai:function(){sai(1)},ativo:function(){return AL?AL.rid:null},abre:abreCat,secao:secao,
+  /* pra quem cria por fora do catálogo do modo (menu 💼 Escritórios): ligar = entra no modo no ambiente de agora, sem abrir o catálogo e sem o aviso "escolha o módulo" (o módulo já foi escolhido); comAviso(fn) = roda a criação dizendo que quem chamou já avisa */
+  ligar:function(){return entra(ridAtual())},comAviso:function(fn){JAAVISA++;try{return fn()}finally{JAAVISA--}}};
 })();
 </script>
 <script>
@@ -21381,15 +21384,14 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  try{var p0=window.panel||panel;if(typeof p0==='function')window.panel=panel=function(){var r=p0.apply(this,arguments);try{pinta()}catch(_){}return r}}catch(_){}
  var fechaCat=function(){try{var m=document.getElementById('catm');if(m)m.hidden=true}catch(_){}};
  /* liga o modo Área livre pelo botão de sempre da seção (uma lógica só) */
- var modo=function(){var a=AL_();if(!a)return true;/* sem o modo: as funções dos escritórios já soltam o móvel no piso */if(a.ativo())return true;var b=document.querySelector('[data-alsec] [data-alop="livre"]');if(!b)return false;b.click();fechaCat();return !!a.ativo()};
- var cria=function(k){if(window.RO){av('Projeto só pra ver: não dá pra criar');return null}
+ var modo=function(){var a=AL_();if(!a)return true;/* sem o modo: as funções dos escritórios já soltam o móvel no piso */if(a.ativo())return true;if(typeof a.ligar==='function')return !!a.ligar()&&!!a.ativo();/* versão do modo sem o ligar: o botão de sempre */var b=document.querySelector('[data-alsec] [data-alop="livre"]');if(!b)return false;b.click();fechaCat();return !!a.ativo()};
+ var cria0=function(k){if(window.RO){av('Projeto só pra ver: não dá pra criar');return null}
   var p=String(k).split(':'),t=p[0],x=p.slice(1).join(':'),E9=window.ESCR9,T=window.TAMPO;
   if(!modo()){av('⚠ A área livre não abriu aqui. Nada foi criado.');return null}
-  var n0=(S.mods||[]).length,r=null,msg=null,t0=window.toast,j0=window.__histJunta;
+  var n0=(S.mods||[]).length,r=null,j0=window.__histJunta;
   if(t==='c'){/* ESCRITORIOS-LIVRE (Adauto via Chefe 05/12/2026): móvel do catálogo chamado por AQUI nasce na área livre (ESCR9.doCatalogo, a mesma lógica do E5), sem a pergunta de parede e sem aviso falso; prateleira (act) continua pelo toque no catálogo */try{var ce_=catEscr(),it_=ce_&&ce_.it&&ce_.it[+x];if(it_&&!it_.act&&E9&&typeof E9.doCatalogo==='function'){fechaCat();return E9.doCatalogo(it_)}}catch(e){try{console.warn('ALESC',e)}catch(_){}}
    /* item do catálogo: o toque de sempre no item da categoria 💼 Escritório */var a_=AL_(),c0=null;try{if(a_)a_.abre();else{c0=!!CATALL;CATALL=true}catOpen('escr');var b=document.querySelector('#catm [data-cati="escr|'+(+x)+'"]');if(b){b.click();r=true}}catch(e){try{console.warn('ALESC',e)}catch(_){}}finally{if(c0!==null){try{CATALL=c0}catch(_){}}}fechaCat();if(!r)av('⚠ Esse item não está no catálogo desta versão. Nada foi criado.');return r}
-  /* funções dos escritórios: um passo só do desfazer; a mensagem da função (medidas, lista, corte) é a que fica na tela */
-  try{if(typeof t0==='function')window.toast=toast=function(m){msg=m;return t0.apply(this,arguments)}}catch(_){}
+  /* funções dos escritórios: um passo só do desfazer; a mensagem da função (medidas, lista, corte) é a que fica na tela — o modo Área livre não repete a dele (comAviso) */
   /* um passo só do desfazer: corta antes (não gruda no passo anterior); a função cria o passo dela ao desenhar; o acerto final daqui entra nesse mesmo passo */
   try{if(window.histCorta)histCorta()}catch(_){}
   var h0=HIST.length,u0=HIST[HIST.length-1];
@@ -21401,10 +21403,12 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    else if(t==='z'&&E9&&typeof E9.doZero==='function')r=E9.doZero()}
   catch(e){try{console.warn('ALESC',e)}catch(_){}}
   finally{
-   try{if(HIST.length>h0||HIST[HIST.length-1]!==u0)window.__histJunta=1;draw();panel()}catch(_){}window.__histJunta=j0;try{if(typeof t0==='function')window.toast=toast=t0}catch(_){}}
+   try{if(HIST.length>h0||HIST[HIST.length-1]!==u0)window.__histJunta=1;draw();panel()}catch(_){}window.__histJunta=j0}
   if((S.mods||[]).length<=n0){av('⚠ Não foi criado. Nada mudou no projeto.');return null}
-  if(msg)setTimeout(function(){try{var el=document.getElementById('toast');/* aviso de "sem lugar livre" da área livre tem prioridade */if(el&&!el.hidden&&/^⚠/.test(el.textContent||''))return}catch(_){}av(msg)},160);
   return r||true};
+ /* UM aviso só por criação (Chefe 05/12/2026): pelo menu o módulo já foi escolhido e a função que cria avisa com o nome e a medida; o modo Área livre é avisado disso
+    (comAviso) e não manda os avisos genéricos dele. Pelo fluxo normal da Área livre (Onde criar → catálogo) os avisos dele continuam como são. */
+ var cria=function(k){var a=AL_();return a&&typeof a.comAviso==='function'?a.comAviso(function(){return cria0(k)}):cria0(k)};
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-alesc],[data-alesi]');if(!b)return;e.stopPropagation();
   if(b.dataset.alesi!==undefined){cria(b.dataset.alesi);return}
   ABERTO=!ABERTO;try{pinta()}catch(_){}},true);

@@ -7018,3 +7018,8 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Peças, corte, plano, orçamento e DXF ficam iguais nos livres espalhados e no cômodo inclinado.
   - Diferença: livres lado a lado (soltos de lugares afastados) saem nela com rodapés separados (900+800+900), em vez do contínuo de 2600. O contrário também acontece: espalhados soltos de lugares juntos saem nela com o 2600 fantasma (Erro 1). Agrupar, ⧉, mover/girar por número e a 4ª parede não existem nela; os dados ficam guardados.
 - **Risco identificado (não mexido):** `moldRuns` (base inferior contínua e rodapé frente+trás) só junta módulos da parede da frente, nem de parede lateral nem livres. Com livres lado a lado, as saídas deram iguais às da parede no teste (nenhum trecho desses no catálogo usado).
+- **Bateria (05/12):** 877 de 1007 testes antes do container reiniciar; 1 falha causada por esta mudança: `testMoverNo3DEncaixaNaParedeAte20mmSoDeCostasSemMexerEmNinguem` (lado a lado: "ligado:-450mm").
+  - Causa: com o ímã ligado, dois livres colados passam a ter o rodapé contínuo (o certo agora). A peça do trecho, desenhada pelo 1º, passa por baixo do vizinho. Com isso, o contorno de solidez do 1º (`solidos`, feito das caixas do 3D) crescia até o fim do vizinho, e o livre não podia mais encostar.
+  - Correção: a caixa do trecho é marcada `rfRun`. O `solidos` usa dela só a altura (y0/y1), não o contorno; o rodapé fica dentro da largura do próprio módulo.
+  - O ajudante `sol()` do teste lê as mesmas caixas e ganhou a mesma regra, com comentário. As expectativas (0 mm ligado / 15 mm desligado) não mudaram.
+  - Família livre (38 testes) passa. Os 130 testes que não chegaram a rodar foram rodados à parte.

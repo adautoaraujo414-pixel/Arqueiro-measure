@@ -6926,3 +6926,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - `rpPodeAjustar(a)`: as quatro contas só agem em painel novo (criação), no que está sendo arrastado e no 🔧 Ajustar painel (`__RPAJ`, prévia + ↶);
   - painel que já existe: aviso na lista de sempre ("a porta de correr pede ajuste nos painéis …"), calculado numa cópia com a mesma conta.
 - **Teste:** testPORTACORRERSOZINHA_ProjetoAntigoNaoMudaAvisoEBotaoAjusta (falha em c02216e8, passa depois). Família de painéis 52/52.
+
+## PEDRA-SOZINHA · abrir projeto, o 3D e o desenho baixavam sozinhos o módulo que entra na pedra (varredura do Chefe 05/12/2026; Claude 4)
+- **Erro comprovado** (c02216e8): projeto salvo com balcão de 900 de altura embaixo de pedra a 820. Ao abrir, o `stAdapta` (todo draw, antes da guarda) o punha em 820 sozinho, com um toast.
+- **Correção:**
+  - a regra que baixa só age no gesto da PEDRA (pedra criada ou mudada: assinatura x/w/d/t/e/saia…), no módulo novo (criação) e, neste commit, no campo da altura do módulo (`setv` h/b, regra antiga do Adauto);
+  - abrir, desfazer (`loadState`), 3D e desenho não baixam mais;
+  - aviso (o quê, a altura, o que cabe, a diferença, "a peça entra na pedra") + botão 🪨 Ajustar à pedra no quadro do módulo, com ↶;
+  - a regra da saia/espessura (o encaixado acompanha a pedra) continua.
+- **Teste:** testPEDRASOZINHA_AbrirNaoBaixaModuloAvisoEBotaoAjusta (falha em c02216e8, passa depois). Família da pedra 61/61.

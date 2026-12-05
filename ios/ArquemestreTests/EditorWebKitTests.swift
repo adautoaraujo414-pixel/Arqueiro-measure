@@ -15425,6 +15425,8 @@ final class EditorWebKitTests: XCTestCase {
         /* porta do ambiente pra outra parede: antes girava a câmera pra parede nova e zerava zoom/posição */
         await item('portaOutraParede',async function(){window.__opSel(7);await W(150);var b=v3.querySelector('[data-ow="e"]');if(!b)throw new Error('sem botão');b.click();await W(300);R.portaFoiPraEsquerda=S.ops[0].wall==='e';window.__opSel(0)});
         await item('andarPelaCasa',async function(){fp3api.start();await W(300);fp3api.stop();await W(300)});
+        /* somente leitura (RO): nada é gravado, e a câmera fica pela chave do projeto (ressalva do Code 1, 05/12/2026: com a chave antiga, que levava as paredes laterais, voltava pra vista inicial) · câmera diferente da salva */
+        await abre();window.__camSet({yaw:-.8,pitch:.2,zoom:2.2,px:-30,py:15});await W(80);var cRO=cam();window.RO=1;await fecha();var swA_=JSON.stringify(sideWalls());S.wl=Object.assign({},S.wl||{});S.wl.R=S.wl.R==='n'?'s':'n';draw();await W(200);R.paredeMudou=JSON.stringify(sideWalls())!==swA_;await abre();R.somenteLeituraParedeLateral=cam()===cRO?'fica':'mudou '+cRO+' → '+cam();await fecha();window.RO=0;
         /* reabrir pela lista de projetos: volta a última câmera */
         var cS=await poe();await fecha();saveNow();var gr=(pLoadAll().filter(function(q){return q.id===ID})[0]||{}).cam3;R.gravouNoProjeto=gr&&Math.round(gr.zoom*100)/100===+cS.split('|')[2]?'sim':'não '+JSON.stringify(gr);
         loadState(initLimpo());CUR=null;draw();await abre();await fecha();clk('clb');await W(300);var bo=document.querySelector('[data-po="'+ID+'"]');if(bo)bo.click();await W(300);clk('clx');await W(150);await abre();R.reabrir=cam()===cS?'volta a última câmera':'veio '+cam()+' (era '+cS+')';
@@ -15457,12 +15459,94 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["portaOutraParede"] as? String, "fica")
         XCTAssertEqual(o["andarPelaCasa"] as? String, "fica")
         XCTAssertEqual(o["portaFoiPraEsquerda"] as? Bool, true)
+        XCTAssertEqual(o["somenteLeituraParedeLateral"] as? String, "fica")
+        XCTAssertEqual(o["paredeMudou"] as? Bool, true)
         XCTAssertEqual(o["gravouNoProjeto"] as? String, "sim")
         XCTAssertEqual(o["reabrir"] as? String, "volta a última câmera")
         XCTAssertEqual(o["antigoSemCamera"] as? String, "enquadra como sempre")
         XCTAssertEqual(o["abrirNaoGrava"] as? String, "nada gravado")
         XCTAssertEqual(o["botaoVista"] as? String, "centraliza")
         XCTAssertEqual(o["somenteLeitura"] as? String, "não grava")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testCENTROBOTAO_ToqueNoVazioNaoMexeNaCameraESoOBotaoCentraliza() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var MS=[];window.ambMsg=function(t){MS.push(String(t))};window.confirm=function(){return true};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 04/12/2026 (Adauto, via Chefe · CENTRO-BOTAO): "a câmera só centraliza por botão" · o toque no vazio (2 toques no Normal, 1 no Detalhamento, o toque fora que fecha o quadro da peça) reiniciava a vista sozinho ("Vista reiniciada"). Agora a câmera fica igual e aparece o botão "⌖ Centralizar vista", que some sozinho; só ele centraliza, e depois oferece voltar à vista anterior */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());CUR=null;S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();var x=0;['Balcão 2 portas','Gaveteiro 4 gavetas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=null;draw();panel();
+        var v3=document.getElementById('v3'),cv=document.getElementById('cv3'),clk=function(id){var e=document.getElementById(id);if(e)e.click();return !!e};
+        var cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')};
+        var bt=function(re){return [].filter.call(v3.querySelectorAll('button'),function(b){return !b.hidden&&b.offsetParent&&re.test(b.textContent)})[0]};
+        clk('b3d');await W(500);
+        /* câmera da pessoa: longe, girada e arrastada · o canto esquerdo da tela fica vazio (fora do ambiente) */
+        var C=function(){window.__camSet({yaw:.9,pitch:.45,zoom:.3,px:40,py:-20});return cam()};
+        var ev=function(t,x,y){var r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent(t,{clientX:r.left+x,clientY:r.top+y,pointerId:9,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        var tap=async function(n){var r=cv.getBoundingClientRect(),X=10,Y=Math.round(r.height*.55);for(var i=0;i<n;i++){ev('pointerdown',X,Y);await W(30);ev('pointerup',X,Y);await W(90)}await W(650)};
+        var caso=async function(k,prep,n,fim){var c=C();await W(60);MS=[];if(prep)await prep();var cP=cam();await tap(n);var d=cam();R[k]=(d===cP&&cP===c?'câmera igual':'mexeu '+c+' → '+d)+(MS.some(function(t){return /Vista reiniciada/.test(t)})?' · Vista reiniciada':'');if(fim)await fim()};
+        await caso('normal2toques',null,2);
+        var ce=document.getElementById('v3cen');R.botaoAparece=ce&&!ce.hidden?ce.textContent:'sem botão';
+        await caso('normal1toque',null,1);
+        /* modo peça (T3MODE 'peca'): 1 toque no vazio */await caso('modoPeca1toque',async function(){window.T3MODE='peca';await W(100)},1,async function(){window.T3MODE='';await W(100)});
+        /* quadro da peça aberto (2 toques na peça) e 2 toques fora pra fechar: fecha e a câmera fica */await caso('fecharQuadroDaPeca',async function(){var m=S.mods[0],q=org3api.proj([m.x+m.w/2,(m.h||800)/2,(m.d||560)]);window.__sel3(q[0],q[1]);await W(200);R.quadroAberto=!!window.SEL3},2,async function(){R.quadroFechou=!window.SEL3});
+        var tam=bt(/Tamanho/);await caso('tamanho',async function(){if(tam)tam.click();await W(200)},2);
+        var m2=bt(/Módulo 2D/);await caso('modulo2D',async function(){if(m2)m2.click();await W(200)},2,async function(){var nb=bt(/Normal/);if(nb)nb.click();await W(200)});
+        await caso('mover',async function(){clk('v3m');await W(200)},2,async function(){clk('v3m');await W(200)});
+        await caso('pintar',async function(){clk('v3pt');await W(200)},1,async function(){clk('v3pt');await W(200)});
+        /* só o botão centraliza, e dá pra voltar */
+        var c0=C();await W(60);await tap(2);ce=document.getElementById('v3cen');if(ce&&!ce.hidden){ce.click();await W(250)}var c1=cam();R.botaoCentraliza=c1!==c0&&c1.split('|')[3]==='0'&&c1.split('|')[4]==='0'?'centralizou':'veio '+c1;
+        R.depoisOferece=ce&&!ce.hidden?ce.textContent:'sem botão';if(ce&&!ce.hidden){ce.click();await W(250)}R.voltar=cam()===c0?'voltou à vista anterior':'veio '+cam()+' (era '+c0+')';
+        /* some sozinho (sem diálogo) */C();await tap(2);await W(4600);R.someSozinho=(!ce||ce.hidden)?'sumiu':'continua';
+        /* vistas continuam iguais */C();var iso=v3.querySelector('[data-v="iso"]');if(iso)iso.click();await W(150);R.vistaIso=cam()!==C()?'muda a vista':'ficou';
+        clk('v3x');await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["normal2toques"] as? String, "câmera igual")
+        XCTAssertEqual(o["botaoAparece"] as? String, "⌖ Centralizar vista")
+        XCTAssertEqual(o["normal1toque"] as? String, "câmera igual")
+        XCTAssertEqual(o["modoPeca1toque"] as? String, "câmera igual")
+        XCTAssertEqual(o["quadroAberto"] as? Bool, true)
+        XCTAssertEqual(o["fecharQuadroDaPeca"] as? String, "câmera igual")
+        XCTAssertEqual(o["quadroFechou"] as? Bool, true)
+        XCTAssertEqual(o["tamanho"] as? String, "câmera igual")
+        XCTAssertEqual(o["modulo2D"] as? String, "câmera igual")
+        XCTAssertEqual(o["mover"] as? String, "câmera igual")
+        XCTAssertEqual(o["pintar"] as? String, "câmera igual")
+        XCTAssertEqual(o["botaoCentraliza"] as? String, "centralizou")
+        XCTAssertEqual(o["depoisOferece"] as? String, "↩ Voltar à vista anterior")
+        XCTAssertEqual(o["voltar"] as? String, "voltou à vista anterior")
+        XCTAssertEqual(o["someSozinho"] as? String, "sumiu")
+        XCTAssertEqual(o["vistaIso"] as? String, "muda a vista")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testCENTROBOTAO_DetalhamentoNaoMexeNaCameraEOBotaoVerDeFrente() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var MS=[];window.ambMsg=function(t){MS.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 04/12/2026 (Adauto, "câmera só centraliza por botão") + Chefe 05/12 ("alternar ferramentas"): ligar o 📏 Detalhamento punha a câmera de frente sozinho. Agora a câmera fica, as cotas aparecem igual e o botão "⌖ Ver de frente" leva pra vista de frente de antes, com "↩ Voltar à vista anterior" */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());CUR=null;S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();var x=0;['Balcão 2 portas','Aéreo 2 portas'].forEach(function(n){newTpl(tpl(n));var m=S.mods[S.mods.length-1];m.x=x;x+=m.w});S.m=null;draw();
+        var v3=document.getElementById('v3'),clk=function(id){var e=document.getElementById(id);if(e)e.click();return !!e};
+        var cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')};
+        clk('b3d');await W(500);window.__camSet({yaw:.9,pitch:.45,zoom:1.3,px:40,py:-20});await W(100);var c0=cam();
+        clk('v3det');await W(500);R.ligar=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();R.cotas=!!document.querySelector('#det3svg line[marker-end]');
+        var ce=document.getElementById('v3cen');R.botao=ce&&!ce.hidden?ce.textContent:'sem botão';
+        if(ce&&!ce.hidden){ce.click();await W(300)}R.verDeFrente=cam()==='0|0.12|0.95|0|0'?'de frente':'veio '+cam();R.cotasDeFrente=!!document.querySelector('#det3svg line[marker-end]');
+        R.depois=ce&&!ce.hidden?ce.textContent:'sem botão';if(ce&&!ce.hidden){ce.click();await W(300)}R.voltar=cam()===c0?'voltou':'veio '+cam();
+        window.__camSet({yaw:-.7,pitch:.3,zoom:1.1,px:0,py:0});await W(100);var c1=cam();clk('v3det');await W(300);R.desligar=cam()===c1?'câmera igual':'mexeu';R.barraFechou=!document.getElementById('det3bar')||document.getElementById('det3bar').hidden;
+        clk('v3x');await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["ligar"] as? String, "câmera igual")
+        XCTAssertEqual(o["cotas"] as? Bool, true)
+        XCTAssertEqual(o["botao"] as? String, "⌖ Ver de frente")
+        XCTAssertEqual(o["verDeFrente"] as? String, "de frente")
+        XCTAssertEqual(o["cotasDeFrente"] as? Bool, true)
+        XCTAssertEqual(o["depois"] as? String, "↩ Voltar à vista anterior")
+        XCTAssertEqual(o["voltar"] as? String, "voltou")
+        XCTAssertEqual(o["desligar"] as? String, "câmera igual")
+        XCTAssertEqual(o["barraFechou"] as? Bool, true)
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
@@ -30162,8 +30246,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         B('front');await W(80);R.frente=cam();B('top');await W(80);R.cima=cam();B('left');await W(80);R.lado=cam();
         /* 📐 ligado pela pessoa: Frente continua sem perspectiva */
         document.getElementById('v3orto').click();await W(50);B('front');await W(80);R.manual=cam();document.getElementById('v3orto').click();await W(50);
-        /* toque no vazio: "Vista reiniciada" na vista inicial de sempre */
-        B('iso');await W(80);__sel3(3,3);await W(80);R.reinicio=cam()+' · '+/Vista reiniciada/.test(am());
+        /* toque no vazio: pedido do Adauto de 04/12/2026 — câmera só centraliza por botão. Antes o toque no vazio reiniciava sozinho ("Vista reiniciada");
+           agora a câmera fica e o reinício (a mesma vista inicial de sempre) vem do botão "⌖ Centralizar vista" que o toque mostra */
+        B('iso');await W(80);var cIso_=cam();__sel3(3,3);await W(80);R.toqueNoVazio=cam()===cIso_?'câmera igual':'mexeu';var cen_=document.getElementById('v3cen');if(cen_&&!cen_.hidden)cen_.click();await W(80);R.reinicio=cam()+' · '+/Vista centralizada/.test(am());
         /* o toque escolhe a peça da frente na isométrica técnica (raio nas caixas do 3D) */
         var OKB=function(b){return b.nm&&/^\d+:/.test(b.nm)&&b.g!=='sh'&&b.a>0&&!b.wl&&!b.cs&&!b.mv3&&!b.ledl&&!(!b.pk&&(b.ferr||/^\d+:(Corrediça|Dobradiça|Pistão|Puxador|Suporte|Trilho|Pé )/.test(b.nm)))};
         var RAY=function(cx,cy,bx){var P=window.PM3;var nx=cx/P.w*2-1,ny=1-cy/P.h*2,r1=[0,1,2,3].map(function(i){return P.X[i]-nx*P.W[i]}),r2=[0,1,2,3].map(function(i){return P.Y[i]-ny*P.W[i]}),best=null,bw=1e18;
@@ -30181,6 +30266,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["lado"] as? String, "perspectiva -71.62° 5.73°", "Lado como sempre")
         XCTAssertEqual(o["manual"] as? String, "orto 0° 0°", "com o 📐 ligado pela pessoa, a Frente continua sem perspectiva")
         XCTAssertEqual(o["reinicio"] as? String, "perspectiva 34.377° 20.054° · true", "Vista reiniciada: a vista inicial de sempre")
+        XCTAssertEqual(o["toqueNoVazio"] as? String, "câmera igual") // pedido do Adauto de 04/12/2026 — câmera só centraliza por botão
         XCTAssertEqual(o["toque"] as? String, "100% contra o raio", "o toque escolhe a peça da frente na isométrica técnica (verdade = raio nas caixas do 3D)")
         XCTAssertEqual(o["dados"] as? Bool, true, "só câmera: nada da fabricação muda")
         XCTAssertEqual(o["errs"] as? String, "")

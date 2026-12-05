@@ -7269,3 +7269,30 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
 - **Causa:** `criaEm` chamava `entra(face)` e seguia pro `addStone` sem conferir se a vista abriu.
 - **Correção:** se a vista da face não abriu, não cria nada, tira o passo do ↶ e avisa "Não deu pra abrir a parede da planta pra pôr a pedra (…). Nada foi criado." (i18n).
 - **Teste:** `testFAMPEDRA_PedraNaFaceQueNaoAbreNaoCriaNoFundo`. Falha antes e passa depois.
+
+## CENTRO-BOTAO · toque no vazio do 3D reiniciava a vista sozinho ("Vista reiniciada") (pedido do Adauto de 04/12/2026 via Chefe — câmera só centraliza por botão) — Claude 7
+- **Gesto (e5bc9870 e de452b10):** `sel3` sem peça e sem nada no ponto tocado (fundo, fora do ambiente) clicava a Isométrica com `__V3RESET` e mostrava "Vista reiniciada".
+  - Modo Normal: 2 toques no vazio (com a câmera perto, o 2 toques cai no `sel3`). Vale também com ✥ Mover ligado.
+  - Modo peça (`T3MODE 'peca'`, sem botão hoje, só por código): 1 toque no vazio.
+  - Quadro da peça aberto (2 toques na peça): 2 toques fora pra fechar fechavam **e** reiniciavam a vista. Com 1 toque fora o quadro fecha sem mexer na câmera (`sel3(-9999)`), como antes.
+  - Não disparam: Tamanho, Módulo 2D, Pintar (cada um trata o toque antes) e o 1 toque no Normal (`one3`).
+  - "↺ Só voltar a vista" do menu da parede é botão explícito: continua.
+- **Causa raiz:** um reinício de vista ligado a um toque que a pessoa dá sem querer (no vazio). O pedido diz que só um botão específico centraliza.
+- **Correção (§0, nada removido):**
+  - O toque no vazio não mexe na câmera. Aparece o botão discreto "⌖ Centralizar vista" (canto de baixo à direita do 3D), sem diálogo, que some em 4 s.
+  - Só o toque nele centraliza, e é a mesma vista inicial de antes (Isométrica com `__V3RESET`).
+  - A câmera de antes fica guardada e o mesmo botão vira "↩ Voltar à vista anterior" por 6 s (não há ↶ de câmera).
+  - As vistas Isométrica/Frente/Cima/Lado continuam iguais.
+  - en/es: 4 chaves novas.
+- **Teste:** `testCENTROBOTAO_ToqueNoVazioNaoMexeNaCameraESoOBotaoCentraliza`.
+  - Cobre: Normal 2 toques e 1 toque, modo peça, fechar o quadro da peça, Tamanho, Módulo 2D, Mover, Pintar, o botão aparece, centraliza, volta, some sozinho, a Isométrica continua mudando a vista.
+  - Em de452b10 falha em: Normal 2 toques, modo peça, fechar quadro, Mover, botão e voltar. Depois passa.
+- **Achado fora do escopo (não mexido, para decisão):** o 📏 Detalhamento (cotas no 3D) põe a câmera de frente ao ligar (`__cam(0,0.12,0.95)`). É troca de ferramenta que mexe na câmera.
+- **📏 Detalhamento (Chefe 05/12, "alternar ferramentas"):**
+  - Erro: ligar o 📏 fazia `__cam(0,0.12,0.95)` (câmera de frente sozinha).
+  - Correção: a câmera fica e as cotas aparecem igual. O mesmo botão vira "⌖ Ver de frente" (mesma vista de antes) e depois "↩ Voltar à vista anterior".
+  - Com a barra do 📏 aberta, o botão sobe acima dela (no 375 cobria o ✕).
+  - Teste `testCENTROBOTAO_DetalhamentoNaoMexeNaCameraEOBotaoVerDeFrente`: em 8c7584f3 falha em ligar, botão, depois e voltar. Depois passa.
+- **Ressalva do Code 1 (mutante M1, chave antiga):**
+  - `testCAMERAFICA_` ganhou o caso somente leitura: câmera diferente da salva, liga a parede direita e reabre o 3D.
+  - Com a chave antiga o mutante agora falha ("mudou -0.8|0.2|2.2|-30|15 → 1.1|0.5|1.76|…"). Com a chave nova passa.

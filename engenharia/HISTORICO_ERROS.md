@@ -7584,6 +7584,88 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Família:** todos os que chamam `modHit`/`modOv` (arrasto 2D e 3D, troca de parede, planta, encaixe do novo). Par parede × parede: não mexido.
 - **Teste:** `testLIVREARRASTO_ModuloDeParedeNaoBateEmLivreLongeEBateNoLivreNaFrente`. Antes: "true / ficou em 569" com o livre longe; "false / ficou em 1400" com o livre na frente.
 
+## PENDÊNCIAS · pergunta ao Adauto — Livre montagem no que o editor por vãos ainda não representa (SEM-BLOQUEIO E; Chefe 05/12/2026) — Claude 10
+- **Situação:** "Livre montagem" agora converte módulo com gaveta (direto ou com UMA pergunta e prévia). Continua **sem converter**, com o motivo real no aviso ("ℹ Livre montagem ainda não representa este módulo: …. Nada mudou."), nestes casos (`rgFromX`):
+  1. módulo de canto e nicho;
+  2. prateleira que atravessa todos os vãos;
+  3. divisória com recuo;
+  4. engrosso na lateral;
+  5. vão com porta de correr;
+  6. vão de geladeira;
+  7. vão de cama.
+- **Pergunta:** nesses casos, o que o Adauto quer que aconteça ao tocar em "Livre montagem"? (a) continuar só avisando o motivo; (b) converter o que der e deixar o vão especial como está; (c) outra coisa. Não inventei conversão pra eles.
+- **Item D:** testado só no nível do `EM.orienta` (com `EM.pecaNova` de verdade), **não pelo toque**: na vista de frente a criação sempre acha lugar.
+
+## PENDÊNCIAS · lote SEM-BLOQUEIO A–J (Claude 10, 05/12/2026) — o que NÃO foi feito ou verificado
+- **i18n en/es dos avisos novos: FEITO** (Chefe 05/12/2026, 2ª ordem): 54+6 chaves (por trecho, como o tradutor do editor segmenta) em `i18n/en.json` e `es.json`; teste `testSEMBLOQUEIO_I18N_TextosNovosTemTraducaoEnEEs` (esquema do app). **Exceção conhecida:** o aviso do afastamento (A) leva o nome da peça no meio do trecho ("a peça Base inferior deste módulo entra em módulo"), que não vira chave: esse pedaço continua em português. Verificado por mim com o dicionário injetado no `fetch` da página (sem servidor); **não rodei pelo esquema do app/HTTP**: os testes `testI18N_*` + o novo precisam do runner HTTP (Code 1/2).
+- **F, G, H, I, J:** cada um com teste novo que falha em a876e471 e passa na ponta (sonda própria); a **família de regressão final nas 3 telas não fechou** (rodando quando parei). A–E: 49/49 em 1366, 430 e 820 (e aprovados pelo Code 2).
+- **Não reproduzidos (risco, não mexidos):** K trocar o livre pra parede cheia, L arrastar ilha contra livre, M `EM.adapta` (não oferece "aplicar mesmo assim"), N bolinha da peça no quadro, O diálogo "Peças livres do modelo que não cabem aqui"; botões "Alinhar pelo 1º"/"Distribuir" num móvel livre. Os gestos (arrasto) com Área livre ligada/desligada ainda precisam ser reproduzidos pelo toque (pedido do Chefe).
+- **Testes antigos:** `testESCRITORIO_AlinharPecaNoMovel` (chave "bate") teve a expectativa trocada com comentário datado (SEM-BLOQUEIO G).
+
+## SEM-BLOQUEIO A · afastamento da parede que entrava em outro móvel era recusado (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
+- **Regra:** Adauto 27/11 (§12): incompatibilidade física = aviso, preservando o que o cliente fez. Nada de recusar.
+- **Como reproduzir (a876e471):** Balcão na parede do fundo (x 100) + Balcão na parede esquerda a 700 mm do canto. Estrutura do Módulo › Afastamento da parede = 30 cm. Antes: "⚠ Não dá pra afastar 30,0 cm: a peça Base inferior deste módulo entraria em módulo 2… Nada foi alterado" e o campo voltava pra 0.
+- **Causa:** o campo desfazia o que o `EM.afastar`/`EM.tenta` recusava.
+- **Correção:** o afastamento digitado fica (`m.zo`) com a marca `m.zoSb`; aviso na hora dizendo em quê entra; registro em `p06Avisos` (o par de módulos pela conta de sempre; o que não é par de módulos, pelo que passou a entrar por causa do afastamento — a mesma conta do `EM.tenta`). Só o afastamento muda; ↶ desfaz. Projeto antigo não ganha aviso novo (só confere quem tem a marca).
+- **Família:** as outras recusas do editor de peças (B, C, D abaixo) e a de livre montagem (E).
+- **Teste:** `testSEMBLOQUEIO_A_AfastamentoDigitadoFicaEAvisa` (pelo campo de verdade; falha em a876e471).
+
+## SEM-BLOQUEIO B · medida/posição digitada na peça livre que entrava em outra era recusada (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** Balcão 2 portas com uma peça livre 300 × 300 dentro dele; Estrutura do Módulo › Editar › "Da esquerda do módulo" = 5. Antes: "⚠ Não dá: a peça entraria em módulo 1 (Lateral esquerda). Nada foi alterado." e o campo voltava.
+- **Causa:** o campo desfazia o que o `EM.pecaMuda` recusava (a regra de sólido das peças livres). O mesmo aviso servia o "Fechar vão".
+- **Correção:** o número fica (a peça é aplicada pelo `EM.criaSemBater`, o mesmo caminho do "Colocar mesmo assim"), a peça leva a marca `q.sb`, aviso na hora e registro em `p06Avisos` ("Peça … entra em …", onde, quanto — pelas caixas do 3D). "Fechar vão" que bate: fecha e avisa igual. Medida zero continua recusada. Arrastar a peça no desenho continua parando encostada (gesto; não é recusa de número) — não mexido.
+- **Teste:** `testSEMBLOQUEIO_B_MedidaDigitadaNaPecaLivreFicaEAvisa` (pelo campo de verdade; falha em a876e471).
+
+## SEM-BLOQUEIO C · criar peça livre num ponto em que ela entra em outra era recusado (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** Balcão 2 portas; Estrutura do Módulo › Criar Régua › Lateral de acabamento; segurar 2 s em cima da lateral esquerda. Antes: "⚠ Não dá: a peça entraria em módulo 1 (Lateral esquerda). A peça não foi criada." O mesmo nas outras vistas (`EM.mvCria`).
+- **Causa:** `EM.criarEm` e `EM.mvCria` desfaziam quando o `EM.pecaNova` recusava pelo sólido.
+- **Correção:** a criação que bate é refeita pelo `EM.criaSemBater` (mesmo caminho do "Colocar mesmo assim"), a peça leva `q.sb`, o aviso diz em quê entra e o `p06Avisos` registra (onde, quanto). A tentativa "a seco" da escolha de orientação continua sem forçar. Onde cabe: igual a antes.
+- **Teste:** `testSEMBLOQUEIO_C_SegurarPraCriarPecaQueEntraEmOutraCriaEAvisa` (PointerEvent de verdade, 2 s; falha em a876e471).
+
+## SEM-BLOQUEIO D · "Não cabe peça de 15 mm aqui" recusava criar a peça (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
+- **Onde:** `EM.orienta` (escolha De frente / Em pé / Deitada depois do segurar 2 s).
+- **Antes (a876e471):** se nenhuma orientação passava na tentativa a seco, saía "⚠ Não cabe peça de 15 mm aqui: entraria em …" e nada era criado.
+- **Correção:** sem orientação que caiba, a peça nasce na orientação do plano da vista (a 1ª opção de sempre); a criação (item C) avisa em quê entra e registra em `p06Avisos`. Com uma ou mais que cabem: igual a antes.
+- **Não verificado pelo toque:** na vista de frente a criação sempre acha lugar (empilha na frente), então não consegui provocar o "nenhuma cabe" com PointerEvent; o teste chama o `EM.orienta` com tentativa e criação reais.
+- **Teste:** `testSEMBLOQUEIO_D_NenhumaOrientacaoCabeCriaNaDoPlanoEAvisa` (falha em a876e471: devolve 0 e recusa).
+
+## SEM-BLOQUEIO E · "Livre montagem" recusada em módulo com gaveta no vão (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** Gaveteiro 3 gavetas (ou Balcão porta + gavetas) › aba do módulo › composição da frente › "Livre montagem". Antes: "Este módulo não vira livre montagem do jeito que está (gaveta, basculante ou vidro no vão). Nada mudou."
+- **Causa:** o botão só tentava o `rgConvert` antigo (`rgFrom`/`colNode`, que não conhece gaveta); a conversão completa (`rgConvertTry`/`colNodeX`, feita pro "Dividir este vão") já existia e não era usada aqui.
+- **Correção:** se o `rgConvert` não converte, o botão usa o `rgConvertTry`: peças iguais → converte direto (gaveteiros); peças que mudam → UMA pergunta com a prévia "Saem / Entram" e "Converter mesmo assim" (porta + gavetas); ↶ desfaz. Nada muda antes da resposta.
+- **O que continua sem converter (com o motivo real no aviso):** o que o editor por vãos ainda não representa — canto/nicho, prateleira que atravessa todos os vãos, divisória com recuo, engrosso na lateral, porta de correr, geladeira, cama (`rgFromX`). Não inventei conversão pra esses: **pendente de decisão**.
+- **Teste:** `testSEMBLOQUEIO_E_LivreMontagemComGavetaConverteOuPerguntaUmaVez` (pelo botão; falha em a876e471).
+
+## SEM-BLOQUEIO F · medida da peça livre no quadro do 3D que entrava em outra era recusada (varredura; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** Balcão 2 portas com peça livre 300 × 300 dentro; 3D › tocar na peça › Largura = 1200. Antes: "⚠ 1200 mm: a peça entraria em módulo 1 (Lateral direita). Nada foi alterado."
+- **Causa:** `pcLivreSet` desfazia o que o `EM.pecaMuda` recusava (mesma raiz do item B, outra tela).
+- **Correção:** igual ao B: aplica pelo `EM.criaSemBater`, marca `q.sb`, avisa e registra em `p06Avisos`.
+- **Teste:** `testSEMBLOQUEIO_F_MedidaNoQuadroDo3DFicaEAvisa`.
+
+## SEM-BLOQUEIO G · "Alinhar" peça livre que entraria em outra era recusado (varredura; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** Balcão 2 portas com peça livre 300 × 300 a 100 mm da esquerda; 3D › tocar na peça › Alinhar › Esquerda. Antes: "⚠ Não alinhou: a peça entraria em módulo 1 (Lateral esquerda). Nada foi alterado."
+- **Correção:** `ESCR9.alinha` aplica pelo `EM.criaSemBater`, marca `q.sb`, avisa e registra em `p06Avisos`; o retorno passa a ser `{ok:true, anda, com}`.
+- **Expectativa antiga mudada (com data no teste):** `testESCRITORIO_AlinharPecaNoMovel`, chave "bate": de "avisa e não move" pra "alinha e avisa".
+- **Teste:** `testSEMBLOQUEIO_G_AlinharPecaQueEntraEmOutraAlinhaEAvisa`.
+
+## SEM-BLOQUEIO H · "voltar a peça como estava" com o lugar ocupado era recusado (varredura; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** peça livre 300 de largura diminuída pra 120 pelo quadro do 3D; outra peça criada no lugar que sobrou; ↺ voltar. Antes: "⚠ Não voltou: a peça entraria em módulo 1 (Peça 15 mm · livre)."
+- **Correção:** `pcLivreOrig` deixa a peça na medida/posição de antes, marca `q.sb`, avisa (o aviso de sucesso do quadro não cobre mais o ⚠) e o `p06Avisos` registra.
+- **Teste:** `testSEMBLOQUEIO_H_VoltarPecaAoOriginalComLugarOcupadoVoltaEAvisa`.
+
+## SEM-BLOQUEIO I · girar o móvel livre que entraria em outro era recusado (varredura; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** dois balcões soltos, o de trás a 20 mm do da frente; barra ⟲⟳ › ⟲ 90°. Antes: "⚠ Girado, ele entraria em outro móvel: ficou como estava" e o móvel não girava. O menu do toque tinha o mesmo texto.
+- **Causa:** `lvGira` recusa via `lvTenta`; o Movimentar do 3D já usava o `__lvGiraForca` (giro em volta do centro, sem a recusa) com prévia.
+- **Correção:** barra e menu do toque: se o `lvGira` recusa, usam o `__lvGiraForca` (com `snap()` pro ↶), avisam o motivo e o `p06Avisos` registra o par pela conta única (`libCol3`). Móvel travado continua sem girar.
+- **Teste:** `testSEMBLOQUEIO_I_GirarMovelLivreQueEntraEmOutroGiraEAvisa` (botão de verdade da barra).
+
+## SEM-BLOQUEIO J / LIVRE-COORD · campos X/Z das Coordenadas num móvel livre não moviam nada (varredura; Chefe 05/12/2026) — Claude 10
+- **Classificação:** erro comprovado (campo sem efeito e sem aviso), mesma raiz do LIVRE-SETAS: o `m.x` do livre é só o ponto de giro.
+- **Como reproduzir (a876e471):** Balcão 2 portas livre em lx 2000 / lz 2000; aba do módulo › ⌖ Coordenadas › X = 3000. O campo mostrava 905 (o `m.x`) e depois de digitar nada andava; Z gravava o afastamento (`zo`), também sem efeito.
+- **Correção:** `coordVal` mostra a pegada de verdade (`lvFoot`: borda esquerda e traseira; girado ou não); `coordAplica` leva o móvel (`lx`/`lz`) e o Y é o chão; só este móvel anda; entrar em outro não bloqueia (aparece em ⚠ avisos). Módulo de parede: igual a antes. Rótulos próprios do livre.
+- **Teste:** `testSEMBLOQUEIO_J_CoordenadasDoMovelLivreLevamOMovel` (campo de verdade; falha em a876e471).
+- **Não verificado:** os botões "Alinhar pelo 1º" (`data-pfm`) e "Distribuir" no móvel livre (risco, não reproduzi).
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

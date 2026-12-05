@@ -39537,7 +39537,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["acDir"] as? String, "x 1180 (largura 1400 − 220) · andou 80", "acessório encosta na direita do móvel")
         XCTAssertEqual(o["acFrente"] as? String, "z 950 · andou 870", "acessório encosta na frente")
         XCTAssertEqual(o["acChao"] as? String, "y 300 · já estava", "já alinhado: avisa e não cria passo")
-        XCTAssertEqual(o["bate"] as? String, "false · z 0 (era 0) · módulo 2 (Pé painel · livre) · true", "peça livre que entraria em outra: avisa e não move (nada é empurrado)")
+        /* expectativa mudada por pedido aprovado: SEM-BLOQUEIO G (Chefe 05/12/2026, regra do Adauto 27/11, §12 — não bloquear, avisar). Antes: "false · z 0 (era 0) · … · true" (avisava "Não alinhou" e não movia). Agora a peça vai pra frente do móvel como pedido (z 800), o resultado diz em quê ela entra e o aviso não é mais "Não alinhou"; nada é empurrado */
+        XCTAssertEqual(o["bate"] as? String, "true · z 800 (era 0) · módulo 2 (Pé painel · livre) · false", "peça livre que entra em outra ao alinhar: alinha, avisa em quê entra e nada é empurrado")
         XCTAssertEqual(o["livre"] as? String, "true · z 700 + 700 = 1400 · andou 100 · as outras iguais 0,0 1375,0", "peça livre alinhada; as outras ficam onde estavam")
         XCTAssertEqual(o["desfazAlinha"] as? String, "z 600", "↶ um passo")
         XCTAssertEqual(o["barra"] as? String, "6 botões: Esquerda,Direita,Fundo,Frente,Topo,Chão", "barra Alinhar no quadro do 3D (peça livre e acessório)")
@@ -40957,5 +40958,369 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["impossivel"] as? String, "placas iguais true · quadro fechado · aviso: ⚠ Não dá pra aplicar essa junta: 2 placas com vão de 200 mm não deixam largura pras placas (a fileira tem 110 mm e os vãos somam 200 mm). Nada foi alterado.")
         XCTAssertEqual(o["cabe"] as? String, "ok · x 100 largura 292.5 | x 407.5 largura 292.5 · quadro fechado · aviso: 2 placas com vão de 15 mm · tamanho total igual · lista nada")
         XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* SEM-BLOQUEIO A (regra do Adauto 27/11, §12: não bloquear, avisar; levantado pelo Claude 8, Chefe 05/12/2026): "Afastamento da parede" digitado que fazia o módulo
+       entrar em outro era RECUSADO ("Não dá pra afastar … Nada foi alterado"). Agora o afastamento fica como a pessoa digitou, só ele muda, o app avisa em quê entra
+       (o quê, onde, quanto) e fica registrado em ⚠ avisos; ↶ desfaz; salvar e reabrir mantém. Sem bater: igual a antes. */
+    func testSEMBLOQUEIO_A_AfastamentoDigitadoFicaEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var digita=async function(v){S.m=S.mods[0];S.tab=0;panel();await W(60);var i=document.querySelector('#bd [data-emzo]');i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(150);var j=document.querySelector('#bd [data-emzo]');return j?j.value:'sem campo'};
+        /* balcão na parede do fundo (x 100–1000, z 0–566) e outro na parede esquerda a partir de 700 mm do canto (x 0–566, z 700–1600): afastar o 1º 30 cm faz ele entrar no 2º */
+        var cena=async function(){loadState(initLimpo());S.W=8000;S.RD=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.x=100;b.wing='e';b.x=700;S.W=5000;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(30)};
+        await cena();var a=S.mods[0],b=S.mods[1];R.antes='afastamento '+zoOf(a)+' · avisos: '+av();var jb=JSON.stringify(b),ja=JSON.stringify(a);
+        var n0=TS.length,campo=await digita(30);a=S.mods[0];b=S.mods[1];
+        R.digitou='campo '+campo+' · afastamento '+zoOf(a)+' mm';R.toast=TS.slice(n0).filter(function(t){return /afast/i.test(t)}).join(' | ');R.aviso=av();
+        var d={},o=JSON.parse(ja),n=JSON.parse(JSON.stringify(a));Object.keys(n).forEach(function(k){if(JSON.stringify(n[k])!==JSON.stringify(o[k]))d[k]=n[k]});R.soOAfastamentoMudou=JSON.stringify(d)+' · o outro igual '+(JSON.stringify(b)===jb);
+        /* ↶ */document.getElementById('und').click();await W(80);R.desfaz='módulos '+S.mods.length+' · afastamento '+(S.mods[0]?zoOf(S.mods[0]):'?')+' · '+av();
+        /* salvar e reabrir com o afastamento aplicado */await cena();await digita(30);var st=JSON.parse(JSON.stringify(snapState()));loadState(st);draw();R.reabriu='afastamento '+zoOf(S.mods[0])+' · '+av();
+        /* voltar digitando 0: o aviso some */await digita(0);R.voltaDigitando='afastamento '+zoOf(S.mods[0])+' · '+av();
+        /* sem bater: igual a antes */await cena();var n1=TS.length;await digita(5);R.semBater='afastamento '+zoOf(S.mods[0])+' · avisos na hora '+TS.slice(n1).filter(function(t){return /⚠/.test(t)}).length+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "afastamento 0 · avisos: abre: As 2 portas de Módulo 1 batem em Módulo 2 ao abrir · parede do fundo · 109 a 549 mm da esquerda · abre só 79 mm de 440 mm", "antes: sem afastamento")
+        XCTAssertEqual(o["digitou"] as? String, "campo 30,0 · afastamento 300 mm", "o afastamento digitado fica (antes: voltava pra 0)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Afastado 30,0 cm, como você digitou: a peça Base inferior deste módulo entra em módulo 2 (Base inferior). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora: em quê entra")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede esquerda · 496 × 820 × 196 mm (largura × altura × profundidade)", "registrado em ⚠ avisos com onde e quanto")
+        XCTAssertEqual(o["soOAfastamentoMudou"] as? String, "{\"zoSb\":1,\"zo\":300} · o outro igual true", "só o afastamento deste módulo muda; o outro igual")
+        XCTAssertEqual(o["desfaz"] as? String, "módulos 2 · afastamento 0 · abre: As 2 portas de Módulo 1 batem em Módulo 2 ao abrir · parede do fundo · 109 a 549 mm da esquerda · abre só 79 mm de 440 mm", "↶ volta")
+        XCTAssertEqual(o["reabriu"] as? String, "afastamento 300 · sobre: Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede esquerda · 496 × 820 × 196 mm (largura × altura × profundidade)", "salvar e reabrir mantém o afastamento e o aviso")
+        XCTAssertEqual(o["voltaDigitando"] as? String, "afastamento 0 · abre: As 2 portas de Módulo 1 batem em Módulo 2 ao abrir · parede do fundo · 109 a 549 mm da esquerda · abre só 79 mm de 440 mm", "digitando 0 de novo o aviso some")
+        XCTAssertEqual(o["semBater"] as? String, "afastamento 50 · avisos na hora 0 · abre: As 2 portas de Módulo 1 batem em Módulo 2 ao abrir · parede do fundo · 109 a 549 mm da esquerda · abre só 29 mm de 440 mm", "sem bater: aplica sem aviso, como antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* SEM-BLOQUEIO B (regra do Adauto 27/11, §12; levantado pelo Claude 8, Chefe 05/12/2026): medida ou posição digitada numa peça livre que fazia ela entrar em outra
+       era RECUSADA ("Não dá: a peça entraria em … Nada foi alterado"). Agora fica como a pessoa digitou (só essa peça muda), o app avisa em quê entra e registra
+       em ⚠ avisos com onde e quanto; ↶ desfaz; salvar e reabrir mantém. Medida zero continua recusada (não é peça). */
+    func testSEMBLOQUEIO_B_MedidaDigitadaNaPecaLivreFicaEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var pc=function(){var q=(S.mods[0].pl||[])[0];return q?[q.x,q.y,q.w,q.h,q.z,q.d].join(',')+(q.sb?' · marcada':''):'sem peça'};
+        var digita=async function(k,v){S.m=S.mods[0];S.tab=0;var q=S.m.pl[0];EM.st.sel=q.id;panel();await W(60);var i=document.querySelector('#bd [data-empk="'+q.id+'|'+k+'"]');if(!i)return 'sem campo';i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(150);var j=document.querySelector('#bd [data-empk="'+q.id+'|'+k+'"]');return j?j.value:'sem campo'};
+        /* balcão 2 portas com uma placa livre de 300 × 300 dentro do módulo, sem tocar em nada; digitar "Da esquerda" = 5 faz ela entrar na lateral esquerda */
+        var cena=async function(){loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));var m=S.mods[0];m.x=500;draw();__build();var r=EM.pecaNova(m,{k:'peca',ax:'z',x:100,y:100,w:300,h:300,z:200,d:15});draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(30);return r.ok};
+        R.criou=await cena();R.antes=pc()+' · '+av();var jm=JSON.stringify(S.mods[0]);
+        var n0=TS.length,campo=await digita('x',5);R.digitou='campo '+campo+' · peça '+pc();R.toast=TS.slice(n0).filter(function(t){return /⚠/.test(t)}).join(' | ');R.aviso=av();
+        var o=JSON.parse(jm),n=JSON.parse(JSON.stringify(S.mods[0]));var d=Object.keys(n).filter(function(k){return JSON.stringify(n[k])!==JSON.stringify(o[k])});R.soAPecaMudou=d.join(',')+' · peças do módulo '+partsOf(S.mods[0]).length;
+        document.getElementById('und').click();await W(80);R.desfaz=pc()+' · '+av();
+        await cena();await digita('x',5);var st=JSON.parse(JSON.stringify(snapState()));loadState(st);draw();R.reabriu=pc()+' · '+av();
+        var n2=TS.length;await digita('x',100);R.voltaDigitando=pc()+' · '+av();
+        await cena();var n1=TS.length;await digita('x',150);R.semBater=pc()+' · avisos na hora '+TS.slice(n1).filter(function(t){return /⚠/.test(t)}).length+' · '+av();
+        var n3=TS.length;await digita('w',0);R.medidaZero=pc()+' · '+TS.slice(n3).filter(function(t){return /⚠/.test(t)}).join(' | ');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["criou"] as? Bool, true, "cenário: a peça livre nasce sem tocar em nada")
+        XCTAssertEqual(o["antes"] as? String, "100,100,300,300,200,15 · nenhum", "antes: sem aviso")
+        XCTAssertEqual(o["digitou"] as? String, "campo 5 · peça 5,100,300,300,200,15 · marcada", "o número digitado fica (antes: voltava)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Ficou como você digitou, mas a peça entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 10 × 300 × 15 mm (largura × altura × profundidade)", "registrado em ⚠ avisos: o quê, onde, quanto")
+        XCTAssertEqual(o["soAPecaMudou"] as? String, "pl · peças do módulo 16", "só a lista de peças livres muda; nenhuma peça do módulo some")
+        XCTAssertEqual(o["desfaz"] as? String, "100,100,300,300,200,15 · nenhum", "↶ volta")
+        XCTAssertEqual(o["reabriu"] as? String, "5,100,300,300,200,15 · marcada · sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 10 × 300 × 15 mm (largura × altura × profundidade)", "salvar e reabrir mantém a peça e o aviso")
+        XCTAssertEqual(o["voltaDigitando"] as? String, "100,100,300,300,200,15 · marcada · nenhum", "tirando a peça de dentro o aviso some")
+        XCTAssertEqual(o["semBater"] as? String, "150,100,300,300,200,15 · avisos na hora 0 · nenhum", "sem bater: igual a antes")
+        XCTAssertEqual(o["medidaZero"] as? String, "150,100,300,300,200,15 · ⚠ Medida tem que ser maior que zero", "medida zero continua recusada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* SEM-BLOQUEIO C (regra do Adauto 27/11, §12; levantado pelo Claude 8, Chefe 05/12/2026): segurar 2 s pra criar uma peça livre num ponto em que ela só existe
+       entrando em outra era RECUSADO ("Não dá: a peça entraria em … A peça não foi criada"). Agora a peça nasce onde a pessoa segurou, só ela entra no módulo,
+       o app avisa em quê entra e registra em ⚠ avisos; ↶ desfaz; salvar e reabrir mantém. Onde cabe sem entrar em nada: igual a antes. Pelo toque de verdade. */
+    func testSEMBLOQUEIO_C_SegurarPraCriarPecaQueEntraEmOutraCriaEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var pcs=function(){return (S.mods[0].pl||[]).map(function(q){return q.k+' '+[q.x,q.y,q.w,q.h,q.z,q.d].join(',')+(q.sb?' · marcada':'')}).join(' ; ')||'nenhuma'};
+        var sv=document.getElementById('svg');
+        var segura=async function(k,fx,fy){S.m=S.mods[0];S.tab=0;EM.st.modo=k;EM.st.rg=1;panel();draw();await W(80);var g=sv.querySelector('[data-mi="0"]')||sv.querySelector('#mod'),r=(g||sv).getBoundingClientRect(),cx=r.left+r.width*fx,cy=r.top+r.height*fy,t=document.elementFromPoint(cx,cy)||sv;
+         t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:7,clientX:cx,clientY:cy,pointerType:'touch',isPrimary:true}));await W(2250);
+         window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,clientX:cx,clientY:cy,pointerType:'touch',isPrimary:true}));await W(200);return Math.round(r.width)+'x'+Math.round(r.height)};
+        var cena=async function(){loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));S.mods[0].x=500;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(50)};
+        /* segurar 2 s em cima da lateral esquerda do balcão com a "Lateral de acabamento": ali ela só existe entrando na lateral */
+        await cena();R.antes=pcs()+' · '+av();var jm=JSON.stringify(S.mods[0]),np=partsOf(S.mods[0]).length;
+        var n0=TS.length;await segura('latac',0.05,0.5);R.criou=pcs();R.toast=TS.slice(n0).join(' | ');R.aviso=av();
+        var o=JSON.parse(jm),n=JSON.parse(JSON.stringify(S.mods[0]));R.soAPecaNova=Object.keys(n).filter(function(k){return JSON.stringify(n[k])!==JSON.stringify(o[k])}).join(',')+' · peças do módulo '+np+' → '+partsOf(S.mods[0]).length;
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(80);R.desfaz=pcs()+' · '+av();
+        loadState(st);draw();R.reabriu=pcs()+' · '+av();
+        /* onde cabe sem entrar em nada: igual a antes */await cena();n0=TS.length;await segura('latac',0.5,0.5);R.semBater=pcs()+' · '+TS.slice(n0).join(' | ')+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "nenhuma · nenhum", "antes: sem peça livre")
+        XCTAssertEqual(o["criou"] as? String, "latac 11,149,15,417,0,585 · marcada", "a peça nasce onde a pessoa segurou (antes: não era criada)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Lateral de acabamento criada em MDF 15 mm · 585 × 417 mm, mas entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Lateral de acabamento (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 4 × 417 × 560 mm (largura × altura × profundidade) | sobre: Lateral de acabamento (peça livre) de Módulo 1 entra em módulo 1 (Porta) · parede do fundo · 15 × 417 × 15 mm (largura × altura × profundidade)", "registrado em ⚠ avisos: em quê entra, onde e quanto")
+        XCTAssertEqual(o["soAPecaNova"] as? String, "pl,plv · peças do módulo 15 → 16", "só a peça nova entra; as peças do módulo continuam")
+        XCTAssertEqual(o["desfaz"] as? String, "nenhuma · nenhum", "↶ tira a peça")
+        XCTAssertEqual(o["reabriu"] as? String, "latac 11,149,15,417,0,585 · marcada · sobre: Lateral de acabamento (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 4 × 417 × 560 mm (largura × altura × profundidade) | sobre: Lateral de acabamento (peça livre) de Módulo 1 entra em módulo 1 (Porta) · parede do fundo · 15 × 417 × 15 mm (largura × altura × profundidade)", "salvar e reabrir mantém a peça e o aviso")
+        XCTAssertEqual(o["semBater"] as? String, "latac 443,85,15,620,0,560 · ✓ Lateral de acabamento em MDF 15 mm · 620 × 560 mm · arraste ou digite as medidas · nenhum", "onde cabe: igual a antes, sem aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* SEM-BLOQUEIO D (regra do Adauto 27/11, §12; levantado pelo Claude 8, Chefe 05/12/2026): na escolha de orientação da "Peça 15 mm", quando nenhuma das três
+       cabia sem entrar em nada o app RECUSAVA ("Não cabe peça de 15 mm aqui"). Agora a peça nasce na orientação do plano da vista (a 1ª da escolha de sempre),
+       quem cria avisa em quê entra e registra em ⚠ avisos; ↶ desfaz. Quando alguma cabe: igual a antes.
+       Não consegui chegar no "nenhuma cabe" pelo toque na vista de frente (a criação sempre acha lugar); por isso este teste chama o EM.orienta de verdade,
+       com a tentativa e a criação reais (EM.pecaNova) numa caixa que atravessa a lateral. */
+    func testSEMBLOQUEIO_D_NenhumaOrientacaoCabeCriaNaDoPlanoEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var pcs=function(){return (S.mods[0].pl||[]).map(function(q){return q.k+'/'+q.ax+' '+[q.x,q.y,q.w,q.h,q.z,q.d].join(',')+(q.sb?' · marcada':'')}).join(' ; ')||'nenhuma'};
+        loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));S.mods[0].x=500;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(50);var m=S.mods[0];S.m=m;__build();
+        /* uma caixa de 300 × 300 × 300 atravessando a lateral esquerda: nas 3 orientações a peça de 15 mm entra em alguma coisa */
+        var cx=function(ax){var q={k:'peca',ax:ax,x:5,y:500,w:300,h:300,z:100,d:300};return q};
+        var tenta=function(ax){var r=EM.pecaNova(m,cx(ax));if(r.ok)EM.pecaApaga(m,r.q.id);return r};
+        var cria=function(ax){try{snap()}catch(_){}var q=cx(ax),r=EM.pecaNova(m,q),com='';if(!r.ok){com=r.com;r=EM.criaSemBater(function(){return EM.pecaNova(m,q)});if(r.ok)r.q.sb=1}R.criouCom=ax+' · bate em '+com;draw()};
+        R.asTres=['z','x','y'].map(function(ax){var r=tenta(ax);return ax+':'+(r.ok?'cabe':'entra em '+r.com)}).join(' · ');
+        var n0=TS.length,ret=EM.orienta(200,200,'z',tenta,cria);await W(100);
+        R.orienta='devolveu '+ret+' · escolha na tela '+!!document.getElementById('emori')+' · recusas '+TS.slice(n0).filter(function(t){return /Não cabe/.test(t)}).length;R.peca=pcs();R.aviso=av();
+        document.getElementById('und').click();await W(80);R.desfaz=pcs()+' · '+av();
+        /* quando alguma cabe: igual a antes (cria direto ou mostra a escolha só com as que cabem) */m=S.mods[0];S.m=m;__build();var ok1=function(ax){return ax==='y'?{ok:true}:{ok:false,com:'x'}},feito='';var r2=EM.orienta(200,200,'z',ok1,function(ax){feito=ax});R.umaCabe='devolveu '+r2+' · criou '+feito;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["asTres"] as? String, "z:entra em módulo 1 (Base inferior) · x:entra em módulo 1 (Base inferior) · y:entra em módulo 1 (Lateral esquerda)", "cenário: nas três orientações a peça entra em alguma coisa")
+        XCTAssertEqual(o["criouCom"] as? String, "z · bate em módulo 1 (Base inferior)", "nasce na orientação do plano da vista")
+        XCTAssertEqual(o["orienta"] as? String, "devolveu 1 · escolha na tela false · recusas 0", "cria (devolve 1) sem recusar; antes devolvia 0 com 'Não cabe'")
+        XCTAssertEqual(o["peca"] as? String, "peca/z 5,500,300,300,100,15 · marcada", "a peça existe, marcada")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Base inferior) · parede do fundo · 300 × 15 × 15 mm (largura × altura × profundidade) | sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 10 × 205 × 15 mm (largura × altura × profundidade) | sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Rodapé lateral esquerdo (pedestal)) · parede do fundo · 10 × 80 × 15 mm (largura × altura × profundidade) | sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Travessa deitada do pedestal (fixação)) · parede do fundo · 100 × 15 × 15 mm (largura × altura × profundidade)", "registrado em ⚠ avisos")
+        XCTAssertEqual(o["desfaz"] as? String, "nenhuma · nenhum", "↶ tira a peça")
+        XCTAssertEqual(o["umaCabe"] as? String, "devolveu 1 · criou y", "quando uma cabe: cria direto, como antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* SEM-BLOQUEIO E (regra do Adauto 27/11, §12; levantado pelo Claude 8, Chefe 05/12/2026): "Livre montagem" num módulo com gaveta no vão era RECUSADA
+       ("Este módulo não vira livre montagem do jeito que está … Nada mudou"). Agora vai pelo mesmo "Converter mesmo assim" do editor por vãos (rgConvertTry):
+       peças iguais → converte direto; peças que mudam → UMA pergunta com a prévia (sai/entra), nada muda antes da resposta; ↶ desfaz; salvar e reabrir mantém.
+       Pelo botão de verdade da aba. */
+    func testSEMBLOQUEIO_E_LivreMontagemComGavetaConverteOuPerguntaUmaVez() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var its={};CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n)its[t.n]=t})});
+        var cena=async function(n){loadState(initLimpo());S.W=5000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its[n])));newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(40)};
+        var toca=async function(){S.m=S.mods[0];S.sv=0;S.tab=0;panel();await W(60);var b=document.querySelector('#bd [data-fc="livre"]');if(!b)return 'sem botão';b.click();await W(150);return 'tocou'};
+        var pcs=function(){return cutLines(S.mods[0]).map(function(l){return l.name+' '+l.L+'×'+l.W+'×'+l.qty}).join(';')};
+        var est=function(){var q=document.getElementById('fclvq');return 'livre montagem '+!!rgIs(S.mods[0])+' · pergunta '+!!q+(q?' (sai '+q.querySelectorAll('ul')[0].children.length+' · entra '+(q.querySelectorAll('ul')[1]?q.querySelectorAll('ul')[1].children.length:0)+')':'')};
+        /* 1. gaveteiro (gavetas no vão): antes era recusado; as peças no editor por vãos são as mesmas → converte direto, sem pergunta */
+        await cena('Gaveteiro 3 gavetas');var p0=pcs(),jv=JSON.stringify(S.mods[1]);var n0=TS.length;R.toque=await toca();R.gaveteiro=est()+' · peças iguais às de antes '+(pcs()===p0)+' · vizinho igual '+(JSON.stringify(S.mods[1])===jv);R.toast1=TS.slice(n0).join(' | ');
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(100);R.desfaz='livre montagem '+!!rgIs(S.mods[0])+' · peças iguais às de antes '+(pcs()===p0);
+        loadState(st);draw();R.reabriu='livre montagem '+!!rgIs(S.mods[0])+' · gavetas '+partsOf(S.mods[0]).filter(function(p){return /^Frente de gaveta/.test(p.name)}).length;
+        /* 2. porta + gavetas: no editor por vãos algumas peças mudam → UMA pergunta com a prévia; nada muda antes da resposta */
+        await cena('Balcão porta + gavetas');p0=pcs();var jm=JSON.stringify(S.mods[0]);jv=JSON.stringify(S.mods[1]);n0=TS.length;await toca();R.pergunta=est()+' · módulo igual '+(JSON.stringify(S.mods[0])===jm)+' · recusas '+TS.slice(n0).filter(function(t){return /não vira/.test(t)}).length;
+        var q=document.getElementById('fclvq');if(q){q.querySelector('[data-fclv="x"]').click();await W(80)}R.cancelar=est()+' · módulo igual '+(JSON.stringify(S.mods[0])===jm);
+        n0=TS.length;await toca();q=document.getElementById('fclvq');if(q){q.querySelector('[data-fclv="ok"]').click();await W(150)}R.converteu=est()+' · vizinho igual '+(JSON.stringify(S.mods[1])===jv)+' · '+TS.slice(n0).join(' | ');
+        document.getElementById('und').click();await W(100);R.desfaz2='livre montagem '+!!rgIs(S.mods[0])+' · peças iguais às de antes '+(pcs()===p0);
+        /* 3. balcão só de portas: igual a antes */await cena('Balcão 2 portas');n0=TS.length;await toca();R.portas=est()+' · '+TS.slice(n0).join(' | ');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["toque"] as? String, "tocou", "o botão Livre montagem existe no gaveteiro")
+        XCTAssertEqual(o["gaveteiro"] as? String, "livre montagem true · pergunta false · peças iguais às de antes true · vizinho igual true", "gaveteiro vira livre montagem com as MESMAS peças (antes: recusado)")
+        XCTAssertEqual(o["toast1"] as? String, "Livre montagem: toque no vão no desenho e divida como quiser · ↶ desfaz", "aviso de sempre da livre montagem")
+        XCTAssertEqual(o["desfaz"] as? String, "livre montagem false · peças iguais às de antes true", "↶ volta com as peças de antes")
+        XCTAssertEqual(o["reabriu"] as? String, "livre montagem true · gavetas 3", "salvar e reabrir mantém")
+        XCTAssertEqual(o["pergunta"] as? String, "livre montagem false · pergunta true (sai 5 · entra 4) · módulo igual true · recusas 0", "porta + gavetas: uma pergunta com a prévia; nada muda antes da resposta; sem recusa")
+        XCTAssertEqual(o["cancelar"] as? String, "livre montagem false · pergunta false · módulo igual true", "Cancelar: nada muda")
+        XCTAssertEqual(o["converteu"] as? String, "livre montagem true · pergunta false · vizinho igual true · Livre montagem: toque no vão no desenho e divida como quiser · ↶ desfaz", "Converter mesmo assim: converte; o vizinho não muda")
+        XCTAssertEqual(o["desfaz2"] as? String, "livre montagem false · peças iguais às de antes true", "↶ volta com as peças de antes")
+        XCTAssertEqual(o["portas"] as? String, "livre montagem true · pergunta false · Livre montagem: toque no vão no desenho e divida como quiser", "balcão só de portas: igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* SEM-BLOQUEIO F (varredura pedida pelo Chefe 05/12/2026; regra do Adauto 27/11, §12): medida da peça livre digitada no QUADRO do 3D que fazia ela entrar em outra
+       era RECUSADA ("⚠ N mm: a peça entraria em … Nada foi alterado"). Agora fica como digitada (só a peça muda), avisa em quê entra e registra em ⚠ avisos;
+       ↶ desfaz; salvar e reabrir mantém. Pelo quadro de verdade (__e3t). */
+    func testSEMBLOQUEIO_F_MedidaNoQuadroDo3DFicaEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var pc=function(){var q=(S.mods[0].pl||[])[0];return q?[q.x,q.y,q.w,q.h,q.z,q.d].join(',')+(q.sb?' · marcada':''):'sem peça'};
+        var cena=async function(){loadState(initLimpo());S.W=4000;S.RD=3500;S.mods=[];draw();await W(200);newTpl(T('Balcão 2 portas'));var m=S.mods[0];EM.pecaNova(m,{k:'peca',ax:'z',x:100,y:100,w:300,h:300,z:200,d:15});draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(200);return EM.pkDe(S.mods[0].pl[0])};
+        var pk=await cena();document.getElementById('b3d').click();await W(1500);var am0=window.ambMsg;window.ambMsg=function(t){TS.push(String(t));try{return am0&&am0.apply(this,arguments)}catch(_){}};
+        R.antes=pc()+' · '+av();var jm=JSON.stringify(S.mods[0]),np=partsOf(S.mods[0]).length;
+        /* digitar a largura 1200 no quadro do 3D: a peça (300) passa a atravessar a lateral direita */var n0=TS.length,t1=__e3t(0,pk,0,1200);await W(600);R.digitou='peça '+pc();R.toast=TS.slice(n0).filter(function(t){return /⚠/.test(t)}).join(' | ');R.aviso=av();
+        var o=JSON.parse(jm),n=JSON.parse(JSON.stringify(S.mods[0]));R.soAPecaMudou=Object.keys(n).filter(function(k){return JSON.stringify(n[k])!==JSON.stringify(o[k])}).join(',')+' · peças '+np+' → '+partsOf(S.mods[0]).length;
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(400);R.desfaz=pc()+' · '+av();
+        loadState(st);draw();await W(200);R.reabriu=pc()+' · '+av();
+        /* sem bater: igual a antes */pk=await cena();await W(600);n0=TS.length;__e3t(0,pk,0,350);await W(500);R.semBater=pc()+' · avisos na hora '+TS.slice(n0).filter(function(t){return /⚠/.test(t)}).length+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "100,100,300,300,200,15 · nenhum", "antes: sem aviso")
+        XCTAssertEqual(o["digitou"] as? String, "peça 100,100,1200,300,200,15 · marcada", "a largura digitada no quadro fica (antes: voltava)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ 1200 mm, como você digitou: a peça entra em módulo 1 (Lateral direita). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral direita) · parede do fundo · 15 × 300 × 15 mm (largura × altura × profundidade) | sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Tamponamento direito) · parede do fundo · 15 × 300 × 15 mm (largura × altura × profundidade)", "registrado em ⚠ avisos")
+        XCTAssertEqual(o["soAPecaMudou"] as? String, "pl · peças 15 → 15", "só a peça livre muda")
+        XCTAssertEqual(o["desfaz"] as? String, "100,100,300,300,200,15 · nenhum", "↶ volta")
+        XCTAssertEqual(o["reabriu"] as? String, "100,100,1200,300,200,15 · marcada · sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral direita) · parede do fundo · 15 × 300 × 15 mm (largura × altura × profundidade) | sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Tamponamento direito) · parede do fundo · 15 × 300 × 15 mm (largura × altura × profundidade)", "salvar e reabrir mantém")
+        XCTAssertEqual(o["semBater"] as? String, "100,100,350,300,200,15 · avisos na hora 0 · nenhum", "sem bater: igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* SEM-BLOQUEIO G (varredura pedida pelo Chefe 05/12/2026; regra do Adauto 27/11, §12): "Alinhar" a peça livre a uma face do móvel quando ela entraria em outra
+       era RECUSADO ("⚠ Não alinhou: a peça entraria em … Nada foi alterado"). Agora a peça vai até a face pedida (só ela anda), o app avisa em quê entra e
+       registra em ⚠ avisos; ↶ desfaz; salvar e reabrir mantém. Pelo botão do quadro do 3D. */
+    func testSEMBLOQUEIO_G_AlinharPecaQueEntraEmOutraAlinhaEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var pc=function(i){var q=(S.mods[0].pl||[])[i||0];return q?[q.x,q.y,q.w,q.h,q.z,q.d].join(',')+(q.sb?' · marcada':''):'sem peça'};
+        var cena=async function(){loadState(initLimpo());S.W=4000;S.RD=3500;S.mods=[];draw();await W(200);newTpl(T('Balcão 2 portas'));var m=S.mods[0];EM.pecaNova(m,{k:'peca',ax:'z',x:100,y:100,w:300,h:300,z:200,d:15});draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(200);return EM.pkDe(S.mods[0].pl[0])};
+        var pk=await cena();document.getElementById('b3d').click();await W(1500);var am0=window.ambMsg;window.ambMsg=function(t){TS.push(String(t));try{return am0&&am0.apply(this,arguments)}catch(_){}};
+        var alinha=async function(lado){window.__e3open(0,pk);await W(300);var b=[].filter.call(document.querySelectorAll('[data-e9al]'),function(x){return x.dataset.e9al===lado})[0];if(!b)return 'sem botão';b.click();await W(500);return 'tocou'};
+        /* G. alinhar a peça à esquerda do móvel: ela entra na lateral esquerda */
+        R.antes=pc()+' · '+av();var jm=JSON.stringify(S.mods[0]);var n0=TS.length;R.botao=await alinha('esq');R.alinhou='peça '+pc();R.toast=TS.slice(n0).filter(function(t){return /⚠/.test(t)}).join(' | ');R.aviso=av();
+        var o=JSON.parse(jm),n=JSON.parse(JSON.stringify(S.mods[0]));R.soAPecaMudou=Object.keys(n).filter(function(k){return JSON.stringify(n[k])!==JSON.stringify(o[k])}).join(',');
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(400);R.desfaz=pc()+' · '+av();loadState(st);draw();await W(200);R.reabriu=pc()+' · '+av();
+        /* com espaço: igual a antes */pk=await cena();await W(600);n0=TS.length;await alinha('fundo');R.semBater=pc()+' · avisos ⚠ '+TS.slice(n0).filter(function(t){return /⚠/.test(t)}).length+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "100,100,300,300,200,15 · nenhum", "antes: sem aviso")
+        XCTAssertEqual(o["botao"] as? String, "tocou", "o botão de alinhar existe no quadro")
+        XCTAssertEqual(o["alinhou"] as? String, "peça 0,100,300,300,200,15 · marcada", "a peça vai pra esquerda do móvel (antes: não movia)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Peça alinhada com a esquerda do móvel · andou 100 mm, mas entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 15 × 300 × 15 mm (largura × altura × profundidade)", "registrado em ⚠ avisos")
+        XCTAssertEqual(o["soAPecaMudou"] as? String, "pl", "só a peça livre muda")
+        XCTAssertEqual(o["desfaz"] as? String, "100,100,300,300,200,15 · nenhum", "↶ volta")
+        XCTAssertEqual(o["reabriu"] as? String, "0,100,300,300,200,15 · marcada · sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 15 × 300 × 15 mm (largura × altura × profundidade)", "salvar e reabrir mantém")
+        XCTAssertEqual(o["semBater"] as? String, "100,100,300,300,0,15 · avisos ⚠ 0 · nenhum", "com espaço: igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* SEM-BLOQUEIO H (varredura pedida pelo Chefe 05/12/2026; regra do Adauto 27/11, §12): "voltar a peça como estava" no quadro do 3D, com o lugar de antes ocupado
+       por outra peça, era RECUSADO ("⚠ Não voltou: a peça entraria em …"). Agora volta pra medida de antes (só ela muda), avisa em quê entra e registra em
+       ⚠ avisos; salvar e reabrir mantém. Pelo botão do quadro.
+       Sobre o ↶ deste teste: a 2ª peça do cenário é criada direto no dado (sem passo de desfazer), então o ↶ volta ao último passo guardado (antes da 1ª mudança). */
+    func testSEMBLOQUEIO_H_VoltarPecaAoOriginalComLugarOcupadoVoltaEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var pc=function(i){var q=(S.mods[0].pl||[])[i||0];return q?[q.x,q.y,q.w,q.h,q.z,q.d].join(',')+(q.sb?' · marcada':''):'sem peça'};
+        loadState(initLimpo());S.W=4000;S.RD=3500;S.mods=[];draw();await W(200);newTpl(T('Balcão 2 portas'));var m=S.mods[0];EM.pecaNova(m,{k:'peca',ax:'z',x:100,y:100,w:300,h:300,z:200,d:15});draw();await W(200);var pk=EM.pkDe(S.mods[0].pl[0]);
+        document.getElementById('b3d').click();await W(1500);var am0=window.ambMsg;window.ambMsg=function(t){TS.push(String(t));try{return am0&&am0.apply(this,arguments)}catch(_){}};
+        /* a pessoa diminui a largura pelo quadro (300 → 120) e depois cria outra peça no lugar que sobrou (x 250–350) */
+        __e3t(0,pk,0,120);await W(600);m=S.mods[0];R.mudou=pc();var r2=EM.pecaNova(m,{k:'peca',ax:'z',x:250,y:150,w:100,h:100,z:200,d:15});draw();await W(300);R.outra=r2.ok+' · '+pc(1);R.antes=av();
+        /* ↺ voltar a peça pro original pelo botão do quadro: o lugar de antes está ocupado pela outra */
+        window.__e3open(0,pk);await W(300);var b=document.querySelector('[data-e3r]');R.botao=!!b;var n0=TS.length,j1=JSON.stringify(S.mods[0].pl[1]);if(b){b.click();await W(500)}
+        R.voltou=pc();R.toast=TS.slice(n0).filter(function(t){return /⚠/.test(t)}).join(' | ');R.aviso=av();R.outraIgual=JSON.stringify(S.mods[0].pl[1])===j1;
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(400);R.desfaz=pc()+' · '+av();loadState(st);draw();await W(200);R.reabriu=pc()+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["mudou"] as? String, "100,100,120,300,200,15", "cenário: a largura foi diminuída pelo quadro (300 → 120)")
+        XCTAssertEqual(o["outra"] as? String, "true · 250,150,100,100,200,15", "cenário: outra peça ocupa o lugar que sobrou")
+        XCTAssertEqual(o["antes"] as? String, "nenhum", "antes: sem aviso")
+        XCTAssertEqual(o["botao"] as? Bool, true, "o botão de voltar existe no quadro")
+        XCTAssertEqual(o["voltou"] as? String, "100,100,300,300,200,15 · marcada", "a peça volta pra largura de antes (antes: não voltava)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Voltou pra medida de antes, mas a peça entra em módulo 1 (Peça 15 mm · livre). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Peça 15 mm · livre) · parede do fundo · 100 × 100 × 15 mm (largura × altura × profundidade)", "registrado em ⚠ avisos")
+        XCTAssertEqual(o["outraIgual"] as? Bool, true, "a outra peça não muda")
+        XCTAssertEqual(o["desfaz"] as? String, "100,100,300,300,200,15 · nenhum", "↶ funciona depois do voltar")
+        XCTAssertEqual(o["reabriu"] as? String, "100,100,300,300,200,15 · marcada · sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Peça 15 mm · livre) · parede do fundo · 100 × 100 × 15 mm (largura × altura × profundidade)", "salvar e reabrir mantém")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* SEM-BLOQUEIO I (varredura pedida pelo Chefe 05/12/2026; regra do Adauto 27/11, §12): girar o móvel livre (barra ⟲⟳ e menu do toque) quando o giro faria ele
+       entrar em outro móvel era RECUSADO ("⚠ Girado, ele entraria em outro móvel: ficou como estava"). Agora o giro pedido acontece (o mesmo giro em volta do centro
+       do Movimentar: __lvGiraForca), só ele gira, o app avisa e registra em ⚠ avisos; ↶ desfaz; salvar e reabrir mantém. Com espaço: igual a antes. Pelo botão da barra. */
+    func testSEMBLOQUEIO_I_GirarMovelLivreQueEntraEmOutroGiraEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='sobre'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var est=function(){var a=S.mods[0];return 'giro '+(a.rot||0)+'° · pegada '+['x0','x1','z0','z1'].map(function(k){return Math.round(lvFoot(a)[k])}).join(',')};
+        /* dois balcões soltos, um na frente do outro com 20 mm de vão: girar o de trás 90° faz ele entrar no da frente */
+        var cena=async function(lz){loadState(initLimpo());S.W=8000;S.RD=5000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.wing='L';a.rot=0;a.lx=2000;a.lz=2000;b.wing='L';b.rot=0;b.lx=2000;b.lz=lz;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(60)};
+        var gira=async function(dg){S.m=S.mods[0];lvBar(S.m,300,300);await W(60);var b=document.querySelector('#lvbar [data-lvg="'+dg+'"]');if(!b)return 'sem botão';b.click();await W(150);return 'tocou'};
+        await cena(2580);R.antes=est()+' · '+av();var jb=JSON.stringify(S.mods[1]),ja=JSON.stringify(S.mods[0]);var n0=TS.length;R.botao=await gira(90);R.girou=est();R.toast=TS.slice(n0).join(' | ');R.aviso=av();
+        var o=JSON.parse(ja),n=JSON.parse(JSON.stringify(S.mods[0]));R.soOGiroMudou=Object.keys(n).filter(function(k){return JSON.stringify(n[k])!==JSON.stringify(o[k])}).join(',')+' · o outro igual '+(JSON.stringify(S.mods[1])===jb);
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(100);R.desfaz=est()+' · '+av();loadState(st);draw();R.reabriu=est()+' · '+av();
+        /* com espaço: igual a antes */await cena(4000);n0=TS.length;await gira(90);R.semBater=est()+' · '+TS.slice(n0).join(' | ')+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "giro 0° · pegada 2000,2900,2000,2560 · nenhum", "antes: sem giro e sem aviso")
+        XCTAssertEqual(o["botao"] as? String, "tocou", "o botão da barra existe")
+        XCTAssertEqual(o["girou"] as? String, "giro 90° · pegada 2170,2730,1830,2730", "o móvel gira 90° (antes: ficava como estava)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Girado: 90°, mas ele entra em outro móvel. Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora")
+        XCTAssertEqual(o["aviso"] as? String, "Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 560 × 820 × 150 mm (largura × altura × profundidade)", "registrado em ⚠ avisos")
+        XCTAssertEqual(o["soOGiroMudou"] as? String, "rot,lx,lz · o outro igual true", "só o giro (rot, lx, lz) deste móvel muda; o outro igual")
+        XCTAssertEqual(o["desfaz"] as? String, "giro 0° · pegada 2000,2900,2000,2560 · nenhum", "↶ volta")
+        XCTAssertEqual(o["reabriu"] as? String, "giro 90° · pegada 2170,2730,1830,2730 · Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 560 × 820 × 150 mm (largura × altura × profundidade)", "salvar e reabrir mantém")
+        XCTAssertEqual(o["semBater"] as? String, "giro 90° · pegada 2170,2730,1830,2730 · Girado: 90° · nenhum", "com espaço: igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* SEM-BLOQUEIO J / LIVRE-COORD (varredura pedida pelo Chefe 05/12/2026; regra do Adauto 27/11: nenhum botão ou campo vazio): o painel "⌖ Coordenadas" (X, Y, Z)
+       num móvel LIVRE gravava no m.x / afastamento (o m.x do livre é só o ponto de giro): o número digitado não movia nada e não avisava nada (mesma raiz do
+       LIVRE-SETAS). Agora X e Z são a pegada de verdade na sala (borda esquerda e traseira, pelo lvFoot, girado ou não) e levam o móvel; Y é o chão. Só este móvel anda,
+       entrar em outro não bloqueia (⚠ avisos), ↶ desfaz, salvar e reabrir mantém. Módulo de parede: igual a antes. Pelo campo de verdade. */
+    func testSEMBLOQUEIO_J_CoordenadasDoMovelLivreLevamOMovel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var novo=function(){newTpl(JSON.parse(JSON.stringify(it)));return S.mods[S.mods.length-1]};
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='sobre'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var cena=async function(rot){loadState(initLimpo());S.W=8000;S.RD=5000;S.mods=[];draw();var a=novo(),b=novo();a.wing='L';a.rot=rot||0;a.lx=2000;a.lz=2000;b.wing='L';b.rot=0;b.lx=4000;b.lz=2000;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(60)};
+        var campo=async function(k,v){S.m=S.mods[0];S.tab=0;panel();await W(60);var i=document.querySelector('#bd input[data-pfx="'+k+'"]');if(!i)return 'sem campo';i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(200);return 'ok'};
+        var est=function(){S.m=S.mods[0];S.tab=0;panel();var a=S.mods[0],f=lvFoot(a);return 'borda esq '+Math.round(f.x0)+' · traseira '+Math.round(f.z0)+' · chão '+a.b+' · campos '+['x','y','z'].map(function(k){var i=document.querySelector('#bd input[data-pfx="'+k+'"]');return i?i.value:'?'}).join('/')};
+        await cena();R.antes=est();var jb=JSON.stringify(S.mods[1]);
+        R.x=await campo('x',3000);R.depoisX=est();R.z=await campo('z',1500);R.depoisZ=est();R.y=await campo('y',300);R.depoisY=est();
+        R.vizinhoIgual=JSON.stringify(S.mods[1])===jb;
+        /* entrar no outro livre (a 4000): fica e avisa */var n0=TS.length;await campo('x',3800);R.entra=est()+' · '+av();
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(120);R.desfaz=est().split(' · campos')[0];loadState(st);draw();await W(80);S.m=S.mods[0];S.tab=0;panel();await W(60);R.reabriu=est()+' · '+av();
+        /* girado 90°: a borda esquerda vem da pegada de verdade */await cena(90);R.giradoAntes=est();await campo('x',2500);R.giradoDepois=est();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "borda esq 2000 · traseira 2000 · chão 0 · campos 2000/0/2000", "o painel mostra a pegada de verdade do móvel livre (antes mostrava o m.x: 905)")
+        XCTAssertEqual(o["x"] as? String, "ok", "o campo X existe")
+        XCTAssertEqual(o["depoisX"] as? String, "borda esq 3000 · traseira 2000 · chão 0 · campos 3000/0/2000", "X digitado leva a borda esquerda (antes: nada andava)")
+        XCTAssertEqual(o["depoisZ"] as? String, "borda esq 3000 · traseira 1500 · chão 0 · campos 3000/0/1500", "Z digitado leva a traseira")
+        XCTAssertEqual(o["depoisY"] as? String, "borda esq 3000 · traseira 1500 · chão 300 · campos 3000/300/1500", "Y digitado sobe o chão")
+        XCTAssertEqual(o["vizinhoIgual"] as? Bool, true, "o outro móvel não muda")
+        XCTAssertEqual(o["entra"] as? String, "borda esq 3800 · traseira 1500 · chão 300 · campos 3800/300/1500 · Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 700 × 520 × 60 mm (largura × altura × profundidade)", "entrar em outro móvel fica e aparece em ⚠ avisos")
+        XCTAssertEqual(o["desfaz"] as? String, "borda esq 3000 · traseira 1500 · chão 300", "↶ volta uma digitação")
+        XCTAssertEqual(o["reabriu"] as? String, "borda esq 3800 · traseira 1500 · chão 300 · campos 3800/300/1500 · Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 700 × 520 × 60 mm (largura × altura × profundidade)", "salvar e reabrir mantém posição e aviso")
+        XCTAssertEqual(o["giradoAntes"] as? String, "borda esq 1440 · traseira 2000 · chão 0 · campos 1440/0/2000", "girado 90°: a borda esquerda vem da pegada")
+        XCTAssertEqual(o["giradoDepois"] as? String, "borda esq 2500 · traseira 2000 · chão 0 · campos 2500/0/2000", "girado: X digitado leva a pegada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // SEM-BLOQUEIO i18n (Chefe 05/12/2026, pedido do Code 2): os avisos novos do lote A–J (afastamento, peça livre, vão fechado, livre montagem, alinhar, voltar, girar, coordenadas) têm tradução
+    // em inglês e espanhol no dicionário do app (mesma conta de trechos do tradutor do editor). Exceção conhecida: o aviso do afastamento (A) leva o nome da peça no meio do trecho
+    // ("a peça Base inferior deste módulo entra em módulo"), que não vira chave; esse texto não entra na lista. Precisa do esquema do app (fetch do dicionário).
+    @MainActor
+    func testSEMBLOQUEIO_I18N_TextosNovosTemTraducaoEnEEs() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){var ok=q.split(/(?<=[.!?])\s+/).every(function(f){return D[f.trim()]!=null});if(ok)return}r.push(q)};
+        var falta=function(D,s){var r=[],t=s.trim();if(!t||D[t]!=null)return r;var ps=s.split(DL);for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var L=["Módulo 1 afastado 30,0 cm da parede entra em módulo 2 (Base inferior)", "⚠ Ficou como você digitou, mas a peça entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Vão fechado com MDF 15 mm · 300 × 300 mm, mas a peça entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "✓ Vão fechado com MDF 15 mm · 300 × 300 mm", "⚠ Lateral de acabamento criada em MDF 15 mm · 585 × 417 mm, mas entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Peça 15 mm criada em MDF 15 mm · 300 × 300 mm (vista Frente), mas entra em módulo 1 (Base inferior). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "Livre montagem: toque no vão no desenho e divida como quiser · ↶ desfaz", "ℹ Livre montagem ainda não representa este módulo: tipo de vão sem equivalente. Nada mudou.", "ℹ Livre montagem ainda não representa este módulo: o vão 2 tem porta de correr que ainda não vai pro editor por vãos. Nada mudou.", "Livre montagem", "Pra montar os vãos como quiser, o módulo passa pro editor por vãos. Nesse editor algumas peças ficam diferentes das de hoje:", "Saem", "Entram", "Nada mudou ainda. ↶ desfaz se converter.", "Cancelar", "Converter mesmo assim", "nenhuma", "⚠ 1200 mm, como você digitou: a peça entra em módulo 1 (Lateral direita). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Peça alinhada com a esquerda do móvel · andou 100 mm, mas entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Peça alinhada com o chão do móvel · andou 100 mm, mas entra em módulo 1 (Base inferior). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Voltou pra medida de antes, mas a peça entra em módulo 1 (Peça 15 mm · livre). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Girado: 90°, mas ele entra em outro móvel. Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Girado: 90°, mas ele entra na pedra (a pedra está a 900 mm do chão e ele vai até 1720 mm). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Girado: 45°, mas ele entra na parede esquerda (50 mm). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "X · lado esquerdo da sala → borda esquerda do móvel", "Z · parede do fundo → traseira do móvel", "Y · piso → base do módulo", "Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda)", "área livre e parede do fundo", "parede esquerda e área livre", "Peça 15 mm (peça livre) de Módulo 1 passa do teto", "Módulo 1 passa da parede", "Aéreo 2 passa da parede", "Torre 3 passa do teto", "área livre · sala 3000 × 3000 mm · pé-direito 2600 mm", "direita 330 mm, frente 360 mm", "esquerda 150 mm · fundo 80 mm"],fEn=[],fEs=[];
+        L.forEach(function(s){falta(EN,s).forEach(function(x){if(fEn.indexOf(x)<0)fEn.push(x)});falta(ES,s).forEach(function(x){if(fEs.indexOf(x)<0)fEs.push(x)})});
+        R.textos=L.length;R.faltaEn=fEn.join(' | ');R.faltaEs=fEs.join(' | ');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["textos"] as? Int, 37, "quantos textos conferidos")
+        XCTAssertEqual(o["faltaEn"] as? String, "", "todo trecho dos avisos novos tem tradução em inglês")
+        XCTAssertEqual(o["faltaEs"] as? String, "", "todo trecho dos avisos novos tem tradução em espanhol")
+        XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

@@ -328,3 +328,13 @@
 • Painel: quando a junta escolhida não cabe na fileira de placas, o aviso agora diz quanto cada placa ficaria, o mínimo (50 mm) e quanto falta.
 • Trocar o módulo de parede sem lugar na parede escolhida: em vez de recusar, o app pergunta e oferece "Colocar mesmo assim". O módulo vai inteiro, nenhum outro anda e a sobreposição fica na lista de avisos.
 • Painel: junta que deixaria uma placa abaixo de 50 mm agora pergunta "Aplicar mesmo assim" (com o motivo e quanto falta) em vez de só recusar. Aplicando, as placas saem em mm inteiro, o tamanho total não muda e o aviso fica na lista. Se não sobra largura nenhuma pra placa, o app só explica.
+• Afastamento da parede: o número que você digita agora fica mesmo quando o módulo passa a entrar em outro móvel. O app avisa em quê entra e deixa registrado em ⚠ avisos; nada mais muda e ↶ desfaz.
+• Peça livre: a medida ou posição que você digita agora fica mesmo quando a peça passa a entrar em outra. O app avisa em quê entra e registra em ⚠ avisos (o quê, onde, quanto); ↶ desfaz.
+• Criar peça ou régua (segurar 2 segundos): a peça agora nasce onde você segurou, mesmo quando entra em outra. O app avisa em quê entra e registra em ⚠ avisos; ↶ desfaz.
+• Peça 15 mm: quando nenhuma orientação cabe sem entrar em outra peça, ela agora nasce na orientação da vista e o app avisa em quê entra (antes dizia "não cabe" e não criava).
+• Livre montagem: módulo com gaveta agora também vira livre montagem. Se as peças ficam iguais, converte direto; se alguma muda, o app mostra o que sai e o que entra e pergunta uma vez. ↶ desfaz.
+• Quadro da peça no 3D: a medida digitada numa peça livre agora fica mesmo quando ela passa a entrar em outra; o app avisa e registra em ⚠ avisos.
+• Alinhar peça: a peça livre agora vai até a face pedida mesmo quando entra em outra; o app avisa em quê entra e registra em ⚠ avisos.
+• Quadro da peça no 3D: "voltar como estava" agora volta mesmo quando o lugar de antes está ocupado; o app avisa em quê a peça entra.
+• Girar móvel solto: o giro pedido agora acontece mesmo quando o móvel passa a entrar em outro; o app avisa e registra em ⚠ avisos; ↶ desfaz.
+• Coordenadas (X, Y, Z) do móvel solto: o número digitado agora leva o móvel de verdade (borda esquerda e traseira na sala; Y é o chão), mesmo girado. Entrar em outro móvel só avisa; ↶ desfaz.

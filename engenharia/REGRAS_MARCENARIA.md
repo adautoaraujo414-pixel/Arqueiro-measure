@@ -77,3 +77,19 @@ Cada regra tem a fonte. **(A)** é o Adauto, com a data. **(código)** é confer
 - Rodízio = tipo de pé (`m.pes.t='z'`): mesma regra do pé de metal (peça sem corte, lista e orçamento por unidade, preço "Rodízio").
 - Fechadura = acessório do módulo (`m.fech`): lista e orçamento (preço "Fechadura (gaveteiro)"). Sem peça e sem corte.
 - O volante antigo ("Gaveteiro volante 3 gavetas", 400 × 600 × 500 sem rodízio) continua no catálogo.
+
+## Escritórios · padrões iniciais editáveis (Adauto, 04/12/2026)
+Medidas convencionais só como ponto de partida; tudo é editável por peça e nada muda sozinho. Geometria própria do Arquemestre (o Promob é referência só funcional).
+- **Mesa em L** (padrão inicial editável, Adauto 04/12): 1400 × 1400, braços de 600, topo do tampo a 750, tampo de 25 mm, pé painel de 25 mm. (código: `ESCR9.mesaL`)
+  - **Tampo em L em 2 peças retas com junção, sem curva:** braço A de 1400 × 600 (no fundo, de ponta a ponta) e braço B de 800 × 600, de topo no braço A. A junção é reta.
+  - **3 pés painel de 725 × 600** (na mesa em L o pé vai até a frente do braço; na mesa reta do Claude 5 ele recua 50): ponta do braço A, ponta do braço B e canto.
+  - Fita nos 4 lados de cada peça por padrão (a pessoa tira a da junção no "✎ lados", se quiser).
+- **Acessórios metálicos comprados prontos** (padrão inicial editável, Adauto 04/12): não geram corte de MDF, DXF nem etiqueta; entram no 3D, na lista e no orçamento com preço por unidade (Valores). (código: `ACESS`, `ac3`)
+  - Pé metálico em U: 50 × 725 × 600 (largura × altura × profundidade).
+  - Pé metálico em T: 70 × 725 × 600.
+  - Pé tubular: 100 × 725 × 100 (flange de 100, tubo de Ø 60).
+  - Pé cavalete: 700 × 725 × 400.
+  - Rodízio: 50 × 65 × 50.
+  - Suporte de CPU: 220 × 450 × 450.
+  - Passa-fios: Ø 60, tampa de 4 mm em cima do tampo. O furo no tampo não entra no corte nem no DXF (fica por conta de quem fabrica).
+  - Cores: as do pé de metal (preto, preto brilhante, grafite, branco, champagne, cromado).

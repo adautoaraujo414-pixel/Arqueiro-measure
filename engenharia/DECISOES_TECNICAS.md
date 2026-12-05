@@ -734,3 +734,102 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ~~luz de LED de painel em face nova~~ → **feito em 04/12** (FACE-LED): a faixa acesa do ripado e a luz da prateleira (`led3rp`, que não leva `rpid`; agora marcada `rpled`) vão junto pra face, e a entrada da luz (`LEDS`) é refeita apontando pra peça da face;
   - pedra em ambiente 'livre' (hoje a pedra não aparece no 3D em ambiente livre, nem nas paredes de hoje).
 - Teste: testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D (falha em e80764ae, passa depois).
+
+## ÁREA LIVRE · modelo de dados (levantamento aprovado pelo Chefe 04/12/2026; padrões provisórios dele, o Adauto confirma)
+- **Módulo da área livre:** o móvel livre de hoje (wing 'L', lx/lz/rot em mm do mundo, rotY), fora de face de parede. Sem parede fictícia e sem migração.
+- **Campos novos, opcionais, gravados só quando a pessoa usa:**
+  - `m.area`: id do cômodo, 'C0' = ambiente de hoje;
+  - `m.grp`: grupo, que move e gira junto e se desagrupa;
+  - `S.wall.B`: 4ª parede (posterior) do ambiente de hoje, que nasce desligada.
+  - Sem `m.area`, o ambiente é o cômodo onde o centro do móvel está.
+- **Origem da medida:** canto esquerdo-fundo do piso. É só exibição; o dado fica em mm do mundo.
+  - C0: 0,0.
+  - Cômodo desenhado: o piso é o contorno da planta recuado meia espessura de cada parede, com os cantos no cruzamento das vizinhas (achado do Code 2, 04/12). A origem é o canto com menor x+z (empate: menor z), sempre dentro do cômodo, também girado.
+  - Eixos (decisão provisória do Chefe 04/12, "a medida é a que a TRENA acha"):
+    - x = distância perpendicular do móvel à face da parede "esquerda" desse canto (a de face virada mais pra +x);
+    - z = distância perpendicular à face da outra ("fundo");
+    - pos() diz o nome das duas faces (refX/refZ);
+    - em canto não ortogonal, continuam as duas distâncias perpendiculares.
+  - pos() tem 1 casa; na tela, mostrar em mm inteiro.
+- **Padrões provisórios do Chefe:**
+  - "vincular módulos" = agrupar (encostar/encaixar só por ação com confirmação);
+  - 0,5 mm só na POSIÇÃO; a peça continua em mm inteiro (§5);
+  - ⧉ nasce ao lado (lx + largura + 50 no sentido do giro), com aviso se bater.
+- **Leitores, sem gravar nada:** `window.AREALIVRE` = {livre, area, origem, pos, paredes, mods, parede4, grupo}. partsOf continua a fonte única.
+- **Teste:** testAREALIVRE_DadosEProjetoAntigo.
+
+## ESCRITÓRIOS · contrato único do móvel por peças (decisão final do Chefe, 05/12/2026: vale o formato do Claude 5)
+O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/`pfront`) foi SUPERADO e saiu do código no merge de `claude/escritorios` (a0315ed5). Vale isto, para a mesa reta (Claude 5), a mesa em L, o tampo solto, o acessório sozinho e o "do zero" (Claude 9) e os tampos curvos (Claude 10):
+- **Caixa:** a caixa livre de sempre (`v:[{k:'free',n:1}]`) com as opções desligadas (`tl, tr, tb, fundo, rod, mold, trav, regua`), tamponamento manual (`tlM`, `trM`) e as peças que sobram tiradas em `m.xp` (o 🗑 "só a peça" de sempre).
+- **Marca única:** `m.mesa` (`'reta'` do Claude 5; `'L'`, `'tampoL'`, `'acess'`, `'zero'` do Claude 9). Helper único: `movelEsc(m)`.
+  - `sanM`: com `m.mesa` não valem as medidas mínimas/máximas da caixa (tampo solto de 25, mesa em L de 1400 de fundo) nem a travessa automática do `noTop`.
+  - `clPoFollow`: com `m.mesa`, peça da caixa tirada em `m.xp` continua tirada quando some e volta.
+- **Peças:** peças livres em `m.pl`, tipos de `EM.TIPOS`: `tampo` ("Tampo da mesa"), `pe` ("Pé painel"), `saia` ("Painel frontal (saia)"). Espessura da peça em `q.e` (sem o campo = 15), lida por `EM.eDe(q)`. Padrões em `window.MESA_PADRAO`.
+- **Espessura no quadro do 3D:** caminho único = `espPecaSet` (grava `q.e`). Largura, altura, profundidade, ajuste fino, bolinhas, 🗑 e "Original" da peça livre = QUADRO-LIVRE (`pcLivreSet`, `pcLivreEdge`, `pcDelAt`, `pcLivreOrig`).
+- **Rodízio:** ficam os dois (pé do módulo do Claude 5, `m.pes.t='z'`; acessório solto do Claude 9, `m.ac` k `rod`) com UMA linha de preço: `PR.rodizio`.
+- **Defeitos achados no contrato e corrigidos no mecanismo dele** (HISTORICO_ERROS: MESA-TRAVESSA e MESA-XP).
+- **Pendência passada ao Claude 5:** a mesa reta não grava `m.keep`; usada pelo Meus modelos ela volta com a altura e o fundo padrão do ambiente (820 × 560 na cozinha), com as peças iguais.
+
+## ESCRITÓRIOS · etapas 3 e 5: Mesa em L e acessórios metálicos (Adauto 04/12/2026; Claude 9, 05/12)
+- **Acessório = o caminho do "Pé de metal".** `m.ac=[{id,n,k,x,y,z,w,h,d,cor}]` no módulo (mm inteiro; x da esquerda, y de cima pra baixo, z da traseira: o sistema das peças livres). Entra no `partsOf` pelo gancho `EM.G.parts` como `{noCut:true, pe:1, ac:k, acId}`; o 3D passa pelo `pes3` (→ `ac3`), a conta pelo `mCost` (`if(p.pe)`), o preço pelo `hw` do `budget` (`acHw`), a lista pelo `hwOf`, Valores pelo `prAuto` e a produção em quantidade pelo `MATK`. Não há segunda lógica.
+  - Chaves de preço (por unidade, em Valores): `acPU`, `acPT`, `acPTb`, `acPCv`, `rodizio` (a mesma linha do rodízio do módulo), `acCpu`, `acFio`.
+  - As chaves só entram no `T` do orçamento e as linhas só aparecem em Valores quando o projeto tem acessório: projeto antigo fica igual.
+  - Qualquer módulo pode receber acessório; sozinho, ele vira um móvel por peças só com ele.
+  - Dado estragado em `m.ac` não entra nas peças e não é apagado.
+- **Mesa em L e Tampo em L** = móvel por peças (contrato único acima: `m.mesa='L'`/`'tampoL'`, peças `tampo`/`pe` com `q.e`): `ESCR9.mesaL(o)` e `ESCR9.tampoL(o)`, com `o={w,d,braco,braco2,h,esp,espPe}` opcionais.
+- **`window.ESCR9`** (para o menu chamar): `mesaL`, `tampoL`, `acessorio(k,{m,x,y,z,w,h,d,cor})`, `acMuda`, `acApaga`, `acDuplica`, `ac`, `pkDe`, `movel`. Cada chamada é um passo do desfazer.
+- **Dependência necessária (B):** o `sanM` não aplica ao móvel por peças as medidas mínimas da caixa (altura mínima de ~190, profundidade máxima de 1200). Sem isso a mesa em L de 1400 de fundo virava 1200 e o tampo solto de 25 virava 190. Só com `m.mesa`.
+- **Regra de sólido mantida:** mudar a medida de uma peça livre pelo quadro segue o `EM.pecaMuda` de sempre (se entraria em outra, avisa e não muda). O acessório não tem essa trava (é ferragem; só o aviso "confira a ferragem comprada").
+- **Riscos identificados (não mexi):**
+  - (fechado em seguida) no "Só ele no 2D" o móvel por peças mostrava "vão livre N × N" e o título "Base N": agora não mostra o rótulo e o título leva o nome do móvel;
+  - ao diminuir a altura de um pé metálico, a posição não muda (o pé fica com o topo onde estava); a pessoa ajusta "De cima";
+  - o menu (Ambiente → Área livre → Escritórios) é do Claude 8: até ele ligar, as funções só existem em `window.ESCR9`.
+- **Testes:** `testESCRITORIO_MesaEmL`, `testESCRITORIO_AcessoriosMetalicos` (1366, 430, 375 e 820). Evidências: `engenharia/evidencias/escritorios9/`.
+
+## ESCRITÓRIOS · etapa 4 (parte do Claude 9): Construir do zero e salvar o conjunto em Meus Modelos (Chefe 05/12/2026)
+- **Construir do zero:** `ESCR9.doZero({w,h,d})` cria um móvel por peças vazio (padrão inicial editável 1200 × 750 × 600), solto na área livre. Na aba Estrutura dele aparece a seção "Componentes do móvel": ＋ Tampo, ＋ Pé painel, ＋ Painel frontal e os 7 comprados prontos. Em qualquer ordem; um passo do desfazer por componente.
+  - O componente nasce no lugar convencional dele: tampo em cima; pé painel na ponta esquerda, depois na direita; painel frontal recuado 100 do fundo, entre os pés. O pé e o painel já deixam o lugar do tampo padrão (25), mesmo sem tampo.
+  - Lugar ocupado: a peça nasce ao lado do móvel, com aviso (a regra de sólido das peças livres). Nada que já existe muda de lugar ou de medida.
+  - `ESCR9.poe(m,k)` é a função (k: `tampo`, `pe`, `saia`; espessuras do `MESA_PADRAO`).
+- **Meus modelos com 1 móvel por peças:** o móvel por peças grava `m.keep=true`. O `myIns` de sempre lê `t.keep` e devolve o móvel com a medida dele (sem isso ele voltava com a altura/fundo padrão do ambiente e as peças iam para "pendentes").
+- **Salvar o conjunto:** vale para o grupo do móvel escolhido (`AREALIVRE.grupo(m)`, o `m.grp` do agrupar). O registro é o de sempre (`PR.myMods`), com o 1º móvel em `r.t` (marcado com `t.conjId`) e os outros em `r.conj=[{t,dx,dz,rot}]` (posição e giro relativos ao 1º). Não guarda `uid`, `grp`, `lx/lz/rot` nem `area` do projeto.
+  - Usar (catálogo ⭐, lupa ou `myIns`): o 1º entra pelo caminho de sempre; antes do desenho seguinte, os outros entram no lugar relativo, todos livres, com um `m.grp` novo. Um passo do desfazer.
+  - App de versão anterior: ignora `r.conj` e insere só o 1º móvel.
+  - Botão: aba Estrutura, quando o móvel escolhido está num grupo ("💾 Salvar o conjunto nos meus modelos").
+- **Riscos identificados:** o móvel do zero vazio não aparece no 3D (não tem peça); ele fica escolhido e aparece na planta pela pegada. Se o lugar de entrada do conjunto estiver ocupado, vale a regra de sempre do "usar modelo" (peça que entraria em algo fica pendente e a pessoa decide).
+- **Teste:** `testESCRITORIO_ConstruirDoZeroESalvarConjuntoEmMeusModelos`.
+
+## ESCRITÓRIOS · espelhar o móvel por peças (pedido literal do Adauto 04/12/2026; Chefe 05/12; Claude 9)
+- **O que é:** "↔ Espelhar o móvel" na seção "Componentes do móvel" da aba Estrutura (`ESCR9.espelha(m)`). Inverte esquerda ↔ direita as peças livres (`m.pl`) e os acessórios (`m.ac`) dentro da largura do móvel: `x = largura do móvel − x − largura da peça`.
+- **O que não muda:** a medida de nenhuma peça (partsOf, corte, orçamento e DXF iguais), y, z, o giro e a posição do móvel, e os outros móveis. Um passo do desfazer; espelhar duas vezes volta igual.
+- **Interferência:** se depois de espelhada alguma peça entra em outro móvel, o app avisa em quê e não desfaz (§12).
+- **Não é o ↔ Espelhar de sempre (`m.espM`):** aquele troca dobradiça e puxador do módulo de caixa e continua igual.
+- **Teste:** `testESCRITORIO_EspelharMovelPorPecas`.
+
+## ESCRITÓRIOS · alinhar a peça no móvel (pedido literal do Adauto 04/12/2026; Chefe 05/12; Claude 9)
+- **O que é:** barra "Alinhar no móvel" no quadro da peça do 3D, só para peça livre e acessório: Esquerda, Direita, Fundo, Frente, Topo, Chão (`ESCR9.alinha(m,pk,lado)`). Leva a peça até a face do volume do móvel (`m.w`, `m.h`, `m.d`).
+- **Só aquela peça anda.** Nenhuma outra é empurrada, a medida não muda, um passo do desfazer. Já alinhada: avisa e não cria passo.
+- **Interferência:** peça livre segue a regra de sólido de sempre (`EM.pecaMuda`): se entraria em outra peça, avisa em quê e não move. Acessório move sempre (é ferragem).
+- **Não é o alinhar de módulo (P05, Claude 6):** aquele alinha o móvel com parede, piso e teto e continua igual.
+- **Teste:** `testESCRITORIO_AlinharPecaNoMovel`.
+
+## ESCRITÓRIO · ETAPA 6 · tampos não retangulares (Adauto 04/12/2026, pelo Chefe; desenho aprovado pelo Chefe 05/12) — Claude 10
+- **Dado (opcional):** `m.tampo={f,e,…}` em mm inteiro, só no móvel-tampo (móvel livre, wing 'L'). Formatos: `red` (d), `semi` (d), `trap` (a, b, p), `ergo` (w, d, ba, bb, r, inv), `curvo` (w, p, fl), `pts` (pts). Sem `m.tampo` nada roda: projeto antigo idêntico, sem migração.
+- **O contorno é da PEÇA:** `p.ct` (de `tampoCt`) = trechos exatos (reta `L`, arco `A` com centro, raio e ângulos), retângulo envolvente `L × W` em mm inteiro, área e perímetro pela fórmula. `tampoPoli` é só desenho (pedaços a no máximo 0,5 mm do arco, com vértice nos pontos mais de fora). 2D, 3D, corte, DXF e fita leem o mesmo `p.ct`. Outro módulo (ex.: a mesa reta) pode pôr `ct` numa peça dele e reaproveitar; hoje o 3D, o corte e o DXF só consultam o móvel-tampo (liberar no `ehTampo` de cada gancho quando existir).
+- **Móvel-tampo:** o `partsOf` dele devolve só a peça "Tampo …" (+ peças livres `m.pl`). Altura do módulo = espessura; largura e profundidade = retângulo envolvente. No `sanM`, só ele fica fora do mínimo de altura e do máximo de 1200 de profundidade.
+- **Plano de corte:** a peça ocupa o retângulo envolvente (empacotamento, `cutLines`, `cutGroups` intactos). Dentro dele, o contorno tracejado e a sobra do contorno em cinza; quadro "Tampos com contorno" com os dois números (retângulo × contorno).
+  - **Ponto único da regra da sobra:** `TAMPO.SOBRA` (`'perda'` padrão | `'aproveitavel'`). Hoje só muda o texto do quadro; a conta da chapa não lê. **Pendente do Adauto:** perda ou aproveitável.
+- **Orçamento (não mudou):** chapa = nº de chapas do `sheetPlan` × aproveitamento do empacotamento (`chUso`) × preço; rateio por módulo pelas `cutLines` (ORC-CORTE 29/11). Logo a área cobrada do tampo é a do **retângulo envolvente**.
+- **Fita:** por borda do contorno (`m.tampo.fita` = nomes das bordas; sem escolha = todas). Comprimento = soma dos trechos escolhidos. Tampo de 25 mm ou mais entra na fita larga (mesma regra do tamponamento de 25) — **decisão minha, o Adauto confirma**.
+- **DXF:** camada `CONTORNO` com reta e arco exato (bulge do R12). `DXF_OFF` continua ligado.
+- **Edição:** quadro "Tampo" na aba Estrutura. Medida que não fecha um contorno: aviso, nada gravado.
+- **Uma fonte só (decisão do Chefe 05/12, depois das auditorias do Code 2 e do Code 3):** o contorno é a verdade; `m.w/m.d/m.h/m.esp` do móvel-tampo derivam dele. Largura e Profundidade digitadas no painel do módulo escalam o contorno no eixo (mm inteiro; braço do L e lado menor do trapézio na proporção; redondo e semicircular levam o outro eixo junto). Altura = topo do tampo a partir do piso (move o tampo). "Espessura das chapas" = espessura do tampo. Projeto salvo com módulo ≠ contorno não muda ao abrir: aviso + botão.
+- **Opções do módulo no tampo:** nenhuma aba some. A caixa do módulo sai por opções desligadas + `m.xp` (o mecanismo da mesa reta do Claude 5); o que a pessoa ligar gera a peça dela.
+- **Peça maior que a chapa:** o plano de corte de hoje divide em partes qualquer peça maior que a chapa; no tampo o quadro avisa e o contorno não é desenhado nas partes. **Pendente do Adauto:** como emendar tampo com contorno.
+- **Textos:** frente 2D do tampo sem "vão livre"; no orçamento, "Chapa MDF 25 mm (tamponamento e tampo de mesa)" e "Fita larga 35 mm · tamponamento e tampo de mesa" quando há tampo de 25 mm ou mais (só texto). EN/ES feitos.
+- **LIVRE-FILEIRA:** `rowFix` não se aplica a móvel livre (ver HISTORICO_ERROS).
+- **Provisórios (o Adauto confirma):** curvo = 1400 × 600 com a frente em arco de flecha 100; topo do tampo a 750 do chão; trapézio isósceles; ângulo do trapézio é resultado dos lados em mm inteiro (digitando o ângulo, o lado da frente vai pro milímetro mais perto).
+- **Cuidados achados na implementação:** o desenho do corte não pode chamar `partsOf` por peça (PERF-CORTE): só o móvel-tampo é consultado, pela cópia que o plano já guarda.
+- **Não verificado:** iOS e aparelho real; os dois testes de tradução não rodam no Chromium em `file://` (o `fetch` do dicionário falha, igual aos outros `testI18N_`).
+- **Testes:** `testESCRITORIO_TampoContorno…` (DadoEProjetoAntigo, 3DEPlanta, NoPlanoDeCorte, NoDxf, FitaPeloPerimetro, EditarPorNumero, CamposDoModulo, TextosETraducao).
+

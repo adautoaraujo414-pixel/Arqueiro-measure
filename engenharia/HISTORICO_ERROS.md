@@ -7753,3 +7753,11 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Família:** os 33 botões do menu passam pelo mesmo `cria()`. Fluxo normal da Área livre (Onde criar → Área livre → catálogo): os dois avisos ⬜ continuam iguais.
 - **Teste:** `testESCRITORIOMENU_UmAvisoSoPorCriacaoEOFluxoNormalDaAreaLivreContinuaComOsAvisosDele` (novo) e o `…ItemDoCatalogoPeloMenu…` do Claude 5.
 
+
+### AVISO-FALSO (achado do Code 3, 05/12/2026) · "nasceu inteiro, mas por cima de outro móvel" sem tocar em nada
+- **Módulo:** bloco "ESCRITÓRIOS 3 e 5" (`semLugar`, `toca`).
+- **Como reproduzir:** sala 1700 × 3000, armário de 1650 na parede do fundo; "Mesa em L". A mesa nasce 240 mm na frente do armário (pegada z 800–2200, armário z 0–560), sem tocar, mas o aviso de criação dizia "por cima de outro móvel".
+- **Causa raiz:** o aviso do NASCE-INTEIRO confiava no `libColide`, que acusa o par móvel livre × módulo da parede do fundo sem as pegadas se cruzarem.
+- **Correção:** o aviso só diz "por cima de outro móvel" se a pegada no chão e a altura se cruzam de verdade (`toca`: móvel livre pelo `lvFoot`; módulo da parede do fundo pela largura × profundidade). Parede lateral e canto: continua valendo o `libColide`.
+- **Erro comprovado, NÃO corrigido aqui (não é do meu bloco):** a lista de avisos (`p06Avisos`, tipo `sobre`, pelo `libCol3`) mostra "Módulo 1 e Módulo 2 estão um dentro do outro" nesse mesmo cenário; já era assim antes (30d2ad99). Fica com o dono da colisão da área livre.
+- **Teste:** `testESCRITORIO_SalaPequenaOuTetoBaixoMovelNasceInteiroComMotivoRealNaLista`, chave `semFalso` (falha em 7e981a62: aviso de "por cima" true).

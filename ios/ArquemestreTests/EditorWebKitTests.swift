@@ -40391,4 +40391,49 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["conta"] as? String, "560 − 427 − 133 · fecha true · vão real 427.5")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* LIVRE-SALA-CHEIA (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir"; achado da varredura dinâmica, ordem do Chefe em 05/12/2026 12:19).
+       Painel do módulo → "Livre (no meio da sala)" sem lugar livre no piso. Antes: "⚠ Não tem lugar livre no meio da sala pra esse móvel" e o móvel ficava na parede.
+       Agora ele vai pro centro (o mesmo destino do nascer-sem-lugar da área livre), com as mesmas medidas e peças; nenhum outro móvel anda; o aviso diz o motivo
+       (por cima de outro móvel / passa da parede, com os mm) e fica na lista de avisos ('sobre' ou 'fora'). Desenhar de novo, salvar/reabrir e desfazer conferidos. */
+    func testLIVRESALACHEIA_MandarProMeioDaSalaSemLugarVaiProCentroEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(it){if(!r&&!it.act&&it.n===n)r=it})});return JSON.parse(JSON.stringify(r))};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo|^Atenção: /.test(t)}).join(' / ')||'nenhum'};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='sobre'||a.tipo==='fora'}).map(function(a){return a.tipo+': '+a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        var onde=function(m){return m.wing==='L'?'livre em '+m.lx+','+m.lz+' giro '+(+m.rot||0):'parede '+(m.wing||'fundo')+' x'+m.x};
+        var med=function(m){return [m.w,m.h,m.d,m.b||0].join('/')};
+        /* pelo toque: painel do módulo → "Livre (no meio da sala)" */
+        var livre=async function(mi){S.m=S.mods[mi];S.sv=0;S.tab=0;draw();panel();await W(150);var b=document.querySelector('#bd [data-wing="L"]');TL.length=0;if(!b)return 'sem o botão';b.click();await W(500);return 'ok'};
+        /* 1) sala cheia de móvel: um livre grande ocupa o piso todo; o balcão da parede mandado pra "Livre" não tem lugar (antes: "⚠ Não tem lugar livre no meio da sala pra esse móvel" e ficava na parede) */
+        var cena1=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=2000;S.H=2700;S.RD=1300;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Balcão',w:600,h:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]});window.FITFORCA=1;window.FITENCOLHE=1;try{newTpl({n:'Ilha',w:1900,h:900,d:1400,b:0,keep:true,v:[{k:'door',n:1}]})}finally{window.FITFORCA=0;window.FITENCOLHE=0}draw();await W(300);var g=S.mods[1];S.mods[0].x=35;g.wing='L';g.rot=0;g.lx=50;g.lz=300;draw();await W(300);try{histCorta()}catch(_){}await W(40)};
+        await cena1();var m=S.mods[0],g=S.mods[1],md=med(m),gz=hx(JSON.stringify(g)),pe=partsOf(m).length;R.cena='sala '+S.W+' × '+roomD()+' · balcão '+onde(m)+' · ilha '+onde(g)+' · lista '+lista();
+        R.toque=await livre(0)+' · balcão '+onde(m)+' · medidas iguais '+(med(m)===md)+' · peças '+partsOf(m).length+' (eram '+pe+') · a ilha igual '+(hx(JSON.stringify(g))===gz);
+        R.aviso=av();R.lista=lista();
+        /* desenhar de novo não tira do lugar; salvar e reabrir igual */
+        draw();await W(200);draw();R.firme='balcão '+onde(m)+' · a ilha igual '+(hx(JSON.stringify(g))===gz);
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · balcão '+onde(S.mods[0])+' · lista avisa '+(lista()!=='nada');
+        /* desfazer devolve pra parede */
+        await cena1();await livre(0);await W(800);document.getElementById('und').click();await W(400);R.desfaz='balcão '+onde(S.mods[0])+' · ilha '+onde(S.mods[1])+' · lista '+lista();
+        /* 2) móvel mais largo que a sala (guarda-roupa de 1800 + laterais numa sala de 1810): vai pro centro e o registro diz quanto passa de cada lado */
+        loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=1810;S.H=2400;S.RD=4000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();window.FITFORCA=1;window.FITENCOLHE=1;try{newTpl(T('Guarda-roupa 2 vãos'))}finally{window.FITFORCA=0;window.FITENCOLHE=0}draw();await W(500);try{histCorta()}catch(_){}
+        m=S.mods[0];md=med(m);R.largo=await livre(0)+' · '+onde(m)+' · medidas iguais '+(med(m)===md)+' · aviso: '+av()+' · lista '+lista();
+        /* 3) com lugar livre: como sempre, sem ⚠ e sem registro */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Balcão',w:600,h:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(300);R.cabe=await livre(0)+' · '+onde(S.mods[0])+' · aviso: '+av()+' · lista '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "sala 2000 × 1995 · balcão parede fundo x35 · ilha livre em 50,300 giro 0 · lista sobre: Módulo 1 e Módulo 2 estão um dentro do outro | parede do fundo e área livre | 630 × 720 × 256 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["toque"] as? String, "ok · balcão livre em 700,723 giro 0 · medidas iguais true · peças 13 (eram 13) · a ilha igual true")
+        XCTAssertEqual(o["aviso"] as? String, "Móvel livre no meio da sala · ⚠ sem lugar livre na sala: ficou no centro, por cima de outro móvel. Arraste pra ajustar; o aviso de interseção continua. Nenhum outro móvel foi movido.")
+        XCTAssertEqual(o["lista"] as? String, "sobre: Módulo 1 e Módulo 2 estão um dentro do outro | área livre | 630 × 720 × 550 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["firme"] as? String, "balcão livre em 700,723 giro 0 · a ilha igual true")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · balcão livre em 700,723 giro 0 · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "balcão parede fundo x35 · ilha livre em 50,300 giro 0 · lista sobre: Módulo 1 e Módulo 2 estão um dentro do outro | parede do fundo e área livre | 630 × 720 × 256 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["largo"] as? String, "ok · livre em 5,1725 giro 0 · medidas iguais true · aviso: Móvel livre no meio da sala · ⚠ sem lugar livre na sala: ficou no centro, passa da parede (esquerda 25 mm, direita 25 mm). Arraste pra ajustar; o aviso de interseção continua. Nenhum outro móvel foi movido. · lista fora: Módulo 1 passa da parede | área livre · sala 1810 × 4000 mm | esquerda 25 mm, direita 25 mm")
+        XCTAssertEqual(o["cabe"] as? String, "ok · livre em 1700,1725 giro 0 · aviso: Móvel livre no meio da sala · arraste e gire na Planta (vista de cima) · lista nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

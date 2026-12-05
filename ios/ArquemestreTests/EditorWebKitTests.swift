@@ -40065,4 +40065,53 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["familia"] as? String, "itens true · controles tocados true · recusas 0 · mudos 0", "catálogo inteiro: nenhuma recusa e nenhum botão mudo em Travessa, Moldura e Teto")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* ESP-PENDENCIAS (ordem do Adauto pelo Chefe, 05/12/2026). (1) ESP-PUXADOR: quando o espelho da porta cobre o puxador, o app só AVISA (o quê, onde,
+       quanto) na peça e no quadro — nada muda sozinho (§12). (2) ESP-TORRE: torre com 2 portas no mesmo nível, ao ESPELHAR o módulo o espelho acompanha a
+       porta certa (antes ficava na porta de mesmo índice, só com a posição espelhada). (3) ESP-CORRER-TOTAL: o espelho da folha de correr entra no total
+       pela vidraçaria (m² do prata + lapidação por metro), como o de parede e o de porta; antes só aparecia na lista de ferragens. Sem preço cadastrado
+       o total não muda. No a876e471 falham cobre/cobreNota/cobreQuadro, torreEspelha, correrSemPreco e correrComPreco.
+       (2b, Code 1 05/12/2026) a torre levada pra parede ESQUERDA vira uma vez só: no 319c3cb a leitura das portas dentro do espVira disparava a viragem
+       automática de novo e o espelho ficava na porta errada — torreParedeEsquerda falha no 319c3cb e no a876e471. */
+    func testESPPENDENCIAS_AvisoDePuxadorCobertoTorreAoEspelharEFolhaDeCorrerNaVidracaria() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,r2=function(v){return Math.round(v*100)/100};var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var semE=function(m){var c=JSON.parse(JSON.stringify(m));(c.v||[]).forEach(function(v){delete v.espP});return JSON.stringify(c)};
+        var esp=function(m,pk){return partsOf(m).filter(function(p){return p.espP&&(!pk||p.dpk===pk)})[0]};
+        /* 1 · ESP-PUXADOR: o espelho cobre o puxador da porta → só aviso (o quê, onde, quanto), na peça e no quadro; puxador, porta e espelho ficam como estão */
+        loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var bl=S.mods[0];bl.v[0].px='externo';bl.v[0].cava=false;draw();var m0=JSON.stringify(bl),px0=JSON.stringify(partsOf(bl).filter(function(p){return p.name==='Porta'}).map(function(p){return [p.px,p.x,p.y,p.w,p.h,JSON.stringify(pxParts(p,bl,p.w,p.h))]}));
+        bl.v[0].espP={0:{f:1,mg:20,d:4}};draw();var e1=esp(bl,'Porta#1');R.cobre=e1.cob||'SEM AVISO';R.cobreNota=/⚠ cobre o puxador da porta 1 em 13 × 192 mm/.test(e1.note)&&/nada foi mudado sozinho/.test(e1.note)?'aviso na nota da peça':'NOTA SEM AVISO: '+e1.note;
+        espPorta.abre(0,'Porta#1');var cf=document.getElementById('epcfg');R.cobreQuadro=cf&&cf.querySelector('[data-epcob]')?'aviso no quadro':'QUADRO SEM AVISO';
+        R.cobreNadaMuda=(semE(bl)===m0?'porta e módulo iguais':'MÓDULO MUDOU')+' · '+(JSON.stringify(partsOf(bl).filter(function(p){return p.name==='Porta'}).map(function(p){return [p.px,p.x,p.y,p.w,p.h,JSON.stringify(pxParts(p,bl,p.w,p.h))]}))===px0?'puxador igual':'PUXADOR MUDOU')+' · espelho '+e1.cl+' × '+e1.cw;
+        /* longe do puxador: sem aviso */espPorta.acao(['livre']);espPorta.acao(['set','w','200']);espPorta.acao(['set','h','300']);espPorta.acao(['set','x','20']);espPorta.acao(['set','y','20']);var e2=esp(bl,'Porta#1');R.semCobrir=(e2.cob?'AVISOU: '+e2.cob:'sem aviso')+' · quadro '+(document.getElementById('epcfg').querySelector('[data-epcob]')?'COM AVISO':'sem aviso');espPorta.fecha();
+        /* 2 · ESP-TORRE: torre com 2 portas no mesmo nível — ao ESPELHAR o módulo o espelho vai pra porta do outro lado, na posição espelhada; 2 vezes volta bit a bit */
+        loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Torre por vãos · forno + micro com porta de recorte'));var tw=S.mods[0];tw.v[0].tw[0].n=2;draw();
+        var dps=partsOf(tw).filter(function(p){return p.name==='Porta'&&p.tws===0});R.torre='nível 1 com '+dps.length+' portas (chaves '+dps.map(function(p){return p.dq}).join(' e ')+')';
+        tw.v[0].espP={0:{w:150,h:300,x:30,y:40,d:4}};draw();var onde=function(){var q=esp(tw);if(!q)return 'SEM ESPELHO';var d=partsOf(tw).filter(function(p){return p.pk===q.dpk})[0],L=partsOf(tw).filter(function(p){return p.name==='Porta'&&p.tws===0}).sort(function(a,b){return a.x-b.x});var ix=L.map(function(p){return p.pk}).indexOf(d.pk);return 'porta '+(ix===0?'da esquerda':ix===1?'da direita':'?')+' · '+Math.round(q.x-d.x)+' da esquerda e '+Math.round(d.x+d.w-q.x-q.w)+' da direita'};
+        var t0=onde(),s0=JSON.stringify(tw.v[0].espP);modEspelhar(tw);draw();var t1=onde();modEspelhar(tw);draw();R.torreEspelha=t0+' → '+t1+' → '+(onde()===t0?'volta igual':'NÃO VOLTOU: '+onde())+' · registro '+(JSON.stringify(tw.v[0].espP)===s0?'bit a bit igual':'DIFERENTE');
+        /* 2b · a mesma torre levada pra parede da esquerda (viragem automática): vira UMA vez só e o espelho acompanha — porta da direita, 110/30, chave 1 com fx (erro achado pelo Code 1 no 319c3cb: virava 2× e o espelho não saía do lugar) */
+        loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Torre por vãos · forno + micro com porta de recorte'));tw=S.mods[0];tw.v[0].tw[0].n=2;tw.v[0].espP={0:{w:150,h:300,x:30,y:40,d:4}};draw();var tA=onde();tw.wing='e';tw.x=500;draw();R.torreParedeEsquerda=tA+' → '+onde()+' · registro '+JSON.stringify(tw.v[0].espP)+' · virou '+(tw.espE?'sim':'não');
+        /* 3 · ESP-CORRER-TOTAL: o espelho da folha de correr entra na vidraçaria (m² do prata + lapidação por metro) como os outros; sem preço cadastrado o total não muda */
+        loadState(initLimpo());S.env='livre';S.room='quarto';S.W=4000;S.H=2600;draw();newTpl(T('Guarda-roupa porta de correr'));var gr=S.mods[0];draw();Object.keys(PRAVG).forEach(function(k){PR[k]=PRAVG[k]});PR.mult=1;PR.espPrata=0;PR.espLap=0;
+        var z0=budget().tot;gr.v[0].esp={0:{w:866,h:2260,x:20,y:20}};draw();var z1=budget();R.correrSemPreco='total '+(r2(z1.tot)===r2(z0)?'igual':'MUDOU '+r2(z1.tot-z0))+' · linha na vidraçaria: '+(espVidros().L.map(function(x){return x.txt}).join(' | ')||'NENHUMA');
+        PR.espPrata=100;PR.espLap=10;var z2=budget();R.correrComPreco='total subiu '+r2(z2.tot-z0)+' (0,86 m × 2,26 m × 100 + 6,252 m × 10 = 258,24) · '+prAuto(z2).filter(function(x){return /^esp(Prata|Lap)$/.test(x[0])}).map(function(x){return x[1]+' '+x[3]+' '+x[2]}).join(' · ');
+        R.correrLista=Object.keys(hwOf(gr)).filter(function(k){return /Espelho/.test(k)}).join(' | ');R.correrDado=JSON.stringify(gr.v[0].esp);PR.espPrata=0;PR.espLap=0;
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cobre"] as? String, "cobre o puxador da porta 1 em 13 × 192 mm (a 388,5 mm da esquerda e 443 mm de baixo da porta)", "aviso: o quê, onde e quanto")
+        XCTAssertEqual(o["cobreNota"] as? String, "aviso na nota da peça", "aviso na nota da peça")
+        XCTAssertEqual(o["cobreQuadro"] as? String, "aviso no quadro", "aviso no quadro do espelho")
+        XCTAssertEqual(o["cobreNadaMuda"] as? String, "porta e módulo iguais · puxador igual · espelho 400 × 665", "nada muda sozinho: porta, módulo, puxador e espelho")
+        XCTAssertEqual(o["semCobrir"] as? String, "sem aviso · quadro sem aviso", "espelho longe do puxador: sem aviso")
+        XCTAssertEqual(o["torre"] as? String, "nível 1 com 2 portas (chaves 0 e 1)", "torre com 2 portas no nível 1")
+        XCTAssertEqual(o["torreEspelha"] as? String, "porta da esquerda · 30 da esquerda e 110 da direita → porta da direita · 110 da esquerda e 30 da direita → volta igual · registro bit a bit igual", "espelhar: o espelho vai pra porta do outro lado, posição espelhada; 2 vezes volta bit a bit")
+        XCTAssertEqual(o["torreParedeEsquerda"] as? String, "porta da esquerda · 30 da esquerda e 110 da direita → porta da direita · 110 da esquerda e 30 da direita · registro {\"1\":{\"w\":150,\"h\":300,\"x\":30,\"y\":40,\"d\":4,\"fx\":1}} · virou sim", "torre de 2 portas levada pra parede esquerda: vira uma vez só e o espelho acompanha a porta (erro do Code 1 no 319c3cb: virava 2×)")
+        XCTAssertEqual(o["correrSemPreco"] as? String, "total igual · linha na vidraçaria: Folha 1 de correr do módulo 1 866 × 2260 · 4 mm · prata · lapidado", "correr: sem preço o total não muda; a linha aparece na vidraçaria")
+        XCTAssertEqual(o["correrComPreco"] as? String, "total subiu 258.24 (0,86 m × 2,26 m × 100 + 6,252 m × 10 = 258,24) · Espelho prata 1.957 m² · Lapidação de espelho 6.252 m", "correr: com preço soma m² + lapidação")
+        XCTAssertEqual(o["correrLista"] as? String, "Espelho 4 mm lapidado · 866 × 2260 (folha 1) | Espelho 4 mm (m²)", "lista de ferragens da correr como sempre")
+        XCTAssertEqual(o["correrDado"] as? String, "{\"0\":{\"w\":866,\"h\":2260,\"x\":20,\"y\":20}}", "registro da folha não muda")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
 }

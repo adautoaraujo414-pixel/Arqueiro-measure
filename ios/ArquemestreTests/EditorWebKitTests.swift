@@ -34487,10 +34487,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["ladoALado37"] as? String, "R contínuo · frente 2600×1 · saídas igual", "lado a lado girados 37°: todas as saídas iguais às da parede")
         XCTAssertEqual(o["paredeAfastada"] as? String, "R 800×1, R 900×2")
         XCTAssertEqual(o["soloParede"] as? String, "16 peças · cotas ext100,int620,int870")
-        let tudo = "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual"
-        for c in ["sozinho", "girado37", "grupo", "inclinada", "areaC0", "areaCn"] {
-            XCTAssertEqual(o[c] as? String, tudo, "livre (\(c)) participa igual ao módulo da parede em todas as saídas")
-        }
+        XCTAssertEqual(o["sozinho"] as? String, "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual", "livre (sozinho) participa igual ao módulo da parede em todas as saídas")
+        XCTAssertEqual(o["girado37"] as? String, "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual", "livre (girado37) participa igual ao módulo da parede em todas as saídas")
+        XCTAssertEqual(o["grupo"] as? String, "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual", "livre (grupo) participa igual ao módulo da parede em todas as saídas")
+        XCTAssertEqual(o["inclinada"] as? String, "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual", "livre (inclinada) participa igual ao módulo da parede em todas as saídas")
+        XCTAssertEqual(o["areaC0"] as? String, "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual", "livre (areaC0) participa igual ao módulo da parede em todas as saídas")
+        XCTAssertEqual(o["areaCn"] as? String, "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual", "livre (areaCn) participa igual ao módulo da parede em todas as saídas")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

@@ -7015,3 +7015,9 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Causa:** as duas listas passavam o id, e `achaSt`/`todas()` olham só fundo e lado.
 - **Correção:** as listas guardam a pedra pelo índice (`itemSt`/`editaSt`), a lista "toque pra editar" usa `todasF()`, e editar a pedra da face abre o quadro com a face. Nada é renumerado.
 - **Teste:** `testFAMPEDRA_IdRepetidoFundoEFaceListaEEscolhaPelaPedraCerta`. Falha em a7047cd5 e passa depois.
+
+## NID-ITENS · recorte novo repetia o id de um recorte salvo (risco 3 do Code 1, 05/12/2026; defeito anterior ao FAMPEDRA; Claude 5)
+- **Reproduzido (eb9c8a7d e d83dcdfb):** pedra id 50 com cuba id 1 e cooktop id 2; o app aberto do zero (NID=1) e ＋ cuba → a nova ganha id 1 ("[1,2,1]").
+- **Causa:** no `loadState`, o NID só subia com recorte de id maior que o maior id de pedra (`if(i.id>mx)`), no fundo e no lado.
+- **Correção:** o NID passa de todos os recortes (fundo, lado; a face já fazia isso no FAMPEDRA-SID). Nada salvo é renumerado.
+- **Teste:** `testFAMPEDRA_RecorteNovoNaoRepeteIdDeRecorteSalvo`. Falha antes e passa depois.

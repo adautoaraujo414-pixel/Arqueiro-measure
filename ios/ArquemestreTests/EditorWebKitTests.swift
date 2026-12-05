@@ -36152,4 +36152,26 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cuba"] as? String, "escolha achou a da face · face 0→1 · fundo 0→0")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* NID-ITENS (risco 3 do Code 1, 05/12/2026; defeito que já existia antes do FAMPEDRA): projeto com pedra id 50 e recortes de id 1 e 2; o app aberto do zero
+       (NID=1) dava à cuba nova o id 1, repetido na mesma pedra (o loadState só subia o NID com recorte de id maior que o da pedra). Agora o próximo id passa
+       de todos os recortes; nada salvo é renumerado. Antes (eb9c8a7d e d83dcdfb): "[1,2,1] · únicos false". */
+    func testFAMPEDRA_RecorteNovoNaoRepeteIdDeRecorteSalvo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        demoScene();await W(500);fecha3();await W(200);
+        /* projeto salvo: pedra id 50 com recortes de id 1 e 2 (id do recorte menor que o da pedra) */
+        var c=JSON.parse(J(snapState()));var st=c.stones[0];st.id=50;st.shape='reta';st.items=[{id:1,k:'cuba',cm:'mar2',x:900,y:60,w:500,d:400},{id:2,k:'cook',cm:'bdd61',x:1600,y:60,w:565,d:460}];var arq=J(c);
+        /* o app abrindo do zero (SID=2, NID=1, registro de ids vazio) e reabrindo; ＋ cuba nova */
+        SID=2;NID=1;window.__idDados={};loadState(JSON.parse(arq));draw();st=S.stones[0];S.st=st;S.items=st.items;catAct2({act:'cuba',cm:'mar2'});draw();
+        var ids=st.items.map(function(i){return i.id});R.ids=J(ids)+' · únicos '+(new Set(ids).size===ids.length);
+        R.arquivoIgual=J(JSON.parse(arq).stones[0].items.map(function(i){return i.id}))===J(ids.slice(0,2));
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["ids"] as? String, "[1,2,3] · únicos true")
+        XCTAssertEqual(o["arquivoIgual"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

@@ -41843,4 +41843,55 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["encaixe"] as? String, "lateral 15 mm em 2 caixas: 15×51 + 9×6 · fundo entra 6 mm na lateral", "o encaixe do fundo continua visível: a lateral é 1 chapa de 15 acima do fundo + a tira do canal embaixo; o fundo entra 6 mm")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* DIAG-PARTICIPA-WIN (Chefe 05/12/2026, só diagnóstico, ramo claude/diag-participa-win — NÃO entra em leva nenhuma): no Windows (JCEF/Chrome 135) o
+       "Só ele no 2D" do móvel livre perde a cota int970 que a versão de parede mostra (testPARTICIPA). Esta sonda repete os cenários parede afastada, inclinada e
+       areaC0 e, pro módulo 3 (Aéreo), lista as cotas pedidas × mostradas; pra cada pedida que não saiu: texto, centro na tela, fonte e o que está embaixo/perto
+       (textos e retângulos a menos de 6 px). Os campos de saída vêm de propósito em asserts que falham, pra aparecerem no log da bateria. */
+    func testDIAGPARTICIPA_CotasDoSoEleNo2DLivreXParede() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var J=function(o){return JSON.stringify(o)},r1=function(v){return Math.round(v*10)/10};
+        var bb=function(e){var b=e.getBoundingClientRect();return {x0:r1(b.left),y0:r1(b.top),x1:r1(b.right),y1:r1(b.bottom)}};
+        var perto=function(r,ex){var o=[];[].forEach.call(document.querySelectorAll('#svg text, #svg rect, #svg line'),function(e){if(e===ex||!e.getClientRects().length)return;var b=e.getBoundingClientRect();if(b.right<r.x0-6||b.left>r.x1+6||b.bottom<r.y0-6||b.top>r.y1+6)return;var g=e.closest('[data-cota]');o.push(e.tagName+(g?'['+g.getAttribute('data-cota')+g.getAttribute('data-val')+']':'')+(e.tagName==='text'?'"'+e.textContent+'"':'')+' '+r1(b.left)+','+r1(b.top)+'-'+r1(b.right)+','+r1(b.bottom))});return o.slice(0,14)};
+        var soloD=async function(m){soloOn(m);draw();await W(200);var sv=document.getElementById('svg'),ped=null;[].forEach.call(sv.querySelectorAll('g'),function(g){if(!ped&&g.__pedidas)ped=g.__pedidas});
+          var mos=[].map.call(sv.querySelectorAll('[data-cota]'),function(g){return g.getAttribute('data-cota')+'|'+g.getAttribute('data-mi')+'|'+g.getAttribute('data-val')});
+          var tx=sv.querySelector('[data-cota] text'),cs=tx?getComputedStyle(tx):null,cv=document.createElement('canvas').getContext('2d');if(cs)cv.font=cs.fontSize+' '+cs.fontFamily;
+          var out={svg:sv.clientWidth+'x'+sv.clientHeight+' ctm '+(sv.getScreenCTM()?r1(sv.getScreenCTM().a*1000)/1000:'?'),fonte:cs?cs.fontFamily+' '+cs.fontSize+' '+cs.fontWeight:'?',larg970:r1(cv.measureText('970').width),larg720:r1(cv.measureText('720').width),mostradas:mos.sort().join(','),pedidas:(ped||[]).map(function(p){return p.k}).sort().join(',')};
+          var falt=(ped||[]).filter(function(p){return mos.indexOf(p.k)<0});
+          out.faltam=falt.map(function(p){var r={x0:p.sx-14,x1:p.sx+14,y0:p.sy-7,y1:p.sy+7};return p.k+' @'+r1(p.sx)+','+r1(p.sy)+' perto: '+perto(r).join(' ; ')}).join(' || ')||'nenhuma';
+          out.textos=[].map.call(sv.querySelectorAll('[data-cota] text'),function(t){var g=t.closest('[data-cota]'),b=bb(t);return g.getAttribute('data-cota')+g.getAttribute('data-val')+'"'+t.textContent+'" '+b.x0+','+b.y0+'-'+b.x1+','+b.y1}).join(' ; ');
+          try{soloOff()}catch(_){window.SOLO2=null}draw();return out};
+        loadState(initLimpo());S.mods=[];draw();['Balcão 2 portas','Gaveteiro 4 gavetas','Balcão 2 portas','Aéreo 2 portas'].forEach(function(n){newTpl(T(n));draw()});await W(300);
+        var JUNTO=J(snapState());
+        loadState(JSON.parse(JUNTO));S.mods.forEach(function(m,i){if(!m.sup)m.x=5+i*2000});draw();await W(100);var A0=J(snapState());R.parede=await soloD(S.mods[3]);
+        var losango=function(){[[[8000,0],[10000,2000]],[[10000,2000],[8000,4000]],[[8000,4000],[6000,2000]],[[6000,2000],[8000,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8000,2000],'C','sala')};
+        loadState(JSON.parse(A0));draw();await W(80);losango();S.mods.forEach(function(m,i){lvSolta(m);m.lx=7000+i*300;m.lz=1500+i*400;m.rot=45});draw();await W(150);R.inclinada=await soloD(S.mods[3]);
+        loadState(JSON.parse(A0));draw();await W(80);S.mods.forEach(function(m,i){lvSolta(m);m.lx=500+i*1200;m.lz=1500;m.rot=i*37;m.area='C0'});draw();await W(150);R.areaC0=await soloD(S.mods[3]);
+        var o={};['parede','inclinada','areaC0'].forEach(function(k){Object.keys(R[k]).forEach(function(c){o[k+'_'+c]=String(R[k][c])})});o.ua=navigator.userAgent;o.dpr=String(devicePixelRatio);o.errs=__errs.length-e0;return JSON.stringify(o);
+        """#)
+        XCTAssertEqual(o["inclinada_faltam"] as? String, "DIAG", "diagnóstico inclinada_faltam")
+        XCTAssertEqual(o["areaC0_faltam"] as? String, "DIAG", "diagnóstico areaC0_faltam")
+        XCTAssertEqual(o["inclinada_textos"] as? String, "DIAG", "diagnóstico inclinada_textos")
+        XCTAssertEqual(o["parede_textos"] as? String, "DIAG", "diagnóstico parede_textos")
+        XCTAssertEqual(o["parede_fonte"] as? String, "DIAG", "diagnóstico parede_fonte")
+        XCTAssertEqual(o["inclinada_mostradas"] as? String, "DIAG", "diagnóstico inclinada_mostradas")
+        XCTAssertEqual(o["parede_larg970"] as? String, "DIAG", "diagnóstico parede_larg970")
+        XCTAssertEqual(o["ua"] as? String, "DIAG", "diagnóstico ua")
+        XCTAssertEqual(o["inclinada_pedidas"] as? String, "DIAG", "diagnóstico inclinada_pedidas")
+        XCTAssertEqual(o["inclinada_svg"] as? String, "DIAG", "diagnóstico inclinada_svg")
+        XCTAssertEqual(o["parede_svg"] as? String, "DIAG", "diagnóstico parede_svg")
+        XCTAssertEqual(o["parede_larg720"] as? String, "DIAG", "diagnóstico parede_larg720")
+        XCTAssertEqual(o["parede_pedidas"] as? String, "DIAG", "diagnóstico parede_pedidas")
+        XCTAssertEqual(o["parede_mostradas"] as? String, "DIAG", "diagnóstico parede_mostradas")
+        XCTAssertEqual(o["parede_faltam"] as? String, "DIAG", "diagnóstico parede_faltam")
+        XCTAssertEqual(o["dpr"] as? String, "DIAG", "diagnóstico dpr")
+        XCTAssertEqual(o["areaC0_pedidas"] as? String, "DIAG", "diagnóstico areaC0_pedidas")
+        XCTAssertEqual(o["areaC0_mostradas"] as? String, "DIAG", "diagnóstico areaC0_mostradas")
+        XCTAssertEqual(o["areaC0_textos"] as? String, "DIAG", "diagnóstico areaC0_textos")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? -1, 0, "sem erro de JS")
+    }
+
 }

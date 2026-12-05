@@ -749,3 +749,10 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ⧉ nasce ao lado (lx + largura + 50 no sentido do giro), com aviso se bater.
 - **Leitores, sem gravar nada:** `window.AREALIVRE` = {livre, area, origem, pos, paredes, mods, parede4, grupo}. partsOf continua a fonte única.
 - **Teste:** testAREALIVRE_DadosEProjetoAntigo.
+
+## ÁREA LIVRE · Planta 2D (pedido do Adauto 04/12; plano aprovado pelo Chefe 04/12; Claude 3)
+- **Onde:** janela "Desenhar planta 2D". Um bloco próprio (`window.__pl2Livre`) com 3 ganchos de 1 linha na base: no fim de `desenha()`, no toque (antes do `planHit`) e no fim de `info()`. Só lê o modelo (`window.AREALIVRE`: livre, area, origem, pos); não toca `planRooms`, `roomBox`, `planRoomAt`, `planHit`, `fpPlan`, `lvSolta` nem os campos do modelo.
+- **Desenho:** cada móvel da área livre aparece com os 4 cantos de verdade (`lvP`, já girado; a caixa deles é o `lvFoot` do 3D) e a frente em branco. Fica mais forte no cômodo ativo. O cômodo é `AREALIVRE.area` (`m.area` quando a pessoa escolheu; senão, o cômodo do centro).
+- **Toque:** escolhe o móvel e leva a planta pro cômodo dele. A escolha é só da tela: não grava, não move e não cria passo no histórico. Tocar fora deixa de escolher e a planta segue como antes.
+- **Quadro:** nome, área livre de qual cômodo, X/Z a partir do canto esquerdo-fundo do piso (`AREALIVRE.pos`; 0,5 mm aparece com vírgula) e giro. No desenho, a origem e as duas cotas aparecem tracejadas.
+- **Teste:** `testAREALIVRE_Planta2D`. Falha no a6a35066 (o livre não aparece na planta 2D) e passa nas 4 telas.

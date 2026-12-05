@@ -1,0 +1,18 @@
+commit f775307de8394cb1b9b7c9ffe5b4761db20e8f35 · execução 776 · ipad ·     7633 linhas no log
+==== falhas (mensagem completa) ====
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorAppPathTests.swift:111: error: -[ArquemestreTests.EditorAppPathTests testEditorAbreComoNoAppSemTelaBranca] : XCTAssertLessThan failed: ("25.142392992973328") is not less than ("20.0") - o editor tem que abrir em menos de 20 s (abriu em 25.142392992973328 s)
+Test Case '-[ArquemestreTests.EditorAppPathTests testEditorAbreComoNoAppSemTelaBranca]' failed (31.797 seconds).
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorAppPathTests.swift:111: error: -[ArquemestreTests.EditorAppPathTests testEditorAbreComoNoAppSemTelaBranca] : XCTAssertLessThan failed: ("20.791018962860107") is not less than ("20.0") - o editor tem que abrir em menos de 20 s (abriu em 20.791018962860107 s)
+Test Case '-[ArquemestreTests.EditorAppPathTests testEditorAbreComoNoAppSemTelaBranca]' failed (23.790 seconds).
+S assertion 'XPCConnectionTerminationWatchdog' for process with PID=9322, error: (null)
+Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=12105, error: (null)
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:82: error: -[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome] : failed: caught error: "Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=TypeError: Load failed, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=A JavaScript exception occurred}"
+Test Case '-[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome]' failed (6.669 seconds).
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:82: error: -[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome] : failed: caught error: "Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=TypeError: Load failed, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=A JavaScript exception occurred}"
+Test Case '-[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome]' failed (6.455 seconds).
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 409 tests, with 0 failures (0 unexpected) in 4442.003 (4443.254) seconds
+	 Executed 409 tests, with 0 failures (0 unexpected) in 4442.003 (4443.263) seconds
+	 Executed 409 tests, with 0 failures (0 unexpected) in 4442.003 (4443.264) seconds

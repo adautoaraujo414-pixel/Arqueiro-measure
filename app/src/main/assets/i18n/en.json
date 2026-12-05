@@ -8293,5 +8293,17 @@
 "Fechadura": "Lock",
 "Fechaduras": "Locks",
 "Diâmetro do rodízio (mm)": "Caster diameter (mm)",
-"1 por móvel com fechadura": "1 per cabinet with lock"
+"1 por móvel com fechadura": "1 per cabinet with lock",
+"Parede da planta": "Floor-plan wall",
+"lado +": "side +",
+"lado −": "side −",
+"Cuba girada": "Sink rotated",
+"Cooktop girado": "Cooktop rotated",
+"Nada foi mudado sozinho": "Nothing was changed automatically",
+"Ao abrir, nada foi mudado sozinho": "On opening, nothing was changed automatically",
+"girado num projeto antigo: o recorte na pedra segue o vidro": "rotated in an older project: the cut-out in the stone follows the glass",
+"o do modelo girado é": "the rotated model cut-out is",
+"Usar o recorte do modelo girado": "Use the rotated model cut-out",
+"Não deu pra abrir a parede da planta pra pôr a pedra": "Could not open the floor-plan wall to place the stone",
+"Nada foi criado.": "Nothing was created."
 }

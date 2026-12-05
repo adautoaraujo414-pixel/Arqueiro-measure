@@ -285,3 +285,4 @@
 • Ilha e mureta: com a casa desenhada na planta, abrir o 3D não muda mais a ilha nem a mureta de lugar.
 • 3D › Criar › Pedras: no ambiente sem pedra, a seção avisa e mostra o botão pra ligar a pedra. Antes, ela criava uma pedra que não aparecia em lugar nenhum.
 • Medidas do cômodo: a Profundidade agora mostra o valor inteiro que vai ser gravado quando a medida tem décimo. Se um móvel na parede do lado não deixa o cômodo encolher até a medida pedida, o painel avisa em quanto ela fica antes de gravar.
+• Medidas pela planta: ao medir uma parede desenhada ou o cômodo inteiro pelo painel aberto na planta, a prévia já aparece no tamanho real na planta e no 3D. Só grava no Aplicar; Cancelar deixa tudo como estava.

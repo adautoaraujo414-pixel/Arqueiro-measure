@@ -45,11 +45,12 @@ jobs:
       - name: Compilar a versão deste commit duas vezes (versionCode de teste, assinada pelo gradle com a chave antiga)
         run: |
           chmod +x gradlew
-          N=$GITHUB_RUN_NUMBER
-          export GITHUB_RUN_NUMBER=$((90000 + N)); echo "versionCode 1: $GITHUB_RUN_NUMBER"
+          # versionCode de prova BAIXO de propósito (Code 1, 05/12): acima do publicado (apk-783) e longe de 60000/90000. Um build destes que fosse parar num aparelho real
+          # não o deixaria preso (o Android recusa versionCode menor). Só os dois valores abaixo; o contador do run NÃO entra.
+          export GITHUB_RUN_NUMBER=784; echo "versionCode 1: $GITHUB_RUN_NUMBER"
           ./gradlew --no-daemon assembleSiteDebug
           cp app/build/outputs/apk/site/debug/*.apk base1.apk
-          export GITHUB_RUN_NUMBER=$((90001 + N)); echo "versionCode 2: $GITHUB_RUN_NUMBER"
+          export GITHUB_RUN_NUMBER=785; echo "versionCode 2: $GITHUB_RUN_NUMBER"
           ./gradlew --no-daemon assembleSiteDebug
           cp app/build/outputs/apk/site/debug/*.apk base2.apk
           BT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -1)

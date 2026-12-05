@@ -22744,7 +22744,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["ilha"] as? String, "ilha/mureta ilha 6200,5800 · mur 5300,4400 · igual true · projeto igual", "casa desenhada: abrir o 3D não muda a ilha nem a mureta (antes iam pra x 1200 e 1500)")
-        XCTAssertEqual(o["semCasa"] as? String, "ilha x 1200", "projeto de hoje sem casa desenhada: igual a antes")
+        XCTAssertEqual(o["semCasa"] as? String, "ilha x 6200", "projeto de hoje sem casa desenhada: a ilha também não é mais puxada sozinha · expectativa mudada pela decisão do Chefe 04/12/2026 (ILHA-MANUAL: aviso + botão Trazer pra dentro); antes 1200")
         XCTAssertEqual(o["rotulo"] as? String, "Corredor cabe true", "o nome do cômodo cabe dentro dele na planta")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
@@ -33990,6 +33990,143 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     /* CASA item 10 (Adauto, "validar uma casa completa"; Claude 4, 04/12/2026): sala, corredor, cozinha, lavanderia e 2 quartos, ilha, mureta com granito,
        coluna, 5 portas com dobradiças e sentidos diferentes. Na visita: sala → corredor → os 2 quartos → cozinha, para diante da ilha e da mureta;
        saindo, câmera e projeto iguais. Planta, 3D e vista frontal com as mesmas portas. Evidências em engenharia/evidencias/planta_base/casa_*. */
+    /* PLANTA-SINC (Chefe 04/12/2026, §11.4: os 14 erros de sincronização NA PLANTA): móvel, painel, prateleira, pedra, porta e janela numa parede desenhada
+       (no eixo e inclinada), com ilha e coluna: partsOf = 2D = 3D = lista = plano de corte = orçamento = DXF; salvar/reabrir; desfazer; apagar a parede;
+       projeto antigo. Achados corrigidos: FACE-CORTE (painel da face fora do corte/lista/DXF/orçamento) e APAGA-GUARDADOS (parede apagada levava calada o
+       que estava nela). */
+    /* ILHA-AVISO (Chefe 04/12/2026, nota do Code 2): com parede desenhada a ilha não tem limite automático (§12) — o app avisa, sem bloquear: fora dos
+       cômodos ou atravessando parede. O aviso sai uma vez (não repete a cada passo do arrasto). */
+    /* ILHA-MANUAL (Chefe 04/12/2026, §12 + pedido "nenhum móvel muda de posição sozinho"): sem casa desenhada, a ilha que passa da largura do ambiente não
+       é mais puxada pra dentro pelo 3D/DXF/campo/arrasto — o app avisa e o quadro da ilha tem "Trazer pra dentro" (com ↶). Projeto com ilha dentro abre igual. */
+    /* ILHA-FIX-LEVE (Code 2 04/12, varredura do Chefe): abrir o 3D e calcular peças/orçamento não limitam mais a posição nem a medida da ilha (islFix só
+       completa o que falta); limitar é só na criação e no gesto (campo, arrasto). Sem casa: z negativo e largura grande ficam e o aviso fica; com casa em
+       coordenada negativa a ilha não sai do cômodo. */
+    func testILHAFIXLEVE_3DEContasNaoLimitamAIlha() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        /* sem casa: ilha com z negativo (pra trás do fundo) e largura fora do limite do campo */loadState(initLimpo());S.W=3000;S.isl=[];var a=islNew('ilha');a.z=-300;a.w=6500;S.isl.push(a);draw();var Z=JSON.stringify(S.isl);open3D();await W(300);__build();budget();cutGroups();R.semCasa='z '+S.isl[0].z+' w '+S.isl[0].w+' · igual '+(JSON.stringify(S.isl)===Z)+' · aviso '+planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).length;try{document.getElementById('v3x').click()}catch(_){}
+        /* com casa em coordenada negativa */loadState(initLimpo());S.isl=[];[[[-6000,-4000],[-2000,-4000]],[[-2000,-4000],[-2000,-500]],[[-2000,-500],[-6000,-500]],[[-6000,-500],[-6000,-4000]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([-4000,-2000],'C','sala');var b=islNew('ilha');b.x=-4500;b.z=-2500;S.isl.push(b);draw();open3D();await W(300);__build();R.casaNeg=S.isl[0].x+','+S.isl[0].z;try{document.getElementById('v3x').click()}catch(_){}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["semCasa"] as? String, "z -300 w 6500 · igual true · aviso 1", "sem casa: abrir o 3D e as contas não mexem na ilha (antes z 0 e w 6000); o aviso continua")
+        XCTAssertEqual(o["casaNeg"] as? String, "-4500,-2500", "casa em coordenada negativa: a ilha fica no cômodo (antes ia pra -1000,0)")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* TEM-CASA + ILHA-BOTOES (Chefe 05/12): (A) um helper só, temCasa(), decide "tem casa desenhada" e ignora a parede posterior da área livre
+       (S.wall.B.xw); com só ela a ilha continua no modo sem casa: dentro não avisa, fora avisa e o quadro tem "Trazer pra dentro".
+       (B) os botões do quadro (cor da pedra, LED, frente, girar) usam o islFix leve: com casa em coordenada negativa a ilha não sai do lugar
+       (antes a cor da pedra jogava a ilha pra x ≥ 0 / z ≥ 0); girar gira em torno do centro sem puxar pra z ≥ 0. */
+    func testTEMCASA_ParedePosteriorNaoEhCasaEBotoesDoQuadroNaoMexemNaIlha() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var avisos=function(){return planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).length};
+        /* só a parede posterior (S.xw da área livre): não é casa */loadState(initLimpo());S.env='cozinha';S.W=3000;S.RD=2800;S.isl=[];draw();S.xw=[{id:1,a:[3000,2875],b:[0,2875],t:150}];S.wall=Object.assign({},S.wall||{},{B:{on:1,xw:1}});var il=islNew('ilha');S.isl.push(il);draw();
+        R.dentro='temCasa '+(window.temCasa?temCasa():'sem helper')+' · avisos '+avisos();il.x=2500;draw();open3D();await W(300);__build();isl3api.sel(il.id);await W(100);R.fora='x '+il.x+' · avisos '+avisos()+' · botão '+!!document.querySelector('[data-iin]');try{document.getElementById('v3x').click()}catch(_){}
+        /* parede comum continua sendo casa */S.xw.push({id:2,a:[0,0],b:[0,2800],t:150});R.paredeComum='temCasa '+(window.temCasa?temCasa():'sem helper');
+        /* casa em coordenada negativa: botões do quadro */loadState(initLimpo());S.isl=[];[[[-6000,-4000],[-2000,-4000]],[[-2000,-4000],[-2000,-500]],[[-2000,-500],[-6000,-500]],[[-6000,-500],[-6000,-4000]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([-4000,-2000],'C','sala');var b=islNew('ilha');b.x=-4500;b.z=-2500;S.isl.push(b);draw();open3D();await W(300);isl3api.sel(b.id);await W(100);
+        var clica=function(sel){var x=document.querySelector(sel);if(!x)return 'sem botão';x.click();return S.isl[0].x+','+S.isl[0].z};
+        R.temCasa='temCasa '+(window.temCasa?temCasa():'sem helper');document.querySelector('[data-itab="st"]').click();await W(50);R.corPedra=clica('[data-istc]');R.ledPedra=clica('[data-iled]');document.querySelector('[data-itab="fr"]').click();await W(50);R.frente=clica('[data-ifr]');document.querySelector('[data-itab="tam"]').click();await W(50);R.girar=clica('[data-irot]');R.girarDeVolta=clica('[data-irot]');
+        try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["dentro"] as? String, "temCasa false · avisos 0", "só a parede posterior não conta como casa; ilha dentro sem aviso")
+        XCTAssertEqual(o["fora"] as? String, "x 2500 · avisos 1 · botão true", "ilha passando da largura: o 3D não puxa, avisa e o quadro tem Trazer pra dentro")
+        XCTAssertEqual(o["paredeComum"] as? String, "temCasa true", "parede comum desenhada continua sendo casa")
+        XCTAssertEqual(o["temCasa"] as? String, "temCasa true", "cômodo desenhado é casa")
+        XCTAssertEqual(o["corPedra"] as? String, "-4500,-2500", "cor da pedra não mexe na posição (antes ia pra x ≥ 0)")
+        XCTAssertEqual(o["ledPedra"] as? String, "-4500,-2500", "LED da pedra não mexe na posição")
+        XCTAssertEqual(o["frente"] as? String, "-4500,-2500", "frente não mexe na posição")
+        XCTAssertEqual(o["girar"] as? String, "-3900,-3100", "girar 90° em torno do centro, sem puxar pra z ≥ 0")
+        XCTAssertEqual(o["girarDeVolta"] as? String, "-4500,-2500", "girar de volta volta ao lugar")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    func testILHAMANUAL_SemCasaIlhaForaAvisaEBotaoTrazComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        /* projeto antigo com ilha dentro: abre igual e o 3D não muda nada */loadState(initLimpo());S.env='cozinha';S.W=3000;S.isl=[];var a=islNew('ilha');S.isl.push(a);draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();open3D();await W(300);__build();R.dentro='igual '+(JSON.stringify(snapState())===Z)+' · avisos '+planAvisosFora().length;try{document.getElementById('v3x').click()}catch(_){}
+        /* ilha passando da largura: o 3D não puxa; aviso; botão traz pra dentro com ↶ */loadState(initLimpo());S.env='cozinha';S.W=3000;S.isl=[];var b=islNew('ilha');b.x=2500;S.isl.push(b);draw();try{histCorta()}catch(_){}await W(900);var Z2=JSON.stringify(snapState());open3D();await W(300);__build();R.fora='x '+S.isl[0].x+' · '+planAvisosFora().map(function(c){return c.texto}).join('|');
+        isl3api.sel(S.isl[0].id);await W(100);var bt=document.querySelector('[data-iin]');if(!S.isl[0])S.isl.push(b);R.botao=!!bt;if(bt)bt.click();await W(300);R.trouxe='x '+S.isl[0].x+' · avisos '+planAvisosFora().length;document.getElementById('v3und')?document.getElementById('v3und').click():document.getElementById('und').click();await W(300);R.desfaz='x '+S.isl[0].x+' · igual '+(JSON.stringify(snapState())===Z2);try{document.getElementById('v3x').click()}catch(_){}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["dentro"] as? String, "igual true · avisos 0", "projeto antigo com a ilha dentro: abre e abre o 3D igual, sem aviso")
+        XCTAssertEqual(o["fora"] as? String, "x 2500 · Atenção: Ilha 1800 × 600 passa 1300 mm da largura do ambiente (o ambiente tem 3000 mm). No quadro dela tem \"Trazer pra dentro\". Nenhuma medida foi alterada.", "o 3D não puxa mais a ilha (antes ia pra x 1200 sozinha); aviso com o quanto")
+        XCTAssertEqual(o["botao"] as? Bool, true, "o quadro da ilha tem o botão Trazer pra dentro")
+        XCTAssertEqual(o["trouxe"] as? String, "x 1200 · avisos 0", "o botão traz pra dentro")
+        XCTAssertEqual(o["desfaz"] as? String, "x 2500 · igual true", "↶ volta")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    func testILHAAVISO_ComCasaIlhaSemLimiteEAvisaForaOuAtravessando() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.isl=[];draw();[[[5000,0],[9000,0]],[[9000,0],[9000,4000]],[[9000,4000],[5000,4000]],[[5000,4000],[5000,0]],[[9000,0],[12000,0]],[[12000,0],[12000,4000]],[[12000,4000],[9000,4000]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([7000,2000],'Cozinha','cozinha');planAddRoom([10500,2000],'Sala','sala');
+        var il=islNew('ilha');il.x=6000;il.z=1500;S.isl.push(il);draw();await W(50);R.dentro=planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).length;
+        il.x=8500;MS.length=0;for(var k_=0;k_<5;k_++){il.x=8500+k_*10;draw()}R.umaVez=MS.filter(function(t){return /atravessa/.test(t)}).length;await W(50);R.atravessa=planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).map(function(c){return c.texto}).join('|')+' · x '+il.x;
+        il.x=20000;draw();await W(50);R.fora=planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).map(function(c){return c.texto}).join('|')+' · x '+il.x;
+        open3D();await W(300);__build();R.d3x=il.x;try{document.getElementById('v3x').click()}catch(_){}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["dentro"] as? NSNumber)?.intValue, 0, "ilha dentro de um cômodo: sem aviso")
+        XCTAssertEqual(o["atravessa"] as? String, "Atenção: Ilha 1800 × 600 atravessa uma parede (passa de um cômodo pro outro). Nenhuma medida foi alterada. · x 8540", "atravessando a parede entre dois cômodos: aviso e nada muda")
+        XCTAssertEqual((o["umaVez"] as? NSNumber)?.intValue, 1, "arrastando: o aviso sai uma vez só")
+        XCTAssertEqual(o["fora"] as? String, "Atenção: Ilha 1800 × 600 fica fora dos cômodos desenhados. Nenhuma medida foi alterada. · x 20000", "fora de todos os cômodos: aviso e nada muda")
+        XCTAssertEqual((o["d3x"] as? NSNumber)?.intValue, 20000, "abrir o 3D não puxa a ilha")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    func testPLANTASINC_14ErrosNaPlantaFonteUnicaAteODxf() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var semId=function(k,v){return /^(uid|id|ids|pk|key|src|face3id)$/.test(k)?undefined:v};
+        var fab=function(){PR.dxf={dobP:'13',uniao:'nenhuma'};var G=cutGroups(),gn=0;G.ord.forEach(function(k){gn+=G.map[k].qty||0});var b=budget();return {p:S.mods.map(function(m){return partsOf(m).length}).join('+'),c:gn,cf:G.ord.filter(function(k){return /^face\|/.test(k)}).length,d:dxfPecas().pecas.length,o:[b.nB,b.nC,b.nF,Math.round((b.rp&&b.rp.fita)||0)].join('/'),csv:(function(){try{return csvTexto().split('\n').filter(function(l){return /Parede/.test(l)}).length}catch(_){return 'x'}})()}};
+        var s=function(o){return 'partsOf '+o.p+' · corte '+o.c+' (face '+o.cf+') · DXF '+o.d+' · orçamento chapas '+o.o+' · lista '+o.csv};
+        var cena=function(inc){loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];S.rp=[];S.stones=[];S.isl=[];S.geo=[];draw();
+        var Ws=inc?[[[5000,1000],[8000,5000]]]:[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]]];Ws.forEach(function(q){planAddWall(q[0],q[1],{})});if(!inc)planAddRoom([8200,1500],'Quarto','quarto');
+        var w=inc?S.xw[0]:S.xw.filter(function(q){return q.a[0]===9500&&q.b[0]===9500})[0];w.ops=[{id:301,t:'porta',x:1800,w:800,h:2100,b:0,hg:'e'},{id:302,t:'janela',x:200,w:600,h:600,b:1200}];var fid='X'+w.id+':+';
+        S.isl.push(Object.assign(islNew('ilha'),{x:7200,z:1200}));S.geo.push({id:1,x:7100,z:200,w:300,d:300,b:0,h:2600,c:'#d9d4ca'});
+        wvGo(fid);newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=100;S.rp.push({id:950,x:1100,b:0,w:600,h:2400,jt:{t:'seca',w:0}});S.rp.push({id:951,prat:true,x:1100,b:1200,w:600,h:25,d:250,jt:{t:'seca',w:0}});addStone();draw();wvGo('f');draw();try{histCorta()}catch(_){}return fid};
+        for(const inc of [0,1]){var fid=cena(inc),K=inc?'inc':'eixo';await W(200);var f0=fab();R[K]=s(f0);
+        /* 3D */open3D();await W(400);__build();var B=__boxes(),u=S.mods[0].uid;R[K+'_3D']='móvel '+(B.filter(function(b){return b.pid&&b.pid.indexOf(u+'|')===0}).length>0)+' · painel '+(B.filter(function(b){return b.face3===fid&&/^rp/.test(b.face3id)}).length>0)+' · pedra '+(B.filter(function(b){return b.face3===fid&&/^st/.test(b.face3id)}).length>0)+' · porta '+(B.filter(function(b){return b.xop===301}).length>0)+' · janela '+(B.filter(function(b){return b.xop===302}).length>0);try{document.getElementById('v3x').click()}catch(_){}await W(80);
+        /* 2D da face */wvGo(fid);R[K+'_2D']='mods '+S.mods.length+' · painéis '+S.rp.length+' · pedras '+S.stones.length+' · vãos '+S.ops.length;var fv=fab();wvGo('f');R[K+'_vistaIgual']=JSON.stringify(fv)===JSON.stringify(f0);R[K+'_dxfIgualCorte']=f0.d===f0.c;
+        /* salvar, fechar e reabrir */var st=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(st));draw();R[K+'_reabre']=JSON.stringify(fab())===JSON.stringify(f0)&&JSON.stringify(snapState())===st;
+        /* desfazer: põe outro painel na face e desfaz */wvGo(fid);S.rp.push({id:952,x:1800,b:0,w:400,h:2400,jt:{t:'seca',w:0}});draw();try{histTick();histCorta()}catch(_){}wvGo('f');var f1=fab();document.getElementById('und').click();await W(200);if(window.__wvAt&&__wvAt())wvGo('f');R[K+'_desfaz']='mudou '+(JSON.stringify(f1)!==JSON.stringify(f0))+' · volta '+(JSON.stringify(fab())===JSON.stringify(f0));
+        }
+        var fid=cena(0);await W(200);var f0=fab(),Z=JSON.stringify(snapState());R.ilhaAberto='cômodos '+planRooms().filter(function(r){return !r.impl}).length+' · ilha x '+S.isl[0].x+' · coluna x '+S.geo[0].x;
+        var w=S.xw.filter(function(q){return 'X'+q.id===fid.split(':')[0]})[0];MS.length=0;S.xw.splice(S.xw.indexOf(w),1);draw();try{histTick();histCorta()}catch(_){}await W(80);
+        R.apaga='móvel fica '+(S.mods.length===1)+' · aviso '+MS.filter(function(t){return /saíram junto/.test(t)}).join('|');document.getElementById('und').click();await W(250);MS.length=0;var Zs=JSON.stringify(snapState());loadState(initLimpo());draw();await W(50);loadState(JSON.parse(Zs));draw();await W(50);try{if(window.arqueNewProject)arqueNewProject('Teste')}catch(_){}await W(200);loadState(JSON.parse(Zs));draw();await W(50);R.carregarSemAviso='avisos '+MS.filter(function(t){return /saíram junto/.test(t)}).length;loadState(JSON.parse(Zs));draw();await W(80);var Z2=JSON.stringify(snapState());R.apagaDesfaz=Z2===Z&&JSON.stringify(fab())===JSON.stringify(f0);if(Z2!==Z){var a_=JSON.parse(Z),b_=JSON.parse(Z2);R.apagaDif=Object.keys(Object.assign({},a_,b_)).filter(function(k){return JSON.stringify(a_[k])!==JSON.stringify(b_[k])}).map(function(k){var x_=JSON.stringify(a_[k]),y_=JSON.stringify(b_[k]),i_=0;while(i_<x_.length&&x_[i_]===y_[i_])i_++;return k+':'+x_.slice(Math.max(0,i_-60),i_+80)+' → '+y_.slice(Math.max(0,i_-60),i_+80)}).join(' || ')}
+        loadState(initLimpo());S.W=3000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));S.rp.push({id:960,x:1500,b:0,w:600,h:2400,jt:{t:'seca',w:0}});draw();var SA=JSON.stringify(snapState()),fA=fab();loadState(initLimpo());draw();loadState(JSON.parse(SA));draw();R.antigo='fabrica igual '+(JSON.stringify(fab())===JSON.stringify(fA))+' · '+s(fA);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        let linha = "partsOf 15 · corte 66 (face 5) · DXF 66 · orçamento chapas 1/3/1/43 · lista 5"
+        XCTAssertEqual(o["eixo"] as? String, linha, "eixo: o painel e a prateleira da parede desenhada entram no corte, no DXF, no orçamento e na lista (erros 3/4)")
+        XCTAssertEqual(o["eixo_3D"] as? String, "móvel true · painel true · pedra true · porta true · janela true", "eixo: tudo no 3D (erro 2)")
+        XCTAssertEqual(o["eixo_2D"] as? String, "mods 1 · painéis 2 · pedras 1 · vãos 2", "eixo: tudo na vista da parede")
+        XCTAssertEqual(o["eixo_vistaIgual"] as? Bool, true, "eixo: da vista da parede, a mesma fabricação (erro 13)")
+        XCTAssertEqual(o["eixo_dxfIgualCorte"] as? Bool, true, "eixo: DXF = corte")
+        XCTAssertEqual(o["eixo_reabre"] as? Bool, true, "eixo: salvar, fechar e reabrir: igual (erro 9)")
+        XCTAssertEqual(o["eixo_desfaz"] as? String, "mudou true · volta true", "eixo: peça posta e desfeita sai de tudo (erros 5/10/14)")
+        XCTAssertEqual(o["inc"] as? String, linha, "inc: o painel e a prateleira da parede desenhada entram no corte, no DXF, no orçamento e na lista (erros 3/4)")
+        XCTAssertEqual(o["inc_3D"] as? String, "móvel true · painel true · pedra true · porta true · janela true", "inc: tudo no 3D (erro 2)")
+        XCTAssertEqual(o["inc_2D"] as? String, "mods 1 · painéis 2 · pedras 1 · vãos 2", "inc: tudo na vista da parede")
+        XCTAssertEqual(o["inc_vistaIgual"] as? Bool, true, "inc: da vista da parede, a mesma fabricação (erro 13)")
+        XCTAssertEqual(o["inc_dxfIgualCorte"] as? Bool, true, "inc: DXF = corte")
+        XCTAssertEqual(o["inc_reabre"] as? Bool, true, "inc: salvar, fechar e reabrir: igual (erro 9)")
+        XCTAssertEqual(o["inc_desfaz"] as? String, "mudou true · volta true", "inc: peça posta e desfeita sai de tudo (erros 5/10/14)")
+        XCTAssertEqual(o["ilhaAberto"] as? String, "cômodos 0 · ilha x 7200 · coluna x 7100", "cômodo aberto (paredes sem fechar): calcular o corte/DXF não leva a ilha pra dentro da cozinha de hoje (antes x 1200)")
+        XCTAssertEqual(o["apaga"] as? String, "móvel fica true · aviso Atenção: a parede 2 tinha 2 painéis/prateleiras, 1 pedra, que saíram junto com ela. O ↶ volta a parede com tudo.", "apagar a parede: o móvel fica e o que estava guardado nela é avisado (antes saía calado)")
+        XCTAssertEqual(o["carregarSemAviso"] as? String, "avisos 0", "abrir outro projeto, projeto novo e ↶ não são apagar parede: sem aviso (achado do Code 2 04/12)")
+        XCTAssertEqual(o["apagaDesfaz"] as? Bool, true, "↶ volta a parede com tudo, e a fabricação fica igual")
+        XCTAssertEqual(o["antigo"] as? String, "fabrica igual true · partsOf 14 · corte 29 (face 0) · DXF 29 · orçamento chapas 1/2/1/43 · lista 0", "projeto antigo sem planta: fabrica igual ao reabrir")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testCASAITEM10_AndarPelaCasaCompleta() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

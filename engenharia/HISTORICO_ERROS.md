@@ -7060,3 +7060,53 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   4. "→ Abrir 3D" com o "+ Porta" armado deixava a barra solta por cima do 3D → a planta fechada fecha a barra (prévia não confirmada volta, como o ✕).
   Artefatos da sonda (não são defeito): "📐 Medidas" por cima das setas da visita e painel de Medidas debaixo da planta (só com a planta aberta por baixo do 3D/editor; pelo caminho real o botão não aparece no 3D e o painel abre sem nada coberto nas 3 telas).
   **Achado levado ao Chefe (não feito, §1):** a planta não tem zoom/pinça nem arrasto (o desenho tem touch-action:none e o viewBox não muda com 2 dedos nem com 1), nas 3 telas; a especificação não pede. Num celular, casa grande fica pequena.
+
+## PLANTA-SINC · auditoria dos 14 erros de sincronização na planta (Chefe 04/12/2026, §11.4; Claude 4)
+Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa parede desenhada, no eixo e inclinada, com ilha e coluna, e o cômodo aberto. Teste: testPLANTASINC_14ErrosNaPlantaFonteUnicaAteODxf (falha em eb9c8a7d, passa depois).
+
+**Erros comprovados (corrigidos):**
+1. **FACE-CORTE (erros 3/4/13):** painel, ripado e prateleira guardados na face de parede nova (`xw.fv`) apareciam no 3D e na vista da parede, mas ficavam fora da lista, do plano de corte, do DXF e da fita do orçamento.
+   - Na planta: 51 peças em vez de 66. Da vista da parede saía outra conta.
+   - Causa: essas contas só leem `S.rp`.
+   - Correção: o `cutGroups`, antes do invólucro das vistas, soma as peças de painel de cada face, calculadas na vista da própria face (a mesma conta, com o nome da parede). O `rpTotals` soma a fita, e o `budget` chama o `rpTotals` também quando só há painel em face.
+2. **APAGA-GUARDADOS:** apagar a parede levava junto, calado, o painel, a prateleira, a pedra e o objeto guardados nela (só o ↶ trazia de volta).
+   - Correção: aviso na hora do que saiu com ela, lembrando o ↶. É só aviso.
+3. **ILHA-ABERTO:** com parede desenhada e cômodo ainda aberto (sem cômodo gravado), calcular o DXF (que monta o 3D) levava a ilha pra dentro da cozinha de hoje (x 7200 → 1200).
+   - Correção: o `islClamp` não mexe quando há parede desenhada (`S.xw`). Antes só valia com cômodo gravado (ILHA-CASA).
+
+**Comportamento correto (conferido):**
+- partsOf igual no eixo e inclinado;
+- módulo, painel, pedra, porta e janela no 3D e na vista da parede;
+- DXF = corte;
+- salvar/fechar/reabrir igual;
+- peça posta e desfeita sai de tudo;
+- ↶ depois de apagar a parede volta tudo;
+- projeto antigo sem planta fabrica igual ao reabrir.
+
+**Riscos identificados (não mexidos):**
+- (a) ⧉ copiar móvel livre (de face ou não) põe a cópia no mesmo lugar do original (lx/lz iguais). É anterior à planta.
+- (b) Sem planta, a ilha fora da largura S.W continua sendo trazida pra dentro a cada 3D/DXF. Regra antiga, decisão do Adauto/Chefe.
+- (c) Ao reabrir, o projeto antigo difere no `wing` ausente → 0. Já conhecido (Chefe 25/11), e fabrica igual.
+
+**Não verificado:** preço em R$ (preços vazios no teste: conferidas as chapas e a fita), aparelho real.
+- **Reprovação do Code 2 no APAGA-GUARDADOS (04/12):**
+  - aviso falso ao abrir outro projeto ou criar projeto novo (`arqueNewProject`), porque o `loadState` desenha por dentro antes do resumo ser atualizado;
+  - correção: carregar não compara (`LD`), e o resumo é gravado depois de carregar;
+  - assert "carregarSemAviso" no testPLANTASINC (2 avisos falsos em dda2145f, 0 depois).
+
+## ILHA-FIX-LEVE · abrir o 3D e calcular peças/orçamento limitavam a posição e a medida da ilha (reprovação do Code 2 no afd487ae, 04/12/2026; Claude 4)
+- **Erro comprovado:** o `islFix`, chamado sozinho pelo 3D (`isl3`, cada build) e pelas peças da ilha (`islVM`: corte e orçamento), limitava x a [−1000, 30000] e z a [0, 30000], w/d/h aos limites do campo e arredondava.
+  - Sem casa, z −300 virava 0, e o aviso "pra trás do fundo" sumia ao abrir o 3D.
+  - Com casa em coordenada negativa, a ilha saía do cômodo e ia pra (−1000, 0).
+- **Correção:** `islFix(a, leve)`. Nos caminhos automáticos (`isl3`, `islVM`), ele só completa o que falta ou é inválido. Limitar e arredondar ficam na criação (`islNew`, mureta nova, desenho) e no gesto da pessoa (campo, arrasto), como antes.
+- **Teste:** testILHAFIXLEVE_3DEContasNaoLimitamAIlha (falha em dda2145f/afd487ae, passa depois). Família da ilha 25/25.
+
+## TEM-CASA + ILHA-BOTOES · parede posterior contava como "casa" e botões do quadro da ilha ainda limitavam posição (Chefe/Code 2 05/12/2026; Claude 4)
+- **Módulo:** ilha/bancada/mureta (quadro do 3D), avisos da planta, área livre (parede posterior).
+- **Como reproduzir (antes, 7d419f70):**
+  1. Ambiente de hoje + parede posterior da área livre (`S.wall.B.xw`, que é uma `S.xw`) + ilha dentro → aviso "fora dos cômodos" falso; ilha fora → sem botão "Trazer pra dentro".
+  2. Casa em coordenada negativa (cômodo -6000..-2000 × -4000..-500), ilha em -4500,-2500 → no quadro, cor da pedra / LED / frente jogavam a ilha pra -1000,0; girar ia pra -400,0.
+- **Causa raiz:** (1) cada guarda olhava `S.xw.length` por conta própria, e a parede posterior é uma `S.xw`; (2) o fim do handler dos botões chamava `islFix(a)` completo (limites de posição/medida) e girar fazia `Math.max(0,z)`.
+- **Correção:** helper único `temCasa()` (cômodos da planta ou alguma `S.xw` que não seja a parede posterior) usado em `islClamp`, no botão/aviso ILHA-MANUAL e na condição ILHA-AVISO; botões e campos do quadro usam `islFix(a,1)` (leve) e os ± / campo limitam só o próprio campo (`islFixCampo`); girar gira em torno do centro sem puxar pra z ≥ 0.
+- **Outros módulos conferidos:** bancada e mureta passam pelo mesmo quadro/handler; `planAvisosFora` não mudou (o retorno cedo sem `S.xw` continua).
+- **Teste:** `testTEMCASA_ParedePosteriorNaoEhCasaEBotoesDoQuadroNaoMexemNaIlha` (falha em 7d419f70: avisos 1, botão false, cor da pedra -1000,0, girar -400,0; passa depois) + família ILHA*.

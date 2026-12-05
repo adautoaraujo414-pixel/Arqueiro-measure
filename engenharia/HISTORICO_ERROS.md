@@ -7092,3 +7092,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Causa:** `criaEm` chamava `entra(face)` e seguia pro `addStone` sem conferir se a vista abriu.
 - **Correção:** se a vista da face não abriu, não cria nada, tira o passo do ↶ e avisa "Não deu pra abrir a parede da planta pra pôr a pedra (…). Nada foi criado." (i18n).
 - **Teste:** `testFAMPEDRA_PedraNaFaceQueNaoAbreNaoCriaNoFundo`. Falha antes e passa depois.
+
+## ESCRITORIOS-SAN · subir/descer o gaveteiro ligava/desligava rodapé, travessa e moldura sozinho (achado do Claude 10; pedido do Chefe 05/12/2026; Claude 5)
+- **Reproduzido (24513854):**
+  - gaveteiro volante com rodízio subindo (b=300): perde os 4 rodízios e a travessa frontal, e ganha base superior;
+  - gaveteiro suspenso descendo ao chão (b=0): ganha rodapé, moldura e 8 peças de pedestal.
+  - Mesa reta: nada mudava (as peças da caixa estão em m.xp).
+- **Causa:** o `sanM` guarda e devolve rodapé, travessa e moldura pela altura (`_noChao`), liga a travessa pela regra "sem régua e sem moldura fecha com travessa" e mexe na folga (`_fg`). Isso valia pra todo módulo de caixa.
+- **Correção num lugar só:** `movelEsc(m)` = marca única `m.mesa` (mesa e gaveteiro; combinado com Claude 9/10). O `sanM` pula essas regras pro móvel de escritório. Os gaveteiros do catálogo nascem com `m.mesa='gaveteiro'` (escMarca), sem passar pela montagem da mesa.
+- **Teste:** `testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho` (b 300 → 0 → 500 → 0, largura, altura, profundidade). Falha em 24513854 e passa depois.

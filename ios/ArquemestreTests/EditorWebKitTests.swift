@@ -7645,7 +7645,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porta"] as? String, "539×320 539×320 539×320")
         XCTAssertEqual(o["portaDesenho"] as? String, "539.3")
         XCTAssertEqual(o["ajuste"] as? String, "539 → 543 (desenho 543)")
-        XCTAssertEqual(o["modelos"] as? Int, 142, "137 + 5 montar do zero novos (15/11)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 147, "137 + 5 montar do zero novos (15/11)")
         XCTAssertEqual(o["baseEmPartes"] as? String, "4 peças · 2×1604 + 2×1603 = 6414")
         // 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, guarda-roupa livre): o "Guarda-roupa 4 vãos" nasce em 4; o S.mods[0] esticado pra 3207 é o de baixo de 2 vãos e o fundo divide na divisória do meio (1611 + 1596; antes 1604 + 1603), inteiras e somando 3207
         XCTAssertEqual(o["fundoEmPartes"] as? String, "1611 + 1596 = 3207")
@@ -7661,7 +7662,8 @@ final class EditorWebKitTests: XCTestCase {
         /* FASE2 (23/11/2026, decisão do Adauto): o rodapé lateral do ENCONTRO de balcões com rodapé corrido sai da lista de peças (já não ia pro corte nem pro 3D): 2 peças a menos */// JUNÇÃO 4 (Adauto 23/11): com a lateral do meio a travessa frontal sai em uma peça por vão (+22 peças no catálogo, todas em mm inteiro)
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
         // 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, guarda-roupa livre): o modelo de 4 vãos em 4 módulos tem mais peças: 6324 → 6380
-        /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): o canto cego novo do catálogo nasce com as travessas da frente e de trás deitadas (2 no lugar de 1) · 6310 → 6314; sem a marca cgTrav ao nascer volta a 6310 (provado 28/11) */XCTAssertEqual(o["pecas"] as? Int, 6380) // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem peças sozinhos — cada um tem as suas (antes 6308)
+        // 05/12 (pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147; Claude 9, tronco): as 3 mesas retas e os 2 gaveteiros somam peças: 6380 → 6490 (nenhuma com décimo, nenhuma maior que o desenho)
+        /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): o canto cego novo do catálogo nasce com as travessas da frente e de trás deitadas (2 no lugar de 1) · 6310 → 6314; sem a marca cgTrav ao nascer volta a 6310 (provado 28/11) */XCTAssertEqual(o["pecas"] as? Int, 6490) // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem peças sozinhos — cada um tem as suas (antes 6308)
         XCTAssertEqual(o["maiorQueODesenho"] as? Int, 0)
         XCTAssertEqual(o["maiorEx"] as? String, "")
         XCTAssertEqual(o["comDecimo"] as? Int, 0)
@@ -8665,6 +8667,9 @@ final class EditorWebKitTests: XCTestCase {
     // Histórico das expectativas do original: 16/11 (pedido das 10:56, item 3 · TB-BASE): módulo com base suspenso (gabinetes, racks e aparador suspensos,
     // 9 modelos) passa a ter a peça do tamponamento de baixo, 27 → 36 no lado de baixo (problemas continua 0). 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa
     // 4 vãos" nasce em 4 módulos e cada um é conferido): 400 → 407 invertidos, 50 → 54 sem moldura.
+    // 05/12 (pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147; Claude 9, tronco; ressalva do Code 3): as 3 partes dividem o catálogo pela ORDEM
+    // (1 a cada 3), então 5 modelos a mais mudam quais modelos caem em cada parte: 141/131/135 → 147/137/139 invertidos (407 → 423), 20/20/14 → 20/16/18 sem moldura (54 → 54).
+    // PROVA: o mesmo teste com o catálogo restrito aos 142 modelos de antes dá exatamente os números de antes (141 · 20, 131 · 20, 135 · 14), e "problemas 0" nos dois casos.
     func testTamponamentoInvertidoNaoMudaTamanhoDeNadaEmTodoOCatalogo1de3() async throws {
         executionTimeAllowance = 600
         let web = try await editor()
@@ -8708,8 +8713,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porLado"] as? String, "esquerdo true · direito true · de cima true · de baixo true")
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
-        XCTAssertEqual(o["numeros"] as? String, "141 invertidos ({\"tl\":39,\"tr\":39,\"tt\":49,\"tb\":14}) · 20 sem moldura", "parte 1 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
-        XCTAssertEqual(o["nmod"] as? Int, 48, "modelos desta parte (as 3 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["numeros"] as? String, "147 invertidos ({\"tl\":41,\"tr\":41,\"tt\":51,\"tb\":14}) · 20 sem moldura", "parte 1 de 3 (as 3 somam 423 invertidos e 54 sem moldura)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 147)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8756,8 +8763,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porLado"] as? String, "esquerdo true · direito true · de cima true · de baixo true")
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
-        XCTAssertEqual(o["numeros"] as? String, "131 invertidos ({\"tl\":36,\"tr\":36,\"tt\":46,\"tb\":13}) · 20 sem moldura", "parte 2 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
-        XCTAssertEqual(o["nmod"] as? Int, 47, "modelos desta parte (as 3 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["numeros"] as? String, "137 invertidos ({\"tl\":39,\"tr\":39,\"tt\":47,\"tb\":12}) · 16 sem moldura", "parte 2 de 3 (as 3 somam 423 invertidos e 54 sem moldura)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 147)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8804,8 +8813,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porLado"] as? String, "esquerdo true · direito true · de cima true · de baixo true")
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
-        XCTAssertEqual(o["numeros"] as? String, "135 invertidos ({\"tl\":39,\"tr\":39,\"tt\":46,\"tb\":11}) · 14 sem moldura", "parte 3 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
-        XCTAssertEqual(o["nmod"] as? Int, 47, "modelos desta parte (as 3 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["numeros"] as? String, "139 invertidos ({\"tl\":39,\"tr\":39,\"tt\":48,\"tb\":13}) · 18 sem moldura", "parte 3 de 3 (as 3 somam 423 invertidos e 54 sem moldura)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 147)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8886,7 +8897,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["problemas"] as? String, "0")
         /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): 2 travessas deitadas no lugar da frontal em pé nos cantos cegos do catálogo · 13076 → 13092; sem a marca cgTrav ao nascer volta a 13076 (provado 28/11) */
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
-        XCTAssertEqual(o["numeros"] as? String, "176 planos · 13076 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        /* por que MENOS peças com mais modelos (12676 × 13076): as cenas deste teste sorteiam modelos por rnd()*its.length com semente fixa; com 147 itens o sorteio cai em outros modelos. "problemas 0" continua: toda peça entra uma vez, dentro da chapa, sem sobrepor. PROVA (ressalva do Code 3): o mesmo teste com o catálogo restrito aos 142 modelos de antes dá "176 planos · 13076 peças", o número de antes */ XCTAssertEqual(o["numeros"] as? String, "176 planos · 12676 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -12027,11 +12039,13 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["ateOPiso"] as? String, "x885–900 y0–805 z6–566 · dentro 0 · Lateral direita 805×560 [inteira, por fora da base e do teto · até o piso (o rodapé fica entre as laterais)]")
         XCTAssertEqual(o["aereo"] as? String, "por dentro: x985–1000 y1765–2485 z6–356 · dentro 0 → por fora: x985–1000 y1750–2500 z6–356 · dentro 0 · travessa não tem (teto inteiro) · réguas do cava 4 · moldura 1 · régua 100 e moldura 50: lateral x985–1000 y1750–2500 z6–356 · Moldura de acabamento 1000×50 [acabamento na frente do teto do superior] | Engrosso cava · régua da frente 1 1000×100 [alinhada na frente da base · 100 × 1000 (largura do módulo, fora tamponamento)] · dentro 0")
         XCTAssertEqual(o["naParedeDoLado"] as? String, "por dentro: 2 caixas (com rebaixo) · dentro 0 → por fora: 1 caixa (quadrada) · dentro 0 · Lateral direita 705×560 [inteira, por fora da base e do teto] | Travessa frontal 870×70 [entre as laterais, parafusada de lado (pelas laterais) · lateral quadrada, sem rebaixo]")
-        XCTAssertEqual(o["catalogo"] as? String, "142 modelos · 276 montagens · 74 com travessa", "+5 montar do zero (15/11)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["catalogo"] as? String, "147 modelos · 286 montagens · 76 com travessa", "+5 montar do zero (15/11)")
         XCTAssertEqual(o["catalogoPorForaComDente"] as? String, "0")
         XCTAssertEqual(o["catalogoPorDentroSemRebaixo"] as? String, "0")
         XCTAssertEqual(o["catalogoPecaDentroDePeca"] as? String, "0")
-        XCTAssertEqual(o["catalogoComEngrossoPecaDentroDePeca"] as? String, "0 de 74")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["catalogoComEngrossoPecaDentroDePeca"] as? String, "0 de 76")
         XCTAssertEqual(o["catalogoFalhas"] as? String, "0")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -12228,9 +12242,11 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         /* +1 (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): o Balcão da pia entra no editor por vãos (VAOS-BALCAO) */
-        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "20 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 1 de 3 (as 3 somam 51)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "20 de 147 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 1 de 3 (as 3 somam 51)")
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste toca todo módulo do modelo: 120 → 122 toques (todos certos); antes caía pra 117/50 porque olhava só o último módulo (o maleiro)
-        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "49 de 49 escolheram o vão certo", "parte 1 de 3 (as 3 somam 122)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "53 de 53 escolheram o vão certo", "parte 1 de 3 (as 3 somam 122)")
         XCTAssertEqual(o["falhas"] as? String, "0")
         XCTAssertEqual(o["cliqueDepoisDoToque"] as? String, "depois do toque {\"mi\":0,\"path\":\"r\"} · depois do click {\"mi\":0,\"path\":\"r\"} · click mandado pelo app quando o iPhone não manda: sim")
         XCTAssertEqual(o["erros"] as? String, "")
@@ -12268,9 +12284,11 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         /* +1 (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): o Balcão da pia entra no editor por vãos (VAOS-BALCAO) */
-        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "16 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 2 de 3 (as 3 somam 51)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "15 de 147 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 2 de 3 (as 3 somam 51)")
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste toca todo módulo do modelo: 120 → 122 toques (todos certos); antes caía pra 117/50 porque olhava só o último módulo (o maleiro)
-        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "42 de 42 escolheram o vão certo", "parte 2 de 3 (as 3 somam 122)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "37 de 37 escolheram o vão certo", "parte 2 de 3 (as 3 somam 122)")
         XCTAssertEqual(o["falhas"] as? String, "0")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -12307,9 +12325,11 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         /* +1 (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): o Balcão da pia entra no editor por vãos (VAOS-BALCAO) */
-        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "15 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 3 de 3 (as 3 somam 51)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "16 de 147 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 3 de 3 (as 3 somam 51)")
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste toca todo módulo do modelo: 120 → 122 toques (todos certos); antes caía pra 117/50 porque olhava só o último módulo (o maleiro)
-        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "31 de 31 escolheram o vão certo", "parte 3 de 3 (as 3 somam 122)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "32 de 32 escolheram o vão certo", "parte 3 de 3 (as 3 somam 122)")
         XCTAssertEqual(o["falhas"] as? String, "0")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -13866,7 +13886,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 1 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["demo"] as? String, "tudo igual", "cozinha demo: largura +100 e volta, todos os módulos iguais")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -13887,7 +13908,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 2 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -13907,7 +13929,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 3 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -13947,7 +13970,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 5 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 23, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -13967,7 +13991,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 6 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 23, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15496,7 +15521,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15522,7 +15548,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15548,7 +15575,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15574,7 +15602,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15600,7 +15629,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -18784,7 +18814,8 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
         /* item 7: os 2 cantos cegos do catálogo nascem com cgTrav (travessas deitadas próprias); travessa/teto do item 22 continuam valendo no cego antigo, sem cgTrav — antes 266/6 (combinado com o Code 2, 28/11; sem a marca ao nascer volta a 266/6) */
-        XCTAssertEqual(o["catalogo"] as? String, "true · trocas 262 · fora (canto, sem tampo, sem laterais) 8 · gaveta no lugar 6", "catálogo inteiro: cada caixinha mexe só na própria peça")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (Claude 9, tronco, 05/12): os 2 gaveteiros novos entram no laço (+3 trocas; no suspenso de 2 gavetas a travessa não cabe, como nos outros gaveteiros: gaveta no lugar 6→7) e as 3 mesas retas ficam fora (8→11): móvel por peças não tem caixa, então Travessa/Teto independentes não valem pra ele (MESA-TT no HISTORICO_ERROS: antes as caixinhas apareciam e não faziam nada, e este laço dava false) */
+        XCTAssertEqual(o["catalogo"] as? String, "true · trocas 265 · fora (canto, sem tampo, sem laterais) 11 · gaveta no lugar 7", "catálogo inteiro: cada caixinha mexe só na própria peça")
         XCTAssertEqual(o["aereo"] as? String, "970×70 y15 · teto 1000×350 y0 · caixa true · só ela true · tela parada true · 3D sobrepõe 0 · corte 1 dxf 1")
         XCTAssertEqual(o["aereoDesfaz"] as? String, "- · true")
         XCTAssertEqual(o["alto"] as? String, "870×70 y15 · teto 900×550 y0 · 3D sobrepõe 0")
@@ -18936,7 +18967,8 @@ final class EditorWebKitTests: XCTestCase {
         // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
         /* 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, guarda-roupa livre e "chave em cada móvel"): + a chave "Dividir sozinho ao passar de 2700 mm" (d27) na aba Estrutura (#0) dos 4 tipos e os botões Dividir/Unir/Unir em pé (grop) do guarda-roupa. Nenhum controle antigo saiu ("falta" continua "nenhum") */
         /* 03/12 (PLANTA-BASE E1, pedido do Adauto 03/12 "Desenhar planta 2D", OK do Chefe 03/12): + o botão azul "Desenhar planta 2D" (pl2btn) na aba Ambiente (#9). Nenhum controle antigo saiu ("falta" continua "nenhum") */
-        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#9 button:submit[pl2btn=1] ; Balcão 2 portas#0 button:button[bmtog=1] ; Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 button:submit[pf=b] ; Balcão 2 portas#0 button:submit[pf=c] ; Balcão 2 portas#0 button:submit[pf=d] ; Balcão 2 portas#0 button:submit[pf=e] ; Balcão 2 portas#0 button:submit[pfa=pd] ; Balcão 2 portas#0 button:submit[pfa=pe] ; Balcão 2 portas#0 button:submit[pfa=pi] ; Balcão 2 portas#0 button:submit[pfa=te] ; Balcão 2 portas#0 button:submit[pfp=10] ; Balcão 2 portas#0 button:submit[pfp=1] ; Balcão 2 portas#0 button:submit[pfxr=d] ; Balcão 2 portas#0 button:submit[pfxr=e] ; Balcão 2 portas#0 button:submit[rfc=sep] ; Balcão 2 portas#0 input:checkbox[d27=1] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Balcão 2 portas#0 input:text[pfx=x&un=mm] ; Balcão 2 portas#0 input:text[pfx=y&un=mm] ; Balcão 2 portas#0 input:text[pfx=z&un=mm] ; Balcão 2 portas#5 button:submit[f15=18] ; Aéreo 2 portas#9 button:submit[pl2btn=1] ; Aéreo 2 portas#0 button:submit[pf=b] ; Aéreo 2 portas#0 button:submit[pf=c] ; Aéreo 2 portas#0 button:submit[pf=d] ; Aéreo 2 portas#0 button:submit[pf=e] ; Aéreo 2 portas#0 button:submit[pfa=pd] ; Aéreo 2 portas#0 button:submit[pfa=pe] ; Aéreo 2 portas#0 button:submit[pfa=pi] ; Aéreo 2 portas#0 button:submit[pfa=te] ; Aéreo 2 portas#0 button:submit[pfp=10] ; Aéreo 2 portas#0 button:submit[pfp=1] ; Aéreo 2 portas#0 button:submit[pfxr=d] ; Aéreo 2 portas#0 button:submit[pfxr=e] ; Aéreo 2 portas#0 input:checkbox[d27=1] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#0 input:text[pfx=x&un=mm] ; Aéreo 2 portas#0 input:text[pfx=y&un=mm] ; Aéreo 2 portas#0 input:text[pfx=z&un=mm] ; Aéreo 2 portas#5 button:submit[f15=18] ; Guarda-roupa 2 vãos#9 button:submit[pl2btn=1] ; Guarda-roupa 2 vãos#0 button:button[bmtog=1] ; Guarda-roupa 2 vãos#0 button:submit[grop=div] ; Guarda-roupa 2 vãos#0 button:submit[grop=uni] ; Guarda-roupa 2 vãos#0 button:submit[grop=univ] ; Guarda-roupa 2 vãos#0 button:submit[pf=b] ; Guarda-roupa 2 vãos#0 button:submit[pf=c] ; Guarda-roupa 2 vãos#0 button:submit[pf=d] ; Guarda-roupa 2 vãos#0 button:submit[pf=e] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pd] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pe] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pi] ; Guarda-roupa 2 vãos#0 button:submit[pfa=te] ; Guarda-roupa 2 vãos#0 button:submit[pfp=10] ; Guarda-roupa 2 vãos#0 button:submit[pfp=1] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=d] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=e] ; Guarda-roupa 2 vãos#0 button:submit[rfc=sep] ; Guarda-roupa 2 vãos#0 input:checkbox[d27=1] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#0 input:text[pfx=x&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=y&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=z&un=mm] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Guarda-roupa 2 vãos#5 button:submit[f15=18] ; Despenseiro#9 button:submit[pl2btn=1] ; Despenseiro#0 button:button[bmtog=1] ; Despenseiro#0 button:submit[pf=b] ; Despenseiro#0 button:submit[pf=c] ; Despenseiro#0 button:submit[pf=d] ; Despenseiro#0 button:submit[pf=e] ; Despenseiro#0 button:submit[pfa=pd] ; Despenseiro#0 button:submit[pfa=pe] ; Despenseiro#0 button:submit[pfa=pi] ; Despenseiro#0 button:submit[pfa=te] ; Despenseiro#0 button:submit[pfp=10] ; Despenseiro#0 button:submit[pfp=1] ; Despenseiro#0 button:submit[pfxr=d] ; Despenseiro#0 button:submit[pfxr=e] ; Despenseiro#0 button:submit[rfc=sep] ; Despenseiro#0 input:checkbox[d27=1] ; Despenseiro#0 input:checkbox[tt=teto] ; Despenseiro#0 input:text[pfx=x&un=mm] ; Despenseiro#0 input:text[pfx=y&un=mm] ; Despenseiro#0 input:text[pfx=z&un=mm] ; Despenseiro#5 button:submit[f15=18]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — a fechadura (ESCRITORIOS-GAV, etapa 2) pôs 2 botões novos (fech=0/1) nas opções de rodapé/pés; nenhum controle saiu (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#9 button:submit[pl2btn=1] ; Balcão 2 portas#0 button:button[bmtog=1] ; Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 button:submit[fech=0] ; Balcão 2 portas#0 button:submit[fech=1] ; Balcão 2 portas#0 button:submit[pf=b] ; Balcão 2 portas#0 button:submit[pf=c] ; Balcão 2 portas#0 button:submit[pf=d] ; Balcão 2 portas#0 button:submit[pf=e] ; Balcão 2 portas#0 button:submit[pfa=pd] ; Balcão 2 portas#0 button:submit[pfa=pe] ; Balcão 2 portas#0 button:submit[pfa=pi] ; Balcão 2 portas#0 button:submit[pfa=te] ; Balcão 2 portas#0 button:submit[pfp=10] ; Balcão 2 portas#0 button:submit[pfp=1] ; Balcão 2 portas#0 button:submit[pfxr=d] ; Balcão 2 portas#0 button:submit[pfxr=e] ; Balcão 2 portas#0 button:submit[rfc=sep] ; Balcão 2 portas#0 input:checkbox[d27=1] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Balcão 2 portas#0 input:text[pfx=x&un=mm] ; Balcão 2 portas#0 input:text[pfx=y&un=mm] ; Balcão 2 portas#0 input:text[pfx=z&un=mm] ; Balcão 2 portas#5 button:submit[f15=18] ; Aéreo 2 portas#9 button:submit[pl2btn=1] ; Aéreo 2 portas#0 button:submit[pf=b] ; Aéreo 2 portas#0 button:submit[pf=c] ; Aéreo 2 portas#0 button:submit[pf=d] ; Aéreo 2 portas#0 button:submit[pf=e] ; Aéreo 2 portas#0 button:submit[pfa=pd] ; Aéreo 2 portas#0 button:submit[pfa=pe] ; Aéreo 2 portas#0 button:submit[pfa=pi] ; Aéreo 2 portas#0 button:submit[pfa=te] ; Aéreo 2 portas#0 button:submit[pfp=10] ; Aéreo 2 portas#0 button:submit[pfp=1] ; Aéreo 2 portas#0 button:submit[pfxr=d] ; Aéreo 2 portas#0 button:submit[pfxr=e] ; Aéreo 2 portas#0 input:checkbox[d27=1] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#0 input:text[pfx=x&un=mm] ; Aéreo 2 portas#0 input:text[pfx=y&un=mm] ; Aéreo 2 portas#0 input:text[pfx=z&un=mm] ; Aéreo 2 portas#5 button:submit[f15=18] ; Guarda-roupa 2 vãos#9 button:submit[pl2btn=1] ; Guarda-roupa 2 vãos#0 button:button[bmtog=1] ; Guarda-roupa 2 vãos#0 button:submit[fech=0] ; Guarda-roupa 2 vãos#0 button:submit[fech=1] ; Guarda-roupa 2 vãos#0 button:submit[grop=div] ; Guarda-roupa 2 vãos#0 button:submit[grop=uni] ; Guarda-roupa 2 vãos#0 button:submit[grop=univ] ; Guarda-roupa 2 vãos#0 button:submit[pf=b] ; Guarda-roupa 2 vãos#0 button:submit[pf=c] ; Guarda-roupa 2 vãos#0 button:submit[pf=d] ; Guarda-roupa 2 vãos#0 button:submit[pf=e] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pd] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pe] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pi] ; Guarda-roupa 2 vãos#0 button:submit[pfa=te] ; Guarda-roupa 2 vãos#0 button:submit[pfp=10] ; Guarda-roupa 2 vãos#0 button:submit[pfp=1] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=d] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=e] ; Guarda-roupa 2 vãos#0 button:submit[rfc=sep] ; Guarda-roupa 2 vãos#0 input:checkbox[d27=1] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#0 input:text[pfx=x&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=y&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=z&un=mm] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Guarda-roupa 2 vãos#5 button:submit[f15=18] ; Despenseiro#9 button:submit[pl2btn=1] ; Despenseiro#0 button:button[bmtog=1] ; Despenseiro#0 button:submit[fech=0] ; Despenseiro#0 button:submit[fech=1] ; Despenseiro#0 button:submit[pf=b] ; Despenseiro#0 button:submit[pf=c] ; Despenseiro#0 button:submit[pf=d] ; Despenseiro#0 button:submit[pf=e] ; Despenseiro#0 button:submit[pfa=pd] ; Despenseiro#0 button:submit[pfa=pe] ; Despenseiro#0 button:submit[pfa=pi] ; Despenseiro#0 button:submit[pfa=te] ; Despenseiro#0 button:submit[pfp=10] ; Despenseiro#0 button:submit[pfp=1] ; Despenseiro#0 button:submit[pfxr=d] ; Despenseiro#0 button:submit[pfxr=e] ; Despenseiro#0 button:submit[rfc=sep] ; Despenseiro#0 input:checkbox[d27=1] ; Despenseiro#0 input:checkbox[tt=teto] ; Despenseiro#0 input:text[pfx=x&un=mm] ; Despenseiro#0 input:text[pfx=y&un=mm] ; Despenseiro#0 input:text[pfx=z&un=mm] ; Despenseiro#5 button:submit[f15=18]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
@@ -22331,7 +22363,8 @@ for(var g=0;g<Math.ceil(lista.length/12);g+=3){loadState(initLimpo());S.env='coz
 return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · diferentes '+R.dif+' · pelo rápido '+(R.rapido===R.cmp?'todas':R.rapido)+' · depois de mudar: '+(sujo?'refaz tudo':'RÁPIDO (errado)')+' · toque: '+tq,errs:__errs.length-e0});
 
 """#)
-        XCTAssertEqual(o["out"] as? String, "cenas 4 · comparações 44 · diferentes 0 · pelo rápido todas · depois de mudar: refaz tudo · toque: peça escolhida · rápido 1")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["out"] as? String, "cenas 5 · comparações 55 · diferentes 0 · pelo rápido todas · depois de mudar: refaz tudo · toque: peça escolhida · rápido 1")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -23251,7 +23284,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fer"] as? String, "ferragem × peça conferida mais de 3053: true · ferragem dentro de peça 0")
         XCTAssertEqual(o["fta"] as? String, "fita encostada em frente fechada conferida mais de 364: true · dentro da frente: parede do fundo 0 · esquerda 0 · direita 0 · demos 0")
         XCTAssertEqual(o["rec"] as? String, "chapas da frente com recorte: true · fita dentro dela 0")
-        XCTAssertEqual(o["cenas"] as? Int, 142, "cenas desta parte (as 3 somam 426)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 147, "cenas desta parte (as 3 somam 426)")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
@@ -23290,7 +23324,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "perfis conferidos mais de 336: true · fora da peça 0 · frentes conferidas mais de 195: true · em asa mais de 99: true · em canto mais de 5: true · afundadas 0", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["fer"] as? String, "ferragem × peça conferida mais de 4688: true · ferragem dentro de peça 0")
         XCTAssertEqual(o["fta"] as? String, "fita encostada em frente fechada conferida mais de 335: true · dentro da frente: parede do fundo 0 · esquerda 0 · direita 0 · demos 0")
-        XCTAssertEqual(o["cenas"] as? Int, 142, "cenas desta parte (as 3 somam 426)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 147, "cenas desta parte (as 3 somam 426)")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
@@ -23329,7 +23364,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "perfis conferidos mais de 294: true · fora da peça 0 · frentes conferidas mais de 180: true · em asa mais de 95: true · em canto mais de 5: true · afundadas 0", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["fer"] as? String, "ferragem × peça conferida mais de 2257: true · ferragem dentro de peça 0")
         XCTAssertEqual(o["fta"] as? String, "fita encostada em frente fechada conferida mais de 299: true · dentro da frente: parede do fundo 0 · esquerda 0 · direita 0 · demos 0")
-        XCTAssertEqual(o["cenas"] as? Int, 142, "cenas desta parte (as 3 somam 426)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 147, "cenas desta parte (as 3 somam 426)")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
@@ -26438,7 +26474,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
         document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
         """#)
-        XCTAssertEqual(o["cenas"] as? Int, 96, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 108, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
         XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
         XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -26484,7 +26521,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
         document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
         """#)
-        XCTAssertEqual(o["cenas"] as? Int, 126, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 132, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
         XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
         XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -26507,7 +26545,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
         document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
         """#)
-        XCTAssertEqual(o["cenas"] as? Int, 126, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 108, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
         XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
         XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -27163,10 +27202,13 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
            Ficam fora do resumo só ELAS (no objeto do budget, que é o que tem chapaHoje); todo o resto é comparado igual e o hash continua o de antes (8ebeed10) */
         /* 01/12 (Code 2, merge do lote do Claude 4 947e2fa8 + ARRED): mais 3 chaves NOVAS do budget — lote (null sem lote), T1 (o T × 1) e prodComp (só com produção
            aplicada) — saem do resumo pelo mesmo motivo; o hash continua o de antes (8ebeed10), prova de que peças, corte e valores não mudaram */
+        /* 05/12 (Claude 9, tronco dos Escritórios; pedido do Adauto: Biblioteca de Escritórios, 04/12/2026): a etapa 2 (ESCRITORIOS-GAV, Claude 5) pôs 2 chaves NOVAS na conta
+           de ferragens (pesZ: rodízio; fech: fechadura), sempre 0 nestas cenas. Saem do resumo pelo mesmo motivo (só no objeto que tem pesQ e pesR); o hash continua
+           o de antes (8ebeed10), prova de que peças, corte e valores não mudaram */
         /* 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, "chave em cada móvel"; achado do Code 1, ordem do Chefe 02/12): todo módulo do guarda-roupa ganha 2 chaves
            NOVAS de dado, fam ("gr") e div2700 (a chave do 2700), nas 4 cenas de guarda-roupa (Canto reto CR e Canto L, esq/dir). Saem do resumo pelo mesmo
            motivo (só no objeto do módulo, onde está o div2700; o fam do vidro segue comparado); o hash continua o de antes (8ebeed10), prova de que peças, corte e valores não mudaram */
-        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'||(this&&this.div2700!==undefined&&(k==='fam'||k==='div2700'))||(this&&this.chapaHoje!==undefined&&(k==='prod'||k==='chapaHoje'||k==='lote'||k==='T1'||k==='prodComp'))?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
+        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'||(this&&this.div2700!==undefined&&(k==='fam'||k==='div2700'))||(this&&this.chapaHoje!==undefined&&(k==='prod'||k==='chapaHoje'||k==='lote'||k==='T1'||k==='prodComp'))||(this&&this.pesQ!==undefined&&this.pesR!==undefined&&(k==='pesZ'||k==='fech'))?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
         var NOMES=['Canto em L (aéreo) · esquerdo','Canto em L (aéreo) · direito','Balcão canto cego · cego na direita (porta na esquerda)','Balcão canto cego · cego na esquerda (porta na direita)','Aéreo canto cego · cego na direita','Aéreo canto cego · cego na esquerda','Canto reto (CR) · esquerdo · 1 porta 1000mm (cego na esquerda)','Canto reto (CR) · direito · 2 portas 1416mm (cego na direita)','Canto L guarda-roupa · esquerdo','Canto L guarda-roupa · direito'];
         var cenas=[{n:'demoScene'},{n:'demoCores'}].concat(NOMES.map(function(n){return {n:n,t:1}})).concat([{n:'demoScene',enc:1},{n:'Balcão 2 portas',t:1,enc:1}]);var enc=0,encFace=0;
         var DMUD=[],lin=[],DADOS=[],VIZ=[],CAN=[],LSO=[],linhasL=0,linhasReta=0,soLinha=0;
@@ -27178,17 +27220,18 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           var cvL=B.filter(function(b){return b.cvl&&ehL(b)}),cvR=B.filter(function(b){return b.cvl&&!ehL(b)});linhasL+=cvL.length;linhasReta+=cvR.length;
           /* a linha que ficou: está dentro da porta (atrás da face) — nenhuma pra fora da face da folha */
           cvR.forEach(function(q){var d=B.filter(function(b){return b.nm===q.nm&&b.pk===q.pk&&!b.cvl&&!b.nol&&b.x1-b.x0>50})[0];var zq=q.pf&&q.pf.ax==='x'?Math.max.apply(null,q.pf.pts.map(function(t){return t[0]})):q.z1;/* o desenho sai do perfil (pf.pts), não só da caixa */if(d&&(q.z1>d.z1+0.01||zq>d.z1+0.01)){soLinha++;if(c.enc)encFace++}});
-          var bu_=budget();R.venda=(R.venda||'')+(R.venda?' ':'')+Math.round(+bu_.sale*100)/100;var D1_=J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget());if(D1_!==D0_)DMUD.push(c.n);DADOS.push(c.n+'|'+J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget()));
+          var bu_=budget();R.venda=(R.venda||'')+(R.venda?' ':'')+Math.round(+bu_.sale*100)/100;window.__pzfe=window.__pzfe||[0,0];window.__pzfe[0]+=(+bu_.T.pesZ||0);window.__pzfe[1]+=(+bu_.T.fech||0);var D1_=J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget());if(D1_!==D0_)DMUD.push(c.n);DADOS.push(c.n+'|'+J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget()));
           var sig=function(b){return [b.nm,b.pk,r1(b.x0),r1(b.x1),r1(b.y0),r1(b.y1),r1(b.z0),r1(b.z1),String(b.c)].join(',')};
           VIZ.push(c.n+'|'+B.filter(function(b){return !ehL(b)&&!b.cvl}).map(sig).join(';'));if(!c.enc)LSO.push(c.n+'|'+cvR.map(sig).join(';'));CAN.push(c.n+'|'+B.filter(function(b){return ehL(b)&&!b.cvl}).map(sig).join(';'))}
         R.linhas='canto '+linhasL+' · retas '+linhasReta+' · reta com linha na face '+soLinha;R.encaixado='módulos '+enc+' · linha na face '+encFace;
-        R.dados=H(DADOS.join('#'));R.soDesenho=DMUD.length?'MUDOU com o 3D: '+DMUD.join(', '):'partsOf, corte e orçamento iguais antes e depois do 3D nas '+cenas.length+' cenas';R.vizinhas=H(VIZ.join('#'));R.linhasSobreposto=H(LSO.join('#'));R.cantoSemLinha=H(CAN.join('#'));R.faltou=lin.join(',')||'nada';
+        R.dados=H(DADOS.join('#'));R.chavesNovas='pesZ '+(window.__pzfe||[0,0])[0]+' · fech '+(window.__pzfe||[0,0])[1];R.soDesenho=DMUD.length?'MUDOU com o 3D: '+DMUD.join(', '):'partsOf, corte e orçamento iguais antes e depois do 3D nas '+cenas.length+' cenas';R.vizinhas=H(VIZ.join('#'));R.linhasSobreposto=H(LSO.join('#'));R.cantoSemLinha=H(CAN.join('#'));R.faltou=lin.join(',')||'nada';
         try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         /* CANTO-SOMBRA-RETA (Adauto 30/11/2026: "tem essa parte também" — a linha fina do cava sai também das portas retas e do móvel livre; o chanfro fica) */ XCTAssertEqual(o["linhas"] as? String, "canto 0 · retas 0 · reta com linha na face 0")
         XCTAssertEqual(o["encaixado"] as? String, "módulos 11 · linha na face 0", "projeto antigo de fundo encaixado reaberto: a linha não cai na face (antes 17)")
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
         // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
+        /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["chavesNovas"] as? String, "pesZ 0 · fech 0", "parecer do Code 3 (05/12): as 2 chaves novas que saem do resumo valem 0 em todas as cenas deste teste")
         /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["dados"] as? String, "8ebeed10")
         /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["venda"] as? String, "7863.14 7332.27 1900.51 1900.51 2094.22 2094.22 1847.97 1847.97 3839.38 4387.98 4209.85 4209.85 7797.89 2048.29")
         /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ /* 02/12 (pedido do Adauto 02/12: "peças entrando dentro da outra no 3D", correção geral 3D-SÓLIDO; FT-ASA, auditoria do Code 2; OK do Chefe 02/12): só a FITA da asa mudou — na demoScene/demoCores a fita das laterais/bases dos módulos da parede do lado agora é recortada atrás da porta/frente fechada (10 → 22 pedaços de fita); nenhuma peça mudou e os hashes de dados, soDesenho e linhas continuam os mesmos. Antes: "78b5e8af" */ /* 02/12 FT-FUNDO (pedido do Adauto 02/12: "peças entrando dentro da outra no 3D", correção geral; Chefe 02/12: "as 3 paredes mostram a mesma realidade"; OK do Chefe, condicionado à conferência do Code 2): só a FITA mudou — a porta poly da parede do fundo corta a fita pelo contorno e a fita da cava fica à vista; peças e dados iguais. Antes: "4390f20f"; com o FT-ESPELHO (divisão canônica da fita cortada pelo contorno) a fita da parede do fundo também sai na divisão canônica: 938168bd → 3b36cc8c. FT-FUNDO na causa (OK do Chefe 03/12, pedido do Adauto 02/12 "correção geral do 3D"; só fita, 0 peça): a porta de perfil (asas) volta ao corte de antes e no fundo o contorno corta primeiro, sem redivisão; o 3b36cc8c vinha do escopo vazado: 3b36cc8c → 938168bd */ XCTAssertEqual(o["vizinhas"] as? String, "938168bd")
@@ -27383,7 +27426,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["cataVento"] as? String, "pendente · sem sequência de corte guilhotina")
         XCTAssertEqual(o["semRefilo"] as? String, "34 cortes · refilo não informado = 34", "refilo não é contado sozinho (pedido do Adauto, 01/12)")
         // 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, guarda-roupa livre): o "Guarda-roupa 4 vãos" nasce em 4 módulos (2 de baixo × 2100 + 2 maleiros × 550) e tira o maleiro interno: na chapa branca entram as bases/tetos dos 2 maleiros (4 × ~1600×550), as 4 laterais deles (520×550) e 1 lateral a mais na junta (6 × 1970 em vez de 5 × 2270); saem as 6 prateleiras do maleiro interno → 4 → 5 chapas brancas nesse modelo (único que muda: 523 → 524 no catálogo); 548 → 549 e 547 → 548
-        XCTAssertEqual(o["catalogo"] as? String, "cenas 142 · plano igual em todas · chapas 549 · seq 548 · pendente 1")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["catalogo"] as? String, "cenas 147 · plano igual em todas · chapas 561 · seq 560 · pendente 1")
         XCTAssertEqual(o["exPendente"] as? String, "Estante torre aberta com gavetas embaixo: 28 peças sem corte de ponta a ponta em 2722×1012 mm")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -28410,7 +28454,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -28436,7 +28481,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -28462,7 +28508,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -28488,7 +28535,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -28514,7 +28562,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29636,7 +29685,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo desligada com aviso · canto:Canto em L (aéreo) · esquerdo (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 1 de 6")
         XCTAssertEqual(o["grupo"] as? String, "⌄ false · ⌄ false · ⌃ true", "o grupo fecha, continua fechado ao redesenhar e abre")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29674,7 +29724,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · direito desligada com aviso · canto:Canto em L (aéreo) · direito (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 2 de 6")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29712,7 +29763,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 3 de 6")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29788,7 +29840,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 5 de 6")
-        XCTAssertEqual(o["modelos"] as? Int, 23, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29826,7 +29879,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 6 de 6")
-        XCTAssertEqual(o["modelos"] as? Int, 23, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29859,7 +29913,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
         // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): módulos 162 → 165 e os cruzamentos sobem junto (todos com dif 0)
-        XCTAssertEqual(o["r"] as? String, "modelos 138\nmódulos 165\nc1 ok 2215 dif 0 tabela 218\nc2 ok 1687 dif 0\nc3 ok 309 dif 0\nc4 ok 147 dif 0 exceção 18\nc5 ok 864 dif 0\nc6 ok 6 dif 0\nc7 ok 288 dif 0\nc8 ok 495 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 204 tamponamento composto (face + tiras de engrosso)\nlivres: todos iguais\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nfolgas sem os campos: porta 7/6/0/0/0/15 · gaveta 7.5/6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["r"] as? String, "modelos 143\nmódulos 170\nc1 ok 2243 dif 0 tabela 220\nc2 ok 1719 dif 0\nc3 ok 319 dif 0\nc4 ok 152 dif 0 exceção 18\nc5 ok 894 dif 0\nc6 ok 6 dif 0\nc7 ok 298 dif 0\nc8 ok 510 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 206 tamponamento composto (face + tiras de engrosso)\nlivres: todos iguais\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nfolgas sem os campos: porta 7/6/0/0/0/15 · gaveta 7.5/6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
     }
 
     // BOTAO-VAZIO-SEL (Adauto 28/11: "botões vazios, tudo tem que funcionar"): todo botão e caixinha das abas do módulo muda alguma coisa, abre alguma
@@ -31147,7 +31202,8 @@ return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat
         """#)
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste confere todo módulo do modelo: 709 → 716 (todas iguais)
         /* FT-FUNDO (pedido do Adauto 02/12 "correção geral do 3D" + OK do Chefe 03/12: fita da cava à vista nas 3 paredes; só fita, 0 peça): 716 → 717 — a "Base superior" da "Torre para eletros com laterais até o piso" aparece na cava chanfrada da porta de cima, e o quadro dela bate com a peça */
-        XCTAssertEqual(o["r"] as? String, "peças com fita no 3D 717 · quadro = medida da peça 717 · com décimo 0\ncanto cego: quadro da divisória 15 × 620 × 80\ndigitar 80: peça 620 × 80 · corte 620×80\nerros 0", "quadro do 3D = medida de corte da peça, sem décimo; digitar parte da medida certa")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["r"] as? String, "peças com fita no 3D 727 · quadro = medida da peça 727 · com décimo 0\ncanto cego: quadro da divisória 15 × 620 × 80\ndigitar 80: peça 620 × 80 · corte 620×80\nerros 0", "quadro do 3D = medida de corte da peça, sem décimo; digitar parte da medida certa")
     }
     // P02 · CAMADA 📐 COTAS REAIS NO 2D (plano aprovado pelo Chefe 28/11 · engenharia/evolucao/P02_PLANO_cotas.md): em todo o catálogo e nas 6 demos,
     // cada número da camada sai do medidas(m) (externas, internas, ambiente), nenhum número fica em cima de outro texto nem de linha de outra cota,
@@ -31183,7 +31239,8 @@ return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat
         """#)
         // P02 a 375 (Adauto 02/12/2026, pelo Chefe: opção A, sujeita ao sim do Adauto; ver DECISOES_TECNICAS): larga continua "mais de 200"; em tela estreita (< 400 px) o piso é o medido (176) e todo número que não coube volta ao aproximar (zoom)
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): módulos 156 → 159 (+3)
-        XCTAssertEqual(o["r"] as? String, "cenas 144 · módulos 159 · com a largura na tela 159 · cotas na regra da tela (larga: mais de 200; estreita, abaixo de 400 px: 176 ou mais e o que não coube volta ao aproximar) · fora do medidas 0 · em cima de texto/linha 0 · cortados pela borda de móvel 0 · linha interna fora do móvel 0 · menores que 10 px 0 · 2D de hoje mudou 0 · erros 0", "toda cota da camada sai do medidas, legível e sem sobrepor; o 2D de hoje não muda")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["r"] as? String, "cenas 149 · módulos 164 · com a largura na tela 164 · cotas na regra da tela (larga: mais de 200; estreita, abaixo de 400 px: 176 ou mais e o que não coube volta ao aproximar) · fora do medidas 0 · em cima de texto/linha 0 · cortados pela borda de móvel 0 · linha interna fora do móvel 0 · menores que 10 px 0 · 2D de hoje mudou 0 · erros 0", "toda cota da camada sai do medidas, legível e sem sobrepor; o 2D de hoje não muda")
         // P02-375 (Chefe 01/12): "cortados pela borda de móvel 0" entrou nesta data. Falha antes (a714c31d, 375: "1200"/"600" da demoScene cortados pela borda do aéreo)
     }
     // P02b (Chefe 29/11): tocar no número da camada abre a edição pelo caminho de hoje (openQ) e mostra a PRÉVIA de qual peça se move e para onde,
@@ -36386,6 +36443,533 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["piso"] as? String, "prévia true · topo 25 · peças 1", "⤓ Piso: prévia, confirma, tampo no chão e nenhuma peça a mais")
         XCTAssertEqual(o["puxador"] as? String, "1 aviso · peças 1", "cor do puxador sem porta: fica guardada e avisa o porquê")
         XCTAssertEqual(o["tamponamento"] as? String, "Tampo trapezoidal + Tamponamento esquerdo", "tamponamento marcado gera a peça")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ESCRITÓRIOS · etapa 3 (Adauto 04/12/2026; Claude 9): tampo em L em 2 peças retas com junção e "Mesa em L" (padrão inicial editável: 1400 × 1400,
+       braços de 600, topo a 750, tampo 25, pé painel 25) no contrato da mesa reta (m.xp + m.mesa, q.e). partsOf = 2D = 3D = lista = corte = orçamento = DXF; cada peça editável;
+       nada se move sozinho; ↶ em um passo; salvar/reabrir; duplicar; girado; projeto antigo intacto. Inclui o QUADRO-LIVRE (HISTORICO_ERROS). */
+    func testESCRITORIO_MesaEmL() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var PP=function(m){return partsOf(m).map(function(p){return p.name+'|'+p.pk+'|'+p.x+','+p.y+','+p.w+','+p.h+'|'+p.cl+'x'+p.cw+'|'+p.mat+'|'+(p.rpz||[]).join('-')+'|'+(p.note||'')}).join('\n')};
+        var und=async function(){document.getElementById('und').click();await W(200)};
+        var cortes=function(){var g=cutGroups().map;return Object.keys(g).sort().map(function(k){return g[k].qty+'× '+g[k].names.join('+')+' '+g[k].L+'×'+g[k].W+' '+g[k].mat}).join(' | ')};
+        var tres=function(mi){__build();var o={};__boxes().forEach(function(b){if(parseInt(b.nm,10)!==mi||b.a<.95)return;var d=[b.x1-b.x0,b.y1-b.y0,b.z1-b.z0].map(function(v){return Math.round(v)});if(Math.min.apply(null,d)<2)return;var k=String(b.pk)+' '+d.join('×')+' @'+[b.x0,b.y0,b.z0].map(function(v){return Math.round(v)}).join(',');o[k]=1});return Object.keys(o).sort().join(' | ')};
+        /* PROJETO ANTIGO no mesmo ambiente: criar a mesa não muda o que já existe */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(900);var bal=S.mods[0],hb=hx(PP(bal)),zb=JSON.stringify(bal),cb=cortes();
+        var r=E.mesaL();await W(1100);var m=r.m,mi=S.mods.indexOf(m);R.cria=r.ok+' · móveis '+S.mods.length+' · '+m.nome+' '+m.w+'×'+m.h+'×'+m.d+' do chão '+m.b+' · livre '+m.wing+' giro '+m.rot+' · mesa '+m.mesa+' · fundo '+m.fundo+' · tamp '+m.tl+'/'+m.tr;
+        R.antigo='balcão igual '+(JSON.stringify(bal)===zb)+' · peças '+(hx(PP(bal))===hb)+' · corte dele dentro '+(cortes().indexOf(cb)>=0||cb.split(' | ').every(function(l){return cortes().indexOf(l)>=0}));
+        /* partsOf: 2 tampos retos de 25 com junção reta + 3 pés painel de 25 · topo a 750 */
+        R.pecas=partsOf(m).map(function(p){return p.name.replace(' · livre','')+'#'+p.pk.split('#')[1]+' '+p.cl+'×'+p.cw+' esp '+p.mat+' · x'+p.x+' y'+p.y+' '+p.w+'×'+p.h+' z'+p.rpz.join('–')}).join(' | ');
+        var tp=m.pl.filter(function(q){return q.k==='tampo'});R.juncao='A termina em z '+(tp[0].z+tp[0].d)+' · B começa em z '+tp[1].z+' · mesma altura '+(tp[0].y===tp[1].y&&tp[0].h===tp[1].h)+' · topo '+((+m.b)+(+m.h)-tp[0].y)+' · pés até o chão '+m.pl.filter(function(q){return q.k==='pe'}).every(function(q){return q.y+q.h===m.h});
+        R.tresD=tres(mi).replace(new RegExp(' · livre','g'),'');
+        var cm=cortes().split(' | ').filter(function(l){return /livre/.test(l)}).join(' | ');R.corte=cm.replace(new RegExp(' · livre','g'),'');
+        var dx=dxfPecas(),DL=(dx.pecas||dx).filter(function(p){return /livre/.test(p.nome)});R.dxf=DL.map(function(p){return p.nome.replace(' · livre','')+' '+p.L+'×'+p.W+' '+p.esp}).sort().join(' | ');
+        var sp=sheetPlan(1);R.plano=sp.groups.map(function(g){return g.label+' '+g.pieces+' pç'}).join(' | ');
+        var c1=mCost(m);R.orc='área cor '+Math.round(c1.aC*1000)/1000+' · caixa '+c1.aB+' · fundo '+c1.aF+' · fita '+Math.round(c1.tC*100)/100+' m · ferragens '+Object.keys(hwOf(m)).length;
+        var soma=0;partsOf(m).forEach(function(p){soma+=p.cl*p.cw/1e6});R.orcIgualPecas=Math.round(soma*1000)/1000;
+        /* desfazer a criação em UM passo · refazer */await und();R.desfaz='móveis '+S.mods.length;document.getElementById('red').click();await W(300);R.refaz='móveis '+S.mods.length+' · peças '+((S.mods[1]&&S.mods[1].pl)||[]).length;m=S.mods[1];mi=1;var h0=hx(PP(m));
+        /* editar por peça no quadro do 3D: largura do tampo, espessura, e medida que bateria (avisa e não muda) */await W(900);
+        var t1=__e3t(mi,'Tampo da mesa · livre#1',0,1600);R.largura=JSON.stringify(t1.d)+' · dado '+m.pl[0].w+' · po '+(m.po===undefined);await W(900);
+        var t2=__e3t(mi,'Tampo da mesa · livre#1',1,18);R.espessura=JSON.stringify(t2.d)+' · esp '+m.pl[0].e+' · corte '+cortes().split(' | ').filter(function(l){return /1600/.test(l)}).join('').replace(' · livre','')+' · pe '+(m.pe===undefined);await W(900);
+        var t3=__e3t(mi,'Pé painel · livre#3',1,760);R.bate='ok '+t3.ok+' · '+JSON.stringify(t3.d)+' · dado '+m.pl[2].h;
+        var t4=__e3t(mi,'Tampo da mesa · livre#2',2,900);R.profundidade=JSON.stringify(t4.d);await W(900);
+        /* nada se move sozinho: as outras peças ficam onde estavam */R.vizinhas=m.pl.slice(2).map(function(q){return q.x+','+q.y+','+q.z+' '+q.w+'×'+q.h+'×'+q.d}).join(' | ');
+        /* botão Original do quadro: a peça livre volta como estava antes das mudanças do quadro (antes o botão não fazia nada nela) */await W(900);window.__e3open(mi,'Tampo da mesa · livre#2');await W(250);document.querySelector('[data-e3r]').click();await W(400);R.original='braço B prof '+m.pl[1].d+' · po '+(m.po===undefined);await W(900);
+        /* posição da peça (o mesmo caminho das peças livres), material (pintura por peça) e fita (✎ lados) */var q5=m.pl[4];var rm=EM.pecaMuda(m,q5,{x:200});draw();R.posicao=rm.ok+' x '+q5.x+' · 3D '+(tres(mi).indexOf('Pé painel · livre#5 25×725×600 @'+Math.round(m.lx+200)+',')>=0);
+        m.pc=m.pc||{};m.pc['Tampo da mesa · livre#1']={c:'#3a3a3a',n:'Grafite'};m.fitaMan=m.fitaMan||{};m.fitaMan['Tampo da mesa · livre#2']='LR';draw();var pT=partsOf(m);R.material=JSON.stringify(pcOf(m,'Tampo da mesa · livre#1'))+' · fita do braço B '+edgeSidesOf(m,pT[1])+' = '+edgeMmOf(m,pT[1])+' mm (padrão '+edgeMm(pT[1])+')';
+        await W(900);delete m.pc;delete m.fitaMan;EM.pecaMuda(m,q5,{x:0});draw();await W(900);
+        /* volta ao padrão pelo desfazer */for(var i=0;i<8&&hx(PP(S.mods[1]||{pl:[]}))!==h0&&S.mods.length>1;i++)await und();m=S.mods[1];R.voltou=hx(PP(m))===h0;
+        /* salvar e reabrir */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · peças '+(hx(PP(S.mods[1]))===h0)+' · 3D '+(tres(1).replace(new RegExp(' · livre','g'),'')===R.tresD);m=S.mods[1];
+        /* duplicar */await W(900);var c=modCopy(m);draw();await W(900);R.duplica='móveis '+S.mods.length+' · peças iguais '+(c&&hx(PP(c))===h0)+' · uid outro '+(c&&c.uid!==m.uid)+' · corte '+cortes().split(' | ').filter(function(l){return /livre/.test(l)}).join(' | ').replace(new RegExp(' · livre','g'),'');await und();R.desfazDup='móveis '+S.mods.length;m=S.mods[1];
+        /* girado em qualquer ângulo: peças, corte e orçamento iguais; o 3D gira */var cg0=cortes();m.rot=37;draw();__build();var g3=__boxes().filter(function(b){return parseInt(b.nm,10)===1&&b.a>=.95});R.girado='peças '+(hx(PP(m))===h0)+' · corte '+(cortes()===cg0)+' · 3D girado '+(g3.length>0&&g3.every(function(b){return !!b.gp}))+' · pos '+JSON.stringify(AREALIVRE.pos(m).rot);m.rot=0;draw();
+        /* medidas próprias: tudo editável na criação */await W(900);var r2=E.mesaL({w:1800,d:1600,braco:700,braco2:500,h:740,esp:18,espPe:18});await W(900);R.outra=r2.ok+' · '+partsOf(r2.m).map(function(p){return p.cl+'×'+p.cw+' '+p.mat}).join(' | ')+' · '+r2.m.w+'×'+r2.m.h+'×'+r2.m.d;await und();
+        /* só o tampo em L (2 peças retas com junção), solto na altura do topo */await W(900);var r3=E.tampoL();await W(900);R.tampoL=r3.ok+' · '+r3.m.nome+' '+r3.m.w+'×'+r3.m.h+'×'+r3.m.d+' do chão '+r3.m.b+' · '+partsOf(r3.m).map(function(p){return p.name.replace(' · livre','')+' '+p.cl+'×'+p.cw+' '+p.mat}).join(' | ')+' · 3D y '+(function(){__build();var b=__boxes().filter(function(b){return parseInt(b.nm,10)===S.mods.indexOf(r3.m)&&b.y1-b.y0>20})[0];return b?Math.round(b.y0)+'–'+Math.round(b.y1):'?'})();await und();R.desfazTampo='móveis '+S.mods.length;
+        /* tela: a aba Estrutura da mesa cabe no painel */S.m=S.mods[1];S.mi=1;S.tab=0;panel();var bd=document.getElementById('bd');R.tela='cabe '+(bd.scrollWidth<=bd.clientWidth+1);
+        /* QUADRO-LIVRE na família: peça livre de 15 num módulo comum (balcão) também grava na própria peça */await W(900);bal=S.mods[0];var qb=EM.pecaNova(bal,{k:'peca',ax:'z',x:1000,y:100,w:300,h:300,z:0,d:15});draw();var t5=qb.ok?__e3t(0,EM.pkDe(qb.q),0,350):{d:null};R.familia=qb.ok+' · '+JSON.stringify(t5.d)+' · dado '+(qb.ok?qb.q.w:'-')+' · po '+(bal.po===undefined)+' · corte '+(cortes().indexOf('350×300 15')>=0);
+        /* Só ele no 2D: sem o rótulo de vão de caixa e com o nome do móvel no título */document.getElementById('v3x')&&0;S.m=S.mods[1];soloOn(S.mods[1]);await W(500);var tt=[].filter.call(document.querySelectorAll('b'),function(b){return /Editando só/.test(b.textContent)})[0];R.soEle='vão livre '+!!document.querySelector('#svg [data-vlivre]')+' · '+(tt?tt.textContent.replace(/ · \d.*$/,''):'sem título');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cria"] as? String, "true · móveis 2 · Mesa em L 1400×750×1400 do chão 0 · livre L giro 0 · mesa L · fundo false · tamp false/false", "padrão inicial editável (Adauto 04/12): 1400 × 1400, topo a 750; um móvel livre, sem caixa")
+        XCTAssertEqual(o["antigo"] as? String, "balcão igual true · peças true · corte dele dentro true", "criar a mesa não muda o que já existe no projeto")
+        XCTAssertEqual(o["pecas"] as? String, "Tampo da mesa#1 1400×600 esp 25 · x0 y0 1400×25 z0–600 | Tampo da mesa#2 800×600 esp 25 · x0 y0 600×25 z600–1400 | Pé painel#3 725×600 esp 25 · x1375 y25 25×725 z0–600 | Pé painel#4 725×600 esp 25 · x0 y25 600×725 z1375–1400 | Pé painel#5 725×600 esp 25 · x0 y25 25×725 z0–600", "partsOf: 2 tampos retos de 25 + 3 pés painel de 25, braços de 600")
+        XCTAssertEqual(o["juncao"] as? String, "A termina em z 600 · B começa em z 600 · mesma altura true · topo 750 · pés até o chão true", "junção reta: o braço B começa onde o A termina, na mesma altura; topo a 750; pés até o chão")
+        XCTAssertEqual(o["tresD"] as? String, "Pé painel#3 25×725×600 @2675,0,1300 | Pé painel#4 600×725×25 @1300,0,2675 | Pé painel#5 25×725×600 @1300,0,1300 | Tampo da mesa#1 1400×25×600 @1300,725,1300 | Tampo da mesa#2 600×25×800 @1300,725,1900", "3D = partsOf (medida e posição de cada peça)")
+        XCTAssertEqual(o["corte"] as? String, "1× Tampo da mesa 1400×600 25 | 3× Pé painel 725×600 25 | 1× Tampo da mesa 800×600 25", "plano de corte = partsOf, na chapa de 25")
+        XCTAssertEqual(o["dxf"] as? String, "Pé painel 725×600 25 | Pé painel 725×600 25 | Pé painel 725×600 25 | Tampo da mesa 1400×600 25 | Tampo da mesa 800×600 25", "DXF = as mesmas 5 peças")
+        XCTAssertEqual(o["plano"] as? String, "MDF 15 mm · chapa branca (interno) 9 pç | MDF 15 mm · Cor 9 pç | MDF 25 mm · Cor 5 pç | Fundo 6 mm 1 pç", "as 5 peças vão pro plano da chapa de 25")
+        XCTAssertEqual(o["orc"] as? String, "área cor 2.625 · caixa 0 · fundo 0 · fita 14.75 m · ferragens 0", "orçamento = as mesmas peças (sem caixa, sem fundo, sem ferragem)")
+        XCTAssertEqual((o["orcIgualPecas"] as? NSNumber)?.doubleValue ?? -1, 2.625, accuracy: 0.001, "área do orçamento = soma das peças do partsOf")
+        XCTAssertEqual(o["desfaz"] as? String, "móveis 1", "↶ desfaz a mesa inteira em um passo")
+        XCTAssertEqual(o["refaz"] as? String, "móveis 2 · peças 5", "↷ refaz")
+        XCTAssertEqual(o["largura"] as? String, "[1600,25,600] · dado 1600 · po true", "QUADRO-LIVRE: a largura digitada no quadro grava na peça (antes ia pra m.po e a peça ficava igual)")
+        XCTAssertEqual(o["espessura"] as? String, "[1600,18,600] · esp 18 · corte 1× Tampo da mesa 1600×600 18 · pe true", "espessura por peça: 18 → chapa de 18 no corte")
+        XCTAssertEqual(o["bate"] as? String, "ok false · [25,725,600] · dado 725", "medida que faria a peça entrar em outra: avisa e não muda")
+        XCTAssertEqual(o["profundidade"] as? String, "[600,25,900]", "profundidade do braço B")
+        XCTAssertEqual(o["vizinhas"] as? String, "1375,25,0 25×725×600 | 0,25,1375 600×725×25 | 0,25,0 25×725×600", "nada se move sozinho: os pés ficam onde estavam")
+        XCTAssertEqual(o["original"] as? String, "braço B prof 800 · po true", "botão Original funciona em peça livre (antes: botão sem efeito)")
+        XCTAssertEqual(o["posicao"] as? String, "true x 200 · 3D true", "posição da peça")
+        XCTAssertEqual(o["material"] as? String, "{\"c\":\"#3a3a3a\",\"n\":\"Grafite\"} · fita do braço B LR = 1200 mm (padrão 2800)", "material (pintura por peça) e fita (lados) pelos mecanismos de sempre")
+        XCTAssertEqual(o["voltou"] as? Bool, true, "↶ volta tudo")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · peças true · 3D true", "salvar e reabrir igual")
+        XCTAssertEqual(o["duplica"] as? String, "móveis 3 · peças iguais true · uid outro true · corte 2× Tampo da mesa 1400×600 25 | 6× Pé painel 725×600 25 | 2× Tampo da mesa 800×600 25", "duplicar: cópia igual com id próprio")
+        XCTAssertEqual(o["desfazDup"] as? String, "móveis 2", "↶ da cópia")
+        XCTAssertEqual(o["girado"] as? String, "peças true · corte true · 3D girado true · pos 37", "girado a 37°: peças, corte e orçamento iguais")
+        XCTAssertEqual(o["outra"] as? String, "true · 1800×700 18 | 900×500 18 | 722×700 18 | 722×500 18 | 722×700 18 · 1800×740×1600", "medidas próprias na criação")
+        XCTAssertEqual(o["tampoL"] as? String, "true · Tampo em L 1400×25×1400 do chão 725 · Tampo da mesa 1400×600 25 | Tampo da mesa 800×600 25 · 3D y 725–750", "tampo em L sozinho: 2 peças retas com junção, na altura do topo")
+        XCTAssertEqual(o["desfazTampo"] as? String, "móveis 2", "↶ do tampo")
+        XCTAssertEqual(o["tela"] as? String, "cabe true", "aba Estrutura cabe no painel")
+        XCTAssertEqual(o["familia"] as? String, "true · [350,300,15] · dado 350 · po true · corte true", "QUADRO-LIVRE na família: peça livre de 15 em módulo comum")
+        XCTAssertEqual(o["soEle"] as? String, "vão livre false · ✏️ Editando só: Mesa em L · móvel livre", "Só ele no 2D: sem rótulo de vão de caixa; título com o nome do móvel")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* ESCRITÓRIOS · etapa 5 (Adauto 04/12/2026; Claude 9): pés e acessórios metálicos comprados prontos (pé em U, em T, tubular, cavalete, rodízio,
+       suporte de CPU, passa-fios). Entram pelo caminho do "Pé de metal": 3D com desenho simples, lista e orçamento (preço por unidade), sem corte de MDF,
+       sem DXF e sem etiqueta. Medida, posição e cor editáveis; ↶ em um passo; salvar/reabrir; duplicar; girado; projeto antigo intacto. */
+    func testESCRITORIO_AcessoriosMetalicos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var PP=function(m){return partsOf(m).map(function(p){return p.name+'|'+p.pk+'|'+p.x+','+p.y+','+p.w+','+p.h+'|'+p.cl+'x'+p.cw+'|'+(p.note||'')}).join('\n')};
+        var und=async function(){document.getElementById('und').click();await W(200)};
+        var cortes=function(){var g=cutGroups().map;return Object.keys(g).sort().map(function(k){return g[k].qty+'× '+g[k].names.join('+')+' '+g[k].L+'×'+g[k].W+' '+g[k].mat}).join(' | ')};
+        var cx3=function(mi,k){__build();var U=null,n=0;__boxes().forEach(function(b){if(parseInt(b.nm,10)!==mi||b.ac!==k)return;n++;if(!U)U={x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1,z0:b.z0,z1:b.z1};else['x','y','z'].forEach(function(a){U[a+'0']=Math.min(U[a+'0'],b[a+'0']);U[a+'1']=Math.max(U[a+'1'],b[a+'1'])})});return U?n+' caixas '+[U.x1-U.x0,U.y1-U.y0,U.z1-U.z0].map(function(v){return Math.round(v)}).join('×')+' @'+[U.x0,U.y0,U.z0].map(function(v){return Math.round(v)}).join(','):'nada'};
+        /* PROJETO ANTIGO (sem acessório): orçamento, valores e lista iguais (nenhuma chave nova) */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));var b0=budget();R.antigo='T '+Object.keys(b0.T).join(',')+' · ac no projeto '+S.mods.some(function(m){return m.ac!==undefined})+' · linhas '+prAuto(b0).filter(function(r){return /^ac/.test(r[0])}).length+' · ferragens '+Object.keys(hwOf(S.mods[0])).length;
+        var ZA=JSON.stringify(snapState());R.antigoHx=hx(PP(S.mods[0]))+' · '+cortes().length;
+        /* a mesa (móvel por peças) recebe os 7 acessórios */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.mods=[];draw();await W(800);var r=E.mesaL();await W(1100);var m=r.m;var c0=cortes(),tot0=budget().tot,np0=partsOf(m).length;
+        var KS=['peU','peT','peTub','peCav','rod','cpu','fio'],A={};for(var i=0;i<KS.length;i++){A[KS[i]]=E.acessorio(KS[i],{m:m,x:650+i*10,z:650+i*90});await W(900)}
+        R.cria=KS.map(function(k){var q=A[k].q;return k+' '+q.w+'×'+q.h+'×'+q.d+' y'+q.y+' n'+q.n}).join(' | ');
+        var P=partsOf(m).filter(function(p){return p.ac});R.pecas=P.map(function(p){return p.name+' · '+p.pk+' · noCut '+!!p.noCut+' pe '+p.pe+' · '+p.x+','+p.y+','+p.w+','+p.h+' z'+p.pz+'+'+p.pd}).join(' | ');R.nota=P[0].note;
+        R.tresD=KS.map(function(k){return k+' '+cx3(0,k)}).join(' | ');
+        R.corte='igual '+(cortes()===c0)+' · '+c0;
+        var dx=dxfPecas();R.dxf=(dx.pecas||dx).length+' peças · acessório '+(dx.pecas||dx).filter(function(p){return /metálico|tubular|cavalete|Rodízio|CPU|Passa/.test(p.nome)}).length;
+        var sp=sheetPlan(1);R.plano=sp.groups.map(function(g){return g.label+' '+g.pieces}).join(' | ');
+        var hw=hwOf(m);R.lista=Object.keys(hw).map(function(k){return hw[k].n+' '+hw[k].u+' '+k.replace(' · comprado pronto (não é peça de corte)','')}).join(' | ');
+        /* orçamento: preço por unidade editável (Valores) */
+        R.precoNaTabela=KS.every(function(k){return PRLIST.some(function(x){return x[0]===ACESS[k].pr&&x[2]==='un'})});
+        var b1=budget();R.semPreco='tot igual '+(b1.tot===tot0)+' · T '+KS.map(function(k){return b1.T[ACESS[k].pr]}).join(',');
+        PR.acPU=180;PR.rodizio=12.5;var b2=budget();R.comPreco=Math.round((b2.tot-tot0)*100)/100+' · linha do móvel '+Math.round((b2.rows[0].c-b1.rows[0].c)*100)/100;
+        var a2=E.acDuplica(m,A.rod.q.id);await W(900);var b3=budget();R.duplicaAc='rodízios '+b3.T.rodizio+' · +'+Math.round((b3.tot-b2.tot)*100)/100+' · x '+a2.x+' n '+a2.n;
+        R.valores=prAuto(b3).filter(function(r){return /^ac|^rodizio$/.test(r[0])}).map(function(r){return r[1]+' '+r[3]+' '+r[2]+' ('+r[4]+')'}).join(' | ');
+        await und();R.desfazDup='rodízios '+(S.mods[0].ac||[]).filter(function(q){return q.k==='rod'}).length+' · total '+S.mods[0].ac.length;m=S.mods[0];
+        /* ⧉ Duplicar e 🗑 Só esta peça no quadro do 3D: o acessório duplica como acessório (nunca vira peça de MDF) e sai de verdade */await W(900);var nc=function(){return S.mods[0].ac.filter(function(q){return q.k==='cpu'}).length+' cpu · MDF '+S.mods[0].pl.length+' · xp '+(S.mods[0].xp===undefined)};__e3open(0,E.pkDe(A.cpu.q));await W(250);document.querySelector('[data-e3dup]').click();await W(900);R.quadroDup=nc();document.querySelector('[data-e3del]').click();await W(900);R.quadroApaga=nc();m=S.mods[0];
+        /* editar: quadro da peça no 3D (medida) · painel (posição, cor) · um passo cada */
+        var q=E.ac(m,A.peU.q.id),pk=E.pkDe(q);var t1=__e3t(0,pk,1,700);R.quadro=JSON.stringify(t1.d)+' ok '+t1.ok+' · dado '+q.w+'×'+q.h+'×'+q.d+' · po '+(m.po===undefined)+' pe '+(m.pe===undefined);await W(900);
+        var t2=__e3t(0,pk,0,40);R.quadroFino=JSON.stringify(t2.d)+' '+t2.inp.join('/');await W(900);
+        S.m=m;S.mi=0;S.tab=0;panel();var bd=document.getElementById('bd'),sec=bd.querySelector('[data-ac9]');R.painel=!!sec+' · campos '+bd.querySelectorAll('[data-ac9f]').length+' · cabe '+(bd.scrollWidth<=bd.clientWidth+1);
+        var inp=bd.querySelector('[data-ac9f="x"][data-ac9id="'+q.id+'"]');inp.value='900';inp.dispatchEvent(new Event('change',{bubbles:true}));await W(900);m=S.mods[0];q=E.ac(m,A.peU.q.id);R.posicao='x '+q.x+' · 3D '+cx3(0,'peU');
+        panel();var sel=document.getElementById('bd').querySelector('[data-ac9cor="'+q.id+'"]');sel.value='cromado';sel.dispatchEvent(new Event('change',{bubbles:true}));await W(900);m=S.mods[0];R.cor=E.ac(m,q.id).cor+' · '+partsOf(m).filter(function(p){return p.pk===pk})[0].col+' · '+partsOf(m).filter(function(p){return p.pk===pk})[0].note;
+        panel();inp=document.getElementById('bd').querySelector('[data-ac9f="w"][data-ac9id="'+q.id+'"]');inp.value='abc';inp.dispatchEvent(new Event('change',{bubbles:true}));await W(200);R.invalido='w '+E.ac(S.mods[0],q.id).w;
+        await und();R.desfazCor=E.ac(S.mods[0],q.id).cor;await und();R.desfazPos='x '+E.ac(S.mods[0],q.id).x;await und();await und();R.desfazQuadro=E.ac(S.mods[0],q.id).w+'×'+E.ac(S.mods[0],q.id).h;m=S.mods[0];
+        /* apagar pela lixeira do painel · ↶ volta */S.m=m;S.mi=0;S.tab=0;panel();document.getElementById('bd').querySelector('[data-ac9del="'+A.fio.q.id+'"]').click();await W(900);R.apaga=S.mods[0].ac.length+' · lista '+acLista(S.mods[0]).length;await und();R.desfazApaga=S.mods[0].ac.length;m=S.mods[0];
+        /* nada mudou sozinho na mesa: as peças de MDF e o corte são os mesmos */R.mesaIntacta='corte '+(cortes()===c0)+' · peças MDF '+partsOf(m).filter(function(p){return p.livre}).length+' de '+np0;
+        /* salvar e reabrir */var Z=JSON.stringify(snapState()),h1=hx(PP(m));loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · peças '+(hx(PP(S.mods[0]))===h1)+' · ac '+S.mods[0].ac.length;m=S.mods[0];
+        /* duplicar o móvel: a cópia leva os acessórios, com identidade própria do módulo */await W(900);var c=modCopy(m);draw();await W(900);R.duplica=S.mods.length+' móveis · ac '+(c&&c.ac?c.ac.length:0)+' · uid outro '+(c&&c.uid!==m.uid)+' · peças iguais '+(c&&hx(PP(c))===hx(PP(m)))+' · orçamento peU '+budget().T.acPU;
+        /* girado em qualquer ângulo: as peças e a conta não mudam; o 3D gira junto */var hg=hx(PP(m));m.rot=37;draw();__build();var g3=__boxes().filter(function(b){return parseInt(b.nm,10)===0&&b.ac==='peT'});R.girado='peças iguais '+(hx(PP(m))===hg)+' · 3D '+g3.length+' caixas · giradas '+g3.every(function(b){return !!(b.gp||b.pf)})+' · corte '+(cortes().indexOf('1400×600')>=0);m.rot=90;draw();R.girado90=cx3(0,'peU');m.rot=0;draw();
+        /* dado estragado não entra e não é apagado */m.ac.push({id:'ruim',k:'peU',x:'a',y:0,z:0,w:50,h:10,d:10});m.ac.push({id:'ruim2',k:'naoExiste',x:0,y:0,z:0,w:50,h:10,d:10});R.estragado=partsOf(m).filter(function(p){return p.ac}).length+' peças · guardados '+m.ac.length;m.ac.length=m.ac.length-2;
+        /* acessório sozinho (móvel novo só com ele) · 1 passo */await W(900);var n0=S.mods.length,s=E.acessorio('peCav');await W(900);R.sozinho=(S.mods.length-n0)+' móvel · '+s.m.nome+' '+s.m.w+'×'+s.m.h+'×'+s.m.d+' · mesa '+s.m.mesa+' · livre '+s.m.wing+' · peças '+partsOf(s.m).map(function(p){return p.name+(p.noCut?' (sem corte)':'')}).join(',')+' · 3D '+cx3(S.mods.indexOf(s.m),'peCav').split(' @')[0];await und();R.desfazSozinho=S.mods.length-n0;
+        /* acessório em módulo comum (qualquer componente em qualquer móvel) */newTpl(T('Balcão 2 portas'));await W(900);var bm=S.m,nb=partsOf(bm).length,cb=cortes();var ab=E.acessorio('rod',{m:bm});await W(300);R.noBalcao=(partsOf(bm).length-nb)+' peça · corte igual '+(cortes()===cb)+' · y '+ab.q.y+' (chão) · caixa intacta '+(partsOf(bm).filter(function(p){return !p.ac}).length===nb);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "T aB,aC,aF,tB,tC,tT,doors,drw,drwO,dob,pux,pxL,pxE,pxC,pxG,pxP,pxF,pxT,pesQ,pesR,pesZ,fech,pis · ac no projeto false · linhas 0 · ferragens 1", "projeto antigo: nenhuma chave nova no orçamento, nenhuma linha nova em Valores")
+        XCTAssertEqual(o["antigoHx"] as? String, "1cijkcl · 534", "projeto antigo: peças e corte iguais")
+        XCTAssertEqual(o["cria"] as? String, "peU 50×725×600 y25 n1 | peT 70×725×600 y25 n2 | peTub 100×725×100 y25 n3 | peCav 700×725×400 y25 n4 | rod 50×65×50 y685 n5 | cpu 220×450×450 y300 n6 | fio 60×4×60 y-4 n7", "padrões iniciais editáveis (Adauto 04/12)")
+        XCTAssertEqual(o["pecas"] as? String, "Pé metálico em U · Pé metálico em U#1 · noCut true pe 1 · 650,25,50,725 z650+600 | Pé metálico em T · Pé metálico em T#2 · noCut true pe 1 · 660,25,70,725 z740+600 | Pé tubular · Pé tubular#3 · noCut true pe 1 · 670,25,100,725 z830+100 | Pé cavalete · Pé cavalete#4 · noCut true pe 1 · 680,25,700,725 z920+400 | Rodízio · Rodízio#5 · noCut true pe 1 · 690,685,50,65 z1010+50 | Suporte de CPU · Suporte de CPU#6 · noCut true pe 1 · 700,300,220,450 z1100+450 | Passa-fios · Passa-fios#7 · noCut true pe 1 · 710,-4,60,4 z1190+60", "partsOf: acessório = peça comprada (noCut + pe), como o pé de metal")
+        XCTAssertEqual(o["nota"] as? String, "50 × 725 × 600 mm · Preto · comprado pronto (não é peça de corte)", "nota da peça")
+        XCTAssertEqual(o["tresD"] as? String, "peU 5 caixas 50×725×600 @1950,0,1950 | peT 3 caixas 70×725×600 @1960,0,2040 | peTub 2 caixas 100×725×100 @1970,0,2130 | peCav 5 caixas 700×725×400 @1980,0,2220 | rod 3 caixas 50×65×50 @1990,0,2310 | cpu 3 caixas 220×450×450 @2000,0,2400 | fio 1 caixas 60×4×60 @2010,750,2490", "3D: desenho simples dentro da medida do acessório")
+        XCTAssertEqual(o["corte"] as? String, "igual true · 1× Tampo da mesa · livre 1400×600 25 | 3× Pé painel · livre 725×600 25 | 1× Tampo da mesa · livre 800×600 25", "acessório não gera corte de MDF")
+        XCTAssertEqual(o["dxf"] as? String, "5 peças · acessório 0", "acessório fora do DXF")
+        XCTAssertEqual(o["plano"] as? String, "MDF 25 mm · Cor 5", "acessório fora do plano de chapas (e das etiquetas)")
+        XCTAssertEqual(o["lista"] as? String, "1 un Pé metálico em U · 50 × 725 × 600 mm · Preto | 1 un Pé metálico em T · 70 × 725 × 600 mm · Preto | 1 un Pé tubular · 100 × 725 × 100 mm · Preto | 1 un Pé cavalete · 700 × 725 × 400 mm · Preto | 1 un Rodízio · 50 × 65 × 50 mm · Preto | 1 un Suporte de CPU · 220 × 450 × 450 mm · Preto | 1 un Passa-fios · 60 × 4 × 60 mm · Preto", "lista de ferragens do móvel")
+        XCTAssertEqual(o["precoNaTabela"] as? Bool, true, "preço por unidade na tabela de Valores")
+        XCTAssertEqual(o["semPreco"] as? String, "tot igual true · T 1,1,1,1,1,1,1", "sem preço cadastrado não soma")
+        XCTAssertEqual(o["comPreco"] as? String, "192.5 · linha do móvel 192.5", "preço por unidade entra no orçamento, na linha do móvel")
+        XCTAssertEqual(o["duplicaAc"] as? String, "rodízios 2 · +12.5 · x 790 n 8", "duplicar o acessório")
+        XCTAssertEqual(o["valores"] as? String, "Rodízio 2 un () | Pé metálico em U (comprado pronto) 1 un (50 × 725 × 600 mm · Preto) | Pé metálico em T (comprado pronto) 1 un (70 × 725 × 600 mm · Preto) | Pé tubular (comprado pronto) 1 un (100 × 725 × 100 mm · Preto) | Pé cavalete (comprado pronto) 1 un (700 × 725 × 400 mm · Preto) | Suporte de CPU (comprado pronto) 1 un (220 × 450 × 450 mm · Preto) | Passa-fios (comprado pronto) 1 un (60 × 4 × 60 mm · Preto)", "linhas de Valores (só com acessório no projeto)")
+        XCTAssertEqual(o["desfazDup"] as? String, "rodízios 1 · total 7", "↶ um passo")
+        XCTAssertEqual(o["quadroDup"] as? String, "2 cpu · MDF 5 · xp false", "⧉ Duplicar no quadro do 3D: outro acessório igual, nenhuma peça de MDF a mais")
+        XCTAssertEqual(o["quadroApaga"] as? String, "1 cpu · MDF 5 · xp false", "🗑 Só esta peça no quadro do 3D: o acessório sai de verdade (sem m.xp)")
+        XCTAssertEqual(o["quadro"] as? String, "[50,700,600] ok true · dado 50×700×600 · po true pe true", "medida editável no quadro da peça (3D)")
+        XCTAssertEqual(o["quadroFino"] as? String, "[40,700,600] 40/700/600", "medida pequena continua editável")
+        XCTAssertEqual(o["painel"] as? String, "true · campos 42 · cabe true", "seção na aba Estrutura")
+        XCTAssertEqual(o["posicao"] as? String, "x 900 · 3D 5 caixas 40×700×600 @2200,25,1950", "posição editável")
+        XCTAssertEqual(o["cor"] as? String, "cromado · #c5cbd1 · 40 × 700 × 600 mm · Cromado · comprado pronto (não é peça de corte)", "cor")
+        XCTAssertEqual(o["invalido"] as? String, "w 40", "valor inválido não altera")
+        XCTAssertEqual(o["desfazCor"] as? String, "preto", "↶")
+        XCTAssertEqual(o["desfazPos"] as? String, "x 650", "↶")
+        XCTAssertEqual(o["desfazQuadro"] as? String, "50×725", "↶")
+        XCTAssertEqual(o["apaga"] as? String, "6 · lista 6", "apagar")
+        XCTAssertEqual((o["desfazApaga"] as? NSNumber)?.doubleValue ?? -1, 7, accuracy: 0.001, "↶ volta o acessório")
+        XCTAssertEqual(o["mesaIntacta"] as? String, "corte true · peças MDF 5 de 5", "nada mudou sozinho no móvel")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · peças true · ac 7", "salvar e reabrir igual")
+        XCTAssertEqual(o["duplica"] as? String, "2 móveis · ac 7 · uid outro true · peças iguais true · orçamento peU 2", "duplicar o móvel leva os acessórios")
+        XCTAssertEqual(o["girado"] as? String, "peças iguais true · 3D 3 caixas · giradas true · corte true", "girado em qualquer ângulo")
+        XCTAssertEqual(o["girado90"] as? String, "5 caixas 600×725×50 @50,0,1950", "girado 90°")
+        XCTAssertEqual(o["estragado"] as? String, "7 peças · guardados 9", "dado estragado não entra e não é apagado")
+        XCTAssertEqual(o["sozinho"] as? String, "1 móvel · Pé cavalete 700×725×400 · mesa acess · livre L · peças Pé cavalete (sem corte) · 3D 5 caixas 700×725×400", "acessório sozinho = móvel por peças só com ele")
+        XCTAssertEqual((o["desfazSozinho"] as? NSNumber)?.doubleValue ?? -1, 0, accuracy: 0.001, "↶ um passo")
+        XCTAssertEqual(o["noBalcao"] as? String, "1 peça · corte igual true · y 755 (chão) · caixa intacta true", "acessório em módulo comum não muda a caixa nem o corte")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* QUADRO-LIVRE (HISTORICO_ERROS; achado do Claude 9 em 05/12/2026 ao fazer a Mesa em L): no quadro da peça do 3D, digitar a medida, o ajuste fino, a
+       bolinha laranja e o 🗑 "Só esta peça" não mudavam a PEÇA LIVRE (gravavam em m.po / m.xp, que o partsOf não aplica nela).
+       Falha em 508c68e: "peça 1000,100,0 300×300×15 · po false" e "peças livres 2 · no partsOf 2 · xp false". */
+    func testQUADROLIVRE_PecaLivreNoQuadroDo3DDigitarAjusteFinoBolinhaEApagarMudamAPeca() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var corte=function(){return Object.keys(cutGroups().map).filter(function(k){return /\|15\|c\|Cor$/.test(k)&&cutGroups().map[k].names.some(function(n){return / · livre$/.test(n)})}).sort().join(' ; ')};
+        loadState(initLimpo());S.W=4000;S.RD=3500;S.mods=[];draw();await W(300);newTpl(T('Balcão 2 portas'));var m=S.mods[0];var a=EM.pecaNova(m,{k:'peca',ax:'z',x:1000,y:100,w:300,h:300,z:0,d:15}),b=EM.pecaNova(m,{k:'latac',ax:'x',x:1500,y:0,w:15,h:820,z:0,d:560});draw();await W(300);var q=a.q,pk=EM.pkDe(q),q2=b.q,pk2=EM.pkDe(q2);R.cria=a.ok+','+b.ok+' · '+corte();
+        document.getElementById('b3d').click();await W(1500);
+        var est=function(){return q.x+','+q.y+','+q.z+' '+q.w+'×'+q.h+'×'+q.d+' · po '+(m.po===undefined||!m.po[pk])+' · pe '+(m.pe===undefined)};
+        /* 1. digitar a medida */var t1=__e3t(0,pk,0,350);R.digitar='quadro '+JSON.stringify(t1.d)+' · peça '+est()+' · corte '+corte();await W(900);
+        /* 2. ajuste fino: lado direito + 1, lado esquerdo + 1 (cresce pra esquerda), de cima − 1 */
+        var fino=async function(k,lado,txt){window.__e3open(0,k);await W(250);var l=document.querySelector('[data-e3fk="'+lado+'"]');if(!l)return 'sem '+lado;l.click();await W(200);var bt=[].filter.call(document.querySelectorAll('[data-e3fd]'),function(x){return x.textContent.trim()===txt})[0];if(!bt)return 'sem '+txt;bt.click();await W(300);return 'ok'};
+        R.finoDir=await fino(pk,'er','+ 1')+' · '+est();R.finoEsq=await fino(pk,'el','+ 1')+' · '+est();R.finoCima=await fino(pk,'et','− 1')+' · '+est()+' · corte '+corte();await W(900);
+        /* 3. bolinha laranja: arrastar a da direita */
+        window.__e3open(0,pk);await W(300);var h=document.querySelector('[data-hk="er"]'),rc=h.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2,w0=q.w;var pe=function(el,t,x,y){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,pointerType:'touch',isPrimary:true}))};
+        pe(h,'pointerdown',cx,cy);for(var i=1;i<=6;i++){pe(h,'pointermove',cx+i*5,cy);await W(40)}pe(h,'pointerup',cx+30,cy);await W(400);R.bolinha='largura mudou '+(q.w!==w0)+' · inteiro '+(q.w===Math.round(q.w))+' · po '+(m.po===undefined||!m.po[pk])+' · corte acompanha '+(corte().indexOf(q.w+'|'+q.h+'|15')>=0||corte().indexOf(q.h+'|'+q.w+'|15')>=0);
+        /* a espessura (a chapa) não estica pela bolinha nem pelo ajuste fino: é o campo Esp. */var d0=q.d;R.espessura=await fino(pk,'ef','+ 1')+' · prof '+(q.d===d0);
+        /* 4. outra peça livre da família (lateral de acabamento): altura digitada */var t4=__e3t(0,pk2,1,800);R.familia='quadro '+JSON.stringify(t4.d)+' · peça '+q2.w+'×'+q2.h+'×'+q2.d+' · po '+(m.po===undefined||!m.po[pk2]);
+        await W(900);/* 5. a peça da caixa continua pelo caminho de sempre (m.po) */var t5=__e3t(0,'Lateral esquerda#1',2,500);R.caixa='quadro '+JSON.stringify(t5.d)+' · po da lateral '+!!(m.po&&m.po['Lateral esquerda#1']);
+        /* 6. 🗑 Só esta peça no quadro: a peça livre sai de verdade (antes ia pra m.xp e ficava) · ↶ volta */await W(900);window.__e3open(0,pk2);await W(250);document.querySelector('[data-e3del]').click();await W(400);m=S.mods[0];R.apaga='peças livres '+(m.pl||[]).length+' · no partsOf '+partsOf(m).filter(function(p){return p.livre}).length+' · xp '+(m.xp===undefined)+' · saiu do corte '+(corte().indexOf('|560|15|')<0);await W(900);document.getElementById('v3und').click();await W(300);m=S.mods[0];R.desfaz='peças livres '+(m.pl||[]).length;
+        document.getElementById('v3x').click();await W(200);R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cria"] as? String, "true,true · 300|300|15|c|Cor ; 820|560|15|c|Cor", "2 peças livres num balcão comum")
+        XCTAssertEqual(o["digitar"] as? String, "quadro [350,300,15] · peça 1000,100,0 350×300×15 · po true · pe true · corte 350|300|15|c|Cor ; 820|560|15|c|Cor", "digitar a largura no quadro muda a peça e o corte (antes: quadro [300,300,15], peça 300, m.po com lixo)")
+        XCTAssertEqual(o["finoDir"] as? String, "ok · 1000,100,0 351×300×15 · po true · pe true", "ajuste fino + 1 na direita (antes a peça ficava 300)")
+        XCTAssertEqual(o["finoEsq"] as? String, "ok · 999,100,0 352×300×15 · po true · pe true", "ajuste fino + 1 na esquerda: cresce pra esquerda")
+        XCTAssertEqual(o["finoCima"] as? String, "ok · 999,101,0 352×299×15 · po true · pe true · corte 352|299|15|c|Cor ; 820|560|15|c|Cor", "ajuste fino − 1 em cima: diminui por cima; o corte acompanha")
+        XCTAssertEqual(o["bolinha"] as? String, "largura mudou true · inteiro true · po true · corte acompanha true", "arrastar a bolinha laranja estica a peça em mm inteiro (antes: largura não mudava)")
+        XCTAssertEqual(o["espessura"] as? String, "sem ef · prof true", "o lado da espessura (a chapa) não é oferecido no ajuste fino: é o campo Esp.")
+        XCTAssertEqual(o["familia"] as? String, "quadro [15,800,560] · peça 15×800×560 · po true", "outra peça livre (lateral de acabamento): altura digitada")
+        XCTAssertEqual(o["caixa"] as? String, "quadro [15,690,500] · po da lateral true", "peça da caixa continua pelo m.po de sempre")
+        XCTAssertEqual(o["apaga"] as? String, "peças livres 1 · no partsOf 1 · xp true · saiu do corte true", "🗑 Só esta peça: a peça livre sai do projeto, do partsOf e do corte (antes: ia pra m.xp e ficava)")
+        XCTAssertEqual(o["desfaz"] as? String, "peças livres 2", "↶ volta a peça apagada")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* ESCRITÓRIOS · etapa 4, parte do Claude 9 (Adauto 04/12/2026; Chefe 05/12): "Construir do zero" (móvel por peças vazio + componentes em qualquer ordem)
+       e "salvar o conjunto em Meus Modelos" (grupo de móveis livres num modelo só; ao usar entram juntos, agrupados). Agrupar/desagrupar é do Claude 6. */
+    func testESCRITORIO_ConstruirDoZeroESalvarConjuntoEmMeusModelos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;PR.myMods=[];
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var PP=function(m){return partsOf(m).map(function(p){return p.name+'|'+p.x+','+p.y+','+p.w+','+p.h+'|'+p.cl+'x'+p.cw+'|'+p.mat+'|'+(p.rpz||[p.pz,p.pd]).join('-')+'|'+(p.note||'')}).join('\n')};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        var pec=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+(p.ac?p.w+'×'+p.h+'×'+p.pd:p.cl+'×'+p.cw+' '+p.mat)+' @'+p.x+','+p.y+','+(p.rpz?p.rpz[0]:p.pz)}).join(' | ')};
+        /* projeto antigo ao lado: nada dele muda */loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(900);var bal=S.mods[0],zb=JSON.stringify(bal),hb=hx(PP(bal));
+        /* CONSTRUIR DO ZERO: nasce vazio (nenhuma peça, nada no corte) */var z=E.doZero();await W(900);var m=z.m,mi=S.mods.indexOf(m);R.vazio='móveis '+S.mods.length+' · '+m.nome+' '+m.w+'×'+m.h+'×'+m.d+' · peças '+partsOf(m).length+' · livre '+m.wing+' · mesa '+m.mesa;
+        S.m=m;S.mi=mi;S.tab=0;panel();var bd=document.getElementById('bd');R.secao=!!bd.querySelector('[data-e9z]')+' · MDF '+[].map.call(bd.querySelectorAll('[data-e9poe]'),function(b){return b.textContent.replace('＋ ','')}).join(',')+' · comprados '+bd.querySelectorAll('[data-e9ac]').length+' · cabe '+(bd.scrollWidth<=bd.clientWidth+1);
+        /* qualquer ordem: pé, painel frontal, tampo, pé, e um 3º pé (lugar ocupado: nasce ao lado, com aviso) · um passo do ↶ cada */
+        var seq=['pe','saia','tampo','pe','pe'],av=[];for(var i=0;i<seq.length;i++){S.m=m;S.mi=mi;S.tab=0;panel();document.getElementById('bd').querySelector('[data-e9poe="'+seq[i]+'"]').click();await W(900);m=S.mods[mi];av.push(/nasceu ao lado/.test(TO[TO.length-1])?'ao lado':'no lugar')}
+        R.ordem=av.join(',');R.pecas=pec(m);
+        S.m=m;S.mi=mi;S.tab=0;panel();document.getElementById('bd').querySelector('[data-e9ac="fio"]').click();await W(900);m=S.mods[mi];R.comAcessorio=pec(m).split(' | ').slice(-1)[0];
+        var g=cutGroups().map;R.corte=Object.keys(g).filter(function(k){return g[k].names.some(function(n){return / · livre$/.test(n)})}).sort().map(function(k){return g[k].qty+'× '+g[k].L+'×'+g[k].W+' '+g[k].mat}).join(' | ');
+        __build();var bx={};__boxes().forEach(function(b){if(parseInt(b.nm,10)!==mi||b.a<.95)return;bx[b.pk]=1});R.tresD=Object.keys(bx).length+' peças no 3D de '+partsOf(m).length;
+        R.antigo='balcão igual '+(JSON.stringify(S.mods[0])===zb)+' · peças '+(hx(PP(S.mods[0]))===hb);
+        await und();R.desfaz1='acessórios '+((S.mods[mi].ac||[]).length)+' · peças '+S.mods[mi].pl.length;await und();R.desfaz2='peças '+S.mods[mi].pl.length;document.getElementById('red').click();await W(250);document.getElementById('red').click();await W(250);m=S.mods[mi];R.refaz='peças '+m.pl.length+' · acessórios '+(m.ac||[]).length;
+        /* MEUS MODELOS com UM móvel por peças (o caminho de sempre: 💾 Salvar nos meus modelos): volta com a medida e as peças dele */
+        await W(900);var h1=hx(PP(m));mySaveOpen(m);await W(200);document.getElementById('myname').value='Mesa do zero';document.querySelector('#mysv [data-myok]').click();await W(300);var rec=PR.myMods.filter(function(r){return r.n==='Mesa do zero'})[0];var n0=S.mods.length;myIns(rec.id);await W(900);var u=S.mods[n0];R.modeloUm=(S.mods.length-n0)+' móvel · '+u.w+'×'+u.h+'×'+u.d+' · peças iguais '+(hx(PP(u))===h1)+' · pendentes '+((u.plPend||[]).length)+' · uid outro '+(u.uid!==m.uid);await und();R.desfazModelo=S.mods.length-n0;
+        /* SALVAR O CONJUNTO: o móvel do zero + um suporte de CPU ao lado, agrupados (m.grp), num modelo só */
+        await W(900);m=S.mods[mi];var c2=E.acessorio('cpu');await W(900);var m2=c2.m;m.lx=1000;m.lz=1000;m.rot=0;m2.lx=3200;m2.lz=1200;m2.rot=90;m.grp='gA';m2.grp='gA';draw();await W(900);var h2=hx(PP(m2));
+        S.m=m;S.mi=mi;S.tab=0;panel();bd=document.getElementById('bd');R.botao=!!bd.querySelector('[data-e9cjok]')+' · '+bd.querySelector('[data-e9cj] b').textContent;bd.querySelector('[data-e9cjok]').click();await W(200);R.semNome=TO[TO.length-1]+' · salvos '+PR.myMods.filter(function(r){return r.conj}).length;
+        panel();bd=document.getElementById('bd');bd.querySelector('[data-e9cjn]').value='Posto de trabalho';bd.querySelector('[data-e9cjok]').click();await W(300);var rc=PR.myMods.filter(function(r){return r.conj})[0];R.salvo=TO[TO.length-1]+' · '+rc.n+' em '+rc.cat+' · conj '+JSON.stringify(rc.conj.map(function(c){return [c.dx,c.dz,c.rot,c.t.nome]}))+' · sem uid/grp/posição '+['uid','grp','lx','lz','wing'].every(function(k){return rc.t[k]===undefined&&rc.conj[0].t[k]===undefined});
+        R.projetoIgual='móveis '+S.mods.length+' · grupo '+(m.grp==='gA'&&m2.grp==='gA');
+        /* usar o conjunto: entram os 2, mesma posição relativa (também com o 1º girado depois), agrupados entre si, num passo */
+        await W(900);n0=S.mods.length;myIns(rc.id);await W(900);var a=S.mods[n0],b=S.mods[n0+1];R.usa=(S.mods.length-n0)+' móveis · rel '+JSON.stringify([Math.round(b.lx-a.lx),Math.round(b.lz-a.lz),b.rot-a.rot])+' · iguais '+(hx(PP(a))===h1)+'/'+(hx(PP(b))===h2)+' · grupo novo '+(a.grp===b.grp&&a.grp!=='gA')+' · livres '+(a.wing==='L'&&b.wing==='L')+' · medidas '+a.w+'×'+a.h+'×'+a.d+' e '+b.w+'×'+b.h+'×'+b.d+' · pendentes '+((a.plPend||[]).length+(b.plPend||[]).length)+' · conjId '+(a.conjId===undefined);
+        var cg2=cutGroups().map;R.corteDobrou=Object.keys(cg2).filter(function(k){return cg2[k].names.some(function(n){return / · livre$/.test(n)})}).sort().map(function(k){return cg2[k].qty+'× '+cg2[k].L+'×'+cg2[k].W+' '+cg2[k].mat}).join(' | ');
+        await und();R.desfazConj='móveis a mais '+(S.mods.length-n0);
+        /* salvar e reabrir o projeto: igual */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · peças '+(hx(PP(S.mods[mi]))===h1);
+        PR.myMods=[];try{myInject()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["vazio"] as? String, "móveis 2 · Móvel do zero 1200×750×600 · peças 0 · livre L · mesa zero", "construir do zero: nasce vazio, sem peça nenhuma")
+        XCTAssertEqual(o["secao"] as? String, "true · MDF Tampo,Pé painel,Painel frontal · comprados 7 · cabe true", "seção Componentes na aba Estrutura: 3 peças de MDF + 7 comprados")
+        XCTAssertEqual(o["ordem"] as? String, "no lugar,no lugar,no lugar,no lugar,ao lado", "qualquer ordem; lugar ocupado = nasce ao lado, com aviso")
+        XCTAssertEqual(o["pecas"] as? String, "Pé painel 725×600 25 @0,25,0 | Painel frontal (saia) 1150×350 15 @25,25,100 | Tampo da mesa 1200×600 25 @0,0,0 | Pé painel 725×600 25 @1175,25,0 | Pé painel 725×600 25 @1250,25,0", "cada componente no lugar convencional dele (o pé já deixa o lugar do tampo)")
+        XCTAssertEqual(o["comAcessorio"] as? String, "Passa-fios 60×4×60 @0,-4,0", "acessório comprado no móvel do zero")
+        XCTAssertEqual(o["corte"] as? String, "1× 1150×350 15 | 1× 1200×600 25 | 3× 725×600 25", "plano de corte = as peças postas")
+        XCTAssertEqual(o["tresD"] as? String, "6 peças no 3D de 6", "3D = partsOf")
+        XCTAssertEqual(o["antigo"] as? String, "balcão igual true · peças true", "o que já existia no projeto não muda")
+        XCTAssertEqual(o["desfaz1"] as? String, "acessórios 0 · peças 5", "↶ um passo por componente")
+        XCTAssertEqual(o["desfaz2"] as? String, "peças 4", "↶")
+        XCTAssertEqual(o["refaz"] as? String, "peças 5 · acessórios 1", "↷")
+        XCTAssertEqual(o["modeloUm"] as? String, "1 móvel · 1200×750×600 · peças iguais true · pendentes 0 · uid outro true", "Meus modelos com 1 móvel por peças: volta com a medida e as peças dele")
+        XCTAssertEqual((o["desfazModelo"] as? NSNumber)?.doubleValue ?? -1, 0, accuracy: 0.001, "↶ um passo")
+        XCTAssertEqual(o["botao"] as? String, "true · Conjunto de 2 móveis agrupados", "móvel num grupo: aparece o salvar conjunto")
+        XCTAssertEqual(o["semNome"] as? String, "⚠ dê um nome pro conjunto · salvos 0", "sem nome não salva")
+        XCTAssertEqual(o["salvo"] as? String, "⭐ Salvo: conjunto de 2 móveis · aparece no 📦 catálogo com ⭐ · Posto de trabalho em escr · conj [[2200,200,90,\"Suporte de CPU\"]] · sem uid/grp/posição true", "conjunto salvo: 1º móvel + os outros com posição e giro relativos; sem id, grupo nem posição do projeto")
+        XCTAssertEqual(o["projetoIgual"] as? String, "móveis 3 · grupo true", "salvar não muda o projeto")
+        XCTAssertEqual(o["usa"] as? String, "2 móveis · rel [2200,200,90] · iguais true/true · grupo novo true · livres true · medidas 1200×750×600 e 220×450×450 · pendentes 0 · conjId true", "usar o conjunto: entram todos, iguais, na mesma posição relativa, agrupados entre si")
+        XCTAssertEqual(o["corteDobrou"] as? String, "2× 1150×350 15 | 2× 1200×600 25 | 6× 725×600 25", "o corte passa a ter as peças das duas cópias")
+        XCTAssertEqual(o["desfazConj"] as? String, "móveis a mais 0", "↶ tira o conjunto inteiro em um passo")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · peças true", "salvar e reabrir igual")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* MESA-TRAVESSA e MESA-XP (HISTORICO_ERROS; Claude 9, 05/12/2026, conferência do contrato da mesa reta pedida pelo Chefe): a mesa reta (m.mesa), solta na
+       área livre, ganhava a "Travessa frontal" da caixa (sanM/noTop) e, salva e usada pelo Meus modelos, voltava com peça da caixa e peças pendentes
+       (clPoFollow devolvia a peça tirada em m.xp). Falha em a0315ed5: "Travessa frontal 1400×70 | Tampo da mesa…" e "pendentes 3 · caixa tirada 3". */
+    func testESCRITORIO_MesaRetaSoltaNaAreaLivreEEmMeusModelosContinuaSoComAsPecas() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;PR.myMods=[];
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var pc=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+p.cl+'×'+p.cw}).join(' | ')};
+        var ct=function(){var g=cutGroups().map;return Object.keys(g).sort().map(function(k){return g[k].qty+'× '+g[k].names.join('+').replace(/ · livre/g,'')+' '+g[k].L+'×'+g[k].W+' '+g[k].mat}).join(' | ')};
+        loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();await W(500);newTpl(T('Mesa reta 140 × 60'));await W(900);var m=S.m;R.parede=pc(m);
+        /* MESA-TRAVESSA: solta na área livre continua só com as 4 peças (antes ganhava "Travessa frontal 1400×70" no partsOf e no corte) */lvSolta(m);draw();await W(900);R.livre=pc(m)+' · travessa '+m.trav;R.corte=ct();
+        /* medida do móvel mudada depois: a caixa continua fora */m.w=1600;draw();R.maior=partsOf(m).filter(function(p){return !p.livre}).length+' peças de caixa';m.w=1400;draw();
+        /* MESA-XP: salva em Meus modelos e usada de novo volta com as 4 peças (antes voltava com "Base superior 1400×560" e o tampo ficava pendente) */
+        await W(900);mySaveOpen(m);await W(200);document.getElementById('myname').value='Mesa salva';document.querySelector('#mysv [data-myok]').click();await W(300);var n0=S.mods.length;myIns(PR.myMods[0].id);await W(900);var n=S.mods[n0];R.modelo=pc(n)+' · pendentes '+(n.plPend||[]).length+' · caixa tirada '+(n.xp||[]).length;
+        /* salvar e reabrir o projeto */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · '+S.mods.map(function(q){return partsOf(q).filter(function(p){return !p.livre}).length}).join(',')+' peças de caixa';
+        /* módulo comum (sem m.mesa) continua com a regra de sempre: solto, ganha a travessa */newTpl(T('Balcão 2 portas'));await W(900);var b=S.m,t0=b.trav;lvSolta(b);draw();R.comum='marca '+(b.mesa===undefined)+' · travessa '+b.trav+' · tem a peça '+partsOf(b).some(function(p){return p.name==='Travessa frontal'});
+        PR.myMods=[];try{myInject()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["parede"] as? String, "Tampo da mesa 1400×600 | Pé painel 725×550 | Pé painel 725×550 | Painel frontal (saia) 1350×350", "mesa reta na parede: só as 4 peças")
+        XCTAssertEqual(o["livre"] as? String, "Tampo da mesa 1400×600 | Pé painel 725×550 | Pé painel 725×550 | Painel frontal (saia) 1350×350 · travessa false", "MESA-TRAVESSA: solta na área livre continua com as 4 peças (antes: + Travessa frontal 1400×70)")
+        XCTAssertEqual(o["corte"] as? String, "1× Painel frontal (saia) 1350×350 15 | 1× Tampo da mesa 1400×600 25 | 2× Pé painel 725×550 25", "corte só com as 4 peças (antes: + 1× Travessa frontal 1400×70 15)")
+        XCTAssertEqual(o["maior"] as? String, "0 peças de caixa", "mudar a largura não traz a caixa de volta")
+        XCTAssertEqual(o["modelo"] as? String, "Tampo da mesa 1400×600 | Pé painel 725×550 | Pé painel 725×550 | Painel frontal (saia) 1350×350 · pendentes 0 · caixa tirada 4", "MESA-XP: Meus modelos devolve as 4 peças (antes: Travessa/Base superior de volta e peças pendentes)")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · 0,0 peças de caixa", "salvar e reabrir igual, sem caixa")
+        XCTAssertEqual(o["comum"] as? String, "marca true · travessa true · tem a peça true", "módulo comum (sem m.mesa) segue a regra de sempre")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* E1 (achado do Code 3 no ramo do Claude 5, 05/12/2026; pedido do Chefe: conferir o ESCR9): quando o newTpl não cria o módulo (parede cheia, diálogo,
+       cancelar), mesaL / tampoL / doZero / acessorio / usar conjunto não podem tocar no módulo que já existia. Antes do reparo o movel() usava o S.m. */
+    func testESCRITORIO_E1_CriacaoQueNaoAconteceNaoMexeEmModuloQueJaExiste() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;PR.myMods=[];
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(900);var Z0=JSON.stringify(S.mods),nt=newTpl,FN=['mesaL','tampoL','doZero'];
+        /* a criação não acontece (parede cheia, diálogo, cancelar): o newTpl volta sem módulo novo */newTpl=window.newTpl=function(){};var r=[];FN.forEach(function(f){var x=E[f]();r.push(f+' '+(x===null?'nada':'CRIOU'))});['peU','rod'].forEach(function(k){var x=E.acessorio(k);r.push(k+' '+(x===null?'nada':'CRIOU'))});
+        R.semCriar=r.join(' · ');R.intacto='móveis '+S.mods.length+' · o que existia igual '+(JSON.stringify(S.mods)===Z0)+' · marca '+(S.mods[0].mesa===undefined)+' · peças livres '+(S.mods[0].pl===undefined)+' · acessórios '+(S.mods[0].ac===undefined);R.aviso=/não foi criado/.test(TO[TO.length-1]||'');
+        /* a criação troca só a escolha (S.m aponta pro módulo que já existia) sem criar: mesma coisa */newTpl=window.newTpl=function(){S.m=S.mods[0]};var x2=E.mesaL();R.soEscolheu=(x2===null?'nada':'CRIOU')+' · igual '+(JSON.stringify(S.mods)===Z0);
+        /* conjunto salvo: sem criar os outros móveis, nada do que existe muda */newTpl=window.newTpl=nt;var a=E.acessorio('cpu'),b=E.acessorio('rod');await W(900);a.m.grp='gE';b.m.grp='gE';a.m.lx=2000;a.m.lz=2000;b.m.lx=3000;b.m.lz=2000;draw();var sv=E.conjSalva(E.conjDe(a.m),'Par');var Z1=JSON.stringify(S.mods);newTpl=window.newTpl=function(){};var rI=null;try{rI=myIns(sv.id)}catch(e){rI='erro '+e.message}R.conjSemCriar='volta '+(rI===null?'nada':String(rI&&rI.nome||rI))+' · igual '+(JSON.stringify(S.mods)===Z1);
+        newTpl=window.newTpl=nt;/* com a criação normal continua criando */var ok=E.mesaL();await W(600);R.normal=(ok&&ok.ok)+' · móveis '+S.mods.length+' · o 1º igual '+(JSON.stringify(S.mods[0])===JSON.stringify(JSON.parse(Z0)[0]));
+        /* E5 (Code 3): PAREDE CHEIA de verdade (cozinha de 1700 com 2 balcões). O móvel de escritório nasce na área livre sem a pergunta "Não tem espaço livre" (antes ela ficava aberta e "Usar N mm" criava um armário de parede) */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));await W(900);var Z5=JSON.stringify(S.mods),fq=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)};
+        var r5=E.mesaL();await W(600);R.paredeCheia=(r5&&r5.ok)+' · móveis '+S.mods.length+' · pergunta aberta '+fq()+' · balcões iguais '+(JSON.stringify(S.mods.slice(0,2))===Z5)+' · '+r5.m.wing+' '+r5.m.w+'×'+r5.m.h+'×'+r5.m.d+' · peças '+partsOf(r5.m).length+' · de caixa '+partsOf(r5.m).filter(function(p){return !p.livre}).length;
+        var o5=[E.tampoL(),E.doZero(),E.acessorio('peU')];await W(600);R.paredeCheiaOutros=o5.map(function(x){return x&&x.m?x.m.wing:'nada'}).join(',')+' · pergunta aberta '+fq()+' · balcões iguais '+(JSON.stringify(S.mods.slice(0,2))===Z5)+' · armário de parede novo '+S.mods.slice(2).some(function(q){return q.wing!=='L'});
+        /* acessório sem lugar pedido não nasce em cima de outro do mesmo móvel */['rod','rod','cpu'].forEach(function(k){E.acessorio(k,{m:r5.m})});R.acLadoALado=r5.m.ac.map(function(q){return q.k+' x'+q.x}).join(' | ');
+        PR.myMods=[];try{myInject()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["semCriar"] as? String, "mesaL nada · tampoL nada · doZero nada · peU nada · rod nada", "criação que não acontece: nenhuma função do ESCR9 cria nem mexe")
+        XCTAssertEqual(o["intacto"] as? String, "móveis 1 · o que existia igual true · marca true · peças livres true · acessórios true", "o módulo que já existia fica idêntico (sem marca, sem peça livre, sem acessório)")
+        XCTAssertEqual(o["aviso"] as? Bool, true, "avisa que não criou")
+        XCTAssertEqual(o["soEscolheu"] as? String, "nada · igual true", "criação que só troca a escolha: nada muda")
+        XCTAssertEqual(o["conjSemCriar"] as? String, "volta nada · igual true", "usar conjunto sem conseguir criar: nada muda")
+        XCTAssertEqual(o["normal"] as? String, "true · móveis 4 · o 1º igual true", "com a criação normal continua criando, sem tocar no 1º")
+        XCTAssertEqual(o["paredeCheia"] as? String, "true · móveis 3 · pergunta aberta false · balcões iguais true · L 1400×750×1400 · peças 5 · de caixa 0", "E5: parede cheia de verdade — a mesa em L nasce na área livre, sem pergunta aberta, balcões idênticos")
+        XCTAssertEqual(o["paredeCheiaOutros"] as? String, "L,L,L · pergunta aberta false · balcões iguais true · armário de parede novo false", "E5: tampo em L, do zero e acessório sozinho também; nenhum armário de parede novo")
+        XCTAssertEqual(o["acLadoALado"] as? String, "rod x0 | rod x50 | cpu x100", "acessórios sem lugar pedido nascem lado a lado, não um em cima do outro")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* ESCRITÓRIOS · espelhar (pedido literal do Adauto 04/12/2026; Chefe 05/12): "↔ Espelhar o móvel" inverte de lado as peças livres e os acessórios
+       do móvel por peças, com as mesmas medidas (partsOf, corte e orçamento iguais), em um passo do desfazer. */
+    func testESCRITORIO_EspelharMovelPorPecas() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        var med=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+(p.ac?p.w+'×'+p.h+'×'+p.pd:p.cl+'×'+p.cw+' '+p.mat)}).sort().join(' | ')};
+        var pos=function(m){return (m.pl||[]).map(function(q){return q.k+' x'+q.x+' y'+q.y+' z'+q.z}).concat((m.ac||[]).map(function(q){return q.k+' x'+q.x+' y'+q.y+' z'+q.z})).join(' | ')};
+        var cortes=function(){var g=cutGroups().map;return Object.keys(g).sort().map(function(k){return g[k].qty+'× '+g[k].L+'×'+g[k].W+' '+g[k].mat}).join(' | ')};
+        /* projeto com um balcão (não pode mudar) e a mesa em L com um suporte de CPU */loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(900);var zb=JSON.stringify(S.mods[0]);
+        var r=E.mesaL();await W(900);var m=r.m,mi=S.mods.indexOf(m);E.acessorio('cpu',{m:m,x:1100,z:80});await W(900);m=S.mods[mi];var m0=med(m),c0=cortes(),p0=pos(m),orc0=JSON.stringify(mCost(m));R.antes=p0;
+        /* ESPELHAR pelo botão da aba Estrutura */S.m=m;S.mi=mi;S.tab=0;panel();var bt=document.getElementById('bd').querySelector('[data-e9esp]');R.botao=!!bt;bt.click();await W(900);m=S.mods[mi];R.espelhado=pos(m);
+        R.iguais='medidas '+(med(m)===m0)+' · corte '+(cortes()===c0)+' · orçamento '+(JSON.stringify(mCost(m))===orc0)+' · balcão '+(JSON.stringify(S.mods[0])===zb);
+        __build();var bx=__boxes().filter(function(b){return parseInt(b.nm,10)===mi&&b.pk==='Pé painel · livre#3'&&b.x1-b.x0<30&&b.y1-b.y0>100})[0];R.tresD='pé #3 no 3D em x '+(bx?Math.round(bx.x0-m.lx):'?');
+        await und();m=S.mods[mi];R.desfaz=(pos(m)===p0);document.getElementById('red').click();await W(300);m=S.mods[mi];E.espelha(m);await W(900);m=S.mods[mi];R.duasVezes=(pos(m)===p0)+' · '+/mesmas medidas/.test(TO[TO.length-1]);
+        /* salvar e reabrir */var mF=med(S.mods[mi]),pF=pos(S.mods[mi]);var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · medidas '+(med(S.mods[mi])===mF)+' · posições '+(pos(S.mods[mi])===pF);
+        /* módulo comum sem peça livre: espelhar não faz nada e diz por quê */var e2=E.espelha(S.mods[0]);R.semPeca=e2.ok+' · '+e2.com;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "tampo x0 y0 z0 | tampo x0 y0 z600 | pe x1375 y25 z0 | pe x0 y25 z1375 | pe x0 y25 z0 | cpu x1100 y300 z80", "mesa em L + suporte de CPU")
+        XCTAssertEqual(o["botao"] as? Bool, true, "botão na seção Componentes")
+        XCTAssertEqual(o["espelhado"] as? String, "tampo x0 y0 z0 | tampo x800 y0 z600 | pe x0 y25 z0 | pe x800 y25 z1375 | pe x1375 y25 z0 | cpu x80 y300 z80", "peças e acessório trocam de lado dentro da largura do móvel (x = largura − x − largura da peça)")
+        XCTAssertEqual(o["iguais"] as? String, "medidas true · corte true · orçamento true · balcão true", "medidas, corte e orçamento iguais; o outro móvel não muda")
+        XCTAssertEqual(o["tresD"] as? String, "pé #3 no 3D em x 0", "3D acompanha")
+        XCTAssertEqual(o["desfaz"] as? Bool, true, "↶ um passo")
+        XCTAssertEqual(o["duasVezes"] as? String, "true · true", "espelhar 2 vezes volta igual")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · medidas true · posições true", "salvar e reabrir igual")
+        XCTAssertEqual(o["semPeca"] as? String, "false · o móvel não tem peça livre nem acessório", "módulo sem peça livre: não faz nada e diz por quê")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* ESCRITÓRIOS · alinhar (pedido literal do Adauto 04/12/2026; Chefe 05/12): "Alinhar no móvel" (esquerda, direita, fundo, frente, topo, chão) no quadro
+       da peça do 3D leva só aquela peça livre / acessório; nada é empurrado; se entraria em outra peça, avisa e não move. */
+    func testESCRITORIO_AlinharPecaNoMovel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        var med=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+(p.ac?p.w+'×'+p.h+'×'+p.pd:p.cl+'×'+p.cw+' '+p.mat)}).sort().join(' | ')};
+        var pos=function(m){return (m.pl||[]).map(function(q){return q.k+' x'+q.x+' y'+q.y+' z'+q.z}).concat((m.ac||[]).map(function(q){return q.k+' x'+q.x+' y'+q.y+' z'+q.z})).join(' | ')};
+        var cortes=function(){var g=cutGroups().map;return Object.keys(g).sort().map(function(k){return g[k].qty+'× '+g[k].L+'×'+g[k].W+' '+g[k].mat}).join(' | ')};
+        /* projeto com um balcão (não pode mudar) e a mesa em L com um suporte de CPU */loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(900);var zb=JSON.stringify(S.mods[0]);
+        var r=E.mesaL();await W(900);var m=r.m,mi=S.mods.indexOf(m);E.acessorio('cpu',{m:m,x:1100,z:80});await W(900);m=S.mods[mi];var m0=med(m),c0=cortes(),p0=pos(m),orc0=JSON.stringify(mCost(m));R.antes=p0;
+        /* ALINHAR a peça: API e botões do quadro do 3D */await W(900);var pkS='Suporte de CPU#1',q=m.ac[0];
+        var a1=E.alinha(m,pkS,'dir');await W(900);R.acDir='x '+q.x+' (largura '+m.w+' − '+q.w+') · andou '+a1.anda;var a2=E.alinha(m,pkS,'frente');await W(900);R.acFrente='z '+q.z+' · andou '+a2.anda;var a3=E.alinha(m,pkS,'chao');R.acChao='y '+q.y+' · '+(a3.igual?'já estava':'andou '+a3.anda);
+        /* peça livre: o pé do canto vai pra frente do móvel? entraria no pé da ponta do braço B: avisa e não move */var q5=m.pl[4],x5=q5.z;var a4=E.alinha(m,'Pé painel · livre#5','frente');R.bate=a4.ok+' · z '+q5.z+' (era '+x5+') · '+(a4.com||'')+' · '+/Não alinhou/.test(TO[TO.length-1]);
+        /* peça livre com espaço: o tampo B recuado 100 volta pra frente */await W(900);var tB=m.pl[1];EM.pecaMuda(m,tB,{d:700});draw();await W(900);var a5=E.alinha(m,'Tampo da mesa · livre#2','frente');await W(900);R.livre=a5.ok+' · z '+tB.z+' + '+tB.d+' = '+(tB.z+tB.d)+' · andou '+a5.anda+' · as outras iguais '+(m.pl[0].x+','+m.pl[0].z+' '+m.pl[2].x+','+m.pl[2].z);
+        await und();m=S.mods[mi];R.desfazAlinha='z '+m.pl[1].z;
+        /* quadro do 3D: a barra aparece na peça livre e no acessório, não na peça de caixa; o botão alinha */document.getElementById('b3d').click();await W(1500);window.__e3open(mi,pkS);await W(300);var bs=document.querySelectorAll('[data-e9al]');R.barra=bs.length+' botões: '+[].map.call(bs,function(b){return b.textContent}).join(',');
+        [].filter.call(bs,function(b){return b.dataset.e9al==='esq'})[0].click();await W(900);m=S.mods[mi];R.clique='x '+m.ac[0].x+' · quadro aberto '+!!document.querySelector('[data-e9al]');
+        window.__e3open(0,'Lateral esquerda#1');await W(300);R.caixa='botões na peça de caixa '+document.querySelectorAll('[data-e9al]').length;document.getElementById('v3x').click();await W(200);
+        /* salvar e reabrir */var mF=med(S.mods[mi]),pF=pos(S.mods[mi]);var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · medidas '+(med(S.mods[mi])===mF)+' · posições '+(pos(S.mods[mi])===pF);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "tampo x0 y0 z0 | tampo x0 y0 z600 | pe x1375 y25 z0 | pe x0 y25 z1375 | pe x0 y25 z0 | cpu x1100 y300 z80", "mesa em L + suporte de CPU")
+        XCTAssertEqual(o["acDir"] as? String, "x 1180 (largura 1400 − 220) · andou 80", "acessório encosta na direita do móvel")
+        XCTAssertEqual(o["acFrente"] as? String, "z 950 · andou 870", "acessório encosta na frente")
+        XCTAssertEqual(o["acChao"] as? String, "y 300 · já estava", "já alinhado: avisa e não cria passo")
+        XCTAssertEqual(o["bate"] as? String, "false · z 0 (era 0) · módulo 2 (Pé painel · livre) · true", "peça livre que entraria em outra: avisa e não move (nada é empurrado)")
+        XCTAssertEqual(o["livre"] as? String, "true · z 700 + 700 = 1400 · andou 100 · as outras iguais 0,0 1375,0", "peça livre alinhada; as outras ficam onde estavam")
+        XCTAssertEqual(o["desfazAlinha"] as? String, "z 600", "↶ um passo")
+        XCTAssertEqual(o["barra"] as? String, "6 botões: Esquerda,Direita,Fundo,Frente,Topo,Chão", "barra Alinhar no quadro do 3D (peça livre e acessório)")
+        XCTAssertEqual(o["clique"] as? String, "x 0 · quadro aberto true", "o botão alinha e o quadro continua aberto")
+        XCTAssertEqual(o["caixa"] as? String, "botões na peça de caixa 0", "peça de caixa não ganha a barra")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · medidas true · posições true", "salvar e reabrir igual")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* E1 pelo CATÁLOGO de verdade (reprovação do Code 3 no tronco d8eeb4e5; correção do Claude 9 a pedido do Chefe, 05/12/2026): o embrulho do newTpl
+       dos Escritórios (mesa reta / gaveteiro) agia no último módulo da lista mesmo quando a criação não acontecia (não coube: pergunta aberta).
+       Falha em d8eeb4e5: "iguais false · … | 4 peças · mesa reta · peças livres 4" e "último 8 peças · mesa gaveteiro · … · pé z · fechadura 1". */
+    func testESCRITORIO_E1_CatalogoQueNaoCabeNaoMexeNoModuloQueJaExiste() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var fq=function(){var q=document.getElementById('fitq');return (q&&!q.hidden)?q:null},est=function(m){return partsOf(m).length+' peças · mesa '+(m.mesa===undefined?'não':m.mesa)+' · peças livres '+(m.pl?m.pl.length:0)+' · pé '+(m.pes?m.pes.t:'não')+' · fechadura '+(m.fech===undefined?'não':m.fech)+' · rodapé '+m.rod+'/'+m.rodMm};
+        var cena=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));await W(900);return JSON.stringify(S.mods)};
+        /* parede cheia (cozinha de 1700, 2 balcões). Pelo CATÁLOGO de verdade: a mesa reta de 1600 não cabe → abre a pergunta; nada do que existe pode mudar */
+        var Z=await cena();R.antes=S.mods.map(est).join(' | ');newTpl(T('Mesa reta 160 × 60'));await W(600);R.mesaNaoCoube='pergunta '+!!fq()+' · móveis '+S.mods.length+' · iguais '+(JSON.stringify(S.mods)===Z)+' · '+S.mods.map(est).join(' | ');
+        /* cancelar: continua tudo igual */var q=fq();if(q)q.querySelector('[data-fitq="nao"]').click();await W(300);R.cancelou='pergunta '+!!fq()+' · móveis '+S.mods.length+' · iguais '+(JSON.stringify(S.mods)===Z);
+        /* o gaveteiro volante (rodízio + fechadura) que não cabe: idem */newTpl(T('Gaveteiro volante 3 gavetas com rodízio'));await W(600);R.gavNaoCoube='pergunta '+!!fq()+' · móveis '+S.mods.length+' · iguais '+(JSON.stringify(S.mods)===Z)+' · último '+est(S.mods[S.mods.length-1]);q=fq();if(q)q.querySelector('[data-fitq="nao"]').click();await W(300);
+        /* responder a pergunta: o móvel que nasce DEPOIS recebe o padrão do modelo; os que existiam continuam iguais */
+        newTpl(T('Gaveteiro volante 3 gavetas com rodízio'));await W(600);q=fq();var b=q&&(q.querySelector('[data-fitq="usar"]')||q.querySelector('[data-fitqf]'));R.botao=b?b.textContent.replace(/\d+/,'N'):'sem botão';if(b)b.click();await W(900);var g=S.mods[2];R.gavDepois='móveis '+S.mods.length+' · novo: '+(g?'pé '+(g.pes?g.pes.t:'não')+' · fechadura '+g.fech+' · marca '+g.mesa:'não nasceu')+' · os 2 de antes iguais '+(JSON.stringify(S.mods.slice(0,2))===Z);
+        Z=await cena();newTpl(T('Mesa reta 160 × 60'));await W(600);q=fq();b=q&&q.querySelector('[data-fitqf]');if(b)b.click();await W(900);var me=S.mods[2];R.mesaDepois='móveis '+S.mods.length+' · nova: '+(me?'mesa '+me.mesa:'não nasceu')+' · os 2 de antes iguais '+(JSON.stringify(S.mods.slice(0,2))===Z);
+        /* com espaço, tudo como sempre */loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(600);var z1=JSON.stringify(S.mods[0]);newTpl(T('Mesa reta 120 × 60'));newTpl(T('Gaveteiro volante 3 gavetas com rodízio'));await W(600);R.comEspaco='móveis '+S.mods.length+' · balcão igual '+(JSON.stringify(S.mods[0])===z1)+' · '+est(S.mods[1])+' | '+est(S.mods[2]);
+        /* E1 com PEDRA (roteiro do Claude 5; pedido do Chefe): na mesma página, depois de uma mesa pelo catálogo e de uma pedra, cena nova com Balcão + pedra + "Mesa reta 160 × 60": a pergunta de espaço abre (a mesa não nasceu) e o Balcão não pode virar mesa (antes: "reta 900×820×560", 4 peças livres, e ficava assim ao salvar) */
+        var clica=function(nm){var ce=CATS.filter(function(x){return x.id==='escr'})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="escr"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="escr"]')}if(tb)tb.click();var bb=document.querySelector('[data-cati="escr|'+k+'"]');if(!bb)return false;bb.click();return true};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));draw();var cl=clica('Mesa reta 160 × 60');await W(1500);draw();addStone();draw();await W(800);
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));addStone();draw();var zp=JSON.stringify(S.mods[0]);newTpl(T('Mesa reta 160 × 60'));await W(1500);draw();
+        R.comPedra='catálogo '+cl+' · balcão igual '+(JSON.stringify(S.mods[0])===zp)+' · '+est(S.mods[0])+' · móveis '+S.mods.length+(S.mods.length>1?' · novo: mesa '+S.mods[1].mesa+' com '+partsOf(S.mods[1]).length+' peças':' · pergunta aberta '+!!fq());q=fq();if(q)q.querySelector('[data-fitq="nao"]').click();var cm=document.getElementById('catm');if(cm)cm.hidden=true;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100 | 13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100", "2 balcões de 13 peças, sem marca de escritório")
+        XCTAssertEqual(o["mesaNaoCoube"] as? String, "pergunta true · móveis 2 · iguais true · 13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100 | 13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100", "E1: a mesa reta do catálogo que não cabe abre a pergunta e NÃO toca nos móveis que existem (antes o Balcão 1 porta virava mesa: 4 peças, mesa reta)")
+        XCTAssertEqual(o["cancelou"] as? String, "pergunta false · móveis 2 · iguais true", "Cancelar: nada muda")
+        XCTAssertEqual(o["gavNaoCoube"] as? String, "pergunta true · móveis 2 · iguais true · último 13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100", "E1: o gaveteiro volante que não cabe NÃO põe rodízio, fechadura nem marca no Balcão (antes: 8 peças, pé z, fechadura 1)")
+        XCTAssertEqual(o["botao"] as? String, "Usar N mm", "a pergunta oferece usar o espaço que tem")
+        XCTAssertEqual(o["gavDepois"] as? String, "móveis 3 · novo: pé z · fechadura 1 · marca gaveteiro · os 2 de antes iguais true", "respondida a pergunta, o móvel que nasce recebe o padrão do modelo; os de antes iguais")
+        XCTAssertEqual(o["mesaDepois"] as? String, "móveis 3 · nova: mesa reta · os 2 de antes iguais true", "respondida a pergunta, nasce a mesa; os de antes iguais")
+        XCTAssertEqual(o["comEspaco"] as? String, "móveis 3 · balcão igual true · 4 peças · mesa reta · peças livres 4 · pé não · fechadura não · rodapé false/100 | 29 peças · mesa gaveteiro · peças livres 0 · pé z · fechadura 1 · rodapé true/50", "com espaço, tudo como sempre")
+        XCTAssertEqual(o["comPedra"] as? String, "catálogo true · balcão igual true · 14 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100 · móveis 1 · pergunta aberta true", "E1 com pedra: o Balcão não vira mesa (antes: mesa reta 900×820×560 com 4 peças livres)")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+
+    /* MESA-INTEIRA (Chefe 05/12/2026, item c, §12): parede cheia (1700 com Balcão 2 portas e Balcão 1 porta) + catálogo › Escritório › Mesa reta 120/140/160.
+       "Colocar mesmo assim" é a confirmação da sobreposição: a mesa nasce INTEIRA (4 peças na lista, no 3D e no corte) com o aviso de sobreposição; nenhuma
+       peça falta calada. "Usar N mm" continua com as 4. Os balcões que já existiam não mudam e o ↶ volta. Antes (478e5728): com "Colocar mesmo assim" só
+       entrava o "Pé painel" (as peças que batiam nos balcões eram recusadas pela colisão e sumiam sem aviso). */
+    func testESCRITORIO_MesaRetaColocarMesmoAssimNasceInteiraComAviso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length,TO=[];var t0=window.toast;window.toast=function(s){TO.push(String(s));return t0.apply(this,arguments)};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(J(r))};
+        var clicaCat=function(nm){var ce=CATS.filter(function(x){return x.id==='escr'})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="escr"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="escr"]')}if(tb)tb.click();var b=document.querySelector('[data-cati="escr|'+k+'"]');if(!b)return false;b.click();return true};
+        var foto=function(L){return L.map(function(m){return J(m)+'|'+J(partsOf(m))})},geo=function(L){return L.map(function(m){return [m.x,m.b,m.w,m.h,m.d,m.mesa||''].join(',')+'|'+J(partsOf(m))})};var out=[];
+        for(const nm of ['Mesa reta 120 × 60','Mesa reta 140 × 60','Mesa reta 160 × 60']){for(const op of ['fitqf','usar']){
+         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));draw();await W(1100);var F0=foto(S.mods),G0=geo(S.mods),n0=S.mods.length;TO=[];
+         clicaCat(nm);await W(250);var q=document.getElementById('fitq'),dl=!!(q&&!q.hidden);if(dl){var b=q.querySelector(op==='fitqf'?'[data-fitqf]':'[data-fitq="usar"]');if(b)b.click();await W(400)}
+         var m=S.mods.length>n0?S.mods[S.mods.length-1]:null;if(!m){out.push(nm+' · '+op+': nada nasceu');continue}var mi=S.mods.indexOf(m);__build();
+         var pks=(m.pl||[]).map(function(p){return EM.pkDe(p)}),bx=__boxes().filter(function(x){return String(x.nm).indexOf(mi+':')===0}).map(function(x){return x.ppk||x.pk}),
+             no3D=pks.filter(function(k){return bx.indexOf(k)>=0}).length,lista=partsOf(m).map(function(p){return p.name}),corte=0;cutLines(m).forEach(function(l){(l.pks||[]).forEach(function(k){if(pks.indexOf(k)>=0)corte++})});
+         var ex=foto(S.mods.slice(0,n0)).every(function(f,i){return f===F0[i]}),av=TO.some(function(s){return /Colocado mesmo assim: fica por cima/.test(s)}),cal=TO.some(function(s){return /peça\(s\) não entraram/.test(s)});
+         await W(1100);document.getElementById('und').click();await W(200);/* ↶: o snapshot normaliza chaves vazias (wing undefined→0); confere peças, medidas e posição */var limpo=S.mods.length===n0&&geo(S.mods).every(function(f,i){return f===G0[i]});
+         out.push(nm+' · '+op+': pergunta '+dl+' · peças '+(m.pl||[]).length+' ['+lista.join(', ')+'] · no 3D '+no3D+' · no corte '+corte+' · existentes iguais '+ex+' · aviso de sobreposição '+av+' · aviso de peça faltando '+cal+' · ↶ limpo '+limpo)}}
+        R.L=out.join('\n');R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Mesa reta 120 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 120 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true\nMesa reta 140 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 140 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true\nMesa reta 160 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 160 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true", "a mesa nasce inteira nas duas respostas, com aviso quando sobrepõe; existentes iguais; ↶ limpo")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* FIT-AVISO (achado do Claude 8, Chefe 05/12/2026; erro antigo, já no 4ff254f9 com módulo comum): parede de 2000 com 2 Balcões 1 porta (sobra 1100) e
+       Balcão 2/3 portas + 4 gavetas (1200/1600) pelo catálogo e direto. Com a pergunta "Não tem espaço livre" aberta e nada criado, não pode sair "O módulo novo
+       foi ajustado pra caber (1060 mm)": ele vinha do ensaio do "Usar N mm" (newTpl com FITENCOLHE, depois desfeito), por um setTimeout do fitNew. Respondendo
+       "Usar N mm" o módulo nasce com 1060 e aí o aviso sai, com a medida que nasceu. Antes (478e5728): o "ajustado (1060 mm)" saía nas 6 com nada criado. */
+    func testFITAVISO_AjustadoPraCaberSoDepoisDeNascerComAMedidaQueNasceu() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},J=JSON.stringify,TL=[],e0=__errs.length;var t0=window.toast;window.toast=function(t){TL.push(String(t));return t0.apply(this,arguments)};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return r?JSON.parse(J(r)):null};
+        var clicaCat=function(cat,nm){var ce=CATS.filter(function(x){return x.id===cat})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="'+cat+'"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="'+cat+'"]')}if(tb)tb.click();var b=document.querySelector('[data-cati="'+cat+'|'+k+'"]');if(!b)return false;b.click();return true};
+        var aj=function(){return TL.filter(function(t){return /ajustado pra caber/.test(t)}).join(' / ')||'nenhum'};var out=[];
+        /* parede de 2000 com 2 Balcões 1 porta (sobra 1100); catálogo › Balcão 2 portas + 4 gavetas (1200): a pergunta abre; nada nasceu = nenhum "ajustado"; "Usar N mm" = nasce menor e aí sim o aviso, com a medida que nasceu */
+        for(const c of [['inf','Balcão 2 portas + 4 gavetas'],['inf','Balcão 3 portas + 4 gavetas']]){for(const op of ['nao','usar','direto (sem responder)']){
+         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=2000;S.H=2700;draw();newTpl(T('Balcão 1 porta'));newTpl(T('Balcão 1 porta'));draw();await W(1100);var n0=S.mods.length;TL=[];
+         if(/direto/.test(op))newTpl(T(c[1]));else clicaCat(c[0],c[1]);await W(300);var q=document.getElementById('fitq'),dl=!!(q&&!q.hidden),antes=aj();
+         if(dl&&!/direto/.test(op)){TL=[];var b=q.querySelector('[data-fitq="'+op+'"]');if(b)b.click();await W(300)}else if(dl){var b2=q.querySelector('[data-fitq="nao"]');if(b2)b2.click();await W(300)}
+         var m=S.mods.length>n0?S.mods[S.mods.length-1]:null;out.push(c[1]+' · '+op+' · pergunta '+dl+' · "ajustado" com a pergunta aberta: '+antes+' · depois de responder: '+(/direto/.test(op)?'-':aj())+' · nasceu '+(m?Math.round(m.w)+' mm':'nada'))}}
+        return J({L:out.join('\n'),errs:__errs.slice(e0).join(' | ')});
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Balcão 2 portas + 4 gavetas · nao · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: nenhum · nasceu nada\nBalcão 2 portas + 4 gavetas · usar · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: O módulo novo foi ajustado pra caber no espaço livre (1060 mm). · nasceu 1060 mm\nBalcão 2 portas + 4 gavetas · direto (sem responder) · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: - · nasceu nada\nBalcão 3 portas + 4 gavetas · nao · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: nenhum · nasceu nada\nBalcão 3 portas + 4 gavetas · usar · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: O módulo novo foi ajustado pra caber no espaço livre (1060 mm). · nasceu 1060 mm\nBalcão 3 portas + 4 gavetas · direto (sem responder) · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: - · nasceu nada", "aviso de ajuste só quando o módulo nasceu")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    /* LIVRE-SETAS (05/12/2026, achado na varredura D3 dos tampos; Chefe: botão sem função é proibido, corrigir na causa compartilhada): ◀ ▶ do "Mover com precisão"
+       num móvel livre mexiam no m.x (só o ponto de giro) e nada andava na tela. Agora o passo anda o móvel (lx/lz) ao longo da largura dele, no giro em que está;
+       ▲ ▼ como sempre. Módulo de parede igual. */
+    func testLIVRESETAS_MoverComPrecisaoAndaOMovelLivreDeVerdade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var seta=async function(k){var b=document.querySelector('#bd [data-pf="'+k+'"]');if(!b){var d=[].slice.call(document.querySelectorAll('#bd details')).filter(function(x){return /Mover com precis/.test(x.textContent)})[0];if(d){d.open=true;await W(30)}b=document.querySelector('#bd [data-pf="'+k+'"]')}if(!b)return 'sem botão';b.click();await W(60);return 'ok'};
+        var pe=function(m){var f=lvFoot(m);return Math.round(f.x0*10)/10+','+Math.round(f.z0*10)/10};
+        loadState(initLimpo());S.W=6000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.wing='L';a.lx=1000;a.lz=1500;a.rot=0;b.wing='L';b.lx=4000;b.lz=3000;b.rot=0;draw();S.m=a;S.tab=0;panel();await W(40);
+        var x0=a.x,p0=pe(a),Zb=JSON.stringify(b);R.botoes=await seta('d');R.direita='lx '+a.lx+' · pegada '+p0+' → '+pe(a)+' · ponto de giro igual '+(a.x===x0);
+        await seta('e');await seta('e');R.esquerda='lx '+a.lx+' · pegada '+pe(a);
+        var b0=a.b;await seta('c');R.sobe='do chão '+b0+' → '+a.b+' · lx '+a.lx;await seta('b');R.desce='do chão '+a.b;var n0=TS.length;await seta('b');R.piso='do chão '+a.b+' · aviso '+TS.slice(n0).filter(function(t){return /Abaixo do piso/.test(t)}).length;
+        /* girado 90°: ▶ anda ao longo da largura do móvel (que agora aponta pro fundo) */a.rot=90;draw();S.m=a;panel();await W(40);var l0=[a.lx,a.lz];await seta('d');R.girado='lx '+(a.lx-l0[0])+' · lz '+(a.lz-l0[1]);
+        /* o outro móvel não mexe · travado não anda · desfazer volta */R.outro='igual '+(JSON.stringify(b)===Zb);a.lock=1;var l1=a.lx,z1=a.lz;await seta('d');R.travado=(a.lx===l1&&a.lz===z1)+' · aviso '+TS.some(function(t){return /travado/.test(t)});delete a.lock;
+        a.rot=0;draw();S.m=a;panel();await W(900);var l2=a.lx;await seta('d');await W(900);$('und').click();await W(150);R.desfaz='andou e voltou '+(S.mods[0].lx===l2);
+        /* módulo de parede: ◀ ▶ como sempre (pelo x da parede) */loadState(initLimpo());S.W=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));var w=S.mods[0];w.x=1000;draw();S.m=w;S.tab=0;panel();await W(40);var wx=w.x;await seta('d');R.parede='x '+wx+' → '+w.x+' · livre '+(w.wing==='L');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["botoes"] as? String, "ok", "as setas aparecem no móvel livre")
+        XCTAssertEqual(o["direita"] as? String, "lx 1001 · pegada 1000,1500 → 1001,1500 · ponto de giro igual true", "▶ anda 1 mm de verdade (pegada 1000 → 1001); o ponto de giro não muda (antes: nada andava)")
+        XCTAssertEqual(o["esquerda"] as? String, "lx 999 · pegada 999,1500", "◀ ◀ volta e passa 1 mm")
+        XCTAssertEqual(o["sobe"] as? String, "do chão 0 → 1 · lx 999", "▲ sobe 1 mm sem mexer na posição")
+        XCTAssertEqual(o["desce"] as? String, "do chão 0", "▼ desce de volta")
+        XCTAssertEqual(o["piso"] as? String, "do chão 0 · aviso 1", "abaixo do piso: aviso, nada muda")
+        XCTAssertEqual(o["girado"] as? String, "lx 0 · lz 1", "girado 90°: ▶ anda ao longo da largura do móvel")
+        XCTAssertEqual(o["outro"] as? String, "igual true", "o outro móvel livre não mexe")
+        XCTAssertEqual(o["travado"] as? String, "true · aviso true", "travado não anda e avisa")
+        XCTAssertEqual(o["desfaz"] as? String, "andou e voltou true", "desfazer volta o passo")
+        XCTAssertEqual(o["parede"] as? String, "x 1000 → 1001 · livre false", "módulo de parede: ◀ ▶ como sempre")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

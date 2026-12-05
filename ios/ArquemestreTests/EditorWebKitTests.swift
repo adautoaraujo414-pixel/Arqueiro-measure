@@ -35882,7 +35882,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* 2 · espelhar o módulo: o espelho livre vai pra porta do outro lado, na posição espelhada; 2 vezes volta */
         loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var bl=S.mods[0];draw();espPorta.abre(0,'Porta#1');espPorta.acao(['livre']);espPorta.acao(['set','w','300']);espPorta.acao(['set','x','30']);espPorta.fecha();
         var onde=function(){return partsOf(bl).filter(function(p){return p.espP}).map(function(p){var d=partsOf(bl).filter(function(q){return q.pk===p.dpk})[0];return 'porta '+p.dn+' · '+p.cl+'×'+p.cw+' · '+Math.round(p.x-d.x)+' da esquerda e '+Math.round(d.x+d.w-p.x-p.w)+' da direita'}).join(' | ')};
-        var a0=onde(),s0=JSON.stringify(bl.v);modEspelhar(bl);draw();var a1=onde();modEspelhar(bl);draw();R.espelha=a0+' → '+a1+' → '+(onde()===a0?'volta igual':'NÃO VOLTOU: '+onde());
+        var a0=onde(),s0=JSON.stringify(bl.v[0].espP);modEspelhar(bl);draw();var a1=onde();modEspelhar(bl);draw();R.espelha=a0+' → '+a1+' → '+(onde()===a0?'volta igual':'NÃO VOLTOU: '+onde())+' · registro '+(JSON.stringify(bl.v[0].espP)===s0?'bit a bit igual':'DIFERENTE: '+JSON.stringify(bl.v[0].espP));
+        /* a viragem automática (módulo novo levado pra parede da esquerda) passa pelo mesmo caminho do botão: o espelho acompanha */var ant=onde(),eE0=!!bl.espE;bl.wing='e';draw();partsOf(bl);R.viraSozinha=(!!bl.espE!==eE0?'virou':'não virou')+' · '+(!!bl.espE!==eE0?(onde()===a1?'espelho na porta do lado espelhado':'ESPELHO FICOU: '+onde()):(onde()===ant?'espelho igual':'ESPELHO MUDOU'));delete bl.wing;draw();partsOf(bl);
         /* 2b · editor por vãos (árvore m.rt): o registro mora no nó da porta; peça no partsOf, 3D, salvar e reabrir e Política B valem igual (defeito achado na 1ª versão: o 3D desenhava e a peça não saía) */
         loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var rg=S.mods[0];draw();rgConvert(rg);draw();open3D();await W(200);var rc0=corte(rg);espPorta.abre(0,'Porta#2');espPorta.acao(['enq']);espPorta.fecha();
         var zr=JSON.parse(JSON.stringify(snapState()));UNDOING=true;try{loadState(initLimpo());loadState(zr)}finally{UNDOING=false}draw();rg=S.mods[0];
@@ -35896,7 +35897,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         """#)
         XCTAssertEqual(o["familia"] as? String, "2→2 1→1 3→3 1→1 1→1 2→2 1→1 6→6 2→2 2→2 2→2 2→0 2→0", "portas → espelhos por módulo (canto em L: 0)")
         XCTAssertEqual(o["familiaOk"] as? String, "todos certos", "família: peça, 3D fechado/aberto, corte igual e volta ao tirar")
-        XCTAssertEqual(o["espelha"] as? String, "porta 1 · 300×665 · 30 da esquerda e 110 da direita → porta 2 · 300×665 · 110 da esquerda e 30 da direita → volta igual", "espelhar o módulo: porta do outro lado, posição espelhada; 2 vezes volta")
+        XCTAssertEqual(o["espelha"] as? String, "porta 1 · 300×665 · 30 da esquerda e 110 da direita → porta 2 · 300×665 · 110 da esquerda e 30 da direita → volta igual · registro bit a bit igual", "espelhar o módulo: porta do outro lado, posição espelhada; 2 vezes volta bit a bit")
+        XCTAssertEqual(o["viraSozinha"] as? String, "virou · espelho na porta do lado espelhado", "viragem automática da parede esquerda leva o espelho (mesmo caminho do botão)")
         XCTAssertEqual(o["porVaos"] as? String, "Espelho da porta 2 400×665 · 3D 5 caixas · corte igual · Política B 1 · no nó da árvore sim", "editor por vãos: peça, 3D, corte igual, reabre e Política B")
         XCTAssertEqual(o["porVaosEspelha"] as? String, "porta 1", "editor por vãos: espelhar leva o espelho pra porta do outro lado")
         XCTAssertEqual(o["canto"] as? String, "sem pergunta · avisou · nada mudou", "porta de canto em L: só avisa")
@@ -35994,9 +35996,10 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.herda=JSON.stringify(ae.v[0].espP);var pe=partsOf(ae).filter(function(p){return p.espP})[0];R.herdaPeca=pe.name+' · '+pe.mat+' mm · '+pe.ac+' · '+pe.bo+' · '+(/espelho 6 mm bronze bisotê, colado/.test(pe.note)?'nota certa':'NOTA: '+pe.note);
         R.herdaLista=Object.keys(hwOf(ae)).filter(function(k){return /Espelho/.test(k)}).join(' | ');var g=espPorta.caixas(0).filter(function(b){return b.s==='g'})[0],bt=espPorta.caixas(0).filter(function(b){return b.s==='b'})[0];__build();var gb=__boxes().filter(function(b){return b.espP&&b.espP.s==='g'})[0];R.herda3d='vidro '+(g.z1-g.z0)+' mm de espessura · cor '+JSON.stringify(gb.c)+' · borda '+(bt.y1-bt.y0)+' mm';
         /* 2 · orçamento pela vidraçaria (m² do acabamento + bisotê/lapidação por metro), uma conta só; preço vazio não soma */
-        var b0=budget();R.semPreco='soma '+r2(b0.espPorta.c)+' · linhas '+prAuto(b0).filter(function(x){return /^esp(Bronze|Bis)$/.test(x[0])}).map(function(x){return x[1]+' '+x[3]+' '+x[2]}).join(' · ');
-        var t0=b0.tot;PR.espBronze=200;PR.espBis=50;PR.espPrata=100;PR.espLap=10;var b1=budget();R.comPreco='área '+r2(b1.espPorta.q.espBronze)+' m² × 200 + bisotê '+r2(b1.espPorta.q.espBis)+' m × 50 = '+r2(b1.espPorta.c)+' · total subiu '+r2(b1.tot-t0);
-        espPorta.abre(0,'Porta#1');espPorta.acao(['enq']);espPorta.fecha();var b2=budget();R.doisTipos='prata '+r2(b2.espPorta.q.espPrata)+' m² · lapidação '+r2(b2.espPorta.q.espLap)+' m · bronze '+r2(b2.espPorta.q.espBronze)+' · bisotê '+r2(b2.espPorta.q.espBis)+' · soma '+r2(b2.espPorta.c)+' · total subiu '+r2(b2.tot-t0);
+        var b0=budget();R.semPreco='soma '+r2(b0.esp.porta.c)+' · linhas '+prAuto(b0).filter(function(x){return /^esp(Bronze|Bis)$/.test(x[0])}).map(function(x){return x[1]+' '+x[3]+' '+x[2]}).join(' · ');
+        var t0=b0.tot;PR.espBronze=200;PR.espBis=50;PR.espPrata=100;PR.espLap=10;var b1=budget();R.comPreco='área '+r2(b1.esp.porta.q.espBronze)+' m² × 200 + bisotê '+r2(b1.esp.porta.q.espBis)+' m × 50 = '+r2(b1.esp.porta.c)+' · total subiu '+r2(b1.tot-t0)+' · na conta da vidraçaria '+r2(b1.esp.c);
+        espPorta.abre(0,'Porta#1');espPorta.acao(['enq']);espPorta.fecha();var b2=budget();R.doisTipos='prata '+r2(b2.esp.porta.q.espPrata)+' m² · lapidação '+r2(b2.esp.porta.q.espLap)+' m · bronze '+r2(b2.esp.porta.q.espBronze)+' · bisotê '+r2(b2.esp.porta.q.espBis)+' · soma '+r2(b2.esp.porta.c)+' · total subiu '+r2(b2.tot-t0);
+        /* com espelho de parede junto: uma conta só (parede + porta), cada linha uma vez */var ew=espWallAdd(0);ew.x=3300;ew.b=300;ew.w=500;ew.h=1000;draw();var b3=budget(),ln=prAuto(b3).filter(function(x){return x[0]==='espPrata'});R.comParede='linhas de espelho prata '+ln.length+' · '+r2(ln[0][3])+' m² (porta 0,32 + parede 0,5) · total subiu '+r2(b3.tot-t0);S.fr=S.fr.filter(function(f){return f!==ew});draw();
         /* lote: multiplica com o módulo dono */var lt='sem lote';try{if(window.loteMult){var lm0=window.loteMult;window.loteMult=function(){return 3};lt='× 3 = '+r2(espPortaVidros().c)+' (× 1 = '+r2(espPortaVidros().c1)+')';window.loteMult=lm0}}catch(e){lt='erro '+e.message}R.lote=lt;PR.espBronze=0;PR.espBis=0;PR.espPrata=0;PR.espLap=0;
         /* 3 · o que o espelho de porta não suporta: a pergunta avisa antes; "Deixar solto" preserva tudo e fica guardado no projeto (não pergunta de novo ao reabrir) */
         ae=cena();await W(300);var e2=espWallAdd(0);e2.w=300;e2.h=500;e2.forma='red';e2.mold=30;e2.led={fr:1,on:1};e2.x=1350;e2.b=1500;draw();re3();espPorta.vigia();var tq=document.getElementById('epq').textContent;
@@ -36019,8 +36022,9 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["herdaLista"] as? String, "Espelho 6 mm bronze bisotê · 300 × 500 (porta 2)", "lista de ferragens: só a medida (sem m² duplicado)")
         XCTAssertEqual(o["herda3d"] as? String, "vidro 6 mm de espessura · cor [200,180,154] · borda 25 mm", "3D: 6 mm, cor do bronze, borda larga do bisotê")
         XCTAssertEqual(o["semPreco"] as? String, "soma 0 · linhas Espelho bronze 0.15 m² · Bisotê de espelho 1.6 m", "sem preço cadastrado: não soma, mas as linhas da vidraçaria aparecem")
-        XCTAssertEqual(o["comPreco"] as? String, "área 0.15 m² × 200 + bisotê 1.6 m × 50 = 110 · total subiu 110", "com preço: 0,15 m² × 200 + 1,6 m × 50 = 110 no total")
+        XCTAssertEqual(o["comPreco"] as? String, "área 0.15 m² × 200 + bisotê 1.6 m × 50 = 110 · total subiu 110 · na conta da vidraçaria 110", "com preço: 0,15 m² × 200 + 1,6 m × 50 = 110 no total")
         XCTAssertEqual(o["doisTipos"] as? String, "prata 0.32 m² · lapidação 2.32 m · bronze 0.15 · bisotê 1.6 · soma 165.15 · total subiu 165.15", "dois espelhos (prata lapidado e bronze bisotê): cada um na sua linha")
+        XCTAssertEqual(o["comParede"] as? String, "linhas de espelho prata 1 · 0.82 m² (porta 0,32 + parede 0,5) · total subiu 245.15", "com espelho de parede: uma conta só, uma linha por acabamento")
         XCTAssertEqual(o["lote"] as? String, "× 3 = 495.45 (× 1 = 165.15)", "lote: multiplica com o módulo dono")
         XCTAssertEqual(o["avisa"] as? String, "avisa formato, moldura e LED", "a pergunta avisa o que não acompanha")
         XCTAssertEqual(o["soltoPreserva"] as? String, "espelho igual · resposta guardada no projeto", "\"Deixar solto\": espelho igual; resposta guardada no projeto")
@@ -36032,6 +36036,50 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["portaVolta"] as? String, "espelhos no desenho 1 · aviso fechou", "porta voltou: o espelho volta e o aviso fecha")
         XCTAssertEqual(o["manter"] as? String, "registro guardado · avisa de novo não", "\"Manter guardado\": não avisa de novo")
         XCTAssertEqual(o["tirar"] as? String, "registro tirado · aviso fechou", "\"Tirar o espelho guardado\": tira")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
+
+    /* ESPELHO NA PORTA · auditoria do Code 1 (05/12/2026, reprovação do 086d71b). ERRO COMPROVADO: com a peça da porta apagada (m.xp), o espelho dela
+       continuava no partsOf, no 2D, na lista e na vidraçaria, mas não no 3D, e o aviso de espelho sem porta dizia o contrário. Causa: a peça do espelho
+       era acrescentada antes da regra das peças apagadas. Correção: a peça nasce no fim da cadeia do partsOf e segue a porta que sobrou. Também: o número
+       do espelho vem da chave da porta (Porta#N), não da ordem; o espelho pode ser apagado como peça (sai do 3D e das contas junto); trocar a vista da
+       parede (S.fr trocado) não pergunta nem apaga o "Deixar solto"; o quadro respeita a unidade dos Ajustes (cm) e guarda mm inteiro. */
+    func testESPPORTA_AUDITORIA_PortaApagadaLevaOEspelhoNumeroPelaChaveVistaDaParedeECm() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var perg=function(){var q=espPorta.pergunta();return q?'porta '+q.n+' do módulo '+(q.mi+1):'sem pergunta'};
+        var pecas=function(m){return partsOf(m).filter(function(p){return p.name==='Porta'||p.espP}).map(function(p){return p.espP?p.name+' na '+p.dpk:p.pk}).join(', ')};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Aéreo 2 portas'));var ae=S.mods[0];ae.x=800;ae.b=1400;draw();open3D();await W(300);
+        ae.v[0].espP={0:{f:1,mg:20,d:4},1:{w:300,h:500,x:60,y:80,d:4}};draw();R.antes=pecas(ae)+' · 3D '+espPorta.caixas(0).length+' · vidraçaria '+espVidros().L.length;
+        /* 1 · a PORTA 2 é apagada como peça (m.xp): o espelho dela sai de TUDO junto (partsOf, 2D, lista, vidraçaria, 3D), o registro fica guardado e o aviso aparece */
+        var r0=JSON.stringify(ae.v[0].espP);ae.xp=[{pk:'Porta#2'}];draw();var hw=Object.keys(hwOf(ae)).filter(function(k){return /Espelho/.test(k)});
+        R.portaApagada=pecas(ae)+' · 3D '+espPorta.caixas(0).length+' caixas ('+espPorta.caixas(0).map(function(b){return b.pk}).filter(function(v,i,a){return a.indexOf(v)===i}).join(',')+') · lista '+hw.length+' · vidraçaria '+espVidros().L.length+' · registro '+(JSON.stringify(ae.v[0].espP)===r0?'guardado igual':'MUDOU');
+        R.portaApagadaAviso=/1 espelho de porta ficou sem porta \(módulo 1\)/.test(espPorta.orfBox())?'avisa':'SEM AVISO';
+        /* 2 · a PORTA 1 é apagada: o espelho que sobra continua sendo o "da porta 2" (o número vem da chave da porta, não da ordem) e o quadro mexe no espelho certo */
+        ae.xp=[{pk:'Porta#1'}];draw();R.numero=pecas(ae);espPorta.abre(0,'Porta#2');espPorta.acao(['set','w','320']);espPorta.fecha();R.editaCerto=JSON.stringify(ae.v[0].espP);
+        espPorta.abre(0,'Porta#2');espPorta.acao(['off']);R.tiraCerto=JSON.stringify(ae.v[0].espP)+' · '+pecas(ae);
+        /* 3 · o próprio espelho apagado como peça (m.xp com a chave dele): sai do desenho e das contas; a porta fica */
+        delete ae.xp;ae.v[0].espP={0:{f:1,mg:20,d:4},1:{w:300,h:500,x:60,y:80,d:4}};draw();ae.xp=[{pk:'Espelho da porta 1#1'}];draw();R.espelhoApagado=pecas(ae)+' · vidraçaria '+espVidros().L.length+' · 3D '+espPorta.caixas(0).length+' caixas';delete ae.xp;draw();
+        /* 4 · trocar a vista da parede (o S.fr troca) com o 3D aberto não pergunta nada nem apaga o "Deixar solto" */
+        delete ae.v[0].espP[1];draw();var es=espWallAdd(0);es.w=300;es.h=400;es.x=3300;es.b=300;es.epn='x|Porta#9';draw();re3();espPorta.base();S.fr=S.fr.map(function(f){var c=JSON.parse(JSON.stringify(f));c.id=f.id+7;c.x=1350;c.b=1500;return c});var c2=S.fr[0];re3();var wv0=window.__wvAt;window.__wvAt=function(){return 'e'};espPorta.vigia();window.__wvAt=wv0;
+        R.trocaLista=perg()+' · marca '+(c2.epn==='x|Porta#9'?'guardada':'APAGADA');espPorta.base();S.fr=[];draw();ae.v[0].espP[1]={w:300,h:500,x:60,y:80,d:4};draw();
+        /* 5 · unidade dos Ajustes em cm: o quadro mostra e lê cm; o registro continua em mm inteiro */
+        var un0=window.ARQ_UN;window.ARQ_UN='cm';espPorta.abre(0,'Porta#2');var cfg=document.getElementById('epcfg'),iw=cfg.querySelector('[data-epci="w"]');R.cmMostra=cfg.querySelector('[data-epci="w"]').previousElementSibling.textContent+' = '+iw.value;iw.value='33,36';iw.dispatchEvent(new Event('change',{bubbles:true}));
+        var ix=document.getElementById('epcfg').querySelector('[data-epci="x"]');ix.value='55mm';ix.dispatchEvent(new Event('change',{bubbles:true}));R.cmGrava=JSON.stringify(ae.v[0].espP[1]);window.ARQ_UN=un0;espPorta.fecha();
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "Porta#1, Porta#2, Espelho da porta 1 na Porta#1, Espelho da porta 2 na Porta#2 · 3D 10 · vidraçaria 2", "2 portas, 2 espelhos, 10 caixas, 2 na vidraçaria")
+        XCTAssertEqual(o["portaApagada"] as? String, "Porta#1, Espelho da porta 1 na Porta#1 · 3D 5 caixas (Porta#1) · lista 1 · vidraçaria 1 · registro guardado igual", "porta 2 apagada: o espelho dela sai de tudo; registro guardado")
+        XCTAssertEqual(o["portaApagadaAviso"] as? String, "avisa", "aviso de espelho sem porta")
+        XCTAssertEqual(o["numero"] as? String, "Porta#2, Espelho da porta 2 na Porta#2", "porta 1 apagada: o que sobra continua \"da porta 2\"")
+        XCTAssertEqual(o["editaCerto"] as? String, "{\"0\":{\"f\":1,\"mg\":20,\"d\":4},\"1\":{\"w\":320,\"h\":500,\"x\":60,\"y\":80,\"d\":4}}", "o quadro edita o espelho certo")
+        XCTAssertEqual(o["tiraCerto"] as? String, "{\"0\":{\"f\":1,\"mg\":20,\"d\":4}} · Porta#2", "tirar tira o espelho certo")
+        XCTAssertEqual(o["espelhoApagado"] as? String, "Porta#1, Porta#2, Espelho da porta 2 na Porta#2 · vidraçaria 1 · 3D 5 caixas", "espelho apagado como peça: fora do partsOf, da vidraçaria e do 3D")
+        XCTAssertEqual(o["trocaLista"] as? String, "sem pergunta · marca guardada", "troca de vista da parede: sem pergunta, marca guardada")
+        XCTAssertEqual(o["cmMostra"] as? String, "Largura (cm) = 30", "em cm: rótulo e valor em cm")
+        XCTAssertEqual(o["cmGrava"] as? String, "{\"w\":334,\"h\":500,\"x\":55,\"y\":80,\"d\":4}", "33,36 cm vira 334 mm; \"55mm\" vale como escrito")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
     }
 }

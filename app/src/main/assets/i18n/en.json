@@ -8782,5 +8782,10 @@
 "por cima de outro móvel": "on top of another piece of furniture",
 "Arraste pra ajustar; o aviso de interseção continua": "Drag to adjust; the overlap warning stays",
 "criado na área livre": "created in the free area",
-"ℹ Nada pra espelhar: este móvel não tem peça livre nem acessório. Nada mudou.": "ℹ Nothing to mirror: this piece has no free part or accessory. Nothing changed."
+"ℹ Nada pra espelhar: este móvel não tem peça livre nem acessório. Nada mudou.": "ℹ Nothing to mirror: this piece has no free part or accessory. Nothing changed.",
+"criada, mas entra em": "created, but it goes into",
+"Nada foi mexido: mova ou ajuste a peça, ou desligue a opção": "Nothing was changed: move or adjust the part, or turn the option off",
+"criada · entra na lista, no corte e no orçamento": "created · it goes into the list, the cut plan and the quote",
+"Móvel por peças: a travessa (": "Furniture by parts: the rail (",
+" mm, em pé, na frente) e a base de cima ficam no topo do móvel, na largura dele.": " mm, upright, at the front) and the top panel sit at the top of the furniture, across its width."
 }

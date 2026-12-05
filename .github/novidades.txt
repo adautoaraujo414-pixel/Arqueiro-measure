@@ -315,3 +315,6 @@
 • Avisos: móvel solto na área livre que está longe de um móvel da parede não aparece mais como "um dentro do outro". Quando ele entra de verdade num móvel de qualquer parede, o aviso sai com o lugar e o quanto certos. Nenhum móvel muda.
 • Aba Estrutura: "Travessa frontal (régua)" agora liga também em módulo com gaveta em cima. A gaveta não é mexida e o app avisa quanto a travessa entra nela. "Moldura de acabamento" passa a ligar em módulo suspenso (antes desmarcava sozinha).
 • Caixinhas de marcar: tocar no texto ao lado da caixinha agora também marca e desmarca (antes só a caixinha pequena respondia).
+• Aviso de módulo criado: agora sai "Adicionado: X" (ou "Adicionado na área livre: X"), certo pra qualquer nome. Antes saía "Mesa reta adicionado".
+• Pergunta de espaço com pedra: quando o módulo não cabe embaixo da pedra mas cabe na parede fora dela, a pergunta diz isso: "Não cabe embaixo da pedra", quanto cabe embaixo dela e o vão livre que a parede tem fora da pedra. Antes dizia que o maior espaço livre era só o de baixo da pedra.
+• Altura do chão digitada: o número digitado fica como você digitou. Se o módulo passar do teto, o app avisa quanto é o máximo e não muda nada. Antes ele era baixado sozinho, sem aviso.

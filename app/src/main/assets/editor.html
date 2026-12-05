@@ -17164,7 +17164,10 @@ window.latMeioConflito=function(m){var R=[];try{var P=partsOf(m),gl=0;P.forEach(
  window.gavMaxCabe=function(m,vi){var v=(m.v||[])[vi];if(!v)return 0;var c=JSON.parse(JSON.stringify(m));for(var n=Math.round(+v.n||1);n>=1;n--){c.v[vi].n=n;if(!gavColide(c,vi).length)return n}return 0};
  var vaoEhGav=function(){var v=S.m&&gv(S.sv);return v&&v.k==='drawers'?v:null};
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-n]');if(!t||window.RO||!(+t.dataset.n>0))return;var v=vaoEhGav();if(!v||!S.m||(S.m.rt&&S.m.v&&S.m.v[0]&&S.m.v[0].k==='rt'))return;
-  var c=JSON.parse(JSON.stringify(S.m)),n1=Math.min(8,(+v.n||1)+(+t.dataset.n));c.v[S.sv].n=n1;var a0=gavColide(S.m,S.sv).length,L=gavColide(c,S.sv);if(L.length>a0){e.stopImmediatePropagation();try{toast('⚠ '+n1+' gavetas não cabem neste vão: '+L[0]+'. Cabem até '+gavMaxCabe(S.m,S.sv)+'. Nada mudou.')}catch(_){}}},true);
+  var c=JSON.parse(JSON.stringify(S.m)),n1=Math.min(8,(+v.n||1)+(+t.dataset.n));c.v[S.sv].n=n1;var a0=gavColide(S.m,S.sv).length,L=gavColide(c,S.sv);if(L.length>a0){/* GAVETA-CAVA (Adauto 27/11, §12; Chefe 05/12/2026): não cabe = informar, nunca impedir. As gavetas pedidas entram e nada mais muda; aviso técnico (qual gaveta, quantos mm, em quê) + quadro do vão + lista de avisos. Só continua não entrando se alguma peça do vão ficasse sem medida (≤ 0): aí diz qual */
+    var ruim_=[];try{ruim_=partsOf(c).filter(function(p){return p.vi===S.sv&&(!(+p.cl>0)||!(+p.cw>0))}).map(function(p){return p.name})}catch(_){}
+    if(ruim_.length){e.stopImmediatePropagation();try{toast('⚠ '+n1+' gavetas não entram neste vão: a peça "'+ruim_[0]+'" ficaria sem medida. Cabem até '+gavMaxCabe(S.m,S.sv)+'. Nada mudou.')}catch(_){}}
+    else{var mx_=gavMaxCabe(S.m,S.sv),vn_=S.sv+1;setTimeout(function(){try{toast('⚠ '+n1+' gavetas no vão '+vn_+': '+L[0]+(L.length>1?' (e mais '+(L.length-1)+' interferência'+(L.length>2?'s':'')+')':'')+'. Sem interferência cabem até '+mx_+'. Nada mais mudou; veja a lista de avisos.')}catch(_){}},90)}}},true);
  var p0=window.panel;if(typeof p0==='function')window.panel=panel=function(){var r=p0.apply(this,arguments);try{var bd=document.getElementById('bd'),m=S.m;if(!bd||!m||window.RO||bd.querySelector('[data-gvcol]'))return r;var h='';
   (m.v||[]).forEach(function(v,vi){if(!v||v.k!=='drawers')return;var L=gavColide(m,vi);if(!L.length)return;var k=gavMaxCabe(m,vi);h+='<div data-gvcol="'+vi+'" class="note" style="border:1px solid #d92d20;background:#fef3f2;border-radius:8px;padding:8px;margin:6px 0">⚠ Vão '+(vi+1)+': '+v.n+' gavetas não cabem: '+L[0]+'. O projeto não mudou sozinho.'+(k?'<div style="margin-top:6px"><button data-gvfix="'+vi+'|'+k+'" style="width:100%">Usar '+k+' gaveta'+(k>1?'s':'')+' (o máximo que cabe) · ↶ desfaz</button></div>':'')+'</div>'});
   if(h){var d=document.createElement('div');d.innerHTML=h;bd.insertBefore(d,bd.firstChild)}}catch(_){}return r};
@@ -21469,6 +21472,13 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    Módulo com afastamento negativo (entra na parede de trás) entra na lista de avisos como 'fora' (o quê, onde, quanto), no mesmo formato dos outros 'fora'. Só informa. */
 (function(){try{var p0=window.p06Avisos;if(typeof p0!=='function')return;
  window.p06Avisos=function(){var A=p0.apply(this,arguments);try{if(Array.isArray(A)&&!window.CUTMODE)(S.mods||[]).forEach(function(m,mi){if(!m||m.wing==='L'||m.zo===undefined||m.zo===null||m.zo===''||!(+m.zo<-0.05))return;A.push({tipo:'fora',mods:[m],oque:(m.n||m.nome||(m.sup?'Superior':'Base'))+' '+Math.round(+m.w||0)+' × '+Math.round(+m.h||0)+' entra na parede de trás',onde:'módulo '+(mi+1)+' · afastamento '+(Math.round(+m.zo*10)/10)+' mm',quanto:Math.round(-m.zo)+' mm',sug:null,alvo:m})})}catch(_){}return A}}catch(_){}})();
+</script>
+<script>
+/* ===== GAVETA-CAVA · registro na lista de avisos (Chefe 05/12/2026, §12) =====
+   Vão de gavetas com interferência (caixa de gaveta entrando na régua do cava, em outra caixa, na travessa ou na base — a conta é a do gavColide, a mesma do quadro do vão)
+   entra na lista de avisos. Tipo 'interno' ({tipo, mods:[m], oque, onde, quanto, sug:null, alvo:m}). Só informa. */
+(function(){try{var p0=window.p06Avisos;if(typeof p0!=='function'||typeof window.gavColide!=='function')return;
+ window.p06Avisos=function(){var A=p0.apply(this,arguments);try{if(Array.isArray(A)&&!window.CUTMODE)(S.mods||[]).forEach(function(m,mi){if(!m||!Array.isArray(m.v))return;m.v.forEach(function(v,vi){if(!v||v.k!=='drawers')return;var L=[];try{L=gavColide(m,vi)}catch(_){}if(!L.length)return;var mm=(String(L[0]).match(/entra (\d+) mm/)||[])[1];A.push({tipo:'interno',mods:[m],oque:(m.n||m.nome||(m.sup?'Superior':'Base'))+' '+Math.round(+m.w||0)+' × '+Math.round(+m.h||0)+' · gavetas: '+L[0]+(L.length>1?' (e mais '+(L.length-1)+')':''),onde:'módulo '+(mi+1)+' · vão '+(vi+1)+' · '+Math.round(+v.n||1)+' gavetas',quanto:(mm?mm+' mm':L.length+' interferência(s)'),sug:null,alvo:m})})})}catch(_){}return A}}catch(_){}})();
 </script>
 </body></html>
 

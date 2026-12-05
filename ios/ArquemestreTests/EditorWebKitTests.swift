@@ -40229,4 +40229,42 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "x 100 largura 1800 altura 2400 | x 1900 largura 100 altura 2400")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* GAVETA-CAVA (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; achado da varredura dinâmica, ordem do Chefe em 05/12/2026).
+       Aba Gavetas → "+" num vão em que a gaveta a mais entra na régua do cava (ou em outra caixa): antes "⚠ 4 gavetas não cabem neste vão: a caixa da gaveta 1
+       entra 19 mm na régua do cava. Cabem até 1. Nada mudou." e o toque era barrado. Agora as gavetas pedidas entram, o módulo e o vizinho não mudam, sai o aviso
+       técnico (qual gaveta, quantos mm, em quê) e a interferência fica no quadro do vão e na lista de avisos ('interno'). Desfazer, salvar e reabrir conferidos. */
+    func testGAVETACAVA_MaisUmaGavetaQueEntraNaReguaDoCavaEntraEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var monta=async function(h){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Gaveteiro',w:600,h:h,d:550,b:0,keep:true,v:[{k:'drawers',n:3}]});newTpl({n:'Vizinho',w:600,h:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(400);try{histCorta()}catch(_){}await W(40);return S.mods[0]};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo|^Atenção: /.test(t)}).join(' / ')||'nenhum'};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='interno'}).map(function(a){return a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        /* pelo toque: aba Gavetas → botão "+" */
+        var mais=async function(){S.m=S.mods[0];S.sv=0;S.tab=2;panel();await W(80);var b=[].filter.call(document.querySelectorAll('#bd [data-n]'),function(x){return +x.dataset.n===1})[0];TL.length=0;if(!b)return 'sem o +';b.click();await W(400);return 'ok'};
+        var fora=function(m){return hx(JSON.stringify([m.x,m.w,m.h,m.d,m.b,m.div]))};
+        var m;
+        /* gaveteiro baixo (400): 3 gavetas cabem; a 4ª entra na régua do cava. Antes: "⚠ 4 gavetas não cabem neste vão… Nada mudou." Agora entra e avisa */
+        m=await monta(400);R.antes='gavetas '+m.v[0].n+' · interferências '+gavColide(m,0).length+' · lista '+lista();var md=fora(m),viz=hx(JSON.stringify(S.mods[1]));
+        R.mais=await mais()+' · gavetas '+m.v[0].n+' · medidas do módulo iguais '+(fora(m)===md)+' · vizinho igual '+(hx(JSON.stringify(S.mods[1]))===viz)+' · frentes '+partsOf(m).filter(function(p){return p.name==='Frente de gaveta'}).length+' · peças sem medida '+partsOf(m).filter(function(p){return p.vi===0&&(!(+p.cl>0)||!(+p.cw>0))}).length;
+        R.aviso=av();R.lista=lista();R.quadro=String(!!document.querySelector('#bd [data-gvcol]'));
+        /* salvar e reabrir; desfazer */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · gavetas '+S.mods[0].v[0].n+' · lista avisa '+(lista()!=='nada');
+        m=await monta(400);await mais();await W(800);document.getElementById('und').click();await W(400);R.desfaz='gavetas '+S.mods[0].v[0].n+' · lista '+lista();
+        /* com folga (720): a 4ª entra sem aviso, como sempre */
+        m=await monta(720);R.folga=await mais()+' · gavetas '+m.v[0].n+' · aviso: '+av()+' · lista '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "gavetas 3 · interferências 3 · lista Base 600 × 400 · gavetas: a caixa da gaveta 1 entra 34 mm na caixa da gaveta 2 (e mais 2) | módulo 1 · vão 1 · 3 gavetas | 34 mm")
+        XCTAssertEqual(o["mais"] as? String, "ok · gavetas 4 · medidas do módulo iguais true · vizinho igual true · frentes 4 · peças sem medida 0")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ 4 gavetas no vão 1: a caixa da gaveta 1 entra 19 mm na régua do cava (e mais 5 interferências). Sem interferência cabem até 1. Nada mais mudou; veja a lista de avisos.")
+        XCTAssertEqual(o["lista"] as? String, "Base 600 × 400 · gavetas: a caixa da gaveta 1 entra 19 mm na régua do cava (e mais 5) | módulo 1 · vão 1 · 4 gavetas | 19 mm")
+        XCTAssertEqual(o["quadro"] as? String, "true")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · gavetas 4 · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "gavetas 3 · lista Base 600 × 400 · gavetas: a caixa da gaveta 1 entra 34 mm na caixa da gaveta 2 (e mais 2) | módulo 1 · vão 1 · 3 gavetas | 34 mm")
+        XCTAssertEqual(o["folga"] as? String, "ok · gavetas 4 · aviso: nenhum · lista nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

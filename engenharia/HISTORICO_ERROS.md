@@ -7858,3 +7858,11 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **Limite conhecido (recusa que fica, com motivo):** "passa do chão" — a altura do chão não fica negativa no modelo (qualquer passada devolve 0), então não há como deixar o módulo abaixo do piso. E, do PRATELEIRA-CABIDEIRO: parte do vão com menos de 120 mm (decisão do Chefe: pode manter).
 - **Expectativa atualizada:** `testP03_…` (2 das 13 linhas: texto da prévia e o aviso de recusa que não sai mais; comentário com pedido e data).
 - **Teste:** `testCOTADIRECAO_…` ampliado (parede: pergunta, aplica, ↶, cancela; parede de trás: pergunta e aplica; chão: continua recusando).
+
+## GAVETA-CAVA · "+" gaveta que entra na régua do cava era barrado (05/12/2026 · achado da varredura dinâmica de recusas, regra do Adauto de 27/11 · Claude 8)
+- **Erro (bloqueio contra o §12):** gaveteiro de 600 × 400 com 3 gavetas; aba Gavetas → "+": "⚠ 4 gavetas não cabem neste vão: a caixa da gaveta 1 entra 19 mm na régua do cava. Cabem até 1. Nada mudou." (o texto é montado por variável: escapou da 1ª varredura, por texto fixo).
+- **Causa raiz:** o ouvinte de captura do botão "+" (`[data-n]`) simulava a gaveta a mais num clone (`gavColide`) e, havendo interferência nova, barrava o toque.
+- **Correção:** o toque segue (as gavetas pedidas entram, só o efeito de sempre no vão); aviso técnico em toast depois ("4 gavetas no vão 1: a caixa da gaveta 1 entra 19 mm na régua do cava (e mais 5 interferências). Sem interferência cabem até 1. Nada mais mudou"); o quadro do vão (`data-gvcol`, já existia) continua mostrando; a lista de avisos ganhou o item 'interno' das gavetas, calculado pelo mesmo `gavColide` (vale também pra projeto antigo com interferência). Recusa que fica: se alguma peça do vão ficasse sem medida (≤ 0), não entra e diz qual peça.
+- **Família:** o mesmo botão em qualquer vão de gavetas (menos o gaveteiro de roupas `rt`, que tem regra própria e não passa por aqui). **Não verificado:** "−", campo de quantidade digitada e as composições de frente (1 gaveta + porta etc.).
+- **Achado do cenário:** o gaveteiro de 400 com 3 gavetas JÁ nasce com 3 interferências (caixa × caixa de 34 mm) — hoje só o quadro do vão mostrava; agora aparece também na lista.
+- **Teste:** `testGAVETACAVA_MaisUmaGavetaQueEntraNaReguaDoCavaEntraEAvisaEmVezDeRecusar`.

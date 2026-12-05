@@ -7217,3 +7217,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** os dois avisos de sucesso do `fitNew` só saem se o módulo ainda está em `S.mods` quando o timeout dispara (nasceu de verdade). O "⚠ Não tem espaço" não mudou.
 - **Família:** todo módulo do catálogo e do `newTpl` direto; Balcão 2 portas + 4 gavetas e Balcão 3 portas + 4 gavetas conferidos (e a mesa reta na sonda). Não conferido: o caso "foi pra parede da esquerda/direita" (precisa de cozinha em L), coberto só pela mesma guarda.
 - **Teste:** `testFITAVISO_AjustadoPraCaberSoDepoisDeNascerComAMedidaQueNasceu`. Falha no 478e5728 (o aviso sai nas 6 situações com a pergunta aberta) e passa depois. Respondendo "Usar N mm", o aviso sai com 1060.
+
+### FIT-AVISO · dica "🧩 Armário livre" sem módulo criado (Chefe 05/12/2026, mesma família)
+- **Módulo:** catálogo › "Armário livre · montar do zero" (todas as categorias com `free0`): o embrulho do `newTpl` que abre a aba Estrutura e mostra a dica.
+- **Como reproduzir:** cozinha, parede de 1700 cheia (Balcão 2 portas + Balcão 1 porta). Catálogo › Escritório › Armário livre · montar do zero. Abre "Não tem espaço livre", nada nasce, e mesmo assim sai "🧩 Armário livre: toque no vão…" (também com Cancelar).
+- **Causa raiz:** o embrulho conferia `t.free0&&S.m`. Com a pergunta aberta, `S.m` é o módulo que já existia, então a dica (e o `S.tab=2`) valiam sem criação. É o mesmo defeito de família do E1: olhar "o que está escolhido/último" em vez do que nasceu.
+- **Correção:** só vale o módulo que nasceu nesta chamada (contagem + identidade, como no E1 do Claude 9), e o timeout confere de novo se ele continua no projeto.
+- **Teste:** `testFITAVISO_DicaDoArmarioLivreSoQuandoOModuloNasce`. No 478e5728, a dica sai nas 4 situações (pergunta aberta, Cancelar, Usar, parede larga). Depois, só em Usar e parede larga. Família "do zero/livre": 5/5.

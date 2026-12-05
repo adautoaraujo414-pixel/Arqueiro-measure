@@ -37437,4 +37437,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["L"] as? String, "Balcão 2 portas + 4 gavetas · nao · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: nenhum · nasceu nada\nBalcão 2 portas + 4 gavetas · usar · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: O módulo novo foi ajustado pra caber no espaço livre (1060 mm). · nasceu 1060 mm\nBalcão 2 portas + 4 gavetas · direto (sem responder) · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: - · nasceu nada\nBalcão 3 portas + 4 gavetas · nao · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: nenhum · nasceu nada\nBalcão 3 portas + 4 gavetas · usar · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: O módulo novo foi ajustado pra caber no espaço livre (1060 mm). · nasceu 1060 mm\nBalcão 3 portas + 4 gavetas · direto (sem responder) · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: - · nasceu nada", "aviso de ajuste só quando o módulo nasceu")
         XCTAssertEqual(o["errs"] as? String, "")
     }
+
+
+    /* FIT-AVISO · dica do Armário livre (Chefe 05/12/2026, mesma família: mensagem de sucesso sem criação): catálogo › Escritório › "Armário livre · montar do
+       zero" com a parede de 1700 cheia (abre "Não tem espaço livre") e com a parede larga. A dica "🧩 Armário livre: toque no vão…" só sai se o módulo NASCEU:
+       nada com a pergunta aberta, nada com Cancelar; com "Usar N mm" e na parede larga, sai. Antes (478e5728): saía nas 4 (o embrulho free0 olhava S.m, que
+       com a pergunta aberta é o módulo que já existia). */
+    func testFITAVISO_DicaDoArmarioLivreSoQuandoOModuloNasce() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},J=JSON.stringify,TL=[],e0=__errs.length;var t0=window.toast;window.toast=function(t){TL.push(String(t));return t0.apply(this,arguments)};
+        var clicaCat=function(cat,nm){var ce=CATS.filter(function(x){return x.id===cat})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="'+cat+'"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="'+cat+'"]')}if(tb)tb.click();var b=document.querySelector('[data-cati="'+cat+'|'+k+'"]');if(!b)return false;b.click();return true};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return r?JSON.parse(J(r)):null};
+        var dica=function(){return TL.some(function(t){return /^🧩 Armário livre/.test(t)})};var out=[];
+        /* Armário livre · montar do zero (900) pelo catálogo › Escritório: parede de 1700 cheia (pergunta) e parede larga (nasce) */
+        for(const cen of [['cheia','nao'],['cheia','usar'],['cheia','sem responder'],['larga','-']]){
+         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=cen[0]==='cheia'?1700:5000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));draw();await W(1100);var n0=S.mods.length,m0=S.mods[n0-1],tab0=S.tab;TL=[];
+         clicaCat('escr','Armário livre · montar do zero');await W(700);var q=document.getElementById('fitq'),dl=!!(q&&!q.hidden),d1=dica(),tab1=S.tab;
+         if(dl&&cen[1]!=='sem responder'){var b=q.querySelector('[data-fitq="'+cen[1]+'"]');if(b)b.click();await W(700)}
+         var nasceu=S.mods.length>n0;out.push(cen[0]+' · '+cen[1]+' · pergunta '+dl+' · dica antes de responder '+d1+' · nasceu '+nasceu+' · dica no fim '+dica()+' · o existente igual '+(S.mods[n0-1]===m0));if(q)q.hidden=true}
+        return J({L:out.join('\n'),errs:__errs.slice(e0).join(' | ')});
+        """#)
+        XCTAssertEqual(o["L"] as? String, "cheia · nao · pergunta true · dica antes de responder false · nasceu false · dica no fim false · o existente igual true\ncheia · usar · pergunta true · dica antes de responder false · nasceu true · dica no fim true · o existente igual true\ncheia · sem responder · pergunta true · dica antes de responder false · nasceu false · dica no fim false · o existente igual true\nlarga · - · pergunta false · dica antes de responder true · nasceu true · dica no fim true · o existente igual true", "dica só com o módulo nascido")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
 }

@@ -7841,3 +7841,11 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **Com espaço:** igual a antes (o módulo abre o lugar da régua, sem aviso) — esse empurrão do próprio módulo ao ligar a régua é comportamento antigo, fica pra decisão do Chefe se também deve virar "só liga".
 - **Família:** régua esquerda e direita conferidas pelo toque (esquerda no teste; a direita usa o mesmo ramo). `tb`/`tt`/`tpass` passam pelo mesmo `if` mas o `tq_` só existe pra `tl`/`tr`: não mudaram. **Não verificado:** régua com pedra encaixada por cima; módulo travado.
 - **Teste:** `testREGUASEMESPACO_ReguaDeTamponamentoLigaSemMoverNinguemEAvisaEmVezDeRecusar`.
+
+## PLACA-NA-PAREDE · "mais uma placa" sem lugar até a parede era recusada (05/12/2026 · varredura de recusas, regra do Adauto de 27/11 · Claude 8)
+- **Erro (bloqueio contra o §12):** painel liso de 1800 a 100 da esquerda numa parede de 2000; "mais uma placa" à direita duas vezes: a 1ª nasce cortada (100 mm), a 2ª respondia "Não cabe mais placa desse lado (chegou na parede)" e nada acontecia.
+- **Causa raiz:** `rpAddNext` corta a placa nova no limite da parede e recusava quando sobravam menos de 50 mm.
+- **Tentativa descartada (com prova):** só criar a placa fora do limite — a passada de encaixe (`roomClamp`, que encaixa painel recém-criado) trazia a placa pra dentro, em cima da anterior ("Painel 2 e Painel 3 se sobrepõem").
+- **Correção:** sem lugar, a placa entra inteira ao lado (mesma largura da de origem), passando da parede, e já entra como "conhecida" (`rpConheceJa`, o mecanismo do REG12-PAINEIS) pra não ser cortada nem empurrada. Aviso técnico em toast ("passa N mm da parede à direita. Nada foi cortado nem movido") e o registro é o de sempre do app (`fgForaParede`: "Painel 3 (100 × 2400): passa da parede…"). Com lugar parcial, igual a antes (cortada no limite).
+- **Família:** direita e esquerda usam a mesma conta (o teste cobre a direita). **Não verificado:** ripado e prateleira engrossada pelo mesmo botão; painel ligado a porta embutida (`rc.op`).
+- **Teste:** `testPLACANAPAREDE_MaisUmaPlacaSemLugarEntraInteiraEAvisaEmVezDeRecusar`.

@@ -40177,4 +40177,41 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["comEspaco"] as? String, "ok · x 5 largura 800 régua esq não | x 835 largura 800 régua esq sim · aviso: nenhum · lista nada")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* PLACA-NA-PAREDE (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; varredura de recusas pedida pelo Chefe em 05/12/2026).
+       Painel liso → barra do painel → "mais uma placa" pro lado em que não sobra nada até a parede: antes "Não cabe mais placa desse lado (chegou na parede)" e
+       nada acontecia. Agora a placa entra INTEIRA ao lado, passando da parede; as outras não mudam; aviso técnico e o "passa da parede" de sempre do app na
+       lista. Com lugar parcial continua nascendo cortada no limite. Desenhar de novo, salvar e reabrir e desfazer conferidos. */
+    func testPLACANAPAREDE_MaisUmaPlacaSemLugarEntraInteiraEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var est=function(){return (S.rp||[]).map(function(a){return 'x '+a.x+' largura '+a.w+' altura '+a.h}).join(' | ')};
+        var cena=async function(){loadState(initLimpo());S.env='sala';S.W=2000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();CATALL=true;catOpen('painel');var c=CATS.filter(function(x){return x.id==='painel'})[0],i=-1;c.it.forEach(function(q,k){if(i<0&&q.act==='pl')i=k});document.querySelector('#catm [data-cati="painel|'+i+'"]').click();document.getElementById('catm').hidden=true;await W(400);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: barra do painel → "mais uma placa à direita" */
+        var mais=async function(){var cur=S.rp[S.rp.length-1];RPSEL=cur.id;LAST='rp';rpBar();var b=document.querySelector('#rpbar [data-rpb="add|1"]');TL.length=0;if(!b)return 'sem botão';b.click();await W(350);return 'ok'};
+        var av=function(){return TL.filter(function(t){return /placa|Placa/.test(t)}).join(' / ')||'nenhum'};
+        var fora=function(){return fgForaParede().map(function(f){return f.texto}).join(' // ')||'nada'};
+        await cena();R.cena=est()+' · parede '+S.W;
+        /* 1ª a mais: ainda tem 100 mm até a parede → nasce cortada no limite, como sempre */
+        R.cortada=await mais()+' · '+est().split(' | ').slice(-1)[0]+' · aviso: '+av();
+        /* 2ª a mais: não sobra nada (antes: "Não cabe mais placa desse lado (chegou na parede)") → entra INTEIRA ao lado, passando da parede; as outras não mudam */
+        var antes=JSON.stringify(S.rp);R.semLugar=await mais()+' · placas '+S.rp.length+' · nova: '+est().split(' | ').slice(-1)[0]+' · as de antes iguais '+(JSON.stringify(S.rp.slice(0,2))===antes)+' · aviso: '+av();R.lista=fora();
+        /* desenhar de novo não corta nem empurra */
+        draw();await W(200);draw();await W(200);R.firme=est();
+        /* salvar e reabrir igual */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · placas '+S.rp.length+' · lista avisa '+(fora()!=='nada');
+        /* desfazer tira só a última */
+        await cena();await mais();await W(800);await mais();await W(800);document.getElementById('und').click();await W(400);R.desfaz=est();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 100 largura 1800 altura 2400 · parede 2000")
+        XCTAssertEqual(o["cortada"] as? String, "ok · x 1900 largura 100 altura 2400 · aviso: Mais uma placa de 100 × 2400 (cortada no limite da parede)")
+        XCTAssertEqual(o["semLugar"] as? String, "ok · placas 3 · nova: x 2000 largura 100 altura 2400 · as de antes iguais true · aviso: ⚠ Mais uma placa de 100 × 2400 posta sem lugar: passa 100 mm da parede à direita. Nada foi cortado nem movido; veja a lista de avisos.")
+        XCTAssertEqual(o["lista"] as? String, "Atenção: Painel 3 (100 × 2400): passa da parede · tem 100 mm, cabem 0 · diferença 100 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["firme"] as? String, "x 100 largura 1800 altura 2400 | x 1900 largura 100 altura 2400 | x 2000 largura 100 altura 2400")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · placas 3 · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "x 100 largura 1800 altura 2400 | x 1900 largura 100 altura 2400")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

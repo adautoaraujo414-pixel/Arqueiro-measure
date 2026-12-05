@@ -40061,4 +40061,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["pedraParedeCurta"] as? String, "⚠ Não tem espaço livre pra esse módulo | Ele tem 1600 mm e o maior espaço livre aqui tem 1465 mm. Os móveis que já estão não mudam.")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* TETO-CAMPO (risco do Code 1 no roomClamp; Chefe 05/12/2026, §12). O relato "mudar largura/profundidade da sala E pé-direito na mesma ação desce o módulo"
+       não reproduz: o módulo fica e sai o aviso. O que descia calado era outra entrada do mesmo mecanismo: pé-direito baixado e a altura do chão DIGITADA no campo
+       do módulo (1900 virava 1300, sem aviso). Agora a altura digitada fica como foi digitada e sai o aviso de sempre. Posição na parede (x) e criação: iguais. */
+    func testTETOCAMPO_AlturaDoChaoDigitadaFicaComoDigitadaEAvisaQuandoPassaDoTeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var monta=async function(){try{if(window.alivre)alivre.sai()}catch(_){}loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Aéreo',w:800,h:700,d:350,b:1500,sup:true,v:[{k:'door',n:2}]});draw();await W(500);try{histCorta()}catch(_){}await W(50);return S.mods[0]};
+        var est=function(m){return 'do chão '+m.b+' · altura '+m.h+' · x '+Math.round(m.x)+' · largura '+m.w+' · aviso: '+(fgConflitos().map(function(c){return c.texto}).join(' / ')||'nenhum')};
+        var m;
+        /* o relato: largura/profundidade da sala E pé-direito na mesma ação — o módulo não desce, sai o aviso */
+        m=await monta();S.W=3500;S.H=2000;draw();roomClamp();await W(300);R.larguraEPeDireito=est(m);
+        m=await monta();S.RD=3000;S.H=2000;draw();roomClamp();await W(300);R.profundidadeEPeDireito=est(m);
+        /* o que descia calado: pé-direito baixado e a altura do chão DIGITADA na mesma ação (1900 virava 1300 sem aviso) */
+        m=await monta();S.m=m;S.H=2000;setv('b',1900);await W(300);R.digitouDoChao=est(m);
+        /* digitar a altura do chão com o teto já baixo há tempo: também fica o que foi digitado, com aviso */
+        m=await monta();S.H=2000;draw();await W(300);try{histCorta()}catch(_){}S.m=m;setv('b',1800);await W(300);R.tetoJaBaixo=est(m);
+        /* o que não muda: posição na parede digitada continua encaixando; digitar dentro do que cabe não avisa */
+        m=await monta();S.m=m;setv('b',1700);await W(300);R.cabe=est(m);
+        m=await monta();S.m=m;setv('x',3900);await W(300);R.xDigitado='x '+Math.round(m.x)+' · largura '+m.w;
+        /* criar o módulo e baixar o pé-direito na mesma ação é criação: encaixa (igual a antes) */
+        try{if(window.alivre)alivre.sai()}catch(_){}loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];draw();await W(300);newTpl({n:'Aéreo',w:800,h:700,d:350,b:1500,sup:true,v:[{k:'door',n:2}]});S.H=2000;draw();await W(300);R.criacao=est(S.mods[0]);
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["larguraEPeDireito"] as? String, "do chão 1500 · altura 700 · x 5 · largura 800 · aviso: Atenção: Superior 800 × 700: está a 1.500 mm do chão e passa do teto (o máximo é 1.300 mm). Diferença: 200 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["profundidadeEPeDireito"] as? String, "do chão 1500 · altura 700 · x 5 · largura 800 · aviso: Atenção: Superior 800 × 700: está a 1.500 mm do chão e passa do teto (o máximo é 1.300 mm). Diferença: 200 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["digitouDoChao"] as? String, "do chão 1900 · altura 700 · x 5 · largura 800 · aviso: Atenção: Superior 800 × 700: está a 1.900 mm do chão e passa do teto (o máximo é 1.300 mm). Diferença: 600 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["tetoJaBaixo"] as? String, "do chão 1800 · altura 700 · x 5 · largura 800 · aviso: Atenção: Superior 800 × 700: está a 1.800 mm do chão e passa do teto (o máximo é 1.300 mm). Diferença: 500 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["cabe"] as? String, "do chão 1700 · altura 700 · x 5 · largura 800 · aviso: nenhum")
+        XCTAssertEqual(o["xDigitado"] as? String, "x 3195 · largura 800")
+        XCTAssertEqual(o["criacao"] as? String, "do chão 1300 · altura 700 · x 5 · largura 800 · aviso: nenhum")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

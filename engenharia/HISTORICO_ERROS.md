@@ -6985,3 +6985,332 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Revisão do Code 2 (9f1d9210):**
   - grupo descendo com alturas diferentes: um parava no chão e os outros seguiam (a distância vertical mudava sem aviso). Agora o grupo inteiro para quando o mais baixo encosta, com aviso. Assert `grupoDesce`: sem a correção "0/100 · SEM AVISO", depois "0/300 · avisa".
   - Posição digitada em parede INCLINADA gravava decimal cheio no mundo (lx 7449,863097…). DECISÃO do Chefe (04/12, opção B): o digitado manda. `pos()`/trena/quadro/planta = exatamente o digitado; o mundo é gravado a 0,001 mm (`r3`), nunca arredondado a mm inteiro; as peças não mudam. Assert `inclinada`: cômodo em losango, 4 posições com ,5 → pos() exato, sem cauda, desfazer/refazer exatos, reabrir igual, peças iguais. Sem a correção: "CAUDA" nas 4. Planta 2D do Claude 3 (31d05dee, juntada numa cópia) mostra o mesmo número: "da Parede 4 · lado A: 812,5 mm · da Parede 1 · lado A: 333,5 mm".
+
+## ABRIR-SO-MEMORIA · projeto salvo por versão antiga era regravado só de abrir e fechar (Chefe 04/12, achado do Code 1; desenho aprovado com 3 condições) — Claude 6
+- **Erro (reproduzido com sementes REAIS, criadas e salvas em cada versão e abertas pela lista de projetos):**
+  - projeto salvo na cab1ff4e (10/11): abrir e fechar REGRAVAVA o arquivo. O `updated` virava agora (mudava a ordem da lista) e entravam `uid` em cada módulo, `wing:0`, `ambOk`, `rpp`, `sobras` e a escolha;
+  - o `uid` era sorteado de novo a cada abertura enquanto não gravava;
+  - apk-780 e c2760777: idênticos.
+  - Obs.: o `clientEnter` é a entrada do link do cliente (somente leitura, trava tudo de propósito). Não serve pra reproduzir.
+- **Causa raiz:** a "base" do salvar automático (`SVSIG`) era tirada logo depois do `loadState`, mas o primeiro desenho ainda completava campos em memória (`idGarante` sorteia uid, passadas de parede gravam `wing`). O 1º salvar automático via diferença, regravava e trocava o `updated`.
+- **Correção (desenho aprovado pelo Chefe):**
+  1. Na abertura do projeto salvo (o invólucro que já reconhecia "abrir"), módulo SEM uid ganha um uid calculado: 'u' + hash(id do projeto) + 'm' + posição no arquivo. Ele nunca fica igual a texto que já exista no projeto (uid, vínculo, grupo, referência…), com sufixo se colidir. É igual em toda abertura até ser gravado. Módulo com uid não muda.
+  2. Na mesma abertura, um desenho completa o resto em memória, e a referência (`__semMexer.base`) é tirada ali.
+  3. `schedSave` e `svFechar`: dado igual à referência não grava nem muda o `updated` (arquivo, ordem da lista e backup ficam byte a byte). Qualquer diferença de dado, da pessoa, do app ou de quem for, encerra o "sem mexer" e grava como sempre, já com o normalizado.
+  4. `edited()` encerra o "sem mexer". O botão de salvar (`saveNow`) grava sempre. Sem migração no arquivo.
+- **Condições do Chefe, provadas:**
+  - (a) logo depois de abrir, na hora e depois de assentar, todas gravam e mudam o `updated`: medida, mover, material, porta, pedra, planta, ambiente, preço e título do cliente;
+  - (b) salvar pedido sem mexer grava;
+  - (c) projeto com uids, vínculo `stkB`, grupo e referência, mais um módulo sem uid e um texto igual ao uid que seria calculado: uids antigos e vínculos iguais, uid novo sem colidir (desvia com sufixo), estável entre aberturas, arquivo idêntico.
+- **Teste:** `testABRIRSOMEMORIA_AbrirEFecharNaoRegravaProjetoAntigoEdicaoSempreGrava`, com as 3 sementes embutidas.
+  - A ponte da bateria simula o app: a lista mora no armazenamento do app (`pLoadAll`/`pSaveAll`), e o salvar leve grava um arquivo antes da lista (o teste descarrega e limpa entre os casos).
+  - No b5ebd593 falha: "cab1ff4e: REGRAVADO" e "referências: … REGRAVADO". Depois passa em 430/820/1366.
+
+## PORTA-CORRER-SOZINHA · abrir projeto com porta de correr mudava os painéis sozinho (varredura do Chefe 05/12/2026; Claude 4)
+- **Erro comprovado** (reproduzido em c02216e8, sabado-planta-2):
+  - painel liso (x 0, w 480) + painel com porta de correr (x 500, w 1200, lado esquerdo);
+  - só abrir o projeto e desenhar: o vizinho ia pra largura 840 e a porta pra x 840 / w 860 (`rpSeamDoor`);
+  - abrir o 3D punha o afastamento do vizinho em 40 (`rpAlignAf`);
+  - o `rpMergeClose` podia juntar e APAGAR painel vizinho;
+  - a conversão `rc` + `supFit` mudava x/w/b/h.
+  - Tudo isso no `roomClamp` (todo desenho e 3D), antes da proteção dos painéis que já existem (`rpConhecido`).
+- **Correção:**
+  - `rpPodeAjustar(a)`: as quatro contas só agem em painel novo (criação), no que está sendo arrastado e no 🔧 Ajustar painel (`__RPAJ`, prévia + ↶);
+  - painel que já existe: aviso na lista de sempre ("a porta de correr pede ajuste nos painéis …"), calculado numa cópia com a mesma conta.
+- **Teste:** testPORTACORRERSOZINHA_ProjetoAntigoNaoMudaAvisoEBotaoAjusta (falha em c02216e8, passa depois). Família de painéis 52/52.
+
+## PEDRA-SOZINHA · abrir projeto, o 3D e o desenho baixavam sozinhos o módulo que entra na pedra (varredura do Chefe 05/12/2026; Claude 4)
+- **Erro comprovado** (c02216e8): projeto salvo com balcão de 900 de altura embaixo de pedra a 820. Ao abrir, o `stAdapta` (todo draw, antes da guarda) o punha em 820 sozinho, com um toast.
+- **Correção:**
+  - a regra que baixa só age no gesto da PEDRA (pedra criada ou mudada: assinatura x/w/d/t/e/saia…), no módulo novo (criação) e, neste commit, no campo da altura do módulo (`setv` h/b, regra antiga do Adauto);
+  - abrir, desfazer (`loadState`), 3D e desenho não baixam mais;
+  - aviso (o quê, a altura, o que cabe, a diferença, "a peça entra na pedra") + botão 🪨 Ajustar à pedra no quadro do módulo, com ↶;
+  - a regra da saia/espessura (o encaixado acompanha a pedra) continua.
+- **Teste:** testPEDRASOZINHA_AbrirNaoBaixaModuloAvisoEBotaoAjusta (falha em c02216e8, passa depois). Família da pedra 61/61.
+
+## CAMERA-FICA · a câmera 3D voltava pra vista inicial sem a pessoa pedir (pedido do Adauto via Chefe, 04/12/2026) — Claude 7
+- **Pedido:** a câmera fica exatamente onde a pessoa deixou (zoom, ângulo, rotação, inclinação, enquadramento) em toda ação. Reabrir o projeto volta a última câmera salva. Sem câmera salva, enquadra como hoje. Centralizar só pelo botão.
+- **Módulo:** 3D (bloco CAM-CONTEXTO, `window.open3D`, quadro da porta/janela do ambiente).
+- **Inventário do que mexe na câmera (e5bc9870):**
+  - Gestos (girar/arrastar/pinça/roda): pedido da pessoa, ficam.
+  - Botões de vista (Isométrica/Frente/Cima/Lado), toque no vazio "Vista reiniciada", ortho: é o botão de centralizar que já existe. Fica.
+  - `open3D` zera a câmera e escolhe a vista inicial pela forma da pedra e das paredes: é o enquadramento da primeira abertura. Fica.
+  - "Só o módulo" (`focOn`) e Andar pela casa (`fpStart/fpStop`): câmera própria, devolvem a câmera ao sair. Ficam.
+  - **ERRO 1 · CAM-CONTEXTO:** a chave da câmera guardada levava tipo/cômodo do ambiente, forma da pedra, paredes laterais e ala. Mudar qualquer um jogava a câmera fora e o `open3D` voltava pra vista inicial.
+  - **ERRO 2 · quadro da porta/janela do ambiente, botões Parede Fundo/Esquerda/Direita (`data-ow`):** girava a câmera pra parede nova e zerava zoom/posição.
+  - **ERRO 3:** a câmera não ficava no projeto. Reabrir sempre voltava pra vista inicial.
+- **Reprodução (430×900, gestos e botões reais, antes e depois):**
+  - Ficavam já em e5bc9870 e em c2760777 (loja): incluir/excluir módulo, medida, Configurações, material, + Porta, gaveta, LED, Mover/Pintar/Mais, ↶/↷, salvar, 2D↔3D, trocar de parede e voltar, girar a tela, planta → 3D, Andar pela casa, Só o módulo, toque Módulo 2D/Normal.
+  - Mudavam (e5bc9870 e c2760777): módulo na parede lateral, pedra em L, ligar/desligar parede lateral, trocar o ambiente, reabrir o projeto.
+  - Só em e5bc9870 conferido: porta do ambiente pra outra parede.
+- **Causa raiz:**
+  - A câmera estava presa à forma do ambiente, e não ao projeto.
+  - Um atalho do quadro da porta mexia na câmera.
+  - Nada guardava a câmera no projeto.
+- **Correção (bloco CAM-CONTEXTO, sem remover nada):**
+  - Chave = projeto aberto (`GER` + `CUR`).
+  - 3D chamado de novo com ele aberto mantém a câmera da tela.
+  - Ao sair do 3D, ao salvar, no ✕/Pronto (`svFechar`) e com o app indo pro fundo, grava `p.cam3` no registro do projeto. Só grava se a pessoa mexeu (diferente da câmera de abertura e da já salva). Não mexe em `p.updated` nem no desenho (`current`). Não grava em somente leitura (RO) nem na tela do cliente (CLV).
+  - Na primeira abertura do 3D do projeto usa `p.cam3`. Sem ele, enquadra como sempre.
+  - Outro projeto aberto com o 3D aberto não leva a câmera do anterior.
+  - Quadro da porta: trocar a parede não mexe mais na câmera (a mensagem continua).
+- **Compatibilidade:**
+  - Projeto antigo sem `cam3` abre igual. Abrir não grava nada (teste confere a biblioteca e o `updated`).
+  - Versão antiga que abrir um projeto com `cam3` ignora o campo.
+- **Testes:**
+  - `testCAMERAFICA_ACameraFicaOndeAPessoaDeixouEmCadaAcaoEReabrirVoltaAUltima`: 21 ações + gravou no projeto, reabrir pela lista, projeto antigo, abrir não grava, botão de vista centraliza, somente leitura. Em e5bc9870 falha em 8 itens (parede lateral, pedra em L, ligar parede, trocar ambiente e voltar, porta pra outra parede, gravou no projeto, reabrir). Depois passa.
+  - `testCAMCONTEXTO_`: expectativa "outroAmbiente" mudou de "vista inicial" pra "mantém a câmera", com comentário do pedido e da data.
+- **Evidência:** `engenharia/evidencias/camera_fica/comparacao.png` (antes × depois: câmera da pessoa, módulo na parede lateral, reabrir o projeto).
+- **Outros módulos:**
+  - A câmera do 2D (perspectiva livre `PV2D`) não foi mexida.
+  - "Só o módulo" e Andar pela casa continuam com a câmera deles.
+  - Não foi possível verificar: teclado do aparelho real e app em aparelho (só simulador de navegador).
+
+## ANDAR-CASA · pendentes (Chefe 04/12, sobre claude/sabado-planta eb9c8a7d) — Claude 7
+- **Porta em parede diagonal na visita:** a porta/janela em parede criada de qualquer ângulo já veio do PORTA-ANGULO (Claude 3, xopOk sem g.skew) e a planSegs do Claude 4 já traz o vão; a visita passa pela porta aberta e a janela barra a 30/45/60° — comportamento correto, agora coberto: `testANDARCASA_PortaEJanelaEmParedeDiagonalNaVisita` (com o gancho `fp3api.olha(yaw)`, só pra teste).
+- **Ponto inicial:** "Andar pela casa" começava sempre no meio da parede do fundo (~0,8 da profundidade), em qualquer cômodo. Agora, com cômodos na planta, começa no ponto do cômodo escolhido na planta (`planNavAtual().room`, `planRooms().pt`) e vai pro lugar livre mais perto (fpFree); sem cômodos, como antes. `testANDARCASA_ComecaNoComodoEscolhidoNaPlanta`: falha antes ("fora de cômodo", começava em 3000,4000) e passa depois.
+- **i18n do 3D (correção do diagnóstico):** eu tinha registrado que "o 3D não passa pelo dicionário". ERRADO: o tradutor (arqueT) passa pelo 3D ("Mover", "Medir", "Fechar" saem em inglês, conferido a 1366 em ?lang=en); o que faltava eram as entradas dos textos novos da visita. Acrescentadas en/es (22, só adição, sem chave repetida): Andar pela casa, Sair de Andar pela casa, ↩ Voltar ao 3D, Em pé/Agachar/Sentar, os avisos do caminho (parede, coluna, ilha, mureta, móvel, porta fechada · toque nela pra abrir, janela: por ela não dá pra passar), porta aberta (só na visita), a dica de entrada e a ajuda do teto. Termos do dicionário: Mureta = Half wall/Murete.
+- **i18n da planta/porta/janela/avisos (Chefe 04/12):** varredura dos textos novos da leva (literais acrescentados de ac64e8a4 a eb9c8a7d passados pelo arqueT em en/es + a planta percorrida em ?lang=en a 1366 e 375: modos parede/porta/janela/cômodo/+ Mais, lados, Medidas, quadro de +Porta/+Janela com todos os botões). 77 entradas en/es (só adição, sem chave repetida): avisos da planta (cômodo não retangular, lado de fora, trocou de cômodo/parede/campo, medida inválida…), + Mais (Escolha Mureta, Ilha ou Coluna; Toque na planta onde fica a ilha/coluna; mureta começa), ímã, pedra e módulos novos da leva. `testI18N_AndarPelaCasaEPlantaTemTraducao` (botões da visita lidos da tela + lista dos avisos): falha antes e passa depois. Fica fora (já era assim antes da leva, não é texto novo): parte do painel de módulo sem tradução ("Toque numa composição…", "Livre montagem…", "Travessão…").
+- **Passada tablet/celular (Chefe 04/12; 375x667x2, 820x1180x2, 1024x1366x2, e 1366):** sonda nas telas novas (planta e modos, + Porta/+ Janela com quadro, Medidas, visita) conferindo controle fora da tela, texto cortado, cortado pelo pai, inalcançável sem rolagem e coberto (elementFromPoint no meio). Defeitos comprovados e corrigidos (cada um no `testTELASTABLET_ControlesDaPlantaEDaVisitaNaoFicamCobertos`, falha antes/passa depois nas 4 telas):
+  1. "↩ Voltar ao 3D" ficava por cima da barra do 3D (título; encostava em Medir/Ambiente a 375, Mais/Fechar a 820, Normal/Módulo 2D a 1024/1366) → agora no topo do desenho, abaixo da barra (meu, ANDAR-CASA).
+  2. A barra do "+ Porta/+ Janela" (fixa no rodapé, z 160) cobria o rodapé da planta (Em cima/Esquerda/Direita/Embaixo, "Selecione uma parede") a 375/820/1024 → enquanto ela está aberta a planta ganha embaixo o espaço dela.
+  3. Trocar pra "+ Mais" com o "+ Porta" só armado deixava a barra por cima de Mureta/Ilha/Coluna → outro modo solta o armado (quadro com prévia fica).
+  4. "→ Abrir 3D" com o "+ Porta" armado deixava a barra solta por cima do 3D → a planta fechada fecha a barra (prévia não confirmada volta, como o ✕).
+  Artefatos da sonda (não são defeito): "📐 Medidas" por cima das setas da visita e painel de Medidas debaixo da planta (só com a planta aberta por baixo do 3D/editor; pelo caminho real o botão não aparece no 3D e o painel abre sem nada coberto nas 3 telas).
+  **Achado levado ao Chefe (não feito, §1):** a planta não tem zoom/pinça nem arrasto (o desenho tem touch-action:none e o viewBox não muda com 2 dedos nem com 1), nas 3 telas; a especificação não pede. Num celular, casa grande fica pequena.
+
+## PLANTA-SINC · auditoria dos 14 erros de sincronização na planta (Chefe 04/12/2026, §11.4; Claude 4)
+Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa parede desenhada, no eixo e inclinada, com ilha e coluna, e o cômodo aberto. Teste: testPLANTASINC_14ErrosNaPlantaFonteUnicaAteODxf (falha em eb9c8a7d, passa depois).
+
+**Erros comprovados (corrigidos):**
+1. **FACE-CORTE (erros 3/4/13):** painel, ripado e prateleira guardados na face de parede nova (`xw.fv`) apareciam no 3D e na vista da parede, mas ficavam fora da lista, do plano de corte, do DXF e da fita do orçamento.
+   - Na planta: 51 peças em vez de 66. Da vista da parede saía outra conta.
+   - Causa: essas contas só leem `S.rp`.
+   - Correção: o `cutGroups`, antes do invólucro das vistas, soma as peças de painel de cada face, calculadas na vista da própria face (a mesma conta, com o nome da parede). O `rpTotals` soma a fita, e o `budget` chama o `rpTotals` também quando só há painel em face.
+2. **APAGA-GUARDADOS:** apagar a parede levava junto, calado, o painel, a prateleira, a pedra e o objeto guardados nela (só o ↶ trazia de volta).
+   - Correção: aviso na hora do que saiu com ela, lembrando o ↶. É só aviso.
+3. **ILHA-ABERTO:** com parede desenhada e cômodo ainda aberto (sem cômodo gravado), calcular o DXF (que monta o 3D) levava a ilha pra dentro da cozinha de hoje (x 7200 → 1200).
+   - Correção: o `islClamp` não mexe quando há parede desenhada (`S.xw`). Antes só valia com cômodo gravado (ILHA-CASA).
+
+**Comportamento correto (conferido):**
+- partsOf igual no eixo e inclinado;
+- módulo, painel, pedra, porta e janela no 3D e na vista da parede;
+- DXF = corte;
+- salvar/fechar/reabrir igual;
+- peça posta e desfeita sai de tudo;
+- ↶ depois de apagar a parede volta tudo;
+- projeto antigo sem planta fabrica igual ao reabrir.
+
+**Riscos identificados (não mexidos):**
+- (a) ⧉ copiar móvel livre (de face ou não) põe a cópia no mesmo lugar do original (lx/lz iguais). É anterior à planta.
+- (b) Sem planta, a ilha fora da largura S.W continua sendo trazida pra dentro a cada 3D/DXF. Regra antiga, decisão do Adauto/Chefe.
+- (c) Ao reabrir, o projeto antigo difere no `wing` ausente → 0. Já conhecido (Chefe 25/11), e fabrica igual.
+
+**Não verificado:** preço em R$ (preços vazios no teste: conferidas as chapas e a fita), aparelho real.
+- **Reprovação do Code 2 no APAGA-GUARDADOS (04/12):**
+  - aviso falso ao abrir outro projeto ou criar projeto novo (`arqueNewProject`), porque o `loadState` desenha por dentro antes do resumo ser atualizado;
+  - correção: carregar não compara (`LD`), e o resumo é gravado depois de carregar;
+  - assert "carregarSemAviso" no testPLANTASINC (2 avisos falsos em dda2145f, 0 depois).
+
+## ILHA-FIX-LEVE · abrir o 3D e calcular peças/orçamento limitavam a posição e a medida da ilha (reprovação do Code 2 no afd487ae, 04/12/2026; Claude 4)
+- **Erro comprovado:** o `islFix`, chamado sozinho pelo 3D (`isl3`, cada build) e pelas peças da ilha (`islVM`: corte e orçamento), limitava x a [−1000, 30000] e z a [0, 30000], w/d/h aos limites do campo e arredondava.
+  - Sem casa, z −300 virava 0, e o aviso "pra trás do fundo" sumia ao abrir o 3D.
+  - Com casa em coordenada negativa, a ilha saía do cômodo e ia pra (−1000, 0).
+- **Correção:** `islFix(a, leve)`. Nos caminhos automáticos (`isl3`, `islVM`), ele só completa o que falta ou é inválido. Limitar e arredondar ficam na criação (`islNew`, mureta nova, desenho) e no gesto da pessoa (campo, arrasto), como antes.
+- **Teste:** testILHAFIXLEVE_3DEContasNaoLimitamAIlha (falha em dda2145f/afd487ae, passa depois). Família da ilha 25/25.
+
+## TEM-CASA + ILHA-BOTOES · parede posterior contava como "casa" e botões do quadro da ilha ainda limitavam posição (Chefe/Code 2 05/12/2026; Claude 4)
+- **Módulo:** ilha/bancada/mureta (quadro do 3D), avisos da planta, área livre (parede posterior).
+- **Como reproduzir (antes, 7d419f70):**
+  1. Ambiente de hoje + parede posterior da área livre (`S.wall.B.xw`, que é uma `S.xw`) + ilha dentro → aviso "fora dos cômodos" falso; ilha fora → sem botão "Trazer pra dentro".
+  2. Casa em coordenada negativa (cômodo -6000..-2000 × -4000..-500), ilha em -4500,-2500 → no quadro, cor da pedra / LED / frente jogavam a ilha pra -1000,0; girar ia pra -400,0.
+- **Causa raiz:** (1) cada guarda olhava `S.xw.length` por conta própria, e a parede posterior é uma `S.xw`; (2) o fim do handler dos botões chamava `islFix(a)` completo (limites de posição/medida) e girar fazia `Math.max(0,z)`.
+- **Correção:** helper único `temCasa()` (cômodos da planta ou alguma `S.xw` que não seja a parede posterior) usado em `islClamp`, no botão/aviso ILHA-MANUAL e na condição ILHA-AVISO; botões e campos do quadro usam `islFix(a,1)` (leve) e os ± / campo limitam só o próprio campo (`islFixCampo`); girar gira em torno do centro sem puxar pra z ≥ 0.
+- **Outros módulos conferidos:** bancada e mureta passam pelo mesmo quadro/handler; `planAvisosFora` não mudou (o retorno cedo sem `S.xw` continua).
+- **Teste:** `testTEMCASA_ParedePosteriorNaoEhCasaEBotoesDoQuadroNaoMexemNaIlha` (falha em 7d419f70: avisos 1, botão false, cor da pedra -1000,0, girar -400,0; passa depois) + família ILHA*.
+
+## FAMPEDRA · auditoria §11.4 da família Pedra (Chefe 04/12/2026; Claude 5) · base claude/sabado-planta @ eb9c8a7d
+- **Pedido:** pedra, cuba e cooktop criadas pelo 2D e pelo 3D na parede do fundo, na parede do lado, na parede desenhada na planta (no eixo e inclinada), na ilha e na mureta com granito. Provar aba Pedra = 3D = resumo da marmoraria = orçamento; salvar/fechar/reabrir; duplicar; desfazer; ambiente livre ligando e desligando; projeto antigo abre igual.
+- **Medidor** (uma pedra de cada vez): dado (w×d, t, e, itens) × 3D (caixas `stc`: extensão, y de t a t+e, recortes `cb`/`ck`) × `marmHtml` (Placa W×D, m², recortes).
+- **Comportamento correto (conferido):**
+  - fundo e lado pelo 2D e pelo 3D, com cuba e cooktop (também pelo seletor do 3D na pedra do lado): dado = 3D = resumo;
+  - salvar/reabrir igual; ↶ volta exato; livre → ligar devolve as pedras iguais (fundo, lado e face da planta);
+  - face da planta no eixo e inclinada pela vista 2D: 3D igual ao dado (inclinada: 1130×971 = 960×606 girada 26,6°) e resumo igual;
+  - ilha: islArea = topo 3D. Mureta: islArea 2,023 m² = topo 2735×415 + 2 cascatas 1070×415, igual às 3 caixas do 3D (a medição "1,160" da primeira rodada só olhava a sombra no chão);
+  - duplicar módulo (modCopy) não mexe em pedra; duplicar projeto (cópia JSON) reabre igual;
+  - projeto antigo (pedra só com id/x/w/d/t/e/items) abre sem mudar uma vírgula, 3D = resumo;
+  - orçamento: não precifica pedra (é da marmoraria; o resumo é o lugar dela), por projeto.
+  - A diferença "reabrir igual false" da primeira rodada era só `wing` vazio → 0 do loadState, que é normalização já registrada (risco do NO-PURO). Não é dado de pedra.
+- **ERRO COMPROVADO (FAMPEDRA-FACE):**
+  - Parede desenhada na planta com balcão na face e 3D › Criar › Pedras › "＋ Pedra em cima dos armários":
+    - com o módulo da face escolhido → a pedra nascia na parede do fundo (face 0, fundo 1);
+    - sem nada escolhido e só a face com balcão → idem;
+    - a cuba pelo 3D ia junto pro fundo.
+  - **Causa:** no bloco PEDRA3D, `paredeDe(m)` só conhecia `m.wing` e/d (o resto virava 'f'), `paredeNova` só listava f/e/d e `criaEm` só entrava na vista e/d. A face 'X<id>:±' (que a vista 2D já sabe criar) nunca era alvo.
+  - **Correção (só no PEDRA3D):**
+    - `paredeDe` devolve `m.face` quando é face de parede que existe;
+    - `paredeNova` inclui as faces com balcão;
+    - `criaEm` entra na vista da face (`__wvTo`, o mesmo caminho do 2D) e roda o mesmo `addStone`;
+    - `wOf`, `todasF` e `item`/`nome`/lista de escolha enxergam a pedra da face; nome "Parede da planta N (lado ±)" com i18n.
+    - O quadro da pedra não abre pra pedra da face (o 3D ainda não edita pedra da face).
+  - **Teste:** `testFAMPEDRA_MaisPedraNo3DNaParedeDaPlantaNasceNaFaceIgualAo2D`. Em eb9c8a7d falha: "face 0 · fundo/lado 1 · igual ao 2D false" e "itens na face -". Depois passa: a pedra é igual à do ＋ Pedra da vista 2D (sem id), ↶ volta igual, cuba vai pra face, reabre igual.
+- **Riscos identificados (não mexidos):**
+  - tocar na pedra da face no 3D não abre quadro (as caixas dela não têm `sid`): editar a pedra da face fica no 2D;
+  - `loadState` faz `q.items.forEach` sem `items||[]` em `S.stones` (no `S.stw` tem). Uma pedra sem `items` quebraria a abertura, mas toda pedra criada pelo app nasce com `items:[]`; não achei formato salvo sem ele;
+  - o SID depois de reabrir olha só fundo e lado: uma pedra nova no fundo pode ganhar o mesmo id de uma pedra da face. Só importa na lista "Em qual pedra?" do 3D, que procura primeiro no fundo/lado.
+
+## FAMPEDRA-ITEMS · pedra sem `items` quebrava a abertura do projeto (risco da auditoria FAMPEDRA; correção pedida pelo Chefe 04/12/2026; Claude 5)
+- **Reproduzido (907cf140):** projeto com `S.stones=[{id,x,w,d,t,e}]` (sem `items`). `loadState` dá "Cannot read properties of undefined (reading 'forEach')". Pela lista de clientes (Abrir) também. A aba Pedra quebra em seguida.
+- **Causa:** em `loadState`, `S.stones.forEach(... q.items.forEach ...)` sem `||[]`. O `S.stw`, logo antes, já fazia `q.items=q.items||[]`.
+- **Correção:** a mesma linha do `S.stw` no `S.stones`: lista vazia só em memória. Abrir não grava (o projeto guardado fica igual, conferido pelo Abrir da lista). Medida e posição não mudam.
+- **Classificação:** erro comprovado em dado montado à mão. Não achei versão do app que salve pedra sem `items` (toda criação põe `items:[]`), então o caso real é arquivo editado ou corrompido.
+- **Teste:** `testFAMPEDRA_PedraSemItemsAbreSemErroSemMudarOArquivo`. Falha em 907cf140 e passa depois.
+
+## FAMPEDRA-SID · pedra nova com o mesmo id de uma pedra da parede da planta (risco da auditoria FAMPEDRA; correção pedida pelo Chefe 04/12/2026; Claude 5)
+- **Reproduzido (907cf140):**
+  - pedra com cuba na face da planta, salvar, e abrir o app do zero (SID=2, NID=1, registro do `idNovo` vazio, como no carregamento da página);
+  - reabrir o projeto e dar ＋ Pedra no fundo: a nova ganha id 2, igual ao da pedra da face;
+  - 3D, "Em qual pedra?" › a da face: a cuba vai pra pedra do fundo.
+- **Causa:** `loadState` calcula o próximo id (SID) e o próximo id de recorte (NID) só com `S.stones` e `S.stw`. As pedras da face (`S.xw[].fv[face].stones`) ficavam de fora. Na mesma página não aparecia, porque o registro global do `idNovo` lembrava os ids já dados.
+- **Correção:** o `loadState` conta também as pedras e os recortes das faces. Nada salvo é renumerado. Projeto que já tenha ids repetidos fica como está; é risco anotado, não muda sozinho.
+- **Teste:** `testFAMPEDRA_PedraDaFaceReabrirCriarOutraIdsUnicosEEmQualPedraCerto`. Falha em 907cf140 ("ids únicos false", "cuba na face 1→1 · no fundo 1→2") e passa depois.
+
+## FAMPEDRA-FACE3D · tocar na pedra da parede da planta no 3D não abria o quadro (risco da auditoria FAMPEDRA; correção pedida pelo Chefe 04/12/2026; Claude 5)
+- **Reproduzido (907cf140):** tocar na pedra da face (parede inclinada) não abre nada. Se o quadro de outra pedra estava aberto, o campo mudava a outra, e o ↶ seguinte levava a pedra da face embora.
+- **Causa:** o 3D tira o `sid` das caixas da face (`face3id='st<id>'`). O `pickItem` só via `sid`, o `itObj` só procurava em `S.stones`/`S.stw`, e o mesmo valia pros tratadores dos botões com `data-stid` (saia, frontão, lateral) e pras seções de área molhada e lateral do quadro.
+- **Correção (mesmo caminho, sem lógica nova):**
+  - o toque devolve `{k:'st',id,face}`;
+  - o `itObj` acha a pedra naquela face;
+  - o limite de comprimento/posição é o comprimento da face;
+  - o destaque fica só nas caixas da face;
+  - as seções de área molhada e lateral usam `itObj()`;
+  - os botões com `data-stid` dentro do quadro da face usam a pedra da face (`window.__itFace`) e reabrem o quadro nela;
+  - os botões do PEDRA3D (`dispara`/`naPedra`) já entravam na vista da face.
+- **Pendente (declarado, não feito):**
+  - formato em L (`qlsh`/`qlfill`: usa `S.W` e refaz os módulos pela parede do fundo);
+  - setinhas e arrasto (a face é girada);
+  - aviso de diferença com os módulos (`difMods`: o x dos módulos da face é `lx`/`lz`). No 3D não aparece pra pedra da face; a conta certa está na vista 2D da face;
+  - toque no cooktop/cuba da face abre o quadro da pedra (não o do item).
+- **Teste:** `testFAMPEDRA_TocarNaPedraDaFaceNo3DAbreOMesmoQuadroEMudaSoEla`. Falha em eb9c8a7d/907cf140 (toque "não abriu", ↶ "face 0") e passa depois.
+
+## COOKTOPGIRA · "o cooktop não está girando ao clicar no girar no 2D em Pedra" (Adauto 04/12/2026, pelo Chefe; Claude 5)
+- **Reproduzido** na publicada (apk-781 = 612b93d1) e na eb9c8a7d: aba Pedra, cooktop na pedra, "⟳ Girar 90°".
+  - Testado com 1, 2, 4 e 5 bocas (f1t, g2f, bdd61, bdd75) e nas pedras do fundo, do lado e da face da planta. A face só existe na eb9c8a7d.
+  - O dado não muda (w/d/rot iguais), e por isso 2D, 3D e resumo também não. Aparece o aviso "Eletrodoméstico tem a medida real do modelo".
+- **Elo que quebrava: COMANDO → DADO.**
+  - O botão (`data-rot`) trocava largura e profundidade **sem marcar `rot`**.
+  - O próximo `draw` passa pelo `eleFix`, que compara a medida do cooktop com a do modelo (`it.rot ? M.d : M.w`). Sem `rot`, a medida girada parece "outra medida", e ele volta pra medida do modelo.
+  - O girar do menu rápido (`itGira`) marcava `rot`.
+- **Família (mesma causa, `rot` ignorado):**
+  - `cookModel(it)` não reconhecia o girado: o cooktop girado pelo menu rápido perdia o modelo. O resumo da marmoraria dava o recorte = vidro (ex.: 514 × 302 em vez de 470 × 260) e as bocas eram recontadas pela largura;
+  - `cookRep` (trocar o modelo) desgirava a medida e mantinha `rot`;
+  - a cuba girada pela aba (sobrepor, embutir, esculpida, tanque, lixeira) ficava sem `rot` e era empurrada pra dentro; o segundo toque não voltava ao lugar;
+  - o botão recusava ("não cabe") ou empurrava, contra o CUBA-FORA (§12).
+- **Correção (ponto comum, sem geometria nova):**
+  - a aba Pedra chama o mesmo `itGira` do menu rápido. O `itGira` gira no lugar (centro mantido), sem empurrar nem recusar; se passar da borda, aparece o aviso do CUBA-FORA (qual, quanto) com o botão;
+  - `cookModel` devolve o mesmo modelo de lado quando `rot` (w↔d e recorte trocados);
+  - `cookLay` gira as mesmas posições de bocas (frações do vidro: (u,v) → (1−v,u));
+  - `cookNb` faz a conta na medida sem giro;
+  - `cookRep` mantém o girado (como o `cubaRep` já fazia).
+- **Girar pelo 3D:** o quadro do 3D não tem botão de girar cuba/cooktop. Não há comando (não inventado).
+- **Ilha/mureta:** não têm cuba/cooktop (`a.st` sem `items`). Não se aplica.
+- **Teste:** `testCOOKTOPGIRA_GirarNaAbaPedraGiraCooktopECubaEm2D3DResumoLadoFaceDesfazReabre`.
+  - Na eb9c8a7d falha: "vira 260x470x302x514" (não gira), "centro false · sem aviso", menuRapido false, cuba "…/0 · volta false".
+  - Depois passa: 4 tamanhos, 5 tipos de cuba, lado, face, ↶, salvar/reabrir, borda, troca de modelo.
+- **Imagens (geradas pelo app):** `engenharia/evidencias/cooktop_gira/antes_eb9c8a7d_2d.png` (não gira, aviso do eleFix) e `depois_2d.png` (460 × 565, bocas giradas). Também `_3d.png`.
+- **Risco (não mexido):** trocar o modelo de um cooktop que passa da borda ainda puxa pra dentro (`cookRep` tem clamp antigo, girado ou não).
+
+## COOKTOPGIRA-TROCA · trocar o modelo do cooktop encolhia e empurrava pra dentro (risco do COOKTOPGIRA; correção pedida pelo Chefe 05/12/2026; Claude 5)
+- **Reproduzido (be0b85e9):**
+  - cooktop de 4 bocas encostado na ponta direita → 🔁 Trocar pelo de 5 bocas (730): foi empurrado pra dentro (centro mudou), sem aviso;
+  - girado perto da frente: o vidro foi encolhido pra 586 (o modelo tem 730) e mudou de lugar.
+- **Causa:** `cookRep` fazia `w=min(modelo, pedra)`, `d=min(modelo, pedra−20)` e prendia x/y dentro da pedra (clamp antigo).
+- **Correção:** medida real do modelo (girada se `rot`), mesmo centro em x e mesmo y. Passou da borda: aviso do CUBA-FORA (qual, quanto) + botão "Trazer pra dentro" com ↶.
+- **Expectativa mudada (pedido do Chefe, 05/12):** `testCOOKTOPGIRA_…` "troca": y −32.5 em vez de 0 (antes era empurrado).
+- **Teste:** `testCOOKTOPGIRA_TrocarOModeloNaoMoveNemEncolheAvisaSePassarDaBorda`. Falha em be0b85e9 e passa depois.
+
+## ELEFIX-AVISO · a medida do eletrodoméstico e do cooktop voltava sozinha pra do modelo (varredura do Claude 4; correção pedida pelo Chefe 05/12/2026; Claude 5)
+- **Reproduzido (a056cc89):**
+  - geladeira com a largura mudada (616 → 566): no próximo desenho volta pra 616, sem aviso;
+  - cooktop mudado (565 → 600) e encostado na ponta: volta pra 565 e é preso dentro da pedra (clamp de x/y), sem aviso nem botão.
+- **Causa:** `eleFix` roda a cada `draw` e grava a medida do modelo. O GA (A3, 28/11) só segurava o que veio do arquivo na abertura. Depois que a pessoa mexia, o "ref" mudava e a conta automática voltava.
+- **Correção:**
+  - o `eleFix` não grava mais nada. A medida diferente da do modelo vira aviso do GA (o quê, quanto) com o botão "Usar a medida do modelo" (manual, `snap` antes = ↶);
+  - no cooktop, o botão aplica a medida no mesmo centro, sem prender na pedra. Se passar da borda, o CUBA-FORA avisa;
+  - o título da barra é "Nada foi mudado sozinho" fora da abertura;
+  - criar continua com a medida do modelo (apAdd/stItemAdd, não é o eleFix);
+  - projeto antigo abre igual, com aviso.
+- **Teste:** `testELEFIX_MedidaDoEletroECooktopNaoVoltaSozinhaAvisoEBotaoComDesfazer`. Falha em a056cc89 ("w 616 · sem aviso", "sem botão") e passa depois.
+
+## PD3B-FACE · botões do quadro da pedra da face fechavam o quadro; cuba da face sem quadro (reprovação do Code 1 05/12/2026, pelo Chefe; Claude 5)
+- **Reproduzido (20c8f9ef):**
+  - pedra da parede da planta aberta no 3D, botões data-pd3b (altura da saia, frontão, frontão na sala, rodapé de pedra, encaixar): aplicam na pedra da face, mas o quadro FECHA. Na pedra do fundo, fica aberto;
+  - o botão da cuba (data-pd3it) no quadro da pedra da face não abria o quadro da cuba, e o campo da cuba não mexia.
+- **Causa:**
+  - `dispara` conferia `todas().indexOf(st)` (sem as pedras das faces) → `itClose`;
+  - os tratadores com `data-stid`, rodando dentro da vista da face, reabriam o quadro com `{k:'st',id}` sem a face;
+  - `itObj` de cook/cuba só procurava no fundo e no lado; o setter da cuba trocava o ISX pra cook sem a face.
+- **Correção (mesmo caminho):**
+  - `todasF()` no `dispara`;
+  - reabrir com a face quando a vista é de face;
+  - `stDaFace(face,id)` no `itObj` de cook e de cuba;
+  - a face vai junto no `pd3it` e no setter da cuba;
+  - setinhas da cuba/cooktop da face ficam desligadas (pendente, como as da pedra da face).
+- **Teste:** `testFAMPEDRA_BotoesDoQuadroDaPedraDaFaceNaoFechamEQuadroDaCubaDaFace`. Falha em 20c8f9ef ("quadro FECHOU", "quadro fechado") e passa depois.
+
+## COOKTOPGIRA-ANTIGO · cooktop girado de projeto antigo mudava o recorte ao abrir (risco 1 do Code 1; decisão do Chefe 05/12/2026, §3/§12; Claude 5)
+- **Reproduzido** (semente: cooktop girado pelo menu rápido antigo, `rot` 90 com w/d trocados, sem `rotV`). Na eb9c8a7d: 4 bocas genéricas, recorte = vidro 514 × 302. Na a7047cd5 (COOKTOPGIRA): "Fit Line 2 bocas", recorte 470 × 260, posição do recorte e 3D diferentes. O dado era igual, mas o resumo da marmoraria, as bocas e o 3D mudavam ao abrir.
+- **Causa:** o `cookModel` do COOKTOPGIRA reconhecia qualquer `rot` como o modelo de lado.
+- **Correção:**
+  - só o giro feito a partir de agora marca `it.rotV`; `cookModel`, `cookLay` e `cookNb` usam a conta girada só com `rotV`;
+  - o girado antigo fica exatamente como antes (assinatura igual à eb9c8a7d: bocas, nome, resumo, 3D, arquivo);
+  - o girado antigo ganha aviso do GA + botão "Usar o recorte do modelo girado" (manual, ↶);
+  - `cookRep` (trocar modelo, ação da pessoa) marca `rotV`.
+- **Teste:** `testCOOKTOPGIRA_ProjetoAntigoComCooktopGiradoAbreIgualAvisoEBotao`. Falha em a7047cd5 e passa depois.
+
+## PEDRA-ID · id repetido fundo/face: lista e escolha do 3D pela pedra errada (risco 2 do Code 1, 05/12/2026; Claude 5)
+- **Reproduzido (a7047cd5),** projeto antigo com o mesmo id numa pedra do fundo e numa da face:
+  - a lista "Pedras do projeto (toque pra editar)" do Criar › Pedras não mostra a da face;
+  - "Em qual pedra?" escolhendo a da face põe a cuba na do fundo.
+- **Causa:** as duas listas passavam o id, e `achaSt`/`todas()` olham só fundo e lado.
+- **Correção:** as listas guardam a pedra pelo índice (`itemSt`/`editaSt`), a lista "toque pra editar" usa `todasF()`, e editar a pedra da face abre o quadro com a face. Nada é renumerado.
+- **Teste:** `testFAMPEDRA_IdRepetidoFundoEFaceListaEEscolhaPelaPedraCerta`. Falha em a7047cd5 e passa depois.
+
+## NID-ITENS · recorte novo repetia o id de um recorte salvo (risco 3 do Code 1, 05/12/2026; defeito anterior ao FAMPEDRA; Claude 5)
+- **Reproduzido (eb9c8a7d e d83dcdfb):** pedra id 50 com cuba id 1 e cooktop id 2; o app aberto do zero (NID=1) e ＋ cuba → a nova ganha id 1 ("[1,2,1]").
+- **Causa:** no `loadState`, o NID só subia com recorte de id maior que o maior id de pedra (`if(i.id>mx)`), no fundo e no lado.
+- **Correção:** o NID passa de todos os recortes (fundo, lado; a face já fazia isso no FAMPEDRA-SID). Nada salvo é renumerado.
+- **Teste:** `testFAMPEDRA_RecorteNovoNaoRepeteIdDeRecorteSalvo`. Falha antes e passa depois.
+
+## CRIAEM-FACE · ＋ Pedra numa face que não abre criava a pedra no fundo (risco 4 do Code 1, 05/12/2026; Claude 5)
+- **Reproduzido (ea19e903):** com `faceFrame` sem resposta, `pd3Api.criaEm(face)` cria a pedra na parede do fundo, com o aviso "Parede da planta N", e deixa um passo no ↶.
+- **Causa:** `criaEm` chamava `entra(face)` e seguia pro `addStone` sem conferir se a vista abriu.
+- **Correção:** se a vista da face não abriu, não cria nada, tira o passo do ↶ e avisa "Não deu pra abrir a parede da planta pra pôr a pedra (…). Nada foi criado." (i18n).
+- **Teste:** `testFAMPEDRA_PedraNaFaceQueNaoAbreNaoCriaNoFundo`. Falha antes e passa depois.
+
+## CENTRO-BOTAO · toque no vazio do 3D reiniciava a vista sozinho ("Vista reiniciada") (pedido do Adauto de 04/12/2026 via Chefe — câmera só centraliza por botão) — Claude 7
+- **Gesto (e5bc9870 e de452b10):** `sel3` sem peça e sem nada no ponto tocado (fundo, fora do ambiente) clicava a Isométrica com `__V3RESET` e mostrava "Vista reiniciada".
+  - Modo Normal: 2 toques no vazio (com a câmera perto, o 2 toques cai no `sel3`). Vale também com ✥ Mover ligado.
+  - Modo peça (`T3MODE 'peca'`, sem botão hoje, só por código): 1 toque no vazio.
+  - Quadro da peça aberto (2 toques na peça): 2 toques fora pra fechar fechavam **e** reiniciavam a vista. Com 1 toque fora o quadro fecha sem mexer na câmera (`sel3(-9999)`), como antes.
+  - Não disparam: Tamanho, Módulo 2D, Pintar (cada um trata o toque antes) e o 1 toque no Normal (`one3`).
+  - "↺ Só voltar a vista" do menu da parede é botão explícito: continua.
+- **Causa raiz:** um reinício de vista ligado a um toque que a pessoa dá sem querer (no vazio). O pedido diz que só um botão específico centraliza.
+- **Correção (§0, nada removido):**
+  - O toque no vazio não mexe na câmera. Aparece o botão discreto "⌖ Centralizar vista" (canto de baixo à direita do 3D), sem diálogo, que some em 4 s.
+  - Só o toque nele centraliza, e é a mesma vista inicial de antes (Isométrica com `__V3RESET`).
+  - A câmera de antes fica guardada e o mesmo botão vira "↩ Voltar à vista anterior" por 6 s (não há ↶ de câmera).
+  - As vistas Isométrica/Frente/Cima/Lado continuam iguais.
+  - en/es: 4 chaves novas.
+- **Teste:** `testCENTROBOTAO_ToqueNoVazioNaoMexeNaCameraESoOBotaoCentraliza`.
+  - Cobre: Normal 2 toques e 1 toque, modo peça, fechar o quadro da peça, Tamanho, Módulo 2D, Mover, Pintar, o botão aparece, centraliza, volta, some sozinho, a Isométrica continua mudando a vista.
+  - Em de452b10 falha em: Normal 2 toques, modo peça, fechar quadro, Mover, botão e voltar. Depois passa.
+- **Achado fora do escopo (não mexido, para decisão):** o 📏 Detalhamento (cotas no 3D) põe a câmera de frente ao ligar (`__cam(0,0.12,0.95)`). É troca de ferramenta que mexe na câmera.
+- **📏 Detalhamento (Chefe 05/12, "alternar ferramentas"):**
+  - Erro: ligar o 📏 fazia `__cam(0,0.12,0.95)` (câmera de frente sozinha).
+  - Correção: a câmera fica e as cotas aparecem igual. O mesmo botão vira "⌖ Ver de frente" (mesma vista de antes) e depois "↩ Voltar à vista anterior".
+  - Com a barra do 📏 aberta, o botão sobe acima dela (no 375 cobria o ✕).
+  - Teste `testCENTROBOTAO_DetalhamentoNaoMexeNaCameraEOBotaoVerDeFrente`: em 8c7584f3 falha em ligar, botão, depois e voltar. Depois passa.
+- **Ressalva do Code 1 (mutante M1, chave antiga):**
+  - `testCAMERAFICA_` ganhou o caso somente leitura: câmera diferente da salva, liga a parede direita e reabre o 3D.
+  - Com a chave antiga o mutante agora falha ("mudou -0.8|0.2|2.2|-30|15 → 1.1|0.5|1.76|…"). Com a chave nova passa.

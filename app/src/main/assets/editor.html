@@ -20430,5 +20430,71 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-pl2lvx]');if(!b)return;SEL=null;try{PLANTA.desenha()}catch(_){}},true);
 })();
 </script>
+<script>
+/* ===== ÁREA LIVRE — MENU E CATÁLOGO (pedido do Adauto 04/12/2026 "Criação de módulos livres dentro dos ambientes"; parte do Claude 8, pelo Chefe) =====
+   ADITIVO. Na aba Ambiente, depois de escolher o ambiente, a pessoa escolhe ONDE criar: as paredes que o modelo aprovado lista (window.AREALIVRE.paredes(rid): frontal,
+   esquerda, direita, posterior se ligada; em cômodo desenhado, as faces dele) ou "Área livre — centro do ambiente".
+   - Parede: é a troca de parede de sempre (wvGo). Nada muda nas paredes de hoje.
+   - Área livre: é só um MODO DE CRIAÇÃO (não grava nada no projeto; entrar e sair não muda nada). Abre o catálogo completo. O módulo escolhido nasce pelo caminho de sempre
+     (mesmos padrões dos Ajustes: é criação, §12) e é solto no piso do ambiente com a função de hoje do móvel livre (wing 'L', lx/lz/rot), com m.area = id do ambiente.
+     Não prende em parede e não empurra ninguém: o que já existia volta exatamente ao que era. Se não houver lugar livre perto do centro, fica no centro e AVISA.
+   - Menu inteligente facilita, não restringe: o catálogo abre inteiro (todas as categorias). Canto em L é de parede: nasce na parede, com aviso, sem bloquear.
+   Não mexe em câmera, mover/duplicar/grupo, planta 2D nem na 4ª parede (outras frentes). */
+(function(){
+ if(!window.AREALIVRE||typeof window.newTpl!=='function')return;
+ var AL=null,CAT0=null;
+ var av=function(t){try{toast(t)}catch(_){}};
+ var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var salas=function(){try{return window.planRooms?planRooms():[]}catch(_){return []}};
+ var ridAtual=function(){try{var at=window.__wvAt&&__wvAt();if(at&&window.wvIsFace&&wvIsFace(at)){var r=salas().filter(function(q){return !q.impl&&q.faces.indexOf(at)>=0})[0];if(r)return r.id}var n=window.planNavAtual?planNavAtual().room:null,q=salas().filter(function(z){return z.id===n})[0];if(q&&!q.impl)return q.id}catch(_){}return 'C0'};
+ var nomeSala=function(rid){var r=salas().filter(function(q){return q.id===rid})[0];if(r&&r.nome)return r.nome;try{var b=document.querySelector('[data-room].on,[data-room][aria-pressed="true"]');if(b)return b.textContent.trim()}catch(_){}return 'Ambiente'};
+ var vistaAgora=function(){try{return (window.__wvAt&&__wvAt())||'f'}catch(_){return 'f'}};
+ /* o modelo lê o projeto inteiro: com outra parede na tela, a leitura passa pelo projeto inteiro e volta (a lista de paredes não pode depender da vista) */
+ var noProjeto=function(fn){var w=null;try{w=window.__wvAt&&__wvAt()}catch(_){}if(w){try{__wvCanon()}catch(_){w=null}}try{return fn()}finally{if(w){try{__wvTo(w)}catch(_){}}}};
+ /* ---------- modo ---------- */
+ var chip=function(){var c=document.getElementById('alchip');if(!AL){if(c)c.hidden=true;return}if(!c){c=document.createElement('div');c.id='alchip';/* faixa própria em cima do desenho (não cobre nenhum botão do cabeçalho) */c.style.cssText='display:flex;gap:6px;align-items:center;justify-content:space-between;margin:0 0 6px;background:#1b1f27;color:#fff;border-radius:10px;padding:4px 6px 4px 12px;font:600 13px system-ui,sans-serif';var cv_=document.querySelector('.main .cv'),col=cv_&&cv_.parentNode;/* dentro da coluna do desenho (a grade da tela continua com as duas colunas de sempre) */if(col)col.insertBefore(c,col.firstChild);else document.body.appendChild(c)}
+  c.innerHTML='<span data-alnome style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">⬜ Área livre · '+esc(nomeSala(AL.rid))+'</span><button data-alcat style="min-height:32px;padding:2px 10px;border-radius:999px;font-size:13px">＋ Criar</button><button data-alsai title="Voltar a criar na parede" aria-label="Voltar a criar na parede" style="min-height:32px;padding:2px 10px;border-radius:999px;font-size:13px">✕</button>';c.hidden=false};
+ var entra=function(rid){if(window.RO){av('Projeto só pra ver: não dá pra criar');return false}AL={rid:rid||'C0'};chip();try{secao()}catch(_){}return true};
+ var sai=function(calado){if(!AL)return;AL=null;if(CAT0!==null){try{CATALL=CAT0}catch(_){}CAT0=null}chip();try{secao()}catch(_){}if(!calado)av('Criando na parede de novo · nada mudou no projeto')};
+ var abreCat=function(){if(!AL)return;/* catálogo completo: todas as categorias (a escolha de antes volta ao sair do modo) */try{if(CAT0===null)CAT0=!!CATALL;CATALL=true}catch(_){}try{catOpen()}catch(_){}try{faixaCat()}catch(_){}};
+ var faixaCat=function(){var b=document.getElementById('catb');if(!b)return;var f=b.querySelector('[data-alfaixa]');if(!AL){if(f)f.remove();return}if(f)return;f=document.createElement('div');f.setAttribute('data-alfaixa','1');f.style.cssText='margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#eef4ff;color:#1b1f27;font-size:13px';f.innerHTML='<b>⬜ Área livre · '+esc(nomeSala(AL.rid))+'</b><br>O que você escolher nasce solto no piso do ambiente. Não prende em parede e não empurra nada. Pode criar quantos quiser.';b.insertBefore(f,b.firstChild)};
+ try{var co=window.catOpen;if(typeof co==='function')window.catOpen=catOpen=function(){var r=co.apply(this,arguments);try{faixaCat();var b=document.getElementById('catb');if(b&&!b.__al){b.__al=1;new MutationObserver(function(){try{faixaCat()}catch(_){}}).observe(b,{childList:true})}}catch(_){}return r}}catch(_){}
+ /* ---------- a escolha, na aba Ambiente ---------- */
+ var secao=function(){var bd=document.getElementById('bd');if(!bd||S.tab!==9)return;var ex=bd.querySelector('[data-alsec]'),rooms=bd.querySelectorAll('[data-room]');if(!rooms.length){if(ex)ex.remove();return}confere();var rid=AL?AL.rid:ridAtual(),L=noProjeto(function(){return AREALIVRE.paredes(rid)}),cur=AL?'livre':vistaAgora();
+  var h='<div style="font-size:12px;color:#475467;margin:0 0 4px">Onde criar os módulos · '+esc(nomeSala(rid))+'</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+L.map(function(q){var on=String(q.id)===String(cur);return '<button data-alop="'+esc(q.id)+'" aria-pressed="'+(on?'true':'false')+'" style="min-height:38px;padding:6px 10px'+(on?';background:#1b1f27;color:#fff;border-color:#1b1f27':'')+'">'+(q.id==='livre'?'⬜ ':'')+esc(q.nome)+'</button>'}).join('')+'</div>';
+  if(!ex){ex=document.createElement('div');ex.setAttribute('data-alsec','1');ex.style.cssText='margin:8px 0;padding:8px 10px;border:1px solid #d0d5dd;border-radius:10px';var ult=rooms[rooms.length-1],pai=ult.parentNode;if(pai&&pai.parentNode&&pai!==bd)pai.parentNode.insertBefore(ex,pai.nextSibling);else bd.appendChild(ex)}if(ex.__h!==h){ex.__h=h;ex.innerHTML=h}};
+ try{var p0=window.panel||panel;if(typeof p0==='function')window.panel=panel=function(){var r=p0.apply(this,arguments);try{secao()}catch(_){}return r}}catch(_){}
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-alop],[data-alcat],[data-alsai]');if(!t)return;e.stopPropagation();
+  if(t.dataset.alsai!==undefined){sai();return}if(t.dataset.alcat!==undefined){abreCat();return}
+  var id=t.dataset.alop;if(id==='livre'){if(entra(ridAtual())){av('⬜ Área livre · '+nomeSala(AL.rid)+': escolha o módulo · ele nasce solto no piso');abreCat()}return}
+  /* parede: a troca de parede de sempre */sai(1);var antes=vistaAgora();try{if(typeof wvGo==='function')wvGo(id)}catch(_){}if(vistaAgora()!==id&&!(id==='f'&&vistaAgora()==='f'))av('Essa parede ainda não abre por aqui');try{secao()}catch(_){}},true);
+ /* trocar de parede pelo cabeçalho, abrir outro projeto: o modo acaba (ele é só da tela) */
+ try{var g0=window.wvGo;if(typeof g0==='function')window.wvGo=wvGo=function(){var r=g0.apply(this,arguments);if(AL&&!CRIANDO)sai(1);else{try{secao()}catch(_){}}return r}}catch(_){}
+ /* desfazer, refazer e abrir projeto não tiram do modo (ele é só da tela); se o ambiente do modo deixou de existir, o modo passa pro ambiente de hoje */
+ var confere=function(){if(AL&&AL.rid!=='C0'&&!salas().some(function(q){return q.id===AL.rid&&!q.impl})){AL.rid='C0';chip()}};
+ /* ---------- criação na área livre ---------- */
+ var CRIANDO=0;
+ var centro=function(rid,m){if(rid&&rid!=='C0'){var r=salas().filter(function(q){return q.id===rid})[0];if(r&&r.pt)return [r.pt[0]-(+m.w||0)/2,r.pt[1]-(+m.d||0)/2]}var D=3000;try{D=roomD()}catch(_){}return [(+S.W||0)/2-(+m.w||0)/2,D/2-(+m.d||0)/2]};
+ var poe=function(m,rid){/* solta com a função de hoje (centro do ambiente de hoje, procura lugar livre); o passo de histórico dela não fica: criar é um passo só */var h=HIST.length,ok=false;try{ok=!!lvSolta(m)}catch(_){}if(HIST.length>h)HIST.length=h;
+  var c=centro(rid,m),achou=ok&&rid==='C0';if(!ok){m.wing='L';m.rot=0;m.lx=Math.round(c[0]);m.lz=Math.round(c[1]);delete m.x}
+  /* cômodo desenhado: a regra de hoje do móvel livre (lvTenta) só conhece as paredes do ambiente de hoje. Aqui o lugar livre é: os 4 cantos da pegada dentro do piso DESTE cômodo (planRoomAt) e sem bater na pegada de outro móvel solto, procurando em volta do centro como a função de hoje faz */
+  var cabe=function(){try{var f=lvFoot(m);if(!f)return false;var den=[[f.x0,f.z0],[f.x1,f.z0],[f.x0,f.z1],[f.x1,f.z1],[(f.x0+f.x1)/2,(f.z0+f.z1)/2]].every(function(p){var r=planRoomAt(p[0],p[1]);return !!r&&r.id===rid});if(!den)return false;/* não bate em outro móvel solto ou de face de parede nova (pegada no chão × pegada, na mesma faixa de altura) */var mb=+m.b||0,mt=mb+(+m.h||0);return !(S.mods||[]).some(function(o){if(!o||o===m||o.wing!=='L')return false;var ob=+o.b||0;if(!(mb<ob+(+o.h||0)-1&&ob<mt-1))return false;var g=lvFoot(o);return !!g&&f.x0<g.x1-1&&g.x0<f.x1-1&&f.z0<g.z1-1&&g.z0<f.z1-1})}catch(_){return false}};
+  if(rid!=='C0'){m.wing='L';m.rot=0;delete m.face;achou=false;for(var t=0;t<=12&&!achou;t++){(t?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]:[[0,0]]).some(function(q){m.lx=Math.round(c[0]+q[0]*t*150);m.lz=Math.round(c[1]+q[1]*t*150);if(cabe()){achou=true;return true}return false})}if(!achou){m.lx=Math.round(c[0]);m.lz=Math.round(c[1])}}
+  else if(!ok){achou=false;for(var t2=0;t2<=12&&!achou;t2++){(t2?[[1,0],[-1,0],[0,1],[0,-1]]:[[0,0]]).some(function(q){try{if(lvTenta(m,c[0]+q[0]*t2*150,c[1]+q[1]*t2*150,0)){achou=true;return true}}catch(_){}return false})}if(!achou){m.lx=Math.round(c[0]);m.lz=Math.round(c[1]);m.rot=0}}
+  m.area=rid;return achou};
+ var nt=window.newTpl;
+ window.newTpl=newTpl=function(i){if(!AL||window.RO)return nt.apply(this,arguments);var t=typeof i==='object'?i:TPL[i];
+  if(t&&t.corner){var rc=nt.apply(this,arguments);av('Canto em L é de parede: foi criado na parede, não na área livre');return rc}
+  confere();var rid=AL.rid,w=null;try{w=window.__wvAt&&__wvAt()}catch(_){}CRIANDO++;var r,novos=[],livre=true;
+  try{if(w)__wvCanon();var LS=['mods','fr','rp','stones','ops','isl'],K=LS.map(function(c){return (S[c]||[]).map(function(o){return [o,JSON.stringify(o)]})}),a0=new Set(S.mods||[]);
+   r=nt.apply(this,arguments);novos=(S.mods||[]).filter(function(m){return m&&!a0.has(m)});novos.forEach(function(m){if(m.corner)return;if(!poe(m,rid))livre=false});
+   /* não empurra ninguém: o que já existia volta exatamente ao que era */LS.forEach(function(c,ci){K[ci].forEach(function(q){if((S[c]||[]).indexOf(q[0])>=0&&JSON.stringify(q[0])!==q[1]){var z=JSON.parse(q[1]);Object.keys(q[0]).forEach(function(k){if(!(k in z))delete q[0][k]});Object.keys(z).forEach(function(k){if(JSON.stringify(q[0][k])!==JSON.stringify(z[k]))q[0][k]=z[k]})}})})}
+  finally{if(w){try{__wvTo(w)}catch(_){}}CRIANDO--}
+  /* a sugestão "ajustar vizinhos ao novo módulo" nasce na criação na parede; o módulo foi pra área livre, então ela não vale mais */try{if(novos.length&&window.libSugLimpa)libSugLimpa()}catch(_){}
+  try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}
+  if(novos.length)setTimeout(function(){av(livre?'⬜ Criado na área livre · '+nomeSala(rid)+' · solto no piso · veja na Planta ou no 3D':'⚠ Criado no centro do ambiente · '+nomeSala(rid)+' · ficou em cima de outra coisa: não achei lugar livre por perto. Nada foi movido.')},90);return r};
+ window.alivre={entra:entra,sai:function(){sai(1)},ativo:function(){return AL?AL.rid:null},abre:abreCat,secao:secao};
+})();
+</script>
 </body></html>
 

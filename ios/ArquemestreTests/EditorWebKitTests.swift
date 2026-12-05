@@ -33955,6 +33955,37 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /// ÁREA LIVRE · Planta 2D · textos (achado do Code 1, 05/12; pedido do Chefe 05/12): o quadro do móvel livre escolhido passa pelo tradutor do
+    /// editor (que troca cada pedaço de texto entre números e pontuação pelo dicionário i18n/en.json e es.json). Cada rótulo fixo fica no próprio
+    /// pedaço e tem chave nos dois idiomas; o texto em inglês e em espanhol sai inteiro, sem português. Antes (31d05dee): "Móvel livre", "área livre de",
+    /// "da Parede …", "giro", "medida da trena" e "perpendicular a cada parede" ficavam em português.
+    func testAREALIVRE_Planta2DTextosTraduzidos() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json(),DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        /* o mesmo jeito do tradutor da tela: texto a texto, pedaço a pedaço entre números e pontuação */
+        var tra=function(D,el){var out='',falta=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var v=n.nodeValue,t=v.trim();if(D[t]!=null){out+=v.replace(t,D[t]);continue}
+          out+=v.split(DL).map(function(q,k){var qt=q.trim();if(k%2||!qt||!/[A-Za-zÀ-ÿ]/.test(qt))return q;if(D[qt]==null){falta.push(qt);return q}return q.replace(qt,D[qt])}).join('')}return {t:out.replace(/\s+/g,' ').trim(),falta:falta}};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];draw();[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]],[[7000,3000],[7000,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8200,1500],'Quarto','quarto');
+        newTpl(T('Balcão 2 portas'));var g=S.mods[0];g.wing='L';g.lx=8000;g.lz=1200;g.rot=0;newTpl(T('Balcão 2 portas'));var f=S.mods[1];f.wing='L';f.lx=1200.5;f.lz=1500;f.rot=30;draw();var S0=JSON.stringify(snapState());
+        PLANTA.abre();await W(250);var X=document.getElementById('planta2d'),SV=X.querySelector('[data-pl2svg]');
+        var toca=function(m){var t=lvFoot(m),M=SV.getScreenCTM(),pt=SV.createSVGPoint();pt.x=(t.x0+t.x1)/2;pt.y=(t.z0+t.z1)/2;pt=pt.matrixTransform(M);['pointerdown','pointerup'].forEach(function(k){SV.dispatchEvent(new PointerEvent(k,{clientX:pt.x,clientY:pt.y,bubbles:true,pointerId:1}))})};
+        var Q=function(){return X.querySelector('[data-pl2lvinfo]')};
+        toca(f);await W(80);var a=tra(EN,Q()),b=tra(ES,Q());R.salaEN=a.t+(a.falta.length?' · FALTA '+a.falta.join('/'):'');R.salaES=b.t+(b.falta.length?' · FALTA '+b.falta.join('/'):'');
+        toca(g);await W(80);a=tra(EN,Q());b=tra(ES,Q());R.quartoEN=a.t+(a.falta.length?' · FALTA '+a.falta.join('/'):'');R.quartoES=b.t+(b.falta.length?' · FALTA '+b.falta.join('/'):'');
+        R.pt=Q().textContent.replace(/\s+/g,' ').trim();PLANTA.fecha();R.igual='projeto igual '+(JSON.stringify(snapState())===S0);R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["salaEN"] as? String, "Free unit 2 · free area of Kitchen from the Left wall: 1200,5 mm · from the Back wall: 1500 mm · rotation 30° (laser measurement, perpendicular to each wall) Close", "inglês inteiro, sem português")
+        XCTAssertEqual(o["salaES"] as? String, "Mueble libre 2 · área libre de Cocina de la Pared izquierda: 1200,5 mm · de la Pared del fondo: 1500 mm · giro 30° (medida del láser, perpendicular a cada pared) Cerrar", "espanhol inteiro, sem português")
+        XCTAssertEqual(o["quartoEN"] as? String, "Free unit 1 · free area of Bedroom from Wall 4 · side A: 925 mm · from Wall 1 · side A: 1025 mm · rotation 0° (laser measurement, perpendicular to each wall) Close", "parede desenhada: \"da Parede\" + número + lado")
+        XCTAssertEqual(o["quartoES"] as? String, "Mueble libre 1 · área libre de Recámara de la Pared 4 · lado A: 925 mm · de la Pared 1 · lado A: 1025 mm · giro 0° (medida del láser, perpendicular a cada pared) Cerrar")
+        XCTAssertEqual(o["pt"] as? String, "Móvel livre 1 · área livre de Quarto da Parede 4 · lado A: 925 mm · da Parede 1 · lado A: 1025 mm · giro 0° (medida da trena, perpendicular a cada parede) Fechar", "em português o texto não mudou")
+        XCTAssertEqual(o["igual"] as? String, "projeto igual true")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testCASAITEM10_AndarPelaCasaCompleta() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

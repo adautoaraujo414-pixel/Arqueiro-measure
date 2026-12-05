@@ -8273,5 +8273,15 @@
 "A trena mediu": "The laser measure read",
 "Você informou": "You entered",
 "Esta parede guarda milímetro inteiro": "This wall stores whole millimeters",
-"vai gravar": "it will save"
+"vai gravar": "it will save",
+"Móvel livre": "Free unit",
+"área livre de": "free area of",
+"giro": "rotation",
+"medida da trena": "laser measurement",
+"perpendicular a cada parede": "perpendicular to each wall",
+"da Parede esquerda": "from the Left wall",
+"da Parede do fundo": "from the Back wall",
+"da Parede direita": "from the Right wall",
+"da Parede posterior": "from the Rear wall",
+"da Parede": "from Wall"
 }

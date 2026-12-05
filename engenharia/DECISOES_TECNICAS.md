@@ -765,3 +765,12 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 - **Quadro (modelo final af812a7c, Chefe 05/12):** "da <parede>: … · da <parede>: …" com o nome das 2 paredes do canto (C0: Parede esquerda / Parede do fundo; desenhado: nome da face, ex. "Parede 4 · lado A"). Os valores são exatamente `AREALIVRE.pos()`: distância perpendicular à face, a medida da trena, com 0,5 mm aparecendo com vírgula. Depois vem o giro.
 - **Cotas:** cada cota tracejada sai do ponto do móvel até a face, perpendicular a ela (`AREALIVRE.eixos`), com o comprimento da medida; a origem (canto do piso) é marcada. Nenhuma conta refeita na planta.
 - **Teste:** `testAREALIVRE_Planta2D`. Falha no a6a35066 (o livre não aparece na planta 2D) e passa nas 4 telas. Inclui um cômodo em losango (paredes a 45°): quadro = `pos()`, e cada cota perpendicular à face, na face, com o comprimento da medida.
+- **Toque dentro do móvel livre (nit (a) do Code 1, decisão do Chefe 05/12: fica como está):**
+  - Dentro do contorno de um móvel da área livre, o toque escolhe o móvel antes de procurar a parede (`planHit`).
+  - A face da parede continua alcançável tocando fora do móvel: na linha da parede, ou do outro lado dela.
+  - Assim, um móvel encostado na parede é sempre escolhível. Nada muda no projeto nos dois casos.
+- **Textos do quadro (nit (b) do Code 1, 05/12):**
+  - Cada rótulo fixo fica no seu próprio pedaço de texto, que é como o tradutor da tela troca o texto.
+  - Os rótulos: "Móvel livre", "área livre de", "da Parede …", "giro", "medida da trena", "perpendicular a cada parede" e "Fechar".
+  - Chaves novas em en/es. Em português o texto é o mesmo de antes.
+  - Teste: `testAREALIVRE_Planta2DTextosTraduzidos`. Falha no 31d05dee e passa depois.

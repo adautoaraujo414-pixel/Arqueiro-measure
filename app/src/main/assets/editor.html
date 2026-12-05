@@ -20374,9 +20374,12 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   toque:function(p,px){var a=A();if(!a)return false;var L=lista(),ach=null;for(var k=L.length-1;k>=0&&!ach;k--){try{if(dentro(p,cantos(L[k].m)))ach=L[k].m}catch(_){}}
    if(!ach){if(vale()){SEL=null}return false}
    SEL=ach;try{var ar=a.area(ach),nv=planNavAtual();if(ar&&nv.room!==ar)planNav({room:ar})}catch(_){}try{PLANTA.desenha()}catch(_){}return true},
-  info:function(){var m=vale(),a=A();if(!m||!a)return '';var p=a.pos(m);if(!p)return '';
-   return '<div data-pl2lvinfo="1" style="margin-top:8px;padding:8px;border-radius:8px;background:#fff4df;color:#3b2a0a;font-size:13px;line-height:1.5"><b>'+esc(nome(m))+'</b> · área livre de <b>'+esc(nomeSala(p.area))+'</b><br> '
-    +'da '+esc(nomeRef(p.refX))+': '+fmt(p.x)+' · da '+esc(nomeRef(p.refZ))+': '+fmt(p.z)+' · giro '+String(p.rot).replace('.',',')+'° <span style="color:#7a6233">(medida da trena, perpendicular a cada parede)</span> '
+  /* i18n (achado do Code 1 05/12): o tradutor da tela quebra o texto nos números e na pontuação e traduz cada pedaço; aqui cada rótulo fixo fica no seu
+     próprio pedaço (chaves en/es: "Móvel livre", "área livre de", "da Parede …", "giro", "medida da trena", "perpendicular a cada parede", "Fechar") */
+  info:function(){var m=vale(),a=A();if(!m||!a)return '';var p=a.pos(m);if(!p)return '';var i=(S.mods||[]).indexOf(m),n=m.nome||m.n||'';
+   var dist=function(f,v){var nm=nomeRef(f),mm_=/^Parede \d/.test(nm)?['da Parede',nm.replace(/^Parede /,'')]:['da '+nm,''];return '<span data-pl2lvref="1">'+esc(mm_[0])+'</span>'+(mm_[1]?' '+esc(mm_[1]):'')+': '+fmt(v)};
+   return '<div data-pl2lvinfo="1" style="margin-top:8px;padding:8px;border-radius:8px;background:#fff4df;color:#3b2a0a;font-size:13px;line-height:1.5"><b><span>Móvel livre</span> '+(i+1)+(n?' · '+esc(n):'')+'</b> · <span>área livre de</span> <b>'+esc(nomeSala(p.area))+'</b><br> '
+    +dist(p.refX,p.x)+' · '+dist(p.refZ,p.z)+' · <span>giro</span> '+String(p.rot).replace('.',',')+'° <span style="color:#7a6233">(<span>medida da trena</span>, <span>perpendicular a cada parede</span>)</span> '
     +'<button data-pl2lvx="1" style="padding:4px 10px;min-height:32px;font-size:13px">Fechar</button></div>'},
   sel:function(){return vale()}
  };

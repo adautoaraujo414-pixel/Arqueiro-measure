@@ -6709,3 +6709,23 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - orçamento do cliente (`orcPayload`) e resumo da marmoraria (`marmHtml`).
 - **Só a escolha (correto, mesmo caso das abas no RELE-OLHAR):** abrir a aba da pedra pelo painel escolhe um módulo, e o salvar automático guarda a escolha. Nenhum dado de fabricação muda.
 - **NÃO VERIFICÁVEL aqui:** o arquivo de backup é gerado pelo app nativo a partir dos projetos salvos. O editor só tem "recuperar backup" (entra como cópia).
+
+## ABRIR-SO-MEMORIA · projeto salvo por versão antiga era regravado só de abrir e fechar (Chefe 04/12, achado do Code 1; desenho aprovado com 3 condições) — Claude 6
+- **Erro (reproduzido com sementes REAIS, criadas e salvas em cada versão e abertas pela lista de projetos):**
+  - projeto salvo na cab1ff4e (10/11): abrir e fechar REGRAVAVA o arquivo. O `updated` virava agora (mudava a ordem da lista) e entravam `uid` em cada módulo, `wing:0`, `ambOk`, `rpp`, `sobras` e a escolha;
+  - o `uid` era sorteado de novo a cada abertura enquanto não gravava;
+  - apk-780 e c2760777: idênticos.
+  - Obs.: o `clientEnter` é a entrada do link do cliente (somente leitura, trava tudo de propósito). Não serve pra reproduzir.
+- **Causa raiz:** a "base" do salvar automático (`SVSIG`) era tirada logo depois do `loadState`, mas o primeiro desenho ainda completava campos em memória (`idGarante` sorteia uid, passadas de parede gravam `wing`). O 1º salvar automático via diferença, regravava e trocava o `updated`.
+- **Correção (desenho aprovado pelo Chefe):**
+  1. Na abertura do projeto salvo (o invólucro que já reconhecia "abrir"), módulo SEM uid ganha um uid calculado: 'u' + hash(id do projeto) + 'm' + posição no arquivo. Ele nunca fica igual a texto que já exista no projeto (uid, vínculo, grupo, referência…), com sufixo se colidir. É igual em toda abertura até ser gravado. Módulo com uid não muda.
+  2. Na mesma abertura, um desenho completa o resto em memória, e a referência (`__semMexer.base`) é tirada ali.
+  3. `schedSave` e `svFechar`: dado igual à referência não grava nem muda o `updated` (arquivo, ordem da lista e backup ficam byte a byte). Qualquer diferença de dado, da pessoa, do app ou de quem for, encerra o "sem mexer" e grava como sempre, já com o normalizado.
+  4. `edited()` encerra o "sem mexer". O botão de salvar (`saveNow`) grava sempre. Sem migração no arquivo.
+- **Condições do Chefe, provadas:**
+  - (a) logo depois de abrir, na hora e depois de assentar, todas gravam e mudam o `updated`: medida, mover, material, porta, pedra, planta, ambiente, preço e título do cliente;
+  - (b) salvar pedido sem mexer grava;
+  - (c) projeto com uids, vínculo `stkB`, grupo e referência, mais um módulo sem uid e um texto igual ao uid que seria calculado: uids antigos e vínculos iguais, uid novo sem colidir (desvia com sufixo), estável entre aberturas, arquivo idêntico.
+- **Teste:** `testABRIRSOMEMORIA_AbrirEFecharNaoRegravaProjetoAntigoEdicaoSempreGrava`, com as 3 sementes embutidas.
+  - A ponte da bateria simula o app: a lista mora no armazenamento do app (`pLoadAll`/`pSaveAll`), e o salvar leve grava um arquivo antes da lista (o teste descarrega e limpa entre os casos).
+  - No b5ebd593 falha: "cab1ff4e: REGRAVADO" e "referências: … REGRAVADO". Depois passa em 430/820/1366.

@@ -294,3 +294,4 @@
 • Porta e janela em parede criada: largura e posição digitadas no quadro são prévia até tocar em ✓ Confirmar. Fechar no ✕ ou tocar fora descarta sem mudar o projeto. Enquanto há prévia, o 🗑 Apagar fica escondido.
 • Canto em L: criado com outra parede na tela (lateral ou parede desenhada na planta), o canto agora nasce igual ao criado na parede do fundo, com as mesmas peças, corte e orçamento. Canto que já estava no projeto não muda.
 • Medidas do cômodo: a Profundidade agora mostra o valor inteiro que vai ser gravado quando a medida tem décimo. Se um móvel na parede do lado não deixa o cômodo encolher até a medida pedida, o painel avisa em quanto ela fica antes de gravar.
+• Medidas pela planta: ao medir uma parede desenhada ou o cômodo inteiro pelo painel aberto na planta, a prévia já aparece no tamanho real na planta e no 3D. Só grava no Aplicar; Cancelar deixa tudo como estava.

@@ -35722,18 +35722,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.desfazer=[await desf('F','len',3600),await desf('L','h',2500),await desf('R','t',110)].join(' | ');
         arqueUnidade('mm');R.erros=__errs.slice(e0).join(' | ').slice(0,400);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
         """#)
-        let esperado = [
-            "F len 3600 mm: campo 3600 · 4000→3600 · ok",
-            "F h 2600.4 mm: campo 2600,4 · 2700→2600.4 · ok",
-            "F t 120 cm: campo 12 · 150→120 · ok",
-            "L len 3000.4 mm: campo 3000,4 · 3500→3000.4 · ok",
-            "L h 2500 cm: campo 250 · 2700→2500 · ok",
-            "L t 100 mm: campo 100 · 150→100 · ok",
-            "R len 3200 cm: campo 320 · 3500→3200 · ok",
-            "R h 2550 mm: campo 2550 · 2700→2550 · ok",
-            "R t 110.4 mm: campo 110,4 · 150→110.4 · ok",
-        ]
-        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado, "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
+        /* a bateria do navegador só confere comparação de texto inteiro (achado do Code 2, 05/12/2026): um ciclo por trecho, separados por " || " */
+        XCTAssertEqual(o["linhas"] as? String, "F len 3600 mm: campo 3600 · 4000→3600 · ok || F h 2600.4 mm: campo 2600,4 · 2700→2600.4 · ok || F t 120 cm: campo 12 · 150→120 · ok || L len 3000.4 mm: campo 3000,4 · 3500→3000.4 · ok || L h 2500 cm: campo 250 · 2700→2500 · ok || L t 100 mm: campo 100 · 150→100 · ok || R len 3200 cm: campo 320 · 3500→3200 · ok || R h 2550 mm: campo 2550 · 2700→2550 · ok || R t 110.4 mm: campo 110,4 · 150→110.4 · ok", "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
         XCTAssertEqual(o["desfazer"] as? String, "desfaz true · refaz true | desfaz true · refaz true | desfaz true · refaz true")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -35782,21 +35772,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
          r=await cicloX(c[0],c[1],'cm','vista');R.linhas.push('X6 '+c.join(' ')+' cm: campo '+r.campo+' · '+r.d0+'→'+r.d1+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok'))}
         arqueUnidade('mm');R.erros=__errs.slice(e0).join(' | ').slice(0,400);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
         """#)
-        let esperado = [
-            "X6 len 2500 mm vista: campo 2500 · 2900→2500 · avisos 0 · ok · desfaz true · refaz true",
-            "X6 len 2500 mm planta: campo 2500 · 2900→2500 · ok",
-            "X6 len 2500 décimo: campo 2500 · 2900→2500 · ok",
-            "X6 len 2500 cm: campo 250 · 2900→2500 · ok",
-            "X6 h 2600 mm vista: campo 2600 · 2700→2600 · avisos 0 · ok · desfaz true · refaz true",
-            "X6 h 2600 mm planta: campo 2600 · 2700→2600 · ok",
-            "X6 h 2600 décimo: campo 2600 · 2700→2600 · ok",
-            "X6 h 2600 cm: campo 260 · 2700→2600 · ok",
-            "X6 t 120 mm vista: campo 120 · 150→120 · avisos 0 · ok · desfaz true · refaz true",
-            "X6 t 120 mm planta: campo 120 · 150→120 · ok",
-            "X6 t 120 décimo: campo 120 · 150→120 · ok",
-            "X6 t 120 cm: campo 12 · 150→120 · ok",
-        ]
-        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado, "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
+        /* a bateria do navegador só confere comparação de texto inteiro (achado do Code 2, 05/12/2026): um ciclo por trecho, separados por " || " */
+        XCTAssertEqual(o["linhas"] as? String, "X6 len 2500 mm vista: campo 2500 · 2900→2500 · avisos 0 · ok · desfaz true · refaz true || X6 len 2500 mm planta: campo 2500 · 2900→2500 · ok || X6 len 2500 décimo: campo 2500 · 2900→2500 · ok || X6 len 2500 cm: campo 250 · 2900→2500 · ok || X6 h 2600 mm vista: campo 2600 · 2700→2600 · avisos 0 · ok · desfaz true · refaz true || X6 h 2600 mm planta: campo 2600 · 2700→2600 · ok || X6 h 2600 décimo: campo 2600 · 2700→2600 · ok || X6 h 2600 cm: campo 260 · 2700→2600 · ok || X6 t 120 mm vista: campo 120 · 150→120 · avisos 0 · ok · desfaz true · refaz true || X6 t 120 mm planta: campo 120 · 150→120 · ok || X6 t 120 décimo: campo 120 · 150→120 · ok || X6 t 120 cm: campo 12 · 150→120 · ok", "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
@@ -35878,31 +35855,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["profDecimoTrena"] as? String, "prévia 3000 · A trena mediu 3000,4 mm. A profundidade do cômodo guarda milímetro inteiro: vai gravar 3000 mm. · gravou 3000 · o app usa 3000 · 3D 3000 · planta 3000")
         XCTAssertEqual(o["profDecimoDigitado"] as? String, "prévia 3001 · Você informou 3000,6 mm. A profundidade do cômodo guarda milímetro inteiro: vai gravar 3001 mm. · gravou 3001 · o app usa 3001 · 3D 3001 · planta 3001")
         XCTAssertEqual(o["profInteiro"] as? String, "prévia 3000 · sem aviso · gravou 3000 · o app usa 3000 · 3D 3000 · planta 3000")
-        XCTAssertEqual(o["profLateralPrevia"] as? String, "afetadas [\"Parede da esquerda: comprimento 3500 → 3300\",\"Parede da direita: comprimento 3500 → 3300\"] · avisos [\"A profundidade fica em 3300 mm e não em 2500 mm: uma parede lateral tem móvel ou pedra ou abertura até lá. O app não encolhe a parede por cima deles.\"] · botão Aplicar mesmo assim · projeto igual true")
+        XCTAssertEqual(o["profLateralPrevia"] as? String, "afetadas [\"Parede da esquerda: comprimento 3500 → 3300\",\"Parede da direita: comprimento 3500 → 3300\"] · avisos [\"A profundidade fica em 3300 mm e não em 2500 mm: tem móvel ou pedra ou ilha ou abertura até lá. O app não encolhe o cômodo por cima deles.\"] · botão Aplicar mesmo assim · projeto igual true")
         XCTAssertEqual(o["profLateralDepois"] as? String, "roomD 3300 · lateral 3300 · planta 3300 · 3D 3300 · ✓ Quarto · Parede do fundo: profundidade do cômodo 2500 mm (fica em 3300 mm) · ↶ desfaz")
         XCTAssertEqual(o["profLateralCampo"] as? String, "3300")
         XCTAssertEqual(o["profLateralDesfez"] as? Bool, true)
-        let esperado = [
-            "cômodo de hoje rW 3600 mm: campo 3600 · 4000→3600 · afetadas 1 · ok · desfaz true · refaz true",
-            "cômodo de hoje rW 3600 décimo: campo 3600,4 · 4000→3600.4 · ok",
-            "cômodo de hoje rW 3600 cm: campo 360 · 4000→3600 · ok",
-            "cômodo de hoje rD 3000 mm: campo 3000 · 3500→3000 · afetadas 2 · ok · desfaz true · refaz true",
-            "cômodo de hoje rD 3000 décimo: campo 3000 · 3500→3000 · ok",
-            "cômodo de hoje rD 3000 cm: campo 300 · 3500→3000 · ok",
-            "cômodo de hoje rH 2600 mm: campo 2600 · 2700→2600 · afetadas 3 · ok · desfaz true · refaz true",
-            "cômodo de hoje rH 2600 décimo: campo 2600,4 · 2700→2600.4 · ok",
-            "cômodo de hoje rH 2600 cm: campo 260 · 2700→2600 · ok",
-            "cômodo desenhado rW 2500 mm: campo 2500 · ok · desfaz true · refaz true · X1 2650/2700/150 3D 2650/2700/150 | X2 2900/2700/150 3D 2900/2700/150 | X3 2650/2700/150 3D 2650/2700/150 | X4 2900/2700/150 3D 2900/2700/150 | X5 2650/2700/150 3D 2650/2700/150 | X6 2900/2700/150 3D 2900/2700/150 | X7 2650/2700/150 3D 2650/2700/150",
-            "cômodo desenhado rW 2500 décimo: campo 2500 · ok",
-            "cômodo desenhado rW 2500 cm: campo 250 · ok",
-            "cômodo desenhado rD 2600 mm: campo 2600 · ok · desfaz true · refaz true · X1 2800/2700/150 3D 2800/2700/150 | X2 2750/2700/150 3D 2750/2700/150 | X3 2800/2700/150 3D 2800/2700/150 | X4 2750/2700/150 3D 2750/2700/150 | X5 2500/2700/150 3D 2500/2700/150 | X6 2750/2700/150 3D 2750/2700/150 | X7 2500/2700/150 3D 2500/2700/150",
-            "cômodo desenhado rD 2600 décimo: campo 2600 · ok",
-            "cômodo desenhado rD 2600 cm: campo 260 · ok",
-            "cômodo desenhado rH 2600 mm: campo 2600 · ok · desfaz true · refaz true · X1 2800/2600/150 3D 2800/2600/150 | X2 2900/2600/150 3D 2900/2600/150 | X3 2800/2600/150 3D 2800/2600/150 | X4 2900/2600/150 3D 2900/2600/150 | X5 2500/2700/150 3D 2500/2700/150 | X6 2900/2700/150 3D 2900/2700/150 | X7 2500/2700/150 3D 2500/2700/150",
-            "cômodo desenhado rH 2600 décimo: campo 2600 · ok",
-            "cômodo desenhado rH 2600 cm: campo 260 · ok",
-        ]
-        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado, "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
+        /* a bateria do navegador só confere comparação de texto inteiro (achado do Code 2, 05/12/2026): um ciclo por trecho, separados por " || " */
+        XCTAssertEqual(o["linhas"] as? String, "cômodo de hoje rW 3600 mm: campo 3600 · 4000→3600 · afetadas 1 · ok · desfaz true · refaz true || cômodo de hoje rW 3600 décimo: campo 3600,4 · 4000→3600.4 · ok || cômodo de hoje rW 3600 cm: campo 360 · 4000→3600 · ok || cômodo de hoje rD 3000 mm: campo 3000 · 3500→3000 · afetadas 2 · ok · desfaz true · refaz true || cômodo de hoje rD 3000 décimo: campo 3000 · 3500→3000 · ok || cômodo de hoje rD 3000 cm: campo 300 · 3500→3000 · ok || cômodo de hoje rH 2600 mm: campo 2600 · 2700→2600 · afetadas 3 · ok · desfaz true · refaz true || cômodo de hoje rH 2600 décimo: campo 2600,4 · 2700→2600.4 · ok || cômodo de hoje rH 2600 cm: campo 260 · 2700→2600 · ok || cômodo desenhado rW 2500 mm: campo 2500 · ok · desfaz true · refaz true · X1 2650/2700/150 3D 2650/2700/150 | X2 2900/2700/150 3D 2900/2700/150 | X3 2650/2700/150 3D 2650/2700/150 | X4 2900/2700/150 3D 2900/2700/150 | X5 2650/2700/150 3D 2650/2700/150 | X6 2900/2700/150 3D 2900/2700/150 | X7 2650/2700/150 3D 2650/2700/150 || cômodo desenhado rW 2500 décimo: campo 2500 · ok || cômodo desenhado rW 2500 cm: campo 250 · ok || cômodo desenhado rD 2600 mm: campo 2600 · ok · desfaz true · refaz true · X1 2800/2700/150 3D 2800/2700/150 | X2 2750/2700/150 3D 2750/2700/150 | X3 2800/2700/150 3D 2800/2700/150 | X4 2750/2700/150 3D 2750/2700/150 | X5 2500/2700/150 3D 2500/2700/150 | X6 2750/2700/150 3D 2750/2700/150 | X7 2500/2700/150 3D 2500/2700/150 || cômodo desenhado rD 2600 décimo: campo 2600 · ok || cômodo desenhado rD 2600 cm: campo 260 · ok || cômodo desenhado rH 2600 mm: campo 2600 · ok · desfaz true · refaz true · X1 2800/2600/150 3D 2800/2600/150 | X2 2900/2600/150 3D 2900/2600/150 | X3 2800/2600/150 3D 2800/2600/150 | X4 2900/2600/150 3D 2900/2600/150 | X5 2500/2700/150 3D 2500/2700/150 | X6 2900/2700/150 3D 2900/2700/150 | X7 2500/2700/150 3D 2500/2700/150 || cômodo desenhado rH 2600 décimo: campo 2600 · ok || cômodo desenhado rH 2600 cm: campo 260 · ok", "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
@@ -35954,16 +35912,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         await av('altura do fundo 2700→2000',null,'h',2000);
         arqueUnidade('mm');R.erros=__errs.slice(e0).join(' | ').slice(0,400);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
         """#)
-        let esperado = [
-            "parede de hoje · salvo no meio da prévia = antes true · salvo depois tem 3600.4 · reabrir 3600.4",
-            "parede nova · salvo no meio da prévia = antes true · salvo depois X6 até 9500,2500 · reabrir 2500",
-            "cômodo desenhado · salvo no meio da prévia = antes true · reabrir X1 2650",
-            "fundo 4000→3300 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"]",
-            "largura do cômodo 4000→3300 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"]",
-            "lateral esquerda 3500→2500 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000,2400/900 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 835 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 835 mm.\"]",
-            "altura do fundo 2700→2000 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Superior 1000 × 750: está a 1.750 mm do chão e passa do teto (o máximo é 1.250 mm). Diferença: 500 mm.\"] · APP [\"Superior 1000 × 750: está a 1.750 mm do chão e passa do teto (o máximo é 1.250 mm). Diferença: 500 mm.\"]",
-        ]
-        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado, "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
+        /* a bateria do navegador só confere comparação de texto inteiro (achado do Code 2, 05/12/2026): um ciclo por trecho, separados por " || " */
+        XCTAssertEqual(o["linhas"] as? String, "parede de hoje · salvo no meio da prévia = antes true · salvo depois tem 3600.4 · reabrir 3600.4 || parede nova · salvo no meio da prévia = antes true · salvo depois X6 até 9500,2500 · reabrir 2500 || cômodo desenhado · salvo no meio da prévia = antes true · reabrir X1 2650 || fundo 4000→3300 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] || largura do cômodo 4000→3300 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] || lateral esquerda 3500→2500 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000,2400/900 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 835 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 835 mm.\"] || altura do fundo 2700→2000 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Superior 1000 × 750: está a 1.750 mm do chão e passa do teto (o máximo é 1.250 mm). Diferença: 500 mm.\"] · APP [\"Superior 1000 × 750: está a 1.750 mm do chão e passa do teto (o máximo é 1.250 mm). Diferença: 500 mm.\"]", "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 }

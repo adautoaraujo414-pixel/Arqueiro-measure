@@ -7817,3 +7817,12 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **Família:** os dois caminhos que chamam `ibSplit` (quadro da parte e menu do vão). Não mexi em `ibSetH` ("Cabe até N mm nessa parte"), que limita medida digitada — fica pra próxima varredura.
 - **Pendência registrada (decisão do Chefe 05/12):** "Não dá pra dividir este vão em cima/embaixo" só recusa porta de correr (função que ainda não existe no editor por vãos) — fica como limite de função. "Não cabe outra divisória nesse vão" é praticamente inalcançável (14 divisórias num balcão de 800 entram).
 - **Teste:** `testPRATELEIRACABIDEIRO_MaisUmaPrateleiraEntraComAvisoEmVezDeRecusar`.
+
+## COTA-DIREÇÃO · medida com direção que entra no vizinho era recusada ("pra esse lado não cabe: nada mudou") (05/12/2026 · varredura de recusas, regra do Adauto de 27/11 · Claude 8)
+- **Erro (bloqueio contra o §12):** dois balcões encostados; no da direita, Largura 800 → 900 com a direção "◀ Esquerda" escolhida na prévia e ✓: "⚠ Pra esse lado não cabe (entra no módulo vizinho): nada mudou".
+- **Causa raiz:** o embrulho do `setv` da prévia com direção (P03) desfazia tudo quando `naoCabe(m)` devolvia qualquer motivo.
+- **Tentativa descartada (com prova):** aplicar direto e só avisar — as passadas de encaixe (`confineAll`) levavam o módulo de volta (ficava em 805, crescendo pro outro lado) ou pra outro lugar da parede (1635). O app mexeria sozinho.
+- **Correção (um mecanismo só, o que já existe):** quando o motivo é "entra no módulo vizinho", abre a MESMA pergunta do campo digitado que entra no vizinho (`#fitq`, "Aplicar mesmo assim" / "Cancelar", 29/11). Aplicando, vai pelo mesmo caminho forçado (`lvx`, par aceito) e a posição final é a da prévia (`o.dir`); a lista de avisos mostra a sobreposição confirmada. O texto da prévia pro vizinho deixou de dizer "Assim nada muda".
+- **Recusas que ficam (avisadas ao Chefe):** "passa da parede ou do fim da pedra", "passa do teto", "passa do chão" e "entra na parede de trás" continuam como no P03 ("nada mudou"). Motivo: fora do vizinho não há par pra aceitar e a regra de hoje traz o módulo pra dentro da parede (ele cresceria pro outro lado, não pro escolhido). Precisa de decisão própria.
+- **Família:** largura, altura e profundidade com direção (o mesmo embrulho). Edição em lote e campo digitado já usavam a pergunta.
+- **Teste:** `testCOTADIRECAO_MedidaComDirecaoQueEntraNoVizinhoPerguntaEAplicaMesmoAssim`; `testP03_…` e `testP02_…` continuam passando sem mudar expectativa.

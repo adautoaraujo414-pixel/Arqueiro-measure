@@ -40050,4 +40050,49 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["antigo"] as? String, "igual true · partes: nic 1820, cab 450 · lista: Base 1800 × 2400 · cabideiro com 450 mm de altura | módulo 1 · vão 1 · parte 2 de cima pra baixo | faltam 150 mm pro mínimo de pendurar (600 mm)")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* COTA-DIREÇÃO (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; varredura de recusas pedida pelo Chefe em 05/12/2026).
+       Medida do módulo com direção escolhida na prévia (P03) que entra no vizinho: o ✓ respondia "⚠ Pra esse lado não cabe (entra no módulo vizinho): nada mudou".
+       Agora abre a MESMA pergunta do campo digitado ("Aplicar mesmo assim" / "Cancelar"): aplicando, ficam a medida e o lado escolhido, por cima, o vizinho não
+       muda e a interseção fica na lista de avisos; desfazer, cancelar, salvar e reabrir conferidos. Parede, teto, chão e parede de trás continuam como no P03. */
+    func testCOTADIRECAO_MedidaComDirecaoQueEntraNoVizinhoPerguntaEAplicaMesmoAssim() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;var TL=[],e0=__errs.length;window.toast=function(t){TL.push(String(t))};delete PR.cotas;
+        var tecla=async function(cs){for(const c of cs){var b=document.querySelector('#calcbar [data-c="'+c+'"]');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await W(40)}await W(350)};
+        var chip=async function(d){var b=document.querySelector('#cotprev [data-cdir="'+d+'"]');if(!b)return false;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await W(300);return true};
+        var est=function(){return S.mods.map(function(m){return 'x '+Math.round(m.x)+' largura '+m.w+' do chão '+m.b+' altura '+m.h}).join(' | ')};
+        var fq=function(){var q=document.getElementById('fitq');if(!q||q.hidden)return 'sem pergunta';return [].map.call(q.querySelectorAll('b,div:not(.note)'),function(x){return x.textContent}).join(' | ')+' | botões: '+[].map.call(q.querySelectorAll('button'),function(x){return x.textContent}).join(', ')};
+        var lista=function(){return p06Avisos().map(function(a){return a.tipo+(a.conf?' confirmada':'')+' · '+a.quanto}).join(' // ')||'nada'};
+        var cena=async function(){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.Hm=1;S.RD=4000;S.mods=[];S.stones=[];draw();newTpl({n:'A',w:800,h:720,d:550,b:0,keep:true,v:[{k:'door',n:2}]});newTpl({n:'B',w:800,h:720,d:550,b:0,keep:true,v:[{k:'door',n:2}]});draw();await W(400)};
+        /* pelo toque: campo do painel → teclado do app → direção na prévia → ✓ */
+        var digita=async function(i,k,dig,dir){S.m=S.mods[i];draw();S.tab=0;panel();await W(150);HIST=[];FUT=[];LASTS=null;histTick();await W(800);var inp=document.querySelector('#bd input[data-k="'+k+'"]');inp.focus();inp.dispatchEvent(new Event('focusin',{bubbles:true}));await W(250);await tecla(dig);var ok=await chip(dir);TL.length=0;await tecla(['ok']);await W(500);return ok};
+        var dir=function(){return TL.filter(function(t){return /Pra esse lado|aplicada mesmo assim/.test(t)}).join(' / ')||'nenhum'};
+        /* dois balcões encostados; o da direita cresce 100 pra ESQUERDA: entra no vizinho */
+        await cena();R.cena=est();var a0=JSON.stringify(S.mods[0]),m0=JSON.stringify(snapState().mods);
+        R.chip=String(await digita(1,'w',['9','0','0'],'esq'));R.depoisDoOk=est()+' · '+fq()+' · aviso de recusa: '+dir();
+        /* Aplicar mesmo assim: fica a medida e o lado escolhido (a lateral esquerda andou 100), por cima; o vizinho não muda; a lista de avisos mostra a interseção */
+        var b=document.querySelector('#fitq [data-fitqs]');TL.length=0;if(b)b.click();await W(500);R.aplicou=est()+' · vizinho igual '+(JSON.stringify(S.mods[0])===a0)+' · aviso: '+dir()+' · lista: '+lista();
+        /* salvar e reabrir igual; desfazer volta ao começo */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(200);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · '+est();
+        await cena();await digita(1,'w',['9','0','0'],'esq');var b2=document.querySelector('#fitq [data-fitqs]');if(b2)b2.click();await W(900);document.getElementById('und').click();await W(400);R.desfaz=est();
+        /* Cancelar: nada muda */
+        await cena();await digita(1,'w',['9','0','0'],'esq');var c=document.querySelector('#fitq [data-fitq="nao"]');if(c)c.click();await W(300);R.cancelou=est()+' · '+fq();
+        /* pro lado que cabe (direita): aplica direto, sem pergunta, como sempre */
+        await cena();await digita(1,'w',['9','0','0'],'dir');R.cabe=est()+' · '+fq();
+        /* o que continua não aplicando (sairia do ambiente): altura pra baixo, abaixo do chão */
+        await cena();await digita(0,'h',['9','0','0'],'baixo');R.chao=est()+' · '+fq()+' · aviso: '+dir();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);delete PR.cotas;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720")
+        XCTAssertEqual(o["chip"] as? String, "true")
+        XCTAssertEqual(o["depoisDoOk"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720 · ⚠ Pra esse lado o módulo entra dentro do vizinho | Largura 800 → 900 mm pro lado escolhido. | A medida ainda não foi aplicada. Os outros móveis não mudam. | botões: Aplicar mesmo assim, Cancelar · aviso de recusa: nenhum")
+        XCTAssertEqual(o["aplicou"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 705 largura 900 do chão 0 altura 720 · vizinho igual true · aviso: Medida aplicada mesmo assim: fica por cima de 1 móvel (o aviso de interseção continua). · lista: sobre confirmada · 100 × 720 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · x 5 largura 800 do chão 0 altura 720 | x 705 largura 900 do chão 0 altura 720")
+        XCTAssertEqual(o["desfaz"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720")
+        XCTAssertEqual(o["cancelou"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720 · sem pergunta")
+        XCTAssertEqual(o["cabe"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 900 do chão 0 altura 720 · sem pergunta")
+        XCTAssertEqual(o["chao"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720 · sem pergunta · aviso: ⚠ Pra esse lado não cabe (passa do chão): nada mudou")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

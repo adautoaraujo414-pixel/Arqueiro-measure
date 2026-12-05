@@ -36630,6 +36630,11 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* a criação troca só a escolha (S.m aponta pro módulo que já existia) sem criar: mesma coisa */newTpl=window.newTpl=function(){S.m=S.mods[0]};var x2=E.mesaL();R.soEscolheu=(x2===null?'nada':'CRIOU')+' · igual '+(JSON.stringify(S.mods)===Z0);
         /* conjunto salvo: sem criar os outros móveis, nada do que existe muda */newTpl=window.newTpl=nt;var a=E.acessorio('cpu'),b=E.acessorio('rod');await W(900);a.m.grp='gE';b.m.grp='gE';a.m.lx=2000;a.m.lz=2000;b.m.lx=3000;b.m.lz=2000;draw();var sv=E.conjSalva(E.conjDe(a.m),'Par');var Z1=JSON.stringify(S.mods);newTpl=window.newTpl=function(){};var rI=null;try{rI=myIns(sv.id)}catch(e){rI='erro '+e.message}R.conjSemCriar='volta '+(rI===null?'nada':String(rI&&rI.nome||rI))+' · igual '+(JSON.stringify(S.mods)===Z1);
         newTpl=window.newTpl=nt;/* com a criação normal continua criando */var ok=E.mesaL();await W(600);R.normal=(ok&&ok.ok)+' · móveis '+S.mods.length+' · o 1º igual '+(JSON.stringify(S.mods[0])===JSON.stringify(JSON.parse(Z0)[0]));
+        /* E5 (Code 3): PAREDE CHEIA de verdade (cozinha de 1700 com 2 balcões). O móvel de escritório nasce na área livre sem a pergunta "Não tem espaço livre" (antes ela ficava aberta e "Usar N mm" criava um armário de parede) */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));await W(900);var Z5=JSON.stringify(S.mods),fq=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)};
+        var r5=E.mesaL();await W(600);R.paredeCheia=(r5&&r5.ok)+' · móveis '+S.mods.length+' · pergunta aberta '+fq()+' · balcões iguais '+(JSON.stringify(S.mods.slice(0,2))===Z5)+' · '+r5.m.wing+' '+r5.m.w+'×'+r5.m.h+'×'+r5.m.d+' · peças '+partsOf(r5.m).length+' · de caixa '+partsOf(r5.m).filter(function(p){return !p.livre}).length;
+        var o5=[E.tampoL(),E.doZero(),E.acessorio('peU')];await W(600);R.paredeCheiaOutros=o5.map(function(x){return x&&x.m?x.m.wing:'nada'}).join(',')+' · pergunta aberta '+fq()+' · balcões iguais '+(JSON.stringify(S.mods.slice(0,2))===Z5)+' · armário de parede novo '+S.mods.slice(2).some(function(q){return q.wing!=='L'});
+        /* acessório sem lugar pedido não nasce em cima de outro do mesmo móvel */['rod','rod','cpu'].forEach(function(k){E.acessorio(k,{m:r5.m})});R.acLadoALado=r5.m.ac.map(function(q){return q.k+' x'+q.x}).join(' | ');
         PR.myMods=[];try{myInject()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["semCriar"] as? String, "mesaL nada · tampoL nada · doZero nada · peU nada · rod nada", "criação que não acontece: nenhuma função do ESCR9 cria nem mexe")
@@ -36638,6 +36643,9 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["soEscolheu"] as? String, "nada · igual true", "criação que só troca a escolha: nada muda")
         XCTAssertEqual(o["conjSemCriar"] as? String, "volta nada · igual true", "usar conjunto sem conseguir criar: nada muda")
         XCTAssertEqual(o["normal"] as? String, "true · móveis 4 · o 1º igual true", "com a criação normal continua criando, sem tocar no 1º")
+        XCTAssertEqual(o["paredeCheia"] as? String, "true · móveis 3 · pergunta aberta false · balcões iguais true · L 1400×750×1400 · peças 5 · de caixa 0", "E5: parede cheia de verdade — a mesa em L nasce na área livre, sem pergunta aberta, balcões idênticos")
+        XCTAssertEqual(o["paredeCheiaOutros"] as? String, "L,L,L · pergunta aberta false · balcões iguais true · armário de parede novo false", "E5: tampo em L, do zero e acessório sozinho também; nenhum armário de parede novo")
+        XCTAssertEqual(o["acLadoALado"] as? String, "rod x0 | rod x50 | cpu x100", "acessórios sem lugar pedido nascem lado a lado, não um em cima do outro")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 

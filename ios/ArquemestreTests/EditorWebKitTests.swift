@@ -15525,6 +15525,37 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testANDARCASA_MovelLivreGiradoColideNoContornoDeVerdade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO Chefe 05/12/2026 (Andar pela casa com módulos livres): móvel livre girado fora de 0/90/180/270 colidia pela caixa reta em volta das peças (bem maior que o móvel): a pessoa parava longe dele e o início da visita fugia de um lugar livre. Agora a colisão segue o contorno girado de cada peça; 0° e móvel de parede ficam como estavam */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        var cena=async function(rot,parede){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));var m=S.mods[0];if(!parede){m.wing='L';m.lx=1500;m.lz=1200;m.rot=rot}else{m.x=1500}draw();if(document.getElementById('v3').hidden){document.getElementById('b3d').click();await W(500)}else{open3D();await W(400)}fp3api.start();await W(400);return m};
+        var anda=function(x,z,yw,n){var f=window.FPV;f.e[0]=x;f.e[2]=z;window.__cam(yw,0,1);for(var i=0;i<n;i++)fp3api.walk(1,0,60);var g=window.FPV;return [g.e[0],g.e[2]]};
+        /* distância do ponto até o contorno do móvel no chão (0 dentro), pelos cantos do lvP */
+        var dist=function(m,p){var H=window.lvIs&&lvIs(m)?[[m.x,0],[m.x+m.w,0],[m.x+m.w,m.d],[m.x,m.d]].map(function(q){return lvP(m,q[0],q[1])}):[[m.x,0],[m.x+m.w,0],[m.x+m.w,m.d],[m.x,m.d]],dentro=true,mn=Infinity;for(var i=0;i<4;i++){var a=H[i],b=H[(i+1)%4],ex=b[0]-a[0],ez=b[1]-a[1],c=ex*(p[1]-a[1])-ez*(p[0]-a[0]);if(i===0)var sg=c;if(c*sg<0)dentro=false;var L=ex*ex+ez*ez,t=Math.max(0,Math.min(1,((p[0]-a[0])*ex+(p[1]-a[1])*ez)/L)),dx=p[0]-(a[0]+t*ex),dz=p[1]-(a[1]+t*ez);mn=Math.min(mn,Math.hypot(dx,dz))}return dentro?0:mn};
+        var parou=function(m,p){var d=dist(m,p);return d>=200&&d<=220+60?'parou na peça':'parou a '+Math.round(d)+' mm'};
+        for(const r of [45,30]){var m=await cena(r);var p0=[window.FPV.e[0],window.FPV.e[2]];R['inicio'+r]=dist(m,p0)>=200?'fora do móvel':'dentro ('+Math.round(dist(m,p0))+' mm)';
+         var a=anda(800,900,3*Math.PI/4,5);R['livreDiagonal'+r]=Math.round(Math.hypot(a[0]-800,a[1]-900))===300?'andou tudo':'parou com '+Math.round(Math.hypot(a[0]-800,a[1]-900))+' de 300 mm (longe do móvel: '+Math.round(dist(m,a))+' mm)';
+         R['quina'+r]=parou(m,anda(300,1596,Math.PI/2,30));R['frenteReta'+r]=parou(m,anda(1620,200,Math.PI,30));fp3api.stop();await W(200)}
+        /* 0° e móvel de parede: como antes */var m0=await cena(0);R.livre0=parou(m0,anda(300,1500,Math.PI/2,30));fp3api.stop();await W(200);
+        var mp=await cena(0,true);var dp=dist(mp,anda(1900,2000,0,30));R.parede=dp>=200&&dp<=340?'parou na frente (como antes)':'parou a '+Math.round(dp)+' mm';/* 300 mm antes e depois: a frente do balcão (portas e pedra) passa da profundidade do corpo */fp3api.stop();await W(200);
+        document.getElementById('v3x').click();await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["inicio45"] as? String, "fora do móvel")
+        XCTAssertEqual(o["livreDiagonal45"] as? String, "andou tudo")
+        XCTAssertEqual(o["quina45"] as? String, "parou na peça")
+        XCTAssertEqual(o["frenteReta45"] as? String, "parou na peça")
+        XCTAssertEqual(o["inicio30"] as? String, "fora do móvel")
+        XCTAssertEqual(o["livreDiagonal30"] as? String, "andou tudo")
+        XCTAssertEqual(o["quina30"] as? String, "parou na peça")
+        XCTAssertEqual(o["frenteReta30"] as? String, "parou na peça")
+        XCTAssertEqual(o["livre0"] as? String, "parou na peça")
+        XCTAssertEqual(o["parede"] as? String, "parou na frente (como antes)")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testZOOMCONTINUO_RodaETrackpadDaoZoomNaMedidaDoQueRolouComOMesmoPassoPorClique() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

@@ -7010,3 +7010,22 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Zoom preso entre 0,55 e 80 no desenho.
   - Câmera presa no modo pessoa (zoom 1 e inclinação limitada).
 - **Fora do 3D:** o editor 2D multivistas tem câmera própria (`camFit` ao escolher a vista e ao trocar a parede). Não é a câmera do 3D.
+
+## VISITA-LIVRES · no Andar pela casa o móvel livre girado bloqueava longe dele (Chefe 05/12/2026: visita com módulos livres) — Claude 7
+- **Reprodução (14b72a14):**
+  - Montagem: balcão livre (`wing 'L'`) girado 45° e 30° no meio da sala.
+  - Andando na diagonal, a ~500 mm do móvel, a pessoa parava com "Móvel no caminho": andou 216 de 300 mm (45°) e 272 de 300 mm (30°).
+  - Em 0° e no móvel de parede, correto.
+- **Causa raiz:**
+  - `fpObs` guarda cada peça como caixa reta (x0..x1, z0..z1), e `fpHit` testa a caixa + raio.
+  - A peça girada pelo `rotY` tem caixa reta bem maior que ela. Na diagonal sobra um triângulo vazio que bloqueava.
+- **Correção (só para móvel livre oblíquo, `lvObl`):**
+  - O obstáculo leva o contorno de verdade da peça no chão: casca convexa dos cantos girados que o `rotY` já guarda em `b.gp`.
+  - `fpHit` passa a testar a distância até esse contorno (< raio), depois do filtro rápido pela caixa.
+  - 0/90/180/270, móvel de parede, paredes e portas: iguais.
+  - O ponto inicial (`fpFree`) usa o mesmo teste, então também começa fora do móvel.
+- **Teste:** `testANDARCASA_MovelLivreGiradoColideNoContornoDeVerdade`.
+  - 45° e 30°: início fora do móvel, diagonal livre anda tudo, quina e frente param a 200–280 mm da peça.
+  - Também confere 0° e o móvel de parede ("como antes", 300 mm, igual antes e depois).
+  - Em 14b72a14 falha nas duas diagonais. Depois passa.
+- **Evidência:** `engenharia/evidencias/visita_livres/comparacao.png`.

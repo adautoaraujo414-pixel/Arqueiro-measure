@@ -236,3 +236,12 @@ Fotos de um tablet com a interface desejada. Sem escala: nenhuma medida foi tira
 2. **Tela "Desenhar planta 2D".** Faixa clara no topo: título "Desenhar planta 2D" à esquerda; à direita "− Minimizar" (claro) e "→ Abrir 3D" (azul cheio). Logo abaixo, barra compacta de botões claros: "+ Parede", "+ Porta", "+ Janela", "+ Cômodo". Área de desenho escura (azul-marinho), vista de cima, paredes em linha branca grossa: Sala (esquerda, altura inteira), Cozinha (direita em cima), Lavanderia (direita embaixo); nomes dos cômodos em branco no meio de cada um; porta de giro com folha e arco de 1/4 entre Sala e Cozinha e outra entre Cozinha e Lavanderia; janela (retângulo duplo) na parede de cima da Cozinha e na parede direita da Lavanderia. Parede sendo desenhada: trecho azul com uma bolinha azul em cada ponta, e um balão claro embaixo "Toque onde a parede termina".
 - O pedido posterior (item 8) acrescenta "+ Mais" à barra (Mureta, Ilha, Coluna).
 - Sem medidas visíveis na tela 2: o pedido diz "Mostre as medidas detalhadas só quando a pessoa estiver criando ou selecionando um elemento".
+
+## ESPELHO NA PORTA · 1 print do Adauto, 05/12/2026 (pelo Chefe; a imagem não vai pro repositório)
+- **Pedido (literal):** "Adicionar ao app opção de ao criar espelho no 3d e chegar próximo da porta o app reconhece, e pergunta espelho só em uma porta ou nas duas, e opção de enquadrar na porta total, aí ficam todas igual, e opção livre que a pessoa arrasta e coloca o tamanho que quiser".
+- **O print (descrição):** móvel de parede com duas portas lado a lado em MDF claro. Um espelho retangular cobre a porta da direita quase inteira, com uma margem pequena e igual em volta. A porta da esquerda fica sem espelho.
+- **O que define:** espelho pode ficar numa porta só; "enquadrado" = do tamanho da porta, com margem igual em volta; espelho retangular colado na frente da porta.
+- **O que NÃO define (sem escala):** a medida da margem e a espessura do vidro. Ficaram 20 mm (a mesma da "Folha inteira" do espelho da porta de correr, editável) e a espessura do espelho que foi arrastado (4 mm por padrão). Pendente de confirmação do Chefe/Adauto.
+- **Analisada:** sim (05/12, por descrição recebida do Chefe).
+- **Comparação e evidência:** `engenharia/evidencias/espelho_porta/` (LEIAME; a cena da referência é `2_so_na_porta_direita.png`).
+- **Testes:** `testESPPORTA_*` (5). Registro: `HISTORICO_ERROS.md` › ESPELHO NA PORTA; `DECISOES_TECNICAS.md` › ESPELHO NA PORTA.

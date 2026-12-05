@@ -734,3 +734,24 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ~~luz de LED de painel em face nova~~ → **feito em 04/12** (FACE-LED): a faixa acesa do ripado e a luz da prateleira (`led3rp`, que não leva `rpid`; agora marcada `rpled`) vão junto pra face, e a entrada da luz (`LEDS`) é refeita apontando pra peça da face;
   - pedra em ambiente 'livre' (hoje a pedra não aparece no 3D em ambiente livre, nem nas paredes de hoje).
 - Teste: testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D (falha em e80764ae, passa depois).
+
+## ESPELHO NA PORTA (pedido do Adauto 05/12/2026, pelo Chefe) — Claude 11
+Pedido aprovado pelo Adauto (texto literal em `REFERENCIAS.md`). Os detalhes marcados com ⏳ foram escolhidos pela recomendação do Claude 11 porque a
+resposta do Chefe ainda não tinha chegado; ficam valendo até ele confirmar ou trocar.
+- **Onde fica o dado (uma fonte só, §4):** no vão da porta, como o espelho da folha de correr, mas com chave própria: `m.v[vi].espP[dq]` (editor de sempre) ou `nó.p.espP[k]` (editor por vãos, junto do `p.gx[k]` da porta). Não reusa `v.esp` em porta de giro pra não acordar dado antigo de um vão que já foi de correr (projeto antigo não muda ao abrir).
+  - `{f:1,mg,d}` = enquadrado na porta (a medida vem da porta menos 2 × margem; acompanha a porta);
+  - `{w,h,x,y,d}` = tamanho livre (mm inteiro; `x` da esquerda e `y` de baixo da porta).
+- **partsOf** gera a peça "Espelho da porta N" (`noCut`, `espP:1`): fora do corte de MDF e do DXF de corte; 2D desenha por cima da porta; `hwOf` lista a medida e o m² (mesma linha "Espelho N mm (m²)" da folha de correr).
+- **3D:** desenhado dentro do desenho da porta, com a mesma conta da folha (fechada, aberta, basculante pra cima e pra baixo), então acompanha abrir/fechar, parede lateral, móvel livre girado e o Movimentar. As caixas levam o nome e a chave da porta: toque, abrir, ocultar e mover continuam valendo pra porta inteira.
+- **Pergunta (§12: uma vez, depois de soltar, sem travar o gesto):** depois de arrasto, 2 toques, Movimentar (setas e campos) ou criação, se o espelho solto ficou com o centro em cima de uma porta (± 60 mm) e até 700 mm na frente/atrás dela, o app pergunta. "Deixar solto" não pergunta de novo pra mesma porta. Nada muda até "✓ Colocar na porta". O espelho solto vira o espelho da porta (1 passo de ↶).
+- ⏳ **Texto:** "🪞 Espelho perto da porta N do módulo M" · Onde: "Só nesta porta" / "Nas duas portas" (3 ou mais: "Em todas as N portas") · Tamanho: "Enquadrar na porta total" / "Tamanho livre" · "✓ Colocar na porta" / "Deixar solto". ("Livre" sozinho o tradutor do app já usa como "Empty" em inglês.)
+- ⏳ **Margem do enquadrado:** 20 mm em volta (porta − 40), igual à "Folha inteira" da correr; editável no quadro (0 = porta inteira). Medida sempre pra baixo no décimo (§5).
+- ⏳ **"Nas duas / todas":** todas as portas de giro e basculantes do módulo.
+- ⏳ **Espessura:** a do espelho arrastado (4 mm por padrão), de 2 a 50; sempre retangular, lapidado. Formato, moldura, acabamento e LED do espelho de parede não vão pra porta (a pergunta avisa).
+- **Tamanho livre:** 4 bolinhas esticam e ✥ muda de lugar no 3D (porta fechada), ou medida digitada; sempre mm inteiro. Passar da porta **só avisa** (peça, quadro): nada é cortado, a porta não muda (§12).
+- **Folha de correr:** a mesma pergunta (com "folha") grava o espelho da folha que já existia (`v.esp[dq]`; "total" = Folha inteira; o livre fica dentro da folha, regra de sempre dela) e abre o quadro da folha. Sem segundo modelo.
+- **Canto em L:** ainda não recebe espelho de porta. Perto dele o app só avisa; o espelho continua solto.
+- **Espelhar módulo:** o espelho vai pra porta do lado espelhado, na posição espelhada.
+- **Política B:** projeto com espelho de porta sai como link `v2` (a versão antiga recusa em vez de abrir sem o espelho), igual ao espelho de parede.
+- ⏳ **Orçamento (P6, aguardando o Chefe):** hoje fica igual ao espelho da folha de correr — aparece na lista de ferragens (medida e m²) e **não soma no total** (não há preço ligado a essa linha). Proposta: somar pela vidraçaria (prata por m² + lapidação por m), como o espelho de parede.
+- **Não feito (seria melhoria opcional, C):** atalho "pôr espelho nesta porta" sem arrastar um espelho. Hoje o quadro da porta só mostra "🪞 Espelho desta porta" quando ela já tem.

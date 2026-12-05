@@ -6939,3 +6939,32 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - orçamento do cliente (`orcPayload`) e resumo da marmoraria (`marmHtml`).
 - **Só a escolha (correto, mesmo caso das abas no RELE-OLHAR):** abrir a aba da pedra pelo painel escolhe um módulo, e o salvar automático guarda a escolha. Nenhum dado de fabricação muda.
 - **NÃO VERIFICÁVEL aqui:** o arquivo de backup é gerado pelo app nativo a partir dos projetos salvos. O editor só tem "recuperar backup" (entra como cópia).
+
+## ESPELHO NA PORTA · reconhecer a porta ao soltar o espelho no 3D (Adauto 05/12/2026, pelo Chefe) — Claude 11
+Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) · código `4139057` · editor por vãos: teste `df30491` · correção `7c9d9a5`. Decisões em `DECISOES_TECNICAS.md` › ESPELHO NA PORTA; referência em `REFERENCIAS.md`.
+- **PEDIDO:** "ao criar espelho no 3d e chegar próximo da porta o app reconhece, e pergunta espelho só em uma porta ou nas duas, e opção de enquadrar na porta total, aí ficam todas igual, e opção livre que a pessoa arrasta e coloca o tamanho que quiser".
+- **COMO ERA (reproduzido no d4c80c8):**
+  - 3D › ＋ Criar › Espelhos tinha: espelho na parede (`S.fr` t:'espelho', salvo em `frx`, fora do partsOf, orçado pela vidraçaria); espelho no vão (`f.vao`); espelho da folha de correr (`v.esp[dq]` → peça "Espelho da folha N" do partsOf → 2D, 3D, lista de ferragens).
+  - Porta de giro e basculante não tinham espelho. O espelho de parede levado até a porta ficava solto, por cima ou dentro do módulo (aviso "ficou dentro do módulo"); não reconhecia a porta e não acompanhava ao abrir.
+  - Jeitos de mover o espelho no 3D: arrasto com o dedo (`FDR`), 2 toques + 2 toques (`FRMV`/`frDropAt`), setas e campos do Movimentar (`mov3d`/`mov3dFim`), campos do quadro.
+- **O QUE MUDOU:** ver as decisões. Resumo do caminho (comando → configuração → peças → 2D → 3D → lista):
+  - vigia depois de cada gesto (`espPVigia`: compara lugar/medida de cada espelho solto com a última vez; só com o 3D aberto e sem gesto em curso) → `espPPerto` (folha da porta no 3D × caixa do espelho) → pergunta (`#epq`, dentro do 3D, não modal) → `espPAplica` (1 `snap()`; grava `espP`, tira o espelho solto) → `partsOf` (peça "Espelho da porta N") → 2D (`slMir2d`, camada de cima) → 3D (`window.espP3`, chamado nos 4 pontos onde a folha é desenhada) → `hwOf`.
+  - Edição: `#epcfg` (quadro) e alças `#epalc` no 3D; `window.espPorta` é a porta pra bateria.
+  - Ao abrir projeto, desfazer ou refazer (`loadState`), a vigia só anota onde cada espelho está: **não pergunta nada** e não muda nada.
+- **FAMÍLIA (§11), conferida no catálogo inteiro (142 itens; 83 têm porta de giro/basculante):**
+  - recebem o espelho (77): inferiores, superiores, torres, guarda-roupas, maleiros, racks e aéreo basculante (sobe e desce), canto reto com painel cego (o cego é fixo: o espelho não gira), cristaleira (porta de vidro) — peça no partsOf, 5 caixas no 3D fechado e aberto, corte igual, tirar volta igual;
+  - folha de correr: usa o espelho da folha que já existia;
+  - **não recebe:** canto em L (4 itens; a porta é desenhada por outro caminho no 3D). O app avisa e deixa o espelho solto.
+  - módulo na parede lateral: conferido (vidro colado na folha, virado com o módulo).
+- **SINCRONIZAÇÃO (os 14 erros):** contada = gerada (1); gerada = desenhada no 2D e no 3D (2); 3D ↔ lista (3) — o vidro do 3D e a linha da lista saem da mesma peça; fora do corte de propósito, `noCut` (4); tirar remove peça, lista e 3D (5, 10, 14); m² somado uma vez por espelho (6, 7); editar não duplica (8); salvar e reabrir igual (9); 2D e 3D leem o mesmo registro (11); espelho de uma porta não mexe na outra, nem em outro vão (12); módulo isolado = projeto (13).
+- **AUDITORIA PREVENTIVA (classificação):**
+  - *erro comprovado (da 1ª versão desta função, `4139057`; achado na conferência da família, antes de entregar):* módulo convertido pro editor por vãos — o registro mora no nó da árvore (`m.rt`) e `espPTem`/`espPConta` só varriam `m.v`. Efeito: o 3D desenhava o espelho, mas a peça não saía do `partsOf` (sem 2D, sem lista) e a Política B não contava (erros 2 e 3 da sincronização). Correção `7c9d9a5`: varrem `m.v` e `m.rt`. Teste: asserts `porVaos` e `porVaosEspelha` do `testESPPORTA_Familia…` (falham no `4139057`);
+  - *comportamento correto:* sem `espP`, catálogo inteiro igual ao `d4c80c8` em partsOf, lista + corte, 3D fechado, 3D aberto, orçamento e 2D (142/142; o "salvo" só difere nos ids aleatórios, e difere igual entre duas rodadas do próprio `d4c80c8`);
+  - *risco identificado:* `espP` de porta que deixou de existir (vão virou gaveta, 2 portas viraram 1) fica guardado e sem efeito; se a porta voltar, o espelho volta. Não é apagado sozinho (§12). Sem aviso hoje;
+  - *risco identificado:* no editor por vãos a chave é o índice da porta dentro do nó (`k`), como o `p.gx[k]`; mudar o número de portas do nó muda qual porta fica com o espelho;
+  - *risco identificado:* porta com espelho + puxador/perfil na frente (barra, concha): o vidro é desenhado por cima da frente da folha, sem recortar o puxador. Só aviso de "passa da porta" existe; não há aviso de puxador coberto;
+  - *não foi possível verificar aqui:* aparelho real (iOS, Android, Windows) e o reflexo do espelho na folha aberta em GPU de celular (no Chromium com SwiftShader desenha certo).
+- **TESTES (bateria):** `testESPPORTA_EspelhoPertoDaPortaPerguntaUmaVez…`, `…_LivreAlcasEMedidaEmMmInteiro…`, `…_FamiliaDePortasEspelharModuloECantoEmLSoAvisa`, `…_ArrastarComODedoSoPerguntaAoSoltar…`, `…_FolhaDeCorrerUsaOEspelhoDaFolhaEModuloNaParedeLateral` — 58 asserts. No `d4c80c8` falham os 5; no `7c9d9a5` passam os 5 em 1366 × 768, 430 × 900 × 3 e 820 × 1180 × 2.
+- **BATERIA COMPLETA:** rodando no `7c9d9a5` (1366 × 768); o resultado entra aqui e no relatório ao Chefe quando terminar.
+- **SEGURANÇA:** nada publicado; nenhum workflow de publicação tocado; sem mudança em armazenamento (o `espP` vai dentro do módulo, que já é salvo); projeto antigo abre igual.
+- **PENDÊNCIAS:** confirmação do Chefe/Adauto dos itens ⏳ das decisões (texto, margem 20, "todas" = módulo inteiro, espessura) e da P6 (somar no orçamento pela vidraçaria ou ficar só na lista, como a correr); espelho em porta de canto em L; atalho sem arrasto (C); aviso de puxador coberto; DXF do espelho de porta pra vidraçaria (hoje só o de parede tem); teste em aparelho real.

@@ -6981,3 +6981,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - criar continua com a medida do modelo (apAdd/stItemAdd, não é o eleFix);
   - projeto antigo abre igual, com aviso.
 - **Teste:** `testELEFIX_MedidaDoEletroECooktopNaoVoltaSozinhaAvisoEBotaoComDesfazer`. Falha em a056cc89 ("w 616 · sem aviso", "sem botão") e passa depois.
+
+## PD3B-FACE · botões do quadro da pedra da face fechavam o quadro; cuba da face sem quadro (reprovação do Code 1 05/12/2026, pelo Chefe; Claude 5)
+- **Reproduzido (20c8f9ef):**
+  - pedra da parede da planta aberta no 3D, botões data-pd3b (altura da saia, frontão, frontão na sala, rodapé de pedra, encaixar): aplicam na pedra da face, mas o quadro FECHA. Na pedra do fundo, fica aberto;
+  - o botão da cuba (data-pd3it) no quadro da pedra da face não abria o quadro da cuba, e o campo da cuba não mexia.
+- **Causa:**
+  - `dispara` conferia `todas().indexOf(st)` (sem as pedras das faces) → `itClose`;
+  - os tratadores com `data-stid`, rodando dentro da vista da face, reabriam o quadro com `{k:'st',id}` sem a face;
+  - `itObj` de cook/cuba só procurava no fundo e no lado; o setter da cuba trocava o ISX pra cook sem a face.
+- **Correção (mesmo caminho):**
+  - `todasF()` no `dispara`;
+  - reabrir com a face quando a vista é de face;
+  - `stDaFace(face,id)` no `itObj` de cook e de cuba;
+  - a face vai junto no `pd3it` e no setter da cuba;
+  - setinhas da cuba/cooktop da face ficam desligadas (pendente, como as da pedra da face).
+- **Teste:** `testFAMPEDRA_BotoesDoQuadroDaPedraDaFaceNaoFechamEQuadroDaCubaDaFace`. Falha em 20c8f9ef ("quadro FECHOU", "quadro fechado") e passa depois.

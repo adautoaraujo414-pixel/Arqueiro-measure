@@ -745,6 +745,11 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 - **Origem da medida:** canto esquerdo-fundo do piso. É só exibição; o dado fica em mm do mundo.
   - C0: 0,0.
   - Cômodo desenhado: o piso é o contorno da planta recuado meia espessura de cada parede, com os cantos no cruzamento das vizinhas (achado do Code 2, 04/12). A origem é o canto com menor x+z (empate: menor z), sempre dentro do cômodo, também girado.
+  - Eixos (decisão provisória do Chefe 04/12, "a medida é a que a TRENA acha"):
+    - x = distância perpendicular do móvel à face da parede "esquerda" desse canto (a de face virada mais pra +x);
+    - z = distância perpendicular à face da outra ("fundo");
+    - pos() diz o nome das duas faces (refX/refZ);
+    - em canto não ortogonal, continuam as duas distâncias perpendiculares.
   - pos() tem 1 casa; na tela, mostrar em mm inteiro.
 - **Padrões provisórios do Chefe:**
   - "vincular módulos" = agrupar (encostar/encaixar só por ação com confirmação);

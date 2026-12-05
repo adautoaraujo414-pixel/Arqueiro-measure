@@ -33878,22 +33878,27 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         newTpl(T('Balcão 2 portas'));var g=S.mods[0];g.wing='L';g.lx=8000;g.lz=1200;g.rot=0;draw();R.casa='área '+(A.area(g)===rid)+' · origem '+JSON.stringify(A.origem(rid))+' · pos '+JSON.stringify(A.pos(g))+' · paredes '+A.paredes(rid).length+' · última '+A.paredes(rid).slice(-1)[0].nome;
         g.area='C0';R.escolhida='área '+A.area(g);delete g.area;
         /* grupo */newTpl(T('Balcão 2 portas'));var h=S.mods[1];h.wing='L';h.lx=8000;h.lz=2000;g.grp=7;h.grp=7;newTpl(T('Balcão 2 portas'));R.grupo=A.grupo(g).length+' · sem grupo '+A.grupo(S.mods[2]).length;
-        /* origem em cômodo girado (achado do Code 2 04/12): canto de verdade do piso, recuado meia espessura de cada parede */
+        /* medida que a trena acha (decisão do Chefe 04/12, achado do Code 2): origem = canto real do piso; x e z = distâncias perpendiculares às faces das duas paredes desse canto, conferidas contra a face real */
         var cena=function(W,pt){loadState(initLimpo());W.forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom(pt,'C','sala');var r=planRooms().filter(function(r){return !r.impl})[0];return r?r.id:null};
-        var rid=cena([[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]],[[7000,3000],[7000,100]]],[8200,1500]);R.eixo=JSON.stringify(A.origem(rid));
-        rid=cena([[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[6500,3000]],[[6500,3000],[7000,100]]],[8200,1500]);R.inclinada=JSON.stringify(A.origem(rid));
-        rid=cena([[[8000,0],[10000,2000]],[[10000,2000],[8000,4000]],[[8000,4000],[6000,2000]],[[6000,2000],[8000,0]]],[8000,2000]);var o=A.origem(rid);R.losango=JSON.stringify(o)+' dentro '+(planRoomAt(o[0]+1,o[1]+1)&&planRoomAt(o[0]+1,o[1]+1).id===rid);
+        var mv=function(x,z){S.mods=[];var m={w:600,h:800,d:500,b:0,x:0,wing:'L',lx:x,lz:z,rot:0,v:[]};S.mods.push(m);return m};
+        /* contra a face real: a distância perpendicular do móvel até a face (linha do meio da parede recuada t/2) */
+        var face=function(a,b,pt,t){var dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;var s=(pt[0]-a[0])*nx+(pt[1]-a[1])*nz;return Math.round((Math.abs(s)-t/2)*10)/10};
+        var rid=cena([[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]],[[7000,3000],[7000,100]]],[8200,1500]);var m=mv(8000,1200);var p=A.pos(m);R.eixo=JSON.stringify(A.origem(rid))+' x '+p.x+'='+face([7000,3000],[7000,100],[8000,1200],150)+' z '+p.z+'='+face([7000,100],[9500,100],[8000,1200],150)+' · '+p.refX+'/'+p.refZ;
+        rid=cena([[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[6500,3000]],[[6500,3000],[7000,100]]],[8200,1500]);m=mv(7500,1500);p=A.pos(m);R.inclinada=JSON.stringify(A.origem(rid))+' x '+p.x+'='+face([6500,3000],[7000,100],[7500,1500],150)+' z '+p.z+'='+face([7000,100],[9500,100],[7500,1500],150)+' · '+p.refX+'/'+p.refZ;
+        rid=cena([[[8000,0],[10000,2000]],[[10000,2000],[8000,4000]],[[8000,4000],[6000,2000]],[[6000,2000],[8000,0]]],[8000,2000]);m=mv(7700,1500);p=A.pos(m);var o=A.origem(rid);R.losango=JSON.stringify(o)+' dentro '+(planRoomAt(o[0],o[1]+2)&&planRoomAt(o[0],o[1]+2).id===rid)+' x '+p.x+'='+face([6000,2000],[8000,0],[7700,1500],150)+' z '+p.z+'='+face([8000,0],[10000,2000],[7700,1500],150)+' · '+p.refX+'/'+p.refZ;
+        loadState(initLimpo());var mc=mv(1200,1500),pc=A.pos(mc);R.c0='x '+pc.x+' z '+pc.z+' · '+pc.refX+'/'+pc.refZ;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["api"] as? String, "livre,area,origem,pos,paredes,mods,parede4,grupo")
-        XCTAssertEqual(o["hoje"] as? String, "parede null · livre C0 · pos {\"area\":\"C0\",\"x\":1200,\"z\":1500,\"rot\":30} · paredes f,e,d,livre · mods C0 1 · 4ª false", "projeto de hoje: o móvel livre é da área livre do ambiente; o da parede não; sem 4ª parede")
+        XCTAssertEqual(o["api"] as? String, "livre,area,origem,eixos,pos,paredes,mods,parede4,grupo", "API do modelo · eixos/refX/refZ pela decisão do Chefe 04/12 (medida da trena)")
+        XCTAssertEqual(o["hoje"] as? String, "parede null · livre C0 · pos {\"area\":\"C0\",\"x\":1200,\"z\":1500,\"rot\":30,\"refX\":\"e\",\"refZ\":\"f\"} · paredes f,e,d,livre · mods C0 1 · 4ª false", "projeto de hoje: o móvel livre é da área livre do ambiente; o da parede não; sem 4ª parede")
         XCTAssertEqual(o["quarta"] as? String, "Parede frontal | Parede esquerda | Parede direita | Parede posterior | Área livre — centro do ambiente", "a 4ª parede só aparece quando ligada")
         XCTAssertEqual(o["naoGrava"] as? String, "igual true", "ler não grava nada")
         XCTAssertEqual(o["reabre"] as? String, "igual true · área C0", "salvar e reabrir: igual, sem campo novo")
-        XCTAssertEqual(o["casa"] as? String, "área true · origem [7075,175] · pos {\"area\":\"C1\",\"x\":925,\"z\":1025,\"rot\":0} · paredes 5 · última Área livre — centro do ambiente", "cômodo desenhado: medida a partir do canto esquerdo-fundo do piso (face das paredes); as 4 faces + área livre")
-        XCTAssertEqual(o["eixo"] as? String, "[7075,175]", "cômodo no eixo: canto esquerdo-fundo na face das paredes")
-        XCTAssertEqual(o["inclinada"] as? String, "[7063.2,175]", "parede esquerda inclinada: o canto do piso no cruzamento das faces (antes o retângulo envolvente dava 6575, fora do piso)")
-        XCTAssertEqual(o["losango"] as? String, "[8000,106.1] dentro true", "cômodo girado: a origem é um canto do piso e fica dentro (antes [6075,75], fora)")
+        XCTAssertEqual(o["casa"] as? String, "área true · origem [7075,175] · pos {\"area\":\"C1\",\"x\":925,\"z\":1025,\"rot\":0,\"refX\":\"X4:+\",\"refZ\":\"X1:+\"} · paredes 5 · última Área livre — centro do ambiente", "cômodo desenhado: medida a partir do canto esquerdo-fundo do piso (face das paredes); as 4 faces + área livre")
+        XCTAssertEqual(o["eixo"] as? String, "[7075,175] x 925=925 z 1025=1025 · X4:+/X1:+", "cômodo no eixo: x e z = distância até a face da parede esquerda e do fundo")
+        XCTAssertEqual(o["inclinada"] as? String, "[7063.2,175] x 655.6=655.6 z 1325=1325 · X4:+/X1:+", "parede esquerda inclinada: x perpendicular à face dela (antes o retângulo envolvente errava 14 mm)")
+        XCTAssertEqual(o["losango"] as? String, "[8000,106.1] dentro true x 773.5=773.5 z 1197.8=1197.8 · X4:+/X1:+", "cômodo girado: origem no canto do piso (dentro), x e z perpendiculares às duas paredes do canto (antes [6075,75], fora)")
+        XCTAssertEqual(o["c0"] as? String, "x 1200 z 1500 · e/f", "ambiente de hoje: igual a antes (esquerda e fundo)")
         XCTAssertEqual(o["escolhida"] as? String, "área C0", "m.area escolhido vale")
         XCTAssertEqual(o["grupo"] as? String, "2 · sem grupo 1", "m.grp junta o grupo")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")

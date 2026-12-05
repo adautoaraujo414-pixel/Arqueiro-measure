@@ -36014,4 +36014,64 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "peças livres 2", "↶ volta a peça apagada")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* ESCRITÓRIOS · etapa 4, parte do Claude 9 (Adauto 04/12/2026; Chefe 05/12): "Construir do zero" (móvel por peças vazio + componentes em qualquer ordem)
+       e "salvar o conjunto em Meus Modelos" (grupo de móveis livres num modelo só; ao usar entram juntos, agrupados). Agrupar/desagrupar é do Claude 6. */
+    func testESCRITORIO_ConstruirDoZeroESalvarConjuntoEmMeusModelos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;PR.myMods=[];
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var PP=function(m){return partsOf(m).map(function(p){return p.name+'|'+p.x+','+p.y+','+p.w+','+p.h+'|'+p.cl+'x'+p.cw+'|'+p.mat+'|'+(p.rpz||[p.pz,p.pd]).join('-')+'|'+(p.note||'')}).join('\n')};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        var pec=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+(p.ac?p.w+'×'+p.h+'×'+p.pd:p.cl+'×'+p.cw+' '+p.mat)+' @'+p.x+','+p.y+','+(p.rpz?p.rpz[0]:p.pz)}).join(' | ')};
+        /* projeto antigo ao lado: nada dele muda */loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(900);var bal=S.mods[0],zb=JSON.stringify(bal),hb=hx(PP(bal));
+        /* CONSTRUIR DO ZERO: nasce vazio (nenhuma peça, nada no corte) */var z=E.doZero();await W(900);var m=z.m,mi=S.mods.indexOf(m);R.vazio='móveis '+S.mods.length+' · '+m.nome+' '+m.w+'×'+m.h+'×'+m.d+' · peças '+partsOf(m).length+' · livre '+m.wing+' · semCx '+m.semCx;
+        S.m=m;S.mi=mi;S.tab=0;panel();var bd=document.getElementById('bd');R.secao=!!bd.querySelector('[data-e9z]')+' · MDF '+[].map.call(bd.querySelectorAll('[data-e9poe]'),function(b){return b.textContent.replace('＋ ','')}).join(',')+' · comprados '+bd.querySelectorAll('[data-e9ac]').length+' · cabe '+(bd.scrollWidth<=bd.clientWidth+1);
+        /* qualquer ordem: pé, painel frontal, tampo, pé, e um 3º pé (lugar ocupado: nasce ao lado, com aviso) · um passo do ↶ cada */
+        var seq=['pepn','pfront','tampo','pepn','pepn'],av=[];for(var i=0;i<seq.length;i++){S.m=m;S.mi=mi;S.tab=0;panel();document.getElementById('bd').querySelector('[data-e9poe="'+seq[i]+'"]').click();await W(900);m=S.mods[mi];av.push(/nasceu ao lado/.test(TO[TO.length-1])?'ao lado':'no lugar')}
+        R.ordem=av.join(',');R.pecas=pec(m);
+        S.m=m;S.mi=mi;S.tab=0;panel();document.getElementById('bd').querySelector('[data-e9ac="fio"]').click();await W(900);m=S.mods[mi];R.comAcessorio=pec(m).split(' | ').slice(-1)[0];
+        var g=cutGroups().map;R.corte=Object.keys(g).filter(function(k){return g[k].names.some(function(n){return / · livre$/.test(n)})}).sort().map(function(k){return g[k].qty+'× '+g[k].L+'×'+g[k].W+' '+g[k].mat}).join(' | ');
+        __build();var bx={};__boxes().forEach(function(b){if(parseInt(b.nm,10)!==mi||b.a<.95)return;bx[b.pk]=1});R.tresD=Object.keys(bx).length+' peças no 3D de '+partsOf(m).length;
+        R.antigo='balcão igual '+(JSON.stringify(S.mods[0])===zb)+' · peças '+(hx(PP(S.mods[0]))===hb);
+        await und();R.desfaz1='acessórios '+((S.mods[mi].ac||[]).length)+' · peças '+S.mods[mi].pl.length;await und();R.desfaz2='peças '+S.mods[mi].pl.length;document.getElementById('red').click();await W(250);document.getElementById('red').click();await W(250);m=S.mods[mi];R.refaz='peças '+m.pl.length+' · acessórios '+(m.ac||[]).length;
+        /* MEUS MODELOS com UM móvel por peças (o caminho de sempre: 💾 Salvar nos meus modelos): volta com a medida e as peças dele */
+        await W(900);var h1=hx(PP(m));mySaveOpen(m);await W(200);document.getElementById('myname').value='Mesa do zero';document.querySelector('#mysv [data-myok]').click();await W(300);var rec=PR.myMods.filter(function(r){return r.n==='Mesa do zero'})[0];var n0=S.mods.length;myIns(rec.id);await W(900);var u=S.mods[n0];R.modeloUm=(S.mods.length-n0)+' móvel · '+u.w+'×'+u.h+'×'+u.d+' · peças iguais '+(hx(PP(u))===h1)+' · pendentes '+((u.plPend||[]).length)+' · uid outro '+(u.uid!==m.uid);await und();R.desfazModelo=S.mods.length-n0;
+        /* SALVAR O CONJUNTO: o móvel do zero + um suporte de CPU ao lado, agrupados (m.grp), num modelo só */
+        await W(900);m=S.mods[mi];var c2=E.acessorio('cpu');await W(900);var m2=c2.m;m.lx=1000;m.lz=1000;m.rot=0;m2.lx=3200;m2.lz=1200;m2.rot=90;m.grp='gA';m2.grp='gA';draw();await W(900);var h2=hx(PP(m2));
+        S.m=m;S.mi=mi;S.tab=0;panel();bd=document.getElementById('bd');R.botao=!!bd.querySelector('[data-e9cjok]')+' · '+bd.querySelector('[data-e9cj] b').textContent;bd.querySelector('[data-e9cjok]').click();await W(200);R.semNome=TO[TO.length-1]+' · salvos '+PR.myMods.filter(function(r){return r.conj}).length;
+        panel();bd=document.getElementById('bd');bd.querySelector('[data-e9cjn]').value='Posto de trabalho';bd.querySelector('[data-e9cjok]').click();await W(300);var rc=PR.myMods.filter(function(r){return r.conj})[0];R.salvo=TO[TO.length-1]+' · '+rc.n+' em '+rc.cat+' · conj '+JSON.stringify(rc.conj.map(function(c){return [c.dx,c.dz,c.rot,c.t.nome]}))+' · sem uid/grp/posição '+['uid','grp','lx','lz','wing'].every(function(k){return rc.t[k]===undefined&&rc.conj[0].t[k]===undefined});
+        R.projetoIgual='móveis '+S.mods.length+' · grupo '+(m.grp==='gA'&&m2.grp==='gA');
+        /* usar o conjunto: entram os 2, mesma posição relativa (também com o 1º girado depois), agrupados entre si, num passo */
+        await W(900);n0=S.mods.length;myIns(rc.id);await W(900);var a=S.mods[n0],b=S.mods[n0+1];R.usa=(S.mods.length-n0)+' móveis · rel '+JSON.stringify([Math.round(b.lx-a.lx),Math.round(b.lz-a.lz),b.rot-a.rot])+' · iguais '+(hx(PP(a))===h1)+'/'+(hx(PP(b))===h2)+' · grupo novo '+(a.grp===b.grp&&a.grp!=='gA')+' · livres '+(a.wing==='L'&&b.wing==='L')+' · medidas '+a.w+'×'+a.h+'×'+a.d+' e '+b.w+'×'+b.h+'×'+b.d+' · pendentes '+((a.plPend||[]).length+(b.plPend||[]).length)+' · conjId '+(a.conjId===undefined);
+        var cg2=cutGroups().map;R.corteDobrou=Object.keys(cg2).filter(function(k){return cg2[k].names.some(function(n){return / · livre$/.test(n)})}).sort().map(function(k){return cg2[k].qty+'× '+cg2[k].L+'×'+cg2[k].W+' '+cg2[k].mat}).join(' | ');
+        await und();R.desfazConj='móveis a mais '+(S.mods.length-n0);
+        /* salvar e reabrir o projeto: igual */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · peças '+(hx(PP(S.mods[mi]))===h1);
+        PR.myMods=[];try{myInject()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["vazio"] as? String, "móveis 2 · Móvel do zero 1200×750×600 · peças 0 · livre L · semCx 1", "construir do zero: nasce vazio, sem peça nenhuma")
+        XCTAssertEqual(o["secao"] as? String, "true · MDF Tampo,Pé painel,Painel frontal · comprados 7 · cabe true", "seção Componentes na aba Estrutura: 3 peças de MDF + 7 comprados")
+        XCTAssertEqual(o["ordem"] as? String, "no lugar,no lugar,no lugar,no lugar,ao lado", "qualquer ordem; lugar ocupado = nasce ao lado, com aviso")
+        XCTAssertEqual(o["pecas"] as? String, "Pé painel 725×600 25 @0,25,0 | Painel frontal 1150×350 15 @25,25,100 | Tampo 1200×600 25 @0,0,0 | Pé painel 725×600 25 @1175,25,0 | Pé painel 725×600 25 @1250,25,0", "cada componente no lugar convencional dele (o pé já deixa o lugar do tampo)")
+        XCTAssertEqual(o["comAcessorio"] as? String, "Passa-fios 60×4×60 @0,-4,0", "acessório comprado no móvel do zero")
+        XCTAssertEqual(o["corte"] as? String, "1× 1150×350 15 | 1× 1200×600 25 | 3× 725×600 25", "plano de corte = as peças postas")
+        XCTAssertEqual(o["tresD"] as? String, "6 peças no 3D de 6", "3D = partsOf")
+        XCTAssertEqual(o["antigo"] as? String, "balcão igual true · peças true", "o que já existia no projeto não muda")
+        XCTAssertEqual(o["desfaz1"] as? String, "acessórios 0 · peças 5", "↶ um passo por componente")
+        XCTAssertEqual(o["desfaz2"] as? String, "peças 4", "↶")
+        XCTAssertEqual(o["refaz"] as? String, "peças 5 · acessórios 1", "↷")
+        XCTAssertEqual(o["modeloUm"] as? String, "1 móvel · 1200×750×600 · peças iguais true · pendentes 0 · uid outro true", "Meus modelos com 1 móvel por peças: volta com a medida e as peças dele")
+        XCTAssertEqual((o["desfazModelo"] as? NSNumber)?.doubleValue ?? -1, 0, accuracy: 0.001, "↶ um passo")
+        XCTAssertEqual(o["botao"] as? String, "true · Conjunto de 2 móveis agrupados", "móvel num grupo: aparece o salvar conjunto")
+        XCTAssertEqual(o["semNome"] as? String, "⚠ dê um nome pro conjunto · salvos 0", "sem nome não salva")
+        XCTAssertEqual(o["salvo"] as? String, "⭐ Salvo: conjunto de 2 móveis · aparece no 📦 catálogo com ⭐ · Posto de trabalho em escr · conj [[2200,200,90,\"Suporte de CPU\"]] · sem uid/grp/posição true", "conjunto salvo: 1º móvel + os outros com posição e giro relativos; sem id, grupo nem posição do projeto")
+        XCTAssertEqual(o["projetoIgual"] as? String, "móveis 3 · grupo true", "salvar não muda o projeto")
+        XCTAssertEqual(o["usa"] as? String, "2 móveis · rel [2200,200,90] · iguais true/true · grupo novo true · livres true · medidas 1200×750×600 e 220×450×450 · pendentes 0 · conjId true", "usar o conjunto: entram todos, iguais, na mesma posição relativa, agrupados entre si")
+        XCTAssertEqual(o["corteDobrou"] as? String, "2× 1150×350 15 | 2× 1200×600 25 | 6× 725×600 25", "o corte passa a ter as peças das duas cópias")
+        XCTAssertEqual(o["desfazConj"] as? String, "móveis a mais 0", "↶ tira o conjunto inteiro em um passo")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · peças true", "salvar e reabrir igual")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

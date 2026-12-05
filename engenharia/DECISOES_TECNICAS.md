@@ -793,3 +793,16 @@ Vale para mesa reta (Claude 5), mesa em L (Claude 9), tampos curvos (Claude 10) 
   - ao diminuir a altura de um pé metálico, a posição não muda (o pé fica com o topo onde estava); a pessoa ajusta "De cima";
   - o menu (Ambiente → Área livre → Escritórios) é do Claude 8: até ele ligar, as funções só existem em `window.ESCR9`.
 - **Testes:** `testESCRITORIO_MesaEmL`, `testESCRITORIO_AcessoriosMetalicos` (1366, 430, 375 e 820). Evidências: `engenharia/evidencias/escritorios9/`.
+
+## ESCRITÓRIOS · etapa 4 (parte do Claude 9): Construir do zero e salvar o conjunto em Meus Modelos (Chefe 05/12/2026)
+- **Construir do zero:** `ESCR9.doZero({w,h,d})` cria um móvel por peças vazio (padrão inicial editável 1200 × 750 × 600), solto na área livre. Na aba Estrutura dele aparece a seção "Componentes do móvel": ＋ Tampo, ＋ Pé painel, ＋ Painel frontal e os 7 comprados prontos. Em qualquer ordem; um passo do desfazer por componente.
+  - O componente nasce no lugar convencional dele: tampo em cima; pé painel na ponta esquerda, depois na direita; painel frontal recuado 100 do fundo, entre os pés. O pé e o painel já deixam o lugar do tampo padrão (25), mesmo sem tampo.
+  - Lugar ocupado: a peça nasce ao lado do móvel, com aviso (a regra de sólido das peças livres). Nada que já existe muda de lugar ou de medida.
+  - `ESCR9.poe(m,k)` é a função (k: `tampo`, `pepn`, `pfront`).
+- **Meus modelos com 1 móvel por peças:** o móvel por peças grava `m.keep=true`. O `myIns` de sempre lê `t.keep` e devolve o móvel com a medida dele (sem isso ele voltava com a altura/fundo padrão do ambiente e as peças iam para "pendentes").
+- **Salvar o conjunto:** vale para o grupo do móvel escolhido (`AREALIVRE.grupo(m)`, o `m.grp` do agrupar). O registro é o de sempre (`PR.myMods`), com o 1º móvel em `r.t` (marcado com `t.conjId`) e os outros em `r.conj=[{t,dx,dz,rot}]` (posição e giro relativos ao 1º). Não guarda `uid`, `grp`, `lx/lz/rot` nem `area` do projeto.
+  - Usar (catálogo ⭐, lupa ou `myIns`): o 1º entra pelo caminho de sempre; antes do desenho seguinte, os outros entram no lugar relativo, todos livres, com um `m.grp` novo. Um passo do desfazer.
+  - App de versão anterior: ignora `r.conj` e insere só o 1º móvel.
+  - Botão: aba Estrutura, quando o móvel escolhido está num grupo ("💾 Salvar o conjunto nos meus modelos").
+- **Riscos identificados:** o móvel do zero vazio não aparece no 3D (não tem peça); ele fica escolhido e aparece na planta pela pegada. Se o lugar de entrada do conjunto estiver ocupado, vale a regra de sempre do "usar modelo" (peça que entraria em algo fica pendente e a pessoa decide).
+- **Teste:** `testESCRITORIO_ConstruirDoZeroESalvarConjuntoEmMeusModelos`.

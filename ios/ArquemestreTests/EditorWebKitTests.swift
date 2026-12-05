@@ -35757,4 +35757,51 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? Int, 0)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITORIOS-GAV (pedido do Adauto 04/12/2026, etapa 2 dos Escritórios, via Chefe): gaveteiro volante (3 gavetas, rodízio 50, 1 fechadura) e suspenso
+       (2 gavetas) com a gaveta de sempre. Rodízio = tipo de pé (mesmo mecanismo do pé de metal: peça sem corte, 3D redondo, lista e orçamento); fechadura =
+       acessório do módulo (m.fech: lista e orçamento, sem peça). TODAS as gavetas abrem pra frente do móvel livre girado em 0/37/90/145/233/300° e fecham de
+       volta; botão da fechadura com ↶; duplicar; salvar/reabrir; nada de rodízio/fechadura no corte nem no DXF. */
+    func testESCRITORIO_Gaveteiros() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        newTpl(achar('Gaveteiro volante 3 gavetas com rodízio'));var v=S.mods[S.mods.length-1];newTpl(achar('Gaveteiro suspenso 2 gavetas'));var s=S.mods[S.mods.length-1];draw();
+        /* peças, acessórios, lista, orçamento, corte, DXF */
+        var desc=function(m){var P=partsOf(m),r=mCost(m),cut=cutLines(m),rz=P.filter(function(p){return p.pe}).length;return 'gavetas '+r.drw+' · rodízios '+r.pesZ+' ('+rz+' peças sem corte) · fechadura '+r.fech+' · corte sem rodízio '+!cut.some(function(l){return /Rodízio/.test((l.names||[]).join())})};
+        R.volante=[v.w,v.h,v.d,'rod '+v.rodMm].join('×')+' · '+desc(v);R.suspenso=[s.w,s.h,s.d,'b '+s.b].join('×')+' · '+desc(s);
+        var PA=prAuto(budget());R.orcamento=PA.filter(function(r){return /^(rodizio|fechadura|cor)$/.test(r[0])}).map(function(r){return r[0]+'='+r[3]}).join(' ');
+        var cp=modCopy(v);draw();R.duplicar=cp?(desc(cp)===desc(v)?'igual':'diferente: '+desc(cp)):'não copiou';if(cp){S.mods.splice(S.mods.indexOf(cp),1);draw()}
+        R.dxf=!dxfPecas().pecas.some(function(p){return /Rodízio|Fechadura/.test(p.nome)});
+        /* 3D: rodízios e altura */
+        open3D();await W(400);__build();var mi=S.mods.indexOf(v),B=__boxes().filter(function(b){return String(b.nm||'').indexOf(mi+':')===0});R.v3d='y '+Math.round(Math.min.apply(0,B.map(function(b){return b.y0})))+'..'+Math.round(Math.max.apply(0,B.map(function(b){return b.y1})))+' · rodízios '+B.filter(function(b){return /:Rodízio/.test(b.nm)}).length;fecha3();await W(100);
+        /* gavetas abrindo com o módulo livre girado em vários ângulos (volante e suspenso) */
+        var frentes=function(m){__build();var mi=S.mods.indexOf(m),G={};__boxes().forEach(function(b){if(String(b.nm||'').indexOf(mi+':Frente de gaveta')===0){var k=b.pk||b.nm,a=b.gp&&b.gp.a?b.gp.a:null,cx=a?a.reduce(function(t,p){return t+p[0]},0)/a.length:(b.x0+b.x1)/2,cz=a?a.reduce(function(t,p){return t+p[2]},0)/a.length:(b.z0+b.z1)/2;(G[k]=G[k]||[]).push([cx,cz])}});var o={};Object.keys(G).forEach(function(k){var L=G[k];o[k]=[L.reduce(function(t,p){return t+p[0]},0)/L.length,L.reduce(function(t,p){return t+p[1]},0)/L.length]});return o};
+        var giros=[];for(const m of [v,s]){lvSolta(m)}draw();
+        for(const m of [v,s]){var Ls=[];for(const ang of [0,37,90,145,233,300]){m.rot=ang;m.lx=m===v?1500:3000;m.lz=1500;draw();open3D();await W(300);var A=frentes(m),mi_=S.mods.indexOf(m);Object.keys(A).forEach(function(k){window.__open1(mi_,k)});await W(1700);var Bf=frentes(m);
+          var ok=Object.keys(A).every(function(k){var d=[Bf[k][0]-A[k][0],Bf[k][1]-A[k][1]],L=Math.hypot(d[0],d[1]),a=Math.atan2(d[1],d[0])*180/Math.PI,esp=((90+ang)%360+540)%360-180,da=Math.abs(((a-esp)%360+540)%360-180);return L>100&&da<2});
+          Object.keys(A).forEach(function(k){window.__open1(mi_,k)});await W(1700);var Cf=frentes(m),volta=Object.keys(A).every(function(k){return Math.hypot(Cf[k][0]-A[k][0],Cf[k][1]-A[k][1])<1});fecha3();await W(80);Ls.push(ang+'° '+(ok?'abre pra frente':'ERRADO')+(volta?'':' · NÃO FECHOU'))}giros.push(Object.keys(frentes(m)).length+' gavetas: '+Ls.join(', '))}
+        R.giradoVolante=giros[0];R.giradoSuspenso=giros[1];
+        /* editar: fechadura e tipo do pé pelos botões da aba Estrutura (↶) */
+        S.m=v;S.tab=0;panel();var sec=document.querySelector('#bd [data-rdsec]');if(sec&&sec.nextElementSibling&&sec.nextElementSibling.hidden)sec.click();await W(50);var bf=document.querySelector('#bd [data-fech="0"]');R.botaoFech=!!bf;await W(1100);if(bf)bf.click();await W(80);var f1=mCost(v).fech;await W(1100);document.getElementById('und').click();await W(150);R.fech='tirou '+f1+' · ↶ '+mCost(S.mods.filter(function(q){return q.uid===v.uid})[0]||v).fech;
+        /* salvar/reabrir e duplicar */
+        var sv=J(snapState());loadState(JSON.parse(sv));draw();var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa)};dif(JSON.parse(sv),JSON.parse(J(snapState())),'');R.reabre=o_.join(',')||'igual';
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["volante"] as? String, "400×600×500×rod 50 · gavetas 3 · rodízios 4 (4 peças sem corte) · fechadura 1 · corte sem rodízio true")
+        XCTAssertEqual(o["suspenso"] as? String, "400×300×450×b 425 · gavetas 2 · rodízios 0 (0 peças sem corte) · fechadura 0 · corte sem rodízio true")
+        XCTAssertEqual(o["orcamento"] as? String, "cor=5 rodizio=4 fechadura=1")
+        XCTAssertEqual(o["duplicar"] as? String, "igual")
+        XCTAssertEqual(o["dxf"] as? Bool, true)
+        XCTAssertEqual(o["v3d"] as? String, "y 0..600 · rodízios 4")
+        XCTAssertEqual(o["giradoVolante"] as? String, "3 gavetas: 0° abre pra frente, 37° abre pra frente, 90° abre pra frente, 145° abre pra frente, 233° abre pra frente, 300° abre pra frente")
+        XCTAssertEqual(o["giradoSuspenso"] as? String, "2 gavetas: 0° abre pra frente, 37° abre pra frente, 90° abre pra frente, 145° abre pra frente, 233° abre pra frente, 300° abre pra frente")
+        XCTAssertEqual(o["botaoFech"] as? Bool, true)
+        XCTAssertEqual(o["fech"] as? String, "tirou 0 · ↶ 1")
+        XCTAssertEqual(o["reabre"] as? String, "igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

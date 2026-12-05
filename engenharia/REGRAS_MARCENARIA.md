@@ -70,3 +70,10 @@ Cada regra tem a fonte. **(A)** é o Adauto, com a data. **(código)** é confer
   - painel frontal (saia) 350 mm de altura, entre os pés, encostado embaixo do tampo, recuado 100 do fundo, 15 mm.
 - **A confirmar com o Adauto:** a espessura da saia (15) e o lado do recuo de 100 (do fundo) não vieram no pedido. Ficaram como padrão editável.
 - Peça sempre em mm inteiro (§5). A espessura da peça livre (`q.e`) vale em tudo que lê `partsOf` (lista, corte por chapa, orçamento, 3D). Sem `q.e`, continua 15 como sempre.
+
+## Escritórios · gaveteiros (padrão inicial editável, Adauto 04/12/2026 autorizou medidas convencionais; via Chefe)
+- Volante: 400 × 500 × 600 de altura total (caixa sobre rodízio de 50), 3 gavetas (a gaveta de sempre), 4 rodízios Ø 50, 1 fechadura.
+- Suspenso: 400 × 450 × 300, 2 gavetas, criado a 425 do chão (embaixo de tampo a 750 com 25). Não se encaixa sozinho em mesa nenhuma.
+- Rodízio = tipo de pé (`m.pes.t='z'`): mesma regra do pé de metal (peça sem corte, lista e orçamento por unidade, preço "Rodízio").
+- Fechadura = acessório do módulo (`m.fech`): lista e orçamento (preço "Fechadura (gaveteiro)"). Sem peça e sem corte.
+- O volante antigo ("Gaveteiro volante 3 gavetas", 400 × 600 × 500 sem rodízio) continua no catálogo.

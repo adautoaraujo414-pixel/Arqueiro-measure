@@ -60,3 +60,19 @@ Cada regra tem a fonte. **(A)** é o Adauto, com a data. **(código)** é confer
   - 142 módulos do catálogo e 2971 peças: nenhuma medida de corte de 1 a 4 mm menor que a peça.
 - **Teste permanente:** `testPlanoDeCorteNaoDescontaAFitaDeBorda`.
 - **Decisão anterior (DECISOES, 17/11):** a fita de 1 mm como padrão continua valendo só pro desenho e pro acabamento, nunca pra encurtar a peça de corte.
+
+## Escritórios · padrões iniciais editáveis (Adauto, 04/12/2026)
+Medidas convencionais só como ponto de partida; tudo é editável por peça e nada muda sozinho. Geometria própria do Arquemestre (o Promob é referência só funcional).
+- **Mesa em L** (padrão inicial editável, Adauto 04/12): 1400 × 1400, braços de 600, topo do tampo a 750, tampo de 25 mm, pé painel de 25 mm. (código: `ESCR9.mesaL`)
+  - **Tampo em L em 2 peças retas com junção, sem curva:** braço A de 1400 × 600 (no fundo, de ponta a ponta) e braço B de 800 × 600, de topo no braço A. A junção é reta.
+  - **3 pés painel de 725 × 600:** ponta do braço A, ponta do braço B e canto.
+  - Fita nos 4 lados de cada peça por padrão (a pessoa tira a da junção no "✎ lados", se quiser).
+- **Acessórios metálicos comprados prontos** (padrão inicial editável, Adauto 04/12): não geram corte de MDF, DXF nem etiqueta; entram no 3D, na lista e no orçamento com preço por unidade (Valores). (código: `ACESS`, `ac3`)
+  - Pé metálico em U: 50 × 725 × 600 (largura × altura × profundidade).
+  - Pé metálico em T: 70 × 725 × 600.
+  - Pé tubular: 100 × 725 × 100 (flange de 100, tubo de Ø 60).
+  - Pé cavalete: 700 × 725 × 400.
+  - Rodízio: 50 × 65 × 50.
+  - Suporte de CPU: 220 × 450 × 450.
+  - Passa-fios: Ø 60, tampa de 4 mm em cima do tampo. O furo no tampo não entra no corte nem no DXF (fica por conta de quem fabrica).
+  - Cores: as do pé de metal (preto, preto brilhante, grafite, branco, champagne, cromado).

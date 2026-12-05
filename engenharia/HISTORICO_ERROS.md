@@ -6913,3 +6913,21 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Antigo × novo sobre todas as saídas gravadas da bateria completa (1366 e 430): falhas 0 × 0; conferidos 1264 × 1280; não conferidos 82 × 68.
   - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
   - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.
+
+## QUADRO-LIVRE · no quadro da peça (3D), digitar a medida, o ajuste fino, a bolinha laranja e o 🗑 "Só esta peça" não mudavam a peça livre (achado ao fazer a Mesa em L; Claude 9, 05/12/2026)
+- **Módulo:** quadro da peça no 3D (`e3Type`, `e3Fine`, o arrasto das bolinhas `[data-hk]` e o `pcDelAt` do 🗑), com peça livre (`m.pl`, bloco ESTRUTURA DO MÓDULO · PEÇAS LIVRES).
+- **Como reproduzir (em 508c68e e antes):** Balcão 2 portas; pôr uma "Peça 15 mm" livre de 300 × 300; no 3D tocar nela e (a) digitar Larg. 350, (b) tocar "+ 1" no ajuste fino, (c) arrastar a bolinha laranja da direita, (d) tocar "🗑 Só esta peça".
+  - Nos quatro, o quadro aceita e a peça continua 300 × 300 no desenho, no corte e no orçamento.
+  - No projeto fica lixo sem efeito: `m.po["Peça 15 mm · livre#1"] = {v2:1, er:50}` (ou `er:1`, `er:239`). Digitando no campo "Esp.", fica `m.pe[...]`. No 🗑, fica `m.xp=[{pk:"Peça 15 mm · livre#1",…}]`.
+- **Causa raiz:** os quatro caminhos gravam em `m.po` (deslocamento de borda), `m.pe` (ESP-PECA) ou `m.xp` (peça tirada). Os três são aplicados por dentro do `partsOf`; as peças livres entram na camada de fora (gancho `EM.G.parts`), então nunca recebem `m.po`/`m.pe`/`m.xp`. Erros 5 e 7 da lista do §11.4 (removida e ainda contada; ajuste não aplicado), com dado gravado sem efeito.
+- **Por que não aplicar o `m.po` na peça livre:** projeto antigo em que a pessoa já tentou e deixou esse lixo mudaria sozinho ao abrir. Por isso a correção é na entrada (os quatro caminhos), não na leitura.
+- **Família conferida:** toda peça livre, em qualquer módulo (peça 15, réguas, prateleira, travessa, lateral de acabamento, fechamentos, tampo, pé painel, painel frontal) e os acessórios metálicos (mesmo gancho). Comportamento correto que já existia: o "Movimentar" do 3D (`mv3livre`), o "⧉ Duplicar" de peça livre e o "Medidas"/arrasto das peças livres no 2D gravam na peça; a peça da caixa continua pelo `m.po`/`m.xp`. Risco identificado, não mexido: o botão "Original" do quadro limpa só o `m.po`, então numa peça livre ele não faz nada.
+- **Correção:**
+  - `e3Type` chama primeiro `window.pcLivreSet`: largura/altura/profundidade pelo `EM.pecaMuda` (a regra de sólido de sempre: se entraria em outra, avisa e não muda); o eixo da espessura grava `q.esp`.
+  - `e3Fine` e o arrasto das bolinhas usam `window.pcLivreGeo` + `window.pcLivreEdge` (a borda anda na própria peça, em mm inteiro; a espessura não estica por aí).
+  - O 🗑 (`pcDelAt`) apaga a própria peça livre (`EM.pecaApaga`) ou o acessório (`ESCR9.acApaga`), com ↶.
+  - O "⧉ Duplicar" num acessório cria outro acessório igual (antes do acessório existir, a regra "qualquer peça vira cópia em MDF 15" o transformaria em peça de chapa).
+  - No móvel livre girado 90°/180°/270° e na parede lateral, a borda/eixo do mundo é convertido para o da peça. Nada vai para `m.po`/`m.pe`.
+- **Projeto antigo:** `m.po`/`m.pe`/`m.xp` que já tenham ficado gravados para uma peça livre continuam sem efeito e não são apagados.
+- **Testes:** `testQUADROLIVRE_PecaLivreNoQuadroDo3DDigitarAjusteFinoBolinhaEApagarMudamAPeca` (falha em 508c68e: "peça 1000,100,0 300×300×15 · po false" nos três caminhos de medida e "pl 1 · xp [...] · peças livres 1" no 🗑; passa depois) e `testESCRITORIO_MesaEmL` (asserts `largura`, `espessura`, `bate`, `profundidade`, `familia`).
+- **Não verificado:** móvel livre em ângulo oblíquo (ex.: 37°): o quadro mede a caixa que envolve a peça girada (limite que já existia) e a borda é convertida pelo múltiplo de 90° mais perto; a edição pelo painel e pelo `ESCR9` não depende disso.

@@ -777,3 +777,19 @@ Vale para mesa reta (Claude 5), mesa em L (Claude 9), tampos curvos (Claude 10) 
 - **Como criar (exemplo):** `m.semCx=1; m.fundo=false; EM.pecaNova(m,{k:'tampo',ax:'y',esp:25,x:0,y:0,w:1400,h:25,z:0,d:600})`. x da esquerda do módulo, y de cima pra baixo, z da traseira pra frente (o sistema das peças livres).
 - **Risco identificado (não corrigido aqui):** `EM.FMT` continua 1. Um app de versão anterior que abrir um projeto com `q.esp` ou `m.semCx` ignora os campos (peça em 15, caixa de volta). Subir `EM.FMT` muda o `emFmt` gravado em todo projeto com peça livre; fica pra decisão do Chefe.
 - **Teste:** `testESCRITORIO_ContratoMovelPorPecasEspessuraPorPecaLivreECorpusAntigo`. O corpus antigo (4 peças livres sem `esp` num módulo com caixa) dá o mesmo hash de peças na versão anterior (4ff254f) e nesta: `1ua249l`.
+
+## ESCRITÓRIOS · etapas 3 e 5: Mesa em L e acessórios metálicos (Adauto 04/12/2026; Claude 9, 05/12)
+- **Acessório = o caminho do "Pé de metal".** `m.ac=[{id,n,k,x,y,z,w,h,d,cor}]` no módulo (mm inteiro; x da esquerda, y de cima pra baixo, z da traseira: o sistema das peças livres). Entra no `partsOf` pelo gancho `EM.G.parts` como `{noCut:true, pe:1, ac:k, acId}`; o 3D passa pelo `pes3` (→ `ac3`), a conta pelo `mCost` (`if(p.pe)`), o preço pelo `hw` do `budget` (`acHw`), a lista pelo `hwOf`, Valores pelo `prAuto` e a produção em quantidade pelo `MATK`. Não há segunda lógica.
+  - Chaves de preço (por unidade, em Valores): `acPU`, `acPT`, `acPTb`, `acPCv`, `acRod`, `acCpu`, `acFio`.
+  - As chaves só entram no `T` do orçamento e as linhas só aparecem em Valores quando o projeto tem acessório: projeto antigo fica igual.
+  - Qualquer módulo pode receber acessório; sozinho, ele vira um móvel por peças só com ele.
+  - Dado estragado em `m.ac` não entra nas peças e não é apagado.
+- **Mesa em L e Tampo em L** = móvel por peças (contrato acima): `ESCR9.mesaL(o)` e `ESCR9.tampoL(o)`, com `o={w,d,braco,braco2,h,esp,espPe}` opcionais.
+- **`window.ESCR9`** (para o menu chamar): `mesaL`, `tampoL`, `acessorio(k,{m,x,y,z,w,h,d,cor})`, `acMuda`, `acApaga`, `acDuplica`, `ac`, `pkDe`, `movel`. Cada chamada é um passo do desfazer.
+- **Dependência necessária (B):** o `sanM` não aplica ao móvel sem caixa as medidas mínimas da caixa (altura mínima de ~190, profundidade máxima de 1200). Sem isso a mesa em L de 1400 de fundo virava 1200 e o tampo solto de 25 virava 190. Só com `m.semCx`.
+- **Regra de sólido mantida:** mudar a medida de uma peça livre pelo quadro segue o `EM.pecaMuda` de sempre (se entraria em outra, avisa e não muda). O acessório não tem essa trava (é ferragem; só o aviso "confira a ferragem comprada").
+- **Riscos identificados (não mexi):**
+  - no "Só ele no 2D" o móvel por peças ainda mostra o texto "vão livre N × N" do vão vazio e o título "Base N";
+  - ao diminuir a altura de um pé metálico, a posição não muda (o pé fica com o topo onde estava); a pessoa ajusta "De cima";
+  - o menu (Ambiente → Área livre → Escritórios) é do Claude 8: até ele ligar, as funções só existem em `window.ESCR9`.
+- **Testes:** `testESCRITORIO_MesaEmL`, `testESCRITORIO_AcessoriosMetalicos` (1366, 430, 375 e 820). Evidências: `engenharia/evidencias/escritorios9/`.

@@ -20857,7 +20857,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var fechaCat=function(){try{var m=document.getElementById('catm');if(m)m.hidden=true}catch(_){}};
  /* liga o modo Área livre pelo botão de sempre da seção (uma lógica só) */
  var modo=function(){var a=AL_();if(!a)return true;/* sem o modo: as funções dos escritórios já soltam o móvel no piso */if(a.ativo())return true;var b=document.querySelector('[data-alsec] [data-alop="livre"]');if(!b)return false;b.click();fechaCat();return !!a.ativo()};
- var cria=function(k){if(window.RO){av('Projeto só pra ver: não dá pra criar');return null}
+ var cria0=function(k){if(window.RO){av('Projeto só pra ver: não dá pra criar');return null}
   var p=String(k).split(':'),t=p[0],x=p.slice(1).join(':'),E9=window.ESCR9,T=window.TAMPO;
   if(!modo()){av('⚠ A área livre não abriu aqui. Nada foi criado.');return null}
   var n0=(S.mods||[]).length,r=null,msg=null,t0=window.toast,j0=window.__histJunta;
@@ -20880,6 +20880,12 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   if((S.mods||[]).length<=n0){av('⚠ Não foi criado. Nada mudou no projeto.');return null}
   if(msg)setTimeout(function(){try{var el=document.getElementById('toast');/* aviso de "sem lugar livre" da área livre tem prioridade */if(el&&!el.hidden&&/^⚠/.test(el.textContent||''))return}catch(_){}av(msg)},160);
   return r||true};
+ /* UM aviso só por criação (achado do Claude 3 na árvore juntada, 05/12/2026): com o modo Área livre junto, os avisos dele ("⬜ Área livre · … escolha o módulo" ao ligar
+    o modo e "⬜ Criado na área livre · …" depois de criar) se somavam ao aviso da função que criou. Pelo menu de Escritórios fica só o da função (medidas, lista, corte);
+    os ⬜ do modo não saem durante esta criação. Aviso ⚠ (sem lugar livre, não criado) passa sempre. */
+ var cria=function(k){var tz=window.toast,pode=typeof tz==='function',f=function(m){if(/^⬜ /.test(String(m)))return;return tz.apply(this,arguments)};
+  if(pode){try{window.toast=toast=f}catch(_){pode=false}}
+  try{return cria0(k)}finally{if(pode)setTimeout(function(){if(window.toast===f){try{window.toast=toast=tz}catch(_){}}},220)}};
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-alesc],[data-alesi]');if(!b)return;e.stopPropagation();
   if(b.dataset.alesi!==undefined){cria(b.dataset.alesi);return}
   ABERTO=!ABERTO;try{pinta()}catch(_){}},true);

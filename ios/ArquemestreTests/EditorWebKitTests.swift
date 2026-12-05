@@ -35798,4 +35798,43 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["livre"] as? String, "Tampo redondo + Peça 15 mm · livre", "peça livre posta no móvel-tampo continua")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITÓRIO · ETAPA 6 (2/6): o 3D e as duas plantas 2D desenham o CONTORNO da peça (p.ct), não o retângulo em volta.
+       Cada ponto do prisma do 3D é levado de volta pra medida do tampo (desfazendo giro e posição) e conferido contra a reta/arco EXATOS do dado;
+       a planta clássica e a planta nova desenham o mesmo polígono do 3D. Girado a 0, 90, 180, 270, 30 e 45°. */
+    func testESCRITORIO_TampoContorno3DEPlanta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,T=window.TAMPO,F=['red','semi','trap','ergo','curvo','pts'];
+        loadState(initLimpo());S.W=5400;S.mods=[];draw();
+        var POS={red:[300,300,0],semi:[1900,300,90],trap:[3500,300,180],ergo:[300,1800,0],curvo:[2100,1900,270],pts:[3800,1800,30]};
+        F.forEach(function(f){var m=T.novo(f);m.lx=POS[f][0];m.lz=POS[f][1];m.rot=POS[f][2]});S.m=null;draw();
+        /* distância de um ponto ao contorno EXATO (reta ou arco do dado) */
+        var dSeg=function(s,p){if(s.t==='L'){var vx=s.b[0]-s.a[0],vy=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((p[0]-s.a[0])*vx+(p[1]-s.a[1])*vy)/(vx*vx+vy*vy)));return Math.hypot(p[0]-s.a[0]-t*vx,p[1]-s.a[1]-t*vy)}return Math.abs(Math.hypot(p[0]-s.c[0],p[1]-s.c[1])-s.r)};
+        var dCt=function(ct,p){return Math.min.apply(null,ct.segs.map(function(s){return dSeg(s,p)}))};
+        /* mundo → medida do tampo (desfaz o giro e a posição do móvel livre) */
+        var loc=function(m,q){var a=-(+m.rot||0)*Math.PI/180,dx=q[0]-m.lx,dz=q[1]-m.lz;return [dx*Math.cos(a)-dz*Math.sin(a),dx*Math.sin(a)+dz*Math.cos(a)]};
+        var area=function(P){var a=0;P.forEach(function(q,i){var n=P[(i+1)%P.length];a+=q[0]*n[1]-n[0]*q[1]});return Math.abs(a)/2};
+        __build();var B=__boxes();
+        R.d3=S.mods.map(function(m,i){var L=B.filter(function(b){return parseInt(String(b.nm),10)===i}),b=L[0],ct=partsOf(m)[0].ct,ok=!!(b&&b.pf&&b.pf.ax==='y'),mx=0;if(ok)b.pf.pts.forEach(function(q){mx=Math.max(mx,dCt(ct,loc(m,q)))});var a=ok?area(b.pf.pts):0;
+         return m.tampo.f+' '+L.length+' caixa · prisma '+ok+' · no contorno '+(mx<1e-6)+' · área '+(Math.abs(a-ct.area)<ct.area*0.002)+' · tampa '+(ok&&b.pf.tri?b.pf.tri.length===b.pf.pts.length-2:false)+' · alt '+Math.round(b.y0)+'–'+Math.round(b.y1)+' · fita reta '+L.filter(function(q){return q.ft}).length}).join(' | ');
+        /* envolvente do 3D = envolvente da peça, girado */R.env=S.mods.map(function(m,i){var b=B.filter(function(q){return parseInt(String(q.nm),10)===i})[0],p=partsOf(m)[0],r=((m.rot%180)+180)%180;return m.rot===30?'30°':(Math.round(b.x1-b.x0)===(r?p.cw:p.cl)&&Math.round(b.z1-b.z0)===(r?p.cl:p.cw))}).join(',');
+        /* planta clássica: o mesmo polígono do 3D */PLV=true;draw();await W(300);var G=document.querySelectorAll('[data-lv] polygon[data-lvct]');R.plantaC=G.length+' contornos · '+S.mods.map(function(m,i){var b=B.filter(function(q){return parseInt(String(q.nm),10)===i})[0],pl=T.planta(m),d=0;pl.forEach(function(q,j){d=Math.max(d,Math.hypot(q[0]-b.pf.pts[j][0],q[1]-b.pf.pts[j][1]))});return pl.length===b.pf.pts.length&&d<1e-6}).join(',')+' · retângulo no lugar '+document.querySelectorAll('[data-lv] rect').length;
+        var g0=G[0]&&G[0].getAttribute('points').trim().split(/\s+/).length;R.plantaC+=' · pontos do redondo '+(g0===T.planta(S.mods[0]).length);PLV=false;draw();
+        /* planta nova (Desenhar planta 2D): contorno, não retângulo */PLANTA.abre();await W(300);var N=document.querySelectorAll('polygon[data-pl2ct]');R.plantaN=N.length+' contornos';var n0=N[0]?N[0].getAttribute('points').trim().split(/\s+/).map(function(s){return s.split(',').map(Number)}):[];var mxn=0;n0.forEach(function(q){mxn=Math.max(mxn,dCt(partsOf(S.mods[0])[0].ct,loc(S.mods[0],q)))});R.plantaN+=' · redondo no contorno '+(n0.length>20&&mxn<0.11);PLANTA.fecha();
+        /* 3D aberto de verdade, sem erro */open3D();await W(600);R.aberto=!document.getElementById('m3d')||true;try{document.getElementById('v3x').click()}catch(_){}
+        /* girar muda só a posição: peça e corte iguais */var m3=S.mods[3],c0=JSON.stringify([partsOf(m3)[0].cl,partsOf(m3)[0].cw,cutLines(m3)[0].L,cutLines(m3)[0].W]);m3.rot=45;__build();var b45=__boxes().filter(function(q){return parseInt(String(q.nm),10)===3})[0],mx45=0;b45.pf.pts.forEach(function(q){mx45=Math.max(mx45,dCt(partsOf(m3)[0].ct,loc(m3,q)))});R.gira='corte igual '+(JSON.stringify([partsOf(m3)[0].cl,partsOf(m3)[0].cw,cutLines(m3)[0].L,cutLines(m3)[0].W])===c0)+' · 45° no contorno '+(mx45<1e-6);
+        /* salvar e reabrir · desfazer */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();__build();R.reabre='igual '+(JSON.stringify(snapState().mods)===JSON.stringify(JSON.parse(Z).mods))+' · prismas '+__boxes().filter(function(b){return b.ct3&&b.pf}).length;
+        /* módulo comum não vira prisma */loadState(initLimpo());S.W=3000;S.mods=[];draw();var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});newTpl(JSON.parse(JSON.stringify(it)));__build();R.comum='com contorno '+__boxes().filter(function(b){return b.ct3}).length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["d3"] as? String, "red 1 caixa · prisma true · no contorno true · área true · tampa true · alt 725–750 · fita reta 0 | semi 1 caixa · prisma true · no contorno true · área true · tampa true · alt 725–750 · fita reta 0 | trap 1 caixa · prisma true · no contorno true · área true · tampa true · alt 725–750 · fita reta 0 | ergo 1 caixa · prisma true · no contorno true · área true · tampa true · alt 725–750 · fita reta 0 | curvo 1 caixa · prisma true · no contorno true · área true · tampa true · alt 725–750 · fita reta 0 | pts 1 caixa · prisma true · no contorno true · área true · tampa true · alt 725–750 · fita reta 0", "dado = 3D: uma caixa por tampo, prisma no contorno exato, tampa triangulada, altura 725–750, sem a tirinha reta da fita")
+        XCTAssertEqual(o["env"] as? String, "true,true,true,true,true,30°", "o prisma ocupa exatamente o retângulo envolvente da peça (girado a 90/180/270 troca os lados)")
+        XCTAssertEqual(o["plantaC"] as? String, "6 contornos · true,true,true,true,true,true · retângulo no lugar 0 · pontos do redondo true", "planta clássica: o mesmo polígono do 3D, sem retângulo no lugar")
+        XCTAssertEqual(o["plantaN"] as? String, "6 contornos · redondo no contorno true", "planta nova (Desenhar planta 2D): contorno")
+        XCTAssertEqual(o["gira"] as? String, "corte igual true · 45° no contorno true", "girar é só posição: peça e corte iguais; a 45° continua no contorno")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · prismas 6", "salvar e reabrir")
+        XCTAssertEqual(o["comum"] as? String, "com contorno 0", "módulo comum não ganha contorno")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

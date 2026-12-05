@@ -7031,3 +7031,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** dentro do `mesaMonta`, a checagem de colisão fica desligada só enquanto as 4 peças são criadas (criação do modelo, §12). Ela volta no `finally` e vale para as edições depois. O aviso "Colocado mesmo assim: fica por cima de…" continua. Se alguma peça ainda não entrar por outro motivo (ex.: medida zero), aparece "⚠ Mesa: N peça(s) não entraram: …". Textos em en/es.
 - **Família:** "Usar N mm" e criação com espaço: as 4 peças, sem mudança. Os gaveteiros não usam peças livres. Os móveis por peças do Claude 9 (`E9.poe`, `movel()`) têm caminho próprio (FITFORCA dentro do `movel()`). **Não verificado** aqui.
 - **Teste:** `testESCRITORIO_MesaRetaColocarMesmoAssimNasceInteiraComAviso`. No 478e5728: "peças 1 [Pé painel · livre]" nas 3 mesas. Depois: 4 peças na lista, no 3D e no corte, com aviso de sobreposição.
+
+### COLOCADO-NOME (ressalvas do Code 3 no MESA-INTEIRA, via Chefe 05/12/2026) · "Colocado mesmo assim" dizia "(módulo, módulo)"
+- **Módulo:** pergunta "Não tem espaço livre" › "Colocar mesmo assim" (`refaz`, aviso de sobreposição), para qualquer módulo do catálogo.
+- **Como reproduzir:** parede de 1700 cheia (Balcão 2 portas + Balcão 1 porta) e Mesa reta 160 × 60 › "Colocar mesmo assim". O aviso era "fica por cima de 2 móveis (módulo, módulo)".
+- **Causa:** o nome vinha de `modName(m)`, que não existe no app, e caía no genérico "módulo". O `nomeMod`/`modLabel` existem, mas não são globais.
+- **Correção:** o nome no aviso passa a ser o número do módulo no projeto ("módulo 1", "módulo 2", "aéreo N"), como nos outros avisos, mais o nome do móvel quando ele tem um.
+- **(c) "o aviso de interseção continua":** conferido, é verdade. A sobreposição confirmada fica na lista de avisos (`p06Avisos`, tipo "sobre", `conf:true`), uma por móvel de baixo (2 com a mesa, 1 com o gaveteiro). O `fgConflitos()` é outra lista (folgas), por isso vinha vazio. Frase mantida.
+- **Teste:** `testESCRITORIO_ColocarMesmoAssimDizQuaisModulosEOAvisoContinuaNaLista`. No 3c8a95d3 dá "(módulo, módulo)"; depois "(módulo 1, módulo 2)". Lista de avisos: 2 e 1.

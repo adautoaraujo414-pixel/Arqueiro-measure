@@ -19095,7 +19095,8 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["livre"] as? String, "sem pergunta · 1000 sup true · colide 0 · vizinhos iguais true", "aéreo acima dos balcões entra direto")
         XCTAssertEqual(o["botoes"] as? String, "Usar 960 mm / Colocar mesmo assim / Cancelar")
-        XCTAssertEqual(o["colocar"] as? String, "1995+1000@1750 · lvx 1 · colide 1 · vizinhos iguais true · Colocado mesmo assim: fica por cima de 1 móvel (aéreo). Arraste pra ajustar; o aviso de interseção continua.")
+        /* COLOCADO-NOME (ressalva do Code 3 no MESA-INTEIRA, Chefe 05/12/2026): o aviso passa a dizer QUAL módulo fica por baixo ("aéreo 4"); antes: "(aéreo)" */
+        XCTAssertEqual(o["colocar"] as? String, "1995+1000@1750 · lvx 1 · colide 1 · vizinhos iguais true · Colocado mesmo assim: fica por cima de 1 móvel (aéreo 4). Arraste pra ajustar; o aviso de interseção continua.")
         XCTAssertEqual(o["igual3D"] as? Bool, true, "o 3D mostra o móvel colocado no mesmo lugar e largura do 2D")
         XCTAssertEqual(o["reaberto"] as? String, "1995+1000@1750 · vizinhos iguais true")
         XCTAssertEqual(o["arrastou95"] as? String, "andou true · vizinhos iguais true · tr do vizinho true/1", "colocado por cima e arrastado: o vizinho não perde o tamponamento automático")
@@ -36862,6 +36863,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.L=out.join('\n');R.errs=(window.__errs||[]).length-e0;return J(R);
         """#)
         XCTAssertEqual(o["L"] as? String, "Mesa reta 120 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 120 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true\nMesa reta 140 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 140 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true\nMesa reta 160 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 160 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true", "a mesa nasce inteira nas duas respostas, com aviso quando sobrepõe; existentes iguais; ↶ limpo")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+
+    /* COLOCADO-NOME (ressalvas do Code 3 no MESA-INTEIRA, via Chefe 05/12/2026): parede de 1700 cheia, catálogo › Mesa reta 160 × 60 e Gaveteiro volante ›
+       "Colocar mesmo assim". (b) O aviso diz QUAIS móveis ficam por baixo (número do módulo no projeto), não "(módulo, módulo)". (c) "o aviso de interseção
+       continua" é verdade: a sobreposição confirmada continua na lista de avisos (p06Avisos, tipo "sobre", conf), uma por móvel de baixo. Antes (3c8a95d3):
+       "(módulo, módulo)" — modName não existe no app. */
+    func testESCRITORIO_ColocarMesmoAssimDizQuaisModulosEOAvisoContinuaNaLista() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length,TO=[];var t0=window.toast;window.toast=function(s){TO.push(String(s));return t0.apply(this,arguments)};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(J(r))};
+        var clicaCat=function(nm){var ce=CATS.filter(function(x){return x.id==='escr'})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="escr"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="escr"]')}if(tb)tb.click();var b=document.querySelector('[data-cati="escr|'+k+'"]');if(!b)return false;b.click();return true};
+        var out=[];
+        for(const nm of ['Mesa reta 160 × 60','Gaveteiro volante 3 gavetas com rodízio']){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));draw();await W(1100);TO=[];
+         clicaCat(nm);await W(250);var q=document.getElementById('fitq');if(q&&!q.hidden){var b=q.querySelector('[data-fitqf]');if(b)b.click();await W(600)}draw();await W(300);
+         var m=S.mods[S.mods.length-1],so=0;try{so=p06Avisos().filter(function(a){return a&&a.tipo==='sobre'&&a.conf&&(a.mods||[]).indexOf(m)>=0}).length}catch(e){so='ERRO '+e.message}
+         out.push(nm+' · aviso ['+TO.filter(function(t){return /^Colocado mesmo assim/.test(t)}).join('')+'] · sobreposições confirmadas que continuam na lista de avisos: '+so)}
+        R.L=out.join('\n');R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Mesa reta 160 × 60 · aviso [Colocado mesmo assim: fica por cima de 2 móveis (módulo 1, módulo 2). Arraste pra ajustar; o aviso de interseção continua.] · sobreposições confirmadas que continuam na lista de avisos: 2\nGaveteiro volante 3 gavetas com rodízio · aviso [Colocado mesmo assim: fica por cima de 1 móvel (módulo 2). Arraste pra ajustar; o aviso de interseção continua.] · sobreposições confirmadas que continuam na lista de avisos: 1", "o aviso nomeia os módulos; a sobreposição continua na lista de avisos")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

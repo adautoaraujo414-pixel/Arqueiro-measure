@@ -36367,6 +36367,36 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /* TAMPO-E4 (reprovação do Code 3 no 8eecc9f, erro do 549c3c2): tampo pelo catálogo com a parede sem espaço abria a pergunta de fileira da PAREDE
+       ("Não tem espaço livre… 310 mm"), dava aviso falso e, pela resposta, nascia um armário de parede sem m.tampo. O tampo é da área livre: nasce pelo caminho
+       do móvel livre, sem regra de fileira nem pergunta, sempre com m.tampo — ou não nasce nada. Paredes de 1700, 900 e 850 cheias, os 6 tampos. */
+    func testESCRITORIO_TampoContornoNasceNaAreaLivreSemPerguntaDeParede() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,F=['red','semi','trap','ergo','curvo','pts'];
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var C=CATS.filter(function(c){return c.id==='escr'})[0],item=function(f){return C.it.filter(function(q){return q.act==='tampo'&&q.tf===f})[0]};
+        /* parede cheia: cozinha de 1700 com dois balcões; cada tampo pelo catálogo, em 3 paredes (1700, 900, 850) */
+        var o=[],perg=0,falso=0,armario=0,mexeu=0;
+        for(var wi=0;wi<3;wi++){var PW=[1700,900,850][wi];for(var i=0;i<F.length;i++){TS.length=0;loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=PW;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));if(PW>=1700)newTpl(T('Balcão 1 porta'));draw();await W(30);var fq0=document.getElementById('fitq');if(fq0&&!fq0.hidden){var nb=fq0.querySelector('[data-fitq="nao"]');if(nb)nb.click();await W(30)}
+          var n0=S.mods.length,Z0=JSON.stringify(S.mods);TS.length=0;catAct2(item(F[i]));await W(150);var fq=document.getElementById('fitq');if(fq&&!fq.hidden)perg++;if(TS.some(function(t){return /ajustado pra caber|Não tem espaço|Colocado mesmo assim/.test(t)}))falso++;
+          var novos=S.mods.slice(n0);novos.forEach(function(m){if(!m.tampo||m.wing!=='L'||!m.mesa)armario++});if(JSON.stringify(S.mods.slice(0,n0))!==Z0)mexeu++;
+          if(wi===0)o.push(F[i]+' '+novos.length+' '+(novos[0]?novos[0].wing+' '+partsOf(novos[0]).map(function(p){return p.name+' '+p.cl+'×'+p.cw}).join('+'):'nada'))}}
+        R.cheia=o.join(' · ');R.respostas='perguntas de espaço '+perg+' · avisos falsos '+falso+' · armário no lugar do tampo '+armario+' · módulos existentes mudaram '+mexeu+' (em 18 criações)';
+        /* direto pela API e desfazer: volta ao exato */loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));draw();var fqx=document.getElementById('fitq');if(fqx&&!fqx.hidden){var nx=fqx.querySelector('[data-fitq="nao"]');if(nx)nx.click()}draw();await W(900);var k0=S.mods.length,Z1=JSON.stringify(snapState().mods);snap();var m=TAMPO.novo('red');R.direto=(m?'tampo '+m.wing+' '+partsOf(m).length+' peça':'nada')+' · módulos '+k0+'→'+S.mods.length+' · selecionado é o tampo '+(S.m===m);await W(900);$('und').click();await W(150);var lim=function(z){var x=JSON.parse(z);x.forEach(function(q){if(!q.wing)delete q.wing});return JSON.stringify(x)};/* o desfazer de sempre grava wing 0 onde estava vazio (igual em qualquer módulo) */R.desfaz='módulos '+S.mods.length+' · iguais '+(lim(JSON.stringify(snapState().mods))===lim(Z1));
+        /* pergunta de espaço de OUTRO módulo aberta: criar o tampo não responde por ela */loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.H=2700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));await W(60);var fa=document.getElementById('fitq'),ab=!!(fa&&!fa.hidden),ka=S.mods.length;var mt=TAMPO.novo('semi');R.pergunta='aberta antes '+ab+' · continua '+(!!(fa&&!fa.hidden)===ab)+' · tampo '+(mt?mt.wing:'nada')+' · módulos '+ka+'→'+S.mods.length;if(fa&&!fa.hidden){var nz=fa.querySelector('[data-fitq="nao"]');if(nz)nz.click()}
+        /* ambiente vazio continua criando igual */loadState(initLimpo());S.W=4000;S.mods=[];draw();var v=TAMPO.novo('ergo');R.vazio=v.w+'×'+v.h+'×'+v.d+' topo '+(v.b+v.h)+' '+v.wing+' xp '+(v.xp||[]).length+' lvx '+(v.lvx===undefined);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cheia"] as? String, "red 1 L Tampo redondo 1200×1200 · semi 1 L Tampo semicircular 1200×600 · trap 1 L Tampo trapezoidal 1400×600 · ergo 1 L Tampo ergonômico em L 1400×1400 · curvo 1 L Tampo curvo 1400×700 · pts 1 L Tampo personalizado 1400×800", "parede de 1700 cheia: cada tampo nasce como móvel livre, uma peça, na medida dele")
+        XCTAssertEqual(o["respostas"] as? String, "perguntas de espaço 0 · avisos falsos 0 · armário no lugar do tampo 0 · módulos existentes mudaram 0 (em 18 criações)", "18 criações (3 paredes × 6 tampos): nenhuma pergunta de espaço, nenhum aviso falso, nenhum armário no lugar, módulos existentes idênticos")
+        XCTAssertEqual(o["direto"] as? String, "tampo L 1 peça · módulos 2→3 · selecionado é o tampo true", "pela API: tampo livre e escolhido")
+        XCTAssertEqual(o["desfaz"] as? String, "módulos 2 · iguais true", "desfazer a criação volta os módulos de antes")
+        XCTAssertEqual(o["pergunta"] as? String, "aberta antes true · continua true · tampo L · módulos 1→2", "pergunta de espaço de OUTRO módulo aberta: continua aberta e o tampo nasce na área livre")
+        XCTAssertEqual(o["vazio"] as? String, "1400×25×1400 topo 750 L xp 3 lvx true", "ambiente vazio: igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /* ESCRITÓRIOS · etapa 3 (Adauto 04/12/2026; Claude 9): tampo em L em 2 peças retas com junção e "Mesa em L" (padrão inicial editável: 1400 × 1400,
        braços de 600, topo a 750, tampo 25, pé painel 25) no contrato da mesa reta (m.xp + m.mesa, q.e). partsOf = 2D = 3D = lista = corte = orçamento = DXF; cada peça editável;
        nada se move sozinho; ↶ em um passo; salvar/reabrir; duplicar; girado; projeto antigo intacto. Inclui o QUADRO-LIVRE (HISTORICO_ERROS). */

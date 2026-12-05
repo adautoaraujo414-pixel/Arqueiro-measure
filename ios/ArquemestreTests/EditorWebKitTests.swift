@@ -33915,6 +33915,111 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /* ÁREA LIVRE — modelo (pedido do Adauto 04/12/2026; levantamento aprovado pelo Chefe 04/12): só leitores, nada gravado. Móvel livre de hoje = módulo da
+       área livre; m.area opcional; origem no canto esquerdo-fundo do piso; 4ª parede (S.wall.B) só quando ligada; m.grp opcional. Projeto antigo igual. */
+    /* PAREDE-4 (Chefe 04/12/2026, opção A): a parede posterior do ambiente de hoje, ao ligar, vira parede da planta (S.xw) na profundidade do ambiente,
+       sem mexer em nada; móvel nela = móvel de face (2D, 3D, corte, DXF); desligar = esconder (nada apagado, continua contando, com aviso); salvar e reabrir;
+       religar; ↶. Projeto antigo sem S.wall.B: igual. */
+    func testAREALIVRE_Parede4() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,A=window.AREALIVRE;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var fab=function(){var G=cutGroups(),n=0;G.ord.forEach(function(k){n+=G.map[k].qty||0});return 'mods '+S.mods.length+' corte '+n+' DXF '+dxfPecas().pecas.length};
+        loadState(initLimpo());S.env='cozinha';S.W=3000;S.RD=2800;S.mods=[];draw();var Z0=JSON.stringify(snapState());R.antigo='4ª '+!!A.parede4()+' · paredes '+A.paredes('C0').map(function(p){return p.id}).join(',');
+        var h0=HIST.length;var f=A.parede4Liga();await W(50);var w=S.xw[S.xw.length-1];R.liga=f+' · linha '+JSON.stringify([w.a,w.b])+' · S.wall.B '+JSON.stringify(S.wall.B)+' · passos '+(HIST.length-h0)+' · paredes '+A.paredes('C0').map(function(p){return p.nome}).join('|')+' · C0 faces '+planRooms()[0].faces.join(',')+' · nome '+PLANTA.nomeFace(f);
+        /* móvel na posterior pela vista dela */wvGo(f);R.vista=wvCur()+' '+S.W+'×'+S.H;newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=500;draw();wvGo('f');draw();var m=S.mods[0];R.movel='face '+m.face+' · lx/lz '+Math.round(m.lx)+','+Math.round(m.lz)+' rot '+m.rot+' · '+fab();
+        open3D();await W(300);__build();var u=m.uid,B=__boxes();R.d3='móvel '+(B.filter(function(b){return b.pid&&b.pid.indexOf(u+'|')===0}).length>0)+' · z max '+Math.round(Math.max.apply(null,B.filter(function(b){return b.pid&&b.pid.indexOf(u+'|')===0}).map(function(b){return b.z1})))+' · parede bg '+__bg().filter(function(b){return Math.min(b.z0,b.z1)>2790&&Math.max(b.z0,b.z1)<2960}).length;try{document.getElementById('v3x').click()}catch(_){}
+        var f1=fab();var h1=HIST.length;A.parede4Desliga();await W(50);open3D();await W(300);__build();R.desliga='on '+S.wall.B.on+' · '+fab()+' igual '+(fab()===f1)+' · parede bg '+__bg().filter(function(b){return Math.min(b.z0,b.z1)>2790&&Math.max(b.z0,b.z1)<2960}).length+' · aviso '+planAvisosFora().filter(function(c){return /posterior/.test(c.texto)}).map(function(c){return c.texto}).join('')+' · passos '+(HIST.length-h1);try{document.getElementById('v3x').click()}catch(_){}
+        var S1=JSON.stringify(snapState());loadState(initLimpo());draw();loadState(JSON.parse(S1));draw();R.reabre='igual '+(JSON.stringify(snapState())===S1)+' · '+fab();
+        A.parede4Liga();await W(50);R.religa='on '+S.wall.B.on+' · paredes '+S.xw.length+' · oculta '+!!S.xw[S.xw.length-1].oculta+' · '+fab();
+        document.getElementById('und').click();await W(200);R.desfaz='on '+(S.wall&&S.wall.B?S.wall.B.on:'-');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "4ª false · paredes f,e,d,livre", "projeto de hoje: sem 4ª parede")
+        XCTAssertEqual(o["liga"] as? String, "X1:+ · linha [[3000,2875],[0,2875]] · S.wall.B {\"on\":1,\"xw\":1} · passos 1 · paredes Parede frontal|Parede esquerda|Parede direita|Parede posterior|Área livre — centro do ambiente · C0 faces F,L,R,X1:+ · nome Parede posterior", "ligar: parede da planta com a face de dentro na profundidade (2800), 1 passo, no ambiente de hoje")
+        XCTAssertEqual(o["vista"] as? String, "X1:+ 3000×2600", "vista de frente da parede posterior")
+        XCTAssertEqual(o["movel"] as? String, "face X1:+ · lx/lz 2500,2800 rot 180 · mods 1 corte 24 DXF 24", "móvel na posterior, virado pra dentro, no corte e no DXF")
+        XCTAssertEqual(o["d3"] as? String, "móvel true · z max 2800 · parede bg 1", "no 3D encostado na posterior")
+        XCTAssertEqual(o["desliga"] as? String, "on 0 · mods 1 corte 24 DXF 24 igual true · parede bg 0 · aviso Atenção: 1 móvel na Parede posterior (oculta): continuam no projeto (lista, corte e orçamento). Ligue a parede pra ver e mexer. Nenhuma medida foi alterada. · passos 1", "desligar esconde a parede; o móvel continua contando, com aviso")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · mods 1 corte 24 DXF 24", "salvar e reabrir")
+        XCTAssertEqual(o["religa"] as? String, "on 1 · paredes 1 · oculta false · mods 1 corte 24 DXF 24", "religar: a mesma parede volta com tudo")
+        XCTAssertEqual(o["desfaz"] as? String, "on 0", "↶ desfaz o religar")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    func testAREALIVRE_DadosEProjetoAntigo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,A=window.AREALIVRE;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        R.api=Object.keys(A||{}).join(',');
+        /* projeto de hoje: módulo na parede + móvel livre; ler não grava nada */loadState(initLimpo());S.W=3000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));var f=S.mods[1];f.wing='L';f.lx=1200;f.lz=1500;f.rot=30;draw();var Z=JSON.stringify(snapState());
+        R.hoje='parede '+A.area(S.mods[0])+' · livre '+A.area(f)+' · pos '+JSON.stringify(A.pos(f))+' · paredes '+A.paredes('C0').map(function(p){return p.id}).join(',')+' · mods C0 '+A.mods('C0').length+' · 4ª '+!!A.parede4();
+        var w0=S.wall,tem=Object.prototype.hasOwnProperty.call(S,'wall');S.wall=Object.assign({},w0||{},{B:{on:1}});R.quarta=A.paredes('C0').map(function(p){return p.nome}).join(' | ');if(tem)S.wall=w0;else delete S.wall;
+        R.naoGrava='igual '+(JSON.stringify(snapState())===Z);var lim=function(s){var x=JSON.parse(s);(x.mods||[]).concat(x.m?[x.m]:[]).forEach(function(q){if(!q.wing)delete q.wing});return JSON.stringify(x)};loadState(JSON.parse(Z));draw();R.reabre='igual '+(lim(JSON.stringify(snapState()))===lim(Z))+' · área '+A.area(S.mods[1]);
+        /* casa desenhada: móvel livre dentro do Quarto 2 */loadState(initLimpo());S.W=3000;S.mods=[];draw();[[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]],[[7000,3000],[7000,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8200,1500],'Quarto 2','quarto');var rid=planRooms().filter(function(r){return !r.impl})[0].id;
+        newTpl(T('Balcão 2 portas'));var g=S.mods[0];g.wing='L';g.lx=8000;g.lz=1200;g.rot=0;draw();R.casa='área '+(A.area(g)===rid)+' · origem '+JSON.stringify(A.origem(rid))+' · pos '+JSON.stringify(A.pos(g))+' · paredes '+A.paredes(rid).length+' · última '+A.paredes(rid).slice(-1)[0].nome;
+        g.area='C0';R.escolhida='área '+A.area(g);delete g.area;
+        /* grupo */newTpl(T('Balcão 2 portas'));var h=S.mods[1];h.wing='L';h.lx=8000;h.lz=2000;g.grp=7;h.grp=7;newTpl(T('Balcão 2 portas'));R.grupo=A.grupo(g).length+' · sem grupo '+A.grupo(S.mods[2]).length;
+        /* medida que a trena acha (decisão do Chefe 04/12, achado do Code 2): origem = canto real do piso; x e z = distâncias perpendiculares às faces das duas paredes desse canto, conferidas contra a face real */
+        var cena=function(W,pt){loadState(initLimpo());W.forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom(pt,'C','sala');var r=planRooms().filter(function(r){return !r.impl})[0];return r?r.id:null};
+        var mv=function(x,z){S.mods=[];var m={w:600,h:800,d:500,b:0,x:0,wing:'L',lx:x,lz:z,rot:0,v:[]};S.mods.push(m);return m};
+        /* contra a face real: a distância perpendicular do móvel até a face (linha do meio da parede recuada t/2) */
+        var face=function(a,b,pt,t){var dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;var s=(pt[0]-a[0])*nx+(pt[1]-a[1])*nz;return Math.round((Math.abs(s)-t/2)*10)/10};
+        var rid=cena([[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[7000,3000]],[[7000,3000],[7000,100]]],[8200,1500]);var m=mv(8000,1200);var p=A.pos(m);R.eixo=JSON.stringify(A.origem(rid))+' x '+p.x+'='+face([7000,3000],[7000,100],[8000,1200],150)+' z '+p.z+'='+face([7000,100],[9500,100],[8000,1200],150)+' · '+p.refX+'/'+p.refZ;
+        rid=cena([[[7000,100],[9500,100]],[[9500,100],[9500,3000]],[[9500,3000],[6500,3000]],[[6500,3000],[7000,100]]],[8200,1500]);m=mv(7500,1500);p=A.pos(m);R.inclinada=JSON.stringify(A.origem(rid))+' x '+p.x+'='+face([6500,3000],[7000,100],[7500,1500],150)+' z '+p.z+'='+face([7000,100],[9500,100],[7500,1500],150)+' · '+p.refX+'/'+p.refZ;
+        rid=cena([[[8000,0],[10000,2000]],[[10000,2000],[8000,4000]],[[8000,4000],[6000,2000]],[[6000,2000],[8000,0]]],[8000,2000]);m=mv(7700,1500);p=A.pos(m);var o=A.origem(rid);R.losango=JSON.stringify(o)+' dentro '+(planRoomAt(o[0],o[1]+2)&&planRoomAt(o[0],o[1]+2).id===rid)+' x '+p.x+'='+face([6000,2000],[8000,0],[7700,1500],150)+' z '+p.z+'='+face([8000,0],[10000,2000],[7700,1500],150)+' · '+p.refX+'/'+p.refZ;
+        loadState(initLimpo());var mc=mv(1200,1500),pc=A.pos(mc);R.c0='x '+pc.x+' z '+pc.z+' · '+pc.refX+'/'+pc.refZ;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["api"] as? String, "livre,area,origem,eixos,pos,paredes,mods,parede4,grupo,parede4Liga,parede4Desliga,parede4Face", "API do modelo · eixos/refX/refZ pela decisão do Chefe 04/12 (medida da trena) · ligar/desligar a parede posterior (opção A, Chefe 04/12)")
+        XCTAssertEqual(o["hoje"] as? String, "parede null · livre C0 · pos {\"area\":\"C0\",\"x\":1200,\"z\":1500,\"rot\":30,\"refX\":\"e\",\"refZ\":\"f\"} · paredes f,e,d,livre · mods C0 1 · 4ª false", "projeto de hoje: o móvel livre é da área livre do ambiente; o da parede não; sem 4ª parede")
+        XCTAssertEqual(o["quarta"] as? String, "Parede frontal | Parede esquerda | Parede direita | Parede posterior | Área livre — centro do ambiente", "a 4ª parede só aparece quando ligada")
+        XCTAssertEqual(o["naoGrava"] as? String, "igual true", "ler não grava nada")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · área C0", "salvar e reabrir: igual, sem campo novo")
+        XCTAssertEqual(o["casa"] as? String, "área true · origem [7075,175] · pos {\"area\":\"C1\",\"x\":925,\"z\":1025,\"rot\":0,\"refX\":\"X4:+\",\"refZ\":\"X1:+\"} · paredes 5 · última Área livre — centro do ambiente", "cômodo desenhado: medida a partir do canto esquerdo-fundo do piso (face das paredes); as 4 faces + área livre")
+        XCTAssertEqual(o["eixo"] as? String, "[7075,175] x 925=925 z 1025=1025 · X4:+/X1:+", "cômodo no eixo: x e z = distância até a face da parede esquerda e do fundo")
+        XCTAssertEqual(o["inclinada"] as? String, "[7063.2,175] x 655.6=655.6 z 1325=1325 · X4:+/X1:+", "parede esquerda inclinada: x perpendicular à face dela (antes o retângulo envolvente errava 14 mm)")
+        XCTAssertEqual(o["losango"] as? String, "[8000,106.1] dentro true x 773.5=773.5 z 1197.8=1197.8 · X4:+/X1:+", "cômodo girado: origem no canto do piso (dentro), x e z perpendiculares às duas paredes do canto (antes [6075,75], fora)")
+        XCTAssertEqual(o["c0"] as? String, "x 1200 z 1500 · e/f", "ambiente de hoje: igual a antes (esquerda e fundo)")
+        XCTAssertEqual(o["escolhida"] as? String, "área C0", "m.area escolhido vale")
+        XCTAssertEqual(o["grupo"] as? String, "2 · sem grupo 1", "m.grp junta o grupo")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    // RELE-OLHAR (Chefe 04/12, auditoria §11.8 do risco anotado no NO-PURO: pontos que releem o projeto sem a pessoa pedir). Olhar não muda o projeto.
+    // Antes (73314298): (1) ligar "só a pedra no 3D" logo depois de abrir o 3D fazia o diagnóstico do 3D (móveis sem caixa = "3D quebrado") reler o projeto,
+    // gravando wing:0 nos módulos sem wing; (2) a prévia do valor de um ambiente (orcCalcProjeto, orçamento do cliente) relia o projeto aberto no fim:
+    // wing:0 e a escolha trocada. O valor calculado é o mesmo; editar e desfazer depois continuam certos.
+    func testRELEOLHAR_SoAPedraEPreviaDoOrcamentoNaoMudamOProjeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var fecha3=async function(){var x=document.getElementById('v3x');if(x&&getComputedStyle(document.getElementById('v3')).display!=='none'){x.click();await W(250)}};
+        var cena=async function(){loadState(initLimpo());demoScene();await W(900);await fecha3();S.m=S.mods[0];S.mods[0].x+=10;draw();await W(800);S.m=null;draw();await W(100)};
+        var J=function(){return JSON.stringify(snapState())},H=function(){return HIST.length+'/'+FUT.length};
+        var stOn=function(){var b=document.createElement('button');b.setAttribute('data-qstonly','1');document.body.appendChild(b);b.click();b.remove()};
+        await cena();var j0=J(),h0=H(),semWing=S.mods.filter(function(m){return !Object.prototype.hasOwnProperty.call(m,'wing')}).length;open3D();await W(300);stOn();await W(1500);var liga=window.ST3ONLY;if(window.ST3ONLY)stOn();await fecha3();
+        R.soAPedra=(liga?'ligou':'NÃO LIGOU')+' · '+(J()===j0?'projeto igual':'PROJETO MUDOU')+' · desfazer '+(H()===h0?'igual':'MUDOU')+' · módulos sem wing na cena '+(semWing>0);
+        await cena();try{saveNow()}catch(_){}j0=J();h0=H();var p=pLoadAll().filter(function(q){return q.id===CUR})[0],c=p?orcCalcProjeto(p.id):null;
+        R.previa=(c?'calculou':'sem conta')+' · '+(J()===j0?'projeto igual':'PROJETO MUDOU')+' · escolha '+(S.m===null?'igual':'TROCOU')+' · desfazer '+(H()===h0?'igual':'MUDOU');
+        var m0=S.mods[0],x0=m0.x;S.m=m0;m0.x+=50;draw();await W(800);document.getElementById('und').click();await W(100);R.desfazDepois=S.mods[0].x===x0?'desfaz certo':'DESFAZ ERRADO '+S.mods[0].x+'≠'+x0;
+        /* vista de parede lateral aberta (Code 2 04/12): os móveis das outras paredes ficam guardados fora do S; a conta não pode mexer neles nem contar só a parede da vista */
+        var T_=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};var p0={mdfB:PR.mdfB,mdfC:PR.mdfC,fundo:PR.fundo,fitaB:PR.fitaB,fitaC:PR.fitaC};PR.mdfB=420;PR.mdfC=380;PR.fundo=150;PR.fitaB=3;PR.fitaC=2.5;var lat=[];
+        for(const lado of ['e','d']){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.wl={L:'s',R:'s'};S.mods=[];draw();newTpl(T_('Balcão 2 portas'));S.mods[0].x=200;delete S.mods[0].wing;S.m=null;draw();await W(300);wvGo(lado);await W(300);newTpl(T_('Balcão 2 portas'));S.mods[S.mods.length-1].x=600;S.m=null;draw();await W(300);try{saveNow()}catch(_){}
+          var jl=J(),c1=orcCalcProjeto(CUR),vist=__wvAt();var igual=J()===jl;wvGo('f');await W(300);var fundo=S.mods.filter(function(m){return Math.round(m.x)===200})[0],c2=orcCalcProjeto(CUR);
+          lat.push(lado+': '+(igual?'projeto igual':'PROJETO MUDOU')+' · vista '+(vist===lado?'igual':'TROCOU')+' · fundo wing '+(fundo&&Object.prototype.hasOwnProperty.call(fundo,'wing')?'GRAVADO '+fundo.wing:'vazio como antes')+' · valor '+(c1&&c2&&c1.sug===c2.sug&&c1.sug>0?'igual ao do fundo':'DIFERENTE '+(c1&&c1.sug)+' × '+(c2&&c2.sug)))}
+        Object.assign(PR,p0);R.lateral=lat.join(' | ');
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["lateral"] as? String, "e: projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo | d: projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo", "conta com a vista da parede lateral aberta: nada muda e o valor é o do projeto inteiro (antes contava só a parede da vista)")
+        XCTAssertEqual(o["soAPedra"] as? String, "ligou · projeto igual · desfazer igual · módulos sem wing na cena true", "só a pedra logo depois de abrir o 3D não relê o projeto")
+        XCTAssertEqual(o["previa"] as? String, "calculou · projeto igual · escolha igual · desfazer igual", "calcular o valor do ambiente não muda o projeto aberto")
+        XCTAssertEqual(o["desfazDepois"] as? String, "desfaz certo")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     func testILHAMANUAL_SemCasaIlhaForaAvisaEBotaoTrazComDesfazer() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

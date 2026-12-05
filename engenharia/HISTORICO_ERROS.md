@@ -6918,3 +6918,48 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
 - **Correção:** helper único `temCasa()` (cômodos da planta ou alguma `S.xw` que não seja a parede posterior) usado em `islClamp`, no botão/aviso ILHA-MANUAL e na condição ILHA-AVISO; botões e campos do quadro usam `islFix(a,1)` (leve) e os ± / campo limitam só o próprio campo (`islFixCampo`); girar gira em torno do centro sem puxar pra z ≥ 0.
 - **Outros módulos conferidos:** bancada e mureta passam pelo mesmo quadro/handler; `planAvisosFora` não mudou (o retorno cedo sem `S.xw` continua).
 - **Teste:** `testTEMCASA_ParedePosteriorNaoEhCasaEBotoesDoQuadroNaoMexemNaIlha` (falha em 7d419f70: avisos 1, botão false, cor da pedra -1000,0, girar -400,0; passa depois) + família ILHA*.
+
+## RELE-OLHAR · auditoria dos pontos que releem/normalizam o projeto sem a pessoa pedir (Chefe 04/12, §11.8 do risco do NO-PURO) — Claude 6
+- **Método:**
+  - Estático: as 16 chamadas de `loadState(` no editor, cada uma com o seu gatilho.
+  - Dinâmico: cena `demoScene` (5 módulos sem `wing`) com uma edição no desfazer. Para cada ação de "só olhar", `snapState()` JSON e `HIST/FUT` antes × depois.
+- **Estático — CORRETO (pedido explícito da pessoa):**
+  - L469 desfazer/refazer (`histGo`).
+  - L1231 / L3435 / L3908 / L8632 abrir projeto (`cutEnter`, lista, `arqueOpenClient`, `clientEnter`).
+  - L3437 "voltar ao original" (com confirmação).
+  - L3442 excluir o projeto aberto (com confirmação).
+  - L3909 / L3910 projeto novo.
+  - L13330 restaurar versão do histórico (com confirmação).
+  - L3225 `arqueView` (o app abre um projeto pra ver).
+  - A normalização ao abrir projeto antigo NÃO foi mexida (compatibilidade, pedido do Chefe).
+- **Estático — ERRO COMPROVADO (corrigidos):**
+  - **L14462 diagnóstico do 3D (PEDIDO 45, 900 ms depois do `open3D`):** relê o projeto quando algum módulo fica sem caixa. Com ✂ Corte (corrigido no NO-PURO) ou com **"só a pedra no 3D"** ligado logo depois de abrir, os móveis somem de propósito. O reler gravava `wing:0` nos módulos sem `wing` e ainda desligava o "só a pedra" ("NÃO LIGOU"). Correção: com `window.ST3ONLY` ele não relê, igual ao corte e ao "só o módulo".
+  - **L17321/17324 `calc` do orçamento do cliente (`orcCalcProjeto`, incluir ambiente, prévia do ↻ Atualizar valores):** carrega o ambiente pra fazer a conta e no fim relia o projeto aberto (`loadState(sv.st)`): `wing:0` e a escolha trocada. Correção: depois do reler (que continua registrando os móveis como conhecidos pra guarda do item 31), o projeto aberto volta com os MESMOS objetos de antes (`sv.S0`). Valor calculado igual (R$ 8.733,43 / material 3.493,37 antes e depois, com preço). Desfazer depois igual. O `UNDOING` já protegia a pilha.
+- **Dinâmico — nada muda (correto):**
+  - abrir o 3D e esperar; vistas do 3D; ✂ Corte (depois do NO-PURO); diagnóstico do 3D aberto pela pessoa;
+  - lista de corte (`openCut`); valores e orçamento; DXF; planta (abrir/fechar); parado 6 s (temporizadores, salvar automático).
+- **Dinâmico — muda só a escolha (correto, efeito da própria ação):**
+  - abrir a aba do módulo sem nada escolhido escolhe um módulo (`mi`/`m`);
+  - "só o módulo" no 3D escolhe o módulo focado.
+- **Teste:** `testRELEOLHAR_SoAPedraEPreviaDoOrcamentoNaoMudamOProjeto`. No 73314298 falha: "NÃO LIGOU · PROJETO MUDOU" e "calculou · PROJETO MUDOU · escolha TROCOU". Depois passa em 430/820/1366.
+- **Risco que fica (não mexido):** quando o 3D quebra de verdade (módulo sem caixa fora dos modos acima), o diagnóstico ainda relê, e o reler normaliza campos vazios. É o conserto automático do PEDIDO 45; mudar isso precisa de decisão.
+- **Reprovação do Code 2 em e11f9e1e (vista de parede lateral aberta) · corrigida:**
+  - **Erro:** com `wvGo('e'|'d')` a conta (`orcCalcProjeto`) ainda gravava `wing:0` no móvel do fundo. Com a vista lateral aberta, os móveis das outras paredes ficam guardados fora do `S` (estado da vista), e o reler do fim normalizava esses objetos.
+  - **Achado a mais, ERRO COMPROVADO já no 73314298:** com a vista lateral aberta, o `loadState` do ambiente (com `UNDOING`) entrava na mesma parede lateral, e o `budget()` da conta contava SÓ os móveis daquela parede. O valor do orçamento do cliente saía menor que o do projeto: 1602,68 × 1663,18 no teste; 1722,68 × 1903,18 na cena do Code 2 com preços.
+  - **Correção:** o `calc` sai da vista antes de guardar o projeto (`__wvCanon`) e volta pra mesma parede no fim (`__wvTo`). A conta é feita sempre com o projeto inteiro, e os objetos são os mesmos de antes.
+  - **Teste:** `testRELEOLHAR_` com a vista esquerda e a direita: "projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo". No 73314298 falha nas quatro partes; depois passa em 430/820/1366.
+
+## CONFERIDOR-STR · o conferidor da bateria do Chromium não lia string crua nem string de várias linhas (ferramenta; Claude 3, 04/12/2026, pedido do Chefe)
+- **Módulo:** `tools/swift_expr.py` (o avaliador dos XCTAssert de expressão da `tools/bateria_editor.py`). Nenhum teste nem assert mudou.
+- **Como aparecia:** na bateria completa da 9e317c77, "não conferido pela expressão" em `testP02_ReferenciaDoAdauto…` (`#"{"ext":…}"#`) e `testMOV3DTIPOS_…` (`"""` de 10 linhas). O teste passava, mas aquele assert não era comparado no Chromium.
+- **Causa:** o leitor de símbolos recusava `"""` ("string de várias linhas") e não conhecia `#"…"#` ("símbolo #"); o separador de comandos e o de argumentos também não pulavam esses literais.
+- **Correção:** `_fim_lit` acha o fim de `"…"`, `#"…"#`, `"""…"""` e `#"""…"""#` (usado no leitor, no `separa` e no `comandos`). `_lit_especial` dá o valor com as regras do Swift:
+  - crua sem escape;
+  - várias linhas sem o recuo da linha do fecha-aspas, sem a 1ª e a última quebra, `\` no fim da linha juntando com a seguinte;
+  - escapes e `\(…)` como na string normal.
+  - O que não dá pra ter certeza continua "não conferido": `\#(` em string crua, recuo menor que o do fecha-aspas.
+- **Validação:**
+  - Conferi à mão os 2 asserts contra a saída gravada: iguais, em 1366 e 430.
+  - Antigo × novo sobre todas as saídas gravadas da bateria completa (1366 e 430): falhas 0 × 0; conferidos 1264 × 1280; não conferidos 82 × 68.
+  - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
+  - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.

@@ -749,3 +749,38 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - projeto com a ilha dentro abre igual.
 - **Expectativa mudada:** testPLANTACASA "semCasa" passou de 1200 pra 6200, com comentário datado.
 - **Teste:** testILHAMANUAL_SemCasaIlhaForaAvisaEBotaoTrazComDesfazer (falha em 409c837c, passa depois). Família da ilha: 23/23.
+
+## ÁREA LIVRE · modelo de dados (levantamento aprovado pelo Chefe 04/12/2026; padrões provisórios dele, o Adauto confirma)
+- **Módulo da área livre:** o móvel livre de hoje (wing 'L', lx/lz/rot em mm do mundo, rotY), fora de face de parede. Sem parede fictícia e sem migração.
+- **Campos novos, opcionais, gravados só quando a pessoa usa:**
+  - `m.area`: id do cômodo, 'C0' = ambiente de hoje;
+  - `m.grp`: grupo, que move e gira junto e se desagrupa;
+  - `S.wall.B`: 4ª parede (posterior) do ambiente de hoje, que nasce desligada.
+  - Sem `m.area`, o ambiente é o cômodo onde o centro do móvel está.
+- **Origem da medida:** canto esquerdo-fundo do piso. É só exibição; o dado fica em mm do mundo.
+  - C0: 0,0.
+  - Cômodo desenhado: o piso é o contorno da planta recuado meia espessura de cada parede, com os cantos no cruzamento das vizinhas (achado do Code 2, 04/12). A origem é o canto com menor x+z (empate: menor z), sempre dentro do cômodo, também girado.
+  - Eixos (decisão provisória do Chefe 04/12, "a medida é a que a TRENA acha"):
+    - x = distância perpendicular do móvel à face da parede "esquerda" desse canto (a de face virada mais pra +x);
+    - z = distância perpendicular à face da outra ("fundo");
+    - pos() diz o nome das duas faces (refX/refZ);
+    - em canto não ortogonal, continuam as duas distâncias perpendiculares.
+  - pos() tem 1 casa; na tela, mostrar em mm inteiro.
+- **Padrões provisórios do Chefe:**
+  - "vincular módulos" = agrupar (encostar/encaixar só por ação com confirmação);
+  - 0,5 mm só na POSIÇÃO; a peça continua em mm inteiro (§5);
+  - ⧉ nasce ao lado (lx + largura + 50 no sentido do giro), com aviso se bater.
+- **Leitores, sem gravar nada:** `window.AREALIVRE` = {livre, area, origem, pos, paredes, mods, parede4, grupo}. partsOf continua a fonte única.
+- **Teste:** testAREALIVRE_DadosEProjetoAntigo.
+
+## PAREDE-4 · parede posterior do ambiente de hoje (Chefe 04/12/2026, opção A)
+- **Ligar** ("✓ Parede posterior" no painel Ambiente do 3D, ao lado das laterais): cria uma parede da planta de verdade (S.xw), de lado a lado, com a face de dentro na profundidade do ambiente (o campo Profundidade do mesmo painel, editável). Não move nem muda nada. `S.wall.B = {on:1, xw:id}`, em 1 passo do ↶.
+- **Depois disso:** é uma parede nova como as outras: vista de frente, móvel na face, painel/pedra/eletro, porta/janela, 3D, corte/DXF, medidas e avisos.
+- **No ambiente de hoje (C0):** a face aparece como "Parede posterior" (nomeFace) e nas paredes da Área livre.
+- **Desligar** = esconder (`on:0` + `xw.oculta`):
+  - o corpo sai do 3D (room3xw), a planta desenha só o contorno e a visita passa;
+  - nada é apagado, e o que está nela continua na lista, no corte e no orçamento, com o aviso "N móveis na Parede posterior (oculta)";
+  - religar traz a mesma parede.
+- **No 3D:** a câmera não é mexida (é do Claude 7). Esconder a posterior quando a câmera está atrás dela fica com o tratamento de parede nova de hoje (room3xw); pendente de conferir com o Claude 7.
+- Projeto sem `S.wall.B` abre igual.
+- **Teste:** testAREALIVRE_Parede4.

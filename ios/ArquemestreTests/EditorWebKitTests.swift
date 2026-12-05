@@ -40157,7 +40157,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     }
 
     /* TRAV-NOTOP-4 (lote 4; Chefe 05/12/2026, §12: nada religa sozinho): módulo que já existia sem travessa (projeto antigo com a travessa desmarcada) e
-       fica debaixo da pedra. O app não liga mais a travessa sozinho: as mesmas peças continuam, sai um aviso, fica o registro na lista e a caixinha da aba
+       fica debaixo da pedra. O app não liga mais a travessa sozinho: a travessa não entra e a base de cima não sai (a moldura some pela regra de sempre da pedra), sai um aviso, fica o registro na lista e a caixinha da aba
        Estrutura é o botão manual. Salvar e reabrir igual. Módulo novo criado debaixo da pedra continua nascendo com travessa.
        Antes (18b42290): "sem tampo true · travessa 1 · base de cima 0 · … · m.trav true" (a travessa entrava e a base de cima saía, caladas). */
     func testESTRUTURA_ModuloSemTravessaQueVaiPraBaixoDaPedraNaoGanhaTravessaSozinho() async throws {
@@ -40165,26 +40165,27 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
         var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
-        var sig=function(m){/* quais peças existem (a pedra por cima ajusta a altura do módulo pela regra dela; aqui o que importa é nenhuma peça entrar ou sair) */return JSON.stringify(partsOf(m).map(function(p){return p.pk}).sort())};var tem=function(m,n){return partsOf(m).filter(function(p){return p.name===n}).length};
+        var sig=function(m){/* quais peças existem, fora a moldura: debaixo da pedra a moldura de acabamento não aparece (regra de sempre da pedra, anterior e não mexida aqui) — o que importa é a travessa não entrar e a base de cima não sair */return JSON.stringify(partsOf(m).map(function(p){return p.pk}).filter(function(k){return !/^Moldura de acabamento#/.test(k)}).sort())};var tem=function(m,n){return partsOf(m).filter(function(p){return p.name===n}).length};
         var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='estru'}).map(function(a){return a.oque.replace(/^Módulo \d+( · [^:]*)?: /,'')}).join(' ; ')};
         var pedra=function(){var m=S.mods[0];S.stones=[{id:1,x:0,w:3000,d:600,t:m.h,e:30,shape:'reta',items:[]}];draw()};var abre=function(){S.m=S.mods[0];S.mi=0;S.tab=0;panel()};var ckN=function(){return document.querySelector('#bd input[data-ntp]')};
         /* projeto antigo: balcão de chão salvo SEM travessa (desmarcada na época; tem a base de cima) */
         loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];S.stones=[];draw();newTpl(T('Balcão 2 portas'));await W(600);var old=JSON.parse(JSON.stringify(S.mods[0]));old.trav=false;
-        loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[JSON.parse(JSON.stringify(old))];S.stones=[];S.m=S.mods[0];draw();await W(200);var s0=sig(S.mods[0]);R.semPedra='travessa '+tem(S.mods[0],'Travessa frontal')+' · base de cima '+tem(S.mods[0],'Base superior');
+        loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[JSON.parse(JSON.stringify(old))];S.stones=[];S.m=S.mods[0];draw();await W(200);var s0=sig(S.mods[0]),mold0=tem(S.mods[0],'Moldura de acabamento');R.semPedra='travessa '+tem(S.mods[0],'Travessa frontal')+' · base de cima '+tem(S.mods[0],'Base superior');
         /* a pedra vem por cima: nada religa sozinho (antes a travessa entrava e a base de cima saía) */
-        LOG.length=0;pedra();draw();await W(300);var m=S.mods[0];R.comPedra='sem tampo '+noTop(m)+' · travessa '+tem(m,'Travessa frontal')+' · base de cima '+tem(m,'Base superior')+' · mesmas peças '+(sig(m)===s0)+' · m.trav '+m.trav;
-        R.aviso=String(LOG.filter(function(t){return /sem tampo/.test(t)})[0]||'');R.lista=lista();
-        /* salvar e reabrir debaixo da pedra: igual, sem ganhar travessa */var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);m=S.mods[0];R.reabre='travessa '+tem(m,'Travessa frontal')+' · mesmas peças '+(sig(m)===s0);
+        LOG.length=0;pedra();draw();await W(300);var m=S.mods[0];R.comPedra='sem tampo '+noTop(m)+' · travessa '+tem(m,'Travessa frontal')+' · base de cima '+tem(m,'Base superior')+' · mesmas peças fora a moldura '+(sig(m)===s0)+' · m.trav '+m.trav;
+        R.moldura='moldura de acabamento sem pedra '+mold0+' · com a pedra '+tem(m,'Moldura de acabamento')+' (regra de sempre da pedra)';R.aviso=String(LOG.filter(function(t){return /sem tampo/.test(t)})[0]||'');R.lista=lista();
+        /* salvar e reabrir debaixo da pedra: igual, sem ganhar travessa */var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);m=S.mods[0];R.reabre='travessa '+tem(m,'Travessa frontal')+' · mesmas peças fora a moldura '+(sig(m)===s0);
         /* botão manual: a caixinha da aba Estrutura liga a travessa quando a pessoa quiser; o registro sai */abre();R.caixinha=ckN()?'existe · '+ckN().checked:'não tem';ckN().parentNode.click();await W(300);m=S.mods[0];R.manual='travessa '+tem(m,'Travessa frontal')+' · registro '+(lista().length>0);
         /* módulo NOVO criado debaixo da pedra: nasce com travessa (padrão de criação) */
         loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];S.stones=[{id:1,x:0,w:3000,d:600,t:820,e:30,shape:'reta',items:[]}];draw();var t2=T('Balcão 2 portas');t2.trav=false;newTpl(t2);await W(600);m=S.mods[0];R.novo='sem tampo '+noTop(m)+' · travessa '+tem(m,'Travessa frontal');
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["semPedra"] as? String, "travessa 0 · base de cima 1", "projeto antigo: balcão de chão salvo sem travessa (tem a base de cima)")
-        XCTAssertEqual(o["comPedra"] as? String, "sem tampo true · travessa 0 · base de cima 1 · mesmas peças false · m.trav false", "a pedra vem por cima: nada religa sozinho — as mesmas peças (antes a travessa entrava e a base de cima saía)")
+        XCTAssertEqual(o["comPedra"] as? String, "sem tampo true · travessa 0 · base de cima 1 · mesmas peças fora a moldura true · m.trav false", "a pedra vem por cima: nada religa sozinho — a travessa não entra e a base de cima não sai (antes entrava e saía, caladas)")
+        XCTAssertEqual(o["moldura"] as? String, "moldura de acabamento sem pedra 1 · com a pedra 0 (regra de sempre da pedra)", "declarado: debaixo da pedra a moldura de acabamento some pela regra de sempre da pedra (anterior, não mexida aqui)")
         XCTAssertEqual(o["aviso"] as? String, "⚠ Módulo 1 está sem tampo (debaixo da pedra) e sem travessa na frente. Nada foi ligado sozinho: se quiser, ligue a travessa na aba Estrutura. O aviso fica na lista.", "aviso uma vez, dizendo que nada foi ligado sozinho")
         XCTAssertEqual(o["lista"] as? String, "está sem tampo e sem a travessa da frente (o app não liga sozinho)", "registro permanente na lista de avisos")
-        XCTAssertEqual(o["reabre"] as? String, "travessa 0 · mesmas peças false", "salvar e reabrir debaixo da pedra: igual, sem ganhar travessa")
+        XCTAssertEqual(o["reabre"] as? String, "travessa 0 · mesmas peças fora a moldura true", "salvar e reabrir debaixo da pedra: igual, sem ganhar travessa")
         XCTAssertEqual(o["caixinha"] as? String, "existe · false", "botão manual: a caixinha existe na aba Estrutura")
         XCTAssertEqual(o["manual"] as? String, "travessa 1 · registro false", "a pessoa liga a travessa quando quiser; o registro sai")
         XCTAssertEqual(o["novo"] as? String, "sem tampo true · travessa 1", "módulo NOVO criado debaixo da pedra continua nascendo com travessa (padrão de criação)")

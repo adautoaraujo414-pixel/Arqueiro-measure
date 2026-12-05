@@ -7571,6 +7571,12 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Pergunta:** nesses casos, o que o Adauto quer que aconteça ao tocar em "Livre montagem"? (a) continuar só avisando o motivo; (b) converter o que der e deixar o vão especial como está; (c) outra coisa. Não inventei conversão pra eles.
 - **Item D:** testado só no nível do `EM.orienta` (com `EM.pecaNova` de verdade), **não pelo toque**: na vista de frente a criação sempre acha lugar.
 
+## PENDÊNCIAS · lote SEM-BLOQUEIO A–J (Claude 10, 05/12/2026) — o que NÃO foi feito ou verificado
+- **i18n en/es dos avisos novos: NÃO FEITO** (ex.: "Nada mais mudou · veja em ⚠ avisos", "Vão fechado com MDF 15 mm", "Livre montagem: toque no vão…", "Converter mesmo assim", "Girado: …, mas ele entra em outro móvel", "Voltou pra medida de antes…"). Bloqueia o merge segundo o Code 2. Tradução funciona por segmento (`tx` do editor, dicionário `i18n/<lang>.json`); os testes de tradução precisam do esquema do app (`editor(appScheme: true)`), não rodam em `file://`.
+- **F, G, H, I, J:** cada um com teste novo que falha em a876e471 e passa na ponta (sonda própria); a **família de regressão final nas 3 telas não fechou** (rodando quando parei). A–E: 49/49 em 1366, 430 e 820 (e aprovados pelo Code 2).
+- **Não reproduzidos (risco, não mexidos):** K trocar o livre pra parede cheia, L arrastar ilha contra livre, M `EM.adapta` (não oferece "aplicar mesmo assim"), N bolinha da peça no quadro, O diálogo "Peças livres do modelo que não cabem aqui"; botões "Alinhar pelo 1º"/"Distribuir" num móvel livre. Os gestos (arrasto) com Área livre ligada/desligada ainda precisam ser reproduzidos pelo toque (pedido do Chefe).
+- **Testes antigos:** `testESCRITORIO_AlinharPecaNoMovel` (chave "bate") teve a expectativa trocada com comentário datado (SEM-BLOQUEIO G).
+
 ## SEM-BLOQUEIO A · afastamento da parede que entrava em outro móvel era recusado (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
 - **Regra:** Adauto 27/11 (§12): incompatibilidade física = aviso, preservando o que o cliente fez. Nada de recusar.
 - **Como reproduzir (a876e471):** Balcão na parede do fundo (x 100) + Balcão na parede esquerda a 700 mm do canto. Estrutura do Módulo › Afastamento da parede = 30 cm. Antes: "⚠ Não dá pra afastar 30,0 cm: a peça Base inferior deste módulo entraria em módulo 2… Nada foi alterado" e o campo voltava pra 0.

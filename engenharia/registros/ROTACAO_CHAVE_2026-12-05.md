@@ -43,7 +43,7 @@ Variantes: **B** = rotação padrão (antiga assina v2; nova entra no v3.1, Andr
 | DE · apk-783, lineage com a antiga SEM INSTALLED_DATA (desde o Android 9) | ok, chave antiga | ok, chave antiga | recusa (assinatura) | recusa (assinatura) | recusa (assinatura) | recusa (assinatura) | recusa (assinatura) | recusa (assinatura) | recusa (assinatura) | recusa (assinatura) | recusa (assinatura) |
 | controle A · apk-783 → leva-4, só a chave antiga | ok, chave antiga | ok, chave antiga | ok, chave antiga | ok, chave antiga | ok, chave antiga | ok, chave antiga | ok, chave antiga | ok, chave antiga | ok, chave antiga | ok, chave antiga | ok, chave antiga |
 
-Dados por API: **0 arquivo diferente logo após instalar em 64/64**; depois de abrir, só mudam arquivos que o próprio app reescreve ao rodar (`no_backup/androidx.work.workdb-shm/-wal`, `shared_prefs/arque.backup.xml`, `arque.cutclip.xml`, `arque.lic.xml` — este só no campo `seen`, `paidUntil` igual —, `files/profileInstalled`). Nenhum arquivo de `files/moveis`.
+Dados por API: **0 arquivo diferente logo após instalar em 64/64**; depois de abrir, só mudam arquivos que o próprio app reescreve ao rodar (`no_backup/androidx.work.workdb-shm/-wal`, `shared_prefs/arque.backup.xml`, `arque.cutclip.xml`, `arque.lic.xml` — medi só o `paidUntil`, que ficou igual em todas; pelo código o app regrava o `seen` (maior data já vista) ao abrir, não comparei campo a campo —, `files/profileInstalled`). Nenhum arquivo de `files/moveis`.
 Obs.: no API 30 o `dumpsys` deixa de listar as "assinaturas passadas" depois do segundo update com lineage; o certificado atual continua o novo (só exibição).
 
 ## 4. O que isto significa pra segurança (honesto)

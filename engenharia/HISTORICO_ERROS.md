@@ -7807,3 +7807,10 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **RESULTADO DA VALIDAÇÃO:** `hwOf` com uma linha só por espelho; os 8 `testESPPORTA_*` passam em 1366 × 768 e 430 × 900 × 3 no `c0c8254` (no `f66237b2` falhavam 3). Família acessórios / Escritório / lista / espelho em 1366 e 430: rodando na hora deste registro; o placar vai no relatório ao Chefe e entra aqui em seguida.
 - **SEGURANÇA:** só o nome de dois campos da peça calculada (nada salvo muda); nada publicado.
 - **PENDÊNCIAS:** aplicar o mesmo ajuste em `claude/area-livre` se o Chefe quiser as duas árvores iguais; bateria completa da árvore integrada depois do ajuste (não rodada por mim).
+
+## CONCORDÂNCIA · "Mesa reta… adicionado" sem concordância (05/12/2026 · Chefe · Claude 8)
+- **Erro:** o aviso de módulo criado juntava o nome com "adicionado": "Mesa reta 120 × 60 adicionado", "Prateleira suspensa · canto quadrado adicionado" (pt); em espanhol "… agregado".
+- **Causa raiz:** 3 lugares montam o aviso como nome + particípio fixo: catálogo (`it.n+' adicionado'`), Meus modelos (`r2.n+' adicionado'`) e `ESCR9.doCatalogo` (`t.n+' adicionado na área livre · …'`).
+- **Correção:** o particípio vai na frente, como rótulo, e não depende do gênero do nome: "Adicionado: X" e "Adicionado na área livre: X · L × A × P mm". Chaves novas en/es ("Added", "Added to the free area" / "Agregado", "Agregado en el área libre"). O filtro `mudo` do `nasceSolto` acompanha o texto novo.
+- **Família:** "Módulo adicionado embaixo / do lado" (concorda), "Foto adicionada" (concorda) — não mexi. **Não verificado:** frases com nome de módulo + particípio em outros avisos (ex.: "… não foi criado") — conferi por leitura só os de "adicionado".
+- **Teste:** `testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome`; esperados de `testESCRITORIOMENU_ItemDoCatalogo…`, `…UmAvisoSo…` e do teste do nicho em cima atualizados só no texto do aviso (comentário com pedido e data).

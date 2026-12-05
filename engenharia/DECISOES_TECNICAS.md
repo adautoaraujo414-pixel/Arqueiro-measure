@@ -798,3 +798,10 @@ O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/
   - Botão: aba Estrutura, quando o móvel escolhido está num grupo ("💾 Salvar o conjunto nos meus modelos").
 - **Riscos identificados:** o móvel do zero vazio não aparece no 3D (não tem peça); ele fica escolhido e aparece na planta pela pegada. Se o lugar de entrada do conjunto estiver ocupado, vale a regra de sempre do "usar modelo" (peça que entraria em algo fica pendente e a pessoa decide).
 - **Teste:** `testESCRITORIO_ConstruirDoZeroESalvarConjuntoEmMeusModelos`.
+
+## ESCRITÓRIOS · espelhar o móvel por peças (pedido literal do Adauto 04/12/2026; Chefe 05/12; Claude 9)
+- **O que é:** "↔ Espelhar o móvel" na seção "Componentes do móvel" da aba Estrutura (`ESCR9.espelha(m)`). Inverte esquerda ↔ direita as peças livres (`m.pl`) e os acessórios (`m.ac`) dentro da largura do móvel: `x = largura do móvel − x − largura da peça`.
+- **O que não muda:** a medida de nenhuma peça (partsOf, corte, orçamento e DXF iguais), y, z, o giro e a posição do móvel, e os outros móveis. Um passo do desfazer; espelhar duas vezes volta igual.
+- **Interferência:** se depois de espelhada alguma peça entra em outro móvel, o app avisa em quê e não desfaz (§12).
+- **Não é o ↔ Espelhar de sempre (`m.espM`):** aquele troca dobradiça e puxador do módulo de caixa e continua igual.
+- **Teste:** `testESCRITORIO_EspelharMovelPorPecas`.

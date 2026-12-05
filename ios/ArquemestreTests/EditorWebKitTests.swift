@@ -36227,4 +36227,37 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["normal"] as? String, "true · móveis 4 · o 1º igual true", "com a criação normal continua criando, sem tocar no 1º")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* ESCRITÓRIOS · espelhar (pedido literal do Adauto 04/12/2026; Chefe 05/12): "↔ Espelhar o móvel" inverte de lado as peças livres e os acessórios
+       do móvel por peças, com as mesmas medidas (partsOf, corte e orçamento iguais), em um passo do desfazer. */
+    func testESCRITORIO_EspelharMovelPorPecas() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        var med=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+(p.ac?p.w+'×'+p.h+'×'+p.pd:p.cl+'×'+p.cw+' '+p.mat)}).sort().join(' | ')};
+        var pos=function(m){return (m.pl||[]).map(function(q){return q.k+' x'+q.x+' y'+q.y+' z'+q.z}).concat((m.ac||[]).map(function(q){return q.k+' x'+q.x+' y'+q.y+' z'+q.z})).join(' | ')};
+        var cortes=function(){var g=cutGroups().map;return Object.keys(g).sort().map(function(k){return g[k].qty+'× '+g[k].L+'×'+g[k].W+' '+g[k].mat}).join(' | ')};
+        /* projeto com um balcão (não pode mudar) e a mesa em L com um suporte de CPU */loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(900);var zb=JSON.stringify(S.mods[0]);
+        var r=E.mesaL();await W(900);var m=r.m,mi=S.mods.indexOf(m);E.acessorio('cpu',{m:m,x:1100,z:80});await W(900);m=S.mods[mi];var m0=med(m),c0=cortes(),p0=pos(m),orc0=JSON.stringify(mCost(m));R.antes=p0;
+        /* ESPELHAR pelo botão da aba Estrutura */S.m=m;S.mi=mi;S.tab=0;panel();var bt=document.getElementById('bd').querySelector('[data-e9esp]');R.botao=!!bt;bt.click();await W(900);m=S.mods[mi];R.espelhado=pos(m);
+        R.iguais='medidas '+(med(m)===m0)+' · corte '+(cortes()===c0)+' · orçamento '+(JSON.stringify(mCost(m))===orc0)+' · balcão '+(JSON.stringify(S.mods[0])===zb);
+        __build();var bx=__boxes().filter(function(b){return parseInt(b.nm,10)===mi&&b.pk==='Pé painel · livre#3'&&b.x1-b.x0<30&&b.y1-b.y0>100})[0];R.tresD='pé #3 no 3D em x '+(bx?Math.round(bx.x0-m.lx):'?');
+        await und();m=S.mods[mi];R.desfaz=(pos(m)===p0);document.getElementById('red').click();await W(300);m=S.mods[mi];E.espelha(m);await W(900);m=S.mods[mi];R.duasVezes=(pos(m)===p0)+' · '+/mesmas medidas/.test(TO[TO.length-1]);
+        /* salvar e reabrir */var mF=med(S.mods[mi]),pF=pos(S.mods[mi]);var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · medidas '+(med(S.mods[mi])===mF)+' · posições '+(pos(S.mods[mi])===pF);
+        /* módulo comum sem peça livre: espelhar não faz nada e diz por quê */var e2=E.espelha(S.mods[0]);R.semPeca=e2.ok+' · '+e2.com;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "tampo x0 y0 z0 | tampo x0 y0 z600 | pe x1375 y25 z0 | pe x0 y25 z1375 | pe x0 y25 z0 | cpu x1100 y300 z80", "mesa em L + suporte de CPU")
+        XCTAssertEqual(o["botao"] as? Bool, true, "botão na seção Componentes")
+        XCTAssertEqual(o["espelhado"] as? String, "tampo x0 y0 z0 | tampo x800 y0 z600 | pe x0 y25 z0 | pe x800 y25 z1375 | pe x1375 y25 z0 | cpu x80 y300 z80", "peças e acessório trocam de lado dentro da largura do móvel (x = largura − x − largura da peça)")
+        XCTAssertEqual(o["iguais"] as? String, "medidas true · corte true · orçamento true · balcão true", "medidas, corte e orçamento iguais; o outro móvel não muda")
+        XCTAssertEqual(o["tresD"] as? String, "pé #3 no 3D em x 0", "3D acompanha")
+        XCTAssertEqual(o["desfaz"] as? Bool, true, "↶ um passo")
+        XCTAssertEqual(o["duasVezes"] as? String, "true · true", "espelhar 2 vezes volta igual")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · medidas true · posições true", "salvar e reabrir igual")
+        XCTAssertEqual(o["semPeca"] as? String, "false · o móvel não tem peça livre nem acessório", "módulo sem peça livre: não faz nada e diz por quê")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

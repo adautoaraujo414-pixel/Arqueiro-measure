@@ -314,3 +314,4 @@
 • Mover com precisão: com o módulo encostado no vizinho, a seta de 1 mm agora pergunta "Aplicar mesmo assim" (antes não fazia nada pra um lado e entrava sem perguntar pro outro). Aplicando, só o módulo escolhido anda e a sobreposição fica na lista de avisos.
 • Forno em vão estreito: o app não anda mais a divisória sozinho. O nicho entra, sai o aviso com quanto falta e o painel mostra o botão "Abrir o vão", com prévia antes de confirmar. Vale também nas torres, que antes não avisavam.
 • "Livre (no meio da sala)" sem lugar no piso: o móvel agora vai pro centro e o app avisa se ficou por cima de outro móvel ou passando da parede (com os mm). Antes recusava. Nenhum outro móvel anda.
+• Painel: quando a junta escolhida não cabe na fileira de placas, o aviso agora diz quanto cada placa ficaria, o mínimo (50 mm) e quanto falta.

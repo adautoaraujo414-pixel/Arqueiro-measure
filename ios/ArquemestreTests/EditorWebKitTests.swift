@@ -40436,4 +40436,33 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cabe"] as? String, "ok · livre em 1700,1725 giro 0 · aviso: Móvel livre no meio da sala · arraste e gire na Planta (vista de cima) · lista nada")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* JUNTA-MOTIVO (regra do Adauto de 27/11/2026: aviso técnico claro — o quê, onde, quanto; ordem do Chefe em 05/12/2026 12:19, item 3).
+       Barra do painel → junta "Vão aberto"/"Rebaixo" → "Aplicar nesta fileira de placas" com placas estreitas demais: o aviso era só "Não cabe essa junta".
+       A regra NÃO mudou (mínimo de 50 mm por placa; nada é alterado). Agora o aviso diz quanto cada placa ficaria, o mínimo e quanto falta, com a conta fechando. */
+    func testJUNTAMOTIVO_JuntaQueNaoCabeDizQuantoCadaPlacaFicariaOMinimoEQuantoFalta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var est=function(){return (S.rp||[]).map(function(o){return 'x '+o.x+' largura '+o.w}).join(' | ')};
+        var sel=function(o){RPSEL=o.id;LAST='rp';rpBar()};
+        /* duas placas estreitas (55 mm cada) lado a lado */
+        var cena=async function(w){loadState(initLimpo());S.env='sala';S.W=2000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();CATALL=true;catOpen('painel');var c=CATS.filter(function(x){return x.id==='painel'})[0],i=-1;c.it.forEach(function(q,k){if(i<0&&q.act==='pl')i=k});document.querySelector('#catm [data-cati="painel|'+i+'"]').click();document.getElementById('catm').hidden=true;await W(400);var a=S.rp[0];a.x=100;a.w=w;draw();await W(150);sel(a);document.querySelector('#rpbar [data-rpb="add|1"]').click();await W(350);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: barra do painel → junta "Vão aberto" → "Aplicar nesta fileira de placas" */
+        var aplica=async function(tipo){sel(S.rp[0]);await W(80);var v=document.querySelector('#rpbar [data-rpb="jt|'+tipo+'"]');if(!v)return 'sem o tipo';v.click();await W(150);var ap=document.querySelector('#rpbar [data-rpb="jtap"]');TL.length=0;if(!ap)return 'sem o Aplicar';ap.click();await W(300);return 'ok'};
+        await cena(55);var z=est();R.cena=z;
+        R.naoCabe=await aplica('vao')+' · placas iguais '+(est()===z)+' · aviso: '+(TL.join(' / ')||'nenhum');
+        var nn=((TL[0]||'').match(/ficariam com (\d+) mm cada · o mínimo é (\d+) mm por placa · faltam (\d+) mm/)||[]);R.conta='tem '+nn[1]+' · precisa '+nn[2]+' · faltam '+nn[3]+' · fecha '+(+nn[2]-+nn[1]===+nn[3]);
+        R.rebaixo=await aplica('reb')+' · placas iguais '+(est()===z)+' · aviso: '+(TL.join(' / ')||'nenhum');
+        /* cabendo (placas de 300): aplica como sempre */
+        await cena(300);R.cabe=await aplica('vao')+' · '+est()+' · aviso: '+(TL.join(' / ')||'nenhum');
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 100 largura 55 | x 155 largura 55")
+        XCTAssertEqual(o["naoCabe"] as? String, "ok · placas iguais true · aviso: ⚠ Não cabe essa junta: 2 placas com vão de 15 mm ficariam com 47 mm cada · o mínimo é 50 mm por placa · faltam 3 mm por placa. Nada foi alterado.")
+        XCTAssertEqual(o["conta"] as? String, "tem 47 · precisa 50 · faltam 3 · fecha true")
+        XCTAssertEqual(o["rebaixo"] as? String, "ok · placas iguais true · aviso: ⚠ Não cabe essa junta: 2 placas com rebaixo de 15 mm ficariam com 47 mm cada · o mínimo é 50 mm por placa · faltam 3 mm por placa. Nada foi alterado.")
+        XCTAssertEqual(o["cabe"] as? String, "ok · x 100 largura 300 | x 415 largura 300 · aviso: 2 placas com vão de 15 mm · tamanho total igual")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

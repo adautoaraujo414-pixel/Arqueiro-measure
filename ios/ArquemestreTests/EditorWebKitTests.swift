@@ -11935,8 +11935,9 @@ final class EditorWebKitTests: XCTestCase {
         /* 7. 2 toques num ponto que ficaria atrás da barra: a vista sobe e o vão tocado continua à vista */
         document.querySelector('#v3 [data-v="iso"]').click();await W(150);
         /* chega perto até o pé do ripado ficar na faixa de baixo da tela (onde a barra abre), em qualquer tamanho de tela */for(var z=0;z<60&&(!rled3api.near(a.id)||rled3api.pt(a.id,7,.03)[1]<rc.height-200);z++){p=rled3api.pt(a.id,7,.75);cv.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:-100,clientX:rc.left+p[0],clientY:rc.top+p[1]}));await W(25)}
-        p=rled3api.pt(a.id,7,.03);tap(p[0],p[1]);tap(p[0],p[1]);for(var t7=0;t7<60&&!aberta();t7++)await W(50);await W(100);var br=bar().getBoundingClientRect(),q2=rled3api.pt(a.id,7,.03);
-        R.vaoAVista='abriu no vão '+JSON.stringify(rled3api.st()&&rled3api.st().g)+' · ponto tocado acima da barra '+(q2[1]<br.top-rc.top-10)+' · antes estava atrás '+(p[1]>br.top-rc.top);
+        /* CAMERA-LED, pedido do Adauto de 04/12/2026 (câmera só muda por comando; Chefe 05/12): antes a vista subia até o ponto ficar acima da barra; agora a câmera fica e a BARRA sai da frente (vai pro alto) · a expectativa mudou de "acima da barra" pra "fora da barra · câmera igual · barra no alto" */
+        p=rled3api.pt(a.id,7,.03);var cA7_=JSON.stringify(org3api.cam());tap(p[0],p[1]);tap(p[0],p[1]);for(var t7=0;t7<60&&!aberta();t7++)await W(50);await W(100);var br=bar().getBoundingClientRect(),q2=rled3api.pt(a.id,7,.03),y2_=q2[1]+rc.top;
+        R.vaoAVista='abriu no vão '+JSON.stringify(rled3api.st()&&rled3api.st().g)+' · ponto tocado fora da barra '+(y2_<br.top-10||y2_>br.bottom+10)+' · câmera igual '+(JSON.stringify(org3api.cam())===cA7_)+' · barra no alto '+(bar().dataset.alto==='1');
         /* 8. desfazer e refazer com a barra aberta: ela acompanha */
         bar().querySelector('[data-rlk="qb"]').click();await W(900);var d0=lst(a)+'|'+bar().querySelector('[data-rln]').textContent;document.getElementById('v3und').click();await W(250);a=S.rp.filter(function(q){return q.id===a.id})[0];var d1=lst(a)+'|'+bar().querySelector('[data-rln]').textContent+'|barra '+aberta();
         document.getElementById('v3red').click();await W(250);a=S.rp.filter(function(q){return q.id===a.id})[0];R.desfazRefaz=d0+' → '+d1+' → '+lst(a)+'|'+bar().querySelector('[data-rln]').textContent;
@@ -11951,7 +11952,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["botaoDeTodas"] as? String, "● Ligados · toque para desligar todos")
         XCTAssertEqual(o["todasAsLuzes"] as? String, "acesas true → apagou tudo true (000) → acendeu de novo true · fita no botão do orçamento: Pôr 9,5 m no orçamento")
         XCTAssertEqual(o["somenteLeitura"] as? String, "abre false · 🔒 Só quem criou o projeto muda o LED")
-        XCTAssertEqual(o["vaoAVista"] as? String, "abriu no vão 7 · ponto tocado acima da barra true · antes estava atrás true")
+        XCTAssertEqual(o["vaoAVista"] as? String, "abriu no vão 7 · ponto tocado fora da barra true · câmera igual true · barra no alto true")
         XCTAssertEqual(o["desfazRefaz"] as? String, "3:t,7:qb,16:mb|3 com LED → 3:t,16:mb|2 com LED|barra true → 3:t,7:qb,16:mb|3 com LED")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -15585,6 +15586,33 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["depois"] as? String, "↩ Voltar à vista anterior")
         XCTAssertEqual(o["voltar"] as? String, "voltou")
         XCTAssertEqual(o["sair"] as? String, "câmera igual")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testCAMERALED_BarraDoLedSaiDaFrenteEACameraNaoSobe() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 04/12/2026 (Adauto, câmera só muda por comando) · Chefe 05/12: quando a barra do LED do ripado cobria o ponto, a vista subia sozinha. Agora a câmera fica e quem sai da frente é a barra (vai pro alto do 3D; volta pra baixo se lá em cima cobrir) */
+        loadState(initLimpo());S.env='livre';S.room='sala';S.W=3600;S.RD=3500;S.H=2700;S.rs.w=40;S.rs.gap=15;draw();
+        var a=rpNew({x:1200,b:0,w:1200,h:2600});draw();panel();await W(80);open3D();await W(500);re3();await W(120);
+        var cv=document.getElementById('cv3'),cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')};
+        var bar=function(){return document.getElementById('rledbar')},cobre=function(y){var b=bar(),r=cv.getBoundingClientRect(),e=b.getBoundingClientRect();return y+r.top>e.top-28&&y+r.top<e.bottom+28};
+        /* a pessoa deixa o ripado embaixo na tela (perto, o meio do ripado cai onde a barra fica) */
+        window.__camSet({yaw:.3,pitch:.15,zoom:2.4,px:0,py:0});await W(80);var H=cv.getBoundingClientRect().height,pY=function(){var q=rled3api.pt(a.id,0,.5);return q?q[1]:null};
+        for(var k=0;k<60&&pY()!==null&&pY()<H-110;k++){window.__camSet({yaw:.3,pitch:.15,zoom:2.4,px:0,py:k*12});await W(20)}
+        var c0=cam(),y0=pY();R.pontoEmbaixo=y0>H-160?'sim':'não ('+Math.round(y0)+' de '+Math.round(H)+')';
+        rled3api.open(a.id,0);await W(300);R.abriu=!!bar()&&!bar().hidden;R.camera=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();R.barraNaoCobre=cobre(pY())?'cobre o ponto':'não cobre';
+        /* depois a pessoa põe o ripado lá em cima: a barra volta pra baixo ao tocar de novo */
+        var cAlto=null;for(var j=0;j<80;j++){window.__camSet({yaw:.3,pitch:.15,zoom:2.4,px:0,py:-j*12});await W(15);if(pY()!==null&&pY()<120)break}cAlto=cam();rled3api.open(a.id,0);await W(300);R.camera2=cam()===cAlto?'câmera igual':'mexeu';R.barraNaoCobre2=cobre(pY())?'cobre o ponto':'não cobre';
+        try{rled3api.close()}catch(_){}document.getElementById('v3x').click();await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["pontoEmbaixo"] as? String, "sim")
+        XCTAssertEqual(o["abriu"] as? Bool, true)
+        XCTAssertEqual(o["camera"] as? String, "câmera igual")
+        XCTAssertEqual(o["barraNaoCobre"] as? String, "não cobre")
+        XCTAssertEqual(o["camera2"] as? String, "câmera igual")
+        XCTAssertEqual(o["barraNaoCobre2"] as? String, "não cobre")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 

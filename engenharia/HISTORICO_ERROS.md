@@ -7042,3 +7042,14 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Teste:** `testCAMERAPAREDES_LigarESairDasParedesNaoMexeNaCameraEDesenhaEmQualquerVista`.
   - Em ef3aa18c falha em ligar, botão, depois de desenhar, ver de cima, voltar e sair. Depois passa.
   - Os testes de paredes de antes (`testParedeCriadaNo3D…`, `testOrganizacao3D…`, `testEtapa2…`) passam.
+
+## CAMERA-LED · a vista subia sozinha quando a barra do LED do ripado cobria o ponto (decisão do Chefe 05/12/2026; pedido do Adauto de 04/12) — Claude 7
+- **Reprodução (adad0dc4):**
+  - Ripado com o meio embaixo na tela, abre o LED: a câmera ia de py 288 pra 141 (`rledView`: `py-=y-lim`).
+  - Mesmo assim a barra continuava cobrindo o ponto.
+- **Correção:**
+  - A câmera não mexe. Quem sai da frente é a barra: vai pro alto do 3D quando cobre o ponto, e volta pra baixo se lá em cima cobrir.
+- **Testes:**
+  - `testCAMERALED_BarraDoLedSaiDaFrenteEACameraNaoSobe`: em adad0dc4 falha em câmera e "cobre o ponto". Depois passa.
+  - `testLedNoRipadoAbertoUmModoDeCadaVez…`: a parte `vaoAVista` mudou de "ponto acima da barra (vista subiu)" pra "fora da barra · câmera igual · barra no alto", com comentário do pedido e da data.
+  - Os outros testes de LED do ripado passam.

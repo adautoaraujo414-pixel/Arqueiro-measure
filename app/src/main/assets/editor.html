@@ -8168,7 +8168,12 @@ function rledNew(){return {c:LK.c,pf:LK.pf,on:1,v:{}}}
 function rledTem(a){return !!(a&&a.rled&&a.rled.v&&Object.keys(a.rled.v).length)}
 function rledVer(a){return rledTem(a)?a.rled:rledNew()}
 /* a barra do LED fica embaixo: se o ponto tocado (ou o meio do ripado) ficou atrás dela, a vista sobe só o que precisa */
-function rledView(a,pt){try{var E=document.getElementById('rledbar');if(!E||E.hidden)return;var r=cv.getBoundingClientRect(),lim=Math.max(48,E.getBoundingClientRect().top-r.top-28),y=pt?pt[1]:null;if(y===null){var pm=proj3(rledW(a,a.w/2,a.b+a.h/2,rpAf(a)+rpBt(a)+11));if(!pm)return;y=pm[1]}if(y>lim){py-=y-lim;render()}}catch(_){}}
+/* CAMERA-LED (pedido do Adauto de 04/12/2026 — a câmera só muda por comando; Chefe 05/12): quando a barra do LED cobria o ponto tocado, a vista subia sozinha (py).
+   Agora quem sai da frente é a BARRA: vai pro alto do 3D (e volta pra baixo se lá em cima cobrir o ponto); a câmera não mexe */
+function rledView(a,pt){try{var E=document.getElementById('rledbar');if(!E||E.hidden)return;var r=cv.getBoundingClientRect(),y=pt?pt[1]:null;if(y===null){var pm=proj3(rledW(a,a.w/2,a.b+a.h/2,rpAf(a)+rpBt(a)+11));if(!pm)return;y=pm[1]}
+ var eb=E.getBoundingClientRect(),mr=M.getBoundingClientRect();
+ if(E.dataset.alto==='1'){if(y<eb.bottom-r.top+28){E.dataset.alto='';E.style.top='';E.style.bottom='40px'}}
+ else{var lim=Math.max(48,eb.top-r.top-28);if(y>lim){E.dataset.alto='1';E.style.bottom='auto';E.style.top=Math.round(r.top-mr.top+8)+'px'}}}catch(_){}}
 function rledOpen(id,g,pt){var a=(S.rp||[]).filter(function(q){return q.id===id})[0];if(!a||!rledOk(a))return false;if(window.RO){ambMsg('🔒 Só quem criou o projeto muda o LED');return false}
  if(ISX)itClose();if(SEL3){SEL3=null;e3Box().hidden=true;H3.innerHTML=''}try{if(CRP)CRP.hidden=true}catch(_){}RPSEL3=0;RPBK='';window.RLED={on:1,id:id,g:(g===undefined||g===null)?null:g,del:0};window.RLMIN=0;build();render();rledBar();rledView(a,pt);
  ambMsg(window.RLED.g===null?'💡 Toque no vão do ripado onde vai o LED':'💡 Vão '+(window.RLED.g+1)+': escolha o tamanho do LED pelo desenho');return true}

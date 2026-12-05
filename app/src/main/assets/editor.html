@@ -21000,7 +21000,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   if(p.ac){if(R(q[f])===v)return false;snap();q[f]=v;pinta();av(p.name+': '+R(q.w)+' × '+R(q.h)+' × '+R(q.d)+' mm · confira a ferragem comprada');return true}
   var fe={x:'w',y:'h',z:'d'}[q.ax];
   if(f===fe)return null/* a espessura da peça livre é do espPecaSet (q.e), o caminho único da espessura */;
-  if(R(q[f])===v)return false;snap();var n={};n[f]=v;var r=EM.pecaMuda(m,q,n);if(!r.ok){try{hs.pop()}catch(_){}pinta();av('⚠ '+v+' mm: a peça entraria em '+r.com+'. Nada foi alterado.');return false}pinta();return true};
+  if(R(q[f])===v)return false;snap();var n={};n[f]=v;var r=EM.pecaMuda(m,q,n);if(!r.ok&&r.com!=='medida zero'&&EM.criaSemBater){/* SEM-BLOQUEIO F (Adauto 27/11 §12, Chefe 05/12/2026): a medida digitada no quadro do 3D fica; o app avisa em quê a peça entra e registra em ⚠ avisos */var cF_=r.com;r=EM.criaSemBater(function(){return EM.pecaMuda(m,q,n)});if(r.ok){q.sb=1;pinta();av('⚠ '+v+' mm, como você digitou: a peça entra em '+cF_+'. Nada mais mudou · veja em ⚠ avisos · ↶ desfaz');return true}}if(!r.ok){try{hs.pop()}catch(_){}pinta();av('⚠ '+v+' mm: a peça entraria em '+r.com+'. Nada foi alterado.');return false}pinta();return true};
  /* borda da peça (ajuste fino e bolinhas do quadro): L = peça + medida do começo do gesto; s = quanto a borda k andou no eixo do mundo (o mesmo número
     que o m.po guarda nas peças da caixa: er/et/ef crescem com +, el/eb/ek com −). No móvel livre girado 90/180/270 a borda do mundo é outra borda da peça */
  /* "Original" do quadro: a 1ª mudança feita pelo quadro numa peça livre / acessório guarda como ela estava (só na memória desta sessão); o botão volta a isso */

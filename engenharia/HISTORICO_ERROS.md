@@ -7605,6 +7605,12 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **O que continua sem converter (com o motivo real no aviso):** o que o editor por vãos ainda não representa — canto/nicho, prateleira que atravessa todos os vãos, divisória com recuo, engrosso na lateral, porta de correr, geladeira, cama (`rgFromX`). Não inventei conversão pra esses: **pendente de decisão**.
 - **Teste:** `testSEMBLOQUEIO_E_LivreMontagemComGavetaConverteOuPerguntaUmaVez` (pelo botão; falha em a876e471).
 
+## SEM-BLOQUEIO F · medida da peça livre no quadro do 3D que entrava em outra era recusada (varredura; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** Balcão 2 portas com peça livre 300 × 300 dentro; 3D › tocar na peça › Largura = 1200. Antes: "⚠ 1200 mm: a peça entraria em módulo 1 (Lateral direita). Nada foi alterado."
+- **Causa:** `pcLivreSet` desfazia o que o `EM.pecaMuda` recusava (mesma raiz do item B, outra tela).
+- **Correção:** igual ao B: aplica pelo `EM.criaSemBater`, marca `q.sb`, avisa e registra em `p06Avisos`.
+- **Teste:** `testSEMBLOQUEIO_F_MedidaNoQuadroDo3DFicaEAvisa`.
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

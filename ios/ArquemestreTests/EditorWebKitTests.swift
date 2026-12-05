@@ -35753,4 +35753,70 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ÁREA LIVRE · menu e catálogo (pedido do Adauto 04/12/2026 "Criação de módulos livres dentro dos ambientes"; parte do Claude 8, pelo Chefe).
+       Na aba Ambiente a pessoa escolhe onde criar: as paredes que o modelo aprovado lista (window.AREALIVRE.paredes) ou "Área livre — centro do ambiente".
+       A área livre é só um modo de criação: abre o catálogo completo e o módulo nasce solto no piso do ambiente (wing 'L', m.area), sem prender em parede e sem
+       mexer em nada que já existe. Paredes de hoje iguais; alternar não muda nada; canto em L continua de parede (com aviso, sem bloquear). */
+    func testAREALIVRE_MenuECatalogo() async throws {
+        executionTimeAllowance = 300
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        var canonF=function(fn){var w=__wvAt();if(w)__wvCanon();try{return fn()}finally{if(w)__wvTo(w)}};
+        var prof=function(){return canonF(function(){var z=snapState();(z.mods||[]).forEach(function(m){if(m.wing===0)delete m.wing});if(z.m&&z.m.wing===0)delete z.m.wing;return JSON.stringify(z)})};
+        var sec=function(){S.tab=9;panel();var x=document.querySelector('#bd [data-alsec]');return x?[].map.call(x.querySelectorAll('[data-alop]'),function(b){var on=b.getAttribute('aria-pressed')==='true';return (on?'[':'')+b.textContent+(on?']':'')}).join(' | '):'SEM SEÇÃO'};
+        var op=function(id){S.tab=9;panel();var b=document.querySelector('#bd [data-alop="'+id+'"]');if(b)b.click();return !!b},fechaCat=function(){var cm=document.getElementById('catm');var a=!!(cm&&!cm.hidden);if(cm)cm.hidden=true;return a};
+        var und=async function(){document.getElementById('und').click();await W(350)};
+        var cena=async function(){try{alivre.sai()}catch(_){}try{wvGo('f')}catch(_){}loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'s',R:'s'};S.mods=[];draw();newTpl(achar('Balcão 2 portas'));newTpl(achar('Aéreo 2 portas'));draw();await W(500);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        /* 1 · a escolha na aba Ambiente: as paredes do modelo + Área livre */
+        await cena();R.opcoes=sec();var p0=prof(),h0=HIST.length,all0=CATALL;
+        /* 2 · alternar parede ↔ área livre não muda nada */
+        op('e');await W(200);R.naEsquerda=(__wvAt()||'f')+' · '+sec();op('d');await W(200);R.naDireita=(__wvAt()||'f');op('livre');await W(250);var chipT=((document.getElementById('alchip')||{}).textContent||'');
+        R.modo='ativo em '+alivre.ativo()+' · '+chipT+' · catálogo '+(fechaCat()?'aberto':'fechado')+' · faixa no catálogo '+!!document.querySelector('#catb [data-alfaixa]')+' · catálogo completo '+(CATALL===true)+' · '+sec();
+        document.querySelector('#alchip [data-alsai]').click();await W(150);R.saiu=(alivre.ativo()||'parede')+' · catálogo como antes '+(CATALL===all0)+' · '+TL.slice(-1)[0];op('livre');await W(150);fechaCat();op('f');await W(200);
+        R.alternarNaoMuda='vista '+(__wvAt()||'f')+' · modo '+(alivre.ativo()||'parede')+' · projeto igual '+(prof()===p0)+' · histórico '+(HIST.length-h0);
+        /* 3 · criar na área livre: nasce solto no piso, com m.area, sem prender em parede e sem mexer em ninguém; sem limite */
+        op('livre');await W(200);fechaCat();var outros=canonF(function(){return JSON.stringify(S.mods.slice(0,2))}),NOMES=['Balcão 2 portas','Gaveteiro 3 gavetas','Armário alto 2 portas','Aéreo 2 portas','Balcão 2 portas','Rack de TV'],linhas=[];
+        for(var i=0;i<NOMES.length;i++){var hh=HIST.length;TL.length=0;newTpl(achar(NOMES[i]));await W(300);var m=canonF(function(){return S.mods[S.mods.length-1]}),ps=AREALIVRE.pos(m);linhas.push(NOMES[i]+': wing '+m.wing+' · area '+m.area+' · face '+m.face+' · livre '+AREALIVRE.livre(m)+' · posição '+ps.x+','+ps.z+' giro '+ps.rot+' · '+(TL.filter(function(q){return /Área livre|área livre|centro/.test(q)})[0]||'sem aviso'))}
+        R.criados=linhas.join(' || ');R.semMexerEmNinguem=canonF(function(){return JSON.stringify(S.mods.slice(0,2))})===outros;R.naArea='módulos na área livre de C0: '+AREALIVRE.mods('C0').length+' · posições diferentes '+(canonF(function(){var s={};S.mods.slice(2).forEach(function(q){s[q.lx+','+q.lz]=1});return Object.keys(s).length}))+' · modo '+alivre.ativo();
+        R.mesmasPecas=canonF(function(){return JSON.stringify(partsOf(S.mods[0]))===JSON.stringify(partsOf(S.mods[2]))});
+        /* o histórico conta igual ao da criação na parede (o app junta criações seguidas; isso já era assim) */
+        /* 4 · canto em L é de parede: nasce na parede, com aviso, sem bloquear */
+        TL.length=0;var nC=canonF(function(){return S.mods.length});newTpl(achar('Canto em L (aéreo) · direito'));await W(300);R.cantoCriou=canonF(function(){return S.mods.length})-nC;var cz=canonF(function(){return S.mods.filter(function(q){return q.corner})[0]})||{};R.canto='canto '+cz.corner+' · wing '+(cz.wing||'parede')+' · area '+cz.area+' · '+TL.filter(function(q){return /Canto em L é de parede/.test(q)}).join('');
+        /* 5 · desfazer volta tudo, e o modo continua */for(var u=0;u<7;u++)await und();R.desfez='projeto igual '+(prof()===p0)+' · modo '+(alivre.ativo()||'parede');
+        /* 6 · com a parede da esquerda na tela: o módulo nasce livre do mesmo jeito e a vista continua */
+        await cena();p0=prof();wvGo('e');await W(200);alivre.entra('C0');fechaCat();newTpl(achar('Balcão 2 portas'));await W(300);m=canonF(function(){return S.mods[S.mods.length-1]});R.comLateralNaTela='vista '+(__wvAt()||'f')+' · wing '+m.wing+' · area '+m.area+' · espelhado '+!!(m.v&&m.v[0]&&m.v[0].hg)+' · modo '+alivre.ativo();alivre.sai();
+        /* 7 · fora do modo, criar continua na parede como sempre */wvGo('f');await W(150);newTpl(achar('Balcão 2 portas'));await W(300);m=S.mods[S.mods.length-1];R.foraDoModo='wing '+(m.wing||'parede')+' · area '+m.area+' · lx '+m.lx;
+        /* 8 · cômodo desenhado: as faces dele + Área livre; o módulo nasce dentro do cômodo */
+        await cena();[[[5000,0],[8000,0]],[[8000,0],[8000,3000]],[[8000,3000],[5000,3000]],[[5000,3000],[5000,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([6500,1500],'Escritório','escritorio');draw();await W(300);wvGo('X2:+');await W(200);R.opcoesDesenhado=sec();op('livre');await W(200);fechaCat();TL.length=0;newTpl(achar('Balcão 2 portas'));await W(300);m=canonF(function(){return S.mods[S.mods.length-1]});var dentro=canonF(function(){var f=lvFoot(m);return planRoomAt((f.x0+f.x1)/2,(f.z0+f.z1)/2)});
+        newTpl(achar('Gaveteiro 3 gavetas'));await W(300);var m3=canonF(function(){return S.mods[S.mods.length-1]}),d3_=canonF(function(){var f3=lvFoot(m3);return planRoomAt((f3.x0+f3.x1)/2,(f3.z0+f3.z1)/2)});R.desenhadoSegundo='area '+m3.area+' · cai em '+(d3_&&d3_.id)+' · pegadas separadas '+canonF(function(){var a=lvFoot(m),b=lvFoot(m3);return !(a.x0<b.x1-1&&b.x0<a.x1-1&&a.z0<b.z1-1&&b.z0<a.z1-1)})+' · modo '+alivre.ativo();
+        draw();await W(200);wvGo('f');await W(150);R.trocarDeParedeSaiDoModo=(alivre.ativo()||'parede');wvGo('X2:+');await W(150);var m2=canonF(function(){return S.mods.filter(function(q){return q.uid===m.uid})[0]});R.desenhadoFica='depois de desenhar e trocar de parede: '+m2.lx+','+m2.lz+' · wing '+m2.wing+' · mesmo lugar '+(m2.lx===m.lx&&m2.lz===m.lz)+' · avisos '+TL.filter(function(q){return /Atenção/.test(q)}).length;R.desenhado='wing '+m.wing+' · area '+m.area+' · face '+m.face+' · cai em '+(dentro&&dentro.id)+' · área do modelo '+AREALIVRE.area(m)+' · vista '+(__wvAt()||'f')+' · '+(TL.filter(function(q){return /livre/.test(q)})[0]||'');alivre.sai();wvGo('f');await W(100);
+        /* 9 · projeto só pra ver: não entra no modo */window.RO=1;TL.length=0;R.soLeitura=alivre.entra('C0')+' · '+(alivre.ativo()||'parede')+' · '+TL.join('');window.RO=0;
+        R.erros=__errs.slice(e0).join(' | ').slice(0,400);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["opcoes"] as? String, "[Parede frontal] | Parede esquerda | Parede direita | ⬜ Área livre — centro do ambiente", "as opções vêm de AREALIVRE.paredes do modelo aprovado: frontal, esquerda, direita e Área livre")
+        XCTAssertEqual(o["naEsquerda"] as? String, "e · Parede frontal | [Parede esquerda] | Parede direita | ⬜ Área livre — centro do ambiente")
+        XCTAssertEqual(o["naDireita"] as? String, "d")
+        XCTAssertEqual(o["modo"] as? String, "ativo em C0 · ⬜ Área livre · Cozinha＋ Criar✕ · catálogo aberto · faixa no catálogo true · catálogo completo true · Parede frontal | Parede esquerda | Parede direita | [⬜ Área livre — centro do ambiente]")
+        XCTAssertEqual(o["saiu"] as? String, "parede · catálogo como antes true · Criando na parede de novo · nada mudou no projeto")
+        XCTAssertEqual(o["alternarNaoMuda"] as? String, "vista f · modo parede · projeto igual true · histórico 0", "alternar parede ↔ área livre não muda nada no projeto nem no histórico")
+        XCTAssertEqual(o["criados"] as? String, "Balcão 2 portas: wing L · area C0 · face undefined · livre true · posição 1550,1470 giro 0 · ⬜ Criado na área livre · Cozinha · solto no piso · veja na Planta ou no 3D || Gaveteiro 3 gavetas: wing L · area C0 · face undefined · livre true · posição 1700,2070 giro 0 · ⬜ Criado na área livre · Cozinha · solto no piso · veja na Planta ou no 3D || Armário alto 2 portas: wing L · area C0 · face undefined · livre true · posição 1550,875 giro 0 · ⬜ Criado na área livre · Cozinha · solto no piso · veja na Planta ou no 3D || Aéreo 2 portas: wing L · area C0 · face undefined · livre true · posição 1500,1575 giro 0 · ⬜ Criado na área livre · Cozinha · solto no piso · veja na Planta ou no 3D || Balcão 2 portas: wing L · area C0 · face undefined · livre true · posição 2600,1470 giro 0 · ⬜ Criado na área livre · Cozinha · solto no piso · veja na Planta ou no 3D || Rack de TV: wing L · area C0 · face undefined · livre true · posição 1100,2725 giro 0 · ⬜ Criado na área livre · Cozinha · solto no piso · veja na Planta ou no 3D", "cada módulo nasce solto no piso (wing L), com m.area, fora de face de parede, em posição livre; sem limite de quantidade")
+        XCTAssertEqual(o["semMexerEmNinguem"] as? Bool, true, "criar na área livre não empurra nem altera o que já existia")
+        XCTAssertEqual(o["naArea"] as? String, "módulos na área livre de C0: 6 · posições diferentes 6 · modo C0")
+        XCTAssertEqual(o["mesmasPecas"] as? Bool, true)
+        XCTAssertEqual((o["cantoCriou"] as? NSNumber)?.intValue ?? -1, 1)
+        XCTAssertEqual(o["canto"] as? String, "canto d · wing parede · area undefined · Canto em L é de parede: foi criado na parede, não na área livre", "menu inteligente não restringe: canto em L é criado na parede, com aviso")
+        XCTAssertEqual(o["desfez"] as? String, "projeto igual true · modo C0", "desfazer devolve o projeto e o modo continua")
+        XCTAssertEqual(o["comLateralNaTela"] as? String, "vista e · wing L · area C0 · espelhado false · modo C0", "com a lateral na tela o módulo nasce livre igual (sem a dobradiça espelhada da lateral) e a vista continua")
+        XCTAssertEqual(o["foraDoModo"] as? String, "wing parede · area undefined · lx undefined", "fora do modo, criar continua na parede exatamente como hoje")
+        XCTAssertEqual(o["opcoesDesenhado"] as? String, "[Parede 2 · lado A] | Parede 3 · lado A | Parede 4 · lado A | Parede 1 · lado A | ⬜ Área livre — centro do ambiente", "cômodo desenhado: as faces dele + Área livre")
+        XCTAssertEqual(o["desenhadoSegundo"] as? String, "area C1 · cai em C1 · pegadas separadas true · modo C1")
+        XCTAssertEqual(o["trocarDeParedeSaiDoModo"] as? String, "parede")
+        XCTAssertEqual(o["desenhadoFica"] as? String, "depois de desenhar e trocar de parede: 6050,1220 · wing L · mesmo lugar true · avisos 0")
+        XCTAssertEqual(o["desenhado"] as? String, "wing L · area C1 · face undefined · cai em C1 · área do modelo C1 · vista X2:+ · ⬜ Criado na área livre · Escritório · solto no piso · veja na Planta ou no 3D", "no cômodo desenhado o módulo cai dentro do piso dele")
+        XCTAssertEqual(o["soLeitura"] as? String, "false · parede · Projeto só pra ver: não dá pra criar", "projeto só pra ver não entra no modo")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

@@ -757,3 +757,20 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ⧉ nasce ao lado (lx + largura + 50 no sentido do giro), com aviso se bater.
 - **Leitores, sem gravar nada:** `window.AREALIVRE` = {livre, area, origem, pos, paredes, mods, parede4, grupo}. partsOf continua a fonte única.
 - **Teste:** testAREALIVRE_DadosEProjetoAntigo.
+
+## ÁREA LIVRE · menu e catálogo (pedido do Adauto 04/12/2026, pedido 1; parte do Claude 8, pelo Chefe)
+- **Onde fica a escolha:** aba Ambiente, logo depois dos botões de ambiente ("Onde criar os módulos · <ambiente>"). É onde a pessoa escolhe o ambiente e está sempre alcançável (a faixa da parede some em alguns estados).
+- **De onde vêm as opções:** só de `window.AREALIVRE.paredes(rid)` do modelo aprovado. Ambiente de hoje: frontal, esquerda, direita, posterior (se ligada) e "Área livre — centro do ambiente". Cômodo desenhado: as faces dele + Área livre. Com outra parede na tela a leitura passa pelo projeto inteiro (`__wvCanon`/`__wvTo`), senão a lista dependeria da vista.
+- **Parede:** é a troca de parede de sempre (`wvGo`). A 4ª parede só aparece se o modelo listar; se ela ainda não abrir, sai o aviso "Essa parede ainda não abre por aqui" (a vista da 4ª parede é de outra frente).
+- **Área livre é um MODO DE CRIAÇÃO, não um dado:** nada é gravado ao entrar ou sair; alternar parede ↔ área livre não muda o projeto nem o histórico. Trocar de parede pelo cabeçalho sai do modo. Desfazer e refazer não tiram do modo.
+- **Catálogo:** abre completo (todas as categorias; o filtro "só deste ambiente" volta ao que era quando o modo acaba), com uma faixa dizendo que o módulo nasce solto. Não há lista de proibidos: menu inteligente facilita, não restringe.
+- **Criação:** o módulo nasce pelo caminho de sempre do catálogo, no projeto inteiro (mesmos padrões dos Ajustes; é criação, §12), e é solto com a função de hoje do móvel livre (`lvSolta`: wing 'L', lx/lz/rot, procura lugar livre perto do centro). Recebe `m.area` = id do ambiente. O passo de histórico do "soltar" não fica: criar é um passo, como na parede.
+  - **Não empurra ninguém:** móveis, painéis, pedras, vãos e ilhas que já existiam são conferidos e voltam exatamente ao que eram. A sugestão "ajustar vizinhos ao novo módulo" é descartada (o módulo não está mais na parede).
+  - **Cômodo desenhado:** a regra de hoje do móvel livre (`lvTenta`) só conhece as paredes do ambiente de hoje e recusa posição fora dele. Ali o lugar livre é: pegada inteira dentro do piso do cômodo (`planRoomAt` nos 4 cantos e no centro) e sem cruzar a pegada de outro móvel solto, procurando em volta do ponto do cômodo.
+  - **Sem lugar livre por perto:** fica no centro e AVISA ("ficou em cima de outra coisa… Nada foi movido"). Não bloqueia.
+  - **Canto em L:** é de parede; nasce na parede, com aviso.
+- **Não mexido (outras frentes):** câmera, mover/duplicar/grupo, planta 2D, vista da 4ª parede.
+- **Comportamento de hoje, não mexido:** com um móvel livre escolhido, a vista da parede mostra as alças de medida dele (igual ao "soltar" de hoje).
+- **Não verificado:** aparelho real. O caso "sem lugar livre" não tem teste (não montei uma sala cheia).
+- **Teste:** `testAREALIVRE_MenuECatalogo`.
+

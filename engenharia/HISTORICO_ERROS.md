@@ -6913,3 +6913,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Antigo × novo sobre todas as saídas gravadas da bateria completa (1366 e 430): falhas 0 × 0; conferidos 1264 × 1280; não conferidos 82 × 68.
   - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
   - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.
+
+## ESCRITORIOS-SAN · subir/descer o gaveteiro ligava/desligava rodapé, travessa e moldura sozinho (achado do Claude 10; pedido do Chefe 05/12/2026; Claude 5)
+- **Reproduzido (24513854):**
+  - gaveteiro volante com rodízio subindo (b=300): perde os 4 rodízios e a travessa frontal, e ganha base superior;
+  - gaveteiro suspenso descendo ao chão (b=0): ganha rodapé, moldura e 8 peças de pedestal.
+  - Mesa reta: nada mudava (as peças da caixa estão em m.xp).
+- **Causa:** o `sanM` guarda e devolve rodapé, travessa e moldura pela altura (`_noChao`), liga a travessa pela regra "sem régua e sem moldura fecha com travessa" e mexe na folga (`_fg`). Isso valia pra todo módulo de caixa.
+- **Correção num lugar só:** `movelEsc(m)` = marca única `m.mesa` (mesa e gaveteiro; combinado com Claude 9/10). O `sanM` pula essas regras pro móvel de escritório. Os gaveteiros do catálogo nascem com `m.mesa='gaveteiro'` (escMarca), sem passar pela montagem da mesa.
+- **Teste:** `testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho` (b 300 → 0 → 500 → 0, largura, altura, profundidade). Falha em 24513854 e passa depois.

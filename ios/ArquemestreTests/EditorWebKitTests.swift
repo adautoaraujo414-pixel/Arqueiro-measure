@@ -35836,4 +35836,26 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["reabre"] as? String, "true · e 25")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITORIOS-SAN (Chefe 05/12/2026, achado do Claude 10 no mesmo mecanismo caixa livre + m.xp): subir/descer o móvel e mudar medidas não liga nem gera peça
+       nenhuma sozinho na mesa reta, no gaveteiro volante e no suspenso (o sanM ligava/desligava rodapé, travessa e moldura pela altura e fechava com travessa).
+       Exceção num lugar só: movelEsc(m) = marca única m.mesa. Antes (24513854): volante subindo perdia os rodízios e a travessa; suspenso no chão ganhava
+       rodapé, moldura e 8 peças de pedestal. */
+    func testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        var pk=function(m){return partsOf(m).map(function(p){return p.name}).sort().join(',')};
+        var flags=function(m){return ['rod','mold','trav','tl','tr','tb','fundo','regua','base'].map(function(k){return k+'='+(m[k]?1:0)}).join(' ')};
+        var L=[];for(const nm of ['Mesa reta 120 × 60','Gaveteiro volante 3 gavetas com rodízio','Gaveteiro suspenso 2 gavetas']){
+         var c2=JSON.parse(J(snapState()));c2.mods=[];c2.mi=-1;loadState(c2);draw();newTpl(achar(nm));var m=S.mods[0];S.m=m;draw();var p0=pk(m),f0=flags(m),o=[];
+         for(const st of [['b',300],['b',0],['b',500],['b',0],['w',m.w+200],['h',m.h+50],['d',m.d-50]]){setv(st[0],st[1]);await W(60);draw();var p1=pk(m),f1=flags(m);if(p1!==p0||f1!==f0){var a=p0.split(','),b=p1.split(',');o.push(st[0]+'='+st[1]+': +'+b.filter(function(x){return a.indexOf(x)<0}).join('/')+' -'+a.filter(function(x){return b.indexOf(x)<0}).join('/')+' | '+f1)}}
+         L.push(nm+': '+(o.join(' ; ')||'nada novo'))}
+        R.L=L.join('\n');R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Mesa reta 120 × 60: nada novo\nGaveteiro volante 3 gavetas com rodízio: nada novo\nGaveteiro suspenso 2 gavetas: nada novo", "nada novo em nenhum dos três")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

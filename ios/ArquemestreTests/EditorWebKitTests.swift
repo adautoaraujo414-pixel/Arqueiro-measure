@@ -35879,6 +35879,11 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var bl=S.mods[0];draw();espPorta.abre(0,'Porta#1');espPorta.acao(['livre']);espPorta.acao(['set','w','300']);espPorta.acao(['set','x','30']);espPorta.fecha();
         var onde=function(){return partsOf(bl).filter(function(p){return p.espP}).map(function(p){var d=partsOf(bl).filter(function(q){return q.pk===p.dpk})[0];return 'porta '+p.dn+' · '+p.cl+'×'+p.cw+' · '+Math.round(p.x-d.x)+' da esquerda e '+Math.round(d.x+d.w-p.x-p.w)+' da direita'}).join(' | ')};
         var a0=onde(),s0=JSON.stringify(bl.v);modEspelhar(bl);draw();var a1=onde();modEspelhar(bl);draw();R.espelha=a0+' → '+a1+' → '+(onde()===a0?'volta igual':'NÃO VOLTOU: '+onde());
+        /* 2b · editor por vãos (árvore m.rt): o registro mora no nó da porta; peça no partsOf, 3D, salvar e reabrir e Política B valem igual (defeito achado na 1ª versão: o 3D desenhava e a peça não saía) */
+        loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var rg=S.mods[0];draw();rgConvert(rg);draw();open3D();await W(200);var rc0=corte(rg);espPorta.abre(0,'Porta#2');espPorta.acao(['enq']);espPorta.fecha();
+        var zr=JSON.parse(JSON.stringify(snapState()));UNDOING=true;try{loadState(initLimpo());loadState(zr)}finally{UNDOING=false}draw();rg=S.mods[0];
+        R.porVaos=partsOf(rg).filter(function(p){return p.espP}).map(function(p){return p.name+' '+p.cl+'×'+p.cw}).join(' · ')+' · 3D '+espPorta.caixas(0).length+' caixas · '+(corte(rg)===rc0?'corte igual':'CORTE MUDOU')+' · Política B '+pbNovos(snapState()).E+' · no nó da árvore '+(JSON.stringify(rg.rt).indexOf('espP')>=0?'sim':'NÃO');
+        modEspelhar(rg);draw();R.porVaosEspelha=partsOf(rg).filter(function(p){return p.espP}).map(function(p){return 'porta '+p.dn}).join(',')||'SUMIU';document.getElementById('v3x').click();
         /* 3 · porta de canto em L: não pergunta, avisa, nada muda */
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Canto em L (aéreo) · esquerdo'));var cn=S.mods[0];draw();open3D();await W(300);var am=[];var amEl=function(){var a=document.getElementById('amsg');return a?a.textContent:''};
         __build();var pc=null;__boxes().forEach(function(b){if(!/^0:Porta$/.test(String(b.nm||''))||!b.pk)return;var v=(b.x1-b.x0)*(b.y1-b.y0)*(b.z1-b.z0);if(!pc||v>pc.v)pc={v:v,b:b}});var j1=JSON.stringify(cn),ec=espWallAdd(0);ec.w=200;ec.h=300;draw();re3();var D=pc.b,fz=(D.z1-D.z0)<=(D.x1-D.x0);
@@ -35888,6 +35893,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["familia"] as? String, "2→2 1→1 3→3 1→1 1→1 2→2 1→1 6→6 2→2 2→2 2→2 2→0 2→0", "portas → espelhos por módulo (canto em L: 0)")
         XCTAssertEqual(o["familiaOk"] as? String, "todos certos", "família: peça, 3D fechado/aberto, corte igual e volta ao tirar")
         XCTAssertEqual(o["espelha"] as? String, "porta 1 · 300×665 · 30 da esquerda e 110 da direita → porta 2 · 300×665 · 110 da esquerda e 30 da direita → volta igual", "espelhar o módulo: porta do outro lado, posição espelhada; 2 vezes volta")
+        XCTAssertEqual(o["porVaos"] as? String, "Espelho da porta 2 400×665 · 3D 5 caixas · corte igual · Política B 1 · no nó da árvore sim", "editor por vãos: peça, 3D, corte igual, reabre e Política B")
+        XCTAssertEqual(o["porVaosEspelha"] as? String, "porta 1", "editor por vãos: espelhar leva o espelho pra porta do outro lado")
         XCTAssertEqual(o["canto"] as? String, "sem pergunta · avisou · nada mudou", "porta de canto em L: só avisa")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
     }

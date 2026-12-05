@@ -88,6 +88,33 @@ final class EditorWebKitTests: XCTestCase {
     /* PORTA-CORRER-SOZINHA (Chefe 05/12/2026, regra do Adauto: "o app não deve tomar nenhuma iniciativa que altere posição, medidas…"): juntar/emendar o
        painel da porta de correr, alinhar o afastamento e virar painel de cima só na criação ou no 🔧 Ajustar painel (prévia + ↶). Projeto salvo abre e o 3D
        abre sem mudar nada, com aviso. */
+    /* PEDRA-SOZINHA (Chefe 05/12/2026, regra do Adauto: o app não toma iniciativa que altere medida): o módulo que entra na pedra só é baixado como efeito do
+       gesto da PEDRA (criada/mudada) ou na criação do módulo. Abrir projeto, o 3D e mexer no módulo não baixam mais: aviso + 🪨 Ajustar à pedra (↶). */
+    func testPEDRASOZINHA_AbrirNaoBaixaModuloAvisoEBotaoAjusta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        /* projeto salvo com módulo de 900 de altura embaixo da pedra (820) */loadState(initLimpo());S.env='cozinha';S.W=3000;S.mods=[];S.stones=[];draw();newTpl(T('Balcão 2 portas'));draw();addStone();draw();await W(50);var o=JSON.parse(JSON.stringify(snapState()));o.mods[0].h=900;
+        MS.length=0;loadState(JSON.parse(JSON.stringify(o)));draw();await W(100);draw();R.abre='h '+S.mods[0].h+' · aviso '+fgForaParede().filter(function(c){return /a peça entra na pedra/.test(c.texto)}).map(function(c){return c.texto}).join('|');
+        open3D();await W(300);__build();R.d3='h '+S.mods[0].h;try{document.getElementById('v3x').click()}catch(_){}
+        /* mexer no módulo (largura) não baixa */var h0=HIST.length;S.m=S.mods[0];setv('w',950);draw();await W(50);R.gestoModulo='h '+S.mods[0].h+' w '+S.mods[0].w;
+        /* botão */S.m=S.mods[0];S.tab=0;panel();await W(50);var b=document.querySelector('[data-stajb]');R.botao=!!b;if(b)b.click();await W(200);R.ajusta='h '+S.mods[0].h;document.getElementById('und').click();await W(200);R.desfaz='h '+S.mods[0].h;
+        /* gesto da pedra: mudar a espessura/altura da pedra (pedra mudou) → efeito direto */var st=S.stones[0];st.t=(+st.t||820)-0;st.x=(+st.x||0)+1;draw();await W(50);R.gestoPedra='h '+S.mods[0].h;
+        /* criação: módulo novo embaixo da pedra nasce na altura dela */var tp=T('Balcão 2 portas');tp.h=950;newTpl(tp);var nm=S.mods[S.mods.length-1];nm.x=S.stones[0].x+100;draw();await W(50);R.criacao='h '+nm.h;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["abre"] as? String, "h 900 · aviso Atenção: Módulo 1 (900 × 900): a altura é 900 mm, mas embaixo da pedra cabem 820 mm. Diferença: 80 mm (a peça entra na pedra). Nenhuma medida foi alterada · no quadro do módulo tem 🪨 Ajustar à pedra.", "projeto salvo abre com a altura dele (antes ia pra 820 sozinho), com aviso")
+        XCTAssertEqual(o["d3"] as? String, "h 900", "o 3D não baixa")
+        XCTAssertEqual(o["gestoModulo"] as? String, "h 900 w 950", "mexer em outra medida do módulo não baixa a altura")
+        XCTAssertEqual(o["botao"] as? Bool, true, "o quadro do módulo tem 🪨 Ajustar à pedra")
+        XCTAssertEqual(o["ajusta"] as? String, "h 820", "o botão faz a conta")
+        XCTAssertEqual(o["desfaz"] as? String, "h 900", "↶ volta")
+        XCTAssertEqual(o["gestoPedra"] as? String, "h 820", "mudar a pedra: o módulo acompanha (efeito direto do gesto da pedra)")
+        XCTAssertEqual(o["criacao"] as? String, "h 820", "módulo novo embaixo da pedra nasce na altura dela (criação)")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testPORTACORRERSOZINHA_ProjetoAntigoNaoMudaAvisoEBotaoAjusta() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

@@ -40095,4 +40095,43 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["chao"] as? String, "x 5 largura 800 do chão 0 altura 720 | x 805 largura 800 do chão 0 altura 720 · sem pergunta · aviso: ⚠ Pra esse lado não cabe (passa do chão): nada mudou")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* NICHO-MAIOR (regra do Adauto de 27/11/2026, §12 "não cabe = informar, nunca impedir"; varredura de recusas pedida pelo Chefe em 05/12/2026).
+       Menu do vão → Forno → "Só o nicho" ou um aparelho, num vão mais estreito que o nicho e sem vizinho pra ceder: antes "⚠ Não cabe: o vão tem 470 mm e o nicho
+       do forno precisa de 560 mm" e nada acontecia. Agora o nicho entra; o módulo e o vizinho não mudam; o aviso é o de sempre do app (fgConflitos:
+       "o forno de 560 mm mais as laterais precisa de 600 mm… Diferença: 100 mm. Nenhuma medida foi alterada."). Desfazer, salvar e reabrir conferidos. */
+    func testNICHOMAIOR_NichoDoFornoMaiorQueOVaoEntraEAvisaEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var monta=async function(w){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Balcão',w:w,h:720,d:580,b:0,keep:true,v:[{k:'door',n:1}]});newTpl({n:'Vizinho',w:600,h:720,d:580,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(400);try{histCorta()}catch(_){}await W(40);return S.mods[0]};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo/.test(t)}).join(' / ')};
+        var conf=function(){return fgConflitos().map(function(c){return c.texto}).join(' // ')||'nada'};
+        /* pelo toque: menu do vão → Forno → escolha */
+        var escolhe=async function(sel){vmenuOpen(0,0,200,200);await W(200);var b=document.querySelector('#vmenu [data-vk="oven"]');if(!b)return 'sem botão de forno';b.click();await W(250);var c=sel==='nicho'?document.querySelector('#vmenu [data-vk="ov|nicho"]'):[].filter.call(document.querySelectorAll('#vmenu [data-vk^="ov|"]'),function(x){return x.dataset.vk!=='ov|nicho'})[0];if(!c)return 'sem a escolha';TL.length=0;c.click();await W(450);return 'ok'};
+        var m,viz,medidas=function(m){return m.x+'/'+m.w+'/'+m.h+'/'+m.d+'/'+JSON.stringify(m.div)};
+        /* 1) balcão de 500 (vão de 470): "Só o nicho" de 560 ENTRA (antes: "⚠ Não cabe: o vão tem 470 mm e o nicho do forno precisa de 560 mm" e nada acontecia) */
+        m=await monta(500);viz=hx(JSON.stringify(S.mods[1]));var md=medidas(m);
+        R.nicho=await escolhe('nicho')+' · vão '+m.v[0].k+' '+m.v[0].ow+'×'+m.v[0].oh+' · medidas do módulo iguais '+(medidas(m)===md)+' · vizinho igual '+(hx(JSON.stringify(S.mods[1]))===viz)+' · peças sem medida '+partsOf(m).filter(function(p){return !(p.cl>0)||!(p.cw>0)}).length;
+        R.nichoAviso=av();R.nichoLista=conf();
+        /* salvar e reabrir igual; a lista continua avisando */
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · vão '+S.mods[0].v[0].k+' · lista avisa '+(conf()!=='nada');
+        /* desfazer volta à porta */
+        m=await monta(500);await escolhe('nicho');await W(800);document.getElementById('und').click();await W(400);R.desfaz='vão '+S.mods[0].v[0].k+' · lista '+conf();
+        /* 2) um aparelho escolhido no mesmo vão estreito: também entra, com o nicho dele */
+        m=await monta(500);md=medidas(m);R.aparelho=await escolhe('modelo')+' · vão '+m.v[0].k+' · nicho '+m.v[0].ow+'×'+m.v[0].oh+' · modelo '+(m.v[0].mdl?'sim':'não')+' · medidas do módulo iguais '+(medidas(m)===md)+' · lista avisa '+(conf()!=='nada');
+        /* 3) balcão de 700 (cabe): entra sem aviso, como sempre */
+        m=await monta(700);R.cabe=await escolhe('nicho')+' · vão '+m.v[0].k+' '+m.v[0].ow+'×'+m.v[0].oh+' · avisos: '+(av()||'nenhum')+' · lista '+conf();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["nicho"] as? String, "ok · vão oven 560×595 · medidas do módulo iguais true · vizinho igual true · peças sem medida 0")
+        XCTAssertEqual(o["nichoAviso"] as? String, "Atenção: Base 500 × 720: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 500 mm. Diferença: 100 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["nichoLista"] as? String, "Atenção: Base 500 × 720: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 500 mm. Diferença: 100 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · vão oven · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "vão door · lista nada")
+        XCTAssertEqual(o["aparelho"] as? String, "ok · vão oven · nicho 560×600 · modelo sim · medidas do módulo iguais true · lista avisa true")
+        XCTAssertEqual(o["cabe"] as? String, "ok · vão oven 560×595 · avisos: nenhum · lista nada")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

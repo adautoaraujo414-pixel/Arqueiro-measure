@@ -7501,3 +7501,52 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
   - Falha na base 4ff254f9 (sem marca), passa depois.
 - **Família:** relógio/forno/micro/eletro/torre: 78/78.
 - **Para quem compara contagens de caixas** (corpus do Code 3): fixar `__RELOGIO_FIXO` ou descontar as caixas com `rel`.
+
+## PARTICIPA · móvel da área livre "participa de tudo" igual ao módulo da parede (Chefe 05/12, item da Área livre) — Claude 6
+- **Pedido:** provar com teste, e corrigir na causa o que falhar, que o móvel livre (sozinho, girado 37°, em grupo, em cômodo inclinado, com `m.area` C0 e Cn) entra igual ao mesmo módulo na parede em: corte, plano/etiquetas, orçamento, lista de materiais, ferragens, fitas, lista de peças/CSV, DXF, link (cliente e cortador), backup + recuperar, salvar/reabrir, duplicar projeto e "Só ele no 2D". Critério: `partsOf` igual e cada saída contando as mesmas peças (14 erros do §11.4).
+- **Base:** `claude/area-livre` @ 1eaf6df5. Comparação: os mesmos módulos na parede, afastados (cada um com o rodapé dele); lado a lado, com o rodapé contínuo.
+- **Erro 1 (comprovado; já existe na publicada apk-780/781) — rodapé contínuo pelo x de antes de soltar.**
+  - Reproduzir: 3 balcões juntos na parede → soltar os 3 e espalhar (ou girar cada um num ângulo).
+  - Antes: corte, plano, DXF, CSV, orçamento e 3D continuavam com UMA peça "Rodapé (pedestal) contínuo · frente" de 2600. No 3D ela saía do primeiro móvel atravessando o vazio, e os outros ficavam sem rodapé (erros 3/4/5/10 do §11.4).
+  - Ao contrário, livres colados de verdade, mas soltos de lugares afastados da parede, saíam com rodapés separados.
+  - Causa: `rfRuns`/`rfGap` agrupavam por `m.wing` e ordenavam/mediam pelo `m.x`. No livre (wing 'L') o `m.x` é o da parede antiga; a posição real é `lx/lz/rot`.
+  - Correção (componente compartilhado, sem segunda lógica):
+    - `rfX`/`rfLinha` dão a posição do livre ao longo da própria frente e a linha da frente, no mundo (mesma convenção do `lvP`).
+    - `rfGap` entre livres = folga real se tiverem o mesmo ângulo e a mesma linha (±0,5 mm); senão infinita, e `rfPorque` diz "não estão lado a lado".
+    - `rfRuns` faz um trecho por ângulo dos livres e mede pelo `rfX`.
+    - `rfSig` inclui lx/lz/rot.
+    - O 3D desenha a peça contínua com o comprimento do trecho (`m.x+(x1−x0)`), o que dá o mesmo número para os da parede.
+  - Parede: nada muda.
+- **Erro 2 (comprovado) — "Só ele no 2D" do livre sem as cotas do módulo.**
+  - Antes: faltavam o rodapé 100 e o vão 870 × 620 (camada 📐).
+  - Causa: a camada pulava todo `m.wing`, mesmo isolado e desenhado de frente.
+  - Correção:
+    - Pula só quando o módulo não é o isolado (`SOLO2`). Isso vale para a família toda: livre e paredes laterais.
+    - Na conta "livre até o móvel de cima", os livres não contam pelo x antigo.
+  - Ficam de fora só as referências de parede: distância até a parede e os avisos de parede/pé-direito não medidos.
+- **Teste:** `testPARTICIPA_LivreIgualParedeEmTodasAsSaidas`.
+  - Rodapé: espalhados, girados, lado a lado com 0° e 37°, mais o 3D.
+  - 6 cenários × saídas (peças, corte, plano, etiquetas, orçamento, fitas, ferragens, lista, CSV, DXF), link do cliente e do cortador, salvar/reabrir, backup (`projBk.ler`+`recuperar`), duplicar projeto (botão `data-pd`) e "Só ele no 2D". Confere também se lx/lz/rot/grp/area ficam iguais.
+  - Em 1eaf6df5 falha (rodapé 2600 e cotas faltando); depois passa.
+- **Versão publicada (apk-780/781) abrindo projeto com livres (só relato, sem correção):**
+  - Abre e guarda `wing 'L'`, lx/lz, rot 37, `grp` e `area` (campos iguais depois de salvar nela).
+  - Desenha os 4 módulos no 3D.
+  - Peças, corte, plano, orçamento e DXF ficam iguais nos livres espalhados e no cômodo inclinado.
+  - Diferença: livres lado a lado (soltos de lugares afastados) saem nela com rodapés separados (900+800+900), em vez do contínuo de 2600. O contrário também acontece: espalhados soltos de lugares juntos saem nela com o 2600 fantasma (Erro 1). Agrupar, ⧉, mover/girar por número e a 4ª parede não existem nela; os dados ficam guardados.
+- **Risco identificado (não mexido):** `moldRuns` (base inferior contínua e rodapé frente+trás) só junta módulos da parede da frente, nem de parede lateral nem livres. Com livres lado a lado, as saídas deram iguais às da parede no teste (nenhum trecho desses no catálogo usado).
+- **Bateria (05/12):** 877 de 1007 testes antes do container reiniciar; 1 falha causada por esta mudança: `testMoverNo3DEncaixaNaParedeAte20mmSoDeCostasSemMexerEmNinguem` (lado a lado: "ligado:-450mm").
+  - Causa: com o ímã ligado, dois livres colados passam a ter o rodapé contínuo (o certo agora). A peça do trecho, desenhada pelo 1º, passa por baixo do vizinho. Com isso, o contorno de solidez do 1º (`solidos`, feito das caixas do 3D) crescia até o fim do vizinho, e o livre não podia mais encostar.
+  - Correção: a caixa do trecho é marcada `rfRun`. O `solidos` usa dela só a altura (y0/y1), não o contorno; o rodapé fica dentro da largura do próprio módulo.
+  - O ajudante `sol()` do teste lê as mesmas caixas e ganhou a mesma regra, com comentário. As expectativas (0 mm ligado / 15 mm desligado) não mudaram.
+  - Família livre (38 testes) passa. Os 130 testes que não chegaram a rodar foram rodados à parte.
+- **Revisão do Code 2 (a2b19f4d): ERRO 1 e "parede idêntica" aprovados. ERRO 2 reprovado em 820x1180x2.**
+  - Sintoma: em "Só ele no 2D", com todos os módulos livres, o livre mostrava a cota ext100 e o mesmo módulo na parede não.
+  - DECISÃO do Chefe (05/12): a cota do livre é IGUAL à da parede na mesma tela, com uma lógica só e sem regra por tela; o teste compara na mesma janela; a cota na parede não muda.
+  - Causa: a escala do 2D (`K`) usa `belowEx()`, o espaço de baixo para as cotas dos módulos de chão. Ele só contava os da parede (`!m.wing`). Com o isolado livre e a parede vazia, o espaço de baixo saía 0 em vez de 54, a escala ficava maior e a cota do rodapé passava a caber.
+  - Correção: em "Só ele no 2D", o isolado livre ou de outra parede entra nessa conta como entraria na parede, sem juntar com ninguém pelo x antigo. Sem isolado, ou com isolado da parede da frente, a conta é a mesma de antes.
+  - Teste:
+    - a base `soloParede` não tem mais lista fixa ("16 peças · com cotas");
+    - cada cenário compara livre × parede na mesma janela;
+    - em 0f6f3706 falha a 820x1180x2 (inclinada/areaC0/areaCn: "ext100,int620 × int620");
+    - depois passa em 820x1180x2, 1366x768 e 430x900x2. Família 2D/solo/cotas/camada: 23/23.
+  - Mudança visível registrada pelo Code 2: o módulo de parede lateral isolado em "Só ele" agora também tem a camada de cotas.

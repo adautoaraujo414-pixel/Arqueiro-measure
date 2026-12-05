@@ -6913,3 +6913,18 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Antigo × novo sobre todas as saídas gravadas da bateria completa (1366 e 430): falhas 0 × 0; conferidos 1264 × 1280; não conferidos 82 × 68.
   - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
   - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.
+
+## RELOGIO-MARCA · "CORTE DO FORNO oscilando" — comportamento correto (RELOGIO-REAL) + teste de determinismo (Code 3 / Chefe 05/12/2026; Claude 4)
+- **Relato (Code 3):** mesmo estado, recarregando, as caixas do 3D mudavam (Torres 2495 × 2522, Inferiores 1694 × 1697); a diferença ficava nas tiras do "Corte do forno"/"micro-ondas".
+- **Causa comprovada:** o visor do forno e do micro mostra a hora de verdade (RELOGIO-REAL, Adauto 26/11): `fornoF`/`microF` → `dig7(…, relogio3())`, 1 caixa por segmento aceso (o 8 tem 7, o 1 tem 2); um `setInterval` refaz o 3D quando o minuto vira.
+  - Hora fixa (`__RELOGIO_FIXO`) 08:08 → 2558 caixas; 11:11 → 2396; 08:08 de novo → 2558 idêntico.
+  - Não há ordem, tempo de abertura nem estado residual. Peças, corte, orçamento, DXF e projeto não mudam.
+- **Classificação:** comportamento correto. Nada muda na tela.
+- **Correção (decisão do Chefe, opção 1):** marca interna `q.rel=1` nas tiras do relógio (`dig7(…, rel)` só nas duas chamadas com `relogio3()`). A marca fica só nas caixas do 3D: não entra em partsOf, lista, corte, orçamento, DXF nem no projeto salvo.
+- **Teste:** `testRELOGIOMARCA_MesmaHoraMesmo3DHoraDiferenteSoAsTirasDoRelogio`.
+  - Mesma hora = mesmo 3D caixa por caixa.
+  - Hora diferente = só as tiras marcadas mudam.
+  - Fabricação e projeto salvo iguais.
+  - Falha na base 4ff254f9 (sem marca), passa depois.
+- **Família:** relógio/forno/micro/eletro/torre: 78/78.
+- **Para quem compara contagens de caixas** (corpus do Code 3): fixar `__RELOGIO_FIXO` ou descontar as caixas com `rel`.

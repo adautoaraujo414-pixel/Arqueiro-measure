@@ -40466,4 +40466,60 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cabe"] as? String, "ok · x 100 largura 300 | x 415 largura 300 · aviso: 2 placas com vão de 15 mm · tamanho total igual")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* PAREDE-CHEIA (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir"; ordem do Chefe em 05/12/2026 12:33).
+       Painel do módulo → "Lateral esquerda" com a parede de destino sem lugar. Antes: "⚠ Nessa parede ele entraria dentro de outro módulo · libere espaço primeiro"
+       e nada acontecia. Agora nada muda e abre o quadro (largura do módulo, por cima de quem ficaria) com "Colocar mesmo assim" / "Cancelar". Colocando: o módulo vai
+       inteiro (mesmas peças), o outro não anda, o par fica confirmado e a sobreposição entra na lista de avisos; desenhar de novo, salvar/reabrir e ↶ conferidos.
+       Família: balcão, aéreo, torre e guarda-roupa. Com lugar na parede, tudo como sempre (sem quadro). */
+    func testPAREDECHEIA_TrocarDeParedeSemLugarPerguntaEColocaMesmoAssimEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        var est=function(){return S.mods.map(function(m){return (m.wing||'fundo')+' x'+m.x+' largura '+m.w}).join(' | ')};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='sobre'}).map(function(a){return a.oque+' | '+a.onde+' | '+a.quanto}).join(' // ')||'nada'};
+        var quadro=function(){var q=document.getElementById('fitq');return q&&!q.hidden?q.textContent.replace(/\s+/g,' ').trim():'fechado'};
+        var av=function(){return TL.filter(function(t){return !/^Projeto salvo|^Atenção: /.test(t)}).join(' / ')||'nenhum'};
+        /* sala 3000 × 2000: balcão de 800 no fundo; a parede esquerda tomada por um módulo de 1440 a partir de 560 (o balcão de 800 não cabe em lugar nenhum dela) */
+        var cena=async function(sup){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.RD=2000;S.mods=[];S.stones=[];S.rp=[];draw();var alt=sup==='torre'?2100:sup==='gr'?2400:0;if(sup==='gr'){S.env='quarto';S.room='quarto'}var ae=sup===true;var t=function(n){return {n:n,w:800,h:alt||(ae?700:720),d:ae?350:550,b:ae?1500:0,sup:ae,keep:true,v:[{k:'door',n:1}]}};newTpl(t('Móvel'));newTpl(t('Lado'));draw();await W(300);S.m=S.mods[1];S.sv=0;S.tab=0;draw();panel();await W(120);document.querySelector('#bd [data-wing="e"]').click();await W(400);var L=S.mods[1];L.x=560;L.w=Math.round(roomD()-560);draw();await W(300);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: painel do módulo → "Lateral esquerda" */
+        var manda=async function(){S.m=S.mods[0];S.sv=0;S.tab=0;draw();panel();await W(150);var b=document.querySelector('#bd [data-wing="e"]');TL.length=0;if(!b)return 'sem o botão';b.click();await W(500);return 'ok'};
+        await cena(false);var z=est(),lz=hx(JSON.stringify(S.mods[1])),pe=partsOf(S.mods[0]).length;R.cena=z+' · lista '+lista();
+        R.toque=await manda()+' · nada mudou '+(est()===z)+' · aviso: '+av();R.quadro=quadro();
+        /* Cancelar: nada muda, quadro fecha */
+        var c=document.querySelector('#fitq [data-fitq="nao"]');if(c){c.click();await W(200)}R.cancela=quadro()+' · nada mudou '+(est()===z)+' · lista '+lista();
+        /* Colocar mesmo assim: o módulo vai inteiro, o outro não anda, par confirmado na lista */
+        await manda();var f=document.querySelector('#fitq [data-fitqw]');TL.length=0;if(f){f.click();await W(600)}var m=S.mods[0];
+        R.coloca=est()+' · o outro igual '+(hx(JSON.stringify(S.mods[1]))===lz)+' · peças '+partsOf(m).length+' (eram '+pe+') · quadro '+quadro();R.colocaAviso=av();R.lista=lista();
+        /* desenhar de novo não tira do lugar; salvar e reabrir igual */
+        draw();await W(200);draw();R.firme=est();
+        loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · '+est()+' · lista avisa '+(lista()!=='nada');
+        /* desfazer devolve */
+        await cena(false);await manda();var f2=document.querySelector('#fitq [data-fitqw]');if(f2){f2.click();await W(900)}document.getElementById('und').click();await W(400);R.desfaz=est()+' · lista '+lista();
+        /* família: aéreo */
+        await cena(true);z=est();R.aereo=await manda()+' · nada mudou '+(est()===z)+' · '+(quadro()!=='fechado'?'quadro abriu':'SEM QUADRO');var f3=document.querySelector('#fitq [data-fitqw]');if(f3){f3.click();await W(600)}R.aereoColoca=est()+' · lista '+lista();
+        /* família: torre (2100) e guarda-roupa (2400, quarto) */
+        for(var fam of ['torre','gr']){await cena(fam);z=est();var r0=await manda()+' · nada mudou '+(est()===z)+' · '+(quadro()!=='fechado'?'quadro abriu':'SEM QUADRO');var f4=document.querySelector('#fitq [data-fitqw]'),o4=hx(JSON.stringify(S.mods[1]));if(f4){f4.click();await W(600)}R[fam]=r0+' → '+est()+' · o outro igual '+(hx(JSON.stringify(S.mods[1]))===o4)+' · lista avisa '+(lista()!=='nada')}
+        /* com lugar: vai direto, sem quadro, como sempre */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3000;S.H=2700;S.RD=2000;S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Móvel',w:800,h:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]});draw();await W(300);R.cabe=await manda()+' · '+est()+' · quadro '+quadro()+' · aviso: '+av();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "fundo x5 largura 800 | e x560 largura 1440 · lista nada")
+        XCTAssertEqual(o["toque"] as? String, "ok · nada mudou true · aviso: nenhum")
+        XCTAssertEqual(o["quadro"] as? String, "⚠ Não tem lugar livre na parede esquerdaO módulo tem 800 mm de largura e ali ficaria por cima de: Base 1440 × 720. Nada foi movido; os móveis que já estão não mudam.Colocar mesmo assimCancelarColocar mesmo assim: o módulo vai inteiro pra essa parede, por cima do que estiver ali (a sobreposição fica marcada no aviso de interseção). Nada que já está muda.")
+        XCTAssertEqual(o["cancela"] as? String, "fechado · nada mudou true · lista nada")
+        XCTAssertEqual(o["coloca"] as? String, "e x600 largura 800 | e x560 largura 1440 · o outro igual true · peças 13 (eram 13) · quadro fechado")
+        XCTAssertEqual(o["colocaAviso"] as? String, "Colocado mesmo assim na parede esquerda: fica por cima de Base 1440 × 720 (o aviso de interseção continua). Nenhum outro móvel foi movido · ↶ desfaz / ⚠ Lateral esquerda: a posição na parede passou de 5 para 600 mm.")
+        XCTAssertEqual(o["lista"] as? String, "Módulo 1 e Módulo 2 estão um dentro do outro (sobreposição confirmada) | parede esquerda | 556 × 720 × 800 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["firme"] as? String, "e x600 largura 800 | e x560 largura 1440")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · e x600 largura 800 | e x560 largura 1440 · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "fundo x5 largura 800 | e x560 largura 1440 · lista nada")
+        XCTAssertEqual(o["aereo"] as? String, "ok · nada mudou true · quadro abriu")
+        XCTAssertEqual(o["aereoColoca"] as? String, "e x600 largura 800 | e x560 largura 1440 · lista Aéreo 1 e Aéreo 2 estão um dentro do outro (sobreposição confirmada) | parede esquerda | 356 × 700 × 800 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["torre"] as? String, "ok · nada mudou true · quadro abriu → e x600 largura 800 | e x560 largura 1440 · o outro igual true · lista avisa true")
+        XCTAssertEqual(o["gr"] as? String, "ok · nada mudou true · quadro abriu → e x600 largura 800 | e x560 largura 1440 · o outro igual true · lista avisa true")
+        XCTAssertEqual(o["cabe"] as? String, "ok · e x600 largura 800 · quadro fechado · aviso: ⚠ Lateral esquerda: a posição na parede passou de 5 para 600 mm.")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

@@ -315,3 +315,4 @@
 • Forno em vão estreito: o app não anda mais a divisória sozinho. O nicho entra, sai o aviso com quanto falta e o painel mostra o botão "Abrir o vão", com prévia antes de confirmar. Vale também nas torres, que antes não avisavam.
 • "Livre (no meio da sala)" sem lugar no piso: o móvel agora vai pro centro e o app avisa se ficou por cima de outro móvel ou passando da parede (com os mm). Antes recusava. Nenhum outro móvel anda.
 • Painel: quando a junta escolhida não cabe na fileira de placas, o aviso agora diz quanto cada placa ficaria, o mínimo (50 mm) e quanto falta.
+• Trocar o módulo de parede sem lugar na parede escolhida: em vez de recusar, o app pergunta e oferece "Colocar mesmo assim". O módulo vai inteiro, nenhum outro anda e a sobreposição fica na lista de avisos.

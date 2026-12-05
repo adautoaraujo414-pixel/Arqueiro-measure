@@ -7337,3 +7337,11 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
 - **Correção:** em `libCol3`, dois móveis livres se comparam pela pegada de verdade no chão (`lvFoot`; girado fora de 90°, pelos 4 cantos) e pela altura. Em `p06Avisos`, o quanto vem da pegada (marcado "aproximado" quando há móvel girado fora de 90° — ressalva do Code 2) e o lugar é "área livre". Ao confirmar um campo do painel num móvel livre, sobreposição nova dá UM aviso; não bloqueia e a medida fica.
 - **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`.
 
+## LIVRE-SETAS · ◀ ▶ do "Mover com precisão" não andavam o móvel livre (05/12/2026) — Claude 10
+- **ERRO COMPROVADO, já existia** (achado na varredura de controles dos tampos, D3). Botão sem função.
+- **Como reproduzir:** balcão solto na área livre, aba Estrutura › Mover com precisão › ▶. Antes: o `m.x` mudava (5 → 6) e a pegada não saía do lugar.
+- **Causa:** `anda()` (bloco do Mover com precisão) sempre movia pelo `m.x`, que no móvel livre é só o ponto de giro; a posição dele é `lx/lz`.
+- **Correção:** em `anda()`, o móvel livre anda por `lx/lz`, ao longo da largura dele no giro em que está; ▲ ▼ mudam a altura do chão como sempre; travado e abaixo do piso avisam. Módulo de parede: igual.
+- **Família:** todo móvel livre (inclusive tampos e mesas de escritório). **Não verificado:** os botões de alinhar (⇤ parede, centro) num móvel livre.
+- **Teste:** `testLIVRESETAS_MoverComPrecisaoAndaOMovelLivreDeVerdade` (antes: "pegada 1000,1500 → 1000,1500").
+

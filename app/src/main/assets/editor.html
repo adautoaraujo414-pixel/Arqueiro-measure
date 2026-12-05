@@ -15341,7 +15341,12 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
   PV=null;return aplica(m,x,b)}
  window.p05Mover=mover;
  /* passo fino: dx tela (+ = direita), dy (+ = sobe) */
- function anda(dx,dy){var m=S.m;if(!m)return false;return mover(m,r1((+m.x||0)+(esp()?-dx:dx)),r1((+m.b||0)+dy),null)}
+ function anda(dx,dy){var m=S.m;if(!m)return false;
+  /* LIVRE-SETAS (05/12/2026): no móvel livre o m.x é só o ponto de giro — ◀ ▶ mexiam nele e nada andava na tela (botão sem função). O passo anda o móvel de verdade
+     (lx/lz), ao longo da largura dele no giro em que está; ▲ ▼ mudam a altura do chão como sempre. Sobreposição não bloqueia: aparece nos avisos (§12). */
+  if(window.lvIs&&lvIs(m)){if(S.mods.indexOf(m)<0||window.RO)return false;if(m.lock){try{toast('🔒 Módulo travado · 4 toques em cima destrava')}catch(_){}return false}var nb_=r1((+m.b||0)+dy);if(nb_<0){try{toast('⚠ Abaixo do piso: '+mmT(nb_)+' · nada foi alterado')}catch(_){}return false}
+   try{snap()}catch(_){}var ar_=(+m.rot||0)*Math.PI/180;if(dx){m.lx=r1((+m.lx||0)+dx*Math.cos(ar_));m.lz=r1((+m.lz||0)+dx*Math.sin(ar_))}m.b=nb_;PV=null;try{if(typeof edited==='function')edited()}catch(_){}try{draw();panel()}catch(_){}try{if(window.re3)re3()}catch(_){}return true}
+  return mover(m,r1((+m.x||0)+(esp()?-dx:dx)),r1((+m.b||0)+dy),null)}
  window.p05Anda=anda;
  function tetoTopo(m){try{if(m.wing)return null;var wv=window.wvCur?wvCur():'f';if(wv&&wv!=='f')return S.H-fgh();var f=wallCfg('F'),h=function(x){return f.h0+(f.h1-f.h0)*Math.max(0,Math.min(1,x/S.W))};return Math.min(h(m.x),h(m.x+m.w))-fgh()}catch(_){return S.H-fgh()}}
  function alvos(m){var r={};if(!m)return r;var e=extOf(m);if(!m.wing){/* o mesmo limite do confine de sempre (limX: folga da parede + 5 mm; balcão na cozinha: ponta da pedra) */var lm=limX(m);r.pe={x:r1(lm[0]+(m.x-e[0])),b:m.b,n:'parede esquerda',f:1,fica:r1(lm[0])};r.pd={x:r1(lm[1]-(e[1]-m.x)),b:m.b,n:'parede direita',f:1,fica:r1(S.W-lm[1])}}

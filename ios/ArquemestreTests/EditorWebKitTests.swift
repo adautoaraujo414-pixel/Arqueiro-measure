@@ -37547,4 +37547,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["emCima"] as? String, "nenhum", "alturas diferentes sem tocar: sem aviso")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* LIVRE-SETAS (05/12/2026, achado na varredura D3 dos tampos; Chefe: botão sem função é proibido, corrigir na causa compartilhada): ◀ ▶ do "Mover com precisão"
+       num móvel livre mexiam no m.x (só o ponto de giro) e nada andava na tela. Agora o passo anda o móvel (lx/lz) ao longo da largura dele, no giro em que está;
+       ▲ ▼ como sempre. Módulo de parede igual. */
+    func testLIVRESETAS_MoverComPrecisaoAndaOMovelLivreDeVerdade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var seta=async function(k){var b=document.querySelector('#bd [data-pf="'+k+'"]');if(!b){var d=[].slice.call(document.querySelectorAll('#bd details')).filter(function(x){return /Mover com precis/.test(x.textContent)})[0];if(d){d.open=true;await W(30)}b=document.querySelector('#bd [data-pf="'+k+'"]')}if(!b)return 'sem botão';b.click();await W(60);return 'ok'};
+        var pe=function(m){var f=lvFoot(m);return Math.round(f.x0*10)/10+','+Math.round(f.z0*10)/10};
+        loadState(initLimpo());S.W=6000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.wing='L';a.lx=1000;a.lz=1500;a.rot=0;b.wing='L';b.lx=4000;b.lz=3000;b.rot=0;draw();S.m=a;S.tab=0;panel();await W(40);
+        var x0=a.x,p0=pe(a),Zb=JSON.stringify(b);R.botoes=await seta('d');R.direita='lx '+a.lx+' · pegada '+p0+' → '+pe(a)+' · ponto de giro igual '+(a.x===x0);
+        await seta('e');await seta('e');R.esquerda='lx '+a.lx+' · pegada '+pe(a);
+        var b0=a.b;await seta('c');R.sobe='do chão '+b0+' → '+a.b+' · lx '+a.lx;await seta('b');R.desce='do chão '+a.b;var n0=TS.length;await seta('b');R.piso='do chão '+a.b+' · aviso '+TS.slice(n0).filter(function(t){return /Abaixo do piso/.test(t)}).length;
+        /* girado 90°: ▶ anda ao longo da largura do móvel (que agora aponta pro fundo) */a.rot=90;draw();S.m=a;panel();await W(40);var l0=[a.lx,a.lz];await seta('d');R.girado='lx '+(a.lx-l0[0])+' · lz '+(a.lz-l0[1]);
+        /* o outro móvel não mexe · travado não anda · desfazer volta */R.outro='igual '+(JSON.stringify(b)===Zb);a.lock=1;var l1=a.lx,z1=a.lz;await seta('d');R.travado=(a.lx===l1&&a.lz===z1)+' · aviso '+TS.some(function(t){return /travado/.test(t)});delete a.lock;
+        a.rot=0;draw();S.m=a;panel();await W(900);var l2=a.lx;await seta('d');await W(900);$('und').click();await W(150);R.desfaz='andou e voltou '+(S.mods[0].lx===l2);
+        /* módulo de parede: ◀ ▶ como sempre (pelo x da parede) */loadState(initLimpo());S.W=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));var w=S.mods[0];w.x=1000;draw();S.m=w;S.tab=0;panel();await W(40);var wx=w.x;await seta('d');R.parede='x '+wx+' → '+w.x+' · livre '+(w.wing==='L');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["botoes"] as? String, "ok", "as setas aparecem no móvel livre")
+        XCTAssertEqual(o["direita"] as? String, "lx 1001 · pegada 1000,1500 → 1001,1500 · ponto de giro igual true", "▶ anda 1 mm de verdade (pegada 1000 → 1001); o ponto de giro não muda (antes: nada andava)")
+        XCTAssertEqual(o["esquerda"] as? String, "lx 999 · pegada 999,1500", "◀ ◀ volta e passa 1 mm")
+        XCTAssertEqual(o["sobe"] as? String, "do chão 0 → 1 · lx 999", "▲ sobe 1 mm sem mexer na posição")
+        XCTAssertEqual(o["desce"] as? String, "do chão 0", "▼ desce de volta")
+        XCTAssertEqual(o["piso"] as? String, "do chão 0 · aviso 1", "abaixo do piso: aviso, nada muda")
+        XCTAssertEqual(o["girado"] as? String, "lx 0 · lz 1", "girado 90°: ▶ anda ao longo da largura do móvel")
+        XCTAssertEqual(o["outro"] as? String, "igual true", "o outro móvel livre não mexe")
+        XCTAssertEqual(o["travado"] as? String, "true · aviso true", "travado não anda e avisa")
+        XCTAssertEqual(o["desfaz"] as? String, "andou e voltou true", "desfazer volta o passo")
+        XCTAssertEqual(o["parede"] as? String, "x 1000 → 1001 · livre false", "módulo de parede: ◀ ▶ como sempre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

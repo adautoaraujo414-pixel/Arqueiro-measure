@@ -8733,6 +8733,11 @@
 "Fechaduras": "Locks",
 "Diâmetro do rodízio (mm)": "Caster diameter (mm)",
 "1 por móvel com fechadura": "1 per cabinet with lock",
+"No tampo essa opção ficou guardada": "On the top this option was saved",
+"mas não muda nenhuma peça agora": "but it does not change any part now",
+"ela vale pra peça que ainda não existe neste móvel": "it applies to a part that does not exist in this piece of furniture yet",
+"tamponamento ou caixa": "side panel or carcass",
+". ↶ desfaz": ". ↶ undo",
 "Pé metálico em U": "U-shaped metal leg",
 "Pé metálico em T": "T-shaped metal leg",
 "Pé tubular": "Tubular leg",
@@ -8772,9 +8777,9 @@
 "Nada foi alterado": "Nothing was changed",
 "nasceu inteiro, mas": "was created whole, but",
 "passa da parede": "goes past the wall",
-"passa do teto": "goes past the ceiling",
 "fica abaixo do chão": "is below the floor",
 "sem lugar livre na sala: ficou no centro,": "no free spot in the room: it stayed in the center,",
 "por cima de outro móvel": "on top of another piece of furniture",
-"Arraste pra ajustar; o aviso de interseção continua": "Drag to adjust; the overlap warning stays"
+"Arraste pra ajustar; o aviso de interseção continua": "Drag to adjust; the overlap warning stays",
+"ℹ Nada pra espelhar: este móvel não tem peça livre nem acessório. Nada mudou.": "ℹ Nothing to mirror: this piece has no free part or accessory. Nothing changed."
 }

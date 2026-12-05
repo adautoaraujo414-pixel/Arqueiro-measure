@@ -40306,4 +40306,40 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semBater"] as? String, "giro 90° · pegada 2170,2730,1830,2730 · Girado: 90° · nenhum", "com espaço: igual a antes")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* SEM-BLOQUEIO J / LIVRE-COORD (varredura pedida pelo Chefe 05/12/2026; regra do Adauto 27/11: nenhum botão ou campo vazio): o painel "⌖ Coordenadas" (X, Y, Z)
+       num móvel LIVRE gravava no m.x / afastamento (o m.x do livre é só o ponto de giro): o número digitado não movia nada e não avisava nada (mesma raiz do
+       LIVRE-SETAS). Agora X e Z são a pegada de verdade na sala (borda esquerda e traseira, pelo lvFoot, girado ou não) e levam o móvel; Y é o chão. Só este móvel anda,
+       entrar em outro não bloqueia (⚠ avisos), ↶ desfaz, salvar e reabrir mantém. Módulo de parede: igual a antes. Pelo campo de verdade. */
+    func testSEMBLOQUEIO_J_CoordenadasDoMovelLivreLevamOMovel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var novo=function(){newTpl(JSON.parse(JSON.stringify(it)));return S.mods[S.mods.length-1]};
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='sobre'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var cena=async function(rot){loadState(initLimpo());S.W=8000;S.RD=5000;S.mods=[];draw();var a=novo(),b=novo();a.wing='L';a.rot=rot||0;a.lx=2000;a.lz=2000;b.wing='L';b.rot=0;b.lx=4000;b.lz=2000;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(60)};
+        var campo=async function(k,v){S.m=S.mods[0];S.tab=0;panel();await W(60);var i=document.querySelector('#bd input[data-pfx="'+k+'"]');if(!i)return 'sem campo';i.focus();i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.blur();await W(200);return 'ok'};
+        var est=function(){S.m=S.mods[0];S.tab=0;panel();var a=S.mods[0],f=lvFoot(a);return 'borda esq '+Math.round(f.x0)+' · traseira '+Math.round(f.z0)+' · chão '+a.b+' · campos '+['x','y','z'].map(function(k){var i=document.querySelector('#bd input[data-pfx="'+k+'"]');return i?i.value:'?'}).join('/')};
+        await cena();R.antes=est();var jb=JSON.stringify(S.mods[1]);
+        R.x=await campo('x',3000);R.depoisX=est();R.z=await campo('z',1500);R.depoisZ=est();R.y=await campo('y',300);R.depoisY=est();
+        R.vizinhoIgual=JSON.stringify(S.mods[1])===jb;
+        /* entrar no outro livre (a 4000): fica e avisa */var n0=TS.length;await campo('x',3800);R.entra=est()+' · '+av();
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(120);R.desfaz=est().split(' · campos')[0];loadState(st);draw();await W(80);S.m=S.mods[0];S.tab=0;panel();await W(60);R.reabriu=est()+' · '+av();
+        /* girado 90°: a borda esquerda vem da pegada de verdade */await cena(90);R.giradoAntes=est();await campo('x',2500);R.giradoDepois=est();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "borda esq 2000 · traseira 2000 · chão 0 · campos 2000/0/2000", "o painel mostra a pegada de verdade do móvel livre (antes mostrava o m.x: 905)")
+        XCTAssertEqual(o["x"] as? String, "ok", "o campo X existe")
+        XCTAssertEqual(o["depoisX"] as? String, "borda esq 3000 · traseira 2000 · chão 0 · campos 3000/0/2000", "X digitado leva a borda esquerda (antes: nada andava)")
+        XCTAssertEqual(o["depoisZ"] as? String, "borda esq 3000 · traseira 1500 · chão 0 · campos 3000/0/1500", "Z digitado leva a traseira")
+        XCTAssertEqual(o["depoisY"] as? String, "borda esq 3000 · traseira 1500 · chão 300 · campos 3000/300/1500", "Y digitado sobe o chão")
+        XCTAssertEqual(o["vizinhoIgual"] as? Bool, true, "o outro móvel não muda")
+        XCTAssertEqual(o["entra"] as? String, "borda esq 3800 · traseira 1500 · chão 300 · campos 3800/300/1500 · Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 700 × 520 × 60 mm (largura × altura × profundidade)", "entrar em outro móvel fica e aparece em ⚠ avisos")
+        XCTAssertEqual(o["desfaz"] as? String, "borda esq 3000 · traseira 1500 · chão 300", "↶ volta uma digitação")
+        XCTAssertEqual(o["reabriu"] as? String, "borda esq 3800 · traseira 1500 · chão 300 · campos 3800/300/1500 · Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 700 × 520 × 60 mm (largura × altura × profundidade)", "salvar e reabrir mantém posição e aviso")
+        XCTAssertEqual(o["giradoAntes"] as? String, "borda esq 1440 · traseira 2000 · chão 0 · campos 1440/0/2000", "girado 90°: a borda esquerda vem da pegada")
+        XCTAssertEqual(o["giradoDepois"] as? String, "borda esq 2500 · traseira 2000 · chão 0 · campos 2500/0/2000", "girado: X digitado leva a pegada")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

@@ -7628,6 +7628,13 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** barra e menu do toque: se o `lvGira` recusa, usam o `__lvGiraForca` (com `snap()` pro ↶), avisam o motivo e o `p06Avisos` registra o par pela conta única (`libCol3`). Móvel travado continua sem girar.
 - **Teste:** `testSEMBLOQUEIO_I_GirarMovelLivreQueEntraEmOutroGiraEAvisa` (botão de verdade da barra).
 
+## SEM-BLOQUEIO J / LIVRE-COORD · campos X/Z das Coordenadas num móvel livre não moviam nada (varredura; Chefe 05/12/2026) — Claude 10
+- **Classificação:** erro comprovado (campo sem efeito e sem aviso), mesma raiz do LIVRE-SETAS: o `m.x` do livre é só o ponto de giro.
+- **Como reproduzir (a876e471):** Balcão 2 portas livre em lx 2000 / lz 2000; aba do módulo › ⌖ Coordenadas › X = 3000. O campo mostrava 905 (o `m.x`) e depois de digitar nada andava; Z gravava o afastamento (`zo`), também sem efeito.
+- **Correção:** `coordVal` mostra a pegada de verdade (`lvFoot`: borda esquerda e traseira; girado ou não); `coordAplica` leva o móvel (`lx`/`lz`) e o Y é o chão; só este móvel anda; entrar em outro não bloqueia (aparece em ⚠ avisos). Módulo de parede: igual a antes. Rótulos próprios do livre.
+- **Teste:** `testSEMBLOQUEIO_J_CoordenadasDoMovelLivreLevamOMovel` (campo de verdade; falha em a876e471).
+- **Não verificado:** os botões "Alinhar pelo 1º" (`data-pfm`) e "Distribuir" no móvel livre (risco, não reproduzi).
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

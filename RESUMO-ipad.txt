@@ -1,0 +1,12 @@
+commit aafe484b860bbdd743bb81cb678602cf2422b564 · execução 760 · ipad
+ABERTURA-DIAG WebKit frio: 4.12 s (rede 0.99 s · página em branco pronta) · antes do 1º editor, sem limite
+ABERTURA-DIAG pt: página começou em 6.32 s · DOM pronto em 21.31 s · carregou em 21.39 s · editor sozinho 15.07 s
+ABERTURA-DIAG pt: página começou em 1.01 s · DOM pronto em 2.17 s · carregou em 2.23 s · editor sozinho 1.21 s
+ABERTURA-DIAG en: página começou em 2.51 s · DOM pronto em 4.35 s · carregou em 4.40 s · editor sozinho 1.88 s
+ABERTURA-DIAG es: página começou em 0.95 s · DOM pronto em 2.06 s · carregou em 2.08 s · editor sozinho 1.12 s
+ABERTURA-DIAG pt: página começou em 1.69 s · DOM pronto em 4.73 s · carregou em 5.03 s · editor sozinho 3.34 s
+ABERTURA-DIAG pt: página começou em 2.61 s · DOM pronto em 9.49 s · carregou em 9.53 s · editor sozinho 6.91 s
+ABERTURA-DIAG bateria: -[EditorWebKitTests test3D_CatalogoSemCaixaInvalidaSelecaoTexturaEGirado] abriu o editor em 8.32 s
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.029 (0.030) seconds
+	 Executed 1058 tests, with 2 tests skipped and 1 failure (0 unexpected) in 12214.156 (12221.038) seconds
+	 Executed 1058 tests, with 2 tests skipped and 1 failure (0 unexpected) in 12214.156 (12221.041) seconds

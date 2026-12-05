@@ -40135,6 +40135,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         await W(900);LOG.length=0;ckN().parentNode.click();await W(300);m=S.mods[0];abre();
         R.desliga='caixinha '+ckN().checked+' · travessa '+tem(m,'Travessa frontal')+' · 3D '+tres()+' · teto '+tem(m,'Base superior')+' · resto igual '+(outras(m)===o0);R.aviso=String(LOG[LOG.length-1]||'');R.lista=lista();
         draw();draw();var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);m=S.mods[0];abre();R.fica='depois de redesenhar e reabrir: caixinha '+ckN().checked+' · travessa '+tem(m,'Travessa frontal')+' · na lista '+(lista().length>0);
+        /* risco (a) do Code 3: tirar a pedra com a travessa desligada — o módulo continua sem travessa e sem base de cima, e o registro CONTINUA (acompanha o estado real); a pedra de volta, igual */
+        var stG=JSON.stringify(S.stones);S.stones=[];draw();draw();await W(200);m=S.mods[0];R.semPedra='sem tampo '+noTop(m)+' · travessa '+tem(m,'Travessa frontal')+' · base de cima '+tem(m,'Base superior')+' · registro '+(lista().length>0);S.stones=JSON.parse(stG);draw();await W(200);m=S.mods[0];abre();
         /* 3) ligar de novo: volta exatamente */await W(900);ckN().parentNode.click();await W(300);m=S.mods[0];R.religa='travessa '+tem(m,'Travessa frontal')+' · resto igual '+(outras(m)===o0)+' · na lista '+(lista().length>0);
         /* 4) 🗑 na peça: tira (antes recusava "A travessa frontal não sai…") */
         await W(900);try{snap()}catch(_){}var msg=String(pcDelAt(0,'Travessa frontal#1')||'');draw();m=S.mods[0];R.lixeira='recusa '+/não sai/.test(msg)+' · travessa '+tem(m,'Travessa frontal')+' · resto igual '+(outras(m)===o0)+' · '+msg.slice(0,48);
@@ -40150,6 +40152,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["aviso"] as? String, "⚠ Travessa frontal tirada: sem travessa e sem teto nada segura as laterais em cima. O aviso fica na lista · ↶ desfaz", "aviso técnico na tela")
         XCTAssertEqual(o["lista"] as? String, "sem travessa e sem teto, nada segura as laterais em cima — debaixo da pedra", "registro permanente na lista de avisos (Estrutura)")
         XCTAssertEqual(o["fica"] as? String, "depois de redesenhar e reabrir: caixinha false · travessa 0 · na lista true", "desligada continua desligada ao redesenhar e reabrir")
+        XCTAssertEqual(o["semPedra"] as? String, "sem tampo false · travessa 0 · base de cima 0 · registro true", "risco (a) do Code 3: sem a pedra o módulo continua sem travessa e sem base de cima e o registro CONTINUA (estado real)")
         XCTAssertEqual(o["religa"] as? String, "travessa 1 · resto igual true · na lista false", "ligar de novo devolve tudo como era; o registro sai")
         XCTAssertEqual(o["lixeira"] as? String, "recusa false · travessa 0 · resto igual true · 🗑 Travessa frontal tirada (só ela) · ⚠ sem trav", "🗑 na travessa tira a peça (antes recusava)")
         XCTAssertEqual(o["pedraDepois"] as? String, "desmarcada no chão 0 · com a pedra por cima 0 · sem tampo true", "travessa desmarcada no chão continua desmarcada quando a pedra vem por cima (antes voltava sozinha)")

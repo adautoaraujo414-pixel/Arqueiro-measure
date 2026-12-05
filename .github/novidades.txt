@@ -315,3 +315,4 @@
 • Caixinhas de marcar: tocar no texto ao lado da caixinha agora também marca e desmarca (antes só a caixinha pequena respondia).
 • Cantos em L aéreos e de guarda-roupa e armário sem laterais: a caixinha "Travessa frontal (régua) em vez do teto" agora liga de verdade e continua ligada ao reabrir o projeto.
 • Balcão debaixo da pedra: dá pra tirar a travessa da frente pela caixinha ou pela lixeira da peça, e ela continua tirada. O app avisa que sem travessa e sem teto nada segura as laterais em cima.
+• Módulo que estava sem travessa e ficou debaixo da pedra: o app não liga mais a travessa sozinho. Ele avisa, e a caixinha da aba Estrutura liga quando você quiser.

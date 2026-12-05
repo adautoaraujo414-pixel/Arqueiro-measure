@@ -8791,5 +8791,7 @@
 "Travessa frontal ligada": "Front rail turned on",
 "Sem travessa e sem teto: nada segura as laterais em cima.": "No rail and no top panel: nothing holds the sides at the top.",
 "Travessa frontal tirada (só ela)": "Front rail removed (only it)",
-"sem travessa e sem teto nada segura as laterais em cima: o aviso fica na lista": "with no rail and no top panel nothing holds the sides at the top: the warning stays in the list"
+"sem travessa e sem teto nada segura as laterais em cima: o aviso fica na lista": "with no rail and no top panel nothing holds the sides at the top: the warning stays in the list",
+"está sem tampo (": "has no top (",
+") e sem travessa na frente. Nada foi ligado sozinho: se quiser, ligue a travessa na aba Estrutura. O aviso fica na lista.": ") and no front rail. Nothing was turned on by itself: if you want, turn the rail on in the Structure tab. The warning stays in the list."
 }

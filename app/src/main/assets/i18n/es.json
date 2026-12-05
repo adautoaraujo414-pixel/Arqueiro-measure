@@ -8791,5 +8791,7 @@
 "Travessa frontal ligada": "Travesaño frontal activado",
 "Sem travessa e sem teto: nada segura as laterais em cima.": "Sin travesaño y sin techo: nada sujeta los laterales arriba.",
 "Travessa frontal tirada (só ela)": "Travesaño frontal quitado (solo él)",
-"sem travessa e sem teto nada segura as laterais em cima: o aviso fica na lista": "sin travesaño y sin techo nada sujeta los laterales arriba: el aviso queda en la lista"
+"sem travessa e sem teto nada segura as laterais em cima: o aviso fica na lista": "sin travesaño y sin techo nada sujeta los laterales arriba: el aviso queda en la lista",
+"está sem tampo (": "está sin tapa (",
+") e sem travessa na frente. Nada foi ligado sozinho: se quiser, ligue a travessa na aba Estrutura. O aviso fica na lista.": ") y sin travesaño al frente. Nada se activó solo: si quieres, activa el travesaño en la pestaña Estructura. El aviso queda en la lista."
 }

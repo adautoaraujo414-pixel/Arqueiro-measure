@@ -85,6 +85,30 @@ final class EditorWebKitTests: XCTestCase {
     }
 
     @MainActor
+    /* PORTA-CORRER-SOZINHA (Chefe 05/12/2026, regra do Adauto: "o app não deve tomar nenhuma iniciativa que altere posição, medidas…"): juntar/emendar o
+       painel da porta de correr, alinhar o afastamento e virar painel de cima só na criação ou no 🔧 Ajustar painel (prévia + ↶). Projeto salvo abre e o 3D
+       abre sem mudar nada, com aviso. */
+    func testPORTACORRERSOZINHA_ProjetoAntigoNaoMudaAvisoEBotaoAjusta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var MS=[];window.toast=function(t){MS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var cena=function(){var o=JSON.parse(JSON.stringify(initLimpo()));o.W=3000;o.mods=[];o.rp=[{id:11,x:0,b:0,w:480,h:2600,liso:true,jt:{t:'seca',w:0}},{id:12,x:500,b:0,w:1200,h:2600,liso:true,jt:{t:'seca',w:0},pt:{x:200,w:800,h:2100,tipo:'correr',lado:'e'}}];return o};
+        /* projeto salvo antigo: abre e desenha */var o=cena();loadState(JSON.parse(JSON.stringify(o)));draw();await W(100);draw();R.abre=JSON.stringify(S.rp.map(function(a){return [a.id,a.x,a.w]}))+' · toasts '+MS.filter(function(t){return /Painel|painel/.test(t)}).join('|').slice(0,200);
+        open3D();await W(300);__build();R.d3=JSON.stringify(S.rp.map(function(a){return [a.id,a.x,a.w,a.af||0]}));try{document.getElementById('v3x').click()}catch(_){}
+        R.aviso=planAvisosFora?'':'';R.aviso=(window.rpAvisos?rpAvisos():[]).map(function(c){return c.texto}).filter(function(t){return /porta de correr/.test(t)}).join('|');
+        /* botão 🔧 Ajustar painel (gesto): faz a conta, com ↶ */var a12=S.rp.filter(function(q){return q.id===12})[0];var pv=window.rpAjPrev?rpAjPrev(a12):null;R.previa=JSON.stringify(pv);rpAjustar(a12);await W(100);R.ajustou=JSON.stringify(S.rp.map(function(a){return [a.id,a.x,a.w]}));document.getElementById('und').click();await W(200);R.desfaz=JSON.stringify(S.rp.map(function(a){return [a.id,a.x,a.w]}));
+        /* criar porta de correr nova: comportamento de criação */loadState(initLimpo());S.W=3000;S.rp=[];draw();var n1=rpNew({x:0,b:0,w:480,h:2600});n1.liso=true;var n2=rpNew({x:500,b:0,w:1200,h:2600});n2.liso=true;n2.pt={x:200,w:800,h:2100,tipo:'correr',lado:'e'};draw();await W(50);R.criacao=JSON.stringify(S.rp.map(function(a){return [a.id===n1.id?'v':'p',a.x,a.w]}));
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["abre"] as? String, "[[11,0,480],[12,500,1200]] · toasts Atenção: a porta de correr pede ajuste nos painéis 1, 2 (emenda, até a parede ou afastamento). Nenhuma medida foi alterada · toque no painel e em 🔧 Ajustar painel.", "projeto salvo abre igual (antes 480→840 e 500/1200→840/860), com aviso")
+        XCTAssertEqual(o["d3"] as? String, "[[11,0,480,0],[12,500,1200,0]]", "abrir o 3D não muda nada (antes o afastamento ia pra 40)")
+        XCTAssertEqual(o["previa"] as? String, "[\"Painel 1: largura 480 → 840\",\"Painel 2: posição 500 → 840 · largura 1200 → 860\"]", "o 🔧 mostra a prévia da mesma conta")
+        XCTAssertEqual(o["ajustou"] as? String, "[[11,0,840],[12,840,860]]", "aplicar faz a conta")
+        XCTAssertEqual(o["desfaz"] as? String, "[[11,0,480],[12,500,1200]]", "↶ volta")
+        XCTAssertEqual(o["criacao"] as? String, "[[\"v\",0,840],[\"p\",840,860]]", "criar porta de correr nova: continua encaixando (é criação)")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testPlanoDeCorteAbreOtimizaENaoDaErro() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

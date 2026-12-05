@@ -36318,4 +36318,25 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfez"] as? String, "módulos 2 · os de antes iguais true")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* SOLTA-FORA (Chefe 05/12/2026, achado do Claude 8): o "Móvel livre no meio da sala" de hoje (lvSolta), numa sala com o piso cheio, soltava o móvel DEPOIS da
+       parede (fora da sala). Agora o lugar só vale com a pegada inteira dentro do piso; sem lugar, sai o aviso de sempre ("Não tem lugar livre no meio da sala") e o
+       móvel continua na parede, com o projeto igual. Com lugar, continua soltando no meio como sempre. */
+    func testSOLTAFORA_MovelLivreNoMeioDaSalaNaoSaiDaSala() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        /* sala de 1600 com o piso ocupado por dois móveis soltos; um balcão na parede; "Móvel livre no meio da sala" nele */
+        try{alivre.sai()}catch(_){}loadState(initLimpo());S.env='livre';S.room='sala';S.W=1600;S.H=2700;S.RD=2600;S.wl={L:'s',R:'s'};S.mods=[];draw();newTpl(achar('Balcão 2 portas'));var g=S.mods[0];g.w=1500;g.d=1200;lvSolta(g);g.lx=50;g.lz=60;newTpl(achar('Balcão 2 portas'));var g2=S.mods[1];g2.w=1500;g2.d=1200;lvSolta(g2);g2.lx=50;g2.lz=1300;newTpl(achar('Balcão 2 portas'));var m=S.mods[2];draw();await W(400);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);
+        var antes=JSON.stringify(S.mods),h0=HIST.length;TL.length=0;var ok=lvSolta(m);draw();await W(200);var f=m.wing==='L'?lvFoot(m):null;
+        R.salaCheia='soltou '+ok+' · wing '+(m.wing||'parede')+' · '+(f?'pegada x '+Math.round(f.x0)+'..'+Math.round(f.x1)+' dentro de 0..'+S.W+' '+(f.x0>=0&&f.x1<=S.W):'continua na parede')+' · projeto igual '+(JSON.stringify(S.mods)===antes)+' · '+TL.filter(function(q){return /lugar livre/.test(q)}).join('');
+        /* sala com lugar: continua soltando no meio, dentro do piso */
+        loadState(initLimpo());S.env='livre';S.room='sala';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'s',R:'s'};S.mods=[];draw();newTpl(achar('Balcão 2 portas'));draw();await W(300);m=S.mods[0];ok=lvSolta(m);f=lvFoot(m);R.salaComLugar='soltou '+ok+' · em '+m.lx+','+m.lz+' · dentro do piso '+(f.x0>=0&&f.z0>=0&&f.x1<=S.W&&f.z1<=roomD());
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["salaCheia"] as? String, "soltou false · wing parede · continua na parede · projeto igual true · ⚠ Não tem lugar livre no meio da sala pra esse móvel")
+        XCTAssertEqual(o["salaComLugar"] as? String, "soltou true · em 1550,1470 · dentro do piso true")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

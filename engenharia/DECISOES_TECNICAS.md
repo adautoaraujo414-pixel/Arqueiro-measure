@@ -812,3 +812,24 @@ O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/
 - **Interferência:** peça livre segue a regra de sólido de sempre (`EM.pecaMuda`): se entraria em outra peça, avisa em quê e não move. Acessório move sempre (é ferragem).
 - **Não é o alinhar de módulo (P05, Claude 6):** aquele alinha o móvel com parede, piso e teto e continua igual.
 - **Teste:** `testESCRITORIO_AlinharPecaNoMovel`.
+
+## ESCRITÓRIO · ETAPA 6 · tampos não retangulares (Adauto 04/12/2026, pelo Chefe; desenho aprovado pelo Chefe 05/12) — Claude 10
+- **Dado (opcional):** `m.tampo={f,e,…}` em mm inteiro, só no móvel-tampo (móvel livre, wing 'L'). Formatos: `red` (d), `semi` (d), `trap` (a, b, p), `ergo` (w, d, ba, bb, r, inv), `curvo` (w, p, fl), `pts` (pts). Sem `m.tampo` nada roda: projeto antigo idêntico, sem migração.
+- **O contorno é da PEÇA:** `p.ct` (de `tampoCt`) = trechos exatos (reta `L`, arco `A` com centro, raio e ângulos), retângulo envolvente `L × W` em mm inteiro, área e perímetro pela fórmula. `tampoPoli` é só desenho (pedaços a no máximo 0,5 mm do arco, com vértice nos pontos mais de fora). 2D, 3D, corte, DXF e fita leem o mesmo `p.ct`. Outro módulo (ex.: a mesa reta) pode pôr `ct` numa peça dele e reaproveitar; hoje o 3D, o corte e o DXF só consultam o móvel-tampo (liberar no `ehTampo` de cada gancho quando existir).
+- **Móvel-tampo:** o `partsOf` dele devolve só a peça "Tampo …" (+ peças livres `m.pl`). Altura do módulo = espessura; largura e profundidade = retângulo envolvente. No `sanM`, só ele fica fora do mínimo de altura e do máximo de 1200 de profundidade.
+- **Plano de corte:** a peça ocupa o retângulo envolvente (empacotamento, `cutLines`, `cutGroups` intactos). Dentro dele, o contorno tracejado e a sobra do contorno em cinza; quadro "Tampos com contorno" com os dois números (retângulo × contorno).
+  - **Ponto único da regra da sobra:** `TAMPO.SOBRA` (`'perda'` padrão | `'aproveitavel'`). Hoje só muda o texto do quadro; a conta da chapa não lê. **Pendente do Adauto:** perda ou aproveitável.
+- **Orçamento (não mudou):** chapa = nº de chapas do `sheetPlan` × aproveitamento do empacotamento (`chUso`) × preço; rateio por módulo pelas `cutLines` (ORC-CORTE 29/11). Logo a área cobrada do tampo é a do **retângulo envolvente**.
+- **Fita:** por borda do contorno (`m.tampo.fita` = nomes das bordas; sem escolha = todas). Comprimento = soma dos trechos escolhidos. Tampo de 25 mm ou mais entra na fita larga (mesma regra do tamponamento de 25) — **decisão minha, o Adauto confirma**.
+- **DXF:** camada `CONTORNO` com reta e arco exato (bulge do R12). `DXF_OFF` continua ligado.
+- **Edição:** quadro "Tampo" na aba Estrutura. Medida que não fecha um contorno: aviso, nada gravado.
+- **Uma fonte só (decisão do Chefe 05/12, depois das auditorias do Code 2 e do Code 3):** o contorno é a verdade; `m.w/m.d/m.h/m.esp` do móvel-tampo derivam dele. Largura e Profundidade digitadas no painel do módulo escalam o contorno no eixo (mm inteiro; braço do L e lado menor do trapézio na proporção; redondo e semicircular levam o outro eixo junto). Altura = topo do tampo a partir do piso (move o tampo). "Espessura das chapas" = espessura do tampo. Projeto salvo com módulo ≠ contorno não muda ao abrir: aviso + botão.
+- **Opções do módulo no tampo:** nenhuma aba some. A caixa do módulo sai por opções desligadas + `m.xp` (o mecanismo da mesa reta do Claude 5); o que a pessoa ligar gera a peça dela.
+- **Peça maior que a chapa:** o plano de corte de hoje divide em partes qualquer peça maior que a chapa; no tampo o quadro avisa e o contorno não é desenhado nas partes. **Pendente do Adauto:** como emendar tampo com contorno.
+- **Textos:** frente 2D do tampo sem "vão livre"; no orçamento, "Chapa MDF 25 mm (tamponamento e tampo de mesa)" e "Fita larga 35 mm · tamponamento e tampo de mesa" quando há tampo de 25 mm ou mais (só texto). EN/ES feitos.
+- **LIVRE-FILEIRA:** `rowFix` não se aplica a móvel livre (ver HISTORICO_ERROS).
+- **Provisórios (o Adauto confirma):** curvo = 1400 × 600 com a frente em arco de flecha 100; topo do tampo a 750 do chão; trapézio isósceles; ângulo do trapézio é resultado dos lados em mm inteiro (digitando o ângulo, o lado da frente vai pro milímetro mais perto).
+- **Cuidados achados na implementação:** o desenho do corte não pode chamar `partsOf` por peça (PERF-CORTE): só o móvel-tampo é consultado, pela cópia que o plano já guarda.
+- **Não verificado:** iOS e aparelho real; os dois testes de tradução não rodam no Chromium em `file://` (o `fetch` do dicionário falha, igual aos outros `testI18N_`).
+- **Testes:** `testESCRITORIO_TampoContorno…` (DadoEProjetoAntigo, 3DEPlanta, NoPlanoDeCorte, NoDxf, FitaPeloPerimetro, EditarPorNumero, CamposDoModulo, TextosETraducao).
+

@@ -267,3 +267,5 @@ Fotos de um tablet com a interface desejada. Sem escala: nenhuma medida foi tira
   - mesa de recepção: balcão com frente alta;
   - mesa em U.
 - Sem escala: nenhuma medida foi tirada dos prints (§2).
+- **Etapa 6, tampos não retangulares (Claude 10, 05/12):** nenhuma medida saiu dos prints. Padrões iniciais passados pelo Chefe (editáveis): semicircular Ø 1200; redondo de reunião Ø 1200; trapezoidal 1400/1000 × 600; ergonômico em L 1400 × 1400 com braços de 600 e raio interno 300; tampo de 25 mm. O "curvo" (1400 × 600, flecha 100) não veio com medida: é provisório. Comparação com os prints: formas próprias, só a função (tampo de canto com curva de dentro, tampo de reunião redondo). Evidências geradas pelo app em `engenharia/evidencias/escritorio_tampos/`.
+

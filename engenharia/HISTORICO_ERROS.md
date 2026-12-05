@@ -6957,3 +6957,44 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** no `clPoFollow` (e na cópia mais antiga da mesma regra), com `movelEsc(m)` a entrada do `m.xp` fica. Vale só para `m.mesa`.
 - **Teste:** o mesmo teste acima (asserts `modelo`, `reabre`) e `testESCRITORIO_ConstruirDoZeroESalvarConjuntoEmMeusModelos` (`modeloUm`, `usa`).
 - **Risco identificado (não mexido, é do Claude 5):** a mesa reta não grava `m.keep`, então volta do Meus modelos com a altura/fundo padrão do ambiente.
+
+## TAMPO-E1 · móvel-tampo com duas fontes de medida (auditorias do Code 2 e do Code 3 no e3288ac/1124e39, 05/12/2026) — Claude 10
+- **Módulo:** tampos não retangulares (ESCRITÓRIO etapa 6), `editor.html`, bloco TAMPO. Nunca foi publicado.
+- **Como reproduzir:** criar um tampo redondo Ø 1200 e digitar 1500 na Largura da aba Estrutura. Antes: módulo 1500 (2D, 3D, colisão) e peça/corte/DXF 1200 × 1200. No 549c3c2 o campo voltava pro valor de antes com aviso (campo que recusa o que a pessoa digitou — reprovado pelo Chefe, §12).
+- **Causa:** `m.w/m.d/m.h` do módulo e `m.tampo` eram duas fontes; o painel do módulo escreve em `m.w/m.d/m.h` e a peça lê `m.tampo`.
+- **Correção:** fonte única = contorno. No `EM.G.pre`, a medida digitada no painel do módulo vira comando sobre o tampo (`escala`: o contorno escala naquele eixo, mm inteiro, raio e flecha coerentes); Altura = topo do tampo a partir do piso (move o tampo); "Espessura das chapas" = espessura do tampo. `m.w/m.d/m.h/m.esp` voltam a ser o resultado do contorno. Projeto já salvo com módulo ≠ contorno não muda ao abrir (a base de comparação é o que foi aberto): aviso + botão "Ajustar o módulo ao tampo".
+- **Família:** os 6 formatos (redondo, semicircular, trapezoidal, L, curvo, por pontos). Mesa reta do Claude 5: não usa este bloco.
+- **Teste:** `testESCRITORIO_TampoContornoCamposDoModulo` (largura, profundidade, altura, espessura, desfazer/refazer, salvar/reabrir, projeto antigo inconsistente). Falha no 549c3c2 (o campo voltava).
+
+## TAMPO-E2 · campos Altura/Profundidade mostravam o limite antigo (Code 3, e3288ac) — Claude 10
+- **Como aparecia:** tampo 25 × 1400 com o painel mostrando Altura 105 e Profundidade 1200.
+- **Causa:** o `sanM` cortava todo módulo em altura ≥ 105 e profundidade ≤ 1200 e o móvel-tampo ainda não estava fora desses limites naquele ponto da tela.
+- **Correção:** exceção do `sanM` só pro módulo com `m.tampo`; o campo Altura do tampo mostra o topo a partir do piso. **Teste:** parte "campos" do `…CamposDoModulo`.
+
+## TAMPO-E3 · opção ligada no tampo sumia calada (Code 3, e3288ac) — Claude 10
+- **Como reproduzir:** ligar tamponamento esquerdo/direito ou rodapé no móvel-tampo. Antes: nenhuma peça e nenhum aviso (o gancho do `partsOf` descartava tudo que não fosse peça livre).
+- **Correção:** o gancho só ACRESCENTA a peça do tampo. A caixa do módulo sai pelo mesmo mecanismo da mesa reta do Claude 5 (opções desligadas + peças da caixa em `m.xp`, o 🗑 "só a peça"); o que a pessoa ligar depois gera a peça dela e entra no corte.
+- **Teste:** parte "e3" do `…CamposDoModulo`.
+
+## LIVRE-FILEIRA · largura digitada num móvel livre parava "no vizinho" que não é vizinho (achado na etapa 6, 05/12/2026) — Claude 10
+- **ERRO COMPROVADO, já existia no 4ff254f** (não veio dos tampos).
+- **Como reproduzir:** dois Balcões 2 portas soltos na área livre, um em (500, 1500) e outro em (5000, 3000). Digitar Largura 1500 no primeiro. Antes: largura 905, aviso "Não cabe mais: a largura ficou 905 (encostou no vizinho)" e o `m.x` do móvel mudava.
+- **Causa:** `rowFix` (medida digitada não entra no vizinho da fileira) juntava como fileira todos os módulos com o mesmo `wing` — inclusive `'L'` (livre), em que o `m.x` é só o ponto de giro e não posição em parede.
+- **Correção:** `rowFix` não se aplica a móvel livre (ele tem a conferência dele; sobreposição avisa, §12). Módulo de parede: igual (o teste confere que continua parando no vizinho).
+- **Família investigada:** largura (w) e posição (x) no `rowFix`; altura/profundidade do `rowFix` usam a mesma função e também deixam de se aplicar ao livre. **Não verificado:** os outros pontos que usam `m.x` de móvel livre (ex.: "Centralizar este móvel na parede").
+- **Teste:** partes "fileira" e "parede" do `testESCRITORIO_TampoContornoCamposDoModulo`. No 4ff254f: "largura 905 · aviso de vizinho 1".
+
+## TAMPO-R · riscos apontados pelo Code 3 (e3288ac), tratados em 05/12 — Claude 10
+- **R1** tampos novos nasciam no mesmo ponto → nascem lado a lado (50 mm depois do último móvel livre; passou da largura do ambiente, outra fileira).
+- **R2** `confere()` aceitava Ø 99999, Ø 0,4 e contorno que se cruza → aviso com o quê e quanto, dado igual. Peça maior que a chapa: avisada no quadro; o plano de corte divide em partes como faz com qualquer peça (o contorno não é desenhado nas partes).
+- **Mutante ceil→round** → caso com décimo no teste (1000,4 × 800,4 → 1001 × 801).
+- **Achados meus pegos pela bateria antes do commit:** desenho do corte chamando `partsOf` por peça (PERFCORTE); itens do catálogo sem foto e no grupo errado.
+
+## LIVRE-SOBRE · móvel livre dentro de outro não aparecia nos avisos (reprovação do Code 2 no LIVRE-FILEIRA, 05/12/2026) — Claude 10
+- **ERRO COMPROVADO, já existia no 4ff254f** (a lista de avisos nunca viu sobreposição entre dois móveis livres); ficou à vista quando o LIVRE-FILEIRA deixou a largura digitada valer.
+- **Como reproduzir:** dois Balcões 2 portas livres lado a lado (500 e 1400 em x, mesma profundidade). Digitar Largura 1500 no primeiro: entra 600 mm no segundo. Antes: nenhum aviso (nem na lista ⚠, nem na tela).
+- **Causa:** `libCol3` (a conta de sobreposição da lista `p06Avisos`) comparava módulos do mesmo `wing` pela fileira (`extOf`, pelo `m.x`); em móvel livre o `m.x` é só o ponto de giro. O quanto e o lugar do aviso também vinham da conta de parede.
+- **Correção:** em `libCol3`, dois móveis livres se comparam pela pegada de verdade no chão (`lvFoot`; girado fora de 90°, pelos 4 cantos) e pela altura. Em `p06Avisos`, o quanto vem da pegada e o lugar é "área livre". Ao confirmar um campo do painel num móvel livre, se apareceu sobreposição nova, sai UM aviso ("Módulo 1 entra 600 mm na largura e 560 mm na profundidade em Módulo 2"); não bloqueia e a medida fica. Par já sobreposto ou confirmado não avisa de novo.
+- **Família:** móvel livre × móvel livre (inclusive tampo). Livre × módulo de parede já era conferido no espaço (`modOv`). **Risco que fica:** tampo redondo/em L é comparado pelo retângulo em volta (pode avisar num canto onde o contorno não toca).
+- **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`. No 4ff254f: "largura 905 (digitada 1500) · nenhum · toast 0".
+

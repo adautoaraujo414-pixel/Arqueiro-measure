@@ -40267,4 +40267,99 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["reabre"] as? String, "registro igual · aviso de volta", "salvar e reabrir")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro de script")
     }
+
+    /* LIVRE-FORA (Adauto via Chefe, 05/12/2026): móvel livre COMUM (não de escritório) que passa da sala não entrava na lista de avisos (só o de escritório,
+       pelo foraSala do Claude 9). Agora o MESMO mecanismo vale pra todo móvel livre: aviso 'fora' com o lado e quanto passou. Só aviso: nada muda sozinho, sem botão de ajuste. */
+    func testLIVREFORA_MovelLivreComumForaDaSalaEntraNosAvisos() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var it=null,tor=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t;if(!tor&&t&&/^Torre/.test(t.n||'')&&!t.corner)tor=t})});
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='fora'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        loadState(initLimpo());S.W=8000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));var b=S.mods[0];b.wing='L';b.rot=0;b.w=900;b.d=560;S.W=3000;S.RD=3000;S.H=2600;
+        b.lx=1000;b.lz=1000;draw();R.dentro=av()+' · sala '+S.W+' × '+roomD()+' × '+S.H;
+        b.lx=2400;draw();R.direita=av();
+        b.lx=-150;draw();R.esquerda=av();
+        b.lx=1000;b.lz=-80;draw();R.fundo=av();
+        b.lz=2700;draw();R.frente=av();
+        b.lx=2500;b.lz=2800;draw();R.canto=av();
+        b.lx=1000;b.lz=1000;draw();/* sem redesenhar: só a leitura dos avisos com o pé-direito menor */S.H=700;R.teto=av()+' · altura '+b.h;S.H=2600;
+        b.rot=45;b.lx=2600;b.lz=1000;draw();var f=lvFoot(b);R.girado=av()+' · pegada x até '+Math.round(f.x1);b.rot=0;
+        b.lx=2400;b.lz=1000;draw();var j0=JSON.stringify(S.mods);av();av();R.soLeitura=JSON.stringify(S.mods)===j0;
+        var A=p06Avisos().filter(function(x){return x.tipo==='fora'})[0];R.semAjusteAutomatico=!!A&&A.sug===null&&A.alvo===b;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["dentro"] as? String, "nenhum · sala 3000 × 3000 × 2600", "dentro da sala: sem aviso")
+        XCTAssertEqual(o["direita"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · direita 330 mm", "passa da parede direita: lado e quanto")
+        XCTAssertEqual(o["esquerda"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · esquerda 150 mm", "esquerda")
+        XCTAssertEqual(o["fundo"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · fundo 80 mm", "fundo")
+        XCTAssertEqual(o["frente"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · frente 260 mm", "frente")
+        XCTAssertEqual(o["canto"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · direita 430 mm, frente 360 mm", "dois lados no mesmo aviso")
+        XCTAssertEqual(o["teto"] as? String, "Módulo 1 passa do teto · área livre · sala 3000 × 3000 mm · pé-direito 700 mm · 120 mm · altura 820", "pé-direito menor que o móvel: passa do teto")
+        XCTAssertEqual(o["girado"] as? String, "Módulo 1 passa da parede · área livre · sala 3000 × 3000 mm · pé-direito 2600 mm · direita 258 mm · pegada x até 3258", "girado 45°: pela pegada de verdade")
+        XCTAssertEqual(o["soLeitura"] as? Bool, true, "olhar os avisos não muda o projeto")
+        XCTAssertEqual(o["semAjusteAutomatico"] as? Bool, true, "só aviso: sem sugestão automática")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* LIVRE-CANTO (risco registrado no LIVRE-PAREDE; Chefe 05/12/2026: reproduzir, classificar e corrigir na causa): móvel livre dentro de um canto em L
+       não dava aviso nenhum (o par com canto nunca era comparado). Erro comprovado. Agora o canto entra na conta única (libCol3) pelos dois braços do L,
+       com a MESMA conta do desenho da planta (confere com as caixas do 3D); no vão do L, fora dos dois braços, não avisa. Só leitura. */
+    func testLIVRECANTO_MovelLivreDentroDoCantoEmLAvisaENoVaoDoLNao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='sobre'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var cx=function(){__build();var r={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};__boxes().forEach(function(b){if(parseInt(String(b.nm),10)!==0||!b.pk)return;r.x0=Math.min(r.x0,b.x0);r.x1=Math.max(r.x1,b.x1);r.z0=Math.min(r.z0,b.z0);r.z1=Math.max(r.z1,b.z1)});return Math.round(r.x0)+'–'+Math.round(r.x1)+' × '+Math.round(r.z0)+'–'+Math.round(r.z1)};
+        ['e','d'].forEach(function(sd){loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];draw();mkCorner(sd);draw();var c=S.mods[0];
+         newTpl(JSON.parse(JSON.stringify(it)));var b=S.mods[S.mods.length-1];b.wing='L';b.rot=0;b.w=900;b.d=560;draw();
+         var P=libPe(c),A=P.rs[0],B=P.rs[1],T={};T.canto='lado '+c.corner+' · braço do fundo x '+Math.round(A.x0)+'–'+Math.round(A.x1)+' z 0–'+Math.round(A.z1)+' · braço do lado x '+Math.round(B.x0)+'–'+Math.round(B.x1)+' z 0–'+Math.round(B.z1)+' · 3D '+cx();
+         /* dentro do braço do fundo */b.lx=Math.round(A.x0+100);b.lz=100;draw();T.fundo=av();
+         /* dentro do braço do lado (abaixo do braço do fundo) */b.w=300;b.d=200;b.lx=Math.round(B.x0+100);b.lz=Math.round(A.z1+100);draw();T.lado=av();
+         /* no vão do L (dentro do retângulo em volta, fora dos dois braços) */b.lx=Math.round(sd==='e'?B.x1+20:B.x0-320);b.lz=Math.round(A.z1+20);draw();T.vaoDoL=av()+' · retângulo em volta cruza '+(b.lx<P.x1&&b.lx+300>P.x0&&b.lz<P.z1);
+         /* longe */b.lx=2000;b.lz=2000;draw();T.longe=av();
+         /* em cima, sem tocar na altura */b.lx=Math.round(A.x0+100);b.lz=100;b.b=1500;draw();T.emCima=av()+' · do chão '+b.b;
+         Object.keys(T).forEach(function(k){R[sd+'_'+k]=T[k]})});
+        /* canto × módulo de parede: igual a antes (não comparado aqui) */
+        var j0=JSON.stringify(S.mods);av();R.soLeitura=JSON.stringify(S.mods)===j0;R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["e_canto"] as? String, "lado e · braço do fundo x 5–905 z 0–566 · braço do lado x 5–571 z 0–900 · 3D 5–905 × 0–901", "canto esquerdo: os dois braços batem com as caixas do 3D")
+        XCTAssertEqual(o["e_fundo"] as? String, "Canto 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 800 × 820 × 466 mm (largura × altura × profundidade)", "livre dentro do braço do fundo: avisa (antes: nenhum)")
+        XCTAssertEqual(o["e_lado"] as? String, "Canto 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 330 × 820 × 200 mm (largura × altura × profundidade)", "livre dentro do braço do lado: avisa")
+        XCTAssertEqual(o["e_vaoDoL"] as? String, "nenhum · retângulo em volta cruza true", "no vão do L (retângulo em volta cruza, braços não): sem aviso")
+        XCTAssertEqual(o["e_longe"] as? String, "nenhum", "longe: sem aviso")
+        XCTAssertEqual(o["e_emCima"] as? String, "nenhum · do chão 1500", "em cima sem tocar na altura: sem aviso")
+        XCTAssertEqual(o["d_canto"] as? String, "lado d · braço do fundo x 3095–3995 z 0–566 · braço do lado x 3429–3995 z 0–900 · 3D 3095–3995 × 0–901", "canto direito: os dois braços batem com as caixas do 3D")
+        XCTAssertEqual(o["d_fundo"] as? String, "Canto 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 830 × 820 × 466 mm (largura × altura × profundidade)", "livre dentro do braço do fundo: avisa (antes: nenhum)")
+        XCTAssertEqual(o["d_lado"] as? String, "Canto 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 330 × 820 × 200 mm (largura × altura × profundidade)", "livre dentro do braço do lado: avisa")
+        XCTAssertEqual(o["d_vaoDoL"] as? String, "nenhum · retângulo em volta cruza true", "no vão do L (retângulo em volta cruza, braços não): sem aviso")
+        XCTAssertEqual(o["d_longe"] as? String, "nenhum", "longe: sem aviso")
+        XCTAssertEqual(o["d_emCima"] as? String, "nenhum · do chão 1500", "em cima sem tocar na altura: sem aviso")
+        XCTAssertEqual(o["soLeitura"] as? Bool, true, "olhar os avisos não muda o projeto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* LIVRE-ARRASTO (risco registrado no LIVRE-PAREDE; Chefe 05/12/2026): no arrasto junto à parede (modHit/modSlide → modOv) o móvel livre era lido como
+       se estivesse na parede do fundo (m.x, z 0–d). Erro comprovado nos dois sentidos: o módulo de parede "batia" num livre longe (era empurrado de 1400 pra 569)
+       e atravessava um livre que estava de verdade na frente dele. Agora o par com livre usa a conta única (libCol3). */
+    func testLIVREARRASTO_ModuloDeParedeNaoBateEmLivreLongeEBateNoLivreNaFrente() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var cena=function(){loadState(initLimpo());S.W=8000;S.RD=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.x=100;a.w=900;b.wing='L';b.rot=0;b.w=900;b.d=560;b.x=1500;b.lx=5000;b.lz=2500;draw();return [a,b]};
+        var c=cena(),a=c[0],b=c[1];
+        /* 1. livre longe (lx 5000, lz 2500) mas com m.x=1500: o de parede vai pra x=1400 (faixa 1400–2300 cruza 1500–2400 do m.x do livre) */
+        R.mx=b.x;a.x=1400;R.longe_modHit=modHit(a);var ok=modSlide(a,1400);R.longe_modSlide=ok+' · ficou em '+a.x;
+        /* 2. livre de verdade na frente da parede, entrando no balcão: lx 1500, lz 300; m.x do livre longe */
+        c=cena();a=c[0];b=c[1];b.lx=1500;b.lz=300;b.x=6000;draw();a.x=1400;R.dentro_modHit=modHit(a);ok=modSlide(a,1400);R.dentro_modSlide=ok+' · ficou em '+a.x+' · livre '+b.lx+'/'+b.lz;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["longe_modHit"] as? Bool, false, "livre longe (só o m.x dele cruza): não bate")
+        XCTAssertEqual(o["longe_modSlide"] as? String, "true · ficou em 1400", "o módulo de parede fica onde a pessoa pôs")
+        XCTAssertEqual(o["dentro_modHit"] as? Bool, true, "livre de verdade na frente: bate")
+        XCTAssertEqual(o["dentro_modSlide"] as? String, "true · ficou em 569 · livre 1500/300", "encosta ao lado do livre pela pegada real; o livre não mexe")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

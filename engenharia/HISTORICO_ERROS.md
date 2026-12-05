@@ -7559,6 +7559,31 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** `rowFix` não se aplica a móvel livre. Módulo de parede: igual.
 - **Teste:** `testLIVREFILEIRA_MovelLivreNaoEVizinhoDeFileiraMedidaDigitadaVale` (antes: "largura 905 · aviso de vizinho 1" e "905×290×700").
 
+## LIVRE-FORA · móvel livre comum fora da sala não entrava na lista de avisos (Adauto via Chefe, 05/12/2026) — Claude 10
+- **Módulo:** `p06Avisos` (tipo 'fora') × móvel livre (`wing 'L'`) que não é de escritório.
+- **Como reproduzir (a876e471):** sala 3000 × 3000, Balcão 2 portas livre em lx 2400 (passa 330 mm da parede direita). ⚠ avisos: nenhum. O mesmo com mesa de escritório avisava.
+- **Causa raiz:** o registro do Claude 9 (`foraSala` embrulhando o `p06Avisos`) só era chamado pra `movelEsc(m)`; o trecho antigo de 'fora' pula o livre (`ok3`).
+- **Correção:** o MESMO mecanismo (`foraSala`) passa a valer pra todo móvel livre: parede por lado (esquerda, direita, fundo, frente), teto e chão, com quanto passou; girado pela pegada real. Só aviso: sem botão de ajuste, nada muda sozinho.
+- **Família:** livre comum, livre de escritório (texto igual ao de antes), módulo de parede (trecho antigo, não mexido).
+- **Conferido depois (item 6 do Chefe, 05/12/2026) — comportamento correto:** eu tinha anotado que "ao redesenhar o app ajusta sozinho o `b`/a altura do livre que passa do teto". Não reproduz com móvel que já existe: `b` 2000 em pé-direito 2600 fica 2000; pé-direito baixado pra 700 deixa a altura em 820; projeto salvo acima do teto reabre igual — e sai "passa do teto… Nenhuma medida foi alterada" (item 31 / TETO-CAMPO) e agora também a linha em ⚠ avisos (este LIVRE-FORA). O que eu vi era a minha sonda mexendo no módulo na MESMA ação em que ele foi criado (regra de criação: o novo nasce dentro do limite). Não verificado: `b` negativo posto direto no dado volta pra 0 (não achei caminho de tela que deixe negativo).
+- **Teste:** `testLIVREFORA_MovelLivreComumForaDaSalaEntraNosAvisos`. Antes: todas as chaves "nenhum".
+
+## LIVRE-CANTO · móvel livre dentro de um canto em L não dava aviso (risco do LIVRE-PAREDE; Chefe 05/12/2026) — Claude 10
+- **Classificação:** erro comprovado (falso negativo).
+- **Como reproduzir (a876e471):** parede 4000, Canto em L (baixo) esquerdo; Balcão 2 portas livre em lx 100 / lz 100 (dentro do canto). `libCol3` = false, ⚠ avisos: nenhum.
+- **Causa raiz:** o par com canto nunca era comparado (`modOv` devolve falso pra canto e o trecho do livre repetia isso).
+- **Correção:** `libPe(canto)` devolve os dois braços do L pela MESMA conta do desenho da planta (`dep`, `cD2`, `cw2`; confere com as caixas do 3D: 5–905 × 0–901). No `libCol3`, livre × canto bate quando entra em um dos braços (girado pelos 4 cantos); no vão do L não avisa. O "quanto" é o do braço em que mais entra.
+- **Família:** canto esquerdo e direito; braço do fundo, braço do lado, vão do L, longe, alturas diferentes. Canto × módulo de parede: não mexido (continua sem comparar, regra antiga da fileira).
+- **Teste:** `testLIVRECANTO_MovelLivreDentroDoCantoEmLAvisaENoVaoDoLNao`. Antes: "nenhum" dentro dos dois braços.
+
+## LIVRE-ARRASTO · arrasto junto à parede lia o móvel livre como se estivesse na parede do fundo (risco do LIVRE-PAREDE; Chefe 05/12/2026) — Claude 10
+- **Classificação:** erro comprovado, nos dois sentidos.
+- **Como reproduzir (a876e471):** Balcão de parede em x 100; Balcão livre em lx 5000 / lz 2500 com `m.x` 1500. Pôr o de parede em x 1400: `modHit` = true e o `modSlide` empurra ele pra 569 (o livre está a metros dali). Ao contrário: livre em lx 1500 / lz 300 (na frente da parede) com `m.x` 6000 → `modHit` = false, o módulo de parede entra nele.
+- **Causa raiz:** `modOv` (base do `modHit`/`modSlide`/`noInside`/`confine`) usava `fp3` no par de paredes diferentes; pro livre o `fp3` dá a posição de parede do fundo (`m.x`, z 0–d).
+- **Correção:** no `modOv`, quando o conferido é um módulo de parede (ou canto) e o outro é livre, vale a conta única (`libCol3`: pegada real + altura; canto pelos braços). Quando quem a pessoa mexe é o próprio livre, nada mudou (a 1ª versão trocava também esse caminho e o `testLIVRESOBRE_` pegou: a largura digitada no livre deixava de ficar). No `modSlide`, os lugares candidatos ao lado de um livre saem da pegada real (`libPe`).
+- **Família:** todos os que chamam `modHit`/`modOv` (arrasto 2D e 3D, troca de parede, planta, encaixe do novo). Par parede × parede: não mexido.
+- **Teste:** `testLIVREARRASTO_ModuloDeParedeNaoBateEmLivreLongeEBateNoLivreNaFrente`. Antes: "true / ficou em 569" com o livre longe; "false / ficou em 1400" com o livre na frente.
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

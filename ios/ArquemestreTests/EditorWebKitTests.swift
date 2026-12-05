@@ -11988,8 +11988,9 @@ final class EditorWebKitTests: XCTestCase {
         /* 7. 2 toques num ponto que ficaria atrás da barra: a vista sobe e o vão tocado continua à vista */
         document.querySelector('#v3 [data-v="iso"]').click();await W(150);
         /* chega perto até o pé do ripado ficar na faixa de baixo da tela (onde a barra abre), em qualquer tamanho de tela */for(var z=0;z<60&&(!rled3api.near(a.id)||rled3api.pt(a.id,7,.03)[1]<rc.height-200);z++){p=rled3api.pt(a.id,7,.75);cv.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:-100,clientX:rc.left+p[0],clientY:rc.top+p[1]}));await W(25)}
-        p=rled3api.pt(a.id,7,.03);tap(p[0],p[1]);tap(p[0],p[1]);for(var t7=0;t7<60&&!aberta();t7++)await W(50);await W(100);var br=bar().getBoundingClientRect(),q2=rled3api.pt(a.id,7,.03);
-        R.vaoAVista='abriu no vão '+JSON.stringify(rled3api.st()&&rled3api.st().g)+' · ponto tocado acima da barra '+(q2[1]<br.top-rc.top-10)+' · antes estava atrás '+(p[1]>br.top-rc.top);
+        /* CAMERA-LED, pedido do Adauto de 04/12/2026 (câmera só muda por comando; Chefe 05/12): antes a vista subia até o ponto ficar acima da barra; agora a câmera fica e a BARRA sai da frente (vai pro alto) · a expectativa mudou de "acima da barra" pra "fora da barra · câmera igual · barra no alto" */
+        p=rled3api.pt(a.id,7,.03);var cA7_=JSON.stringify(org3api.cam());tap(p[0],p[1]);tap(p[0],p[1]);for(var t7=0;t7<60&&!aberta();t7++)await W(50);await W(100);var br=bar().getBoundingClientRect(),q2=rled3api.pt(a.id,7,.03),y2_=q2[1]+rc.top;
+        R.vaoAVista='abriu no vão '+JSON.stringify(rled3api.st()&&rled3api.st().g)+' · ponto tocado fora da barra '+(y2_<br.top-10||y2_>br.bottom+10)+' · câmera igual '+(JSON.stringify(org3api.cam())===cA7_)+' · barra no alto '+(bar().dataset.alto==='1');
         /* 8. desfazer e refazer com a barra aberta: ela acompanha */
         bar().querySelector('[data-rlk="qb"]').click();await W(900);var d0=lst(a)+'|'+bar().querySelector('[data-rln]').textContent;document.getElementById('v3und').click();await W(250);a=S.rp.filter(function(q){return q.id===a.id})[0];var d1=lst(a)+'|'+bar().querySelector('[data-rln]').textContent+'|barra '+aberta();
         document.getElementById('v3red').click();await W(250);a=S.rp.filter(function(q){return q.id===a.id})[0];R.desfazRefaz=d0+' → '+d1+' → '+lst(a)+'|'+bar().querySelector('[data-rln]').textContent;
@@ -12004,7 +12005,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["botaoDeTodas"] as? String, "● Ligados · toque para desligar todos")
         XCTAssertEqual(o["todasAsLuzes"] as? String, "acesas true → apagou tudo true (000) → acendeu de novo true · fita no botão do orçamento: Pôr 9,5 m no orçamento")
         XCTAssertEqual(o["somenteLeitura"] as? String, "abre false · 🔒 Só quem criou o projeto muda o LED")
-        XCTAssertEqual(o["vaoAVista"] as? String, "abriu no vão 7 · ponto tocado acima da barra true · antes estava atrás true")
+        XCTAssertEqual(o["vaoAVista"] as? String, "abriu no vão 7 · ponto tocado fora da barra true · câmera igual true · barra no alto true")
         XCTAssertEqual(o["desfazRefaz"] as? String, "3:t,7:qb,16:mb|3 com LED → 3:t,16:mb|2 com LED|barra true → 3:t,7:qb,16:mb|3 com LED")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -15547,6 +15548,127 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["voltar"] as? String, "voltou")
         XCTAssertEqual(o["desligar"] as? String, "câmera igual")
         XCTAssertEqual(o["barraFechou"] as? Bool, true)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testCAMERAAMB_EdicaoAmbiente3DNaoReenquadraNoToqueEEscolheAParede() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 04/12/2026 (Adauto, câmera só muda por comando) · achado do Claude 8 (Chefe 05/12): na ✏️ Edição ambiente 3D o 1º toque reenquadrava a cena (camFit a cada desenho do quadro: descia a vista e cortava o zoom) e o 2º toque do par caía em outro ponto (a parede não era escolhida). Agora o enquadramento abaixo do quadro só acontece na abertura sem câmera guardada (primeira abertura); tocar, escolher parede e minimizar não mexem na câmera */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());CUR=null;S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));S.m=null;draw();
+        var cv=document.getElementById('cv3'),cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')};
+        var ev=function(t,x,y){var r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent(t,{clientX:r.left+x,clientY:r.top+y,pointerId:9,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        var toque=async function(x,y){ev('pointerdown',x,y);await W(30);ev('pointerup',x,y)};
+        /* abertura sem câmera guardada: enquadra abaixo do quadro, como sempre foi o desenho dela */
+        ambSetOpen();await W(600);var cA=org3api.cam();R.abertura=(cA.zoom<=.82+1e-6&&cA.py>0)?'enquadra abaixo do quadro':'veio '+cam();
+        /* a pessoa mexe na câmera; 1 toque numa parede; depois 2 toques (escolhe a parede) */
+        window.__camSet({yaw:.5,pitch:.3,zoom:.9,px:10,py:20});await W(100);var c0=cam(),q=org3api.proj([S.W*0.3,S.H*0.85,0]);
+        await toque(q[0],q[1]);await W(500);R.umToque=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();
+        TS=[];await toque(q[0],q[1]);await W(90);await toque(q[0],q[1]);await W(500);R.doisToques=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();R.paredeEscolhida=TS.some(function(t){return /Parede do fundo escolhida/.test(t)});
+        /* minimizar e abrir o quadro */var bh=document.querySelector('#ambset [data-amb="hide"],#ambset button');var hb=[].filter.call(document.querySelectorAll('#ambset button'),function(b){return /Minimizar/.test(b.textContent)})[0];if(hb){hb.click();await W(200)}R.minimizar=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();var ab=[].filter.call(document.querySelectorAll('#ambset button'),function(b){return /Abrir/.test(b.textContent)})[0];if(ab){ab.click();await W(200)}R.abrirQuadro=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();R.achouMinimizar=!!hb;
+        /* fechar e abrir de novo a Edição ambiente: a câmera da pessoa volta (sem reenquadrar) */ambSetClose();await W(100);document.getElementById('v3x').click();await W(200);ambSetOpen();await W(600);R.reabrir=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();
+        ambSetClose();await W(100);document.getElementById('v3x').click();await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["abertura"] as? String, "enquadra abaixo do quadro")
+        XCTAssertEqual(o["umToque"] as? String, "câmera igual")
+        XCTAssertEqual(o["doisToques"] as? String, "câmera igual")
+        XCTAssertEqual(o["paredeEscolhida"] as? Bool, true)
+        XCTAssertEqual(o["achouMinimizar"] as? Bool, true)
+        XCTAssertEqual(o["minimizar"] as? String, "câmera igual")
+        XCTAssertEqual(o["abrirQuadro"] as? String, "câmera igual")
+        XCTAssertEqual(o["reabrir"] as? String, "câmera igual")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testANDARCASA_MovelLivreGiradoColideNoContornoDeVerdade() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO Chefe 05/12/2026 (Andar pela casa com módulos livres): móvel livre girado fora de 0/90/180/270 colidia pela caixa reta em volta das peças (bem maior que o móvel): a pessoa parava longe dele e o início da visita fugia de um lugar livre. Agora a colisão segue o contorno girado de cada peça; 0° e móvel de parede ficam como estavam */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        var cena=async function(rot,parede){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));var m=S.mods[0];if(!parede){m.wing='L';m.lx=1500;m.lz=1200;m.rot=rot}else{m.x=1500}draw();if(document.getElementById('v3').hidden){document.getElementById('b3d').click();await W(500)}else{open3D();await W(400)}fp3api.start();await W(400);return m};
+        var anda=function(x,z,yw,n){var f=window.FPV;f.e[0]=x;f.e[2]=z;window.__cam(yw,0,1);for(var i=0;i<n;i++)fp3api.walk(1,0,60);var g=window.FPV;return [g.e[0],g.e[2]]};
+        /* distância do ponto até o contorno do móvel no chão (0 dentro), pelos cantos do lvP */
+        var dist=function(m,p){var H=window.lvIs&&lvIs(m)?[[m.x,0],[m.x+m.w,0],[m.x+m.w,m.d],[m.x,m.d]].map(function(q){return lvP(m,q[0],q[1])}):[[m.x,0],[m.x+m.w,0],[m.x+m.w,m.d],[m.x,m.d]],dentro=true,mn=Infinity;for(var i=0;i<4;i++){var a=H[i],b=H[(i+1)%4],ex=b[0]-a[0],ez=b[1]-a[1],c=ex*(p[1]-a[1])-ez*(p[0]-a[0]);if(i===0)var sg=c;if(c*sg<0)dentro=false;var L=ex*ex+ez*ez,t=Math.max(0,Math.min(1,((p[0]-a[0])*ex+(p[1]-a[1])*ez)/L)),dx=p[0]-(a[0]+t*ex),dz=p[1]-(a[1]+t*ez);mn=Math.min(mn,Math.hypot(dx,dz))}return dentro?0:mn};
+        var parou=function(m,p){var d=dist(m,p);return d>=200&&d<=220+60?'parou na peça':'parou a '+Math.round(d)+' mm'};
+        for(const r of [45,30]){var m=await cena(r);var p0=[window.FPV.e[0],window.FPV.e[2]];R['inicio'+r]=dist(m,p0)>=200?'fora do móvel':'dentro ('+Math.round(dist(m,p0))+' mm)';
+         var a=anda(800,900,3*Math.PI/4,5);R['livreDiagonal'+r]=Math.round(Math.hypot(a[0]-800,a[1]-900))===300?'andou tudo':'parou com '+Math.round(Math.hypot(a[0]-800,a[1]-900))+' de 300 mm (longe do móvel: '+Math.round(dist(m,a))+' mm)';
+         R['quina'+r]=parou(m,anda(300,1596,Math.PI/2,30));R['frenteReta'+r]=parou(m,anda(1620,200,Math.PI,30));fp3api.stop();await W(200)}
+        /* 0° e móvel de parede: como antes */var m0=await cena(0);R.livre0=parou(m0,anda(300,1500,Math.PI/2,30));fp3api.stop();await W(200);
+        var mp=await cena(0,true);var dp=dist(mp,anda(1900,2000,0,30));R.parede=dp>=200&&dp<=340?'parou na frente (como antes)':'parou a '+Math.round(dp)+' mm';/* 300 mm antes e depois: a frente do balcão (portas e pedra) passa da profundidade do corpo */fp3api.stop();await W(200);
+        document.getElementById('v3x').click();await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["inicio45"] as? String, "fora do móvel")
+        XCTAssertEqual(o["livreDiagonal45"] as? String, "andou tudo")
+        XCTAssertEqual(o["quina45"] as? String, "parou na peça")
+        XCTAssertEqual(o["frenteReta45"] as? String, "parou na peça")
+        XCTAssertEqual(o["inicio30"] as? String, "fora do móvel")
+        XCTAssertEqual(o["livreDiagonal30"] as? String, "andou tudo")
+        XCTAssertEqual(o["quina30"] as? String, "parou na peça")
+        XCTAssertEqual(o["frenteReta30"] as? String, "parou na peça")
+        XCTAssertEqual(o["livre0"] as? String, "parou na peça")
+        XCTAssertEqual(o["parede"] as? String, "parou na frente (como antes)")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testCAMERAPAREDES_LigarESairDasParedesNaoMexeNaCameraEDesenhaEmQualquerVista() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var MS=[];window.ambMsg=function(t){MS.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 04/12/2026 (Adauto, alternar ferramentas não mexe na câmera) · Chefe 05/12: ligar o 🧱 Paredes clicava a vista de Cima sozinho e sair devolvia a câmera de antes. Agora ligar e sair não mexem na câmera; desenhar parede no chão funciona na vista em que a pessoa está; o botão "⌖ Ver de cima" leva pra vista de cima, com "↩ Voltar à vista anterior" */
+        loadState(initLimpo());CUR=null;S.env='sala';S.room='sala';S.W=4000;S.H=2700;S.mods=[];draw();
+        var v3=document.getElementById('v3'),cv=document.getElementById('cv3'),cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')};
+        document.getElementById('b3d').click();await W(500);window.__camSet({yaw:.7,pitch:.5,zoom:.9,px:15,py:-10});await W(100);var c0=cam();
+        var entra=async function(){var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /Desenhar ou apagar/.test(x.textContent)})[0];if(!b){document.getElementById('v3wal').click();await W(150);b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /Desenhar ou apagar/.test(x.textContent)})[0]}if(b){b.click();await W(300)}return !!document.getElementById('v3wb')};
+        R.entrou=await entra();R.ligar=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();var ce=document.getElementById('v3cen');R.botao=ce&&!ce.hidden?ce.textContent:'sem botão';
+        /* desenhar uma parede nova arrastando no chão, na vista da pessoa (não é a de cima) */
+        var tela=function(x,y,z){var q=[x,y,z,1],P=PM3,d=function(a){return a[0]*q[0]+a[1]*q[1]+a[2]*q[2]+a[3]*q[3]},cw=d(P.W),r=cv.getBoundingClientRect();return [r.left+(d(P.X)/cw+1)/2*r.width,r.top+(1-d(P.Y)/cw)/2*r.height]};
+        var nx0=(S.xw||[]).length;document.querySelector('#v3wb [data-wb="new"]').click();await W(150);var A=tela(1200,0,1500),B=tela(2600,0,1500),ev=function(t,p){cv.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:p[0],clientY:p[1],pointerId:5,isPrimary:true,pointerType:'touch',button:0,buttons:t==='pointerup'?0:1}))};
+        ev('pointerdown',A);for(var i=1;i<=10;i++){ev('pointermove',[A[0]+(B[0]-A[0])*i/10,A[1]+(B[1]-A[1])*i/10]);await W(20)}ev('pointerup',B);await W(300);var nw=(S.xw||[]).length;R.desenhou=nw===nx0+1?'parede nova':'paredes '+nx0+' → '+nw;
+        R.depoisDeDesenhar=cam()===c0?'câmera igual':'mexeu';
+        /* botão ⌖ Ver de cima e ↩ voltar */ce=document.getElementById('v3cen');if(!ce||ce.hidden){try{window.__cenMostra('cima')}catch(_){}}ce=document.getElementById('v3cen');R.botaoAinda=ce&&!ce.hidden?ce.textContent:'sem botão';if(ce&&!ce.hidden){ce.click();await W(250)}var c1=org3api.cam();R.verDeCima=c1.pitch>1.3?'de cima':'veio '+cam();R.depois=ce&&!ce.hidden?ce.textContent:'sem botão';if(ce&&!ce.hidden){ce.click();await W(250)}R.voltar=cam()===c0?'voltou':'veio '+cam();
+        /* sair (✓ Pronto) não mexe na câmera */window.__camSet({yaw:-.4,pitch:.35,zoom:1.2,px:0,py:0});await W(80);var c2=cam();document.querySelector('#v3wb [data-wb="ok"]').click();await W(250);R.sair=cam()===c2?'câmera igual':'mexeu '+c2+' → '+cam();
+        document.getElementById('v3x').click();await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["entrou"] as? Bool, true)
+        XCTAssertEqual(o["ligar"] as? String, "câmera igual")
+        XCTAssertEqual(o["botao"] as? String, "⌖ Ver de cima")
+        XCTAssertEqual(o["desenhou"] as? String, "parede nova")
+        XCTAssertEqual(o["depoisDeDesenhar"] as? String, "câmera igual")
+        XCTAssertEqual(o["botaoAinda"] as? String, "⌖ Ver de cima")
+        XCTAssertEqual(o["verDeCima"] as? String, "de cima")
+        XCTAssertEqual(o["depois"] as? String, "↩ Voltar à vista anterior")
+        XCTAssertEqual(o["voltar"] as? String, "voltou")
+        XCTAssertEqual(o["sair"] as? String, "câmera igual")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    func testCAMERALED_BarraDoLedSaiDaFrenteEACameraNaoSobe() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 04/12/2026 (Adauto, câmera só muda por comando) · Chefe 05/12: quando a barra do LED do ripado cobria o ponto, a vista subia sozinha. Agora a câmera fica e quem sai da frente é a barra (vai pro alto do 3D; volta pra baixo se lá em cima cobrir) */
+        loadState(initLimpo());S.env='livre';S.room='sala';S.W=3600;S.RD=3500;S.H=2700;S.rs.w=40;S.rs.gap=15;draw();
+        var a=rpNew({x:1200,b:0,w:1200,h:2600});draw();panel();await W(80);open3D();await W(500);re3();await W(120);
+        var cv=document.getElementById('cv3'),cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')};
+        var bar=function(){return document.getElementById('rledbar')},cobre=function(y){var b=bar(),r=cv.getBoundingClientRect(),e=b.getBoundingClientRect();return y+r.top>e.top-28&&y+r.top<e.bottom+28};
+        /* a pessoa deixa o ripado embaixo na tela (perto, o meio do ripado cai onde a barra fica) */
+        window.__camSet({yaw:.3,pitch:.15,zoom:2.4,px:0,py:0});await W(80);var H=cv.getBoundingClientRect().height,pY=function(){var q=rled3api.pt(a.id,0,.5);return q?q[1]:null};
+        for(var k=0;k<60&&pY()!==null&&pY()<H-110;k++){window.__camSet({yaw:.3,pitch:.15,zoom:2.4,px:0,py:k*12});await W(20)}
+        var c0=cam(),y0=pY();R.pontoEmbaixo=y0>H-160?'sim':'não ('+Math.round(y0)+' de '+Math.round(H)+')';
+        rled3api.open(a.id,0);await W(300);R.abriu=!!bar()&&!bar().hidden;R.camera=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();R.barraNaoCobre=cobre(pY())?'cobre o ponto':'não cobre';
+        /* depois a pessoa põe o ripado lá em cima: a barra volta pra baixo ao tocar de novo */
+        var cAlto=null;for(var j=0;j<80;j++){window.__camSet({yaw:.3,pitch:.15,zoom:2.4,px:0,py:-j*12});await W(15);if(pY()!==null&&pY()<120)break}cAlto=cam();rled3api.open(a.id,0);await W(300);R.camera2=cam()===cAlto?'câmera igual':'mexeu';R.barraNaoCobre2=cobre(pY())?'cobre o ponto':'não cobre';
+        try{rled3api.close()}catch(_){}document.getElementById('v3x').click();await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["pontoEmbaixo"] as? String, "sim")
+        XCTAssertEqual(o["abriu"] as? Bool, true)
+        XCTAssertEqual(o["camera"] as? String, "câmera igual")
+        XCTAssertEqual(o["barraNaoCobre"] as? String, "não cobre")
+        XCTAssertEqual(o["camera2"] as? String, "câmera igual")
+        XCTAssertEqual(o["barraNaoCobre2"] as? String, "não cobre")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 

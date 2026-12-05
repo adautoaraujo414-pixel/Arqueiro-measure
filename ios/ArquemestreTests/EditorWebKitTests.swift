@@ -39831,4 +39831,34 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["depois"] as? String, "avisos 1: ✓ Mesa em L · 1400 × 1400 · braços de 600 · topo a 750 · toque numa peça pra editar")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* TAMPO-FORA (achado do Code 3 na junção Escritórios + Área livre, Chefe 05/12/2026): sala de 1700 × 3000 com armário de 1650 na parede; cada tampo com
+       forma (6) e o Tampo em L, 4× pelo botão do menu 💼 Escritórios. Nenhum pode nascer fora do piso; o aviso de "em cima" só sai quando está mesmo em
+       cima; o armário não muda. Sem o modo Área livre (função direta), o 4º não tem lugar: fica inteiro no centro, com aviso e "sobre" na lista.
+       Antes (5340a7e6): "Tampo redondo → fora do piso 3 de 4 · … aviso que não bate com a posição 3", semicircular/trapezoidal/curvo/personalizado 2 de 4
+       fora, ergonômico 3 de 4 fora. */
+    func testESCRITORIOMENU_TampoPeloBotaoNuncaNasceForaDoPisoEOAvisoBateComAPosicao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var abre=function(){S.tab=9;panel();var b=document.querySelector('[data-alesc]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();return !!b};
+        var its=[];alivreEsc.grupos().forEach(function(g){g.it.forEach(function(q){its.push(q)})});var acha=function(re){return its.filter(function(q){return re.test(q.n)})[0]};
+        var den=function(m){var f=lvFoot(m);return f.x0>=-0.5&&f.z0>=-0.5&&f.x1<=S.W+0.5&&f.z1<=(+S.RD||0)+0.5};
+        var cena=async function(){try{if(window.alivre)alivre.sai()}catch(_){}loadState(initLimpo());S.W=1700;S.H=2700;S.RD=3000;S.mods=[];S.stones=[];draw();newTpl({n:'Armário da parede',w:1650,h:720,d:500,b:0,keep:true,v:[{k:'door',n:2}]});draw();await W(400)};
+        /* cada tampo com forma + Tampo em L, 4× pelo botão do menu 💼, sala de 1700 × 3000 com armário de 1650 na parede */
+        var nomes=its.filter(function(q){return /^Tampo/i.test(q.n)}).map(function(q){return q.n}),L=[];
+        for(var j=0;j<nomes.length;j++){await cena();var z0=JSON.stringify(S.mods[0]),q=its.filter(function(x){return x.n===nomes[j]})[0],l=[],fora=0,pecas=true,falso=0;
+         for(var i=0;i<4;i++){abre();await W(60);var b=document.querySelector('[data-alesi="'+q.k+'"]');TL.length=0;var n0=S.mods.length;b.click();await W(350);var m=S.mods[S.mods.length-1];if(S.mods.length!==n0+1){l.push('não nasceu');continue}
+          if(!den(m))fora++;if(partsOf(m).length<1)pecas=false;var em=libColide(m).length>0,disse=TL.some(function(t){return /em cima de outra coisa|por cima de outro móvel/.test(t)});if(disse&&!em)falso++;if(em&&!disse)falso++}
+         L.push(nomes[j]+' → fora do piso '+fora+' de 4 · com peça '+pecas+' · aviso que não bate com a posição '+falso+' · armário igual '+(JSON.stringify(S.mods[0])===z0)+(l.length?' · '+l.join(','):''))}
+        R.tampos=L.join('\n');
+        /* sem o modo Área livre (catálogo / função direta): o "ao lado" de sempre; quando a fileira nova passaria do piso, fica inteiro no centro com o aviso dos móveis por peças e o registro na lista */
+        await cena();var D0=S.RD,k=[],av='';for(var i2=0;i2<4;i2++){var m2=TAMPO.novo('red');await W(250);k.push(den(m2)&&partsOf(m2).length===1);av=ESCR9.avisoNasce(m2)}
+        R.semModo='todos dentro do piso e com peça '+k.every(function(v){return v})+' · aviso do último ['+av.replace(/^ · /,'')+'] · na lista: sobre '+p06Avisos().some(function(a){return a.tipo==='sobre'&&a.mods.indexOf(S.mods[S.mods.length-1])>=0})+' · fora '+p06Avisos().filter(function(a){return a.tipo==='fora'}).length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["tampos"] as? String, "Tampo redondo → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo semicircular → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo trapezoidal → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo ergonômico em L → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo curvo → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo personalizado → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo em L → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true", "os 6 tampos com forma + Tampo em L, 4× pelo botão do menu: nenhum fora do piso, todos com peça, o aviso bate com a posição, armário igual")
+        XCTAssertEqual(o["semModo"] as? String, "todos dentro do piso e com peça true · aviso do último [⚠ sem lugar livre na sala: ficou no centro, por cima de outro móvel. Arraste pra ajustar; o aviso de interseção continua] · na lista: sobre true · fora 0", "sem o modo Área livre: ao lado; sem lugar → inteiro no centro, com o aviso e o registro dos móveis por peças")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

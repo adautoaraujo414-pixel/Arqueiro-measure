@@ -9038,7 +9038,7 @@ final class EditorWebKitTests: XCTestCase {
         /* 2. ligar tamponamento do lado sem espaço: não liga, nada entra em nada, nada muda de medida, e avisa */
         clr(1810);await add('Balcão 2 portas');await add('Balcão 2 portas');await toca(0,'tl',false);await toca(0,'tr',false);await toca(1,'tl',false);await toca(1,'tr',false);S.mods[0].x=5;S.mods[1].x=905;S.mods[0].w=900;S.mods[1].w=900;draw();
         var antes=S.mods.map(function(q){return q.x+'/'+q.w}).join(' | ');TO=[];var r1=await toca(1,'tl',true);
-        R.semEspaco=r1+' · tudo como estava '+(S.mods.map(function(q){return q.x+'/'+q.w}).join(' | ')===antes)+' · avisou '+TO.some(function(t){return /Não cabe/.test(t)});
+        /* RÉGUA-SEM-ESPAÇO (regra do Adauto de 27/11/2026; ordem do Chefe em 05/12/2026): sem espaço a régua não é mais recusada — liga, ninguém anda nem muda de medida, e avisa (o nome do teste ficou do comportamento antigo) */await new Promise(function(r){setTimeout(r,500)});R.semEspaco=r1+' · tudo como estava '+(S.mods.map(function(q){return q.x+'/'+q.w}).join(' | ')===antes)+' · avisou '+TO.filter(function(t){return /^⚠ Régua de tamponamento/.test(t)}).join(' / ');
         /* com espaço: liga e o módulo anda a régua */
         clr(3000);await add('Balcão 2 portas');await add('Balcão 2 portas');await toca(0,'tl',false);await toca(0,'tr',false);await toca(1,'tl',false);await toca(1,'tr',false);var x1=S.mods[1].x;TO=[];var r2=await toca(1,'tl',true);
         R.comEspaco=r2+' · andou '+(S.mods[1].x-x1)+' · larguras '+S.mods.map(function(q){return q.w}).join(',')+' · avisou '+TO.some(function(t){return /Não cabe/.test(t)});
@@ -9052,7 +9052,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["no3D"] as? Int, 0)
         XCTAssertEqual(o["subiuAPedra"] as? String, "faltava 30 · peça 1 · topo do tamponamento 850 · pedra começa em 850")
         XCTAssertEqual(o["semPedra"] as? String, "ligado · peça 1")
-        XCTAssertEqual(o["semEspaco"] as? String, "desligado · tudo como estava true · avisou true")
+        XCTAssertEqual(o["semEspaco"] as? String, "ligado · tudo como estava true · avisou ⚠ Régua de tamponamento esquerda ligada sem espaço: 30 mm por cima do que está ao lado (ou passando da parede). Nada foi movido nem diminuído; veja a lista de avisos.")
         XCTAssertEqual(o["comEspaco"] as? String, "ligado · andou 30 · larguras 900,900 · avisou false")
         XCTAssertEqual(o["sugPedra"] as? Bool, true, "PEDRA-SUG (§12, 25/11): a pedra não cresce sozinha; aparece a sugestão")
         XCTAssertEqual(o["pedraAcompanha"] as? String, "ligado · larguras iguais true · pedra cresceu 30")
@@ -12894,7 +12894,7 @@ final class EditorWebKitTests: XCTestCase {
         /* 2. micro-ondas no vão de 252 */
         vmenuOpen(0,2,200,300);menu().querySelector('[data-vk="oven"]').click();menu().querySelector('[data-vk="ov|x_bm146"]').click();R.microNoVao3='vãos '+vz(m)+' · micro '+corte(m,2);
         /* 3. não cabe: módulo de 1 vão de 450 */
-        loadState(initLimpo());S.env='cozinha';S.W=3200;S.H=2600;draw();newTpl(T('Balcão 1 porta'));draw();if(window.SOLO2)soloOff();var m2=S.mods[0];TT=[];vmenuOpen(0,0,200,300);menu().querySelector('[data-vk="oven"]').click();menu().querySelector('[data-vk="ov|f_bo67"]').click();R.naoCabe='vão '+vz(m2)+' · continua '+m2.v[0].k+' · aviso '+(TT.filter(function(t){return /Não cabe/.test(t)}).length?'sim':'não');
+        loadState(initLimpo());S.env='cozinha';S.W=3200;S.H=2600;draw();newTpl(T('Balcão 1 porta'));draw();if(window.SOLO2)soloOff();/* NICHO-MAIOR (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir"; ordem do Chefe em 05/12/2026): o aparelho maior que o vão não é mais recusado ("Não cabe" + continua porta). Agora entra, o módulo NÃO muda de medida e sai o aviso de sempre com o quanto falta. A espera é pra o módulo recém-criado já ser um módulo do projeto (na mesma ação da criação o app ainda encaixa o novo, regra da criação) */await new Promise(function(r){setTimeout(r,80)});var m2=S.mods[0],md2=[m2.x,m2.w,m2.h,m2.d].join('/');TT=[];vmenuOpen(0,0,200,300);menu().querySelector('[data-vk="oven"]').click();menu().querySelector('[data-vk="ov|f_bo67"]').click();await new Promise(function(r){setTimeout(r,300)});R.naoCabe='vão '+vz(m2)+' · agora '+m2.v[0].k+' · módulo igual '+([m2.x,m2.w,m2.h,m2.d].join('/')===md2)+' · aviso: '+TT.filter(function(t){return /^Atenção/.test(t)}).join(' / ');
         /* 4. arrastar a divisória pra apertar o forno: para no nicho */
         m=novo();vmenuOpen(0,4,200,300);menu().querySelector('[data-vk="oven"]').click();menu().querySelector('[data-vk="ov|f_bo67"]').click();draw();S.m=m;draw();
         var sv=document.getElementById('svg'),ev=function(t,x,y,el){(el||document.elementFromPoint(x,y)||sv).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:5,isPrimary:true,pointerType:'touch'}))};
@@ -12912,7 +12912,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["lista"] as? String, "aparelhos 26 · tem micro-ondas true · tem só o nicho true")
         XCTAssertEqual(o["forno60NoVaoDe183"] as? String, "vãos 450,442,252,141,560 · forno 560×580 · f_bo67")
         XCTAssertEqual(o["microNoVao3"] as? String, "vãos 450,175,560,100,560 · micro 560×380")
-        XCTAssertEqual(o["naoCabe"] as? String, "vão 420 · continua door · aviso sim")
+        XCTAssertEqual(o["naoCabe"] as? String, "vão 420 · agora oven · módulo igual true · aviso: Atenção: Base 450 × 820: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 450 mm. Diferença: 150 mm. Nenhuma medida foi alterada.")
         XCTAssertEqual(o["apertarComDivisoria"] as? String, "vãos 450,442,252,141,560 · forno 560×580")
         XCTAssertEqual(o["soONicho"] as? String, "vão oven · 560×595")
         XCTAssertEqual(o["duasPortas"] as? String, "vãos 450,442,785,183 · portas 397+397 · pedestal em 922 · embaixo de divisória true · dentro de porta false")
@@ -17193,13 +17193,15 @@ final class EditorWebKitTests: XCTestCase {
           return p?('2D/peça '+Math.round(p.x)+'+'+Math.round(p.w)+' · 3D '+(bx.length?Math.round(x0)+'→'+Math.round(x1):'FALTA')+' · corte '+cl.length+' linha(s)'):'sem peça'};
         var lado=function(mi,d){var m=S.mods[mi];return d==='e'?Math.round(m.x):Math.round(m.x+m.w)};
         var cena=function(W_,itens){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=W_;S.H=2700;S.stones=[];draw();itens.forEach(function(n){newTpl(T(n))});['tl','tr'].forEach(function(k){S.mods.forEach(function(m){m[k]=false;delete m[k+'Auto'];m[k+'M']=1})});draw()};
-        cena(1810,['Balcão 2 portas','Balcão 2 portas']);S.mods[1].w=900;S.mods[1].x=905;draw();await W(50);R.parede='módulos '+pos()+' · larguras '+S.mods.map(function(m){return m.w}).join(',')+' · parede 1810';var st0=histKey(snapState());TL=[];
-        await usar(0,'tl',true);R.ligado=!!S.mods[0].tl;R.igual=histKey(snapState())===st0;R.aviso=TL.filter(function(t){return /Não cabe/.test(t)}).length>0;
+        cena(1810,['Balcão 2 portas','Balcão 2 portas']);S.mods[1].w=900;S.mods[1].x=905;draw();await W(50);R.parede='módulos '+pos()+' · larguras '+S.mods.map(function(m){return m.w}).join(',')+' · parede 1810';var st0=histKey(snapState());TL=[];var pm0=pos()+' '+med();
+        /* RÉGUA-SEM-ESPAÇO (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir"; ordem do Chefe em 05/12/2026): sem espaço a régua não é mais recusada. Agora liga no lugar, NINGUÉM anda nem muda de medida (o "igual" passou a conferir posição e medida de todos; o projeto muda só na opção ligada) e sai o aviso técnico */
+        await usar(0,'tl',true);await W(500);R.ligado=!!S.mods[0].tl;R.igual=(pos()+' '+med())===pm0;R.soAOpcao=histKey(snapState())!==st0;R.aviso=TL.filter(function(t){return /^⚠ Régua de tamponamento esquerda ligada sem espaço: 30 mm por cima do que está ao lado \(ou passando da parede\)\. Nada foi movido nem diminuído; veja a lista de avisos\.$/.test(t)}).length===1;
         R.errs=__errs.length;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["parede"] as? String, "módulos 5,905 · larguras 900,900 · parede 1810")
-        XCTAssertEqual(o["ligado"] as? Bool, false)
-        XCTAssertEqual(o["igual"] as? Bool, true, "sem espaço: o projeto fica exatamente como estava")
+        XCTAssertEqual(o["ligado"] as? Bool, true)
+        XCTAssertEqual(o["igual"] as? Bool, true, "sem espaço: ninguém anda nem muda de medida")
+        XCTAssertEqual(o["soAOpcao"] as? Bool, true)
         XCTAssertEqual(o["aviso"] as? Bool, true)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }

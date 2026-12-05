@@ -7023,3 +7023,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção:** o embrulho só age no módulo que nasceu naquela chamada (contagem + identidade). Quando a pessoa responde a pergunta ("Usar N mm" / "Colocar mesmo assim"), a criação passa de novo pelo embrulho e o móvel novo recebe o padrão do modelo.
 - **Teste:** `testESCRITORIO_E1_CatalogoQueNaoCabeNaoMexeNoModuloQueJaExiste` (catálogo real, pergunta real, Cancelar e resposta). Falha em d8eeb4e5.
 - **Risco identificado (não mexido):** com "Colocar mesmo assim" a mesa reta nasce por cima dos balcões e só as peças que não entram em nada são criadas (a regra de sólido das peças livres); as outras não entram e não há aviso por peça.
+
+### FIT-AVISO (achado do Claude 8, Chefe 05/12/2026) · "O módulo novo foi ajustado pra caber (N mm)" com nada criado
+- **Módulo:** `fitNew` (encaixe de módulo novo na parede), compartilhado por todo módulo criado pelo `newTpl` (catálogo, direto).
+- **Como reproduzir:** cozinha, parede 2000, 2 Balcões 1 porta (sobra 1100). Catálogo › Balcão 2 portas + 4 gavetas (1200). Abre "Não tem espaço livre" e nada nasce, mas sai também "O módulo novo foi ajustado pra caber no espaço livre (1060 mm)." Já acontecia no 4ff254f9 com módulo comum (erro antigo), e também com a mesa reta.
+- **Causa raiz:** a pergunta calcula o "Usar N mm" com um ensaio (`newTpl` com FITENCOLHE) que depois é desfeito. O `fitNew` do ensaio agenda o aviso num `setTimeout`, que dispara depois que o módulo de ensaio já saiu do projeto. O mesmo vale para "Não cabia na parede do fundo: foi pra parede da…".
+- **Correção:** os dois avisos de sucesso do `fitNew` só saem se o módulo ainda está em `S.mods` quando o timeout dispara (nasceu de verdade). O "⚠ Não tem espaço" não mudou.
+- **Família:** todo módulo do catálogo e do `newTpl` direto; Balcão 2 portas + 4 gavetas e Balcão 3 portas + 4 gavetas conferidos (e a mesa reta na sonda). Não conferido: o caso "foi pra parede da esquerda/direita" (precisa de cozinha em L), coberto só pela mesma guarda.
+- **Teste:** `testFITAVISO_AjustadoPraCaberSoDepoisDeNascerComAMedidaQueNasceu`. Falha no 478e5728 (o aviso sai nas 6 situações com a pergunta aberta) e passa depois. Respondendo "Usar N mm", o aviso sai com 1060.

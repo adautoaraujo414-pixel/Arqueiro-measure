@@ -36837,4 +36837,28 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["comEspaco"] as? String, "móveis 3 · balcão igual true · 4 peças · mesa reta · peças livres 4 · pé não · fechadura não · rodapé false/100 | 29 peças · mesa gaveteiro · peças livres 0 · pé z · fechadura 1 · rodapé true/50", "com espaço, tudo como sempre")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+
+    /* FIT-AVISO (achado do Claude 8, Chefe 05/12/2026; erro antigo, já no 4ff254f9 com módulo comum): parede de 2000 com 2 Balcões 1 porta (sobra 1100) e
+       Balcão 2/3 portas + 4 gavetas (1200/1600) pelo catálogo e direto. Com a pergunta "Não tem espaço livre" aberta e nada criado, não pode sair "O módulo novo
+       foi ajustado pra caber (1060 mm)": ele vinha do ensaio do "Usar N mm" (newTpl com FITENCOLHE, depois desfeito), por um setTimeout do fitNew. Respondendo
+       "Usar N mm" o módulo nasce com 1060 e aí o aviso sai, com a medida que nasceu. Antes (478e5728): o "ajustado (1060 mm)" saía nas 6 com nada criado. */
+    func testFITAVISO_AjustadoPraCaberSoDepoisDeNascerComAMedidaQueNasceu() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},J=JSON.stringify,TL=[],e0=__errs.length;var t0=window.toast;window.toast=function(t){TL.push(String(t));return t0.apply(this,arguments)};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return r?JSON.parse(J(r)):null};
+        var clicaCat=function(cat,nm){var ce=CATS.filter(function(x){return x.id===cat})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="'+cat+'"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="'+cat+'"]')}if(tb)tb.click();var b=document.querySelector('[data-cati="'+cat+'|'+k+'"]');if(!b)return false;b.click();return true};
+        var aj=function(){return TL.filter(function(t){return /ajustado pra caber/.test(t)}).join(' / ')||'nenhum'};var out=[];
+        /* parede de 2000 com 2 Balcões 1 porta (sobra 1100); catálogo › Balcão 2 portas + 4 gavetas (1200): a pergunta abre; nada nasceu = nenhum "ajustado"; "Usar N mm" = nasce menor e aí sim o aviso, com a medida que nasceu */
+        for(const c of [['inf','Balcão 2 portas + 4 gavetas'],['inf','Balcão 3 portas + 4 gavetas']]){for(const op of ['nao','usar','direto (sem responder)']){
+         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=2000;S.H=2700;draw();newTpl(T('Balcão 1 porta'));newTpl(T('Balcão 1 porta'));draw();await W(1100);var n0=S.mods.length;TL=[];
+         if(/direto/.test(op))newTpl(T(c[1]));else clicaCat(c[0],c[1]);await W(300);var q=document.getElementById('fitq'),dl=!!(q&&!q.hidden),antes=aj();
+         if(dl&&!/direto/.test(op)){TL=[];var b=q.querySelector('[data-fitq="'+op+'"]');if(b)b.click();await W(300)}else if(dl){var b2=q.querySelector('[data-fitq="nao"]');if(b2)b2.click();await W(300)}
+         var m=S.mods.length>n0?S.mods[S.mods.length-1]:null;out.push(c[1]+' · '+op+' · pergunta '+dl+' · "ajustado" com a pergunta aberta: '+antes+' · depois de responder: '+(/direto/.test(op)?'-':aj())+' · nasceu '+(m?Math.round(m.w)+' mm':'nada'))}}
+        return J({L:out.join('\n'),errs:__errs.slice(e0).join(' | ')});
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Balcão 2 portas + 4 gavetas · nao · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: nenhum · nasceu nada\nBalcão 2 portas + 4 gavetas · usar · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: O módulo novo foi ajustado pra caber no espaço livre (1060 mm). · nasceu 1060 mm\nBalcão 2 portas + 4 gavetas · direto (sem responder) · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: - · nasceu nada\nBalcão 3 portas + 4 gavetas · nao · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: nenhum · nasceu nada\nBalcão 3 portas + 4 gavetas · usar · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: O módulo novo foi ajustado pra caber no espaço livre (1060 mm). · nasceu 1060 mm\nBalcão 3 portas + 4 gavetas · direto (sem responder) · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: - · nasceu nada", "aviso de ajuste só quando o módulo nasceu")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
 }

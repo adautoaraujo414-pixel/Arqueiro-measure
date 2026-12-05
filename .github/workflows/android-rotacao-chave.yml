@@ -60,8 +60,8 @@ jobs:
           export ROT="$RUNNER_TEMP/rot"
           bash .github/scripts/rotacao_chave_assinar.sh base1.apk base2.apk 2>&1 | tee assinatura.txt
           mkdir -p saida && cp assinatura.txt "$ROT/verificacao.txt" saida/
-          # o portão só passa se a variante B (v1/v2 antigos + v3 com lineage) e a C verificam
-          for v in B1 B2 C1 D1; do grep -A8 -- "---- $v" "$ROT/verificacao.txt" | grep -q "^Verifies" || { echo "::error::variante $v não verificou"; exit 1; }; done
+          # o portão só passa se as variantes B (v1/v2 antigos + v3 com lineage) e D verificam; a C (v3 puro) só é registrada
+          for v in B1 B2 D1; do grep -A8 -- "---- $v" "$ROT/verificacao.txt" | grep -q "^Verifies" || { echo "::error::variante $v não verificou"; exit 1; }; done
 
       - name: Guardar os APKs base (assinados com a chave antiga, igual ao APK do site)
         uses: actions/upload-artifact@v4

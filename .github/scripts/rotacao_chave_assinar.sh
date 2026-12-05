@@ -27,15 +27,16 @@ for L in lineage.bin lineage_semdados.bin; do echo "-- $L"; "$AS" lineage --in $
 G=(--v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true)
 n=0
 for b in "$B1" "$B2"; do n=$((n+1))
-  # A: só a chave antiga (v1/v2/v3), como os APKs publicados · B: v1/v2 com a antiga + v3 com a nova e o lineage · C: v2/v3 só com a nova + lineage (sem v1)
+  # A: só a chave antiga (v1/v2/v3), como os APKs publicados · B: v1/v2 com a antiga + v3 com a nova e o lineage · C: v3 puro só com a nova + lineage (sem v1/v2)
   # D: igual B, mas o lineage tira da antiga a capacidade de dados instalados
   "$AS" sign "${G[@]}" --out "$ROT/A$n.apk" "${OLD[@]}" "$b"
   "$AS" sign "${G[@]}" --lineage "$ROT/lineage.bin" --out "$ROT/B$n.apk" "${OLD[@]}" --next-signer "${NEW[@]}" "$b"
-  # C: o apksigner NÃO assina v1 só com a chave nova quando há lineage ("v1 signing enabled but the oldest signer in the SigningCertificateLineage is missing", visto no run 47565164130): sem v1, só v2 e v3 com a nova
-  "$AS" sign --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --lineage "$ROT/lineage.bin" --out "$ROT/C$n.apk" "${NEW[@]}" "$b"
+  # C: o apksigner NÃO assina v1 nem v2 só com a chave nova quando há lineage ("v1/v2 signing enabled but the oldest signer in the SigningCertificateLineage is missing",
+  # visto nos runs 47565164130 e 47565713502): só sobra v3 puro com a nova (não instala no Android 8, que só lê v1/v2)
+  "$AS" sign --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true --lineage "$ROT/lineage.bin" --out "$ROT/C$n.apk" "${NEW[@]}" "$b"
   "$AS" sign "${G[@]}" --lineage "$ROT/lineage_semdados.bin" --out "$ROT/D$n.apk" "${OLD[@]}" --next-signer "${NEW[@]}" "$b"
 done
 echo "== verificação de cada variante (esquemas e certificados)"
 : > "$ROT/verificacao.txt"
-for v in A1 A2 B1 B2 C1 C2 D1 D2; do { echo "---- $v"; "$AS" verify -v --print-certs "$ROT/$v.apk" 2>&1 | grep -E "^Verifies|Verified using|Number of signers|Signer #[0-9]+ certificate SHA-256|WARNING|ERROR" ; } | tee -a "$ROT/verificacao.txt"; done
+for v in A1 A2 B1 B2 C1 C2 D1 D2; do { echo "---- $v"; "$AS" verify -v --print-certs $([ "${v:0:1}" = C ] && echo "--min-sdk-version 28") "$ROT/$v.apk" 2>&1 | grep -E "^Verifies|Verified using|Number of signers|Signer #[0-9]+ certificate SHA-256|WARNING|ERROR" ; } | tee -a "$ROT/verificacao.txt"; done
 echo "ROT=$ROT"

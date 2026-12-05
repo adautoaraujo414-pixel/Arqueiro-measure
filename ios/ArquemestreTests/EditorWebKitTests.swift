@@ -40030,10 +40030,11 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.teto=nomes(m).split(' | ').slice(0,2).join(' | ')+' · 3D '+tres(m,'Base superior')+' · corte '+corte('Base superior')+' · peças '+partsOf(m).length+' · outras iguais '+(livres(m)===l0)+' · caixinhas '+ck('trav').checked+'/'+ck('teto').checked;
         R.tetoAviso=String(LOG[LOG.length-1]||'');
         R.orcamento='área da chapa da base com as 2 peças '+(Math.round(mCost(m).aB*1000)/1000);
+        /* ressalva do Code 3: a interferência fica registrada na lista de avisos (não só no aviso da hora) */var reg=function(q){return p06Avisos().filter(function(x){return x.interna&&x.mods.indexOf(q)>=0}).map(function(x){return x.oque.replace(/^Módulo \d+( · [^:]*)?: /,'')}).join(' ; ')};R.registro=reg(m);
         R.balcao='módulo que já existia igual '+(JSON.stringify(S.mods[0])===zb);
         /* 4) salvar e reabrir igual; ↶ um passo por caixinha; desligar volta o dado exatamente ao de antes */
-        var mi=S.mods.indexOf(m),n1=nomes(m),sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);m=S.mods[mi];R.reabre=(nomes(m)===n1)+' · '+partsOf(m).length+' peças';
-        abre(m);await W(900);ck('teto').click();await W(350);await W(900);ck('trav').click();await W(350);R.desliga='peças '+partsOf(m).length+' · dado igual ao de antes '+(JSON.stringify(m)===z0);
+        var mi=S.mods.indexOf(m),n1=nomes(m),sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);m=S.mods[mi];R.reabre=(nomes(m)===n1)+' · '+partsOf(m).length+' peças · registro continua '+(reg(m).length>0);
+        abre(m);await W(900);ck('teto').click();await W(350);await W(900);ck('trav').click();await W(350);R.desliga='peças '+partsOf(m).length+' · dado igual ao de antes '+(JSON.stringify(m)===z0)+' · registro saiu '+(reg(m).length===0);
         await und();R.desfaz='↶ volta a travessa '+(partsOf(S.mods[mi]).length===6);m=S.mods[mi];abre(m);ck('trav').click();await W(350);
         /* 5) família: mesa reta do catálogo (na parede), tampo em L e móvel do zero (vazio: a peça nasce sem entrar em nada) */
         var fam=[];loadState(initLimpo());S.W=5000;S.RD=5000;S.mods=[];draw();newTpl(T('Mesa reta 120 × 60'));await W(700);var mr=S.mods[S.mods.length-1];
@@ -40044,6 +40045,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
          var l=L[i][0]+' → +'+(partsOf(q).length-p0)+' peças · 3D '+tres(q,'Travessa frontal')+'+'+tres(q,'Base superior')+' · livres iguais '+(livres(q)===lv)+' · aviso de entrar em outra '+a1+'/'+a2;
          await W(900);ck('teto').click();await W(350);await W(900);ck('trav').click();await W(350);l+=' · desligado igual '+(JSON.stringify(q)===zq);fam.push(l)}
         R.familia=fam.join('\n');
+        /* 5b) ressalva do Code 3 (mutantes): a "Base superior" DA CAIXA devolvida (alguém tirou a peça do m.xp) num móvel por peças que não está sem tampo — a caixinha mostra ligada, não cria uma segunda base, e desligar devolve a peça pro m.xp */
+        loadState(initLimpo());S.W=5000;S.RD=5000;S.mods=[];draw();newTpl(T('Mesa reta 120 × 60'));await W(700);var mx=S.mods[0],xp0=JSON.stringify(mx.xp);mx.xp=mx.xp.filter(function(q){return !/^Base superior#/.test(q.pk)});draw();abre(mx);
+        var bs=function(){return partsOf(S.mods[0]).filter(function(p){return p.name==='Base superior'}).map(function(p){return p.pk}).join(',')};var l5='devolvida: caixinha '+ck('teto').checked+' · peça ['+bs()+'] · sem tampo '+noTop(mx);
+        ttSet(mx,'teto',true);l5+=' · ligar com ela presente não cria marca '+!('tetoAdd' in mx);
+        await W(900);ck('teto').click();await W(350);mx=S.mods[0];abre(mx);l5+=' · desligou: peça ['+bs()+'] · voltou pro m.xp '+(JSON.stringify(mx.xp.map(function(q){return q.pk}).sort())===JSON.stringify(JSON.parse(xp0).map(function(q){return q.pk}).sort()))+' · marca '+('tetoAdd' in mx);
+        await W(900);ck('teto').click();await W(350);mx=S.mods[0];l5+=' · ligou de novo: peça ['+bs()+'] · marca '+!!mx.tetoAdd;R.devolvida=l5;
         /* 6) gaveteiro (tem caixa) e balcão comum: as caixinhas de sempre, sem mudança */
         loadState(initLimpo());S.W=5000;S.RD=5000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(700);var b2=S.mods[0],pb=nomes(b2);abre(b2);R.comum='balcão: caixinhas '+(!!ck('trav')&&!!ck('teto'))+' · mesaPecas '+mesaPecas(b2)+' · peças iguais '+(nomes(b2)===pb);
         R.errs=__errs.length-e0;return JSON.stringify(R);
@@ -40054,11 +40061,13 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["teto"] as? String, "Travessa frontal 1400×70 | Base superior 1400×1400 · 3D 1 · corte 1× 1400×1400 · peças 7 · outras iguais true · caixinhas true/true", "Base de cima ligada junto com a travessa: uma não desliga a outra")
         XCTAssertEqual(o["tetoAviso"] as? String, "⚠ Base superior criada, mas entra em Travessa frontal, Tampo da mesa. Nada foi mexido: mova ou ajuste a peça, ou desligue a opção.", "aviso do que a base de cima atravessa")
         XCTAssertEqual(o["orcamento"] as? String, "área da chapa da base com as 2 peças 1.96", "orçamento: a base de cima entra na área da chapa")
+        XCTAssertEqual(o["registro"] as? String, "a Travessa frontal entra em Base superior, Tampo da mesa, Pé painel ; a Base superior entra em Travessa frontal, Tampo da mesa", "ressalva do Code 3: a interferência fica registrada na lista de avisos")
         XCTAssertEqual(o["balcao"] as? String, "módulo que já existia igual true", "módulo que já existia não muda")
-        XCTAssertEqual(o["reabre"] as? String, "true · 7 peças", "salvar e reabrir igual")
-        XCTAssertEqual(o["desliga"] as? String, "peças 5 · dado igual ao de antes true", "desligar as duas: o dado do móvel volta exatamente ao de antes")
+        XCTAssertEqual(o["reabre"] as? String, "true · 7 peças · registro continua true", "salvar e reabrir igual, com o registro")
+        XCTAssertEqual(o["desliga"] as? String, "peças 5 · dado igual ao de antes true · registro saiu true", "desligar as duas: o dado do móvel volta exatamente ao de antes e o registro sai")
         XCTAssertEqual(o["desfaz"] as? String, "↶ volta a travessa true", "↶ um passo por caixinha")
         XCTAssertEqual(o["familia"] as? String, "mesa reta → +2 peças · 3D 1+1 · livres iguais true · aviso de entrar em outra true/true · desligado igual true\ntampo em L → +2 peças · 3D 1+1 · livres iguais true · aviso de entrar em outra true/true · desligado igual true\ndo zero → +2 peças · 3D 1+1 · livres iguais true · aviso de entrar em outra false/true · desligado igual true", "família: mesa reta do catálogo, tampo em L e móvel do zero")
+        XCTAssertEqual(o["devolvida"] as? String, "devolvida: caixinha true · peça [Base superior#1] · sem tampo false · ligar com ela presente não cria marca true · desligou: peça [] · voltou pro m.xp true · marca false · ligou de novo: peça [Base superior#2] · marca true", "ressalva do Code 3 (mutantes): base superior da caixa devolvida — caixinha ligada, sem segunda base, desligar devolve pro m.xp")
         XCTAssertEqual(o["comum"] as? String, "balcão: caixinhas true · mesaPecas false · peças iguais true", "módulo comum: as caixinhas de sempre, sem mudança")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }

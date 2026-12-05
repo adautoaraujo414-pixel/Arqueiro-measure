@@ -982,7 +982,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(emb["b"] as? Int, 1515, "apoiado na base do armário (1500 + 15)")
         XCTAssertEqual(emb["nicho"] as? Int, 1)
         XCTAssertEqual(o["zmin"] as? Int, 0, "mais fundo que o nicho (366 > 350): encosta no fundo e sobra pra frente")
-        XCTAssertEqual(o["zmin2"] as? Int, o["zmin"] as? Int, "eletro tem a medida real do modelo: mexer na profundidade não muda (volta pro real)")
+        /* ELEFIX-AVISO (Chefe 05/12/2026, regra do Adauto "nada muda sozinho"): a profundidade que a pessoa pôs (300) fica — o 3D acompanha — e vira aviso com
+           botão "Usar a medida do modelo". Antes: "mexer na profundidade não muda (volta pro real)" (zmin2 == zmin) */
+        XCTAssertEqual(o["zmin2"] as? Int, 48, "a profundidade mudada fica (300 em vez de 366): o eletro anda 48 pra trás no 3D, não volta sozinho")
         let ap = o["apoia"] as? [String: Any] ?? [:]
         XCTAssertEqual(ap["x"] as? Int, 850, "só apoiar: não mexe no lado")
         XCTAssertEqual(ap["b"] as? Int, 1515, "só apoiar: desce até a base")
@@ -13270,7 +13272,10 @@ final class EditorWebKitTests: XCTestCase {
         document.getElementById("v3x").click();await W(100);S.tab=6;draw();panel();document.getElementById("plan").scrollIntoView({block:"center"});await W(200);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         XCTAssertEqual(o["cuba2Toques"] as? String, "abriu: ⟳ Girar 90° | 🔁 Trocar a cuba | 📏 Medidas | 🗑 Tirar")
-        XCTAssertEqual(o["girouCuba"] as? String, "580x440 → 440x580 · centro igual · rot 90 · ⟳ Cuba girada: 440 × 580 mm")
+        /* COOKTOPGIRA · pedido do Adauto 04/12/2026 (via Chefe): "o cooktop não está girando ao clicar no girar no 2D em Pedra" (cooktop/cuba não gira) → girar no
+           lugar sem empurrar + aviso do CUBA-FORA (regra confirmada pelo Chefe 05/12/2026): girar não empurra mais pra dentro — a cuba girada fica no lugar e
+           o aviso diz que passa 10 mm da borda do fundo (antes ela andava 10 mm sozinha, sem aviso). Antes: "… · ⟳ Cuba girada: 440 × 580 mm" */
+        XCTAssertEqual(o["girouCuba"] as? String, "580x440 → 440x580 · centro igual · rot 90 · ⟳ Cuba girada: 440 × 580 mm · ⚠ Cuba 1: o recorte passa da borda da pedra · 10 mm pra fora no fundo")
         XCTAssertEqual(o["cooktop2Toques"] as? String, "abriu: ⟳ Girar 90° | 🔁 Trocar o cooktop | 📏 Medidas | 🗑 Tirar")
         XCTAssertEqual(o["girouCooktop"] as? String, "302x514 → 514x302")
         XCTAssertEqual(o["trocarAbre"] as? String, "abriu a lista de cubas (trocando a 2)")
@@ -18356,7 +18361,9 @@ final class EditorWebKitTests: XCTestCase {
         gel().nome=M2[0];draw();o.push('trocar o modelo: medida do modelo novo '+([gel().w,gel().h,gel().d].join('×')===[M2[1],M2[2],M2[3]].join('×'))+' · era outra '+([M[1],M[2],M[3]].join('×')!==[M2[1],M2[2],M2[3]].join('×')));
         o.push('erros '+(__errs.length-e0));return o.join(' | ');})();return JSON.stringify({r:r});
         """#)
-        XCTAssertEqual(o["r"] as? String, "abrir: geladeira 656×1670 · cooktop 262/534/50/10 · igual ao arquivo true | 3D e desenho não mudam true | aviso: ele com botão, cook com botão, frst com botão | botão da geladeira: 616×1700×691 (modelo 616×1700×691) · cooktop ainda 262×534 | botão do cooktop: 302×514 (modelo 302×514) | desfazer 2×: igual ao arquivo true | mover a geladeira pra dentro da pedra (ação): sai da pedra true | trocar o modelo: medida do modelo novo true · era outra true | erros 0", "A3: nada muda ao abrir; o botão aplica a conta do modelo; desfaz; trocar o modelo traz a medida")
+        /* ELEFIX-AVISO (Chefe 05/12/2026, regra do Adauto "nada muda sozinho"): só trocar o nome do modelo (o passo simulado do teste; no app o eletro nasce do
+           modelo pelo apAdd) não muda mais a medida sozinho no próximo desenho — fica a medida de antes, com aviso + botão. Antes: "medida do modelo novo true" */
+        XCTAssertEqual(o["r"] as? String, "abrir: geladeira 656×1670 · cooktop 262/534/50/10 · igual ao arquivo true | 3D e desenho não mudam true | aviso: ele com botão, cook com botão, frst com botão | botão da geladeira: 616×1700×691 (modelo 616×1700×691) · cooktop ainda 262×534 | botão do cooktop: 302×514 (modelo 302×514) | desfazer 2×: igual ao arquivo true | mover a geladeira pra dentro da pedra (ação): sai da pedra true | trocar o modelo: medida do modelo novo false · era outra true | erros 0", "A3: nada muda ao abrir; o botão aplica a conta do modelo; desfaz; trocar o modelo traz a medida")
     }
 
     // VARREDURA DE AUTONOMIA · A4 (aprovado pelo Chefe 28/11): balcão de canto salvo com moldura abre COM a moldura (antes saía sozinha);
@@ -36522,5 +36529,517 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* a bateria do navegador só confere comparação de texto inteiro (achado do Code 2, 05/12/2026): um ciclo por trecho, separados por " || " */
         XCTAssertEqual(o["linhas"] as? String, "parede de hoje · salvo no meio da prévia = antes true · salvo depois tem 3600.4 · reabrir 3600.4 || parede nova · salvo no meio da prévia = antes true · salvo depois X6 até 9500,2500 · reabrir 2500 || cômodo desenhado · salvo no meio da prévia = antes true · reabrir X1 2650 || fundo 4000→3300 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] || largura do cômodo 4000→3300 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] || lateral esquerda 3500→2500 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000,2400/900 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 835 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 835 mm.\"] || altura do fundo 2700→2000 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Superior 1000 × 750: está a 1.750 mm do chão e passa do teto (o máximo é 1.250 mm). Diferença: 500 mm.\"] · APP [\"Superior 1000 × 750: está a 1.750 mm do chão e passa do teto (o máximo é 1.250 mm). Diferença: 500 mm.\"]", "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
         XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* FAMPEDRA-FACE (auditoria §11.4 da família Pedra, Chefe 04/12/2026): parede desenhada na planta (inclinada), balcão na face, nenhuma pedra.
+       No 3D, ＋ Pedra (painel Criar › Pedras) com o módulo da face escolhido — e sem nada escolhido, só a face com balcão — criava a pedra na parede do fundo
+       (paredeDe só via m.wing e/d). Agora nasce na face, igual ao ＋ Pedra do 2D na vista da face (mesma pedra, sem id); ↶ volta o projeto igual;
+       cuba pelo 3D vai pra pedra da face; salvar/reabrir igual. Antes (eb9c8a7d): comMod/semMod "face 0 · fundo/lado 1 · igual ao 2D false". */
+    func testFAMPEDRA_MaisPedraNo3DNaParedeDaPlantaNasceNaFaceIgualAo2D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        /* referência: ＋ Pedra do 2D na vista da face */
+        var base=J(snapState());wvGo(f);await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);wvGo('f');await W(40);var ref=faceSt().map(function(q){return q.f+' '+semId(q.st)}).join('|');loadState(JSON.parse(base));draw();
+        /* 1) 3D com o módulo da face escolhido: ＋ Pedra (painel) */
+        var mi=S.mods.findIndex(function(m){return m.face===f});open3D();await W(400);SEL3={mi:mi,pk:'x'};await pedras();document.querySelector('#crp3 [data-c3pd="base"]').click();await W(300);
+        var fs=faceSt();R.comMod='face '+fs.length+' · fundo/lado '+(S.stones.length+(S.stw||[]).length)+' · igual ao 2D '+(fs.map(function(q){return q.f+' '+semId(q.st)}).join('|')===ref);
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfaz='face '+faceSt().length+' · projeto igual '+(J(snapState())===base);
+        /* 2) nada escolhido, só a face tem balcão: nasce na face */
+        SEL3=null;try{ISX=null}catch(_){}await pedras();document.querySelector('#crp3 [data-c3pd="base"]').click();await W(300);fs=faceSt();R.semMod='face '+fs.length+' · fundo/lado '+(S.stones.length+(S.stw||[]).length)+' · igual ao 2D '+(fs.map(function(q){return q.f+' '+semId(q.st)}).join('|')===ref);
+        /* 3) cuba pelo 3D: vai pra pedra da face (única pedra) */
+        var r=pd3Api.item('cuba');await W(150);var q=document.querySelector('#cbpk [data-cbm]');if(q)q.click();await W(200);fs=faceSt();R.cuba=J(r&&r.escolher?'escolher':r&&r.st!=null?'st':r)+' · itens na face '+(fs[0]?(fs[0].st.items||[]).length:'-')+' · fundo/lado '+(S.stones.length+(S.stw||[]).length);
+        fecha3();await W(150);var sv=J(snapState());loadState(JSON.parse(sv));draw();R.reabre=J(snapState())===sv;
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["comMod"] as? String, "face 1 · fundo/lado 0 · igual ao 2D true", "módulo da face escolhido: a pedra nasce na face, igual ao 2D")
+        XCTAssertEqual(o["desfaz"] as? String, "face 0 · projeto igual true", "↶ num passo")
+        XCTAssertEqual(o["semMod"] as? String, "face 1 · fundo/lado 0 · igual ao 2D true", "só a face tem balcão: nasce na face")
+        XCTAssertEqual(o["cuba"] as? String, "\"st\" · itens na face 1 · fundo/lado 0", "cuba pelo 3D na pedra da face")
+        XCTAssertEqual(o["reabre"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* CUBA-FORA · cooktop (Code 1/Chefe 04/12/2026, auditoria FAMPEDRA): o testCUBAFORA confere só a cuba. Mesma regra pro COOKTOP: diminuir a pedra (2D e 3D)
+       não empurra o cooktop; aviso diz qual e quanto; resumo da marmoraria informa; o botão do item traz pra dentro (itClamp) com ↶. Passou já na primeira rodada
+       (eb9c8a7d + FAMPEDRA-FACE): é cobertura que faltava, não correção. */
+    func testCUBAFORA_CooktopForaDaPedraNaoAndaAvisaQuantoResumoBotaoE3D() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var txt=function(sel){return ((document.querySelector(sel)||{}).innerText||'sem aviso').replace(/\s+/g,' ').trim()};
+        demoScene();await W(500);fecha3();await W(200);var st=S.stones[0];st.shape='reta';S.st=st;catAct2({act:'cook',cm:'b5t'});draw();
+        var ck=st.items.filter(function(i){return i.k==='cook'})[0];ck.x=st.w-ck.w-20;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();var s0=JSON.stringify(snapState());
+        st=S.stones[0];ck=st.items.filter(function(i){return i.k==='cook'})[0];var x0=ck.x,w0=st.w;
+        /* projeto como está: nada muda, sem aviso */
+        S.st=st;S.tab=6;panel();R.antigo=(JSON.stringify(snapState())===s0)+' · aviso '+!!document.querySelector('#bd [data-cbforabox]');
+        /* 2D: diminuir a pedra 300 mm: o cooktop não anda; aviso diz qual e quanto */
+        setv('stW',w0-300);R.d2='cooktop '+(ck.x===x0)+' · '+txt('#bd [data-cbforabox]').split(' Trazer')[0];
+        R.resumo=/Cooktop 1: o recorte passa da borda da pedra · 280 mm pra fora no lado direito/.test(marmHtml(st));
+        await W(1100);var bb=document.querySelector('#bd [data-cbfora="'+st.id+'|'+ck.id+'"]');if(bb)bb.click();await W(100);var c=itClamp(st,ck,x0,ck.y);R.botao=(bb?'botão':'sem botão')+' · '+ck.x+' = '+c[0]+' · aviso '+!!document.querySelector('#bd [data-cbforabox]');
+        /* 3D: comprimento no quadro da pedra */
+        loadState(JSON.parse(s0));draw();open3D();await W(400);st=S.stones[0];ck=st.items.filter(function(i){return i.k==='cook'})[0];window.__itOpen({k:'st',id:st.id});await W(100);var i=document.querySelector('#it4 [data-qf="w"]');i.value=String(w0-300);i.dispatchEvent(new Event('change',{bubbles:true}));await W(100);
+        R.d3=(ck.x===x0)+' · '+txt('#it4 [data-cbforabox]').split(' Trazer')[0];await W(1100);var b3=document.querySelector('#it4 [data-cbfora="'+st.id+'|'+ck.id+'"]');if(b3)b3.click();await W(150);R.botao3D=(b3?'botão':'sem botão')+' · '+ck.x+' · aviso '+!!document.querySelector('#it4 [data-cbforabox]');
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfaz=S.stones[0].items.filter(function(i){return i.k==='cook'})[0].x===x0;fecha3();await W(150);
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "true · aviso false", "projeto com o cooktop dentro: nada muda, sem aviso")
+        XCTAssertEqual(o["d2"] as? String, "cooktop true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 280 mm pra fora no lado direito", "2D: o cooktop não anda; aviso diz qual e quanto")
+        XCTAssertEqual(o["resumo"] as? Bool, true, "resumo pra marmoraria informa o recorte do cooktop que passa da borda")
+        XCTAssertEqual(o["botao"] as? String, "botão · 1735 = 1735 · aviso false", "o botão do cooktop traz pra dentro com a mesma conta")
+        XCTAssertEqual(o["d3"] as? String, "true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 280 mm pra fora no lado direito", "3D: igual ao 2D")
+        XCTAssertEqual(o["botao3D"] as? String, "botão · 1735 · aviso false")
+        XCTAssertEqual(o["desfaz"] as? Bool, true, "↶ volta o cooktop pra onde estava")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* FAMPEDRA-ITEMS (Chefe 04/12/2026, risco da auditoria FAMPEDRA): pedra do fundo sem "items" no arquivo quebrava o loadState (q.items.forEach), na
+       abertura pela lista de clientes também. Agora a lista vazia entra só em memória (como já era no S.stw); medida e posição iguais ao arquivo; o projeto
+       guardado não é regravado ao abrir. Antes (907cf140): abre "ERRO Cannot read properties of undefined (reading 'forEach')". */
+    func testFAMPEDRA_PedraSemItemsAbreSemErroSemMudarOArquivo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        demoScene();await W(500);fecha3();await W(200);
+        var old=JSON.parse(J(snapState()));old.stones=[{id:1,x:0,w:2400,d:600,t:850,e:20}];old.stw=[{id:2,wall:'e',x:200,w:900,d:600,t:850,e:20}];var arq=J(old);
+        var ok='ok';try{loadState(JSON.parse(arq));draw()}catch(e){ok='ERRO '+e.message}R.abre=ok;
+        var semIt=function(L){return J(L.map(function(q){var c=JSON.parse(J(q));if(J(c.items)==='[]')delete c.items;return c}))};var dado=function(){return semIt(S.stones)+semIt(S.stw)};var d0=semIt(JSON.parse(arq).stones)+semIt(JSON.parse(arq).stw);R.mem=S.stones.concat(S.stw).map(function(q){return J(q.items)}).join(',');
+        R.dado='igual ao arquivo '+(dado()===d0);
+        var p='ok';try{S.st=S.stones[0];S.tab=6;panel();marmHtml(S.stones[0]);marmHtml(S.stw[0])}catch(e){p='ERRO '+e.message}R.aba=p+' · 2D '+document.querySelectorAll('#svg [data-st]').length;
+        var t3='ok';try{open3D();await W(400);__build();t3=new Set(__boxes().filter(function(b){return b.sid!=null&&b.g==='stc'}).map(function(b){return b.sid})).size}catch(e){t3='ERRO '+e.message}fecha3();await W(150);R.d3='pedras no 3D '+t3;
+        R.depois='dado igual '+(dado()===d0);
+        var o2='ok';try{var s=J(snapState());loadState(JSON.parse(s));draw()}catch(e){o2='ERRO '+e.message}R.reabre=o2;
+        /* caminho real: lista de clientes › Abrir; o arquivo guardado não é regravado */
+        var a=pLoadAll();var pj={id:'pSemItems',client:{nome:'Teste sem items',end:'',cidade:'',tel:''},current:JSON.parse(arq),updated:1};a.push(pj);pSaveAll(a);var g0=J(pLoadAll().filter(function(q){return q.id==='pSemItems'})[0].current.stones);
+        clRender();document.getElementById('clm').hidden=false;await W(50);var bo=document.querySelector('#clm [data-po="pSemItems"]');var ab='ok';try{bo.click()}catch(e){ab='ERRO '+e.message}await W(2500);document.getElementById('clm').hidden=true;
+        R.lista=ab+' · aberto '+S.stones.length+' · guardado igual '+(J(pLoadAll().filter(function(q){return q.id==='pSemItems'})[0].current.stones)===g0);
+        pSaveAll(pLoadAll().filter(function(q){return q.id!=='pSemItems'}));
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["abre"] as? String, "ok", "pedra sem items abre sem erro")
+        XCTAssertEqual(o["mem"] as? String, "[],[]", "lista vazia só em memória (fundo e lado)")
+        XCTAssertEqual(o["dado"] as? String, "igual ao arquivo true", "nenhuma medida/posição muda")
+        XCTAssertEqual(o["aba"] as? String, "ok · 2D 1", "aba Pedra e resumo da marmoraria abrem; pedra no 2D")
+        XCTAssertEqual(o["d3"] as? String, "pedras no 3D 2")
+        XCTAssertEqual(o["depois"] as? String, "dado igual true")
+        XCTAssertEqual(o["reabre"] as? String, "ok")
+        XCTAssertEqual(o["lista"] as? String, "ok · aberto 1 · guardado igual true", "abrir pela lista de clientes não regrava o projeto guardado")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* FAMPEDRA-SID (Chefe 04/12/2026, risco da auditoria FAMPEDRA): pedra na parede desenhada na planta (face) + reabrir com o app aberto do zero (SID=2, NID=1,
+       registro do idNovo vazio, como no carregamento da página) + ＋ Pedra no fundo: a pedra nova ganhava o MESMO id da pedra da face, e "Em qual pedra?" do 3D
+       escolhendo a da face punha a cuba na do fundo. Agora o loadState conta as pedras (e recortes) da face no próximo id; nada salvo é renumerado.
+       Antes (907cf140): "pedras 2 · ids únicos false …" e "cuba na face 1→1 · no fundo 1→2". */
+    func testFAMPEDRA_PedraDaFaceReabrirCriarOutraIdsUnicosEEmQualPedraCerto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        /* pedra na face pelo 2D, com cuba */
+        wvGo(f);await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);S.st=S.stones[0];catAct2({act:'cuba',cm:'mar2'});wvGo('f');await W(40);
+        var sv=J(snapState());var fs0=faceSt()[0].st,fid=fs0.id,iid=(fs0.items[0]||{}).id;
+        /* o app abrindo do zero: SID começa em 2 e NID igual ao começo (linha do S.stones inicial); reabre o projeto */
+        SID=2;NID=1;window.__idDados={};loadState(JSON.parse(sv));draw();
+        /* pedra nova no fundo pelo 2D (＋ Pedra) e cuba nela */
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);var nb=S.stones[S.stones.length-1];S.st=nb;catAct2({act:'cuba',cm:'mar2'});draw();
+        var ids=pd3Api.todasF().map(function(q){return q.id}),its=[];pd3Api.todasF().forEach(function(q){(q.items||[]).forEach(function(i){its.push(i.id)})});
+        R.ids='pedras '+ids.length+' · ids únicos '+(new Set(ids).size===ids.length)+' · itens únicos '+(new Set(its).size===its.length)+' · pedra da face guardada '+(faceSt()[0].st.id===fid)+' · cuba da face '+((faceSt()[0].st.items[0]||{}).id===iid);
+        /* 3D "Em qual pedra?": duas pedras → lista; escolher a da face põe a cuba nela */
+        open3D();await W(400);SEL3=null;try{ISX=null}catch(_){}var r=pd3Api.item('cuba');var lst=r&&r.escolher?r.escolher.length:0;var n0=faceSt()[0].st.items.length,b0=nb.items.length;
+        var r2=pd3Api.item('cuba',fid);await W(150);var q=document.querySelector('#cbpk [data-cbm]');if(q)q.click();await W(200);
+        R.escolha='lista '+lst+' · cuba na face '+n0+'→'+faceSt()[0].st.items.length+' · no fundo '+b0+'→'+nb.items.length;fecha3();await W(150);
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["ids"] as? String, "pedras 2 · ids únicos true · itens únicos true · pedra da face guardada true · cuba da face true", "ids únicos; a pedra da face guardada não é renumerada")
+        XCTAssertEqual(o["escolha"] as? String, "lista 2 · cuba na face 1→2 · no fundo 1→1", "\"Em qual pedra?\": a da face recebe a cuba")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* FAMPEDRA-FACE3D (Chefe 04/12/2026, risco da auditoria FAMPEDRA): tocar na pedra da parede desenhada na planta (face, inclinada) no 3D abre o mesmo quadro
+       da pedra das outras paredes, pelo mesmo caminho (pickItem → itOpen {k:'st',id,face}; itObj acha a pedra na face; botões com data-stid e dispara/naPedra
+       na pedra certa). Campo, saia (= aba Pedra na vista 2D da face), área molhada e lateral mudam só a pedra da face; a do fundo não muda; ↶ exato.
+       Fora do quadro da face por ora (pendente, sem lógica nova): formato em L (data-qlsh/qlfill: refaz os módulos pela parede do fundo), setinhas/arrasto
+       e o aviso de diferença com os módulos. Antes (907cf140): toque "não abriu" e ↶ depois do campo levava a pedra da face embora. */
+    func testFAMPEDRA_TocarNaPedraDaFaceNo3DAbreOMesmoQuadroEMudaSoEla() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        wvGo(f);await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);wvGo('f');await W(40);
+        /* uma pedra no fundo também (mesmo id possível em projeto antigo): pra conferir que o toque acha a da face */
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);draw();
+        var ponto=function(){__build();var b=__boxes().filter(function(b){return b.face3&&b.face3id==='st'+fst.id&&b.g==='stc'})[0];if(!b)return [0,0];return window.__p3((b.x0+b.x1)/2,b.y1,(b.z0+b.z1)/2)};var fst;var toque=async function(c){c=ponto();var cv=document.getElementById('cv3'),r=cv.getBoundingClientRect(),o={pointerId:7,isPrimary:true,bubbles:true,clientX:r.left+c[0],clientY:r.top+c[1],button:0,pointerType:'touch'};cv.dispatchEvent(new PointerEvent('pointerdown',o));await W(40);cv.dispatchEvent(new PointerEvent('pointerup',o));await W(450)};
+        fst=faceSt()[0].st;var sv=J(snapState());
+        var atrs=function(){var E=document.getElementById('it4');if(!E||E.hidden)return 'fechado';var s=new Set();[].forEach.call(E.querySelectorAll('*'),function(n){[].forEach.call(n.attributes,function(a){if(/^data-/.test(a.name))s.add(a.name)})});return Array.from(s).sort().join(',')};
+        open3D();await W(400);__build();
+        var fb=__boxes().filter(function(b){return b.face3&&b.face3id==='st'+fst.id&&b.g==='stc'})[0];var c=window.__p3((fb.x0+fb.x1)/2,fb.y1,(fb.z0+fb.z1)/2);await toque(c);
+        R.toque=(document.getElementById('it4')&&!document.getElementById('it4').hidden?'abriu':'não abriu');var aF=atrs();
+        /* quadro da pedra do fundo pra comparar */
+        var bst=S.stones[0];window.__itOpen({k:'st',id:bst.id});await W(150);var aB=atrs();var sF=aF.split(',').filter(function(a){return a!=='data-minb'}),sB=aB.split(',').filter(function(a){return a!=='data-minb'});R.quadro='falta na face: '+(sB.filter(function(a){return sF.indexOf(a)<0}).join(',')||'nada')+' · a mais: '+(sF.filter(function(a){return sB.indexOf(a)<0}).join(',')||'nada');
+        /* editar pelo campo na pedra da face */
+        var xb=[].filter.call(document.querySelectorAll('#it4 button'),function(b){return /✕|Fechar/.test(b.textContent)})[0];if(xb)xb.click();await W(700);await toque(c);var i=document.querySelector('#it4 [data-qf="w"]');var w0=fst.w;i.value=String(w0-100);i.dispatchEvent(new Event('change',{bubbles:true}));await W(200);
+        __build();var B=__boxes().filter(function(b){return b.face3&&b.face3id==='st'+fst.id&&b.g==='stc'});R.campo='w '+w0+'→'+fst.w+' · fundo igual '+(J(S.stones[0])===J(JSON.parse(sv).stones[0]))+' · 3D caixas '+B.length;
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfaz='face '+faceSt().length+' · w '+(faceSt()[0]||{st:{}}).st.w+' · projeto igual '+(J(snapState())===sv);
+        /* botões do quadro na pedra da face: saia (igual à aba Pedra da vista 2D da face), área molhada, lateral */
+        var sb=document.querySelector('#it4 [data-stsaia]');var sv0=sb?sb.getAttribute('data-stsaia'):null;
+        var bF=J(S.stones[0]);var pega=function(){return (faceSt()[0]||{st:{}}).st};
+        if(document.getElementById('it4').hidden)await toque(c);await W(1100);sb=document.querySelector('#it4 [data-stsaia="'+sv0+'"]');if(sb)sb.click();await W(250);var s3=J(pega());R.quadroDepois=!document.getElementById('it4').hidden;
+        var w=document.querySelector('#it4 [data-qwet="1"]');if(w)w.click();await W(200);var l3=document.querySelector('#it4 [data-stlat3]');if(l3)l3.click();await W(200);
+        R.botoes='saia '+(s3!==J(JSON.parse(sv).xw[0].fv[f].stones[0]))+' · molhada '+!!pega().wet+' · lateral '+((pega().lat||[]).length)+' · fundo igual '+(J(S.stones[0])===bF);
+        fecha3();await W(150);var s3d=JSON.parse(s3);
+        /* a mesma saia pela aba Pedra na vista 2D da face */
+        loadState(JSON.parse(sv));draw();wvGo(f);await W(40);S.st=S.stones[0];S.tab=6;panel();var b2=document.querySelector('#bd [data-stsaia="'+sv0+'"]');if(b2)b2.click();await W(60);wvGo('f');await W(40);R.saiaIgual2D=!!b2&&J(pega())===J(s3d);
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["toque"] as? String, "abriu", "tocar na pedra da face abre o quadro")
+        XCTAssertEqual(o["quadro"] as? String, "falta na face: data-qlfill,data-qlsh · a mais: nada", "o mesmo quadro da pedra do fundo, menos o formato em L (pendente)")
+        XCTAssertEqual(o["campo"] as? String, "w 960→860 · fundo igual true · 3D caixas 1", "o campo muda só a pedra da face")
+        XCTAssertEqual(o["desfaz"] as? String, "face 1 · w 960 · projeto igual true", "↶ volta exato")
+        XCTAssertEqual(o["quadroDepois"] as? Bool, true, "depois do botão o quadro continua na pedra da face")
+        XCTAssertEqual(o["botoes"] as? String, "saia true · molhada true · lateral 1 · fundo igual true", "saia, área molhada e lateral na pedra da face; a do fundo não muda")
+        XCTAssertEqual(o["saiaIgual2D"] as? Bool, true, "saia pelo quadro do 3D = saia pela aba Pedra na vista 2D da face")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* COOKTOPGIRA (Adauto 04/12/2026: "o cooktop não está girando ao clicar no girar no 2D em Pedra"; protocolo §11 pelo Chefe).
+       Elo que quebrava: COMANDO → DADO. O "⟳ Girar 90°" da aba Pedra (data-rot) trocava largura e profundidade SEM marcar rot; no próximo desenho o eleFix
+       via o cooktop com medida diferente da do modelo e voltava a medida → nada girava (dado, 2D, 3D e resumo iguais). Na família: cookModel ignorava rot
+       (o cooktop girado pelo menu rápido perdia o modelo: recorte = vidro, bocas recontadas pela largura), cookRep (trocar o modelo) desgirava, e a cuba
+       girada pela aba ficava sem rot e era empurrada pra dentro. Agora a aba usa o mesmo itGira do menu rápido; gira no lugar (centro), sem empurrar nem
+       recusar: passou da borda = aviso do CUBA-FORA (qual, quanto) + botão. Antes (eb9c8a7d e apk-781 612b93d1): "vira 260x470x302x514" (igual),
+       "centro false · sem aviso", menuRapido false, cuba "…/0 · volta false". */
+    func testCOOKTOPGIRA_GirarNaAbaPedraGiraCooktopECubaEm2D3DResumoLadoFaceDesfazReabre() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var gira=async function(st,it){S.st=st;S.items=st.items;S.selI=it.id;S.tab=6;panel();showBox();var b=document.querySelector('[data-rot]');if(!b)return 'sem botão';b.click();await W(60);draw();await W(30);return 'ok'};
+        var med3=async function(st,it){open3D();await W(300);__build();var k=it.k==='cook'?'ck':'cb',B=__boxes().filter(function(q){return String(q[k])===st.id+':'+it.id});fecha3();await W(80);if(!B.length)return '-';return Math.round(Math.max.apply(0,B.map(function(q){return q.x1}))-Math.min.apply(0,B.map(function(q){return q.x0})))+'x'+Math.round(Math.max.apply(0,B.map(function(q){return q.z1}))-Math.min.apply(0,B.map(function(q){return q.z0})))};
+        var rec=function(st,it){var mh=marmHtml(st),m=it.k==='cook'?mh.match(/Recorte do cooktop · (\d+) × (\d+) mm(?: \(vidro (\d+) × (\d+)\))?/):mh.match(/Recorte d[ao] [^·<]*· (\d+) × (\d+)/);return m?m.slice(1).filter(Boolean).join('x'):'?'};
+        var pos=function(it){return [it.x,it.y,it.w,it.d,it.rot?90:0].join('/')};
+        demoScene();await W(500);fecha3();await W(200);var st=S.stones[0];st.shape='reta';st.items=[];S.items=st.items;S.st=st;draw();
+        /* A) cooktop de 1, 2, 4 e 5 bocas na pedra do fundo */
+        var A=[];
+        for(const cm of ['f1t','g2f','bdd61','bdd75']){st.items=[];S.items=st.items;S.st=st;catAct2({act:'cook',cm:cm});draw();var it=st.items[0];it.x=900;it.y=Math.round((st.d-it.d)/2);draw();
+         var p0=pos(it),nb0=cookNb(it),nm0=cookNm(it),r0=rec(st,it);var g=await gira(st,it);var nb1=cookNb(it),nm1=cookNm(it);
+         var Pq=cookPos(it).map(function(q){return [q[0]*it.w,q[1]*it.d]}),dentro=Pq.every(function(q){return q[0]>=0&&q[0]<=it.w&&q[1]>=0&&q[1]<=it.d}),xs=Pq.map(function(q){return q[0]}),ys=Pq.map(function(q){return q[1]}),rx=Math.max.apply(0,xs)-Math.min.apply(0,xs),ry=Math.max.apply(0,ys)-Math.min.apply(0,ys),seg=Pq.length<2||((rx>=ry)===(it.w>=it.d));
+         var el=document.querySelector('[data-i="'+it.id+'"]'),bb=el&&el.getBBox?el.getBBox():null;
+         var m3=await med3(st,it);var r1=rec(st,it);
+         await gira(st,it);var volta=pos(it)===p0;
+         A.push(cm+' '+g+' · '+it.w+'×'+it.d+'→'+r0+' vira '+r1+' · bocas '+nb0+'='+nb1+' · nome igual '+(nm0===nm1)+' · 3D '+m3+' · bocas dentro '+dentro+' · seguem o vidro '+seg+' · 2D '+(bb?(bb.width>bb.height?'deitado':'em pé'):'-')+' · volta '+volta)}
+        R.cooktops=A.join(' | ');
+        /* B) ↶ e salvar/reabrir com o girado */
+        st.items=[];S.items=st.items;catAct2({act:'cook',cm:'bdd61'});draw();var ck=st.items[0];ck.x=900;ck.y=20;draw();var p0=pos(ck);await W(1100);await gira(st,ck);var pg=pos(ck);
+        await W(1100);document.getElementById('und').click();await W(150);R.desfaz=(pos(S.stones[0].items[0])===p0)+' · girado '+pg+' · ↶ '+pos(S.stones[0].items[0]);st=S.stones[0];ck=st.items[0];await gira(st,ck);
+        var sv=J(snapState());loadState(JSON.parse(sv));draw();draw();var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa+': '+J(a)+' → '+J(b))};dif(JSON.parse(sv),JSON.parse(J(snapState())),'');R.reabre=(o_.slice(0,6).join(' | ')||'igual')+' · '+pos(S.stones[0].items[0]);
+        /* C) passou da borda ao girar: gira no lugar, avisa qual e quanto, não move */
+        loadState(JSON.parse(sv));draw();st=S.stones[0];st.items=[];S.items=st.items;S.st=st;catAct2({act:'cook',cm:'bdd75'});draw();ck=st.items[0];ck.x=900;ck.y=Math.round((st.d-ck.d)/2);draw();var cx=ck.x+ck.w/2,cy=ck.y+ck.d/2;await gira(st,ck);
+        R.fora='centro '+((ck.x+ck.w/2)===cx&&(ck.y+ck.d/2)===cy)+' · '+((document.querySelector('#bd [data-cbforabox]')||{}).innerText||'sem aviso').replace(/\s+/g,' ').split(' Trazer')[0];
+        /* D) trocar o modelo do girado continua girado (e o próximo desenho não muda nada) */
+        st.items=[];S.items=st.items;catAct2({act:'cook',cm:'bdd61'});draw();ck=st.items[0];ck.x=900;ck.y=20;draw();await gira(st,ck);window.cookPickRep(ck.id);var bx=document.getElementById('ckpk');var q=bx&&bx.querySelector('[data-ckm="ke4"]');if(q)q.click();await W(80);var dp=pos(ck);draw();R.troca=ck.cm+' '+dp+' · desenho não muda '+(pos(ck)===dp)+' · recorte '+rec(st,ck);
+        /* E) menu rápido (itGira) = botão da aba Pedra */
+        st.items=[];S.items=st.items;catAct2({act:'cook',cm:'g2f'});draw();ck=st.items[0];ck.x=900;ck.y=20;draw();var c0=J(ck);await gira(st,ck);var viaAba=J(ck);ck=JSON.parse(c0);st.items=[ck];S.items=st.items;draw();itGira(st,ck);await W(50);R.menuRapido=J(ck)===viaAba;
+        /* F) cubas de cada tipo */
+        var Fc=[];['sob','emb','esc','tq','lix'].forEach(function(gq){var M=CUBM.filter(function(q){return q.g===gq})[0];if(M)Fc.push(M.id)});
+        for(const cm of Fc){st.items=[];S.items=st.items;S.st=st;catAct2({act:'cuba',cm:cm});draw();var cb=st.items[0];if(!cb){Fc.push(cm+' não criou');continue}cb.x=900;cb.y=Math.max(0,Math.round((st.d-cb.d)/2));draw();var p1=pos(cb),wd=cb.w+'×'+cb.d;await gira(st,cb);var m3c=await med3(st,cb);var g1=pos(cb);await gira(st,cb);R['cuba_'+cubM(cm).g]=wd+' → '+g1.split('/').slice(2).join('/')+' · 3D '+m3c+' · volta '+(pos(cb)===p1)}
+        /* G) pedra do lado (vista da parede esquerda) */
+        wvGo('e');await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);var sl=S.stones[S.stones.length-1];S.st=sl;S.items=sl.items;catAct2({act:'cook',cm:'bdd61'});draw();ck=sl.items[0];ck.x=200;ck.y=20;draw();await gira(sl,ck);wvGo('f');await W(40);
+        sl=(S.stw||[])[0];ck=sl&&sl.items[0];R.lado=ck?pos(ck).split('/').slice(2).join('/')+' · recorte '+rec(sl,ck)+' · 3D '+(await med3(sl,ck)):'sem pedra do lado';
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        /* referência: ＋ Pedra do 2D na vista da face */
+        wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);var fs_=S.stones[0];S.st=fs_;S.items=fs_.items;catAct2({act:'cook',cm:'bdd61'});draw();ck=fs_.items[0];ck.x=200;ck.y=20;draw();await gira(fs_,ck);wvGo('f');await W(40);
+        var fq=faceSt()[0];ck=fq&&fq.st.items[0];R.face=ck?pos(ck).split('/').slice(2).join('/')+' · recorte '+rec(fq.st,ck):'sem pedra na face';
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["cooktops"] as? String, "f1t ok · 302×514→260x470x302x514 vira 470x260x514x302 · bocas 1=1 · nome igual true · 3D 514x302 · bocas dentro true · seguem o vidro true · 2D deitado · volta true | g2f ok · 302×514→260x470x302x514 vira 470x260x514x302 · bocas 2=2 · nome igual true · 3D 514x302 · bocas dentro true · seguem o vidro true · 2D deitado · volta true | bdd61 ok · 565×460→530x350x565x460 vira 350x530x460x565 · bocas 4=4 · nome igual true · 3D 460x565 · bocas dentro true · seguem o vidro true · 2D em pé · volta true | bdd75 ok · 730×460→635x350x730x460 vira 350x635x460x730 · bocas 5=5 · nome igual true · 3D 460x730 · bocas dentro true · seguem o vidro true · 2D em pé · volta true", "1, 2, 4 e 5 bocas: dado, recorte, bocas, nome, 3D, 2D giram; girar 2x volta igual")
+        XCTAssertEqual(o["desfaz"] as? String, "true · girado 952.5/-32.5/460/565/90 · ↶ 900/20/565/460/0", "↶ num passo")
+        XCTAssertEqual(o["reabre"] as? String, "igual · 952.5/-32.5/460/565/90", "salvar/reabrir igual, girado")
+        XCTAssertEqual(o["fora"] as? String, "centro true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 62 mm pra fora no fundo", "gira no lugar; passou da borda: aviso, não move")
+        /* Chefe 05/12/2026 (COOKTOPGIRA-TROCA): trocar o modelo não empurra mais pra dentro: o y fica onde estava (-32.5, passa da borda → aviso). Antes: "ke4 960/0/…" */
+        XCTAssertEqual(o["troca"] as? String, "ke4 960/-32.5/445/554/90 · desenho não muda true · recorte 390x520x445x554", "trocar o modelo do girado continua girado")
+        XCTAssertEqual(o["menuRapido"] as? Bool, true, "menu rápido = botão da aba Pedra")
+        XCTAssertEqual(o["cuba_sob"] as? String, "940×440 → 440/940/90 · 3D 440x940 · volta true", "cuba sob: gira, 3D e volta")
+        XCTAssertEqual(o["cuba_emb"] as? String, "650×450 → 450/650/90 · 3D 474x674 · volta true", "cuba emb: gira, 3D e volta")
+        XCTAssertEqual(o["cuba_esc"] as? String, "600×400 → 400/600/90 · 3D 480x680 · volta true", "cuba esc: gira, 3D e volta")
+        XCTAssertEqual(o["cuba_tq"] as? String, "500×500 → 500/500/90 · 3D 500x500 · volta true", "cuba tq: gira, 3D e volta")
+        XCTAssertEqual(o["cuba_lix"] as? String, "235×235 → 235/235/90 · 3D 235x235 · volta true", "cuba lix: gira, 3D e volta")
+        XCTAssertEqual(o["lado"] as? String, "460/565/90 · recorte 350x530x460x565 · 3D 565x460", "pedra da parede do lado")
+        XCTAssertEqual(o["face"] as? String, "460/565/90 · recorte 350x530x460x565", "pedra da parede da planta (inclinada)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* COOKTOPGIRA-TROCA (Chefe 05/12/2026, risco anotado no COOKTOPGIRA): trocar o modelo do cooktop (🔁 Trocar modelo) encolhia o vidro pra caber na pedra
+       e empurrava pra dentro. Agora (§12/CUBA-FORA): medida real do modelo, mesmo centro e mesmo y; passou da borda = aviso (qual, quanto) + botão de trazer
+       com ↶; girado continua girado. Antes (be0b85e9): ponta "2005/50/730/460/0 · centro false … sem aviso", girado "460/586 · centro false". */
+    func testCOOKTOPGIRA_TrocarOModeloNaoMoveNemEncolheAvisaSePassarDaBorda() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pos=function(it){return [it.x,it.y,it.w,it.d,it.rot?90:0].join('/')};
+        var troca=async function(ck,cm){window.cookPickRep(ck.id);var bx=document.getElementById('ckpk');var nb_=bx&&bx.querySelector('[data-cknb="'+cookM(cm).nb+'"]');if(nb_){nb_.click();await W(60)}bx=document.getElementById('ckpk');var q=bx&&bx.querySelector('[data-ckm="'+cm+'"]');if(q)q.click();await W(80);draw();await W(30);return !!q};
+        var aviso=function(){S.tab=6;panel();return ((document.querySelector('#bd [data-cbforabox]')||{}).innerText||'sem aviso').replace(/\s+/g,' ').split(' Trazer')[0]};
+        demoScene();await W(500);fecha3();await W(200);var st=S.stones[0];st.shape='reta';st.items=[];S.items=st.items;S.st=st;draw();
+        /* 1) cooktop de 4 bocas encostado na ponta direita; trocar pelo de 5 bocas (730): mesmo centro, medida do modelo, aviso */
+        catAct2({act:'cook',cm:'bdd61'});draw();var ck=st.items[0];ck.x=st.w-ck.w-5;ck.y=50;draw();var cx=ck.x+ck.w/2,y0=ck.y;var p0=pos(ck);await W(1100);var ok=await troca(ck,'bdd75');
+        R.ponta=(ok?'trocou':'sem seletor')+' · '+pos(ck)+' · centro '+((ck.x+ck.w/2)===cx)+' · y '+(ck.y===y0)+' · medida do modelo '+(ck.w===730&&ck.d===460)+' · '+aviso();
+        var bf=document.querySelector('#bd [data-cbfora]');if(bf)bf.click();await W(80);R.botao=(bf?'botão':'sem botão')+' · '+pos(ck)+' · '+aviso();
+        await W(1100);document.getElementById('und').click();await W(150);R.desfaz=pos(S.stones[0].items[0])===p0;
+        /* 2) girado perto do fundo: trocar mantém girado, sem mover */
+        st=S.stones[0];st.items=[];S.items=st.items;S.st=st;catAct2({act:'cook',cm:'bdd61'});draw();ck=st.items[0];ck.x=1200;ck.y=60;draw();itGira(st,ck);await W(50);var p2=[ck.x+ck.w/2,ck.y];await troca(ck,'bdd75');
+        R.girado=pos(ck)+' · centro '+((ck.x+ck.w/2)===p2[0])+' · y '+(ck.y===p2[1])+' · '+aviso();
+        /* 3) cabe: troca no mesmo centro e nada de aviso */
+        st.items=[];S.items=st.items;catAct2({act:'cook',cm:'bdd61'});draw();ck=st.items[0];ck.x=900;ck.y=50;draw();cx=ck.x+ck.w/2;await troca(ck,'ke4');R.cabe=pos(ck)+' · centro '+(Math.abs(ck.x+ck.w/2-cx)<=0.5)+' · '+aviso();
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["ponta"] as? String, "trocou · 2082.5/50/730/460/0 · centro true · y true · medida do modelo true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 78 mm pra fora no lado direito")
+        XCTAssertEqual(o["botao"] as? String, "botão · 2005/50/730/460/0 · sem aviso")
+        XCTAssertEqual(o["desfaz"] as? Bool, true)
+        XCTAssertEqual(o["girado"] as? String, "1252.5/7.5/460/730/90 · centro true · y true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 8 mm pra fora na frente")
+        XCTAssertEqual(o["cabe"] as? String, "905.5/50/554/445/0 · centro true · sem aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ELEFIX-AVISO (Chefe 05/12/2026, item da varredura do Claude 4; regra do Adauto: "nada muda sozinho"): o eleFix (a cada desenho, no 2D e no 3D) voltava
+       a medida do eletrodoméstico e do cooktop pra do modelo e prendia o cooktop dentro da pedra SEM comando (o GA só segurava o que veio do arquivo; depois
+       de mexer, o próximo desenho voltava). Agora: aviso (o quê, quanto) + botão "Usar a medida do modelo" (manual, mesmo centro, com ↶); criar continua
+       com a medida do modelo; projeto antigo abre igual com aviso. Antes (a056cc89): "w 616 · sem aviso", cooktop "w 565 · sem botão". */
+    func testELEFIX_MedidaDoEletroECooktopNaoVoltaSozinhaAvisoEBotaoComDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var avisos=function(){return (window.GA?GA.lista():[]).map(function(q){return q.txt}).join(' | ')||'sem aviso'};
+        demoScene();await W(500);fecha3();await W(200);
+        /* 1) eletro criado agora: nasce com a medida do modelo */
+        var f=apAdd('geladeira',0);draw();var M=apModels('geladeira')[0];R.criaEletro=[f.w,f.h,f.d].join('×')+' = modelo '+([f.w,f.h,f.d].join()===[M[1],M[2],M[3]].join());
+        /* 2) a pessoa muda a largura do eletro (quadro do 3D): não volta sozinha, aviso com botão */
+        await W(1100);try{snap()}catch(_){}f.w=M[1]-50;draw();open3D();await W(400);fecha3();await W(150);draw();
+        R.eletroMudado='w '+f.w+' (modelo '+M[1]+') · '+avisos();
+        /* 3) cooktop: a pessoa muda a medida e põe encostado na ponta → não volta nem é preso dentro da pedra; aviso */
+        var st=S.stones[0];st.items=st.items.filter(function(i){return i.k!=='cook'});S.st=st;S.items=st.items;catAct2({act:'cook',cm:'bdd61'});draw();var ck=st.items.filter(function(i){return i.k==='cook'})[0];
+        await W(1100);try{snap()}catch(_){}ck.w=600;ck.x=st.w-590;draw();open3D();await W(400);fecha3();await W(150);draw();
+        R.cookMudado='w '+ck.w+' x '+ck.x+' (pedra '+st.w+') · '+avisos().split(' | ').filter(function(t){return /Cooktop/.test(t)}).join(' | ');
+        /* 4) o botão "Usar a medida do modelo" (manual, com ↶) aplica a medida do modelo, sem empurrar */
+        await W(1100);var L=GA.lista(),i=L.findIndex(function(q){return /Cooktop/.test(q.txt)});if(i>=0){GA.aplica(L[i])}draw();R.botao=(i>=0?'botão':'sem botão')+' · w '+ck.w+' x '+ck.x;
+        await W(1100);document.getElementById('und').click();await W(150);var ck2=S.stones[0].items.filter(function(i){return i.k==='cook'})[0];R.desfaz='w '+ck2.w;
+        /* 5) projeto antigo com medida diferente: abre igual (sem mudar), com aviso */
+        var sv=JSON.parse(J(snapState()));(sv.fr||[]).forEach(function(q){if(q.t==='geladeira')q.w=640});var arq=J(sv);loadState(JSON.parse(arq));draw();open3D();await W(400);fecha3();await W(150);draw();
+        R.antigo='geladeira '+(S.fr.filter(function(q){return q.t==='geladeira'})[0]||{}).w+' · '+(avisos().indexOf('Geladeira')>=0||/geladeira/i.test(avisos())?'com aviso':'sem aviso');
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["criaEletro"] as? String, "616×1700×691 = modelo true")
+        XCTAssertEqual(o["eletroMudado"] as? String, "w 566 (modelo 616) · Geladeira \"Frost free 1 porta 342 L CRB39 (tipo Consul)\": no projeto 566×1700×691 mm; o modelo tem 616×1700×691 mm")
+        XCTAssertEqual(o["cookMudado"] as? String, "w 600 x 2145 (pedra 2735) · Cooktop \"Ative BDD61 4 bocas (tipo Brastemp)\": no projeto 600×460 mm; o modelo tem 565×460 mm")
+        XCTAssertEqual(o["botao"] as? String, "botão · w 565 x 2162.5")
+        XCTAssertEqual(o["desfaz"] as? String, "w 600")
+        XCTAssertEqual(o["antigo"] as? String, "geladeira 640 · com aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* PD3B-FACE (reprovação do Code 1 05/12/2026, pelo Chefe): na pedra da parede da planta aberta no 3D, os botões extras do quadro (data-pd3b: altura da saia,
+       frontão, frontão na sala, rodapé de pedra, encaixar) aplicavam mas FECHAVAM o quadro (dispara conferia com todas(), sem as pedras das faces; os de
+       data-stid reabriam sem a face). Quadro irmão: o botão da cuba da pedra da face (data-pd3it) não abria o quadro da cuba e o campo dela não mexia.
+       Agora: aplicam só na pedra da face, o quadro fica aberto (igual à pedra do fundo); a cuba da face abre e o campo muda só ela. Antes (20c8f9ef):
+       "quadro FECHOU" nos 5 e irmão "quadro fechado · cuba mudou false". */
+    func testFAMPEDRA_BotoesDoQuadroDaPedraDaFaceNaoFechamEQuadroDaCubaDaFace() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        wvGo(f);await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);wvGo('f');await W(40);
+        /* uma pedra no fundo também (mesmo id possível em projeto antigo): pra conferir que o toque acha a da face */
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);draw();
+        var ponto=function(){__build();var b=__boxes().filter(function(b){return b.face3&&b.face3id==='st'+fst.id&&b.g==='stc'})[0];if(!b)return [0,0];return window.__p3((b.x0+b.x1)/2,b.y1,(b.z0+b.z1)/2)};var fst;var toque=async function(c){c=ponto();var cv=document.getElementById('cv3'),r=cv.getBoundingClientRect(),o={pointerId:7,isPrimary:true,bubbles:true,clientX:r.left+c[0],clientY:r.top+c[1],button:0,pointerType:'touch'};cv.dispatchEvent(new PointerEvent('pointerdown',o));await W(40);cv.dispatchEvent(new PointerEvent('pointerup',o));await W(450)};
+        fst=faceSt()[0].st;var sv=J(snapState());
+        var atrs=function(){var E=document.getElementById('it4');if(!E||E.hidden)return 'fechado';var s=new Set();[].forEach.call(E.querySelectorAll('*'),function(n){[].forEach.call(n.attributes,function(a){if(/^data-/.test(a.name))s.add(a.name)})});return Array.from(s).sort().join(',')};
+        open3D();await W(400);__build();
+        var fb=__boxes().filter(function(b){return b.face3&&b.face3id==='st'+fst.id&&b.g==='stc'})[0];var c=window.__p3((fb.x0+fb.x1)/2,fb.y1,(fb.z0+fb.z1)/2);await toque(c);
+        R.toque=(document.getElementById('it4')&&!document.getElementById('it4').hidden?'abriu':'não abriu');var aF=atrs();
+        /* quadro da pedra do fundo pra comparar */
+        var bst=S.stones[0];window.__itOpen({k:'st',id:bst.id});await W(150);var aB=atrs();var sF=aF.split(',').filter(function(a){return a!=='data-minb'}),sB=aB.split(',').filter(function(a){return a!=='data-minb'});R.quadro='falta na face: '+(sB.filter(function(a){return sF.indexOf(a)<0}).join(',')||'nada')+' · a mais: '+(sF.filter(function(a){return sB.indexOf(a)<0}).join(',')||'nada');
+        /* editar pelo campo na pedra da face */
+        var xb=[].filter.call(document.querySelectorAll('#it4 button'),function(b){return /✕|Fechar/.test(b.textContent)})[0];if(xb)xb.click();await W(700);await toque(c);var i=document.querySelector('#it4 [data-qf="w"]');var w0=fst.w;i.value=String(w0-100);i.dispatchEvent(new Event('change',{bubbles:true}));await W(200);
+        __build();var B=__boxes().filter(function(b){return b.face3&&b.face3id==='st'+fst.id&&b.g==='stc'});R.campo='w '+w0+'→'+fst.w+' · fundo igual '+(J(S.stones[0])===J(JSON.parse(sv).stones[0]))+' · 3D caixas '+B.length;
+        await W(1100);document.getElementById('v3und').click();await W(300);R.desfaz='face '+faceSt().length+' · w '+(faceSt()[0]||{st:{}}).st.w+' · projeto igual '+(J(snapState())===sv);
+        var bF=J(S.stones[0]);var pega=function(){return (faceSt()[0]||{st:{}}).st};
+        /* PD3B: os botões extras do quadro (data-pd3b) na pedra da face: aplicam na pedra da face e o quadro continua aberto nela (igual à pedra do fundo) */
+        var aberto=function(){var E=document.getElementById('it4');return !!(E&&!E.hidden&&E.querySelector('[data-pd3b]'))};
+        var L=[];for(const q of [['stsaiah','70'],['strodoh','100'],['strodosala','1'],['rpp','tog'],['stenc','1']]){if(!aberto())await toque(c);await W(1100);if(q[0]==='stenc'){pega().w=pega().w-100}var st0=J(pega()),rp0=J(S.rpp||null);var b=document.querySelector('#it4 [data-pd3b="'+q[0]+'"][data-pd3v="'+q[1]+'"]');if(!b){L.push(q[0]+' sem botão');continue}b.click();await W(250);
+         L.push(q[0]+' '+((J(pega())!==st0||J(S.rpp||null)!==rp0)?'aplicou':'nada')+' · quadro '+(aberto()?'aberto':'FECHOU')+' · fundo igual '+(J(S.stones[0])===bF))}
+        R.pd3b=L.join(' | ');
+        /* quadro irmão: cuba da pedra da face (botão data-pd3it do quadro da pedra) */
+        var fid=pega().id;var r_=pd3Api.item('cuba',fid);await W(150);var qb=document.querySelector('#cbpk [data-cbm]');if(qb)qb.click();await W(200);var cu=(pega().items||[])[0];
+        if(!aberto())await toque(c);try{window.__itRe()}catch(_){}await W(300);var bi=cu&&document.querySelector('#it4 [data-pd3it="'+cu.id+'"]');if(bi)bi.click();await W(250);var E4=document.getElementById('it4');
+        var tit=E4&&!E4.hidden?(E4.innerText||'').split(' ')[0]:'fechado';var inp=E4&&E4.querySelector('input[data-qf]');var w0=cu?cu.w:0;if(inp){inp.value=String(+inp.value-20);inp.dispatchEvent(new Event('change',{bubbles:true}))}await W(200);
+        R.irmao='botão '+(!!bi)+' · cuba '+(cu?'na face':'NÃO')+' · quadro "'+tit.slice(0,20)+'" · campo '+(inp?inp.dataset.qf:'-')+' · cuba mudou '+(cu&&J(cu)!==J(Object.assign({},cu,{w:w0}))||(cu&&cu.w!==w0))+' · fundo igual '+(J(S.stones[0])===bF);
+        /* a pedra do fundo, mesmo botão: o quadro fica aberto (referência) */
+        fecha3();await W(150);open3D();await W(400);window.__itOpen({k:'st',id:S.stones[0].id});await W(150);var b2=document.querySelector('#it4 [data-pd3b="stsaiah"][data-pd3v="100"]');if(b2)b2.click();await W(250);R.pd3bFundo='quadro '+(aberto()?'aberto':'FECHOU');
+        fecha3();await W(150);R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["toque"] as? String, "abriu")
+        XCTAssertEqual(o["quadro"] as? String, "falta na face: data-qlfill,data-qlsh · a mais: nada")
+        XCTAssertEqual(o["campo"] as? String, "w 960→860 · fundo igual true · 3D caixas 1")
+        XCTAssertEqual(o["desfaz"] as? String, "face 1 · w 960 · projeto igual true")
+        XCTAssertEqual(o["pd3b"] as? String, "stsaiah aplicou · quadro aberto · fundo igual true | strodoh aplicou · quadro aberto · fundo igual true | strodosala aplicou · quadro aberto · fundo igual true | rpp aplicou · quadro aberto · fundo igual true | stenc aplicou · quadro aberto · fundo igual true")
+        XCTAssertEqual(o["irmao"] as? String, "botão true · cuba na face · quadro \"Cuba\" · campo iw · cuba mudou true · fundo igual true")
+        XCTAssertEqual(o["pd3bFundo"] as? String, "quadro aberto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* COOKTOPGIRA-ANTIGO (decisão do Chefe 05/12/2026, §3/§12: projeto antigo não muda ao abrir; risco 1 do Code 1): semente antiga com cooktop girado pelo menu
+       rápido de antes (rot 90, w/d trocados, sem rotV), cooktop sem giro e cuba girada. Abrir mostra exatamente o que a versão de antes (eb9c8a7d) mostrava:
+       bocas, nome, recorte no resumo, 3D e arquivo; só o giro feito agora (rotV) é o modelo de lado. O girado antigo ganha aviso + botão "Usar o recorte
+       do modelo girado" (manual, ↶). Antes (a7047cd5): nb "2,4", recorte 470 × 260 (mudava ao abrir), sem aviso. */
+    func testCOOKTOPGIRA_ProjetoAntigoComCooktopGiradoAbreIgualAvisoEBotao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        demoScene();await W(500);fecha3();await W(200);
+        /* semente de projeto antigo: cooktop girado pelo menu rápido antigo (rot 90, w/d trocados, sem rotV), cooktop sem giro e cuba girada antiga */
+        var c=JSON.parse(J(snapState()));var st=c.stones[0];st.shape='reta';st.items=[{id:91,k:'cook',cm:'g2f',x:200,y:40,w:514,d:302,rot:90},{id:92,k:'cook',cm:'bdd61',x:900,y:60,w:565,d:460},{id:93,k:'cuba',cm:'mar2',x:1700,y:60,w:440,d:580,rot:90}];var arq=J(c);
+        loadState(JSON.parse(arq));draw();st=S.stones[0];
+        var sig=function(){var it=st.items,o=[];o.push('nb '+it.filter(function(i){return i.k==='cook'}).map(function(i){return cookNb(i)}).join(','));
+         o.push('nome '+it.filter(function(i){return i.k==='cook'}).map(function(i){return cookNm(i)}).join(' / '));
+         o.push('bocas '+it.filter(function(i){return i.k==='cook'}).map(function(i){return J(cookPos(i))}).join(' / '));
+         var mh=marmHtml(st);o.push('resumo '+(mh.match(/Recorte d[^<]*/g)||[]).join(' / '));
+         var svg=document.getElementById('svg');o.push('2D '+[91,92,93].map(function(id){var e=svg&&svg.querySelector('[data-i="'+id+'"]');var b=e&&e.getBBox?e.getBBox():null;return b?Math.round(b.width)+'x'+Math.round(b.height):'-'}).join(','));
+         return o};
+        var A=sig();open3D();await W(400);__build();var B3=__boxes().filter(function(b){return b.ck||b.cb!=null}).map(function(b){return (b.ck||b.cb)+':'+Math.round(b.x1-b.x0)+'x'+Math.round(b.z1-b.z0)});var b3=J(Array.from(new Set(B3)).sort());fecha3();await W(150);
+        R.sig=A.join(' | ')+' | 3D '+b3;
+        var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa+':'+J(a)+'→'+J(b))};dif(JSON.parse(arq),JSON.parse(J(snapState())),'');
+        R.arquivo=o_.filter(function(p){return !/\.wing:/.test(p)}).join(',')||'igual';
+        R.avisos=(window.GA?GA.lista():[]).map(function(q){return q.txt}).filter(function(t){return /Cooktop|Cuba/.test(t)}).join(' | ')||'sem aviso';
+        /* botão (manual, com ↶): usa o recorte do modelo girado; ↶ volta igual ao arquivo */
+        await W(1100);var L=GA.lista(),i=L.findIndex(function(q){return q.tag==='cookrot'});if(i>=0)GA.aplica(L[i]);draw();var ck=st.items.filter(function(x){return x.id===91})[0];R.botao=(i>=0?'botão':'sem botão')+' · '+(marmHtml(st).match(/Recorte do cooktop[^<]*/)||[''])[0]+' · bocas '+cookNb(ck);
+        await W(1100);document.getElementById('und').click();await W(150);st=S.stones[0];ck=st.items.filter(function(x){return x.id===91})[0];R.desfaz=(marmHtml(st).match(/Recorte do cooktop[^<]*/)||[''])[0]+' · rotV '+!!ck.rotV;
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["sig"] as? String, "nb 4,4 | nome Cooktop 4 bocas · 51 × 30 cm / Ative BDD61 4 bocas (tipo Brastemp) | bocas [[0.27,0.27],[0.73,0.27],[0.27,0.64],[0.73,0.64]] / [[0.27,0.27],[0.73,0.27],[0.27,0.64],[0.73,0.64]] | resumo Recorte do cooktop · 514 × 302 mm · a 200 da ponta esquerda e 40 do fundo / Recorte do cooktop · 530 × 350 mm (vidro 565 × 460) · a 918 da ponta esquerda e 115 do fundo / Recorte da cuba · 440 × 580 mm · a 1700 da ponta esquerda e 60 do fundo | 2D -,-,- | 3D [\"2:91:104x7\",\"2:91:108x108\",\"2:91:116x7\",\"2:91:30x29\",\"2:91:37x6\",\"2:91:40x6\",\"2:91:4x10\",\"2:91:502x2\",\"2:91:514x302\",\"2:91:52x52\",\"2:91:63x63\",\"2:91:6x37\",\"2:91:6x40\",\"2:91:72x71\",\"2:91:7x104\",\"2:91:7x116\",\"2:91:88x87\",\"2:91:92x92\",\"2:92:108x108\",\"2:92:162x7\",\"2:92:30x29\",\"2:92:4x10\",\"2:92:52x52\",\"2:92:553x2\",\"2:92:565x460\",\"2:92:63x63\",\"2:92:64x6\",\"2:92:67x6\",\"2:92:6x64\",\"2:92:6x67\",\"2:92:72x71\",\"2:92:7x162\",\"2:92:88x87\",\"2:92:92x92\",\"2:93:10x10\",\"2:93:12x7\",\"2:93:13x4\",\"2:93:165x485\",\"2:93:22x44\",\"2:93:26x44\",\"2:93:2x403\",\"2:93:2x50\",\"2:93:35x485\",\"2:93:40x26\",\"2:93:40x485\",\"2:93:41x41\",\"2:93:440x35\",\"2:93:440x60\",\"2:93:44x26\",\"2:93:4x13\",\"2:93:50x2\",\"2:93:52x52\",\"2:93:66x66\",\"2:93:7x12\",\"2:93:80x79\",\"2:93:83x2\"]")
+        XCTAssertEqual(o["arquivo"] as? String, ".mods.2.fundo:true→false,.mods.2.fundoPia:undefined→1,.amb:undefined→{}")
+        XCTAssertEqual(o["avisos"] as? String, "Cooktop \"Fit Line 2 bocas a gás (tipo Fischer)\" girado num projeto antigo: o recorte na pedra segue o vidro (514 × 302 mm); o do modelo girado é 470 × 260 mm")
+        XCTAssertEqual(o["botao"] as? String, "botão · Recorte do cooktop · 470 × 260 mm (vidro 514 × 302) · a 222 da ponta esquerda e 61 do fundo · bocas 2")
+        XCTAssertEqual(o["desfaz"] as? String, "Recorte do cooktop · 514 × 302 mm · a 200 da ponta esquerda e 40 do fundo · rotV false")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* PEDRA-ID (risco 2 do Code 1, 05/12/2026): projeto antigo com o mesmo id numa pedra do fundo e numa da parede da planta (antes do FAMPEDRA-SID). No 3D
+       (Criar › Pedras) a lista "toque pra editar" não mostrava a pedra da face, e "Em qual pedra?" escolhendo a da face punha a cuba na do fundo (procura
+       por id). Agora as duas listas guardam a pedra (índice), a da face aparece e abre o quadro dela, e a cuba vai pra ela. Nada é renumerado.
+       Antes (a7047cd5): "1 pedras · face na lista false", "NÃO abriu na face", "face 0→0 · fundo 0→1". */
+    func testFAMPEDRA_IdRepetidoFundoEFaceListaEEscolhaPelaPedraCerta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        /* pedra na face (2D) e pedra no fundo com o MESMO id (projeto antigo, antes do FAMPEDRA-SID) */
+        wvGo(f);await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);wvGo('f');await W(40);var fs=faceSt()[0].st;
+        S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);var bs=S.stones[S.stones.length-1];bs.id=fs.id;draw();
+        var arq=J(snapState());loadState(JSON.parse(arq));draw();fs=faceSt()[0].st;bs=S.stones[0];R.ids='face '+fs.id+' · fundo '+bs.id;
+        open3D();await W(400);SEL3=null;try{ISX=null}catch(_){}await pedras();
+        var lista=[].map.call(document.querySelectorAll('#crp3 [data-c3pe]'),function(b){return b.textContent.trim()});R.lista=lista.length+' pedras · face na lista '+lista.some(function(t){return /Parede da planta/.test(t)});
+        var bf=[].filter.call(document.querySelectorAll('#crp3 [data-c3pe]'),function(b){return /Parede da planta/.test(b.textContent)})[0];if(bf)bf.click();await W(250);var fq=window.__itFace&&__itFace();R.edita=fq&&fq.st===fs?'quadro da pedra da face':'NÃO abriu na face';
+        /* ＋ Cuba com duas pedras: escolher a da face */
+        fecha3();await W(150);open3D();await W(400);SEL3=null;try{ISX=null}catch(_){}await pedras();var bc=document.querySelector('#crp3 [data-c3pd="cuba"]');if(bc)bc.click();await W(150);
+        var esc=[].filter.call(document.querySelectorAll('#crp3 [data-c3ps]'),function(b){return /Parede da planta/.test(b.textContent)})[0];var n0=(fs.items||[]).length,b0=(bs.items||[]).length;if(esc)esc.click();await W(150);var q=document.querySelector('#cbpk [data-cbm]');if(q)q.click();await W(200);
+        R.cuba='escolha '+(esc?'achou a da face':'sem a da face')+' · face '+n0+'→'+(fs.items||[]).length+' · fundo '+b0+'→'+(bs.items||[]).length;
+        fecha3();await W(150);R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["ids"] as? String, "face 2 · fundo 2")
+        XCTAssertEqual(o["lista"] as? String, "2 pedras · face na lista true")
+        XCTAssertEqual(o["edita"] as? String, "quadro da pedra da face")
+        XCTAssertEqual(o["cuba"] as? String, "escolha achou a da face · face 0→1 · fundo 0→0")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* NID-ITENS (risco 3 do Code 1, 05/12/2026; defeito que já existia antes do FAMPEDRA): projeto com pedra id 50 e recortes de id 1 e 2; o app aberto do zero
+       (NID=1) dava à cuba nova o id 1, repetido na mesma pedra (o loadState só subia o NID com recorte de id maior que o da pedra). Agora o próximo id passa
+       de todos os recortes; nada salvo é renumerado. Antes (eb9c8a7d e d83dcdfb): "[1,2,1] · únicos false". */
+    func testFAMPEDRA_RecorteNovoNaoRepeteIdDeRecorteSalvo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        demoScene();await W(500);fecha3();await W(200);
+        /* projeto salvo: pedra id 50 com recortes de id 1 e 2 (id do recorte menor que o da pedra) */
+        var c=JSON.parse(J(snapState()));var st=c.stones[0];st.id=50;st.shape='reta';st.items=[{id:1,k:'cuba',cm:'mar2',x:900,y:60,w:500,d:400},{id:2,k:'cook',cm:'bdd61',x:1600,y:60,w:565,d:460}];var arq=J(c);
+        /* o app abrindo do zero (SID=2, NID=1, registro de ids vazio) e reabrindo; ＋ cuba nova */
+        SID=2;NID=1;window.__idDados={};loadState(JSON.parse(arq));draw();st=S.stones[0];S.st=st;S.items=st.items;catAct2({act:'cuba',cm:'mar2'});draw();
+        var ids=st.items.map(function(i){return i.id});R.ids=J(ids)+' · únicos '+(new Set(ids).size===ids.length);
+        R.arquivoIgual=J(JSON.parse(arq).stones[0].items.map(function(i){return i.id}))===J(ids.slice(0,2));
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["ids"] as? String, "[1,2,3] · únicos true")
+        XCTAssertEqual(o["arquivoIgual"] as? Bool, true)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* CRIAEM-FACE (risco 4 do Code 1, 05/12/2026): ＋ Pedra do 3D numa parede da planta cuja vista não abre (faceFrame sem resposta) criava a pedra no FUNDO
+       com o aviso "Parede da planta". Agora não cria nada, avisa ("Nada foi criado.") e não deixa passo vazio no ↶. Antes (ea19e903):
+       "retorno pedra · fundo 0→1 · histórico mudou · aviso false". */
+    func testFAMPEDRA_PedraNaFaceQueNaoAbreNaoCriaNoFundo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},e0=(window.__errs||[]).length,J=JSON.stringify;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var pedras=async function(){var c=document.getElementById('crp3');if(!c||c.hidden){document.getElementById('v3add').click();await W(120)}c=document.getElementById('crp3');if(c&&c.hidden){document.getElementById('v3add').click();await W(120)}document.querySelector('#crp3 [data-crpgo="pedras"]').click();await W(60)};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        /* a face existe, mas a vista dela não abre (faceFrame sem resposta, ex.: parede degenerada) */
+        var ff0=window.faceFrame;window.faceFrame=function(){return null};var nF=faceSt().length,nS=S.stones.length,h0=(window.hs||[]).length;var r=null;try{r=pd3Api.criaEm(f)}catch(e){r='ERRO '+e.message}window.faceFrame=ff0;draw();
+        R.falhou='retorno '+(r&&r.id?'pedra':J(r))+' · face '+nF+'→'+faceSt().length+' · fundo '+nS+'→'+S.stones.length+' · vista '+(window.__wvAt&&__wvAt()||'f')+' · histórico '+(((window.hs||[]).length===h0)?'igual':'mudou')+' · aviso '+(((document.getElementById('amsg')||{}).textContent||'').indexOf('Nada foi criado')>=0);
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["falhou"] as? String, "retorno null · face 0→0 · fundo 0→0 · vista f · histórico igual · aviso true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

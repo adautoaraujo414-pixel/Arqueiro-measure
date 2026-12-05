@@ -774,3 +774,14 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - Os rótulos: "Móvel livre", "área livre de", "da Parede …", "giro", "medida da trena", "perpendicular a cada parede" e "Fechar".
   - Chaves novas em en/es. Em português o texto é o mesmo de antes.
   - Teste: `testAREALIVRE_Planta2DTextosTraduzidos`. Falha no 31d05dee e passa depois.
+- **Ações (Claude 6, 04/12, a confirmar com o Adauto):**
+  - **Agrupar:** pela lista de marcação dos móveis livres do mesmo ambiente, no "🔗 Agrupar…" da barra do 2 toques.
+  - **Grupo:** gira em volta do centro do móvel tocado.
+  - **Ângulo digitado:** em graus inteiros (o desenho usa inteiro).
+  - **⧉ ao lado:** sem grupo e com uid novo.
+- **Posição digitada (DECISÃO do Chefe 04/12, depois da revisão do Code 2):**
+  - §5 ("mm sem décimo") é medida de PEÇA, e posição não é peça.
+  - A verdade é o que a pessoa digitou (distância às paredes, passo 0,5 mm): `pos()`, a trena, o quadro e a planta mostram EXATAMENTE o digitado, também em parede inclinada.
+  - O mundo (lx/lz) é gravado arredondado a 0,001 mm (sem cauda de float). Nunca a mm inteiro em parede inclinada.
+  - As peças continuam em mm inteiro e não mudam ao mover.
+  - O grupo que desce para junto quando o mais baixo encosta no chão, com aviso.

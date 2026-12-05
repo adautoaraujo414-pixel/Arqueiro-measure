@@ -6967,3 +6967,21 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Família conferida:** pela parede lateral direto (Comprimento 2500) o app já encolhia a parede e avisava "precisaria andar 835 mm" (comportamento correto). Largura e Pé-direito: avisos iguais aos do app.
 - **Teste:** o mesmo, chaves `profLateral*`. No eb9c8a7d falha: "avisos [] · botão Aplicar" e campo 2500. Depois passa.
 
+
+## AREALIVRE-ACOES · mover/girar por número, ⧉ ao lado e agrupar no menu de 2 toques do 3D (Chefe 04/12, parte do Claude 6 da Área livre) — Claude 6
+- **Pedido:** sobre o modelo `window.AREALIVRE` (Claude 4, 4ff254f9), no móvel da área livre:
+  - mover/girar por número: 0,5 mm só na posição; ângulo digitado 0–360;
+  - ⧉ nascendo ao lado: lx + largura + 50 no sentido do giro, com aviso se bater;
+  - agrupar/desagrupar por `m.grp`;
+  - tudo com desfazer/refazer.
+- **Feito, na barra do 2 toques (PLANTA-12, `#pl12bar`):** só aparece no móvel livre (`AREALIVRE.livre`); o resto fica como era.
+  - **✥ Mover:** além dos deslocamentos de sempre, "Posição (0,5 mm): X … mm da parede {refX} · Z … mm da parede {refZ}" (`AREALIVRE.pos`/`eixos`; vale em canto não ortogonal, resolvendo as duas distâncias perpendiculares). Digitar um valor diferente leva o móvel pra lá, arredondado a 0,5 mm.
+  - **🔄 Rotacionar:** o ângulo digitado já existia. Fica em graus inteiros (0–360) porque o desenho (`ang()`) usa inteiro, e um decimal ficaria gravado diferente do desenhado (§12, precisão).
+  - **Grupo** (`m.grp`): mover anda o grupo inteiro o MESMO tanto (a distância entre eles não muda; arredonda o deslocamento, não cada um). Girar gira o grupo em volta do centro do móvel tocado.
+  - **⧉ Ao lado:** cópia com uid novo e sem grupo, em lx + cos(giro)·(largura+50), lz + sin(giro)·(largura+50). Se bater, só avisa ("use ✥ Mover").
+  - **🔗 Agrupar…:** lista os outros móveis livres do mesmo ambiente com marcação. O Aplicar grava o mesmo `m.grp`; quem foi desmarcado sai. **Desagrupar** tira o grupo de todos.
+  - Cada ação é um passo do ↶/↷ (prévia/Aplicar da barra ou `histCorta`). Nada bloqueia (§12). As peças (`partsOf`) não mudam e ficam em mm inteiro.
+- **Teste:** `testAREALIVREACOES_PosicaoAnguloDuplicarAoLadoAgruparComDesfazer`. No 4ff254f9 falha (sem campos/botões); depois passa em 430/820/1366.
+- **Revisão do Code 2 (9f1d9210):**
+  - grupo descendo com alturas diferentes: um parava no chão e os outros seguiam (a distância vertical mudava sem aviso). Agora o grupo inteiro para quando o mais baixo encosta, com aviso. Assert `grupoDesce`: sem a correção "0/100 · SEM AVISO", depois "0/300 · avisa".
+  - Posição digitada em parede INCLINADA gravava decimal cheio no mundo (lx 7449,863097…). DECISÃO do Chefe (04/12, opção B): o digitado manda. `pos()`/trena/quadro/planta = exatamente o digitado; o mundo é gravado a 0,001 mm (`r3`), nunca arredondado a mm inteiro; as peças não mudam. Assert `inclinada`: cômodo em losango, 4 posições com ,5 → pos() exato, sem cauda, desfazer/refazer exatos, reabrir igual, peças iguais. Sem a correção: "CAUDA" nas 4. Planta 2D do Claude 3 (31d05dee, juntada numa cópia) mostra o mesmo número: "da Parede 4 · lado A: 812,5 mm · da Parede 1 · lado A: 333,5 mm".

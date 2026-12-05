@@ -7576,6 +7576,14 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Família:** canto esquerdo e direito; braço do fundo, braço do lado, vão do L, longe, alturas diferentes. Canto × módulo de parede: não mexido (continua sem comparar, regra antiga da fileira).
 - **Teste:** `testLIVRECANTO_MovelLivreDentroDoCantoEmLAvisaENoVaoDoLNao`. Antes: "nenhum" dentro dos dois braços.
 
+## LIVRE-ARRASTO · arrasto junto à parede lia o móvel livre como se estivesse na parede do fundo (risco do LIVRE-PAREDE; Chefe 05/12/2026) — Claude 10
+- **Classificação:** erro comprovado, nos dois sentidos.
+- **Como reproduzir (a876e471):** Balcão de parede em x 100; Balcão livre em lx 5000 / lz 2500 com `m.x` 1500. Pôr o de parede em x 1400: `modHit` = true e o `modSlide` empurra ele pra 569 (o livre está a metros dali). Ao contrário: livre em lx 1500 / lz 300 (na frente da parede) com `m.x` 6000 → `modHit` = false, o módulo de parede entra nele.
+- **Causa raiz:** `modOv` (base do `modHit`/`modSlide`/`noInside`/`confine`) usava `fp3` no par de paredes diferentes; pro livre o `fp3` dá a posição de parede do fundo (`m.x`, z 0–d).
+- **Correção:** no `modOv`, quando o conferido é um módulo de parede (ou canto) e o outro é livre, vale a conta única (`libCol3`: pegada real + altura; canto pelos braços). Quando quem a pessoa mexe é o próprio livre, nada mudou (a 1ª versão trocava também esse caminho e o `testLIVRESOBRE_` pegou: a largura digitada no livre deixava de ficar). No `modSlide`, os lugares candidatos ao lado de um livre saem da pegada real (`libPe`).
+- **Família:** todos os que chamam `modHit`/`modOv` (arrasto 2D e 3D, troca de parede, planta, encaixe do novo). Par parede × parede: não mexido.
+- **Teste:** `testLIVREARRASTO_ModuloDeParedeNaoBateEmLivreLongeEBateNoLivreNaFrente`. Antes: "true / ficou em 569" com o livre longe; "false / ficou em 1400" com o livre na frente.
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

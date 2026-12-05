@@ -40071,4 +40071,27 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["soLeitura"] as? Bool, true, "olhar os avisos não muda o projeto")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* LIVRE-ARRASTO (risco registrado no LIVRE-PAREDE; Chefe 05/12/2026): no arrasto junto à parede (modHit/modSlide → modOv) o móvel livre era lido como
+       se estivesse na parede do fundo (m.x, z 0–d). Erro comprovado nos dois sentidos: o módulo de parede "batia" num livre longe (era empurrado de 1400 pra 569)
+       e atravessava um livre que estava de verdade na frente dele. Agora o par com livre usa a conta única (libCol3). */
+    func testLIVREARRASTO_ModuloDeParedeNaoBateEmLivreLongeEBateNoLivreNaFrente() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var cena=function(){loadState(initLimpo());S.W=8000;S.RD=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.x=100;a.w=900;b.wing='L';b.rot=0;b.w=900;b.d=560;b.x=1500;b.lx=5000;b.lz=2500;draw();return [a,b]};
+        var c=cena(),a=c[0],b=c[1];
+        /* 1. livre longe (lx 5000, lz 2500) mas com m.x=1500: o de parede vai pra x=1400 (faixa 1400–2300 cruza 1500–2400 do m.x do livre) */
+        R.mx=b.x;a.x=1400;R.longe_modHit=modHit(a);var ok=modSlide(a,1400);R.longe_modSlide=ok+' · ficou em '+a.x;
+        /* 2. livre de verdade na frente da parede, entrando no balcão: lx 1500, lz 300; m.x do livre longe */
+        c=cena();a=c[0];b=c[1];b.lx=1500;b.lz=300;b.x=6000;draw();a.x=1400;R.dentro_modHit=modHit(a);ok=modSlide(a,1400);R.dentro_modSlide=ok+' · ficou em '+a.x+' · livre '+b.lx+'/'+b.lz;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["longe_modHit"] as? Bool, false, "livre longe (só o m.x dele cruza): não bate")
+        XCTAssertEqual(o["longe_modSlide"] as? String, "true · ficou em 1400", "o módulo de parede fica onde a pessoa pôs")
+        XCTAssertEqual(o["dentro_modHit"] as? Bool, true, "livre de verdade na frente: bate")
+        XCTAssertEqual(o["dentro_modSlide"] as? String, "true · ficou em 569 · livre 1500/300", "encosta ao lado do livre pela pegada real; o livre não mexe")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

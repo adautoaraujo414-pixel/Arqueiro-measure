@@ -7645,7 +7645,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porta"] as? String, "539×320 539×320 539×320")
         XCTAssertEqual(o["portaDesenho"] as? String, "539.3")
         XCTAssertEqual(o["ajuste"] as? String, "539 → 543 (desenho 543)")
-        XCTAssertEqual(o["modelos"] as? Int, 142, "137 + 5 montar do zero novos (15/11)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 147, "137 + 5 montar do zero novos (15/11)")
         XCTAssertEqual(o["baseEmPartes"] as? String, "4 peças · 2×1604 + 2×1603 = 6414")
         // 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, guarda-roupa livre): o "Guarda-roupa 4 vãos" nasce em 4; o S.mods[0] esticado pra 3207 é o de baixo de 2 vãos e o fundo divide na divisória do meio (1611 + 1596; antes 1604 + 1603), inteiras e somando 3207
         XCTAssertEqual(o["fundoEmPartes"] as? String, "1611 + 1596 = 3207")
@@ -7661,7 +7662,8 @@ final class EditorWebKitTests: XCTestCase {
         /* FASE2 (23/11/2026, decisão do Adauto): o rodapé lateral do ENCONTRO de balcões com rodapé corrido sai da lista de peças (já não ia pro corte nem pro 3D): 2 peças a menos */// JUNÇÃO 4 (Adauto 23/11): com a lateral do meio a travessa frontal sai em uma peça por vão (+22 peças no catálogo, todas em mm inteiro)
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
         // 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, guarda-roupa livre): o modelo de 4 vãos em 4 módulos tem mais peças: 6324 → 6380
-        /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): o canto cego novo do catálogo nasce com as travessas da frente e de trás deitadas (2 no lugar de 1) · 6310 → 6314; sem a marca cgTrav ao nascer volta a 6310 (provado 28/11) */XCTAssertEqual(o["pecas"] as? Int, 6380) // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem peças sozinhos — cada um tem as suas (antes 6308)
+        // 05/12 (pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147; Claude 9, tronco): as 3 mesas retas e os 2 gaveteiros somam peças: 6380 → 6490 (nenhuma com décimo, nenhuma maior que o desenho)
+        /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): o canto cego novo do catálogo nasce com as travessas da frente e de trás deitadas (2 no lugar de 1) · 6310 → 6314; sem a marca cgTrav ao nascer volta a 6310 (provado 28/11) */XCTAssertEqual(o["pecas"] as? Int, 6490) // ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem peças sozinhos — cada um tem as suas (antes 6308)
         XCTAssertEqual(o["maiorQueODesenho"] as? Int, 0)
         XCTAssertEqual(o["maiorEx"] as? String, "")
         XCTAssertEqual(o["comDecimo"] as? Int, 0)
@@ -8708,8 +8710,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porLado"] as? String, "esquerdo true · direito true · de cima true · de baixo true")
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
-        XCTAssertEqual(o["numeros"] as? String, "141 invertidos ({\"tl\":39,\"tr\":39,\"tt\":49,\"tb\":14}) · 20 sem moldura", "parte 1 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
-        XCTAssertEqual(o["nmod"] as? Int, 48, "modelos desta parte (as 3 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["numeros"] as? String, "147 invertidos ({\"tl\":41,\"tr\":41,\"tt\":51,\"tb\":14}) · 20 sem moldura", "parte 1 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8756,8 +8760,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porLado"] as? String, "esquerdo true · direito true · de cima true · de baixo true")
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
-        XCTAssertEqual(o["numeros"] as? String, "131 invertidos ({\"tl\":36,\"tr\":36,\"tt\":46,\"tb\":13}) · 20 sem moldura", "parte 2 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
-        XCTAssertEqual(o["nmod"] as? Int, 47, "modelos desta parte (as 3 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["numeros"] as? String, "137 invertidos ({\"tl\":39,\"tr\":39,\"tt\":47,\"tb\":12}) · 16 sem moldura", "parte 2 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8804,8 +8810,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["porLado"] as? String, "esquerdo true · direito true · de cima true · de baixo true")
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
-        XCTAssertEqual(o["numeros"] as? String, "135 invertidos ({\"tl\":39,\"tr\":39,\"tt\":46,\"tb\":11}) · 14 sem moldura", "parte 3 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
-        XCTAssertEqual(o["nmod"] as? Int, 47, "modelos desta parte (as 3 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["numeros"] as? String, "139 invertidos ({\"tl\":39,\"tr\":39,\"tt\":48,\"tb\":13}) · 18 sem moldura", "parte 3 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8886,7 +8894,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["problemas"] as? String, "0")
         /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): 2 travessas deitadas no lugar da frontal em pé nos cantos cegos do catálogo · 13076 → 13092; sem a marca cgTrav ao nascer volta a 13076 (provado 28/11) */
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
-        XCTAssertEqual(o["numeros"] as? String, "176 planos · 13076 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["numeros"] as? String, "176 planos · 12676 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -12027,11 +12036,13 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["ateOPiso"] as? String, "x885–900 y0–805 z6–566 · dentro 0 · Lateral direita 805×560 [inteira, por fora da base e do teto · até o piso (o rodapé fica entre as laterais)]")
         XCTAssertEqual(o["aereo"] as? String, "por dentro: x985–1000 y1765–2485 z6–356 · dentro 0 → por fora: x985–1000 y1750–2500 z6–356 · dentro 0 · travessa não tem (teto inteiro) · réguas do cava 4 · moldura 1 · régua 100 e moldura 50: lateral x985–1000 y1750–2500 z6–356 · Moldura de acabamento 1000×50 [acabamento na frente do teto do superior] | Engrosso cava · régua da frente 1 1000×100 [alinhada na frente da base · 100 × 1000 (largura do módulo, fora tamponamento)] · dentro 0")
         XCTAssertEqual(o["naParedeDoLado"] as? String, "por dentro: 2 caixas (com rebaixo) · dentro 0 → por fora: 1 caixa (quadrada) · dentro 0 · Lateral direita 705×560 [inteira, por fora da base e do teto] | Travessa frontal 870×70 [entre as laterais, parafusada de lado (pelas laterais) · lateral quadrada, sem rebaixo]")
-        XCTAssertEqual(o["catalogo"] as? String, "142 modelos · 276 montagens · 74 com travessa", "+5 montar do zero (15/11)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["catalogo"] as? String, "147 modelos · 286 montagens · 76 com travessa", "+5 montar do zero (15/11)")
         XCTAssertEqual(o["catalogoPorForaComDente"] as? String, "0")
         XCTAssertEqual(o["catalogoPorDentroSemRebaixo"] as? String, "0")
         XCTAssertEqual(o["catalogoPecaDentroDePeca"] as? String, "0")
-        XCTAssertEqual(o["catalogoComEngrossoPecaDentroDePeca"] as? String, "0 de 74")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["catalogoComEngrossoPecaDentroDePeca"] as? String, "0 de 76")
         XCTAssertEqual(o["catalogoFalhas"] as? String, "0")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -12228,9 +12239,11 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         /* +1 (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): o Balcão da pia entra no editor por vãos (VAOS-BALCAO) */
-        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "20 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 1 de 3 (as 3 somam 51)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "20 de 147 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 1 de 3 (as 3 somam 51)")
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste toca todo módulo do modelo: 120 → 122 toques (todos certos); antes caía pra 117/50 porque olhava só o último módulo (o maleiro)
-        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "49 de 49 escolheram o vão certo", "parte 1 de 3 (as 3 somam 122)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "53 de 53 escolheram o vão certo", "parte 1 de 3 (as 3 somam 122)")
         XCTAssertEqual(o["falhas"] as? String, "0")
         XCTAssertEqual(o["cliqueDepoisDoToque"] as? String, "depois do toque {\"mi\":0,\"path\":\"r\"} · depois do click {\"mi\":0,\"path\":\"r\"} · click mandado pelo app quando o iPhone não manda: sim")
         XCTAssertEqual(o["erros"] as? String, "")
@@ -12268,9 +12281,11 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         /* +1 (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): o Balcão da pia entra no editor por vãos (VAOS-BALCAO) */
-        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "16 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 2 de 3 (as 3 somam 51)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "15 de 147 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 2 de 3 (as 3 somam 51)")
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste toca todo módulo do modelo: 120 → 122 toques (todos certos); antes caía pra 117/50 porque olhava só o último módulo (o maleiro)
-        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "42 de 42 escolheram o vão certo", "parte 2 de 3 (as 3 somam 122)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "37 de 37 escolheram o vão certo", "parte 2 de 3 (as 3 somam 122)")
         XCTAssertEqual(o["falhas"] as? String, "0")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -12307,9 +12322,11 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         /* +1 (pedido do Adauto, 18/11: "aplicar isso para balcões de pia também"): o Balcão da pia entra no editor por vãos (VAOS-BALCAO) */
-        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "15 de 142 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 3 de 3 (as 3 somam 51)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelosComEditorPorVaos"] as? String, "16 de 147 do catálogo", "+5 montar do zero (15/11) · +1 balcão da pia (18/11) · parte 3 de 3 (as 3 somam 51)")
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste toca todo módulo do modelo: 120 → 122 toques (todos certos); antes caía pra 117/50 porque olhava só o último módulo (o maleiro)
-        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "31 de 31 escolheram o vão certo", "parte 3 de 3 (as 3 somam 122)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["toquesNoVaoSemClick"] as? String, "32 de 32 escolheram o vão certo", "parte 3 de 3 (as 3 somam 122)")
         XCTAssertEqual(o["falhas"] as? String, "0")
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -13866,7 +13883,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 1 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["demo"] as? String, "tudo igual", "cozinha demo: largura +100 e volta, todos os módulos iguais")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -13887,7 +13905,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 2 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -13907,7 +13926,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 3 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -13947,7 +13967,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 5 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 23, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -13967,7 +13988,8 @@ final class EditorWebKitTests: XCTestCase {
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["catalogo"] as? String, "0", "mudar e voltar a medida devolve o móvel igual (catálogo inteiro, parte 6 de 6)")
-        XCTAssertEqual(o["modelos"] as? Int, 23, "modelos desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 24, "modelos desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15496,7 +15518,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15522,7 +15545,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15548,7 +15572,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15574,7 +15599,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -15600,7 +15626,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["cenariosMaisDe800"] as? Bool, true)
         XCTAssertEqual(o["comLixoMaisDe200"] as? Bool, true)
         XCTAssertEqual(o["medidaDiferenteDasPecas"] as? String, "nenhum")
-        XCTAssertEqual(o["modelos"] as? Int, 25, "itens desta parte (as 5 somam 125)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 26, "itens desta parte (as 5 somam 125)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -18784,7 +18811,8 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
         /* item 7: os 2 cantos cegos do catálogo nascem com cgTrav (travessas deitadas próprias); travessa/teto do item 22 continuam valendo no cego antigo, sem cgTrav — antes 266/6 (combinado com o Code 2, 28/11; sem a marca ao nascer volta a 266/6) */
-        XCTAssertEqual(o["catalogo"] as? String, "true · trocas 262 · fora (canto, sem tampo, sem laterais) 8 · gaveta no lugar 6", "catálogo inteiro: cada caixinha mexe só na própria peça")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (Claude 9, tronco, 05/12): os 2 gaveteiros novos entram no laço (+3 trocas; no suspenso de 2 gavetas a travessa não cabe, como nos outros gaveteiros: gaveta no lugar 6→7) e as 3 mesas retas ficam fora (8→11): móvel por peças não tem caixa, então Travessa/Teto independentes não valem pra ele (MESA-TT no HISTORICO_ERROS: antes as caixinhas apareciam e não faziam nada, e este laço dava false) */
+        XCTAssertEqual(o["catalogo"] as? String, "true · trocas 265 · fora (canto, sem tampo, sem laterais) 11 · gaveta no lugar 7", "catálogo inteiro: cada caixinha mexe só na própria peça")
         XCTAssertEqual(o["aereo"] as? String, "970×70 y15 · teto 1000×350 y0 · caixa true · só ela true · tela parada true · 3D sobrepõe 0 · corte 1 dxf 1")
         XCTAssertEqual(o["aereoDesfaz"] as? String, "- · true")
         XCTAssertEqual(o["alto"] as? String, "870×70 y15 · teto 900×550 y0 · 3D sobrepõe 0")
@@ -18936,7 +18964,8 @@ final class EditorWebKitTests: XCTestCase {
         // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
         /* 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, guarda-roupa livre e "chave em cada móvel"): + a chave "Dividir sozinho ao passar de 2700 mm" (d27) na aba Estrutura (#0) dos 4 tipos e os botões Dividir/Unir/Unir em pé (grop) do guarda-roupa. Nenhum controle antigo saiu ("falta" continua "nenhum") */
         /* 03/12 (PLANTA-BASE E1, pedido do Adauto 03/12 "Desenhar planta 2D", OK do Chefe 03/12): + o botão azul "Desenhar planta 2D" (pl2btn) na aba Ambiente (#9). Nenhum controle antigo saiu ("falta" continua "nenhum") */
-        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#9 button:submit[pl2btn=1] ; Balcão 2 portas#0 button:button[bmtog=1] ; Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 button:submit[pf=b] ; Balcão 2 portas#0 button:submit[pf=c] ; Balcão 2 portas#0 button:submit[pf=d] ; Balcão 2 portas#0 button:submit[pf=e] ; Balcão 2 portas#0 button:submit[pfa=pd] ; Balcão 2 portas#0 button:submit[pfa=pe] ; Balcão 2 portas#0 button:submit[pfa=pi] ; Balcão 2 portas#0 button:submit[pfa=te] ; Balcão 2 portas#0 button:submit[pfp=10] ; Balcão 2 portas#0 button:submit[pfp=1] ; Balcão 2 portas#0 button:submit[pfxr=d] ; Balcão 2 portas#0 button:submit[pfxr=e] ; Balcão 2 portas#0 button:submit[rfc=sep] ; Balcão 2 portas#0 input:checkbox[d27=1] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Balcão 2 portas#0 input:text[pfx=x&un=mm] ; Balcão 2 portas#0 input:text[pfx=y&un=mm] ; Balcão 2 portas#0 input:text[pfx=z&un=mm] ; Balcão 2 portas#5 button:submit[f15=18] ; Aéreo 2 portas#9 button:submit[pl2btn=1] ; Aéreo 2 portas#0 button:submit[pf=b] ; Aéreo 2 portas#0 button:submit[pf=c] ; Aéreo 2 portas#0 button:submit[pf=d] ; Aéreo 2 portas#0 button:submit[pf=e] ; Aéreo 2 portas#0 button:submit[pfa=pd] ; Aéreo 2 portas#0 button:submit[pfa=pe] ; Aéreo 2 portas#0 button:submit[pfa=pi] ; Aéreo 2 portas#0 button:submit[pfa=te] ; Aéreo 2 portas#0 button:submit[pfp=10] ; Aéreo 2 portas#0 button:submit[pfp=1] ; Aéreo 2 portas#0 button:submit[pfxr=d] ; Aéreo 2 portas#0 button:submit[pfxr=e] ; Aéreo 2 portas#0 input:checkbox[d27=1] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#0 input:text[pfx=x&un=mm] ; Aéreo 2 portas#0 input:text[pfx=y&un=mm] ; Aéreo 2 portas#0 input:text[pfx=z&un=mm] ; Aéreo 2 portas#5 button:submit[f15=18] ; Guarda-roupa 2 vãos#9 button:submit[pl2btn=1] ; Guarda-roupa 2 vãos#0 button:button[bmtog=1] ; Guarda-roupa 2 vãos#0 button:submit[grop=div] ; Guarda-roupa 2 vãos#0 button:submit[grop=uni] ; Guarda-roupa 2 vãos#0 button:submit[grop=univ] ; Guarda-roupa 2 vãos#0 button:submit[pf=b] ; Guarda-roupa 2 vãos#0 button:submit[pf=c] ; Guarda-roupa 2 vãos#0 button:submit[pf=d] ; Guarda-roupa 2 vãos#0 button:submit[pf=e] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pd] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pe] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pi] ; Guarda-roupa 2 vãos#0 button:submit[pfa=te] ; Guarda-roupa 2 vãos#0 button:submit[pfp=10] ; Guarda-roupa 2 vãos#0 button:submit[pfp=1] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=d] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=e] ; Guarda-roupa 2 vãos#0 button:submit[rfc=sep] ; Guarda-roupa 2 vãos#0 input:checkbox[d27=1] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#0 input:text[pfx=x&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=y&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=z&un=mm] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Guarda-roupa 2 vãos#5 button:submit[f15=18] ; Despenseiro#9 button:submit[pl2btn=1] ; Despenseiro#0 button:button[bmtog=1] ; Despenseiro#0 button:submit[pf=b] ; Despenseiro#0 button:submit[pf=c] ; Despenseiro#0 button:submit[pf=d] ; Despenseiro#0 button:submit[pf=e] ; Despenseiro#0 button:submit[pfa=pd] ; Despenseiro#0 button:submit[pfa=pe] ; Despenseiro#0 button:submit[pfa=pi] ; Despenseiro#0 button:submit[pfa=te] ; Despenseiro#0 button:submit[pfp=10] ; Despenseiro#0 button:submit[pfp=1] ; Despenseiro#0 button:submit[pfxr=d] ; Despenseiro#0 button:submit[pfxr=e] ; Despenseiro#0 button:submit[rfc=sep] ; Despenseiro#0 input:checkbox[d27=1] ; Despenseiro#0 input:checkbox[tt=teto] ; Despenseiro#0 input:text[pfx=x&un=mm] ; Despenseiro#0 input:text[pfx=y&un=mm] ; Despenseiro#0 input:text[pfx=z&un=mm] ; Despenseiro#5 button:submit[f15=18]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — a fechadura (ESCRITORIOS-GAV, etapa 2) pôs 2 botões novos (fech=0/1) nas opções de rodapé/pés; nenhum controle saiu (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["novas"] as? String, "Balcão 2 portas#9 button:submit[pl2btn=1] ; Balcão 2 portas#0 button:button[bmtog=1] ; Balcão 2 portas#0 button:submit[fc=1gB] ; Balcão 2 portas#0 button:submit[fc=2g1G] ; Balcão 2 portas#0 button:submit[fc=2g] ; Balcão 2 portas#0 button:submit[fc=3G] ; Balcão 2 portas#0 button:submit[fc=livre] ; Balcão 2 portas#0 button:submit[fech=0] ; Balcão 2 portas#0 button:submit[fech=1] ; Balcão 2 portas#0 button:submit[pf=b] ; Balcão 2 portas#0 button:submit[pf=c] ; Balcão 2 portas#0 button:submit[pf=d] ; Balcão 2 portas#0 button:submit[pf=e] ; Balcão 2 portas#0 button:submit[pfa=pd] ; Balcão 2 portas#0 button:submit[pfa=pe] ; Balcão 2 portas#0 button:submit[pfa=pi] ; Balcão 2 portas#0 button:submit[pfa=te] ; Balcão 2 portas#0 button:submit[pfp=10] ; Balcão 2 portas#0 button:submit[pfp=1] ; Balcão 2 portas#0 button:submit[pfxr=d] ; Balcão 2 portas#0 button:submit[pfxr=e] ; Balcão 2 portas#0 button:submit[rfc=sep] ; Balcão 2 portas#0 input:checkbox[d27=1] ; Balcão 2 portas#0 input:checkbox[tt=teto] ; Balcão 2 portas#0 input:text[pfx=x&un=mm] ; Balcão 2 portas#0 input:text[pfx=y&un=mm] ; Balcão 2 portas#0 input:text[pfx=z&un=mm] ; Balcão 2 portas#5 button:submit[f15=18] ; Aéreo 2 portas#9 button:submit[pl2btn=1] ; Aéreo 2 portas#0 button:submit[pf=b] ; Aéreo 2 portas#0 button:submit[pf=c] ; Aéreo 2 portas#0 button:submit[pf=d] ; Aéreo 2 portas#0 button:submit[pf=e] ; Aéreo 2 portas#0 button:submit[pfa=pd] ; Aéreo 2 portas#0 button:submit[pfa=pe] ; Aéreo 2 portas#0 button:submit[pfa=pi] ; Aéreo 2 portas#0 button:submit[pfa=te] ; Aéreo 2 portas#0 button:submit[pfp=10] ; Aéreo 2 portas#0 button:submit[pfp=1] ; Aéreo 2 portas#0 button:submit[pfxr=d] ; Aéreo 2 portas#0 button:submit[pfxr=e] ; Aéreo 2 portas#0 input:checkbox[d27=1] ; Aéreo 2 portas#0 input:checkbox[tt=teto] ; Aéreo 2 portas#0 input:text[pfx=x&un=mm] ; Aéreo 2 portas#0 input:text[pfx=y&un=mm] ; Aéreo 2 portas#0 input:text[pfx=z&un=mm] ; Aéreo 2 portas#5 button:submit[f15=18] ; Guarda-roupa 2 vãos#9 button:submit[pl2btn=1] ; Guarda-roupa 2 vãos#0 button:button[bmtog=1] ; Guarda-roupa 2 vãos#0 button:submit[fech=0] ; Guarda-roupa 2 vãos#0 button:submit[fech=1] ; Guarda-roupa 2 vãos#0 button:submit[grop=div] ; Guarda-roupa 2 vãos#0 button:submit[grop=uni] ; Guarda-roupa 2 vãos#0 button:submit[grop=univ] ; Guarda-roupa 2 vãos#0 button:submit[pf=b] ; Guarda-roupa 2 vãos#0 button:submit[pf=c] ; Guarda-roupa 2 vãos#0 button:submit[pf=d] ; Guarda-roupa 2 vãos#0 button:submit[pf=e] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pd] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pe] ; Guarda-roupa 2 vãos#0 button:submit[pfa=pi] ; Guarda-roupa 2 vãos#0 button:submit[pfa=te] ; Guarda-roupa 2 vãos#0 button:submit[pfp=10] ; Guarda-roupa 2 vãos#0 button:submit[pfp=1] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=d] ; Guarda-roupa 2 vãos#0 button:submit[pfxr=e] ; Guarda-roupa 2 vãos#0 button:submit[rfc=sep] ; Guarda-roupa 2 vãos#0 input:checkbox[d27=1] ; Guarda-roupa 2 vãos#0 input:checkbox[tt=teto] ; Guarda-roupa 2 vãos#0 input:text[pfx=x&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=y&un=mm] ; Guarda-roupa 2 vãos#0 input:text[pfx=z&un=mm] ; Guarda-roupa 2 vãos#2 button:submit[k=oven] ; Guarda-roupa 2 vãos#2 button:submit[k=tempero] ; Guarda-roupa 2 vãos#5 button:submit[f15=18] ; Despenseiro#9 button:submit[pl2btn=1] ; Despenseiro#0 button:button[bmtog=1] ; Despenseiro#0 button:submit[fech=0] ; Despenseiro#0 button:submit[fech=1] ; Despenseiro#0 button:submit[pf=b] ; Despenseiro#0 button:submit[pf=c] ; Despenseiro#0 button:submit[pf=d] ; Despenseiro#0 button:submit[pf=e] ; Despenseiro#0 button:submit[pfa=pd] ; Despenseiro#0 button:submit[pfa=pe] ; Despenseiro#0 button:submit[pfa=pi] ; Despenseiro#0 button:submit[pfa=te] ; Despenseiro#0 button:submit[pfp=10] ; Despenseiro#0 button:submit[pfp=1] ; Despenseiro#0 button:submit[pfxr=d] ; Despenseiro#0 button:submit[pfxr=e] ; Despenseiro#0 button:submit[rfc=sep] ; Despenseiro#0 input:checkbox[d27=1] ; Despenseiro#0 input:checkbox[tt=teto] ; Despenseiro#0 input:text[pfx=x&un=mm] ; Despenseiro#0 input:text[pfx=y&un=mm] ; Despenseiro#0 input:text[pfx=z&un=mm] ; Despenseiro#5 button:submit[f15=18]", "só os 2 que voltaram + os 5 da Composição da frente (item 19) + a caixinha nova \"Base de cima (teto)\" (ETAPA 2 item 22, Adauto 27/11, aprovado pelo Chefe)")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
@@ -22331,7 +22360,8 @@ for(var g=0;g<Math.ceil(lista.length/12);g+=3){loadState(initLimpo());S.env='coz
 return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · diferentes '+R.dif+' · pelo rápido '+(R.rapido===R.cmp?'todas':R.rapido)+' · depois de mudar: '+(sujo?'refaz tudo':'RÁPIDO (errado)')+' · toque: '+tq,errs:__errs.length-e0});
 
 """#)
-        XCTAssertEqual(o["out"] as? String, "cenas 4 · comparações 44 · diferentes 0 · pelo rápido todas · depois de mudar: refaz tudo · toque: peça escolhida · rápido 1")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["out"] as? String, "cenas 5 · comparações 55 · diferentes 0 · pelo rápido todas · depois de mudar: refaz tudo · toque: peça escolhida · rápido 1")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -23251,7 +23281,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["fer"] as? String, "ferragem × peça conferida mais de 3053: true · ferragem dentro de peça 0")
         XCTAssertEqual(o["fta"] as? String, "fita encostada em frente fechada conferida mais de 364: true · dentro da frente: parede do fundo 0 · esquerda 0 · direita 0 · demos 0")
         XCTAssertEqual(o["rec"] as? String, "chapas da frente com recorte: true · fita dentro dela 0")
-        XCTAssertEqual(o["cenas"] as? Int, 142, "cenas desta parte (as 3 somam 426)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 147, "cenas desta parte (as 3 somam 426)")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
@@ -23290,7 +23321,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "perfis conferidos mais de 336: true · fora da peça 0 · frentes conferidas mais de 195: true · em asa mais de 99: true · em canto mais de 5: true · afundadas 0", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["fer"] as? String, "ferragem × peça conferida mais de 4688: true · ferragem dentro de peça 0")
         XCTAssertEqual(o["fta"] as? String, "fita encostada em frente fechada conferida mais de 335: true · dentro da frente: parede do fundo 0 · esquerda 0 · direita 0 · demos 0")
-        XCTAssertEqual(o["cenas"] as? Int, 142, "cenas desta parte (as 3 somam 426)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 147, "cenas desta parte (as 3 somam 426)")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
@@ -23329,7 +23361,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["r"] as? String, "perfis conferidos mais de 294: true · fora da peça 0 · frentes conferidas mais de 180: true · em asa mais de 95: true · em canto mais de 5: true · afundadas 0", (o["ex"] as? String) ?? "")
         XCTAssertEqual(o["fer"] as? String, "ferragem × peça conferida mais de 2257: true · ferragem dentro de peça 0")
         XCTAssertEqual(o["fta"] as? String, "fita encostada em frente fechada conferida mais de 299: true · dentro da frente: parede do fundo 0 · esquerda 0 · direita 0 · demos 0")
-        XCTAssertEqual(o["cenas"] as? Int, 142, "cenas desta parte (as 3 somam 426)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 147, "cenas desta parte (as 3 somam 426)")
         XCTAssertEqual(o["erros"] as? Int, 0)
     }
 
@@ -26438,7 +26471,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
         document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
         """#)
-        XCTAssertEqual(o["cenas"] as? Int, 96, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 108, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
         XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
         XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -26484,7 +26518,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
         document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
         """#)
-        XCTAssertEqual(o["cenas"] as? Int, 126, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 132, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
         XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
         XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -26507,7 +26542,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
          [0,90,180,270].forEach(function(r){loadState(JSON.parse(base));var m=S.mods[0];S.m=m;var bt=null;for(var k=0;k<12&&!bt;k++){S.tab=k;panel();bt=document.querySelector('#bd [data-wing="L"]')}if(!bt)return;bt.click();m.rot=r;draw();conta(t.n+' @livre '+r)})});
         document.getElementById('v3x').click();return JSON.stringify({nomes:PARTE.nomes?NM_:undefined,tot:tot,cenas:cen,partes:tot>PARTE.min,n:L.length+(L.length?' :: '+L.slice(0,3).join(' | '):''),errs:__errs.length-e0});
         """#)
-        XCTAssertEqual(o["cenas"] as? Int, 126, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["cenas"] as? Int, 108, "modelos com porta desta parte × 6 posições (as 4 partes somam 486 = 81 × 6)")
         XCTAssertEqual(o["partes"] as? Bool, true, "mais de 7500 partes da dobradiça vistas nesta parte (4 × 7500 = 30000)")
         XCTAssertEqual(o["n"] as? String, "0", "nenhuma parte da dobradiça dentro de outra peça no móvel girado")
         XCTAssertEqual(o["errs"] as? Int, 0)
@@ -27163,10 +27199,13 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
            Ficam fora do resumo só ELAS (no objeto do budget, que é o que tem chapaHoje); todo o resto é comparado igual e o hash continua o de antes (8ebeed10) */
         /* 01/12 (Code 2, merge do lote do Claude 4 947e2fa8 + ARRED): mais 3 chaves NOVAS do budget — lote (null sem lote), T1 (o T × 1) e prodComp (só com produção
            aplicada) — saem do resumo pelo mesmo motivo; o hash continua o de antes (8ebeed10), prova de que peças, corte e valores não mudaram */
+        /* 05/12 (Claude 9, tronco dos Escritórios; pedido do Adauto: Biblioteca de Escritórios, 04/12/2026): a etapa 2 (ESCRITORIOS-GAV, Claude 5) pôs 2 chaves NOVAS na conta
+           de ferragens (pesZ: rodízio; fech: fechadura), sempre 0 nestas cenas. Saem do resumo pelo mesmo motivo (só no objeto que tem pesQ e pesR); o hash continua
+           o de antes (8ebeed10), prova de que peças, corte e valores não mudaram */
         /* 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, "chave em cada móvel"; achado do Code 1, ordem do Chefe 02/12): todo módulo do guarda-roupa ganha 2 chaves
            NOVAS de dado, fam ("gr") e div2700 (a chave do 2700), nas 4 cenas de guarda-roupa (Canto reto CR e Canto L, esq/dir). Saem do resumo pelo mesmo
            motivo (só no objeto do módulo, onde está o div2700; o fam do vidro segue comparado); o hash continua o de antes (8ebeed10), prova de que peças, corte e valores não mudaram */
-        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'||(this&&this.div2700!==undefined&&(k==='fam'||k==='div2700'))||(this&&this.chapaHoje!==undefined&&(k==='prod'||k==='chapaHoje'||k==='lote'||k==='T1'||k==='prodComp'))?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
+        var J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'||(this&&this.div2700!==undefined&&(k==='fam'||k==='div2700'))||(this&&this.chapaHoje!==undefined&&(k==='prod'||k==='chapaHoje'||k==='lote'||k==='T1'||k==='prodComp'))||(this&&this.pesQ!==undefined&&this.pesR!==undefined&&(k==='pesZ'||k==='fech'))?undefined:v})};var r1=function(v){return Math.round(v*10)/10};
         var NOMES=['Canto em L (aéreo) · esquerdo','Canto em L (aéreo) · direito','Balcão canto cego · cego na direita (porta na esquerda)','Balcão canto cego · cego na esquerda (porta na direita)','Aéreo canto cego · cego na direita','Aéreo canto cego · cego na esquerda','Canto reto (CR) · esquerdo · 1 porta 1000mm (cego na esquerda)','Canto reto (CR) · direito · 2 portas 1416mm (cego na direita)','Canto L guarda-roupa · esquerdo','Canto L guarda-roupa · direito'];
         var cenas=[{n:'demoScene'},{n:'demoCores'}].concat(NOMES.map(function(n){return {n:n,t:1}})).concat([{n:'demoScene',enc:1},{n:'Balcão 2 portas',t:1,enc:1}]);var enc=0,encFace=0;
         var DMUD=[],lin=[],DADOS=[],VIZ=[],CAN=[],LSO=[],linhasL=0,linhasReta=0,soLinha=0;
@@ -27383,7 +27422,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["cataVento"] as? String, "pendente · sem sequência de corte guilhotina")
         XCTAssertEqual(o["semRefilo"] as? String, "34 cortes · refilo não informado = 34", "refilo não é contado sozinho (pedido do Adauto, 01/12)")
         // 02/12 (GR-LIVRE, pedido do Adauto 01–02/12, guarda-roupa livre): o "Guarda-roupa 4 vãos" nasce em 4 módulos (2 de baixo × 2100 + 2 maleiros × 550) e tira o maleiro interno: na chapa branca entram as bases/tetos dos 2 maleiros (4 × ~1600×550), as 4 laterais deles (520×550) e 1 lateral a mais na junta (6 × 1970 em vez de 5 × 2270); saem as 6 prateleiras do maleiro interno → 4 → 5 chapas brancas nesse modelo (único que muda: 523 → 524 no catálogo); 548 → 549 e 547 → 548
-        XCTAssertEqual(o["catalogo"] as? String, "cenas 142 · plano igual em todas · chapas 549 · seq 548 · pendente 1")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["catalogo"] as? String, "cenas 147 · plano igual em todas · chapas 561 · seq 560 · pendente 1")
         XCTAssertEqual(o["exPendente"] as? String, "Estante torre aberta com gavetas embaixo: 28 peças sem corte de ponta a ponta em 2722×1012 mm")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
@@ -28410,7 +28450,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -28436,7 +28477,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -28462,7 +28504,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -28488,7 +28531,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -28514,7 +28558,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["temModulos"] as? Bool, true)
         XCTAssertEqual((o["catalogo"] as? String)?.hasSuffix("diferentes 0"), true, "partsOf, corte, orçamento e DXF iguais em mm e cm: \(o["catalogo"] ?? "")")
-        XCTAssertEqual(o["nmod"] as? Int, 20, "módulos desta parte (as 7 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["nmod"] as? Int, 21, "módulos desta parte (as 7 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29636,7 +29681,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · esquerdo desligada com aviso · canto:Canto em L (aéreo) · esquerdo (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 1 de 6")
         XCTAssertEqual(o["grupo"] as? String, "⌄ false · ⌄ false · ⌃ true", "o grupo fecha, continua fechado ao redesenhar e abre")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29674,7 +29720,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "canto:Canto em L (aéreo) · direito desligada com aviso · canto:Canto em L (aéreo) · direito (susp) desligada com aviso", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 2 de 6")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29712,7 +29759,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 3 de 6")
-        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 25, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29788,7 +29836,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 5 de 6")
-        XCTAssertEqual(o["modelos"] as? Int, 23, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29826,7 +29875,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["tb"] as? String, "", "a opção de tamponamento inferior em todo módulo, ligada ou desligada com aviso (antes: escondida no módulo de baixo com base)")
         XCTAssertEqual(o["tbn"] as? Bool, true)
         XCTAssertEqual(o["porRegra"] as? String, "", "TAMP-INF-CANTO (Chefe 28/11): no canto em L aéreo a caixinha de baixo (e a de cima) fica à mostra, desligada, com o aviso (antes: sumia, ficava só o aviso) · parte 6 de 6")
-        XCTAssertEqual(o["modelos"] as? Int, 23, "itens do catálogo desta parte (as 6 somam 142)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["modelos"] as? Int, 24, "itens do catálogo desta parte (as 6 somam 142)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -29859,7 +29909,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
         // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): módulos 162 → 165 e os cruzamentos sobem junto (todos com dif 0)
-        XCTAssertEqual(o["r"] as? String, "modelos 138\nmódulos 165\nc1 ok 2215 dif 0 tabela 218\nc2 ok 1687 dif 0\nc3 ok 309 dif 0\nc4 ok 147 dif 0 exceção 18\nc5 ok 864 dif 0\nc6 ok 6 dif 0\nc7 ok 288 dif 0\nc8 ok 495 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 204 tamponamento composto (face + tiras de engrosso)\nlivres: todos iguais\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nfolgas sem os campos: porta 7/6/0/0/0/15 · gaveta 7.5/6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["r"] as? String, "modelos 143\nmódulos 170\nc1 ok 2243 dif 0 tabela 220\nc2 ok 1719 dif 0\nc3 ok 319 dif 0\nc4 ok 152 dif 0 exceção 18\nc5 ok 894 dif 0\nc6 ok 6 dif 0\nc7 ok 298 dif 0\nc8 ok 510 dif 0\ntabela: 2 frente com recorte do forno/micro · 12 porta aberta (basculante/giro) ou com sobreposição no 3D · 206 tamponamento composto (face + tiras de engrosso)\nlivres: todos iguais\nbalcão: externa 900×820×560 (total 930×585) · vão 870×620 · livre esq 5 cima 1880 · fundo 900×820×6\nfolgas sem os campos: porta 7/6/0/0/0/15 · gaveta 7.5/6\nle: 600 60.5 605 1200\nescreveu 0 · erros 0", "P01: medidas só lê e os 7 cruzamentos batem (fora a tabela e o achado F1)")
     }
 
     // BOTAO-VAZIO-SEL (Adauto 28/11: "botões vazios, tudo tem que funcionar"): todo botão e caixinha das abas do módulo muda alguma coisa, abre alguma
@@ -31147,7 +31198,8 @@ return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat
         """#)
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): e o teste confere todo módulo do modelo: 709 → 716 (todas iguais)
         /* FT-FUNDO (pedido do Adauto 02/12 "correção geral do 3D" + OK do Chefe 03/12: fita da cava à vista nas 3 paredes; só fita, 0 peça): 716 → 717 — a "Base superior" da "Torre para eletros com laterais até o piso" aparece na cava chanfrada da porta de cima, e o quadro dela bate com a peça */
-        XCTAssertEqual(o["r"] as? String, "peças com fita no 3D 717 · quadro = medida da peça 717 · com décimo 0\ncanto cego: quadro da divisória 15 × 620 × 80\ndigitar 80: peça 620 × 80 · corte 620×80\nerros 0", "quadro do 3D = medida de corte da peça, sem décimo; digitar parte da medida certa")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["r"] as? String, "peças com fita no 3D 727 · quadro = medida da peça 727 · com décimo 0\ncanto cego: quadro da divisória 15 × 620 × 80\ndigitar 80: peça 620 × 80 · corte 620×80\nerros 0", "quadro do 3D = medida de corte da peça, sem décimo; digitar parte da medida certa")
     }
     // P02 · CAMADA 📐 COTAS REAIS NO 2D (plano aprovado pelo Chefe 28/11 · engenharia/evolucao/P02_PLANO_cotas.md): em todo o catálogo e nas 6 demos,
     // cada número da camada sai do medidas(m) (externas, internas, ambiente), nenhum número fica em cima de outro texto nem de linha de outra cota,
@@ -31183,7 +31235,8 @@ return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat
         """#)
         // P02 a 375 (Adauto 02/12/2026, pelo Chefe: opção A, sujeita ao sim do Adauto; ver DECISOES_TECNICAS): larga continua "mais de 200"; em tela estreita (< 400 px) o piso é o medido (176) e todo número que não coube volta ao aproximar (zoom)
         // 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa 4 vãos" nasce em 4 módulos: 2 de baixo + 2 maleiros): módulos 156 → 159 (+3)
-        XCTAssertEqual(o["r"] as? String, "cenas 144 · módulos 159 · com a largura na tela 159 · cotas na regra da tela (larga: mais de 200; estreita, abaixo de 400 px: 176 ou mais e o que não coube volta ao aproximar) · fora do medidas 0 · em cima de texto/linha 0 · cortados pela borda de móvel 0 · linha interna fora do móvel 0 · menores que 10 px 0 · 2D de hoje mudou 0 · erros 0", "toda cota da camada sai do medidas, legível e sem sobrepor; o 2D de hoje não muda")
+        /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
+        XCTAssertEqual(o["r"] as? String, "cenas 149 · módulos 164 · com a largura na tela 164 · cotas na regra da tela (larga: mais de 200; estreita, abaixo de 400 px: 176 ou mais e o que não coube volta ao aproximar) · fora do medidas 0 · em cima de texto/linha 0 · cortados pela borda de móvel 0 · linha interna fora do móvel 0 · menores que 10 px 0 · 2D de hoje mudou 0 · erros 0", "toda cota da camada sai do medidas, legível e sem sobrepor; o 2D de hoje não muda")
         // P02-375 (Chefe 01/12): "cortados pela borda de móvel 0" entrou nesta data. Falha antes (a714c31d, 375: "1200"/"600" da demoScene cortados pela borda do aéreo)
     }
     // P02b (Chefe 29/11): tocar no número da camada abre a edição pelo caminho de hoje (openQ) e mostra a PRÉVIA de qual peça se move e para onde,

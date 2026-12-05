@@ -12430,7 +12430,7 @@ var po0=partsOf;partsOf=window.partsOf=function(m){try{sanBase(m)}catch(_){}var 
    · módulo com teto (m.trav falso): m.travT liga uma travessa em pé, atrás da porta, embaixo do teto, entre as laterais (travMm, 70) · m.tetoOff tira só o teto
    · módulo antigo com travessa no lugar do teto (m.trav): m.travOff tira só a travessa · m.tetoAdd põe um teto entre as laterais, atrás da travessa
    Não vale no canto em L nem no módulo sem tampo (debaixo da pedra/canto/asa): lá a travessa é a peça que segura as laterais. */
-function ttOk(m){try{return !!m&&!m.corner&&!m.cgTrav&&!(m.semLE&&m.semLD)&&!(typeof noTop==='function'&&noTop(m))}catch(_){return false}}
+function ttOk(m){try{return !!m&&!m.corner&&!m.cgTrav&&!(m.semLE&&m.semLD)&&!(typeof noTop==='function'&&noTop(m))&&!(typeof movelEsc==='function'&&movelEsc(m)&&(m.v||[]).length>0&&(m.v||[]).every(function(v){return v&&v.k==='free'}))/* MESA-TT (Claude 9, tronco, 05/12): o móvel de escritório por peças (mesa reta, mesa em L, tampo) não tem caixa: Travessa e Teto independentes não valem pra ele (antes as caixinhas apareciam e não faziam nada) */}catch(_){return false}}
 function ttTetoNat(m){return !m.trav||(!!m.rack&&!m.sup&&!m.corner)}
 function ttTravOn(m){return m.trav?!m.travOff:!!m.travT}
 function ttTetoOn(m){return ttTetoNat(m)?!m.tetoOff:!!m.tetoAdd}

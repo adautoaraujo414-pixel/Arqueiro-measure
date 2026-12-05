@@ -6998,3 +6998,11 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Família:** móvel livre × móvel livre (inclusive tampo). Livre × módulo de parede já era conferido no espaço (`modOv`). **Risco que fica:** tampo redondo/em L é comparado pelo retângulo em volta (pode avisar num canto onde o contorno não toca).
 - **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`. No 4ff254f: "largura 905 (digitada 1500) · nenhum · toast 0".
 
+
+## MESA-TT · na mesa reta, as caixinhas "Travessa" e "Teto" apareciam e não faziam nada (bateria completa do tronco; Claude 9, 05/12/2026)
+- **Módulo:** mesa reta dos Escritórios (`m.mesa`, sem caixa) + Travessa e Teto independentes (`ttOk`, `ttSet`).
+- **Como apareceu:** `testEtapa2TravessaETetoIndependentesSoAPropriaPecaTelaNaoPula` no tronco: "false · trocas 271 …". Nas 3 "Mesa reta" na parede, ligar a Travessa ou desligar o Teto não mudava nenhuma peça (a "Base superior" está tirada em `m.xp` e a travessa automática não vale com `m.mesa`): botão sem efeito.
+- **Causa raiz:** `ttOk(m)` oferecia as duas opções a todo módulo de baixo que não fosse canto; o móvel por peças não tem caixa pra elas agirem.
+- **Família:** todo móvel com `m.mesa` e só vão livre (mesa reta, mesa em L, tampo em L, tampo, do zero). O gaveteiro (tem caixa) continua com as opções.
+- **Correção:** `ttOk` devolve falso pro móvel de escritório por peças (`movelEsc(m)` com todos os vãos livres): as caixinhas não aparecem nele.
+- **Teste:** o próprio `testEtapa2…` (laço do catálogo inteiro): "true · trocas 265 · fora 11 · gaveta no lugar 7".

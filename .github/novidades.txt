@@ -319,3 +319,4 @@
 • Quadro da peça no 3D: a medida digitada numa peça livre agora fica mesmo quando ela passa a entrar em outra; o app avisa e registra em ⚠ avisos.
 • Alinhar peça: a peça livre agora vai até a face pedida mesmo quando entra em outra; o app avisa em quê entra e registra em ⚠ avisos.
 • Quadro da peça no 3D: "voltar como estava" agora volta mesmo quando o lugar de antes está ocupado; o app avisa em quê a peça entra.
+• Girar móvel solto: o giro pedido agora acontece mesmo quando o móvel passa a entrar em outro; o app avisa e registra em ⚠ avisos; ↶ desfaz.

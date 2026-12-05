@@ -40275,4 +40275,35 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["reabriu"] as? String, "100,100,300,300,200,15 · marcada · sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Peça 15 mm · livre) · parede do fundo · 100 × 100 × 15 mm (largura × altura × profundidade)", "salvar e reabrir mantém")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* SEM-BLOQUEIO I (varredura pedida pelo Chefe 05/12/2026; regra do Adauto 27/11, §12): girar o móvel livre (barra ⟲⟳ e menu do toque) quando o giro faria ele
+       entrar em outro móvel era RECUSADO ("⚠ Girado, ele entraria em outro móvel: ficou como estava"). Agora o giro pedido acontece (o mesmo giro em volta do centro
+       do Movimentar: __lvGiraForca), só ele gira, o app avisa e registra em ⚠ avisos; ↶ desfaz; salvar e reabrir mantém. Com espaço: igual a antes. Pelo botão da barra. */
+    func testSEMBLOQUEIO_I_GirarMovelLivreQueEntraEmOutroGiraEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='sobre'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var est=function(){var a=S.mods[0];return 'giro '+(a.rot||0)+'° · pegada '+['x0','x1','z0','z1'].map(function(k){return Math.round(lvFoot(a)[k])}).join(',')};
+        /* dois balcões soltos, um na frente do outro com 20 mm de vão: girar o de trás 90° faz ele entrar no da frente */
+        var cena=async function(lz){loadState(initLimpo());S.W=8000;S.RD=5000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];a.wing='L';a.rot=0;a.lx=2000;a.lz=2000;b.wing='L';b.rot=0;b.lx=2000;b.lz=lz;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(60)};
+        var gira=async function(dg){S.m=S.mods[0];lvBar(S.m,300,300);await W(60);var b=document.querySelector('#lvbar [data-lvg="'+dg+'"]');if(!b)return 'sem botão';b.click();await W(150);return 'tocou'};
+        await cena(2580);R.antes=est()+' · '+av();var jb=JSON.stringify(S.mods[1]),ja=JSON.stringify(S.mods[0]);var n0=TS.length;R.botao=await gira(90);R.girou=est();R.toast=TS.slice(n0).join(' | ');R.aviso=av();
+        var o=JSON.parse(ja),n=JSON.parse(JSON.stringify(S.mods[0]));R.soOGiroMudou=Object.keys(n).filter(function(k){return JSON.stringify(n[k])!==JSON.stringify(o[k])}).join(',')+' · o outro igual '+(JSON.stringify(S.mods[1])===jb);
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(100);R.desfaz=est()+' · '+av();loadState(st);draw();R.reabriu=est()+' · '+av();
+        /* com espaço: igual a antes */await cena(4000);n0=TS.length;await gira(90);R.semBater=est()+' · '+TS.slice(n0).join(' | ')+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "giro 0° · pegada 2000,2900,2000,2560 · nenhum", "antes: sem giro e sem aviso")
+        XCTAssertEqual(o["botao"] as? String, "tocou", "o botão da barra existe")
+        XCTAssertEqual(o["girou"] as? String, "giro 90° · pegada 2170,2730,1830,2730", "o móvel gira 90° (antes: ficava como estava)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Girado: 90°, mas ele entra em outro móvel. Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora")
+        XCTAssertEqual(o["aviso"] as? String, "Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 560 × 820 × 150 mm (largura × altura × profundidade)", "registrado em ⚠ avisos")
+        XCTAssertEqual(o["soOGiroMudou"] as? String, "rot,lx,lz · o outro igual true", "só o giro (rot, lx, lz) deste móvel muda; o outro igual")
+        XCTAssertEqual(o["desfaz"] as? String, "giro 0° · pegada 2000,2900,2000,2560 · nenhum", "↶ volta")
+        XCTAssertEqual(o["reabriu"] as? String, "giro 90° · pegada 2170,2730,1830,2730 · Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 560 × 820 × 150 mm (largura × altura × profundidade)", "salvar e reabrir mantém")
+        XCTAssertEqual(o["semBater"] as? String, "giro 90° · pegada 2170,2730,1830,2730 · Girado: 90° · nenhum", "com espaço: igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

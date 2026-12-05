@@ -34317,6 +34317,31 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // RELE-CONSERTO (Chefe 04/12, decisão: o conserto automático do 3D pode existir, mas NÃO muda o projeto; §3, §12). Quando o 3D sai quebrado (PEDIDO 45),
+    // ele se refaz relendo o projeto em objetos novos. Antes (d4c14ebf) o reler normalizava (wing vazio → 0 em 5 módulos da cozinha), trocava a escolha
+    // (nenhuma → módulo 1) e o salvar gravava isso. Aqui a quebra é forçada: o 1º diagnóstico depois de abrir acusa o módulo 1 sem caixas.
+    func testRELECONSERTO_ConsertoDo3DRefazSemMudarProjetoSalvoNemDesfazer() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var fecha3=async function(){var x=document.getElementById('v3x');if(x&&getComputedStyle(document.getElementById('v3')).display!=='none'){x.click();await W(250)}};
+        var salvo=function(){var p=pLoadAll().filter(function(q){return q.id===CUR})[0];return p?JSON.stringify(p.current):''};
+        for(const c of [['cozinha',function(){demoScene()},-1],['cozinha com módulo escolhido',function(){demoScene()},2],['sala',function(){demoSala()},-1]]){
+          loadState(initLimpo());c[1]();await W(900);await fecha3();S.m=S.mods[0];S.mods[0].x+=10;draw();await W(800);S.m=c[2]>=0?S.mods[c[2]]:null;draw();await W(100);try{saveNow()}catch(_){}
+          var j0=JSON.stringify(snapState()),s0=salvo(),h0=HIST.length+'/'+FUT.length,ob0=S.mods[0],x0=S.mods[0].x,sel0=S.m;
+          var d3=window.diag3,n=0;window.diag3=function(){var d=d3.apply(this,arguments);if(n++===0&&d.mods[0])d.mods[0].caixas=0;return d};window.__diag3Antes=null;
+          open3D();await W(1600);window.diag3=d3;var cons=!!window.__diag3Antes&&S.mods[0]!==ob0,cx=__boxes().length>0;var j1=JSON.stringify(snapState()),h1=HIST.length+'/'+FUT.length,esc=(sel0===null?S.m===null:S.mods.indexOf(S.m)===c[2]);
+          await fecha3();try{saveNow()}catch(_){}await W(200);var s1=salvo();document.getElementById('und').click();await W(100);
+          R[c[0]]=(cons?'consertou':'NÃO CONSERTOU')+' · 3D '+(cx?'com caixas':'SEM CAIXAS')+' · projeto '+(j1===j0?'igual':'MUDOU')+' · escolha '+(esc?'igual':'TROCOU')+' · salvo '+(s1===s0?'igual':'MUDOU')+' · desfazer '+(h1===h0?'igual':'MUDOU')+' · '+(Math.round(S.mods[0].x)===Math.round(x0-10)?'desfaz certo':'DESFAZ ERRADO')}
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        let ok = "consertou · 3D com caixas · projeto igual · escolha igual · salvo igual · desfazer igual · desfaz certo"
+        XCTAssertEqual(o["cozinha"] as? String, ok)
+        XCTAssertEqual(o["cozinha com módulo escolhido"] as? String, ok)
+        XCTAssertEqual(o["sala"] as? String, ok)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /// TEXTO-INTERNO (Chefe 02/12/2026, sobre o achado "Padrão editável (Adauto 26/11)" nos Ajustes): texto de interface não mostra nome de quem pediu
     /// ou fez, data de pedido nem nome de tarefa interna. Confere o texto visível das mesmas telas do teste de tradução (em português, que é a origem
     /// do inglês e do espanhol) e os dois dicionários inteiros. Comentário de código não entra.
@@ -35752,5 +35777,405 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["ligou"] as? String, "cozinha · pedra guardada igual true · 3D true · criar agora true", "ligar pelo 3D = aba Pedra: a pedra guardada aparece, sem mudar")
         XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
         XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* CANTO-FACE (erro comprovado pelo Code 2 na leva da planta; pedido do Chefe 04/12/2026): 2 modelos por categoria do catálogo + todos os cantos em L, criados
+       na parede de hoje, na face de uma parede desenhada no eixo e na face de uma parede inclinada. Campos do módulo (sem a posição), partsOf, linhas de corte,
+       plano de corte, orçamento e DXF têm que ser idênticos nas três. Antes, os 4 cantos em L criados com outra parede na tela saíam sem cnP, pcv, gf6 e rbP
+       (no guarda-roupa também sem fam 'gr' e div2700). A parede de hoje fica sem laterais pra ponta exposta ser a mesma das faces (com lateral, o tamponamento
+       automático da ponta exposta é diferente de propósito: comportamento correto, não é este erro). */
+    func testCANTOFACE_ModuloCriadoNaFaceDaParedeNovaSaiIgualAoDaParedeDeHoje() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        /* parede de hoje SEM laterais (ponta exposta igual à das faces), um cômodo desenhado no eixo e uma parede inclinada */
+        var cena=async function(){try{wvGo('f')}catch(_){}loadState(initLimpo());S.env='livre';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'n',R:'n'};S.mods=[];draw();
+         [[[4200,0],[8200,0]],[[8200,0],[8200,3500]],[[8200,3500],[4200,3500]],[[4200,3500],[4200,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([6000,1500],'Quarto 1','quarto');planAddWall([9000,500],[11800,3300],{});draw();await W(250);TL.length=0};
+        var POS=/^(uid|x|lx|lz|rot|wing|face)$/,J=function(f){try{return JSON.stringify(f())}catch(e){return 'ERRO '+e}};
+        var foto=function(m){var o={};Object.keys(m).sort().forEach(function(k){if(!POS.test(k))o[k]=m[k]});return o};
+        var cria=async function(vista,t){await cena();if(vista!=='f'){wvGo(vista);await W(100)}var an=new Set((S.mods||[]).concat((window.__wvSt&&__wvSt()&&__wvSt().mods)||[]));try{newTpl(JSON.parse(JSON.stringify(t)))}catch(e){return {erro:String(e)}}await W(120);if(vista!=='f'){wvGo('f');await W(120)}var nv=S.mods.filter(function(m){return !an.has(m)});draw();await W(40);
+         return {n:nv.length,campos:J(function(){return nv.map(foto)}),pecas:J(function(){return nv.map(function(m){return partsOf(m)})}),linhas:J(function(){return nv.map(function(m){return cutLines(m)})}),corte:J(function(){return cutGroups()}),/* o orçamento guarda o módulo dentro de cada linha: a posição dele (parede, x, face) sai da comparação, o resto fica */orc:(function(){try{return JSON.stringify(budget(),function(k,v){return POS.test(k)?undefined:v})}catch(e){return 'ERRO '+e}})(),dxf:J(function(){var d=dxfPecas();return dxfTexto(d.pecas||d,'t')}),aviso:TL.splice(0).filter(function(q){return /Atualizar/i.test(q)}).length}};
+        var dif=function(a,b){if(a.erro||b.erro)return ['ERRO '+(a.erro||b.erro)];var o=[];if(a.n!==b.n)o.push('nº '+a.n+'×'+b.n);if(a.campos!==b.campos){var x=JSON.parse(a.campos)[0]||{},y=JSON.parse(b.campos)[0]||{},ks=[];Object.keys(Object.assign({},x,y)).forEach(function(k){if(JSON.stringify(x[k])!==JSON.stringify(y[k]))ks.push(k)});o.push('campos ('+ks.join(',')+')')}if(a.pecas!==b.pecas)o.push('partsOf');if(a.linhas!==b.linhas)o.push('linhas de corte');if(a.corte!==b.corte)o.push('plano de corte');if(a.orc!==b.orc)o.push('orçamento');if(a.dxf!==b.dxf)o.push('DXF');if(a.aviso!==b.aviso)o.push('aviso Atualizar '+a.aviso+'×'+b.aviso);return o};
+        /* 2 modelos por categoria do catálogo + todos os cantos em L */
+        var L=[];CATS.forEach(function(c){var k=0;c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&k<2){k++;L.push(t)}});c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.corner&&L.indexOf(t)<0)L.push(t)})});
+        R.n=L.length;var out=[],erroFn=0;
+        for(var i=0;i<L.length;i++){var t=L[i],a=await cria('f',t),b=await cria('X2:+',t),c=await cria('X5:+',t);if(/ERRO/.test(a.orc+a.corte+a.dxf+a.pecas+a.linhas))erroFn++;var d1=dif(a,b),d2=dif(a,c);out.push(t.n+(t.corner?' [canto]':'')+': '+(d1.length||d2.length?'DIFERE'+(d1.length?' · eixo: '+d1.join(', '):'')+(d2.length?' · inclinada: '+d2.join(', '):''):'igual'))}
+        R.linhas=out;R.fotosComErro=erroFn;R.erros=__errs.slice(e0).join(' | ').slice(0,300);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["n"] as? NSNumber)?.intValue ?? -1, 32)
+        let esperado = [
+            "Balcão 2 portas: igual",
+            "Balcão 1 porta: igual",
+            "Aéreo 2 portas: igual",
+            "Aéreo 1 porta: igual",
+            "Canto em L (aéreo) · esquerdo [canto]: igual",
+            "Canto em L (aéreo) · direito [canto]: igual",
+            "Armário alto 2 portas: igual",
+            "Despenseiro: igual",
+            "Guarda-roupa 2 vãos: igual",
+            "Guarda-roupa 3 vãos: igual",
+            "Gabinete 2 portas: igual",
+            "Gabinete com gavetas: igual",
+            "Rack de TV: igual",
+            "Rack do zero (você monta): igual",
+            "Gaveteiro de escrivaninha: igual",
+            "Armário baixo 2 portas: igual",
+            "Módulo superior livre (nicho aberto): igual",
+            "Rack suspenso: igual",
+            "1P+Gav Ext 300mm: igual",
+            "2P 600mm: igual",
+            "Canto L guarda-roupa · esquerdo [canto]: igual",
+            "Canto L guarda-roupa · direito [canto]: igual",
+            "Fechamento até o teto (maleiro) 600mm: igual",
+            "Fechamento até o teto (maleiro) 900mm: igual",
+            "Sapateira 2P 600mm: igual",
+            "Gaveteiro interno 2P 800mm: igual",
+            "Cantoneira reta 300mm (prateleiras abertas): igual",
+            "Cantoneira reta 400mm (prateleiras abertas): igual",
+            "Passagem (ponte sobre a porta) 800mm: igual",
+            "Passagem (ponte sobre a porta) 1000mm: igual",
+            "Torre da sala · prateleiras + gavetas (2 portas): igual",
+            "Torre da sala · 1 porta, prateleiras + gavetas: igual",
+        ]
+        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado)
+        XCTAssertEqual((o["fotosComErro"] as? NSNumber)?.intValue ?? -1, 0)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* CANTO-FACE, o que não pode mudar: canto criado pelo catálogo e pelo botão "Canto em L" com cada parede na tela (fundo, esquerda, direita, face no eixo, face
+       inclinada) sai com as marcas de criação, fica escolhido, mostra o aviso de sempre ("criado no canto … da parede do fundo"), a vista continua a mesma, é 1 passo
+       e 1 desfazer. Antes, com outra parede na tela faltavam as marcas (no botão faltava cnP). Projeto salvo com canto sem as marcas: abrir, andar pelas vistas e
+       criar outro móvel NÃO muda esse canto (§12: o app não altera o que já existe). */
+    func testCANTOFACE_CantoPeloCatalogoEPeloBotaoComOutraParedeNaTelaEProjetoSalvoIntacto() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},TL=[];__errs.length=0;window.toast=function(t){TL.push(String(t))};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        var cena=async function(){try{wvGo('f')}catch(_){}loadState(initLimpo());S.env='livre';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.mods=[];draw();
+         [[[4200,0],[8200,0]],[[8200,0],[8200,3500]],[[8200,3500],[4200,3500]],[[4200,3500],[4200,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([6000,1500],'Quarto 1','quarto');planAddWall([9000,500],[11800,3300],{});draw();await W(300);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        var canonF=function(fn){var w=__wvAt();if(w)__wvCanon();try{return fn()}finally{if(w)__wvTo(w)}};
+        var prof=function(){return canonF(function(){return JSON.stringify(snapState())})};
+        var POS=/^(uid|x|lx|lz|rot|wing|face)$/,marcas=function(m){return ['cnP','pcv','gf6','rbP','fam','div2700'].map(function(k){return k+'='+m[k]}).join(' ')};
+        var caso=async function(vista,como){await cena();if(vista!=='f'){wvGo(vista);await W(150)}var p0=prof(),h0=HIST.length,v0=(__wvAt()||'f')+' '+S.W+'×'+S.H+' mods '+S.mods.length;TL.length=0;
+         if(como==='tpl')newTpl(achar('Canto em L (aéreo) · esquerdo'));else if(como==='gr')newTpl(achar('Canto L guarda-roupa · direito'));else if(como==='mk')mkCorner('e');await W(250);
+         var v1=(__wvAt()||'f')+' '+S.W+'×'+S.H+' mods '+S.mods.length,sel=canonF(function(){return S.m&&S.m.corner?'canto escolhido':'outro'}),cz=canonF(function(){return S.mods.filter(function(m){return m.corner})}),av=TL.filter(function(q){return /Canto em L|Atualizar/.test(q)}).join(' / ');
+         var r={vista:v0+' → '+v1,cantos:cz.length,marcas:cz[0]?marcas(cz[0]):'',sel:sel,aviso:av,passos:HIST.length-h0};document.getElementById('und').click();await W(350);r.desfez=prof()===p0;r.vistaDepois=(__wvAt()||'f');return r};
+        var NM={tpl:'catálogo · canto aéreo esquerdo',gr:'catálogo · canto do guarda-roupa direito',mk:'botão Canto em L'};
+        R.linhas=[];for(var c of ['tpl','gr','mk'])for(var v of ['f','e','d','X2:+','X5:+']){var r=await caso(v,c);R.linhas.push(NM[c]+' com '+v+' na tela: '+r.cantos+' canto · '+r.marcas+' · '+r.sel+' · vista '+r.vista+' · passos '+r.passos+' · desfez '+r.desfez+' · continua em '+r.vistaDepois+(r.aviso?' · '+r.aviso:''))}
+        /* projeto salvo com canto criado SEM as marcas (como saía antes): abrir, andar pelas vistas e criar outro móvel não muda esse canto; o aviso de sempre continua */
+        await cena();newTpl(achar('Canto L guarda-roupa · esquerdo'));await W(200);var cz=S.mods.filter(function(m){return m.corner})[0];['cnP','pcv','gf6','rbP','fam','div2700'].forEach(function(k){delete cz[k]});var velho=JSON.parse(JSON.stringify(snapState()));loadState(JSON.parse(JSON.stringify(velho)));draw();await W(300);
+        var cv=function(){return canonF(function(){var m=S.mods.filter(function(q){return q.corner})[0];return m?marcas(m):'sem canto'})};R.salvoAoAbrir=cv();wvGo('e');await W(120);wvGo('X2:+');await W(120);newTpl(achar('Balcão 2 portas'));await W(200);wvGo('f');await W(150);draw();await W(100);R.salvoDepoisDeAndarECriar=cv()+' · módulos '+S.mods.length;
+        R.erros=__errs.length;R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
+        """#)
+        let esperado = [
+            "catálogo · canto aéreo esquerdo com f na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f",
+            "catálogo · canto aéreo esquerdo com e na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e · Canto em L aéreo criado no canto esquerdo da parede do fundo · a perna dele aparece nesta parede (veja no 3D)",
+            "catálogo · canto aéreo esquerdo com d na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D)",
+            "catálogo · canto aéreo esquerdo com X2:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+ · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D)",
+            "catálogo · canto aéreo esquerdo com X5:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+ · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D)",
+            "catálogo · canto do guarda-roupa direito com f na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f",
+            "catálogo · canto do guarda-roupa direito com e na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D)",
+            "catálogo · canto do guarda-roupa direito com d na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d · Canto em L criado no canto direito da parede do fundo · a perna dele aparece nesta parede (veja no 3D)",
+            "catálogo · canto do guarda-roupa direito com X2:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+ · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D)",
+            "catálogo · canto do guarda-roupa direito com X5:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+ · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D)",
+            "botão Canto em L com f na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f",
+            "botão Canto em L com e na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e",
+            "botão Canto em L com d na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d",
+            "botão Canto em L com X2:+ na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+",
+            "botão Canto em L com X5:+ na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+",
+        ]
+        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado)
+        XCTAssertEqual(o["salvoAoAbrir"] as? String, "cnP=undefined pcv=undefined gf6=undefined rbP=undefined fam=undefined div2700=undefined")
+        XCTAssertEqual(o["salvoDepoisDeAndarECriar"] as? String, "cnP=undefined pcv=undefined gf6=undefined rbP=undefined fam=undefined div2700=undefined · módulos 2")
+        XCTAssertEqual((o["erros"] as? NSNumber)?.intValue ?? -1, 0)
+    }
+
+    /* TRENA-FAMÍLIA 1/4 (auditoria pedida pelo Chefe, 04/12/2026, sobre o item 7 do Adauto 03/12): painel "📐 Medidas" nas paredes de HOJE (fundo, esquerda, direita),
+       campo por campo. Em cada ciclo: leitura SEM PEDIDO não preenche nem muda; leitura ATRASADA (pediu, trocou de parede) não muda nada; leitura PEDIDA preenche só
+       o campo; a prévia e o Cancelar não gravam (foto do projeto + histórico + lista de peças iguais); o Aplicar grava só aquele campo, num passo, e a medida aplicada
+       é a mesma no dado, na planta, no 3D e na vista 2D; salvar/reabrir mantém; desfazer e refazer voltam ao estado exato. Com décimo e em cm. Leitura SIMULADA. */
+    func testTRENAFAMILIA_ParedesDeHojeTrenaPedidaAtrasadaSemPedidoDecimoCmAplicarEm2D3DPlantaSalvarEDesfazer() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var pn=function(){return document.getElementById('pmw')},cp=function(k){var e=pn()&&pn().querySelector('[data-pmwf="'+k+'"]');return e?e.value:'sem campo'},bt=function(s){return pn()&&pn().querySelector(s)};
+        var medir=async function(k){bt('[data-pmwtr="'+k+'"]').click();await W(40)};
+        var und=async function(){document.getElementById('und').click();await W(350)},red=async function(){var b=document.getElementById('red');if(b){b.click();await W(350)}};
+        var canonF=function(fn){var w=__wvAt();if(w)__wvCanon();try{return fn()}finally{if(w)__wvTo(w)}};
+        var prof=function(){return canonF(function(){var z=snapState();(z.mods||[]).forEach(function(m){if(m.wing===0)delete m.wing});if(z.m&&z.m.wing===0)delete z.m.wing;return JSON.stringify(z)})};
+        var lista=function(){return canonF(function(){return JSON.stringify(S.mods.map(function(m){return [m.x,m.b,m.w,m.h,m.d,m.wing||'',partsOf(m).map(function(p){return [p.name,p.L,p.W,p.t,p.q]})]}))})};
+        var VW={F:'f',L:'e',R:'d'},KD={len:'len',h:'h0',t:'t'};
+        var dado=function(w){return canonF(function(){var c=wallCfg(w);return {len:+c.len,h:+c.h0,t:+c.t}})};
+        var planta=function(w){return canonF(function(){var f=planFaces().filter(function(q){return q.id===w})[0],pw=planWalls().filter(function(q){return q.id===w})[0];return {len:Math.round(Math.hypot(f.b[0]-f.a[0],f.b[1]-f.a[1])*10)/10,h:f.h,t:pw.t}})};
+        var d3=function(w){return canonF(function(){__build();var b=__bg().filter(function(q){return q.wl===w})[0];if(!b)return null;return w==='F'?{x:b.x1-b.x0,h:b.y1,t:b.z1-b.z0}:{x:b.z1,h:b.y1,t:b.x1-b.x0}})};
+        var vista=function(w){var a=__wvAt();if((a||'f')!==VW[w])return null;return {len:S.W,h:S.H}};
+        var cena=async function(un){try{if(pmw.aberto())pmw.fecha()}catch(_){}try{wvGo('f')}catch(_){}arqueUnidade(un||'mm');loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'s',R:'s'};S.obra=null;draw();newTpl(T('Guarda-roupa 2 vãos'));await W(250);draw();await W(600);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        var abreNa=async function(w){wvGo(VW[w]);await W(150);if(!pmw.aberto()){document.querySelector('#wvbar [data-pmwopen]').click();await W(100)}};
+        var fechaLz=function(){var lz=document.getElementById('lzm');if(lz)lz.hidden=true};
+        /* um ciclo completo num campo de uma parede de hoje */
+        var ciclo=async function(w,k,val,un){var F=[],ok=function(nome,c,det){if(!c)F.push(nome+(det?' ['+det+']':''))};await cena(un);await abreNa(w);var p0=prof(),l0=lista(),h0=HIST.length,d0=dado(w),g0=d3(w),outro=w==='F'?'L':'F';
+         /* sem pedido */arqueLaser(val);await W(200);fechaLz();var e=pmw.estado();ok('sem pedido não preenche',e&&e.previa[k]===null);ok('sem pedido não muda',prof()===p0&&HIST.length===h0);
+         /* atrasada: pede e troca de parede */await medir(k);wvGo(VW[outro]);await W(200);arqueLaser(val);await W(250);fechaLz();ok('atrasada não muda',prof()===p0&&HIST.length===h0,'hist '+(HIST.length-h0));e=pmw.estado();ok('atrasada não preenche o painel novo',!e||(e.previa.len===null&&e.previa.h===null&&e.previa.t===null));try{pmw.fecha()}catch(_){}
+         /* pedida */await abreNa(w);await medir(k);var dest=trenaCap.ativa();ok('pedido aberto no campo',dest&&dest.dest.campo===k&&dest.dest.wallId===w,JSON.stringify(dest&&dest.dest));arqueLaser(val);await W(450);e=pmw.estado();ok('pedida preenche',e&&Math.abs(e.previa[k]-val)<0.051,String(e&&e.previa[k]));ok('prévia não grava',prof()===p0&&HIST.length===h0);var campoTxt=cp(k);
+         /* cancelar */bt('[data-pmwcan]').click();await W(250);ok('cancelar deixa igual',prof()===p0&&HIST.length===h0&&lista()===l0);
+         /* aplicar */await abreNa(w);await medir(k);arqueLaser(val);await W(450);bt('[data-pmwok]').click();await W(450);var d1=dado(w),esp=Math.round(val*10)/10;ok('aplicou no dado',Math.abs(d1[k]-esp)<0.001,d1[k]+' × '+esp);['len','h','t'].forEach(function(q){if(q!==k)ok('não mexeu em '+q,d1[q]===d0[q],d0[q]+'→'+d1[q])});ok('1 passo',HIST.length-h0===1,String(HIST.length-h0));ok('lista igual',lista()===l0);
+         var pl=planta(w);ok('planta = dado',Math.abs(pl[k]-d1[k])<0.11,pl[k]+' × '+d1[k]);var g1=d3(w);if(g0&&g1){var kk=k==='len'?'x':k,dg=g1[kk]-g0[kk],dd=d1[k]-d0[k];ok('3D = dado',Math.abs(dg-dd)<0.11||(k==='t'&&w==='F'&&Math.abs(g1.t-d1.t)<0.11),'Δ3D '+dg+' × Δdado '+dd)}else ok('3D tem a parede',false);
+         var vs=vista(w);if(k!=='t')ok('vista 2D = dado',vs&&Math.abs(vs[k]-d1[k])<=0.5,JSON.stringify(vs)+' × '+d1[k]);
+         /* salvar e reabrir */var p1=prof();canonF(function(){});wvGo('f');await W(100);var z=JSON.parse(JSON.stringify(snapState()));loadState(z);draw();await W(250);var d2=dado(w);ok('salvar/reabrir mantém',Math.abs(d2[k]-d1[k])<0.001&&prof()===p1,d2[k]+' × '+d1[k]);
+         /* desfazer / refazer */loadState(JSON.parse(p1));draw();await W(150);
+         return {campo:campoTxt,d0:d0[k],d1:d1[k],F:F}};
+        var desf=async function(w,k,val){await cena();await abreNa(w);var p0=prof();await medir(k);arqueLaser(val);await W(450);bt('[data-pmwok]').click();await W(450);var p1=prof();await und();var a=prof()===p0;await red();var b=prof()===p1;return 'desfaz '+a+' · refaz '+b};
+        var CASOS=[['F','len',3600,'mm'],['F','h',2600.4,'mm'],['F','t',120,'cm'],['L','len',3000.4,'mm'],['L','h',2500,'cm'],['L','t',100,'mm'],['R','len',3200,'cm'],['R','h',2550,'mm'],['R','t',110.4,'mm']];
+        R.linhas=[];for(var i=0;i<CASOS.length;i++){var c=CASOS[i],r=await ciclo(c[0],c[1],c[2],c[3]);R.linhas.push(c.join(' ')+': campo '+r.campo+' · '+r.d0+'→'+r.d1+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok'))}
+        R.desfazer=[await desf('F','len',3600),await desf('L','h',2500),await desf('R','t',110)].join(' | ');
+        arqueUnidade('mm');R.erros=__errs.slice(e0).join(' | ').slice(0,400);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
+        """#)
+        let esperado = [
+            "F len 3600 mm: campo 3600 · 4000→3600 · ok",
+            "F h 2600.4 mm: campo 2600,4 · 2700→2600.4 · ok",
+            "F t 120 cm: campo 12 · 150→120 · ok",
+            "L len 3000.4 mm: campo 3000,4 · 3500→3000.4 · ok",
+            "L h 2500 cm: campo 250 · 2700→2500 · ok",
+            "L t 100 mm: campo 100 · 150→100 · ok",
+            "R len 3200 cm: campo 320 · 3500→3200 · ok",
+            "R h 2550 mm: campo 2550 · 2700→2550 · ok",
+            "R t 110.4 mm: campo 110,4 · 150→110.4 · ok",
+        ]
+        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado, "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
+        XCTAssertEqual(o["desfazer"] as? String, "desfaz true · refaz true | desfaz true · refaz true | desfaz true · refaz true")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* TRENA-FAMÍLIA 2/4 (Chefe 04/12/2026): o mesmo ciclo na parede NOVA (desenhada na planta), aberta pela vista de frente da face e pela planta. Além do ciclo:
+       o décimo é avisado antes do Aplicar (a base guarda mm inteiro) e a lista de avisos da prévia é a do app depois de aplicar. Leitura SIMULADA. */
+    func testTRENAFAMILIA_ParedeNovaPelaVistaEPelaPlantaDecimoCmAvisosEm2D3DPlantaSalvarEDesfazer() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var pn=function(){return document.getElementById('pmw')},cp=function(k){var e=pn()&&pn().querySelector('[data-pmwf="'+k+'"]');return e?e.value:'sem campo'},bt=function(s){return pn()&&pn().querySelector(s)};
+        var medir=async function(k){bt('[data-pmwtr="'+k+'"]').click();await W(40)};
+        var und=async function(){document.getElementById('und').click();await W(350)},red=async function(){var b=document.getElementById('red');if(b){b.click();await W(350)}};
+        var canonF=function(fn){var w=__wvAt();if(w)__wvCanon();try{return fn()}finally{if(w)__wvTo(w)}};
+        var prof=function(){return canonF(function(){var z=snapState();(z.mods||[]).forEach(function(m){if(m.wing===0)delete m.wing});if(z.m&&z.m.wing===0)delete z.m.wing;return JSON.stringify(z)})};
+        var lista=function(){return canonF(function(){return JSON.stringify(S.mods.map(function(m){return [m.x,m.b,m.w,m.h,m.d,m.wing||'',partsOf(m).map(function(p){return [p.name,p.L,p.W,p.t,p.q]})]}))})};
+        var fechaLz=function(){var lz=document.getElementById('lzm');if(lz)lz.hidden=true};
+        var abreBt=async function(){var q=document.getElementById('pmwpl');if(q&&!q.hidden){q.click();await W(150);return true}return false};
+        var cenaX=async function(un){try{if(pmw.aberto())pmw.fecha()}catch(_){}try{document.querySelector('[data-pl2fecha]').click()}catch(_){}try{wvGo('f')}catch(_){}arqueUnidade(un||'mm');loadState(initLimpo());S.env='livre';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.obra=null;S.mods=[];draw();
+         [[[4200,0],[7000,0]],[[7000,0],[7000,2900]],[[7000,2900],[4200,2900]],[[4200,2900],[4200,0]],[[7000,0],[9500,0]],[[9500,0],[9500,2900]],[[9500,2900],[7000,2900]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');draw();await W(300);wvGo('X6:+');await W(150);newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=100;draw();await W(150);wvGo('f');await W(600);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        var dX=function(id){return canonF(function(){var w=planWalls().filter(function(q){return q.id===id})[0];return {len:Math.round(Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1])*10)/10,h:+w.h0,t:+w.t}})};
+        var pX=function(f){return canonF(function(){var q=planFaces().filter(function(z){return z.id===f})[0];return q?{len:Math.round(Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1])*10)/10,h:+q.h}:null})};
+        var gX=function(id){return canonF(function(){__build();var b=__bg().filter(function(q){return q.wl===id})[0];if(!b)return null;var a=b.x1-b.x0,c=b.z1-b.z0;return {len:Math.max(a,c),t:Math.min(a,c),h:b.y1}})};
+        var todas=function(){return canonF(function(){return planWalls().filter(function(q){return !q.leg}).map(function(w){var g=gX(w.id);return w.id+' '+Math.round(Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]))+'/'+w.h0+'/'+w.t+(g?' 3D '+Math.round(g.len)+'/'+Math.round(g.h)+'/'+Math.round(g.t):' 3D ?')}).join(' | ')})};
+        /* parede nova pela vista de frente da face */
+        var cicloX=async function(k,val,un,via){var F=[],ok=function(nome,c,det){if(!c)F.push(nome+(det?' ['+det+']':''))};await cenaX(un);var abre=async function(){if(via==='planta'){plantaAbre();await W(200);planNav({room:'C2',face:'X6:+'});await W(150);await abreBt()}else{wvGo('X6:+');await W(200);document.querySelector('#wvbar [data-pmwopen]').click();await W(150)}};
+         await abre();var p0=prof(),l0=lista(),h0=HIST.length,d0=dX('X6'),g0=gX('X6'),e=pmw.estado();ok('abriu a parede certa',e&&e.paredeNova==='X6',JSON.stringify(e&&[e.paredeNova,e.face]));
+         arqueLaser(val);await W(200);fechaLz();e=pmw.estado();ok('sem pedido não preenche',e&&e.previa[k]===null);ok('sem pedido não muda',prof()===p0&&HIST.length===h0);
+         await medir(k);if(via==='planta'){planNav({room:'C1'});await W(200)}else{wvGo('X2:-');await W(250)}arqueLaser(val);await W(250);fechaLz();ok('atrasada não muda',prof()===p0&&HIST.length===h0,'hist '+(HIST.length-h0));e=pmw.estado();ok('atrasada não preenche o painel novo',!e||(e.previa.len===null&&e.previa.h===null&&e.previa.t===null),JSON.stringify(e&&e.previa));try{pmw.fecha()}catch(_){}
+         await abre();await medir(k);var dest=trenaCap.ativa();ok('pedido no campo',dest&&dest.dest.campo===k&&dest.dest.wallId==='X6',JSON.stringify(dest&&dest.dest));arqueLaser(val);await W(500);e=pmw.estado();var esp=Math.round(val);ok('pedida preenche (mm inteiro)',e&&e.previa[k]===esp,String(e&&e.previa[k]));ok('décimo avisado antes',Math.abs(val-esp)<0.049||!!(e&&e.arredonda&&e.arredonda[k]),JSON.stringify(e&&e.arredonda));ok('prévia não grava',prof()===p0&&HIST.length===h0);var campoTxt=cp(k),av=(e&&e.conflitos||[]).length;
+         bt('[data-pmwcan]').click();await W(250);ok('cancelar deixa igual',prof()===p0&&HIST.length===h0&&lista()===l0);
+         await abre();await medir(k);arqueLaser(val);await W(500);var pv=pmw.estado().conflitos.filter(function(q){return !/cômodo vizinho/i.test(q)}).sort();bt('[data-pmwok]').click();await W(600);draw();await W(250);var d1=dX('X6');ok('aplicou no dado',d1[k]===esp,d1[k]+' × '+esp);['len','h','t'].forEach(function(q){if(q!==k)ok('não mexeu em '+q,d1[q]===d0[q],d0[q]+'→'+d1[q])});ok('1 passo',HIST.length-h0===1,String(HIST.length-h0));ok('lista igual',lista()===l0);
+         var app=fgConflitos().concat(fgForaParede()).map(function(c){return String(c.texto).replace(/^Atenção:\s*/,'').replace(/\s*Nenhuma medida foi alterada\.?$/,'')}).sort();ok('avisos prévia = app',JSON.stringify(pv)===JSON.stringify(app),JSON.stringify(pv)+' × '+JSON.stringify(app));
+         var pl=pX('X6:+');if(k!=='t')ok('planta = dado',pl&&pl[k]===d1[k],JSON.stringify(pl)+' × '+d1[k]);var g1=gX('X6');ok('3D = dado',g1&&Math.abs(g1[k]-d1[k])<0.6,JSON.stringify(g1)+' × '+d1[k]);
+         if(via==='planta'){try{document.querySelector('[data-pl2fecha]').click()}catch(_){}await W(100)}wvGo('X6:+');await W(200);if(k!=='t')ok('vista 2D = dado',(k==='len'?S.W:S.H)===d1[k],S.W+'×'+S.H+' × '+d1[k]);wvGo('f');await W(100);
+         var p1=prof();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(250);var d2=dX('X6');ok('salvar/reabrir mantém',d2[k]===d1[k]&&prof()===p1,d2[k]+' × '+d1[k]);
+         loadState(JSON.parse(p1));draw();await W(100);return {campo:campoTxt,d0:d0[k],d1:d1[k],av:av,F:F}};
+        var desfX=async function(k,val){await cenaX();wvGo('X6:+');await W(200);document.querySelector('#wvbar [data-pmwopen]').click();await W(150);var p0=prof();await medir(k);arqueLaser(val);await W(500);bt('[data-pmwok]').click();await W(600);var p1=prof();await und();var a=prof()===p0;await red();var b=prof()===p1;return 'desfaz '+a+' · refaz '+b};
+        R.linhas=[];var CX=[['len',2500],['h',2600],['t',120]];
+        for(var i=0;i<CX.length;i++){var c=CX[i],r;
+         r=await cicloX(c[0],c[1],'mm','vista');R.linhas.push('X6 '+c.join(' ')+' mm vista: campo '+r.campo+' · '+r.d0+'→'+r.d1+' · avisos '+r.av+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok')+' · '+(await desfX(c[0],c[1])));
+         r=await cicloX(c[0],c[1],'mm','planta');R.linhas.push('X6 '+c.join(' ')+' mm planta: campo '+r.campo+' · '+r.d0+'→'+r.d1+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok'));
+         r=await cicloX(c[0],c[1]+0.4,'mm','vista');R.linhas.push('X6 '+c.join(' ')+' décimo: campo '+r.campo+' · '+r.d0+'→'+r.d1+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok'));
+         r=await cicloX(c[0],c[1],'cm','vista');R.linhas.push('X6 '+c.join(' ')+' cm: campo '+r.campo+' · '+r.d0+'→'+r.d1+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok'))}
+        arqueUnidade('mm');R.erros=__errs.slice(e0).join(' | ').slice(0,400);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
+        """#)
+        let esperado = [
+            "X6 len 2500 mm vista: campo 2500 · 2900→2500 · avisos 0 · ok · desfaz true · refaz true",
+            "X6 len 2500 mm planta: campo 2500 · 2900→2500 · ok",
+            "X6 len 2500 décimo: campo 2500 · 2900→2500 · ok",
+            "X6 len 2500 cm: campo 250 · 2900→2500 · ok",
+            "X6 h 2600 mm vista: campo 2600 · 2700→2600 · avisos 0 · ok · desfaz true · refaz true",
+            "X6 h 2600 mm planta: campo 2600 · 2700→2600 · ok",
+            "X6 h 2600 décimo: campo 2600 · 2700→2600 · ok",
+            "X6 h 2600 cm: campo 260 · 2700→2600 · ok",
+            "X6 t 120 mm vista: campo 120 · 150→120 · avisos 0 · ok · desfaz true · refaz true",
+            "X6 t 120 mm planta: campo 120 · 150→120 · ok",
+            "X6 t 120 décimo: campo 120 · 150→120 · ok",
+            "X6 t 120 cm: campo 12 · 150→120 · ok",
+        ]
+        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado, "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* TRENA-FAMÍLIA 3/4 (Chefe 04/12/2026): aba "Cômodo inteiro" no cômodo de hoje (Largura, Profundidade, Pé-direito) e no cômodo desenhado (pela planta, com o vizinho
+       avisado antes). Dois erros achados nesta auditoria viram teste aqui:
+       · TRENA-PROF-DECIMO: a profundidade do cômodo de hoje é mm inteiro em todo o app (roomD arredonda). Antes o painel gravava 3000,6 e planta/3D/laterais usavam 3001.
+         Agora grava o inteiro e mostra "vai gravar" antes do Aplicar (profDecimo*).
+       · TRENA-PROF-LATERAL: com móvel na parede lateral até 3300, Profundidade 2500 era confirmada como 2500 e o app continuava em 3300, sem aviso. Agora a prévia avisa
+         em quanto fica de verdade, a confirmação diz "(fica em 3300 mm)" e o campo mostra o que o app usa (profLateral*). A regra do app não mudou. Leitura SIMULADA. */
+    func testTRENAFAMILIA_ComodoInteiroDeHojeEDesenhadoProfundidadeInteiraEAvisoDaLateral() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var pn=function(){return document.getElementById('pmw')},cp=function(k){var e=pn()&&pn().querySelector('[data-pmwf="'+k+'"]');return e?e.value:'sem campo'},bt=function(s){return pn()&&pn().querySelector(s)};
+        var medir=async function(k){bt('[data-pmwtr="'+k+'"]').click();await W(40)};
+        var und=async function(){document.getElementById('und').click();await W(350)},red=async function(){var b=document.getElementById('red');if(b){b.click();await W(350)}};
+        var canonF=function(fn){var w=__wvAt();if(w)__wvCanon();try{return fn()}finally{if(w)__wvTo(w)}};
+        var prof=function(){return canonF(function(){var z=snapState();(z.mods||[]).forEach(function(m){if(m.wing===0)delete m.wing});if(z.m&&z.m.wing===0)delete z.m.wing;return JSON.stringify(z)})};
+        var lista=function(){return canonF(function(){return JSON.stringify(S.mods.map(function(m){return [m.x,m.b,m.w,m.h,m.d,m.wing||'',partsOf(m).map(function(p){return [p.name,p.L,p.W,p.t,p.q]})]}))})};
+        var fechaLz=function(){var lz=document.getElementById('lzm');if(lz)lz.hidden=true};
+        var abreBt=async function(){var q=document.getElementById('pmwpl');if(q&&!q.hidden){q.click();await W(150);return true}return false};
+        var cenaX=async function(un){try{if(pmw.aberto())pmw.fecha()}catch(_){}try{document.querySelector('[data-pl2fecha]').click()}catch(_){}try{wvGo('f')}catch(_){}arqueUnidade(un||'mm');loadState(initLimpo());S.env='livre';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.obra=null;S.mods=[];draw();
+         [[[4200,0],[7000,0]],[[7000,0],[7000,2900]],[[7000,2900],[4200,2900]],[[4200,2900],[4200,0]],[[7000,0],[9500,0]],[[9500,0],[9500,2900]],[[9500,2900],[7000,2900]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');draw();await W(300);wvGo('X6:+');await W(150);newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=100;draw();await W(150);wvGo('f');await W(600);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        var dX=function(id){return canonF(function(){var w=planWalls().filter(function(q){return q.id===id})[0];return {len:Math.round(Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1])*10)/10,h:+w.h0,t:+w.t}})};
+        var pX=function(f){return canonF(function(){var q=planFaces().filter(function(z){return z.id===f})[0];return q?{len:Math.round(Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1])*10)/10,h:+q.h}:null})};
+        var gX=function(id){return canonF(function(){__build();var b=__bg().filter(function(q){return q.wl===id})[0];if(!b)return null;var a=b.x1-b.x0,c=b.z1-b.z0;return {len:Math.max(a,c),t:Math.min(a,c),h:b.y1}})};
+        var todas=function(){return canonF(function(){return planWalls().filter(function(q){return !q.leg}).map(function(w){var g=gX(w.id);return w.id+' '+Math.round(Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]))+'/'+w.h0+'/'+w.t+(g?' 3D '+Math.round(g.len)+'/'+Math.round(g.h)+'/'+Math.round(g.t):' 3D ?')}).join(' | ')})};
+        var VW={F:'f',L:'e',R:'d'},KD={len:'len',h:'h0',t:'t'};
+        var dado=function(w){return canonF(function(){var c=wallCfg(w);return {len:+c.len,h:+c.h0,t:+c.t}})};
+        var planta=function(w){return canonF(function(){var f=planFaces().filter(function(q){return q.id===w})[0],pw=planWalls().filter(function(q){return q.id===w})[0];return {len:Math.round(Math.hypot(f.b[0]-f.a[0],f.b[1]-f.a[1])*10)/10,h:f.h,t:pw.t}})};
+        var d3=function(w){return canonF(function(){__build();var b=__bg().filter(function(q){return q.wl===w})[0];if(!b)return null;return w==='F'?{x:b.x1-b.x0,h:b.y1,t:b.z1-b.z0}:{x:b.z1,h:b.y1,t:b.x1-b.x0}})};
+        var vista=function(w){var a=__wvAt();if((a||'f')!==VW[w])return null;return {len:S.W,h:S.H}};
+        var cena=async function(un){try{if(pmw.aberto())pmw.fecha()}catch(_){}try{wvGo('f')}catch(_){}arqueUnidade(un||'mm');loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'s',R:'s'};S.obra=null;draw();newTpl(T('Guarda-roupa 2 vãos'));await W(250);draw();await W(600);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        var abreNa=async function(w){wvGo(VW[w]);await W(150);if(!pmw.aberto()){document.querySelector('#wvbar [data-pmwopen]').click();await W(100)}};
+        
+        /* cômodo de hoje (retangular, paredes F/L/R): aba Cômodo inteiro */
+        var sala=function(){return canonF(function(){var f=d3('F'),l=d3('L'),r=d3('R');return {rW:+S.W,rD:+S.RD,rH:+S.H,pl:[planta('F').len,planta('L').len,planta('R').len,planta('F').h,planta('L').h,planta('R').h].join('/'),d3:[f&&f.x,l&&l.x,r&&r.x,f&&f.h,l&&l.h,r&&r.h].join('/'),cfg:[dado('F').len,dado('L').len,dado('R').len,dado('F').h,dado('L').h,dado('R').h].join('/')}})};
+        var cicloC=async function(k,val,un){var F=[],ok=function(nome,c,det){if(!c)F.push(nome+(det?' ['+det+']':''))};await cena(un);await abreNa('F');bt('[data-pmwaba="comodo"]').click();await W(80);var p0=prof(),l0=lista(),h0=HIST.length,s0=sala();
+         arqueLaser(val);await W(200);fechaLz();var e=pmw.estado();ok('sem pedido não preenche',e&&e.previa[k]===null);ok('sem pedido não muda',prof()===p0&&HIST.length===h0);
+         await medir(k);var dest=trenaCap.ativa();ok('pedido no campo do cômodo',dest&&dest.dest.campo===k&&dest.dest.wallId===null,JSON.stringify(dest&&dest.dest));wvGo('e');await W(200);arqueLaser(val);await W(250);fechaLz();ok('atrasada não muda',prof()===p0&&HIST.length===h0);try{pmw.fecha()}catch(_){}
+         await abreNa('F');bt('[data-pmwaba="comodo"]').click();await W(80);await medir(k);arqueLaser(val);await W(450);e=pmw.estado();var espC=k==='rD'?Math.round(val):Math.round(val*10)/10;ok('pedida preenche',e&&Math.abs(e.previa[k]-espC)<0.051,String(e&&e.previa[k]));ok('profundidade com décimo avisada antes',k!=='rD'||Math.abs(val-espC)<0.049||!!(e.arredonda&&e.arredonda.rD),JSON.stringify(e.arredonda));ok('prévia não grava',prof()===p0&&HIST.length===h0);var campoTxt=cp(k),af=(e.afetadas||[]).length;
+         bt('[data-pmwcan]').click();await W(250);ok('cancelar deixa igual',prof()===p0&&HIST.length===h0&&lista()===l0);
+         await abreNa('F');bt('[data-pmwaba="comodo"]').click();await W(80);await medir(k);arqueLaser(val);await W(450);bt('[data-pmwok]').click();await W(450);var s1=sala(),esp=espC;ok('dado = o que o app usa',k!=='rD'||s1.rD===canonF(function(){return roomD()}),s1.rD+' × '+canonF(function(){return roomD()}));ok('aplicou no dado',Math.abs(s1[k]-esp)<0.001,s1[k]+' × '+esp);['rW','rD','rH'].forEach(function(q){if(q!==k)ok('não mexeu em '+q,s1[q]===s0[q],s0[q]+'→'+s1[q])});ok('1 passo',HIST.length-h0===1,String(HIST.length-h0));ok('lista igual',lista()===l0);
+         ok('planta = dado',s1.pl===s1.cfg,s1.pl+' × '+s1.cfg);var gi={rW:0,rD:1,rH:3}[k],g0=s0.d3.split('/'),g1=s1.d3.split('/');ok('3D acompanhou',Math.abs((g1[gi]-g0[gi])-(s1[k]-s0[k]))<0.11,s0.d3+' → '+s1.d3);if(k==='rD')ok('3D lateral direita também',Math.abs((g1[2]-g0[2])-(s1[k]-s0[k]))<0.11);if(k==='rH')ok('3D todas as alturas',g1[3]===g1[4]&&g1[4]===g1[5],s1.d3);
+         var p1=prof();wvGo('f');await W(100);loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(250);ok('salvar/reabrir mantém',prof()===p1);var pu=prof();await 0;
+         return {campo:campoTxt,d0:s0[k],d1:s1[k],af:af,F:F}};
+        var desfC=async function(k,val){await cena();await abreNa('F');bt('[data-pmwaba="comodo"]').click();await W(80);var p0=prof();await medir(k);arqueLaser(val);await W(450);bt('[data-pmwok]').click();await W(450);var p1=prof();await und();var a=prof()===p0;await red();var b=prof()===p1;return 'desfaz '+a+' · refaz '+b};
+        /* cômodo desenhado (Quarto 1), pela planta */
+        var RC={rW:'larg',rD:'prof',rH:'pe'};
+        var cicloD=async function(k,val,un){var F=[],ok=function(nome,c,det){if(!c)F.push(nome+(det?' ['+det+']':''))};await cenaX(un);var abre=async function(){plantaAbre();await W(200);planNav({room:'C1'});await W(150);await abreBt()};await abre();var p0=prof(),l0=lista(),h0=HIST.length,t0=todas(),e=pmw.estado();ok('abriu o cômodo',e&&e.comodo==='C1'&&e.aba==='comodo',JSON.stringify(e&&[e.comodo,e.aba]));
+         arqueLaser(val);await W(200);fechaLz();e=pmw.estado();ok('sem pedido não preenche',e&&e.previa[k]===null);ok('sem pedido não muda',prof()===p0&&HIST.length===h0);
+         await medir(k);planNav({room:'C2'});await W(250);arqueLaser(val);await W(250);fechaLz();ok('atrasada não muda',prof()===p0&&HIST.length===h0);try{pmw.fecha()}catch(_){}
+         await abre();await medir(k);arqueLaser(val);await W(500);e=pmw.estado();var esp=Math.round(val);ok('pedida preenche (mm inteiro)',e&&e.previa[k]===esp,String(e&&e.previa[k]));ok('décimo avisado antes',Math.abs(val-esp)<0.049||!!(e&&e.arredonda&&e.arredonda[k]),JSON.stringify(e&&e.arredonda));ok('prévia não grava',prof()===p0&&HIST.length===h0);ok('vizinho avisado antes',k==='rD'||(e.conflitos||[]).some(function(q){return /Quarto 2/.test(q)}),JSON.stringify(e.conflitos));var campoTxt=cp(k),prev=canonF(function(){return planRoomEfeitos('C1',RC[k],esp,{fixa:pmw.estado().fixa||undefined})});
+         bt('[data-pmwcan]').click();await W(250);ok('cancelar deixa igual',prof()===p0&&HIST.length===h0);
+         await abre();await medir(k);arqueLaser(val);await W(500);var ef=canonF(function(){return planRoomEfeitos('C1',RC[k],esp,{})});bt('[data-pmwok]').click();await W(600);draw();await W(250);ok('1 passo',HIST.length-h0===1,String(HIST.length-h0));ok('lista igual',lista()===l0);
+         var t1=todas();(ef.paredes||[]).forEach(function(q){var d=dX(q.id),g=gX(q.id);ok(q.id+' dado = previsto',d.len===q.depois.len&&d.h===q.depois.h,JSON.stringify(d)+' × '+JSON.stringify(q.depois));ok(q.id+' 3D = dado',g&&Math.abs(g.len-d.len)<0.6&&Math.abs(g.h-d.h)<0.6,JSON.stringify(g)+' × '+JSON.stringify(d))});
+         var dm=canonF(function(){var F=planFaces(),r=planRooms().filter(function(q){return q.id==='C1'})[0],fs=r.faces.map(function(id){return F.filter(function(q){return q.id===id})[0]}),xs=fs.filter(function(f){return Math.abs(f.a[0]-f.b[0])<1}).map(function(f){return f.a[0]}),zs=fs.filter(function(f){return Math.abs(f.a[1]-f.b[1])<1}).map(function(f){return f.a[1]});return {rW:Math.round(Math.max.apply(null,xs)-Math.min.apply(null,xs)),rD:Math.round(Math.max.apply(null,zs)-Math.min.apply(null,zs)),rH:Math.max.apply(null,fs.map(function(f){return f.h}))}});ok('medida do cômodo na planta = pedida',dm[k]===esp,JSON.stringify(dm)+' × '+esp);
+         var p1=prof();try{document.querySelector('[data-pl2fecha]').click()}catch(_){}await W(100);loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(250);ok('salvar/reabrir mantém',prof()===p1);
+         await 0;return {campo:campoTxt,t0:t0,t1:t1,F:F}};
+        var desfD=async function(k,val){await cenaX();plantaAbre();await W(200);planNav({room:'C1'});await W(150);await abreBt();var p0=prof();await medir(k);arqueLaser(val);await W(500);bt('[data-pmwok]').click();await W(600);var p1=prof();await und();var a=prof()===p0;await red();var b=prof()===p1;return 'desfaz '+a+' · refaz '+b};
+        var digita=async function(k,tx){var e=bt('[data-pmwf="'+k+'"]');e.focus();e.value=tx;e.dispatchEvent(new Event('input',{bubbles:true}));await W(350);e.blur()},nota=function(k){var q=bt('[data-pmwarr="'+k+'"]');return q?q.textContent:'sem aviso'};
+        /* TRENA-PROF-DECIMO: a profundidade do cômodo de hoje é mm inteiro em todo o app; o painel grava o inteiro e mostra antes */
+        var prf=async function(modo,val){await cena();S.mods=[];draw();await W(200);await abreNa('F');bt('[data-pmwaba="comodo"]').click();await W(80);if(modo==='trena'){await medir('rD');arqueLaser(val);await W(450)}else await digita('rD',String(val).replace('.',','));var e=pmw.estado(),n=nota('rD');bt('[data-pmwok]').click();await W(450);var l=d3('L');return 'prévia '+e.previa.rD+' · '+n+' · gravou '+S.RD+' · o app usa '+roomD()+' · 3D '+l.x+' · planta '+planta('L').len};
+        R.profDecimoTrena=await prf('trena',3000.4);R.profDecimoDigitado=await prf('dig',3000.6);R.profInteiro=await prf('trena',3000);
+        /* TRENA-PROF-LATERAL: móvel na parede lateral até 3300; Profundidade 2500 → o painel avisa em quanto fica de verdade */
+        await cena();S.mods=[];wvGo('e');await W(150);newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=2400;draw();await W(200);wvGo('f');await W(300);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0;
+        var stL=function(){return canonF(function(){var l=d3('L');return 'roomD '+roomD()+' · lateral '+dado('L').len+' · planta '+planta('L').len+' · 3D '+(l&&l.x)})},pL=prof();await abreNa('F');bt('[data-pmwaba="comodo"]').click();await W(80);await digita('rD','2500');var eL=pmw.estado();R.profLateralPrevia='afetadas '+JSON.stringify(eL.afetadas)+' · avisos '+JSON.stringify(eL.conflitos)+' · botão '+bt('[data-pmwok]').textContent+' · projeto igual '+(prof()===pL);bt('[data-pmwok]').click();await W(500);draw();await W(200);R.profLateralDepois=stL()+' · '+TL.slice(-1)[0];await abreNa('F');bt('[data-pmwaba="comodo"]').click();await W(80);R.profLateralCampo=cp('rD');pmw.fecha();await und();R.profLateralDesfez=prof()===pL;
+        R.linhas=[];var CC=[['rW',3600],['rD',3000],['rH',2600]],CD=[['rW',2500],['rD',2600],['rH',2600]];
+        for(var i=0;i<3;i++){var c=CC[i],r;r=await cicloC(c[0],c[1],'mm');R.linhas.push('cômodo de hoje '+c.join(' ')+' mm: campo '+r.campo+' · '+r.d0+'→'+r.d1+' · afetadas '+r.af+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok')+' · '+(await desfC(c[0],c[1])));
+         r=await cicloC(c[0],c[1]+0.4,'mm');R.linhas.push('cômodo de hoje '+c.join(' ')+' décimo: campo '+r.campo+' · '+r.d0+'→'+r.d1+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok'));
+         r=await cicloC(c[0],c[1],'cm');R.linhas.push('cômodo de hoje '+c.join(' ')+' cm: campo '+r.campo+' · '+r.d0+'→'+r.d1+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok'))}
+        for(var i=0;i<3;i++){var c=CD[i],r;r=await cicloD(c[0],c[1],'mm');R.linhas.push('cômodo desenhado '+c.join(' ')+' mm: campo '+r.campo+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok')+' · '+(await desfD(c[0],c[1]))+' · '+r.t1);
+         r=await cicloD(c[0],c[1]+0.4,'mm');R.linhas.push('cômodo desenhado '+c.join(' ')+' décimo: campo '+r.campo+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok'));
+         r=await cicloD(c[0],c[1],'cm');R.linhas.push('cômodo desenhado '+c.join(' ')+' cm: campo '+r.campo+' · '+(r.F.length?'FALHAS: '+r.F.join(' | '):'ok'))}
+        arqueUnidade('mm');R.erros=__errs.slice(e0).join(' | ').slice(0,400);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["profDecimoTrena"] as? String, "prévia 3000 · A trena mediu 3000,4 mm. A profundidade do cômodo guarda milímetro inteiro: vai gravar 3000 mm. · gravou 3000 · o app usa 3000 · 3D 3000 · planta 3000")
+        XCTAssertEqual(o["profDecimoDigitado"] as? String, "prévia 3001 · Você informou 3000,6 mm. A profundidade do cômodo guarda milímetro inteiro: vai gravar 3001 mm. · gravou 3001 · o app usa 3001 · 3D 3001 · planta 3001")
+        XCTAssertEqual(o["profInteiro"] as? String, "prévia 3000 · sem aviso · gravou 3000 · o app usa 3000 · 3D 3000 · planta 3000")
+        XCTAssertEqual(o["profLateralPrevia"] as? String, "afetadas [\"Parede da esquerda: comprimento 3500 → 3300\",\"Parede da direita: comprimento 3500 → 3300\"] · avisos [\"A profundidade fica em 3300 mm e não em 2500 mm: uma parede lateral tem móvel ou pedra ou abertura até lá. O app não encolhe a parede por cima deles.\"] · botão Aplicar mesmo assim · projeto igual true")
+        XCTAssertEqual(o["profLateralDepois"] as? String, "roomD 3300 · lateral 3300 · planta 3300 · 3D 3300 · ✓ Quarto · Parede do fundo: profundidade do cômodo 2500 mm (fica em 3300 mm) · ↶ desfaz")
+        XCTAssertEqual(o["profLateralCampo"] as? String, "3300")
+        XCTAssertEqual(o["profLateralDesfez"] as? Bool, true)
+        let esperado = [
+            "cômodo de hoje rW 3600 mm: campo 3600 · 4000→3600 · afetadas 1 · ok · desfaz true · refaz true",
+            "cômodo de hoje rW 3600 décimo: campo 3600,4 · 4000→3600.4 · ok",
+            "cômodo de hoje rW 3600 cm: campo 360 · 4000→3600 · ok",
+            "cômodo de hoje rD 3000 mm: campo 3000 · 3500→3000 · afetadas 2 · ok · desfaz true · refaz true",
+            "cômodo de hoje rD 3000 décimo: campo 3000 · 3500→3000 · ok",
+            "cômodo de hoje rD 3000 cm: campo 300 · 3500→3000 · ok",
+            "cômodo de hoje rH 2600 mm: campo 2600 · 2700→2600 · afetadas 3 · ok · desfaz true · refaz true",
+            "cômodo de hoje rH 2600 décimo: campo 2600,4 · 2700→2600.4 · ok",
+            "cômodo de hoje rH 2600 cm: campo 260 · 2700→2600 · ok",
+            "cômodo desenhado rW 2500 mm: campo 2500 · ok · desfaz true · refaz true · X1 2650/2700/150 3D 2650/2700/150 | X2 2900/2700/150 3D 2900/2700/150 | X3 2650/2700/150 3D 2650/2700/150 | X4 2900/2700/150 3D 2900/2700/150 | X5 2650/2700/150 3D 2650/2700/150 | X6 2900/2700/150 3D 2900/2700/150 | X7 2650/2700/150 3D 2650/2700/150",
+            "cômodo desenhado rW 2500 décimo: campo 2500 · ok",
+            "cômodo desenhado rW 2500 cm: campo 250 · ok",
+            "cômodo desenhado rD 2600 mm: campo 2600 · ok · desfaz true · refaz true · X1 2800/2700/150 3D 2800/2700/150 | X2 2750/2700/150 3D 2750/2700/150 | X3 2800/2700/150 3D 2800/2700/150 | X4 2750/2700/150 3D 2750/2700/150 | X5 2500/2700/150 3D 2500/2700/150 | X6 2750/2700/150 3D 2750/2700/150 | X7 2500/2700/150 3D 2500/2700/150",
+            "cômodo desenhado rD 2600 décimo: campo 2600 · ok",
+            "cômodo desenhado rD 2600 cm: campo 260 · ok",
+            "cômodo desenhado rH 2600 mm: campo 2600 · ok · desfaz true · refaz true · X1 2800/2600/150 3D 2800/2600/150 | X2 2900/2600/150 3D 2900/2600/150 | X3 2800/2600/150 3D 2800/2600/150 | X4 2900/2600/150 3D 2900/2600/150 | X5 2500/2700/150 3D 2500/2700/150 | X6 2900/2700/150 3D 2900/2700/150 | X7 2500/2700/150 3D 2500/2700/150",
+            "cômodo desenhado rH 2600 décimo: campo 2600 · ok",
+            "cômodo desenhado rH 2600 cm: campo 260 · ok",
+        ]
+        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado, "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* TRENA-FAMÍLIA 4/4 (Chefe 04/12/2026): salvar de verdade (saveNow) no meio da prévia grava o projeto SEM o rascunho, e depois do Aplicar grava a medida nova (parede de
+       hoje, parede nova e cômodo desenhado). Avisos nas paredes de hoje com porta, janela, balcão e aéreo pra fora: a prévia lista o mesmo que o app mostra depois de aplicar,
+       o botão vira "Aplicar mesmo assim" e nada é movido. */
+    func testTRENAFAMILIA_SalvarNoMeioDaPreviaEAvisosDasParedesDeHojeIguaisAosDoApp() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(JSON.stringify(r))};
+        var pn=function(){return document.getElementById('pmw')},cp=function(k){var e=pn()&&pn().querySelector('[data-pmwf="'+k+'"]');return e?e.value:'sem campo'},bt=function(s){return pn()&&pn().querySelector(s)};
+        var medir=async function(k){bt('[data-pmwtr="'+k+'"]').click();await W(40)};
+        var und=async function(){document.getElementById('und').click();await W(350)},red=async function(){var b=document.getElementById('red');if(b){b.click();await W(350)}};
+        var canonF=function(fn){var w=__wvAt();if(w)__wvCanon();try{return fn()}finally{if(w)__wvTo(w)}};
+        var prof=function(){return canonF(function(){var z=snapState();(z.mods||[]).forEach(function(m){if(m.wing===0)delete m.wing});if(z.m&&z.m.wing===0)delete z.m.wing;return JSON.stringify(z)})};
+        var lista=function(){return canonF(function(){return JSON.stringify(S.mods.map(function(m){return [m.x,m.b,m.w,m.h,m.d,m.wing||'',partsOf(m).map(function(p){return [p.name,p.L,p.W,p.t,p.q]})]}))})};
+        var fechaLz=function(){var lz=document.getElementById('lzm');if(lz)lz.hidden=true};
+        var abreBt=async function(){var q=document.getElementById('pmwpl');if(q&&!q.hidden){q.click();await W(150);return true}return false};
+        var cenaX=async function(un){try{if(pmw.aberto())pmw.fecha()}catch(_){}try{document.querySelector('[data-pl2fecha]').click()}catch(_){}try{wvGo('f')}catch(_){}arqueUnidade(un||'mm');loadState(initLimpo());S.env='livre';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.obra=null;S.mods=[];draw();
+         [[[4200,0],[7000,0]],[[7000,0],[7000,2900]],[[7000,2900],[4200,2900]],[[4200,2900],[4200,0]],[[7000,0],[9500,0]],[[9500,0],[9500,2900]],[[9500,2900],[7000,2900]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5500,1500],'Quarto 1','quarto');planAddRoom([8200,1500],'Quarto 2','quarto');draw();await W(300);wvGo('X6:+');await W(150);newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=100;draw();await W(150);wvGo('f');await W(600);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        var dX=function(id){return canonF(function(){var w=planWalls().filter(function(q){return q.id===id})[0];return {len:Math.round(Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1])*10)/10,h:+w.h0,t:+w.t}})};
+        var pX=function(f){return canonF(function(){var q=planFaces().filter(function(z){return z.id===f})[0];return q?{len:Math.round(Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1])*10)/10,h:+q.h}:null})};
+        var gX=function(id){return canonF(function(){__build();var b=__bg().filter(function(q){return q.wl===id})[0];if(!b)return null;var a=b.x1-b.x0,c=b.z1-b.z0;return {len:Math.max(a,c),t:Math.min(a,c),h:b.y1}})};
+        var todas=function(){return canonF(function(){return planWalls().filter(function(q){return !q.leg}).map(function(w){var g=gX(w.id);return w.id+' '+Math.round(Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]))+'/'+w.h0+'/'+w.t+(g?' 3D '+Math.round(g.len)+'/'+Math.round(g.h)+'/'+Math.round(g.t):' 3D ?')}).join(' | ')})};
+        var VW={F:'f',L:'e',R:'d'},KD={len:'len',h:'h0',t:'t'};
+        var dado=function(w){return canonF(function(){var c=wallCfg(w);return {len:+c.len,h:+c.h0,t:+c.t}})};
+        var planta=function(w){return canonF(function(){var f=planFaces().filter(function(q){return q.id===w})[0],pw=planWalls().filter(function(q){return q.id===w})[0];return {len:Math.round(Math.hypot(f.b[0]-f.a[0],f.b[1]-f.a[1])*10)/10,h:f.h,t:pw.t}})};
+        var d3=function(w){return canonF(function(){__build();var b=__bg().filter(function(q){return q.wl===w})[0];if(!b)return null;return w==='F'?{x:b.x1-b.x0,h:b.y1,t:b.z1-b.z0}:{x:b.z1,h:b.y1,t:b.x1-b.x0}})};
+        var vista=function(w){var a=__wvAt();if((a||'f')!==VW[w])return null;return {len:S.W,h:S.H}};
+        var cena=async function(un){try{if(pmw.aberto())pmw.fecha()}catch(_){}try{wvGo('f')}catch(_){}arqueUnidade(un||'mm');loadState(initLimpo());S.env='quarto';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'s',R:'s'};S.obra=null;draw();newTpl(T('Guarda-roupa 2 vãos'));await W(250);draw();await W(600);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        var abreNa=async function(w){wvGo(VW[w]);await W(150);if(!pmw.aberto()){document.querySelector('#wvbar [data-pmwopen]').click();await W(100)}};
+        
+        var digita=async function(k,tx){var e=bt('[data-pmwf="'+k+'"]');e.focus();e.value=tx;e.dispatchEvent(new Event('input',{bubbles:true}));await W(350);e.blur()};
+        var limpa=function(q){return String(q||'').replace(/^Atenção:\s*/,'').replace(/\s*Nenhuma medida foi alterada\.?$/,'')};
+        var salvo=function(){saveNow();var p=pLoadAll().filter(function(q){return q.id===CUR})[0];return p?JSON.stringify(p.current):'SEM PROJETO'};
+        R.linhas=[];
+        /* 1 · salvar de verdade no meio da prévia e depois do Aplicar */
+        await cena();await abreNa('F');var s0=salvo();await medir('len');arqueLaser(3600.4);await W(450);var sMeio=salvo();bt('[data-pmwok]').click();await W(450);var s1=salvo(),z=JSON.parse(s1);R.linhas.push('parede de hoje · salvo no meio da prévia = antes '+(sMeio===s0)+' · salvo depois tem '+z.W+' · reabrir '+(function(){loadState(JSON.parse(s1));draw();return S.W})());
+        await cenaX();wvGo('X6:+');await W(200);document.querySelector('#wvbar [data-pmwopen]').click();await W(150);s0=salvo();await medir('len');arqueLaser(2500.4);await W(500);sMeio=salvo();bt('[data-pmwok]').click();await W(600);s1=salvo();z=JSON.parse(s1);var w6=z.xw.filter(function(q){return q.id===6})[0];R.linhas.push('parede nova · salvo no meio da prévia = antes '+(sMeio===s0)+' · salvo depois X6 até '+w6.b.join(',')+' · reabrir '+(function(){wvGo('f');loadState(JSON.parse(s1));draw();return dX('X6').len})());
+        await cenaX();plantaAbre();await W(200);planNav({room:'C1'});await W(150);await abreBt();s0=salvo();await medir('rW');arqueLaser(2500);await W(500);sMeio=salvo();bt('[data-pmwok]').click();await W(600);s1=salvo();R.linhas.push('cômodo desenhado · salvo no meio da prévia = antes '+(sMeio===s0)+' · reabrir X1 '+(function(){try{document.querySelector('[data-pl2fecha]').click()}catch(_){}loadState(JSON.parse(s1));draw();return dX('X1').len})());
+        /* 2 · avisos nas paredes de hoje: prévia × app */
+        var cenaAv=async function(){await cena();S.mods=[];newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=3000;newTpl(T('Aéreo 2 portas'));S.mods[S.mods.length-1].x=2900;S.ops=[{id:91,t:'porta',x:100,w:800,h:2100,b:0,wall:'f'},{id:92,t:'janela',x:2900,w:1000,h:1000,b:1100,wall:'f'}];draw();await W(400);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30)};
+        var av=async function(nome,prep,k,val,aba){await cenaAv();if(prep)await prep();await abreNa(aba||'F');if(/^r/.test(k)){bt('[data-pmwaba="comodo"]').click();await W(80)}var p0=prof(),h0=HIST.length;await digita(k,String(val));var e=pmw.estado(),pv=(e.conflitos||[]).slice().sort(),ig=prof()===p0&&HIST.length===h0,botao=(bt('[data-pmwok]')||{}).textContent;bt('[data-pmwok]').click();await W(500);draw();await W(250);var app=fgConflitos().concat(fgForaParede()).map(function(c){return limpa(c.texto)}).sort();var mv=canonF(function(){return S.mods.map(function(m){return m.x+'/'+m.w}).join(',')+' ops '+S.ops.map(function(o){return o.x+'/'+o.w}).join(',')});
+         R.linhas.push(nome+' · prévia = app '+(JSON.stringify(pv)===JSON.stringify(app))+' · projeto igual na prévia '+ig+' · botão '+botao+' · nada movido: '+mv+' · PRÉVIA '+JSON.stringify(pv)+' · APP '+JSON.stringify(app))};
+        await av('fundo 4000→3300',null,'len',3300);await av('largura do cômodo 4000→3300',null,'rW',3300);
+        await av('lateral esquerda 3500→2500',async function(){wvGo('e');await W(150);newTpl(T('Balcão 2 portas'));S.mods[S.mods.length-1].x=2400;draw();await W(200);wvGo('f');await W(100)},'len',2500,'L');
+        await av('altura do fundo 2700→2000',null,'h',2000);
+        arqueUnidade('mm');R.erros=__errs.slice(e0).join(' | ').slice(0,400);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
+        """#)
+        let esperado = [
+            "parede de hoje · salvo no meio da prévia = antes true · salvo depois tem 3600.4 · reabrir 3600.4",
+            "parede nova · salvo no meio da prévia = antes true · salvo depois X6 até 9500,2500 · reabrir 2500",
+            "cômodo desenhado · salvo no meio da prévia = antes true · reabrir X1 2650",
+            "fundo 4000→3300 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"]",
+            "largura do cômodo 4000→3300 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\",\"Janela (parede do fundo): passa 600 mm da parede (a parede tem 3300 mm).\",\"Superior 1000 × 750: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 635 mm.\"]",
+            "lateral esquerda 3500→2500 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000,2400/900 ops 100/800,2900/1000 · PRÉVIA [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 835 mm.\"] · APP [\"Base 900 × 820: não cabe onde está (parede, pedra ou outro móvel): precisaria andar 835 mm.\"]",
+            "altura do fundo 2700→2000 · prévia = app true · projeto igual na prévia true · botão Aplicar mesmo assim · nada movido: 3000/900,2900/1000 ops 100/800,2900/1000 · PRÉVIA [\"Superior 1000 × 750: está a 1.750 mm do chão e passa do teto (o máximo é 1.250 mm). Diferença: 500 mm.\"] · APP [\"Superior 1000 × 750: está a 1.750 mm do chão e passa do teto (o máximo é 1.250 mm). Diferença: 500 mm.\"]",
+        ]
+        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado, "um ciclo por linha; \"FALHAS:\" lista o que não bateu")
+        XCTAssertEqual(o["erros"] as? String, "")
     }
 }

@@ -6913,3 +6913,57 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Antigo × novo sobre todas as saídas gravadas da bateria completa (1366 e 430): falhas 0 × 0; conferidos 1264 × 1280; não conferidos 82 × 68.
   - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
   - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.
+## RELE-CONSERTO · o conserto automático do 3D (PEDIDO 45) mudava o projeto salvo (Chefe 04/12, decisão sobre o risco do RELE-OLHAR) — Claude 6
+- **Decisão do Chefe:** o conserto pode continuar existindo, mas NÃO pode mudar o projeto salvo (§3, §12).
+- **Erro (comprovado no d4c14ebf, quebra forçada: o 1º diagnóstico depois do `open3D` acusa o módulo 1 sem caixas):**
+  - o conserto relia o projeto (`loadState(snapState())`) e o reler normalizava: `wing` vazio → 0 em 5 módulos da cozinha;
+  - trocava a escolha (nenhuma → módulo 1), também na sala;
+  - o salvar automático gravava tudo isso no projeto salvo;
+  - o desfazer já ficava intacto (DESFAZER-3D).
+- **Causa:** pra refazer o 3D o conserto precisa de objetos NOVOS (é o "fechar e abrir" do PEDIDO 45). Mas o caminho usado pra criá-los era o `loadState`, que normaliza e escolhe.
+- **Correção:**
+  - o conserto continua relendo (objetos novos, 3D refeito), e logo depois iguala os objetos novos ao JSON de antes (`igl_`): chave que o reler acrescentou sai, valor que ele trocou volta;
+  - a escolha volta a ser a de antes (nenhuma → nenhuma);
+  - confere `snapState()` antes = depois e registra em `window.__diag3Rele` ('igual' / 'DIFERENTE'); não repete.
+  - A normalização ao ABRIR projeto antigo não foi mexida.
+- **Teste:** `testRELECONSERTO_ConsertoDo3DRefazSemMudarProjetoSalvoNemDesfazer` (cozinha sem escolha, cozinha com módulo escolhido, sala). Confere: consertou (objetos novos), 3D com caixas, projeto igual, escolha igual, salvo igual, desfazer igual, desfaz certo. No d4c14ebf falha nos 3 casos (projeto e salvo MUDOU; escolha TROCOU onde não havia). Depois passa em 430/820/1366.
+
+## EXPORTAR-OLHAR · auditoria "exportar/compartilhar não muda dados" (Chefe 04/12) — Claude 6
+- **Método:** cozinha (`demoScene`) e sala (`demoSala`), com edição no desfazer e projeto salvo, preços ligados. `window.print`/`window.open` neutralizados. Antes × depois de cada ação: `snapState()`, projeto salvo, `HIST/FUT` e `budget()`.
+- **CORRETO, nada muda:**
+  - PDF do plano (`cutPrint`);
+  - dados do orçamento (`quoteData`) e orçamento PDF (`makeQuote`);
+  - DXF (`dxfPecas`/`dxfTexto` e baixar `dxfShare`);
+  - lista CSV (`csvTexto`/`csvBaixa`) e lista de corte (`openCut`, depois do NO-PURO);
+  - link do cliente (`clientPayload`), mandar o corte (`cutPayload`), ao vivo (`shareSend`);
+  - orçamento do cliente (`orcPayload`) e resumo da marmoraria (`marmHtml`).
+- **Só a escolha (correto, mesmo caso das abas no RELE-OLHAR):** abrir a aba da pedra pelo painel escolhe um módulo, e o salvar automático guarda a escolha. Nenhum dado de fabricação muda.
+- **NÃO VERIFICÁVEL aqui:** o arquivo de backup é gerado pelo app nativo a partir dos projetos salvos. O editor só tem "recuperar backup" (entra como cópia).
+
+## CANTO-FACE · canto em L criado com outra parede na tela saía sem as marcas de criação (erro comprovado pelo Code 2 na leva da planta; Chefe 04/12/2026) — Claude 8
+- **Erro (reproduzido no claude/sabado-planta-2 c02216e8, 1366x768):** com a vista de frente de uma face de parede desenhada na planta (no eixo ou inclinada) na tela, criar pelo catálogo "Canto em L (aéreo) · esquerdo/direito" ou "Canto L guarda-roupa · esquerdo/direito". O canto nascia sem `cnP`, `pcv`, `gf6`, `rbP` (no guarda-roupa também sem `fam:'gr'` e `div2700:0`). Com isso `partsOf`, linhas de corte, plano de corte, orçamento e DXF ficavam diferentes do mesmo canto criado na parede do fundo, e aparecia o aviso "Atualizar portas do canto".
+- **Mesmo erro em módulos semelhantes (família conferida):** acontecia igual com a parede **lateral de hoje** (esquerda ou direita) na tela, não só nas faces novas. E o botão **"Canto em L"** (`mkCorner`) com outra parede na tela nascia sem `cnP`.
+- **Causa raiz (comprovada com espia no `S.mods`):** o canto mora no projeto inteiro (parede do fundo), não na lista da vista. No meio da criação o histórico tira uma foto (`snapState` → `toCanon` → `toView`); o `toCanon` leva o canto pra lista do projeto e o `toView` remonta a lista da vista sem ele. Os embrulhos da criação que acham o módulo novo pela lista de antes × depois (`S.mods.length>n0`, `new Set(S.mods)`, `S.m`) não o encontram mais: `marca()` do cnP (~l.15471), pcv/gf6 (~l.16020–16156), rbP (~l.17206), família do guarda-roupa (~l.14503 e ~l.18335) e os demais do mesmo formato.
+- **Correção no ponto comum (sem segunda lógica):** último embrulho de `newTpl` e de `mkCorner`, no fim do `editor.html`. Modelo de canto (`t.corner`) ou botão do canto pedido com uma vista na tela é criado **no projeto inteiro** (`__wvCanon` → criação completa → `__wvTo`), exatamente como na parede do fundo. Todos os embrulhos, os de hoje e os que vierem, veem o canto na lista. O aviso "Canto em L criado no canto … da parede do fundo" continua (a função dele virou `avisaCanto`, usada nos dois lugares). Módulo que não é canto não passa por esse caminho.
+- **O que NÃO mudou:** canto já criado sem as marcas em projeto salvo continua como está (abrir, andar pelas vistas e criar outro móvel não mexe nele), com o aviso e o botão de sempre. Teste.
+- **Comportamento correto (não é este erro):** com as paredes laterais ligadas, módulo criado na face nova ganha `tl`/`tlAuto` (tamponamento automático da ponta exposta) e o da parede do fundo, encostado na lateral, não ganha. É a regra da ponta exposta. Com a parede de hoje sem laterais, os 28 módulos que não são canto saem idênticos nas três situações, inclusive Rack de TV e Rack do zero (`tlAuto` igual).
+- **Comportamento de hoje, fora deste pedido:** módulo criado com a parede **lateral de hoje** na tela nasce com `hg:'r'`, `hgE`, `hgI`, `espE` e divisões espelhadas. É a regra antiga da lateral (dobradiça e espaçador de canto); não foi mexida.
+- **Risco identificado (não comprovado pela tela, não mexido):** a "cozinha em L automática" (`mkL`), chamada direto com uma parede lateral na tela, monta os módulos em paredes diferentes e sem a pedra. Ela é chamada pela Edição ambiente 3D; não reproduzi pelo toque.
+- **Testes:** `testCANTOFACE_ModuloCriadoNaFaceDaParedeNovaSaiIgualAoDaParedeDeHoje` (32 modelos: 2 por categoria + os 4 cantos × hoje/eixo/inclinada; campos, partsOf, linhas de corte, plano de corte, orçamento, DXF) e `testCANTOFACE_CantoPeloCatalogoEPeloBotaoComOutraParedeNaTelaEProjetoSalvoIntacto`. No c02216e8 o primeiro falha nos 4 cantos ("campos (cnP,gf6,pcv,rbP), partsOf, linhas de corte, plano de corte, orçamento, DXF"); depois passa 32/32.
+
+
+## TRENA-PROF-DECIMO · profundidade do cômodo com décimo: o painel gravava 3000,6 e o app usava 3001 (auditoria da família trena/medidas, Chefe 04/12/2026) — Claude 8
+- **Erro (reproduzido no eb9c8a7d, 1366x768):** cômodo de hoje (paredes F/L/R), "📐 Medidas" › Cômodo inteiro › Profundidade. Trena manda 3000,4 (ou a pessoa digita 3000,6) e aplica. O dado (`S.RD`) ficava 3000,4 / 3000,6; planta, 3D e paredes laterais usavam 3000 / 3001. Sem aviso.
+- **Causa raiz:** a profundidade que o app usa é `roomD()`, que arredonda pra milímetro inteiro (`Math.round(Math.max(S.RD, need))`). O painel gravava o décimo em `S.RD` e ninguém lia esse décimo.
+- **Módulo:** bloco PLANTA-TRENA do `editor.html`, função `campo()`.
+- **Correção:** no cômodo de hoje, o campo Profundidade grava o inteiro e mostra antes do Aplicar "A trena mediu 3000,4 mm. A profundidade do cômodo guarda milímetro inteiro: vai gravar 3000 mm." (mesma regra da parede nova). `roomD()` não mudou.
+- **Família conferida:** Largura e Pé-direito do cômodo de hoje e Comprimento/Altura/Espessura das três paredes de hoje guardam o décimo e planta e 3D usam o mesmo décimo (comportamento correto, decisão C). Parede nova e cômodo desenhado: mm inteiro com aviso (já era assim).
+- **Teste:** `testTRENAFAMILIA_ComodoInteiroDeHojeEDesenhadoProfundidadeInteiraEAvisoDaLateral` (chaves `profDecimo*` e a linha "cômodo de hoje rD 3000 décimo"). No eb9c8a7d falha: "gravou 3000.4 · o app usa 3000". Depois passa.
+
+## TRENA-PROF-LATERAL · Profundidade 2500 era confirmada, mas o app continuava em 3300 por causa do móvel na parede lateral, sem aviso (auditoria da família trena/medidas, Chefe 04/12/2026) — Claude 8
+- **Erro (reproduzido no eb9c8a7d, 1366x768):** cômodo de hoje 4000 × 3500, balcão na parede da esquerda de 2400 a 3300. "📐 Medidas" › Cômodo inteiro › Profundidade 2500 › Aplicar. A confirmação dizia "profundidade do cômodo 2500 mm" e o campo passava a mostrar 2500; planta, 3D e as duas laterais ficavam em 3300. A lista "Paredes afetadas" mostrava 3500 → 3300, mas não havia aviso e o botão era "Aplicar".
+- **Causa raiz:** regra antiga do app: `roomD()` nunca fica menor que o que está numa parede lateral (móvel, pedra, porta, janela). O painel não comparava o que foi pedido com o que o app usa.
+- **Correção (só no painel; a regra do app não mudou):** a prévia avisa "A profundidade fica em 3300 mm e não em 2500 mm: uma parede lateral tem móvel ou pedra ou abertura até lá. O app não encolhe a parede por cima deles.", o botão vira "Aplicar mesmo assim", a confirmação diz "(fica em 3300 mm)" e o campo Profundidade mostra sempre o valor que o app usa (`roomD()`).
+- **Família conferida:** pela parede lateral direto (Comprimento 2500) o app já encolhia a parede e avisava "precisaria andar 835 mm" (comportamento correto). Largura e Pé-direito: avisos iguais aos do app.
+- **Teste:** o mesmo, chaves `profLateral*`. No eb9c8a7d falha: "avisos [] · botão Aplicar" e campo 2500. Depois passa.
+

@@ -78,7 +78,7 @@ for base in 783 583; do eval "APKB=\$APK$base"
   rodada "$APKB" "apk-$base"
 done
 variante "$APK783" "apk-783" "$ROT/D1.apk" "D1 lineage com a antiga SEM dados instalados"
-variante "$APK783" "apk-783" "$ROT/C1.apk" "C1 tudo com a nova (v1/v2/v3) + lineage"
+variante "$APK783" "apk-783" "$ROT/C1.apk" "C1 só com a nova (v2/v3, sem v1) + lineage"
 variante "$APK783" "apk-783" "$ROT/A1.apk" "A1 controle: só a antiga, versionCode maior"
 adb logcat -d > $OUT/logcat.txt 2>/dev/null
 echo "FIM API $API"; exit 0

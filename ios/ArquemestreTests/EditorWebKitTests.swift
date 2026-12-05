@@ -35798,7 +35798,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["soltos"] as? String, "espelhos soltos 0", "o espelho solto virou o espelho da porta")
         XCTAssertEqual(o["modulo"] as? String, "porta e módulo iguais", "porta e módulo não mudam (só o registro do espelho)")
         XCTAssertEqual(o["corte"] as? String, "corte igual", "plano de corte do MDF igual")
-        XCTAssertEqual(o["lista"] as? String, "Espelho 4 mm lapidado · 450 × 710 (porta 1) = 1 un · Espelho 4 mm (m²) = 0.64 m² · Espelho 4 mm lapidado · 450 × 710 (porta 2) = 1 un", "lista de ferragens: a medida de cada um e o m²")
+        XCTAssertEqual(o["lista"] as? String, "Espelho 4 mm lapidado · 450 × 710 (porta 1) = 1 un · Espelho 4 mm lapidado · 450 × 710 (porta 2) = 1 un", "lista de ferragens: a medida de cada um (o m² e o valor vão pela vidraçaria)")
         XCTAssertEqual(o["c3d"] as? String, "10 caixas · vidro 450×710×4 Porta#1 e 450×710×4 Porta#2", "3D: vidro de cada porta com a chave da porta (toque/abrir valem pra porta)")
         XCTAssertEqual(o["colado"] as? String, "vidro a 0 mm da frente da folha · 20 da esquerda · 20 de baixo", "3D: colado na frente da folha, 20 mm de margem")
         XCTAssertEqual(o["desfaz"] as? String, "espelhos soltos 1 · na porta nenhum", "↶ volta o espelho solto e tira da porta")
@@ -35971,6 +35971,67 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["correrLivre"] as? String, "{\"1\":{\"w\":400,\"h\":1200,\"x\":253,\"y\":300}} · quadro da folha aberto", "livre: medida do espelho, dentro da folha; abre o quadro da folha")
         XCTAssertEqual(o["lateral"] as? String, "porta 1 do módulo 1", "módulo na parede da esquerda: pergunta")
         XCTAssertEqual(o["lateral3d"] as? String, "vidro 4×710×450 · colado na folha · dentro da folha sim", "3D: vidro colado na folha do módulo da parede lateral")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
+
+    /* ESPELHO NA PORTA · decisões do Chefe (05/12/2026). (1) O que a pessoa já escolheu no espelho arrastado vai junto: espessura, acabamento e borda
+       (campos opcionais do espP; ausentes = 4 mm prata lapidado). (2) P6 b: o espelho de porta soma no orçamento pela VIDRAÇARIA (m² do acabamento +
+       lapidação/bisotê por metro, preços de sempre; vazio não soma), sem linha de m² duplicada nas ferragens, e multiplica no lote com o módulo dono.
+       (3) Formato, moldura e LED não vão pra porta: a pergunta avisa antes; "Deixar solto" preserva o espelho inteiro e a resposta fica guardada no
+       projeto (não pergunta de novo ao reabrir, §12). (4) "Tamanho livre" nunca muda sozinho (só avisa que passa). Porta com espelho que sai ou muda
+       de tipo: o espelho não some calado — fica guardado, o app avisa e a pessoa escolhe manter guardado ou tirar; se a porta volta, ele volta. */
+    func testESPPORTA_HerdaAcabamentoSomaNaVidracariaDeixarSoltoGuardadoEEspelhoSemPortaAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var perg=function(){var q=espPorta.pergunta();return q?'porta '+q.n+' do módulo '+(q.mi+1):'sem pergunta'},cl=function(a){var b=document.querySelector('#epq [data-epq="'+a+'"]');if(b)b.click();return !!b};
+        var cena=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;draw();newTpl(T('Aéreo 2 portas'));var m=S.mods[0];m.x=800;m.b=1400;draw();open3D();return m};
+        var r2=function(v){return Math.round(v*100)/100};
+        /* 1 · herda o que a pessoa já escolheu no espelho arrastado: espessura, acabamento e borda */
+        var ae=cena();await W(300);var es=espWallAdd(0);es.w=300;es.h=500;es.d=6;es.acab='bronze';es.borda='bisotado';es.x=1350;es.b=1500;draw();re3();espPorta.vigia();
+        R.semAviso=/Não acompanha/.test(document.getElementById('epq').textContent)?'AVISOU SEM PRECISAR':'sem aviso (tudo acompanha)';cl('tam|livre');cl('ok');await W(200);espPorta.fecha();
+        R.herda=JSON.stringify(ae.v[0].espP);var pe=partsOf(ae).filter(function(p){return p.espP})[0];R.herdaPeca=pe.name+' · '+pe.mat+' mm · '+pe.ac+' · '+pe.bo+' · '+(/espelho 6 mm bronze bisotê, colado/.test(pe.note)?'nota certa':'NOTA: '+pe.note);
+        R.herdaLista=Object.keys(hwOf(ae)).filter(function(k){return /Espelho/.test(k)}).join(' | ');var g=espPorta.caixas(0).filter(function(b){return b.s==='g'})[0],bt=espPorta.caixas(0).filter(function(b){return b.s==='b'})[0];__build();var gb=__boxes().filter(function(b){return b.espP&&b.espP.s==='g'})[0];R.herda3d='vidro '+(g.z1-g.z0)+' mm de espessura · cor '+JSON.stringify(gb.c)+' · borda '+(bt.y1-bt.y0)+' mm';
+        /* 2 · orçamento pela vidraçaria (m² do acabamento + bisotê/lapidação por metro), uma conta só; preço vazio não soma */
+        var b0=budget();R.semPreco='soma '+r2(b0.espPorta.c)+' · linhas '+prAuto(b0).filter(function(x){return /^esp(Bronze|Bis)$/.test(x[0])}).map(function(x){return x[1]+' '+x[3]+' '+x[2]}).join(' · ');
+        var t0=b0.tot;PR.espBronze=200;PR.espBis=50;PR.espPrata=100;PR.espLap=10;var b1=budget();R.comPreco='área '+r2(b1.espPorta.q.espBronze)+' m² × 200 + bisotê '+r2(b1.espPorta.q.espBis)+' m × 50 = '+r2(b1.espPorta.c)+' · total subiu '+r2(b1.tot-t0);
+        espPorta.abre(0,'Porta#1');espPorta.acao(['enq']);espPorta.fecha();var b2=budget();R.doisTipos='prata '+r2(b2.espPorta.q.espPrata)+' m² · lapidação '+r2(b2.espPorta.q.espLap)+' m · bronze '+r2(b2.espPorta.q.espBronze)+' · bisotê '+r2(b2.espPorta.q.espBis)+' · soma '+r2(b2.espPorta.c)+' · total subiu '+r2(b2.tot-t0);
+        /* lote: multiplica com o módulo dono */var lt='sem lote';try{if(window.loteMult){var lm0=window.loteMult;window.loteMult=function(){return 3};lt='× 3 = '+r2(espPortaVidros().c)+' (× 1 = '+r2(espPortaVidros().c1)+')';window.loteMult=lm0}}catch(e){lt='erro '+e.message}R.lote=lt;PR.espBronze=0;PR.espBis=0;PR.espPrata=0;PR.espLap=0;
+        /* 3 · o que o espelho de porta não suporta: a pergunta avisa antes; "Deixar solto" preserva tudo e fica guardado no projeto (não pergunta de novo ao reabrir) */
+        ae=cena();await W(300);var e2=espWallAdd(0);e2.w=300;e2.h=500;e2.forma='red';e2.mold=30;e2.led={fr:1,on:1};e2.x=1350;e2.b=1500;draw();re3();espPorta.vigia();var tq=document.getElementById('epq').textContent;
+        R.avisa=(/Não acompanha o espelho: o formato \(na porta ele fica retangular\), a moldura, o LED/.test(tq)?'avisa formato, moldura e LED':'SEM AVISO: '+tq.slice(-200));var f0=JSON.stringify(e2);cl('nao');var d0=JSON.parse(JSON.stringify(e2));delete d0.epn;
+        R.soltoPreserva=(JSON.stringify(d0)===f0?'espelho igual':'ESPELHO MUDOU')+' · resposta guardada '+(e2.epn?'no projeto':'NÃO');
+        var z=JSON.parse(JSON.stringify(snapState()));UNDOING=true;try{loadState(initLimpo());loadState(z)}finally{UNDOING=false}draw();open3D();await W(300);var e3=S.fr.filter(function(f){return f.t==='espelho'})[0];mov3d({t:'fr',id:e3.id},5,0,0);espPorta.vigia();R.reabriu='espelhos soltos '+S.fr.length+' · mexeu perto da mesma porta: '+perg();
+        /* 4 · tamanho livre NUNCA muda sozinho; porta que sai (2 portas → 1): o espelho não some calado — fica guardado, avisa e a pessoa escolhe */
+        ae=cena();await W(300);espPorta.abre(0,'Porta#2');espPorta.acao(['livre']);espPorta.acao(['set','w','300']);espPorta.acao(['set','x','150']);espPorta.fecha();var rl=JSON.stringify(ae.v[0].espP);
+        ae.w=700;draw();R.livreFixo=(JSON.stringify(ae.v[0].espP)===rl?'registro igual':'REGISTRO MUDOU')+' · porta '+espPorta.de(0,'Porta#2').porta.w+' · '+(/passa 110 mm à direita da porta/.test(partsOf(ae).filter(function(p){return p.espP})[0].note)?'avisa que passa 110 mm':'SEM AVISO');ae.w=1000;draw();
+        R.semOrfao='guardados sem porta '+espPorta.orfaos().length;ae.v[0].n=1;draw();R.orfao='portas '+partsOf(ae).filter(function(p){return p.name==='Porta'}).length+' · espelhos no desenho '+partsOf(ae).filter(function(p){return p.espP}).length+' · registro '+(JSON.stringify(ae.v[0].espP)===rl?'guardado igual':'MUDOU')+' · guardados sem porta '+espPorta.orfaos().length;
+        var av=espPorta.orfBox();R.orfaoAviso=/1 espelho de porta ficou sem porta \(módulo 1\)/.test(av)&&/Manter guardado/.test(av)&&/Tirar o espelho guardado/.test(av)?'avisa e dá as 2 escolhas':'SEM AVISO: '+av.slice(0,120);
+        ae.v[0].n=2;draw();R.portaVolta='espelhos no desenho '+partsOf(ae).filter(function(p){return p.espP}).length+' · aviso '+(espPorta.orfBox()?'AINDA ABERTO':'fechou');
+        ae.v[0].n=1;draw();espPorta.orfBox();document.querySelector('#epo [data-epo="guarda"]').click();R.manter='registro '+(ae.v[0].espP&&ae.v[0].espP[1]?'guardado':'SUMIU')+' · avisa de novo '+(espPorta.orfBox()?'SIM':'não');
+        delete ae.v[0].espP[1].g;espPorta.orfBox();document.querySelector('#epo [data-epo="tira"]').click();R.tirar='registro '+(ae.v[0].espP?'AINDA TEM':'tirado')+' · aviso '+(document.getElementById('epo')?'ABERTO':'fechou');
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["semAviso"] as? String, "sem aviso (tudo acompanha)", "espelho retangular simples: sem aviso")
+        XCTAssertEqual(o["herda"] as? String, "{\"1\":{\"w\":300,\"h\":500,\"d\":6,\"ac\":\"bronze\",\"bo\":\"bisotado\",\"x\":49,\"y\":100}}", "registro com espessura 6, bronze e bisotê herdados")
+        XCTAssertEqual(o["herdaPeca"] as? String, "Espelho da porta 2 · 6 mm · bronze · bisotado · nota certa", "peça do partsOf com o acabamento e a borda")
+        XCTAssertEqual(o["herdaLista"] as? String, "Espelho 6 mm bronze bisotê · 300 × 500 (porta 2)", "lista de ferragens: só a medida (sem m² duplicado)")
+        XCTAssertEqual(o["herda3d"] as? String, "vidro 6 mm de espessura · cor [200,180,154] · borda 25 mm", "3D: 6 mm, cor do bronze, borda larga do bisotê")
+        XCTAssertEqual(o["semPreco"] as? String, "soma 0 · linhas Espelho bronze 0.15 m² · Bisotê de espelho 1.6 m", "sem preço cadastrado: não soma, mas as linhas da vidraçaria aparecem")
+        XCTAssertEqual(o["comPreco"] as? String, "área 0.15 m² × 200 + bisotê 1.6 m × 50 = 110 · total subiu 110", "com preço: 0,15 m² × 200 + 1,6 m × 50 = 110 no total")
+        XCTAssertEqual(o["doisTipos"] as? String, "prata 0.32 m² · lapidação 2.32 m · bronze 0.15 · bisotê 1.6 · soma 165.15 · total subiu 165.15", "dois espelhos (prata lapidado e bronze bisotê): cada um na sua linha")
+        XCTAssertEqual(o["lote"] as? String, "× 3 = 495.45 (× 1 = 165.15)", "lote: multiplica com o módulo dono")
+        XCTAssertEqual(o["avisa"] as? String, "avisa formato, moldura e LED", "a pergunta avisa o que não acompanha")
+        XCTAssertEqual(o["soltoPreserva"] as? String, "espelho igual · resposta guardada no projeto", "\"Deixar solto\": espelho igual; resposta guardada no projeto")
+        XCTAssertEqual(o["reabriu"] as? String, "espelhos soltos 1 · mexeu perto da mesma porta: sem pergunta", "reabriu o projeto: não pergunta de novo pra mesma porta")
+        XCTAssertEqual(o["livreFixo"] as? String, "registro igual · porta 340 · avisa que passa 110 mm", "tamanho livre não muda quando a porta muda; só avisa que passa")
+        XCTAssertEqual(o["semOrfao"] as? String, "guardados sem porta 0", "sem espelho sem porta")
+        XCTAssertEqual(o["orfao"] as? String, "portas 1 · espelhos no desenho 0 · registro guardado igual · guardados sem porta 1", "porta saiu: espelho fora do desenho, registro guardado")
+        XCTAssertEqual(o["orfaoAviso"] as? String, "avisa e dá as 2 escolhas", "aviso com as 2 escolhas")
+        XCTAssertEqual(o["portaVolta"] as? String, "espelhos no desenho 1 · aviso fechou", "porta voltou: o espelho volta e o aviso fecha")
+        XCTAssertEqual(o["manter"] as? String, "registro guardado · avisa de novo não", "\"Manter guardado\": não avisa de novo")
+        XCTAssertEqual(o["tirar"] as? String, "registro tirado · aviso fechou", "\"Tirar o espelho guardado\": tira")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
     }
 }

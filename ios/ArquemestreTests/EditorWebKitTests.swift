@@ -24692,7 +24692,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){if(q&&q.n===n&&!r&&!q.act)r=q})});return JSON.parse(JSON.stringify(r))};
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;draw();newTpl(T('Balcão porta + gavetas'));var m=S.mods[0],gi=m.v.map(function(v){return v.k}).indexOf('drawers');S.m=m;S.sv=gi;
         R.colisoes=[2,3,4,5,6,7,8].map(function(n){var c=JSON.parse(JSON.stringify(m));c.v[gi].n=n;return n+':'+gavColide(c,gi).length}).join(' ');
-        S.tab=2;panel();var plus=function(){S.m=S.mods[0];S.sv=gi;S.tab=2;panel();var b=document.querySelector('#bd [data-n="1"]');if(b)b.click();return S.mods[0].v[gi].n};R.mais=[plus(),plus(),plus()].join(',')+' · '+/Cabem até 4/.test(TL.slice(-1)[0]||'');
+        S.tab=2;panel();var plus=function(){S.m=S.mods[0];S.sv=gi;S.tab=2;panel();var b=document.querySelector('#bd [data-n="1"]');if(b)b.click();return S.mods[0].v[gi].n};/* GAVETA-CAVA (regra do Adauto de 27/11/2026 "não cabe = informar, nunca impedir", que vale sobre a de 23/11; ordem do Chefe em 05/12/2026, item a): o "+" não é mais barrado em 4. As gavetas pedidas entram (5, 6…) e sai o aviso técnico com a interferência e quantas cabem sem ela; o quadro do vão e o botão "Usar N gavetas" continuam conferidos abaixo */R.mais=[plus(),plus(),plus()].join(',');await W(1500);R.mais+=' · '+(TL.filter(function(t){return /^⚠ \d+ gavetas/.test(t)}).slice(-1)[0]||'sem aviso');
         var an=JSON.parse(JSON.stringify(snapState()));an.mods[0].v[gi].n=7;loadState(an);draw();R.antigoAbre=S.mods[0].v[gi].n;S.m=S.mods[0];S.sv=gi;S.tab=2;panel();var w=document.querySelector('#bd [data-gvcol]');R.aviso=!!w&&/não cabem/.test(w.textContent);
         await W(800);document.querySelector('#bd [data-gvfix]').click();await W(60);R.botao=S.mods[0].v[gi].n+' · '+gavColide(S.mods[0],gi).length;await W(800);document.getElementById('und').click();await W(100);R.desfez=S.mods[0].v[gi].n;
         m=S.mods[0];m.v[gi].cava=false;m.v[gi].n=4;draw();S.m=m;S.tab=2;panel();var sc=function(){S.m=S.mods[0];S.sv=gi;S.tab=2;panel();var b=document.querySelector('#bd [data-n="1"]');if(b)b.click();return S.mods[0].v[gi].n};R.semCava=[sc(),sc(),sc(),sc()].join(',');
@@ -24700,7 +24700,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["colisoes"] as? String, "2:0 3:0 4:0 5:1 6:1 7:2 8:10", "Balcão porta + gavetas com cava: cabem até 4")
-        XCTAssertEqual(o["mais"] as? String, "4,4,4 · true", "o + para em 4 e diz quantas cabem")
+        XCTAssertEqual(o["mais"] as? String, "4,5,6 · ⚠ 5 gavetas no vão 2: a caixa da gaveta 1 entra 10 mm na travessa frontal. Sem interferência cabem até 4. Nada mais mudou; veja a lista de avisos.", "o + não é mais barrado (27/11): entra e avisa quantas cabem sem interferência")
         XCTAssertEqual(o["antigoAbre"] as? Int, 7, "projeto antigo não muda sozinho")
         XCTAssertEqual(o["aviso"] as? Bool, true)
         XCTAssertEqual(o["botao"] as? String, "4 · 0", "botão: o máximo que cabe, sem colisão")

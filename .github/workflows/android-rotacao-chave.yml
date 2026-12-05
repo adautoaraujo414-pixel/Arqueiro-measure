@@ -1,0 +1,160 @@
+name: Android · prova da rotação de chave (emulador)
+
+# SÓ TESTE (Chefe 05/12/2026; o Adauto NÃO autorizou troca definitiva, publicação nem nada irreversível).
+# Prova com instalação real, em vários Android, que a rotação oficial de assinatura (APK Signature Scheme v3 com lineage, apksigner rotate + sign --lineage)
+# atualiza POR CIMA dos APKs publicados do site sem perder dados. A chave "nova" é DESCARTÁVEL: nasce dentro de cada job (keytool), nunca é commitada
+# nem enviada como artefato. Não cria release, não mexe em ponteiro, não toca em Google Play nem em segredo.
+on:
+  # roda sozinho só quando o próprio teste muda (o GitHub precisa disso pra liberar o disparo manual numa branch)
+  push:
+    paths: [ '.github/workflows/android-rotacao-chave.yml', '.github/scripts/rotacao_chave_assinar.sh', '.github/scripts/rotacao_chave_emulador.sh' ]
+  workflow_dispatch:
+    inputs:
+      apis:
+        description: 'Níveis de API em JSON (padrão: 26 a 36)'
+        default: '[26,27,28,29,30,31,32,33,34,35,36]'
+
+permissions:
+  contents: read
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Trava de publicação (compilar nunca publica)
+        run: python3 .github/scripts/trava_publicacao.py
+
+      - name: Instalar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+
+      - name: Configurar Gradle (cache de dependências)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar a versão deste commit duas vezes (versionCode de teste, assinada pelo gradle com a chave antiga)
+        run: |
+          chmod +x gradlew
+          N=$GITHUB_RUN_NUMBER
+          export GITHUB_RUN_NUMBER=$((90000 + N)); echo "versionCode 1: $GITHUB_RUN_NUMBER"
+          ./gradlew --no-daemon assembleSiteDebug
+          cp app/build/outputs/apk/site/debug/*.apk base1.apk
+          export GITHUB_RUN_NUMBER=$((90001 + N)); echo "versionCode 2: $GITHUB_RUN_NUMBER"
+          ./gradlew --no-daemon assembleSiteDebug
+          cp app/build/outputs/apk/site/debug/*.apk base2.apk
+          BT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -1)
+          for f in base1.apk base2.apk; do "$BT/aapt2" dump badging $f | grep -m1 -E "^package:"; done
+
+      - name: Portão rápido, sem emulador (chave nova descartável, lineage e as variantes assinadas conferidas pelo apksigner)
+        run: |
+          export ROT="$RUNNER_TEMP/rot"
+          bash .github/scripts/rotacao_chave_assinar.sh base1.apk base2.apk 2>&1 | tee assinatura.txt
+          mkdir -p saida && cp assinatura.txt "$ROT/verificacao.txt" saida/
+          # o portão só passa se a variante B (v1/v2 antigos + v3 com lineage) e a C verificam
+          for v in B1 B2 C1 D1; do grep -A8 -- "---- $v" "$ROT/verificacao.txt" | grep -q "^Verifies" || { echo "::error::variante $v não verificou"; exit 1; }; done
+
+      - name: Guardar os APKs base (assinados com a chave antiga, igual ao APK do site)
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-apks
+          path: |
+            base1.apk
+            base2.apk
+          retention-days: 3
+
+      - name: Guardar a verificação de assinatura (sem chave)
+        uses: actions/upload-artifact@v4
+        with:
+          name: verificacao-assinatura
+          path: saida
+          retention-days: 14
+
+  emulador:
+    needs: construir
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # o disparo automático (push) roda só a API 28, pra depurar barato; a lista inteira vai pelo disparo manual (input apis)
+        api: ${{ fromJSON(inputs.apis || '[28]') }}
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Trava de publicação (compilar nunca publica)
+        run: python3 .github/scripts/trava_publicacao.py
+
+      - name: Instalar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Baixar os APKs base deste commit
+        uses: actions/download-artifact@v4
+        with:
+          name: base-apks
+
+      - name: Baixar as versões publicadas (apk-783 e apk-583)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download apk-783 -p ArqueMeasure-debug.apk -O apk783.apk
+          gh release download apk-583 -p ArqueMeasure-debug.apk -O apk583.apk
+          ls -l apk783.apk apk583.apk
+
+      - name: Chave nova descartável, lineage e variantes assinadas
+        run: |
+          echo "ROT=$RUNNER_TEMP/rot" >> "$GITHUB_ENV"
+          echo "APK783=$PWD/apk783.apk" >> "$GITHUB_ENV"
+          echo "APK583=$PWD/apk583.apk" >> "$GITHUB_ENV"
+          ROT="$RUNNER_TEMP/rot" bash .github/scripts/rotacao_chave_assinar.sh base1.apk base2.apk
+
+      - name: Ativar aceleração do emulador (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Rodar os cenários no emulador (API ${{ matrix.api }})
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash .github/scripts/rotacao_chave_emulador.sh
+
+      - name: Resumo da API ${{ matrix.api }}
+        if: always()
+        run: |
+          {
+            echo "### API ${{ matrix.api }}"
+            echo '| API | partiu de | cenário | instalou por cima? | dados | observações |'
+            echo '|---|---|---|---|---|---|'
+            [ -f resultado/resultado.tsv ] && awk -F'\t' '{gsub(/\|/,"/"); printf "| %s | %s | %s | %s | %s | %s |\n",$1,$2,$3,$4,$5,substr($6,1,300)}' resultado/resultado.tsv
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar o resultado (sem chave, sem dado de cliente)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-api-${{ matrix.api }}
+          path: |
+            resultado/resultado.tsv
+            resultado/*.png
+            resultado/*.sha
+            resultado/logcat.txt
+          if-no-files-found: ignore
+          retention-days: 14

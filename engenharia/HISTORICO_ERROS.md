@@ -6932,3 +6932,30 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - aviso de diferença com os módulos (`difMods`: o x dos módulos da face é `lx`/`lz`). No 3D não aparece pra pedra da face; a conta certa está na vista 2D da face;
   - toque no cooktop/cuba da face abre o quadro da pedra (não o do item).
 - **Teste:** `testFAMPEDRA_TocarNaPedraDaFaceNo3DAbreOMesmoQuadroEMudaSoEla`. Falha em eb9c8a7d/907cf140 (toque "não abriu", ↶ "face 0") e passa depois.
+
+## COOKTOPGIRA · "o cooktop não está girando ao clicar no girar no 2D em Pedra" (Adauto 04/12/2026, pelo Chefe; Claude 5)
+- **Reproduzido** na publicada (apk-781 = 612b93d1) e na eb9c8a7d: aba Pedra, cooktop na pedra, "⟳ Girar 90°".
+  - Testado com 1, 2, 4 e 5 bocas (f1t, g2f, bdd61, bdd75) e nas pedras do fundo, do lado e da face da planta. A face só existe na eb9c8a7d.
+  - O dado não muda (w/d/rot iguais), e por isso 2D, 3D e resumo também não. Aparece o aviso "Eletrodoméstico tem a medida real do modelo".
+- **Elo que quebrava: COMANDO → DADO.**
+  - O botão (`data-rot`) trocava largura e profundidade **sem marcar `rot`**.
+  - O próximo `draw` passa pelo `eleFix`, que compara a medida do cooktop com a do modelo (`it.rot ? M.d : M.w`). Sem `rot`, a medida girada parece "outra medida", e ele volta pra medida do modelo.
+  - O girar do menu rápido (`itGira`) marcava `rot`.
+- **Família (mesma causa, `rot` ignorado):**
+  - `cookModel(it)` não reconhecia o girado: o cooktop girado pelo menu rápido perdia o modelo. O resumo da marmoraria dava o recorte = vidro (ex.: 514 × 302 em vez de 470 × 260) e as bocas eram recontadas pela largura;
+  - `cookRep` (trocar o modelo) desgirava a medida e mantinha `rot`;
+  - a cuba girada pela aba (sobrepor, embutir, esculpida, tanque, lixeira) ficava sem `rot` e era empurrada pra dentro; o segundo toque não voltava ao lugar;
+  - o botão recusava ("não cabe") ou empurrava, contra o CUBA-FORA (§12).
+- **Correção (ponto comum, sem geometria nova):**
+  - a aba Pedra chama o mesmo `itGira` do menu rápido. O `itGira` gira no lugar (centro mantido), sem empurrar nem recusar; se passar da borda, aparece o aviso do CUBA-FORA (qual, quanto) com o botão;
+  - `cookModel` devolve o mesmo modelo de lado quando `rot` (w↔d e recorte trocados);
+  - `cookLay` gira as mesmas posições de bocas (frações do vidro: (u,v) → (1−v,u));
+  - `cookNb` faz a conta na medida sem giro;
+  - `cookRep` mantém o girado (como o `cubaRep` já fazia).
+- **Girar pelo 3D:** o quadro do 3D não tem botão de girar cuba/cooktop. Não há comando (não inventado).
+- **Ilha/mureta:** não têm cuba/cooktop (`a.st` sem `items`). Não se aplica.
+- **Teste:** `testCOOKTOPGIRA_GirarNaAbaPedraGiraCooktopECubaEm2D3DResumoLadoFaceDesfazReabre`.
+  - Na eb9c8a7d falha: "vira 260x470x302x514" (não gira), "centro false · sem aviso", menuRapido false, cuba "…/0 · volta false".
+  - Depois passa: 4 tamanhos, 5 tipos de cuba, lado, face, ↶, salvar/reabrir, borda, troca de modelo.
+- **Imagens (geradas pelo app):** `engenharia/evidencias/cooktop_gira/antes_eb9c8a7d_2d.png` (não gira, aviso do eleFix) e `depois_2d.png` (460 × 565, bocas giradas). Também `_3d.png`.
+- **Risco (não mexido):** trocar o modelo de um cooktop que passa da borda ainda puxa pra dentro (`cookRep` tem clamp antigo, girado ou não).

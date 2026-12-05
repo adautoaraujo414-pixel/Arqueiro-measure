@@ -35874,4 +35874,75 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["saiaIgual2D"] as? Bool, true, "saia pelo quadro do 3D = saia pela aba Pedra na vista 2D da face")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* COOKTOPGIRA (Adauto 04/12/2026: "o cooktop não está girando ao clicar no girar no 2D em Pedra"; protocolo §11 pelo Chefe).
+       Elo que quebrava: COMANDO → DADO. O "⟳ Girar 90°" da aba Pedra (data-rot) trocava largura e profundidade SEM marcar rot; no próximo desenho o eleFix
+       via o cooktop com medida diferente da do modelo e voltava a medida → nada girava (dado, 2D, 3D e resumo iguais). Na família: cookModel ignorava rot
+       (o cooktop girado pelo menu rápido perdia o modelo: recorte = vidro, bocas recontadas pela largura), cookRep (trocar o modelo) desgirava, e a cuba
+       girada pela aba ficava sem rot e era empurrada pra dentro. Agora a aba usa o mesmo itGira do menu rápido; gira no lugar (centro), sem empurrar nem
+       recusar: passou da borda = aviso do CUBA-FORA (qual, quanto) + botão. Antes (eb9c8a7d e apk-781 612b93d1): "vira 260x470x302x514" (igual),
+       "centro false · sem aviso", menuRapido false, cuba "…/0 · volta false". */
+    func testCOOKTOPGIRA_GirarNaAbaPedraGiraCooktopECubaEm2D3DResumoLadoFaceDesfazReabre() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var gira=async function(st,it){S.st=st;S.items=st.items;S.selI=it.id;S.tab=6;panel();showBox();var b=document.querySelector('[data-rot]');if(!b)return 'sem botão';b.click();await W(60);draw();await W(30);return 'ok'};
+        var med3=async function(st,it){open3D();await W(300);__build();var k=it.k==='cook'?'ck':'cb',B=__boxes().filter(function(q){return String(q[k])===st.id+':'+it.id});fecha3();await W(80);if(!B.length)return '-';return Math.round(Math.max.apply(0,B.map(function(q){return q.x1}))-Math.min.apply(0,B.map(function(q){return q.x0})))+'x'+Math.round(Math.max.apply(0,B.map(function(q){return q.z1}))-Math.min.apply(0,B.map(function(q){return q.z0})))};
+        var rec=function(st,it){var mh=marmHtml(st),m=it.k==='cook'?mh.match(/Recorte do cooktop · (\d+) × (\d+) mm(?: \(vidro (\d+) × (\d+)\))?/):mh.match(/Recorte d[ao] [^·<]*· (\d+) × (\d+)/);return m?m.slice(1).filter(Boolean).join('x'):'?'};
+        var pos=function(it){return [it.x,it.y,it.w,it.d,it.rot?90:0].join('/')};
+        demoScene();await W(500);fecha3();await W(200);var st=S.stones[0];st.shape='reta';st.items=[];S.items=st.items;S.st=st;draw();
+        /* A) cooktop de 1, 2, 4 e 5 bocas na pedra do fundo */
+        var A=[];
+        for(const cm of ['f1t','g2f','bdd61','bdd75']){st.items=[];S.items=st.items;S.st=st;catAct2({act:'cook',cm:cm});draw();var it=st.items[0];it.x=900;it.y=Math.round((st.d-it.d)/2);draw();
+         var p0=pos(it),nb0=cookNb(it),nm0=cookNm(it),r0=rec(st,it);var g=await gira(st,it);var nb1=cookNb(it),nm1=cookNm(it);
+         var Pq=cookPos(it).map(function(q){return [q[0]*it.w,q[1]*it.d]}),dentro=Pq.every(function(q){return q[0]>=0&&q[0]<=it.w&&q[1]>=0&&q[1]<=it.d}),xs=Pq.map(function(q){return q[0]}),ys=Pq.map(function(q){return q[1]}),rx=Math.max.apply(0,xs)-Math.min.apply(0,xs),ry=Math.max.apply(0,ys)-Math.min.apply(0,ys),seg=Pq.length<2||((rx>=ry)===(it.w>=it.d));
+         var el=document.querySelector('[data-i="'+it.id+'"]'),bb=el&&el.getBBox?el.getBBox():null;
+         var m3=await med3(st,it);var r1=rec(st,it);
+         await gira(st,it);var volta=pos(it)===p0;
+         A.push(cm+' '+g+' · '+it.w+'×'+it.d+'→'+r0+' vira '+r1+' · bocas '+nb0+'='+nb1+' · nome igual '+(nm0===nm1)+' · 3D '+m3+' · bocas dentro '+dentro+' · seguem o vidro '+seg+' · 2D '+(bb?(bb.width>bb.height?'deitado':'em pé'):'-')+' · volta '+volta)}
+        R.cooktops=A.join(' | ');
+        /* B) ↶ e salvar/reabrir com o girado */
+        st.items=[];S.items=st.items;catAct2({act:'cook',cm:'bdd61'});draw();var ck=st.items[0];ck.x=900;ck.y=20;draw();var p0=pos(ck);await W(1100);await gira(st,ck);var pg=pos(ck);
+        await W(1100);document.getElementById('und').click();await W(150);R.desfaz=(pos(S.stones[0].items[0])===p0)+' · girado '+pg+' · ↶ '+pos(S.stones[0].items[0]);st=S.stones[0];ck=st.items[0];await gira(st,ck);
+        var sv=J(snapState());loadState(JSON.parse(sv));draw();draw();var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa+': '+J(a)+' → '+J(b))};dif(JSON.parse(sv),JSON.parse(J(snapState())),'');R.reabre=(o_.slice(0,6).join(' | ')||'igual')+' · '+pos(S.stones[0].items[0]);
+        /* C) passou da borda ao girar: gira no lugar, avisa qual e quanto, não move */
+        loadState(JSON.parse(sv));draw();st=S.stones[0];st.items=[];S.items=st.items;S.st=st;catAct2({act:'cook',cm:'bdd75'});draw();ck=st.items[0];ck.x=900;ck.y=Math.round((st.d-ck.d)/2);draw();var cx=ck.x+ck.w/2,cy=ck.y+ck.d/2;await gira(st,ck);
+        R.fora='centro '+((ck.x+ck.w/2)===cx&&(ck.y+ck.d/2)===cy)+' · '+((document.querySelector('#bd [data-cbforabox]')||{}).innerText||'sem aviso').replace(/\s+/g,' ').split(' Trazer')[0];
+        /* D) trocar o modelo do girado continua girado (e o próximo desenho não muda nada) */
+        st.items=[];S.items=st.items;catAct2({act:'cook',cm:'bdd61'});draw();ck=st.items[0];ck.x=900;ck.y=20;draw();await gira(st,ck);window.cookPickRep(ck.id);var bx=document.getElementById('ckpk');var q=bx&&bx.querySelector('[data-ckm="ke4"]');if(q)q.click();await W(80);var dp=pos(ck);draw();R.troca=ck.cm+' '+dp+' · desenho não muda '+(pos(ck)===dp)+' · recorte '+rec(st,ck);
+        /* E) menu rápido (itGira) = botão da aba Pedra */
+        st.items=[];S.items=st.items;catAct2({act:'cook',cm:'g2f'});draw();ck=st.items[0];ck.x=900;ck.y=20;draw();var c0=J(ck);await gira(st,ck);var viaAba=J(ck);ck=JSON.parse(c0);st.items=[ck];S.items=st.items;draw();itGira(st,ck);await W(50);R.menuRapido=J(ck)===viaAba;
+        /* F) cubas de cada tipo */
+        var Fc=[];['sob','emb','esc','tq','lix'].forEach(function(gq){var M=CUBM.filter(function(q){return q.g===gq})[0];if(M)Fc.push(M.id)});
+        for(const cm of Fc){st.items=[];S.items=st.items;S.st=st;catAct2({act:'cuba',cm:cm});draw();var cb=st.items[0];if(!cb){Fc.push(cm+' não criou');continue}cb.x=900;cb.y=Math.max(0,Math.round((st.d-cb.d)/2));draw();var p1=pos(cb),wd=cb.w+'×'+cb.d;await gira(st,cb);var m3c=await med3(st,cb);var g1=pos(cb);await gira(st,cb);R['cuba_'+cubM(cm).g]=wd+' → '+g1.split('/').slice(2).join('/')+' · 3D '+m3c+' · volta '+(pos(cb)===p1)}
+        /* G) pedra do lado (vista da parede esquerda) */
+        wvGo('e');await W(40);S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);var sl=S.stones[S.stones.length-1];S.st=sl;S.items=sl.items;catAct2({act:'cook',cm:'bdd61'});draw();ck=sl.items[0];ck.x=200;ck.y=20;draw();await gira(sl,ck);wvGo('f');await W(40);
+        sl=(S.stw||[])[0];ck=sl&&sl.items[0];R.lado=ck?pos(ck).split('/').slice(2).join('/')+' · recorte '+rec(sl,ck)+' · 3D '+(await med3(sl,ck)):'sem pedra do lado';
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(J(it))};
+        var faceSt=function(){var L=[];(S.xw||[]).forEach(function(w){Object.keys(w.fv||{}).forEach(function(f){((w.fv[f]||{}).stones||[]).forEach(function(st){L.push({f:f,st:st})})})});return L};
+        var semId=function(st){var c=JSON.parse(J(st));delete c.id;return J(c)};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;c.sti=-1;c.room='';c.ambOk=0;c.wall=null;c.wl=null;c.rpp=null;loadState(c);S.env='cozinha';S.room='cozinha';draw();
+        [[[4200,100],[7000,1500]],[[7000,1500],[7000,4000]],[[7000,4000],[4200,4000]],[[4200,4000],[4200,100]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([5600,2000],'Cozinha 2','cozinha');draw();
+        var f='X'+S.xw[0].id+':+';wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;wvGo('f');await W(40);
+        /* referência: ＋ Pedra do 2D na vista da face */
+        wvGo(f);await W(40);newTpl(achar('Balcão 2 portas'));S.mods[S.mods.length-1].x=200;S.tab=6;panel();document.querySelector('#bd [data-stadd]').click();await W(40);var fs_=S.stones[0];S.st=fs_;S.items=fs_.items;catAct2({act:'cook',cm:'bdd61'});draw();ck=fs_.items[0];ck.x=200;ck.y=20;draw();await gira(fs_,ck);wvGo('f');await W(40);
+        var fq=faceSt()[0];ck=fq&&fq.st.items[0];R.face=ck?pos(ck).split('/').slice(2).join('/')+' · recorte '+rec(fq.st,ck):'sem pedra na face';
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["cooktops"] as? String, "f1t ok · 302×514→260x470x302x514 vira 470x260x514x302 · bocas 1=1 · nome igual true · 3D 514x302 · bocas dentro true · seguem o vidro true · 2D deitado · volta true | g2f ok · 302×514→260x470x302x514 vira 470x260x514x302 · bocas 2=2 · nome igual true · 3D 514x302 · bocas dentro true · seguem o vidro true · 2D deitado · volta true | bdd61 ok · 565×460→530x350x565x460 vira 350x530x460x565 · bocas 4=4 · nome igual true · 3D 460x565 · bocas dentro true · seguem o vidro true · 2D em pé · volta true | bdd75 ok · 730×460→635x350x730x460 vira 350x635x460x730 · bocas 5=5 · nome igual true · 3D 460x730 · bocas dentro true · seguem o vidro true · 2D em pé · volta true", "1, 2, 4 e 5 bocas: dado, recorte, bocas, nome, 3D, 2D giram; girar 2x volta igual")
+        XCTAssertEqual(o["desfaz"] as? String, "true · girado 952.5/-32.5/460/565/90 · ↶ 900/20/565/460/0", "↶ num passo")
+        XCTAssertEqual(o["reabre"] as? String, "igual · 952.5/-32.5/460/565/90", "salvar/reabrir igual, girado")
+        XCTAssertEqual(o["fora"] as? String, "centro true · ⚠ Cooktop 1: o recorte passa da borda da pedra · 62 mm pra fora no fundo", "gira no lugar; passou da borda: aviso, não move")
+        XCTAssertEqual(o["troca"] as? String, "ke4 960/0/445/554/90 · desenho não muda true · recorte 390x520x445x554", "trocar o modelo do girado continua girado")
+        XCTAssertEqual(o["menuRapido"] as? Bool, true, "menu rápido = botão da aba Pedra")
+        XCTAssertEqual(o["cuba_sob"] as? String, "940×440 → 440/940/90 · 3D 440x940 · volta true", "cuba sob: gira, 3D e volta")
+        XCTAssertEqual(o["cuba_emb"] as? String, "650×450 → 450/650/90 · 3D 474x674 · volta true", "cuba emb: gira, 3D e volta")
+        XCTAssertEqual(o["cuba_esc"] as? String, "600×400 → 400/600/90 · 3D 480x680 · volta true", "cuba esc: gira, 3D e volta")
+        XCTAssertEqual(o["cuba_tq"] as? String, "500×500 → 500/500/90 · 3D 500x500 · volta true", "cuba tq: gira, 3D e volta")
+        XCTAssertEqual(o["cuba_lix"] as? String, "235×235 → 235/235/90 · 3D 235x235 · volta true", "cuba lix: gira, 3D e volta")
+        XCTAssertEqual(o["lado"] as? String, "460/565/90 · recorte 350x530x460x565 · 3D 565x460", "pedra da parede do lado")
+        XCTAssertEqual(o["face"] as? String, "460/565/90 · recorte 350x530x460x565", "pedra da parede da planta (inclinada)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

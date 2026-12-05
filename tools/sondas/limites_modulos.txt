@@ -1,0 +1,23 @@
+cozinha|Balcão 2 portas
+cozinha|Balcão da pia (cuba)
+cozinha|Gaveteiro 3 gavetas
+cozinha|Porta-tempero
+cozinha|Balcão aberto (prateleira)
+cozinha|Aéreo 2 portas
+cozinha|Aéreo basculante
+cozinha|Aéreo nicho aberto
+cozinha|Aéreo com divisória
+cozinha|Balcão canto cego · cego na direita (porta na esquerda)
+cozinha|Canto em L (aéreo) · esquerdo
+cozinha|Armário alto 2 portas
+cozinha|Torre quente (forno)
+cozinha|Torre forno + micro-ondas (embutir)
+cozinha|Despenseiro
+cozinha|Armário alto livre · montar do zero
+quarto|Guarda-roupa 3 vãos
+quarto|Guarda-roupa porta de correr
+quarto|Maleiro (sobre o armário)
+quarto|Cômoda 4 gavetas
+sala|Rack de TV
+sala|Estante aberta
+banheiro|Gabinete 2 portas

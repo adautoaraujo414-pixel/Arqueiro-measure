@@ -200,3 +200,39 @@ Fontes públicas (engenharia reversa da comunidade; a Bosch não publica o proto
 - **Confirmado por fonte:** o perfil BLE do app (`bosch-mt`) é o mesmo do gist da GLM 50 CG.
 - **Só o aparelho confirma:** se a GLM 50 C expõe esse serviço BLE ou só o Bluetooth clássico; qualquer formato de outra marca.
 - Sem fonte confiável o app não aplica medida: fica "Conectada · leitura ainda não compatível".
+
+## PORTA-TEMPERO · foto do Adauto, 02/12/2026 (pelo Chefe; a foto não vai pro repositório)
+Interior do porta-tempero no 3D, folha puxada: bandejas (peça deitada) com as grades laterais em pé, e as grades na cor do móvel (bege).
+- **Pedido (palavras dele, pelo Chefe):** "1,5 mais alta significa deixar ela com folga de 1,5, não ficar colada na parte de baixo onde tem a outra peça deitada"; "porta tempero por dentro é tudo branco"; "qualquer peça deve ser editável" / "cliente escolhe".
+- **Interpretação confirmada pelo Chefe:** as "laterais" são as 4 grades laterais; 1,5 = 15 mm de **folga** (posição), não altura: a grade continua 460 × 60. As "ripas em pé" eram a corrediça vista de dentro.
+- **Sem escala na foto:** nenhuma medida foi tirada dela; as medidas são as do catálogo (Porta-tempero 200 × 820 × 560).
+- **Comparação:** `engenharia/evidencias/porta-tempero/` (ramo claude/evo-claude5): antes 3e4c1021 × depois 83f51622, mesma cena e mesma câmera (`cena-foto.js`).
+## 3 fotos do 3D com peças entrando umas nas outras (Adauto, 02/12, pelo Chefe) — "Falhas de erro no 3d peças bugadas entrando dentro da outra"
+- As fotos não vão para o repositório (é público). O que mostram, em 3D com traço de contorno e sem textura:
+  1. Inferior sob pedra escura, canto de cima à esquerda: 3–4 chapas finas em pé (porta aberta ou frentes) com dois recortes no meio da altura (dobradiça/encaixe); um bloco pequeno no topo atravessa a pilha e a lateral/travessa; peças levemente tortas em relação à caixa.
+  2. Região de gavetas por dentro: chapa grande com canto chanfrado em cima; réguas horizontais cinza-azuladas (corrediças) passando por dentro de uma chapa vertical fina; bloquinho branco em cunha; peça com canto chanfrado a 45° furando a chapa vertical.
+  3. Quina de cima de uma chapa em pé com chanfro pequeno atravessando a chapa de cima; fundo cinza com uma divisão atrás.
+## PEDRA3D · foto do iPad do Adauto, 03/12/2026 (pelo Chefe; a foto não vai pro repositório)
+Visão 3D, painel "＋ Criar no 3D" → "‹ Voltar · Pedras".
+- **O que a foto mostra (texto do Chefe):**
+  - seção "Pedra" com um botão só: "＋ Só a pedra (com 2 pés)";
+  - seção "Ilha, península e bancada (com pedra)" com "＋ Ilha com armário", "＋ Península com armário", "Desenhar no chão" e o texto "Desenhar: arraste o dedo no chão…";
+  - seção "Cozinha viva": "Ponha um cooktop (aba Pedra) ou uma torneira (Eletros) pra ver a chama e a água.";
+  - barra do 3D: Modo pessoa, Portas e frentes, Isométrica, Acabamento realista, Frente, Cima; Toque Normal / Módulo 2D / Tamanho; ↶ ↷ Mover.
+- **Pedido (palavras dele):** "No 3d opção de criar pedras sobre o armário tbm, aparecer todas opções aqui, pedra sobre armários, possível arrastar tbm, aumentar ou diminuir, colocar tamanho, cooktop ou cuba, pelo 3d".
+- **Sem escala:** nenhuma medida foi tirada da foto.
+- **Respostas do Chefe (03/12):**
+  - a trava da pedra no 3D sai inteira;
+  - a pedra é solta;
+  - "＋ Pedra em cima dos armários" = addStone do 2D;
+  - parede = a do módulo escolhido; sem módulo escolhido, pergunta entre as paredes com balcão;
+  - arrastar nos eixos do Movimentar;
+  - cuba e cooktop vão junto.
+- **Comparação:** fotos antes × depois do painel e do quadro da pedra (430 e 1366), entregues ao Chefe com o commit.
+
+## PLANTA-2D · 2 imagens aprovadas pelo Adauto, 03/12/2026 (pelo Chefe; as fotos não vão pro repositório). Ver `especificacoes/planta-2d-casa.md`
+Fotos de um tablet com a interface desejada. Sem escala: nenhuma medida foi tirada delas.
+1. **Aba Ambiente (painel da direita, layout atual).** De cima pra baixo: caixa "Mediu na obra? Trave parede, pé-direito, pedra, portas/janelas, tomadas e registros com senha" com o botão "Travar medidas da obra"; título da seção "Ambiente" (faixa azul-clara, recolhível); **botão azul cheio, largura inteira, "Desenhar planta 2D"**, com ícone de planta (retângulo com marcas) à esquerda do texto; depois os botões de categoria como hoje (Cozinha, Área gourmet, Banheiro, Sala, Quarto, Escritório, Livre (tudo) marcado); depois "Edição ambiente 3D" (contornado) e os textos e "Módulos prontos" como hoje. Barra superior e abas (Ambiente, Cores, Estrutura, Divisões, Port…) iguais às atuais; barra "Esquerda / Direita / −" da troca de parede igual.
+2. **Tela "Desenhar planta 2D".** Faixa clara no topo: título "Desenhar planta 2D" à esquerda; à direita "− Minimizar" (claro) e "→ Abrir 3D" (azul cheio). Logo abaixo, barra compacta de botões claros: "+ Parede", "+ Porta", "+ Janela", "+ Cômodo". Área de desenho escura (azul-marinho), vista de cima, paredes em linha branca grossa: Sala (esquerda, altura inteira), Cozinha (direita em cima), Lavanderia (direita embaixo); nomes dos cômodos em branco no meio de cada um; porta de giro com folha e arco de 1/4 entre Sala e Cozinha e outra entre Cozinha e Lavanderia; janela (retângulo duplo) na parede de cima da Cozinha e na parede direita da Lavanderia. Parede sendo desenhada: trecho azul com uma bolinha azul em cada ponta, e um balão claro embaixo "Toque onde a parede termina".
+- O pedido posterior (item 8) acrescenta "+ Mais" à barra (Mureta, Ilha, Coluna).
+- Sem medidas visíveis na tela 2: o pedido diz "Mostre as medidas detalhadas só quando a pessoa estiver criando ou selecionando um elemento".

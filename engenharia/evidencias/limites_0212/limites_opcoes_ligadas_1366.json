@@ -1,0 +1,862 @@
+[
+ {
+  "mod": "Balcão 2 portas",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "1",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Balcão da pia (cuba)",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "1",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Fundos [com \"Fundo\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"fundoMm\"][data-un=\"mm\"]",
+    "rot": "Espessura do fundo (mm)",
+    "de": "6",
+    "dig": "1",
+    "ficou": "6",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Espessura do fundo 1 mm não pode: o mínimo deste módulo é 2 mm. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Fundos [com \"Fundo\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"fundoMm\"][data-un=\"mm\"]",
+    "rot": "Espessura do fundo (mm)",
+    "de": "6",
+    "dig": "99999",
+    "ficou": "6",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Espessura do fundo 99999 mm não pode: o máximo é 30 mm. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Gaveteiro 3 gavetas",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "1",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Porta-tempero",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "1",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Balcão aberto (prateleira)",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "1",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 6,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Aéreo 2 portas",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [],
+  "vazios": [],
+  "erros": [],
+  "ok": 20,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Ambiente [com \"Folga na altura (teto)\" ligada] · Folga no teto (mm) = 99999 → m.b=0 ; .r.fvh=99999 ; .r.m.b=0 (3)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 1 → m.fctEmb=1 ; .r.m.fctEmb=1 (2)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 99999 → m.fctEmb=99999 ; .r.m.fctEmb=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 1 → m.tbL=1 ; .r.m.tbL=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 99999 → m.tbL=99999 ; .r.m.tbL=99999 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 1 → m.tbR=1 ; .r.m.tbR=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 99999 → m.tbR=99999 ; .r.m.tbR=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Aéreo basculante",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [],
+  "vazios": [],
+  "erros": [],
+  "ok": 20,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Ambiente [com \"Folga na altura (teto)\" ligada] · Folga no teto (mm) = 99999 → m.b=0 ; .r.fvh=99999 ; .r.m.b=0 (3)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 1 → m.fctEmb=1 ; .r.m.fctEmb=1 (2)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 99999 → m.fctEmb=99999 ; .r.m.fctEmb=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 1 → m.tbL=1 ; .r.m.tbL=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 99999 → m.tbL=99999 ; .r.m.tbL=99999 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 1 → m.tbR=1 ; .r.m.tbR=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 99999 → m.tbR=99999 ; .r.m.tbR=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Aéreo nicho aberto",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [],
+  "vazios": [],
+  "erros": [],
+  "ok": 20,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Ambiente [com \"Folga na altura (teto)\" ligada] · Folga no teto (mm) = 99999 → m.b=0 ; .r.fvh=99999 ; .r.m.b=0 (3)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 1 → m.fctEmb=1 ; .r.m.fctEmb=1 (2)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 99999 → m.fctEmb=99999 ; .r.m.fctEmb=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 1 → m.tbL=1 ; .r.m.tbL=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 99999 → m.tbL=99999 ; .r.m.tbL=99999 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 1 → m.tbR=1 ; .r.m.tbR=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 99999 → m.tbR=99999 ; .r.m.tbR=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Aéreo com divisória",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [],
+  "vazios": [],
+  "erros": [],
+  "ok": 20,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Ambiente [com \"Folga na altura (teto)\" ligada] · Folga no teto (mm) = 99999 → m.b=0 ; .r.fvh=99999 ; .r.m.b=0 (3)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 1 → m.fctEmb=1 ; .r.m.fctEmb=1 (2)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 99999 → m.fctEmb=99999 ; .r.m.fctEmb=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 1 → m.tbL=1 ; .r.m.tbL=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 99999 → m.tbL=99999 ; .r.m.tbL=99999 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 1 → m.tbR=1 ; .r.m.tbR=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 99999 → m.tbR=99999 ; .r.m.tbR=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Balcão canto cego · cego na direita (porta na esquerda)",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "1",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 560 mm",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Canto em L (aéreo) · esquerdo",
+  "campos": [
+   {
+    "aba": "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (abaixo da base)",
+   "Tamponamentos · input[data-c=\"tt\"] · Usar (passa reto em cima, 30 mm)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 15,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Ambiente [com \"Folga na altura (teto)\" ligada] · Folga no teto (mm) = 99999 → m.b=0 ; .r.fvh=99999 ; .r.m.b=0 (3)",
+   "Tamponamentos [com \"Usar\" ligada] · Profundidade da faixa (mm) · até o fim da cava = 1 → m.cavaD=1 ; .r.m.cavaD=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Profundidade da faixa (mm) · até o fim da cava = 99999 → m.cavaD=99999 ; .r.m.cavaD=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Profundidade da faixa (mm) · até o fim da cava = 1 → m.cavaD=1 ; .r.m.cavaD=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Profundidade da faixa (mm) · até o fim da cava = 99999 → m.cavaD=99999 ; .r.m.cavaD=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.trAdj=1 ; .r.m.trAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.trAdj=99999 ; .r.m.trAdj=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Armário alto 2 portas",
+  "campos": [],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Torre quente (forno)",
+  "campos": [],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Torre forno + micro-ondas (embutir)",
+  "campos": [],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Despenseiro",
+  "campos": [],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Armário alto livre · montar do zero",
+  "campos": [],
+  "desab": [],
+  "vazios": [],
+  "erros": [],
+  "ok": 6,
+  "efeitos": [
+   "Estrutura [com \"Roda-teto: fecha até o teto sozinh\" ligada] · Altura (vazio = o que falta) = 1 → m.rtt.h=1 ; .r.m.rtt.h=1 (2)",
+   "Estrutura [com \"Roda-teto: fecha até o teto sozinh\" ligada] · Altura (vazio = o que falta) = 99999 → m.rtt.h=99999 ; .r.m.rtt.h=99999 (2)",
+   "Estrutura [com \"Roda-teto: fecha até o teto sozinh\" ligada] · Aumentar ← (mm) = 1 → m.rtt.eL=1 ; .r.m.rtt.eL=1 (2)",
+   "Estrutura [com \"Roda-teto: fecha até o teto sozinh\" ligada] · Aumentar ← (mm) = 99999 → m.rtt.eL=99999 ; .r.m.rtt.eL=99999 (2)",
+   "Estrutura [com \"Roda-teto: fecha até o teto sozinh\" ligada] · Aumentar → (mm) = 1 → m.rtt.eR=1 ; .r.m.rtt.eR=1 (2)",
+   "Estrutura [com \"Roda-teto: fecha até o teto sozinh\" ligada] · Aumentar → (mm) = 99999 → m.rtt.eR=99999 ; .r.m.rtt.eR=99999 (2)"
+  ],
+  "nAbas": 7
+ },
+ {
+  "mod": "Guarda-roupa 3 vãos",
+  "campos": [],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Guarda-roupa porta de correr",
+  "campos": [],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Maleiro (sobre o armário)",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada]",
+    "campo": "[data-calc=\"1\"][data-r=\"regN\"]",
+    "rot": "Réguas por lado (camadas: 1 a 3)",
+    "de": "2",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "⚠ Réguas por lado: 99999 não pode, só 1, 2 ou 3. Nada foi alterado.",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [],
+  "vazios": [],
+  "erros": [],
+  "ok": 20,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Ambiente [com \"Folga na altura (teto)\" ligada] · Folga no teto (mm) = 99999 → m.b=0 ; .r.fvh=99999 ; .r.m.b=0 (3)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 1 → m.fctEmb=1 ; .r.m.fctEmb=1 (2)",
+   "Estrutura [com \"Fechamento até o teto (placa lisa \" ligada] · Embutir pra dentro (mm) · 0 = rente com a frente d = 99999 → m.fctEmb=99999 ; .r.m.fctEmb=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Estrutura [com \"Frontal embaixo (régua do cava)\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 1 → m.regMm=1 ; .r.m.regMm=1 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Largura da régua = 99999 → m.regMm=99999 ; .r.m.regMm=99999 (2)",
+   "Tamponamentos [com \"Usar engrosso cava (régua dupla fr\" ligada] · Réguas por lado (camadas: 1 a 3) = 1 → m.regN=1 ; .r.m.regN=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 1 → m.tbL=1 ; .r.m.tbL=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 99999 → m.tbL=99999 ; .r.m.tbL=99999 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 1 → m.tbR=1 ; .r.m.tbR=1 (2)",
+   "Tamponamentos [com \"Usar (abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 99999 → m.tbR=99999 ; .r.m.tbR=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Cômoda 4 gavetas",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "1",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 500 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 500 mm",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Rack de TV",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "1",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 450 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 450 mm",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 4,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Estante aberta",
+  "campos": [],
+  "desab": [
+   "Tamponamentos · input[data-c=\"tb\"] · Usar (fica abaixo da base)"
+  ],
+  "vazios": [],
+  "erros": [],
+  "ok": 8,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 1 → m.moldMm=1 ; .r.m.moldMm=1 (2)",
+   "Estrutura [com \"Moldura de acabamento\" ligada] · Altura da moldura = 99999 → m.moldMm=99999 ; .r.m.moldMm=99999 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)"
+  ],
+  "nAbas": 11
+ },
+ {
+  "mod": "Gabinete 2 portas",
+  "campos": [
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "1",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 450 mm",
+    "dif": "",
+    "nd": 0
+   },
+   {
+    "aba": "Estrutura [com \"2 réguas deitadas, frente (rente) \" ligada]",
+    "campo": "[data-tvsd=\"1\"][data-un=\"mm\"][data-calc=\"1\"]",
+    "rot": "Largura das réguas (mm)",
+    "de": "80",
+    "dig": "99999",
+    "ficou": "(sumiu)",
+    "cls": "recusou com aviso",
+    "msg": "Largura das réguas entre 30 e 450 mm",
+    "dif": "",
+    "nd": 0
+   }
+  ],
+  "desab": [],
+  "vazios": [],
+  "erros": [],
+  "ok": 12,
+  "efeitos": [
+   "Ambiente [com \"Folga na largura (cada lado)\" ligada] · Folga por lado (mm) = 99999 → m.x=20000 ; .r.fvw=99999 ; .r.m.x=20000 (3)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 1 → m.travMm=1 ; .r.m.travMm=1 (2)",
+   "Estrutura [com \"Travessa frontal (régua)\" ligada] · Altura da travessa = 99999 → m.travMm=99999 ; .r.m.travMm=99999 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 1 → m.tlAdj=1 ; .r.m.tlAdj=1 (2)",
+   "Tamponamentos [com \"Usar\" ligada] · Aumentar pra baixo (mm) · ou arraste a peça pra ba = 99999 → m.tlAdj=99999 ; .r.m.tlAdj=99999 (2)",
+   "Tamponamentos [com \"Usar (fica abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 1 → m.tbL=1 ; .r.m.tbL=1 (2)",
+   "Tamponamentos [com \"Usar (fica abaixo da base)\" ligada] · Aumentar comprimento à esquerda (mm) = 99999 → m.x=20000 ; m.tbL=99999 ; .r.m.x=20000 ; .r.m.tbL=99999 (4)",
+   "Tamponamentos [com \"Usar (fica abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 1 → m.tbR=1 ; .r.m.tbR=1 (2)",
+   "Tamponamentos [com \"Usar (fica abaixo da base)\" ligada] · Aumentar comprimento à direita (mm) = 99999 → m.x=0 ; m.tbR=99999 ; .r.m.x=0 ; .r.m.tbR=99999 (4)"
+  ],
+  "nAbas": 11
+ }
+]

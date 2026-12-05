@@ -5237,3 +5237,1699 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Não coberto (risco):** a edição em lote (`setv` quieto) continua trazendo pra dentro da parede sem pergunta; idem o mover no 3D (não verificado).
 - **Teste:** `testFIMPAREDE_PosicaoDigitadaPerguntaEArrastoAvisaNoFimDaParede`. Falha na 28ebcb5 (2095 calado, arrasto sem aviso) e passa depois em 1366, 430x900x2 e 375x812x3.
 
+
+## TEXTO-INTERNO · nota dos Ajustes mostrava nome e data de pedido pro usuário (Chefe 02/12, achado da varredura de tradução) — Claude 8
+- **Erro:** nos Ajustes (proporção das frentes) a nota dizia "Padrão editável (Adauto 26/11): 1:1:2 …". Nome de quem pediu e data de pedido não são texto de interface.
+- **Varredura:** `editor.html` sem os comentários, procurando Adauto, Chefe, Claude, Code 1/2, datas de pedido e nomes de tarefa em texto que vai pra tela. **Erro comprovado:** só esse (linha 4072). **Comportamento correto:** os outros achados são comentário dentro de texto que não aparece (GLSL na linha 4392; comentário entre atributos na 18553), modelo de eletrodoméstico (AFN-40, AGE-04…), "SEJA BEM-VINDO" e o formato do código de recuperação. Novidades (`.github/novidades.txt`) e os dois dicionários: nada.
+- **Correção:** a nota virou "Padrão editável: 1:1:2 …". O resto do texto e o sentido ficaram iguais. Saiu a chave "Adauto" dos dicionários (era do commit 6d3d89de).
+- **Teste:** `testTEXTOINTERNO_NenhumTextoVisivelComNomeDataOuTarefaInterna` (mesmas telas do teste de tradução + os dois dicionários inteiros). Falha no 6d3d89de, passa depois, em 1366/430/375 (Chromium). Data solta não conta: é dado do projeto ("Projeto 02/12 01:28").
+- **Não verificado:** telas fora da varredura (toasts, diálogos, outros tipos de módulo) só pela busca no arquivo, não na tela. Telas nativas (Kotlin/Swift) não foram varridas.
+## SETAS-QUADRO · testSetasDo3DNaParedeLateral… oscilava com a máquina carregada (achado do Code 1, 02/12) — Claude 8
+- **Sintoma:** em 430x900x3, sozinho, falhava cerca de 1 em 2 no ambiente do Code 1: `esquerdaTamponamentoProfundidade` = "sem rótulo · mudou profundidade". Os outros casos passavam.
+- **Não reproduzido direto:** na ponta 9b42afa2, 20/20 em 430, 1366 e 375; 5/5 com a CPU do navegador 4× mais lenta; 6/6 com 6 processos ocupando a CPU.
+- **Cenário da falha (Code 1):** outros Chromium rodando outras baterias na mesma máquina, carga 15–25 em 4 núcleos.
+- **Causa (do teste, não do app):** no arrasto da seta a medida muda na hora, no `pointermove`; o rótulo é desenhado no quadro seguinte (`requestAnimationFrame` → `build` + `render` → `e3Handles`). O teste lia o rótulo em tempos fixos (10 passos de 20 ms + 300 ms). Sem nenhum quadro nesse intervalo, lia "sem rótulo" com a medida já mudada. A seta e a medida eram as certas.
+- **Prova do mecanismo:** atrasando cada quadro em 1,5 s, o teste antigo falha com o mesmo texto ("sem rótulo · mudou profundidade") e o novo passa.
+- **Correção (só no teste, sem afrouxar):** depois do último passo o teste espera o quadro de verdade (um `requestAnimationFrame` pedido depois do do app; limite de 10 s) e só então lê o rótulo. A conferência é a mesma: o rótulo tem que existir e bater com a peça.
+- **Depois:** 20/20 em 430x900x3 (Chromium, máquina sem carga). No ambiente carregado do Code 1 ainda não rodou.
+- **App:** classificado como comportamento correto. Com a tela visível o quadro sai; aqui saíram cerca de 20 quadros durante o arrasto.
+
+## ABAS-NOME + CUT-CAB + WVBAR-MM · nomes em cima de nomes e escondidos nos cabeçalhos (pedido do Adauto 02/12; varredura do Claude 8) — Claude 7
+- **Abas do painel (todas as larguras):** a aba encolhia até 64 px (`min-width:64px`, `flex:0 1 auto`), mas o nome tinha até 98 px: "Tamponamentos" e "Eletrodomésticos", e em espanhol "Paneles de cierre" e "Electrodomésticos". O nome passava por cima das abas vizinhas. A aba escolhida podia ficar fora da vista, e a barra de rolagem aparecia. **Correção:** cada aba tem a largura do próprio nome (`flex:0 0 auto`). A fileira rola de lado sem barra aparente e esmaece na ponta onde há mais abas escondidas. A aba escolhida é rolada pra dentro da vista. Nenhuma aba saiu; a ordem e os textos ficam iguais.
+- **Cabeçalho da Lista de corte (375/430):** o título "Lista de corte" e os botões Imprimir/PDF, Lista em CSV e Enviar projeto quebravam em 3–4 linhas, e o texto passava da borda do botão. **Correção:** o título fica numa linha e os botões, cada um numa linha, descem pra linha de baixo alinhados. Em 1366 fica tudo numa linha só.
+- **Barra da parede (430/800):** "Parede do fundo · 3600 × 2700 mm" deixava o "mm" sozinho. **Correção:** o nome fica numa linha. Em tela estreita (barra < 580 px) os 3 botões (Esquerda, Direita, —) ficam juntos na linha de baixo.
+- **Proposta para o Adauto decidir (não aplicada):** abas em 2–3 fileiras, com todas à vista e sem rolar. Ganha visibilidade, mas ocupa altura no painel. Prints `proposta_fileiras_*.png`.
+- **Teste:** `testCABECALHOS_AbasEListaDeCorteSemNomeEmCimaDeNomeNemCortado`, com PT e os nomes de EN e ES do dicionário do app. Falha na ponta (abas cruzadas, aba ativa fora da vista, cabeçalho em 3 linhas, "mm" sozinho) e passa depois em 1366, 1280, 800×1280, 430 e 375. Família de abas, cabeçalho e barra da parede: 65/65. Na sonda do Claude 8, `vaza`, `sobre` e `linhas3` zeraram em PT, EN e ES; sobra só o aviso "rolar" (há abas fora da vista, que é a rolagem).
+- **Prints:** `engenharia/evidencias/cabecalhos_0212/claude7_correcao/`.
+## PORTA-165 · menu do 3D marcava 165° com a folha do canto parada em 90°/70° (Chefe 02/12, relato do Adauto: "porta só abre em 165 e depois não abre 165 de novo") — Claude 6
+- **Erro comprovado:** no canto em L com obstáculo (ex.: Canto L guarda-roupa, tamponamento que avança 9 mm na frente da porta), a folha abre 90°/69° e o aviso diz "abre até 69° (não 165°)". Mesmo assim, o botão "165°" do menu da porta aparecia marcado.
+- **Reproduzir:** 3D → Canto L guarda-roupa · esquerdo → tocar na folha do lado → "Abrir esta". O menu mostra 165° selecionado e a folha fica em ~70°.
+- **Causa:** em `e3Render_x`, o botão marcado era `v.oa || (m.corner ? 165 : cgAng)`, um valor fixo de 165 para o canto em L. Ele não lia o ângulo de verdade (`cnAng_`, alvo `ANT` da animação). O canto cego já usava `cgAng` e estava certo.
+- **Correção:** o botão marcado agora é o ângulo-alvo da animação (`ANT`, depois de um `build()`). Quando a porta para num ângulo que não tem botão (70°), nenhum botão fica marcado. O aviso técnico continua igual, e o ângulo escolhido no botão continua valendo, como antes.
+- **O que não se reproduziu (porta, toque e menu, 375 e 1366):** abrir → fechar → abrir; 120 → 165; 90 → 165; fechar todas → abrir todas; salvar → reabrir. Testado em 6 cantos em L (baixo, aéreo e guarda-roupa, E e D) e no canto cego, nas duas folhas. Em todos o 165 volta.
+- **Teste:** `testPORTA165_MenuMarcaOAnguloRealEAbre165DeNovo`. Falha em 28ebcb52 (guarda-roupa: "70/165") e passa depois.
+- **Varredura 3D (Chefe 02/12):** 150 cenas (catálogo sozinho, catálogo com tamponamento + portas abertas, demos fechadas e abertas), ângulos assentados.
+  - 0 peças com medida inválida ou esticada (> 6 m);
+  - 0 faces coplanares de cores diferentes (z-fighting) entre painéis;
+  - 0 painéis atravessando outro;
+  - risco: na demoScene/demoCores, a porta fechada e uma faixa de 0,8 mm na frente da base e da lateral ocupam os mesmos 0,8 mm. Pode ser a fita de borda; não confirmado. Não aparece com porta opaca.
+  - Durante a animação, a porta passa por dentro do tamponamento: é quadro intermediário e some no ângulo final.
+- **Prints:** `engenharia/evidencias/porta165/` (antes/depois, 375).
+## VALOR-CALADO · campo de medida que trocava ou recusava o valor sem avisar (checagem geral do Adauto 02/12, §12) — Claude 8
+- **Achado por:** `tools/sondas/limites_varredura.py` (1 e 99999 em cada campo de número, 23 módulos; lista em `engenharia/evidencias/limites_0212/LISTA.md`, itens 3, 4, 5 e 7). O Chefe aprovou corrigir estes; os outros itens da lista esperam decisão do Adauto.
+- **Reproduzir (ponta 28ebcb52):**
+  - Estrutura › Coordenadas, X = 99999 → fica 20000; Y = 99999 → fica 3000. Sem aviso (22 módulos).
+  - Guarda-roupa 3 vãos, "Da esquerda da parede" = 1 → o projeto continua em 35, o campo fica mostrando 1, sem aviso. No Rack vira 35 sem aviso.
+  - Armário alto livre (editor por vãos): Largura, Altura ou Profundidade = 1 → nada muda, sem aviso; Profundidade = 99999 → 1200 sem aviso.
+- **Causa:** cada campo tem o seu limite (`sanM`: x até 20000 e b até 3000; `confine` na parede; editor por vãos: `mw` ≥ 150, `mh`/`md` ≥ 100) e nenhum desses caminhos avisava. No guarda-roupa o campo nem era redesenhado.
+- **Correção (`editor.html`, bloco VALOR-CALADO; nenhum limite mudou):** um conferidor só, depois do campo confirmado: procura o mesmo campo na tela (ou o dado do módulo, quando o campo não foi redesenhado) e, se o número é outro e nenhum aviso de limite saiu, avisa "⚠ <nome do campo>: você digitou N e ficou M. É o limite deste campo." ou "…e não foi aplicado. O campo continua com M." O campo que mostrava o número errado passa a mostrar o do projeto. Valor aceito continua sem aviso; aviso que já existia continua igual e sai uma vez só.
+- **Mesma família conferida:** largura/altura/profundidade (aviso antigo intacto), X, Y, "Da esquerda da parede", "Do chão", canto em L, armário livre. Vale para todo campo de medida do painel (`data-calc`).
+- **Teste:** `testVALORCALADO_CampoQueNaoFicaComOValorDigitadoAvisaComONomeQueAPessoaLe`. Falha na ponta (6 casos sem aviso e 2 com nome interno) e passa depois em 1366, 430 e 375 (Chromium).
+- **Limites do conferidor (não verificado):** campo que continua com o cursor dentro depois do Enter e não tem dado direto do módulo (ex.: campos do editor por vãos confirmados sem sair do campo); campo que some da tela depois de mudar; com a unidade em cm só confere o campo redesenhado. Não rodou no iOS nem em aparelho.
+## NOME-NO-AVISO · aviso de limite com o nome interno do campo (lista de limites, item 13) — Claude 8
+- **Erro:** "⚠ cw2 1 mm não pode…", "d2…", "x 99999 mm não pode…", "b…", "folga…".
+- **Causa:** o conferidor dos campos `data-r` só tinha nome para 4 campos (`NOME`) e caía no nome da chave.
+- **Correção:** sem nome na tabela, usa o rótulo que está ao lado do campo ("Medida na parede lateral", "Da esquerda da parede", "Do chão", "Folga do topo (sob a pedra)"). Em inglês e espanhol o rótulo já está traduzido na tela.
+- **Teste:** o mesmo `testVALORCALADO_…` (casos do canto em L, da torre e do guarda-roupa).
+## FOLGA-SUGESTAO · ligar a folga da parede andava com os móveis (checagem geral do Adauto 02/12, §12) — Claude 8
+- **Achado por:** `tools/sondas/opcoes_varredura.py` (clica em cada caixa de marcar e compara o projeto).
+- **Reproduzir (ponta 28ebcb52):** cozinha de 4000, dois "Balcão 2 portas" (x 5 e x 935). Aba Ambiente, marcar "Folga na largura (cada lado)". O balcão 1 vai de x 5 para x 10 e entra 5 mm no tamponamento/vizinho. Não cria passo no desfazer, e o aviso diz "precisaria andar 5 mm. Nenhuma medida foi alterada." Desmarcar não devolve.
+- **Causa:** o tratador das caixas `data-fw`/`data-fh` chamava `noOverlap(q,'m')` em todos os módulos (traz pra dentro da folga) e abaixava o aéreo que passasse do teto com folga. Contraria a regra de 16/11 ("mudar o ambiente não modifica os móveis") e o §12.
+- **Correção:** a mesma conta roda, o resultado é desfeito na hora e vira a sugestão "Folga da parede: N módulo(s) passam dela (x 5 → 10 mm)" com o botão "Mover pra dentro da folga" (mecanismo de sugestão que já existia, tipo novo `folga`; um passo no desfazer). Sem diferença, não aparece nada. Desligar a folga tira a sugestão.
+- **Mesma família conferida:** as outras 330 caixas de marcar dos 23 módulos só mexem nelas mesmas (lista em `engenharia/evidencias/limites_0212/LISTA.md`, itens 21 a 26).
+- **Teste:** `testFOLGASUGESTAO_LigarAFolgaDaParedeNaoAndaComOsMoveisViraSugestaoComBotaoEDesfazer`. Falha na ponta (o balcão anda), passa depois em 1366, 430 e 375 (Chromium). Família de 18 testes de sugestão e parede passa nas 3 larguras.
+- **Não verificado:** aéreo encostado no teto com "Folga na altura" (mesmo trecho, não medido); iOS e aparelho.
+- **Pendente (decisão):** ligar ou desligar a folga da parede não cria passo no desfazer (já era assim).
+## EFEITO-JUNTO · campo confirmado que muda outra medida do módulo sem dizer (lista de limites, itens 9 e 10; Chefe 02/12) — Claude 8
+- **Reproduzir (ponta 28ebcb52):** Balcão 2 portas (altura 820), Estrutura › "Folga do topo (sob a pedra)" = 600 → a altura do módulo vira 875, sem aviso. "Altura da travessa" = 99999 → altura 3000 e travessa desligada, sem aviso. Com folga até 400 e travessa até 600 só o próprio campo muda.
+- **Causa:** o `sanM` sobe a altura quando rodapé + folga + travessa + chapas passam dela, e desliga a travessa que não cabe. Nenhum aviso.
+- **O que mudou (só aviso; o comportamento é o mesmo, decisão do Adauto pendente):** o conferidor do VALOR-CALADO tira uma foto do módulo (largura, altura, profundidade, travessa, moldura, rodapé) quando a pessoa entra no campo e, ao confirmar, diz o que mudou além do próprio campo: "⚠ Folga do topo (sob a pedra) 600 mm: a altura do módulo passou de 820 para 875 mm." / "…; a travessa foi desligada." Um desfazer volta tudo (já era assim; agora está no teste).
+- **Teste:** casos novos no `testVALORCALADO_…` (folga 600, folga 100 sem aviso, travessa exagerada, altura 900 sem aviso, desfazer). Falha na ponta, passa em 1366, 430 e 375.
+- **Também neste commit (pedido do Code 1):** dois campos confirmados com 10 ms de diferença: a função de aviso volta a ser exatamente a de antes e os dois avisam (o aviso do próprio conferidor não conta como aviso do outro campo). Caso no mesmo teste.
+- **FOLGA-SUGESTAO, caso que faltava:** aéreo encostado no teto + "Folga na altura (teto)": na ponta o aéreo descia sozinho; agora fica e aparece a sugestão ("do chão N → N mm"), o botão desce a folga e um desfazer volta. Caso novo no `testFOLGASUGESTAO_…` (falha na ponta, passa nas 3 larguras).
+- **Não verificado:** iOS e aparelho; EN/ES só pelas chaves.
+## TAMP-JUNTA-AVISO · "Tamponamento automático tirado da junta" (achado do Claude 7, 02/12) — comportamento correto
+- A frase só apareceu num roteiro que trocava `window.toast` e passava por cima do embrulho do §12. Na tela real (Claude 7, ponta 28ebcb52, 1366 e 430): `tl`/`tr`/`tlAuto`/`trAuto` iguais antes e depois, nenhum aviso e nenhuma barra. Aqui também: 2 balcões na parede do fundo, arrastar no 2D até encostar, nada muda. Fechado pelo Chefe como alarme falso.
+## FOLGA-SUGESTAO (complemento) · o VALOR da folga também andava com os móveis — Claude 8, 02/12
+- **Achado por:** `limites_varredura.py --liga` (campos que aparecem com a opção ligada).
+- **Reproduzir (ponta 28ebcb52):** com "Folga na largura" ligada, digitar "Folga por lado" 60 → o balcão vai de x 5 pra 65 e o aéreo pra 60, a cada tecla; "Folga no teto" 50 → o aéreo encostado no teto desce 50. Com 99999, x 20000 e aéreo no chão.
+- **Causa:** o tratador do valor (`data-fvw`/`data-fvh`) tinha a mesma linha do tratador da caixa.
+- **Correção:** os dois chamam a mesma `folgaSug()` (a conta de antes vira a sugestão "Mover pra dentro da folga"). A frase passou a mostrar as duas mudanças do mesmo módulo ("x 5 → 60 e do chão 1950 → 1900").
+- **Teste:** caso novo no `testFOLGASUGESTAO_…` (digitar 60 e 50: nada anda; o botão chega ao mesmo lugar medido na ponta; desfazer volta). Família de 15 testes passa em 1366, 430 e 375 (Chromium).
+- **Observação:** depois do botão, o balcão sozinho ainda ganha no desenho os 5 mm do limite da parede (60 → 65), como já ganhava antes.
+## VALOR-CALADO (complemento) · Ajustes › Paredes da obra cortava a medida sem avisar — Claude 8, 02/12
+- **Achado por:** `tools/sondas/ajustes_varredura.py` (130 campos; só as medidas da parede cortam caladas; nenhum campo dos Ajustes mexe em módulo).
+- **Reproduzir (ponta 28ebcb52):** Ajustes › Paredes da obra, Largura 99999 → 12000, Altura 99999 → 4500, Comprimento 1 → 300, sem aviso.
+- **Causa do conferidor não pegar:** os Ajustes redesenham o campo depois de 60 ms; o conferidor olhava cedo e via o número digitado.
+- **Correção:** a conferência passou para 250 ms; e se o mesmo campo é confirmado de novo antes dela, só a última confere (antes uma conferência atrasada podia falar do valor já trocado).
+- **Teste:** caso novo no `testVALORCALADO_…` ("⚠ Largura: você digitou 99999 mm e ficou 12000 mm. É o limite deste campo."). Família de 22 testes passa em 1366, 430 e 375 (Chromium).
+- **Achado de ferramenta:** o Chromium chegou a servir o `editor.html` antigo do cache logo depois de uma edição (um "antes" saiu passando). As sondas novas desligam o cache; a `bateria_editor.py` não desliga (não mexi nela).
+## FOLGA-SUGESTAO (ajuste do Chefe, 02/12) · a frase prometia um lugar e o botão deixava em outro — Claude 8
+- **Problema:** a sugestão dizia "x 5 → 60" e, depois do botão, o balcão sozinho ficava em 65 (o desenho ainda acomoda o móvel mexido no limite da parede, como já fazia). Prévia tem que ser o que acontece (§12).
+- **Tentado e descartado:** calcular o destino passando pelo desenho ou pelo `confine`: o primeiro mexia de verdade no projeto e o segundo dava número diferente do que o app faz (aéreo 65 em vez de 60).
+- **Correção:** a frase não promete destino; diz quanto cada móvel passa da folga hoje: "Folga da parede: 2 módulos passam dela (55 mm na largura; 55 mm na largura e 50 mm no teto)". O botão e o resultado são os mesmos.
+- **Teste (`testFOLGASUGESTAO_…`):** com só a sugestão na tela o projeto é idêntico (tudo menos os 4 campos da folga), mesmo depois de redesenhar; depois do botão ninguém passa mais da folga (mexer no valor de novo não traz sugestão). Também conferido à mão: novos desenhos, troca de aba, 3D e salvar/reabrir não movem nada com a sugestão aberta.
+
+## CORTE-ANDROID · no celular Android, a medida da peça ficava em cima do nome no plano de corte (Chefe 02/12; diagnóstico do Claude 4) — Claude 5
+- **Erro:** plano de corte em Android (Chromium, largura 360–412, densidade ≥ 2), sem zoom. Textos de medida em cima do nome: "641" em "Caixote", "2300" em "Tamponamento", "900" em "Rodapé", "514" em "Frente/costa gav.". Fazia os testes `testPlanoDeCorteLegivel…Terco` (mm e cm) falharem. No WebKit (iPhone/iPad) não acontecia.
+- **Reprodução** (0d36bebc, bateria com `--janela`): falha em 360x740x3, 360x800x2, 412x915x2,6, 393x873x2,75, 375x812x2 e 375x667x2. Os mesmos casos de cima.
+- **Causa raiz (medida):** o Chromium desenha o texto do SVG com o tamanho da fonte ARREDONDADO pro pixel inteiro de tela, com um mínimo.
+  - No plano pequeno (chapa de 2810 em ~316 px, k ≈ 0,11), a caixa real do texto fica constante (3,1 px) de 1,5 a 2,8 px de fonte e pula em degraus. Chega a 1,6× a altura reservada (`HH × fs`). Ex.: "Frente/costa gav." fs 14 = 1,6 px na tela, 18,2 reservados × 26,7 reais.
+  - Com `text-rendering: geometricPrecision` o arredondamento sai: a caixa real fica ≤ 0,89× a reservada em todos os tamanhos medidos.
+  - Tentativa descartada: reservar o espaço pela fonte arredondada (`fsEf`) empurrava muitos textos pro callout, e o callout lotava (peças sem identificação, linha de etiqueta sobre texto). Pior que o defeito.
+- **Correção:** `cpGP()` em `planHtml`. Liga a classe `cp-gp` no `<html>` (com a regra `svg[data-czs] text{text-rendering:geometricPrecision}`) só no Chromium com densidade ≥ 2 (UA `Chrome/`, fora do iOS). Só CSS. O desenho não muda em nenhuma plataforma.
+- **Prova de que nada mais mudou:** hash do `sheetPlan` e da marcação de todas as 562 chapas (catálogo + 4 demos; o id com hora `rp|…` normalizado), antes × depois, iguais em 1366x768x1, 360x800x2 e 412x915x2,6. É o mesmo lugar e tamanho de cada um dos 17.989/18.654 textos. WebKit: não verificado aqui (sem WebKit no ambiente); por construção a regra não liga e a marcação é a mesma.
+- **Teste:**
+  - os 6 terços (mm e cm) passam em 360x740x3, 360x800x2, 412x915x2,6, 393x873x2,75, 375x812x2, 375x667x2, 1366x768, 430x900x2 e 375x812x3 (54/54);
+  - novo `testCORTEANDROID_TextoDoPlanoCabeNoEspacoReservadoNoCelularAndroid`: a classe só no Chromium densidade ≥ 2; a caixa real ≤ a reservada (falha antes em 430x900x2 com 1,43× e em 375x812x3 com 1,51×); com zoom nenhum texto some.
+- **Família investigada:** todos os textos do plano usam o mesmo `<text>` do SVG (medida, nome, #n, callouts, sobras, furos), por isso a regra é no SVG da chapa inteiro. O 🔍 Ampliar usa o mesmo `svg[data-czs]`.
+
+## I18N-PENDENTE · "Pendente" traduzido como luminária ("Pendant"/"Colgante") na prévia de produção (Chefe 02/12) — Claude 8
+- **Erro:** com o app em inglês, "Passadas de serra · Pendente" saía "· Pendant"; em espanhol, "· Colgante". "Pendente" ali quer dizer "falta informar".
+- **Levantamento:** no `editor.html`, "Pendente" sozinho só é texto de tela em dois pontos, os dois da produção: `ORIG.pendente` (origem das passadas) e "Pendente: …" (itens que faltam no valor do lote). As luminárias pendentes têm nome composto ("Pendente cilindro madeira · Ø 30", "Pendente linear (barra) para ilha · 120 cm"): o tradutor corta em "Pendente cilindro madeira", "Pendente linear"…, nunca em "Pendente". Conferido na tela (catálogo de luminárias, luminária selecionada, 3D e Produção · prévia): nenhum texto de luminária usa o pedaço "Pendente". Kotlin e Swift não usam a palavra sozinha.
+- **Causa:** a chave "Pendente" foi traduzida no sentido de luminária, que não existe sozinho no app.
+- **Correção:** "Pendente" → "Pending" / "Pendiente". Só os dicionários; o português não mudou. A chave minúscula "pendente" já estava certa.
+- **Teste:** `testI18N_PendenteEEstadoDeEsperaNaoLuminaria` (tradução das duas chaves; nenhum modelo do catálogo se chama só "Pendente"; nenhum nome de luminária vira o pedaço "Pendente"). Falha antes ("Pendant"/"Colgante"), passa depois em 1366, 430 e 375 (Chromium). Não rodou no iOS.
+- **Observação:** os nomes compostos das luminárias ("Pendente cilindro madeira"…) não têm chave nos dicionários; ficam em português em inglês e espanhol. Não entraram neste pedido.
+## EFEITO-JUNTO nos botões · saia da pedra, tipo do módulo e espessura do tamponamento mudavam medida sem dizer (lista de limites, itens 38, 39 e 40; Chefe 02/12) — Claude 8
+- **Achado por:** `tools/sondas/opcoes_varredura.py --botoes` (3050 cliques em 8 módulos + 482 na cena de exemplo).
+- **Reproduzir (ponta 28ebcb52):**
+  - Cena de exemplo, aba Pedra, saia ligada: tocar em "4 cm / 7 cm / 10 cm / 15 cm" muda a altura dos balcões embaixo da pedra (820 → 805 / 775 / 745 / 695), sem aviso.
+  - Balcão 2 portas, Estrutura › Tipo do módulo › "Superior": do chão 0 → 1740, altura 820 → 750, profundidade 560 → 350, rodapé, moldura e travessa desligados, sem aviso.
+  - Com o tamponamento esquerdo ligado, Tamponamentos › "15 mm": o módulo anda de x 965 para 950, sem aviso.
+- **Decisões que continuam valendo (nada de comportamento mudou):** a saia leva o armário junto pela regra do Adauto de 16/11 (SAIA-ALTURA); o móvel mexido se acomoda pela decisão de 25/11. Se isso deve virar sugestão é decisão do Adauto.
+- **O que mudou (só aviso):** ao tocar num destes botões (`data-stsaiah`, `data-tipo`, `data-corner`, `data-wing`, `data-tw`) o conferidor tira a foto dos módulos e, 250 ms depois, diz o que mudou no módulo escolhido e quantos outros mudaram: "⚠ Saia · 7 cm: a altura do módulo passou de 820 para 775 mm; mais 2 módulos também mudaram." Um desfazer volta tudo (já era assim; está no teste). Sem mudança, sem aviso.
+- **Arrumado junto:** os dois conferidores (campos e botões) passaram a usar uma troca só da função de aviso (`contaAbre`/`contaFecha`); duas trocas empilhadas deixavam um invólucro esquecido.
+- **Teste:** `testEFEITOBOTAO_SaiaTipoETamponamentoAvisamOQueMudouNoModuloEDesfazVoltaTudo`. Falha no commit anterior (os três "sem aviso") e passa em 1366, 430 e 375 (Chromium, cache limpo antes de cada rodada).
+- **Achado de ferramenta confirmado:** a `bateria_editor.py` deste ramo (base 28ebcb52) ainda serve o editor do cache: duas rodadas seguidas a uma edição usaram o editor antigo. A ponta da integração já limpa o cache; aqui limpei à mão antes de cada rodada.
+- **Não verificado:** iOS e aparelho; "Canto" e "Lateral" só pela sonda (o teste cobre saia, tipo e tamponamento); EN/ES só pelas chaves.
+## EFEITO-JUNTO (ressalva do Code 1, 02/12) · o aviso dizia o valor do meio do caminho — Claude 8
+- **Problema:** com "Altura da travessa" = 99999 o aviso saía "a altura do módulo passou de 820 para 3000 mm" e o módulo terminava com 1500: cerca de 300 ms depois a regra do 2700 divide o módulo em 2 de 1500 ("📏 Módulo passou de 2700 mm…"). Eu tinha tirado esse caso do teste (virou 800); voltou.
+- **Correção:** quando algo mudou além do campo, o conferidor espera o projeto assentar (mais 600 ms) e fala uma vez, com o que ficou: "⚠ Altura da travessa 99999 mm: a altura do módulo passou de 820 para 1500 mm; a travessa foi desligada; o projeto passou de 1 para 2 módulos." Acompanha o módulo mesmo quando a divisão troca o objeto na lista. Sem mudança, nada de aviso.
+- **Teste:** `testVALORCALADO_…`, caso `travessa99999` (estado final h1500, travessa desligada, 2 módulos; um desfazer volta a 820, travessa ligada, 1 módulo). Falha no commit anterior (dizia 3000) e passa depois; o caso 800 continua.
+- **RISCO REGISTRADO (anterior a este pedido; decisão do Adauto):** digitando uma travessa (ou folga) maior que o módulo aguenta, o app **sobe a altura sozinho, desliga a travessa sozinho e, passando de 2700, divide o módulo em dois sozinho**. Hoje isso só é avisado (este aviso e o "📏" da divisão); nada disso virou sugestão com botão. Pelo §12 ("o app não altera sozinho o que já existe") deveria ser decidido por ele: recusar com aviso, ou sugerir com botão.
+
+## REFAZ-NOVO · a 1ª edição de um módulo recém-criado não refazia (↷ "Nada pra refazer") (Chefe 02/12, checagem de arraste entre paredes) — Claude 5
+- **Achado:** na checagem "arrastar módulo de uma parede pra outra" (3D, menu de 3 toques, botões de parede).
+  - Em 10 módulos de 9 famílias, a troca fundo → esquerda → direita → fundo chega na parede certa e mantém as peças iguais (`partsOf`); o ↶ volta em 1 passo e reabrir fica igual.
+  - Mas na 1ª troca o ↷ não refazia. Era geral: a 1ª edição de QUALQUER módulo recém-criado (posição, largura, porta) não refazia.
+- **Reproduzir (28ebcb5):** criar Balcão 2 portas, mudar o x, ↶, desenhar, ↷: "Nada pra refazer".
+- **Causa raiz:** `histGo` restaura com `loadState`, que normaliza o módulo (o novo ganha `wing: 0`). A referência do histórico (`LASTS`) ficava no texto gravado, sem `wing`. No próximo `draw`, o `histTick` via um estado diferente, tratava como edição nova e zerava o `FUT`.
+  - O 1º jeito de corrigir (referência = `snapState()`) piorou: o snapshot do histórico leva o `pxStd` (DESFAZ-PUXADOR, só com `__HSNAP`) e o normal não.
+- **Correção (componente compartilhado, §11):** em `histGo`, depois de restaurar, a referência passa a ser o estado restaurado de verdade, tirado como o histórico tira (`__HSNAP`). Nada mais muda: mesmo ↶, mesmo arquivo salvo.
+- **Teste:** `testREFAZNOVO_PrimeiraEdicaoETrocaDeParedeDesfazERefazEmUmPasso`.
+  - 1ª edição (posição, largura, porta) ↶/↷;
+  - troca de parede pelo 3D em Balcão, Aéreo, Torre quente, Guarda-roupa 2 vãos e Rack de TV: parede, peças, ↶, ↷, reabrir;
+  - falha na 28ebcb5 (↷ NÃO nos 3 casos e na 1ª troca de parede dos 5) e passa depois em 1366, 430x900x2 e 375x812x3.
+- **Família:** todos os testes que usam ↶/↷ (`und`, `red`, `histGo`, `HIST`), nas 3 larguras: ver o resultado no commit.
+
+
+## PLANTA-SOLTA · na planta, o móvel solto em cima de outro voltava sozinho pra outro lugar (pedido do Adauto 02/12: "armário ao adicionar em um lugar e ele voltar pro outro sozinho"; achado na checagem geral) — Claude 5
+- **Erro (comprovado):** na planta (vista de cima), depois de adicionar pelo catálogo com a planta aberta, arrastar o móvel, na mesma parede ou trocando de parede (fundo ↔ esquerda ↔ direita), e soltar em cima de outro mandava o móvel sem aviso para o primeiro lugar livre. Exemplos na 1ba1430d: soltou em 1000 e o balcão foi para 1960, o aéreo para 2060, a torre para 1630, o guarda-roupa para 2830; na lateral esquerda, 1050 → 140. Cancelar não existia e o ↶ não tinha o que desfazer da pessoa. Na vista de frente, o mesmo gesto já segue a LIB-COMP (25/11): fica onde soltou + "Colocar mesmo assim" / "Cancelar".
+- **Módulo:** planta do editor (`app/src/main/assets/editor.html`), arrasto `PLD` (`pointermove`/`pointerup` da planta) e troca de parede `plWingSwap`. Famílias conferidas: inferior, superior, torre, guarda-roupa e canto (canto cego). O canto em L não anda na planta (como antes).
+- **Reprodução:** cozinha com pedra em U e planta aberta; adicionar dois "Balcão 2 portas"; o 1º em 1000, o 2º em 3000; arrastar o 2º até o meio do 1º e soltar.
+- **Causa raiz:** o desenho (`draw` → `confineAll` → `placeFree`) roda a cada passo do arrasto da planta. A guarda da LIB-COMP no `placeFree` só reconhece o arrasto da frente (`drag.t==='m'`) ou o soltar do 3D (`window.__ARR`). Na planta valia o `placeFree` original: primeiro encosta e, passando, pula para o outro lado do vizinho. Além disso, o `pointerup` da planta para a propagação, e a pergunta do soltar (`aoSoltar`, no `window`) nunca rodava.
+- **Correção (um caminho só, §4):** a planta usa a mesma guarda e a mesma pergunta do 2D/3D. No `pointermove` da planta, o `draw()` roda com `window.__ARR=m`; no `pointerup`, `tidy`/`gapJoinDir` também, e depois vem `window.libSoltar()`, que a LIB-COMP passa a expor (é o próprio `aoSoltar`). Sem sobreposição, nada muda; o encosto curto continua ajudando.
+- **Teste:** `testPLANTASOLTA_SoltarNaPlantaEmCimaDeOutroFicaOndeSoltouEPergunta`. Cobre adicionar pelo catálogo com a planta aberta; mesma parede nas 5 famílias; troca para a lateral; Colocar, Cancelar, ↶, ↷ e salvar/reabrir (posição e par); soltar sem ninguém; encosto curto. Falha na 1ba1430d e passa depois em 1366, 430x900x2 e 375x812x3. O ↷ depende do REFAZ-NOVO (commit logo abaixo deste).
+- **Família:** testes de planta, LIB-COMP, arrasto e encosto (`PLV`, `data-pm`, `__ARR`, `lvok`, `fitq`, `placeFree`, `confineAll`, `noOverlap`), nas 3 larguras.
+
+## TELA-FICA · ↶ ou aba mais curta faziam a tela pular sem a pessoa rolar (pedido do Adauto 02/12, "tela mexendo/subindo sem clicar"; checagem do Claude 7)
+- **Erro:** com a página rolada, ↶ ou a troca pra uma aba de painel mais curta deixavam a página menor, e o navegador puxava a rolagem pro novo fim. O desenho 2D e o painel mudavam de lugar na tela sem gesto de rolar. Medido na ponta 28ebcb5: ↶ 336 px em 375, 144 px em 430 e 42 px em 1366; aba Ambiente −294 px em 375.
+- **Causa:** a altura da página cai quando o painel (ou o desenho, no ↶) é refeito. O navegador limita a rolagem à nova altura. O app não segurava nada.
+- **Correção (no fim do editor.html):**
+  - Guarda a rolagem no começo do gesto: encostar, clique ou tecla.
+  - Depois que o painel é refeito, se a página ficou menor, um espaço vazio no fim (`#telafica`) mantém a mesma rolagem. O desenho e o painel ficam parados.
+  - O espaço diminui sozinho conforme a pessoa rola pra cima.
+  - Campo com foco não entra: rolar até o campo digitado continua como antes.
+  - Nada foi tirado da tela.
+- **Reprovação do Code 2 (b7cfedb, 02/12) e correção:** em 430/375, no Chrome 153 dele, a troca Eletrodomésticos→Estrutura ainda puxava 24 px. Causa: o painel some e volta na mesma hora, e no meio o navegador limita a rolagem. O Chrome 158 compensava com o ajuste automático de rolagem (scroll anchoring); o Chrome 153 não compensava, e o Safari do iPhone não tem esse ajuste. Agora a rolagem do começo do gesto volta sempre que ficou menor, em vez de só quando a página encolheu. Isso vale também até 1,2 s depois, por ResizeObserver. Rolagem pedida de propósito (scrollIntoView/scrollTo/scrollBy) não é desfeita.
+  - O teste ficou mais rigoroso: desliga o ajuste automático durante a conferência, para pegar o defeito em qualquer navegador. Reproduzido aqui com `overflow-anchor:none`: 24 px na Estrutura antes; parado depois, em 430, 375 e 1366.
+- **Teste:** `testTELAFICA_DesfazerETrocarDeAbaNaoMexemODesenhoNaTela` (aba Eletrodomésticos, Estrutura, ↶, Ambiente; tolerância de 2 px). Falha na ponta em 1366, 430 e 375 e passa depois.
+- **Prints (375):** `engenharia/evidencias/tela_fica_0212/telafica_ponta_*` × `telafica_correcao_*`. Depois do ↶, na ponta a tela pulou 336 px; na correção ficou parada, com o espaço vazio embaixo.
+
+## VAOS-TOQUE · duplo toque no meio do vão digitava "8" no teclado da medida (Code 1/Chefe 02/12/2026; testVAOSREC a 375x667x2) — Claude 3
+- **Erro:** a 375x667x2 (iPhone SE), Balcão 2 portas dividido lado a lado (alinhado ou recuado). O duplo toque no vão da esquerda escolhia o da direita, e o PROJETO MUDAVA: o vão r.0 virava 8 mm. Determinístico, também em 86e53122, fb12403e e 28ebcb52. Passava em 375x812, 390x844 e 430x900.
+- **Prova (toque × retângulos na tela):**
+  - o toque do teste (114,474) está dentro do vão r.0 (50–178 × 382–567), então a coordenada está certa e não é defeito do teste;
+  - embaixo do dedo fica o número da medida do vão (`data-q="rgv|0;r.0;;W"`), que é o meio do vão;
+  - 1º toque: abre a medida (qein = 428), e em tela baixa o teclado abre com a tecla "8" exatamente embaixo do dedo;
+  - 2º toque: o pointerdown digita "8"; ao sair do campo a medida grava 8 mm. O vão r.0 fica com 12 px e o r.1 ocupa o resto, por isso o toque seguinte "escolhia o da direita".
+- **Causa:** a regra VAOS-REC (01/12) já tratava o 2º toque logo depois (< 460 ms, < 34 px) como duplo toque do vão, mas só no pointerup. A tecla do teclado age no pointerdown.
+- **Correção (editor.html, só toque):** o mesmo critério (< 460 ms, < 34 px do 1º toque, com a medida aberta) segura o pointerdown e o click do 2º toque em cima do teclado/caixa da medida. O pointerup segue o caminho de sempre: fecha a medida sem mudar nada e faz o duplo toque do vão. É a mesma regra em todas as telas. Toque único continua editando na hora.
+- **Teste:** `testVAOSTOQUE_`: Balcão 2 portas com 2, 3 e 4 vãos (lado a lado, independentes spi/spiv, prateleira sp|h, recuados). Duplo toque no meio de cada vão: escolhe o vão certo (r.N; ou r quando a porta cobre tudo) e o projeto (histKey) não muda.
+  - Falha antes: 86e53122 a 375x667x2, 8 erros, incluindo "o projeto mudou".
+  - Passa a 375x667x2, 375x812x3, 360x740x3, 320x568x2, 430x900x3 e 1366.
+  - Família do toque nos vãos (VAOSREC, VAOSRT, VAOSMENU, VMENUCABE, TocarEmQualquerMedida, ToqueNoVaoComoNoIPhone, EditorPorVaosDoisToques, F3SelecaoDivisoria, CAMPONUM, DigitarETocar, PONTOAMB, VaoEscolhidoMostra, DoisToquesNoVaoDeCima, P05_Alinhar): 20/20 nas mesmas telas, menos 320x568x2.
+- **Risco, anterior e igual na base, a 320x568x2:**
+  - testTocarEmQualquerMedida ("medida B tapada por lockAll");
+  - testF3SelecaoDivisoria (divisória de 225 a 6 px vira vão).
+## COLADOS/RISCADOS + PRIORIDADE DAS COTAS na camada 📐 (achado do Claude 8 com tools/sondas/desenho2d_sonda.js; decisão do Chefe 02/12/2026) — Claude 3
+- **Erro (699c6309, sonda do Claude 8, cozinha + 1 módulo, com e sem seleção):** 7 a 14 números da camada colados (< 3 px) e 1 a 4 riscados por linha, por largura (1366, 1280×800, 1024×1366, 800×1280, 430, 375). Ex.: "1000"~"1030", "pedra 1 · 2735"~"870", "900"/"1030" riscados a 800×1280. Em 375/430, 26/10 módulos com ≥ 60 px ficavam sem a largura na tela.
+- **Correção (só no draw2):**
+  - Folga ≥ 3 px de qualquer texto (a conta do `ov` desconta 0,5, por isso 3,5).
+  - Nenhuma linha de outro grupo pelo miolo do número (a mesma conta da sonda: Liang–Barsky, miolo sem 2 px dos lados e 30% em cima/embaixo, > 4 px dentro).
+  - PRIORIDADE (decisão do Chefe): a largura do módulo nunca cede. Sem lugar, cedem os textos de detalhe do 2D (cuba, fundo/frente, setas, pedra; `data-det` ou o texto) e os números da camada de prioridade menor. Os textos de detalhe somem neste desenho (`display:none` + `data-cedeu`) e voltam no próximo (ex.: ao aproximar).
+  - A largura ganhou mais 2 linhas de lugar alternativo por dentro.
+- **Testes:**
+  - `testCOLADOS_*`, nas 6 larguras: falha antes (800: 14 colados, 3 riscados).
+  - `testLARGURA60_*`, em 375/430, catálogo + 6 demos: falha antes (375: 10).
+  - Expectativas mudadas por decisão do Chefe, com comentário: (1) `testP02_Referencia`: a aproximação vale também em 430 (< 400 px) e o "soSelecao" aproxima quando nada coube; (2) `testP02_CamadaDeCotas`: o "2D de hoje" ignora só os textos de detalhe que cederam (`data-cedeu`).
+- **Validado:** família de cotas/avisos/botões (9 testes) em 1366/430/375; `testP02_Camada` também em 1024×1366.
+
+## CHECAGEM-COTAS · a linha da camada 📐 riscava texto do 2D (checagem geral do Chefe 02/12/2026, print da parede do fundo em 375) — Claude 3
+- **Erro:** além do número, a LINHA de uma cota da camada 📐 atravessava texto do desenho (ex.: "1880 até o teto", dataq; "1880/100/390" na sonda, sel 0 a 1366).
+- **Reproduzir:** demoScene, parede do fundo, base selecionada, 1366; `__d2Sonda` com e sem `#cotas2`: riscados 4 com a camada × 3 sem.
+- **Causa:** o `bate()` do draw2 só olhava o retângulo do número; as linhas da cota não eram conferidas contra o miolo dos textos já no desenho.
+- **Correção (editor.html, draw2):** `cruzaBase_(g)` = linhas da cota (Liang–Barsky) cruzando o miolo de texto da base (> 4 px). Entra nos dois `bate()` (procura outra posição); no passo de ceder, o texto de detalhe cruzado entra na lista de bloqueio. Nada de medida/peça muda.
+- **Teste:** `testCOLADOS_` ganhou "textos do 2D riscados pela camada 0". Falha antes (28ebcb52 + aaa9e8bf: 1), passa depois nas 6 larguras. Família: testCOLADOS/LARGURA60 (6 larguras) e P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF a 1366/430/375: 9/9 cada.
+- **Ficou (não é da camada):** colados outro×outro ("cuba"~"fundo · frente"), dataq×outro, miúdos < 9 px, linha própria do "1880 até o teto" passando no texto (dataq) e rótulos da planta → Claude 6 / sem dono.
+- **Evidência:** `engenharia/evidencias/checagem_cotas_0212/` (antes/depois 1366 e 375). Não verificado em aparelho.
+## TXT-MIN · textos do 2D fora da camada 📐 miúdos, colados e riscados (Chefe 02/12, varredura do Claude 8) — Claude 6
+- **Erro:** os textos do desenho 2D fora da camada (cotas `data-q` e os outros: totais, pedra, cuba, setas ←/→, vão livre, fundo/frente) encolhiam com o desenho: 3 a 7 px na tela em 800×1280, 430 e 375. Em 1366/1280, "cuba" e "fundo/frente" ficavam colados (< 3 px) ou riscados por linha de outra cota.
+- **Reproduzir:** cozinha de exemplo (demoScene) ou 1 Balcão 2 portas, com e sem seleção, em 800×1280/430/375. Medir o tamanho na tela (`font-size × getScreenCTM`).
+- **Causa:** só a camada tinha tamanho mínimo na tela (fonte na unidade da tela). Os textos de hoje ficam na unidade do desenho e não tinham piso nem conferência de distância/linha depois do draw.
+- **Correção (`editor.html`, bloco TXT-MIN no fim):** `window.__txtMin` roda no fim do draw e no zoom (setVB):
+  1. texto < 9 px passa para 9 px;
+  2. refaz os desvios de aviso/parede/cota do topo;
+  3. texto que fica em cima de outro, colado, riscado por linha (de outro grupo, ou tracinho que atravessa), embaixo de botão/selo, em cima da trena ou fora do desenho anda pro lugar livre mais perto (sem ir pra cima de móvel). A marca é `data-tmin-mov`, não `data-desviou`;
+  4. sem lugar, o texto ampliado some (`display:none`, reaparece no zoom). A largura (mw/W) e o aviso ⚠ nunca somem: voltam ao tamanho de hoje;
+  4b. prioridade única (Chefe 02/12, combinada com o Claude 3): medida do módulo > posição > vãos > totais > detalhe. O detalhe (cuba, fundo · frente, setas ←/→, pedra) leva `data-det="1"`, anda primeiro e, quando um texto mais forte não tem lugar, cede (some com `data-cedeu`, volta ao aproximar);
+  5. a camada fica fora da conta (regra P02: o 2D de hoje é o mesmo com ela ligada ou desligada). Se algo mudou, a camada refaz contra os textos novos.
+  Na camada (`draw2`, combinado com o Claude 3): a largura mw/W não fica cortada ao meio por linha horizontal de fora, e a linha da camada não passa pelo meio da largura de hoje. Estender a todos os números/textos derruba a P02 em 375 (113 e 174 cotas, em vez de mais de 200), por isso ficou só na largura.
+- **Teste:** `testTXTMIN_TextoDo2DLegivelSemColarSemRiscarComESemSelecao`. Falha no 699c6309 e passa depois em 1366×768, 1280×800, 1024×1366, 800×1280, 430 e 375. A família (P02_Camada, AUDGRAF, AVISO2D, DesenhoSemTextoEmCimaDeTexto e outros) foi rodada em 1366/430/375.
+- **Desempenho:** em 375 (demoScene) o draw vai de ~10 ms para ~25 ms (passe + camada refeita). No zoom, o passe custa ~7 ms.
+- **Pendências (Claude 3):** tracinhos da camada sobre texto de hoje ampliado ("← 1255", "980 →" na cozinha 800×1280); número da camada encostado em texto de hoje (ex.: "740" × "total 3060"); colados/riscados camada × camada.
+- **Prints:** `engenharia/evidencias/txt_min/` (antes/depois, 800×1280 e 1280×800).
+
+## CHECAGEM-2D · resto do print do Adauto: data-q × outro, outro × outro e rótulos da planta (Chefe 02/12/2026, passado ao Claude 3) — Claude 3
+- **Erro:** na cozinha de exemplo, o "1030 com tamponamento" (verde) ficava colado no "970" do vão (sel 6, 1366). Na planta 2D, "Sup. 1000" ficava em cima do "Canto 900" e colado no "1200"/"600" e no "porta articulada", os rótulos tinham 4 a 6 px (430/375) e a dica do rodapé era cortada na borda. Medido com a sonda do Claude 8 na versão 069d9c44: 59 achados no total das 4 cenas a 375.
+- **Causa:**
+  - Frente: o passe TXT-MIN (Claude 6, juntado aqui de 9da2a0ad) só tinha 3 níveis (detalhe/total/resto) e só fazia ceder o detalhe. Vão e largura empatavam, e nenhum dos dois cedia. Além disso, o "1030" também é cruzado pela linha vermelha da posição, então nunca ficava "livre" e o 970 voltava.
+  - Planta: não tinha passe nenhum, porque o TXT-MIN sai quando PLV está ligado.
+- **Correção (editor.html, só desenho):**
+  - (1) `pri()` do TXT-MIN com a ordem inteira: módulo (mw/mh/W/H, "com tamponamento") > posição (mt/mb/ml/mr/mp/sT/sR) > vãos/resto > totais > detalhe.
+  - (2) Sem lugar, cede quem é mais fraco (não só o detalhe). O mais fraco continua escondido mesmo se o mais forte segue ruim por outro motivo. A largura (mw/W) e o ⚠ nunca somem.
+  - (3) Novo passe PLANTA-TXT (bloco próprio no fim do arquivo): mínimo de 9 px; o que bate anda pro lugar livre mais perto; sem lugar, o mais fraco some (detalhe < "Sup." < rótulo de baixo). Parede/piso nunca somem. O zoom refaz, e quem cedeu volta ao aproximar. A dica do rodapé encolhe até caber (≥ 9 px).
+  - (4) No bate da camada saíram `corta`/`riscaW` (Claude 6, combinado com ele), porque o `risca_`/`cruzaBase_` já cobre os dois casos.
+- **Teste:** `testCHECAGEM2D_ParedeEPlantaDoAdauto…`. Falha antes (069d9c44: 59 achados a 375). Passa depois nas 6 larguras. Família a 1366/430/375: P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/COLADOS/LARGURA60/TXTMIN, 27/27 a 1366 e 430; a 375 passam 26/27.
+- **Pendência (decisão do Chefe):** a P02 a 375 dá 176 números da camada (espera "mais de 200"). É a soma TXT-MIN (textos ≥ 9 px) + folga de 3 px. Cada um sozinho passa: sem o passe TXT-MIN, passa; só sem o cruzaBase_, 190. O que não cabe aparece ao aproximar. Não mexi na expectativa.
+- **Ainda visível no print e não medido pela sonda:** "970" (vão) encostado na linha vermelha do "865"; bolinha azul de seleção sobre "vão livre 970 × 720"; "pedra 1 · 2735" sobre a borda do módulo. A dica do rodapé da planta fica escondida em tela estreita (não cabe a 9 px).
+- **Evidência:** `engenharia/evidencias/checagem_cotas_0212b/` (antes/depois, parede sel 6 e planta, 375 e 1366). Não verificado em aparelho.
+
+## P02-375 / CEDEU-ZOOM / HOJE-COM-CAMADA / DICA-PLANTA (Chefe 02/12/2026, opção A da P02) — Claude 3
+- **P02 a 375:** expectativa mudada pela decisão do Chefe (ver DECISOES_TECNICAS).
+  - Larga: "mais de 200".
+  - Estreita: piso 176, e cada número que não coube volta ao aproximar. A prova faz zoom centrado nele, depois no módulo, depois varre a parede.
+  - A camada guarda o que quis pôr em `G.__pedidas` (só leitura).
+- **Erros comprovados no caminho:**
+  - (1) **HOJE-COM-CAMADA:** a 375 o "2D de hoje mudou 2" (demoScene e demoCores). A camada escondia um texto de detalhe antes do passe TXT-MIN, e o passe arrumava os outros textos sem ele. O 2D de hoje ficava diferente com a camada ligada e desligada. Fora isso, o navegador reescrevia o `style` ("cursor: pointer;").
+    - Correção: durante o passe TXT-MIN, o texto que cedeu conta como presente. O texto que cede guarda o `style` original em `data-cedeu-st`, e a P02 o devolve letra por letra.
+  - (2) **CEDEU-ZOOM:** o texto que cedeu pra camada não voltava com zoom/arrasto sem redesenho, porque o draw2 não restaurava. Agora restaura no início de cada draw2.
+  - (3) **AMB-740:** a cota de posição "até o móvel de cima" (740) nunca cabia a 375, nem com zoom, porque a linha dela cruza o "total 3060". Pela prioridade única, total e detalhe cedem pra ela.
+  - (4) **DICA-PLANTA:** a dica do rodapé da planta não some mais. A 9 px ela quebra em linhas (nos " · ") e sobe o que precisa. A 375 ficou em 4 linhas.
+- **Testes:**
+  - `testP02_` na versão nova falha no 33558849: "2D de hoje mudou 2" e sem prova de zoom.
+  - `testCHECAGEM2D_` exige a dica visível; falha no 33558849 com "dica sumiu".
+  - CHECAGEM2D/COLADOS/LARGURA60/TXTMIN: 6 larguras, 4/4 em cada.
+  - Família P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima a 1366/430/375: 24/24 em cada.
+- **Listados, sem correção (outro mecanismo):**
+  - "970" encostado na linha vermelha do "865": linha ao lado do texto, que nenhuma regra mede (só o miolo);
+  - bolinha azul de seleção sobre "vão livre 970 × 720": alça de arrasto do editor, que não é texto nem cota.
+- **Evidência:** `engenharia/evidencias/checagem_cotas_0212c/` (antes 33558849 × depois, planta e parede sel 6, 375).
+
+## LARG-EMP · largura do módulo some com outro módulo empilhado em cima (Chefe 02/12/2026; guarda-roupa 4 vãos do Claude 4, a9ca8008) — Claude 3
+- **Erro:** a 375 (sem mobile, 360 px úteis), testP02 no a9ca8008 deu "largura na tela 157 de 159". Na minha base 73d27777, com armário + "Maleiro (sobre o armário)" empilhado, o maleiro da esquerda (1608) ficava sem a largura dele.
+- **Causa:**
+  - Por fora: em cima tem o selo "Cotas em mm" e a "Parede 4000".
+  - Por dentro: a 1ª linha fica a 3 px do selo; a 2ª atravessa a borda entre o maleiro e o armário.
+  - Os textos que atrapalhavam ("cabideiro 785/778", total, nome da parede) não estavam na lista dos que cedem pra largura.
+- **Correção (draw2, camada):**
+  - (1) Pra largura do módulo, cedem também total, nome/medida da parede (W/H) e "cabideiro", além do detalhe. Voltam no próximo desenho/ao aproximar.
+  - (2) Duas posições alternativas novas, POR ÚLTIMO (o que já cabia não muda): meia linha abaixo da 1ª e o meio da altura do módulo.
+- **Teste:** `testLARGEMP_…`: armário + maleiro empilhado (larguras 1608/1592) e os guarda-roupas de 4 vãos do catálogo; cada módulo tem a largura dele na tela.
+  - Falha antes: 73d27777, módulo 2.
+  - Passa nas 6 larguras.
+  - No merge local com a9ca8008: testP02 e testLARGEMP passam a 1366/430/375.
+  - Família P02/P03/Cota/PuxadorBola/AVISO2D/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima: 24/24 a 1366/430/375.
+
+## COTA-BOTAO (Chefe 02/12, cotas do 2D escondidas atrás dos botões em 430/375; a camada #cotas2 é do Claude 3) — Claude 6
+- **Erro:** cotas data-q mr, ml, mt e mw, e o "⚠ pé-direito não medido", ficavam EMBAIXO dos botões que ficam por cima do desenho (🔓 lockAll, 🗑 delMod, 🧮 cutc, "Cotas em mm" untag).
+  - Catálogo + 3 demos: 23 casos em 430 e 46 em 375. Em 1366, 0.
+- **Causa:** o desvio do AVISO-2D só olhava os textos com ⚠. As cotas comuns nunca saíam do lugar. O ⚠ do guarda-roupa largo em 430 passava da borda do desenho e não achava lugar na linha.
+- **Correção (só desenho):**
+  - o desvio pega também a cota mr/ml/mt/mw que está embaixo de botão; as que estão visíveis não mexem;
+  - sem lugar na linha, procura em anéis o lugar livre mais perto, dentro do desenho;
+  - cota mw desviada guarda a folga de 8/3 px do móvel (a regra do item 2 da auditoria).
+- **Teste:** testCOTABTN_CotaDo2DNaoFicaEmbaixoDeBotaoNoCatalogoEDemos. Falha em f215cd8b (430 e 375) e passa depois.
+- **Família:** COTABTN, AVISO2D, AUDGRAF, TLAUTO, P02*, P02b, CAMPONUM, DigitarETocar, LARGURAESQ.
+  - 430: 13/13.
+  - 375: 12/13 antes do ajuste do mw (AUDGRAF "2700" a menos de 8 px), e depois COTABTN, AUDGRAF e AVISO2D verdes.
+  - 1366: 12/13, só ParedeEsquerdaAviso, que já falha nesta máquina.
+
+## AVISO-PD · "⚠ pé-direito não medido" a < 8 px do móvel (auditoria gráfica 430, Chefe 02/12/2026; combinado com o Claude 6) — Claude 3
+- **Erro (varredura do catálogo, cada modelo sozinho, escolhido e não escolhido, no f0c38f63):** 7 avisos em 430 e 12 em 375 a menos de 8 px (em cima/embaixo) ou 3 px (dos lados) de um traço do móvel, quase todos guarda-roupas e rack escolhidos.
+- **Causa:** o `avisoDesvia` do Claude 6 já tira o aviso de baixo dos botões, mas a folga do móvel (`mwF_`) só valia pra cota de largura (data-q mw).
+- **Correção:** a mesma folga vale pro `data-q="mt"` com ⚠. Uma linha no critério do Claude 6, sem segunda lógica.
+- **Teste:** `testAVISOPD_*` (catálogo inteiro). Falha no f0c38f63 (430: 7) e passa. testAVISO2D, testCOTABTN e testAUDGRAF seguem passando em 1366, 430x900x3 e 375.
+
+## RAMO-UNICO-COTAS · COTA-BOTAO (f0c38f63) + AVISO-PD (6a13466d) juntos no ramo de cotas (Chefe 02/12/2026) — Claude 3
+- **O que entrou:** merge do 6a13466d (que já contém o f0c38f63). Sem conflito no editor.html. No Swift os testes dos dois lados ficaram (testCOTABTN, testAVISOPD, testTXTMIN…).
+- **Uma lógica por desvio (§4):**
+  - Cota de distância/largura (mr/ml/mt/mw) e ⚠ embaixo de botão: COTA-BOTAO (`__avisoDesvia`). O TXT-MIN chama essa função antes do passe dele e trata o que ela moveu como fixo (`data-desviou`).
+  - O resto dos textos embaixo de botão (e os botões que o COTA-BOTAO não lista, ex.: "cutc" a 1366): TXT-MIN.
+  - Tentei tirar a checagem de botão do TXT-MIN pras mr/ml/mt/mw: o testCOTABTN quebrou a 1366 ("300 até o teto" × cutc). Ficou como está: a divisão é por texto, não há duas lógicas no mesmo texto.
+- **Erro comprovado no merge:** testAUDGRAF a 375, demoCloset mód 0: a largura de hoje "2700", desviada pelo COTA-BOTAO, caía em cima da linha da largura da parede.
+  - Correção: o `livre()` do COTA-BOTAO recusa lugar com linha deitada de fora no meio da largura (24%/20%, a régua do AUDGRAF).
+  - Também: se os desvios mexem em algum texto, o TXT-MIN avisa e a camada refaz.
+- **Testes:** família P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito.
+  - 1366: 32/32.
+  - 430: 32/32.
+  - 375: 31/32. A P02 dá "cotas 174" e o piso é 176.
+- **Pendente (decisão do Chefe):** com o COTA-BOTAO, as cotas de hoje que ficavam embaixo dos botões voltam pra tela e ocupam lugar. A 375 a camada põe 174 (eram 176), e as 46 que não couberam voltam ao aproximar. Não baixei o piso sem autorização.
+
+## P02-375-OPCAO-B · os 2 números que faltavam a 375 depois do COTA-BOTAO (Chefe 02/12/2026, opção B, sem mexer no piso) — Claude 3
+- **Medido (375, dpr 1), conjunto de cotas da camada antes (2fb257e8) × depois do merge (8da9147f):**
+  - saíram "int|0|877.5" (Guarda-roupa 2 vãos), "int|0|1770" (Guarda-roupa porta de correr) e "int|0|2370" (Guarda-roupa correr 3 folhas);
+  - entrou 1. Total: 176 → 174.
+- **Causa:** o COTA-BOTAO trouxe a largura de hoje (ex.: "1800") de baixo do selo "Cotas em mm" pra dentro do desenho. O "vão livre N × 2270" desceu uma linha e ocupou o lugar alternativo da largura interna da camada (`mvH_`, só 2 linhas: acima e abaixo da linha da cota).
+- **Correção (draw2):** mais lugares, testados por último, então o que já cabia não muda.
+  - largura interna do vão: uma linha mais abaixo (`mvH_(…,2)`);
+  - cota interna vertical: 2 linhas abaixo/acima.
+- **Resultado:** 179 a 375 (piso 176, sem mexer), e as 3 voltaram.
+- **Testes:**
+  - P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito: 32/32 a 1366, 430 e 375;
+  - LARGEMP/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN: 5/5 a 1280x800, 1024x1366 e 800x1280.
+
+## REPROVA-2add9461 · P02_Referencia a 375 sem 'tamp' + achados da família nas 6 telas (Chefe/Code 1 02/12/2026) — Claude 3
+- **Bisect, P02_Referencia a 375x667x2 com o teste atual:**
+  - passa em 28ebcb52, 230f9c5e, 4ce1f28c e 069d9c44;
+  - falha a partir de 38c448f3 (merge do TXT-MIN).
+  - Não é a opção B. O "total 3060" a 9 px e as larguras 1000/970 do módulo ocupam o lugar do "N com tamponamento" na demoScene com filtro ext.
+- **Feito:**
+  - (1) O tamponamento faz cederem os textos de hoje mais fracos (total/detalhe/parede), nunca número da camada. Também tenta 1 e 2 linhas acima, por último.
+  - (2) Todo lugar NOVO entra numa 2ª fase, depois de todos os números tentarem os lugares de antes: altN (LARG-EMP, opção B) e o tamponamento cedendo.
+  - (3) `testLUGARNOVO_`: o mesmo 2D, a camada desenhada com e sem os lugares novos (`window.__cotasSemNovos`, só teste; `cotasDesenha` síncrono, sem módulo escolhido) e as perdas contadas por tipo.
+    - Resultado: 0 nas 6 telas.
+    - Falha na versão em que o tamponamento tirava número da camada: 1366 "int 4 · amb 1"; 375 "ext 19".
+- **Erros comprovados na família, 6 telas:**
+  - AUDGRAF a 1024x1366: desde 33558849 (eu tirei corta/riscaW do bate da camada), a linha da camada cortava o "1000" do mód 5. corta/riscaW voltaram ao bate.
+  - AVISOPD a 800x1280: desde o merge 12f46b20 (TXT-MIN + AVISO-PD). O ⚠ que o TXT-MIN devolvia ao tamanho de hoje encolhia em volta da linha de base e chegava a menos de 8 px do móvel. Agora o AVISO-PD o põe de novo (dono único do ⚠).
+- **Família de 33** (P02/P03/Cota/PuxadorBola/AVISO*/COTABTN/AUDGRAF/Planta/PLANTA/TextoEmCima/CHECAGEM2D/COLADOS/LARGURA60/TXTMIN/LARGEMP/PeDireito/LUGARNOVO):
+  - 33/33 a 1366, 430x900x3, 1024x1366 e 800x1280;
+  - 32/33 a 375x667x2 e 375x812x3: só o P02_Referencia (outroProjeto sem 'tamp').
+- **Pendente, decisão do Chefe:** (A) o tamponamento (medida do módulo) passa à frente da largura interna "970" (vão), ou (B) o P02_Referencia em tela estreita aceita sem 'tamp', com prova de zoom.
+- **Fechamento (opção A do Chefe):**
+  - o lugar próprio do tamponamento fica reservado (com a folga de 3 px) até ele ser decidido na 2ª fase, nos dois modos do testLUGARNOVO;
+  - largura interna e outros números procuram outro lugar e voltam ao aproximar (prova de zoom da P02).
+  - P02_Referencia passa a 375 sem mudar expectativa.
+  - Família de 33 nas 6 telas (1366, 430x900x3, 375x667x2, 375x812x3, 1024x1366x2, 800x1280), sem cache: 33/33 em cada.
+## GR4-3D (reprovação do Code 1 ao 3c5d72db, 02/12: "o 3D não bate com o corte" no "Guarda-roupa 4 vãos" nascido em 4) — Claude 4
+- **Reproduzido (Chromium, 3c5d72db/e59f6521):** testBateriaNovaCatalogo…CorteIgualAo3D ("Base inferior corte 1592×550 · 3D 1608×551"), testCatalogoInteiroMesmaPeca ("Prateleira interna#1 inventada"), testTamponamentoInvertidoNaoMudaTamanho ("réguas não trocaram"), testParedeEsquerdaMovelNovoCatalogoPrimeiroTerco (cat_3d 1, cat_medidas 1) e contagens de PEDESTALPONTAS, ToqueNoVao, P01, P02, Quadro3D.
+- **Causa, separada em dois grupos:**
+  - **Teste (premissa "1 modelo = 1 módulo"):** os testes do catálogo pegavam UM módulo (o último ou o `S.mods[0]`) e comparavam com as caixas do 3D de OUTRO índice (`'0:'`) ou do projeto inteiro. Com o modelo criando 4 módulos, o corte do maleiro (índice 3) era comparado com o 3D do módulo de baixo (índice 0) — daí "1592×550 · 3D 1608×551" e "Lateral corte 550×520 · 3D 1970". Conferido peça a peça por módulo: o 3D de cada módulo é igual ao partsOf/corte dele.
+  - **App (2 defeitos reais, achados pela conferência do conjunto na parede esquerda):**
+    1. **Corte do módulo da parede esquerda** (`cortesL` do modMax2700): na parede esquerda o módulo nasce espelhado no desenho (`espE`), mas o corte usava a regra da esquerda pra direita (depois da divisória): 1608 com os vãos 4+3 em vez do espelho (1592). Correção: módulo `espE` corta no espelho do corte (antes da divisória: ela vira a lateral do pedaço seguinte), em `cortesL`, no "Dividir em módulos" e no inverso exato no "Unir".
+       - **Pré-existente? Não alcançável no app de hoje:** a divisão automática não age em módulo de parede lateral (`pode(m)` exclui `m.wing`), então no 748680c1 um módulo da parede esquerda nunca era cortado (conferido: balcão de 3075 na parede esquerda fica inteiro). Só apareceu porque o nascer em 4 chama `modDivideL` direto na criação. Não verificado: módulo com `espE` arrastado pra parede do fundo.
+       - **Correção da correção (antes de integrar):** a 1ª versão usou `espLado` (espE ou o ↔ Espelhar/`espM`). O `espM` só troca o lado de dobradiça/puxador, não a geometria (a ordem das frentes no 3D é a mesma): com `espLado` a divisão automática de um balcão espelhado de 3075 passaria de 1591+1484 (como hoje) pra 1576+1499 — mudança errada. Voltou a ser só `espE`; o espM divide igual ao 748680c1 (no teste).
+       - **Projetos salvos:** nada muda ao abrir. Módulo já dividido é salvo como módulos separados e o corte só acontece no momento da divisão; conferido: projeto do 748680c1 com um balcão espelhado já dividido abre no novo com as mesmas larguras (1591+1484) e o mesmo resultado que o próprio 748680c1 dá ao abrir (a única diferença ao abrir, `wing` undefined → 0, é a normalização de sempre e acontece igual no 748680c1).
+    2. **Maleiro sem tamponamento na parede lateral:** eu copiava só `tl`/`tr` do módulo de baixo; as marcas (`tlAuto`, `tlM`, `tlW`, `tlA`…) ficavam as do maleiro recém-criado e o tamponamento sumia. Agora copia todas as chaves `t[lr]*` do módulo de baixo.
+    3. (achado no mesmo teste) "Unir" bloqueava na parede lateral: eu tratei `m.wing` (parede esquerda/direita) como "asa do canto" e procurava o vizinho por um campo `wall` que não existe. Agora compara `wing` (mesma parede) e não bloqueia por ela.
+- **Arquivos:** editor.html (`cortesL`/`cortesL0`, `corteDiv`, `grUnir`, `grUnirV`, wrapper do nascer em 4).
+- **Família investigada:** a divisão automática (todo módulo > 2700 na parede esquerda ou com ↔ Espelhar), Dividir/Unir (lado a lado e vertical) em cada parede.
+- **Testes:** os 9 testes do catálogo passam a conferir TODO módulo criado pelo modelo (com comentário datado; contagens mudadas com o motivo: 110 → 111 pedestal, 162 → 165 / 156 → 159 módulos, 709 → 716 peças com fita, 120 → 122 toques, 400 → 407 invertidos). O ToqueNoVao "caía" pra 50/117 porque olhava só o último módulo, agora o maleiro de 1 vão (sem editor por vãos); conferindo todos, 51 modelos e 122/122 toques. Novo: `testGRLIVRE_Corte3DIgualEmCadaEstadoEEspelhoNaParedeEsquerda` (3D × corte em cada estado: nascido em 4 no fundo/direita/esquerda, unido lado a lado, dividido de volta, unido na vertical; esquerda = espelho da direita).
+- **Validação:** sonda `tools/sondas/geometria_3d_code1.js` (catálogo inteiro × 3 paredes): igual ao 748680c1 (414 casos; nada novo).
+## PILHA-AVISO · REGRESSÃO do conferidor de medidas (aa454877): todo aviso estourava a pilha depois de tocar numa opção já escolhida (Chefe 02/12) — Claude 8
+- **Quem achou:** Chefe, pela bateria da integração: `testNadaDeEnfeiteAbasDoModuloParte2TodoControleFazAlgumaCoisa` com `semFuncao` 2 a 3 (botões do Ripado "sem função") e `errs` 36 a 39. Bisect dele: 86e53122 ok · aa454877 falha. **Eu não tinha rodado os NadaDeEnfeite** na família do efeito-botoes-3.
+- **Reproduzir (ponta ad9bc000):** Tamponamentos › tocar na espessura que já está escolhida; em seguida qualquer aviso do app lança `RangeError: Maximum call stack size exceeded` (12 de 12 no teste). Os 39 erros do NadaDeEnfeite são todos esse.
+- **Causa comprovada:** `contaAbre`/`contaFecha` (bloco VALOR-CALADO) trocavam `window.toast` por um invólucro que chamava o original guardado numa variável compartilhada (`T0`). O "✓ Já está escolhido" (BOTAO-VAZIO) também embrulha o aviso e fica com o invólucro do conferidor por baixo, sem devolver. Ao fechar, o conferidor via que o aviso não era mais o dele e não devolvia; na abertura seguinte gravava `T0` = o invólucro de cima, que chama o invólucro antigo, que chama `T0`: laço sem fim. Não era o seletor dos botões pegando clique de outro.
+- **Correção:** cada invólucro guarda o seu próprio original (fechado nele) e marca o que embrulha (`__vcOrig`); ao abrir, o conferidor desce até a função de verdade em vez de embrulhar invólucro. O do "Já está escolhido" ganhou a mesma marca, pra não empilhar uma camada a cada toque. Nenhum comportamento de tela mudou.
+- **Teste:** dois casos novos no `testEFEITOBOTAO_…`: `pilha` (12 toques na opção já escolhida; depois de cada um, um aviso de outra parte do app chega; no máximo 3 camadas; projeto igual) e `ripado` (botões da aba Ripado não lançam erro, o conferidor não fala, módulos iguais). Falha na ad9bc000 (estouros 12, chegou 0 de 12) e passa depois.
+- **Prevenção:** quem mexe em tratador global de clique ou troca `window.toast` inclui **todos os `testNadaDeEnfeite*`** na família (lição do Chefe).
+- **Herdado:** o `claude/efeito-perguntas` usa o mesmo bloco; só entra rebaseado em cima desta correção.
+## I18N-GRLIVRE · textos do guarda-roupa livre sem inglês/espanhol (Chefe 02/12) — Claude 8
+- **Erro:** `testI18N_TextoVisivelDasTelas…` vermelho na ponta com 4 textos em português ("Módulo maior que a chapa", "Dividir sozinho ao passar de", "vira módulos de continuação", "como sempre"), vindos do GR-LIVRE (44534c12).
+- **Levantamento:** o teste geral só abre a aba Estrutura de um módulo comum. Abrindo a seção "🧩 Guarda-roupa: módulos", a chave nas duas posições, o aviso de módulo maior que a chapa, as três prévias (Dividir, Unir lado a lado, Unir maleiro + baixo), os avisos de aplicar e os motivos de "não une", faltavam **50 pedaços** em cada idioma; mais **7** em textos de estados raros (maleiro com coisa dentro, "não deu", nomes do que "fica do módulo…"), conferidos pelo texto.
+- **Correção:** 57 chaves em `i18n/en.json` e `i18n/es.json`. Só dicionários; o português e o editor não mudaram.
+- **Teste:** `testI18N_GuardaRoupaLivreSecaoPreviasEMotivosTemTraducao` (8 telas + 13 motivos). Antes das chaves: 50 sem tradução em cada idioma; depois: 0. Os 4 testI18N + TEXTOINTERNO passam em 1366, 430 e 375.
+- **Prevenção:** texto visível novo leva os `testI18N*` na família, e tela que o teste geral não abre ganha o seu estado no teste.
+- **Não verificado:** a qualidade das traduções por alguém nativo (termos de marcenaria: "altillo", "top cabinet"); iOS e aparelho.
+
+## CUT-FICA no WebKit · a peça do plano ainda pulava 23 px no iPhone grande e no iPad (Chefe 02/12, iOS CI 735) — Claude 7
+- **Erro:** `testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo` deu "23,23,23,24 px" no WebKit do iPhone grande e do iPad (no iphone375 e no Chromium passava).
+- **Causa raiz:** o aviso `#cutopt` fica entre a lista e o plano. Ele troca de "⏳ Procurando o melhor aproveitamento… (pode rolar a tela)" (2 linhas) para "✓ Plano trocado…" (1 linha) DEPOIS que a âncora do CUT-FICA devolveu a rolagem. O plano sobe uma linha (23 px) e, com a peça do fim da lista no fim da rolagem, o navegador corrige o topo. O Chrome escondia isso pela ancoragem da rolagem (`overflow-anchor`); o Safari não tem. Em 375 as duas frases já ocupam 2 linhas, por isso passava.
+- **Como reproduzir sem WebKit:** a mesma conferência com `overflow-anchor:none` no Chromium dá exatamente 23,23,23,23 px em 430x900x3 e 820x1180x2.
+- **Correção (editor.html):** `cutBadge` guarda a âncora do meio da tela e a devolve depois de trocar o texto. Com a lista aberta, o aviso não encolhe (mínimo da altura de antes). Em `fim()`, o aviso novo do redesenho começa com o texto e a altura do antigo antes de devolver a rolagem. Nenhuma função saiu; nada do projeto muda.
+- **Teste:** a conferência do testCUTFICA passa a rodar sem a ancoragem (como o TELAFICA), expectativa igual. Falha antes (23 px em 430 e 820) e passa depois em 1366, 430x900x3, 820x1180x2, 375x812x3 e 375x667x2.
+- **Mesmo mecanismo:** outros avisos que trocam de texto no meio de lista rolável sem ancoragem ficam como risco a conferir no próximo iOS CI.
+## 2TOQUES-NA-HORA · menu dos 2 toques só aparecia ~335 ms depois (auditoria de gestos do Claude 7, 01/12; decisão do Adauto "abrir na hora")
+- **Antes:** do 2º soltar até o menu na tela, 334 a 340 ms, por causa de um `setTimeout` de 330 ms que existia para separar 2 de 4 toques. Na ponta, 3 toques a 80 ms deixavam o menu aberto.
+- **Correção:** abre no 2º soltar (3 a 10 ms medidos em 5 larguras, dedo e caneta). O 3º toque fecha e o 4º trava. Ver `DECISOES_TECNICAS.md`.
+- **Achado durante a correção:** abrindo na hora, o click do próprio 2º toque caía num item do menu sob o dedo em 1280, 430 e 375, e o vão virava porta de correr, tempero ou livre. Corrigido no mesmo commit: o click é engolido só quando é do mesmo toque e no mesmo ponto.
+- **Teste:** `testDOISTOQUESNAHORA_MenuAbreAoSoltarETerceiroToqueSoFecha`. Falha na ponta 699c630 (não abre ao soltar; 3×80 deixa o menu aberto) e passa depois em 1366 e 375. Família de 2 toques/menus (117 testes) ok.
+
+## ETIQ-LINHA · linha da etiqueta por cima do texto de outra etiqueta no plano de corte (iOS CI 736, iphone375, 02/12/2026)
+- **Erro:** no guarda-roupa de 4 vãos (2 cabideiros + torre de gavetas), na chapa das réguas espaçadoras, a linha tracejada da etiqueta "#25 30×815" passava por cima do texto da etiqueta "#25 30×815 · Caixote" de outra régua. Falhavam testPlanoDeCorteLegivel…SegundoTerco e …SegundoTercoEmCm só no WebKit do iPhone 375 (métrica do texto AS 1.13 / DS 0.26).
+- **Reproduzir:** Chromium 375x812x3 ou 375x667x2 com `window.__cpMet={AS:1.13,DS:0.26,ip:1,MU:0.87,MD:0.62}` (cpMet do log do CI), abrir o plano do guarda-roupa de 4 vãos.
+- **Causa raiz:** `cpCallouts` põe as etiquetas uma a uma. A plaquinha nova desvia das já postas, e a linha que cruzaria o texto de outra etiqueta leva uma penalidade (`semTxt`). Quando não sobra lugar sem essa penalidade, a linha escolhida era desenhada no grupo da própria etiqueta, DEPOIS da etiqueta anterior, e ficava por cima do texto dela.
+- **Correção:** só nesse caso, a linha vai numa camada desenhada antes de todas as etiquetas, e a plaquinha branca cobre o pedaço que passa embaixo. Lugar da etiqueta, da linha e o plano não mudam.
+- **Conferido:** hash igual antes e depois em 142 cenas do catálogo × 2 métricas (Chromium e WebKit), 1048 chapas: sheetPlan, desenho sem as linhas e coordenadas das linhas.
+- **Teste:** testETIQLINHA_LinhaDaEtiquetaNuncaPassaPorCimaDoTextoDeOutraEtiquetaComAMetricaDoIPhone (catálogo inteiro com a métrica do iPhone). Falha antes: 1 linha, no GR 4 vãos. Passa depois, em 375x812x3 e 375x667x2.
+- **Outros módulos:** a regra é a mesma pra toda etiqueta do plano. O teste confere o catálogo inteiro.
+
+## FILTROS-375 e LARGURA-WEBKIT (Chefe 02/12/2026; achado da bateria e iOS CI 735) — Claude 3
+- **Filtros do testP02_Referencia a 375 no Chromium:** o assert "filtros" é string crua (#"…"#) e a ferramenta não confere. O valor real era {"ext":"ext","amb":"","todas":"ext,int"}.
+  - Cena: Armário alto 2 portas 1000×1120; o teste aproxima com o chão a 92% da vista (área do 2D com 202 px de altura no Chromium a 375).
+  - **ext sem tamp — ERRO COMPROVADO, corrigido:**
+    - o lugar próprio do tamponamento está na tela, mas a largura "1000" fica 16 px abaixo e, com a folga de 3 px, encosta;
+    - por dentro, "1060 com tamponamento" (133 px) não cabe num módulo de 120 px (borda);
+    - a 2ª fase recusava lugar "sem ninguém no caminho" (achava que já tinha sido tentado), então o "só o número" e os lugares acima nunca valiam.
+    - Correção: a 2ª fase aceita lugar livre, e o tamponamento sem lugar tenta só o número, pela regra de sempre (o verde já diz que é com tamponamento).
+    - Agora ext = "ext,tamp" a 375x812x3 e 375x667x2.
+  - **amb e tamp em "todas" — COMPORTAMENTO CORRETO pela geometria:**
+    - a cota "até o teto" (1580) vai do topo do armário ao teto; com esse zoom o número fica fora da área visível (fora da tela), e descendo a vista 40 px ainda não cabe;
+    - em "todas", as internas (vão) ocupam os lugares por dentro, e por prioridade o vão vem antes do total com tamponamento;
+    - aparece ao arrastar a vista; a 1366 aparece; no iOS (WKWebView 430×900) a área do 2D é mais alta.
+    - Não mexi na expectativa.
+- **Largura fora no WebKit (iOS CI 735, f013a090, iPhone 17 Pro Max e iPad Pro 13; P02: "largura na tela 154 (sem: demoScene, demoCores)"):**
+  - O WKWebView do teste é sempre 430×900 (EditorWebKitTests linha 61). Muda só a densidade e a métrica do WebKit.
+  - **NÃO REPRODUZ no Chromium** a 430×900 (dpr 2 e 3), nem com:
+    - fonte de todo texto do 2D ×0,85 a ×1,3;
+    - letter-spacing de 0,5 a 1,5 px;
+    - caixa do texto 15% e 25% mais alta (a métrica do NOME-IPAD);
+  - isso em f013a090 e em ad9bc000.
+  - Folga do "cabe" (número × linha) ≥ 154%: não é essa regra.
+  - Nas duas demos, as larguras 900/1200/600 dos módulos de baixo têm UM texto só na tela (o da camada). Se o WebKit tirar um deles, o módulo fica sem largura. Os aéreos de 1000 dividem o mesmo valor.
+  - **Diagnóstico pro próximo iOS CI (só leitura, expectativa igual):** a camada guarda em G.__largFora por que tirou cada largura (fora da tela, mais largo que a linha, borda, riscado, linha risca texto, texto X, botão/selo/trena, número Y). A P02, quando falta largura, escreve "demo mód N largura [caixa, altura e motivo] tela L×A dpr". Conferido forçando a saída do 600 no Chromium.
+- **Testes:** família de 35 (cotas + VAOSTOQUE) a 1366, 430x900x3 e 375x667x2: 35/35. Família de 35 a 6 telas antes do diagnóstico: 35/35. Estrutura do Swift: 846 testes, 0 erros.
+## SETINHA-PAREDES · "🧱 Paredes (modo fácil)" nos Ajustes piscava aberta depois de fechar (Chefe 02/12, iOS CI 735) — Claude 7
+- **Erro:** `testSetinhaDoTituloDaSecaoFechaEAbreEmTodasAsAbas` caiu 1× no iPhone grande: "Ajustes · 🧱 Paredes (modo fácil) não fechou".
+- **Causa raiz:** a seção fica em ⚙ Ajustes › Paredes da obra (`#cfgobra`). Todo clique dentro de `#cfgobra` agenda `reObra` em 60 ms, que reescreve o `innerHTML` com as seções abertas. O fechado só voltava na tarefa seguinte (o vigia das seções: MutationObserver → setTimeout 0 → `aplica`). Nessa janela a seção que a pessoa fechou aparecia aberta. Com a CPU lenta o próprio clique passa de 10 ms, o `reObra` dispara antes da espera de 50 ms do teste e o teste lê dentro da janela. O estado final sempre ficou certo (fechada aos 300 ms).
+- **Correção (editor.html, `reObra`):** depois de reescrever, reaplica na hora o aberto/fechado das seções (`secAplica(b)`). Nada do teste nem das contagens mudou.
+- **Teste:** `testSETINHAPAREDES_SecaoFechadaNosAjustesNaoPiscaAbertaNoRedesenho` lê o estado no instante do redesenho (MutationObserver em `#cfgobra`). Falha na ponta 443a6f7 ("aberta no redesenho") e passa depois. Com CPU 4× mais lenta em 430x900x3, o teste antigo caiu 1 em 20 na ponta e 0 em 20 com a correção. Família das seções (13 testes) em 1366, 430x900x3 e 375x667x2: só a contagem 56/Estrutura 12 do gr-livre (já conhecida, Claude 4 atualizando).
+- **Mesmo mecanismo:** outros redesenhos de janela (Clientes, Ajustes) que reescrevem seções passam pelo mesmo vigia; ficam como risco se tiverem atraso parecido.
+
+## UNIDADE-COTAS e MEDIDASCACHE-TXTMIN (Chefe 02/12/2026; bateria completa do Claude 4 a 1366 na 413c52d2, desde o merge das cotas 6d6dc8ae) — Claude 3
+- **testUNIDADE_CatalogoInteiroDesenhoSemMedidaEmMmNaTelaEmCm (mm e cm têm de mostrar as MESMAS cotas):**
+  - Causa: a camada mede os números dela em mm (num()), mas os textos de medida do 2D de hoje já estão em cm, mais curtos. Em cm cabia um número a mais: na cozinha do teste, 86 textos em mm × 87 em cm, o "80" a mais.
+  - O passe TXT-MIN também decidia com o texto da unidade: o "70" andava em mm e o "7" não andava em cm.
+  - Correção (`window.__textoMM`): na camada (draw2), no passe TXT-MIN/COTA-BOTAO e no passe da planta, em cm os textos de medida do 2D voltam a mm só enquanto se decide, e voltam a cm no mesmo lugar no fim.
+  - Não mudam: número que não é medida (#, módulos, °, %, L) e texto com tspan.
+  - Na cena do teste: mm = cm = 86, mesma ordem e mesmo estado.
+- **testMEDIDASCACHE_CamadaNaoMultiplicaAsContasEAbrirNaoFicaLento (partsOf a mais 44, limite 20):**
+  - Causa, por exclusão: com o passe TXT-MIN desligado, dá 6. Depois de cada draw() o passe refaz a camada (cotasDesenha). A assinatura do cache das medidas (sigProj inclui todo o S) já mudou dentro do mesmo draw, então os 11 medidas() da camada erravam o cache.
+  - Correção (cache por draw): a camada refeita pelo passe no mesmo draw reaproveita a conta por módulo (`window.__camadaMed`, só durante essa chamada).
+  - Resultado: 44 → 6.
+
+## CAMPONUM-ALVO · o toque no número do vão único não avisava mais a 430 (Code 2/Chefe 02/12/2026; desde o merge das cotas 6d6dc8ae) — Claude 3
+- **Erro:** testCAMPONUM_MedidaEmbaixoDaAlcaAbreComToqueEArrastoContinua a 430x900x3 dava vaoUnico "calado:". O teste toca no meio do "970" do vão único do aéreo; o app tem que avisar de onde vem a largura.
+- **Causa:** o "970" (data-q="vao|0", alvo de toque) tem 6 px na tela. O passe TXT-MIN aumenta pra 9 px e, sem lugar, esconde o texto ampliado (display:none). Escondido, o toque cai no fundo.
+- **Correção (regra do Chefe: alvo de toque não some; se cede, o toque no lugar continua valendo):**
+  - No TXT-MIN, alvo de toque (data-q) que não cabe a 9 px volta ao tamanho e ao lugar de hoje, mas TRANSPARENTE (opacity 0, data-tmin-op). Some da vista, e o toque nele vale. A largura (mw/W) e o ⚠ ficam como antes, visíveis.
+  - Quando cede pra um mais forte, o alvo de toque também fica transparente em vez de display:none.
+  - Na camada, texto com data-q não cede (nem pra largura, nem pra tamponamento, nem pra "até o teto").
+  - Tudo volta no próximo passe/zoom.
+- **Testes:** testCAMPONUM, LARGEMP, CHECAGEM2D, TXTMIN e P02_Camada a 1366, 430x900x3, 375x812x3 e 375x667x2: 6/6 em cada.
+- **Ajuste (a8155fb0 → seguinte):** na família ampla, o texto transparente (opacity 0) ainda tinha tamanho e contava como texto em cima de texto. Falharam testDesenhoSemTextoEmCimaDeTexto (430, 375x667, 375x812) e testAUDGRAF (375x667, 375x812). Em 6720abc2 os dois passavam, então a causa era o opacity 0. Correção: o alvo que cede fica invisível e sem tamanho (font-size 0.1, opacity 0). Um retângulo transparente com o MESMO data-q entra no lugar e com o mesmo tamanho do texto, e o toque no lugar continua abrindo a medida. O retângulo sai e o texto volta no próximo passe/zoom. Nenhum teste foi mudado. Validado: DesenhoSemTexto, AUDGRAF, CAMPONUM, CHECAGEM2D, TXTMIN e LARGEMP, 7/7 em 1366, 430x900x3, 375x667x2 e 375x812x3.
+- **Ajuste 2 (618405a8 → seguinte):** com data-q no retângulo, testPeDireitoNaoMedido (375x667, 375x812) leu `[data-q="mt"]` 2 vezes ("…|"). O retângulo passou a ter só data-tmin-alvo. `window.__qDe(n)` (data-q, ou o texto logo antes do retângulo) substitui `closest('[data-q]')` nos 3 pontos do toque, e as listas de "toque em alvo" ganharam [data-tmin-alvo]. Validado em 13 testes (DesenhoSemTexto, AUDGRAF, CAMPONUM, CHECAGEM2D, TXTMIN, LARGEMP, PeDireito, ToqueNoVao, TocarEmQualquerMedida, DigitarETocar): 13/13 em 1366, 430x900x3, 375x667x2 e 375x812x3.
+
+## FITQ-VELHA e UNIDADE-TRENA · testUNIDADE_CatalogoInteiroDesenho falhava só a 375x812x3 ("palavras 84") (Chefe 02/12/2026; já falhava em 6720abc2) — Claude 3
+- **Erro:** a varredura compara o desenho em mm e em cm texto a texto, e a 375x812x3 os dois saíam desalinhados (sala e livre).
+- **Causa 1 (FITQ-VELHA, criação de módulo, sem relação com unidade):**
+  - A pergunta "Não tem espaço livre pra esse módulo" (#fitq) da rodada em mm ficou aberta. Nem o loadState nem o arqueUnidade fecham essa pergunta, e isso está certo: nada fecha sozinho.
+  - Na rodada em cm, o wrapper CANCELAR-TAMP do newTpl só olhava "#fitq visível". Por isso tratava a Torre forno + nicho (que cabia) como "não coube" e rodava o semCria: draw extra, autoTamp ligando o tamponamento direito do vizinho (3235) e o placeFree empurrando o novo de 4135 para 4165.
+  - Prova: confineAll/placeFree com pilha completa; o estado antes da criação era idêntico nas duas unidades.
+- **Causa 2 (UNIDADE-TRENA):** o __textoMM convertia os metros da trena ("1".."4", m/1000, iguais em mm e em cm) para "10".."40". O texto ficava mais largo e o TXT-MIN decidia diferente.
+- **Correção:**
+  - newTpl (FITQ-VELHA): a pergunta que já estava aberta antes da criação some só enquanto esta cria e volta igual se esta não abrir pergunta. Só pergunta aberta POR ESTA criação conta como "não coube".
+  - trSvg: o texto dos metros ganhou data-unfixo, e o __textoMM não converte texto com data-unfixo.
+- **Família investigada:** os outros pontos que leem #fitq usam _arr/_cola/_tpl da própria pergunta e não foram afetados. A sonda com os 7 ambientes do catálogo mostrou o projeto (mods, pedras, fr) idêntico em mm e em cm.
+- **Testes:**
+  - novo testFITQVELHA_PerguntaNaoCoubeAbertaDeAntesNaoMudaACriacaoSeguinte (ambiente livre, 8 itens do catálogo, com e sem pergunta velha);
+  - antes (e24d0171): "igual" falha em 1366 e 375x812x3; depois: passa;
+  - testUNIDADE_CatalogoInteiro passa em 375x812x3.
+## 2TOQUES-JANELA · com a página ocupada, o 3º toque caía num item do menu e trocava a porta (Chefe 02/12, rodada de 41 testes a 430x900x3) — Claude 7
+- **Erro:** `testDOISTOQUESNAHORA` deu "3×300: sem menu · solto · slide2" (esperado door2) com outra bateria rodando junto. O 3º toque a 300 ms acionou um item do menu aberto pelo 2º e mudou o projeto (§12). Isolado passava.
+- **Causa raiz:** a guarda do 3º toque (pointerdown capturado fecha o menu e passa o toque pro desenho) valia só SEL.dt (350 ms) desde a abertura, medido quando o pointerdown é tratado. Com a página ocupada, o toque no ritmo de 300 ms é tratado depois de 350 ms; a guarda já tinha expirado e o toque caía no item que estava embaixo do dedo.
+- **Correção (editor.html, guarda do pointerdown):** a guarda vale 2×SEL.dt = 700 ms desde a abertura (350 ms do ritmo dos toques + até 350 ms de atraso da página). Toque que começa no mesmo lugar (até SEL.dd = 40 px) nessa janela só fecha; item só aciona fora desse raio ou depois dela. Nada mais mudou (o click do próprio toque que abriu e o click depois de fechar continuam barrados como antes).
+- **Teste:** `testDOISTOQUESJANELA_TerceiroToqueAtrasadoNuncaAcionaItem` atrasa o 3º toque de 250 a 600 ms (passo 50; 100 ms de margem pra borda de 700). Na ponta 413c52d troca a porta de 350 a 600 ms; com a correção nada muda nos 8 e o item tocado de propósito (door1) continua funcionando.
+- **Medido depois (Chefe 02/12, decisão de manter 4935fbf + 931a11f nesta versão):**
+  - Toque deliberado continua acionando: no mesmo ponto 750 e 900 ms depois de abrir, o item embaixo (slide) aciona (slide2); fora do raio (item a 119 px) 200 ms depois, aciona normal (door1).
+  - `testDOISTOQUESNAHORA` "3×300" com o 931a11f: door2 em 7 de 7 (1 com outra bateria em paralelo, 6 com CPU 4× mais lenta).
+- **Risco que fica (aparelho lento):** com CPU 4× mais lenta o 3º toque atrasado (teste novo) ainda troca a porta, quase sempre entre 550 e 600 ms, uma vez em 300 ms: a guarda conta pela hora em que a página trata o toque, não pela hora do dedo. A correção pelo instante do toque (`e.timeStamp` × `performance.now` da abertura) segue com o Claude 7 pra próxima versão, com teste que segura a página 400 ms e 0/20 com CPU 4× e 6×.
+- **Já existia no publicado (antes do 4935fbf, fc87883):** o menu aparece ~330 ms depois do 2º toque, embaixo do dedo, sem guarda nenhuma pro toque seguinte. O mesmo teste do 3º toque atrasado, SEM CPU lenta, troca a porta em todos os passos de 350 a 600 ms. Com 4935fbf + 931a11f, em velocidade normal, não troca em nenhum de 250 a 600 ms.
+## PALMAHOVER-TESTE · o dedo "não arrastava" com a caneta pairando só em algumas máquinas (Chefe 02/12, Code 2 a 375x667x2) — Claude 7
+- **Erro:** `testPALMAHOVER_…` deu `lig_dedoArrastaComCanetaPairando` "parado" (esperado "andou") a 375x667x2 na máquina do Code 2; em outras passava.
+- **Como reproduzir:** a mesma tela com CPU 4× mais lenta (`Emulation.setCPUThrottlingRate`): 3 de 3 "parado" na 413c52d.
+- **Causa raiz (teste, não app):** o `arr()` do teste despachava o pointerdown no `<rect>` tocado e só depois conferia se ele estava dentro do `#svg`. Com a página lenta, o pointerdown redesenha o 2D na hora e o `<rect>` sai da página; o teste mandava mexer e soltar pro `<rect>` fora da página, e nenhum ouvinte do app via o soltar (comprovado: "up507@rect(fora da página)"). O app ficava com o dedo preso (`ptrs`, `drag` = pan). Na 2ª volta (palma ligada) o `pid` recomeça e o arrasto chegava como 2º dedo, ou seja, pinça: "parado". Navegador de verdade nunca manda evento pra nó fora da página, então não vale pro aparelho.
+- **Correção (só teste):** se a peça tocada saiu da página, mexer e soltar vão pro desenho (`el.isConnected`), como o navegador faz. O que o teste exige não mudou.
+- **Família:** o mesmo `arr()` estava em `testCANETATOQUE_…`, `testPALMACANETA_…` e nos dois `testTOQUEALCA_…`; corrigidos igual.
+- **Teste:** PALMAHOVER com CPU 4× lenta a 375x667x2: 3 de 3 falhavam antes; depois passa 5 de 5 (e 3 de 3 na rodada da família). Família (5 testes) sem lentidão: 5/5 em 1366 e 430x900x3; a 375x667x2 só `testTOQUEALCA_EletroPainelEFornoNaoAndamComTremida` ("arrasto na alça muda a medida"), que falha igual antes e depois (já existia na 413c52d).
+- **Não verificado / risco:** com CPU 4× lenta, `testCANETATOQUE_…` e `testTOQUEALCA_TremidaPinca…` oscilam nas duas versões (antes 2 de 6; depois 0 de 6 numa rodada e 1 queda de cada em outra). Não é desta correção; fica pra investigar.
+
+## TOQUEALCA-TEXTO · a 375x667x2 o arrasto na alça da geladeira não mudava mais a medida (Code 2 / Chefe 02/12/2026; desde o merge das cotas 6d6dc8ae) — Claude 3
+- **Erro:** testTOQUEALCA_EletroPainelEFornoNaoAndamComTremida, alcaGeladeiraArrasto ficava no valor do início ("geladeira 300/700 · painel 1500/700"). Passa em 481e6862 e falha de 6d6dc8ae em diante, só a 375x667x2.
+- **Causa (sonda elementsFromPoint no centro da alça):** o passe TXT-MIN aumenta e move o texto "300 mm · parede" (data-tmin, data-tmin-mov, sem pointer-events none) para cima da alça [data-aph="w"] da geladeira. O pointerdown cai no texto, e a alça não recebe o gesto.
+- **Correção (no toque, fora do bloco TXT-MIN, combinado com o Claude 6, que está otimizando o passe):**
+  - Um listener de pointerdown em captura, registrado antes do CAMPO-NUM: se o alvo é um texto do #svg que não é alvo de toque (sem data-q/data-tmin-alvo via __qDe, sem data-qe/data-ed) e há uma alça embaixo (ALCA_ = data-h, data-aph, data-rph, data-trh, data-emh, data-plh, data-pxg), o evento é reenviado pra alça, como se o texto não estivesse ali.
+  - O número de medida (data-q) continua com a regra da CAMPO-NUM e da VAOS-REC. Testei redirecionar ele também: o testTocarEmQualquerMedidaDoVaoEDigitar passou a abrir o vão vizinho (o primeiro data-q embaixo), e o toque duplo do vão mudaria. Por isso ficou de fora.
+- **Testes:** testTOQUEALCA (já existia e falhava antes) passa nas 4 telas, junto com a família de toque/alça/vãos.
+
+## TXT-PERF · o passe de texto do 2D deixava o desenho ~2× mais lento (Chefe 02/12, bloqueio da versão) — Claude 6
+- **Erro:** desde as cotas (TXT-MIN e os desvios), "abrir a demo" a 430 foi de ~450 ms para ~900–1150 ms com a camada e ~720–820 ms sem ela (medido pelo Chefe e aqui).
+- **Causa (perfil do Chromium):**
+  - o passe TXT-MIN, no laço de posições candidatas, escrevia x/y e lia de novo as caixas de todos os textos: O(n²) leituras, cada uma com layout recalculado (~1,2 s a cada 3 aberturas);
+  - o wrapper do draw refazia a camada 📐 depois de cada draw em que o passe mudava algo: 31× ao abrir a demo a 430 (~200 ms), mesmo com a camada já pendente para o fim da tarefa;
+  - os desvios de aviso/parede/cota do topo rodavam de novo em todo passe.
+- **Correção (só a maneira de rodar, mesmo resultado):**
+  - caixas e estilos lidos uma vez por passe (RC/CS); a posição candidata é calculada por conta (translação × matriz da tela do pai, ou do próprio texto quando o giro não anda junto); só a posição final é escrita;
+  - a camada só é refeita depois do passe se desenhou neste draw;
+  - os desvios só rodam de novo se o passe ampliou texto ou desfez um passe anterior;
+  - o filtro de texto desenhado usa a caixa guardada.
+- **Mesmo resultado:** hash do SVG final (ids de hora normalizados) igual em 46 cenas isoladas (3 demos com e sem seleção + 20 modelos, camada on e off), a 1366 e a 430. Duas cenas a 430 (demoSala/demoCloset selecionadas) já variam entre rodadas na própria base.
+- **Tempo** ("abrir a demo", 430×900×3, mediana de 5, versões alternadas na mesma máquina):
+
+| versão | com a camada | sem a camada |
+|---|---|---|
+| 481e6862 (antes das cotas) | 446–492 ms | 451–459 ms |
+| 7f3c8def (base) | 842–1156 ms | 719–821 ms |
+| este commit | 556–663 ms | 505–688 ms |
+## 2TOQUES-RITMO · testDOISTOQUESNAHORA "4×300" oscilava isolado (Chefe 02/12, rodada do LED-ALCA) — Claude 7
+- **Erro:** isolado, a 430x900x3, sem carga: "4×300" deu "menu · solto · door2" (esperado "sem menu · travado · door2") em 2 de 8 na ponta a8155fb, e 1 vez "sem menu · solto · slide2" (o projeto mudou). Com o 931a11f (guarda de 700 ms): 1 de 8, só "menu · solto", porta certa.
+- **Causa:** duas. (a) App: o 3º toque tratado depois de 350 ms caía num item (slide2); é o que o 931a11f corrige. (b) Teste: ele esperava `W(g)` DEPOIS de cada toque terminar; o intervalo real entre os encostares era g + o tempo de tratar o toque anterior (redesenho) e passava do SEL.dt (350 ms), então o ritmo de "300 ms" virava toques novos e o menu reabria.
+- **Correção (só teste):** o ritmo é contado do começo de cada toque (o k-ésimo toque encosta em k×g ms). O que o teste exige não mudou.
+- **Validação:** casos 3×/4× × 80/150/300 separados, 8× cada, isolado a 430x900x3: 8/8 na ponta a8155fb e 8/8 com o 931a11f. testDOISTOQUESNAHORA 3× em 1366, 430x900x3, 375x812x3 e 375x667x2: 12/12.
+- **Fica:** em aparelho lento o ritmo do dedo continua contado pela hora em que a página trata o toque (tapCount e a guarda); a correção pela hora do encostar segue pra próxima versão.
+
+## CUTFICA-1PX · sobra de 1 px na peça do fim do plano depois do redesenho do plano melhor (iOS CI 738, iPhone grande e iPad, 02/12/2026)
+- **Erro:** o testCUTFICA_PlanoMelhorRedesenhaSemTirarAPecaDeBaixoDoDedo dava "0,0,0,1 px" no WebKit. O c11c0064 já segurava a peça no lugar, mas sobrava 1 px na 4ª cena.
+- **Reproduzir:** no Chromium a 430x900x3, com a atribuição de scrollTop cortando a fração como no WebKit. Dá exatamente "0,0,0,1 px". Sem o corte, passa.
+- **Causa raiz:** `cutAncoraVolta` fazia `sc.scrollTop += delta`. O delta é fracionário, porque as alturas de texto e do aviso não são inteiras. O WebKit não guarda rolagem fracionária e corta a fração (0,6 px não anda nada). O Chrome guarda a fração, por isso não aparecia.
+- **Correção:** o alvo vai arredondado pro inteiro mais perto, `sc.scrollTop = Math.round(sc.scrollTop + delta)`. Sobra no máximo meio pixel. Só o cutAncoraVolta mudou; quem chama (fim do plano melhor e cutBadge) ficou igual.
+- **Teste:** testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo, o mesmo cenário com a rolagem sem fração. Falha antes a 430x900x3 ("0,0,0,1 px") e passa depois. Com a rolagem arredondando em vez de cortar, também passa a 430x900x3, 1024x1366x2 e 375x812x3. O testCUTFICA original não mudou.
+## UNIDADE-DESVIOS · testUNIDADE_CatalogoInteiroDesenho ainda falhava a 375x812x3 na bateria ("palavras 204"; o Chefe viu no 7f3c8def) — Claude 3
+- **Por que a minha sonda não pegava:** a bateria emula a tela com mobile=false, e a sonda usava mobile=true. Com MOB=0 a sonda reproduz.
+- **Causas (comprovadas por sonda, comparando o que cada passe recebe em mm e em cm):**
+  1. O wrapper de draw do AVISO-PD/COTA-BOTAO chamava desvia(), desviaCotaTopo() e desviaParede() fora da conversão para mm. Em cm, o "Parede 500" e a largura "80" (texto mais curto) iam para outro lugar (x 388 contra 419/326; y 29 contra 13), e a camada decidia diferente (cozinha: tamp 930 e 870 em módulos trocados, mais um número em cm).
+  2. O __textoMM pulava os números da camada (#cotas2). O TXT-MIN e os desvios, que rodam depois da camada, mediam as colisões com os números em cm.
+  3. O __textoMM não aguentava chamada aninhada: a 2ª conversão multiplicaria de novo o texto já em mm. Agora só a chamada de fora converte e devolve; a de dentro só pega texto novo (ex.: camada refeita no meio do passe).
+  4. O selo "Cotas em mm/cm" (#untag, absoluto, por cima do desenho) é obstáculo para o desviaParede e o COTA-BOTAO, e "mm" é mais largo que "cm" (86,88 contra 86,31 px). No livre, o "Parede 5000" cedia de um jeito em mm e de outro em cm.
+- **Correção:** (1) os três desvios desse wrapper rodam dentro de __textoMM(svg); (2) e (3) o __textoMM converte também a camada, com uma devolução só por passe de fora, e a camada refeita dentro de um passe volta para mm até ele acabar; (4) a unidade no selo é um span de largura mínima 2em: o selo tem 89,06 px nas duas unidades e o texto continua "Cotas em mm/cm".
+- **Testes:**
+  - testUNIDADE_CatalogoInteiroDesenho: antes (ccdc6fe1) falha com 204 em 375x812x3 no runner; depois passa.
+  - Sonda MOB=0 nos 7 ambientes: desenho igual em mm e em cm.
+- **Teste:** testCUTFICA1PX_RolagemSemFracaoComoNoWebKitNaoTiraAPecaDeBaixoDoDedo, o mesmo cenário com a rolagem sem fração.
+- **Teste reforçado (Code 2 auditou: em outra máquina o cenário dava deslocamento inteiro e o teste passava antes):** o redesenho ganha 0,6 px em cima da lista, como um aviso de 23,6 px no WebKit, e a fração não depende mais da fonte da máquina. Antes falha em 430x900x3, 1366 e 820x1180x2 ("1,1,1,x px"); depois passa. Falha antes a 430x900x3 ("0,0,0,1 px") e passa depois. Com a rolagem arredondando em vez de cortar, também passa a 430x900x3, 1024x1366x2 e 375x812x3. O testCUTFICA original não mudou.
+
+## LARG-ULTIMO · a largura do módulo podia sair quando nenhum lugar "cabia" (Chefe 02/12/2026; iOS CI 735 no WebKit) — Claude 3
+- **Antes:** no draw2, na 2ª fase da camada (pendFn_), a largura sem lugar fazia `c.g.remove()`.
+- **Agora:** sem lugar, a largura vai pro lugar padrão dela, ou pra 1ª linha por dentro se o padrão estiver fora da tela.
+  - Só vale lugar LIMPO: sem linha no número e sem borda (a regra do testAUDGRAF).
+  - Ali cedem os números da camada que não são largura e os textos de detalhe/total/parede/cabideiro.
+  - Sem lugar limpo, fica como antes.
+  - A 1ª versão sem essa condição riscava o "1592" do maleiro do GR 4 vãos a 1366 (testAUDGRAF).
+- **Teste:** `testLARGULTIMO_`. A chave só de teste `window.__cotasSemLugar` tira todos os lugares das larguras. Cada módulo inteiro na tela, que a camada quis medir, tem a largura dele.
+  - Sem a correção: 126 sem largura (430x900x3).
+  - Com: 0 a 1366 (149), 430 (126) e 375x667 (31).
+## SECFICA-TELAFICA · recolher/abrir seção tirava o título de baixo do dedo no WebKit grande (Chefe 02/12, iOS 738) — Claude 7
+- **Erro:** `testSECFICA_RecolherOuAbrirSecaoNaoTiraOTituloDeBaixoDoDedo` no iPhone grande e no iPad: "mód 0 aba 1 2→3: 0/-100/0/0 ; … aba 2 0→1: -41/-141/0/0". O título da seção pulava 100–141 px.
+- **Reprodução sem WebKit:** a mesma conferência no Chromium com `overflow-anchor:none` a 430x932x3: "-105 … -111 px".
+- **Causa raiz:** o SEC-FICA (`fica`) ajusta a rolagem direto (`scrollTop`) pra manter o título embaixo do dedo. Até 1,2 s depois de um `panel()`, o ResizeObserver do TELA-FICA (Claude 7, 02/12) chamava `segura` com a rolagem do começo do gesto e, se a rolagem tinha ficado menor, devolvia → o título pulava. O TELA-FICA só reconhecia como "de propósito" o `scrollIntoView`/`scrollTo`/`scrollBy`. No Chrome 158 a ancoragem escondia. Vale pro aparelho: trocar de aba e logo recolher uma seção.
+- **Correção (editor.html):** o TELA-FICA expõe `telaFicaPropria()` (marca a rolagem como de propósito e solta o alvo); o `fica` chama antes de mexer na rolagem. Nenhuma função saiu.
+- **Teste:** a conferência do testSECFICA passa a rodar sem a ancoragem (como o TELAFICA e o CUTFICA), expectativa igual. Antes (evo-claude6-txtperf-v2): falha a 430x932x3. Depois: família de seções/tela (13: SECFICA|SECGRUPO|TELAFICA|Setinha|Secao) 13/13 em 800x1280x2 e 430x932x3.
+- **Mesmo mecanismo:** qualquer outro código que mexe em `scrollTop` de propósito até 1,2 s depois de um `panel()` é desfeito pelo TELA-FICA se encolher a rolagem; quem fizer isso deve chamar `telaFicaPropria()`.
+
+## SELO-I18N — selo "Cotas em mm/cm" do 2D ficava em português no inglês e no espanhol (02/12/2026)
+- **Erro:** em EN/ES o selo do topo do 2D aparecia "Cotas em mm" em português.
+- **Como reproduzir:** bateria completa a 1366, `testI18N_TextoVisivelDasTelasTemTraducaoEmInglesEEspanhol` → semEn 1, semEs 1, "[topo] Cotas em" (Code 2, isolado, determinístico).
+- **Causa raiz:** o UNIDADE-SELO (217568a9) passou o selo para `Cotas em <span>mm</span>` (mesma largura em mm e cm); o texto virou dois pedaços e o dicionário só tinha a frase inteira "Cotas em mm".
+- **Correção:** chave "Cotas em" em `i18n/en.json` ("Dimensions in") e `i18n/es.json` ("Cotas en"). Editor sem mudança; a chave antiga fica.
+- **Família:** rodei I18N, TEXTOINTERNO e UNIDADE a 1366: 11/11.
+- **Lição:** texto novo ou texto partido em pedaços → rodar testI18N_* antes do SHA (regra de família que já existia; não foi rodada no 217568a9).
+
+## LARG-WEBKIT · iOS 742 (dfb7461a): largura do mód 1 (1200) e do mód 2 (600) da demoScene/demoCores fora da tela, mesmo com o LARG-ULTIMO (Chefe 02/12/2026) — Claude 3
+- **Erro (iPhone grande e iPad, 2 vezes cada):** testLARGULTIMO "sem a largura 4", testLARGURA60 "sem a largura na tela 4" e testP02 "155/159". O motivo no P02 é "borda do móvel + texto cuba + texto fundo", no lugar padrão @162,459 (h13.3).
+- **Causa (pelo código e pelo diagnóstico do P02; não reproduz no Chromium, nem trocando a fonte da camada):**
+  - O testLARGULTIMO confere logo depois do cotasDesenha(), sem TXT-MIN. Então é o próprio LARG-ULTIMO que não põe a largura.
+  - Ele só aceitava lugar "limpo": na tela, sem risca_, corta ou riscaW, e sem borda(). Sem nenhum lugar limpo, a largura saía.
+  - No WebKit o lugar padrão fica uns 19 px mais baixo que no Chromium (y 459 contra 440) e a caixa é mais alta. Todo lugar desses dois módulos encosta na aresta (borda), e no Chromium um deles fica limpo.
+- **Correção:** a largura nunca sai (regra nº 1).
+  - Sem lugar limpo, ela vai ao 1º lugar na tela sem linha nos algarismos, mesmo encostando na aresta.
+  - Sem nem isso, vai ao 1º lugar na tela.
+  - Embaixo de botão, selo ou trena nunca. A 1ª versão do fallback punha a largura do "Guarda-roupa 4 vãos" embaixo do 🔓 a 375, e o testCOTABTN pegou.
+  - Diagnóstico só de leitura em #cotas2.__largUlt[mi]: o fim (limpo / encosta na aresta / na tela / saiu) e cada lugar tentado (d dentro, p botão, r risca, k corta, w riscaW, b borda, c caixa).
+- **Testes:** no Chromium, LARGULTIMO, LARGURA60, P02*, P03, AUDGRAF, DesenhoSemTexto, LARGEMP, LUGARNOVO, CHECAGEM2D, TXTMIN, COLADOS, UNIDADE_CatalogoInteiroDesenho, MEDIDASCACHE, COTABTN e CAMPONUM deram 18/18 em 1366, 430x900x3, 375x667x2, 375x812x3 e 800x1280x2. A confirmação no WebKit é do CI.
+- **Pendente:** o iPad tem "2D de hoje mudou 1 · Guarda-roupa 4 vãos" no P02 (o 2D sem a camada muda com a camada ligada). Não reproduz no Chromium; o diagnóstico do teste (Claude 6) deve mostrar qual elemento muda.
+
+## LARG-AUD · regressão do LARG-WEBKIT (0044b874) a 820x1180x2: testAUDGRAF "1592 cortado por uma linha" no Guarda-roupa 4 vãos (Chefe 02/12/2026) — Claude 3
+- **Erro:** testAUDGRAF_CabideiroParedeEPlacaDoRipadoSemTextoPorCimaNo2D a 820x1180x2 falha 3/3: o "1592" do GR 4 vãos aparece cortado por uma linha. O dfb7461a passa.
+- **Causa (sonda no catálogo, GR 4 vãos em x=1500, escolhido):**
+  - No dfb7461a a largura do mód 1 (1592) não aparecia: o LARG-ULTIMO a tirava, por não haver lugar limpo.
+  - No 0044b874 o fallback "encosta na aresta" põe a largura dela em @273,269. O número fica limpo, mas a LINHA da cota dela (y 283) atravessa o "1592" do mód 3, já posto.
+  - A conferência de lugar do LARG-ULTIMO olhava a linha passando no número novo (risca_/corta/riscaW), mas não a linha nova passando nos números já postos, o que a fase normal confere em bate() com Ls.some(ok).
+- **Correção:** todo lugar do LARG-ULTIMO (limpo, encosta na aresta e na tela) também exige que as linhas da própria cota não atravessem a largura de outro módulo já posta (f_.o no __largUlt). Número mais fraco atravessado por elas cede, como os que encostam no número. Com isso a largura do mód 1 vai para @240,302, dentro do móvel, sem cruzar nada, e o mód 7 da demo (1000) a 820, que ficava sem lugar por causa do "970" interno, mantém a largura.
+- **Testes:** testAUDGRAF a 820x1180x2 falha no 3e4c1021 e passa depois. A família de cotas/toque com LARGULTIMO, LARGURA60, P02, LARGWEBKIT e COTABTN rodou em 7 telas.
+## PORTA-TEMPERO · folga das grades, grade branca no 3D e editar peça de dentro (pedido do Adauto, 02/12/2026)
+- **Pedido/erro:**
+  - (1) as grades laterais das bandejas ficavam coladas na base; o Adauto quer 15 mm de folga, com aumentar e diminuir;
+  - (2) no 3D as grades saíam na cor da frente (bege), mas "porta tempero por dentro é tudo branco";
+  - (3) não dava pra editar nenhuma peça de dentro do porta-tempero.
+- **Módulo:** porta-tempero do vão clássico (m.v k:'tempero') e o nó 'tempero' do editor por vãos. Os dois usam a mesma fonte, `tpPecas` / `temp`.
+- **Reproduzir:**
+  - (1) Porta-tempero do catálogo: grade e base no mesmo y.
+  - (2) Abrir no 3D: grade com rgb 230,217,190 e base com 244,242,238.
+  - (3) No ✏️ Editar peça, com a folha aberta, tocar na grade: escolhe "Frente (porta tempero)#1".
+- **Causa raiz:**
+  - (1) Não existia o campo da folga. A grade nascia em `by(q)`, igual à base.
+  - (2) O pós-passo `build_tpc` ("tamponamentos com a cor das portas") pinta toda caixa cujo nome casa `/:Régua/`. A grade de dentro chama "Régua (porta tempero)" e entrava por engano. Na lista e no corte ela já era chapa BRANCO: só o 3D estava errado.
+  - (3) `tempFront` (usado por `peca3` e `tap3`) trocava qualquer toque numa peça de dentro pela frente, em todo modo.
+- **Correção:**
+  - (1) Campo `v.rG` (e `n.rG` no nó), em mm. A grade sobe `rG`; a peça e o corte não mudam. Sem o campo, lê 0: projeto salvo fica colado, igual a antes.
+  - O porta-tempero novo grava 15 nos três caminhos de criação: catálogo (`newTpl`), botão do vão e "🧂 Porta-temperos" do editor por vãos.
+  - Campo "Folga das grades acima da base (mm) · 0 = colada". Se a grade passar da base de cima ou do topo, aparece aviso (sem bloquear).
+  - (2) O regex do `build_tpc` exclui `:Régua (porta tempero`. As outras réguas, que são de fora, continuam pintadas: canto, cava, tamponamento, provençal, rebaixo.
+  - (3) No ✏️ com a folha aberta (frente com op < 1), o `tempFront` devolve a própria peça. Fora disso continua indo pra frente. A medida, a posição, a cor e o apagar usam o mecanismo de sempre (`m.po`, `m.pc`, `m.xp`).
+- **Outros módulos:** a família das réguas pintadas pelo `build_tpc` foi conferida pelos nomes, e só a do porta-tempero é peça de dentro. A caixa de gaveta e os eixos travados seguem fora do "editar peça", com proposta enviada ao Chefe.
+- **Testes:**
+  - testTEMPEROFOLGA_GradeDoPortaTemperoSobeComFolgaSemMudarAPecaEProjetoAntigoIgual: novo com 15; peça e lista iguais; antigo colado; campo; salvar e reabrir; aviso.
+  - testTEMPEROPECA_EditarPecaEscolheAGradeDoPortaTemperoEElaSaiBrancaNo3D: cor; toque fora e dentro do ✏️; Alt. 75 numa grade só.
+  - Os dois falham na 3e4c1021 e passam depois.
+
+## ABERTA-MEDE · quadro de medidas da peça some com a porta/frente aberta (pedido do Adauto 02/12/2026: "qualquer peça deve ser editável"; travados, item 7)
+- **Erro:** no ✏️ Editar peça, com a porta ou a frente de gaveta aberta, o quadro Larg./Alt./Prof. não aparecia: `e3Dims` saía cedo com `if(e3IsOpen())return`.
+- **Causa:** a trava existia por causa das bolinhas de arrastar. A peça aberta está girada no 3D, e as bolinhas não acompanham. Os campos digitados, porém, usam a medida da peça (`e3DimsOf` lê `p.w`/`p.h` da porta), que é a mesma aberta ou fechada.
+- **Correção:** o quadro aparece também com a peça aberta, com a nota "Aberta: digite a medida aqui. Pra arrastar as bolinhas, feche a peça." As bolinhas e o ajuste fino continuam escondidos com a peça aberta.
+- **Teste:** testABERTAMEDE_QuadroDeMedidasDaPortaEDaGavetaAbertaIgualAoDaFechada. Porta aberta e fechada dão o mesmo quadro (440/705/15) e o mesmo resultado ao digitar Alt. 600 (440x600). A frente de gaveta também. Falha na f57739bc (sem quadro com a peça aberta) e passa depois.
+
+## TAMP-LIVRE · espessura do tamponamento travada no quadro da peça e trocada sozinha por 30 (pedido do Adauto 02/12/2026; travados, item 1)
+- **Erro:**
+  - (1) no ✏️ Editar peça, o eixo da espessura do tamponamento ficava cinza (`tampLock`/`lockAx` no `e3Dims`), e a largura do tamponamento de baixo do aéreo também (`tb&&a===0`);
+  - (2) o `sanM` trocava sozinho qualquer espessura de tamponamento fora de 15/25/30 por 30.
+- **Causa:** regra de interface antiga. A espessura do tamponamento sempre foi campo do módulo (`tlW` esquerdo, `trW` direito, `tbW` de cima/de baixo), e o `sanM` limitava esse campo aos três botões do painel.
+- **Correção:**
+  - O eixo da espessura vira o campo "Esp." (com a lista 3/6/15/18/25) e grava no campo do lado escolhido, pelo mesmo caminho do painel: 2D, 3D e lista com a construção de sempre (30 = face + réguas do engrosso, 25 = uma chapa).
+  - Fora de 15/25/30: aviso "fora do padrão", sem bloquear.
+  - O `sanM` aceita de 3 a 200 mm; vazio ou absurdo continua 30.
+  - A largura do tamponamento de baixo do aéreo fica livre. O `poOne` continua zerando o eixo da espessura no `m.po`, porque a espessura vai pelo campo e não pelo arrasto, o que protege projetos antigos com sobra no `m.po`.
+- **Base para o item 2:** o mesmo módulo traz o `m.pe[pk]` (espessura por peça: `p.mat` na lista, no corte e no orçamento; 2D e 3D crescendo pra fora). Neste commit ele ainda não é usado; entra no item 2.
+- **Projeto antigo:** igual. Ninguém tinha valor fora de 15/25/30, porque o `sanM` trocava antes de salvar.
+- **Teste:** testTAMPLIVRE_EspessuraDoTamponamentoEditavelNoQuadroDaPeca, com quadro, 25 em 2D/3D/lista, ↶, 18 com aviso e aéreo. Falha na f57739bc/3e4c1021 ("30r", "travado") e passa depois.
+
+## CAB-LIVRE / SAP-LIVRE · cabideiro e prateleira inclinada da sapateira travados no quadro da peça (pedido do Adauto 02/12/2026; travados, item 4)
+- **Erro:** no ✏️ Editar peça, o cabideiro tinha Alt. e Prof. cinza (`lockAx` e a regra da espessura, ≤ 40). A prateleira inclinada da sapateira tinha Alt. cinza.
+- **Causa:** o 3D desenhava o tubo e o suporte com medida fixa (50 × 32) e a sapateira com subida fixa (130). Digitar no quadro não teria efeito, então o campo era travado.
+- **Correção:**
+  - Cabideiro: Alt./Prof. gravam `m.cabP[pk] = {h, d}` e o 3D escala o tubo e o suporte juntos. Fora de 50 × 32: aviso "fora do tubo oblongo · confira a ferragem". É ferragem (`noCut`): o corte não muda.
+  - A posição (altura e distância do fundo) já era livre pelo ✥ Movimentar (`my`/`mz`): conferido, o 3D anda.
+  - Sapateira: Alt. grava a subida `m.sapR[pk]` (Alt. − 15 da chapa) e muda o ângulo no 3D. O corte da prateleira (320) não muda, e o aviso diz isso.
+  - Sem escolha: 50 × 32 e 130 como sempre; projeto antigo igual.
+- **Teste:** testCABSAPLIVRE_CabideiroESapateiraInclinadaEditaveisNoQuadroDaPeca. Cobre: quadro livre; Alt. 60/Prof. 40 → 3D 60x40 com aviso; sapateira 200 → 3D 200 com aviso; corte igual; salvar e reabrir. Falha antes ("577/50r/32r", travado) e passa depois.
+
+## ESP-PECA · espessura de toda peça e profundidade da porta travadas no quadro da peça; aviso "medida ajustada" falso na porta (pedido do Adauto 02/12/2026; travados, itens 2 e 3)
+- **Erro:**
+  - (1) no ✏️ Editar peça, a espessura de toda peça (eixo ≤ 40 numa peça > 120) e a Prof. da porta/frente ficavam cinza;
+  - (2) ao digitar Larg./Alt. numa porta, aparecia "Medida ajustada pro que cabe: 440 mm" mesmo com a porta em 430 de verdade.
+- **Causa:**
+  - (1) Regra de interface. A espessura é a chapa, e não havia como a peça ter chapa própria.
+  - (2) Em `e3Type`, a conferência final usava o objeto `p` de ANTES da conta. A porta mede por `p.w`, então o valor antigo voltava e o aviso dizia "ajustada".
+- **Correção:**
+  - O eixo da espessura (porta/frente = Prof.) vira "Esp.", com a lista 3/6/15/18/25 ou valor livre. Grava `m.pe[pk] = {v, a, t0}`.
+  - Num invólucro do `partsOf` (o último da cadeia): `p.mat = v`, o que leva a peça pra chapa dessa espessura na lista, no plano e no orçamento; o desenho cresce pra fora do móvel. No pós-passo do `build`, o 3D também cresce pra fora, inclusive no módulo girado de parede lateral.
+  - Sem chapa cadastrada da espessura: aviso. Larg./Alt. própria em porta/frente: aviso "a folga entre as frentes fica fora do padrão". A folga do vão vale enquanto a peça não é editada.
+  - A conferência do `e3Type` passa a ler a peça depois da conta.
+- **Projeto antigo:** sem `m.pe`, nada muda.
+- **Teste:** testESPPECA_EspessuraPorPecaEPortaComMedidaPropriaNoQuadroDaPeca. Cobre: lateral 18 (2D −3, 3D 18 pra fora, lista m18, plano com chapa de 18); ↶; base 20 (sem chapa, avisa); porta 18 (lista m18, quadro 18E); porta Larg. 430 com aviso e a outra porta igual; orçamento sem NaN; salvar e reabrir. Falha antes ("15r", sem Esp.) e passa depois.
+
+## GAV-PECA · peça da caixa de gaveta não editável sozinha (pedido do Adauto 02/12/2026; travados, item 5, opção b)
+- **Antes:** no ✏️ Editar peça, qualquer número digitado numa peça da caixa de gaveta (lateral, frente/costa, fundo) mudava a caixa inteira. O `gbOv` somava o `m.po` das 5 peças, e o `poOne` não aplicava medida individual (`GBK_`).
+- **Correção:**
+  - O quadro ganha "Caixa inteira" (padrão: exatamente o comportamento de antes, no `m.po`) e "Só esta peça".
+  - "Só esta peça" grava `m.pg[pk]`, e o `poOne` aplica a medida só àquela peça. O `gbOv` não vê o `m.pg`.
+  - A lateral é desenhada com o comprimento na largura, então a Prof. do 3D vira `er` nela.
+  - Lateral com comprimento diferente do calculado pra corrediça, ou diferente da outra lateral: aviso de corrediça incompatível, sem bloquear.
+  - Voltar pra "Caixa inteira" desfaz a medida própria daquela peça, com aviso (↶ volta).
+- **Projeto antigo:** sem `m.pg`, igual.
+- **Teste:** testGAVPECA_PecaDaCaixaDaGavetaEditavelSozinhaOuACaixaInteira, cobrindo: botões com a caixa como padrão; frente/costa #1 +20 só nela (#2 igual, 3D e lista); lateral +10 com aviso; reabrir; voltar pra caixa. Falha antes (sem botões) e passa depois.
+- **Achados da família (não são deste item):** testDEPTH16_… e testAUDGRAF_… falham igual na 3e4c1021 a 430x900x2.
+
+## E3FIX-LIVRE · prateleira do depurador e pé de metal só com aviso no quadro da peça; o ajuste nunca chegava na prateleira do depurador (pedido do Adauto 02/12/2026; travados, item 6)
+- **Erro:**
+  - (1) No ✏️ Editar peça, a prateleira fixa do depurador (peça de corte) e o pé de metal (item da lista de ferragens) só mostravam o aviso de onde mudar (E3FIX).
+  - (2) Mesmo com `m.po`, a prateleira do depurador não mudava, porque ela entra no `partsOf` por um invólucro posterior ao `poOne`.
+- **Correção:**
+  - Os dois saem do aviso. Corte/nicho do forno e corrediça visual (não são peça de corte) continuam com o aviso.
+  - A prateleira do depurador passa pelo `poOne` quando tem `m.po`. Medida e posição valem na lista, no corte e no 3D (350 → 250 dá 3D 351 → 251).
+  - O pé de metal: lado (Larg./Prof.) grava `m.pes.l` e altura grava `m.rodMm`, que já eram do móvel. Muda todos os pés dele, com aviso ("muda os N pés").
+  - O lado do pé fica de 5 a 400; antes era 15–150 com corte calado. Fora de 15–150 vem aviso.
+- **Projeto antigo:** igual. Não havia valor fora de 15–150 salvo (a tela limitava). Prateleira do depurador sem `m.po`: igual.
+- **Teste:** testE3FIXLIVRE_PrateleiraDoDepuradorEPeDeMetalEditaveisNoQuadroDaPeca. Falha antes (sem quadro, "travado", 3D 351 → 351) e passa depois.
+
+## PRECO-ESP · chapa de 18 (e outras espessuras) saía pelo preço da de 15 sem aviso (Code 1 no ESP-PECA; pedido do Adauto 02/12/2026: "valor de chapa de 15 mm, chapa 18 mm, para calcular com base nisso")
+- **Como estava:**
+  - O PR tinha um valor por tipo de chapa: `mdfB` (branca), `mdfC` (na cor), `mdfM` (amadeirada), e o `mdf25` à parte.
+  - O `priceKey(t, mat)` ignorava a espessura (só o 25 tinha chave). Uma chapa de 18 (Ajustes "Espessura das chapas" = 18, `m.esp`, ou a espessura por peça do ESP-PECA) saía pelo valor da de 15, sem aviso. O orçamento ficava abaixo do real.
+  - A espessura padrão do projeto JÁ EXISTIA nos Ajustes ("Espessura das chapas": 15 ou 18 → `m.esp` do móvel novo). Ela agora é ligada ao valor da chapa de 18; não criei outra.
+- **Correção:**
+  - Chaves por espessura: `mdfB18`/`mdfC18`/`mdfM18` (e `mdfB<X>` etc. pra qualquer espessura usada).
+  - Os Ajustes mostram "Chapa MDF … 15 mm" (os valores de hoje, sem mudar) e "… 18 mm" (vazio = o de 15). As espessuras livres usadas no projeto (3, 6, 20…) aparecem também. Nada é preenchido sozinho.
+  - O `priceKey` usa a chave da espessura quando ela tem valor. Sem valor, usa a de hoje, e o orçamento e o plano de corte avisam "Chapa 18 mm … sem valor cadastrado: N chapa(s) calculada(s) com o valor da de 15 · cadastre em ⚙ Configurações".
+  - O orçamento ganha a linha da chapa branca de cada espessura com valor. A chapa na cor já saía por espessura.
+- **Conta (Balcão 2 portas, mdfB 200, mdfC 300; uso = fração de chapa do plano):**
+  - Em 15: branca 0,320 × 200 = 64; cor 0,277 × 300 = 83.
+  - Em 18 sem valor: branca 0,319 × 200 = 64; cor (0,122 em 15 das portas + 0,154 em 18) × 300 = 83, com aviso de 2 chapas.
+  - Em 18 com mdfB18 250 e mdfC18 380: branca 0,319 × 250 = 80; cor 0,122 × 300 + 0,154 × 380 = 95, sem aviso.
+  - O plano separa por espessura: b18, c15, c18, f6.
+- **Projeto antigo:** igual. Sem valor de 18, a conta é a de hoje; só aparece o aviso quando há chapa de outra espessura. Nenhum dos 142 itens do catálogo em 15 tem aviso.
+- **Expectativa mudada:** testABERTAMEDE, porta "15r" → "15" (pedido do Adauto 02/12/2026: qualquer peça editável, ESP-PECA, com comentário no teste).
+- **Teste:** testPRECOESP_ValorDaChapaDe18EDeOutraEspessuraNoOrcamentoComAvisoQuandoVazio. Cobre: 15 × 18 vazio × 18 com valor; reabrir; volta a 15; Ajustes com 15/18 e 18 vazio. Falha antes (18 com valor = 64) e passa depois.
+## 3D-SOLIDO · peças do 3D entrando umas nas outras (Adauto 02/12, 3 fotos; Chefe) — Claude 6 · INVESTIGAÇÃO (sem correção ainda)
+- **Varredura:** 438 cenas = catálogo inteiro em "fechado", "aberto" (portas e gavetas) e "tamponamento ligado + aberto", mais 6 demos fechadas e abertas, com as portas no ângulo final. Critério: volume de uma peça dentro de outra > 0,5 mm nos 3 eixos. Resultado: 24 tipos de par.
+- **O que parece com as fotos (demoScene, "abrir tudo"):** a porta aberta, com o chanfro 45° da cava, entra na gaveta aberta do módulo vizinho:
+  - lateral de gaveta 9×114×15 mm;
+  - corrediça 3×34×15 mm;
+  - fundo de gaveta 30×6×15 mm;
+  - dobradiças/perfil da porta vizinha.
+
+  As peças estão certas (= partsOf). O "abrir tudo" abre porta e gaveta vizinhas juntas, e o giro passa onde a gaveta está. **Decisão pendente:** a porta abre até encostar, a gaveta fecha ou só um aviso.
+- **Guarda-roupa 4 vãos (padrão, fechado):** a porta de baixo sobe 10 mm acima da caixa (partsOf y=-10, frUp 5) e encosta na porta do maleiro de cima, que começa no mesmo 2100: 10 mm de sobreposição na largura toda. Vem dos dados de criação, não do 3D. **Decisão pendente:** zerar o "passa em cima" das de baixo na criação, ou subir a porta do maleiro.
+- **Porta de correr + tamponamento de cima:** o trilho de cima (ferragem, posição só do 3D) e a faixa da frente do tamponamento ocupam o mesmo lugar (25×15 mm na largura toda). **Decisão pendente:** onde o trilho fica com o tamponamento.
+- **Pequenos (≤ 1 mm):**
+  - ferragem da basculante na base;
+  - corrediça no batente da cava;
+  - porta na fita de borda da lateral/base.
+- **Correto/esperado:** tamponamentos forçados em módulos encostados (GR 4 vãos com tamponamento em todos) entram no vizinho. É configuração do usuário; falta só um aviso.
+## FRENTE-6MM · porta/frente com perfil desenhada 6 mm dentro do corpo (Adauto 02/12: "quando fecha, portas e gavetas estão entrando dentro do módulo, um pouco; as peças de fora têm 15 mm e está ficando com menos") — Claude 6
+- **Erro comprovado (no Chromium):** em quase todo o catálogo, as peças desenhadas por perfil (`pf`) ficavam 6 mm atrás da própria caixa:
+  - porta com cava;
+  - dobradiça;
+  - ferragem da basculante;
+  - prateleira inclinada da sapateira;
+  - corte do micro-ondas.
+
+  Uma porta de 15 mm aparecia com só 9 mm para fora da face do corpo; os outros 6 ficavam dentro. Exemplo: na demoScene, o módulo 5 (parede direita) tem a caixa da porta em x 3029..3044 e o perfil desenhado em 3035..3050, com a face do corpo em 3044.
+- **Causa:** o recuo do fundo (`fBack`, 6 mm) andava só a caixa da peça (`q.z0+=fm_; q.z1+=fm_`). O contorno desenhado (`pf.pts`, porta aberta `poly`, grade `gp`) não andava junto. Mesmo defeito no Movimentar (`mz_`: andava o `poly`, não o `pf`).
+- **Correção (só desenho):** os dois lugares usam `shiftZ`, que anda caixa e contorno juntos. Peça, lista, corte e medidas não mudam.
+- **Teste:** `test3DSOLIDO_FrenteFechadaNaoEntraNaCaixaEPerfilBateComAPeca` (catálogo nas 3 paredes + demoScene/demoCores):
+  - todo perfil desenhado bate com a caixa da peça (≤ 0,5 mm);
+  - nenhuma frente fechada, pelo desenho, começa atrás da face do corpo.
+
+  Falha em 3e4c1021 (298 perfis fora da peça, 93 frentes afundadas) e passa depois a 1366 e a 430.
+- **Relação com o relato do Adauto:** é o mesmo sintoma (frente com menos de 15 mm para fora). Ainda não conferido em aparelho.
+- **Correção de uma afirmação anterior:** a tira de fita de borda atrás da frente fechada já é recortada (FT-PORTA, 17/11). Ela não causa sobreposição na frente fechada.
+
+## FT-RECORTE + contraprova do Code 2 (3D-SÓLIDO, Chefe 02/12) — Claude 6
+- **Erro (comprovado):** na "Torre por vãos · forno + micro com porta de recorte", a tira de fita (0,8 mm) da frente das laterais ficava desenhada **dentro** da chapa da frente com recorte (12 sobreposições de 7 × 6…582 × 0,8 mm).
+- **Módulo:** 3D (`ftClipGlobal`, bloco 3D-ACABAMENTO). Partes, lista, corte e DXF não mudam.
+- **Causa raiz:** a chapa da frente com recorte é desenhada em 4 tiras sem contorno (`nol`, marcadas `rec1`). O `cobre()` do FT-GLOBAL pulava toda caixa `nol`, e o FT-PORTA só pega caixa ≥ 50 mm nos dois sentidos (as tiras têm 6–12 mm). Nenhum dos dois recortava a fita.
+- **Correção:** `cobre()` aceita a caixa `nol` quando ela é `rec1` (a chapa da frente com recorte do forno/micro: balcão e torre). As linhas de contorno do recorte (`recLn`) continuam de fora. A fita continua aparecendo nas folgas de 3 mm entre as frentes e acima e abaixo delas.
+- **Teste:** `test3DSOLIDO_…`, nova linha `rec`.
+  - Antes (HEAD 1d34f12e): "fita dentro dela 12" (falha).
+  - Depois: "chapas da frente com recorte: true · fita dentro dela 0" (passa).
+- **Contraprova do Code 2, classificação** (medida pela geometria desenhada: pf/poly/caixa):
+  - **Erro do 3D:** só a fita × frente com recorte (corrigido acima).
+  - **Composição/decisão do cliente:**
+    - Canto reto direito 2P + Fechamento 600, e Fechamento livre + Sapateira 2P 600: a porta do módulo de baixo passa 10 mm acima do topo dele (y 110…2410 no módulo de 2400). Por isso entra 10 mm na porta e no tamponamento direito (avanço 25) do módulo de cima. É o mesmo caso do GR 4 vãos (porta de baixo passa 10). O 3D desenha a porta do partsOf.
+    - GR 4 vãos com tamponamento de baixo no maleiro: o tamponamento (15 + engrosso) desce 30 mm dentro do módulo de baixo (base superior, laterais, divisória, portas).
+    - demoScene com tamponamentos ligados: o tamponamento esquerdo dos módulos 1 e 3 entra 15 mm no canto (m0).
+    - Nesses casos falta aviso: `modOv` olha só o corpo do módulo e pula o canto.
+  - **Decisão pendente (abrir tudo):**
+    - Canto reto esquerdo + direito lado a lado: as duas portas da junta abrem pro mesmo lugar e se cruzam (25,8 mm).
+    - demoScene: porta × porta.
+    - Na marcenaria real não abrem juntas.
+  - **Intencional e documentado:** rodapé contínuo da demoScene. O 3D desenha 1800/1720 e a lista/corte (`cutGroups`) também têm "Rodapé (pedestal) contínuo · frente" 1800 e 1720. O 1200+600 / 860+860 é a linha de cada módulo no `partsOf`, que o corte troca pelo trecho (`rodSkip`). Ver DECISOES_TECNICAS 28/11.
+  - **Não reproduzido sem a sonda do Code 2:**
+    - geladeira × tamponamento esquerdo engrosso 80 (3–6 mm);
+    - tamponamento de baixo × geladeira (15 mm).
+    - O modelo da caixa não traz o eletro; falta saber como ele monta.
+- **Validado em:** Chromium, 1366. Não testado em aparelho.
+- **Regressão achada na família 3D (FRENTE-6MM × `testFASE3_PlantaAngulo…`, 02/12):**
+  - Na base f19cb932 passa. Desde 58b5a0a6 o v1 dá "frente atrás da lateral 3".
+  - **Causa:** no gaveteiro livre a 45° a frente de gaveta também estava 6 mm dentro do corpo (z 1280…1704). Agora ela fica alinhada com as laterais (1284,5…1708,8), o que é o certo.
+  - Com isso as tirinhas de fita da lateral entre as gavetas (y 323…348 e 567…592) passaram a ser desenhadas depois das contra-frentes internas (y 374…473 e 614…713).
+  - As peças estão em alturas diferentes e o `plDepthSort` já as trata como "não se cobrem" (o par fica sem ordem). O teste as conta porque usa o centro da peça e a caixa da tela.
+  - **Tela:** Planta Ângulo igual antes e depois (`evidencias/frente6mm/planta_angulo_gaveteiro_45_antes_depois.png`); só a frente ficou 4 mm mais pra fora.
+  - **Teste não foi mudado:** a expectativa só muda com aprovação do Chefe (§6).
+- **Testes ampliados (Chefe 02/12):**
+  - `test3DSOLIDO`: a frente afundada agora é conferida também no canto (`m.corner`) e na asa (`m.wing`), que antes eram pulados, e na porta fechada desenhada por `poly`. Cada frente é medida no próprio sentido: o eixo fino dela e o lado oposto ao corpo que fica atrás dela.
+    - Base 3e4c1021: afundadas 276 (falha).
+    - Atual: 0 de mais de 600 frentes, mais de 300 em asa e mais de 20 em canto (passa).
+  - `testFASE3_PlantaAngulo` v1 (opção "a" do Chefe): conta só os pares que se cobrem de verdade (caixa da tela E altura em comum, critério do `plDepthSort`). São 32 pares, 0 fora de ordem.
+    - O v1b prova que os 3 pares que mudaram de ordem têm alturas separadas (24 pares separados no total).
+    - Na base f19cb932 o v1b dá 0 fora da ordem: o teste fixa a geometria certa do FRENTE-6MM.
+
+## FT-ASA · fita de borda 0,8 mm dentro da porta/frente fechada nas paredes do lado (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Erro comprovado (antigo):**
+  - Na asa E/D, a fita da Base inferior/superior, das Laterais, das divisórias e dos montantes ficava 0,8 mm dentro da porta ou frente fechada.
+  - Contagem do Code 2 (ftall2.cjs): 758 casos.
+  - `test3DSOLIDO` na e6d0f9c9, medindo pelo contorno: esquerda 485 · direita 485 · demos 28 (os módulos de asa da demoScene/demoCores) · parede do fundo 0.
+  - Os "4 restantes da demoScene na parede de frente" são esses mesmos: m3, m4 e m5 da demo estão nas paredes do lado.
+- **Causa raiz:** na asa a frente fechada é desenhada pelo perfil (`pf`, eixo z). O `cobre()` do FT-GLOBAL descarta `pf`. O FT-PORTA só pega caixa ≥ 50 mm em x, e na asa a espessura fica em x.
+- **Correção (`ftClipGlobal`):** frente fechada com perfil (Porta/Frente/Basculante, sem porta de correr, `nol`, `gp` ou `poly`) passa a cobrir a fita onde o CONTORNO passa pela espessura da fita (cordas do contorno nas duas faces da fita).
+  - A fita continua à vista na cava. Exemplo: Aéreo 2 portas na parede esquerda, fita da lateral de y 1765 até 1769,4.
+  - No chanfro da cava, fica escondido no máximo o triângulo do chanfro sobre 0,8 mm.
+- **Diferença entre paredes (já existia, NÃO mudei, levado ao Chefe):** na parede do fundo a porta é `poly` e o FT-PORTA corta a fita pela CAIXA da porta. Lá, a fita atrás da cava some (a de y 1765…1770,8 fica escondida). Na asa agora ela aparece.
+- **Teste:** `test3DSOLIDO`, linha `fta` (fita dentro de frente fechada, pelo contorno, nas 3 paredes + demos).
+  - Antes: 485/485/28 (falha).
+  - Depois: 0 (passa).
+
+## CORR-BAT · trilho da corrediça 0,8 mm dentro do batente da cava (item 4 do 3D-SÓLIDO, autorizado pelo Chefe 02/12) — Claude 6
+- **Onde:** Gaveteiro volante 3 gavetas.
+  - Caixa da gaveta: 40 mm (y 461,7…501,7).
+  - Trilho de fora: 45 mm, centrado na caixa, de y 459,2 até 504,2.
+  - Batente (cava): y 405…460.
+- **Conta atual:** `cyc = topo − h/2`, trilho de fora em `cyc ± 22,5`. Com caixa < 45, o trilho passa abaixo da caixa.
+- **Correção (só desenho de ferragem):** `cyc = max(topo − h/2, base da caixa + 22,5)`. O trilho de fora apoia na linha de baixo da caixa. Caixa ≥ 45 fica igual.
+- **Teste:** `test3DSOLIDO`, linha `fer` (ferragem × peça do mesmo módulo, catálogo fechado).
+  - Antes: 2 (falha).
+  - Depois: 0 (passa).
+  - Varredura de qualquer encosto de ferragem no catálogo: antes 1, depois 0.
+
+## PlantaAngulo v1b refeito (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Problema:** o v1b anterior ("todos com alturas separadas") era tautológico. A mutação do Code 2 (`tools/sonda3d/mut.cjs`) trocou na Planta a ordem de Contra-frente#4 × Lateral direita#1, que se cobrem 35,5 px², e o teste passou.
+- **Novo v1b:** dos pares de alturas separadas, os que se cobrem pelo contorno projetado têm o de cima desenhado depois.
+  - Contorno projetado = casca dos cantos ou do `gp` passada pela T da Planta, com recorte Sutherland–Hodgman, área > 1 px².
+  - Valor atual: 2 pares, 0 errados.
+- **Prova pela mutação** (corpo do teste novo, `CORPO=`):
+  - K=−1 (sem troca): 0 errados;
+  - K=0: "errados 2" (pega);
+  - K=1: "errados 1" (pega);
+  - controle de mesma altura: v1 "frente atrás da lateral 1" (pega).
+
+## FT-ESPELHO · FT-ASA quebrava o espelho parede esquerda = direita (auditoria do Code 2, Chefe 02/12) — Claude 6
+- **Erro comprovado:** `testParedeEsquerdaMovelNovoCatalogo{Primeiro,Segundo,Terceiro}Terco`, cat_3d 1/2/2 no ea4a759b e no dfa3dd2d. No e6d0f9c9 passava.
+  - Só fita: Balcão 3P+4G, 2P+4G, porta+gavetas, 2P+8G e Gabinete 1 porta+gavetas.
+  - A fita da frente da Base inferior saía em pedaços diferentes de cada lado. Ex.: y 105–115 num lado, 105–110 + 110–115 no outro; e uma lasca de 0,6 mm só na esquerda.
+- **Causa raiz:** o `corta()` do FT-GLOBAL parte a fita frente por frente, na ordem da lista de caixas. Nas paredes do lado a ordem das frentes é a inversa (esquerda × direita), então a MESMA área sobrava dividida de outro jeito.
+  - Não era o contorno nem o arredondamento: os pontos de corte espelham (1032,96 × 1427,04).
+  - À parte, as frentes da parede esquerda já vêm 0,04 mm deslocadas pelo mapeamento da asa. Isso existe desde antes (e6d0f9c9) e o teste de espelho tolera.
+- **Correção na causa (`canon` no `ftClipGlobal`):** quando o contorno de uma frente entrou no corte, a área que sobra é redividida de um jeito só: faixas na altura e, em cada faixa, os intervalos juntados. Não depende da ordem e sai espelhado.
+  - Se o corte já saiu com os mesmos pedaços da forma canônica, a lista fica como estava (mesma ordem; o hash "vizinhas" do testCANTOSOMBRA continua 4390f20f).
+  - Fora dos cortes pelo contorno nada mudou. Não há filtro de lasca.
+- **Teste:** os 3 testes de espelho (não mexidos).
+  - Antes (dfa3dd2d): 1/2/2 (falha).
+  - Depois: passam. test3DSOLIDO e testCANTOSOMBRA também passam.
+  - Os 3 testes de espelho entram na família 3D daqui pra frente.
+## 2D-RAPIDO · VISTA · pan e pinça a 5 qps com muitos módulos (Adauto 02/12: "Ambiente 2d tá pesado, tá com pixels atrasado") — Claude 7
+- **Medido (Chromium, CPU 4×, 430x900x3; base 2f098ae4):** 30 módulos: pan 5 qps (198 ms/quadro), pinça 6 qps (171 ms); 5 módulos: 15 e 12 qps. Arrastar módulo: 2 qps (30 mód). Desenho parado: 527 ms (30 mód).
+- **Causa raiz (perfil):** a camada de cotas 📐 (`draw2`) era 64% do tempo; dentro dela o laço de lugares lê a caixa (`getBoundingClientRect`) de todas as linhas/textos alternando com escrita (~10 mil leituras por desenho a 30 mód, cada uma refazendo layout). Em pan/pinça só a vista (viewBox) muda, mas cada quadro refazia os 2 passes de texto (TXT-MIN e o da planta) e a camada inteira (~16 mil leituras por quadro).
+- **Tentativa descartada:** memória de caixa por passe (apagada a cada mutação do documento e mudança de rolagem): SVG idêntico, mas MAIS LENTO (30 mód: 527→999 ms parado), porque quase toda leitura vem logo depois de uma escrita; o custo é o layout, não a leitura.
+- **Correção (editor.html, só QUANDO roda):** com o dedo/mouse encostado e mexendo no 2D, o que o `setVB` dispara (os 2 passes de texto e a camada no quadro seguinte) espera o soltar; ao soltar, `setVB()` de novo, uma vez — o mesmo fim de hoje. `draw()` no meio do gesto continua inteiro (arrasto inalterado neste passo). O soltar é ouvido na captura e há um vigia de 600 ms sem eventos (o app barra a propagação do pointerup em alguns casos).
+- **Resultado:** pan/pinça 60 qps com 5 e 30 módulos (CPU 4×); leituras de caixa por pinça 170 mil → 23 mil.
+- **Desenho idêntico:** SVG (elementos, atributos com seus valores e textos; a ordem de escrita dos atributos não conta) parado, escolhido, depois de arrastar, pan e pinça, cenas demo/5/15/guarda-roupas, em 375x667x2, 430x900x3, 820x1180x2, 1024x1366x2 e 1366: 160/160 iguais à base. Sem normalizar a ordem dos atributos, pan/pinça diferem só na ordem (mesmos valores).
+- **Teste:** `testDESEMP2D_PanEPincaNaoRefazemACamadaACadaQuadro` (conta camadas refeitas por gesto, não ms). Base: 30 camadas por pinça e por pan nas 4 telas; depois ≤ 1 e a camada volta ao soltar.
+- **Fica (próximos passos):** arrastar módulo/divisória/alça (cada quadro ainda é um `draw()` inteiro; o que é ao vivo — distâncias, avisos — tem que continuar ao vivo), abrir projeto/adicionar módulo/trocar de módulo e o próprio desenho parado.
+- **Teste do fim do gesto (exigência 3 do Chefe, 03/12):** `testDESEMP2D_FimDoGestoNuncaDeixaACamadaSumidaOuDefasada` — cancelar, soltar que não chega/sair da janela, 2 dedos virando 1, toque longo parado, menu de 2 toques aberto no meio, 3D no meio: depois do gesto a camada está na tela e o desenho é o assentado (igual a aplicar a vista de novo e esperar). Passa a 430x900x3 e 375x667x2. A base já terminava "defasada" no pointercancel a 430.
+- **Ordem de atributo:** comparando o SVG cru, pan/pinça escrevem os mesmos atributos com os mesmos valores em outra ordem; decisão do Chefe (03/12): ordem de atributo não conta, mesmos valores = idêntico.
+
+## 2D-RAPIDO · ARRASTO · arrastar módulo a 2 qps com muitos módulos (Adauto 02/12 "pixels atrasados"; decisão do Chefe 03/12, B+A) — Claude 7
+- **Medido (Chromium, CPU 4×, 430x900x3; base 2f098ae4):** arrastar módulo 7 qps (5 mód), 2 qps (30 mód): um `draw()` inteiro por quadro (31 por gesto), e cada `draw` refazia a camada 📐 e os 2 passes de texto.
+- **Correção (editor.html):** a cada quadro o modelo resolve a posição como sempre (ímã, `confine`, `noInside`, solidez); o que o módulo escolhido desenhou (o pedaço do `draw` dele: grupo `g#mod`, as distâncias vivas até vizinho/parede/teto e as alças — guardado em `window.__selSvg` na linha do `draw` que acrescenta o escolhido, sem mudar o desenho) anda por `transform` até a posição RESOLVIDA (`m.x`/`m.b`). O `draw()` do núcleo volta a cada ~110 ms contados do fim do desenho anterior (números do escolhido, colisão, avisos de verdade); a camada 📐 dos outros e os 2 passes de texto esperam o dedo parar 150 ms (aí o desenho completo) e o soltar (desenho completo). Enquanto o dedo anda, a camada de antes sai da tela (totais/vizinho dependem do arrastado: nunca número velho).
+- **Resultado (CPU 4×, 430x900x3, mediana do quadro):** 5 mód 60 qps (6 desenhos por gesto, eram 31); 15 mód 62 qps; 30 mód 60 qps (p90 146 ms: o desenho do núcleo a cada ~110 ms); 60 mód 62 qps (p90 332 ms).
+- **Desenho idêntico:** SVG (valores; ordem de atributo não conta) parado, escolhido, depois de arrastar (com pausa no meio), pan e pinça, cenas demo/5/15/guarda-roupas × 375x667x2, 430x900x3, 820x1180x2, 1024x1366x2, 1366: 160/160 iguais à base.
+- **Teste:** `testDESEMP2D_ArrastoSegueODedoEMostraONumeroDeVerdade` — a cada quadro o retângulo do módulo na posição do modelo (≤ 1,5 px), o número de distância sempre um valor que o modelo teve no gesto e atualizando (≥ 3 vezes), nenhuma camada velha; no máximo 1 desenho a cada 100 ms; parado 150 ms e solto: número certo e camada de volta, sem transform; ↶ volta à posição de antes. Base: 40 desenhos em ~1,1 s (falha a contagem), e a 375 a base mostra 3 vezes um número que o modelo não teve no gesto. Passa nas 4 telas.
+- **Fica como hoje (lista pro Chefe):** arrasto de divisória (`drag.t='d'`), alças de medida (`h`, `tp`), bolinhas/puxador, painel, pedra, itens da planta — cada quadro ainda é um `draw()` inteiro. Evolução (C) — desenho incremental só do módulo arrastado — registrada em `engenharia/PERFORMANCE.md` (Pendências do 2D).
+
+## HIST-ARRASTO · o ↶ depois de um arrasto com pausa voltava só até o meio (Chefe 03/12, achado do Code 1 a 1366 com a máquina lenta) — Claude 7
+- **Erro (já no publicado dfb7461a e na 2f098ae4):** `testDESEMP2D_ArrastoSegue…` → "desfazer: mods 5,1305,2945,3905,5205 (era 2605)". Reproduzido na base com CPU 4× a 1366x768x1 (2/2) e com o teste novo a 430/375/820 (base: "1 ↶ para em 3660/3840/2945 (era 2605)").
+- **Causa raiz:** `histTick` (linha ~460) junta no mesmo passo do ↶ as mudanças feitas a menos de 0,7 s da anterior. Se o dedo para no meio do arrasto (ou o desenho demora, máquina lenta) mais de 0,7 s entre duas mudanças, o MESMO arrasto vira 2 passos e o ↶ volta só até o meio.
+- **Correção (editor.html, `histTick`):** com um arrasto do 2D em curso (`drag`), só a 1ª mudança do gesto pode abrir passo (com a mesma regra de sempre); as outras entram nele. Arrastos separados continuam passos separados. O arrasto do 3D (`MDRG`) não foi mexido (risco igual a conferir).
+- **Teste:** `testHISTARRASTO_UmArrastoComPausaEUmPassoDoDesfazer` — arrasto com pausa de 0,9 s: 1 ↶ volta; sem pausa: 1 ↶ volta; dois arrastos separados: 2 passos. Base falha; depois passa em 375x667x2, 375x812x3, 430x900x3, 820x1180x2, 1024x1366x2 e 1366x768x1, e com CPU 4× (1366x768x1, 2×).
+- **Testes do 2D-RAPIDO ajustados (mesmas exigências):** `testDESEMP2D_FimDoGesto…` — "toque longo defasado" a 1366 era só um `style=""` vazio no `#cotas2` (o passe de texto esconde e devolve a camada e o atributo fica escrito sem nada; a base faz igual): a comparação trata `style` vazio como ausente. `testHISTARRASTO` monta cada caso do zero, traz o módulo pra tela antes do arrasto (a 375 a página rolava e o toque caía fora) e o 2º de dois arrastos volta pro outro lado (em tela grande o 1º já encosta no vizinho).
+
+## LARG-BORDA · iOS 743 (iPhone) e 744 (iPad): largura do último recurso encostada na aresta, em cima de texto do 2D, ou sumindo (Chefe 03/12/2026) — Claude 3
+- **Erro:** P02 no iOS: "cortados pela borda de móvel 4" (demoScene/demoCores 1200 e 600). CHECAGEM2D no iPad: "parede sel 6: SOBRE 1560~1200" (este ficou pendente, ver abaixo).
+- **Como reproduzir no Chromium:**
+  - Borda: lugar padrão da largura 19 px mais baixo (gancho de teste `window.__cotasTesteDy=19`, simula a caixa de texto mais alta do WebKit, visto no iOS 742), com `__cotasSemLugar`. No 2f098ae4 + só o gancho, a 430x900x2, ficam 5 larguras na borda (Porta-tempero 200, Gaveteiro volante 400, 1P+Gav Ext 300, Cantoneira reta 300, Cantoneira livre 300).
+  - SOBRE: demoScene com o mód 6 escolhido, a 360x780x2. A mensagem é a mesma do iPad.
+- **Causa:**
+  - O último recurso do LARG-ULTIMO só tinha os lugares da fase normal. Sem lugar limpo, caía no "encosta na aresta" (0044b874).
+  - O lugar "limpo" não conferia texto do 2D que não cede (ex.: o `mb` "1560" do mód 6, posto ali pelo TXT-MIN), a própria linha riscando texto do 2D, nem botão/selo/trena.
+- **Correção (draw2, LARG-ULTIMO):**
+  - O último recurso tenta também 1, 2 e 3 linhas acima, por fora do móvel, e 2 linhas embaixo, por fora (`altB`).
+  - A ordem continua limpo → encostada → na tela: a largura nunca some (LARGULTIMO). Quando não é limpo, fica em `G.__largUlt[mi].fim` ('encostada'/'riscada').
+  - Quem acha lugar na fase normal fica idêntico. Por comparação de SVG, só mudam os grupos `data-ultimo` e o que eles empurram.
+- **Tentativa descartada:** exigir também, pro lugar limpo, "sem texto do 2D que não cede por baixo", "linha sem riscar texto" e "sem botão". A família de cotas regrediu (AUDGRAF "1592" e P02 a 375 e 768: sem lugar limpo, a largura caía num lugar pior). Foi retirado.
+- **Pendente (mostrado ao Chefe antes de decidir):**
+  - A 360x780x2 (demoScene, mód 6 escolhido), o mód 1 (1200) não tem nenhum dos 28 lugares limpo: acima bate no aéreo, embaixo sai da tela ou cai em texto. Continua o "SOBRE 1560~1200", como no 2f098ae4.
+  - No modo forçado (`__cotasSemLugar`), a 375 há 2 larguras sobre texto do 2D. O teste mostra isso só na mensagem.
+- **Teste:** testLARGBORDA_LarguraNoUltimoRecursoSemArestaLinhaOuTextoENuncaSome.
+  - Três modos: sem lugar; sem lugar com 19 px; normal com 19 px.
+  - Falha no 2f098ae4 + gancho ("na borda 5" e "na borda 4") e passa depois.
+
+## CAMADA-FORA-DESVIOS · iOS 744 (iPad): P02 "2D de hoje mudou · Guarda-roupa 4 vãos" e AUDGRAF "1592 cortado por uma linha" (Chefe 03/12/2026) — Claude 3
+- **Erro:** com a camada 📐 ligada, o 2D de hoje do GR 4 vãos ficava diferente de com ela desligada. O AUDGRAF via o "1592" cortado por uma linha (iPhone e iPad).
+- **Como reproduzir no Chromium:**
+  - P02 com × sem a camada, a 600x1000x2 e a 900x1100x2: "Parede" (data-q W) em x 377.2 × 390.
+  - Dentro da tela de 430, alargando o desenho pra 553 px.
+  - AUDGRAF falha a 768x1024x2 com a mesma mensagem do iOS.
+- **Causa:**
+  - A ordem no draw é: base → camada (1ª passada) → desvios (AVISO-PD/COTA-BOTAO, cota do topo, nome da parede) → TXT-MIN.
+  - Os desvios contavam os números e as linhas da camada como obstáculo (`outros` e `[data-cota] line`). O "Parede" andava por causa de um número da camada, então o 2D de hoje dependia dela (regra P02). O TXT-MIN já escondia a camada; os desvios do draw não.
+- **Correção:**
+  - No wrapper do draw (AVISO-PD), os desvios decidem com a camada escondida. O texto que cedeu pra ela conta como presente, igual ao TXT-MIN.
+  - Se algum texto de cota (data-q) andou, `window.__camadaRefaz` faz a camada refazer no fim do draw, no mesmo ponto em que o TXT-MIN já refaz.
+- **Teste:** testCAMADAFORADESVIOS_DesviosDoDrawNaoMudamO2DDeHojeComACamada.
+  - P02 com × sem a camada no catálogo e nas demos, com o desenho na largura de hoje, em 553 e em 853 px.
+  - Falha no 2f098ae4 (553: mudou 1) e passa depois.
+  - AUDGRAF a 768x1024x2 falha no 2f098ae4 e no LARG-BORDA sozinho, e passa com esta correção.
+
+## LARG-LADO · iOS 744 (iPad): CHECAGEM2D "parede sel 6: SOBRE 1560~1200" — largura do último recurso em cima da cota de posição (Chefe 03/12/2026) — Claude 3
+- **Erro:** na demoScene com o mód 6 escolhido, a largura do mód 1 (1200) no último recurso ficava em cima do "1560", o `mb` do mód 6, que o TXT-MIN pôs ali.
+- **Como reproduzir:** a 360x780x2, ou dentro da tela de 430 com o desenho estreitado pra 313 px. Nenhum dos 28 lugares é limpo: acima bate no aéreo, embaixo sai da tela ou cai em texto.
+- **Decisão do Chefe:** B primeiro, depois A; nunca texto em cima de texto, e C (preferir "só riscado") não.
+  - B: lugares ao lado do módulo, na altura da linha, só no último recurso.
+  - A: a cota de posição, mais fraca que a largura, cede com o toque valendo.
+- **Correção (draw2, LARG-ULTIMO):**
+  - Lugar "de verdade limpo" (`lim_`): limpo como antes, mais sem texto do 2D que não cede por baixo (`t`), sem a própria linha riscando texto (`x`), sem botão (`p`) e sem colar noutra largura (`n`).
+  - Ordem de escolha:
+    1. `lim_` nos lugares de sempre;
+    2. `lim_` ao lado do módulo, nas duas pontas, na linha e uma linha acima (B);
+    3. lugar em que só cotas de posição (mt/mb/ml/mr/mp/sT/sR/sB/sL) ficam por baixo: elas cedem (A);
+    4. os de antes: limpo antigo → encostada → na tela, e a largura nunca some.
+  - Como a cota de posição cede: style com letra de 0,1 px e opacidade 0, com o style de antes guardado em `data-cedeu-st`, como os outros que cedem pra camada. Assim o 2D de hoje sem a camada é o mesmo (P02).
+  - O toque continua valendo por um retângulo transparente `[data-alvo-q]` dentro da camada; `window.__qDe` leva o toque pro texto.
+  - Diferença da tentativa descartada (LARG-BORDA): lá a exigência a mais virava a regra do "limpo" e, sem lugar, caía no encostado/riscado. Aqui, sem `lim_` nem A, volta exatamente ao de antes.
+- **Testes:**
+  - testLARGLADO_LarguraSemLugarNaoFicaEmCimaDaCotaDePosicaoEOToqueContinua: sonda do CHECAGEM2D com o desenho a 313 px. Exige, em qualquer tela, "camada em cima, colada ou riscada 0 · cotas que cederam sem alvo de toque 0". Falha no d3863c6b a 430 ("camada … 1", SOBRE 1560~1200) e passa depois; a 430 cede 1 (o mb).
+  - Correção de revisão (Code 1/Chefe 03/12/2026): a 1ª versão do teste (e85e563a) devolvia a string de sucesso fixa em tela ≥ 600 sem conferir nada. Agora a regra é a mesma em todas as telas, sem resultado fixo por tamanho.
+  - testLARGBORDA passa a exigir "sobre texto 0" e "linha risca texto 0"; no d3863c6b a 375 vinha "sobre texto 2".
+
+## TORRE-TR · criar uma torre ao lado de outra desligava o tamponamento direito da que já existia (achado do Claude 6 no GEL-CRIA; Chefe 02/12, §12, opção b) — Claude 6
+- **Erro comprovado:** no `newTpl`, uma torre/armário alto encostado no último criado fazia `last.tr=false`. O app mudava sozinho um módulo que já existia, fora do controle do REG12-CRIACAO.
+  - Reproduzido com Torre quente + Torre quente, Despenseiro + Torre forno+micro e Armário alto 2P + Armário alto 2P (tr true → false).
+- **Correção (opção b do Chefe):**
+  - Se a torre anterior JÁ existia (não foi criada nesta ação: `fgNovo`) e tem o tamponamento direito, ela não muda.
+  - A nova nasce sem o tl (é criação) e depois do tamponamento da vizinha, sem sobrepor.
+  - Aparece a sugestão "Tirar tamponamento da junta" (a mesma barra do TAMP-JUNTA, com prévia "módulo 1: tamponamento direito sai · módulo 2: encosta (x …)", textos já traduzidos). O botão aplica e o ↶ volta.
+  - O que se cria na MESMA ação (demos, modelos compostos) continua juntando como antes (REG12-CRIACAO 2).
+- **Guarda-roupa (fam "gr"):** tem a mesma regra antiga. Por ordem do Chefe, só relatado, não aplicado (o teste registra "tamponamento da junta sai").
+- **Aéreo:** caminho diferente; já não mexe no vizinho (sugestão "viz").
+- **Testes que dependiam da regra antiga:** com a regra só para "um por vez", os 7 passam SEM mudar expectativa.
+  - Os 7: EditorPorVaosGavetasColunaTorre, EditorPorVaosLixeira, I18N_GuardaRoupaLivre, LEDCAIXA, ORCCORTE, P01_Medidas, PlanoDeCorteTodaPeca.
+  - Também passam: testReg12, testTLAUTO e os testI18N.
+- **Teste novo:** `testTORRETR_…`, família de torres (quente, forno+micro, despenseiro, só nichos/micro, torre por vãos, armário alto).
+  - Antes (e42eaeb6): "existente MUDOU · SEM sugestão · ↶ NÃO volta · reaberto MUDOU" (falha).
+  - Depois: "existente igual · nova sem tl depois do tamponamento · sugestão · botão tira e encosta · ↶ volta · reaberto igual" + mesma ação "junta" (passa).
+- **Estendido ao guarda-roupa (fam "gr"), mesma regra (b) (Chefe 02/12):**
+  - Conferido antes:
+    - porta de correr: o trilho é de cada módulo;
+    - divisória compartilhada: só pelo "Unir" manual;
+    - engrosso: `rt()` já conta.
+  - **Dependência que a torre não tem:** módulos "sem lateral" ("Armário sem lateral direita (usa a do vizinho)", "Armário sem laterais (entre dois armários)", semLE/semLD). Com o vizinho mantendo o tamponamento, o lado sem lateral fica no tamponamento, não na lateral do vizinho.
+    - Aviso técnico na mesma barra: "Módulo N · está sem a lateral esquerda e encosta no tamponamento do vizinho · não na lateral dele" (e o equivalente pro semLD). O botão é o mesmo "Tirar tamponamento da junta", com prévia e ↶, e o aviso some com ele.
+  - **Traduções en/es:** 9 chaves novas. Os pedaços da barra de junção já existente também não tinham chave ("Junção", "dá pra tirar o tamponamento da junta de", "tamponamento direito/esquerdo sai", "Tirar tamponamento da junta").
+  - **testTORRETR ganhou:**
+    - `gr`: guarda-roupa, existente igual + sugestão;
+    - `semlat`: aviso, traduzido, botão encosta na lateral, aviso some, ↶ volta, partsOf = corte nos dois estados;
+    - `barraTr`.
+    - Antes (e7c10f0b): falha. Depois: passa.
+    - Os 7 que dependiam da regra antiga e os de criação, I18N, GR e espelho passam (22).
+- **Risco identificado (NÃO mexido, Chefe 02/12):** "Armário sem lateral direita (usa a do vizinho)" nasce com `tr=true`, ou seja, com tamponamento num lado sem lateral. Já era assim antes; fica registrado.
+## PLANO F × D · o testNOMEIPAD media o plano rápido ou o melhor conforme a velocidade da máquina (risco de teste) + riscos identificados (03/12/2026, medição do Claude 5 a pedido do Chefe; achado inicial do Code 2)
+- **Premissa verificada:** "o otimizador para pelo relógio (120 ms)". NÃO procede desde o N11 (27/11). O limite é de trabalho (peças²/50 por tentativa, `CUTK`), as sementes do embaralhamento são fixas, e o relógio só reparte a busca de fundo em fatias de 28 ms.
+- **Medição** (Chromium, CPU 1×, 4× e 6× via CDP; demo + 20 móveis do catálogo + os 20 juntos, 22 cenas):
+  - Os 3 planos ficaram idênticos nas 3 velocidades, em 22/22 cenas: F (rápido, o que abre), N (normal, usado pelo orçamento quando o plano não foi aberto) e D (o melhor, que chega depois e troca a tela). Idênticos em nº de chapas, aproveitamento, posição de cada peça e orçamento. **Comportamento correto.**
+  - F × N × D na mesma máquina: chapas, aproveitamento e orçamento iguais nas 22. A posição das peças difere: F≠D em 15, F≠N em 13, N≠D em 9.
+  - O D chega na tela (demo) em 1,0 s a 1×, 4,9 s a 4× e 6,5 s a 6×.
+- **Risco de teste (corrigido):**
+  - Os dois testNOMEIPAD mediam com 150 ms fixos depois de abrir o plano. Pegavam F ou D conforme a velocidade: o teste de antes passava a 6× (F) e falhava a 1× (normal 281, ipad 297).
+  - Agora medem o F de forma determinística (busca de fundo cancelada), com os números de sempre (288/301/293), e o D depois do "✓" (279/297/291), com a regra "nenhum nome do normal some no iPad" nos dois.
+  - Prova: 10 execuções a 1× e 10 a 6× com os mesmos valores (abaixo).
+- **Riscos identificados** (sem mudança, levados ao Adauto pelo Chefe):
+  - (a) O papel e a tela podem ter arrumação diferente. Imprimir/PDF imprime a tela: se a pessoa imprime antes do D chegar (até ~6,5 s num aparelho lento), sai o F; depois a tela mostra o D (posição diferente em 15/22 cenas). Chapas e valor iguais nas 22 medidas.
+  - (b) O orçamento usa o N ou o D, conforme o plano tenha sido aberto antes. Iguais nas 22 em valor, mas nada garante isso em todo projeto.
+  - (c) O D, que é o plano que fica na tela, mostra ~9 nomes a menos que o F: nos 2 projetos de 301 peças do teste, 279 × 288 na métrica normal e 297 × 301 na do iPad. Arruma mais apertado e mais peças saem só com o número.
+- **Sem erro comprovado.** DXF (peças em fila), "Enviar projeto" (recalcula o mesmo plano) e salvar/reabrir não dependem do momento.
+- **Prova (10 execuções seguidas a 430x900x2 com CPU 1× e 10 com 6×):** 20/20 iguais. F: 288 normal, 301 iPad, 293 métrica alta. D: 279, 297, 291. Os dois testes passam (16 s a 1×; 90–98 s a 6×).
+## FT-FUNDO · parede do fundo igual às do lado na fita da cava (Chefe 02/12: "as 3 paredes mostram a mesma realidade") — Claude 6
+- **Diferença comprovada (já existia):** na parede do fundo a porta/frente fechada é `poly` e o FT-PORTA (`ftClipAll`) cortava a fita pela CAIXA da porta. A fita atrás da cava sumia; na asa, depois do FT-ASA, ela aparece.
+  - Área de fita das laterais à vista, fundo × asa: Aéreo 2 portas 12960 × 13013; Gaveteiro 3 gavetas 10051 × 10633 (mm²).
+- **Correção (só desenho):**
+  - `pfFr` aceita também a porta fechada desenhada por `poly` (contorno [z,y] em x, espessura ≤ 40).
+  - Essa frente sai do FT-PORTA e do `cobre()` (corte pela caixa) e é cortada pelo contorno no FT-GLOBAL, igual à asa.
+- **Teste:** `test3DSOLIDO`, linha `vis` (área da fita das laterais à vista, iguais nas 3 paredes; Aéreo 2P, Gaveteiro 3G, Balcão 2P).
+  - Antes (ea4a759b): DIFERENTES (falha).
+  - Depois: iguais (passa).
+  - A linha `fta` (fita dentro de frente fechada pelo contorno) continua 0.
+- **partsOf, lista e corte idênticos:** hash de `partsOf` + `cutGroups` em 287 cenas (catálogo nas paredes f/e + demoScene, demoSala, demoCloset), sem ids. Resultado: 286 iguais antes × depois.
+  - A demoSala muda entre duas rodadas da MESMA versão, então não é desta mudança.
+- **testCANTOSOMBRA:** "vizinhas" 4390f20f → 3b36cc8c e "cantoSemLinha" 7ab7cb34 → 81d8042c (depois do FT-ESPELHO, que dá a divisão canônica da fita cortada pelo contorno), com OK do Chefe condicionado à conferência do Code 2. Caixa por caixa (pacote × FT-FUNDO, 2 demos + 10 cantos): só pedaços de fita mudaram. Dados, soDesenho e linhas continuam iguais.
+
+- **Reprovado em 888d3114 (Chefe 02/12, 6 testes) → correção na causa (03/12):**
+  - **Causa 1, escopo vazado:** a exclusão do FT-PORTA pegava `poly || pf`. Com isso as portas de PERFIL (asas e móvel livre girado) também saíam do corte pela caixa, e o FT-FUNDO é só da parede do fundo. Correção: sai do FT-PORTA só a porta `poly` aceita pelo `pfFr`; a `pf` continua como no pacote.
+    - Prova: no Gira45 (balcão livre, portas pf) a lista de caixas fica idêntica ao pacote, 108/108.
+    - Passam ToPeca (canto 21 → 16, antes 3), Gira45 e PlantaAngulo (v1/v1b).
+  - **Causa 2, ordem do corte:** antes, o FT-PORTA cortava a tira pela porta PRIMEIRO e o corte geral (`cobre`) vinha depois. No 888d3114 o contorno da porta ia por último e passava pela redivisão canônica (`canon`), então a mesma área saía em outros pedaços (ex.: a tira inteira da frente da lateral do gaveteiro virava 3 pedaços → "tira da frente da lateral não").
+    - Correção: na parede do fundo o contorno (poly) corta primeiro e sem `canon` (lá a ordem das frentes é sempre a mesma). O `canon` fica só onde entra frente pf (asas, FT-ESPELHO).
+    - Prova: gaveteiro com os mesmos pedaços do pacote; só muda o vão da cava.
+    - Tentativa descartada: faixas do `canon` no comprimento da fita. Consertava o Gira45 e quebrava o gaveteiro, porque a divisão antiga dependia da ordem e não de um eixo.
+  - **O que sobra é só fita da cava (classificado: comportamento pedido pelo FT-FUNDO, expectativa depende do OK do Chefe):** toda fita dentro da CAIXA da folha fica FORA do contorno (sonda contorno × caixa, 7 módulos do teste: 4/3/3/6/1/4, todos "fora (cava)", 0 dentro do contorno).
+    - testFitaNaoFicaDentroDaPorta (a): mede pela caixa da folha.
+    - testFitaDoRebaixo m4 7 → 8, m5 11 → 12, m6 24 → 30: base/laterais à vista na cava chanfrada do basculante, da torre e do guarda-roupa.
+    - testQuadro3D 716 → 717: a "Base superior" da "Torre para eletros com laterais até o piso" aparece na cava da porta de cima. O quadro dela bate com a peça.
+    - testCANTOSOMBRA "vizinhas" 3b36cc8c → 938168bd (o mesmo hash do 6696ac88; o 3b36cc8c vinha da causa 1).
+    - testCANTOSOMBRA "cantoSemLinha" 81d8042c → 7ab7cb34: volta ao valor do pacote (e42eaeb6), porque a porta de perfil do canto voltou ao corte de antes.
+  - **Expectativas atualizadas (OK do Chefe 03/12, commit separado, cada uma comentada no teste; condicionado à conferência item por item do Code 2):**
+    - (a) mede pelo contorno, continua exigindo 0; a contagem pela caixa fica como linha informativa c0…c6 = 0/4/3/3/6/1/4.
+    - FitaDoRebaixo m4/m5/m6 = 8/12/30; dentro da travessa continua 0.
+    - Quadro3D 717.
+    - CANTOSOMBRA vizinhas 938168bd e cantoSemLinha 7ab7cb34.
+    - testLateralDoMeioJuntoDasGavetas tresD: fita da lateral do meio na cava 25h,25h → 44h,44h (OK do Chefe 03/12, achado na bateria completa).
+
+## demoSala varia entre duas rodadas da mesma versão em partsOf+cutGroups (achado do Claude 6 ao conferir o FT-FUNDO; explicado pelo Code 2) — comportamento correto / risco para quem faz hash
+- **O que varia:** `cutGroups().map[...].src[].pk` do "Batente lateral/superior da porta embutida". É o id do painel (`S.rp[].id`), criado com `Date.now()` quando a demo monta o painel. Não é geometria: medidas, quantidades e nomes são iguais.
+- **Salvar e reabrir:** o id continua o mesmo (1796258458642 → 1796258458642).
+- **Classificação:** comportamento correto. Risco para quem compara hash de `cutGroups` entre cenas criadas do zero: tirar o `pk`/ids do resumo (como o testCANTOSOMBRA já faz com o `uid`).
+
+## HIST-SOLTO · o ↶ desfazia várias ações de uma vez depois de um gesto que terminou fora do desenho (Chefe 03/12, regressão do HIST-ARRASTO 8185c29d no candidato; causa achada pelo Claude 6) — Claude 7
+- **Erro:** testRipadoOuPainelLisoTocaNoVaoEJaCriaNaFrenteOuNaParede a 1366 (b348903e e e42eaeb6 passam; b89f531e em diante falha): "desfez: 1 criado → 0,2570 3200x415 ripado…" e, depois, `TypeError: Cannot read properties of undefined (reading 'id')` (o ↶ voltava até a montagem da parede, S.rp[0] some). Reproduzido na fa29f075 a 1366 e 430. ERRO DO APP (o ↶ desfazia demais), não só do teste.
+- **Causa raiz:** o `drag` do desenho só volta a null no pointerup/pointercancel do próprio `#svg`. Gesto que termina fora dele (bolinha do ripado, dedo solto em cima do painel, pointercancel em outro elemento) deixava o `drag` velho. O HIST-ARRASTO (só a 1ª mudança do arrasto abre passo, `drag.__h`) passou a juntar TODAS as ações seguintes num passo só.
+- **Correção (na causa, sem tirar o HIST-ARRASTO):** no fim de qualquer gesto (pointerup/pointercancel em captura no window), se depois do tratamento normal o mesmo `drag` continua lá, ele é marcado como acabado (`__fim`) e o histTick não o trata mais como arrasto vivo. O arrasto de verdade continua um passo só (testHISTARRASTO).
+- **Testes:** novo `testHISTSOLTO_GestoQueTerminaForaDoDesenhoNaoJuntaAsAcoesSeguintes` (pointerup e pointercancel fora do desenho + 2 ações + ↶ desfaz só a última): falha antes a 1366, passa depois a 1366/430/820. testRipadoOuPainelLiso… passa a 1366/430/820; testHISTARRASTO e testDESEMP2D_Arrasto continuam passando. Varredura: bateria completa a 1366 e 430 na 86e01cd9 (874 testes; 205 usam ↶/histórico): 1366 873/874, 430 874/874. A única falha (testRodapeIgualPintarPorDentroEletroSemAzulEPortaAmortecida "amort" a 1366) passa isolada 3/3 na 86e01cd9 e 2/2 na fa29f075: oscilação de carga (2 navegadores em paralelo), não regressão.
+- **Lição (Chefe):** pacote que mexe em histórico roda a bateria completa, não só a família.
+
+## LARG-LADO-2 · revisão do Code 1/Chefe: a 768x1024x2 o "total 360 com tamponamento" sumia nos módulos de 300 (Chefe 03/12/2026) — Claude 3
+- **Relato:** no e85e563a, no "1P+Gav Ext 300mm" e na "Cantoneira reta 300mm", a largura "300" saía de cima (y 247) pra baixo (y 462) e o "total 360 com tamponamento" ficava oculto. No d3863c6b os dois apareciam.
+- **Causa (medida):**
+  - No d3863c6b o "300" ficava em 57,247–77,261 (px de tela) e o selo "Cotas em mm" (#untag) ocupa 25,239–114,257: eram 10 dos 14 px do número embaixo do selo.
+  - O LARG-LADO recusou esse lugar pela marca `p` (selo por cima); o limpo antigo não olhava isso.
+  - Dos 32 lugares, os de cima ficam sob o selo, saem da tela ou encostam na aresta, e os laterais caem no selo. Só os de baixo, por fora, são limpos, e fazem o total (fraco) ceder.
+- **Mesma varredura** (catálogo e demos, 2600/2700, 8 telas, comparado com o d3863c6b e ruído 0 entre duas rodadas dele):
+  - 0 casos de "cedeu e antes não cedia" a 1366, 375x667, 375x812, 820 e 1024.
+  - A 430: os dois totais acima e a "cuba 500 × 400" da demoScene com o mód 4 escolhido. Ali o "1200" antigo ficava a 1,5 px do "820" vermelho (sT|2), colado, abaixo dos 3 px do COLADOS.
+  - As imagens de antes e depois ficaram no scratchpad da sessão do Claude 3 (p768_antes_depois.png e pc4_antes_depois.png), não no repositório, que é público.
+- **Decisão do Chefe (opção a):** não é regressão; troca um defeito (largura sob o selo ou colada) por "o texto fraco cede e volta ao aproximar".
+- **Ajustes:**
+  - Entre os lugares de verdade limpos, primeiro o que não faz nenhum texto de hoje ceder (marca `e`); o que faz ceder só se não houver outro.
+  - Gancho de teste `window.__largVelho`: o último recurso escolhe como o d3863c6b. Sem ele, igual. O teste compara na mesma página, antes × agora, o texto do 2D que fica escondido.
+  - A cota de posição que cede (caso A) ganha `aria-hidden="true"`; o valor de antes fica em `data-cedeu-ah` e volta quando a camada refaz. Os normalizadores da P02 e do CAMADAFORADESVIOS restauram também esse atributo.
+- **Teste:** testLARGLADO2_TextoQueCedeuSoNosCasosCombinadosEVoltaAoAproximar.
+  - Aceita só os 3 casos combinados; qualquer outro "cedeu e antes não cedia" falha.
+  - Nos dois módulos de 300, exige a largura visível fora do selo e dos botões, e o total voltando com zoom.
+- **Risco identificado (tela 375 sem lugar livre) e exceção travada (Chefe 03/12/2026, opção 2):**
+  - **Caso:** a 375x667x2 e 375x812x3, no 1P+Gav Ext 300 e na Cantoneira reta 300, o "300" (~21 px) é mais largo que o módulo (~20 px de tela), e a tela não tem nenhum lugar livre:
+    - por dentro, os lugares encostam na aresta;
+    - acima e embaixo, saem da tela;
+    - à esquerda, sai da tela;
+    - à direita, cai no selo "Cotas em mm" (25,379–114,397), no "Parede 4000" (data-q W, 136,373–193,384) ou nos botões 🔓🗑🧮 (210–337).
+    - A largura fica sob o selo, como no d3863c6b.
+  - **Tentativa descartada (LARG-LONGE, opção 1):** lugares mais longe ao lado, na altura da linha, com linha-guia, só no último recurso. Numa 1ª versão o "300" ia pra 127,379 e o "Parede 4000" (alvo de toque da parede) cedia; o testLARGLADO2 pegou isso a 375. Restrita a "nada cede", não mudava nenhum caso. Foi tirada (sem código morto).
+  - **Exceção no testLARGLADO2:** só esses 2 módulos, só em tela < 400. Exige que a largura apareça limpa ao aproximar (zoom no módulo, fora do selo e dos botões) e que o painel do módulo mostre 300.
+
+## CAMADA-FORA-WK · iOS 745 (iPhone): testCAMADAFORADESVIOS a 553 "mudou 1 · Guarda-roupa 4 vãos, Parede x 377.2 × 390" (Chefe 03/12/2026) — Claude 3
+- **Erro:** no iPhone (WebKit), com a camada ligada, o nome da parede (data-q W) do GR 4 vãos ainda andava 12,8 px com o desenho a 553 px. O mesmo teste passa no Chromium.
+- **Causa (comprovada no WebKit, iPad real, run 746: "CAMADA-FORA-WK diag: camada escondida: getClientRects 1 · largura 20.1 · AppleWebKit/605.1.15"; no Chromium dá 0 · 0. Depois da correção, CAMADAFORADESVIOS e P02 passaram no iPad):**
+  - O CAMADA-FORA-DESVIOS esconde o grupo #cotas2 com style display:none enquanto os desvios decidem.
+  - Os desvios (desvia, desviaCotaTopo e desviaParede) escolhem obstáculo só por getClientRects().length, sem olhar o estilo.
+  - No WebKit, o texto SVG dentro do grupo escondido ainda devolvia caixa, então os números da camada continuavam contando.
+  - O TXT-MIN não sofre disso porque confere o estilo calculado (visivel()).
+- **Reprodução no Chromium:** a regra `#svg #cotas2{display:inline!important}` deixa a camada escondida com caixa. No 54135017 a 430x900x3 a P02 com × sem a camada dá a mensagem do iPhone (x 377.2 × 390).
+- **Correção:**
+  - Os desvios excluem explicitamente o que está dentro do #cotas2: textos e linhas obstáculo, as linhas da cota do topo e a busca da própria linha de desvia e desviaParede.
+  - Assim não depende de como cada navegador trata o grupo escondido.
+  - No Chromium o resultado não muda, porque a camada já não tinha caixa.
+- **Teste:** testCAMADAFORAWK_CamadaEscondidaComCaixaNaoMexeNosDesvios.
+  - É o CAMADAFORADESVIOS com a camada escondida mantendo a caixa.
+  - Falha no 54135017 a 430x900x3 ("hoje mudou 1", "553 mudou 1") e passa depois.
+## GEL-CRIA · caixa da geladeira nova nascia com o tamponamento dentro do vizinho (contraprova do Code 2; Chefe 02/12) — Claude 6
+- **Erro comprovado:** "Torre só os nichos" + "Caixa da geladeira" (SbS ou duplex) ao lado.
+  - Ritmo do app (uma ação, depois a outra): a caixa nasce em x 635 com o tamponamento esquerdo (15 + engrosso) DENTRO da torre (14 sobreposições no 3D).
+  - Script tudo no mesmo instante (sondas): a caixa anda pra 665 no desenho seguinte e a geladeira fica no lugar provisório (x 659), 3–6 mm dentro do tamponamento. O A7 trata como projeto aberto e só avisa.
+- **Causa raiz:** o GEL-TAMP (Adauto 23/11: caixa nova com tamponamento dos dois lados) é ligado no `marca` (wrapper do `newTpl`) DEPOIS que a criação escolheu o lugar da caixa sem ele. A geladeira é posta no meio desse lugar provisório.
+- **Correção (só na criação):** no `marca`, quando o GEL-TAMP liga um tamponamento que a caixa nova não tinha, roda a passada de posição (`confineAll`) ainda na ação de criar.
+  - REG12-CRIACAO 3: quem escolheu o lugar do novo foi o app, então o novo não nasce em cima de nada e o vizinho não anda.
+  - A geladeira vai pro meio do lugar final.
+  - Projeto aberto não passa por aí: abre igual, só com o aviso A7.
+- **Teste:** `testGELCRIA_…` (torre ou balcão ao lado, e sozinha; SbS e duplex; projeto antigo com a geladeira fora do meio).
+  - Antes (e6d0f9c9): "tamponamento no vizinho 14" (falha).
+  - Depois: 0, geladeira no meio, vizinho igual (passa).
+- **Risco identificado, NÃO corrigido (fora do escopo, levado ao Chefe):** criar um módulo encostado numa torre desliga o tamponamento direito da torre que já existia (tr true → false). Acontece também com "Torre só os nichos" + "Torre quente". Ver contra REG12-CRIACAO (1).
+- **Tamponamento de baixo × geladeira:** decisão do cliente; vai para o aviso (item 4 dos avisos).
+
+## TORRETR-IOS · teste da torre falha no iPad real com "TypeError: Load failed" (03/12/2026)
+- **Módulo:** bateria (`ios/ArquemestreTests/EditorWebKitTests.swift`), `testTORRETR_TorreNovaAoLadoNaoMexeNaExistenteSugestaoComBotaoEDesfazer`. O editor não muda.
+- **Como reproduzir:** iPad real, run 746 (cf57658b). O teste falha 2/2 com `TypeError: Load failed`.
+- **Causa raiz:** o corpo do teste lê `i18n/en.json` e `i18n/es.json` com `fetch`. O teste abria o editor com `editor()` (file://), e no WKWebView por file:// o fetch da própria pasta falha. No Chromium da bateria a página vem por http, por isso lá passava.
+- **Correção:** abrir com `editor(appScheme: true)` (arque:// pelo BundleSchemeHandler, como o app abre). É o mesmo mecanismo dos testes que já leem os dicionários e passam no iOS: `testI18N_*` (4) e `testTEXTOINTERNO_`. Nenhum assert mudou.
+- **Outros testes conferidos:**
+  - Todo `fetch(` da bateria: só o TORRETR abria por file://. Os outros 5 já usam appScheme, e o SCRIPTINTEIRO usa `__fonteHTML`.
+  - `testGELCRIA_` não usa fetch.
+  - A parte do guarda-roupa está dentro do próprio teste TORRETR.
+- **Validação:**
+  - Chromium nas 3 telas (1366x768x1, 430x900x3, 820x1180x2): TORRETR + GELCRIA + I18N + TEXTOINTERNO deram 7/7 em cada.
+  - No iOS: pendente, até o próximo run do CI.
+
+## STW-CLAMP · pedra da parede do lado mudava sozinha ao abrir o 3D (erro comprovado; 03/12/2026, Claude 5 com ok do Chefe; achado no PEDRA3D)
+- **Módulo:** editor (`app/src/main/assets/editor.html`), 3D das paredes do lado (`build_stw`) e passadas `roomClamp`/`confineAll` (bloco "item 31", `KN`/`PEND`).
+- **Como reproduzir (base 1351afb4, cena demo):**
+  1. 2D, parede Esquerda, ＋ Pedra → x 2620, w 300 (a parede tem 2920);
+  2. salvar e reabrir → continua 2620;
+  3. abrir o 3D → x 2300, e fica assim no projeto (o JSON muda).
+- **Causa raiz (comprovada com armadilha no `x` da pedra e pilha de chamadas):**
+  1. A passada `roomClamp` do 3D devolve à posição o que é "conhecido" e encaixa o que é "recém-criado". O `loadState` marcava como conhecido só `S.mods`, `S.stones` e `S.fr`; as pedras do lado (`S.stw`) ficavam como recém-criadas pra sempre.
+  2. O fim da ação (`PEND`) também só marcava `S.mods`, `S.stones` e `S.fr`. A pedra do lado criada no 2D só virava conhecida porque a vista da parede estava aberta naquela hora (`S.stones` = as do lado).
+  3. **2600 × 2920:** o comprimento da parede do lado, quando não está gravado, vem do `roomD()`, que olha módulos, pedras, aberturas e ilhas (mínimo 2600). O `build_stw` lia esse comprimento **depois** de esvaziar o estado (troca temporária), então dava 2600. Com o projeto inteiro dá **2920 (o certo)**, que é o que as paredes do 3D e a vista do 2D (`S.W` da vista) usam.
+     - Dentro da vista da parede, `wallCfg('L').len` também responde 2600 pelo mesmo motivo (o conteúdo trocado). Ali o que vale é o `S.W` da vista.
+- **Correção (3 linhas, no mecanismo da causa):**
+  - `build_stw` lê o comprimento antes da troca;
+  - `loadState` e o fim da ação marcam `S.stw` como conhecida, igual a `S.stones`.
+  - Projeto antigo cuja pedra já foi empurrada fica como está (não volta sozinho).
+- **Família conferida (Chromium, 430 × 900):** as duas laterais, pedra do fundo em U, aberturas, eletros, painéis e rebaixo nas paredes do lado; abrir/fechar o 3D, trocar a vista, salvar e reabrir.
+  - Base: só a pedra do lado mudava.
+  - Depois: JSON idêntico nos 3 casos.
+  - A pedra da parede direita (x 400) já era desenhada no lugar certo e continua igual.
+- **Teste:** `testSTWCLAMP_AbrirO3DTrocarVistaSalvarEReabrirNaoMudaPedraDaParedeDoLadoNemOResto`. Falha na base (`abrirFechar3D` com x 2620 → 2300) e passa depois.
+
+## COTAS-1X · COTAS-RAPIDAS item 3: a camada 📐 rodava 2× por draw por causa do TXT-MIN (Chefe 03/12/2026) — Claude 3
+- **Problema (desempenho, sem erro visual):**
+  - O 1º draw de cada tarefa desenhava a camada logo depois do 2D de hoje (MEDIDAS-CACHE), antes dos desvios (AVISO-PD) e do TXT-MIN.
+  - Quando o TXT-MIN (ou um desvio) mexia em texto, a camada era refeita no fim do mesmo draw.
+  - Com 30 módulos, a CPU 4× e a 430, o draw levava ~1,2 s, a maior parte em duas passadas da camada.
+- **Por que dá pra fazer uma passada só:** desde o CAMADA-FORA-DESVIOS e o CAMADA-FORA-WK, os desvios e o TXT-MIN decidem sem a camada (regra P02: o 2D de hoje é o mesmo com ela ligada ou desligada). A 1ª passada não influía no resultado final.
+- **Mudança:**
+  - O embrulho da camada (MEDIDAS-CACHE) só marca `window.__camadaAgora` quando o TXT-MIN está carregado (`window.__txtMinCuida`).
+  - O embrulho do TXT-MIN, depois do `passa()`, desenha a camada uma vez, contra os textos finais.
+  - Os outros caminhos (draw seguidos na mesma tarefa → microtarefa; zoom → setVB; arrasto → espera) não mudam.
+  - Gancho de teste `window.__cotas2x`: volta ao jeito antigo pra comparar na mesma página. Contador só de leitura `window.__camadaN`: quantas passadas a camada fez.
+- **Resultado (mesma página, 1 × 2 passadas, catálogo, demos, 5/15/30 módulos, com e sem escolha, mm e cm, 6 telas):**
+  - Desenho idêntico, elemento por elemento, menos atributos de controle das passadas:
+    - o `style=""` que o TXT-MIN deixava no #cotas2;
+    - o `data-cedeu` que sobrava em texto que o TXT-MIN escondeu depois da 1ª passada;
+    - o `data-cedeu` do alvo do CAMPONUM, que a 2ª passada apagava (no jeito novo ele fica, como o TXT-MIN pôs).
+  - As outras diferenças vistas eram ruído, porque aparecem também 2× contra 2×:
+    - o viewBox dos módulos "livre · montar do zero" anda por temporizador de zoom;
+    - a posição #205 (linha × "Parede") troca de cena a cada rodada.
+- **Tempo (30 módulos, CPU 4×):** 430x900x3 1211 → 729 ms; 1366 869 → 630 ms. A meta de 150 ms não sai só disso, ver as medidas do COTAS-RAPIDAS.
+- **Teste:** testCOTAS1X_CamadaUmaVezPorDrawComOMesmoDesenho.
+  - Exige o mesmo desenho e 1 passada por draw.
+  - No cf5a65e4 + o contador, "passadas da camada por draw 2".
+
+## COTAS-PODA · COTAS-RAPIDAS: custo da passada única da camada (Chefe 03/12/2026) — Claude 3
+- **Medida (94b9a4fe, 30 módulos, CPU 4×, 430x900x3):**
+  - A camada sozinha leva ~530–630 ms e faz ~10.500 leituras de caixa pra 32 cotas.
+  - O tempo vai em layout forçado: cada lugar testado escreve no SVG (x do número ou translate do grupo) e a leitura seguinte força layout, ~1.100 vezes por draw.
+  - Por quem chama a leitura: linhas() relê as linhas da cota, segs_/getScreenCTM, cabe() e o rect do número.
+  - Ler em lote não resolve: o que custa é o número de lugares escritos.
+- **Cache de linhas() por transform:** exato, mas o ganho foi só ~5% (o layout continua sendo forçado pela leitura do número). Não entrou.
+- **Mudança (poda conservadora, pendFn_ do draw2):**
+  - Uma leitura de referência por cota (caixa do número, x, translate do grupo e matriz da tela do pai). Com ela, a caixa de cada lugar dado por posição é prevista por conta (translação × matriz).
+  - Se a caixa prevista, encolhida 2 px, já reprova o lugar, ele fica reprovado sem escrever nem ler o DOM. Só contam reprovações que pioram com caixa maior:
+    - nos lugares alternativos: fora da tela, borda de outro módulo, obstáculo do 2D ou número já posto;
+    - no laço do "cede": só o que ceder não resolve (fora da tela, borda, obstáculo que não cede, largura já posta, ou número já posto quando a cota não é largura);
+    - no último recurso: só fora da tela; a anotação d:false guarda a caixa prevista.
+  - O último lugar de cada lista é sempre medido, porque o estado dele é usado depois.
+  - Texto girado não é previsto. Depois de um lugar dado por função (pode mudar âncora ou giro), a previsão desliga pra aquela cota.
+  - O erro de arredondamento da previsão (float32, < 0,01 px) fica muito abaixo da folga de 2 px.
+  - Gancho `window.__cotasSemPoda` (só teste) e contador só de leitura `window.__cotasPodaN`.
+- **Resultado:**
+  - Mesmo desenho nas 6 telas: com × sem a poda na mesma página, em 315 cenas, 0 diferenças.
+  - Camada sozinha (30 módulos, CPU 4×, 430): 627 → 412 ms.
+  - Leituras do número pelo 1º ponto: 544 → 92.
+- **Teste:** testCOTASPODA_LugarReprovadoPorContaSemMudarODesenho.
+  - Exige mesmo desenho e "lugares podados" (>100 na varredura).
+  - Falha no 94b9a4fe ("lugares podados false").
+
+## ARRASTO-375 · testDESEMP2D_ArrastoSegueODedoEMostraONumeroDeVerdade "numeroInventado 2–3" a 375x667x2 no publicado 48afae4e (Chefe 03/12, achado do Code 1) — Claude 7
+- **Erro relatado:** a 375x667x2, durante o arrasto, 2–3 "números que o modelo nunca teve". Reproduzido na 1351afb4 com a CPU 4× (5/5 falham; na máquina rápida o teste antigo passa nas 6 telas).
+- **Quais números (sonda quadro a quadro, CPU 4×/6×/8×):** sempre a distância até o vizinho da esquerda (`ml`) no fim do arrasto, ex.: tela "1500" com o módulo em x=6065. O teste anotou o modelo ANTES do quadro (x=6070, distância 1505); no quadro o modelo resolve a posição e o limite da parede da direita (folga 35 mm) põe x=6065 → distância 1500 = o número mostrado. Em 10 rodadas: 0 número diferente do modelo do mesmo quadro. O "2–3" é contagem de QUADROS (o mesmo 1500 fica em 2–3 quadros), não de números.
+- **Por que só a 375:** o teste arrastava 160 px fixos. A 375 isso dá ~3400–4000 mm: o módulo atravessa os vizinhos pelo §12 ("sobreposto" na foto) e chega na parede, onde o modelo corrige a posição depois do evento. Nas telas maiores os 160 px não chegam lá.
+- **Causa raiz:** do TESTE (amostragem antes do quadro + arrasto em px, não em mm), não do app: o número na tela é sempre um valor que o modelo teve. Mesma causa já achada e corrigida no pacote ipad1024-r (ARRASTO-MM, 1d6fd10d), que ainda não entrou na base.
+- **Correção (só o teste, a exigência é a mesma):** arrasto de 300 mm em 60 quadros depois da folga do toque (SEL.mov), em qualquer tela; o modelo é anotado também depois do quadro. Antes/depois a 375x667x2 CPU 4×: 0/5 → 5/5. Normal (sem freio) a 375x667x2, 375x812x3, 430, 820, 1024, 1366: passa (o antigo também passava sem freio).
+- **Defeito DE VERDADE visto junto (no publicado):** no teste antigo a 375 com CPU 4×, "desfazer: mods 5,1305,6065,… (era 2605)": arrasto que ATRAVESSA o vizinho e solta com a pergunta do §12 aberta → o ↶ não volta à posição de antes. É o HIST-ATRAVESSA, corrigido no ipad1024-r (testHISTARRASTO atravessaDesfaz/Cancela/Coloca), ainda fora da base.
+
+## IPAD-1024 · 4 testes falhando a 1024x1366x2 no publicado dfb7461a (Chefe 03/12) — Claude 7
+- **testDOISTOQUESNAHORA / testDOISTOQUESJANELA ("item tocado de propósito: door2"): TESTE DEPENDENTE DE TELA.** Nessa tela o item door1 do menu fica a 29 px do ponto dos 2 toques (820: 54 px; 430: 119 px; SEL.dd = 40). Pela regra aprovada (o toque que começa a ≤ SEL.dd do ponto dos 2 toques, dentro da janela da guarda, só fecha) o app está certo. Correção só no teste, exigência igual (door1): com o item dentro do raio, o toque deliberado espera a janela (2×SEL.dt) passar. Passa em 1024x1366x2, 820x1180x2, 430x900x3, 1366x768x1 e 375x667x2.
+- **testTELAFICA_Desfazer ("↶ MEXEU 52 px"): ERRO DO APP nessa largura.** A página não rola a 1024x1366; o ↶ troca o módulo escolhido e o título da barra vira "Tipo: Base" → "Tipo: Superior" (211 → 238 px); a `.bar` (flex-wrap) estava no limite e quebra em 2 linhas (55 → 107 px): a tela inteira desce 52 px. Também ao tocar num módulo de outro tipo. Varredura 900–1100: hoje só pula na faixa ~1020–1044 px. A opção (a) (título que encolhe com "…") muda a barra abaixo de 1020 (fere "onde cabe hoje nada muda"); decisão pendente com o Chefe entre (a') e (b).
+- **testTamponamentoAutomatico… ("arraste3D forno x 960"): COMPORTAMENTO DO APP.** O ímã do arrasto (3D `mvSnap` 45 mm; 2D `snapMod`) usa como alvo a face do vizinho COM o tamponamento automático: com Eauto30/Dauto30 o forno fica preso na junta (x 960). Arrastando em passos até encostar ele nunca passa (1024/820: 960; 430: se afasta até 1065). O teste só chegava a 900 quando o arredondamento de pixel da tela pulava o ímã. Pergunta pro Adauto (Chefe): o ímã deve ignorar o tamponamento AUTOMÁTICO como alvo? Teste sem mudança até a decisão.
+
+## PINCA-NUMERO · pinça com o 2º dedo em cima de um número não dava zoom (Chefe 03/12, testZOOMNAOSELECIONA a 820x1180x2; já na 2f098ae4) — Claude 7
+- **Erro:** "2º dedo fora: escolha igual · sem zoom" a 820. O 2º dedo caía na área de toque de um número (alvo do TXT-MIN, `data-tmin-alvo`) e o ouvinte de captura do CAMPO-NUM (linha ~4380, `document` pointerdown) parava o evento pra abrir a medida: o `#svg` nunca via o 2º dedo (ptrs=1, pinça não começa). Em 430/1366 o mesmo ponto não tinha número em cima: por isso só a 820. ERRO DO APP (vale pra qualquer tela quando o 2º dedo cai num número).
+- **Correção:** toque não primário (2º dedo) não é toque em número; e o toque de número começado pelo 1º dedo deixa de valer (virou pinça).
+- **Teste:** `testPINCANUMERO_SegundoDedoEmCimaDoNumeroDaZoom` (2º dedo em cima do número da largura: dá zoom e a medida fica fechada; 1 dedo no número continua abrindo a medida). Base falha em 430/820/1366; depois passa. testZOOMNAOSELECIONA passa em 375/430/820/1024/1366.
+
+## ZOOM-ANCORA · no Chrome a página rolava sozinha no + / ⌂ da vista (Chefe 03/12, testZOOMROLADA a 820x1180x2; já na 2f098ae4) — Claude 7
+- **Erro:** "ROLAGEM MUDOU 300→348" a 820 no Chromium. Nada fora do desenho muda de lugar no zoom (medido: só `#mod`/`#cotas2` dentro do SVG); com a ancoragem desligada (como o Safari) a rolagem fica igual. Causa: a ancoragem de rolagem do Chrome escolhia como âncora um elemento DE DENTRO do desenho; o zoom move esse elemento e o Chrome rolava a página pra segui-lo. ERRO DO APP nas plataformas Chromium (WebView do Android, Windows); o iPhone/iPad (WebKit) não tem.
+- **Correção:** `#svg{overflow-anchor:none}` (o desenho sai da escolha da âncora). O próprio testZOOMROLADA falha antes a 820 e passa depois em 375/430/820/1024/1366.
+
+## FIMGESTO-CARGA · testDESEMP2D_FimDoGesto "cancelar" oscilava com a máquina carregada (Chefe 03/12) — Claude 7
+- **Causa (teste):** a 1ª foto era tirada 150 ms depois do gesto; com carga, o quadro seguinte (a camada que o fim do gesto pede) ainda não tinha rodado. **Correção:** o teste espera assentar do mesmo jeito antes das duas fotos (3 quadros + 100 ms). Exigência igual. CPU 4×: 4/4 em 430 e 1366; com 2 navegadores em paralelo: 12/12.
+
+## BARRA-TIPO · a barra de cima ganhava/perdia uma linha ao trocar Base↔Superior perto de 1024 px (Chefe 03/12, item a'' do IPAD-1024) — Claude 7
+- **Erro:** testTELAFICA a 1024x1366x2 "↶ MEXEU 52 px". O título "Editor de Móveis · Tipo: Base|Superior" muda de largura com o tipo (+27 px em pt); a `.bar` (flex-wrap) no limite quebrava em 2 linhas (55 → 107 px) e a tela inteira descia/subia 52 px ao tocar num módulo de outro tipo ou no ↶. ERRO DO APP só nas faixas em que o tipo decide a quebra. Varredura Chromium 900–1100 de 8 em 8 (toque e ↶, nos dois sentidos): pt 1020–1044, en 996, es 1028.
+- **Causa:** largura do texto do tipo dentro de uma barra que quebra linha sozinha; nada segurava a altura.
+- **Correção (aprovada pelo Chefe, a''):** bloco BARRA-TIPO (depois do TELA-FICA). Depois do 1º toque da pessoa, a altura da barra é a referência: tipo novo que faria crescer aparece cortado com "…" (maior largura que cabe; texto inteiro em `title` e `aria-label`); que faria encolher, a barra guarda a altura (`min-height`). Mudar a largura da barra (girar, janela, painel), `resize`/`orientationchange` ou o idioma (`lang`) soltam tudo e medem de novo. Antes do 1º toque nada é travado (o HTML nasce com "Superior" e o app troca na montagem). Com Base a barra fica como sempre (posições iguais a hoje em 375/430/820/1012–1052/1366, pt/en/es). es 1028: "Alto" é mais curto que "Base", então só trava a altura, sem corte.
+- **Teste:** `testBARRATIPO_TrocarOTipoNaoMudaAAlturaDaBarra` (larguras 900–1100 de 8 em 8 forçando a largura da página; tipo trocado por toque, adicionando e ↶, começando com Base e com Superior: altura igual; cortado tem "…" e o texto inteiro; com Base nada cortado/travado; outra largura e outro idioma soltam). Falha no a545f70f (1366 e 430: "MUDOU 1020 Base 55/107/55/107/55 …") e passa depois. testTELAFICA a 1024 passa depois.
+- **Módulos semelhantes:** o mesmo título muda no modo visualização ("Visualização · Tipo:"), que não troca durante o uso. Nenhum outro texto da barra muda com a seleção.
+
+## IMA-ATRAVESSA · o "salto" do forno pra dentro do aberto no arrasto lento do 3D a 430/375 NÃO é o ímã (Claude 7, 03/12, conferência antes do item A/B)
+- Sonda com registro dentro do pointermove do 3D (430x900x3 e 375x667x2): o forno anda 1500 → 930 (ímã no tamponamento do aberto) → 900 (encosta no corpo) e o `noInside` segura em 900. Quando o dedo passa mais de max(450 mm, 60% da largura) além, vale a regra §12 "atravessa e fica por cima" (embrulho do `noInside`, LVD + sinal "sobreposto"); o ímã só ajusta (385 → 330) depois de já ter atravessado. Ao soltar aparece a pergunta "Onde você soltou, o móvel fica por cima de outro"; o x 960 é o lugar livre enquanto a pessoa não responde (aoSoltar), não um confine calado.
+- Só em tela pequena porque o teste parava depois de 40 quadros sem andar: a 430/375 cada px ≈ 12 mm (40 px ≈ 500 mm > 450); em 820/1024/1366 para antes do limiar. O 2D tem o mesmo limiar (placeFree, 450 mm).
+- Classificação: **comportamento correto** (§12). Uma guarda no alvo do ímã não mudaria nada e impedir a sobreposição quebraria o "atravessar de propósito". O registro anterior (IPAD-1024, "430: se afasta até 1065") fica explicado por isso. Item (A/B) não implementado; aguardando o Chefe.
+
+## TOAST-DIGITADO · o aviso "Tamponamento automático tirado" na posição digitada NÃO aparece no app (Claude 7, 03/12, conferência antes do item C)
+- O achado vinha de uma sonda que trocava `window.toast` por um coletor; o app chama `toast()` pelo nome global, então o coletor pulava o filtro do §12 ("virou sugestão: nada foi tirado, então não avisa") e registrava um texto que o app cala. Com o toast de verdade (observando `#toast`), a 430 e 1366: digitar a posição encostando com automáticos dos dois lados não mostra toast; a barra diz o quê e onde ("módulo 1: tamponamento esquerdo sai · módulo 2: tamponamento direito sai (nada mudou sozinho)") com o botão "Tirar tamponamento da junta". Com tamponamento MANUAL de um lado ela só oferece tirar o automático do outro.
+- Classificação: **comportamento correto**; item (C) não implementado. Lição: sonda de aviso observa `#toast` no DOM, não troca o `toast`.
+- **Não verificado:** no caso manual, x digitado 900 ficou 870 com o aviso "não cabe onde está … precisaria andar 30 mm. Nenhuma medida foi alterada" (perguntado ao Chefe se é a regra aprovada).
+
+## HIST-ATRAVESSA · o ↶ depois de um arrasto que ATRAVESSA o vizinho (§12) parava no atravessado (Chefe 03/12, risco achado pelo Claude 7 a 375 com CPU 4×) — Claude 7
+- **Erro:** testDESEMP2D_Arrasto a 375 com CPU 4× falhava 1–2 de 5 com "desfazer: mods[2]=6065 (era 2605)". Reproduzido sem CPU lenta no testHISTARRASTO (caso novo): arrasto 2D que atravessa o vizinho, dedo parado 0,9 s antes de soltar → "1 ↶ para em 3690 (era 2605)"; Cancelar deixava +2 passos; Colocar mesmo assim, 2 passos e o ↶ parava no meio. Publicado e candidato iguais. ERRO DO APP (celular lento ou dedo parado antes de soltar).
+- **Causa:** o HIST-ARRASTO junta num passo só o que muda enquanto existe `drag`. O lugar livre que o soltar põe enquanto a pergunta "por cima de outro" está aberta (aoSoltar, `setTimeout 0` depois do pointerup) e a resposta da pergunta (Colocar/Cancelar) vinham depois que o `drag` acabou: com mais de 0,7 s desde a última mudança (relógio do histTick) viravam outro passo.
+- **Correção:** `window.__histJunta` ligado durante o aoSoltar e durante a resposta da pergunta. No histTick, com ele ligado, a mudança entra no passo do arrasto, sem relógio; se o estado voltou a ser igual ao do começo (Cancelar), o passo do arrasto sai (não sobra passo). Colocar = 1 passo que o ↶ desfaz inteiro. Vale pro 2D, pro soltar do 3D (o mesmo aoSoltar; conferido: 3D atravessando + ↶ volta ao 1500) e pra planta (libSoltar).
+- **Testes:** testHISTARRASTO ganhou `atravessaDesfaz`, `atravessaCancela` e `atravessaColoca`. Falham antes a 430 e 1366 e passam depois a 375/430/1366, e 3/3 com CPU 4× a 375 e 430. testDESEMP2D_Arrasto: arrasto de 300 mm (não atravessa; o atravessar fica no HISTARRASTO) e o modelo anotado também depois do quadro ("número inventado" era amostragem do teste: o número mostrado = gap do modelo naquele quadro). 5 telas e 5/5 com CPU 4× a 375 e 430.
+
+## ARRASTE-LENTO-3D (D) e ATRAVESSA-12 · teste do tamponamento no 3D segue o fluxo de verdade; prova do §12 (Chefe 03/12) — Claude 7
+- **Investigação (comportamento correto, não refazer):** ver IMA-ATRAVESSA. O "salto" a 430/375 era o §12 (dedo > 450 mm além → atravessa, pergunta ao soltar), não o ímã.
+- **testTamponamentoAutomatico… passo 3:** o dedo anda 1 px por quadro até o forno parar e segue mais 200 mm (abaixo do limiar de 450 do §12, em mm: igual em qualquer tela). Ao soltar exige sem pergunta, forno x 960, junta 60 e a sugestão na barra; toca no botão da sugestão e exige o mesmo resultado de antes (x 900, junta 0, peças 0+0, lista, plano e 3D 0). Passa em 375/430/820/1024/1366.
+- **testATRAVESSA12 (novo):** até o vizinho + 200 mm encosta sem entrar e sem pergunta; dedo em cima do vizinho → fica por cima no arrasto, a pergunta aparece 1 vez, Cancelar volta ao lugar de antes; Colocar mantém por cima; mexer de novo por cima do mesmo vizinho não pergunta. O vizinho nunca anda. Passa em 430 e 1366.
+
+## TELA-MEXE-NO-TOQUE · a 768x1024x2 a tremida movia o painel 1500→1645 (Chefe 03/12, achado do Code 1: testTOQUEALCA_EletroPainel…, já no 2f098ae4) — Claude 7
+- **Causa (comprovada com medição):** o toque no painel abre a barra dele (`rpbar`, 363 px) embaixo do desenho; a página passa a rolar e, no Chromium (barra de rolagem que ocupa 15 px), a coluna estreita de 396 pra 381 px; a barra de mover (`mvbar`) quebra linha (32 → 68 px) e o desenho desce 36 px e encolhe 4%, embaixo do dedo parado. O arrasto do 2D convertia o dedo com o retângulo NOVO do desenho e o ponto do toque com o ANTIGO: 1 px de tremida já dava +105 mm (a zona de tremida de SEL.mov px também era medida errado). ERRO DO APP onde a barra de rolagem ocupa largura (Windows/Chromium); no iPad/iPhone (WebKit, barra por cima) essa cadeia não acontece, mas qualquer mudança da página em volta do desenho no toque dá o mesmo.
+- **Correção:** o arrasto do 2D (todos os tipos menos o pan, que já usa o dedo em px) guarda o retângulo do desenho no instante do toque (`drag.r0`, antes de o toque mexer na página) e mede o dedo contra ele. O zoom e o lugar da vista (VB) continuam valendo como antes. Sem mudança de página, o número é exatamente o mesmo de antes.
+- **Testes:** testTOQUEALCA_EletroPainel… falha antes a 768 ("painel 1645/700") e passa depois. Novo `testTELAMEXE_DesenhoQueMudaDeLugarNoToqueNaoViraArrasto` força 40 px a mais em cima do desenho logo depois do toque, em qualquer tela: falha antes a 430 ("painel 2555") e 1366 ("2520") e passa depois (a tremida não move o painel nem o módulo; o arrasto de verdade anda o que o dedo andou).
+- **P03 a 768 (testP03_DirecaoDeCrescimento…: "tela: esq anda ←, dir anda ←…"):** mesma origem. Confirmar/mostrar a prévia muda a altura da página, aparece a barra de rolagem e o desenho reescala 4%: todas as bordas "andam" na tela. Com `html{scrollbar-gutter:stable}` passa. Classificação (Chefe 03/12): **risco identificado**, só onde a barra de rolagem ocupa largura (janela estreita no Windows/Chromium; não no iPad/iPhone). O `scrollbar-gutter` NÃO é aplicado: mudaria a largura útil e as posições em todas as telas do Windows sem pedido.
+- **Complemento (Chefe 03/12):** o mesmo r0 vale pra todos os arrastos do desenho da frente (módulo, alças de medida, tamponamento, divisória, prateleira, recorte do forno, eletro, painel) e pros da planta (mover e mudar a largura, `pxR0`). A pedra já contava o dedo em px desde o toque (não tinha o erro). Girar o aparelho ou mudar a janela no meio do arrasto solta o r0 (volta a conta de sempre, sem retângulo velho). testTELAMEXE ganhou divisória, alça de medida, planta (arrasto de 60 px com o desenho andando 40 px pro lado: antes andava 570 de 941 mm a 430) e o girar (antes o r0 velho ficava).
+- **Correção do complemento (achado na família, 03/12):** o 1º `pxR0` fazia a conta do dedo sozinho e pulava os embrulhos do `px` (espelho da parede esquerda `WVMIRX`, planta em ângulo, deslocamento da planta): na parede esquerda o arrasto ia pro lado errado (testParedeEsquerda… "arrasto errado -3 de 57" a 430, todas as telas). Agora o ponto do dedo no desenho do toque é levado pro desenho de agora e a conta passa pelo `px` de sempre.
+
+## DIGITADO-FICA · posição digitada encostando no tamponamento MANUAL do vizinho ia sozinha 900 → 870 com aviso contraditório (Chefe 03/12, decisão opção 1) — Claude 7
+- **Erro (medido no publicado dfb7461a e no candidato b89f531e, iguais):** forno com tamponamento esquerdo manual; digitar "Da esquerda" 900 no aberto gravava 870 e mostrava "não cabe onde está… precisaria andar 30 mm. Nenhuma medida foi alterada". Fere a decisão do Adauto 22/11 ("posição digitada: fica no número digitado") e o §4/§12; o caso do tamponamento MANUAL do vizinho não estava coberto (o automático já ficava 900).
+- **Causa:** o guarda MEDIDA-DO-MARCENEIRO autoriza o encaixe da posição que acabou de mudar (campo, arrasto) e a passada de encaixe conta o tamponamento do vizinho (lt/rt): propõe 870 e grava. A frase "não cabe" vem de outra passada não autorizada (tem 900 × cabe 870).
+- **Correção (só o campo x digitado; guarda, arrasto e lote sem mudança de regra):** no `setv` do §12, se depois de aplicar a posição o app a trocaria por causa de um vizinho (`libColide` na posição digitada): par já aceito → fica no número digitado; senão nada muda e abre a mesma pergunta do §12 ("Aplicar mesmo assim"/"Cancelar") dizendo o quê, onde e quanto ("Entra 30 mm no tamponamento esquerdo manual do módulo 1."). Nesse caminho o aviso "não cabe… nenhuma medida foi alterada" não sai; fora dele sai como sempre. Aplicar mesmo assim aceita o par e fica no digitado (não pergunta de novo); Cancelar fica como estava.
+- **Teste:** `testDIGITADOFICA_PosicaoDigitadaFicaNoNumeroComTamponamentoManualDoVizinho` (vizinho manual à direita e à esquerda, aéreos, torre + balcão, guarda-roupas; Cancelar, Aplicar, não pergunta de novo, salvar e reabrir com peças/lista/plano iguais, ↶ volta). Falha no candidato (grava 1870/1230/1470/1570/640) e passa depois. Expectativas mudadas por esta decisão (comentário com a data no teste): testTamponamentoAutomatico… torre+balcão (junta 30 → "junta 0 (aplicou mesmo assim)") e guarda-roupas (junta 60 → idem): antes o digitado era encaixado calado pelos tamponamentos do modelo.
+
+## MESCLA-IPAD1024-R · ipad1024-r (1d6fd10d) em cima da etapa-4-integracao cf5a65e4 (Chefe 03/12) — Claude 7
+- **Conflitos:** histTick (HIST-SOLTO `drag.__fim` + HIST-ATRAVESSA `__histJunta`, os dois mantidos na mesma linha), i18n en/es (as duas listas somadas, sem chave repetida), testes e HISTORICO (os dois lados).
+- **Quebra achada na mescla:** testDIGITADOFICA, caso guarda-roupa: "sem pergunta · x 700" (esperado "pergunta · x igual"). **Causa comprovada:** o TORRE-TR (e7c10f0b/8b184eb8) deixa a sugestão "junta" aberta ao criar o 2º guarda-roupa ao lado do 1º; enquanto ela está pendente, o `placeFree` do §12 não conta a colisão entre os dois módulos dela ("os dois não se empurram"). Na pessoa de verdade, o toque no campo X fecha a sugestão (pointerdown fora da barra) e a pergunta aparece (conferido na sonda: sugestão aberta → toque no campo → fechada → pergunta "Em 700 mm…"). O teste digitava sem tocar em nada.
+- **Correção (só no teste, nenhuma expectativa mudou):** o caso toca no campo X antes de digitar, como a pessoa faz. Comentário com a data no teste. DIGITADOFICA, TORRETR e GELCRIA passam a 1366/430/820.
+- **Risco identificado (NÃO corrigido, levado ao Chefe):** sugestão "junta" que ficou velha (o módulo já saiu da junta) continua desligando a colisão entre os dois enquanto ninguém toca fora da barra. Ex.: digitar a posição só pelo teclado físico (Tab) logo depois de criar o 2º guarda-roupa/torre: a posição entra por cima do vizinho sem a pergunta do §12. A limpeza de sugestão velha hoje só existe para o tipo "encosta".
+
+## CASA-VAZIA · o 1º toque no ⌂ (centralizar) das vistas do lado não fazia nada (Chefe 03/12, Code 1 reprovou o ipad1024-r 499ec121: testNadaDeEnfeite…ParteA a 375 "semFuncao ⌂") — Claude 7
+- **Erro:** com módulo escolhido, abrir Esquerda/Direita/Superior/Posterior e tocar no ⌂: o 1º toque não mudava nada (botão sem função, §12). Reproduzido na base cf5a65e4 E na 499ec121 (sonda: viewBox e desenho IGUAIS no 1º toque; o 2º troca).
+- **Causa raiz:** a vista abre já enquadrada no módulo escolhido (camFit do módulo) e o ⌂ ("1º toque o módulo, 2º o ambiente") no 1º toque pedia de novo o enquadramento do módulo = o mesmo da tela (diferença só de fração de pixel, < 1 mm no viewBox). Não é do BARRA-TIPO: na base o 1º toque também não faz nada nas 4 vistas e nas 6 telas. Por que a bisseção do Code 1 apontou o BARRA-TIPO (provável, não reproduzido aqui: o testNadaDeEnfeite passou 3/3 na 499ec121 a 375x667x2/375x812x3): o NadaDeEnfeite compara o desenho inteiro, e uma fração de pixel no tamanho do desenho já fazia o 1º ⌂ "mudar" o texto do viewBox/desenho; o BARRA-TIPO deixa a barra de cima parada (o propósito dele), a fração some e o botão sem função apareceu.
+- **Correção (EM.mvCentro, só o ⌂ sem argumento, só câmera):** se o enquadramento pedido já é o da tela, o toque vai pro outro (módulo ↔ ambiente inteiro). Nenhum outro caminho do camFit muda.
+- **Teste novo:** `testCASAVAZIA_OPrimeiroToqueNoCentralizarSempreFazAlgumaCoisa` (4 vistas com módulo: cada ⌂ troca; sem módulo: depois de mexer na câmera o ⌂ volta ao centro; móveis iguais). Mesmo enquadramento = as 4 medidas do viewBox a menos de 1 mm. Falha antes na cf5a65e4 nas 6 telas (375x667x2, 375x812x3, 430, 820, 1024, 1366: "esq nada,troca,troca | dir nada,… | cima nada,… | tras nada,…"), passa depois nas 6.
+- **Comportamento correto (registrado):** sem módulo escolhido e câmera já no centro, o ⌂ não muda nada (já está centrado); ele volta a ter efeito assim que a câmera mexe.
+
+## ARQUECUT-ROLA · testItem34…ArqueCutNaoRola falhou uma vez no iOS (run 746, "comp · rolou 327") e passou na 2ª tentativa (risco de teste; 03/12/2026, Claude 5 a pedido do Chefe)
+- **Suspeita inicial (troca F→D do plano):** não se aplica. O ArqueCut (`#mcm`) calcula o plano final na hora (`mcCalc` com `CUTDEEP=1`, síncrono) e não tem busca de fundo. Trocar o jeito de cortar chama `mcCalc(1)`, que guarda o `scrollTop` e devolve depois de redesenhar.
+- **Medição do app (Chromium, CPU 1×/4×/6× via CDP, cenário do teste, 20 execuções por caso, 430x932x3 e 375x812x3):** a rolagem não mexe nem 1 px. Altura do conteúdo igual antes e depois (1979 → 1979 a 430×900); amostra a cada 10 ms durante o clique sem variação. **Comportamento correto.**
+- **Causa do 327 (risco de teste):**
+  - Antes de clicar, o teste rola o botão até o meio (`scrollIntoView`), espera 30 ms e lê a posição.
+  - No WebView do teste iOS (430×900), essa rolagem do próprio teste anda 785 → 456 = 329 px, quase o 327 do CI.
+  - No WebKit ela às vezes ainda não tinha chegado quando o teste lia a posição; chegava durante o clique e era contada como se o app tivesse rolado.
+  - **Não verificado no WebKit** (sem simulador aqui): é inferência pela coincidência dos números e pelo passar na 2ª tentativa.
+- **Correção (só teste):**
+  - Os dois testes do ArqueCut (`…NaoRolaAoTrocarOJeitoDeCortar` e `…LadosDaFitaAplicaSemRolar`) esperam a rolagem ficar parada (2 leituras iguais com 1 quadro de intervalo, até 1 s) antes de ler a posição, e de novo depois do clique.
+  - O primeiro mede também a posição do botão na tela (o que a pessoa vê): "botão no mesmo lugar da tela".
+  - Expectativas iguais ("rolou 0", "parada · 1"), sem afrouxar nada.
+- **Validação (Chromium, 430x900x3, CPU 1×/4×/6×):**
+  - Testes corrigidos, 20 execuções por carga (60): as asserções de rolagem e de botão passaram em todas.
+  - Teste corrigido sozinho a 6×: 15/15.
+  - No iOS: pendente, até o próximo run do CI.
+- **Risco identificado, NÃO corrigido (já existia, fora do escopo):** a 6× de CPU, rodando os dois testes do ArqueCut em sequência, a parte "mult" (multiplicador 2,5×, espera de 50 ms) às vezes vem `false`.
+  - Base 1351afb4 sem mudança: 2 falhas em 15. Versão corrigida: 3 falhas em 72.
+  - Só na parte "mult", antes da rolagem. Não aparece com o teste sozinho nem a 1× e 4×.
+  - Levado ao Chefe.
+
+## MULT-ESPERA · "mult" dos testes do ArqueCut vinha false a 6× de CPU (risco de teste; 03/12/2026, Claude 5 com ok do Chefe)
+- **Módulo:** bateria (`ios/ArquemestreTests/EditorWebKitTests.swift`), testes `…ArqueCutNaoRolaAoTrocarOJeitoDeCortar` e `…ArqueCutLadosDaFitaAplicaSemRolar`, parte "mult" (clicar 2,5× quando já está em 2,5×). O editor não muda.
+- **Como reproduzir:** Chromium 430x900x3, CPU 6× via CDP, os dois testes em sequência.
+  - Base 1351afb4: 2 falhas em 15.
+  - Falha `mult: "Já está em 2,5× o material · false"`. O aviso vinha certo; o PR é que tinha mudado.
+- **Causa raiz (comprovada com diagnóstico da diferença):**
+  - A única chave diferente era `PR.brain.p[projeto].t`, a hora do aprendizado do 🧠.
+  - O `draw()` agenda `learn()` para 700 ms depois (debounce), e o `learn()` grava `Date.now()` em `PR.brain`.
+  - Com a CPU lenta, esse timer, armado por ações ANTERIORES ao clique, disparava entre a foto do PR e a comparação.
+  - O clique no 2,5× não mudou nada do usuário. **Comportamento do app correto.**
+- **Correção (só teste):**
+  - Antes da foto, espera o PR ficar quieto: 2 leituras iguais com 1 s de intervalo, até 4 s.
+  - Depois do clique, espera o aviso aparecer (até 1 s) em vez de 50 ms fixos.
+  - Compara o PR inteiro, com `brain` incluído. Expectativa igual.
+- **Outros testes (risco identificado, não mexidos sem pedido):** comparam o PR inteiro depois de `draw()` também `testArquivoIlegivelGuardaCopiaEAvisaAntesDeGravarPorCima` e `testCustosFixosSemDuplicidade…`. Nunca falharam nesta medição, que não os rodou sob CPU lenta.
+- **Validação:**
+  - Chromium 430x900x3, os dois testes em sequência: 35/35 pares ok (5 a 1×, 30 a 6×). Antes, a base dava 2 falhas em 15 a 6×.
+  - iOS: pendente, até o próximo run do CI.
+
+## SUG-VELHA · barra "Tirar tamponamento da junta" velha deixa o móvel entrar por cima do vizinho sem a pergunta do §12 (03/12/2026)
+- **Origem:** risco achado pelo Claude 7 no TORRE-TR publicado (48afae4e), repassado pelo Chefe.
+- **Classificação:** erro comprovado.
+  - Reproduzido na base 1351afb4 a 1366x768, com o caminho do Claude 7 e com o teste novo, em torre, armário alto e guarda-roupa (2 vãos e 2P).
+- **Módulo:** editor, bloco da liberdade de composição (§12): `sugere`, o `placeFree` embrulhado e o `aplicaSug`.
+- **Como reproduzir:**
+  1. Criar um módulo e, em outra ação, o 2º ao lado. Nasce a barra da junta.
+  2. Sem tocar na tela, digitar o x do novo encostando a caixa na do vizinho: `setv('x', a.x+a.w)`.
+  3. Veio: o novo fica por cima do tamponamento do vizinho (colisão 3D), sem a pergunta.
+  4. Com a barra fechada, o mesmo x fica a 30 do vizinho, sem sobrepor.
+- **Causa raiz:**
+  - Enquanto existia uma sugestão (SUG), o `placeFree` tirava da lista de colisão os móveis dela ("junção com sugestão pendente: os dois não se empurram").
+  - A sugestão só saía num pointerdown fora da barra. Qualquer mudança sem toque (digitado, teclado, ↶, atribuição) deixava a sugestão velha valendo, com a colisão suspensa.
+- **Correção (na causa, sem mexer no que a barra faz):**
+  - A sugestão vale para o estado em que nasceu.
+  - Quando a ação que a criou termina (setTimeout 0), guarda posição, largura, altura, canto e tamponamentos (x, b, w, h, wing, tl, tr) dos móveis dela.
+  - Se algum muda:
+    - A barra da JUNTA expira (SUG = null, a barra some).
+    - As outras barras (folga, encosta, viz, fila…) continuam na tela com o botão, como sempre, mas deixam de tirar os móveis dela da colisão (`SUG.sp = false`).
+    - Expirar todas quebrava o `testModulosDeParedesDiferentesEncostamNoCantoSemEntrar`: a troca de vista da parede (wvGo) mexe nos números e a barra "Encostar no canto" sumia.
+  - A checagem roda na ENTRADA do desenho (o `draw` de fora, não os de dentro) e no `aplicaSug`.
+    - Na entrada do desenho a ação da pessoa já foi aplicada e nenhuma conta de teste começou.
+    - As contas de teste (tampJunta, autoTamp, folgaSug, rowJoin) mexem nos móveis e devolvem na mesma hora, então no meio delas a proteção continua como era.
+  - Sem mudança, a barra, o botão, a prévia e o ↶ continuam iguais.
+  - Tentativas descartadas:
+    1. Conferir no `placeFree`: no meio das contas, a barra da folga morria ou perdia a proteção. O `testFOLGASUGESTAO_` mudou a contagem e o botão: "2 módulos" e x945 em vez de "1 módulo" e x935.
+    2. Conferir só depois da ação (setTimeout): no mesmo desenho, o móvel digitado ainda ficava protegido.
+- **Outros módulos verificados:**
+  - Balcão e aéreo: nascem juntos, sem barra da junta. Digitar com a barra aberta dá o mesmo que com ela fechada (6/6 no teste).
+  - Os outros tipos de barra (folga, separa, fila, viz, paineis, prof, encosta, rod3) passam pela mesma expiração.
+- **Dependência (B): 4 textos sem tradução.**
+  - O `testI18N_GuardaRoupaLivreSecaoPreviasEMotivosTemTraducao` montava a cena "unir" com a barra da junta velha valendo: o vizinho mexido ficava por cima, protegido.
+  - Com a correção, o "unir" mostra o motivo real "não cabe onde está (parede, pedra ou outro móvel): precisaria andar N mm · Nenhuma medida foi alterada.", e esses textos não tinham chave em en/es.
+  - Entraram as 4 chaves em `i18n/en.json` e `i18n/es.json`. O teste não mudou.
+- **Risco identificado, NÃO corrigido (fora do pedido, existe na base com ou sem barra):**
+  - Ao digitar o x encostando a caixa na do vizinho, o `setv` só pergunta quando as CAIXAS se cruzam (`modOv`), não quando o tamponamento entra no vizinho.
+  - Em torre/GR o desenho devolve o móvel pra 30 do vizinho sem avisar.
+  - Em balcão e aéreo ele fica por cima do tamponamento sem pergunta.
+  - Vai pro Chefe decidir.
+- **Teste novo:** `testSUGVELHA_BarraDaJuntaVelhaNaoTiraOVizinhoDaColisaoAoDigitarAPosicao`.
+  - Antes (1351afb4): aberta = fechada 2/6, por cima sem pergunta 4, expira 0/4.
+  - Depois: tudo verde.
+
+## DIGITA-TAMP · "Da parede" da barra do 3D: tamponamento entrando no vizinho sem pergunta, ou posição digitada mudada sozinha (03/12/2026)
+- **Pedido:** Chefe 03/12, depois do quadro de reprodução, que foi enviado antes de qualquer mudança.
+- **Classificação:** erro comprovado nos dois pontos.
+- **Como reproduzir:** criar dois módulos iguais, um depois do outro, e digitar o x do 2º encostando a CAIXA dele na do 1º (o tamponamento do 1º fica no meio).
+- **Caminho 1 · campo X do painel (`coordAplica` → `mover`): estava certo.**
+  - Abre a prévia "⚠ Assim o módulo entra no vizinho … [Aplicar mesmo assim] [Cancelar]" uma vez só.
+  - Aplicar grava o digitado, e o vizinho fica intocado.
+  - Risco de texto, que só fica registrado: junto com a prévia sai o toast "você digitou N e não foi aplicado". É verdade enquanto a pessoa não responde.
+- **Caminho 2 · "Da parede" da barra do 3D (`data-mv3="wx"` → `setv('x', v, true)`):**
+  - (a) Torre e GR: o x digitado voltava +60 sozinho (os dois tamponamentos), sem aviso.
+  - (b) Balcão, inferiores, aéreo e superiores: ficava por cima do tamponamento do vizinho, sem pergunta. O toast dizia "Tamponamento automático tirado da junta…", mas o vizinho continuava com tr.
+- **Causa:** o `setv('x')` só pergunta quando as CAIXAS se cruzam (`modOv`). Depois, o `placeFree` do desenho empurra torre/GR, e o `tampJunta` anunciava um "tirado" que o §12 transforma em sugestão.
+- **Correção (uma fonte só):**
+  - "Da parede" chama o MESMO `p05Mover` do campo X: mesma colisão `libNovos` (com tamponamento, sem os pares aceitos) e mesma prévia `pvHtml`.
+  - A prévia aparece na barra do 3D, com os mesmos botões `[data-pfok]`/`[data-pfno]` dentro de `[data-pfino]`, tratados pelo mesmo clique do painel.
+  - `histCorta` antes, como no `coordAplica`, pra ser passo próprio do ↶.
+  - Exposto `window.p05PvHtml`.
+- **Outros chamadores conferidos:**
+  - `setv('x')` só é chamado por essa barra.
+  - Os campos `data-k` do painel e o `lzMed` só mexem em W, H, w, h, d, dE, n, q, stT, ou seja, medidas, não posição.
+  - Barra do 3D do móvel livre (X/Z, `lvTenta`): não muda o digitado nem fica por cima. Recusa com "ficou onde estava". **Risco identificado, não mexido:** pelo §12 seria pergunta em vez de recusa; é outra lógica (`lvTenta`) e fica pro Chefe decidir.
+- **Teste novo:** `testDIGITATAMP_PosicaoDigitadaComTamponamentoNoVizinhoPerguntaUmaVezEGravaODigitado`, com 10 famílias × 2 caminhos × parede do fundo e lateral = 40 casos.
+  - Antes (5d64049c): pergunta 20/40, espera 24/40, Cancelar 14/20, de novo 10/20, ↶ 10/20, reabrir 1/20, vizinho 30/40, toast falso 12.
+  - Depois: tudo verde.
+
+## SUG-VELHA 2 + MV3-FECHA (Code 2/Chefe 03/12, depois da aprovação do SUG-VELHA 5d64049c e do DIGITA-TAMP a4500c6c)
+- **(1) Mutantes M2/M4/M6 do parecer, que só a sonda do Code 2 pegava:**
+  - Entrou o `testSUGVELHA2_BarraQueNaoEJuntaVelhaSemProtecaoEAssinaturaDepoisDaCriacao`.
+  - M2 (barras que não são a junta sem `sp=false`) e M4 (`placeFree` sem o `sp!==false`):
+    - Cena: barra viz/folga em torre e GR, o vizinho muda (fica velha), e o x do outro encosta a caixa.
+    - Correto: aberta = fechada (65 do vizinho, sem sobrepor) 4/4, e a barra continua na tela sem proteger 4/4.
+    - M2 deu 0/4 e 0/4. M4 deu 0/4 e 4/4.
+  - M6 (assinatura síncrona):
+    - Cena: "Rack 2 portas + 2 gavetas" criado ao lado de outro rack ou de um balcão, em sala e cozinha.
+    - Correto: a barra viz continua valendo depois de redesenhar sem mudança, 4/4.
+    - M6 deu 0/4: a barra ficava velha sem ninguém mexer.
+  - O `aplicaSug` sem o `sugExpira` é equivalente (Code 2), por isso não tem assert.
+- **(2) MV3-FECHA, erro pré-existente que já estava na base:**
+  - Fechar o 3D (✕) com a barra "Mover no 3D" ligada deixava a `#mv3bar` visível por cima do 2D e o `MV3ON` ligado.
+  - Causa: o `#v3x` desligava os outros modos do 3D (RLED, CUT3, OCU3), mas não o `mv3On`.
+  - Correção: um listener no `#v3x` chama o `mv3Off()` (o mesmo do botão Pronto).
+  - Teste: `testMV3FECHA_FecharO3DDesligaABarraMoverNo3D`. Antes: "barra VISÍVEL · MV3ON ligado". Depois: escondida e desligado. Abrir de novo e ligar continua funcionando.
+## PEDRA3D · pedra editável pelo 3D (pedido do Adauto 03/12/2026, via Chefe; Claude 5)
+- **Pedido:** "No 3d opção de criar pedras sobre o armário tbm, aparecer todas opções aqui, pedra sobre armários, possível arrastar tbm, aumentar ou diminuir, colocar tamanho, cooktop ou cuba, pelo 3d". Referência em `engenharia/REFERENCIAS.md`.
+- **Módulo:** editor 3D (`app/src/main/assets/editor.html`):
+  - painel "＋ Criar no 3D › Pedras" (bloco FASE4 · M1);
+  - quadro da pedra (`itRender`/`ahSpecs`/`itObj`/`itSet`);
+  - bloco PEDRA3D no lugar da antiga trava.
+- **Erro achado no levantamento (comprovado):** "✥ Movimentar esta pedra" mexia na pedra "🔒 travada no 3D" (Direita 100 + Aplicar: x 0 → 100).
+  - **Causa:** a trava ficava só nos campos e nas setinhas do quadro (`LK3` e o ramo do `itRender`). O Movimentar (`mv3`, que já aceitava pedra do fundo e do lado) tinha caminho próprio, então a trava dizia uma coisa e o botão fazia outra.
+  - Com a trava fora (pedido de 03/12), as duas coisas agora concordam.
+- **O que mudou:**
+  - Saíram as duas travas: a do quadro/setinhas, e a do `itOpen` da pedra da parede do lado ("pra mexer nela, saia do 3D").
+  - O `itObj` acha também a pedra da parede do lado (`S.stw`). As setinhas e o arrasto dessa pedra usam o eixo da parede dela.
+  - Arrastar anda num eixo por vez (ao longo da parede ou altura), os mesmos eixos do Movimentar. ↶ num passo.
+  - A seção "🪨 Pedra sobre os armários" no Criar › Pedras chama as mesmas funções da aba Pedra (`addStone`, `cookPick`/`cubaPick` → `stItemAdd`). O que já existia lá continua igual.
+  - Quadro da pedra no 3D: cuba e cooktop, altura da saia e do frontão, frontão na parede inteira, rodapé de pedra, medidas dos lados, 📐 encaixar, resumo pra marmoraria e excluir. São os mesmos tratadores da aba Pedra; a pedra do lado é tratada dentro da vista da parede dela.
+  - Pedra solta (§4/§12): pelo 3D muda só a pedra. A diferença com os módulos de baixo vira aviso (módulo, topo, pedra, quanto) com botões "Ajustar …", que chamam `stFollowT` e `dSobPedra` (os mesmos do 2D).
+- **Testes:**
+  - `testPEDRA3D_*` (4 testes novos);
+  - 3 testes da trava trocaram de expectativa, com comentário "pedido do Adauto 03/12/2026": `testPedraTravadaNaoSome…` (edit3d), `testLEDChamaAguaEEditarNo3D` (dw 50) e `testSetinhasParedesECaixa` (st "xm,xp,zp,yp");
+  - `atalho3DFora` continua igual (o atalho `#v3pd` segue escondido).
+- **Riscos identificados (não mexidos, levados ao Chefe):**
+  - **2D × 3D nos módulos:** na aba Pedra do 2D, mudar a altura (`stFollowT`) ou a profundidade (`dSobPedra`) da pedra muda os módulos de baixo sozinho. No 3D é aviso com botão. Decisão do Adauto pendente.
+  - **`loadState` acrescenta `wing:0`** aos módulos sem o campo (já era assim na base). É só normalização, mas o JSON do projeto aberto difere do salvo nesse campo.
+  - **Atualização rápida junta o ↶:** ações a menos de ~1 s uma da outra viram um passo só no ↶ (já era assim).
+- **Pendência:** cuba e cooktop de pedra da parede do lado mexem pelos campos do quadro; as setinhas e o arrasto deles valem só na pedra do fundo (a geometria das setinhas é a do eixo do fundo).
+
+## CUBA-FORA · mudar a pedra empurrava a cuba/cooktop sozinho (§12; Chefe 03/12/2026, opção c; achado no PEDRA3D; Claude 5)
+- **Comportamento de antes (2D e 3D):** diminuir ou mudar a pedra levava a cuba e o cooktop pra dentro sem perguntar:
+  - qualquer campo do 2D (o `propagate` rodava `itClamp` em todas as cubas da pedra);
+  - a bolinha da ponta esquerda (`stResize`);
+  - o 📐 Encaixar (`stFitApply`);
+  - o quadro (`itSet`) e as setinhas do 3D.
+  Ex.: pedra 2735 → 1500, a cuba ia de 1255 pra 1000.
+- **Regra (§12):** o que é automático sobre o que já existe vira sugestão com botão; o app não altera uma vírgula sozinho.
+- **Correção (uma fonte só, 2D e 3D):**
+  - nenhuma dessas passadas empurra mais;
+  - nas mudanças da ponta esquerda, a cuba fica no mesmo lugar de verdade (só a conta relativa à pedra muda);
+  - `cubaFora(st)` diz qual e quanto ficou pra fora, usando a mesma conta `itClamp` (vale pra reta, L e U);
+  - o aviso aparece na aba Pedra e no quadro da pedra no 3D, com o botão "Trazer a cuba pra dentro da pedra" (`itClamp`, com ↶);
+  - o resumo pra marmoraria mostra "⚠ Cuba N: o recorte passa da borda da pedra · X mm …" (informa, nunca esconde).
+- **Continua igual:** criar a cuba/cooktop põe dentro (criação não é alteração). Também arrastar, girar ou usar as setinhas da própria cuba, e trocar o modelo (a ação é na cuba).
+- **Projeto antigo:** com a cuba dentro, nada muda e não aparece aviso. Com a cuba já fora (raro), aparece o aviso, e nada muda sozinho.
+- **Teste:** `testCUBAFORA_DiminuirAPedraNaoEmpurraACubaAvisaQuantoEBotaoTrazComDesfazer`. Falha antes (PEDRA3D 8ec8ec3d: `d2` "cuba false · sem aviso", `resumo` false, `d3` false) e passa depois.
+- **Commit separado do PEDRA3D**, pro Chefe levar ao Adauto e, se ele não quiser, tirar sem perder o resto.
+
+## PEDRA3D-FIX · reprovação do Code 1 em f059d568 (03/12/2026; Claude 5)
+- **(1) Travas mortas (comprovado):**
+  - "🔒 Espessura da pedra muda pela aba Pedra" e "🔒 Cuba e cooktop só saem pela aba Pedra" eram travas fora do bloco LK3 e continuavam valendo.
+  - Agora a espessura usa a mesma conta da aba Pedra (`S.st.e` + `draw`), na pedra tocada, e o 🗑 tira com 2 toques e ↶. O quadro do cooktop ganhou o 🗑, e a lista do quadro da pedra abre a cuba no quadro da cuba.
+  - Varredura de todos os controles dos quadros (pedra do fundo, pedra do lado, cuba e cooktop): sobraram só os sem efeito por motivo legítimo (valor já escolhido, 2º toque, abre outro quadro).
+  - Dois controles sem efeito saíram ou foram trocados:
+    - "＋ No meio" saiu (`stLatToggle` só faz nas pontas, como a aba Pedra);
+    - no cooktop com modelo, os campos de largura e profundidade que o `eleFix` desfazia viraram a medida do modelo + "🔁 Trocar modelo" (`cookPickRep`, agora acha também a pedra do lado).
+- **(2) Pedra errada (comprovado):**
+  - Os tratadores de saia, frontão e lateral procuravam o `data-stid` só em `S.stones` e caíam calados no `S.st` (a pedra do fundo).
+  - Formato, pernas do L, área molhada e `stOf` só olhavam `S.stones`, e ficavam mudos na pedra do lado.
+  - Agora procuram também em `S.stw`; `stid` informado e não achado não faz nada.
+- **(3) Ajuste dos módulos (comprovado):**
+  - `stFollowT`/`dSobPedra` pegavam todos os módulos (com a 2ª pedra mais alta, o módulo dela subia junto).
+  - Agora pegam só os módulos sob a pedra (`difMods`), com a mesma função do 2D vendo só esses. O aviso e o ajuste não entram mais na vista da parede.
+- **(4) Alvo da cuba (comprovado):** fechar o seletor sem escolher deixava o alvo, e a próxima cuba do 2D ia pra pedra do lado. Agora o alvo zera quando o seletor fecha.
+- **(5) Ordem de `S.stw` (comprovado):** ir e voltar da vista da parede punha as pedras daquela parede no fim de `S.stw` e trocava `S.st`/`S.m`. Agora `naPedra` devolve a ordem e a escolha, e redesenha no projeto normal (como o `wvGo('f')` do 2D).
+- **Risco identificado (já existia, não mexido):** com cuba na pedra da parede do lado, a vista do 2D daquela parede mostra o módulo de baixo sem fundo (regra `baseSemFundo`), e o projeto normal volta a ter fundo (`if(m.wing)return false`). O desenho da parede e a lista/corte discordam.
+- **Teste:** `testPEDRA3DFIX_TravasMortasPedraCertaNaLateralAjusteSoDaPedraAlvoZeraOrdemDoStw`. Falha em todos os itens em f059d568 e passa depois.
+  - `testPEDRA3D_Quadro…`: `ajAlt`/`ajProf` agora comparam só os módulos sob a pedra (comentário Code 1/Chefe 03/12).
+## PLANTA-11/12 · dois toques pra mover e rotacionar qualquer objeto + inserir com prévia (pedido do Adauto 03/12/2026, itens 11 e 12; plano aceito pelo Chefe)
+- **Classificação:** função nova, aditiva. Não é correção de erro.
+- **Como era (sonda em ac64e8a4, 3D):**
+  - Dois toques no módulo: com a câmera longe, abre o tamanho do módulo todo (it4); perto, escolhe a peça (SEL3 + e3).
+  - Dois toques num S.fr (cama, eletro…): arma "toque 2 vezes onde quer ele". Os próximos dois toques põem o item lá, inclusive EM CIMA de outro, sem pergunta. Isso é existente e ficou como risco §12 avisado ao Chefe.
+  - Dois toques na parede: abre porta/janela/vão (opch3).
+  - Segurar 2 s: menu m3Render, só pra módulo.
+  - Três toques: configurações.
+- **O que entrou (bloco PLANTA-12 no fim do editor.html):**
+  - Barra do item (`#pl12bar`):
+    - Aparece depois dos dois toques num módulo ou S.fr, sem 3º toque e sem gesto pendente.
+    - Diz "Peça: … · Móvel: …" ou "o item inteiro".
+    - Botões: [Mover] [Rotacionar] [Mais opções…]. O "Mais opções" abre o menu de segurar (módulo) ou o quadro do item (S.fr).
+    - O alvo é a superfície visível sob o toque (`__pickAlvo3`, mesmo rayHits do S.fr).
+    - Os dois toques de hoje continuam iguais.
+    - Usar a barra desarma o toque 2× pendente (`__frmvLimpa`, `__mdmvLimpa`).
+  - Mover:
+    - Usa o MESMO núcleo do ✥ Movimentar (`window.mov3d`), com campos → lados, ↕ frente/trás, ↑ sobe/desce. Aceita 0,5.
+    - Prévia: foto objeto a objeto, sem loadState, então nada é normalizado. Aplicar/Cancelar.
+    - "Arrastar no 3D" = `mv3On`.
+  - Rotacionar:
+    - S.fr: pelo `f.ang` (o mesmo campo do GIRAR-TODOS de 29/11, somado ao giro antigo, que não é convertido). 90/−90/180, livre (régua) e ângulo digitado.
+    - Módulo livre: pelo `lvGira`.
+    - Módulo preso à parede: SEM Rotacionar, ponto C aguardando o Adauto.
+  - Histórico: a prévia não grava passo (histTick embrulhado). Aplicar/Inserir cortam o passo antes de soltar a prévia, então são sempre um passo próprio do ↶/↷.
+  - B (troca de parede pelos dois toques no lugar novo, MDMV/mdDropAt):
+    - Se o módulo iria pra OUTRA parede, ele volta como estava e aparece "Trocar o módulo de parede? Destino: …" com [Levar pra lá]/[Cancelar].
+    - Na mesma parede continua direto.
+    - O `__mdDrop` (API de teste) não mudou.
+  - PLANTA-11 (inserir com prévia), atrás da chave `PR.insPrevia`:
+    - 'nao' é o padrão e funciona igual a hoje. 'sempre' vale pra toda inserção pelo catálogo. 'casa' vale só com `window.PLANTA_CASA`. O ponto E aguarda o Adauto.
+    - Entradas: catálogo `data-tpl`, catálogo novo, Criar do 3D `data-cmod`.
+    - A prévia mostra o módulo no lugar, com o conflito (`libNovos`), e deixa corrigir a posição. [Inserir aqui]/[Cancelar].
+    - O que já existia volta intacto depois que a ação da criação termina. Ex.: hoje a criação tira o `tr` do balcão vizinho; na prévia ele fica.
+    - O `newTpl()` não mudou.
+- **Regressão minha achada na bateria e corrigida antes de entregar:** eu tinha criado `window.__itOpen`, mas esse nome já existia (API de teste que devolve `{h,bdr}`). Os testes de geladeira, pedra e micro-ondas travados quebraram, 876/879. Tirei o meu, e o "Mais opções" usa o de sempre. Conferi que nenhum outro nome novo existia na base.
+- **Teste existente com expectativa mudada:**
+  - `testTorrePortasSeparadasPortasAbremMoverDe2ToquesEPlantaSemSobrepor`: agora confere a pergunta e confirma em "Levar pra lá". O resultado continua "d".
+  - Comentário no teste: "pedido do Adauto 03/12/2026, item 12".
+- **Testes novos:**
+  - `testPLANTA12_DoisToquesNaCamaMoverRotacionarCancelarDesfazerEParedeAoLado` (casos 2 e 3 do item 13).
+  - `testPLANTA12_ModuloBarraPecaEMovelMaisOpcoesLivreGiraEOutraParedeConfirma` (B).
+  - `testPLANTA11_InserirComPreviaPreservaOsExistentesEChaveDesligadaIgualHoje` (caso 1 do item 13).
+  - Na base ac64e8a4 os três falham. Depois: 3/3.
+- **Pendente:**
+  - C e E: resposta do Adauto.
+  - Barra na planta 2D (hoje só no 3D).
+  - Vídeos e plataformas reais (iPhone/iPad/Android/Windows).
+  - Medição de desempenho do item 13.
+
+### PLANTA-11/12 · adendo C e E (03/12/2026, respostas do Adauto: "1 e 2 livre escolha do cliente"; ver DECISOES_TECNICAS)
+- **C · Rotacionar no módulo de parede:**
+  - Girar solta o módulo no mesmo lugar (`window.__mv3Solta` = `solta(m,0)`) e gira em volta do centro.
+  - Se o `lvTenta` recusar (ex.: "entraria na parede do fundo (200 mm)"), gira assim mesmo pelo `window.__lvGiraForca` (a mesma conta do `lvGira`, sem a recusa) e a prévia avisa. Só grava no Aplicar (§12).
+  - Isso vale também pro módulo que já era livre: antes, o giro recusado pelo `lvGira` não acontecia e não avisava nada.
+- **E:** `STDOPT.insPrevia` mais `stdChips('insPrevia')` nos Ajustes. O `insPreviaLiga` lê o `PR.insPrevia` ou o `STD().insPrevia`. O padrão é 'nao'.
+- **Tradução:** 46 chaves novas em en/es (barras, prévia, ajuste). Os rótulos ⟳/↕/↑ viraram 🔄 e texto puro, porque esses símbolos não são separadores do tradutor.
+- **Testes:** `testPLANTA12C_RotacionarModuloDaParedeSoltaComPreviaEConfirmacao` e `testPLANTA11E_AjusteInserirDiretoOuComPreviaEscolhaDoCliente`. Os dois falham em c1d48d59, de antes de C/E, e passam agora.
+- **Teste meu ajustado:** `testPLANTA12_Modulo…` passou de "rotacionar false" pra "rotacionar true", com o comentário C (Adauto 03/12/2026).
+
+### PLANTA-DONO · reprovação do Code 2 no c50f6d05 (03/12/2026)
+- **Erro comprovado 1: a prévia perdia edições feitas com ela aberta.**
+  - (a) Barra do item com prévia no módulo 0, e outro módulo muda pelo "Da parede" da barra do 3D (3500 → 3300): voltava a 3500 no Aplicar e no Cancelar.
+  - (b) Prévia de inserção, e a altura de um módulo existente muda (820 → 720): voltava a 820 no "Inserir aqui" e no Cancelar.
+  - Causa: a prévia guardava a foto de TODOS os objetos e restaurava todos (`restaura(PREV.st)`, `insOk` com `F.k`, `insNo` com `restauraL`).
+- **Correção 1: a prévia é dona só do que ela mexeu.**
+  - `dono(K)` guarda, por objeto e por chave, o valor de antes e o da prévia. `devolveDono` devolve só essas chaves, e só se ainda estiverem como a prévia deixou.
+  - Na inserção, o Cancelar tira só o que a criação acrescentou em cada lista. O "Inserir" não toca em mais nada; o existente já foi devolvido logo depois da criação.
+- **Erro comprovado 2: fechar o 3D (✕) com a prévia da barra aberta.**
+  - A barra continuava visível, o módulo ficava na posição da prévia e o `snapState` gravava a prévia.
+  - Correção: o `#v3x` cancela a prévia da barra e fecha a barra.
+- **Teste:** `testPLANTADONO_PreviaSoDesfazOQueElaMexeuEFecharO3DCancela` cobre os dois caminhos, com Aplicar/Inserir e Cancelar, mais o fechar do 3D.
+  - Antes (c50f6d05): outro x 3500, altura 820, "x 300 · gravado 300 · barra VISÍVEL".
+  - Depois: tudo verde, na 1366. Os testes da planta (9) passam na 430.
+
+## INS-FICA · no merge sabado-mover a prévia de inserção não ficava na posição digitada (04/12, família do item 31 × SUG-VELHA × PLANTA-11) — Claude 6
+- **Erro (800b3bb0, 1366/430/820, 3/3):** `testPLANTA11_InserirComPrevia…` veio "em cima 0 · livre 0", esperado "em cima 1 · livre 0". Na prévia de inserção, digitar a posição em cima do móvel que já existia (x=100) jogava o módulo novo de volta pro lugar livre (935) e o conflito vermelho não aparecia. Nos dois pais passa: 61e51a20 (sem SUG-VELHA) e abef4b08 (sem a prévia).
+- **Causa raiz (comprovada com rastro do setter):** o x digitado na barra (`#insbar [data-ins=x]`) é visto pela guarda do item 31 como movimento da pessoa (MOV: posição ≠ a última vista), então a passada pode mexer no x. No 61e51a20, a barra de sugestão da junta, criada junto com o módulo novo, tirava o vizinho da lista do `placeFree` e o módulo ficava; com o SUG-VELHA (abef4b08), digitar a posição expira a barra e o `confineAll → placeFree` (linha ~17523) empurrava o módulo pro lugar livre.
+- **Correção:** o `placeFree` não mexe no módulo da prévia de inserção (`window.__insFica(m)`: INS aberta e m é um dos módulos novos). Ele fica onde a pessoa digitou, e a barra mostra o conflito (§12, item 11). Nada muda fora da prévia: criar sem prévia, arrastar e o SUG-VELHA continuam iguais.
+- **Teste:** o próprio `testPLANTA11_InserirComPrevia…` (falha no 800b3bb0 3/3 a 1366; passa depois). Também conferidos PLANTA12, PLANTADONO e SUGVELHA (8/8) em 1366/430/820.
+## ANDAR-CASA · o 🚶 Modo pessoa atravessava paredes e a porta aberta na visita ficava gravada no projeto (Adauto 03/12, item 9 do "Desenhar planta 2D"; Chefe 03/12) — Claude 7
+- **Erro (reproduzido na ac64e8a4 com o testANDARCASA a 1366):** a colisão só via caixas de móveis e um retângulo fixo da sala `[150,S.W-150]×[250,roomD()+1500]`: a pessoa atravessava a parede criada no meio da casa (S.xw, "atravessou (z 1000)") e a parede do lado com ângulo; começava dentro de uma parede ("dentro da parede (z 2880)"); tocar na porta na visita gravava `open:true` NO PROJETO (snapState mudava e a porta continuava aberta depois de sair); não havia teclado, joystick nem "Voltar ao 3D".
+- **Causa raiz:** o Modo pessoa (fpWalk/fpHit/fpFree) nasceu para uma cozinha retangular; os dois caminhos de "abrir porta no modo pessoa" (touchOnly das portas da sala e one3_xo das portas das paredes criadas) mexiam no `o.open` do projeto.
+- **Correção (evolutiva, o que existia continua):** `planSegs()` = lista única de segmentos da planta (fundo; laterais com ângulo e orientação fora/meio/dentro; paredes criadas; meia parede e vidro também bloqueiam; colunas S.geo e ilhas/muretas S.isl como retângulos) com os vãos reais (S.ops e w.ops). `planHit` entra no mesmo `fpHit` dos móveis (sem segunda lógica); o retângulo fixo virou o limite da casa + 1,5 m (só fecha o que não tem parede). Vão passa se é porta aberta (no projeto ou só na visita), vão ou abertura, no chão, com largura ≥ 2×220+60 e altura ≥ 1500; janela nunca. Porta aberta na visita fica em `FPDOOR` (fora do projeto), é desenhada pela mesma folha (ANT do `od`, respeita hg/out) e fecha ao sair; fora da visita e na vista do cliente o toque na porta faz o que fazia. Aviso diz o que parou (parede, porta fechada · toque nela pra abrir, janela, coluna, ilha, mureta). Controles montados só na 1ª entrada: dedo no lado esquerdo do 3D = joystick (toque sem arrastar ali continua tocando), lado direito e mouse olham como sempre, WASD/setas andam; setas ▲◀▼▶ continuam. "↩ Voltar ao 3D" visível volta à câmera de antes. Nome do botão numa constante `FPNOME` (o Adauto decide se vira "Andar pela casa"). A base de cômodos (claude/planta-base) alimenta o mesmo `planSegs` depois.
+- **Teste:** `testANDARCASA_ParedesPortasEJanelasDeVerdadeNoModoPessoa` (começo livre, parede do meio para, porta fechada para, toque abre só na visita e passa, janela não passa, lateral de 60° para, W/S andam, joystick esquerda anda e direita olha, "Voltar ao 3D" visível, câmera de antes, projeto byte a byte igual, porta volta fechada).
+- **Formato da planSegs (03/12, depois do aviso do Claude 4):** a planSegs sai no MESMO formato da base de cômodos (claude/planta-base E2): `[{id,a,b,t,h,tp,ops:[{x,w,h,b,t,…}]}]`, paredes de hoje na linha da face de dentro e S.xw na própria linha a→b (conferido no room3xw: `BG(bg,A(-t/2,0),ex_)`, corpo centrado; corrigido junto com o Claude 4, que tinha deslocado e desfez); só é definida se não houver outra (a da base fica no lugar). Colunas e ilhas não são parede: entram como retângulos na colisão. A parede é uma faixa de t em volta da linha: nas paredes de hoje a pessoa para t/2 antes do que pararia pela face (≈ 75 mm a mais), aceito para não depender do lado do corpo, que o formato não traz.
+- **Achado na bateria e corrigido:** o "↩ Voltar ao 3D" ficava visível sem função quando o open3D ou o ✕ do 3D zeravam a visita sem o fpStop (testNadaDeEnfeite3DEValoresParteB1 "semFuncao"). Agora ele só aparece com a visita ligada.
+- **Reprovação do Code 1 (04/12, Chromium 153):** testANDARCASA "portaAberta: fechada · parou em 3160" + W/joystick 0. Reproduzido aqui com OUTRA ABA NA FRENTE (o Chromium não dá quadros pra aba escondida): a porta estava aberta no estado (FPDOOR), mas a folha anima por quadro e o fpObs ainda contava a caixa da folha → o corpo parava. Era lógica dupla (estado do vão + caixa animada). Correção: folha/batente/vidro de porta e janela (b.op/b.xop) saem do fpObs; quem decide é o vão na planSegs, pelo estado. Teste confere o estado da porta (fp3api.portas), não o ângulo da animação. A bateria (tools/bateria_editor.py) traz a aba do teste pra frente (Page.bringToFront) antes de cada teste: andar e animar por quadro só existem em aba visível. Com outra aba na frente: passa 3/3 (com e sem a mudança da ferramenta).
+- **Relógio conduzido (Chefe 04/12):** o passo do andar saiu do laço de quadros (`fpPasso(dt)`, o quadro chama como sempre) e `fp3api.passo(ms)` avança o andar em passos de até 100 ms; o teste segura W/S e o joystick e conduz 600–700 ms por ele, sem depender de a aba ter quadros nem da velocidade da máquina (asserções iguais). Prova: com a aba do editor escondida desde o começo e a ferramenta antiga, o teste da 5756504f falha ("portaAberta: fechada") e o novo passa.
+- **Causa na máquina do Code 1 (confirmada por ele, 04/12):** a aba estava visível e com foco; dentro do Modo pessoa o 3D por software (swiftshader) dá só 1 quadro a cada 2 s, então o laço de quadros quase não anda. Aqui reproduzi o mesmo efeito por outro caminho (aba escondida, sem quadros). Nos dois casos: sem quadros. Correção igual (vão decide pelo estado + relógio conduzido). Aprovado pelo Code 1 em 67d70cac (testANDARCASA 430/375/820/1366, também com a ferramenta antiga; família 232/232 a 430 e 375).
+- **Ressalvas do Code 1 (não bloqueiam):** o requestAnimationFrame(loop) de verdade do fpGo não é exercitado pela bateria; a folha girando no 3D na visita fica sem conferência (o teste confere o estado). Não rodado: WebKit e aparelho.
+- **Teste dos quadros de verdade (Chefe 04/12, ressalva do Code 1):** `testANDARCASA_QuadrosDeVerdadeAndamEGiramAFolha`: W segurada anda pelo laço requestAnimationFrame do fpGo (sem fp3api.passo); a folha aberta na visita gira até 90° e chega à face da parede + a largura da folha (2875+800); ao sair volta a 0° e ao plano da parede. Espera o estado (até 12 s). Passa a 375/430/820/1366; na base sem a visita (d08917a8) falha (W parado, folha não gira).
+- **Nome (Chefe 04/12, provisório, avisado ao Adauto):** "🚶 Andar pela casa"; com a visita ligada o mesmo botão diz "✕ Sair de Andar pela casa"; a ajuda do teto cita o nome novo. Porta aberta só na visita: mantida (decisão provisória do Chefe, levada ao Adauto).
+- **Decisão pro Chefe (levantada pelo Code 1):** antes a porta aberta no Modo pessoa ficava no projeto (o.open); agora fica só na visita, como o item 9 pede ("a abertura temporária da porta não altera o projeto salvo"). Fora da visita e na vista do cliente, igual a antes.
+- **Porta da parede criada:** usa o abrir-só-na-vista do Claude 3 (xopAbrir/xopAbrirVer, claude/planta-porta) quando existir; mescla de prova: 1 conflito na linha ANT do OPD_ → `(window.fpPortaAb?fpPortaAb(o):o.open)?(o.__ang>0?o.__ang:90):0`; ANDARCASA + PORTAANGULO 7/7 a 1366 e 375.
+- **Pendências:** tradução en/es dos textos do 3D (o 3D hoje não passa pelo dicionário: "Modo pessoa", "Em pé"… também não estão lá); escolher o ponto inicial na planta (opcional no pedido); cômodo selecionado depende da base de cômodos; porta em parede criada diagonal não existe ainda (xopOk recusa), então ali não há vão.
+
+## PLANTA-E3-POSICAO · móvel da face nova andava sozinho quando o começo da parede andava (Claude 8, 04/12/2026; corrigido por Claude 4)
+- **Erro comprovado** (reproduzido em d872952a, sem o painel da trena):
+  - cena do testPLANTABASE_E3, móvel na face X6:+ com x 1000;
+  - planSetWall('X6',{len:1500},{fixa:'b'}): a ponta a anda;
+  - abrir e fechar a vista da face → lz do móvel mudou (1000 → 1435);
+  - o ↶ da parede não devolvia o móvel.
+- **Causa:** na vista de face nova o x do móvel fica fora da face (negativo). O `confineAll` do `draw()` (`confine`/`placeFree`/`stPush`) puxa o x pra dentro da parede, e na volta o `toCanonF` lia o x novo como se fosse da pessoa e recalculava lx/lz.
+- **Correção (na causa, sem mexer nos outros caminhos):** dentro da vista de face nova, o que o `confineAll` mudar em x/w de um módulo volta ao que estava. O arrasto da pessoa não passa pelo `confineAll` e continua valendo. O aviso de sempre ("cabem apenas … Nenhuma medida foi alterada") continua saindo. Fora das vistas de face nova nada muda.
+- **Módulos semelhantes:** as laterais 'e'/'d' seguem o caminho de hoje. Nelas o x é da própria lateral e o comprimento da lateral não muda a origem, então não há conversão de referencial.
+- **Teste:** testPLANTABASE_E3 "paredeAnda": x na vista −1200, posição real igual.
+
+## PLANTA-E3-HIST · abrir a vista da face gravava um passo no histórico depois que o começo da parede andava (Claude 8, 04/12/2026; corrigido por Claude 4)
+- **Erro comprovado** (reproduzido em 38c58ce3):
+  - cena E3 com móvel na X6:+;
+  - planSetWall('X6',{len:1500},{fixa:'b'}) faz o histórico +1 (certo);
+  - abrir a vista X6:+ e voltar faz o histórico +1 a mais. O dado só tinha mudado o x de vista do móvel (−400); lx/lz iguais;
+  - efeito: o primeiro ↶ parecia não fazer nada.
+- **Causa:** o `toViewF` escrevia o x de vista no móvel, e o `toCanonF` deixava esse x no dado quando a pessoa não mexia. Como a origem da face mudou, o x mudou, e o `histTick` via diferença.
+- **Correção:** o `toCanonF` devolve o x guardado (ou a falta da chave) quando a pessoa não mexeu. Quando mexeu, segue como antes (lx/lz novos).
+- **Teste:** testPLANTABASE_E3 "paredeAndaHist". Falha em 38c58ce3 ("passos 2 · … false") e passa depois.
+
+## PLANTA-AVISO · parede encurtada não avisava o que ficou fora dela (Chefe 04/12/2026, achados do Claude 8; corrigido por Claude 4)
+- **Erros comprovados** (reproduzidos em 38c58ce3/5767f915, teste novo falha lá):
+  1. porta e janela de parede nova que ficavam fora depois de encurtar: a prévia da trena avisava, mas depois do Aplicar o app não avisava;
+  2. o COMEÇO da parede anda e o móvel fica antes do começo: ninguém avisava;
+  3. na vista da face, o aviso do móvel saía ou não conforme o histórico. A vista escolhe o móvel sozinha (`st.auto`), e a guarda (`MOV`) tratava a troca de x da vista como "a pessoa mexendo".
+  - **Família:** parede de hoje (fundo e laterais) também não avisava porta e janela fora depois de encurtar.
+- **Causa:**
+  - `fgForaParede` só olha a parede da vista (pedra, objeto, painel), e nunca olhou portas e janelas nem as paredes novas fora da vista delas;
+  - a guarda registrava a posição vista (`LX`) só nas passadas, não na troca de vista.
+- **Correção:**
+  - `planAvisosFora()` entra na mesma lista do aviso de sempre (`fgForaParede`). Na planta: portas e janelas de toda parede (de hoje e nova), móveis da face nova (posição real projetada na face), painel, pedra e objeto da face. Na vista: a parede da vista. Texto: o quê, onde, quanto;
+  - a guarda ganhou `__fgVisto()`, chamada na entrada e na saída da vista de face nova;
+  - só aviso: nada é movido nem medido de novo.
+- **Risco identificado (não mexido, decisão do Adauto/Chefe):** porta, janela e o que está guardado na face (painel, pedra, objeto) são medidos a partir de uma ponta da parede. Quando ESSA ponta anda, eles acompanham a ponta no mundo (o móvel da face não acompanha, fica no lugar). Ver o relatório ao Chefe.
+- **Teste:** testPLANTAAVISO_ParedeEncurtadaAvisaOQueFicouForaSemMoverNada (falha em 38c58ce3, passa depois).
+## PORTA-ANGULO · porta, janela e vão em parede criada de qualquer ângulo (Adauto 03/12/2026, "Desenhar planta 2D" itens 2, 5 e 8-PORTA, via Chefe) — Claude 3
+- **Pedido:** porta/janela/abertura em parede criada de qualquer ângulo, com o vão no 3D e na planta (folha e arco); "Lado da dobradiça" e "Abre para" separados; olhar pelo outro lado troca só os nomes; arco cruzando móvel/elemento avisa; editar depois com prévia + confirmar, ↶ num passo, trava respeitada; projeto antigo igual.
+- **Como era (ac64e8a4):** `xopOk` recusava parede diagonal (`g.skew`): na diagonal não entrava porta. A planta (`plExtra`) não desenhava nenhuma abertura de parede criada (nem na reta). O quadro (`xopBox`) tinha só botões de alternar `hg`/`out` e gravava cada mudança na hora.
+- **Correção (uma fonte só, `editor.html`):**
+  - `xopOk` aceita qualquer ângulo (meia parede e vidro continuam recusando).
+  - Na diagonal, os pedaços da parede furada (`room3xw`) e as peças da porta/janela (`xopDraw` → `OPD_`) são montados como na parede reta no eixo +x a partir de `w.a` e girados pelo `rotY` de sempre (`xopTr`/`xopRot`). Parede reta (0/90°) e as 3 paredes do ambiente seguem o caminho de antes (assinatura das caixas do 3D igual ao ac64e8a4).
+  - Planta: `xopPlanta` (grupo `data-xopg`) recorta o vão e desenha folha + arco com o mesmo `swing()` do `plantaSvg` (passado ao `plExtra`). A folha segue as regras do `OPD_` (`xopSw`): dobradiça em x (`hg` e) ou x+w (`hg` d), na face +n; abre pra +n, ou pra −n com `o.out`. A ponta da folha aberta no 3D cai no fim do arco da planta (40 mm = espessura da folha).
+  - Quadro: "Lado da dobradiça" e "Abre para" separados, gravando `o.hg`/`o.out` como antes. Esquerda/direita e "lado de cá/outro lado" pelo lado de quem olha (`xopLado`, direção da câmera). O gancho `xopAbreLabel` (nome próprio, pra não colidir com o `planOpLabel(paredeId,lado)` da base do Claude 4) usa `planRoomAt(x,z)` quando a base da planta tiver ("Abre para a cozinha").
+  - Edição: prévia (só o 3D redesenha) até o ✓ Confirmar = 1 passo do ↶; ✕ Cancelar (ou trocar de seleção) volta o JSON igual. Travada (`o.lk`), obra travada ou só leitura: não muda, avisa.
+  - Conflito: `xopConf` olha o setor do arco nas caixas do 3D (móvel, elemento, pedra, ilha, elemento da obra, outra porta) na altura da porta e avisa no quadro + arco vermelho na planta; nada é bloqueado nem mexido.
+- **Testes (falham no ac64e8a4, passam agora; 375/430/820/1366):** `testPORTAANGULO_PortaJanelaEVaoEmParedeDiagonal30_45_60No3DENaPlanta`, `…_LadoDaDobradicaEAbreParaPeloLadoDeQuemOlhaComPreviaEConfirmar`, `…_ArcoDaPortaQueCruzaElementoAvisaSemMexer`, `…_SalvarReabrirEProjetoAntigoIgualByteAByte`; guarda `…_TresParedesEParedeRetaFicamIguaisAoAntes` (caixas do 3D `ae472d33:4342`, a mesma do ac64e8a4). `testPortaJanelaEBlindexNasParedesCriadas`: parede torta passa a aceitar e o fluxo clica ✓ Confirmar depois de digitar (comentário com o pedido e a data).
+- **Evidência:** `engenharia/porta_angulo/` (planta com folha e arco; 3D com a porta aberta; quadro).
+- **(d) Abrir só na vista (Chefe 03/12, pro item 9 · visita, Claude 7):** `window.xopAbrir(id, graus)` abre a folha da porta da parede criada pelo mesmo caminho do `OPD_` (ângulo animado, `o.__ang` só na cópia de desenho), respeitando `o.hg`/`o.out`; 0 fecha, `null` volta ao do projeto; `window.xopAbrirVer(id)` lê. Fica em `XOVIEW`, fora do `snapState`. Teste `testPORTAANGULO_AbrirAPortaSoNaVistaRespeitandoDobradicaESentido`.
+- **"+ Porta" / "+ Janela" da planta (Chefe 03/12):** `window.planPortaFluxo(tipo,{nav})` (gancho da barra da E2 do Claude 4) arma o toque; o toque na planta (`#planta2d [data-pl2svg]`, mesmo `getScreenCTM` da base) acha a parede pelo `planHit` da base e cria a abertura pelo MESMO caminho do 3D (parede criada: `xopNew`; paredes do ambiente: `add3Op` + `opPlace`), um passo do ↶. Quadro da planta (`#plporta`): medidas, "Lado da dobradiça" e "Abre para" em prévia (só a planta redesenha) até o ✓ (1 passo); ✕ volta. Lado de quem olha = face tocada (`X5:+`/`X5:-`). `planRoomAt` da base devolve o cômodo (objeto): usa `.nome`; se os dois lados dão o mesmo cômodo, fica "lado de cá / outro lado". Teste `testPORTAANGULO_MaisPortaEMaisJanelaDaPlantaComQuadroPreviaEConfirmar` (sem a base); com a base, conferido num merge local com `claude/planta-base` @ 08546cec (foto `planta_mais_porta.png`).
+- **REVISÃO Code 1 (03/12, 95fd5920 reprovado) · PREVIA-VAZA:** com a prévia aberta, tocar no vazio do 3D (`one3`: `XOSEL=null; XOB.hidden=true` sem `xopCancel`) ou fechar o 3D deixava a prévia no op real; o próximo `draw()` punha passo no ↶ e o `snapState` salvava a prévia sem ✓. **Causa:** a prévia mexe no op de `S.xw` e só o ✕/troca de seleção cancelava. **Correção (causa, não sintoma):** `snapState` sempre lê a porta como estava antes da prévia (`XOED.orig`/`PLQ.orig`), então nem histórico nem salvar nem backup levam prévia; `draw` com prévia sem quadro à vista cancela; o toque no vazio cancela; `loadState` (abrir projeto, ↶/↷) descarta a prévia pendente sem regravar e, fora do ↶, zera `XOVIEW`; `XOCONF` zera ao fechar; `xopConf` usa o contorno da peça girada (gp) e não a caixa alinhada; textos novos no en/es (botões do "Abre para" com o nome do cômodo só, títulos compostos com " · "). Teste `testPORTAANGULO_PreviaNaoVazaProProjetoAoFecharSemConfirmar` (falha no 95fd5920 com "vazio hg d · ed 1 · ↶ +1 · salvo d"). Instável "▁": é o botão de minimizar que o `qMin` põe conforme o momento; o teste passa a ignorar ▁/▢.
+- **Pendente / não verificado:** o nome do cômodo no "Abre para" espera o `planRoomAt` da base; a parede criada não tem vista 2D de frente (o "de frente" é o 3D); aparelho real não testado.
+
+## APAGA-PAREDE · parede nova apagada deixava o móvel da face sem parede e sem aviso (nota do Code 2 no 048cf713; Chefe 04/12/2026; corrigido por Claude 4)
+- **Erro comprovado:**
+  - depois de apagar uma parede nova (o ✕ da parede no ambiente), o móvel continua com `m.face` apontando pra ela, sem aviso;
+  - `wvGo` nessa face deixava a tela sem vista (de dentro de outra vista ia pra `null`);
+  - reabrir o projeto também não avisava.
+- **Correção:**
+  - nada some e nada anda: o móvel continua no lugar, como móvel livre (planta e 3D iguais), e o dado não muda (§12);
+  - `planAvisosFora` avisa quais móveis estavam na parede que não existe mais;
+  - `wvGo` não abre face de parede apagada: fica onde está, com aviso;
+  - ↶ volta a parede.
+- **Item 2 do mesmo pedido:** o aviso do Aplicar fora da vista é igual à lista de sempre e ao `planEnsaia`. Comprovado em assert.
+- **Teste:** testPLANTAAPAGA_ParedeApagadaMovelContinuaNoLugarComAviso (falha em 048cf713, passa depois).
+
+## DEDO2-ALCA · 2º dedo em cima de uma alça não dava pinça e ainda mexia no projeto (Chefe 04/12, família do PINCA-NUMERO) — Claude 6
+- **Erro (reproduzido no abef4b08, 375/430/768/820/1366):** com o 1º dedo no desenho, o 2º dedo que caía em cima de uma alça era tratado como toque na alça e a pinça não começava. (a) Ponta da trena (`data-trh`): sem zoom. (b) Parede da planta (`data-plwall`): sem zoom e a parede ficava escolhida. (c) 3D, bolinha do ambiente (`data-rh`): sem zoom e a parede da sala mudava (4000→4030). (d) 3D, ↔ do módulo (`data-mv`): o módulo mudava de lugar. (e) 3D, alça de borda (`data-hk`): o módulo mudava de medida.
+- **Causa raiz:** 2D: os ouvintes em captura da trena (`$('svg')`, linha ~3662) e da planta (`document`, linha ~8913) paravam o `pointerdown` sem olhar se era o 2º dedo; o `#svg` nunca via esse dedo. 3D: as alças ficam numa camada ao lado do quadro (`#v3`, fora do `cv3`). O 2º dedo começava o arrasto da alça (ADRG/mover/borda) e o quadro nunca recebia esse dedo.
+- **Correção:** 2D, igual ao PINCA-NUMERO: toque não primário não é toque na alça (`if(e.pointerType==='touch'&&!e.isPrimary)return`) na trena e na parede da planta. 3D, no ponto comum: um ouvinte em captura no `window` manda pro `cv3` o 2º dedo que cai em cima de uma alça da camada (`data-hk/rh/pmv/prs/mv/gz/ih/ah/mzh`), e a alça não recebe esse dedo. 1 dedo na alça faz o de sempre.
+- **Teste:** `testDEDO2ALCA_SegundoDedoNaAlcaDaZoomEUmDedoContinuaIgual`. No abef4b08 falha nos 5 (sem zoom; planta, sala e módulo MUDOU); depois passa em 375/430/768/820/1366. Confere também que 1 dedo puxa a trena, escolhe a parede, muda a parede no 3D e move o módulo.
+- **Família investigada:** CAMPO-NUM/tapR (já corrigido no PINCA-NUMERO). Botões fora da área de pinça (FAB, `data-pxpad2`, `data-pxg`, `#cotprev [data-cdir]`): não se aplica.
+  - **3D, alças `pmv/prs/gz/ih/ah/mzh`:** mesmo mecanismo das que foram reproduzidas, cobertas pelo mesmo repasse. Não foram reproduzidas uma a uma.
+  - **Régua de medir (MED2):** com ela ligada, o 1º dedo já mede e não existe pinça. Comportamento atual, fora deste erro.
+- **"Livre até o chão/teto" do painel (`data-rpfree`) · fechado depois (Chefe 04/12):** o ouvinte da linha 1684 segurava o 2º dedo e ainda ABRIA a caixa do livre até o chão (comprovado no abef4b08: "SEM ZOOM · ABRIU"). A "outra causa" que eu tinha anotado não existia: na minha sonda os dedos se aproximavam (o alvo fica à esquerda do 1º dedo) e o zoom pra longe já estava no limite (parede inteira). Com os dedos se afastando, a mesma guarda (toque não primário sai) basta: dá zoom, nada abre, o painel fica igual; 1 dedo continua abrindo a caixa. O alvo só aparece com o painel escolhido; no teste o 1º dedo fica em cima do painel (no desenho vazio ele perde a escolha).
+
+## SELEXCL-820 · testSelecaoEExclusao… "undo ok 1" a 820x1180x2 (Chefe 04/12; pré-existente no abef4b08) — Claude 6
+- **Erro:** a 820x1180x2 (2/2 no abef4b08) `desfazer` veio diferente de "antes" em "Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)". A 430/375/768/1366 passava.
+- **Causa raiz (comprovada):** TESTE. O `tap` do teste tocava no CENTRO da alça da divisória (`[data-d="0"]`, 24×127 px). A 820x1180x2 o número da largura do módulo (`text data-q="mw"`, "1592") fica em cima desse centro: `elementFromPoint` devolve o número, a divisória não é escolhida, a 🗑 só avisa "vai apagar o MÓDULO INTEIRO… toque de novo" (nada apagado) e o ↶ do teste desfaz o passo ANTERIOR (de outra rodada do teste). O app faz o certo: número de medida ganha o toque (CAMPO-NUM), a 🗑 sem escolha pede confirmação, nada é apagado.
+- **Desfazer/§3 conferido:** criar o guarda-roupa e desfazer volta ao vazio (1 passo); apagar a divisória escolhida e desfazer volta igual (430 e 820 com a alça tocada fora do número). Nenhum dado do usuário errado.
+- **Correção (só teste, asserções iguais):** o `tap` procura um ponto do próprio alvo que esteja à vista (perto do centro); sem nenhum, o centro como antes. Passa em 375/430/768/820/1366.
+- **Risco identificado (não mexido):** a 820 o número da largura cobre o meio da alça da divisória do guarda-roupa; a pessoa escolhe a divisória tocando acima/abaixo do número. Se o Adauto quiser, o número pode ceder pra alça (família LARG-*).
+
+## ESPERA-PRONTO · testSoAPedraNo3DDesligaAoFecharO3DEmTodoCiclo oscilava sob carga (Chefe 04/12, sugestão do Code 2) — Claude 6
+- **Erro:** 1 vez na bateria 430 em 4 navegadores (sabado-mover): "0/false→0 1/true→0 1/true→0". Sozinho 7/7.
+- **Causa (teste):** esperas fixas (300 ms depois do open3D, 150 ms depois de ligar). Com a máquina carregada, a 1ª abertura do 3D ainda não estava pronta e o "só a pedra" não pegava a tempo. Não é defeito do app.
+- **Correção (só teste, asserções iguais):** espera até o 3D estar pronto (`#v3` à vista e `__boxes()` com caixas), até ligar (ST3ONLY e só caixas de pedra) e até fechar (3D escondido e ST3ONLY desligado), com limite de 3 s. Se fechar não desligar, a espera acaba no limite e o teste continua falhando como antes. Passa em 430/820/1366.
+
+## CI-LENTO-UNIDADE · testUNIDADE_CatalogoInteiroIgualEmMmECm… 55 s (749) → 200 s (750) → 247 s (752) no iPhone do CI (Chefe 04/12/2026) — Claude 3
+- **Não é o app nem o teste:** editor.html igual entre 9deb94e3 (749) e 870d4786 (750); o teste não mudou; o laço é um bloco síncrono sem espera fixa. A mediana dos mesmos testes nas 3 rodadas ficou igual (razão 1,0), então a máquina também não estava mais lenta no geral.
+- **Causa provável (logs `log-iphone-final.txt` das 3 rodadas):** o app de teste do lote B cai e é relançado no fim do lote ("Restarting after unexpected exit, crash, or test timeout"; o contador RECURSO-DIAG volta a 50). Na 749 essa queda foi ANTES dos testes UNIDADE (em testTamponamentoNo2D…), e eles rodaram num processo novo (sem nenhum WebContent relançado; 55 s). Na 750 (queda em testVALORCALADO…) e na 752 a queda veio DEPOIS, e o UNIDADE rodou depois de ~450 testes no mesmo processo, com WebContent relançado a cada teste nessa região (69/77 relançamentos na rodada contra 17 na 749): ficou 3,6–4,5× mais lento e os vizinhos UNIDADE 1,3–2×. O ponto da queda anda com o número de testes do lote, por isso "piora" conforme a bateria cresce.
+- **O que foi feito (só teste):** os testes acima de ~90 s divididos em partes pequenas (claude/sabado-b-lentos). **Sugestão (não feita, é da CI):** lote B menor (3 lotes em vez de 2) ou reiniciar o app de teste a cada ~250 testes, pra nenhum teste pesado cair no fim de um processo velho.
+## ILHA-CASA · abrir o 3D tirava a ilha e a mureta da casa desenhada do lugar (validação da casa, item 10; Claude 4, 04/12/2026)
+- **Erro comprovado** (reproduzido em 2718ffc0 e no sabado-planta 22fc8180):
+  - casa desenhada na planta, ilha em x 6200 e mureta em x 5300;
+  - abrir o 3D leva as duas pra x 1200 e 1500 (dentro da largura S.W da cozinha de hoje);
+  - o projeto muda sem ação da pessoa. Na visita, a pessoa "atravessava" a ilha, porque ela já tinha sido levada pra outro lugar.
+- **Causa:** o `build()` do 3D chama `islFix` + `islClamp` em cada ilha a cada desenho. O `islClamp` limita x a [0, S.W − largura], uma regra da cozinha retangular de hoje.
+- **Correção:** com cômodos gravados na planta (`S.wall.plan.rooms`), o `islClamp` não mexe. Sem casa desenhada, tudo igual a antes.
+- **Risco identificado (não mexido, regra antiga):** sem casa desenhada, ilha fora da largura S.W continua sendo trazida pra dentro a cada 3D. É a regra de hoje e fica pra decisão do Adauto/Chefe (§12).
+- **Família:** coluna (S.geo) conferida, não muda. O mesmo `islClamp` roda no campo da ilha e no arrasto do 3D, e com casa desenhada não mexe mais em nenhum dos três.
+- **Junto:** CASA-RÓTULO. Na planta, o nome do cômodo passa a caber dentro dele ("Corredor" saía por cima das paredes).
+- **Teste:** testPLANTACASA_IlhaMuretaFicamNoLugarENomeCabeNoComodo (falha em 2718ffc0, passa depois).
+
+## PEDRA3D-LIVRE · pedra no ambiente sem pedra (S.env 'livre') · investigação do Chefe (04/12/2026; Claude 5)
+- **Pergunta:** com `S.env='livre'` a pedra não aparece no 3D. É o erro 3 do §11.4 ("existe no projeto e some no 3D")?
+- **Reproduzido** no publicado (1351afb4) e no claude/sabado-b-lentos (f4b34a73), cena demo trocada pra Sala:
+  - a pedra continua nos dados (`S.stones` 1);
+  - 2D (`#svg [data-st]`) 0; 3D (caixas com `sid`) 0;
+  - lista, corte e aba Pedra iguais com e sem a pedra guardada (ela não é contada);
+  - os dados do projeto pro cliente levam a pedra guardada.
+- **Classificação:** **comportamento correto (intencional)**.
+  - `S.env` vira 'livre' em Sala, Quarto, Escritório e Livre se a pedra não foi ligada. Trocar o ambiente nunca apaga nada; a pedra fica guardada.
+  - A aba Pedra diz "Este ambiente está sem pedra" e oferece "🪨 Usar pedra neste ambiente" (`data-stlv`), que traz a pedra guardada de volta ("Pedra ligada: apareceu a pedra que estava guardada").
+  - Todo lugar que desenha ou conta pedra checa `S.env!=='livre'` (draw, planta, build, saia/frontão/lateral, limX, stoneLim…). Nada mostra uma coisa e conta outra.
+- **Erro comprovado (do PEDRA3D):** no livre, o painel "＋ Criar › Pedras" do 3D mostrava "＋ Pedra em cima dos armários", cuba, cooktop e a lista. O ＋ criava pedra nos dados (1 → 2) que não aparecia em lugar nenhum, sem aviso.
+  - **Correção:** no livre, a seção mostra o mesmo aviso da aba Pedra e o mesmo botão de ligar (dispara o `data-stlv` do 2D, com ↶) e remonta o 3D. O resto do painel fica igual.
+  - **Teste:** `testPEDRA3DLIVRE_…`. Falha em abef4b08 (criar/lista true, ligar false) e passa depois.
+- **Risco identificado (não mexido):** `budget()` dá JSON diferente entre duas chamadas seguidas sem mudança no projeto (campo `"no":1` no plano das chapas). Pode ser cache/memo, mas confunde comparações "igual × igual".
+
+## NO-PURO · mostrar o plano das chapas (e o ✂ Corte do 3D) mudava os dados (Chefe 04/12, risco anotado pelo Claude 5) — Claude 6
+- **Classificação:** ERRO COMPROVADO (2 casos), §4 uma fonte de verdade. Nenhuma medida, peça, preço ou chapa mudava. Mudava o resultado guardado (budget) e o arquivo do projeto, sem a pessoa pedir.
+- **(1) Plano das chapas:**
+  - **Erro (abef4b08, demoScene e demoSala):** `budget()` → desenhar o plano (`planHtml(budget().plan)`) → `budget()` vinha com `plan.groups[].sheets[].used[].no` = 1, 3, 2… a mais.
+  - **Causa:** o desenho do plano gravava o número da etiqueta direto no plano em cache (`u.no=e.n`).
+  - **Correção:** o número fica numa variável do desenho (`no_`). O HTML do plano sai idêntico ao de antes (comparado com os ids de hora trocados por X).
+- **(2) ✂ Corte logo depois de abrir o 3D:**
+  - **Erro (abef4b08, demoScene):** 5 módulos sem `wing` ficavam com `wing:0` no projeto e no `budget().rows[].m`.
+  - **Causa:** o diagnóstico que roda 900 ms depois do `open3D` (PEDIDO 45) via as peças cortadas como "módulo sem caixa / 0 visíveis" e relia o projeto (`loadState(snapState())`). O reler normaliza `wing` (vazio → 0).
+  - **Correção:** com o plano de corte ligado (`window.CUT3`), o diagnóstico não relê, igual à exceção do "só o módulo" (FOCO-3D). O mesmo diagnóstico sem corte continua como antes.
+- **Família conferida (demoScene e demoSala; budget + partsOf + cutGroups + cutLines + snapState antes e depois de cada tela):** plano com números, valores (`vlRender`), orçamento (`budgetHtml`), DXF (`dxfPecas`/`dxfTexto`, `dxfAbre`), todas as abas do painel (0–7) e fechar o 3D: nada muda, antes e depois.
+- **Teste:** `testNOPURO_MostrarPlanoListaOrcamentoDXFECorteNaoMudaOsDados`. No abef4b08 falha: "plano MUDOU · ✂ Corte logo depois de abrir o 3D MUDOU" e "plano MUDOU". Depois passa em 430/820/1366.
+- **Risco identificado (não mexido):** o `loadState` normaliza campos vazios (`wing` → 0). Qualquer outro caminho que "relê" o projeto sem a pessoa pedir muda o JSON salvo sem mudar o desenho. Hoje o único achado foi este.
+
+## RELE-OLHAR · auditoria dos pontos que releem/normalizam o projeto sem a pessoa pedir (Chefe 04/12, §11.8 do risco do NO-PURO) — Claude 6
+- **Método:**
+  - Estático: as 16 chamadas de `loadState(` no editor, cada uma com o seu gatilho.
+  - Dinâmico: cena `demoScene` (5 módulos sem `wing`) com uma edição no desfazer. Para cada ação de "só olhar", `snapState()` JSON e `HIST/FUT` antes × depois.
+- **Estático — CORRETO (pedido explícito da pessoa):**
+  - L469 desfazer/refazer (`histGo`).
+  - L1231 / L3435 / L3908 / L8632 abrir projeto (`cutEnter`, lista, `arqueOpenClient`, `clientEnter`).
+  - L3437 "voltar ao original" (com confirmação).
+  - L3442 excluir o projeto aberto (com confirmação).
+  - L3909 / L3910 projeto novo.
+  - L13330 restaurar versão do histórico (com confirmação).
+  - L3225 `arqueView` (o app abre um projeto pra ver).
+  - A normalização ao abrir projeto antigo NÃO foi mexida (compatibilidade, pedido do Chefe).
+- **Estático — ERRO COMPROVADO (corrigidos):**
+  - **L14462 diagnóstico do 3D (PEDIDO 45, 900 ms depois do `open3D`):** relê o projeto quando algum módulo fica sem caixa. Com ✂ Corte (corrigido no NO-PURO) ou com **"só a pedra no 3D"** ligado logo depois de abrir, os móveis somem de propósito. O reler gravava `wing:0` nos módulos sem `wing` e ainda desligava o "só a pedra" ("NÃO LIGOU"). Correção: com `window.ST3ONLY` ele não relê, igual ao corte e ao "só o módulo".
+  - **L17321/17324 `calc` do orçamento do cliente (`orcCalcProjeto`, incluir ambiente, prévia do ↻ Atualizar valores):** carrega o ambiente pra fazer a conta e no fim relia o projeto aberto (`loadState(sv.st)`): `wing:0` e a escolha trocada. Correção: depois do reler (que continua registrando os móveis como conhecidos pra guarda do item 31), o projeto aberto volta com os MESMOS objetos de antes (`sv.S0`). Valor calculado igual (R$ 8.733,43 / material 3.493,37 antes e depois, com preço). Desfazer depois igual. O `UNDOING` já protegia a pilha.
+- **Dinâmico — nada muda (correto):**
+  - abrir o 3D e esperar; vistas do 3D; ✂ Corte (depois do NO-PURO); diagnóstico do 3D aberto pela pessoa;
+  - lista de corte (`openCut`); valores e orçamento; DXF; planta (abrir/fechar); parado 6 s (temporizadores, salvar automático).
+- **Dinâmico — muda só a escolha (correto, efeito da própria ação):**
+  - abrir a aba do módulo sem nada escolhido escolhe um módulo (`mi`/`m`);
+  - "só o módulo" no 3D escolhe o módulo focado.
+- **Teste:** `testRELEOLHAR_SoAPedraEPreviaDoOrcamentoNaoMudamOProjeto`. No 73314298 falha: "NÃO LIGOU · PROJETO MUDOU" e "calculou · PROJETO MUDOU · escolha TROCOU". Depois passa em 430/820/1366.
+- **Risco que fica (não mexido):** quando o 3D quebra de verdade (módulo sem caixa fora dos modos acima), o diagnóstico ainda relê, e o reler normaliza campos vazios. É o conserto automático do PEDIDO 45; mudar isso precisa de decisão.
+- **Reprovação do Code 2 em e11f9e1e (vista de parede lateral aberta) · corrigida:**
+  - **Erro:** com `wvGo('e'|'d')` a conta (`orcCalcProjeto`) ainda gravava `wing:0` no móvel do fundo. Com a vista lateral aberta, os móveis das outras paredes ficam guardados fora do `S` (estado da vista), e o reler do fim normalizava esses objetos.
+  - **Achado a mais, ERRO COMPROVADO já no 73314298:** com a vista lateral aberta, o `loadState` do ambiente (com `UNDOING`) entrava na mesma parede lateral, e o `budget()` da conta contava SÓ os móveis daquela parede. O valor do orçamento do cliente saía menor que o do projeto: 1602,68 × 1663,18 no teste; 1722,68 × 1903,18 na cena do Code 2 com preços.
+  - **Correção:** o `calc` sai da vista antes de guardar o projeto (`__wvCanon`) e volta pra mesma parede no fim (`__wvTo`). A conta é feita sempre com o projeto inteiro, e os objetos são os mesmos de antes.
+  - **Teste:** `testRELEOLHAR_` com a vista esquerda e a direita: "projeto igual · vista igual · fundo wing vazio como antes · valor igual ao do fundo". No 73314298 falha nas quatro partes; depois passa em 430/820/1366.
+
+## CONFERIDOR-STR · o conferidor da bateria do Chromium não lia string crua nem string de várias linhas (ferramenta; Claude 3, 04/12/2026, pedido do Chefe)
+- **Módulo:** `tools/swift_expr.py` (o avaliador dos XCTAssert de expressão da `tools/bateria_editor.py`). Nenhum teste nem assert mudou.
+- **Como aparecia:** na bateria completa da 9e317c77, "não conferido pela expressão" em `testP02_ReferenciaDoAdauto…` (`#"{"ext":…}"#`) e `testMOV3DTIPOS_…` (`"""` de 10 linhas). O teste passava, mas aquele assert não era comparado no Chromium.
+- **Causa:** o leitor de símbolos recusava `"""` ("string de várias linhas") e não conhecia `#"…"#` ("símbolo #"); o separador de comandos e o de argumentos também não pulavam esses literais.
+- **Correção:** `_fim_lit` acha o fim de `"…"`, `#"…"#`, `"""…"""` e `#"""…"""#` (usado no leitor, no `separa` e no `comandos`). `_lit_especial` dá o valor com as regras do Swift:
+  - crua sem escape;
+  - várias linhas sem o recuo da linha do fecha-aspas, sem a 1ª e a última quebra, `\` no fim da linha juntando com a seguinte;
+  - escapes e `\(…)` como na string normal.
+  - O que não dá pra ter certeza continua "não conferido": `\#(` em string crua, recuo menor que o do fecha-aspas.
+- **Validação:**
+  - Conferi à mão os 2 asserts contra a saída gravada: iguais, em 1366 e 430.
+  - Antigo × novo sobre todas as saídas gravadas da bateria completa (1366 e 430): falhas 0 × 0; conferidos 1264 × 1280; não conferidos 82 × 68.
+  - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
+  - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.

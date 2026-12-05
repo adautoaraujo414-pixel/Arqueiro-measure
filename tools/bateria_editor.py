@@ -267,6 +267,11 @@ def main():
     origem = re.match(r'^[a-z]+://[^/]*', url)
     c = Cdp(alvo['webSocketDebuggerUrl'])
     c.chama('Page.enable'); c.chama('Runtime.enable')
+    # Sem cache: logo depois de uma edição o Chromium podia servir o editor.html antigo (achado do Claude 8, 02/12/2026),
+    # e um teste rodava contra a versão anterior. Com o cache desligado, cada Page.navigate busca o arquivo de novo.
+    # Network.enable antes: sem ele o setCacheDisabled não valeu na 1ª carga (02/12: 1ª rodada depois de um merge leu o editor antigo).
+    # clearBrowserCache apaga também o que ficou guardado de rodadas anteriores.
+    c.chama('Network.enable'); c.chama('Network.setCacheDisabled', {'cacheDisabled': True}); c.chama('Network.clearBrowserCache')
     # ESTAVEL (28/11): página sempre "com foco" — sem isso, outra conexão no mesmo navegador tira o foco da janela, o focus() dos testes não dispara focusin e o teclado do app não abre (PesDeMetal passava ou falhava conforme a rodada)
     try:
         c.chama('Emulation.setFocusEmulationEnabled', {'enabled': True})
@@ -298,6 +303,10 @@ def main():
                 try: c.chama('Storage.clearDataForOrigin', {'origin': origem.group(0), 'storageTypes': 'local_storage,indexeddb,cache_storage'}, 20)
                 except Exception: pass
             c.eventos = []
+            # aba do teste na frente (04/12, achado com o Code 1: com outra aba na frente o Chromium não dá quadros pra esta,
+            # requestAnimationFrame para e o que anda por quadro (Modo pessoa, animação de porta) fica parado)
+            try: c.chama('Page.bringToFront', {}, 20)
+            except Exception: pass
             c.chama('Page.navigate', {'url': url}, 60)
             if not c.espera_evento('Page.loadEventFired', 90):
                 raise TimeoutError('a página não carregou')

@@ -462,3 +462,275 @@ Especificação: `especificacoes/trena-multimarca.md`.
 - **Sem o 2º dedo:** o toque único continua igual.
 - **Alcance:** só toque de dedo. Caneta e mouse não mudam. A medida e a posição nunca mudam.
 - **Limite conhecido:** a escolha de enfeite (`OPSEL`) e a de ilha (`ISEL`) ficam dentro de outro bloco de código e não são vistas por aqui. No 2D a pinça em cima deles não foi testada.
+## ARRED · arredondamento nas telas NOVAS de produção e lote (Adauto 01/12, "Faça todos os cálculos certos", pelo Chefe) — Code 2
+- **Regra única:** com produção/lote APLICADO, o valor do projeto é a SOMA DAS PARCELAS MOSTRADAS.
+  - Cada parcela é arredondada ao centavo ANTES de multiplicar ou somar.
+  - Toda conta "A × B = C" usa o A e o B como aparecem na tela.
+  - O total é a soma das linhas mostradas, com tolerância zero.
+- **Onde vale (a mesma composição, `budget().prodComp`, função `compor`):**
+  - a prévia de produção/lote;
+  - o orçamento APLICADO: `budget().sale` e `vlFin`, logo Valores, Calcular produção e o resumo;
+  - o orçamento do cliente: `quoteData`, que alimenta o PDF e o link.
+- **Parcelas (f = margem `PR.mult`):**
+  - hoje = valor de hoje antes do desconto, como o orçamento antigo já mostra;
+  - chapa = r2(custo da chapa de hoje) × f, mostrado "custo R$ 245,06 × 3 (margem) = −R$ 735,18 no preço final";
+  - produção = Σ linhas (chapas n × preço; passadas n × preço; fita m com 2 casas × preço). Com margem, cada linha × f, e a prévia mostra "cada linha × 3";
+  - lote: X = r2(itens do conjunto × f), Y = X × q ("X × q = Y"), lote = Y − X;
+  - somando com lote, a chapa por uso: U1 = r2(custo × f); projeto inteiro: UQ = U1 × q; alvo parcial (fator de área): UQ = r2(chapa por uso do lote × f), mostrado sem "×".
+  - **Fórmulas:** substituindo = hoje − chapa + lote + produção · somando = hoje + lote + (UQ − U1) + produção.
+  - O desconto (%) vem depois, pela regra DESC-CENTAVO, e a prévia mostra "→ com desconto de d%: R$ …".
+- **Orçamento ANTIGO (sem produção aplicada):** não muda um centavo.
+  - O wrapper devolve o budget como veio.
+  - Prova: o hash do testCANTOSOMBRA continua 8ebeed10.
+- **Onde o orçamento antigo NÃO fecha à mão:** só listado, nada mudou. Varredura com preços quebrados (287,37; 2,53; 12,49…) nos 142 móveis do catálogo:
+  - em 75 de 142, a soma das linhas mostradas ≠ o "Custo do material" mostrado (1 centavo; o custo é a soma sem arredondar);
+  - em 97 de 142, o "Custo do material" mostrado × 3 ≠ o "Preço sugerido (× 3)" mostrado (1 centavo; o sugerido é o custo sem arredondar × 3);
+  - em 142 de 142, a linha de chapa mostra "% de 1 chapa" com % inteiro e sem o preço da chapa: não dá pra conferir na calculadora;
+  - Valores: a "Mão de obra e lucro" é o resto (valor − material − extras), então fecha por construção.
+- **Testes:**
+  - `testARRED_Parte1..3`: 142 móveis × sem/com margem × substituir/somar × lote 1/10/40 = 1.704 cenários, tolerância 0, conferindo prévia, aplicado e quoteData. Falha antes, no db74fd61; ex.: "R$ 250,14 × 10 = R$ 2.501,38".
+  - Expectativas antigas que mudaram pela regra, todas com comentário datado:
+    - testPRODUCAO_SubstituirTiraSoAChapa: rótulo 735,17 → "245,06 × 3 = 735,18";
+    - testPRODUCAO_PreviaDoLote: tolerância 1 centavo → 0;
+    - testPRODUCAO_A: metragem com 2 casas;
+    - testLOTE_OrcamentoMultiplica… do Claude 4: valor = soma das parcelas.
+
+## P02 em tela estreita: menos números da camada 📐, e o que não coube volta ao aproximar (Chefe 02/12/2026 · decisão do Chefe, sujeita ao sim do Adauto)
+- **Contexto:** pedido do Adauto de 02/12 (print da parede do fundo a 375: "nomes em cima de nomes atrapalhando") e a prioridade única já decidida: módulo > posição > vãos > totais > detalhe; o mais fraco some e volta ao aproximar.
+- **Efeito:** com os textos do 2D a 9 px no mínimo (TXT-MIN) e a camada a 3 px de tudo (COLADOS), cabem menos números da camada em tela estreita: 176 nas 144 cenas da P02 a 375, contra mais de 200 antes.
+- **Escolha: opção A.**
+  - Telas largas continuam com "mais de 200".
+  - Em tela estreita (abaixo de 400 px) o piso é o medido (176), e todo número que a camada quis pôr e não coube tem de voltar ao aproximar (zoom). Nenhum some pra sempre.
+  - Não conta o repetido: mesmo tipo e valor já na tela, ou o valor já escrito no 2D de hoje.
+- **Rejeitada: opção B**, afrouxar a folga a 375. Voltaria a ter números encostados, que é a reclamação do Adauto.
+- **Teste:** `testP02_CamadaDeCotas…`, com comentário datado.
+- **Pendente:** o "sim" do Adauto.
+
+## Lugar próprio do "N com tamponamento" na camada 📐 (Chefe 02/12/2026 · decisão do Chefe, sujeita ao sim do Adauto)
+- **Contexto:** reprovação do Code 1 no 2add9461. O testP02_Referencia a 375 ficava sem a cota do tamponamento.
+  - Na base 28ebcb52 ele aparecia acima da largura do módulo e o teste passava.
+  - Com os textos do 2D a 9 px (TXT-MIN), a largura interna "970" do aéreo foi parar nesse lugar.
+- **Decisão:** opção A, com limite.
+  - O lugar próprio do tamponamento (acima da largura do módulo, com a folga de 3 px) é dele.
+  - Nenhum outro número da camada ocupa esse lugar, salvo a largura do módulo. Procura outro e, sem lugar, cede e volta ao aproximar; a prova de zoom da P02 a 375 passa.
+  - Fora desse lugar, a prioridade é a de sempre (vão interno > total com tamponamento).
+  - A expectativa do P02_Referencia e o piso 176 não mudaram.
+- **Como ficou:** o lugar fica reservado até o tamponamento ser decidido, sempre na 2ª fase. Ali ele pode fazer cederem os textos do 2D mais fracos (total/detalhe/parede), nunca número da camada.
+- **Pendente:** o "sim" do Adauto.
+## GUARDA-ROUPA LIVRE e MÓDULO > 2700 mm (decisões do Adauto 02/12/2026, pelo Chefe) — Claude 4
+- **(A) Edição dos outros móveis: "continuar dividindo sozinho".** A divisão automática quando a pessoa aumenta um módulo pra mais de 2700 mm (modMax2700: timer de 400 ms, toast, pedaços cortados na divisória) FICA como está. **Exceção consciente ao §12**, decidida pelo Adauto em 02/12.
+- **(B) Guarda-roupa livre.** Palavras dele: "Mas também permitir que o usuário aumente ou diminua ou faça módulo único, sem ser por módulos, nos guarda-roupa ok, deixar livre e ele fazer como quiser."
+  - **Commit 1 · "Chave em cada móvel":** todo módulo tem a chave "Dividir sozinho ao passar de 2700 mm" (aba Módulo, seção "📏 Módulo maior que a chapa"), com ↶. Campo `m.div2700` (0 = desligada; ausente = ligada = como sempre).
+  - Guarda-roupa novo do catálogo nasce com a marca `m.fam='gr'` e a chave **desligada**, gravadas na criação (mesmo passo do histórico). Família (`window.grFamilia()`): categorias quarto, dArm, dCan e dFec inteiras, e os itens com "guarda-roupa" no nome do painel e da sala (salaT).
+  - Com a chave desligada, o modMax2700 não divide: passou de 2700, só o aviso "passou de 2700 mm: peças maiores que a chapa serão cortadas em 2 partes" (toast uma vez por medida e nota no painel), sem mudar nada. A regra das peças "parte ×" do plano de corte continua.
+  - Projeto salvo (sem os campos) não muda ao abrir: módulo continua com a chave ligada e a divisão de sempre (§3). A marca não muda peças nem orçamento.
+  - Teste: `testGRLIVRE_ChaveDividirSozinhoGuardaRoupaNasceDesligadoEAvisa` (falha no 748680c1). O `testModuloAcimaDe2700ViraContinuacaoCortandoNaDivisoria` liga a chave do guarda-roupa antes de conferir a divisão em altura (comentário datado 02/12; mesmas expectativas).
+  - **Commit 2 · "Guarda-roupa 4 vãos (2 cabideiros + torre de gavetas)" nasce em 4.** Palavras dele: "Nasce dividido em 2, parte de baixo 210 de altura e maleiro 55 cm de altura"; "dividir também na largura"; "sim, 2100 + 550 = 2650"; e sobre o maleiro: "Tirar o maleiro interno".
+    - No fim da cadeia do `newTpl` (depois de posicionar como sempre) e no mesmo tick: o módulo de 3200 vira os 2 de baixo pela MESMA regra da divisão automática (`modDivideL`: corte na divisória do meio → 1608 com os vãos 1+2 e 1592 com os vãos 3+4), com 2100 de altura e sem o maleiro interno (`int` t:'mal'); cabideiros 1870, nichos 350/350/340 e gavetas 830 com as medidas de hoje.
+    - Em cima, 2 maleiros pelo "Maleiro (sobre o armário)" do catálogo: 1608 e 1592 × 550, no chão 2100, fundo 550 (igual ao de baixo), 2 portas com cava (criado na largura do catálogo e esticado, como a pessoa faria: criado direto em 1608, a regra de largura de porta daria 3) e os tamponamentos laterais do módulo de baixo (a coluna fica como o 3200 era).
+    - Os 4 com `fam='gr'` e a chave desligada. Nenhum módulo de 3200 aparece; 1 passo no histórico (↶ = nada, ↷ = os 4); uids, peças e orçamento iguais logo depois e 1 s depois; salvar/reabrir igual. Os outros 141 modelos do catálogo: hash igual ao commit 1. Projeto salvo com o modelo antigo não muda (§3).
+    - Portas (P3, palavras dele: "Opção de ficar livre; se for porta de correr fica tudo embutido, mas também opção de o usuário colocar portas de correr embaixo e portas de abrir e fechar em cima; o usuário faz como quiser"): os menus de hoje já deixam cada vão de cada um dos 4 módulos com 1 a 4 portas de abrir, sem porta, ou correr 2/3 folhas (aba Divisões/Portas do vão), cada módulo independente. Correr no módulo de baixo inteiro (atravessando a divisória) só tirando a divisória. Correr "tudo embutido" (baixo + maleiro num corpo só) hoje é o modelo de módulo único do catálogo ("Guarda-roupa porta de correr" / "de correr com torre por dentro") com a altura ajustada; juntar os módulos de baixo e de cima num só não existe (ver commit 3).
+    - Teste: `testGRLIVRE_GuardaRoupa4VaosNasceEm4ComMaleiros`. Evidência: `engenharia/evidencias/gr_livre/gr4_2d_antes_depois.png` e `gr4_3d_antes_depois.png`.
+  - **Commit 3 · "Dividir em módulos" e "Unir em módulo único"** (aba Módulo, seção "🧩 Guarda-roupa: módulos", só em módulo com `fam='gr'`). Nada automático: o botão abre a prévia (larguras antes/depois, vãos antes/depois, avisos) e só "Aplicar" muda; "Cancelar" e só olhar não mudam nada; cada um é 1 passo no ↶.
+    - Dividir: corta logo depois da divisória mais perto do meio (pelo menos 300 mm de cada lado), pela mesma `pedaco` da divisão automática; a divisória vira a lateral do da esquerda e o da direita ganha lateral própria (o 1º vão dele perde 15 mm). O da esquerda fica com o uid.
+    - Unir (com o vizinho encostado à direita, mesmo chão e mesmo tipo de módulo): a lateral do da esquerda vira divisória, a lateral esquerda do da direita sai (o 1º vão dele ganha 15 mm), vãos e conteúdo na mesma ordem, tamponamento direito do da direita. É o inverso exato do dividir (mesmas peças e vãos na ida e volta). Fica o uid do da esquerda.
+    - Não une (aviso, nada muda): altura, profundidade ou espessura diferentes; canto, asa, por vãos ou continuação. Rodapé/base/moldura/travessas/fundo/tampo diferentes: aviso na prévia "fica do módulo da esquerda". Lote apontando pro da direita: aviso na prévia. Passou de 2700 depois de unir: o aviso de sempre.
+    - **Decisões do Adauto (02/12, respostas à Fase 0):** (1) "Unir em módulo único" une NOS DOIS SENTIDOS: lado a lado e também na vertical (maleiro + baixo), pra permitir correr tudo embutido. (2) Maleiro de 1608 nasce com 2 portas (como o commit 2 deixou).
+    - **Unir na vertical** (botão "Unir em módulo único · maleiro + baixo", do módulo de baixo ou do maleiro): maleiro aéreo sentado em cima do de baixo (mesma posição e largura ±1 mm, profundidade e espessura iguais, maleiro sem divisória) → um módulo só com a soma das alturas (2100 + 550 = 2650), uid do de baixo. O maleiro vira o maleiro interno de cada vão (a mesma peça `t:'mal'` do catálogo, prateleira na altura da junta) e a frente de cada vão é a de baixo, indo até em cima: porta de abrir inteira (2550, cabe na chapa) ou porta de correr na altura toda (correr tudo embutido). Prévia avisa: as portas do maleiro saem, o que estava dentro do maleiro sai, as divisórias de baixo sobem até o teto, moldura/tampo diferentes ficam do de baixo, lote apontando pro maleiro. 1 passo no ↶/↷. Não une (aviso): largura, profundidade ou espessura diferentes, maleiro com divisória, canto/asa/por vãos/empilhado/continuação.
+    - Fica pra depois: dividir na vertical (separar o maleiro de volta: hoje o ↶ desfaz); unir 3 ou mais de uma vez; escolher a divisória do corte.
+    - Teste: `testGRLIVRE_UnirNaVerticalMaleiroEBaixoCorrerTudoEmbutido`.
+    - Teste: `testGRLIVRE_DividirEUnirGuardaRoupaComPreviaEDesfazer`. Evidência: `engenharia/evidencias/gr_livre/gr_unir_previa_1366.png`.
+  - **Chave "Dividir sozinho ao passar de 2700 mm" com efeito visível (decisão do Chefe 02/12, sujeita ao sim do Adauto):** a chave fica sempre ativa em todo móvel (não desabilita: a pessoa pode desligar antes de aumentar — §12 e a "chave em cada móvel" dele). Ao tocar, o valor é gravado no módulo (`m.div2700`, entra no projeto salvo e no ↶ em 1 passo) e a linha de estado embaixo muda na hora: ligada "Este móvel divide sozinho se passar de 2700 mm (hoje N mm)."; desligada "Este móvel fica inteiro mesmo passando de 2700 mm; o app só avisa." (+ o aviso vermelho quando passou). A seção só aparece no tipo de móvel que a divisão automática sabe dividir (`podeTipo`: sem canto, sem parede lateral, sem "por vãos", sem empilhado, sem vão especial); nos outros ela não teria efeito e não é mostrada (o botão vazio é proibido pelo §12).
+  - **Critério do teste para essa chave (decisão do Chefe, 02/12/2026, sujeita ao sim do Adauto):** no testOpcaoMarcadaSempreMudaAlgumaCoisa, `sig(m)` (peças/corte/custo) continua valendo para toda opção. Só a chave `data-d27` (lista nominal de 1 item: "decisão gravada de efeito condicionado") troca o "mudou na hora" por uma prova mais forte, as 3 juntas: (1) o valor fica gravado, sobrevive a salvar/reabrir e ocupa 1 passo do ↶; (2) o texto de estado muda na hora; (3) efeito real: o mesmo módulo levado além de 2700 divide com a chave ligada e fica 1 módulo com aviso com ela desligada. Se qualquer uma falhar, a chave entra em `R.falsas` como hoje. Nenhuma outra opção ganha esse caminho; outro caso vai para o Chefe.
+
+## 2 toques abrem o menu na hora (Adauto, 01/12/2026 · 2TOQUES-NA-HORA, Claude 7)
+- **Decisão:** os 2 toques abrem o menu assim que a pessoa solta o 2º toque. Antes havia um `setTimeout` de 330 ms esperando o 3º/4º toque, e o menu aparecia ~335 ms depois.
+- **3º e 4º toque:** se o 3º toque vier logo em seguida (até `SEL.dt` ms e `SEL.dd` px), o menu fecha sozinho. 4 toques travam o módulo com aviso, igual a antes. 3 toques não fazem nada além de fechar o que o 2º abriu.
+- **Onde vale:** menu do vão (vmenu), atalho do puxador/eletro e da alça da divisória (`pcEdOpen`), prateleira livre (`pratEdit`) e vão de cima até o teto (`topGap`). Nesses atalhos, o 3º toque devolve a escolha, a aba e a peça como estavam.
+- **Proteções:**
+  - o click que o navegador manda depois de soltar o 2º toque não aciona item do menu que acabou de abrir embaixo do dedo. Só é barrado o click do mesmo ponto, sem nenhum toque novo depois da abertura;
+  - clique de teclado ou acessibilidade passa;
+  - o 3º toque que cai no menu fecha o menu e segue pro desenho, então conta e arrasta como se o menu não estivesse ali.
+
+## Travados do ✏️ Editar peça: liberar tudo com aviso (Adauto 02/12/2026, pelo Chefe: "Cliente escolhe e veja de acordo com o que já pedi") — Claude 5
+- Vale o §12: toda peça de corte editável. Fora do padrão = aviso técnico, sem bloquear e sem pergunta.
+- **Tamponamento (item 1):** a espessura escolhida no quadro grava o campo do módulo daquele lado (`tlW`/`trW`/`tbW`), o mesmo dos botões 15/25/30. Assim a construção (engrosso = face + réguas) continua a de sempre.
+  - O `sanM` deixou de trocar valor fora de 15/25/30 por 30: aceita de 3 a 200, com aviso na edição.
+  - Decidido sem perguntar, porque não envolve perda de dado: valor que antes virava 30 calado agora fica o que a pessoa escolheu.
+- **Espessura por peça (itens 2 e 3):** `m.pe[pk] = {v, a, t0}`. O material da peça (`p.mat`) vai pra chapa dessa espessura na lista, no corte e no orçamento. A peça cresce pra FORA do móvel (a face de dentro fica, pra não entrar no que está dentro). Sem chapa cadastrada da espessura: aviso.
+- **Cabideiro (item 4):** ferragem com tubo oblongo de 50 × 32. Alt./Prof. livres no 3D, com aviso de ferragem fora da medida; posição pelo ✥ Movimentar. **Sapateira inclinada:** a Alt. é a subida, e muda o ângulo; o corte da prateleira (320) não muda, e o aviso diz.
+- **Caixa de gaveta (item 5, opção b):** "Caixa inteira" continua o padrão. "Só esta peça" grava `m.pg[pk]`, separado do `m.po` da caixa. Corrediça incompatível = aviso.
+- **Pé de metal (item 6):** lado e altura são do móvel (`m.pes.l`, `m.rodMm`). Editar pelo quadro de um pé muda todos os pés daquele móvel, com aviso. Não criei medida por pé, porque a lista de ferragens agrupa por medida do móvel. Lado aceito de 5 a 400; fora de 15–150, aviso. **Corte/nicho do forno e corrediça visual:** não são peça de corte; ficam com o aviso de onde mudar.
+
+## Planta 2D · item 7, passo 1: captura armada da trena e painel "Medidas da parede" (Adauto 03/12/2026, pelo Chefe) — Claude 8
+- **Captura armada (`window.trenaCap`):** "Medir com trena" ao lado de um campo abre um pedido com destino `{roomId?, wallId, campo}`. A leitura (`window.arqueLaser(mm)`, 0,1 mm) vai só pra esse destino e o pedido acaba. Encerram o pedido: outro pedido, trocar de campo, trocar de parede, Cancelar, fechar o painel, abrir/desfazer/refazer projeto, travar a obra, sair do app. Leitura inválida (zero) não preenche e o pedido continua.
+- **Leitura sem pedido com o painel aberto:** não preenche nada (nem o painel, nem o campo tocado antes) e avisa. **Painel fechado:** a trena continua como sempre (campo tocado nos últimos 3 min, senão o quadro "Escolha onde ela vai"). Nada foi tirado.
+- **Painel:** botão "📐 Medidas" na faixa da parede (fundo, esquerda, direita). Comprimento, Altura, Espessura com decimal na unidade do projeto. Os campos ficam em `[data-unmm]` e sem `data-k`/`data-calc`: nem o conversor de unidade nem a trena-no-campo-tocado mexem neles.
+- **Uma fonte só:** fundo = `S.W` / `S.H` / `S.wall.F.t`; lateral = `S.wall.L|R.len / h0 / t` (os mesmos campos da Edição ambiente 3D, lidos por `wallCfg`). Sempre no projeto real: com a vista de uma lateral aberta, o painel passa pelo `__wvCanon`/`__wvTo`.
+- **Prévia (corrigida depois da reprovação do Code 2, 03/12/2026):** o rascunho entra no projeto de forma provisória, pra vista frontal, planta e 3D (se estiver aberto; o painel não abre o 3D) desenharem em escala real. **A prévia só é dona das chaves que ela escreveu** (`S.W`, `S.H` e as chaves de `S.wall` que mexeu, guardadas uma a uma em `P.ops`). Enquanto ela existe, `snapState` devolve o projeto REAL com só essas chaves no valor de antes: salvar, salvar automático, backup e histórico guardam normalmente o que a pessoa editar com o painel aberto (mover, criar, apagar, medir módulo), e o desfazer dessas edições funciona. Cancelar e Aplicar desfazem só as chaves da prévia; nunca recarregam o projeto inteiro. Aplicar corta o passo do histórico e grava: um desfazer devolve só a parede.
+  - **Erro da primeira versão (855c8d01):** `snapState` devolvia o projeto inteiro de quando a prévia começou e Aplicar/Cancelar faziam `loadState` dele; como o painel não trava o resto do app, qualquer edição feita com a prévia aberta era desfeita calada e não era salva. Teste: `testPLANTATRENA_EditarOProjetoComAPreviaAberta…` (falha no 855c8d01 com "EDIÇÃO PERDIDA").
+- **Decisão A (Chefe):** altura do fundo mexe só no fundo. Como as laterais sem altura própria tiram a delas do pé-direito, ao aplicar no fundo a altura de hoje de cada lateral fica gravada nela (`h0`); o painel diz "As laterais continuam com N". Projeto que não usa o painel não ganha campo novo.
+- **Decisão B:** parede com caimento: o campo Altura é a ponta esquerda (`h0`); a outra ponta aparece no painel e não é mexida.
+- **Decisão C:** o décimo (0,1 mm) fica gravado só quando vem pelo painel novo. A vista da lateral mostra o inteiro (ela sempre arredondou) e não regrava; a Edição ambiente 3D abre e fecha sem regravar. Quem digitar nessa parede pela Edição 3D continua gravando inteiro, como sempre.
+- **Decisão D:** a "prévia na planta" do painel é um desenho próprio (hoje em cinza tracejado × prévia em azul) com as medidas; o 3D redesenha se já estiver aberto.
+- **Ponta fixa:** fundo = ponta esquerda; lateral = canto com o fundo. Móveis, portas e janelas não mudam de medida nem de lugar; o que passar da parede nova aparece listado (avisos de sempre: `fgConflitos` + `fgForaParede`) e o botão vira "Aplicar mesmo assim".
+- **Limites (os da Edição 3D onde ela tem):** fundo 1000–12000 de comprimento e 1800–4500 de altura; lateral 300–12000 e 300–4500; espessura 10–600. Fora disso: aviso no campo e o valor não entra na prévia.
+- **Trava da obra:** campos só leitura, "Medir com trena" e "Aplicar" recusam com o aviso de sempre; travar com pedido aberto encerra o pedido.
+- **Fica pro passo 2 (depende da base de cômodos):** nome do cômodo no destino, "Aplicar ao cômodo", Largura/Profundidade/Pé-direito do cômodo, parede compartilhada.
+
+## PLANTA-11/12 · decisões C e E (Adauto, 03/12/2026 por volta de 21:30 UTC, repassadas pelo Chefe)
+Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolha do cliente"**.
+
+**C · Rotacionar um módulo preso à parede**
+- O botão Rotacionar aparece também no módulo preso à parede, com TODAS as opções: 90°, −90°, 180°, livre e ângulo digitado.
+- O 180° também está incluído. Complemento do Chefe: "nenhum atalho fica de fora".
+- Girar solta o módulo no MESMO lugar, de costas pra parede (o `solta` de sempre), e gira em volta do centro dele.
+- A prévia diz isso claramente: "sai da parede X e fica solto em x … · z …". No 180° acrescenta "de frente pra parede".
+- Só grava no Aplicar. Cancelar deixa o módulo na parede como era. O ↶ desfaz num passo.
+- Nada é bloqueado: se o giro entra na parede ou em outro móvel, a prévia avisa quanto, e o Aplicar grava mesmo assim (§12).
+- Nada é automático, e os vizinhos ficam intocados.
+
+**E · Prévia ao inserir módulo pelo catálogo**
+- Vira escolha do cliente nos Ajustes (seção Alturas e medidas): "Inserir módulo pelo catálogo".
+- Opções: **Inserir direto** (padrão, igual a sempre; evolutivo), **Mostrar prévia antes de inserir**, **Prévia só na planta da casa** (vale quando `window.PLANTA_CASA` estiver ligado).
+- Gravado em `PR.std.insPrevia`. O `PR.insPrevia` continua aceito.
+- Os textos têm chave em inglês e espanhol.
+## PLANTA-BASE · E1 leitura (Adauto 03/12/2026 "Desenhar planta 2D"; proposta `engenharia/PROPOSTA_PLANTA_BASE.md`, OK do Chefe 03/12)
+- Botão azul "Desenhar planta 2D" logo abaixo do título da seção Ambiente. A tela segue a 2ª imagem: faixa com "− Minimizar" e "→ Abrir 3D", área azul-marinho vista de cima, paredes brancas.
+- A tela mostra o que o projeto já tem: paredes de hoje F/L/R, paredes novas S.xw, portas com folha e arco, janelas, colunas, ilhas/muretas e os móveis pelas caixas do 3D.
+- Navegação: cômodo (seletor) e parede (toque na planta, atalhos Em cima/Esquerda/Direita/Embaixo pela orientação da planta). "Trabalhar nesta parede" abre a vista frontal das paredes de hoje pelo wvGo.
+- **Só leitura:** cômodo e parede ativos ficam em `window.PLNAV`, fora do projeto e do histórico. Abrir, olhar, trocar e minimizar deixam o projeto igual byte a byte (teste com 15 projetos variados).
+- Aberta de dentro da vista lateral, volta pra vista do fundo antes de ler (achado do Code 2: o toView troca S.wall e esvazia S.xw).
+- A barra "+ Parede/+ Porta/+ Janela/+ Cômodo/+ Mais" entra na E2: sem botão sem função (§12).
+- Padrões do Chefe enquanto o Adauto não responde, fáceis de trocar: projeto antigo = 1 cômodo implícito com o nome do ambiente (não fecha sozinho); paredes de hoje editam pelos caminhos atuais; catálogo como hoje; coordenada negativa permitida.
+- API de leitura (window): planWalls, planFaces, faceFrame, planRooms, planRoomAt, planHit, planLado, planNav, planNavAtual (+ PLANTA.abre/fecha/desenha).
+
+## PLANTA-BASE · E2 desenhar paredes e cômodos (Adauto 03/12/2026 itens 2 e 8; OK do Chefe 03/12)
+- **+ Parede:** toque no começo e no fim, com prévia em azul e uma bolinha em cada ponta. Antes de confirmar, dá pra digitar comprimento, altura, espessura e ângulo.
+  - Encaixe sugerido, mostrado antes de aplicar: ponta de outra parede ou linha de outra parede (T), até 22 px do dedo (150 a 300 mm). Sem encaixe, ângulo a menos de 4° de um múltiplo de 45° alinha.
+  - "Sem encaixe" usa o ponto tocado.
+  - Cria a mesma S.xw da "✏ Nova parede" do 3D (`{id,a,b,t}` pelo mesmo nid; `h0/h1` só se a altura for diferente do pé-direito).
+- **+ Cômodo:** toque dentro de um contorno fechado. O contorno sai das linhas das paredes, divididas nos cruzamentos e nos T. Nome sugerido "<categoria> N" e categoria pelos botões de ambiente.
+  - Grava em `S.wall.plan.rooms`: `{id:'C'+n, nome, cat, faces, pt}`. O ponto de dentro recalcula o contorno das paredes: uma fonte só.
+  - Parede compartilhada = 1 parede com uma face pra cada cômodo (`X2:+` / `X2:-`).
+  - O lado de fora das paredes de hoje (F/L/R) não vira cômodo nesta entrega (avisa).
+- Cada confirmação é 1 passo do ↶. Cancelar a prévia não toca no projeto.
+- O cômodo do projeto de hoje (implícito) continua no seletor enquanto as paredes dele não estão num cômodo gravado.
+- **Obra travada:** parede nova é recusada com aviso. O `obraFix` deixa o `S.wall.plan` (nomes/contornos de cômodo, não é medida) fora da comparação e da restauração. Antes, o cômodo criado com a obra travada sumia no próximo desenho (achado do Code 2). Trava antiga sem plan compara igual.
+- **Barra:** "+ Parede" e "+ Cômodo". "+ Porta"/"+ Janela" aparecem quando `window.planPortaFluxo(tipo,{nav})` existir (Claude 3). "+ Mais" aparece quando `window.planMaisFluxo({nav})` existir (E2b). Sem botão sem função.
+- **API nova (window):**
+  - `planAddWall(a,b,{t,h})` → 'X<id>';
+  - `planAddRoom(pt,nome,cat)` → `{id}` ou `{erro}`;
+  - `planLoop(pt)` → `{poly,faces,fora}`;
+  - `planEncaixe(p,tol)`;
+  - `planSegs()` (paredes com os vãos, pra visita);
+  - `planOpLabel(paredeId,lado)` (nome do cômodo daquele lado).
+- **Pendências:** piso por cômodo e enquadramento da casa no 3D (hoje a câmera enquadra o cômodo de hoje); unidade cm nos campos novos não testada.
+
+## PLANTA-BASE · E2b "+ Mais": Mureta, Ilha, Coluna (Adauto 03/12/2026 item 8; Chefe 03/12: reusar islNew/addcol)
+- Na planta, "+ Mais" abre Mureta (toque no começo e no fim), Ilha e Coluna (1 toque). Prévia com as distâncias até as paredes mais perto (esquerda, direita, cima, baixo, quando há parede), medidas digitáveis e confirmar. Cancelar não muda nada.
+- Cria o MESMO elemento da Edição ambiente 3D:
+  - mureta/ilha = `islNew('mur'|'ilha')` em S.isl;
+  - coluna = o mesmo S.geo do "addcol" (`{id,x,z,w,d,b,h,c,col:1}`).
+  - Editar continua no 3D como sempre. 1 passo do ↶ cada.
+- S.isl só gira 0°/90° (formato de hoje): a mureta deita no eixo mais perto do traço e a ilha tem 0°/90°. O giro livre fica com a frente "mover/rotacionar" (Claude 6).
+- Obra travada: mureta e coluna (obra) são recusadas com aviso; a ilha (móvel) entra.
+- A Porta/Janela da barra continua com o fluxo do Claude 3 (`window.planPortaFluxo`).
+
+## PLANTA-BASE · E3 vista frontal de parede nova e módulo na face (Adauto 03/12/2026 itens 3, 4 e 6; proposta (d), OK do Chefe 03/12)
+- Vista frontal de qualquer face de parede nova (`'X<n>:+'`/`'X<n>:-'`) pelo MESMO mecanismo das laterais: `wvGo`/`toView`/`toCanon`/`WV`/faixa `#wvbar`/embrulhos do `snapState`, `loadState` e `open3D`.
+  - Só o referencial muda: `faceFrame` da planta (`p0` = ponta da esquerda de quem olha, `u` esquerda→direita, `n` pra fora da face).
+  - 'e'/'d' seguem o caminho de sempre: nenhuma linha deles mudou. Família de troca de parede (136 testes) ok em 1366/375.
+- **Módulo da face** = móvel livre de hoje (`wing:'L'`, `lx`/`lz`/`rot` reais; o 3D já desenha com `lvX`) + `m.face`.
+  - Na vista ele é módulo de fundo com `x` ao longo da face.
+  - Na volta, `lx`/`lz`/`rot` só são recalculados se o `x` mudou na vista: sem deriva no vaivém e byte a byte sem mexer.
+  - Inserido na vista = vai pra essa face. Mandado de propósito pra outra parede (botões de hoje) = vai pra lá.
+- **Aberturas** = as da própria parede (`w.ops`), as mesmas pras duas faces. Na vista entram com `x` de quem olha (do outro lado: L − x − w) e voltam pra `w.ops`. Parede sem a chave `ops` continua sem ela.
+- **Painel, pedra e objeto/eletro** postos numa face nova ficam guardados na própria parede (`w.fv[face]`), que o app publicado preserva. **Pendente:** ainda não aparecem no 3D.
+- Durante a vista de face nova o `S.wall.plan` fica legível (nome do cômodo na faixa). A volta restaura o `S.wall` inteiro.
+- Mudar `S.W`/`S.H` dentro da vista de face nova não muda a parede (comprimento/altura de parede nova: planta ou "Medidas da parede").
+- **Entradas:**
+  - planta, "Trabalhar nesta parede" (agora também nas paredes novas);
+  - 3D, 2 toques numa parede nova na Edição ambiente 3D: escolhe a face do lado da câmera e abre ao fechar o 3D (mesmo `WVNEXT` das laterais).
+
+## PLANTA-BASE · 3D da casa desenhada e parecer do Code 2 (04/12/2026)
+- **Piso de cada cômodo desenhado no 3D:** o contorno das paredes dele (`planLoop(pt)`), com a mesma `BH` do piso de hoje.
+- **Enquadramento:** com cômodo desenhado, o `ext` da cena ganha a origem (`x0`/`z0`) e cobre a casa inteira. O centro da câmera e os usos do centro (`renderGL`, `render2d`, `wallVis` e 2 funções de geometria) passam a somar a origem. Sem cômodo desenhado, `x0`/`z0` ficam ausentes e tudo fica igual (família 3D/parede/planta: 237/238 em 1366 e 375; a 1 que faltou era a contagem de pisos do próprio teste, já corrigida).
+- **Parecer do Code 2 (d08917a8, APROVADO com ressalva de testes):** os 3 mutantes dele viraram assert no testPLANTABASE_E2 e cada um derruba o teste:
+  - M1: obraFix restaurando o plan;
+  - M2: parede nova sem histCorta antes;
+  - M3: planRoomAt pela caixa em vez do contorno.
+- planRoomEfeitos/planRoomMedida recusam campo fora de larg/prof/pe.
+- **Pendente:** cômodo que perdeu uma parede deveria avisar que ficou aberto. → **Feito em 04/12** (CÔMODO-ABERTO): `planAvisosFora` avisa "o cômodo X ficou aberto: a parede N não existe mais". Nada é refeito sozinho. Assert "lista" no testPLANTAAPAGA.
+## Planta 2D · item 7, passo 1: captura armada da trena e painel "Medidas da parede" (Adauto 03/12/2026, pelo Chefe) — Claude 8
+- **Captura armada (`window.trenaCap`):** "Medir com trena" ao lado de um campo abre um pedido com destino `{roomId?, wallId, campo}`. A leitura (`window.arqueLaser(mm)`, 0,1 mm) vai só pra esse destino e o pedido acaba. Encerram o pedido: outro pedido, trocar de campo, trocar de parede, Cancelar, fechar o painel, abrir/desfazer/refazer projeto, travar a obra, sair do app. Leitura inválida (zero) não preenche e o pedido continua.
+- **Leitura sem pedido com o painel aberto:** não preenche nada (nem o painel, nem o campo tocado antes) e avisa. **Painel fechado:** a trena continua como sempre (campo tocado nos últimos 3 min, senão o quadro "Escolha onde ela vai"). Nada foi tirado.
+- **Painel:** botão "📐 Medidas" na faixa da parede (fundo, esquerda, direita). Comprimento, Altura, Espessura com decimal na unidade do projeto. Os campos ficam em `[data-unmm]` e sem `data-k`/`data-calc`: nem o conversor de unidade nem a trena-no-campo-tocado mexem neles.
+- **Uma fonte só:** fundo = `S.W` / `S.H` / `S.wall.F.t`; lateral = `S.wall.L|R.len / h0 / t` (os mesmos campos da Edição ambiente 3D, lidos por `wallCfg`). Sempre no projeto real: com a vista de uma lateral aberta, o painel passa pelo `__wvCanon`/`__wvTo`.
+- **Prévia (corrigida depois da reprovação do Code 2, 03/12/2026):** o rascunho entra no projeto de forma provisória, pra vista frontal, planta e 3D (se estiver aberto; o painel não abre o 3D) desenharem em escala real. **A prévia só é dona das chaves que ela escreveu** (`S.W`, `S.H` e as chaves de `S.wall` que mexeu, guardadas uma a uma em `P.ops`). Enquanto ela existe, `snapState` devolve o projeto REAL com só essas chaves no valor de antes: salvar, salvar automático, backup e histórico guardam normalmente o que a pessoa editar com o painel aberto (mover, criar, apagar, medir módulo), e o desfazer dessas edições funciona. Cancelar e Aplicar desfazem só as chaves da prévia; nunca recarregam o projeto inteiro. Aplicar corta o passo do histórico e grava: um desfazer devolve só a parede.
+  - **Erro da primeira versão (855c8d01):** `snapState` devolvia o projeto inteiro de quando a prévia começou e Aplicar/Cancelar faziam `loadState` dele; como o painel não trava o resto do app, qualquer edição feita com a prévia aberta era desfeita calada e não era salva. Teste: `testPLANTATRENA_EditarOProjetoComAPreviaAberta…` (falha no 855c8d01 com "EDIÇÃO PERDIDA").
+- **Decisão A (Chefe):** altura do fundo mexe só no fundo. Como as laterais sem altura própria tiram a delas do pé-direito, ao aplicar no fundo a altura de hoje de cada lateral fica gravada nela (`h0`); o painel diz "As laterais continuam com N". Projeto que não usa o painel não ganha campo novo.
+- **Decisão B:** parede com caimento: o campo Altura é a ponta esquerda (`h0`); a outra ponta aparece no painel e não é mexida.
+- **Decisão C:** o décimo (0,1 mm) fica gravado só quando vem pelo painel novo. A vista da lateral mostra o inteiro (ela sempre arredondou) e não regrava; a Edição ambiente 3D abre e fecha sem regravar. Quem digitar nessa parede pela Edição 3D continua gravando inteiro, como sempre.
+- **Decisão D:** a "prévia na planta" do painel é um desenho próprio (hoje em cinza tracejado × prévia em azul) com as medidas; o 3D redesenha se já estiver aberto.
+- **Ponta fixa:** fundo = ponta esquerda; lateral = canto com o fundo. Móveis, portas e janelas não mudam de medida nem de lugar; o que passar da parede nova aparece listado (avisos de sempre: `fgConflitos` + `fgForaParede`) e o botão vira "Aplicar mesmo assim".
+- **Limites (os da Edição 3D onde ela tem):** fundo 1000–12000 de comprimento e 1800–4500 de altura; lateral 300–12000 e 300–4500; espessura 10–600. Fora disso: aviso no campo e o valor não entra na prévia.
+- **Trava da obra:** campos só leitura, "Medir com trena" e "Aplicar" recusam com o aviso de sempre; travar com pedido aberto encerra o pedido.
+- **Fica pro passo 2 (depende da base de cômodos):** nome do cômodo no destino, "Aplicar ao cômodo", Largura/Profundidade/Pé-direito do cômodo, parede compartilhada.
+
+## Planta 2D · item 7, passo 2: cômodo no destino da trena, medidas do cômodo e "Aplicar ao cômodo" (Adauto 03/12/2026, pelo Chefe) — Claude 8
+- **Em cima da base de cômodos do Claude 4** (`planRooms`, `planNavAtual`, `planNav`; só leitura da parte dele, nada do dado dele é escrito aqui).
+- **Destino:** `{roomId, wallId, campo}` com o cômodo ativo da planta. O painel e os avisos dizem "Quarto · Parede da esquerda · Altura". Medida do cômodo usa `wallId: null` e `campo` `rW` / `rD` / `rH`.
+- **Trocar de cômodo** (pelo `planNav`, ou percebido no desenho seguinte e na chegada da leitura): encerra o pedido da trena, descarta a prévia e fecha o painel com aviso. A leitura que chega depois não preenche nada do painel novo; como o painel fechou, ela cai no fluxo de sempre (o quadro "Escolha onde ela vai"), onde é a pessoa que decide.
+- **Cômodo retangular de hoje (o implícito, paredes F/L/R):** aba "Cômodo inteiro" com Largura (`S.W`), Profundidade (`S.RD`; a lateral cujo comprimento gravado é igual à profundidade acompanha, a que não tem comprimento gravado já acompanhava) e Pé-direito (`S.H` + a altura gravada de cada parede). Cada medida mexe só na dimensão dela; móveis, portas e janelas não mudam.
+- **"↔ Aplicar esta altura ao cômodo"** (na aba da parede): leva a altura do campo pro Pé-direito do cômodo. É ação explícita, com a lista "Paredes afetadas na prévia" (antes → depois de cada parede), e só grava no Aplicar; um desfazer devolve todas.
+- **"Paredes afetadas na prévia"** aparece pra qualquer prévia (parede ou cômodo): compara `wallCfg` de cada parede antes e depois.
+- **Mesma regra da prévia do passo 1:** só as chaves escritas pertencem à prévia (agora também `S.RD`).
+- **Passo 2b · cômodo desenhado e parede nova (`S.xw`), pela API da base** (`planEfeitos`, `planSetWall`, `planRoomEfeitos`, `planRoomMedida`, `planRoomWalls`, evento `planta:nav`):
+  - O painel **não escreve no dado da planta**. A prévia é a lista do que a API diz que muda: a parede, as pontas ligadas que acompanham, portas/janelas que passariam do fim, e o **cômodo vizinho** quando a parede é compartilhada. Só o Aplicar grava (`planSetWall` / `planRoomMedida`), em 1 passo de desfazer. Cancelar não tem o que desfazer.
+  - Uma operação por Aplicar: medida da parede OU uma dimensão do cômodo (a API grava uma por passo). Digitar numa limpa a outra.
+  - Ponta fixa escolhida no painel: começo/fim da parede; lado esquerdo/direito (largura) e de cima/de baixo (profundidade) do cômodo.
+  - Entrada: botão "📐 Medidas" por cima da tela da planta (elemento deste bloco; a tela da planta não é alterada). Com parede escolhida abre a parede; sem parede, num cômodo desenhado, abre o cômodo. Parede de hoje (F/L/R) escolhida na planta abre o painel de sempre.
+  - Trocar de cômodo ou de parede na planta encerra o pedido da trena, descarta a prévia e fecha o painel.
+  - **Limites honestos:** a API da base guarda mm inteiros (o décimo da trena é arredondado nessas paredes; nas paredes de hoje fica inteiro). Cômodo não retangular: a API recusa a medida do cômodo ("mude parede por parede") e a aba "Cômodo inteiro" não aparece. Vista frontal de parede nova ainda não existe na base (E3 do Claude 4): por enquanto o painel dessas paredes abre só pela planta.
+- **Passo 2c · parede nova pela vista de frente da face (E3 da base) e fechamento pedido pelo Chefe (04/12/2026):**
+  - Com a vista de frente de uma face de parede nova na tela (`wvIsFace(wvCur())`), o "📐 Medidas" da faixa abre a parede dessa face (`face.split(':')[0]`) no cômodo que tem a face. Antes abria a parede do fundo.
+  - Nessa vista o `S` é o da vista e a API da planta só enxerga as paredes novas no projeto inteiro: toda chamada do painel à API (`planWalls`, `planFaces`, `planRooms`, `planEfeitos`, `planSetWall`, `planRoomEfeitos`, `planRoomMedida`, `faceFrame`) passa por `__wvCanon`/`__wvTo`, igual o painel já fazia nas laterais de hoje.
+  - **Porta e móvel na parede nova:** porta/janela que passaria do fim vem da API (`vaos`). Móvel vinculado à face (`m.face`): **uma fonte só (Chefe 04/12/2026, §4)** — a prévia roda a passada de restrição do próprio app (`confineAll`, que não escreve em módulo que já existia) na vista da face com o comprimento da prévia e mostra o texto que o app mostraria depois de aplicar ("…precisaria andar 835 mm"); tudo que a simulação tocou volta ao que era e a lista de avisos do app é refeita. A primeira versão (2b301d9e) fazia uma conta própria pela caixa do módulo e dizia 800 mm. Os dois viram **aviso**, o botão vira "Aplicar mesmo assim" e **nada é movido nem redimensionado**.
+  - **Erro achado na base por este teste (PLANTA-E3-POSICAO, corrigido pelo Claude 4 em planta-base 38c58ce3):** quando o COMEÇO da parede nova andava e depois se entrava na vista de frente da face, o móvel da face mudava de lugar sozinho (`lz` 1000 → 1435). Com a correção, o teste 2c compara o aviso da prévia com o do app nas duas pontas fixas e confere que o móvel não saiu do lugar. A simulação não troca o módulo escolhido (a passada vê exatamente o que veria depois de aplicar).
+  - **Correção depois da reprovação do Code 2 (04/12/2026, 9fd8e6cb): aéreo sozinho e escolhido não aparecia na prévia.** A primeira simulação só trocava o `S.W` da vista e rodava `confineAll`. Causa comprovada: o Aplicar de verdade passa a restrição uma vez no projeto inteiro antes de voltar pra vista, e é essa passada que registra a posição vista de cada móvel; sem ela a regra do "módulo escolhido que mudou de posição" tratava o escolhido como recém-movido e não gerava aviso. Agora a simulação faz o mesmo caminho do Aplicar: muda só as duas pontas desta parede (voltam no finally, sem passo no histórico), passa a restrição no projeto inteiro, monta a vista de cada face com móvel e roda as duas passadas do desenho (`confineAll` e `roomClamp`). Móveis, painéis, pedras, vãos e ilhas são conferidos e devolvidos ao que eram. O teste 2c compara a lista da prévia com a do app em aéreo sozinho (2000 e 2500), aéreo com balcão e as duas pontas fixas, e confere a foto funda do projeto e o histórico iguais durante a prévia.
+  - **Versão final da prévia dos avisos (base 048cf713): a conta do estado de depois é a da base.** O painel não imita mais o Aplicar mudando as pontas da parede: chama o gancho de ensaio da base (`planEnsaia` pra parede, `planEnsaiaComodo` pro cômodo), que aplica no dado exatamente o que o Aplicar aplicaria (pontas, ligadas, vãos e o que está guardado na face, inclusive a regra provisória "fica parado quando a ponta anda"), sem histórico, sem gravar e sem desenhar, e devolve tudo. Dentro do ensaio o painel só faz a leitura pelo caminho do Aplicar (restrição no projeto inteiro, vista da tela, `fgConflitos` + `fgForaParede`). Motivo: com a base 27bcff41 a simulação própria deixou de bater em pedra, porta e janela com a ponta fixa no fim. Vale também pra prévia do cômodo (a contagem "N porta(s) ou janela(s)" só fica como reserva se o gancho não existir).
+  - **Lista inteira do app (Chefe 04/12/2026):** a prévia lê as mesmas duas funções do aviso de sempre, `fgConflitos` (módulos) e `fgForaParede` (pedra, objeto solto, painel e, desde a base d3222499, porta, janela e o que ficou antes do começo ou depois do fim da parede nova), no MESMO estado em que a pessoa vai estar depois do Aplicar (a vista que está na tela, ou o projeto inteiro). A contagem "N porta(s) ou janela(s)" da API saiu da prévia da parede pra não avisar duas vezes (continua na prévia do cômodo). O teste 2c compara prévia × app pra inferior, superior, torre, guarda-roupa, painel, módulo livre, eletro, pedra, porta e janela, com a ponta fixa no começo e no fim: iguais. Só entra na prévia o aviso que a mudança cria (o que já existia antes não é repetido). "Peça livre" avulsa não tem item no catálogo; o teste usa o "Módulo livre baixo".
+  - **Segundo erro achado na base por este teste (PLANTA-E3-HIST, corrigido pelo Claude 4 em planta-base 5767f915):** depois que o começo da parede andava, entrar na vista da face gravava um passo a mais no histórico e o desfazer precisava de dois toques. Com a correção, o teste 2c confere 1 passo e 1 desfazer também com a ponta fixa no fim.
+  - **Obra travada em parede nova:** o painel abre, mostra o aviso da trava, campos só leitura, "Medir com trena" e "Aplicar" recusam; o resto do app segue (fechar, trocar de parede, planta).
+  - **Décimo em parede nova (aceito pelo Chefe: a base guarda mm inteiro):** quando o valor digitado ou medido tem décimo, o campo mostra embaixo, antes do Aplicar, "A trena mediu 2500,4 mm. Esta parede guarda milímetro inteiro: vai gravar 2500 mm." (ou "Você informou…"). Valor inteiro não mostra aviso. Nada muda calado.
+  - Trocar de parede pela faixa com o painel aberto: prévia descartada, nada gravado, o painel passa pra parede da vista (mesma regra do passo 1).
+
+## PLANTA-PARADO · porta, janela e objeto da face ficam parados quando uma ponta da parede nova anda (decisão PROVISÓRIA do Chefe 04/12/2026, aguardando o Adauto)
+- **Antes:** porta e janela eram medidas a partir da ponta `a` da parede, e painel, pedra e objeto da face a partir da ponta esquerda de quem olha. Quando essa ponta andava, eles iam junto no mundo. O móvel da face ficava parado.
+- **Agora:**
+  - a mesma regra do móvel vale pra todos: a distância até a ponta que ficou não muda (§12, o app não move nada sozinho);
+  - o número guardado é recalculado só no Aplicar (`aplicaParede`/`planRoomMedida`), em 1 passo do ↶;
+  - abrir projeto antigo ou salvo não muda nada;
+  - parede que anda inteira (medida do cômodo) ou que gira (ponta ligada) leva o que é dela, como antes;
+  - a prévia ganha `planEfeitos(...).dist`, a distância nova da porta ou janela até a ponta que andou. O "fora" já considera a porta parada.
+- **Reversível:** está num commit só (PLANTA-PARADO). Se o Adauto decidir o contrário, reverte-se esse commit e as 3 expectativas datadas do testPLANTAAVISO voltam.
+- **Teste:** testPLANTAPARADO_PortaJanelaEObjetoDaFaceFicamParadosQuandoAPontaAnda (falha em d3222499, passa depois).
+
+## PLANTA-ENSAIO · a prévia usa a mesma conta do Aplicar (pedido do Claude 8, 04/12/2026)
+- `planEnsaia(wid, patch, {fixa}, fn)` e `planEnsaiaComodo(rid, campo, mm, {fixa}, fn)` aplicam no dado o mesmo que `planSetWall`/`planRoomMedida`: pontas, ligadas, vãos e o que está guardado na face.
+- Rodam sem histórico, gravação, desenho nem evento. Chamam `fn()` na hora e devolvem as paredes ao que eram, mesmo se `fn` lançar. Com obra travada ou só leitura, devolvem `{erro}`.
+- `fn` tem que sair da vista que abrir antes de terminar.
+- §4: a prévia não refaz a conta.
+- Teste: asserts "ensaio*" no testPLANTAPARADO. Se o PLANTA-PARADO for revertido, o assert "ensaio" muda junto (porta 2000 em vez de 1600).
+
+## FACE-3D · painel, pedra e eletro de face nova no 3D (Chefe 04/12/2026)
+- O que está guardado numa face de parede nova (`xw.fv[face]`: painel, pedra, objeto ou eletro) aparece no 3D com a mesma conta da vista da parede (§4). Dentro do desenho, o 3D abre a vista da face, monta, pega as peças de painel (`rpid`), objeto (`fr`) e pedra (`sid`) e põe na face: x a partir de `p0` ao longo de `u`, profundidade ao longo de `n`. Depois fecha a vista.
+- Nada é gravado, nenhum passo vai pro ↶, e há cache por face (cômodo, móveis e guardados).
+- As peças viram `face3`/`face3id`, sem `rpid`, `fr`, `sid` nem `nm` de módulo: o toque do 3D não escolhe nada por elas.
+- Contornos girados (`pf` em x, `poly`, `gp`) ficam como caixa, igual às laterais de hoje (`opWall3`).
+- **Pendente:**
+  - ~~face inclinada (fora do eixo)~~ → **feito em 04/12** (FACE-INCLINADA): gira com o `rotY` de sempre (o mesmo do móvel livre em ângulo) em volta da origem da face e é levada até `p0`. Peça `gq` (sem giro no `rotY`) fica de fora. `window.FACE3P` só lista face com a orientação trocada (não acontece com `faceFrame` de hoje). Evidência: `engenharia/evidencias/planta_base/face3d_inclinada.png`;
+  - ~~luz de LED de painel em face nova~~ → **feito em 04/12** (FACE-LED): a faixa acesa do ripado e a luz da prateleira (`led3rp`, que não leva `rpid`; agora marcada `rpled`) vão junto pra face, e a entrada da luz (`LEDS`) é refeita apontando pra peça da face;
+  - pedra em ambiente 'livre' (hoje a pedra não aparece no 3D em ambiente livre, nem nas paredes de hoje).
+- Teste: testPLANTAFACE3D_PainelEEletroDaFaceNovaAparecemNo3D (falha em e80764ae, passa depois).

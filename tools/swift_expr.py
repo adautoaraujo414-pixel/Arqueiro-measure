@@ -51,18 +51,89 @@ def _fim_str(s, i):
     raise NaoEntende('string sem fim')
 
 
+def _fim_lit(s, i):
+    # Se em s[i] começa um literal de string do Swift ("…", #"…"#, três aspas …, ou #+três aspas …), devolve o índice logo depois dele; senão None.
+    # (CONFERIDOR-STR, Chefe 04/12: antes o leitor recusava string crua e string de várias linhas e o assert ficava 'não conferido'.)
+    n = 0
+    while i + n < len(s) and s[i + n] == '#':
+        n += 1
+    q = i + n
+    if q >= len(s) or s[q] != '"':
+        return None
+    fecha = '#' * n
+    if s.startswith('"""', q):
+        j = q + 3
+        while True:
+            k = s.find('"""' + fecha, j)
+            if k < 0:
+                raise NaoEntende('string de várias linhas sem fim')
+            if n == 0 and k > 0 and s[k - 1] == '\\':
+                j = k + 1; continue
+            return k + 3 + n
+    if n == 0:
+        return _fim_str(s, i)
+    k = s.find('"' + fecha, q + 1)
+    if k < 0 or '\n' in s[q + 1:k]:
+        raise NaoEntende('string crua sem fim')
+    return k + 1 + n
+
+
+def _lit_especial(lit, env):
+    # valor de um literal cru (#"…"#) ou de várias linhas (três aspas), com as regras do Swift:
+    # cru = sem escape (\\#( e \\#n ficam de fora: não conferido); várias linhas = tira o recuo da linha do fecha-aspas,
+    # não conta a 1ª e a última quebra, \\ no fim da linha junta com a seguinte; escapes e \\(…) como na string normal.
+    n = 0
+    while lit[n] == '#':
+        n += 1
+    corpo = lit[n:len(lit) - n]
+    if corpo.startswith('"""'):
+        corpo = corpo[3:-3]
+        if not corpo.startswith('\n'):
+            raise NaoEntende('várias linhas sem quebra depois das três aspas')
+        linhas = corpo[1:].split('\n')
+        rec = linhas[-1]
+        if rec.strip() != '':
+            raise NaoEntende('fecha-aspas fora de linha própria')
+        out = []
+        for ln in linhas[:-1]:
+            if ln.startswith(rec):
+                out.append(ln[len(rec):])
+            elif ln.strip() == '':
+                out.append('')  # linha só com espaço e recuo menor: o Swift aceita e deixa vazia
+            else:
+                raise NaoEntende('recuo menor que o do fecha-aspas')
+        if n:
+            if '\\' + '#' * n in corpo:
+                raise NaoEntende('escape em string crua')
+            return '\n'.join(out)
+        txt = ''
+        for k, ln in enumerate(out):
+            fim = len(ln) - len(ln.rstrip('\\'))
+            if fim % 2 == 1:
+                txt += ln[:-1]
+            else:
+                txt += ln + ('\n' if k < len(out) - 1 else '')
+        return texto('"' + txt + '"', env)
+    if n == 0:
+        return texto(lit, env)
+    corpo = corpo[1:-1]
+    if '\\' + '#' * n in corpo:
+        raise NaoEntende('escape em string crua')
+    return corpo
+
+
 def toks(s):
     out, i = [], 0
     while i < len(s):
         while i < len(s) and s[i].isspace():
             i += 1
-        if i < len(s) and s[i] == '"':
-            if s.startswith('"""', i):
-                raise NaoEntende('string de várias linhas')
-            e = _fim_str(s, i)
-            out.append(('str', s[i:e]))
-            i = e
-            continue
+        if i < len(s) and s[i] in '"#':
+            e = _fim_lit(s, i)
+            if e is not None:
+                lit = s[i:e]
+                out.append(('str' if lit[0] == '"' and not lit.startswith('"""') else 'slit', lit))
+                i = e
+                continue
         m = TOK.match(s, i)
         if not m or m.end() == i:
             if s[i:].strip() == '':
@@ -281,6 +352,8 @@ class Parser:
             return float(v) if ('.' in v or 'e' in v or 'E' in v) else int(v)
         if k == 'str':
             return texto(v, s.env)
+        if k == 'slit':
+            return _lit_especial(v, s.env)
         if v == '(':
             x = s.expr()
             s.ex(')')
@@ -522,8 +595,8 @@ def separa(s, sep=','):
     d, a, c, i = 0, [], '', 0
     while i < len(s):
         ch = s[i]
-        if ch == '"':
-            e = _fim_str(s, i)
+        e = _fim_lit(s, i) if ch in '"#' else None
+        if e is not None:
             c += s[i:e]; i = e; continue
         elif ch in '([{':
             d += 1; c += ch
@@ -554,12 +627,14 @@ def comandos(corpo):
                 return []
             i = j + 4; continue
         ch = corpo[i]
-        if ch == '"':
+        if ch in '"#':
             try:
-                i = _fim_str(corpo, i)
+                e = _fim_lit(corpo, i)
             except NaoEntende:
                 return []
-            continue
+            if e is not None:
+                i = e
+                continue
         elif ch == '(':
             d += 1
         elif ch == ')':
@@ -577,12 +652,13 @@ def comandos(corpo):
             e = resto.find('"""#', k + 4)
             e = len(resto) if e < 0 else e + 4
             cur += resto[k:e]; k = e; continue
-        if ch == '"':
+        if ch in '"#':
             try:
-                e = _fim_str(resto, k)
+                e = _fim_lit(resto, k)
             except NaoEntende:
                 e = len(resto)
-            cur += resto[k:e]; k = e; continue
+            if e is not None:
+                cur += resto[k:e]; k = e; continue
         if resto.startswith('//', k):
             e = resto.find('\n', k)
             k = len(resto) if e < 0 else e

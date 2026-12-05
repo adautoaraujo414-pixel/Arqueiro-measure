@@ -761,7 +761,7 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 ## ESCRITÓRIOS · contrato único do móvel por peças (decisão final do Chefe, 05/12/2026: vale o formato do Claude 5)
 O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/`pfront`) foi SUPERADO e saiu do código no merge de `claude/escritorios` (a0315ed5). Vale isto, para a mesa reta (Claude 5), a mesa em L, o tampo solto, o acessório sozinho e o "do zero" (Claude 9) e os tampos curvos (Claude 10):
 - **Caixa:** a caixa livre de sempre (`v:[{k:'free',n:1}]`) com as opções desligadas (`tl, tr, tb, fundo, rod, mold, trav, regua`), tamponamento manual (`tlM`, `trM`) e as peças que sobram tiradas em `m.xp` (o 🗑 "só a peça" de sempre).
-- **Marca única:** `m.mesa` (`'reta'` do Claude 5; `'L'`, `'tampoL'`, `'acess'`, `'zero'` do Claude 9). Helper único: `ehEscr(m)`.
+- **Marca única:** `m.mesa` (`'reta'` do Claude 5; `'L'`, `'tampoL'`, `'acess'`, `'zero'` do Claude 9). Helper único: `movelEsc(m)`.
   - `sanM`: com `m.mesa` não valem as medidas mínimas/máximas da caixa (tampo solto de 25, mesa em L de 1400 de fundo) nem a travessa automática do `noTop`.
   - `clPoFollow`: com `m.mesa`, peça da caixa tirada em `m.xp` continua tirada quando some e volta.
 - **Peças:** peças livres em `m.pl`, tipos de `EM.TIPOS`: `tampo` ("Tampo da mesa"), `pe` ("Pé painel"), `saia` ("Painel frontal (saia)"). Espessura da peça em `q.e` (sem o campo = 15), lida por `EM.eDe(q)`. Padrões em `window.MESA_PADRAO`.

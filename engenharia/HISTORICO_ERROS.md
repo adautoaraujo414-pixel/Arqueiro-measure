@@ -6914,6 +6914,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
   - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.
 
+## ESCRITORIOS-SAN · subir/descer o gaveteiro ligava/desligava rodapé, travessa e moldura sozinho (achado do Claude 10; pedido do Chefe 05/12/2026; Claude 5)
+- **Reproduzido (24513854):**
+  - gaveteiro volante com rodízio subindo (b=300): perde os 4 rodízios e a travessa frontal, e ganha base superior;
+  - gaveteiro suspenso descendo ao chão (b=0): ganha rodapé, moldura e 8 peças de pedestal.
+  - Mesa reta: nada mudava (as peças da caixa estão em m.xp).
+- **Causa:** o `sanM` guarda e devolve rodapé, travessa e moldura pela altura (`_noChao`), liga a travessa pela regra "sem régua e sem moldura fecha com travessa" e mexe na folga (`_fg`). Isso valia pra todo módulo de caixa.
+- **Correção num lugar só:** `movelEsc(m)` = marca única `m.mesa` (mesa e gaveteiro; combinado com Claude 9/10). O `sanM` pula essas regras pro móvel de escritório. Os gaveteiros do catálogo nascem com `m.mesa='gaveteiro'` (escMarca), sem passar pela montagem da mesa.
+- **Teste:** `testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho` (b 300 → 0 → 500 → 0, largura, altura, profundidade). Falha em 24513854 e passa depois.
+
 ## QUADRO-LIVRE · no quadro da peça (3D), digitar a medida, o ajuste fino, a bolinha laranja e o 🗑 "Só esta peça" não mudavam a peça livre (achado ao fazer a Mesa em L; Claude 9, 05/12/2026)
 - **Módulo:** quadro da peça no 3D (`e3Type`, `e3Fine`, o arrasto das bolinhas `[data-hk]` e o `pcDelAt` do 🗑), com peça livre (`m.pl`, bloco ESTRUTURA DO MÓDULO · PEÇAS LIVRES).
 - **Como reproduzir (em 508c68e e antes):** Balcão 2 portas; pôr uma "Peça 15 mm" livre de 300 × 300; no 3D tocar nela e (a) digitar Larg. 350, (b) tocar "+ 1" no ajuste fino, (c) arrastar a bolinha laranja da direita, (d) tocar "🗑 Só esta peça".
@@ -6938,13 +6947,13 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Como reproduzir (a0315ed5):** ambiente cozinha; catálogo → "Mesa reta 140 × 60" (4 peças: tampo, 2 pés, painel frontal); soltar na área livre (`lvSolta`). `partsOf` passa a ter "Travessa frontal 1400×70" e o plano de corte "1× Travessa frontal 1400×70 15".
 - **Causa raiz:** `sanM` faz `if(!m.trav&&noTop(m))m.trav=true`; `noTop` devolve verdadeiro para todo módulo de baixo com `wing` (inclusive o livre 'L'). A travessa não estava no `m.xp` (na criação a peça de cima era a "Base superior"). Erro 1/10 do §11.4 (peça que aparece depois de mudar a configuração).
 - **Família:** todo móvel com `m.mesa` (mesa em L, tampo em L, acessório sozinho, do zero) tinha o mesmo efeito ao nascer livre. Módulo comum (sem `m.mesa`) continua com a regra de sempre (conferido no teste).
-- **Correção:** no `sanM`, a travessa automática não vale com `ehEscr(m)` (marca única `m.mesa`).
+- **Correção:** no `sanM`, a travessa automática não vale com `movelEsc(m)` (marca única `m.mesa`).
 - **Teste:** `testESCRITORIO_MesaRetaSoltaNaAreaLivreEEmMeusModelosContinuaSoComAsPecas` (asserts `livre`, `corte`, `maior`, `comum`). Falha em a0315ed5.
 
 ## MESA-XP · a mesa reta salva em Meus modelos voltava com peça da caixa e peças pendentes (Claude 9, 05/12/2026)
 - **Módulo:** `m.xp` do móvel por peças + `clPoFollow` (acompanhamento das chaves de peça).
 - **Como reproduzir (a0315ed5):** "Mesa reta 140 × 60" → 💾 Salvar nos meus modelos → usar o modelo. Volta com "Travessa frontal 1400×70" (ou "Base superior 1400×560"), só o painel frontal, "pendentes 3" e `m.xp` com 3 entradas (eram 4).
 - **Causa raiz:** ao usar o modelo, o módulo nasce com a travessa e depois recebe as opções do modelo; a "Base superior" some e volta. O `clPoFollow` trata chave de `m.xp` que cairia numa "peça nova" como chave velha e devolve a peça ("guarda, não esconde a peça nova"). A caixa reaparece e as peças livres que batem nela vão para `plPend`. Erro 14/10 do §11.4.
-- **Correção:** no `clPoFollow` (e na cópia mais antiga da mesma regra), com `ehEscr(m)` a entrada do `m.xp` fica. Vale só para `m.mesa`.
+- **Correção:** no `clPoFollow` (e na cópia mais antiga da mesma regra), com `movelEsc(m)` a entrada do `m.xp` fica. Vale só para `m.mesa`.
 - **Teste:** o mesmo teste acima (asserts `modelo`, `reabre`) e `testESCRITORIO_ConstruirDoZeroESalvarConjuntoEmMeusModelos` (`modeloUm`, `usa`).
 - **Risco identificado (não mexido, é do Claude 5):** a mesa reta não grava `m.keep`, então volta do Meus modelos com a altura/fundo padrão do ambiente.

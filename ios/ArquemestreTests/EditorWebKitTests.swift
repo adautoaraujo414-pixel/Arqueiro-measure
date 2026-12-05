@@ -35791,7 +35791,6 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         loadState(c);draw();await W(1100);newTpl(achar('Mesa reta 120 × 60'));await W(1100);document.getElementById('und').click();await W(150);R.desfaz=S.mods.length;
         R.errs=(window.__errs||[]).length-e0;return J(R);
         """#)
-        /* expectativa atualizada no merge (Claude 9, 05/12/2026): a etapa 2 dos Escritórios (ESCRITORIOS-GAV, pedido do Adauto 04/12, commit a0315ed5) pôs 2 gaveteiros na categoria; este teste da etapa 1 não tinha sido atualizado e já falhava em a0315ed5 */
         XCTAssertEqual(o["catalogo"] as? String, "Prateleira suspensa · canto quadrado | Prateleira suspensa · canto arredondado | Gaveteiro de escrivaninha | Armário baixo 2 portas | Armário de correr (arquivo) | Nicho aéreo | Caixa livre vazia | Mesa reta 120 × 60 | Mesa reta 140 × 60 | Mesa reta 160 × 60 | Gaveteiro volante 3 gavetas com rodízio | Gaveteiro suspenso 2 gavetas | Estante de livros alta | Armário alto 2 portas (arquivo) | Gaveteiro volante 3 gavetas | Escrivaninha com gaveteiro | Armário livre · montar do zero")
         XCTAssertEqual(o["criada"] as? String, "Tampo da mesa 1400×600×25, Pé painel 725×550×25, Pé painel 725×550×25, Painel frontal (saia) 1350×350×15 · 3D true · lista true · corte true · orçamento true (15+25) · DXF true")
         XCTAssertEqual(o["editada"] as? String, "pé 725×550×18 · saia 1350×400 · 3D true · lista true · corte true · orçamento true (15+18+25) · DXF true")
@@ -35845,6 +35844,60 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["botaoFech"] as? Bool, true)
         XCTAssertEqual(o["fech"] as? String, "tirou 0 · ↶ 1")
         XCTAssertEqual(o["reabre"] as? String, "igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ESCRITORIOS-MESA · espessura da peça livre (Chefe 05/12/2026, nota do Claude 10: "a peça livre tem espessura fixa de 15"; o Adauto quer espessura editável
+       por peça): campo opcional q.e. Peça livre de projeto antigo (sem q.e) abre igual, 15, partsOf/3D/arquivo idênticos; espessura pelo quadro (ESP-PECA)
+       grava q.e e muda partsOf, 3D, lista, DXF e plano (chapa 25); ↶ volta ao formato antigo (sem o campo); reabrir igual. */
+    func testESCRITORIO_PecaLivreEspessuraPropriaCompativel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        /* projeto antigo: peça livre criada como o app criava (EM.pecaNova, sem "e") e reaberta */
+        newTpl(achar('Caixa livre vazia'));var m=S.mods[0];var r0=EM.pecaNova(m,{k:'peca',ax:'z',x:100,y:100,z:200,w:300,h:200,d:15});draw();var arq=J(snapState());R.criou=!!(r0&&r0.ok);
+        loadState(JSON.parse(arq));draw();m=S.mods[0];var pk=EM.pkDe(m.pl[0]),P=function(){return partsOf(m).filter(function(p){return p.pk===pk})[0]};
+        var t3=async function(){open3D();await W(300);__build();var mi=S.mods.indexOf(m),B=__boxes().filter(function(b){return b.pk===pk&&String(b.nm||'').indexOf(mi+':')===0});fecha3();await W(80);return B.length?Math.round(Math.max.apply(0,B.map(function(b){return b.z1}))-Math.min.apply(0,B.map(function(b){return b.z0}))):-1};
+        var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa)};dif(JSON.parse(arq),JSON.parse(J(snapState())),'');
+        R.antiga='mat '+P().mat+' · '+P().cl+'×'+P().cw+' · 3D esp '+(await t3())+' · sem campo e '+!('e' in m.pl[0])+' · arquivo '+(o_.filter(function(p){return !/\.wing$/.test(p)}).join(',')||'igual');
+        /* espessura própria pela mesma função do quadro (ESP-PECA) */
+        await W(1100);espPecaSet(m,pk,2,25,15);var L=cutLines(m).filter(function(l){return (l.pks||[]).indexOf(pk)>=0||(l.names||[]).join().indexOf('Peça 15 mm · livre')>=0})[0];
+        var D=dxfPecas().pecas.filter(function(d){return (d.ori||'').indexOf(pk)>=0})[0],G=(budget().plan.groups||[]).map(function(g){return g.mat}).filter(function(x){return +x===25}).length;
+        R.e25='mat '+P().mat+' · e '+m.pl[0].e+' · 3D esp '+(await t3())+' · lista '+(L?L.mat:'-')+' · DXF '+(D?D.esp:'-')+' · plano chapa 25 '+(G>0);
+        await W(1100);document.getElementById('und').click();await W(150);m=S.mods[0];R.desfaz='mat '+partsOf(m).filter(function(p){return p.pk===pk})[0].mat+' · sem campo e '+!('e' in m.pl[0]);
+        await W(1100);espPecaSet(m,pk,2,25,15);var sv=J(snapState());loadState(JSON.parse(sv));draw();m=S.mods[0];R.reabre=(J(snapState())===sv)+' · e '+m.pl[0].e;
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["criou"] as? Bool, true)
+        XCTAssertEqual(o["antiga"] as? String, "mat 15 · 300×200 · 3D esp 15 · sem campo e true · arquivo igual")
+        XCTAssertEqual(o["e25"] as? String, "mat 25 · e 25 · 3D esp 25 · lista 25 · DXF 25 · plano chapa 25 true")
+        XCTAssertEqual(o["desfaz"] as? String, "mat 15 · sem campo e true")
+        XCTAssertEqual(o["reabre"] as? String, "true · e 25")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ESCRITORIOS-SAN (Chefe 05/12/2026, achado do Claude 10 no mesmo mecanismo caixa livre + m.xp): subir/descer o móvel e mudar medidas não liga nem gera peça
+       nenhuma sozinho na mesa reta, no gaveteiro volante e no suspenso (o sanM ligava/desligava rodapé, travessa e moldura pela altura e fechava com travessa).
+       Exceção num lugar só: movelEsc(m) = marca única m.mesa. Antes (24513854): volante subindo perdia os rodízios e a travessa; suspenso no chão ganhava
+       rodapé, moldura e 8 peças de pedestal. */
+    func testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        var pk=function(m){return partsOf(m).map(function(p){return p.name}).sort().join(',')};
+        var flags=function(m){return ['rod','mold','trav','tl','tr','tb','fundo','regua','base'].map(function(k){return k+'='+(m[k]?1:0)}).join(' ')};
+        var L=[];for(const nm of ['Mesa reta 120 × 60','Gaveteiro volante 3 gavetas com rodízio','Gaveteiro suspenso 2 gavetas']){
+         var c2=JSON.parse(J(snapState()));c2.mods=[];c2.mi=-1;loadState(c2);draw();newTpl(achar(nm));var m=S.mods[0];S.m=m;draw();var p0=pk(m),f0=flags(m),o=[];
+         for(const st of [['b',300],['b',0],['b',500],['b',0],['w',m.w+200],['h',m.h+50],['d',m.d-50]]){setv(st[0],st[1]);await W(60);draw();var p1=pk(m),f1=flags(m);if(p1!==p0||f1!==f0){var a=p0.split(','),b=p1.split(',');o.push(st[0]+'='+st[1]+': +'+b.filter(function(x){return a.indexOf(x)<0}).join('/')+' -'+a.filter(function(x){return b.indexOf(x)<0}).join('/')+' | '+f1)}}
+         L.push(nm+': '+(o.join(' ; ')||'nada novo'))}
+        R.L=L.join('\n');R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Mesa reta 120 × 60: nada novo\nGaveteiro volante 3 gavetas com rodízio: nada novo\nGaveteiro suspenso 2 gavetas: nada novo", "nada novo em nenhum dos três")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -36148,6 +36201,30 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["modelo"] as? String, "Tampo da mesa 1400×600 | Pé painel 725×550 | Pé painel 725×550 | Painel frontal (saia) 1350×350 · pendentes 0 · caixa tirada 4", "MESA-XP: Meus modelos devolve as 4 peças (antes: Travessa/Base superior de volta e peças pendentes)")
         XCTAssertEqual(o["reabre"] as? String, "igual true · 0,0 peças de caixa", "salvar e reabrir igual, sem caixa")
         XCTAssertEqual(o["comum"] as? String, "marca true · travessa true · tem a peça true", "módulo comum (sem m.mesa) segue a regra de sempre")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* E1 (achado do Code 3 no ramo do Claude 5, 05/12/2026; pedido do Chefe: conferir o ESCR9): quando o newTpl não cria o módulo (parede cheia, diálogo,
+       cancelar), mesaL / tampoL / doZero / acessorio / usar conjunto não podem tocar no módulo que já existia. Antes do reparo o movel() usava o S.m. */
+    func testESCRITORIO_E1_CriacaoQueNaoAconteceNaoMexeEmModuloQueJaExiste() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;PR.myMods=[];
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(900);var Z0=JSON.stringify(S.mods),nt=newTpl,FN=['mesaL','tampoL','doZero'];
+        /* a criação não acontece (parede cheia, diálogo, cancelar): o newTpl volta sem módulo novo */newTpl=window.newTpl=function(){};var r=[];FN.forEach(function(f){var x=E[f]();r.push(f+' '+(x===null?'nada':'CRIOU'))});['peU','rod'].forEach(function(k){var x=E.acessorio(k);r.push(k+' '+(x===null?'nada':'CRIOU'))});
+        R.semCriar=r.join(' · ');R.intacto='móveis '+S.mods.length+' · o que existia igual '+(JSON.stringify(S.mods)===Z0)+' · marca '+(S.mods[0].mesa===undefined)+' · peças livres '+(S.mods[0].pl===undefined)+' · acessórios '+(S.mods[0].ac===undefined);R.aviso=/não foi criado/.test(TO[TO.length-1]||'');
+        /* a criação troca só a escolha (S.m aponta pro módulo que já existia) sem criar: mesma coisa */newTpl=window.newTpl=function(){S.m=S.mods[0]};var x2=E.mesaL();R.soEscolheu=(x2===null?'nada':'CRIOU')+' · igual '+(JSON.stringify(S.mods)===Z0);
+        /* conjunto salvo: sem criar os outros móveis, nada do que existe muda */newTpl=window.newTpl=nt;var a=E.acessorio('cpu'),b=E.acessorio('rod');await W(900);a.m.grp='gE';b.m.grp='gE';a.m.lx=2000;a.m.lz=2000;b.m.lx=3000;b.m.lz=2000;draw();var sv=E.conjSalva(E.conjDe(a.m),'Par');var Z1=JSON.stringify(S.mods);newTpl=window.newTpl=function(){};var rI=null;try{rI=myIns(sv.id)}catch(e){rI='erro '+e.message}R.conjSemCriar='volta '+(rI===null?'nada':String(rI&&rI.nome||rI))+' · igual '+(JSON.stringify(S.mods)===Z1);
+        newTpl=window.newTpl=nt;/* com a criação normal continua criando */var ok=E.mesaL();await W(600);R.normal=(ok&&ok.ok)+' · móveis '+S.mods.length+' · o 1º igual '+(JSON.stringify(S.mods[0])===JSON.stringify(JSON.parse(Z0)[0]));
+        PR.myMods=[];try{myInject()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["semCriar"] as? String, "mesaL nada · tampoL nada · doZero nada · peU nada · rod nada", "criação que não acontece: nenhuma função do ESCR9 cria nem mexe")
+        XCTAssertEqual(o["intacto"] as? String, "móveis 1 · o que existia igual true · marca true · peças livres true · acessórios true", "o módulo que já existia fica idêntico (sem marca, sem peça livre, sem acessório)")
+        XCTAssertEqual(o["aviso"] as? Bool, true, "avisa que não criou")
+        XCTAssertEqual(o["soEscolheu"] as? String, "nada · igual true", "criação que só troca a escolha: nada muda")
+        XCTAssertEqual(o["conjSemCriar"] as? String, "volta nada · igual true", "usar conjunto sem conseguir criar: nada muda")
+        XCTAssertEqual(o["normal"] as? String, "true · móveis 4 · o 1º igual true", "com a criação normal continua criando, sem tocar no 1º")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 }

@@ -9,6 +9,8 @@ Registro de engenharia (nunca em `docs/`). Sem dado de cliente: os dados de test
 
 ## 1. Resposta curta
 
+**versionCode de prova: 784 e 785** (acima do publicado, `apk-783`; longe de 60000/90000). Os deslocamentos 90000 e 60000 existem só nos workflows de TESTE `android-atualizacao.yml` e `windows-atualizacao.yml`; os que publicam (`android.yml`, `windows.yml`, `windows-deps.yml`) usam o número do run puro e os de teste só sobem a pasta de resultados (nenhum APK/MSI vai pra release nem pra artefato).
+
 1. **Atualizar por cima funciona em todos os Android testados (26 a 36), partindo do apk-783 e do apk-583, sem perder nada.** 64 atualizações bem-sucedidas: logo após instalar (sem abrir o app) **0 arquivo diferente** no diretório de dados inteiro (hash de tudo, menos `cache/` e `code_cache/`); depois de abrir, `files/moveis` (projetos, preços, histórico) e `paidUntil` da licença **iguais**; app abre, 0 quedas.
 2. **A rotação padrão do `apksigner` (v3.1) só vale no Android 13+.** No Android 9 a 12 o aparelho continua com a chave ANTIGA, e um APK assinado só com a antiga continua entrando por cima. Para valer a partir do Android 9 é preciso `--rotation-min-sdk-version 28` (variante E).
 3. **Android 8.0/8.1 (API 26/27) nunca rotaciona:** só lê v1/v2, ignora o lineage. A chave antiga continua mandando. Tudo entra por cima, inclusive APK só com a antiga.
@@ -21,7 +23,7 @@ Registro de engenharia (nunca em `docs/`). Sem dado de cliente: os dados de test
 Com lineage, o `apksigner` **recusa assinar só com a chave nova** em qualquer esquema: v1 e v2 ("... signing enabled but the oldest signer in the SigningCertificateLineage is missing") e v3 puro ("targeted signer configs do not cover the SDK range for V3 support; either provide the original signer…"). Runs `47565164130`, `47565713502` e `47566256913`. Ou seja: **a chave antiga tem que assinar junto, em todo release futuro**, enquanto o lineage existir. (Não testado: com `--min-sdk-version 28` e `--rotation-min-sdk-version 28` o `apksigner` poderia aceitar a nova sozinha; fica como pendência.)
 O APK do site tem `minSdk 26`: sai só com v2+v3 (v1 só importa abaixo do Android 7).
 
-## 3. Resultado por API (partindo do apk-783 e do apk-583; a leva-4 com versionCode 90000+)
+## 3. Resultado por API (partindo do apk-783 e do apk-583; a leva-4 com versionCode de prova 784, e 785 nas variantes "maior")
 
 Variantes: **B** = rotação padrão (antiga assina v2; nova entra no v3.1, Android 13+) · **E** = B com `--rotation-min-sdk-version 28` (nova no v3.0, Android 9+) · **D/DE** = B/E com o lineage que tira da antiga o `INSTALLED_DATA` · **controle A** = só a antiga. "↻" = o certificado instalado passou a ser o novo. "Dados" abaixo: ver §1 item 1 (vale pra todas as colunas "ok").
 
@@ -76,6 +78,9 @@ Arquivos de chave/segredo versionados: só `app/arque-debug.keystore` e `app/upl
 - Achado do próprio teste (não do app): no Android 13+ o diálogo de notificações impedia o app de subir depois de um `force-stop` (a tarefa do `permissioncontroller` fica na frente). O teste agora concede `POST_NOTIFICATIONS` antes de abrir. As colunas 33–36 desta tabela vêm do run corrigido.
 
 ## 7. Runs (GitHub Actions)
+
+- **Run final, tabela acima (todas as APIs 26–36 num só run, versionCode de prova 784/785):** https://github.com/adautoaraujo414-pixel/Arqueiro-measure/actions/runs/47575578261 — 64 atualizações ok, 0 problema, mesmos resultados dos runs anteriores.
+- Os runs abaixo usaram versionCode 90000+ (deslocamento copiado do `android-atualizacao.yml`); o Code 1 pediu pra não usar, o teste foi trocado pra 784/785 e os artefatos `base-apks` com versionCode alto foram apagados. O resultado não dependeu do valor.
 
 - Matriz completa 26–36 (script antes do ajuste do diálogo): https://github.com/adautoaraujo414-pixel/Arqueiro-measure/actions/runs/47569483254
 - API 27 (imagem x86): https://github.com/adautoaraujo414-pixel/Arqueiro-measure/actions/runs/47571067470

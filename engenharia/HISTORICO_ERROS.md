@@ -6963,3 +6963,11 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
   - Antigo × novo sobre todas as saídas gravadas da bateria completa (1366 e 430): falhas 0 × 0; conferidos 1264 × 1280; não conferidos 82 × 68.
   - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
   - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.
+
+## PAREDE-4-SEGUE · a parede posterior não acompanhava a mudança do ambiente e nada avisava (Chefe 05/12/2026; Claude 4)
+- **Módulo:** ambiente de hoje / área livre (parede posterior = `S.xw` ligada por `S.wall.B`).
+- **Como reproduzir (antes, b34bf05e):** ambiente 3000 × 2800, ligar a Parede posterior, mudar a largura pra 3600 (ou a profundidade pra 3200) → a parede fica em 3000 × 2800, sem aviso e sem botão.
+- **Regra (Chefe 05/12):** a parede nunca muda sozinha. Aviso "ficou em X; o ambiente agora tem Y" + botão "Ajustar parede posterior" com prévia e ↶.
+- **Correção:** `AREALIVRE.parede4Conf()` compara a linha da parede com a largura `S.W` e a profundidade `roomD()` (tolerância 1 mm); `planAvisosFora` avisa (também com a parede oculta); o quadro do Ambiente mostra `↔ Ajustar parede posterior` + prévia "de A × B pra C × D mm · ↶ desfaz"; `parede4Ajustar()` muda só a linha da parede, num passo do ↶ (oculta continua oculta).
+- **Ponto aberto (perguntado ao Chefe):** móvel na face da parede posterior fica na posição dele ao ajustar (medido: balcão em z 2800, parede passa pra 3200, o balcão fica em 2800 e hoje nenhum aviso mostra a folga de 400 mm). A prévia do botão diz "1 móvel da parede fica onde está". Mover junto ou avisar a folga depende da decisão dele.
+- **Teste:** `testPAREDE4SEGUE_AmbienteMudaParedeFicaAvisaEBotaoAjusta` (falha em b34bf05e: sem botão; passa depois) + `testAREALIVRE_*` (lista da API ganhou 2 nomes, comentário datado).

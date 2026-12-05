@@ -7821,3 +7821,12 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **Histórico da recusa (investigação do Chefe):** introduzida em b2382ffc (28/11, ETAPA 2 itens 22/32/33/34); antes (a74b6387) marcar religava.
 - **Pendente (lote 2):** travessa muda nos cantos em L e no armário sem laterais (`ttOk` falso → controle antigo); `noTop` religa a travessa calado; 🗑 da travessa em módulo sem tampo recusa.
 - **Teste:** `testESTRUTURA_TravessaComGavetaLigaComAvisoEMolduraNoSuspensoLigaPeloToque` (falha em a876e471). `testEtapa2…`: a expectativa "gaveta" mudou de recusa para "liga com aviso" (comentário com pedido e data).
+
+### TRAV-ANTIGA (lote 5 · risco comprovado pelo Code 3, Chefe 05/12/2026) · projeto antigo com travessa escondida ganhava a peça ao abrir
+- **Módulo:** travessa independente (`m.travT`, `ttParts`, `ttTravOn`) × projeto salvo na versão anterior.
+- **Como reproduzir (pelo toque, na a876e471):** "Gabinete 2 portas", aba Estrutura, marcar "Travessa frontal (régua)" (a peça nasce); menu do vão › Gavetas › 2. A versão antiga escondia a travessa (a gaveta ocupa o lugar) e gravava `travT: true` com 18 peças. Aberto no lote 1 (645bf40d) o mesmo projeto mostrava 19 peças: o projeto mudava ao abrir (§3, §11.7, §12).
+- **Causa raiz:** o lote 1 tirou a recusa pra todo `m.travT`, sem distinguir a travessa que a versão antiga tinha escondido da que a pessoa liga agora sabendo da gaveta.
+- **Correção:** marca nova `m.travTv`, gravada só pelo toque na versão nova. Com a gaveta no lugar só monta quem tem a marca. Projeto antigo (`travT` sem `travTv`, com gaveta no lugar): abre com as mesmas peças, corte e custo, nada é gravado ao abrir; a caixinha mostra desmarcada (botão manual), o painel tem a nota e a lista de avisos o registro "Travessa marcada mas não montada neste projeto". Marcar a caixinha monta e grava a marca. Travessa antiga sem gaveta no lugar continua montada como sempre. Sem migração e sem regravar projeto.
+- **Moldura (mesma pergunta):** base suspensa salva na versão antiga tem `mold: false` (a versão antiga apagava) — abre sem moldura (já coberto no teste do lote 1); a volta ao chão com `m.moldSus` ganhou teste (mutante vivo do Code 3).
+- **Não verificado:** a reprodução na aafe484b (3.0.16); a a876e471 tem o mesmo código da recusa.
+- **Teste:** `testESTRUTURA_ProjetoAntigoComTravessaEscondidaAbreIgualEBotaoManualMonta` (falha em 645bf40d: "peças 19 · travessa 1"). O teste do lote 1 continua: catálogo com 0 recusas e 0 mudos.

@@ -16416,6 +16416,7 @@ window.DXF_OFF=true;
   d.g(0,'SECTION');d.g(2,'ENTITIES');
   var pl=function(pts,ly,fechada){d.g(0,'POLYLINE');d.g(8,ly);d.g(66,1);d.g(10,'0.0');d.g(20,'0.0');d.g(30,'0.0');d.g(70,fechada?1:0);pts.forEach(function(q){d.g(0,'VERTEX');d.g(8,ly);d.g(10,fmt(q[0]));d.g(20,fmt(q[1]));d.g(30,'0.0')});d.g(0,'SEQEND');d.g(8,ly)};
   var x0=0,y0=0,lin=0,MAXW=2800,GAP=60,ETQ_W=0.62/* largura média de um caractere em fração da altura (fonte padrão do DXF) */;window.__dxfEtqW=ETQ_W;pecas.forEach(function(p){if(x0>0&&x0+p.L>MAXW){x0=0;y0+=lin+GAP+58;lin=0}
+   /* TAMPO (escritório, etapa 6 · 05/12): peça com contorno (pc.ct) sai com o contorno de verdade — reta e ARCO exato (bulge), não polígono; as outras, o retângulo de sempre */if(p.ct&&window.TAMPO&&TAMPO.dxfVerts){var cv_=TAMPO.dxfVerts(p);d.g(0,'POLYLINE');d.g(8,lay.cont);d.g(66,1);d.g(10,'0.0');d.g(20,'0.0');d.g(30,'0.0');d.g(70,1);cv_.forEach(function(q){d.g(0,'VERTEX');d.g(8,lay.cont);d.g(10,fmt(x0+q[0]));d.g(20,fmt(y0+q[1]));d.g(30,'0.0');if(q[2])d.g(42,(Math.round(q[2]*1e9)/1e9).toFixed(9))});d.g(0,'SEQEND');d.g(8,lay.cont)}else
    pl([[x0,y0],[x0+p.L,y0],[x0+p.L,y0+p.W],[x0,y0+p.W]],lay.cont,true);
    p.rasgos.forEach(function(r){pl([[x0+r.x0,y0+r.y0],[x0+r.x1,y0+r.y0],[x0+r.x1,y0+r.y1],[x0+r.x0,y0+r.y1]],r.lay,true)});
    p.linhas.forEach(function(l){pl(l.pts.map(function(q){return [x0+q[0],y0+q[1]]}),l.lay,false)});
@@ -20449,9 +20450,16 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    +(r.L.length>1?'<tr><td style="border:1px solid #888;padding:4px 6px"><b>Total</b></td><td '+td+'></td><td '+td+'><b>'+m2(r.t.env)+'</b></td><td '+td+'><b>'+m2(r.t.ct)+'</b></td><td '+td+'><b>'+m2(r.t.sobra)+'</b></td></tr>':'')+'</table></div>'
    +'<div class="note" data-ctregra="'+r.regra+'" style="margin-top:4px">'+(r.regra==='aproveitavel'?'Sobra do contorno contada como <b>aproveitável</b> ('+m2(r.t.sobra)+').':'Sobra do contorno contada como <b>perda</b> ('+m2(r.t.sobra)+'): não entra nas sobras que voltam pro estoque. Nos números da chapa acima, o retângulo inteiro aparece como peça.')+'</div></div>'};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(instCorte,0)});else setTimeout(instCorte,0);
+ /* ---------- DXF: o contorno da peça na camada CONTORNO (o gerador da FASE5 continua o mesmo; DXF_OFF não muda) ----------
+    Desenho da peça no DXF: X = comprimento, Y pra cima. O contorno é visto por cima (face de cima do tampo): a traseira fica em cima (Y = W − y).
+    Arco = vértice com bulge (tan de 1/4 do ângulo; negativo = horário), a forma exata do R12 — nada de polígono. */
+ var dxfVerts=function(pc){var ct=pc&&pc.ct;if(!ct)return [];var gir=!(Math.abs(pc.L-ct.L)<0.6&&Math.abs(pc.W-ct.W)<0.6)&&Math.abs(pc.L-ct.W)<0.6&&Math.abs(pc.W-ct.L)<0.6;
+  return ct.segs.map(function(s){var x=s.a[0],y=ct.W-s.a[1],b=s.t==='A'?-Math.tan((s.a1-s.a0)/4):0;/* peça que entrou trocada na lista (comprimento × largura invertidos): gira 90° de verdade, o sentido do arco não muda */return gir?[ct.W-y,x,b]:[x,y,b]})};
+ var instDxf=function(){if(instDxf.ok||typeof window.dxfPecas!=='function')return;instDxf.ok=1;var d0=window.dxfPecas;window.dxfPecas=function(){var R=d0.apply(this,arguments);try{(R.pecas||[]).forEach(function(pc){var o=String(pc.ori||'');if(!o||o.indexOf('+')>=0)return;var i=o.indexOf(':'),mi=+o.slice(0,i),pk=o.slice(i+1),m=S.mods[mi];if(!m||!ehTampo(m))return;var p=partsOf(m).filter(function(q){return q.pk===pk&&q.ct})[0];if(p)pc.ct=p.ct})}catch(_){}return R}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(instDxf,0)});else setTimeout(instDxf,0);
  /* contorno do tampo no chão (x, z do mundo): a MESMA conta do 3D (lvP), pra planta desenhar igual */
  var planta=function(m){if(!ehTampo(m)||!(window.lvIs&&lvIs(m))||typeof lvP!=='function')return null;var p=pecaDe(m);if(!p)return null;var ox=(+m.x||0)+(+p.x||0),oz=p.rpz?+p.rpz[0]:0;return tampoPoli(p.ct).map(function(q){return lvP(m,ox+q[0],oz+q[1])})};
- window.TAMPO={NOME:NOME,PADRAO:PADRAO,ct:tampoCt,poli:tampoPoli,eh:ehTampo,confere:confere,novo:novo,planta:planta,sobras:sobras,corteSvg:corteSvg,peca:function(m){return ehTampo(m)?pecaDe(m):null}};
+ window.TAMPO={NOME:NOME,PADRAO:PADRAO,ct:tampoCt,poli:tampoPoli,eh:ehTampo,confere:confere,novo:novo,planta:planta,sobras:sobras,corteSvg:corteSvg,dxfVerts:dxfVerts,peca:function(m){return ehTampo(m)?pecaDe(m):null}};
  window.tampoCt=tampoCt;window.tampoPoli=tampoPoli;
  Object.defineProperty(window.TAMPO,'SOBRA',{get:function(){return SOBRA_REGRA},set:function(v){SOBRA_REGRA=v==='aproveitavel'?'aproveitavel':'perda'},enumerable:true});
 })();

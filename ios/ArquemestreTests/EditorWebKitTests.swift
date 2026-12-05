@@ -35877,4 +35877,43 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semTampo"] as? String, "quadro 0 · contorno 0 · peças 19", "projeto sem tampo: plano igual, sem quadro nem contorno")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITÓRIO · ETAPA 6 (4/6): DXF. A peça com contorno sai na camada CONTORNO com o contorno de verdade: reta e ARCO exato (bulge do R12), não polígono.
+       O teste lê o arquivo de volta e calcula área e perímetro da polilinha com bulge: têm que ser os do dado (tampoCt). Peça comum: o retângulo de sempre.
+       O botão do DXF continua desligado (DXF-OFF, Adauto 26/11); aqui é só o gerador. Validado também no ezdxf 1.4.5 (0 erro, 6 contornos fechados). */
+    func testESCRITORIO_TampoContornoNoDxf() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,T=window.TAMPO,F=['red','semi','trap','ergo','curvo','pts'],r2=function(v){return Math.round(v*100)/100};
+        loadState(initLimpo());S.W=5400;S.mods=[];draw();
+        var POS={red:[300,300],semi:[1900,300],trap:[3500,300],ergo:[300,1800],curvo:[2100,1900],pts:[3800,1800]};F.forEach(function(f){var m=T.novo(f);m.lx=POS[f][0];m.lz=POS[f][1]});S.m=null;draw();
+        PR.dxf={uniao:'nenhuma'};var D=dxfPecas();R.pecas=D.pecas.length+' peças · falta '+D.falta.length+' · '+D.pecas.map(function(p){return p.nome.replace('Tampo ','')+' '+p.L+'×'+p.W+' e'+p.esp+' ct '+!!p.ct+' furos '+p.furos.length}).join(' · ');
+        var txt=dxfTexto(D.pecas,'tampos');window.__dxfTampos=txt;var L=txt.split('\r\n');R.arquivo='R12 '+(txt.indexOf('AC1009')>0)+' · EOF '+(L[L.length-3]==='0'&&L[L.length-2]==='EOF');
+        /* lê de volta as polilinhas da camada CONTORNO: vértices e bulge */
+        var P=[],cur=null,vt=null;for(var i=0;i+1<L.length;i+=2){var c=+L[i],v=L[i+1];if(c===0){if(vt&&cur){cur.v.push(vt)}vt=null;if(v==='POLYLINE'){cur={lay:'',f:0,v:[]};P.push(cur)}else if(v==='VERTEX'){vt={x:0,y:0,b:0}}else if(v==='SEQEND'){cur=null}}else if(vt){if(c===10)vt.x=+v;else if(c===20)vt.y=+v;else if(c===42)vt.b=+v}else if(cur){if(c===8)cur.lay=v;else if(c===70)cur.f=+v}}
+        P=P.filter(function(p){return p.lay==='CONTORNO'});
+        /* área e perímetro EXATOS da polilinha com bulge (triângulos + segmento de círculo de cada arco) */
+        var med=function(p){var A=0,per=0,n=p.v.length,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(var k=0;k<n;k++){var a=p.v[k],b=p.v[(k+1)%n],ch=Math.hypot(b.x-a.x,b.y-a.y);A+=(a.x*b.y-b.x*a.y)/2;x0=Math.min(x0,a.x);x1=Math.max(x1,a.x);y0=Math.min(y0,a.y);y1=Math.max(y1,a.y);if(a.b){var th=4*Math.atan(a.b),r=ch/(2*Math.sin(Math.abs(th)/2));per+=r*Math.abs(th);A+=(a.b>0?1:-1)*r*r/2*(Math.abs(th)-Math.sin(Math.abs(th)))}else per+=ch}return {A:Math.abs(A),per:per,arcos:p.v.filter(function(q){return q.b}).length,n:n}};
+        R.contornos=P.length+' · fechados '+P.every(function(p){return p.f===1});
+        R.igual=S.mods.map(function(m,i){var ct=partsOf(m)[0].ct,g=med(P[i]);return m.tampo.f+' '+g.n+' vértices '+g.arcos+' arcos · área '+(Math.abs(g.A-ct.area)<1)+' · perímetro '+(Math.abs(g.per-ct.per)<0.01)}).join(' | ');
+        R.medidas=S.mods.map(function(m,i){var g=med(P[i]);return r2(g.A)+' / '+r2(g.per)}).join(' · ');
+        /* arco de verdade (não polígono): o redondo sai com 2 vértices e bulge ±1 (dois meios círculos) */R.redondo=P[0].v.map(function(q){return q.b}).join(' ');
+        /* cabe no retângulo da peça */R.dentro=S.mods.map(function(m,i){var p=partsOf(m)[0],xs=P[i].v.map(function(q){return q.x}),ys=P[i].v.map(function(q){return q.y});return Math.max.apply(null,xs)-Math.min.apply(null,xs)<=p.cl+0.001&&Math.max.apply(null,ys)-Math.min.apply(null,ys)<=p.cw+0.001}).join(',');
+        /* etiqueta com a medida do retângulo */R.etiqueta=(txt.match(/1200x1200 e25/g)||[]).length+' · '+(txt.match(/1400x1400 e25/g)||[]).length;
+        /* DXF continua desligado na tela (decisão de 26/11) */R.off='DXF_OFF '+window.DXF_OFF;
+        /* módulo comum: retângulo de sempre (4 vértices, sem bulge) */loadState(initLimpo());S.W=3000;S.mods=[];draw();var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});newTpl(JSON.parse(JSON.stringify(it)));var D2=dxfPecas(),t2=dxfTexto(D2.pecas,'x');R.comum='peças '+D2.pecas.length+' · com contorno '+D2.pecas.filter(function(p){return p.ct}).length+' · bulge no arquivo '+(/\r\n 42\r\n|\r\n42\r\n/.test(t2));
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["pecas"] as? String, "6 peças · falta 0 · redondo 1200×1200 e25 ct true furos 0 · semicircular 1200×600 e25 ct true furos 0 · trapezoidal 1400×600 e25 ct true furos 0 · ergonômico em L 1400×1400 e25 ct true furos 0 · curvo 1400×700 e25 ct true furos 0 · personalizado 1400×800 e25 ct true furos 0", "as mesmas 6 peças do plano de corte, medida do retângulo, 25 mm, cada uma com o contorno")
+        XCTAssertEqual(o["arquivo"] as? String, "R12 true · EOF true", "DXF R12 com EOF")
+        XCTAssertEqual(o["contornos"] as? String, "6 · fechados true", "6 contornos fechados")
+        XCTAssertEqual(o["igual"] as? String, "red 2 vértices 2 arcos · área true · perímetro true | semi 2 vértices 1 arcos · área true · perímetro true | trap 4 vértices 0 arcos · área true · perímetro true | ergo 7 vértices 1 arcos · área true · perímetro true | curvo 4 vértices 1 arcos · área true · perímetro true | pts 5 vértices 0 arcos · área true · perímetro true", "dado = DXF: área e perímetro da polilinha com bulge iguais aos do contorno")
+        XCTAssertEqual(o["medidas"] as? String, "1130973.36 / 3769.91 · 565486.68 / 3084.96 · 720000 / 3664.91 · 1339314.17 / 5471.24 · 933713.18 / 4018.97 · 980000 / 4056.02", "os números do arquivo (área mm² / perímetro mm)")
+        XCTAssertEqual(o["redondo"] as? String, "-1 -1", "redondo = 2 meios círculos (bulge −1), arco de verdade")
+        XCTAssertEqual(o["dentro"] as? String, "true,true,true,true,true,true", "o contorno cabe no retângulo da peça")
+        XCTAssertEqual(o["etiqueta"] as? String, "1 · 1", "etiqueta com a medida do retângulo de corte")
+        XCTAssertEqual(o["off"] as? String, "DXF_OFF true", "o botão do DXF continua desligado")
+        XCTAssertEqual(o["comum"] as? String, "peças 19 · com contorno 0 · bulge no arquivo false", "módulo comum: retângulo de sempre, sem bulge")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

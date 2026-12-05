@@ -35737,41 +35737,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.linhas=out;R.fotosComErro=erroFn;R.erros=__errs.slice(e0).join(' | ').slice(0,300);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
         """#)
         XCTAssertEqual((o["n"] as? NSNumber)?.intValue ?? -1, 32)
-        let esperado = [
-            "Balcão 2 portas: igual",
-            "Balcão 1 porta: igual",
-            "Aéreo 2 portas: igual",
-            "Aéreo 1 porta: igual",
-            "Canto em L (aéreo) · esquerdo [canto]: igual",
-            "Canto em L (aéreo) · direito [canto]: igual",
-            "Armário alto 2 portas: igual",
-            "Despenseiro: igual",
-            "Guarda-roupa 2 vãos: igual",
-            "Guarda-roupa 3 vãos: igual",
-            "Gabinete 2 portas: igual",
-            "Gabinete com gavetas: igual",
-            "Rack de TV: igual",
-            "Rack do zero (você monta): igual",
-            "Gaveteiro de escrivaninha: igual",
-            "Armário baixo 2 portas: igual",
-            "Módulo superior livre (nicho aberto): igual",
-            "Rack suspenso: igual",
-            "1P+Gav Ext 300mm: igual",
-            "2P 600mm: igual",
-            "Canto L guarda-roupa · esquerdo [canto]: igual",
-            "Canto L guarda-roupa · direito [canto]: igual",
-            "Fechamento até o teto (maleiro) 600mm: igual",
-            "Fechamento até o teto (maleiro) 900mm: igual",
-            "Sapateira 2P 600mm: igual",
-            "Gaveteiro interno 2P 800mm: igual",
-            "Cantoneira reta 300mm (prateleiras abertas): igual",
-            "Cantoneira reta 400mm (prateleiras abertas): igual",
-            "Passagem (ponte sobre a porta) 800mm: igual",
-            "Passagem (ponte sobre a porta) 1000mm: igual",
-            "Torre da sala · prateleiras + gavetas (2 portas): igual",
-            "Torre da sala · 1 porta, prateleiras + gavetas: igual",
-        ]
-        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado)
+        /* a bateria do navegador só confere comparação de texto inteiro (achado do Code 2, 05/12/2026): um ciclo por trecho, separados por " || " */
+        XCTAssertEqual(o["linhas"] as? String, "Balcão 2 portas: igual || Balcão 1 porta: igual || Aéreo 2 portas: igual || Aéreo 1 porta: igual || Canto em L (aéreo) · esquerdo [canto]: igual || Canto em L (aéreo) · direito [canto]: igual || Armário alto 2 portas: igual || Despenseiro: igual || Guarda-roupa 2 vãos: igual || Guarda-roupa 3 vãos: igual || Gabinete 2 portas: igual || Gabinete com gavetas: igual || Rack de TV: igual || Rack do zero (você monta): igual || Gaveteiro de escrivaninha: igual || Armário baixo 2 portas: igual || Módulo superior livre (nicho aberto): igual || Rack suspenso: igual || 1P+Gav Ext 300mm: igual || 2P 600mm: igual || Canto L guarda-roupa · esquerdo [canto]: igual || Canto L guarda-roupa · direito [canto]: igual || Fechamento até o teto (maleiro) 600mm: igual || Fechamento até o teto (maleiro) 900mm: igual || Sapateira 2P 600mm: igual || Gaveteiro interno 2P 800mm: igual || Cantoneira reta 300mm (prateleiras abertas): igual || Cantoneira reta 400mm (prateleiras abertas): igual || Passagem (ponte sobre a porta) 800mm: igual || Passagem (ponte sobre a porta) 1000mm: igual || Torre da sala · prateleiras + gavetas (2 portas): igual || Torre da sala · 1 porta, prateleiras + gavetas: igual")
         XCTAssertEqual((o["fotosComErro"] as? NSNumber)?.intValue ?? -1, 0)
         XCTAssertEqual(o["erros"] as? String, "")
     }
@@ -35802,24 +35769,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var cv=function(){return canonF(function(){var m=S.mods.filter(function(q){return q.corner})[0];return m?marcas(m):'sem canto'})};R.salvoAoAbrir=cv();wvGo('e');await W(120);wvGo('X2:+');await W(120);newTpl(achar('Balcão 2 portas'));await W(200);wvGo('f');await W(150);draw();await W(100);R.salvoDepoisDeAndarECriar=cv()+' · módulos '+S.mods.length;
         R.erros=__errs.length;R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
         """#)
-        let esperado = [
-            "catálogo · canto aéreo esquerdo com f na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f",
-            "catálogo · canto aéreo esquerdo com e na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e · Canto em L aéreo criado no canto esquerdo da parede do fundo · a perna dele aparece nesta parede (veja no 3D)",
-            "catálogo · canto aéreo esquerdo com d na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D)",
-            "catálogo · canto aéreo esquerdo com X2:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+ · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D)",
-            "catálogo · canto aéreo esquerdo com X5:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+ · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D)",
-            "catálogo · canto do guarda-roupa direito com f na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f",
-            "catálogo · canto do guarda-roupa direito com e na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D)",
-            "catálogo · canto do guarda-roupa direito com d na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d · Canto em L criado no canto direito da parede do fundo · a perna dele aparece nesta parede (veja no 3D)",
-            "catálogo · canto do guarda-roupa direito com X2:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+ · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D)",
-            "catálogo · canto do guarda-roupa direito com X5:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+ · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D)",
-            "botão Canto em L com f na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f",
-            "botão Canto em L com e na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e",
-            "botão Canto em L com d na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d",
-            "botão Canto em L com X2:+ na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+",
-            "botão Canto em L com X5:+ na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+",
-        ]
-        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado)
+        /* a bateria do navegador só confere comparação de texto inteiro (achado do Code 2, 05/12/2026): um ciclo por trecho, separados por " || " */
+        XCTAssertEqual(o["linhas"] as? String, "catálogo · canto aéreo esquerdo com f na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f || catálogo · canto aéreo esquerdo com e na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e · Canto em L aéreo criado no canto esquerdo da parede do fundo · a perna dele aparece nesta parede (veja no 3D) || catálogo · canto aéreo esquerdo com d na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D) || catálogo · canto aéreo esquerdo com X2:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+ · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D) || catálogo · canto aéreo esquerdo com X5:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+ · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D) || catálogo · canto do guarda-roupa direito com f na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f || catálogo · canto do guarda-roupa direito com e na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D) || catálogo · canto do guarda-roupa direito com d na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d · Canto em L criado no canto direito da parede do fundo · a perna dele aparece nesta parede (veja no 3D) || catálogo · canto do guarda-roupa direito com X2:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+ · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D) || catálogo · canto do guarda-roupa direito com X5:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+ · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D) || botão Canto em L com f na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f || botão Canto em L com e na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e || botão Canto em L com d na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d || botão Canto em L com X2:+ na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+ || botão Canto em L com X5:+ na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+")
         XCTAssertEqual(o["salvoAoAbrir"] as? String, "cnP=undefined pcv=undefined gf6=undefined rbP=undefined fam=undefined div2700=undefined")
         XCTAssertEqual(o["salvoDepoisDeAndarECriar"] as? String, "cnP=undefined pcv=undefined gf6=undefined rbP=undefined fam=undefined div2700=undefined · módulos 2")
         XCTAssertEqual((o["erros"] as? NSNumber)?.intValue ?? -1, 0)

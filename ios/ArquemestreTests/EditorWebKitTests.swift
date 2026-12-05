@@ -15494,6 +15494,37 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["erros"] as? String, "")
     }
 
+    func testCAMERAAMB_EdicaoAmbiente3DNaoReenquadraNoToqueEEscolheAParede() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};window.ambMsg=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        /* PEDIDO 04/12/2026 (Adauto, câmera só muda por comando) · achado do Claude 8 (Chefe 05/12): na ✏️ Edição ambiente 3D o 1º toque reenquadrava a cena (camFit a cada desenho do quadro: descia a vista e cortava o zoom) e o 2º toque do par caía em outro ponto (a parede não era escolhida). Agora o enquadramento abaixo do quadro só acontece na abertura sem câmera guardada (primeira abertura); tocar, escolher parede e minimizar não mexem na câmera */
+        var tpl=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===nm)it=q})});return it};
+        loadState(initLimpo());CUR=null;S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(tpl('Balcão 2 portas'));S.m=null;draw();
+        var cv=document.getElementById('cv3'),cam=function(){var c=org3api.cam();return [c.yaw,c.pitch,c.zoom,c.px,c.py].map(function(v){return Math.round(v*100)/100}).join('|')};
+        var ev=function(t,x,y){var r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent(t,{clientX:r.left+x,clientY:r.top+y,pointerId:9,bubbles:true,cancelable:true,isPrimary:true,pointerType:'touch',buttons:t==='pointerup'?0:1}))};
+        var toque=async function(x,y){ev('pointerdown',x,y);await W(30);ev('pointerup',x,y)};
+        /* abertura sem câmera guardada: enquadra abaixo do quadro, como sempre foi o desenho dela */
+        ambSetOpen();await W(600);var cA=org3api.cam();R.abertura=(cA.zoom<=.82+1e-6&&cA.py>0)?'enquadra abaixo do quadro':'veio '+cam();
+        /* a pessoa mexe na câmera; 1 toque numa parede; depois 2 toques (escolhe a parede) */
+        window.__camSet({yaw:.5,pitch:.3,zoom:.9,px:10,py:20});await W(100);var c0=cam(),q=org3api.proj([S.W*0.3,S.H*0.85,0]);
+        await toque(q[0],q[1]);await W(500);R.umToque=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();
+        TS=[];await toque(q[0],q[1]);await W(90);await toque(q[0],q[1]);await W(500);R.doisToques=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();R.paredeEscolhida=TS.some(function(t){return /Parede do fundo escolhida/.test(t)});
+        /* minimizar e abrir o quadro */var bh=document.querySelector('#ambset [data-amb="hide"],#ambset button');var hb=[].filter.call(document.querySelectorAll('#ambset button'),function(b){return /Minimizar/.test(b.textContent)})[0];if(hb){hb.click();await W(200)}R.minimizar=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();var ab=[].filter.call(document.querySelectorAll('#ambset button'),function(b){return /Abrir/.test(b.textContent)})[0];if(ab){ab.click();await W(200)}R.abrirQuadro=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();R.achouMinimizar=!!hb;
+        /* fechar e abrir de novo a Edição ambiente: a câmera da pessoa volta (sem reenquadrar) */ambSetClose();await W(100);document.getElementById('v3x').click();await W(200);ambSetOpen();await W(600);R.reabrir=cam()===c0?'câmera igual':'mexeu '+c0+' → '+cam();
+        ambSetClose();await W(100);document.getElementById('v3x').click();await W(150);R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
+        """#)
+        XCTAssertEqual(o["abertura"] as? String, "enquadra abaixo do quadro")
+        XCTAssertEqual(o["umToque"] as? String, "câmera igual")
+        XCTAssertEqual(o["doisToques"] as? String, "câmera igual")
+        XCTAssertEqual(o["paredeEscolhida"] as? Bool, true)
+        XCTAssertEqual(o["achouMinimizar"] as? Bool, true)
+        XCTAssertEqual(o["minimizar"] as? String, "câmera igual")
+        XCTAssertEqual(o["abrirQuadro"] as? String, "câmera igual")
+        XCTAssertEqual(o["reabrir"] as? String, "câmera igual")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
     func testZOOMCONTINUO_RodaETrackpadDaoZoomNaMedidaDoQueRolouComOMesmoPassoPorClique() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

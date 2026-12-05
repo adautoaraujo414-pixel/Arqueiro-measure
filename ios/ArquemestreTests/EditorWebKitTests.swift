@@ -35967,4 +35967,57 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["nomeVelho"] as? String, "1884.96", "nome de borda que não existe no formato não conta")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* ESCRITÓRIO · ETAPA 6 (6/6): criar pelo catálogo (categoria Escritório, itens ACRESCENTADOS) e editar por número no quadro "Tampo" da aba Estrutura:
+       diâmetro, lados, ângulo do trapézio (os lados ficam em mm inteiro; o ângulo de verdade aparece), raio, flecha, pontos, espessura.
+       Medida que não fecha: aviso e nada gravado. Desfazer/refazer, girado, salvar e reabrir. Largura/altura/profundidade do módulo são resultado do tampo:
+       digitadas ali, voltam com aviso (o tampo não muda calado). */
+    func testESCRITORIO_TampoContornoEditarPorNumero() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,T=window.TAMPO,r2=function(v){return Math.round(v*100)/100};
+        loadState(initLimpo());S.W=5000;S.mods=[];draw();
+        /* catálogo: os tampos foram ACRESCENTADOS na categoria Escritório; os itens de antes continuam, na mesma ordem */
+        var C=CATS.filter(function(c){return c.id==='escr'})[0],N=C.it.map(function(q){return q.n});R.cat=N.filter(function(n){return /^Tampo /.test(n)}).length+' tampos · antes deles '+N.slice(0,7).join(' / ')+' · total '+N.length+' · sem tampo '+N.filter(function(n){return !/^Tampo /.test(n)}).length;
+        /* criar pelo catálogo: nasce na área livre, com os padrões, e o painel abre no quadro do tampo */
+        var cria=function(f){var it=C.it.filter(function(q){return q.act==='tampo'&&q.tf===f})[0];catAct2(it);return S.m};
+        var m=cria('semi');await W(50);var Q=function(){return document.querySelector('#bd [data-tampo]')},set=async function(sel,v){var i=Q().querySelector(sel);i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}));await W(30)},pc=function(x){var p=partsOf(x||S.m)[0];return p.cl+'×'+p.cw+' e'+p.mat},cx=function(x){x=x||S.m;return x.w+'×'+x.h+'×'+x.d+' topo '+(x.b+x.h)};
+        R.criou=m.tampo.f+' · '+m.wing+' · '+pc()+' · módulo '+cx()+' · aba '+S.tab+' · quadro '+!!Q()+' · campos '+[].map.call(Q().querySelectorAll('input[data-tpk]'),function(i){return i.dataset.tpk+'='+i.value}).join(',');
+        /* raio/diâmetro por número */await set('[data-tpk="d"]',1500);R.diametro=pc()+' · módulo '+cx()+' · área '+r2(partsOf(m)[0].ct.area)+' = '+r2(Math.PI*750*750/2)+' · campo '+Q().querySelector('[data-tpk="d"]').value;
+        /* espessura: a chapa muda, o topo fica na mesma altura */await set('[data-tpk="e"]',18);R.espessura=pc()+' · módulo '+cx()+' · chapa '+sheetPlan(1).groups.map(function(g){return g.label}).join('|');
+        /* número que não serve: avisa e não grava */await set('[data-tpk="d"]','abc');var a1=Q().querySelector('[data-tpaviso]');R.invalido=pc()+' · aviso '+(a1&&!a1.hidden?a1.textContent:'');await set('[data-tpk="d"]',-5);R.invalido+=' | '+pc()+' · '+Q().querySelector('[data-tpaviso]').textContent;
+        /* desfazer e refazer */await W(800);await set('[data-tpk="d"]',900);await W(800);var d1=pc();$('und').click();await W(100);var d2=pc(S.mods[0]);$('red').click();await W(100);R.desfaz=d1+' → ↶ '+d2+' → ↷ '+pc(S.mods[0])+' · módulo '+cx(S.mods[0]);
+        /* trapézio: lados e ângulo */m=cria('trap');await W(50);R.trap='ângulo '+Q().querySelector('[data-tpk="ang"]').value+' = '+String(r2(Math.atan2(600,200)*180/Math.PI)).replace('.',',');await set('[data-tpk="b"]',800);R.trap+=' · lado da frente 800 → '+pc()+' ângulo '+Q().querySelector('[data-tpk="ang"]').value+' área '+r2(partsOf(m)[0].ct.area);
+        await set('[data-tpk="ang"]','60');R.trap+=' · ângulo 60 → frente '+m.tampo.b+' (1400 − 2·600/tan60 = '+r2(1400-1200/Math.tan(Math.PI/3))+') ângulo de verdade '+Q().querySelector('[data-tpk="ang"]').value;await set('[data-tpk="ang"]','90');R.trap+=' · 90° → frente '+m.tampo.b+' retângulo '+pc();
+        /* L ergonômico: raio, braço, espelhar; raio que não cabe avisa */m=cria('ergo');await W(50);await set('[data-tpk="r"]',150);var A1=r2(partsOf(m)[0].ct.area);await set('[data-tpk="bb"]',700);await set('[data-tpk="w"]',1600);R.ergo='raio 150 área '+A1+' = '+r2(1400*600+600*800+(150*150-Math.PI*150*150/4))+' · '+pc()+' módulo '+cx();
+        var iv=Q().querySelector('[data-tpk="inv"]');iv.checked=true;iv.dispatchEvent(new Event('change',{bubbles:true}));await W(30);R.ergo+=' · espelhado '+m.tampo.inv+' curva em x '+Math.round(partsOf(m)[0].ct.segs[3].c[0]);await set('[data-tpk="r"]',1000);R.ergo+=' · raio 1000: '+Q().querySelector('[data-tpaviso]').textContent+' (raio ficou '+m.tampo.r+')';
+        /* curvo: flecha */m=cria('curvo');await W(50);await set('[data-tpk="fl"]',200);R.curvo=pc()+' · módulo '+cx();await set('[data-tpk="fl"]',0);R.curvo+=' · flecha 0 = retângulo '+pc()+' área '+r2(partsOf(m)[0].ct.area);
+        /* personalizado: mexer num ponto, pôr e tirar ponto */m=cria('pts');await W(50);await set('[data-tppt="3|1"]',900);R.pts=pc()+' · pontos '+m.tampo.pts.length;Q().querySelector('[data-tpptn]').click();await W(50);R.pts+=' → '+m.tampo.pts.length+' (novo '+m.tampo.pts[5].join(',')+') '+pc();Q().querySelector('[data-tpptx="5"]').click();await W(50);R.pts+=' → '+m.tampo.pts.length;
+        m.tampo.pts=[[0,0],[1000,0],[1000,500]];panel();await W(30);R.pts+=' · com 3 pontos o 🗑 fica '+(Q().querySelector('[data-tpptx]').disabled?'desligado':'ligado');
+        /* fita pelo painel: o mesmo quadro de bordas */Q().querySelector('[data-tpfita]').click();await W(100);var fb=document.getElementById('tpfita');R.fita='abriu '+(fb&&!fb.hidden)+' · bordas '+fb.querySelectorAll('[data-tpfb]').length;fb.querySelector('[data-tpfk="x"]').click();
+        /* largura/profundidade/altura do MÓDULO não mudam o tampo calado: voltam e avisam */var n0=TS.length;m=S.mods[2];S.m=m;var antes=pc(m);m.w=2000;m.d=300;m.h=80;draw();R.modulo=cx(m)+' · peça '+(pc(m)===antes)+' · aviso '+(TS.slice(n0).some(function(t){return /quadro "Tampo"/.test(t)}));
+        /* girado, salvar e reabrir: mesma peça */m.rot=45;draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();R.reabre='igual '+(JSON.stringify(snapState().mods)===JSON.stringify(JSON.parse(Z).mods))+' · '+S.mods.map(function(x){return x.tampo.f+' '+pc(x)}).join(' · ');
+        /* travado não edita */S.m=S.mods[0];S.m.lock=1;R.travado=T.muda(S.m,function(q){q.d=500})+' · '+pc(S.m);delete S.m.lock;
+        /* o quadro cabe na largura do painel (sem rolar pro lado) */S.tab=0;panel();await W(50);var bd=document.getElementById('bd'),q=Q();R.cabe=!!q&&q.scrollWidth<=q.clientWidth+1&&[].every.call(q.querySelectorAll('input,button'),function(el){var a=el.getBoundingClientRect(),b=q.getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1});
+        /* módulo comum: sem quadro de tampo */loadState(initLimpo());S.W=3000;S.mods=[];draw();var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});newTpl(JSON.parse(JSON.stringify(it)));S.tab=0;panel();await W(30);R.comum='quadro '+document.querySelectorAll('#bd [data-tampo]').length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cat"] as? String, "6 tampos · antes deles Prateleira suspensa · canto quadrado / Prateleira suspensa · canto arredondado / Gaveteiro de escrivaninha / Armário baixo 2 portas / Armário de correr (arquivo) / Nicho aéreo / Caixa livre vazia · total 18 · sem tampo 12", "6 tampos acrescentados; os itens de antes continuam na mesma ordem")
+        XCTAssertEqual(o["criou"] as? String, "semi · L · 1200×600 e25 · módulo 1200×25×600 topo 750 · aba 0 · quadro true · campos d=1200,e=25", "nasce como móvel livre com os padrões (semicircular Ø 1200, 25 mm, topo a 750) e o painel abre no quadro")
+        XCTAssertEqual(o["diametro"] as? String, "1500×750 e25 · módulo 1500×25×750 topo 750 · área 883572.93 = 883572.93 · campo 1500", "diâmetro por número: peça, módulo e área (π·r²/2) acompanham")
+        XCTAssertEqual(o["espessura"] as? String, "1500×750 e18 · módulo 1500×18×750 topo 750 · chapa MDF 18 mm · Cor", "espessura muda a chapa; o topo fica na mesma altura")
+        XCTAssertEqual(o["invalido"] as? String, "1500×750 e18 · aviso ⚠ digite um número | 1500×750 e18 · ⚠ falta o diâmetro", "número que não serve: aviso, nada gravado")
+        XCTAssertEqual(o["desfaz"] as? String, "900×450 e18 → ↶ 1500×750 e18 → ↷ 900×450 e18 · módulo 900×18×450 topo 750", "desfazer e refazer")
+        XCTAssertEqual(o["trap"] as? String, "ângulo 71,6 = 71,57 · lado da frente 800 → 1400×600 e25 ângulo 63,4 área 660000 · ângulo 60 → frente 707 (1400 − 2·600/tan60 = 707.18) ângulo de verdade 60 · 90° → frente 1400 retângulo 1400×600 e25", "trapézio: lado e ângulo (ângulo digitado vira o lado em mm inteiro; contas à mão)")
+        XCTAssertEqual(o["ergo"] as? String, "raio 150 área 1324828.54 = 1324828.54 · 1600×1400 e25 módulo 1600×25×1400 topo 750 · espelhado 1 curva em x 750 · raio 1000: ⚠ o raio de dentro não cabe: braço + raio passa da medida de fora (raio ficou 150)", "L: raio (conta à mão), braço, comprimento, espelhar; raio que não cabe avisa e não grava")
+        XCTAssertEqual(o["curvo"] as? String, "1400×800 e25 · módulo 1400×25×800 topo 750 · flecha 0 = retângulo 1400×600 e25 área 840000", "curvo: flecha; flecha 0 é o retângulo")
+        XCTAssertEqual(o["pts"] as? String, "1400×900 e25 · pontos 5 → 6 (novo 0,300) 1400×900 e25 → 5 · com 3 pontos o 🗑 fica desligado", "personalizado: mexer, pôr e tirar ponto; mínimo de 3")
+        XCTAssertEqual(o["fita"] as? String, "abriu true · bordas 3", "a fita abre pelo painel no mesmo quadro de bordas")
+        XCTAssertEqual(o["modulo"] as? String, "1600×25×1400 topo 750 · peça true · aviso true", "medidas do módulo digitadas direto: voltam pro tampo com aviso; topo e peça iguais")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · semi 900×450 e18 · trap 1400×600 e25 · ergo 1600×1400 e25 · curvo 1400×600 e25 · pts 1000×500 e25", "girado, salvar e reabrir: mesmas peças")
+        XCTAssertEqual(o["travado"] as? String, "🔒 Módulo travado · 4 toques em cima destrava · 900×450 e18", "módulo travado não edita")
+        XCTAssertEqual(o["cabe"] as? Bool, true, "o quadro cabe na largura do painel")
+        XCTAssertEqual(o["comum"] as? String, "quadro 0", "módulo comum não ganha o quadro")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

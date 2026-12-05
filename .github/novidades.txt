@@ -284,3 +284,4 @@
 • 🚶 Andar pela casa (no 3D): anda pela casa sem atravessar parede, ilha, mureta ou coluna. Tocar na porta abre ela só durante o passeio, nada fica salvo, e pela janela não passa. Ao sair, a câmera e o projeto voltam como estavam.
 • Ilha e mureta: com a casa desenhada na planta, abrir o 3D não muda mais a ilha nem a mureta de lugar.
 • 3D › Criar › Pedras: no ambiente sem pedra, a seção avisa e mostra o botão pra ligar a pedra. Antes, ela criava uma pedra que não aparecia em lugar nenhum.
+• Tampos de escritório com forma: no catálogo, em Escritório, tem tampo semicircular, redondo, trapezoidal, em L com curva de dentro, curvo e personalizado por pontos. As medidas (diâmetro, lados, ângulo, raio, espessura) são digitadas no quadro "Tampo". O 3D e a planta mostram a forma de verdade; no plano de corte a peça ocupa o retângulo em volta, com o contorno desenhado dentro e a sobra mostrada à parte. A fita de borda é contada pelo contorno, nas bordas que você escolher.

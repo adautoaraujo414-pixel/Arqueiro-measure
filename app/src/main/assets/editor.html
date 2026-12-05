@@ -20443,6 +20443,52 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   if(typeof fitaCel==='function'){var fc0=fitaCel;fitaCel=function(e,mn){try{var s0=(e&&e.src&&e.src[0])||null;if(Array.isArray(s0))s0=s0[0];if(!mn&&s0&&typeof s0.mi==='number'&&ehTampo(S.mods[s0.mi])){var p=pecaDe(S.mods[s0.mi]);if(p&&p.pk===s0.pk){var sel=p.ctFita,n=bordas(p.ct).length;
      return '<small data-ctfitacel="1" style="color:var(--dim)">'+(sel.length?(sel.length===n?'todas as bordas':esc_(sel.join(', ')))+' · <b>'+mTxt(fitaMm(p))+'</b>':'sem fita')+'</small><br><button class="no-pt" data-fted="1" data-ftl="'+esc_(e.lab)+'" data-ftw="'+e.w+'" data-fth="'+e.h+'" data-ftsrc="'+esc_(s0.mi+'|'+s0.pk)+'" title="Escolher em quais bordas vai fita" style="min-height:30px;margin-top:3px;padding:2px 9px">✎ lados</button>'}}}catch(_){}return fc0.apply(this,arguments)}}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(instFita,0)});else setTimeout(instFita,0);
+ /* ---------- EDIÇÃO por número (painel do módulo, aba Estrutura) ----------
+    Cada campo muda só o número dele no m.tampo; o móvel acompanha o retângulo envolvente (largura, profundidade) e a espessura (altura), com o topo na mesma
+    altura. Medida que não fecha um contorno: avisa e não grava (o tampo de antes fica). ↶ desfaz. */
+ var CAMPOS={red:[['d','Diâmetro (Ø)']],semi:[['d','Diâmetro (Ø)']],trap:[['a','Lado de trás'],['b','Lado da frente'],['p','Profundidade']],
+  ergo:[['w','Comprimento (lado de trás)'],['d','Comprimento (lado de fora)'],['ba','Largura do braço de trás'],['bb','Largura do braço do lado'],['r','Raio da curva de dentro']],
+  curvo:[['w','Largura'],['p','Profundidade nos lados'],['fl','Flecha da curva da frente']],pts:[]};
+ var grau=function(v){return (Math.round(v*10)/10).toLocaleString('pt-BR',{maximumFractionDigits:1})+'°'};
+ /* ângulo dos lados inclinados do trapézio com o lado de trás (pelos lados em mm inteiro: é resultado, não dado) */
+ var trapAng=function(t){var dx=(+t.a-+t.b)/2;return Math.atan2(+t.p,dx)*180/PI};
+ /* o móvel segue o tampo (efeito direto da edição do tampo): caixa = retângulo envolvente × espessura, topo parado */
+ var sincroniza=function(m){var ct=tampoCt(m.tampo);if(!ct)return false;var e=I(m.tampo.e)>0?I(m.tampo.e):E_PADRAO,topo=(+m.b||0)+(+m.h||0);m.w=ct.L;m.d=ct.W;m.h=e;m.esp=e;m.b=Math.max(0,topo-e);return true};
+ /* tenta gravar uma mudança no tampo do módulo; devolve '' ou o aviso (e nesse caso nada muda) */
+ var muda=function(m,fn){if(!ehTampo(m)||window.RO)return 'não dá pra editar agora';if(m.lock)return '🔒 Módulo travado · 4 toques em cima destrava';var t2=JSON.parse(JSON.stringify(m.tampo));fn(t2);var av=confere(t2);if(av)return av;if(!(I(t2.e)>=3&&I(t2.e)<=100))return 'espessura entre 3 e 100 mm';var c2=tampoCt(t2);if(!c2)return 'medida que não fecha';if(c2.L>6000||c2.W>6000)return 'passa de 6000 mm';if(c2.L<10||c2.W<10)return 'menor que 10 mm';
+  if(JSON.stringify(t2)===JSON.stringify(m.tampo))return '';try{snap()}catch(_){}m.tampo=t2;sincroniza(m);try{edited()}catch(_){}try{draw()}catch(_){}try{if(window.re3)re3()}catch(_){}return ''};
+ var AVISO='';
+ var secaoHtml=function(m){var t=m.tampo,p=pecaDe(m),ct=p&&p.ct,inp=function(k,lab,v,ex){return '<div class="g"><label>'+lab+'</label><input data-tpk="'+k+'" inputmode="numeric" style="text-align:right" value="'+v+'"'+(ex||'')+'></div>'},h='';
+  h+='<div data-tampo="1" style="margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#eef3fb;border:1px solid #c9d8f0"><div style="font-weight:700;font-size:15px">Tampo '+NOME[t.f]+'</div>';
+  if(ct)h+='<div class="note" data-tpres="1" style="margin:2px 0 6px">Retângulo de corte <b>'+ct.L+' × '+ct.W+' mm</b> · área do tampo '+m2(ct.area)+' · contorno '+mTxt(ct.per)+'</div>';
+  (CAMPOS[t.f]||[]).forEach(function(c){h+=inp(c[0],c[1],I(t[c[0]]))});
+  if(t.f==='trap')h+='<div class="g"><label>Ângulo dos lados (graus)</label><input data-tpk="ang" inputmode="decimal" style="text-align:right" value="'+String(Math.round(trapAng(t)*10)/10).replace('.',',')+'"></div><div class="note" style="margin:0 0 4px">Os lados ficam em mm inteiro: digitando o ângulo, o lado da frente vai pro milímetro mais perto e o ângulo de verdade aparece aqui ('+grau(trapAng(t))+').</div>';
+  if(t.f==='ergo')h+='<div class="chk" style="margin:4px 0"><input type="checkbox" data-tpk="inv"'+(t.inv?' checked':'')+'> Espelhado (braço do lado na direita)</div>';
+  if(t.f==='pts'){h+='<div class="note" style="margin:2px 0">Pontos do contorno, em ordem (x ao longo do comprimento, y da traseira pra frente), em mm.</div>'+t.pts.map(function(q,i){return '<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><span style="width:22px;font-size:12px;color:var(--dim)">'+(i+1)+'</span><input data-tppt="'+i+'|0" inputmode="numeric" style="flex:1;min-width:0;text-align:right" value="'+I(q[0])+'" aria-label="x do ponto '+(i+1)+'"><input data-tppt="'+i+'|1" inputmode="numeric" style="flex:1;min-width:0;text-align:right" value="'+I(q[1])+'" aria-label="y do ponto '+(i+1)+'"><button data-tpptx="'+i+'" title="Tirar o ponto" aria-label="Tirar o ponto '+(i+1)+'" style="width:auto;margin:0;padding:6px 10px;min-height:36px"'+(t.pts.length<=3?' disabled':'')+'>🗑</button></div>'}).join('')+'<button data-tpptn="1" style="width:100%;min-height:38px;margin:4px 0">＋ Ponto</button>'}
+  h+=inp('e','Espessura do tampo',I(t.e)>0?I(t.e):E_PADRAO);
+  h+='<button data-tpfita="1" style="width:100%;min-height:38px;margin:6px 0 0">Fita de borda: '+(p?(p.ctFita.length?(p.ctFita.length===bordas(ct).length?'todas as bordas':p.ctFita.length+' bordas')+' · '+mTxt(fitaMm(p)):'sem fita'):'—')+' · ✎ escolher</button>';
+  h+='<div data-tpaviso="1" class="note" style="color:#b42318;font-weight:600;margin-top:6px"'+(AVISO?'':' hidden')+'>⚠ '+esc_(AVISO)+'</div></div>';return h};
+ var secao=function(){try{var bd=document.getElementById('bd');if(!bd||S.tab!==0||!S.m||!ehTampo(S.m))return;var old=bd.querySelector('[data-tampo]');if(old)old.remove();bd.insertAdjacentHTML('afterbegin',secaoHtml(S.m))}catch(e){try{console.warn('TAMPO painel',e)}catch(_){}}};
+ var instPainel=function(){if(instPainel.ok)return;instPainel.ok=1;if(window.EM&&EM.G&&EM.G.panel)EM.G.panel.push(secao);
+  var num=function(v){v=String(v==null?'':v).trim().replace(',','.');return v!==''&&isFinite(+v)?+v:null};
+  var feito=function(av){AVISO=av||'';try{panel()}catch(_){}if(av){try{toast('⚠ '+av)}catch(_){}}};
+  document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||!t.closest||!t.closest('[data-tampo]'))return;var m=S.m;if(!ehTampo(m))return;
+   if(t.dataset.tpk){var k=t.dataset.tpk;if(k==='inv'){feito(muda(m,function(q){if(t.checked)q.inv=1;else delete q.inv}));return}var v=num(t.value);if(v===null){feito('digite um número');return}
+    if(k==='ang'){if(!(v>0&&v<180)||Math.abs(v-90)<1e-9&&false){feito('ângulo entre 0° e 180°');return}feito(muda(m,function(q){var nb=Math.round(+q.a-2*+q.p/Math.tan(v*PI/180));q.b=nb}));return}
+    feito(muda(m,function(q){q[k]=Math.round(v)}));return}
+   if(t.dataset.tppt){var ix=t.dataset.tppt.split('|'),v2=num(t.value);if(v2===null){feito('digite um número');return}feito(muda(m,function(q){q.pts[+ix[0]][+ix[1]]=Math.round(v2)}))}},true);
+  document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-tpfita],[data-tpptn],[data-tpptx]');if(!t||!t.closest('[data-tampo]'))return;var m=S.m;if(!ehTampo(m))return;e.preventDefault();
+   if(t.dataset.tpfita){fitaAbre(S.mods.indexOf(m));return}
+   if(t.dataset.tpptn){feito(muda(m,function(q){var n=q.pts.length,a=q.pts[n-1],b=q.pts[0];q.pts.push([Math.round((a[0]+b[0])/2),Math.round((a[1]+b[1])/2)])}));return}
+   if(t.dataset.tpptx){feito(muda(m,function(q){q.pts.splice(+t.dataset.tpptx,1)}))}});
+  /* largura, altura e profundidade do MÓDULO são resultado do tampo: se alguém digitar ali, o tampo não muda calado — volta e avisa onde se edita */
+  if(window.EM&&EM.G&&EM.G.pre)EM.G.pre.push(function(){(S.mods||[]).forEach(function(m){if(!ehTampo(m))return;var ct=tampoCt(m.tampo);if(!ct)return;var e=I(m.tampo.e)>0?I(m.tampo.e):E_PADRAO;if(+m.w!==ct.L||+m.d!==ct.W||+m.h!==e){m.w=ct.L;m.d=ct.W;m.h=e;/* a posição (lx, lz, altura do chão) fica como está */try{toast('As medidas do tampo são editadas no quadro "Tampo" (aba Estrutura): diâmetro, lados, raio e espessura.')}catch(_){}}})});
+  /* catálogo: os tampos entram na categoria 💼 Escritório (acrescenta; os itens de antes ficam) */
+  try{var c=(window.CATS||(typeof CATS!=='undefined'?CATS:[])).filter(function(x){return x.id==='escr'})[0];if(c&&!c.it.some(function(q){return q.act==='tampo'})){[['semi','Tampo semicircular Ø 1200'],['red','Tampo redondo (mesa de reunião) Ø 1200'],['trap','Tampo trapezoidal 1400/1000 × 600'],['ergo','Tampo ergonômico em L 1400 × 1400'],['curvo','Tampo curvo (frente em arco) 1400 × 600'],['pts','Tampo personalizado (contorno por pontos)']].forEach(function(q){var it={n:q[1],act:'tampo',tf:q[0],kw:'tampo mesa escritorio '+NOME[q[0]]};c.it.push(it);/* foto do item: retrato do próprio 3D (fotos/<chave>.webp), como os outros itens do catálogo */try{if(typeof FOTOS==='object'&&typeof fotoKey==='function')FOTOS[fotoKey(it)]=1}catch(_){}})}}catch(_){}
+  /* grupo próprio no catálogo (acrescentado no fim da lista de grupos; os outros itens continuam nos grupos de sempre) */
+  try{if(typeof CATGRP!=='undefined'&&typeof catGrpOf==='function'&&!CATGRP.some(function(g){return /Tampos/.test(g[0])})){CATGRP.push(['▱ Tampos de mesa',/^Tampo /i]);var gT=CATGRP.length-1,cg0=catGrpOf;catGrpOf=function(it){if(it&&it.act==='tampo')return gT;return cg0.apply(this,arguments)}}}catch(_){}
+  if(typeof catAct2==='function'){var ca0=catAct2;catAct2=function(it){if(it&&it.act==='tampo'){try{snap()}catch(_){}var m=novo(it.tf);if(m){S.tab=0;try{panel()}catch(_){}try{toast('Tampo criado na área livre · as medidas ficam no quadro "Tampo"')}catch(_){}}return true}return ca0.apply(this,arguments)}}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(instPainel,0)});else setTimeout(instPainel,0);
  /* cria o móvel-tampo como móvel livre (wing 'L'), no meio do ambiente, na altura de mesa (750 em cima). É criação: recebe os padrões; nada que já existe muda. */
  var novo=function(f,op){if(!NOME[f]||window.RO||typeof newTpl!=='function')return null;var t={f:f,e:E_PADRAO},P=PADRAO[f];for(var k in P)t[k]=JSON.parse(JSON.stringify(P[k]));if(op)for(var k2 in op)t[k2]=op[k2];var ct=tampoCt(t);if(!ct)return null;
   var n0=(S.mods||[]).length;newTpl({n:nomePeca(t),w:ct.L,h:t.e,d:ct.W,b:750-t.e,keep:true,v:[{k:'free',n:1}]});var m=S.mods[S.mods.length-1];if(!m||S.mods.length<=n0)return null;
@@ -20493,7 +20539,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(instDxf,0)});else setTimeout(instDxf,0);
  /* contorno do tampo no chão (x, z do mundo): a MESMA conta do 3D (lvP), pra planta desenhar igual */
  var planta=function(m){if(!ehTampo(m)||!(window.lvIs&&lvIs(m))||typeof lvP!=='function')return null;var p=pecaDe(m);if(!p)return null;var ox=(+m.x||0)+(+p.x||0),oz=p.rpz?+p.rpz[0]:0;return tampoPoli(p.ct).map(function(q){return lvP(m,ox+q[0],oz+q[1])})};
- window.TAMPO={NOME:NOME,PADRAO:PADRAO,ct:tampoCt,poli:tampoPoli,eh:ehTampo,confere:confere,novo:novo,planta:planta,sobras:sobras,corteSvg:corteSvg,bordas:bordas,fitaMm:fitaMm,fitaAbre:fitaAbre,fitaAplica:fitaAplica,fitaFecha:fitaFecha,dxfVerts:dxfVerts,peca:function(m){return ehTampo(m)?pecaDe(m):null}};
+ window.TAMPO={NOME:NOME,PADRAO:PADRAO,ct:tampoCt,poli:tampoPoli,eh:ehTampo,confere:confere,novo:novo,planta:planta,sobras:sobras,corteSvg:corteSvg,bordas:bordas,fitaMm:fitaMm,fitaAbre:fitaAbre,fitaAplica:fitaAplica,fitaFecha:fitaFecha,muda:muda,trapAng:trapAng,dxfVerts:dxfVerts,peca:function(m){return ehTampo(m)?pecaDe(m):null}};
  window.tampoCt=tampoCt;window.tampoPoli=tampoPoli;
  Object.defineProperty(window.TAMPO,'SOBRA',{get:function(){return SOBRA_REGRA},set:function(v){SOBRA_REGRA=v==='aproveitavel'?'aproveitavel':'perda'},enumerable:true});
 })();

@@ -757,3 +757,19 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
   - ⧉ nasce ao lado (lx + largura + 50 no sentido do giro), com aviso se bater.
 - **Leitores, sem gravar nada:** `window.AREALIVRE` = {livre, area, origem, pos, paredes, mods, parede4, grupo}. partsOf continua a fonte única.
 - **Teste:** testAREALIVRE_DadosEProjetoAntigo.
+
+## ESCRITÓRIO · ETAPA 6 · tampos não retangulares (Adauto 04/12/2026, pelo Chefe; desenho aprovado pelo Chefe 05/12) — Claude 10
+- **Dado (opcional):** `m.tampo={f,e,…}` em mm inteiro, só no móvel-tampo (móvel livre, wing 'L'). Formatos: `red` (d), `semi` (d), `trap` (a, b, p), `ergo` (w, d, ba, bb, r, inv), `curvo` (w, p, fl), `pts` (pts). Sem `m.tampo` nada roda: projeto antigo idêntico, sem migração.
+- **O contorno é da PEÇA:** `p.ct` (de `tampoCt`) = trechos exatos (reta `L`, arco `A` com centro, raio e ângulos), retângulo envolvente `L × W` em mm inteiro, área e perímetro pela fórmula. `tampoPoli` é só desenho (pedaços a no máximo 0,5 mm do arco, com vértice nos pontos mais de fora). 2D, 3D, corte, DXF e fita leem o mesmo `p.ct`. Outro módulo (ex.: a mesa reta) pode pôr `ct` numa peça dele e reaproveitar; hoje o 3D, o corte e o DXF só consultam o móvel-tampo (liberar no `ehTampo` de cada gancho quando existir).
+- **Móvel-tampo:** o `partsOf` dele devolve só a peça "Tampo …" (+ peças livres `m.pl`). Altura do módulo = espessura; largura e profundidade = retângulo envolvente. No `sanM`, só ele fica fora do mínimo de altura e do máximo de 1200 de profundidade.
+- **Plano de corte:** a peça ocupa o retângulo envolvente (empacotamento, `cutLines`, `cutGroups` intactos). Dentro dele, o contorno tracejado e a sobra do contorno em cinza; quadro "Tampos com contorno" com os dois números (retângulo × contorno).
+  - **Ponto único da regra da sobra:** `TAMPO.SOBRA` (`'perda'` padrão | `'aproveitavel'`). Hoje só muda o texto do quadro; a conta da chapa não lê. **Pendente do Adauto:** perda ou aproveitável.
+- **Orçamento (não mudou):** chapa = nº de chapas do `sheetPlan` × aproveitamento do empacotamento (`chUso`) × preço; rateio por módulo pelas `cutLines` (ORC-CORTE 29/11). Logo a área cobrada do tampo é a do **retângulo envolvente**.
+- **Fita:** por borda do contorno (`m.tampo.fita` = nomes das bordas; sem escolha = todas). Comprimento = soma dos trechos escolhidos. Tampo de 25 mm ou mais entra na fita larga (mesma regra do tamponamento de 25) — **decisão minha, o Adauto confirma**.
+- **DXF:** camada `CONTORNO` com reta e arco exato (bulge do R12). `DXF_OFF` continua ligado.
+- **Edição:** quadro "Tampo" na aba Estrutura. Medida que não fecha um contorno: aviso, nada gravado. Largura/altura/profundidade do módulo são resultado do tampo: digitadas direto, voltam com aviso.
+- **Provisórios (o Adauto confirma):** curvo = 1400 × 600 com a frente em arco de flecha 100; topo do tampo a 750 do chão; trapézio isósceles; ângulo do trapézio é resultado dos lados em mm inteiro (digitando o ângulo, o lado da frente vai pro milímetro mais perto).
+- **Cuidados achados na implementação:** o desenho do corte não pode chamar `partsOf` por peça (PERF-CORTE): só o móvel-tampo é consultado, pela cópia que o plano já guarda.
+- **Não verificado:** iOS e aparelho real. **Pendente:** a vista de frente (2D) do móvel-tampo escolhido ainda mostra o rótulo "vão livre" da caixa do módulo.
+- **Testes:** `testESCRITORIO_TampoContorno…` (DadoEProjetoAntigo, 3DEPlanta, NoPlanoDeCorte, NoDxf, FitaPeloPerimetro, EditarPorNumero).
+

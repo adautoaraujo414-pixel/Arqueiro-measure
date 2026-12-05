@@ -40267,4 +40267,55 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["folga"] as? String, "ok · gavetas 4 · aviso: nenhum · lista nada")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* PASSO-ENCOSTADO (regra do Adauto de 27/11/2026, §12 "nenhum botão mudo"; achado da varredura dinâmica, ordem do Chefe em 05/12/2026, item b).
+       Mover com precisão → seta ◀/▶ de 1 mm com o módulo encostado no vizinho. Antes: ◀ não fazia nada e não dizia nada (o módulo andava 1 mm, abaixo da folga
+       de colisão, e a passada de encaixe devolvia calada); ▶ andava 1 mm pra dentro do vizinho sem perguntar e saía só "não cabe onde está" do vizinho.
+       Agora os dois lados caem na MESMA pergunta do quadro ("Aplicar mesmo assim" / Cancelar), só o módulo escolhido anda, os vizinhos ficam idênticos, o par fica
+       confirmado (não pergunta de novo) e a sobreposição entra na lista de avisos ('sobre' confirmada, com o quanto). Cancelar, desfazer, salvar e reabrir conferidos. */
+    func testPASSOENCOSTADO_SetaDe1mmContraOVizinhoPerguntaAndaERegistraEmVezDeFicarCalada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var hx=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+        /* três balcões encostados numa parede sem folga sobrando: 5 | 805 | 1105, parede 1915. O do meio é o escolhido */
+        var cena=async function(){loadState(initLimpo());S.env='cozinha';S.W=1915;S.H=2700;S.RD=4000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();[['E',800],['M',300],['D',800]].forEach(function(q){window.FITFORCA=1;window.FITENCOLHE=1;try{newTpl({n:q[0],w:q[1],h:q[0]==='M'?400:720,d:550,b:0,keep:true,v:[{k:'door',n:1}]})}finally{window.FITFORCA=0;window.FITENCOLHE=0}});S.mods.forEach(function(m,i){m.tl=false;m.tr=false;m.x=5+[0,800,1100][i]});draw();await W(400);try{histCorta()}catch(_){}await W(40)};
+        var est=function(){return S.mods.map(function(m){return 'x'+m.x+' largura '+m.w}).join(' | ')};
+        var lista=function(){return p06Avisos().filter(function(a){return a.tipo==='sobre'}).map(function(a){return a.oque+' | '+a.quanto}).join(' // ')||'nada'};
+        var bt=function(re){return [].filter.call(document.querySelectorAll('#bd button'),function(x){return re.test(x.textContent.trim())})[0]};
+        var abre=async function(){S.m=S.mods[1];S.sv=0;S.tab=0;draw();panel();await W(80)};
+        /* pelo toque: seta do passo fino (1 mm) */
+        var seta=async function(k){var b=document.querySelector('#bd [data-pf="'+k+'"]');TL.length=0;if(!b)return 'sem a seta';b.click();await W(250);var q=document.querySelector('#bd [data-pfpv]');return q?q.textContent.replace(/\s+/g,' ').trim():'sem pergunta'};
+        var viz=function(){return hx(JSON.stringify([S.mods[0],S.mods[2]]))};
+        for(var k of ['e','d']){await cena();await abre();var v0=viz();
+         R[k+'_pergunta']=await seta(k)+' · '+est()+' · toast '+(TL.join(' / ')||'nenhum');
+         var c=bt(/^Cancelar$/);if(c){c.click();await W(150)}R[k+'_cancela']=est()+' · vizinhos iguais '+(viz()===v0)+' · lista '+lista();
+         await seta(k);var a=bt(/^Aplicar mesmo assim$/);if(a){a.click();await W(300)}R[k+'_aplica']=est()+' · vizinhos iguais '+(viz()===v0)+' · conflitos de medida '+fgConflitos().length+' · lista '+lista();
+         /* par já confirmado: o passo seguinte anda sem perguntar de novo */
+         R[k+'_denovo']=await seta(k)+' · '+est()+' · vizinhos iguais '+(viz()===v0)+' · lista '+lista();
+         /* salvar e reabrir */
+         var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R[k+'_reabre']='igual '+(JSON.stringify(snapState())===Z)+' · '+est()+' · lista '+lista()}
+        /* desfazer o "Aplicar mesmo assim" */
+        await cena();await abre();await seta('e');var a2=bt(/^Aplicar mesmo assim$/);if(a2){a2.click();await W(800)}document.getElementById('und').click();await W(400);R.desfaz=est()+' · lista '+lista();
+        /* sem vizinho do lado: anda direto, sem pergunta, como sempre */
+        await cena();S.mods.splice(0,1);draw();await W(150);S.m=S.mods[0];S.sv=0;S.tab=0;draw();panel();await W(80);R.livre=await seta('e')+' · '+est()+' · lista '+lista();
+        /* passo de 10 mm encostado: a pergunta de sempre (não mudou) */
+        await cena();await abre();var p10=document.querySelector('#bd [data-pfp="10"]');if(p10){p10.click();await W(120)}R.dez=await seta('e')+' · '+est();var c2=bt(/^Cancelar$/);if(c2)c2.click();var p1=document.querySelector('#bd [data-pfp="1"]');if(p1)p1.click();await W(80);
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["e_pergunta"] as? String, "⚠ Assim o módulo entra no vizinhoSó este módulo: anda 1 mm pra esquerda. A medida dele e os outros móveis não mudam.⚠ Fica por cima de: Base 800 × 720 (sobrepõe 1 mm).Aplicar mesmo assimCancelar · x5 largura 800 | x805 largura 300 | x1105 largura 800 · toast nenhum")
+        XCTAssertEqual(o["e_cancela"] as? String, "x5 largura 800 | x805 largura 300 | x1105 largura 800 · vizinhos iguais true · lista nada")
+        XCTAssertEqual(o["e_aplica"] as? String, "x5 largura 800 | x804 largura 300 | x1105 largura 800 · vizinhos iguais true · conflitos de medida 0 · lista Módulo 1 e Módulo 2 estão um dentro do outro (sobreposição confirmada) | 1 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["e_denovo"] as? String, "sem pergunta · x5 largura 800 | x803 largura 300 | x1105 largura 800 · vizinhos iguais true · lista Módulo 1 e Módulo 2 estão um dentro do outro (sobreposição confirmada) | 2 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["e_reabre"] as? String, "igual true · x5 largura 800 | x803 largura 300 | x1105 largura 800 · lista Módulo 1 e Módulo 2 estão um dentro do outro (sobreposição confirmada) | 2 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["d_pergunta"] as? String, "⚠ Assim o módulo entra no vizinhoSó este módulo: anda 1 mm pra direita. A medida dele e os outros móveis não mudam.⚠ Fica por cima de: Base 800 × 720 (sobrepõe 1 mm).Aplicar mesmo assimCancelar · x5 largura 800 | x805 largura 300 | x1105 largura 800 · toast nenhum")
+        XCTAssertEqual(o["d_cancela"] as? String, "x5 largura 800 | x805 largura 300 | x1105 largura 800 · vizinhos iguais true · lista nada")
+        XCTAssertEqual(o["d_aplica"] as? String, "x5 largura 800 | x806 largura 300 | x1105 largura 800 · vizinhos iguais true · conflitos de medida 0 · lista Módulo 2 e Módulo 3 estão um dentro do outro (sobreposição confirmada) | 1 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["d_denovo"] as? String, "sem pergunta · x5 largura 800 | x807 largura 300 | x1105 largura 800 · vizinhos iguais true · lista Módulo 2 e Módulo 3 estão um dentro do outro (sobreposição confirmada) | 2 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["d_reabre"] as? String, "igual true · x5 largura 800 | x807 largura 300 | x1105 largura 800 · lista Módulo 2 e Módulo 3 estão um dentro do outro (sobreposição confirmada) | 2 × 400 × 556 mm (largura × altura × profundidade)")
+        XCTAssertEqual(o["desfaz"] as? String, "x5 largura 800 | x805 largura 300 | x1105 largura 800 · lista nada")
+        XCTAssertEqual(o["livre"] as? String, "sem pergunta · x804 largura 300 | x1105 largura 800 · lista nada")
+        XCTAssertEqual(o["dez"] as? String, "⚠ Assim o módulo entra no vizinhoSó este módulo: anda 10 mm pra esquerda. A medida dele e os outros móveis não mudam.⚠ Fica por cima de: Base 800 × 720 (sobrepõe 10 mm).Aplicar mesmo assimCancelar · x5 largura 800 | x805 largura 300 | x1105 largura 800")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
 }

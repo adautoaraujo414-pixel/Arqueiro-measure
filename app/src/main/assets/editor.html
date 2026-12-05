@@ -15536,7 +15536,14 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
  function r1(v){return Math.round(v*10)/10}
  function mmT(v){v=r1(Math.abs(v));return (window.UN&&UN.len)?UN.len(v):v+' mm'}
  function nome(o){return (o.n||(o.sup?'Superior':'Base'))+' '+Math.round(o.w)+' × '+Math.round(o.h)}
- function novosEm(m,x,b){var x0=m.x,b0=m.b,r=[];m.x=x;m.b=b;try{r=window.libNovos?libNovos(m):S.mods.filter(function(o){return o!==m&&modOv(m,o)})}catch(_){r=[]}finally{m.x=x0;m.b=b0}return r}
+ /* PASSO-ENCOSTADO (Chefe 05/12/2026, §12): a colisão só conta acima de 1 mm (modOv/libCol3). Com o módulo encostado, o passo de 1 mm pra dentro do vizinho ficava abaixo disso:
+     não perguntava, o módulo andava e a passada de encaixe do desenho devolvia (◀: nada acontecia, calado) ou cobrava o vizinho (▶: só um "não cabe onde está").
+     Agora quem passa a raspar no vizinho (qualquer coisa acima de 0,01 mm, a conta do encaixe: borda de fora, mesma altura) entra na MESMA pergunta do quadro
+     ("Aplicar mesmo assim" / Cancelar). Par já confirmado não pergunta de novo; quem já raspava e não piora também não. */
+  function raspaPar(a,o,xa,ba){try{if(!a||!o||a===o||a.corner||o.corner||a.wing==='L'||o.wing==='L'||(a.wing||'')!==(o.wing||''))return 0;var b=ba===undefined?(+a.b||0):ba,ob=+o.b||0;if(!(b<ob+(+o.h||0)-1&&ob<b+(+a.h||0)-1))return 0;var e=extOf(a),d=xa===undefined?0:xa-a.x,q=extOf(o);return Math.max(0,Math.min(e[1]+d,q[1])-Math.max(e[0]+d,q[0]))}catch(_){return 0}}
+  window.p05Raspa=function(a,o){return raspaPar(a,o)>0.05};
+  function raspaEm(m,x,b){if(!m||m.corner||m.wing==='L')return [];return S.mods.filter(function(o){if(o===m)return false;try{if(window.libPar&&libPar(m,o))return false}catch(_){}var dp=raspaPar(m,o,x,b);if(!(dp>0.01))return false;var ag=raspaPar(m,o);return !(ag>0.01&&dp<=ag+0.01)})}
+  function novosEm(m,x,b){var x0=m.x,b0=m.b,r=[];m.x=x;m.b=b;try{r=window.libNovos?libNovos(m):S.mods.filter(function(o){return o!==m&&modOv(m,o)})}catch(_){r=[]}finally{m.x=x0;m.b=b0}try{raspaEm(m,x,b).forEach(function(o){if(r.indexOf(o)<0)r.push(o)})}catch(_){}return r}
  function sobra(m,x,o){var e=extOf(m),d=x-m.x,q=extOf(o);return Math.max(0,r1(Math.min(e[1]+d,q[1])-Math.max(e[0]+d,q[0])))}
  function aceita(m,L){var a=(m.lvok||[]).slice();L.forEach(function(o){var u=null;try{u=modUid(o,true)}catch(_){u=o.uid}if(u&&a.indexOf(u)<0)a.push(u)});m.lvok=a;m.lvx=1}
  /* aplica de verdade (só x/b do escolhido); os outros voltam idênticos se algo no caminho tentar mexer neles */
@@ -19249,7 +19256,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
    var livre=Math.max(0,perto(m,g)-F.d1);H.push({F:F,o:o,livre:livre,ar:aRange(m,g)})})});return H};
  window.p06Avisos=function(){var A=[],M=S.mods||[];if(window.CUTMODE)return A;var sw=+PR.sheetW||2750,sh=+PR.sheetH||1840,H=+S.H||0,W=+S.W||0;
   /* 1. sobreposição / colisão */
-  for(var i=0;i<M.length;i++)for(var j=i+1;j<M.length;j++){var a=M[i],b=M[j],c=false;try{c=window.libCol3?libCol3(a,b):false}catch(_){}if(!c)continue;var fa,fb;try{fa=fp3(a);fb=fp3(b)}catch(_){continue}
+  for(var i=0;i<M.length;i++)for(var j=i+1;j<M.length;j++){var a=M[i],b=M[j],c=false;try{c=window.libCol3?libCol3(a,b):false}catch(_){}/* PASSO-ENCOSTADO (Chefe 05/12/2026): par que a pessoa confirmou e que raspa até 1 mm (abaixo da folga da colisão) também fica na lista */if(!c)try{c=!!(window.libPar&&window.p05Raspa&&libPar(a,b)&&(p05Raspa(a,b)||p05Raspa(b,a)))}catch(_){}if(!c)continue;var fa,fb;try{fa=fp3(a);fb=fp3(b)}catch(_){continue}
    var q=[ov(fa.x0,fa.x1,fb.x0,fb.x1),ov(fa.y0,fa.y1,fb.y0,fb.y1),ov(fa.z0,fa.z1,fb.z0,fb.z1)].map(function(v){return r(Math.max(0,v))}),LL_=a.wing==='L'&&b.wing==='L',LM_=a.wing==='L'||b.wing==='L';/* LIVRE-SOBRE (05/12): entre dois móveis livres o quanto vem da pegada de verdade no chão e o lugar é a área livre · LIVRE-PAREDE (05/12): livre × parede também */if(LM_){try{var ga_=libPe(a),gb_=libPe(b);q=[ov(ga_.x0,ga_.x1,gb_.x0,gb_.x1),ov(+a.b||0,(+a.b||0)+(+a.h||0),+b.b||0,(+b.b||0)+(+b.h||0)),ov(ga_.z0,ga_.z1,gb_.z0,gb_.z1)].map(function(v){return r(Math.max(0,v))})}catch(_){}}var conf=!!(window.libPar&&libPar(a,b)),mv=(b.lvx||!a.lvx)?b:a,ot=mv===b?a:b;
    A.push({tipo:'sobre',conf:conf,mods:[a,b],oque:nm(a)+' e '+nm(b)+' estão um dentro do outro'+(conf?' (sobreposição confirmada)':''),onde:LL_?'área livre':LM_?(a.wing==='L'?'área livre e '+parede(b):parede(a)+' e área livre'):parede(a)+(a.wing!==b.wing?' e '+parede(b):''),quanto:q[0]+' × '+q[1]+' × '+q[2]+' mm (largura × altura × profundidade'+/* ressalva do Code 2: com móvel girado fora de 90° o quanto é o do retângulo em volta no chão, não a medida no eixo do móvel */(LM_&&(function(){try{return !!(libPe(a).poly||libPe(b).poly)}catch(_){return false}})()?' · aproximado, móvel girado':'')+')',sug:afasta(mv,[{m:ot}]),alvo:mv})}
   /* 2. fora do ambiente */

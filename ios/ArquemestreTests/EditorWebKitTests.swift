@@ -19438,7 +19438,8 @@ final class EditorWebKitTests: XCTestCase {
         """#)
         XCTAssertEqual(o["livre"] as? String, "sem pergunta · 1000 sup true · colide 0 · vizinhos iguais true", "aéreo acima dos balcões entra direto")
         XCTAssertEqual(o["botoes"] as? String, "Usar 960 mm / Colocar mesmo assim / Cancelar")
-        XCTAssertEqual(o["colocar"] as? String, "1995+1000@1750 · lvx 1 · colide 1 · vizinhos iguais true · Colocado mesmo assim: fica por cima de 1 móvel (aéreo). Arraste pra ajustar; o aviso de interseção continua.")
+        /* COLOCADO-NOME (ressalva do Code 3 no MESA-INTEIRA, Chefe 05/12/2026): o aviso passa a dizer QUAL módulo fica por baixo ("aéreo 4"); antes: "(aéreo)" */
+        XCTAssertEqual(o["colocar"] as? String, "1995+1000@1750 · lvx 1 · colide 1 · vizinhos iguais true · Colocado mesmo assim: fica por cima de 1 móvel (aéreo 4). Arraste pra ajustar; o aviso de interseção continua.")
         XCTAssertEqual(o["igual3D"] as? Bool, true, "o 3D mostra o móvel colocado no mesmo lugar e largura do 2D")
         XCTAssertEqual(o["reaberto"] as? String, "1995+1000@1750 · vizinhos iguais true")
         XCTAssertEqual(o["arrastou95"] as? String, "andou true · vizinhos iguais true · tr do vizinho true/1", "colocado por cima e arrastado: o vizinho não perde o tamponamento automático")
@@ -39125,8 +39126,12 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* salvar e reabrir */var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · peças '+(hx(PP(S.mods[1]))===h0)+' · 3D '+(tres(1).replace(new RegExp(' · livre','g'),'')===R.tresD);m=S.mods[1];
         /* duplicar */await W(900);var c=modCopy(m);draw();await W(900);R.duplica='móveis '+S.mods.length+' · peças iguais '+(c&&hx(PP(c))===h0)+' · uid outro '+(c&&c.uid!==m.uid)+' · corte '+cortes().split(' | ').filter(function(l){return /livre/.test(l)}).join(' | ').replace(new RegExp(' · livre','g'),'');await und();R.desfazDup='móveis '+S.mods.length;m=S.mods[1];
         /* girado em qualquer ângulo: peças, corte e orçamento iguais; o 3D gira */var cg0=cortes();m.rot=37;draw();__build();var g3=__boxes().filter(function(b){return parseInt(b.nm,10)===1&&b.a>=.95});R.girado='peças '+(hx(PP(m))===h0)+' · corte '+(cortes()===cg0)+' · 3D girado '+(g3.length>0&&g3.every(function(b){return !!b.gp}))+' · pos '+JSON.stringify(AREALIVRE.pos(m).rot);m.rot=0;draw();
-        /* medidas próprias: tudo editável na criação */await W(900);var r2=E.mesaL({w:1800,d:1600,braco:700,braco2:500,h:740,esp:18,espPe:18});await W(900);R.outra=r2.ok+' · '+partsOf(r2.m).map(function(p){return p.cl+'×'+p.cw+' '+p.mat}).join(' | ')+' · '+r2.m.w+'×'+r2.m.h+'×'+r2.m.d;await und();
-        /* só o tampo em L (2 peças retas com junção), solto na altura do topo */await W(900);var r3=E.tampoL();await W(900);R.tampoL=r3.ok+' · '+r3.m.nome+' '+r3.m.w+'×'+r3.m.h+'×'+r3.m.d+' do chão '+r3.m.b+' · '+partsOf(r3.m).map(function(p){return p.name.replace(' · livre','')+' '+p.cl+'×'+p.cw+' '+p.mat}).join(' | ')+' · 3D y '+(function(){__build();var b=__boxes().filter(function(b){return parseInt(b.nm,10)===S.mods.indexOf(r3.m)&&b.y1-b.y0>20})[0];return b?Math.round(b.y0)+'–'+Math.round(b.y1):'?'})();await und();R.desfazTampo='móveis '+S.mods.length;
+        /* cenário ajustado (Chefe 05/12/2026): na sala de 4000 × 4000 a 2ª mesa não tinha lugar livre DENTRO do piso; o cenário anterior dependia de móvel
+           nascendo fora da sala, corrigido pelo SOLTA-FORA (Claude 8, 05/12/2026). Sala maior: a 2ª mesa e o tampo cabem dentro (conferido em R.dentro).
+           O caso "sem lugar livre" tem teste próprio: testESCRITORIO_SemLugarLivreMovelPorPecasNasceInteiroComAviso */
+        S.W=9000;S.RD=9000;draw();var den=function(o){var f=lvFoot(o);return f.x0>=-0.5&&f.z0>=-0.5&&f.x1<=S.W+0.5&&f.z1<=roomD()+0.5&&libColide(o).length===0};
+        /* medidas próprias: tudo editável na criação */await W(900);var r2=E.mesaL({w:1800,d:1600,braco:700,braco2:500,h:740,esp:18,espPe:18});await W(900);R.dentro='2ª mesa dentro da sala e sem sobrepor '+den(r2.m);R.outra=r2.ok+' · '+partsOf(r2.m).map(function(p){return p.cl+'×'+p.cw+' '+p.mat}).join(' | ')+' · '+r2.m.w+'×'+r2.m.h+'×'+r2.m.d;await und();
+        /* só o tampo em L (2 peças retas com junção), solto na altura do topo */await W(900);var r3=E.tampoL();await W(900);R.dentro+=' · tampo '+den(r3.m);R.tampoL=r3.ok+' · '+r3.m.nome+' '+r3.m.w+'×'+r3.m.h+'×'+r3.m.d+' do chão '+r3.m.b+' · '+partsOf(r3.m).map(function(p){return p.name.replace(' · livre','')+' '+p.cl+'×'+p.cw+' '+p.mat}).join(' | ')+' · 3D y '+(function(){__build();var b=__boxes().filter(function(b){return parseInt(b.nm,10)===S.mods.indexOf(r3.m)&&b.y1-b.y0>20})[0];return b?Math.round(b.y0)+'–'+Math.round(b.y1):'?'})();await und();R.desfazTampo='móveis '+S.mods.length;
         /* tela: a aba Estrutura da mesa cabe no painel */S.m=S.mods[1];S.mi=1;S.tab=0;panel();var bd=document.getElementById('bd');R.tela='cabe '+(bd.scrollWidth<=bd.clientWidth+1);
         /* QUADRO-LIVRE na família: peça livre de 15 num módulo comum (balcão) também grava na própria peça */await W(900);bal=S.mods[0];var qb=EM.pecaNova(bal,{k:'peca',ax:'z',x:1000,y:100,w:300,h:300,z:0,d:15});draw();var t5=qb.ok?__e3t(0,EM.pkDe(qb.q),0,350):{d:null};R.familia=qb.ok+' · '+JSON.stringify(t5.d)+' · dado '+(qb.ok?qb.q.w:'-')+' · po '+(bal.po===undefined)+' · corte '+(cortes().indexOf('350×300 15')>=0);
         /* Só ele no 2D: sem o rótulo de vão de caixa e com o nome do móvel no título */document.getElementById('v3x')&&0;S.m=S.mods[1];soloOn(S.mods[1]);await W(500);var tt=[].filter.call(document.querySelectorAll('b'),function(b){return /Editando só/.test(b.textContent)})[0];R.soEle='vão livre '+!!document.querySelector('#svg [data-vlivre]')+' · '+(tt?tt.textContent.replace(/ · \d.*$/,''):'sem título');
@@ -39157,6 +39162,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["duplica"] as? String, "móveis 3 · peças iguais true · uid outro true · corte 2× Tampo da mesa 1400×600 25 | 6× Pé painel 725×600 25 | 2× Tampo da mesa 800×600 25", "duplicar: cópia igual com id próprio")
         XCTAssertEqual(o["desfazDup"] as? String, "móveis 2", "↶ da cópia")
         XCTAssertEqual(o["girado"] as? String, "peças true · corte true · 3D girado true · pos 37", "girado a 37°: peças, corte e orçamento iguais")
+        XCTAssertEqual(o["dentro"] as? String, "2ª mesa dentro da sala e sem sobrepor true · tampo true", "cenário ajustado (Chefe 05/12/2026): a 2ª mesa e o tampo nascem DENTRO do piso, sem sobrepor (antes o cenário dependia de móvel fora da sala, corrigido pelo SOLTA-FORA)")
         XCTAssertEqual(o["outra"] as? String, "true · 1800×700 18 | 900×500 18 | 722×700 18 | 722×500 18 | 722×700 18 · 1800×740×1600", "medidas próprias na criação")
         XCTAssertEqual(o["tampoL"] as? String, "true · Tampo em L 1400×25×1400 do chão 725 · Tampo da mesa 1400×600 25 | Tampo da mesa 800×600 25 · 3D y 725–750", "tampo em L sozinho: 2 peças retas com junção, na altura do topo")
         XCTAssertEqual(o["desfazTampo"] as? String, "móveis 2", "↶ do tampo")
@@ -39634,6 +39640,47 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? String, "")
     }
 
+    /* SEM-LUGAR-PEÇAS (achado do Claude 3 na integração com o menu-2 do Claude 8, 05/12/2026; §12): sala de 3000 × 3000 enchendo de "Mesa em L" até não ter
+       lugar livre. O móvel novo fica no centro, por cima de outro: montar o modelo é criação, então as 5 peças nascem (partsOf = 3D = corte), com aviso de
+       que ficou por cima; os que já existiam não mudam; ↶ em um passo; salvar e reabrir igual; a edição depois continua com a regra de sólido.
+       Antes (39768771): "sem lugar false · todas as mesas com 5 peças false" e "ok false ·  · 3D 0 peças · pro corte 0" (a mesa nascia vazia, calada). */
+    func testESCRITORIO_SemLugarLivreMovelPorPecasNasceInteiroComAviso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var nomes=function(m){return partsOf(m).filter(function(p){return p.livre||p.ac}).map(function(p){return p.name+' '+Math.round(p.cl)+'×'+Math.round(p.cw)}).join(' | ')};
+        var tres=function(m){__build();var mi=S.mods.indexOf(m),o={};__boxes().forEach(function(b){if(parseInt(b.nm,10)===mi&&b.a>=.95)o[b.pk]=1});return Object.keys(o).length};
+        var semL=function(){return LOG.some(function(t){return /sem lugar livre na sala: ficou no centro, por cima de outro móvel/.test(t)})};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        /* sala pequena: as mesas em L vão ocupando os lugares livres até não sobrar nenhum */
+        loadState(initLimpo());S.W=3000;S.RD=3000;S.mods=[];draw();await W(300);
+        var todas=true,ult=null,n=0;
+        for(var i=0;i<14&&!semL();i++){LOG.length=0;var r=E.mesaL();await W(350);n++;ult=r;if(!r||!r.m||!r.ok||partsOf(r.m).length!==5)todas=false}
+        R.encheu='sem lugar '+semL()+' · todas as mesas com 5 peças '+todas;
+        var m=ult.m,mi=S.mods.indexOf(m),ant=S.mods.filter(function(o){return o!==m}),z0=JSON.stringify(ant);
+        R.mesa='ok '+ult.ok+' · '+nomes(m)+' · 3D '+tres(m)+' peças · pro corte '+partsOf(m).filter(function(p){return !p.noCut}).length+' · livre '+!!lvIs(m)+' · por cima de outro '+(libColide(m).length>0);
+        R.aviso=String(LOG[LOG.length-1]||'').replace(/^.*?( · ⚠ sem lugar)/,'…$1');
+        /* tampo em L sozinho: também nasce inteiro, com o mesmo aviso */
+        LOG.length=0;var t=E.tampoL();await W(350);R.tampoL='ok '+t.ok+' · '+nomes(t.m)+' · 3D '+tres(t.m)+' peças · aviso '+semL();
+        R.existentes=JSON.stringify(ant)===z0;
+        /* depois de nascer, a regra de sólido de sempre continua valendo pra edição: peça não entra em outro móvel calada */
+        var q=(m.pl||[])[0];if(q){var r2=EM.pecaMuda(m,q,{w:q.w+1});R.edicao='mudar a peça que está por cima de outro móvel: ok '+r2.ok+' · '+(r2.ok?'':'avisa em quê '+!!r2.com)+' · medida '+q.w}else R.edicao='sem peça';
+        /* ↶: cada criação é um passo */
+        var k=S.mods.length;await W(900);await und();R.desfaz=(k-S.mods.length)+' móvel a menos · existentes iguais '+(JSON.stringify(ant)===z0);
+        /* salvar e reabrir: a mesa sobreposta volta inteira */
+        var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(400);R.reabre=nomes(S.mods[mi])+' · livre '+!!lvIs(S.mods[mi]);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["encheu"] as? String, "sem lugar true · todas as mesas com 5 peças true", "a sala enche até não sobrar lugar livre; toda mesa nasce com as 5 peças")
+        XCTAssertEqual(o["mesa"] as? String, "ok true · Tampo da mesa · livre 1400×600 | Tampo da mesa · livre 800×600 | Pé painel · livre 725×600 | Pé painel · livre 725×600 | Pé painel · livre 725×600 · 3D 5 peças · pro corte 5 · livre true · por cima de outro true", "a mesa sem lugar nasce INTEIRA no centro (partsOf = 3D = corte), por cima de outro móvel")
+        XCTAssertEqual(o["aviso"] as? String, "… · ⚠ sem lugar livre na sala: ficou no centro, por cima de outro móvel. Arraste pra ajustar; o aviso de interseção continua", "aviso claro de que ficou por cima de outro móvel")
+        XCTAssertEqual(o["tampoL"] as? String, "ok true · Tampo da mesa · livre 1400×600 | Tampo da mesa · livre 800×600 · 3D 2 peças · aviso true", "tampo em L sozinho sem lugar: as 2 peças, com o mesmo aviso")
+        XCTAssertEqual(o["existentes"] as? Bool, true, "nada que já existia muda")
+        XCTAssertEqual(o["edicao"] as? String, "mudar a peça que está por cima de outro móvel: ok false · avisa em quê true · medida 1400", "depois de nascer, a regra de sólido continua valendo na edição")
+        XCTAssertEqual(o["desfaz"] as? String, "1 móvel a menos · existentes iguais true", "↶ um passo")
+        XCTAssertEqual(o["reabre"] as? String, "Tampo da mesa · livre 1400×600 | Tampo da mesa · livre 800×600 | Pé painel · livre 725×600 | Pé painel · livre 725×600 | Pé painel · livre 725×600 · livre true", "salvar e reabrir: a mesa sobreposta volta inteira")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 
     /* ESCRITORIOS-LIVRE (pedido do Adauto via Chefe 05/12/2026): Ambiente › Área livre › 💼 Escritórios, sala de 1700 com a parede CHEIA (armário de 1650).
        Cada item do CATÁLOGO chamado pelo menu (mesas retas, escrivaninha, gaveteiros, caixa livre, armário livre, nicho, 2 prateleiras), tocado no botão do menu:
@@ -39657,6 +39704,50 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         R.L=L.join('\n');R.errs=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["L"] as? String, "Armário baixo 2 portas → 1 novo · 800×740×450 · solto true · peças 14 · antigo igual true · pergunta false · toasts [Armário baixo 2 portas adicionado na área livre · 800 × 740 × 450 mm] · ↶ true\nArmário de correr (arquivo) → 1 novo · 1600×740×450 · solto true · peças 14 · antigo igual true · pergunta false · toasts [Armário de correr (arquivo) adicionado na área livre · 1600 × 740 × 450 mm] · ↶ true\nEstante de livros alta → 1 novo · 900×2100×350 · solto true · peças 18 · antigo igual true · pergunta false · toasts [Estante de livros alta adicionado na área livre · 900 × 2100 × 350 mm] · ↶ true\nArmário alto 2 portas (arquivo) → 1 novo · 900×2100×450 · solto true · peças 24 · antigo igual true · pergunta false · toasts [Armário alto 2 portas (arquivo) adicionado na área livre · 900 × 2100 × 450 mm] · ↶ true\nGaveteiro de escrivaninha → 1 novo · 450×720×500 · solto true · peças 32 · antigo igual true · pergunta false · toasts [Gaveteiro de escrivaninha adicionado na área livre · 450 × 720 × 500 mm] · ↶ true\nGaveteiro volante 3 gavetas com rodízio → 1 novo · 400×600×500 · solto true · peças 29 · antigo igual true · pergunta false · toasts [Gaveteiro volante 3 gavetas com rodízio adicionado na área livre · 400 × 600 × 500 mm] · ↶ true\nGaveteiro suspenso 2 gavetas → 1 novo · 400×300×450 · solto true · peças 18 · antigo igual true · pergunta false · toasts [Gaveteiro suspenso 2 gavetas adicionado na área livre · 400 × 300 × 450 mm] · ↶ true\nGaveteiro volante 3 gavetas → 1 novo · 400×600×500 · solto true · peças 32 · antigo igual true · pergunta false · toasts [Gaveteiro volante 3 gavetas adicionado na área livre · 400 × 600 × 500 mm] · ↶ true\nEscrivaninha com gaveteiro → 1 novo · 1400×750×600 · solto true · peças 33 · antigo igual true · pergunta false · toasts [Escrivaninha com gaveteiro adicionado na área livre · 1400 × 750 × 600 mm] · ↶ true\nPrateleira suspensa · canto quadrado → prateleira · antigo igual true · pergunta false · toasts [Prateleira suspensa · canto quadrado adicionado] · ↶ true\nPrateleira suspensa · canto arredondado → prateleira · antigo igual true · pergunta false · toasts [Prateleira suspensa · canto arredondado adicionado] · ↶ true\nNicho aéreo → 1 novo · 900×350×300 · solto true · peças 6 · antigo igual true · pergunta false · toasts [Nicho aéreo adicionado na área livre · 900 × 350 × 300 mm] · ↶ true\nMesa reta 120 × 60 → 1 novo · 1200×750×600 · solto true · peças 4 · antigo igual true · pergunta false · toasts [Mesa reta 120 × 60 adicionado na área livre · 1200 × 750 × 600 mm] · ↶ true\nMesa reta 140 × 60 → 1 novo · 1400×750×600 · solto true · peças 4 · antigo igual true · pergunta false · toasts [Mesa reta 140 × 60 adicionado na área livre · 1400 × 750 × 600 mm] · ↶ true\nMesa reta 160 × 60 → 1 novo · 1600×750×600 · solto true · peças 4 · antigo igual true · pergunta false · toasts [Mesa reta 160 × 60 adicionado na área livre · 1600 × 750 × 600 mm] · ↶ true\nCaixa livre vazia → 1 novo · 600×600×400 · solto true · peças 13 · antigo igual true · pergunta false · toasts [Caixa livre vazia adicionado na área livre · 600 × 600 × 400 mm] · ↶ true\nArmário livre · montar do zero → 1 novo · 900×2100×450 · solto true · peças 13 · antigo igual true · pergunta false · toasts [Armário livre · montar do zero adicionado na área livre · 900 × 2100 × 450 mm / ✏️ Editando só este módulo · ↩ Voltar mostra o projeto todo / 🧩 Armário livre: toque no vão do desenho (ele fica rosa) e escolha divisão, gavetas, porta… · depois 💾 Salvar nos me] · ↶ true", "pelo menu: nasce solto, sem pergunta, um aviso certo; existente igual; ↶ num passo")
+        XCTAssertEqual(o["errs"] as? String, "")
+    }
+
+    /* COLOCADO-NOME (ressalvas do Code 3 no MESA-INTEIRA, via Chefe 05/12/2026): parede de 1700 cheia, catálogo › Mesa reta 160 × 60 e Gaveteiro volante ›
+       "Colocar mesmo assim". (b) O aviso diz QUAIS móveis ficam por baixo (número do módulo no projeto), não "(módulo, módulo)". (c) "o aviso de interseção
+       continua" é verdade: a sobreposição confirmada continua na lista de avisos (p06Avisos, tipo "sobre", conf), uma por móvel de baixo. Antes (3c8a95d3):
+       "(módulo, módulo)" — modName não existe no app. */
+    func testESCRITORIO_ColocarMesmoAssimDizQuaisModulosEOAvisoContinuaNaLista() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length,TO=[];var t0=window.toast;window.toast=function(s){TO.push(String(s));return t0.apply(this,arguments)};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(J(r))};
+        var clicaCat=function(nm){var ce=CATS.filter(function(x){return x.id==='escr'})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="escr"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="escr"]')}if(tb)tb.click();var b=document.querySelector('[data-cati="escr|'+k+'"]');if(!b)return false;b.click();return true};
+        var out=[];
+        for(const nm of ['Mesa reta 160 × 60','Gaveteiro volante 3 gavetas com rodízio']){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));draw();await W(1100);TO=[];
+         clicaCat(nm);await W(250);var q=document.getElementById('fitq');if(q&&!q.hidden){var b=q.querySelector('[data-fitqf]');if(b)b.click();await W(600)}draw();await W(300);
+         var m=S.mods[S.mods.length-1],so=0;try{so=p06Avisos().filter(function(a){return a&&a.tipo==='sobre'&&a.conf&&(a.mods||[]).indexOf(m)>=0}).length}catch(e){so='ERRO '+e.message}
+         out.push(nm+' · aviso ['+TO.filter(function(t){return /^Colocado mesmo assim/.test(t)}).join('')+'] · sobreposições confirmadas que continuam na lista de avisos: '+so)}
+        R.L=out.join('\n');R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Mesa reta 160 × 60 · aviso [Colocado mesmo assim: fica por cima de 2 móveis (módulo 1, módulo 2). Arraste pra ajustar; o aviso de interseção continua.] · sobreposições confirmadas que continuam na lista de avisos: 2\nGaveteiro volante 3 gavetas com rodízio · aviso [Colocado mesmo assim: fica por cima de 1 móvel (módulo 2). Arraste pra ajustar; o aviso de interseção continua.] · sobreposições confirmadas que continuam na lista de avisos: 1", "o aviso nomeia os módulos; a sobreposição continua na lista de avisos")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* FIT-AVISO · dica do Armário livre (Chefe 05/12/2026, mesma família: mensagem de sucesso sem criação): catálogo › Escritório › "Armário livre · montar do
+       zero" com a parede de 1700 cheia (abre "Não tem espaço livre") e com a parede larga. A dica "🧩 Armário livre: toque no vão…" só sai se o módulo NASCEU:
+       nada com a pergunta aberta, nada com Cancelar; com "Usar N mm" e na parede larga, sai. A troca pra aba Estrutura (2) também só quando nasce (Code 2 05/12: o ensaio do "Usar N mm" trocava a aba sem criar). Antes (478e5728): saía nas 4 (o embrulho free0 olhava S.m, que
+       com a pergunta aberta é o módulo que já existia). */
+    func testFITAVISO_DicaDoArmarioLivreSoQuandoOModuloNasce() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},J=JSON.stringify,TL=[],e0=__errs.length;var t0=window.toast;window.toast=function(t){TL.push(String(t));return t0.apply(this,arguments)};
+        var clicaCat=function(cat,nm){var ce=CATS.filter(function(x){return x.id===cat})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="'+cat+'"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="'+cat+'"]')}if(tb)tb.click();var b=document.querySelector('[data-cati="'+cat+'|'+k+'"]');if(!b)return false;b.click();return true};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return r?JSON.parse(J(r)):null};
+        var dica=function(){return TL.some(function(t){return /^🧩 Armário livre/.test(t)})};var out=[];
+        /* Armário livre · montar do zero (900) pelo catálogo › Escritório: parede de 1700 cheia (pergunta) e parede larga (nasce) */
+        for(const cen of [['cheia','nao'],['cheia','usar'],['cheia','sem responder'],['larga','-']]){
+         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=cen[0]==='cheia'?1700:5000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));draw();await W(1100);S.tab=0;try{panel()}catch(_){}var n0=S.mods.length,m0=S.mods[n0-1],tab0=S.tab;TL=[];
+         clicaCat('escr','Armário livre · montar do zero');await W(700);var q=document.getElementById('fitq'),dl=!!(q&&!q.hidden),d1=dica(),tab1=S.tab;
+         if(dl&&cen[1]!=='sem responder'){var b=q.querySelector('[data-fitq="'+cen[1]+'"]');if(b)b.click();await W(700)}
+         var nasceu=S.mods.length>n0;out.push(cen[0]+' · '+cen[1]+' · pergunta '+dl+' · dica antes de responder '+d1+' · nasceu '+nasceu+' · dica no fim '+dica()+' · aba '+tab0+'→'+tab1+'→'+S.tab+' · o existente igual '+(S.mods[n0-1]===m0));if(q)q.hidden=true}
+        return J({L:out.join('\n'),errs:__errs.slice(e0).join(' | ')});
+        """#)
+        XCTAssertEqual(o["L"] as? String, "cheia · nao · pergunta true · dica antes de responder false · nasceu false · dica no fim false · aba 0→0→0 · o existente igual true\ncheia · usar · pergunta true · dica antes de responder false · nasceu true · dica no fim true · aba 0→0→2 · o existente igual true\ncheia · sem responder · pergunta true · dica antes de responder false · nasceu false · dica no fim false · aba 0→0→0 · o existente igual true\nlarga · - · pergunta false · dica antes de responder true · nasceu true · dica no fim true · aba 0→2→2 · o existente igual true", "dica só com o módulo nascido")
         XCTAssertEqual(o["errs"] as? String, "")
     }
 }

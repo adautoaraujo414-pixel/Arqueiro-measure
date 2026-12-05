@@ -1,0 +1,17 @@
+commit 9c0a70e868da21df253e2aa6721528302d7a8d83 · execução 769 · iphone ·     8495 linhas no log
+==== falhas (mensagem completa) ====
+uireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=18804, error: (null)
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:82: error: -[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome] : failed: caught error: "Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=TypeError: Load failed, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=A JavaScript exception occurred}"
+Test Case '-[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome]' failed (7.502 seconds).
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:82: error: -[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome] : failed: caught error: "Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=TypeError: Load failed, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=A JavaScript exception occurred}"
+Test Case '-[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome]' failed (6.137 seconds).
+tion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=44104, error: (null)
+quireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=77530, error: (null)
+c Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=67225, error: (null)
+c Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=44275, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 277 tests, with 0 failures (0 unexpected) in 3184.210 (3185.124) seconds
+	 Executed 277 tests, with 0 failures (0 unexpected) in 3184.210 (3185.128) seconds
+	 Executed 277 tests, with 0 failures (0 unexpected) in 3184.210 (3185.130) seconds

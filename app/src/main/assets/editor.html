@@ -16223,7 +16223,7 @@ window.diag3Show=function(force){try{var d=diag3();if(window.__diag3Antes)d.ante
     simples só com as que cabem (a do plano da vista primeiro); nenhuma → diz em quê bateria */
  EM.orienta=function(cx,cy,pad,tenta,cria){var ords=[pad].concat(['z','x','y'].filter(function(a){return a!==pad})),ok=[],com='';
   ords.forEach(function(ax){var r={ok:false};try{r=tenta(ax)||r}catch(_){}if(r.ok)ok.push(ax);else if(!com)com=r.com||''});try{__build()}catch(_){}
-  if(!ok.length){toast('⚠ Não cabe peça de 15 mm aqui: entraria em '+(com||'outra peça')+'.');return 0}if(ok.length===1){cria(ok[0]);return 1}EM.pedeOrient(cx,cy,pad,cria,ok);return ok.length};
+  if(!ok.length){/* SEM-BLOQUEIO D (Adauto 27/11 §12, Chefe 05/12/2026): nenhuma orientação cabe sem entrar em nada → a peça nasce na orientação do plano da vista (a 1ª da escolha de sempre); quem cria avisa em quê entra e registra em ⚠ avisos */cria(pad);return 1}if(ok.length===1){cria(ok[0]);return 1}EM.pedeOrient(cx,cy,pad,cria,ok);return ok.length};
  EM.pedeOrient=function(cx,cy,pad,fn,so){var old=document.getElementById('emori');if(old)old.remove();var d=document.createElement('div');d.id='emori';
   d.style.cssText='position:fixed;z-index:97;background:#fff;border:1px solid #d6dbe3;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.18);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:210px';
   var L=OP.filter(function(o){return !so||so.indexOf(o[0])>=0}).sort(function(a,b){return (b[0]===pad)-(a[0]===pad)});

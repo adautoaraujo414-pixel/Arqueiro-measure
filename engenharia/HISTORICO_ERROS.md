@@ -7579,6 +7579,13 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** a criação que bate é refeita pelo `EM.criaSemBater` (mesmo caminho do "Colocar mesmo assim"), a peça leva `q.sb`, o aviso diz em quê entra e o `p06Avisos` registra (onde, quanto). A tentativa "a seco" da escolha de orientação continua sem forçar. Onde cabe: igual a antes.
 - **Teste:** `testSEMBLOQUEIO_C_SegurarPraCriarPecaQueEntraEmOutraCriaEAvisa` (PointerEvent de verdade, 2 s; falha em a876e471).
 
+## SEM-BLOQUEIO D · "Não cabe peça de 15 mm aqui" recusava criar a peça (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
+- **Onde:** `EM.orienta` (escolha De frente / Em pé / Deitada depois do segurar 2 s).
+- **Antes (a876e471):** se nenhuma orientação passava na tentativa a seco, saía "⚠ Não cabe peça de 15 mm aqui: entraria em …" e nada era criado.
+- **Correção:** sem orientação que caiba, a peça nasce na orientação do plano da vista (a 1ª opção de sempre); a criação (item C) avisa em quê entra e registra em `p06Avisos`. Com uma ou mais que cabem: igual a antes.
+- **Não verificado pelo toque:** na vista de frente a criação sempre acha lugar (empilha na frente), então não consegui provocar o "nenhuma cabe" com PointerEvent; o teste chama o `EM.orienta` com tentativa e criação reais.
+- **Teste:** `testSEMBLOQUEIO_D_NenhumaOrientacaoCabeCriaNaDoPlanoEAvisa` (falha em a876e471: devolve 0 e recusa).
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

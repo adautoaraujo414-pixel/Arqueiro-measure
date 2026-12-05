@@ -40105,4 +40105,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semBater"] as? String, "latac 443,85,15,620,0,560 · ✓ Lateral de acabamento em MDF 15 mm · 620 × 560 mm · arraste ou digite as medidas · nenhum", "onde cabe: igual a antes, sem aviso")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* SEM-BLOQUEIO D (regra do Adauto 27/11, §12; levantado pelo Claude 8, Chefe 05/12/2026): na escolha de orientação da "Peça 15 mm", quando nenhuma das três
+       cabia sem entrar em nada o app RECUSAVA ("Não cabe peça de 15 mm aqui"). Agora a peça nasce na orientação do plano da vista (a 1ª da escolha de sempre),
+       quem cria avisa em quê entra e registra em ⚠ avisos; ↶ desfaz. Quando alguma cabe: igual a antes.
+       Não consegui chegar no "nenhuma cabe" pelo toque na vista de frente (a criação sempre acha lugar); por isso este teste chama o EM.orienta de verdade,
+       com a tentativa e a criação reais (EM.pecaNova) numa caixa que atravessa a lateral. */
+    func testSEMBLOQUEIO_D_NenhumaOrientacaoCabeCriaNaDoPlanoEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var pcs=function(){return (S.mods[0].pl||[]).map(function(q){return q.k+'/'+q.ax+' '+[q.x,q.y,q.w,q.h,q.z,q.d].join(',')+(q.sb?' · marcada':'')}).join(' ; ')||'nenhuma'};
+        loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));S.mods[0].x=500;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(50);var m=S.mods[0];S.m=m;__build();
+        /* uma caixa de 300 × 300 × 300 atravessando a lateral esquerda: nas 3 orientações a peça de 15 mm entra em alguma coisa */
+        var cx=function(ax){var q={k:'peca',ax:ax,x:5,y:500,w:300,h:300,z:100,d:300};return q};
+        var tenta=function(ax){var r=EM.pecaNova(m,cx(ax));if(r.ok)EM.pecaApaga(m,r.q.id);return r};
+        var cria=function(ax){try{snap()}catch(_){}var q=cx(ax),r=EM.pecaNova(m,q),com='';if(!r.ok){com=r.com;r=EM.criaSemBater(function(){return EM.pecaNova(m,q)});if(r.ok)r.q.sb=1}R.criouCom=ax+' · bate em '+com;draw()};
+        R.asTres=['z','x','y'].map(function(ax){var r=tenta(ax);return ax+':'+(r.ok?'cabe':'entra em '+r.com)}).join(' · ');
+        var n0=TS.length,ret=EM.orienta(200,200,'z',tenta,cria);await W(100);
+        R.orienta='devolveu '+ret+' · escolha na tela '+!!document.getElementById('emori')+' · recusas '+TS.slice(n0).filter(function(t){return /Não cabe/.test(t)}).length;R.peca=pcs();R.aviso=av();
+        document.getElementById('und').click();await W(80);R.desfaz=pcs()+' · '+av();
+        /* quando alguma cabe: igual a antes (cria direto ou mostra a escolha só com as que cabem) */m=S.mods[0];S.m=m;__build();var ok1=function(ax){return ax==='y'?{ok:true}:{ok:false,com:'x'}},feito='';var r2=EM.orienta(200,200,'z',ok1,function(ax){feito=ax});R.umaCabe='devolveu '+r2+' · criou '+feito;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["asTres"] as? String, "z:entra em módulo 1 (Base inferior) · x:entra em módulo 1 (Base inferior) · y:entra em módulo 1 (Lateral esquerda)", "cenário: nas três orientações a peça entra em alguma coisa")
+        XCTAssertEqual(o["criouCom"] as? String, "z · bate em módulo 1 (Base inferior)", "nasce na orientação do plano da vista")
+        XCTAssertEqual(o["orienta"] as? String, "devolveu 1 · escolha na tela false · recusas 0", "cria (devolve 1) sem recusar; antes devolvia 0 com 'Não cabe'")
+        XCTAssertEqual(o["peca"] as? String, "peca/z 5,500,300,300,100,15 · marcada", "a peça existe, marcada")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Base inferior) · parede do fundo · 300 × 15 × 15 mm (largura × altura × profundidade) | sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 10 × 205 × 15 mm (largura × altura × profundidade) | sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Rodapé lateral esquerdo (pedestal)) · parede do fundo · 10 × 80 × 15 mm (largura × altura × profundidade) | sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Travessa deitada do pedestal (fixação)) · parede do fundo · 100 × 15 × 15 mm (largura × altura × profundidade)", "registrado em ⚠ avisos")
+        XCTAssertEqual(o["desfaz"] as? String, "nenhuma · nenhum", "↶ tira a peça")
+        XCTAssertEqual(o["umaCabe"] as? String, "devolveu 1 · criou y", "quando uma cabe: cria direto, como antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

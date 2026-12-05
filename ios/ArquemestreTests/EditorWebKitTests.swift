@@ -36844,7 +36844,9 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
        Confere: (1) a entrada e as categorias; (2) cada função dos escritórios com a PAREDE CHEIA — nasce o móvel inteiro, solto no piso, sem pergunta de espaço e sem
        aviso, o armário da parede fica igual, ↶ tira num passo só e ↷ devolve idêntico (Mesa em L e Tampo em L só eram alcançáveis por função, não pela tela; nascer com a
        parede cheia é regra do ESCR9/TAMPO — o menu só chama a função); (3) todo botão faz alguma coisa (nenhum vazio) e o catálogo fecha; (4) sem as funções, os botões delas não aparecem;
-       (5) projeto só pra ver não cria. */
+       (5) projeto só pra ver não cria.
+       Os 33 botões com a parede cheia: as 16 funções estão aqui (parte 2); os 15 módulos do catálogo nascem soltos pela entrada do Claude 5 (ESCR9.doCatalogo) e são
+       conferidos em testESCRITORIOMENU_ItemDoCatalogoPeloMenuNasceNaAreaLivreSemPerguntaNemAvisoFalso; as 2 prateleiras suspensas são peça de parede e nascem na parede. */
     func testESCRITORIOMENU_AmbienteEscritoriosSeteCategoriasCadaBotaoCriaSoltoComParedeCheiaEDesfazNumPasso() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

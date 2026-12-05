@@ -128,3 +128,17 @@ Leia este arquivo e a pasta `engenharia/` antes de qualquer alteração.
 - Regra absoluta do Adauto (27/11/2026): **o app não altera uma vírgula sozinho.** Nenhum botão vazio ou sem função; nenhuma opção depende de desligar outra (travessas, molduras, tamponamentos, laterais, bases, divisórias, prateleiras, portas, gavetas, réguas, painéis, peças livres, fundos — tudo combinável). Ação pedida recalcula só o efeito direto dela. Incompatibilidade física = aviso, preservando o que o cliente fez. Todos os sistemas (projeto, 2D, 3D, planta, lista, corte, fitas, ferragens, orçamento, DXF, salvos, backups, desfazer) mostram a mesma realidade; diferença técnica intencional (ex.: medida de corte × acabada) só identificada.
 - Convive com o §4 ("medida e posição são do marceneiro") e com o §3 (projetos do usuário): mais liberdade, nenhuma mudança calada.
 
+
+## 13. Código privado, distribuição e publicação (regra permanente do Adauto, 05/12/2026 · vale para toda sessão)
+- Todo o código-fonte, engenharia, algoritmos, regras de marcenaria, testes, documentação interna e histórico são **privados para sempre**. Depois da migração ficam no repositório privado `arquemestre-codigo`. O código **nunca** volta a ficar público, nem por um instante, nem durante uma atualização.
+- O repositório público (`Arqueiro-measure`) fica só com o que os clientes usam: site (privacidade, suporte, links de projeto e plano de corte) e os instaladores compilados e assinados. Sem código, sem engenharia, sem testes.
+- Até a migração terminar, este repositório ainda é público: continua valendo não gravar senha, chave, dado de cliente nem documento de migração/infraestrutura aqui.
+- **Dois canais independentes:**
+  - **Produção (clientes):** Play Store, App Store, Windows e APK do site. Publicar só com autorização manual expressa do Adauto, por versão e plataforma, pelas travas técnicas (confirmação `PUBLICAR <commit>`, ambiente protegido com aprovação do Adauto). Agentes desenvolvem, compilam, testam e auditam, mas **não disponibilizam** versão a clientes.
+  - **Interno (aparelhos do Adauto):** canal protegido por login, só APK compilado e assinado, liberado quando o Adauto pedir; botão de atualizar dentro do app continua. Versão interna nunca vai sozinha para clientes.
+- **Nunca** colocar token do GitHub (ou de qualquer serviço) dentro do aplicativo.
+- Assinatura e identificador dos apps instalados são preservados: atualização sempre por cima, sem desinstalar, sem perder projetos, configurações, backups e compras. Número de versão (versionCode / apk-N / win-N) nunca recomeça nem diminui.
+- Nada para de funcionar na migração: Android, iPhone, iPad, Windows, atualizações automáticas, links antigos, privacidade/suporte, compras, offline, desfazer/refazer, desempenho e precisão.
+- **Proibido sem o "sim" expresso do Adauto:** mudar visibilidade ou nome de repositório, apagar ramo/tag/release/histórico, reescrever histórico, trocar chave de assinatura, publicar. Primeiro o ambiente privado completo, testado e aprovado.
+- Não reduzir testes para economizar. Custo alto = apresentar alternativa de infraestrutura.
+- Plano detalhado e transferência: documento de migração guardado fora deste repositório público (vai para `arquemestre-codigo/engenharia/` depois da migração).

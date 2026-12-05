@@ -6928,3 +6928,6 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - **🔗 Agrupar…:** lista os outros móveis livres do mesmo ambiente com marcação. O Aplicar grava o mesmo `m.grp`; quem foi desmarcado sai. **Desagrupar** tira o grupo de todos.
   - Cada ação é um passo do ↶/↷ (prévia/Aplicar da barra ou `histCorta`). Nada bloqueia (§12). As peças (`partsOf`) não mudam e ficam em mm inteiro.
 - **Teste:** `testAREALIVREACOES_PosicaoAnguloDuplicarAoLadoAgruparComDesfazer`. No 4ff254f9 falha (sem campos/botões); depois passa em 430/820/1366.
+- **Revisão do Code 2 (9f1d9210):**
+  - grupo descendo com alturas diferentes: um parava no chão e os outros seguiam (a distância vertical mudava sem aviso). Agora o grupo inteiro para quando o mais baixo encosta, com aviso. Assert `grupoDesce`: sem a correção "0/100 · SEM AVISO", depois "0/300 · avisa".
+  - Posição digitada em parede INCLINADA grava decimal cheio no mundo: AGUARDANDO DECISÃO do Chefe (gravar o mundo a 0,5 mm × gravar o ponto exato da trena).

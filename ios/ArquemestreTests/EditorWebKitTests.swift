@@ -34335,6 +34335,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         __pl12.abre({k:'mod',mi:0});cl('girar');set('ang','37');cl('ok');await W(300);R.angulo=String(S.mods[0].rot);
         __pl12.abre({k:'mod',mi:0});var ga=cl('algrp'),cb=B()&&B().querySelector('[data-alsel="1"]');if(cb)cb.checked=true;cl('algok');await W(200);R.agrupar=(ga?'':'SEM BOTÃO · ')+(S.mods[0].grp!=null&&S.mods[0].grp===S.mods[1].grp?'mesmo grupo':'SEM GRUPO');
         var d0=[S.mods[1].lx-S.mods[0].lx,S.mods[1].lz-S.mods[0].lz];__pl12.abre({k:'mod',mi:0});cl('mover');set('dx','100');set('dz','-50');cl('ok');await W(300);var d1=[S.mods[1].lx-S.mods[0].lx,S.mods[1].lz-S.mods[0].lz];R.grupoMove=JSON.stringify(d0)===JSON.stringify(d1)?'distância igual':'DISTÂNCIA MUDOU';
+        /* descer o grupo com alturas diferentes (Code 2 04/12): o grupo para junto quando o mais baixo chega no chão; a distância vertical não muda */S.mods[0].b=100;S.mods[1].b=400;draw();await W(100);__pl12.abre({k:'mod',mi:0});cl('mover');set('dy','-300');cl('ok');await W(300);R.grupoDesce=S.mods[0].b+'/'+S.mods[1].b+' · '+((B().querySelector('[data-plmsg]')||{}).textContent.indexOf('parou no chão')>=0?'avisa':'SEM AVISO');await U();
         var r0=[S.mods[0].rot,S.mods[1].rot];__pl12.abre({k:'mod',mi:0});cl('girar');var b9=B().querySelector('[data-plg="90"]');if(b9)b9.click();await W(50);cl('ok');await W(300);R.grupoGira=r0.join('/')+' → '+S.mods[0].rot+'/'+S.mods[1].rot;await U();R.grupoGiraDesfaz=S.mods[0].rot+'/'+S.mods[1].rot;await Rd();
         var n0=S.mods.length,o1=S.mods[1];__pl12.abre({k:'mod',mi:1});var dp=cl('aldup');await W(900);draw();await W(200);var c=S.mods[S.mods.length-1],a=Math.round(+o1.rot||0)*Math.PI/180,ex=Math.round(((+o1.lx)+Math.cos(a)*(o1.w+50))*2)/2,ez=Math.round(((+o1.lz)+Math.sin(a)*(o1.w+50))*2)/2;
         R.duplicar=(dp?'':'SEM BOTÃO · ')+(S.mods.length===n0+1?'1 cópia':'CÓPIAS '+(S.mods.length-n0))+' · '+(c.lx===ex&&c.lz===ez?'ao lado (largura + 50)':'FORA '+c.lx+','+c.lz+' × '+ex+','+ez)+' · '+(c.grp===undefined?'sem grupo':'COM GRUPO')+' · '+(c.uid&&c.uid!==o1.uid?'uid novo':'UID IGUAL')+' · peças '+(pc(c)===pc(o1)?'iguais ao original':'DIFERENTES');
@@ -34349,6 +34350,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["angulo"] as? String, "37", "ângulo digitado")
         XCTAssertEqual(o["agrupar"] as? String, "mesmo grupo")
         XCTAssertEqual(o["grupoMove"] as? String, "distância igual", "o grupo anda junto e a distância entre eles não muda")
+        XCTAssertEqual(o["grupoDesce"] as? String, "0/300 · avisa", "grupo descendo para junto no chão, distância vertical igual (Code 2 04/12)")
         XCTAssertEqual(o["grupoGira"] as? String, "37/0 → 127/90", "o grupo gira junto")
         XCTAssertEqual(o["grupoGiraDesfaz"] as? String, "37/0")
         XCTAssertEqual(o["duplicar"] as? String, "1 cópia · ao lado (largura + 50) · sem grupo · uid novo · peças iguais ao original")

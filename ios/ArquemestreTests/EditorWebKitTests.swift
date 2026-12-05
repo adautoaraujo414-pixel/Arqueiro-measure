@@ -35736,4 +35736,117 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["desfaz"] as? String, "livre · 1", "↶ volta pro ambiente sem pedra, sem apagar a pedra")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* CANTO-FACE (erro comprovado pelo Code 2 na leva da planta; pedido do Chefe 04/12/2026): 2 modelos por categoria do catálogo + todos os cantos em L, criados
+       na parede de hoje, na face de uma parede desenhada no eixo e na face de uma parede inclinada. Campos do módulo (sem a posição), partsOf, linhas de corte,
+       plano de corte, orçamento e DXF têm que ser idênticos nas três. Antes, os 4 cantos em L criados com outra parede na tela saíam sem cnP, pcv, gf6 e rbP
+       (no guarda-roupa também sem fam 'gr' e div2700). A parede de hoje fica sem laterais pra ponta exposta ser a mesma das faces (com lateral, o tamponamento
+       automático da ponta exposta é diferente de propósito: comportamento correto, não é este erro). */
+    func testCANTOFACE_ModuloCriadoNaFaceDaParedeNovaSaiIgualAoDaParedeDeHoje() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        /* parede de hoje SEM laterais (ponta exposta igual à das faces), um cômodo desenhado no eixo e uma parede inclinada */
+        var cena=async function(){try{wvGo('f')}catch(_){}loadState(initLimpo());S.env='livre';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.wl={L:'n',R:'n'};S.mods=[];draw();
+         [[[4200,0],[8200,0]],[[8200,0],[8200,3500]],[[8200,3500],[4200,3500]],[[4200,3500],[4200,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([6000,1500],'Quarto 1','quarto');planAddWall([9000,500],[11800,3300],{});draw();await W(250);TL.length=0};
+        var POS=/^(uid|x|lx|lz|rot|wing|face)$/,J=function(f){try{return JSON.stringify(f())}catch(e){return 'ERRO '+e}};
+        var foto=function(m){var o={};Object.keys(m).sort().forEach(function(k){if(!POS.test(k))o[k]=m[k]});return o};
+        var cria=async function(vista,t){await cena();if(vista!=='f'){wvGo(vista);await W(100)}var an=new Set((S.mods||[]).concat((window.__wvSt&&__wvSt()&&__wvSt().mods)||[]));try{newTpl(JSON.parse(JSON.stringify(t)))}catch(e){return {erro:String(e)}}await W(120);if(vista!=='f'){wvGo('f');await W(120)}var nv=S.mods.filter(function(m){return !an.has(m)});draw();await W(40);
+         return {n:nv.length,campos:J(function(){return nv.map(foto)}),pecas:J(function(){return nv.map(function(m){return partsOf(m)})}),linhas:J(function(){return nv.map(function(m){return cutLines(m)})}),corte:J(function(){return cutGroups()}),/* o orçamento guarda o módulo dentro de cada linha: a posição dele (parede, x, face) sai da comparação, o resto fica */orc:(function(){try{return JSON.stringify(budget(),function(k,v){return POS.test(k)?undefined:v})}catch(e){return 'ERRO '+e}})(),dxf:J(function(){var d=dxfPecas();return dxfTexto(d.pecas||d,'t')}),aviso:TL.splice(0).filter(function(q){return /Atualizar/i.test(q)}).length}};
+        var dif=function(a,b){if(a.erro||b.erro)return ['ERRO '+(a.erro||b.erro)];var o=[];if(a.n!==b.n)o.push('nº '+a.n+'×'+b.n);if(a.campos!==b.campos){var x=JSON.parse(a.campos)[0]||{},y=JSON.parse(b.campos)[0]||{},ks=[];Object.keys(Object.assign({},x,y)).forEach(function(k){if(JSON.stringify(x[k])!==JSON.stringify(y[k]))ks.push(k)});o.push('campos ('+ks.join(',')+')')}if(a.pecas!==b.pecas)o.push('partsOf');if(a.linhas!==b.linhas)o.push('linhas de corte');if(a.corte!==b.corte)o.push('plano de corte');if(a.orc!==b.orc)o.push('orçamento');if(a.dxf!==b.dxf)o.push('DXF');if(a.aviso!==b.aviso)o.push('aviso Atualizar '+a.aviso+'×'+b.aviso);return o};
+        /* 2 modelos por categoria do catálogo + todos os cantos em L */
+        var L=[];CATS.forEach(function(c){var k=0;c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&k<2){k++;L.push(t)}});c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&t.corner&&L.indexOf(t)<0)L.push(t)})});
+        R.n=L.length;var out=[],erroFn=0;
+        for(var i=0;i<L.length;i++){var t=L[i],a=await cria('f',t),b=await cria('X2:+',t),c=await cria('X5:+',t);if(/ERRO/.test(a.orc+a.corte+a.dxf+a.pecas+a.linhas))erroFn++;var d1=dif(a,b),d2=dif(a,c);out.push(t.n+(t.corner?' [canto]':'')+': '+(d1.length||d2.length?'DIFERE'+(d1.length?' · eixo: '+d1.join(', '):'')+(d2.length?' · inclinada: '+d2.join(', '):''):'igual'))}
+        R.linhas=out;R.fotosComErro=erroFn;R.erros=__errs.slice(e0).join(' | ').slice(0,300);R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
+        """#)
+        XCTAssertEqual((o["n"] as? NSNumber)?.intValue ?? -1, 32)
+        let esperado = [
+            "Balcão 2 portas: igual",
+            "Balcão 1 porta: igual",
+            "Aéreo 2 portas: igual",
+            "Aéreo 1 porta: igual",
+            "Canto em L (aéreo) · esquerdo [canto]: igual",
+            "Canto em L (aéreo) · direito [canto]: igual",
+            "Armário alto 2 portas: igual",
+            "Despenseiro: igual",
+            "Guarda-roupa 2 vãos: igual",
+            "Guarda-roupa 3 vãos: igual",
+            "Gabinete 2 portas: igual",
+            "Gabinete com gavetas: igual",
+            "Rack de TV: igual",
+            "Rack do zero (você monta): igual",
+            "Gaveteiro de escrivaninha: igual",
+            "Armário baixo 2 portas: igual",
+            "Módulo superior livre (nicho aberto): igual",
+            "Rack suspenso: igual",
+            "1P+Gav Ext 300mm: igual",
+            "2P 600mm: igual",
+            "Canto L guarda-roupa · esquerdo [canto]: igual",
+            "Canto L guarda-roupa · direito [canto]: igual",
+            "Fechamento até o teto (maleiro) 600mm: igual",
+            "Fechamento até o teto (maleiro) 900mm: igual",
+            "Sapateira 2P 600mm: igual",
+            "Gaveteiro interno 2P 800mm: igual",
+            "Cantoneira reta 300mm (prateleiras abertas): igual",
+            "Cantoneira reta 400mm (prateleiras abertas): igual",
+            "Passagem (ponte sobre a porta) 800mm: igual",
+            "Passagem (ponte sobre a porta) 1000mm: igual",
+            "Torre da sala · prateleiras + gavetas (2 portas): igual",
+            "Torre da sala · 1 porta, prateleiras + gavetas: igual",
+        ]
+        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado)
+        XCTAssertEqual((o["fotosComErro"] as? NSNumber)?.intValue ?? -1, 0)
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* CANTO-FACE, o que não pode mudar: canto criado pelo catálogo e pelo botão "Canto em L" com cada parede na tela (fundo, esquerda, direita, face no eixo, face
+       inclinada) sai com as marcas de criação, fica escolhido, mostra o aviso de sempre ("criado no canto … da parede do fundo"), a vista continua a mesma, é 1 passo
+       e 1 desfazer. Antes, com outra parede na tela faltavam as marcas (no botão faltava cnP). Projeto salvo com canto sem as marcas: abrir, andar pelas vistas e
+       criar outro móvel NÃO muda esse canto (§12: o app não altera o que já existe). */
+    func testCANTOFACE_CantoPeloCatalogoEPeloBotaoComOutraParedeNaTelaEProjetoSalvoIntacto() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},TL=[];__errs.length=0;window.toast=function(t){TL.push(String(t))};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return JSON.parse(JSON.stringify(it))};
+        var cena=async function(){try{wvGo('f')}catch(_){}loadState(initLimpo());S.env='livre';S.room='quarto';S.W=4000;S.H=2700;S.RD=3500;S.mods=[];draw();
+         [[[4200,0],[8200,0]],[[8200,0],[8200,3500]],[[8200,3500],[4200,3500]],[[4200,3500],[4200,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([6000,1500],'Quarto 1','quarto');planAddWall([9000,500],[11800,3300],{});draw();await W(300);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);TL.length=0};
+        var canonF=function(fn){var w=__wvAt();if(w)__wvCanon();try{return fn()}finally{if(w)__wvTo(w)}};
+        var prof=function(){return canonF(function(){return JSON.stringify(snapState())})};
+        var POS=/^(uid|x|lx|lz|rot|wing|face)$/,marcas=function(m){return ['cnP','pcv','gf6','rbP','fam','div2700'].map(function(k){return k+'='+m[k]}).join(' ')};
+        var caso=async function(vista,como){await cena();if(vista!=='f'){wvGo(vista);await W(150)}var p0=prof(),h0=HIST.length,v0=(__wvAt()||'f')+' '+S.W+'×'+S.H+' mods '+S.mods.length;TL.length=0;
+         if(como==='tpl')newTpl(achar('Canto em L (aéreo) · esquerdo'));else if(como==='gr')newTpl(achar('Canto L guarda-roupa · direito'));else if(como==='mk')mkCorner('e');await W(250);
+         var v1=(__wvAt()||'f')+' '+S.W+'×'+S.H+' mods '+S.mods.length,sel=canonF(function(){return S.m&&S.m.corner?'canto escolhido':'outro'}),cz=canonF(function(){return S.mods.filter(function(m){return m.corner})}),av=TL.filter(function(q){return /Canto em L|Atualizar/.test(q)}).join(' / ');
+         var r={vista:v0+' → '+v1,cantos:cz.length,marcas:cz[0]?marcas(cz[0]):'',sel:sel,aviso:av,passos:HIST.length-h0};document.getElementById('und').click();await W(350);r.desfez=prof()===p0;r.vistaDepois=(__wvAt()||'f');return r};
+        var NM={tpl:'catálogo · canto aéreo esquerdo',gr:'catálogo · canto do guarda-roupa direito',mk:'botão Canto em L'};
+        R.linhas=[];for(var c of ['tpl','gr','mk'])for(var v of ['f','e','d','X2:+','X5:+']){var r=await caso(v,c);R.linhas.push(NM[c]+' com '+v+' na tela: '+r.cantos+' canto · '+r.marcas+' · '+r.sel+' · vista '+r.vista+' · passos '+r.passos+' · desfez '+r.desfez+' · continua em '+r.vistaDepois+(r.aviso?' · '+r.aviso:''))}
+        /* projeto salvo com canto criado SEM as marcas (como saía antes): abrir, andar pelas vistas e criar outro móvel não muda esse canto; o aviso de sempre continua */
+        await cena();newTpl(achar('Canto L guarda-roupa · esquerdo'));await W(200);var cz=S.mods.filter(function(m){return m.corner})[0];['cnP','pcv','gf6','rbP','fam','div2700'].forEach(function(k){delete cz[k]});var velho=JSON.parse(JSON.stringify(snapState()));loadState(JSON.parse(JSON.stringify(velho)));draw();await W(300);
+        var cv=function(){return canonF(function(){var m=S.mods.filter(function(q){return q.corner})[0];return m?marcas(m):'sem canto'})};R.salvoAoAbrir=cv();wvGo('e');await W(120);wvGo('X2:+');await W(120);newTpl(achar('Balcão 2 portas'));await W(200);wvGo('f');await W(150);draw();await W(100);R.salvoDepoisDeAndarECriar=cv()+' · módulos '+S.mods.length;
+        R.erros=__errs.length;R.linhas=R.linhas.join(' || ');return JSON.stringify(R);
+        """#)
+        let esperado = [
+            "catálogo · canto aéreo esquerdo com f na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f",
+            "catálogo · canto aéreo esquerdo com e na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e · Canto em L aéreo criado no canto esquerdo da parede do fundo · a perna dele aparece nesta parede (veja no 3D)",
+            "catálogo · canto aéreo esquerdo com d na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D)",
+            "catálogo · canto aéreo esquerdo com X2:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+ · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D)",
+            "catálogo · canto aéreo esquerdo com X5:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+ · Canto em L aéreo criado no canto esquerdo da parede do fundo · ele fica na parede da esquerda e no fundo (veja no 3D)",
+            "catálogo · canto do guarda-roupa direito com f na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f",
+            "catálogo · canto do guarda-roupa direito com e na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D)",
+            "catálogo · canto do guarda-roupa direito com d na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d · Canto em L criado no canto direito da parede do fundo · a perna dele aparece nesta parede (veja no 3D)",
+            "catálogo · canto do guarda-roupa direito com X2:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+ · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D)",
+            "catálogo · canto do guarda-roupa direito com X5:+ na tela: 1 canto · cnP=1 pcv=1 gf6=1 rbP=1 fam=gr div2700=0 · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+ · Canto em L criado no canto direito da parede do fundo · ele fica na parede da direita e no fundo (veja no 3D)",
+            "botão Canto em L com f na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista f 4000×2700 mods 0 → f 4000×2700 mods 1 · passos 1 · desfez true · continua em f",
+            "botão Canto em L com e na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista e 3500×2700 mods 0 → e 3500×2700 mods 0 · passos 1 · desfez true · continua em e",
+            "botão Canto em L com d na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista d 3500×2700 mods 0 → d 3500×2700 mods 0 · passos 1 · desfez true · continua em d",
+            "botão Canto em L com X2:+ na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X2:+ 3500×2700 mods 0 → X2:+ 3500×2700 mods 0 · passos 1 · desfez true · continua em X2:+",
+            "botão Canto em L com X5:+ na tela: 1 canto · cnP=1 pcv=undefined gf6=1 rbP=1 fam=undefined div2700=undefined · canto escolhido · vista X5:+ 3960×2700 mods 0 → X5:+ 3960×2700 mods 0 · passos 1 · desfez true · continua em X5:+",
+        ]
+        XCTAssertEqual((o["linhas"] as? String ?? "").components(separatedBy: " || "), esperado)
+        XCTAssertEqual(o["salvoAoAbrir"] as? String, "cnP=undefined pcv=undefined gf6=undefined rbP=undefined fam=undefined div2700=undefined")
+        XCTAssertEqual(o["salvoDepoisDeAndarECriar"] as? String, "cnP=undefined pcv=undefined gf6=undefined rbP=undefined fam=undefined div2700=undefined · módulos 2")
+        XCTAssertEqual((o["erros"] as? NSNumber)?.intValue ?? -1, 0)
+    }
 }

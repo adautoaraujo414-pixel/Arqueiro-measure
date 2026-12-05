@@ -7573,6 +7573,12 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** o número fica (a peça é aplicada pelo `EM.criaSemBater`, o mesmo caminho do "Colocar mesmo assim"), a peça leva a marca `q.sb`, aviso na hora e registro em `p06Avisos` ("Peça … entra em …", onde, quanto — pelas caixas do 3D). "Fechar vão" que bate: fecha e avisa igual. Medida zero continua recusada. Arrastar a peça no desenho continua parando encostada (gesto; não é recusa de número) — não mexido.
 - **Teste:** `testSEMBLOQUEIO_B_MedidaDigitadaNaPecaLivreFicaEAvisa` (pelo campo de verdade; falha em a876e471).
 
+## SEM-BLOQUEIO C · criar peça livre num ponto em que ela entra em outra era recusado (Claude 8 levantou; Chefe 05/12/2026) — Claude 10
+- **Como reproduzir (a876e471):** Balcão 2 portas; Estrutura do Módulo › Criar Régua › Lateral de acabamento; segurar 2 s em cima da lateral esquerda. Antes: "⚠ Não dá: a peça entraria em módulo 1 (Lateral esquerda). A peça não foi criada." O mesmo nas outras vistas (`EM.mvCria`).
+- **Causa:** `EM.criarEm` e `EM.mvCria` desfaziam quando o `EM.pecaNova` recusava pelo sólido.
+- **Correção:** a criação que bate é refeita pelo `EM.criaSemBater` (mesmo caminho do "Colocar mesmo assim"), a peça leva `q.sb`, o aviso diz em quê entra e o `p06Avisos` registra (onde, quanto). A tentativa "a seco" da escolha de orientação continua sem forçar. Onde cabe: igual a antes.
+- **Teste:** `testSEMBLOQUEIO_C_SegurarPraCriarPecaQueEntraEmOutraCriaEAvisa` (PointerEvent de verdade, 2 s; falha em a876e471).
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

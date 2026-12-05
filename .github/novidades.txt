@@ -313,3 +313,4 @@
 • Avisos: móvel solto na área livre que está longe de um móvel da parede não aparece mais como "um dentro do outro". Quando ele entra de verdade num móvel de qualquer parede, o aviso sai com o lugar e o quanto certos. Nenhum móvel muda.
 • Afastamento da parede: o número que você digita agora fica mesmo quando o módulo passa a entrar em outro móvel. O app avisa em quê entra e deixa registrado em ⚠ avisos; nada mais muda e ↶ desfaz.
 • Peça livre: a medida ou posição que você digita agora fica mesmo quando a peça passa a entrar em outra. O app avisa em quê entra e registra em ⚠ avisos (o quê, onde, quanto); ↶ desfaz.
+• Criar peça ou régua (segurar 2 segundos): a peça agora nasce onde você segurou, mesmo quando entra em outra. O app avisa em quê entra e registra em ⚠ avisos; ↶ desfaz.

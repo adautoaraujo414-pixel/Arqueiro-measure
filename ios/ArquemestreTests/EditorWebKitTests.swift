@@ -40070,4 +40070,39 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["medidaZero"] as? String, "150,100,300,300,200,15 · ⚠ Medida tem que ser maior que zero", "medida zero continua recusada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* SEM-BLOQUEIO C (regra do Adauto 27/11, §12; levantado pelo Claude 8, Chefe 05/12/2026): segurar 2 s pra criar uma peça livre num ponto em que ela só existe
+       entrando em outra era RECUSADO ("Não dá: a peça entraria em … A peça não foi criada"). Agora a peça nasce onde a pessoa segurou, só ela entra no módulo,
+       o app avisa em quê entra e registra em ⚠ avisos; ↶ desfaz; salvar e reabrir mantém. Onde cabe sem entrar em nada: igual a antes. Pelo toque de verdade. */
+    func testSEMBLOQUEIO_C_SegurarPraCriarPecaQueEntraEmOutraCriaEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var pcs=function(){return (S.mods[0].pl||[]).map(function(q){return q.k+' '+[q.x,q.y,q.w,q.h,q.z,q.d].join(',')+(q.sb?' · marcada':'')}).join(' ; ')||'nenhuma'};
+        var sv=document.getElementById('svg');
+        var segura=async function(k,fx,fy){S.m=S.mods[0];S.tab=0;EM.st.modo=k;EM.st.rg=1;panel();draw();await W(80);var g=sv.querySelector('[data-mi="0"]')||sv.querySelector('#mod'),r=(g||sv).getBoundingClientRect(),cx=r.left+r.width*fx,cy=r.top+r.height*fy,t=document.elementFromPoint(cx,cy)||sv;
+         t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:7,clientX:cx,clientY:cy,pointerType:'touch',isPrimary:true}));await W(2250);
+         window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,clientX:cx,clientY:cy,pointerType:'touch',isPrimary:true}));await W(200);return Math.round(r.width)+'x'+Math.round(r.height)};
+        var cena=async function(){loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));S.mods[0].x=500;draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();await W(50)};
+        /* segurar 2 s em cima da lateral esquerda do balcão com a "Lateral de acabamento": ali ela só existe entrando na lateral */
+        await cena();R.antes=pcs()+' · '+av();var jm=JSON.stringify(S.mods[0]),np=partsOf(S.mods[0]).length;
+        var n0=TS.length;await segura('latac',0.05,0.5);R.criou=pcs();R.toast=TS.slice(n0).join(' | ');R.aviso=av();
+        var o=JSON.parse(jm),n=JSON.parse(JSON.stringify(S.mods[0]));R.soAPecaNova=Object.keys(n).filter(function(k){return JSON.stringify(n[k])!==JSON.stringify(o[k])}).join(',')+' · peças do módulo '+np+' → '+partsOf(S.mods[0]).length;
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(80);R.desfaz=pcs()+' · '+av();
+        loadState(st);draw();R.reabriu=pcs()+' · '+av();
+        /* onde cabe sem entrar em nada: igual a antes */await cena();n0=TS.length;await segura('latac',0.5,0.5);R.semBater=pcs()+' · '+TS.slice(n0).join(' | ')+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "nenhuma · nenhum", "antes: sem peça livre")
+        XCTAssertEqual(o["criou"] as? String, "latac 11,149,15,417,0,585 · marcada", "a peça nasce onde a pessoa segurou (antes: não era criada)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Lateral de acabamento criada em MDF 15 mm · 585 × 417 mm, mas entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Lateral de acabamento (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 4 × 417 × 560 mm (largura × altura × profundidade) | sobre: Lateral de acabamento (peça livre) de Módulo 1 entra em módulo 1 (Porta) · parede do fundo · 15 × 417 × 15 mm (largura × altura × profundidade)", "registrado em ⚠ avisos: em quê entra, onde e quanto")
+        XCTAssertEqual(o["soAPecaNova"] as? String, "pl,plv · peças do módulo 15 → 16", "só a peça nova entra; as peças do módulo continuam")
+        XCTAssertEqual(o["desfaz"] as? String, "nenhuma · nenhum", "↶ tira a peça")
+        XCTAssertEqual(o["reabriu"] as? String, "latac 11,149,15,417,0,585 · marcada · sobre: Lateral de acabamento (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda) · parede do fundo · 4 × 417 × 560 mm (largura × altura × profundidade) | sobre: Lateral de acabamento (peça livre) de Módulo 1 entra em módulo 1 (Porta) · parede do fundo · 15 × 417 × 15 mm (largura × altura × profundidade)", "salvar e reabrir mantém a peça e o aviso")
+        XCTAssertEqual(o["semBater"] as? String, "latac 443,85,15,620,0,560 · ✓ Lateral de acabamento em MDF 15 mm · 620 × 560 mm · arraste ou digite as medidas · nenhum", "onde cabe: igual a antes, sem aviso")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

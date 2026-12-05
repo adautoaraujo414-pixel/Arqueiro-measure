@@ -40226,4 +40226,45 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["criacao"] as? String, "do chão 1300 · altura 700 · x 5 · largura 800 · aviso: nenhum")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* ESP-CAVA (ordem do Adauto pelo Chefe, 05/12/2026). Porta com puxador de CAVA (usinado a 30° por trás da borda, faixa de 12/tan30° ≈ 20,8 mm — a
+       mesma conta do 3D): quando o espelho da porta entra nessa faixa o app só AVISA (o quê, onde, quanto) na nota da peça e no quadro. Nada muda
+       sozinho. Balcão: cava em cima; aéreo: cava embaixo. A margem padrão de 20 mm não avisa (menos de 1 mm é folga). Antes (9c0a70e8) não havia aviso:
+       falham cava, cavaNota, cavaQuadro e aereo, e reabre. */
+    func testESPCAVA_EspelhoDaPortaQueCobreACavaSoAvisaOQueOndeEQuanto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,r2=function(v){return Math.round(v*100)/100};var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var semE=function(m){var c=JSON.parse(JSON.stringify(m));(c.v||[]).forEach(function(v){delete v.espP});return JSON.stringify(c)};
+        var esp=function(m,pk){return partsOf(m).filter(function(p){return p.espP&&(!pk||p.dpk===pk)})[0]};
+        var ds=function(m){return JSON.stringify(partsOf(m).filter(function(p){return p.name==='Porta'}).map(function(p){return [p.x,p.y,p.w,p.h,p.note]}))};
+        /* 1 · balcão (cava em cima): margem padrão 20 não avisa; margem 10 avisa com o quê, onde, quanto; nada muda */
+        loadState(initLimpo());S.W=4000;S.H=2700;draw();newTpl(T('Balcão 2 portas'));var bl=S.mods[0];draw();var m0=JSON.stringify(bl),d0=ds(bl);
+        bl.v[0].espP={0:{f:1,mg:20,d:4}};draw();var e1=esp(bl,'Porta#1');R.padrao=(e1.cob?'AVISOU: '+e1.cob:'sem aviso')+' · espelho '+e1.cl+' × '+e1.cw;
+        bl.v[0].espP={0:{f:1,mg:10,d:4}};draw();e1=esp(bl,'Porta#1');R.cava=e1.cob||'SEM AVISO';R.cavaNota=/⚠ cobre a cava da porta 1/.test(e1.note)&&/nada foi mudado sozinho/.test(e1.note)?'aviso na nota da peça':'NOTA SEM AVISO: '+e1.note;
+        espPorta.abre(0,'Porta#1');var cf=document.getElementById('epcfg');R.cavaQuadro=cf&&cf.querySelector('[data-epcob]')?'aviso no quadro':'QUADRO SEM AVISO';espPorta.fecha();
+        R.cavaNadaMuda=(semE(bl)===m0?'módulo igual':'MÓDULO MUDOU')+' · '+(ds(bl)===d0?'portas iguais':'PORTAS MUDARAM')+' · espelho '+e1.cl+' × '+e1.cw;
+        bl.v[0].espP={0:{w:300,h:400,x:50,y:0,d:4}};draw();e1=esp(bl,'Porta#1');R.cavaLonge=e1.cob?'AVISOU: '+e1.cob:'sem aviso (espelho embaixo, cava em cima)';
+        /* 2 · aéreo (cava embaixo) */
+        newTpl(T('Aéreo 2 portas'));var ae=S.mods[1];ae.v[0].espP={1:{w:300,h:400,x:100,y:5,d:4}};draw();var e2=esp(ae,'Porta#2');R.aereo=e2?e2.cob||'SEM AVISO':'SEM ESPELHO';
+        ae.v[0].espP={1:{w:300,h:400,x:100,y:300,d:4}};draw();e2=esp(ae,'Porta#2');R.aereoLonge=e2.cob?'AVISOU: '+e2.cob:'sem aviso (espelho em cima, cava embaixo)';
+        /* 3 · lista: a linha do espelho leva o aviso */
+        ae.v[0].espP={1:{w:300,h:400,x:100,y:5,d:4}};draw();R.lista=Object.keys(hwOf(ae)).filter(function(k){return /Espelho/.test(k)}).join(' | ');
+        /* 4 · salvar e reabrir: registro igual e o aviso volta */
+        var rg=JSON.stringify(ae.v[0].espP),sv=JSON.stringify(S);loadState(JSON.parse(sv));draw();ae=S.mods[1];e2=esp(ae,'Porta#2');R.reabre=(JSON.stringify(ae.v[0].espP)===rg?'registro igual':'REGISTRO MUDOU')+' · '+(e2&&e2.cob?'aviso de volta':'SEM AVISO');
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["padrao"] as? String, "sem aviso · espelho 400 × 665", "margem padrão de 20 mm encosta na faixa da cava e não avisa")
+        XCTAssertEqual(o["cava"] as? String, "cobre a cava da porta 1 (puxador usinado na borda de cima) em 420 × 10,8 mm (a 10 mm da esquerda e 684,2 mm de baixo da porta)", "aviso: o quê, onde e quanto")
+        XCTAssertEqual(o["cavaNota"] as? String, "aviso na nota da peça", "aviso na nota da peça (lista)")
+        XCTAssertEqual(o["cavaQuadro"] as? String, "aviso no quadro", "aviso no quadro do espelho")
+        XCTAssertEqual(o["cavaNadaMuda"] as? String, "módulo igual · portas iguais · espelho 420 × 685", "nada muda sozinho")
+        XCTAssertEqual(o["cavaLonge"] as? String, "sem aviso (espelho embaixo, cava em cima)", "longe da cava: sem aviso")
+        XCTAssertEqual(o["aereo"] as? String, "cobre a cava da porta 2 (puxador usinado na borda de baixo) em 300 × 15,8 mm (a 100 mm da esquerda e 5 mm de baixo da porta)", "aéreo: a cava é na borda de baixo")
+        XCTAssertEqual(o["aereoLonge"] as? String, "sem aviso (espelho em cima, cava embaixo)", "aéreo, longe da cava: sem aviso")
+        XCTAssertEqual(o["lista"] as? String, "Espelho 4 mm lapidado · 300 × 400 (porta 2)", "a linha de ferragens do espelho fica como estava")
+        XCTAssertEqual(o["reabre"] as? String, "registro igual · aviso de volta", "salvar e reabrir")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro de script")
+    }
 }

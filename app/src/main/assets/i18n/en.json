@@ -8273,5 +8273,10 @@
 "A trena mediu": "The laser measure read",
 "Você informou": "You entered",
 "Esta parede guarda milímetro inteiro": "This wall stores whole millimeters",
-"vai gravar": "it will save"
+"vai gravar": "it will save",
+"A profundidade fica em": "The depth stays at",
+"e não em": "and not at",
+"uma parede lateral tem móvel ou pedra ou abertura até lá.": "a side wall has furniture, stone or an opening up to there.",
+"O app não encolhe a parede por cima deles.": "The app does not shrink the wall over them.",
+"A profundidade do cômodo guarda milímetro inteiro": "The room depth stores whole millimeters"
 }

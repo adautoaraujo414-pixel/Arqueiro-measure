@@ -6951,3 +6951,19 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Risco identificado (não comprovado pela tela, não mexido):** a "cozinha em L automática" (`mkL`), chamada direto com uma parede lateral na tela, monta os módulos em paredes diferentes e sem a pedra. Ela é chamada pela Edição ambiente 3D; não reproduzi pelo toque.
 - **Testes:** `testCANTOFACE_ModuloCriadoNaFaceDaParedeNovaSaiIgualAoDaParedeDeHoje` (32 modelos: 2 por categoria + os 4 cantos × hoje/eixo/inclinada; campos, partsOf, linhas de corte, plano de corte, orçamento, DXF) e `testCANTOFACE_CantoPeloCatalogoEPeloBotaoComOutraParedeNaTelaEProjetoSalvoIntacto`. No c02216e8 o primeiro falha nos 4 cantos ("campos (cnP,gf6,pcv,rbP), partsOf, linhas de corte, plano de corte, orçamento, DXF"); depois passa 32/32.
 
+
+## TRENA-PROF-DECIMO · profundidade do cômodo com décimo: o painel gravava 3000,6 e o app usava 3001 (auditoria da família trena/medidas, Chefe 04/12/2026) — Claude 8
+- **Erro (reproduzido no eb9c8a7d, 1366x768):** cômodo de hoje (paredes F/L/R), "📐 Medidas" › Cômodo inteiro › Profundidade. Trena manda 3000,4 (ou a pessoa digita 3000,6) e aplica. O dado (`S.RD`) ficava 3000,4 / 3000,6; planta, 3D e paredes laterais usavam 3000 / 3001. Sem aviso.
+- **Causa raiz:** a profundidade que o app usa é `roomD()`, que arredonda pra milímetro inteiro (`Math.round(Math.max(S.RD, need))`). O painel gravava o décimo em `S.RD` e ninguém lia esse décimo.
+- **Módulo:** bloco PLANTA-TRENA do `editor.html`, função `campo()`.
+- **Correção:** no cômodo de hoje, o campo Profundidade grava o inteiro e mostra antes do Aplicar "A trena mediu 3000,4 mm. A profundidade do cômodo guarda milímetro inteiro: vai gravar 3000 mm." (mesma regra da parede nova). `roomD()` não mudou.
+- **Família conferida:** Largura e Pé-direito do cômodo de hoje e Comprimento/Altura/Espessura das três paredes de hoje guardam o décimo e planta e 3D usam o mesmo décimo (comportamento correto, decisão C). Parede nova e cômodo desenhado: mm inteiro com aviso (já era assim).
+- **Teste:** `testTRENAFAMILIA_ComodoInteiroDeHojeEDesenhadoProfundidadeInteiraEAvisoDaLateral` (chaves `profDecimo*` e a linha "cômodo de hoje rD 3000 décimo"). No eb9c8a7d falha: "gravou 3000.4 · o app usa 3000". Depois passa.
+
+## TRENA-PROF-LATERAL · Profundidade 2500 era confirmada, mas o app continuava em 3300 por causa do móvel na parede lateral, sem aviso (auditoria da família trena/medidas, Chefe 04/12/2026) — Claude 8
+- **Erro (reproduzido no eb9c8a7d, 1366x768):** cômodo de hoje 4000 × 3500, balcão na parede da esquerda de 2400 a 3300. "📐 Medidas" › Cômodo inteiro › Profundidade 2500 › Aplicar. A confirmação dizia "profundidade do cômodo 2500 mm" e o campo passava a mostrar 2500; planta, 3D e as duas laterais ficavam em 3300. A lista "Paredes afetadas" mostrava 3500 → 3300, mas não havia aviso e o botão era "Aplicar".
+- **Causa raiz:** regra antiga do app: `roomD()` nunca fica menor que o que está numa parede lateral (móvel, pedra, porta, janela). O painel não comparava o que foi pedido com o que o app usa.
+- **Correção (só no painel; a regra do app não mudou):** a prévia avisa "A profundidade fica em 3300 mm e não em 2500 mm: uma parede lateral tem móvel ou pedra ou abertura até lá. O app não encolhe a parede por cima deles.", o botão vira "Aplicar mesmo assim", a confirmação diz "(fica em 3300 mm)" e o campo Profundidade mostra sempre o valor que o app usa (`roomD()`).
+- **Família conferida:** pela parede lateral direto (Comprimento 2500) o app já encolhia a parede e avisava "precisaria andar 835 mm" (comportamento correto). Largura e Pé-direito: avisos iguais aos do app.
+- **Teste:** o mesmo, chaves `profLateral*`. No eb9c8a7d falha: "avisos [] · botão Aplicar" e campo 2500. Depois passa.
+

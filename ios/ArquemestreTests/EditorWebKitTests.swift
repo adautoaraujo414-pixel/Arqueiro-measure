@@ -41843,4 +41843,53 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["encaixe"] as? String, "lateral 15 mm em 2 caixas: 15×51 + 9×6 · fundo entra 6 mm na lateral", "o encaixe do fundo continua visível: a lateral é 1 chapa de 15 acima do fundo + a tira do canal embaixo; o fundo entra 6 mm")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* LATERAL-MEIO-IGUAL (pedido do Adauto via Chefe, 05/12/2026: "todas laterais são do mesmo tamanho e do mesmo jeito de montagem, igual as laterais dos cantos"): a "Divisória N" entre vãos só de PORTA
+       saía 70 mm mais curta em cima (começava sob a travessa: y85 × y15 da lateral) e a travessa ia inteira. Módulo CRIADO daqui em diante (m.latMeioT=1) tem lateral inteira em TODA divisória: mesma altura,
+       profundidade e rebaixo da travessa da lateral da ponta (o caminho do "Lateral do meio" que já existia pro vão com gaveta). Projeto salvo/módulo de antes (sem a marca) abre idêntico. Reduzir continua
+       possível pelo modo de edição (recuo). Canto cego (peça de 80 mm) e montantes de dobradiça não foram mexidos (Chefe vai perguntar ao Adauto). */
+    func testLATERALMEIO_TodaDivisoriaViraLateralInteiraNaCriacaoEProjetoAntigoAbreIgual() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var its={},todos=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act){if(!its[t.n]){its[t.n]=t;todos.push(t.n)}}})});
+        var T=function(n){return JSON.parse(JSON.stringify(its[n]))};
+        var d=function(p){return Math.round(p.cl)+'×'+Math.round(p.cw)+' y'+Math.round(p.y)};
+        var cena=function(n,env){loadState(initLimpo());S.env=env||'cozinha';S.room=env||'cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(T(n));return S.mods[0]};
+        var meio=function(m){return partsOf(m).filter(function(p){return /^(Divisória \d|Lateral do meio)/.test(p.name)})};
+        var ponta=function(m){return partsOf(m).filter(function(p){return /^Lateral (esquerda|direita)$/.test(p.name)})[0]};
+        var trav=function(m){return partsOf(m).filter(function(p){return /^Travessa frontal/.test(p.name)}).map(function(p){return Math.round(p.cl)}).sort(function(a,b){return a-b}).join('+')};
+        var lin=function(m){return meio(m).map(function(p){return p.name.replace(/ \d+$/,'')+' '+d(p)}).join(' | ')+' · ponta '+d(ponta(m))+' · travessa '+trav(m)};
+        /* 1. criação nova: toda divisória entre portas vira lateral inteira, igual à da ponta */
+        ['Buffet 3 portas','Rack de TV','Rack com portas basculantes'].forEach(function(n){var m=cena(n);R['novo_'+n]='marca '+m.latMeioT+' · '+lin(m)});
+        /* 2. Balcão 2 portas dividido ao meio depois de criado (o fluxo de "dividir o balcão") */
+        var m=cena('Balcão 2 portas');R.semDivisoria=lin(m);m.div=[0.5];m.v=[JSON.parse(JSON.stringify(m.v[0])),JSON.parse(JSON.stringify(m.v[0]))];draw();R.dividido=lin(m);var nPortas=partsOf(m).filter(function(p){return /^Porta/.test(p.name)}).length;R.portas=nPortas;
+        var cut=cutLines(m),pcs=0;cut.forEach(function(l){pcs+=+l.qty||1});R.corte=pcs;
+        /* 3. redução continua possível pelo modo de edição (recuo da divisória) e a lateral do meio acompanha */
+        m.dr=[100];draw();R.recuo=lin(m).split(' · ponta')[0];m.dr=[0];draw();
+        /* 4. salvar e reabrir: igual */var antes=lin(m),st=JSON.parse(JSON.stringify(snapState()));loadState(st);draw();R.reabre=(lin(S.mods[0])===antes)?'igual':'DIFERENTE';
+        /* 5. PROJETO ANTIGO (sem a marca): abre idêntico, divisória como era (sob a travessa), sem aviso novo */
+        var vel=JSON.parse(JSON.stringify(S.mods[0]));delete vel.latMeioT;loadState(JSON.parse(JSON.stringify(Object.assign(JSON.parse(JSON.stringify(snapState())),{mods:[vel]}))));draw();R.antigo='marca '+S.mods[0].latMeioT+' · '+lin(S.mods[0]);var st2=JSON.stringify(snapState());loadState(JSON.parse(st2));draw();R.antigoReabre=JSON.stringify(snapState())===st2?'igual':'DIFERENTE';
+        /* 6. gaveta ao lado (regra de sempre) e módulo sem divisória: iguais ao que eram */
+        R.comGaveta=lin(cena('Balcão porta + gavetas'));
+        /* 7. a família inteira: quais módulos novos ainda têm divisória/lateral do meio diferente da ponta (peça ≠ lateral) */
+        var dif=[];todos.forEach(function(n){['cozinha','quarto'].forEach(function(env){if(env==='quarto'!==/Guarda|Closet|Roupeiro/i.test(n))return;try{var mm=cena(n,env);if(!mm||S.mods.length!==1)return;var po=ponta(mm);if(!po)return;var x=meio(mm).filter(function(p){return Math.abs(p.cl-po.cl)>0.5||Math.abs(p.cw-po.cw)>0.5||Math.abs(p.y-po.y)>0.5});if(x.length)dif.push(n+' ['+x.map(function(p){return p.name.replace(/ \d+$/,'')+' '+d(p)}).join(',')+']')}catch(e){}})});
+        R.aindaDiferem=dif.join(' ; ');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["novo_Buffet 3 portas"] as? String, "marca 1 · Lateral do meio 670×450 y15 | Lateral do meio 670×450 y15 · ponta 670×450 y15 · travessa 590+605+605", "Buffet 3 portas novo: as 2 divisórias viram lateral do meio igual à da ponta (670×450 y15) e a travessa sai em 3 peças")
+        XCTAssertEqual(o["novo_Rack de TV"] as? String, "marca 1 · Lateral do meio 370×450 y15 | Lateral do meio 370×450 y15 · ponta 370×450 y15 · travessa 590+605+605", "Rack de TV novo: igual à ponta (370×450 y15)")
+        XCTAssertEqual(o["novo_Rack com portas basculantes"] as? String, "marca 1 · Lateral do meio 370×450 y15 · ponta 370×450 y15 · travessa 900+900", "Rack com portas basculantes novo: igual à ponta e travessa em 2 peças")
+        XCTAssertEqual(o["semDivisoria"] as? String, " · ponta 690×560 y15 · travessa 900", "sem divisória: sem lateral do meio, travessa inteira (igual a antes)")
+        XCTAssertEqual(o["dividido"] as? String, "Lateral do meio 690×560 y15 · ponta 690×560 y15 · travessa 450+450", "Balcão 2 portas dividido ao meio depois de criado: lateral do meio igual à ponta (antes: Divisória 620×560 y85)")
+        XCTAssertEqual(o["portas"] as? Int, 4, "as 4 portas não mudam")
+        XCTAssertEqual(o["corte"] as? Int, 23, "23 peças de corte (antes 22)")
+        XCTAssertEqual(o["recuo"] as? String, "Lateral do meio 690×460 y15", "o modo de edição (recuo) continua reduzindo a profundidade da lateral do meio (690×460)")
+        XCTAssertEqual(o["reabre"] as? String, "igual", "salvar e reabrir: igual")
+        XCTAssertEqual(o["antigo"] as? String, "marca undefined · Divisória 620×560 y85 · ponta 690×560 y15 · travessa 900", "PROJETO ANTIGO (sem a marca): abre com a divisória de antes (620×560 y85), travessa inteira, nada migrado")
+        XCTAssertEqual(o["antigoReabre"] as? String, "igual", "projeto antigo: salvar e reabrir igual")
+        XCTAssertEqual(o["comGaveta"] as? String, "Lateral do meio 690×560 y15 · ponta 690×560 y15 · travessa 450+450", "vão com gaveta: a regra de sempre, igual")
+        XCTAssertEqual(o["aindaDiferem"] as? String, "Balcão canto cego · cego na direita (porta na esquerda) [Divisória 620×80 y85] ; Balcão canto cego · cego na esquerda (porta na direita) [Divisória 620×80 y85] ; Aéreo canto cego · cego na direita [Divisória 720×80 y15] ; Aéreo canto cego · cego na esquerda [Divisória 720×80 y15] ; Canto reto (CR) · esquerdo · 1 porta 1000mm (cego na esquerda) [Divisória 2270×80 y15] ; Canto reto (CR) · direito · 1 porta 1000mm (cego na direita) [Divisória 2270×80 y15] ; Canto reto (CR) · esquerdo · 2 portas 1416mm (cego na esquerda) [Divisória 2270×80 y15] ; Canto reto (CR) · direito · 2 portas 1416mm (cego na direita) [Divisória 2270×80 y15]", "só o canto cego (peça de 80 mm de profundidade) continua diferente: é o desenho dele, não é lateral do meio")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

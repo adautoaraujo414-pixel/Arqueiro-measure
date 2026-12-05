@@ -7669,6 +7669,14 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Teste:** `testSEMBLOQUEIO_J_CoordenadasDoMovelLivreLevamOMovel` (campo de verdade; falha em a876e471).
 - **Não verificado:** os botões "Alinhar pelo 1º" (`data-pfm`) e "Distribuir" no móvel livre (risco, não reproduzi).
 
+## LATERAL-MEIO-IGUAL · divisória entre portas saía mais curta que a lateral da ponta (pedido do Adauto via Chefe, 05/12/2026) — Claude 10
+- **Pedido (Adauto, iPad, 3D Acabamento realista):** "as laterais do meio estão menores, todas as laterais são do mesmo tamanho e do mesmo jeito de montagem, igual às laterais dos cantos… se o cliente não quiser pode diminuir clicando duas vezes… não mudar o que já funciona". Complemento: "mesma profundidade, tudo padrão".
+- **Reproduzido (leva-4 f775307d):** não é só 3D: é `partsOf` (logo 3D = lista = corte = orçamento = DXF). O LAT-MEIO (17/11) só dava lateral inteira ("Lateral do meio") quando um dos vãos vizinhos tinha gaveta (`latMeioDiv`). Entre vãos só de porta a peça era "Divisória N": 70 mm mais curta em cima (começa sob a travessa frontal: y 85 × y 15), mesma profundidade. Atingia no catálogo: Buffet 3 portas (600×450 × 670×450), Rack de TV, Rack com portas basculantes, e qualquer módulo de baixo da cozinha/gourmet dividido depois de criado.
+- **Conta (Balcão 2 portas dividido ao meio):** antes Divisória 620×560 + travessa 1× 900 → corte 22 peças, 4,05 m², chapa 12,224; agora Lateral do meio 690×560 + travessa 2× 450 → 23 peças, 4,09 m², 12,434. Buffet 3 portas: 22→24 peças, 5,76→5,82 m².
+- **Correção:** marca nova `m.latMeioT=1`, gravada só na criação (`newTpl` e `newMod`, no padrão do `latMeioW`); `latMeioDiv` passa a valer pra qualquer divisória quando a marca existe. Projeto salvo e módulo de antes: sem a marca, abrem idênticos (testado). Não migra nada.
+- **Não mexido:** canto cego (divisória de 80 mm = `cgDivP`), montante de dobradiça, geladeira/torre de eletros (Chefe pergunta ao Adauto); módulo de antes continua como era (sem aviso nem botão novo: **sugestão C**, não feita).
+- **Teste:** `testLATERALMEIO_TodaDivisoriaViraLateralInteiraNaCriacaoEProjetoAntigoAbreIgual`.
+
 ## LIVRE-PAREDE · móvel livre longe do móvel de parede dava aviso falso de "um dentro do outro" (Code 3, 05/12/2026) — Claude 10
 - **Módulo:** `libCol3` (colisão única: avisos `p06Avisos`, `libColide`, "Colocar mesmo assim", `afasta`) no par móvel livre (`wing 'L'`) × móvel de parede.
 - **Como reproduzir (claude/area-livre b9ab536f, sem Escritórios):** sala 1700 × 3000, Balcão 2 portas de 1650 na parede do fundo (z 0–566); outro Balcão 2 portas livre em lx 400 / lz 800 (z 800–1360, 234 mm de vão). ⚠ avisos: "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e parede do fundo · 765 × 820 × 566 mm". Em sala 6000 × 6000 também (795 mm): não depende da sala, e sim do `m.x` do livre. O contrário também: livre entrando num móvel da parede esquerda/direita **não** avisava.

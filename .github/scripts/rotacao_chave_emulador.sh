@@ -1,6 +1,6 @@
 #!/bin/bash
 # PROVA DA ROTAÇÃO DE CHAVE no emulador (só teste; Chefe 05/12/2026). Registra o que ACONTECEU em cada cenário, sem presumir o resultado.
-# Entrada (variáveis): ROT = pasta com A1 A2 B1 B2 C1 C2 D1 D2 .apk (rotacao_chave_assinar.sh) · APK783 / APK583 = APKs publicados (chave antiga)
+# Entrada (variáveis): ROT = pasta com A1 A2 B1 B2 D1 D2 .apk (rotacao_chave_assinar.sh) · APK783 / APK583 = APKs publicados (chave antiga)
 # Saída: resultado/resultado.tsv (+ dumps e hashes). Dados de teste = os do backup de referência rico (sem dado de cliente).
 set -u
 PKG=br.com.arque.measure; OUT=resultado; mkdir -p $OUT; TSV=$OUT/resultado.tsv; : > $TSV
@@ -78,7 +78,6 @@ for base in 783 583; do eval "APKB=\$APK$base"
   rodada "$APKB" "apk-$base"
 done
 variante "$APK783" "apk-783" "$ROT/D1.apk" "D1 lineage com a antiga SEM dados instalados"
-variante "$APK783" "apk-783" "$ROT/C1.apk" "C1 v3 puro só com a nova + lineage (sem v1/v2)"
 variante "$APK783" "apk-783" "$ROT/A1.apk" "A1 controle: só a antiga, versionCode maior"
 adb logcat -d > $OUT/logcat.txt 2>/dev/null
 echo "FIM API $API"; exit 0

@@ -40241,4 +40241,38 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semBater"] as? String, "100,100,300,300,0,15 · avisos ⚠ 0 · nenhum", "com espaço: igual a antes")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* SEM-BLOQUEIO H (varredura pedida pelo Chefe 05/12/2026; regra do Adauto 27/11, §12): "voltar a peça como estava" no quadro do 3D, com o lugar de antes ocupado
+       por outra peça, era RECUSADO ("⚠ Não voltou: a peça entraria em …"). Agora volta pra medida de antes (só ela muda), avisa em quê entra e registra em
+       ⚠ avisos; salvar e reabrir mantém. Pelo botão do quadro.
+       Sobre o ↶ deste teste: a 2ª peça do cenário é criada direto no dado (sem passo de desfazer), então o ↶ volta ao último passo guardado (antes da 1ª mudança). */
+    func testSEMBLOQUEIO_H_VoltarPecaAoOriginalComLugarOcupadoVoltaEAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var av=function(){return p06Avisos().map(function(x){return x.tipo+': '+x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var pc=function(i){var q=(S.mods[0].pl||[])[i||0];return q?[q.x,q.y,q.w,q.h,q.z,q.d].join(',')+(q.sb?' · marcada':''):'sem peça'};
+        loadState(initLimpo());S.W=4000;S.RD=3500;S.mods=[];draw();await W(200);newTpl(T('Balcão 2 portas'));var m=S.mods[0];EM.pecaNova(m,{k:'peca',ax:'z',x:100,y:100,w:300,h:300,z:200,d:15});draw();await W(200);var pk=EM.pkDe(S.mods[0].pl[0]);
+        document.getElementById('b3d').click();await W(1500);var am0=window.ambMsg;window.ambMsg=function(t){TS.push(String(t));try{return am0&&am0.apply(this,arguments)}catch(_){}};
+        /* a pessoa diminui a largura pelo quadro (300 → 120) e depois cria outra peça no lugar que sobrou (x 250–350) */
+        __e3t(0,pk,0,120);await W(600);m=S.mods[0];R.mudou=pc();var r2=EM.pecaNova(m,{k:'peca',ax:'z',x:250,y:150,w:100,h:100,z:200,d:15});draw();await W(300);R.outra=r2.ok+' · '+pc(1);R.antes=av();
+        /* ↺ voltar a peça pro original pelo botão do quadro: o lugar de antes está ocupado pela outra */
+        window.__e3open(0,pk);await W(300);var b=document.querySelector('[data-e3r]');R.botao=!!b;var n0=TS.length,j1=JSON.stringify(S.mods[0].pl[1]);if(b){b.click();await W(500)}
+        R.voltou=pc();R.toast=TS.slice(n0).filter(function(t){return /⚠/.test(t)}).join(' | ');R.aviso=av();R.outraIgual=JSON.stringify(S.mods[0].pl[1])===j1;
+        var st=JSON.parse(JSON.stringify(snapState()));document.getElementById('und').click();await W(400);R.desfaz=pc()+' · '+av();loadState(st);draw();await W(200);R.reabriu=pc()+' · '+av();
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["mudou"] as? String, "100,100,120,300,200,15", "cenário: a largura foi diminuída pelo quadro (300 → 120)")
+        XCTAssertEqual(o["outra"] as? String, "true · 250,150,100,100,200,15", "cenário: outra peça ocupa o lugar que sobrou")
+        XCTAssertEqual(o["antes"] as? String, "nenhum", "antes: sem aviso")
+        XCTAssertEqual(o["botao"] as? Bool, true, "o botão de voltar existe no quadro")
+        XCTAssertEqual(o["voltou"] as? String, "100,100,300,300,200,15 · marcada", "a peça volta pra largura de antes (antes: não voltava)")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Voltou pra medida de antes, mas a peça entra em módulo 1 (Peça 15 mm · livre). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "aviso técnico na hora")
+        XCTAssertEqual(o["aviso"] as? String, "sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Peça 15 mm · livre) · parede do fundo · 100 × 100 × 15 mm (largura × altura × profundidade)", "registrado em ⚠ avisos")
+        XCTAssertEqual(o["outraIgual"] as? Bool, true, "a outra peça não muda")
+        XCTAssertEqual(o["desfaz"] as? String, "100,100,300,300,200,15 · nenhum", "↶ funciona depois do voltar")
+        XCTAssertEqual(o["reabriu"] as? String, "100,100,300,300,200,15 · marcada · sobre: Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Peça 15 mm · livre) · parede do fundo · 100 × 100 × 15 mm (largura × altura × profundidade)", "salvar e reabrir mantém")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

@@ -805,3 +805,10 @@ O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/
 - **Interferência:** se depois de espelhada alguma peça entra em outro móvel, o app avisa em quê e não desfaz (§12).
 - **Não é o ↔ Espelhar de sempre (`m.espM`):** aquele troca dobradiça e puxador do módulo de caixa e continua igual.
 - **Teste:** `testESCRITORIO_EspelharMovelPorPecas`.
+
+## ESCRITÓRIOS · alinhar a peça no móvel (pedido literal do Adauto 04/12/2026; Chefe 05/12; Claude 9)
+- **O que é:** barra "Alinhar no móvel" no quadro da peça do 3D, só para peça livre e acessório: Esquerda, Direita, Fundo, Frente, Topo, Chão (`ESCR9.alinha(m,pk,lado)`). Leva a peça até a face do volume do móvel (`m.w`, `m.h`, `m.d`).
+- **Só aquela peça anda.** Nenhuma outra é empurrada, a medida não muda, um passo do desfazer. Já alinhada: avisa e não cria passo.
+- **Interferência:** peça livre segue a regra de sólido de sempre (`EM.pecaMuda`): se entraria em outra peça, avisa em quê e não move. Acessório move sempre (é ferragem).
+- **Não é o alinhar de módulo (P05, Claude 6):** aquele alinha o móvel com parede, piso e teto e continua igual.
+- **Teste:** `testESCRITORIO_AlinharPecaNoMovel`.

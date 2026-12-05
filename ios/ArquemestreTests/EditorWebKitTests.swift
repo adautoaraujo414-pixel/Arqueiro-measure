@@ -36260,4 +36260,42 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semPeca"] as? String, "false · o móvel não tem peça livre nem acessório", "módulo sem peça livre: não faz nada e diz por quê")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* ESCRITÓRIOS · alinhar (pedido literal do Adauto 04/12/2026; Chefe 05/12): "Alinhar no móvel" (esquerda, direita, fundo, frente, topo, chão) no quadro
+       da peça do 3D leva só aquela peça livre / acessório; nada é empurrado; se entraria em outra peça, avisa e não move. */
+    func testESCRITORIO_AlinharPecaNoMovel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        var med=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+(p.ac?p.w+'×'+p.h+'×'+p.pd:p.cl+'×'+p.cw+' '+p.mat)}).sort().join(' | ')};
+        var pos=function(m){return (m.pl||[]).map(function(q){return q.k+' x'+q.x+' y'+q.y+' z'+q.z}).concat((m.ac||[]).map(function(q){return q.k+' x'+q.x+' y'+q.y+' z'+q.z})).join(' | ')};
+        var cortes=function(){var g=cutGroups().map;return Object.keys(g).sort().map(function(k){return g[k].qty+'× '+g[k].L+'×'+g[k].W+' '+g[k].mat}).join(' | ')};
+        /* projeto com um balcão (não pode mudar) e a mesa em L com um suporte de CPU */loadState(initLimpo());S.W=5000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(900);var zb=JSON.stringify(S.mods[0]);
+        var r=E.mesaL();await W(900);var m=r.m,mi=S.mods.indexOf(m);E.acessorio('cpu',{m:m,x:1100,z:80});await W(900);m=S.mods[mi];var m0=med(m),c0=cortes(),p0=pos(m),orc0=JSON.stringify(mCost(m));R.antes=p0;
+        /* ALINHAR a peça: API e botões do quadro do 3D */await W(900);var pkS='Suporte de CPU#1',q=m.ac[0];
+        var a1=E.alinha(m,pkS,'dir');await W(900);R.acDir='x '+q.x+' (largura '+m.w+' − '+q.w+') · andou '+a1.anda;var a2=E.alinha(m,pkS,'frente');await W(900);R.acFrente='z '+q.z+' · andou '+a2.anda;var a3=E.alinha(m,pkS,'chao');R.acChao='y '+q.y+' · '+(a3.igual?'já estava':'andou '+a3.anda);
+        /* peça livre: o pé do canto vai pra frente do móvel? entraria no pé da ponta do braço B: avisa e não move */var q5=m.pl[4],x5=q5.z;var a4=E.alinha(m,'Pé painel · livre#5','frente');R.bate=a4.ok+' · z '+q5.z+' (era '+x5+') · '+(a4.com||'')+' · '+/Não alinhou/.test(TO[TO.length-1]);
+        /* peça livre com espaço: o tampo B recuado 100 volta pra frente */await W(900);var tB=m.pl[1];EM.pecaMuda(m,tB,{d:700});draw();await W(900);var a5=E.alinha(m,'Tampo da mesa · livre#2','frente');await W(900);R.livre=a5.ok+' · z '+tB.z+' + '+tB.d+' = '+(tB.z+tB.d)+' · andou '+a5.anda+' · as outras iguais '+(m.pl[0].x+','+m.pl[0].z+' '+m.pl[2].x+','+m.pl[2].z);
+        await und();m=S.mods[mi];R.desfazAlinha='z '+m.pl[1].z;
+        /* quadro do 3D: a barra aparece na peça livre e no acessório, não na peça de caixa; o botão alinha */document.getElementById('b3d').click();await W(1500);window.__e3open(mi,pkS);await W(300);var bs=document.querySelectorAll('[data-e9al]');R.barra=bs.length+' botões: '+[].map.call(bs,function(b){return b.textContent}).join(',');
+        [].filter.call(bs,function(b){return b.dataset.e9al==='esq'})[0].click();await W(900);m=S.mods[mi];R.clique='x '+m.ac[0].x+' · quadro aberto '+!!document.querySelector('[data-e9al]');
+        window.__e3open(0,'Lateral esquerda#1');await W(300);R.caixa='botões na peça de caixa '+document.querySelectorAll('[data-e9al]').length;document.getElementById('v3x').click();await W(200);
+        /* salvar e reabrir */var mF=med(S.mods[mi]),pF=pos(S.mods[mi]);var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();var Z2=JSON.stringify(snapState());loadState(JSON.parse(Z2));draw();R.reabre='igual '+(JSON.stringify(snapState())===Z2)+' · medidas '+(med(S.mods[mi])===mF)+' · posições '+(pos(S.mods[mi])===pF);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "tampo x0 y0 z0 | tampo x0 y0 z600 | pe x1375 y25 z0 | pe x0 y25 z1375 | pe x0 y25 z0 | cpu x1100 y300 z80", "mesa em L + suporte de CPU")
+        XCTAssertEqual(o["acDir"] as? String, "x 1180 (largura 1400 − 220) · andou 80", "acessório encosta na direita do móvel")
+        XCTAssertEqual(o["acFrente"] as? String, "z 950 · andou 870", "acessório encosta na frente")
+        XCTAssertEqual(o["acChao"] as? String, "y 300 · já estava", "já alinhado: avisa e não cria passo")
+        XCTAssertEqual(o["bate"] as? String, "false · z 0 (era 0) · módulo 2 (Pé painel · livre) · true", "peça livre que entraria em outra: avisa e não move (nada é empurrado)")
+        XCTAssertEqual(o["livre"] as? String, "true · z 700 + 700 = 1400 · andou 100 · as outras iguais 0,0 1375,0", "peça livre alinhada; as outras ficam onde estavam")
+        XCTAssertEqual(o["desfazAlinha"] as? String, "z 600", "↶ um passo")
+        XCTAssertEqual(o["barra"] as? String, "6 botões: Esquerda,Direita,Fundo,Frente,Topo,Chão", "barra Alinhar no quadro do 3D (peça livre e acessório)")
+        XCTAssertEqual(o["clique"] as? String, "x 0 · quadro aberto true", "o botão alinha e o quadro continua aberto")
+        XCTAssertEqual(o["caixa"] as? String, "botões na peça de caixa 0", "peça de caixa não ganha a barra")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · medidas true · posições true", "salvar e reabrir igual")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

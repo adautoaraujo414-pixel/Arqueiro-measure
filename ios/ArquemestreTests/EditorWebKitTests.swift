@@ -40342,4 +40342,26 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["giradoDepois"] as? String, "borda esq 2500 · traseira 2000 · chão 0 · campos 2500/0/2000", "girado: X digitado leva a pegada")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // SEM-BLOQUEIO i18n (Chefe 05/12/2026, pedido do Code 2): os avisos novos do lote A–J (afastamento, peça livre, vão fechado, livre montagem, alinhar, voltar, girar, coordenadas) têm tradução
+    // em inglês e espanhol no dicionário do app (mesma conta de trechos do tradutor do editor). Exceção conhecida: o aviso do afastamento (A) leva o nome da peça no meio do trecho
+    // ("a peça Base inferior deste módulo entra em módulo"), que não vira chave; esse texto não entra na lista. Precisa do esquema do app (fetch do dicionário).
+    @MainActor
+    func testSEMBLOQUEIO_I18N_TextosNovosTemTraducaoEnEEs() async throws {
+        let web = try await editor(appScheme: true)
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var R={},e0=__errs.length;
+        var EN=await (await fetch('i18n/en.json')).json(),ES=await (await fetch('i18n/es.json')).json();
+        var DL=/(\s*(?:-?\d[\d.,]*\s*(?:mm|cm|m|°|%|x)?(?![A-Za-zÀ-ÿ])|[·:|()\[\]{}—–\/,;=+×÷→←↔≈✓✕▾▸▲▼◀▶⚙…"“”«»<>!?]|[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿️])+\s*)/u;
+        var folha=function(D,q,r){q=q.trim();if(!q||!/[A-Za-zÀ-ÿ]{3}/.test(q)||D[q]!=null)return;if(/[.!?]\s+\S/.test(q)){var ok=q.split(/(?<=[.!?])\s+/).every(function(f){return D[f.trim()]!=null});if(ok)return}r.push(q)};
+        var falta=function(D,s){var r=[],t=s.trim();if(!t||D[t]!=null)return r;var ps=s.split(DL);for(var i=0;i<ps.length;i+=2)folha(D,ps[i],r);return r};
+        var L=["Módulo 1 afastado 30,0 cm da parede entra em módulo 2 (Base inferior)", "⚠ Ficou como você digitou, mas a peça entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Vão fechado com MDF 15 mm · 300 × 300 mm, mas a peça entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "✓ Vão fechado com MDF 15 mm · 300 × 300 mm", "⚠ Lateral de acabamento criada em MDF 15 mm · 585 × 417 mm, mas entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Peça 15 mm criada em MDF 15 mm · 300 × 300 mm (vista Frente), mas entra em módulo 1 (Base inferior). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "Livre montagem: toque no vão no desenho e divida como quiser · ↶ desfaz", "ℹ Livre montagem ainda não representa este módulo: tipo de vão sem equivalente. Nada mudou.", "ℹ Livre montagem ainda não representa este módulo: o vão 2 tem porta de correr que ainda não vai pro editor por vãos. Nada mudou.", "Livre montagem", "Pra montar os vãos como quiser, o módulo passa pro editor por vãos. Nesse editor algumas peças ficam diferentes das de hoje:", "Saem", "Entram", "Nada mudou ainda. ↶ desfaz se converter.", "Cancelar", "Converter mesmo assim", "nenhuma", "⚠ 1200 mm, como você digitou: a peça entra em módulo 1 (Lateral direita). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Peça alinhada com a esquerda do móvel · andou 100 mm, mas entra em módulo 1 (Lateral esquerda). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Peça alinhada com o chão do móvel · andou 100 mm, mas entra em módulo 1 (Base inferior). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Voltou pra medida de antes, mas a peça entra em módulo 1 (Peça 15 mm · livre). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Girado: 90°, mas ele entra em outro móvel. Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Girado: 90°, mas ele entra na pedra (a pedra está a 900 mm do chão e ele vai até 1720 mm). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "⚠ Girado: 45°, mas ele entra na parede esquerda (50 mm). Nada mais mudou · veja em ⚠ avisos · ↶ desfaz", "X · lado esquerdo da sala → borda esquerda do móvel", "Z · parede do fundo → traseira do móvel", "Y · piso → base do módulo", "Peça 15 mm (peça livre) de Módulo 1 entra em módulo 1 (Lateral esquerda)", "área livre e parede do fundo", "parede esquerda e área livre", "Peça 15 mm (peça livre) de Módulo 1 passa do teto", "Módulo 1 passa da parede", "Aéreo 2 passa da parede", "Torre 3 passa do teto", "área livre · sala 3000 × 3000 mm · pé-direito 2600 mm", "direita 330 mm, frente 360 mm", "esquerda 150 mm · fundo 80 mm"],fEn=[],fEs=[];
+        L.forEach(function(s){falta(EN,s).forEach(function(x){if(fEn.indexOf(x)<0)fEn.push(x)});falta(ES,s).forEach(function(x){if(fEs.indexOf(x)<0)fEs.push(x)})});
+        R.textos=L.length;R.faltaEn=fEn.join(' | ');R.faltaEs=fEs.join(' | ');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["textos"] as? Int, 37, "quantos textos conferidos")
+        XCTAssertEqual(o["faltaEn"] as? String, "", "todo trecho dos avisos novos tem tradução em inglês")
+        XCTAssertEqual(o["faltaEs"] as? String, "", "todo trecho dos avisos novos tem tradução em espanhol")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

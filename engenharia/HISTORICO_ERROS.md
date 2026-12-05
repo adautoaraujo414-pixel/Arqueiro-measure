@@ -7000,3 +7000,12 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - `rpPodeAjustar(a)`: as quatro contas só agem em painel novo (criação), no que está sendo arrastado e no 🔧 Ajustar painel (`__RPAJ`, prévia + ↶);
   - painel que já existe: aviso na lista de sempre ("a porta de correr pede ajuste nos painéis …"), calculado numa cópia com a mesma conta.
 - **Teste:** testPORTACORRERSOZINHA_ProjetoAntigoNaoMudaAvisoEBotaoAjusta (falha em c02216e8, passa depois). Família de painéis 52/52.
+
+## REFAZ-MARCAS · módulo criado, desfeito e refeito voltava com outro uid e sem as marcas de criação (achado do Claude 8 na Área livre; Chefe 05/12/2026) — Claude 8
+- **Erro (reproduzido no claude/sabado-planta-2 38102203, 1366x768):** criar um módulo e, sem a tela desenhar de novo, ↶ e ↷. O módulo voltava com outro `uid` e sem `pcv`, `gf6`, `rbP`, `espN`, `dv`, `baseFam` (guarda-roupa: também `fam`, `div2700`; canto: `cnP`; móvel solto: `wing`, `lx`, `lz`, `rot`). Nos cantos, `partsOf` e as linhas de corte mudavam.
+- **Alcance pela tela (comprovado):** criando pelo catálogo, o próprio catálogo desenha depois de criar e a foto fica certa: peças, corte e uid voltavam iguais; **perdia-se só a categoria de origem (`cat0`)**, que o catálogo marca um instante depois do desenho (ela só serve de sugestão ao salvar "meu módulo"). A perda das marcas grandes aparecia em toda criação não seguida de desenho (chamada direta de `newTpl`/`mkCorner`/`lvSolta`).
+- **Causa raiz:** `histGo` (↶/↷) guardava na outra lista a última foto do histórico (`LASTS`). Essa foto só é refeita no `histTick`, que roda quando a tela desenha. A foto ativa era a do meio da criação (tirada pelo desenho de dentro do `newTpl`, antes de os embrulhos porem as marcas e antes do `uid`).
+- **Correção na causa (`histGo`):** antes de guardar, a foto é refeita com o projeto daquele instante. Mesma chave: só atualiza o texto. Chave diferente e já existe passo: a diferença entra no MESMO passo (não abre passo, não apaga o ↷, não mexe nas listas). Com a lista de ↶ vazia fica como antes.
+- **Família conferida:** parede (inferior, superior, torre, guarda-roupa, 3 seguidos), lateral esquerda e direita, móvel solto, cantos (catálogo aéreo, botão, guarda-roupa), painel liso, catálogo (cat0).
+- **Teste:** `testREFAZMARCAS_CriarDesfazerERefazerDevolveOModuloIdentico`. No 38102203 falha em 12 dos 13 casos (o painel já voltava igual); depois, 13/13.
+

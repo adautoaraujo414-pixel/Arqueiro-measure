@@ -19149,7 +19149,7 @@ final class EditorWebKitTests: XCTestCase {
         m=novo('Balcão 2 portas');await W(900);var lat=pc(m,/^Lateral esquerda$/),por=pc(m,/^Porta$/);/* E1 (430): no fim do painel, o conteúdo de baixo diminui ao tirar a travessa — a tela não pode pular */var bd_=document.getElementById('bd');bd_.scrollTop=1e6;await W(50);var yF=cb('trav').getBoundingClientRect().top;cb('trav').click();await W(100);m=S.mods[0];R.balcaoSemTravessa=pc(m,/^Travessa frontal$/)+' · lateral '+(pc(m,/^Lateral esquerda$/)===lat)+' · portas '+(pc(m,/^Porta$/)===por);R.telaNoFim=Math.abs(cb('trav').getBoundingClientRect().top-yF)<3;
         cb('trav').click();await W(100);cb('teto').click();await W(100);m=S.mods[0];R.balcaoComTeto=pc(m,/^Travessa frontal$/)+' · teto '+pc(m,/^Base superior$/)+' · lateral '+(pc(m,/^Lateral esquerda$/)===lat)+' · portas '+(pc(m,/^Porta$/)===por)+' · 3D sobrepõe '+conf()+' · corte '+nCut(m,'Base superior');
         /* salvar e reabrir */var sv=JSON.stringify(S.mods);loadState(initLimpo());S.mods=JSON.parse(sv);S.m=S.mods[0];draw();R.reabre=pc(S.mods[0],/^Travessa frontal$/)+' · teto '+pc(S.mods[0],/^Base superior$/);
-        /* gaveta em cima: a travessa não entra e o motivo aparece */m=novo('Gabinete com gavetas');await W(900);s0=sig(m);TL=[];cb('trav').click();await W(100);R.gaveta=(dif(s0,sig(S.mods[0])).length===0)+' · caixa '+cb('trav').checked+' · '+(TL.slice(-1)[0]||'').slice(0,44);
+        /* gaveta em cima: a travessa ENTRA (TRAV-RECUSA, Adauto 05/12/2026) e o aviso diz a interferência */m=novo('Gabinete com gavetas');await W(900);s0=sig(m);TL=[];cb('trav').click();await W(100);R.gaveta=(dif(s0,sig(S.mods[0])).length===0)+' · caixa '+cb('trav').checked+' · '+(TL.slice(-1)[0]||'').slice(0,44);
         /* projeto antigo salvo sem as marcas: igual */m=novo('Balcão 2 portas');s0=sig(m);var old=JSON.parse(JSON.stringify(m));loadState(initLimpo());S.mods=[old];S.m=old;draw();R.antigo=dif(s0,sig(old)).length;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
@@ -19164,7 +19164,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["telaNoFim"] as? Bool, true, "E1 (Chefe 28/11): no fim do painel a tela também não pula (antes 44 px a 430)")
         XCTAssertEqual(o["balcaoComTeto"] as? String, "900×70 y15 · teto 870×545 y15 · lateral true · portas true · 3D sobrepõe 0 · corte 1")
         XCTAssertEqual(o["reabre"] as? String, "900×70 y15 · teto 870×545 y15")
-        XCTAssertEqual(o["gaveta"] as? String, "true · caixa false · ⚠ A travessa não cabe: a gaveta de cima ocup")
+        /* TRAV-RECUSA (erro relatado pelo Adauto 05/12/2026, print do tablet; §12): com a gaveta em cima a travessa não é mais recusada — ela LIGA, só ela muda, e o aviso diz a interferência. Antes: "true · caixa false · ⚠ A travessa não cabe: a gaveta de cima ocup" (bloqueio). O laço do catálogo acima continua pulando esses 7 (gaveta no lugar), que são conferidos em testESTRUTURA_TravessaComGavetaLigaComAvisoEMolduraNoSuspensoLigaPeloToque */
+        XCTAssertEqual(o["gaveta"] as? String, "false · caixa true · ⚠ Travessa frontal ligada: ela entra 42 mm n")
         XCTAssertEqual((o["antigo"] as? NSNumber)?.intValue ?? -1, 0, "projeto antigo sem as marcas novas: peças iguais")
     }
 
@@ -39998,5 +39999,65 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["quadro"] as? String, "botão do espelho tem · barra de acessório/peça livre não vale pro espelho", "quadro da peça: botão do espelho; barra de acessório não vale pra ele")
         XCTAssertEqual(o["salvo"] as? String, "registro igual ao salvo (ac/bo) · lista igual · total igual · salvo de novo igual", "projeto salvo com espelho (registro ac/bo) abre e salva igual")
         XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro")
+    }
+
+    /* TRAV-RECUSA + MOLD-SUSPENSO (erro relatado pelo Adauto 05/12/2026 com print do tablet; §12: incompatibilidade = aviso, nenhum botão sem efeito):
+       base com gavetas e sem travessa ("Gabinete com gavetas", suspenso), unida ao vizinho. Pelo TOQUE na aba Estrutura: "Travessa frontal (régua)" liga e
+       a peça nasce, a gaveta e o vizinho ficam iguais, sai o aviso técnico (o quê, onde, quanto) e o registro na lista; "Moldura de acabamento" liga na base
+       suspensa; "Base de cima (teto)" liga/desliga só ela; as três juntas. Varredura do catálogo inteiro: nenhuma recusa, nenhum botão mudo.
+       Antes (a876e471): travessa "caixinha false · peça 0 · … · recusa true" com "⚠ A travessa não cabe: a gaveta de cima ocupa esse lugar (Lateral de
+       gaveta). Nada mudou."; moldura "caixinha false · peça 0"; família com recusas e mudos. */
+    func testESTRUTURA_TravessaComGavetaLigaComAvisoEMolduraNoSuspensoLigaPeloToque() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var outras=function(m,n){return JSON.stringify(partsOf(m).filter(function(p){return p.name!==n}).map(function(p){return [p.name,p.pk,p.x,p.y,p.w,p.h,p.cl,p.cw,p.qty]}))};
+        var tem=function(m,n){return partsOf(m).filter(function(p){return p.name===n}).length};
+        var tres=function(m,n){__build();var mi=S.mods.indexOf(m);return __boxes().filter(function(b){return parseInt(b.nm,10)===mi&&b.a>=.95&&String(b.pk).indexOf(n+'#')===0}).length>0};
+        var corte=function(n){var g=cutGroups().map;return Object.keys(g).some(function(k){return g[k].names.join('+').indexOf(n)>=0})};
+        var ck=function(q){return document.querySelector('#bd '+q)},TV='input[tt="trav"]',MD='input[data-rc="mold"]',TE='input[tt="teto"]';var abre=function(m){S.m=m;S.mi=S.mods.indexOf(m);S.tab=0;panel()};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        /* 1) o caso do print: base com gavetas, sem travessa, unida ao vizinho — tocar em "Travessa frontal (régua)" */
+        loadState(initLimpo());S.W=4000;S.RD=3000;S.mods=[];draw();newTpl(T('Gabinete com gavetas'));await W(600);newTpl(T('Balcão 2 portas'));await W(600);
+        var m=S.mods[0],viz=JSON.stringify(S.mods[1]),z0=JSON.stringify(m),o0=outras(m,'Travessa frontal');abre(m);
+        R.antes='travessa '+ck(TV).checked+' · moldura '+ck(MD).checked+' · teto '+ck(TE).checked+' · peças de travessa '+tem(m,'Travessa frontal');
+        await W(900);LOG.length=0;ck(TV).click();await W(350);m=S.mods[0];abre(m);
+        R.travessa='caixinha '+ck(TV).checked+' · peça '+tem(m,'Travessa frontal')+' · 3D '+tres(m,'Travessa frontal')+' · corte '+corte('Travessa frontal')+' · gaveta e o resto iguais '+(outras(m,'Travessa frontal')===o0)+' · vizinho igual '+(JSON.stringify(S.mods[1])===viz)+' · recusa '+LOG.some(function(t){return /Nada mudou|não cabe/.test(t)});
+        R.aviso=String(LOG[LOG.length-1]||'');
+        R.lista=p06Avisos().filter(function(a){return a.mods.indexOf(m)>=0&&/Travessa/.test(a.oque)}).map(function(a){return a.oque.replace(/^Módulo \d+( · [^:]*)?: /,'')+' — '+a.onde+' — '+a.quanto}).join(' ; ');
+        /* salvar e reabrir igual */var sv=JSON.stringify(snapState()),h1=JSON.stringify(partsOf(m).map(function(p){return [p.name,p.cl,p.cw]}));loadState(JSON.parse(sv));draw();await W(300);m=S.mods[0];R.reabre=(JSON.stringify(partsOf(m).map(function(p){return [p.name,p.cl,p.cw]}))===h1)+' · travessa '+tem(m,'Travessa frontal');
+        /* desligar tira só ela; ↶ devolve */abre(m);await W(900);ck(TV).click();await W(350);m=S.mods[0];R.desliga='peça '+tem(m,'Travessa frontal')+' · resto igual '+(outras(m,'Travessa frontal')===o0)+' · registro na lista '+p06Avisos().some(function(a){return /Travessa/.test(a.oque)});
+        await und();R.desfaz='↶ volta a travessa '+(tem(S.mods[0],'Travessa frontal')===1);await und();
+        /* 2) Moldura de acabamento na base suspensa: ligava e voltava desmarcada, sem dizer nada */
+        m=S.mods[0];abre(m);var o1=outras(m,'Moldura de acabamento');await W(900);LOG.length=0;ck(MD).click();await W(350);m=S.mods[0];abre(m);
+        R.moldura='caixinha '+ck(MD).checked+' · peça '+tem(m,'Moldura de acabamento')+' · 3D '+tres(m,'Moldura de acabamento')+' · corte '+corte('Moldura de acabamento')+' · suspenso '+(+m.b>0);
+        draw();draw();var sv2=JSON.stringify(snapState());loadState(JSON.parse(sv2));draw();await W(300);m=S.mods[0];abre(m);R.molduraFica='depois de redesenhar e reabrir: caixinha '+ck(MD).checked+' · peça '+tem(m,'Moldura de acabamento');
+        await W(900);ck(MD).click();await W(350);m=S.mods[0];R.molduraDesliga='peça '+tem(m,'Moldura de acabamento')+' · resto igual '+(outras(m,'Moldura de acabamento')===o1);
+        /* 3) Base de cima (teto): liga e desliga só ela, com a travessa ligada junto */
+        abre(m);await W(900);if(!ck(TV).checked){ck(TV).click();await W(350)}m=S.mods[0];abre(m);var t0=tem(m,'Base superior');await W(900);ck(TE).click();await W(350);m=S.mods[0];abre(m);var t1=tem(m,'Base superior');await W(900);ck(TE).click();await W(350);m=S.mods[0];
+        R.teto='base de cima '+t0+' → '+t1+' → '+tem(m,'Base superior')+' · travessa continua '+tem(m,'Travessa frontal')+' · moldura junto: '+(function(){abre(m);ck(MD).click();var q=S.mods[0];return tem(q,'Moldura de acabamento')+'/'+tem(q,'Travessa frontal')+'/'+tem(q,'Base superior')})();
+        /* 4) família: todo item do catálogo — tocar em Travessa, Moldura e Teto sempre muda a caixinha (nenhuma recusa, nenhum botão mudo) */
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&!t.corner&&its.indexOf(t)<0)its.push(t)})});
+        var rec=[],mudo=[],vist=0,ctl=0;
+        for(var i=0;i<its.length;i++){loadState(initLimpo());S.W=6000;S.RD=4000;S.mods=[];draw();try{newTpl(JSON.parse(JSON.stringify(its[i])))}catch(_){continue}var q=S.mods[0];if(!q)continue;vist++;
+         var C=[TV,MD,TE];for(var j=0;j<3;j++){q=S.mods[0];abre(q);var c=ck(C[j]);if(!c)continue;ctl++;var on0=c.checked,p0=partsOf(q).length;LOG.length=0;c.click();await W(0);q=S.mods[0];abre(q);var c2=ck(C[j]);
+          if(LOG.some(function(t){return /Nada mudou|não cabe/.test(t)}))rec.push(its[i].n+' ['+j+']');else if(c2&&c2.checked===on0&&partsOf(q).length===p0&&!LOG.length)mudo.push(its[i].n+' ['+['travessa','moldura','teto'][j]+']')}}
+        R.familia='itens '+(vist>100)+' · controles tocados '+(ctl>200)+' · recusas '+rec.length+(rec.length?' ('+rec.slice(0,5).join('; ')+')':'')+' · mudos '+mudo.length+(mudo.length?' ('+mudo.slice(0,8).join('; ')+')':'');
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "travessa false · moldura false · teto true · peças de travessa 0", "o estado do print: travessa e moldura desmarcadas")
+        XCTAssertEqual(o["travessa"] as? String, "caixinha true · peça 1 · 3D true · corte true · gaveta e o resto iguais true · vizinho igual true · recusa false", "tocar em Travessa frontal LIGA: a peça nasce (partsOf = 3D = corte), a gaveta e todo o resto ficam iguais, sem recusa")
+        XCTAssertEqual(o["aviso"] as? String, "⚠ Travessa frontal ligada: ela entra 42 mm na gaveta de cima (Lateral de gaveta, Frente/costa de gaveta (contra-frente e traseira), Fundo de gaveta (6 mm)), na frente do módulo, de 15 a 85 mm do topo. A gaveta e as outras peças não foram mexidas · veja em ⚠ avisos", "aviso técnico da interferência: o quê, onde e quanto")
+        XCTAssertEqual(o["lista"] as? String, "a Travessa frontal entra na gaveta de cima (Lateral de gaveta, Frente/costa de gaveta (contra-frente e traseira), Fundo de gaveta (6 mm)) — frente do módulo · de 15 a 85 mm do topo — 42 mm na altura", "registro na lista de avisos")
+        XCTAssertEqual(o["reabre"] as? String, "true · travessa 1", "salvar e reabrir igual")
+        XCTAssertEqual(o["desliga"] as? String, "peça 0 · resto igual true · registro na lista false", "desligar tira só a travessa e o registro")
+        XCTAssertEqual(o["desfaz"] as? String, "↶ volta a travessa true", "↶")
+        XCTAssertEqual(o["moldura"] as? String, "caixinha true · peça 1 · 3D true · corte true · suspenso true", "Moldura de acabamento na base suspensa liga de verdade (antes voltava desmarcada, calada)")
+        XCTAssertEqual(o["molduraFica"] as? String, "depois de redesenhar e reabrir: caixinha true · peça 1", "a moldura ligada fica depois de redesenhar e reabrir")
+        XCTAssertEqual(o["molduraDesliga"] as? String, "peça 0 · resto igual true", "desligar tira só a moldura")
+        XCTAssertEqual(o["teto"] as? String, "base de cima 1 → 0 → 1 · travessa continua 1 · moldura junto: 1/1/1", "Base de cima liga/desliga só ela; as três opções ficam ligadas juntas")
+        XCTAssertEqual(o["familia"] as? String, "itens true · controles tocados true · recusas 0 · mudos 0", "catálogo inteiro: nenhuma recusa e nenhum botão mudo em Travessa, Moldura e Teto")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 }

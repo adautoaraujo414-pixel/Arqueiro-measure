@@ -12887,7 +12887,7 @@ final class EditorWebKitTests: XCTestCase {
         var novo=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=3200;S.H=2600;draw();newTpl(T('Balcão 2 portas'));draw();if(window.SOLO2)soloOff();var m=S.mods[0];m.x=35;m.w=1935;m.v=[{k:'drawers',n:3,cava:true},{k:'free',n:1},{k:'free',n:1},{k:'free',n:1},{k:'free',n:1}];m.div=[0.24,0.48,0.62,0.9];draw();S.m=m;return m};
         var vz=function(m){return vaoRanges(m).map(function(r){return Math.round(r[1]-r[0])}).join(',')};
         var menu=function(){return document.getElementById('vmenu')};
-        var corte=function(m,vi){var c=partsOf(m).filter(function(p){return p.name==='Corte do forno'&&p.vi===vi})[0];return c?c.w+'×'+c.h:'sem forno'};
+        var corte=function(m,vi){var c=partsOf(m).filter(function(p){return p.name==='Corte do forno'&&p.vi===vi})[0];/* 05/12/2026 (Code 2 / Chefe): w e h aqui são a GEOMETRIA DO DESENHO do recorte (peça noCut, fora do plano de corte; a medida de corte dela é cl/cw, mm inteiro). Compara com 1 décimo pra não gravar ruído de ponto flutuante (251.69999999999993) no esperado */return c?(Math.round(c.w*10)/10)+'×'+(Math.round(c.h*10)/10):'sem forno'};
         /* 1. vão de 183 (o do print): escolhe o forno de 60 */
         var m=novo();R.antes=vz(m);vmenuOpen(0,4,200,300);menu().querySelector('[data-vk="oven"]').click();var tx=menu()?menu().textContent:'';R.lista='aparelhos '+menu().querySelectorAll('[data-vk^="ov|"]').length+' · tem micro-ondas '+/Micro-ondas de embutir/.test(tx)+' · tem só o nicho '+/Só o nicho/.test(tx);
         menu().querySelector('[data-vk="ov|f_bo67"]').click();R.forno60NoVaoDe183='vãos '+vz(m)+' · forno '+corte(m,4)+' · '+m.v[4].mdl;
@@ -12912,10 +12912,10 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["lista"] as? String, "aparelhos 26 · tem micro-ondas true · tem só o nicho true")
         /* VÃO-ABRE (ordem do Chefe em 05/12/2026 11:29; regra do Adauto de 27/11/2026 "o app não altera uma vírgula sozinho"): escolher o aparelho NÃO abre mais o vão andando as divisórias dos vãos ao lado (antes: 518,183 virava 141,560). Os vãos ficam como estavam, o nicho pedido fica gravado (560) e o corte sai na largura do vão até a pessoa usar o botão "Abrir o vão" (aviso, lista e botão conferidos no testVAOABRE_…). Mudaram por isso as 3 linhas: forno60NoVaoDe183, microNoVao3 e soONicho */
         XCTAssertEqual(o["forno60NoVaoDe183"] as? String, "vãos 450,442,252,518,183 · forno 183×580 · f_bo67")
-        XCTAssertEqual(o["microNoVao3"] as? String, "vãos 450,442,252,518,183 · micro 251.69999999999993×380")
+        XCTAssertEqual(o["microNoVao3"] as? String, "vãos 450,442,252,518,183 · micro 251.7×380")
         XCTAssertEqual(o["naoCabe"] as? String, "vão 420 · agora oven · módulo igual true · aviso: Atenção: Base 450 × 820: o forno de 560 mm mais as laterais precisa de 600 mm de largura, e o módulo tem 450 mm. Diferença: 150 mm. Nenhuma medida foi alterada.")
         XCTAssertEqual(o["apertarComDivisoria"] as? String, "vãos 450,442,252,141,560 · forno 560×580")
-        XCTAssertEqual(o["soONicho"] as? String, "vão oven · 518.4000000000001×595")
+        XCTAssertEqual(o["soONicho"] as? String, "vão oven · 518.4×595")
         XCTAssertEqual(o["duasPortas"] as? String, "vãos 450,442,785,183 · portas 397+397 · pedestal em 922 · embaixo de divisória true · dentro de porta false")
         XCTAssertEqual(o["erros"] as? String, "")
     }

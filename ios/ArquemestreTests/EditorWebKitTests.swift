@@ -39846,4 +39846,75 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semLugar"] as? String, "Mesa em L → novos 1 · peças 5 · existentes iguais true · avisos 1 · com ⚠ false · sucesso ⬜ false\nMesa em L → novos 1 · peças 5 · existentes iguais true · avisos 1 · com ⚠ true · sucesso ⬜ false\nTampo em L → novos 1 · peças 2 · existentes iguais true · avisos 1 · com ⚠ true · sucesso ⬜ false\nTampo em L → novos 1 · peças 2 · existentes iguais true · avisos 1 · com ⚠ true · sucesso ⬜ false\nTampo redondo → novos 1 · peças 1 · existentes iguais true · avisos 2 · com ⚠ true · sucesso ⬜ false\nTampo redondo → novos 1 · peças 1 · existentes iguais true · avisos 2 · com ⚠ true · sucesso ⬜ false\nTampo redondo → novos 1 · peças 1 · existentes iguais true · avisos 2 · com ⚠ true · sucesso ⬜ false")
         XCTAssertEqual(o["erros"] as? String, "")
     }
+
+    /* TAMPO-FORA (achado do Code 3 na junção Escritórios + Área livre, Chefe 05/12/2026): sala de 1700 × 3000 com armário de 1650 na parede; cada tampo com
+       forma (6) e o Tampo em L, 4× pelo botão do menu 💼 Escritórios. Nenhum pode nascer fora do piso; o aviso de "em cima" só sai quando está mesmo em
+       cima; o armário não muda. Sem o modo Área livre (função direta), o 4º não tem lugar: fica inteiro no centro, com aviso e "sobre" na lista.
+       Antes (5340a7e6): "Tampo redondo → fora do piso 3 de 4 · … aviso que não bate com a posição 3", semicircular/trapezoidal/curvo/personalizado 2 de 4
+       fora, ergonômico 3 de 4 fora. */
+    func testESCRITORIOMENU_TampoPeloBotaoNuncaNasceForaDoPisoEOAvisoBateComAPosicao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var abre=function(){S.tab=9;panel();var b=document.querySelector('[data-alesc]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();return !!b};
+        var its=[];alivreEsc.grupos().forEach(function(g){g.it.forEach(function(q){its.push(q)})});var acha=function(re){return its.filter(function(q){return re.test(q.n)})[0]};
+        var den=function(m){var f=lvFoot(m);return f.x0>=-0.5&&f.z0>=-0.5&&f.x1<=S.W+0.5&&f.z1<=(+S.RD||0)+0.5};
+        var cena=async function(){try{if(window.alivre)alivre.sai()}catch(_){}loadState(initLimpo());S.W=1700;S.H=2700;S.RD=3000;S.mods=[];S.stones=[];draw();newTpl({n:'Armário da parede',w:1650,h:720,d:500,b:0,keep:true,v:[{k:'door',n:2}]});draw();await W(400)};
+        /* cada tampo com forma + Tampo em L, 4× pelo botão do menu 💼, sala de 1700 × 3000 com armário de 1650 na parede */
+        var nomes=its.filter(function(q){return /^Tampo/i.test(q.n)}).map(function(q){return q.n}),L=[];
+        for(var j=0;j<nomes.length;j++){await cena();var z0=JSON.stringify(S.mods[0]),q=its.filter(function(x){return x.n===nomes[j]})[0],l=[],fora=0,pecas=true,falso=0;
+         for(var i=0;i<4;i++){abre();await W(60);var b=document.querySelector('[data-alesi="'+q.k+'"]');TL.length=0;var n0=S.mods.length;b.click();await W(350);var m=S.mods[S.mods.length-1];if(S.mods.length!==n0+1){l.push('não nasceu');continue}
+          if(!den(m))fora++;if(partsOf(m).length<1)pecas=false;var em=libColide(m).length>0,disse=TL.some(function(t){return /em cima de outra coisa|por cima de outro móvel/.test(t)});if(disse&&!em)falso++;if(em&&!disse)falso++}
+         L.push(nomes[j]+' → fora do piso '+fora+' de 4 · com peça '+pecas+' · aviso que não bate com a posição '+falso+' · armário igual '+(JSON.stringify(S.mods[0])===z0)+(l.length?' · '+l.join(','):''))}
+        R.tampos=L.join('\n');
+        /* sem o modo Área livre (catálogo / função direta): o "ao lado" de sempre; quando a fileira nova passaria do piso, fica inteiro no centro com o aviso dos móveis por peças e o registro na lista */
+        await cena();var D0=S.RD,k=[],av='';for(var i2=0;i2<4;i2++){var m2=TAMPO.novo('red');await W(250);k.push(den(m2)&&partsOf(m2).length===1);av=ESCR9.avisoNasce(m2)}
+        R.semModo='todos dentro do piso e com peça '+k.every(function(v){return v})+' · aviso do último ['+av.replace(/^ · /,'')+'] · na lista: sobre '+p06Avisos().some(function(a){return a.tipo==='sobre'&&a.mods.indexOf(S.mods[S.mods.length-1])>=0})+' · fora '+p06Avisos().filter(function(a){return a.tipo==='fora'}).length;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["tampos"] as? String, "Tampo redondo → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo semicircular → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo trapezoidal → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo ergonômico em L → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo curvo → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo personalizado → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true\nTampo em L → fora do piso 0 de 4 · com peça true · aviso que não bate com a posição 0 · armário igual true", "os 6 tampos com forma + Tampo em L, 4× pelo botão do menu: nenhum fora do piso, todos com peça, o aviso bate com a posição, armário igual")
+        XCTAssertEqual(o["semModo"] as? String, "todos dentro do piso e com peça true · aviso do último [⚠ sem lugar livre na sala: ficou no centro, por cima de outro móvel. Arraste pra ajustar; o aviso de interseção continua] · na lista: sobre true · fora 0", "sem o modo Área livre: ao lado; sem lugar → inteiro no centro, com o aviso e o registro dos móveis por peças")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
+    /* LIVRE-PAREDE (Code 3, 05/12/2026; Chefe: corrigir na causa, uma lógica só, sem afrouxar o LIVRE-SOBRE verdadeiro): no par móvel livre × móvel de parede
+       o libCol3 caía no modOv/fp3, que lia o livre como se estivesse na parede do fundo (m.x, z 0–d). Resultado: aviso "um dentro do outro" com o livre a
+       234 mm do balcão (em qualquer sala) e NENHUM aviso com o livre entrando num móvel da parede esquerda/direita. Agora cada um é comparado onde está de verdade
+       (livre pela pegada lvFoot + altura; parede pelo fp3), no mesmo trecho do livre × livre. Só leitura: nada do projeto muda. */
+    func testLIVREPAREDE_MovelLivreLongeDoMovelDeParedeNaoAvisaEEntrandoAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});
+        var av=function(){return p06Avisos().filter(function(x){return x.tipo==='sobre'}).map(function(x){return x.oque+' · '+x.onde+' · '+x.quanto}).join(' | ')||'nenhum'};
+        var cena=function(Wd,Dp,wg){loadState(initLimpo());S.W=8000;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(it)));newTpl(JSON.parse(JSON.stringify(it)));var a=S.mods[0],b=S.mods[1];b.wing='L';b.lx=400;b.lz=800;b.rot=0;a.x=20;a.w=wg?900:1650;if(wg)a.wing=wg;S.W=Wd;S.RD=Dp;draw();return [a,b]};
+        var c=cena(1700,3000),a=c[0],b=c[1];
+        R.longe=av()+' · balcão z '+fp3(a).z0+'–'+fp3(a).z1+' · livre z '+lvFoot(b).z0+'–'+lvFoot(b).z1;
+        b.lz=400;draw();R.entra=av();
+        b.lz=566;draw();R.encosta=av();
+        b.lz=800;b.b=900;draw();b.lz=100;draw();R.emCima=av();b.b=0;
+        b.rot=45;b.lx=1200;b.lz=1400;draw();var f=lvFoot(b);R.giradoLonge=av()+' · z0 '+Math.round(f.z0);
+        b.lz=560;draw();f=lvFoot(b);R.giradoRaspa='ponta do girado em z '+Math.round(f.z0)+' (balcão até 566) · '+av();
+        b.lz=300;draw();R.giradoEntra=(av()!=='nenhum')+' · aproximado '+/aproximado, móvel girado/.test(av());
+        b.rot=0;
+        c=cena(6000,6000);b=c[1];R.sala6000=av();
+        ['e','d'].forEach(function(w){c=cena(4000,3000,w);a=c[0];b=c[1];var pa=fp3(a);b.lx=Math.round((pa.x0+pa.x1)/2)+ (w==='e'?1500:-2400);b.lz=Math.round(pa.z0);draw();var r1=av();b.lx=Math.round(pa.x0)-100;draw();R['lado_'+w]=r1+' → '+av()});
+        /* livre × livre continua */c=cena(6000,6000);a=c[0];b=c[1];a.wing='L';a.lx=3000;a.lz=3000;a.rot=0;a.w=900;b.lx=3400;b.lz=3100;draw();R.livreLivre=av();
+        /* nada do projeto muda só por olhar os avisos */c=cena(1700,3000);var j0=JSON.stringify(S.mods);av();R.soLeitura=JSON.stringify(S.mods)===j0;
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["longe"] as? String, "nenhum · balcão z 0–566 · livre z 800–1360", "livre a 234 mm do balcão da parede: sem aviso (antes: aviso falso)")
+        XCTAssertEqual(o["entra"] as? String, "Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 930 × 820 × 166 mm (largura × altura × profundidade)", "livre entrando 166 mm no balcão: aviso com o quê, onde e quanto de verdade")
+        XCTAssertEqual(o["encosta"] as? String, "nenhum", "encostado sem entrar: sem aviso")
+        XCTAssertEqual(o["emCima"] as? String, "nenhum", "em cima sem tocar na altura: sem aviso")
+        XCTAssertEqual(o["giradoLonge"] as? String, "nenhum · z0 1400", "girado 45° longe: sem aviso")
+        XCTAssertEqual(o["giradoRaspa"] as? String, "ponta do girado em z 560 (balcão até 566) · Módulo 1 e Módulo 2 estão um dentro do outro · parede do fundo e área livre · 866 × 820 × 6 mm (largura × altura × profundidade · aproximado, móvel girado)", "girado 45° com a ponta 6 mm dentro: avisa, quanto marcado como aproximado")
+        XCTAssertEqual(o["giradoEntra"] as? String, "true · aproximado true", "girado entrando")
+        XCTAssertEqual(o["sala6000"] as? String, "nenhum", "sala 6000 × 6000: igual (não depende da sala)")
+        XCTAssertEqual(o["lado_e"] as? String, "nenhum → Módulo 1 e Módulo 2 estão um dentro do outro · parede esquerda e área livre · 566 × 820 × 560 mm (largura × altura × profundidade)", "parede esquerda: longe sem aviso; entrando avisa (antes: nenhum aviso)")
+        XCTAssertEqual(o["lado_d"] as? String, "nenhum → Módulo 1 e Módulo 2 estão um dentro do outro · parede direita e área livre · 566 × 820 × 560 mm (largura × altura × profundidade)", "parede direita: igual")
+        XCTAssertEqual(o["livreLivre"] as? String, "Módulo 1 e Módulo 2 estão um dentro do outro · área livre · 530 × 820 × 460 mm (largura × altura × profundidade)", "livre × livre continua como no LIVRE-SOBRE")
+        XCTAssertEqual(o["soLeitura"] as? Bool, true, "olhar os avisos não muda o projeto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

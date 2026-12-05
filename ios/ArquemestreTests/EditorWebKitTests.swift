@@ -34459,7 +34459,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         loadState(JSON.parse(JUNTO));var u=0;S.mods.forEach(function(m){if(m.sup)return;lvSolta(m);m.rot=0;m.lx=2000+u;m.lz=1000;u+=m.w});var ms=S.mods.filter(function(m){return m.sup})[0];lvSolta(ms);ms.lx=500;ms.lz=3000;draw();await W(150);R.ladoALado=rod();R.ladoALado3D=await bx();
         loadState(JSON.parse(JUNTO));var a=37*Math.PI/180;u=0;S.mods.forEach(function(m){if(m.sup)return;lvSolta(m);m.rot=37;m.lx=2000+Math.cos(a)*u;m.lz=1000+Math.sin(a)*u;u+=m.w});ms=S.mods.filter(function(m){return m.sup})[0];lvSolta(ms);ms.lx=500;ms.lz=3000;draw();await W(150);R.ladoALado37=rod()+' · saídas '+dif(Aj,FP());
         /* (2) todas as saídas × parede (afastados: cada um com o rodapé dele) */
-        loadState(JSON.parse(JUNTO));S.mods.forEach(function(m,i){if(!m.sup)m.x=5+i*2000});draw();await W(100);var A0=J(snapState()),A=FP(),soloA=[];R.paredeAfastada=rod();for(var i=0;i<4;i++)soloA.push(await solo(S.mods[i]));R.soloParede=soloA[0];
+        loadState(JSON.parse(JUNTO));S.mods.forEach(function(m,i){if(!m.sup)m.x=5+i*2000});draw();await W(100);var A0=J(snapState()),A=FP(),soloA=[];R.paredeAfastada=rod();for(var i=0;i<4;i++)soloA.push(await solo(S.mods[i]));R.soloParede=soloA[0].replace(/cotas \S+$/,'com cotas');
         var losango=function(){[[[8000,0],[10000,2000]],[[10000,2000],[8000,4000]],[[8000,4000],[6000,2000]],[[6000,2000],[8000,0]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([8000,2000],'C','sala')};
         var C={sozinho:function(){var m=S.mods[0];lvSolta(m);m.lx=1500;m.lz=1200;m.rot=0},
          girado37:function(){var m=S.mods[0];lvSolta(m);m.lx=1500;m.lz=1200;m.rot=37},
@@ -34486,7 +34486,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["ladoALado3D"] as? String, "0:2600")
         XCTAssertEqual(o["ladoALado37"] as? String, "R contínuo · frente 2600×1 · saídas igual", "lado a lado girados 37°: todas as saídas iguais às da parede")
         XCTAssertEqual(o["paredeAfastada"] as? String, "R 800×1, R 900×2")
-        XCTAssertEqual(o["soloParede"] as? String, "16 peças · cotas ext100,int620,int870")
+        XCTAssertEqual(o["soloParede"] as? String, "16 peças · com cotas", "base do \"Só ele no 2D\": o da parede com a camada de cotas (quais cotas dependem da tela; o livre é comparado com ele na mesma janela, Chefe 05/12)")
         XCTAssertEqual(o["sozinho"] as? String, "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual", "livre (sozinho) participa igual ao módulo da parede em todas as saídas")
         XCTAssertEqual(o["girado37"] as? String, "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual", "livre (girado37) participa igual ao módulo da parede em todas as saídas")
         XCTAssertEqual(o["grupo"] as? String, "saídas igual | só ele no 2D igual | link cliente igual | link corte igual | salvar/reabrir igual | backup igual | duplicar projeto igual", "livre (grupo) participa igual ao módulo da parede em todas as saídas")

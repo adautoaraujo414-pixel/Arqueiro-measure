@@ -7023,3 +7023,14 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Correção: a caixa do trecho é marcada `rfRun`. O `solidos` usa dela só a altura (y0/y1), não o contorno; o rodapé fica dentro da largura do próprio módulo.
   - O ajudante `sol()` do teste lê as mesmas caixas e ganhou a mesma regra, com comentário. As expectativas (0 mm ligado / 15 mm desligado) não mudaram.
   - Família livre (38 testes) passa. Os 130 testes que não chegaram a rodar foram rodados à parte.
+- **Revisão do Code 2 (a2b19f4d): ERRO 1 e "parede idêntica" aprovados. ERRO 2 reprovado em 820x1180x2.**
+  - Sintoma: em "Só ele no 2D", com todos os módulos livres, o livre mostrava a cota ext100 e o mesmo módulo na parede não.
+  - DECISÃO do Chefe (05/12): a cota do livre é IGUAL à da parede na mesma tela, com uma lógica só e sem regra por tela; o teste compara na mesma janela; a cota na parede não muda.
+  - Causa: a escala do 2D (`K`) usa `belowEx()`, o espaço de baixo para as cotas dos módulos de chão. Ele só contava os da parede (`!m.wing`). Com o isolado livre e a parede vazia, o espaço de baixo saía 0 em vez de 54, a escala ficava maior e a cota do rodapé passava a caber.
+  - Correção: em "Só ele no 2D", o isolado livre ou de outra parede entra nessa conta como entraria na parede, sem juntar com ninguém pelo x antigo. Sem isolado, ou com isolado da parede da frente, a conta é a mesma de antes.
+  - Teste:
+    - a base `soloParede` não tem mais lista fixa ("16 peças · com cotas");
+    - cada cenário compara livre × parede na mesma janela;
+    - em 0f6f3706 falha a 820x1180x2 (inclinada/areaC0/areaCn: "ext100,int620 × int620");
+    - depois passa em 820x1180x2, 1366x768 e 430x900x2. Família 2D/solo/cotas/camada: 23/23.
+  - Mudança visível registrada pelo Code 2: o módulo de parede lateral isolado em "Só ele" agora também tem a camada de cotas.

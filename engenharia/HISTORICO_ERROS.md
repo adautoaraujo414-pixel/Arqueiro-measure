@@ -6963,3 +6963,10 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Família:** móvel livre × móvel livre (inclusive tampo). Livre × módulo de parede já era conferido no espaço (`modOv`). **Risco que fica:** tampo redondo/em L é comparado pelo retângulo em volta (pode avisar num canto onde o contorno não toca).
 - **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`. No 4ff254f: "largura 905 (digitada 1500) · nenhum · toast 0".
 
+## TAMPO-E4 · tampo pelo catálogo com a parede cheia virava armário (Code 3, 05/12/2026, erro do 549c3c2) — Claude 10
+- **Como reproduzir:** cozinha de 1700 com Balcão 2 portas + Balcão 1 porta; catálogo › Escritório › "Tampo redondo Ø 1200". Antes: pergunta "Não tem espaço livre… 310 mm", aviso "O módulo novo foi ajustado pra caber" com 0 criados; "Usar 310 mm" criava um módulo de PAREDE 310 × 105 × 1200 sem `m.tampo` (bases e laterais); "Colocar mesmo assim" criava um armário por cima dos móveis.
+- **Causa:** `TAMPO.novo` criava o molde pelo `newTpl` comum, que aplica a regra de fileira da parede e pode abrir a pergunta; com a pergunta aberta o `novo` devolvia nada e quem criava depois era o botão da pergunta, sem o tampo.
+- **Correção:** o molde é criado no tamanho dele pelo caminho forçado de sempre (`FITENCOLHE` + `FITFORCA`) e vira móvel livre na hora; os módulos existentes são conferidos byte a byte; se não nascer exatamente um módulo novo, nada é criado. Pergunta de outro módulo que já estava aberta fica como estava.
+- **Família:** os 6 tampos (mesmo caminho). Mesa reta/gaveteiros do Claude 5 e mesa em L do Claude 9 criam por caminho próprio — **não verificado por mim**.
+- **Teste:** `testESCRITORIO_TampoContornoNasceNaAreaLivreSemPerguntaDeParede`. Antes: "perguntas de espaço 18 · avisos falsos 18" e nenhum tampo criado.
+

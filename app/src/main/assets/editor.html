@@ -20533,7 +20533,15 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(instPainel,0)});else setTimeout(instPainel,0);
  /* cria o móvel-tampo como móvel livre (wing 'L'), no meio do ambiente, na altura de mesa (750 em cima). É criação: recebe os padrões; nada que já existe muda. */
  var novo=function(f,op){if(!NOME[f]||window.RO||typeof newTpl!=='function')return null;var t={f:f,e:E_PADRAO},P=PADRAO[f];for(var k in P)t[k]=JSON.parse(JSON.stringify(P[k]));if(op)for(var k2 in op)t[k2]=op[k2];var ct=tampoCt(t);if(!ct)return null;
-  var n0=(S.mods||[]).length;newTpl({n:nomePeca(t),w:ct.L,h:t.e,d:ct.W,b:750-t.e,keep:true,v:[{k:'free',n:1}]});var m=S.mods[S.mods.length-1];if(!m||S.mods.length<=n0)return null;
+  /* E4 (Code 3, 05/12): o tampo é da ÁREA LIVRE — não passa pela regra de fileira da parede (sem a pergunta "não tem espaço livre", sem encolher, sem empurrar ninguém).
+     O molde é criado no tamanho dele pelo caminho forçado de sempre (FITENCOLHE + FITFORCA, o mesmo do "Colocar mesmo assim") e vira móvel livre na hora; os módulos
+     que já existem voltam byte a byte se a criação tiver tocado neles. Ou nasce o tampo (com m.tampo), ou não nasce nada — nunca um armário no lugar. */
+  var n0=(S.mods||[]).length,K0=(S.mods||[]).map(function(o){return [o,JSON.stringify(o)]}),sel0=S.m,fe0=window.FITENCOLHE,ff0=window.FITFORCA,ar0=window.__ARR,fqA=(function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)})();window.FITENCOLHE=1;window.FITFORCA=1;
+  try{newTpl({n:nomePeca(t),w:ct.L,h:t.e,d:ct.W,b:750-t.e,keep:true,v:[{k:'free',n:1}]})}catch(e_){try{console.warn('TAMPO novo',e_)}catch(_){}}finally{window.FITENCOLHE=fe0;window.FITFORCA=ff0;window.__ARR=ar0}
+  K0.forEach(function(q){var o=q[0];if(S.mods.indexOf(o)<0||JSON.stringify(o)===q[1])return;var v=JSON.parse(q[1]);Object.keys(o).forEach(function(x){delete o[x]});Object.keys(v).forEach(function(x){o[x]=v[x]})});
+  /* pergunta de espaço que já estava aberta (de outro módulo) fica como estava; a criação do tampo não abre nenhuma */try{var fq=document.getElementById('fitq');if(fq&&!fq.hidden&&!fqA)fq.hidden=true}catch(_){}
+  var m=S.mods.length===n0+1?S.mods[S.mods.length-1]:null;if(!m||K0.some(function(q){return q[0]===m})){/* não nasceu exatamente um módulo novo: desfaz o que entrou e não cria nada */while(S.mods.length>n0)S.mods.pop();S.m=sel0&&S.mods.indexOf(sel0)>=0?sel0:null;try{draw()}catch(_){}return null}
+  delete m.lvx;
   m.tampo=t;m.w=ct.L;m.d=ct.W;m.h=t.e;m.b=750-t.e;m.esp=t.e;/* marca única de móvel de escritório (movelEsc, Claude 5 · ESCRITORIOS-SAN): o sanM não liga nem tira rodapé, travessa, moldura ou folga sozinho */m.mesa='tampo';m.base=false;m.fundo=false;m.rod=false;m.trav=false;m.tl=false;m.tr=false;m.tb=false;m.tt=false;delete m.trAuto;delete m.tlAuto;/* ressalva do Code 3 (05/12): sem a herança do molde — com _noChao/_fg guardados, descer o tampo ao chão religava rodapé e moldura no dado, calado */delete m._noChao;delete m._fg;
   var D=typeof roomD==='function'?roomD():3000;m.wing='L';m.rot=0;m.lx=I(S.W/2-ct.L/2);m.lz=I(D/2-ct.W/2);
   /* a caixa do módulo sai pelo m.xp (mesmo mecanismo da mesa reta): o que estiver desligado continua desligado; o que a pessoa ligar depois aparece */

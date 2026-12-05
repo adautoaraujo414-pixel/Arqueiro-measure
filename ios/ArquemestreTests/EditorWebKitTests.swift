@@ -40450,7 +40450,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* duas placas estreitas (55 mm cada) lado a lado */
         var cena=async function(w){loadState(initLimpo());S.env='sala';S.W=2000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();CATALL=true;catOpen('painel');var c=CATS.filter(function(x){return x.id==='painel'})[0],i=-1;c.it.forEach(function(q,k){if(i<0&&q.act==='pl')i=k});document.querySelector('#catm [data-cati="painel|'+i+'"]').click();document.getElementById('catm').hidden=true;await W(400);var a=S.rp[0];a.x=100;a.w=w;draw();await W(150);sel(a);document.querySelector('#rpbar [data-rpb="add|1"]').click();await W(350);try{histCorta()}catch(_){}await W(40)};
         /* pelo toque: barra do painel → junta "Vão aberto" → "Aplicar nesta fileira de placas" */
-        var aplica=async function(tipo){sel(S.rp[0]);await W(80);var v=document.querySelector('#rpbar [data-rpb="jt|'+tipo+'"]');if(!v)return 'sem o tipo';v.click();await W(150);var ap=document.querySelector('#rpbar [data-rpb="jtap"]');TL.length=0;if(!ap)return 'sem o Aplicar';ap.click();await W(300);return 'ok'};
+        var aplica=async function(tipo){sel(S.rp[0]);await W(80);var v=document.querySelector('#rpbar [data-rpb="jt|'+tipo+'"]');if(!v)return 'sem o tipo';v.click();await W(150);var ap=document.querySelector('#rpbar [data-rpb="jtap"]');TL.length=0;if(!ap)return 'sem o Aplicar';ap.click();await W(300);/* JUNTA-MESMO-ASSIM (Chefe 05/12/2026 12:33): o motivo agora vem no quadro com "Aplicar mesmo assim"; o teste lê o motivo dele e cancela (o que o quadro faz está no testJUNTAMESMOASSIM_) */var fq=document.getElementById('fitq');if(fq&&!fq.hidden){var bb=fq.querySelector('b');if(bb)TL.push(bb.textContent+' Nada foi alterado.');var cn=fq.querySelector('[data-fitq="nao"]');if(cn){cn.click();await W(100)}}return 'ok'};
         await cena(55);var z=est();R.cena=z;
         R.naoCabe=await aplica('vao')+' · placas iguais '+(est()===z)+' · aviso: '+(TL.join(' / ')||'nenhum');
         var nn=((TL[0]||'').match(/ficariam com (\d+) mm cada · o mínimo é (\d+) mm por placa · faltam (\d+) mm/)||[]);R.conta='tem '+nn[1]+' · precisa '+nn[2]+' · faltam '+nn[3]+' · fecha '+(+nn[2]-+nn[1]===+nn[3]);
@@ -40520,6 +40520,59 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["torre"] as? String, "ok · nada mudou true · quadro abriu → e x600 largura 800 | e x560 largura 1440 · o outro igual true · lista avisa true")
         XCTAssertEqual(o["gr"] as? String, "ok · nada mudou true · quadro abriu → e x600 largura 800 | e x560 largura 1440 · o outro igual true · lista avisa true")
         XCTAssertEqual(o["cabe"] as? String, "ok · e x600 largura 800 · quadro fechado · aviso: ⚠ Lateral esquerda: a posição na parede passou de 5 para 600 mm.")
+        XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* JUNTA-MESMO-ASSIM (decisão do Chefe em 05/12/2026 12:33; regra do Adauto de 27/11/2026, §12 "medida fora do padrão não bloqueia").
+       Barra do painel → junta "Vão aberto" → "Aplicar nesta fileira de placas" com placas que ficariam abaixo de 50 mm. Antes (inclusive depois do JUNTA-MOTIVO): só o aviso
+       "Não cabe essa junta… Nada foi alterado" e nada acontecia. Agora abre o quadro com o motivo (ficariam com 47 mm · mínimo 50 · faltam 3) + "Aplicar mesmo assim" / "Cancelar".
+       Cancelar não muda nada. Aplicando: placas em mm inteiro (47 e 48), o tamanho total da fileira não muda, aviso + registro na lista (fgForaParede); lista de corte com as medidas;
+       desenhar de novo, salvar/reabrir e ↶ conferidos. Placa sem largura nenhuma (vão maior que a fileira) continua informando o motivo sem gerar peça. Cabendo, tudo como sempre. */
+    func testJUNTAMESMOASSIM_JuntaComPlacaAbaixoDe50PerguntaEAplicaMesmoAssimEmVezDeRecusar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
+        var est=function(){return (S.rp||[]).map(function(o){return 'x '+o.x+' largura '+o.w}).join(' | ')};
+        var sel=function(o){RPSEL=o.id;LAST='rp';rpBar()};
+        var quadro=function(){var q=document.getElementById('fitq');return q&&!q.hidden?q.textContent.replace(/\s+/g,' ').trim():'fechado'};
+        var lista=function(){return fgForaParede().map(function(c){return c.texto}).join(' // ')||'nada'};
+        var pecas=function(){try{var h=rpCutHtml(),re=/<tr data-src="rp\|[^"]+"[^>]*><td[^>]*><b>(\d+)<\/b><\/td><td>([\s\S]*?)<\/td><td>([^<]*)<\/td>/g,m,L=[];while((m=re.exec(h)))L.push(m[1]+'x '+m[2].replace(/<[^>]+>/g,'').trim().slice(0,28)+' '+m[3].trim());var med=L.map(function(x){return x.split(' ').pop()});return L.join(' | ')+' · mm inteiro '+(L.length>0&&L.every(function(x){var d=x.match(/([\d.]+) × ([\d.]+)$/);return d&&+d[1]===Math.round(+d[1])&&+d[2]===Math.round(+d[2])}))}catch(e){return 'ERRO '+e}};
+        var cena=async function(w){loadState(initLimpo());S.env='sala';S.W=2000;S.H=2700;S.RD=4000;S.mods=[];S.stones=[];S.rp=[];draw();CATALL=true;catOpen('painel');var c=CATS.filter(function(x){return x.id==='painel'})[0],i=-1;c.it.forEach(function(q,k){if(i<0&&q.act==='pl')i=k});document.querySelector('#catm [data-cati="painel|'+i+'"]').click();document.getElementById('catm').hidden=true;await W(400);var a=S.rp[0];a.x=100;a.w=w;draw();await W(150);sel(a);document.querySelector('#rpbar [data-rpb="jt|seca"]').click();await W(100);sel(S.rp[0]);document.querySelector('#rpbar [data-rpb="add|1"]').click();await W(350);try{histCorta()}catch(_){}await W(40)};
+        /* pelo toque: barra do painel → junta "Vão aberto" → "Aplicar nesta fileira de placas" */
+        var aplica=async function(tipo){sel(S.rp[0]);await W(80);var v=document.querySelector('#rpbar [data-rpb="jt|'+tipo+'"]');if(!v)return 'sem o tipo';v.click();await W(150);var ap=document.querySelector('#rpbar [data-rpb="jtap"]');TL.length=0;if(!ap)return 'sem o Aplicar';ap.click();await W(300);return 'ok'};
+        /* duas placas de 55 mm encostadas (fileira de 110): vão de 15 deixaria 47 mm por placa */
+        await cena(55);var z=est();R.cena=z+' · lista '+lista();
+        R.pergunta=await aplica('vao')+' · placas iguais '+(est()===z)+' · aviso: '+(TL.join(' / ')||'nenhum');R.quadro=quadro();
+        var nn=(quadro().match(/ficariam com (\d+) mm cada · o mínimo é (\d+) mm por placa · faltam (\d+) mm/)||[]);R.conta='tem '+nn[1]+' · precisa '+nn[2]+' · faltam '+nn[3]+' · fecha '+(+nn[2]-+nn[1]===+nn[3]);
+        /* Cancelar: nada muda */
+        var c=document.querySelector('#fitq [data-fitq="nao"]');if(c){c.click();await W(200)}R.cancela=quadro()+' · placas iguais '+(est()===z)+' · lista '+lista();
+        /* Aplicar mesmo assim: placas em mm inteiro, tamanho total igual, aviso e registro */
+        await aplica('vao');var f=document.querySelector('#fitq [data-fitqj]');TL.length=0;if(f){f.click();await W(500)}
+        R.aplica=est()+' · fim da fileira '+(S.rp[1].x+S.rp[1].w)+' · inteiras '+S.rp.every(function(o){return o.w===Math.round(o.w)})+' · quadro '+quadro();R.aplicaAviso=TL.join(' / ')||'nenhum';R.lista=lista();R.pecas=pecas();
+        /* desenhar de novo, salvar e reabrir: igual, lista continua */
+        draw();await W(200);var e1=est();loadState(JSON.parse(JSON.stringify(snapState())));draw();var Z=JSON.stringify(snapState());loadState(JSON.parse(Z));draw();await W(250);R.reabre='igual '+(JSON.stringify(snapState())===Z)+' · '+(est()===e1?'placas iguais':'MUDOU: '+est())+' · lista avisa '+(lista()!=='nada');
+        /* desfazer devolve */
+        await cena(55);await aplica('vao');var f2=document.querySelector('#fitq [data-fitqj]');if(f2){f2.click();await W(900)}document.getElementById('und').click();await W(400);R.desfaz=est()+' · lista '+lista();
+        /* peça impossível (placas de 55 com vão de 200): informa o motivo e não gera nada */
+        await cena(55);z=est();sel(S.rp[0]);await W(80);document.querySelector('#rpbar [data-rpb="jt|vao"]').click();await W(150);var inp=document.querySelector('#rpbar [data-jtf="w"]');inp.value='200';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));await W(200);var ap2=document.querySelector('#rpbar [data-rpb="jtap"]');TL.length=0;if(ap2){ap2.click();await W(300)}R.impossivel='placas iguais '+(est()===z)+' · quadro '+quadro()+' · aviso: '+(TL.join(' / ')||'nenhum');
+        var i2=document.querySelector('#rpbar [data-jtf="w"]');if(i2){i2.value='15';i2.dispatchEvent(new Event('input',{bubbles:true}));i2.dispatchEvent(new Event('change',{bubbles:true}));await W(150)}
+        /* cabendo (placas de 300): aplica como sempre, sem quadro e sem registro */
+        await cena(300);R.cabe=await aplica('vao')+' · '+est()+' · quadro '+quadro()+' · aviso: '+(TL.join(' / ')||'nenhum')+' · lista '+lista();
+        R.erros=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["cena"] as? String, "x 100 largura 55 | x 155 largura 55 · lista nada")
+        XCTAssertEqual(o["pergunta"] as? String, "ok · placas iguais true · aviso: nenhum")
+        XCTAssertEqual(o["quadro"] as? String, "⚠ Não cabe essa junta: 2 placas com vão de 15 mm ficariam com 47 mm cada · o mínimo é 50 mm por placa · faltam 3 mm por placa.Nada foi alterado.Aplicar mesmo assimCancelarAplicar mesmo assim: as placas ficam com a largura que sobra (mm inteiro), o tamanho total da fileira não muda e o aviso fica na lista. ↶ desfaz.")
+        XCTAssertEqual(o["conta"] as? String, "tem 47 · precisa 50 · faltam 3 · fecha true")
+        XCTAssertEqual(o["cancela"] as? String, "fechado · placas iguais true · lista nada")
+        XCTAssertEqual(o["aplica"] as? String, "x 100 largura 47 | x 162 largura 48 · fim da fileira 210 · inteiras true · quadro fechado")
+        XCTAssertEqual(o["aplicaAviso"] as? String, "Atenção: Painel 1 (47 × 2400): placa mais estreita que o mínimo de 50 mm (junta aplicada mesmo assim) · tem 47 mm · faltam 3 mm. Nenhuma medida foi alterada. (+1 outro) / ⚠ Junta aplicada mesmo assim: 2 placas de 47 e 48 mm com vão de 15 mm (abaixo do mínimo de 50 mm por placa) · tamanho total igual · fica na lista de avisos · ↶ desfaz")
+        XCTAssertEqual(o["lista"] as? String, "Atenção: Painel 1 (47 × 2400): placa mais estreita que o mínimo de 50 mm (junta aplicada mesmo assim) · tem 47 mm · faltam 3 mm. Nenhuma medida foi alterada. // Atenção: Painel 2 (48 × 2400): placa mais estreita que o mínimo de 50 mm (junta aplicada mesmo assim) · tem 48 mm · faltam 2 mm. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["pecas"] as? String, "1x Vão aberto à direita da plac 2400 × 15 | 1x Placa do painel liso 1 · 47  2400 × 47 | 1x Placa do painel liso 2 · 48  2400 × 48 · mm inteiro true")
+        XCTAssertEqual(o["reabre"] as? String, "igual true · placas iguais · lista avisa true")
+        XCTAssertEqual(o["desfaz"] as? String, "x 100 largura 55 | x 155 largura 55 · lista nada")
+        XCTAssertEqual(o["impossivel"] as? String, "placas iguais true · quadro fechado · aviso: ⚠ Não dá pra aplicar essa junta: 2 placas com vão de 200 mm não deixam largura pras placas (a fileira tem 110 mm e os vãos somam 200 mm). Nada foi alterado.")
+        XCTAssertEqual(o["cabe"] as? String, "ok · x 100 largura 292.5 | x 407.5 largura 292.5 · quadro fechado · aviso: 2 placas com vão de 15 mm · tamanho total igual · lista nada")
         XCTAssertEqual(o["erros"] as? String, "")
     }
 }

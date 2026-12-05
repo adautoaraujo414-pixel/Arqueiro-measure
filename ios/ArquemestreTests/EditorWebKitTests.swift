@@ -36893,4 +36893,46 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["L"] as? String, "Balcão 2 portas + 4 gavetas · nao · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: nenhum · nasceu nada\nBalcão 2 portas + 4 gavetas · usar · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: O módulo novo foi ajustado pra caber no espaço livre (1060 mm). · nasceu 1060 mm\nBalcão 2 portas + 4 gavetas · direto (sem responder) · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: - · nasceu nada\nBalcão 3 portas + 4 gavetas · nao · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: nenhum · nasceu nada\nBalcão 3 portas + 4 gavetas · usar · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: O módulo novo foi ajustado pra caber no espaço livre (1060 mm). · nasceu 1060 mm\nBalcão 3 portas + 4 gavetas · direto (sem responder) · pergunta true · \"ajustado\" com a pergunta aberta: nenhum · depois de responder: - · nasceu nada", "aviso de ajuste só quando o módulo nasceu")
         XCTAssertEqual(o["errs"] as? String, "")
     }
+
+    /* SEM-LUGAR-PEÇAS (achado do Claude 3 na integração com o menu-2 do Claude 8, 05/12/2026; §12): sala de 3000 × 3000 enchendo de "Mesa em L" até não ter
+       lugar livre. O móvel novo fica no centro, por cima de outro: montar o modelo é criação, então as 5 peças nascem (partsOf = 3D = corte), com aviso de
+       que ficou por cima; os que já existiam não mudam; ↶ em um passo; salvar e reabrir igual; a edição depois continua com a regra de sólido.
+       Antes (39768771): "sem lugar false · todas as mesas com 5 peças false" e "ok false ·  · 3D 0 peças · pro corte 0" (a mesa nascia vazia, calada). */
+    func testESCRITORIO_SemLugarLivreMovelPorPecasNasceInteiroComAviso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var nomes=function(m){return partsOf(m).filter(function(p){return p.livre||p.ac}).map(function(p){return p.name+' '+Math.round(p.cl)+'×'+Math.round(p.cw)}).join(' | ')};
+        var tres=function(m){__build();var mi=S.mods.indexOf(m),o={};__boxes().forEach(function(b){if(parseInt(b.nm,10)===mi&&b.a>=.95)o[b.pk]=1});return Object.keys(o).length};
+        var semL=function(){return LOG.some(function(t){return /sem lugar livre na sala: ficou no centro, por cima de outro móvel/.test(t)})};
+        var und=async function(){document.getElementById('und').click();await W(250)};
+        /* sala pequena: as mesas em L vão ocupando os lugares livres até não sobrar nenhum */
+        loadState(initLimpo());S.W=3000;S.RD=3000;S.mods=[];draw();await W(300);
+        var todas=true,ult=null,n=0;
+        for(var i=0;i<14&&!semL();i++){LOG.length=0;var r=E.mesaL();await W(350);n++;ult=r;if(!r||!r.m||!r.ok||partsOf(r.m).length!==5)todas=false}
+        R.encheu='sem lugar '+semL()+' · todas as mesas com 5 peças '+todas;
+        var m=ult.m,mi=S.mods.indexOf(m),ant=S.mods.filter(function(o){return o!==m}),z0=JSON.stringify(ant);
+        R.mesa='ok '+ult.ok+' · '+nomes(m)+' · 3D '+tres(m)+' peças · pro corte '+partsOf(m).filter(function(p){return !p.noCut}).length+' · livre '+!!lvIs(m)+' · por cima de outro '+(libColide(m).length>0);
+        R.aviso=String(LOG[LOG.length-1]||'').replace(/^.*?( · ⚠ sem lugar)/,'…$1');
+        /* tampo em L sozinho: também nasce inteiro, com o mesmo aviso */
+        LOG.length=0;var t=E.tampoL();await W(350);R.tampoL='ok '+t.ok+' · '+nomes(t.m)+' · 3D '+tres(t.m)+' peças · aviso '+semL();
+        R.existentes=JSON.stringify(ant)===z0;
+        /* depois de nascer, a regra de sólido de sempre continua valendo pra edição: peça não entra em outro móvel calada */
+        var q=(m.pl||[])[0];if(q){var r2=EM.pecaMuda(m,q,{w:q.w+1});R.edicao='mudar a peça que está por cima de outro móvel: ok '+r2.ok+' · '+(r2.ok?'':'avisa em quê '+!!r2.com)+' · medida '+q.w}else R.edicao='sem peça';
+        /* ↶: cada criação é um passo */
+        var k=S.mods.length;await W(900);await und();R.desfaz=(k-S.mods.length)+' móvel a menos · existentes iguais '+(JSON.stringify(ant)===z0);
+        /* salvar e reabrir: a mesa sobreposta volta inteira */
+        var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(400);R.reabre=nomes(S.mods[mi])+' · livre '+!!lvIs(S.mods[mi]);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["encheu"] as? String, "sem lugar true · todas as mesas com 5 peças true", "a sala enche até não sobrar lugar livre; toda mesa nasce com as 5 peças")
+        XCTAssertEqual(o["mesa"] as? String, "ok true · Tampo da mesa · livre 1400×600 | Tampo da mesa · livre 800×600 | Pé painel · livre 725×600 | Pé painel · livre 725×600 | Pé painel · livre 725×600 · 3D 5 peças · pro corte 5 · livre true · por cima de outro true", "a mesa sem lugar nasce INTEIRA no centro (partsOf = 3D = corte), por cima de outro móvel")
+        XCTAssertEqual(o["aviso"] as? String, "… · ⚠ sem lugar livre na sala: ficou no centro, por cima de outro móvel. Arraste pra ajustar; o aviso de interseção continua", "aviso claro de que ficou por cima de outro móvel")
+        XCTAssertEqual(o["tampoL"] as? String, "ok true · Tampo da mesa · livre 1400×600 | Tampo da mesa · livre 800×600 · 3D 2 peças · aviso true", "tampo em L sozinho sem lugar: as 2 peças, com o mesmo aviso")
+        XCTAssertEqual(o["existentes"] as? Bool, true, "nada que já existia muda")
+        XCTAssertEqual(o["edicao"] as? String, "mudar a peça que está por cima de outro móvel: ok false · avisa em quê true · medida 1400", "depois de nascer, a regra de sólido continua valendo na edição")
+        XCTAssertEqual(o["desfaz"] as? String, "1 móvel a menos · existentes iguais true", "↶ um passo")
+        XCTAssertEqual(o["reabre"] as? String, "Tampo da mesa · livre 1400×600 | Tampo da mesa · livre 800×600 | Pé painel · livre 725×600 | Pé painel · livre 725×600 | Pé painel · livre 725×600 · livre true", "salvar e reabrir: a mesa sobreposta volta inteira")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

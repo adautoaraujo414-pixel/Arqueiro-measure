@@ -313,3 +313,4 @@
 • Avisos: móvel solto na área livre que está longe de um móvel da parede não aparece mais como "um dentro do outro". Quando ele entra de verdade num móvel de qualquer parede, o aviso sai com o lugar e o quanto certos. Nenhum móvel muda.
 • Aba Estrutura: "Travessa frontal (régua)" agora liga também em módulo com gaveta em cima. A gaveta não é mexida e o app avisa quanto a travessa entra nela. "Moldura de acabamento" passa a ligar em módulo suspenso (antes desmarcava sozinha).
 • Caixinhas de marcar: tocar no texto ao lado da caixinha agora também marca e desmarca (antes só a caixinha pequena respondia).
+• Cantos em L aéreos e de guarda-roupa e armário sem laterais: a caixinha "Travessa frontal (régua) em vez do teto" agora liga de verdade e continua ligada ao reabrir o projeto.

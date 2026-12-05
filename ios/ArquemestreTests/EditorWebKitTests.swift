@@ -40076,4 +40076,36 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["familia"] as? String, "itens true · controles tocados true · recusas 0 · mudos 0", "catálogo inteiro: nenhuma recusa e nenhum botão mudo em Travessa, Moldura e Teto")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* TRAV-MUDA (lote 2 do erro relatado pelo Adauto em 05/12/2026; §12: nenhum botão sem efeito): "Travessa frontal (régua) em vez do teto" marcava e
+       voltava desmarcada, calada, nos cantos em L aéreos, nos cantos L de guarda-roupa e no armário sem laterais (a regra de superior/alto desligava logo
+       depois do toque). Agora a escolha da pessoa fica (m.travUser): a travessa nasce em partsOf, 3D e corte no lugar do teto (é o que a caixinha diz),
+       continua ao salvar e reabrir, e desligar devolve as peças de antes. Módulo novo e projeto antigo: iguais a antes.
+       Antes (645bf40d): "tocou no texto: caixinha false · peças 0 · 3D 0 · corte 0 · teto 2" nos cantos. */
+    func testESTRUTURA_TravessaEmCantoAltoESemLateraisLigaPeloToque() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sig=function(m){return JSON.stringify(partsOf(m).map(function(p){return [p.name,p.pk,p.x,p.y,p.w,p.h,p.cl,p.cw]}))};
+        var tem=function(m,re){return partsOf(m).filter(function(p){return re.test(p.name)}).length};
+        var tres=function(){__build();return __boxes().filter(function(b){return parseInt(b.nm,10)===0&&b.a>=.95&&/Travessa frontal/.test(String(b.nm)+String(b.pk))}).length};
+        var corte=function(){var g=cutGroups().map;return Object.keys(g).filter(function(k){return /Travessa frontal/.test(g[k].names.join('+'))}).length};
+        var ck=function(){return document.querySelector('#bd input[data-rc="trav"]')};var abre=function(){S.m=S.mods[0];S.mi=0;S.tab=0;panel()};
+        var N=['Canto em L (aéreo) · esquerdo','Canto em L (aéreo) · direito','Canto L guarda-roupa · esquerdo','Canto L guarda-roupa · direito','Armário sem laterais (entre dois armários)'],L=[];
+        for(var i=0;i<N.length;i++){loadState(initLimpo());S.W=6000;S.RD=4000;S.mods=[];draw();newTpl(T(N[i]));await W(400);var s0=sig(S.mods[0]),z0=JSON.stringify(S.mods[0]);abre();
+         var l=N[i]+' → nasce '+ck().checked+' (travessas '+tem(S.mods[0],/^Travessa frontal/)+')';LOG.length=0;ck().parentNode.click();await W(250);abre();
+         l+=' · tocou no texto: caixinha '+ck().checked+' · peças '+tem(S.mods[0],/^Travessa frontal/)+' · 3D '+tres()+' · corte '+corte()+' · teto '+tem(S.mods[0],/^Base superior/);
+         draw();var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(200);abre();l+=' · reabre '+ck().checked+'/'+tem(S.mods[0],/^Travessa frontal/);
+         ck().parentNode.click();await W(250);abre();l+=' · desliga: peças iguais às de antes '+(sig(S.mods[0])===s0);
+         /* projeto antigo (sem a marca): abre igual */loadState(initLimpo());S.W=6000;S.RD=4000;S.mods=[JSON.parse(z0)];S.m=S.mods[0];draw();draw();l+=' · antigo igual '+(sig(S.mods[0])===s0&&!S.mods[0].trav);L.push(l)}
+        R.modelos=L.join('\n');
+        /* quem não é superior nem alto continua como sempre: Balcão 2 portas liga/desliga a travessa pelas caixinhas de sempre */
+        loadState(initLimpo());S.W=6000;S.RD=4000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(400);abre();R.comum='balcão: travessa '+ck().checked+' · marca nova '+('travUser' in S.mods[0]);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["modelos"] as? String, "Canto em L (aéreo) · esquerdo → nasce false (travessas 0) · tocou no texto: caixinha true · peças 2 · 3D 2 · corte 1 · teto 0 · reabre true/2 · desliga: peças iguais às de antes true · antigo igual true\nCanto em L (aéreo) · direito → nasce false (travessas 0) · tocou no texto: caixinha true · peças 2 · 3D 2 · corte 1 · teto 0 · reabre true/2 · desliga: peças iguais às de antes true · antigo igual true\nCanto L guarda-roupa · esquerdo → nasce false (travessas 0) · tocou no texto: caixinha true · peças 2 · 3D 2 · corte 1 · teto 0 · reabre true/2 · desliga: peças iguais às de antes true · antigo igual true\nCanto L guarda-roupa · direito → nasce false (travessas 0) · tocou no texto: caixinha true · peças 2 · 3D 2 · corte 1 · teto 0 · reabre true/2 · desliga: peças iguais às de antes true · antigo igual true\nArmário sem laterais (entre dois armários) → nasce false (travessas 0) · tocou no texto: caixinha true · peças 1 · 3D 1 · corte 1 · teto 0 · reabre true/1 · desliga: peças iguais às de antes true · antigo igual true", "os 5 modelos em que a caixinha de travessa era muda: liga pelo toque no texto (peças = 3D = corte), fica ao reabrir, desligar devolve as peças de antes; projeto antigo igual")
+        XCTAssertEqual(o["comum"] as? String, "balcão: travessa true · marca nova false", "módulo de baixo comum: sem marca nova, travessa como sempre")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

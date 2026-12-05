@@ -1,6 +1,7 @@
 # Texto do aviso "Atualização disponível" desta publicação. Atualize este arquivo a cada publicação:
 # se ele não mudar, o aviso volta a sair das mensagens dos commits. Linhas com # não aparecem.
 • Peça livre no 3D: a medida digitada no quadro da peça (largura, altura, profundidade ou espessura) agora muda a peça de verdade, no desenho, no corte e no orçamento. Antes o quadro aceitava o número e a peça ficava igual.
+# (entra quando o menu de Escritórios estiver ligado) • Escritórios: as mesas, gaveteiros, caixas, armário livre e nicho do menu de Escritórios nascem soltos na área livre, mesmo com a parede cheia, sem a pergunta de espaço da parede.
 # (entra quando o menu de Escritórios estiver ligado) • Escritórios: Mesa em L (tampo em 2 peças retas com junção e 3 pés painel) e Tampo em L, com cada peça editável ao tocar.
 # (entra quando o menu de Escritórios estiver ligado) • Escritórios: "Construir do zero" começa com o móvel vazio e você põe tampo, pé painel, painel frontal e os acessórios na ordem que quiser. Móveis agrupados podem ser salvos juntos em ⭐ Meus modelos e entram juntos quando usados.
 # (entra quando o menu de Escritórios estiver ligado) • Escritórios: "↔ Espelhar o móvel" troca de lado as peças e os acessórios da mesa, com as mesmas medidas.

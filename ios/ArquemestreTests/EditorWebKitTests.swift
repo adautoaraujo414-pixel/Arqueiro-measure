@@ -8667,6 +8667,9 @@ final class EditorWebKitTests: XCTestCase {
     // Histórico das expectativas do original: 16/11 (pedido das 10:56, item 3 · TB-BASE): módulo com base suspenso (gabinetes, racks e aparador suspensos,
     // 9 modelos) passa a ter a peça do tamponamento de baixo, 27 → 36 no lado de baixo (problemas continua 0). 02/12 (GR-LIVRE, pedido do Adauto: o "Guarda-roupa
     // 4 vãos" nasce em 4 módulos e cada um é conferido): 400 → 407 invertidos, 50 → 54 sem moldura.
+    // 05/12 (pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147; Claude 9, tronco; ressalva do Code 3): as 3 partes dividem o catálogo pela ORDEM
+    // (1 a cada 3), então 5 modelos a mais mudam quais modelos caem em cada parte: 141/131/135 → 147/137/139 invertidos (407 → 423), 20/20/14 → 20/16/18 sem moldura (54 → 54).
+    // PROVA: o mesmo teste com o catálogo restrito aos 142 modelos de antes dá exatamente os números de antes (141 · 20, 131 · 20, 135 · 14), e "problemas 0" nos dois casos.
     func testTamponamentoInvertidoNaoMudaTamanhoDeNadaEmTodoOCatalogo1de3() async throws {
         executionTimeAllowance = 600
         let web = try await editor()
@@ -8711,9 +8714,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
         /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
-        XCTAssertEqual(o["numeros"] as? String, "147 invertidos ({\"tl\":41,\"tr\":41,\"tt\":51,\"tb\":14}) · 20 sem moldura", "parte 1 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
+        XCTAssertEqual(o["numeros"] as? String, "147 invertidos ({\"tl\":41,\"tr\":41,\"tt\":51,\"tb\":14}) · 20 sem moldura", "parte 1 de 3 (as 3 somam 423 invertidos e 54 sem moldura)")
         /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
-        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 142)")
+        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 147)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8761,9 +8764,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
         /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
-        XCTAssertEqual(o["numeros"] as? String, "137 invertidos ({\"tl\":39,\"tr\":39,\"tt\":47,\"tb\":12}) · 16 sem moldura", "parte 2 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
+        XCTAssertEqual(o["numeros"] as? String, "137 invertidos ({\"tl\":39,\"tr\":39,\"tt\":47,\"tb\":12}) · 16 sem moldura", "parte 2 de 3 (as 3 somam 423 invertidos e 54 sem moldura)")
         /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
-        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 142)")
+        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 147)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8811,9 +8814,9 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["semMolduraConferidos"] as? Bool, true)
         XCTAssertEqual(o["problemas"] as? String, "0")
         /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
-        XCTAssertEqual(o["numeros"] as? String, "139 invertidos ({\"tl\":39,\"tr\":39,\"tt\":48,\"tb\":13}) · 18 sem moldura", "parte 3 de 3 (as 3 somam 407 invertidos e 54 sem moldura)")
+        XCTAssertEqual(o["numeros"] as? String, "139 invertidos ({\"tl\":39,\"tr\":39,\"tt\":48,\"tb\":13}) · 18 sem moldura", "parte 3 de 3 (as 3 somam 423 invertidos e 54 sem moldura)")
         /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
-        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 142)")
+        XCTAssertEqual(o["nmod"] as? Int, 49, "modelos desta parte (as 3 somam 147)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -8895,7 +8898,7 @@ final class EditorWebKitTests: XCTestCase {
         /* CEGO-ESTRUTURA (pedido do Adauto/Chefe 27/11, ETAPA 2 item 7): 2 travessas deitadas no lugar da frontal em pé nos cantos cegos do catálogo · 13076 → 13092; sem a marca cgTrav ao nascer volta a 13076 (provado 28/11) */
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
         /* pedido do Adauto: Biblioteca de Escritórios, 04/12/2026 — catálogo 142→147 (3 mesas retas + 2 gaveteiros); só a contagem mudou: as verificações de conteúdo deste teste passam nas 5 entradas novas (Claude 9, tronco, 05/12) */
-        /* por que MENOS peças com mais modelos (12676 × 13076): as cenas deste teste sorteiam modelos por rnd()*its.length com semente fixa; com 147 itens o sorteio cai em outros modelos. "problemas 0" continua: toda peça entra uma vez, dentro da chapa, sem sobrepor */ XCTAssertEqual(o["numeros"] as? String, "176 planos · 12676 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
+        /* por que MENOS peças com mais modelos (12676 × 13076): as cenas deste teste sorteiam modelos por rnd()*its.length com semente fixa; com 147 itens o sorteio cai em outros modelos. "problemas 0" continua: toda peça entra uma vez, dentro da chapa, sem sobrepor. PROVA (ressalva do Code 3): o mesmo teste com o catálogo restrito aos 142 modelos de antes dá "176 planos · 13076 peças", o número de antes */ XCTAssertEqual(o["numeros"] as? String, "176 planos · 12676 peças", "sorteio no catálogo, que mudou em 15/11 (montar do zero no fim e 5 novos)") // RODAPÉ CONTÍNUO, Adauto 28/11: módulos NOVOS encostados têm o rodapé da frente numa peça só (com rodCont=0 dá exatamente os números de antes: 13092 peças) · ETAPA 2 item 21 (Adauto 26/11, aprovado pelo Chefe): módulos encostados não unem base/rodapé/travessa/moldura sozinhos — cada um tem as suas peças, por isso a contagem subiu (antes 12836)
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -27218,17 +27221,18 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
           var cvL=B.filter(function(b){return b.cvl&&ehL(b)}),cvR=B.filter(function(b){return b.cvl&&!ehL(b)});linhasL+=cvL.length;linhasReta+=cvR.length;
           /* a linha que ficou: está dentro da porta (atrás da face) — nenhuma pra fora da face da folha */
           cvR.forEach(function(q){var d=B.filter(function(b){return b.nm===q.nm&&b.pk===q.pk&&!b.cvl&&!b.nol&&b.x1-b.x0>50})[0];var zq=q.pf&&q.pf.ax==='x'?Math.max.apply(null,q.pf.pts.map(function(t){return t[0]})):q.z1;/* o desenho sai do perfil (pf.pts), não só da caixa */if(d&&(q.z1>d.z1+0.01||zq>d.z1+0.01)){soLinha++;if(c.enc)encFace++}});
-          var bu_=budget();R.venda=(R.venda||'')+(R.venda?' ':'')+Math.round(+bu_.sale*100)/100;var D1_=J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget());if(D1_!==D0_)DMUD.push(c.n);DADOS.push(c.n+'|'+J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget()));
+          var bu_=budget();R.venda=(R.venda||'')+(R.venda?' ':'')+Math.round(+bu_.sale*100)/100;window.__pzfe=window.__pzfe||[0,0];window.__pzfe[0]+=(+bu_.T.pesZ||0);window.__pzfe[1]+=(+bu_.T.fech||0);var D1_=J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget());if(D1_!==D0_)DMUD.push(c.n);DADOS.push(c.n+'|'+J(S.mods.map(function(m){return {p:partsOf(m),c:cutLines(m)}}))+'|'+J(cutGroups().ord)+'|'+J(budget()));
           var sig=function(b){return [b.nm,b.pk,r1(b.x0),r1(b.x1),r1(b.y0),r1(b.y1),r1(b.z0),r1(b.z1),String(b.c)].join(',')};
           VIZ.push(c.n+'|'+B.filter(function(b){return !ehL(b)&&!b.cvl}).map(sig).join(';'));if(!c.enc)LSO.push(c.n+'|'+cvR.map(sig).join(';'));CAN.push(c.n+'|'+B.filter(function(b){return ehL(b)&&!b.cvl}).map(sig).join(';'))}
         R.linhas='canto '+linhasL+' · retas '+linhasReta+' · reta com linha na face '+soLinha;R.encaixado='módulos '+enc+' · linha na face '+encFace;
-        R.dados=H(DADOS.join('#'));R.soDesenho=DMUD.length?'MUDOU com o 3D: '+DMUD.join(', '):'partsOf, corte e orçamento iguais antes e depois do 3D nas '+cenas.length+' cenas';R.vizinhas=H(VIZ.join('#'));R.linhasSobreposto=H(LSO.join('#'));R.cantoSemLinha=H(CAN.join('#'));R.faltou=lin.join(',')||'nada';
+        R.dados=H(DADOS.join('#'));R.chavesNovas='pesZ '+(window.__pzfe||[0,0])[0]+' · fech '+(window.__pzfe||[0,0])[1];R.soDesenho=DMUD.length?'MUDOU com o 3D: '+DMUD.join(', '):'partsOf, corte e orçamento iguais antes e depois do 3D nas '+cenas.length+' cenas';R.vizinhas=H(VIZ.join('#'));R.linhasSobreposto=H(LSO.join('#'));R.cantoSemLinha=H(CAN.join('#'));R.faltou=lin.join(',')||'nada';
         try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
         """#)
         /* CANTO-SOMBRA-RETA (Adauto 30/11/2026: "tem essa parte também" — a linha fina do cava sai também das portas retas e do móvel livre; o chanfro fica) */ XCTAssertEqual(o["linhas"] as? String, "canto 0 · retas 0 · reta com linha na face 0")
         XCTAssertEqual(o["encaixado"] as? String, "módulos 11 · linha na face 0", "projeto antigo de fundo encaixado reaberto: a linha não cai na face (antes 17)")
         // PEDESTAL-PONTAS (decisão do Adauto 29/11/2026, pelo Chefe: "Fechar todas as pontas abertas."): o canto em L ganhou as 2 laterais do pedestal (Rodapé lateral … (pedestal), 470 × 100), inclusive em projeto salvo. Por isso muda a contagem de peças, o corte e o R$ de quem tem canto em L.
         // ENGROSSO-SANDUÍCHE (Adauto 29/11/2026, pelo Chefe: "As réguas são somente no tamponamento… Tamponamentos são externos do móvel."): as réguas em pé do engrosso voltam em todo módulo (o módulo novo não nasce mais sem elas) e o botão "Tirar a régua de dentro" saiu da aba Tamponamentos (ficaria sem função). Por isso mudam R$, área das réguas, impressões e a contagem de controles.
+        /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["chavesNovas"] as? String, "pesZ 0 · fech 0", "parecer do Code 3 (05/12): as 2 chaves novas que saem do resumo valem 0 em todas as cenas deste teste")
         /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["dados"] as? String, "8ebeed10")
         /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ XCTAssertEqual(o["venda"] as? String, "7863.14 7332.27 1900.51 1900.51 2094.22 2094.22 1847.97 1847.97 3839.38 4387.98 4209.85 4209.85 7797.89 2048.29")
         /* 30/11: os valores fixos de 29/11 eram do 482bad08 e mudaram com as mudanças aprovadas de outros depois dele (preço/fundo); fixados no baff3d3e e conferidos iguais antes e depois desta correção; a conferência que vale é "soDesenho" (dados iguais com e sem o 3D) */ /* 02/12 (pedido do Adauto 02/12: "peças entrando dentro da outra no 3D", correção geral 3D-SÓLIDO; FT-ASA, auditoria do Code 2; OK do Chefe 02/12): só a FITA da asa mudou — na demoScene/demoCores a fita das laterais/bases dos módulos da parede do lado agora é recortada atrás da porta/frente fechada (10 → 22 pedaços de fita); nenhuma peça mudou e os hashes de dados, soDesenho e linhas continuam os mesmos. Antes: "78b5e8af" */ /* 02/12 FT-FUNDO (pedido do Adauto 02/12: "peças entrando dentro da outra no 3D", correção geral; Chefe 02/12: "as 3 paredes mostram a mesma realidade"; OK do Chefe, condicionado à conferência do Code 2): só a FITA mudou — a porta poly da parede do fundo corta a fita pelo contorno e a fita da cava fica à vista; peças e dados iguais. Antes: "4390f20f"; com o FT-ESPELHO (divisão canônica da fita cortada pelo contorno) a fita da parede do fundo também sai na divisão canônica: 938168bd → 3b36cc8c. FT-FUNDO na causa (OK do Chefe 03/12, pedido do Adauto 02/12 "correção geral do 3D"; só fita, 0 peça): a porta de perfil (asas) volta ao corte de antes e no fundo o contorno corta primeiro, sem redivisão; o 3b36cc8c vinha do escopo vazado: 3b36cc8c → 938168bd */ XCTAssertEqual(o["vizinhas"] as? String, "938168bd")
@@ -36804,6 +36808,37 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
 
+    /* E1 pelo CATÁLOGO de verdade (reprovação do Code 3 no tronco d8eeb4e5; correção do Claude 9 a pedido do Chefe, 05/12/2026): o embrulho do newTpl
+       dos Escritórios (mesa reta / gaveteiro) agia no último módulo da lista mesmo quando a criação não acontecia (não coube: pergunta aberta).
+       Falha em d8eeb4e5: "iguais false · … | 4 peças · mesa reta · peças livres 4" e "último 8 peças · mesa gaveteiro · … · pé z · fechadura 1". */
+    func testESCRITORIO_E1_CatalogoQueNaoCabeNaoMexeNoModuloQueJaExiste() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(t){TO.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var fq=function(){var q=document.getElementById('fitq');return (q&&!q.hidden)?q:null},est=function(m){return partsOf(m).length+' peças · mesa '+(m.mesa===undefined?'não':m.mesa)+' · peças livres '+(m.pl?m.pl.length:0)+' · pé '+(m.pes?m.pes.t:'não')+' · fechadura '+(m.fech===undefined?'não':m.fech)+' · rodapé '+m.rod+'/'+m.rodMm};
+        var cena=async function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.mods=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));await W(900);return JSON.stringify(S.mods)};
+        /* parede cheia (cozinha de 1700, 2 balcões). Pelo CATÁLOGO de verdade: a mesa reta de 1600 não cabe → abre a pergunta; nada do que existe pode mudar */
+        var Z=await cena();R.antes=S.mods.map(est).join(' | ');newTpl(T('Mesa reta 160 × 60'));await W(600);R.mesaNaoCoube='pergunta '+!!fq()+' · móveis '+S.mods.length+' · iguais '+(JSON.stringify(S.mods)===Z)+' · '+S.mods.map(est).join(' | ');
+        /* cancelar: continua tudo igual */var q=fq();if(q)q.querySelector('[data-fitq="nao"]').click();await W(300);R.cancelou='pergunta '+!!fq()+' · móveis '+S.mods.length+' · iguais '+(JSON.stringify(S.mods)===Z);
+        /* o gaveteiro volante (rodízio + fechadura) que não cabe: idem */newTpl(T('Gaveteiro volante 3 gavetas com rodízio'));await W(600);R.gavNaoCoube='pergunta '+!!fq()+' · móveis '+S.mods.length+' · iguais '+(JSON.stringify(S.mods)===Z)+' · último '+est(S.mods[S.mods.length-1]);q=fq();if(q)q.querySelector('[data-fitq="nao"]').click();await W(300);
+        /* responder a pergunta: o móvel que nasce DEPOIS recebe o padrão do modelo; os que existiam continuam iguais */
+        newTpl(T('Gaveteiro volante 3 gavetas com rodízio'));await W(600);q=fq();var b=q&&(q.querySelector('[data-fitq="usar"]')||q.querySelector('[data-fitqf]'));R.botao=b?b.textContent.replace(/\d+/,'N'):'sem botão';if(b)b.click();await W(900);var g=S.mods[2];R.gavDepois='móveis '+S.mods.length+' · novo: '+(g?'pé '+(g.pes?g.pes.t:'não')+' · fechadura '+g.fech+' · marca '+g.mesa:'não nasceu')+' · os 2 de antes iguais '+(JSON.stringify(S.mods.slice(0,2))===Z);
+        Z=await cena();newTpl(T('Mesa reta 160 × 60'));await W(600);q=fq();b=q&&q.querySelector('[data-fitqf]');if(b)b.click();await W(900);var me=S.mods[2];R.mesaDepois='móveis '+S.mods.length+' · nova: '+(me?'mesa '+me.mesa:'não nasceu')+' · os 2 de antes iguais '+(JSON.stringify(S.mods.slice(0,2))===Z);
+        /* com espaço, tudo como sempre */loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.mods=[];draw();newTpl(T('Balcão 2 portas'));await W(600);var z1=JSON.stringify(S.mods[0]);newTpl(T('Mesa reta 120 × 60'));newTpl(T('Gaveteiro volante 3 gavetas com rodízio'));await W(600);R.comEspaco='móveis '+S.mods.length+' · balcão igual '+(JSON.stringify(S.mods[0])===z1)+' · '+est(S.mods[1])+' | '+est(S.mods[2]);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100 | 13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100", "2 balcões de 13 peças, sem marca de escritório")
+        XCTAssertEqual(o["mesaNaoCoube"] as? String, "pergunta true · móveis 2 · iguais true · 13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100 | 13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100", "E1: a mesa reta do catálogo que não cabe abre a pergunta e NÃO toca nos móveis que existem (antes o Balcão 1 porta virava mesa: 4 peças, mesa reta)")
+        XCTAssertEqual(o["cancelou"] as? String, "pergunta false · móveis 2 · iguais true", "Cancelar: nada muda")
+        XCTAssertEqual(o["gavNaoCoube"] as? String, "pergunta true · móveis 2 · iguais true · último 13 peças · mesa não · peças livres 0 · pé não · fechadura não · rodapé true/100", "E1: o gaveteiro volante que não cabe NÃO põe rodízio, fechadura nem marca no Balcão (antes: 8 peças, pé z, fechadura 1)")
+        XCTAssertEqual(o["botao"] as? String, "Usar N mm", "a pergunta oferece usar o espaço que tem")
+        XCTAssertEqual(o["gavDepois"] as? String, "móveis 3 · novo: pé z · fechadura 1 · marca gaveteiro · os 2 de antes iguais true", "respondida a pergunta, o móvel que nasce recebe o padrão do modelo; os de antes iguais")
+        XCTAssertEqual(o["mesaDepois"] as? String, "móveis 3 · nova: mesa reta · os 2 de antes iguais true", "respondida a pergunta, nasce a mesa; os de antes iguais")
+        XCTAssertEqual(o["comEspaco"] as? String, "móveis 3 · balcão igual true · 4 peças · mesa reta · peças livres 4 · pé não · fechadura não · rodapé false/100 | 29 peças · mesa gaveteiro · peças livres 0 · pé z · fechadura 1 · rodapé true/50", "com espaço, tudo como sempre")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     /* ESCRITÓRIOS · MENU (pedido do Adauto 04/12/2026, biblioteca de Escritórios na Área livre; entrada do menu pelo Chefe 05/12/2026, Claude 8).
        Aba Ambiente → 💼 Escritórios: as 7 categorias do pedido; cada botão chama o que já existe (catálogo 💼 Escritório, ESCR9.mesaL/tampoL/acessorio/doZero, TAMPO.novo).
        Confere: (1) a entrada e as categorias; (2) cada função dos escritórios com a PAREDE CHEIA — nasce o móvel inteiro, solto no piso, sem pergunta de espaço e sem
@@ -36858,5 +36893,57 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["semFuncoes"] as? String, "Tampos 6 · Estruturas 4 · Gaveteiros 5 · Complementos 3 · Mesas completas 3 · Construir do zero 2 · de função 0")
         XCTAssertEqual(o["soVer"] as? String, "criou 0 · Projeto só pra ver: não dá pra criar")
         XCTAssertEqual(o["erros"] as? String, "")
+    }
+
+    /* MESA-INTEIRA (Chefe 05/12/2026, item c, §12): parede cheia (1700 com Balcão 2 portas e Balcão 1 porta) + catálogo › Escritório › Mesa reta 120/140/160.
+       "Colocar mesmo assim" é a confirmação da sobreposição: a mesa nasce INTEIRA (4 peças na lista, no 3D e no corte) com o aviso de sobreposição; nenhuma
+       peça falta calada. "Usar N mm" continua com as 4. Os balcões que já existiam não mudam e o ↶ volta. Antes (478e5728): com "Colocar mesmo assim" só
+       entrava o "Pé painel" (as peças que batiam nos balcões eram recusadas pela colisão e sumiam sem aviso). */
+    func testESCRITORIO_MesaRetaColocarMesmoAssimNasceInteiraComAviso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length,TO=[];var t0=window.toast;window.toast=function(s){TO.push(String(s));return t0.apply(this,arguments)};
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n===n&&!r)r=t})});return JSON.parse(J(r))};
+        var clicaCat=function(nm){var ce=CATS.filter(function(x){return x.id==='escr'})[0],k=-1;ce.it.forEach(function(q,i){if(k<0&&q&&q.n===nm)k=i});catOpen();var tb=document.querySelector('[data-catt="escr"]');if(!tb){var ta=document.querySelector('[data-catall]');if(ta)ta.click();tb=document.querySelector('[data-catt="escr"]')}if(tb)tb.click();var b=document.querySelector('[data-cati="escr|'+k+'"]');if(!b)return false;b.click();return true};
+        var foto=function(L){return L.map(function(m){return J(m)+'|'+J(partsOf(m))})},geo=function(L){return L.map(function(m){return [m.x,m.b,m.w,m.h,m.d,m.mesa||''].join(',')+'|'+J(partsOf(m))})};var out=[];
+        for(const nm of ['Mesa reta 120 × 60','Mesa reta 140 × 60','Mesa reta 160 × 60']){for(const op of ['fitqf','usar']){
+         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=1700;S.H=2700;draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 1 porta'));draw();await W(1100);var F0=foto(S.mods),G0=geo(S.mods),n0=S.mods.length;TO=[];
+         clicaCat(nm);await W(250);var q=document.getElementById('fitq'),dl=!!(q&&!q.hidden);if(dl){var b=q.querySelector(op==='fitqf'?'[data-fitqf]':'[data-fitq="usar"]');if(b)b.click();await W(400)}
+         var m=S.mods.length>n0?S.mods[S.mods.length-1]:null;if(!m){out.push(nm+' · '+op+': nada nasceu');continue}var mi=S.mods.indexOf(m);__build();
+         var pks=(m.pl||[]).map(function(p){return EM.pkDe(p)}),bx=__boxes().filter(function(x){return String(x.nm).indexOf(mi+':')===0}).map(function(x){return x.ppk||x.pk}),
+             no3D=pks.filter(function(k){return bx.indexOf(k)>=0}).length,lista=partsOf(m).map(function(p){return p.name}),corte=0;cutLines(m).forEach(function(l){(l.pks||[]).forEach(function(k){if(pks.indexOf(k)>=0)corte++})});
+         var ex=foto(S.mods.slice(0,n0)).every(function(f,i){return f===F0[i]}),av=TO.some(function(s){return /Colocado mesmo assim: fica por cima/.test(s)}),cal=TO.some(function(s){return /peça\(s\) não entraram/.test(s)});
+         await W(1100);document.getElementById('und').click();await W(200);/* ↶: o snapshot normaliza chaves vazias (wing undefined→0); confere peças, medidas e posição */var limpo=S.mods.length===n0&&geo(S.mods).every(function(f,i){return f===G0[i]});
+         out.push(nm+' · '+op+': pergunta '+dl+' · peças '+(m.pl||[]).length+' ['+lista.join(', ')+'] · no 3D '+no3D+' · no corte '+corte+' · existentes iguais '+ex+' · aviso de sobreposição '+av+' · aviso de peça faltando '+cal+' · ↶ limpo '+limpo)}}
+        R.L=out.join('\n');R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Mesa reta 120 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 120 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true\nMesa reta 140 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 140 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true\nMesa reta 160 × 60 · fitqf: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição true · aviso de peça faltando false · ↶ limpo true\nMesa reta 160 × 60 · usar: pergunta true · peças 4 [Tampo da mesa · livre, Pé painel · livre, Pé painel · livre, Painel frontal (saia) · livre] · no 3D 4 · no corte 4 · existentes iguais true · aviso de sobreposição false · aviso de peça faltando false · ↶ limpo true", "a mesa nasce inteira nas duas respostas, com aviso quando sobrepõe; existentes iguais; ↶ limpo")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+
+    /* ESCRITORIOS-LIVRE (pedido do Adauto via Chefe 05/12/2026): Ambiente › Área livre › 💼 Escritórios, sala de 1700 com a parede CHEIA (armário de 1650).
+       Cada item do CATÁLOGO chamado pelo menu (mesas retas, escrivaninha, gaveteiros, caixa livre, armário livre, nicho, 2 prateleiras), tocado no botão do menu:
+       o móvel nasce solto na área livre (mesma lógica do E5 do movel(): nasceSolto), sem a pergunta de parede, com UM aviso de sucesso com a medida que nasceu
+       (sem "não tem espaço"/"ajustado pra caber"/"adicionado" falsos), a mesa com as 4 peças, o armário que já existia igual e o ↶ num passo. A dica do
+       Armário livre continua. Prateleiras seguem pelo catálogo (não são módulo). Antes (31a932de = tronco 478e5728 + menu 06ab4e72): os 8 móveis abriam
+       a pergunta "Não tem espaço livre", nada nascia e saíam 2 avisos "⚠ Não tem espaço"; o nicho nascia na parede. */
+    func testESCRITORIOMENU_ItemDoCatalogoPeloMenuNasceNaAreaLivreSemPerguntaNemAvisoFalso() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];var t0=window.toast;window.toast=function(t){TL.push(String(t))};
+        var norm=function(L){return JSON.stringify(L,function(k,v){return k==='wing'&&!v?undefined:v})};
+        var abre=function(){S.tab=9;panel();var b=document.querySelector('[data-alesc]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();return !!b};
+        var fq=function(){var q=document.getElementById('fitq');return !!(q&&!q.hidden)};
+        var prep=function(){try{if(window.alivre)alivre.sai()}catch(_){}loadState(initLimpo());S.env='livre';S.room='escr';S.W=1700;S.H=2700;S.RD=3000;S.wl={L:'s',R:'s'};S.mods=[];S.stones=[];S.rp=[];draw();newTpl({n:'Armário da parede',w:1650,h:720,d:500,b:0,keep:true,v:[{k:'door',n:2}]});draw()};
+        prep();await W(400);abre();var ks=[];alivreEsc.grupos().forEach(function(g){g.it.forEach(function(q){if(q.k.charAt(0)==='c')ks.push(q)})});var L=[];
+        for(var i=0;i<ks.length;i++){prep();await W(300);HIST.length=0;FUT.length=0;LASTS=null;histTick();LASTT=0;await W(30);var nb=S.mods.length,rb=S.rp.length,pre=norm(S.mods);abre();await W(60);var b=document.querySelector('[data-alesi="'+ks[i].k+'"]');TL.length=0;b.click();await W(650);
+         var nv=S.mods.length-nb,m=S.mods[S.mods.length-1],pq=fq();var q=document.getElementById('fitq');if(q)q.hidden=true;
+         var l=ks[i].n+' → '+(nv?nv+' novo · '+m.w+'×'+m.h+'×'+m.d+' · solto '+(m.wing==='L')+' · peças '+partsOf(m).length:(S.rp.length>rb?'prateleira':'nada'))+' · antigo igual '+(norm(S.mods.slice(0,nb))===pre)+' · pergunta '+pq+' · toasts ['+TL.join(' / ').slice(0,260)+']';
+         if(nv||S.rp.length>rb){document.getElementById('und').click();await W(250);l+=' · ↶ '+(S.mods.length===nb&&S.rp.length===rb&&norm(S.mods)===pre)}L.push(l)}
+        R.L=L.join('\n');R.errs=__errs.slice(e0).join(' | ').slice(0,300);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Armário baixo 2 portas → 1 novo · 800×740×450 · solto true · peças 14 · antigo igual true · pergunta false · toasts [Armário baixo 2 portas adicionado na área livre · 800 × 740 × 450 mm] · ↶ true\nArmário de correr (arquivo) → 1 novo · 1600×740×450 · solto true · peças 14 · antigo igual true · pergunta false · toasts [Armário de correr (arquivo) adicionado na área livre · 1600 × 740 × 450 mm] · ↶ true\nEstante de livros alta → 1 novo · 900×2100×350 · solto true · peças 18 · antigo igual true · pergunta false · toasts [Estante de livros alta adicionado na área livre · 900 × 2100 × 350 mm] · ↶ true\nArmário alto 2 portas (arquivo) → 1 novo · 900×2100×450 · solto true · peças 24 · antigo igual true · pergunta false · toasts [Armário alto 2 portas (arquivo) adicionado na área livre · 900 × 2100 × 450 mm] · ↶ true\nGaveteiro de escrivaninha → 1 novo · 450×720×500 · solto true · peças 32 · antigo igual true · pergunta false · toasts [Gaveteiro de escrivaninha adicionado na área livre · 450 × 720 × 500 mm] · ↶ true\nGaveteiro volante 3 gavetas com rodízio → 1 novo · 400×600×500 · solto true · peças 29 · antigo igual true · pergunta false · toasts [Gaveteiro volante 3 gavetas com rodízio adicionado na área livre · 400 × 600 × 500 mm] · ↶ true\nGaveteiro suspenso 2 gavetas → 1 novo · 400×300×450 · solto true · peças 18 · antigo igual true · pergunta false · toasts [Gaveteiro suspenso 2 gavetas adicionado na área livre · 400 × 300 × 450 mm] · ↶ true\nGaveteiro volante 3 gavetas → 1 novo · 400×600×500 · solto true · peças 32 · antigo igual true · pergunta false · toasts [Gaveteiro volante 3 gavetas adicionado na área livre · 400 × 600 × 500 mm] · ↶ true\nEscrivaninha com gaveteiro → 1 novo · 1400×750×600 · solto true · peças 33 · antigo igual true · pergunta false · toasts [Escrivaninha com gaveteiro adicionado na área livre · 1400 × 750 × 600 mm] · ↶ true\nPrateleira suspensa · canto quadrado → prateleira · antigo igual true · pergunta false · toasts [Prateleira suspensa · canto quadrado adicionado] · ↶ true\nPrateleira suspensa · canto arredondado → prateleira · antigo igual true · pergunta false · toasts [Prateleira suspensa · canto arredondado adicionado] · ↶ true\nNicho aéreo → 1 novo · 900×350×300 · solto true · peças 6 · antigo igual true · pergunta false · toasts [Nicho aéreo adicionado na área livre · 900 × 350 × 300 mm] · ↶ true\nMesa reta 120 × 60 → 1 novo · 1200×750×600 · solto true · peças 4 · antigo igual true · pergunta false · toasts [Mesa reta 120 × 60 adicionado na área livre · 1200 × 750 × 600 mm] · ↶ true\nMesa reta 140 × 60 → 1 novo · 1400×750×600 · solto true · peças 4 · antigo igual true · pergunta false · toasts [Mesa reta 140 × 60 adicionado na área livre · 1400 × 750 × 600 mm] · ↶ true\nMesa reta 160 × 60 → 1 novo · 1600×750×600 · solto true · peças 4 · antigo igual true · pergunta false · toasts [Mesa reta 160 × 60 adicionado na área livre · 1600 × 750 × 600 mm] · ↶ true\nCaixa livre vazia → 1 novo · 600×600×400 · solto true · peças 13 · antigo igual true · pergunta false · toasts [Caixa livre vazia adicionado na área livre · 600 × 600 × 400 mm] · ↶ true\nArmário livre · montar do zero → 1 novo · 900×2100×450 · solto true · peças 13 · antigo igual true · pergunta false · toasts [Armário livre · montar do zero adicionado na área livre · 900 × 2100 × 450 mm / ✏️ Editando só este módulo · ↩ Voltar mostra o projeto todo / 🧩 Armário livre: toque no vão do desenho (ele fica rosa) e escolha divisão, gavetas, porta… · depois 💾 Salvar nos me] · ↶ true", "pelo menu: nasce solto, sem pergunta, um aviso certo; existente igual; ↶ num passo")
+        XCTAssertEqual(o["errs"] as? String, "")
     }
 }

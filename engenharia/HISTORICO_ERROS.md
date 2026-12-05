@@ -6901,3 +6901,10 @@ Cena: móvel (Balcão 2 portas), ripado, prateleira, pedra, porta e janela numa 
   - aviso falso ao abrir outro projeto ou criar projeto novo (`arqueNewProject`), porque o `loadState` desenha por dentro antes do resumo ser atualizado;
   - correção: carregar não compara (`LD`), e o resumo é gravado depois de carregar;
   - assert "carregarSemAviso" no testPLANTASINC (2 avisos falsos em dda2145f, 0 depois).
+
+## ILHA-FIX-LEVE · abrir o 3D e calcular peças/orçamento limitavam a posição e a medida da ilha (reprovação do Code 2 no afd487ae, 04/12/2026; Claude 4)
+- **Erro comprovado:** o `islFix`, chamado sozinho pelo 3D (`isl3`, cada build) e pelas peças da ilha (`islVM`: corte e orçamento), limitava x a [−1000, 30000] e z a [0, 30000], w/d/h aos limites do campo e arredondava.
+  - Sem casa, z −300 virava 0, e o aviso "pra trás do fundo" sumia ao abrir o 3D.
+  - Com casa em coordenada negativa, a ilha saía do cômodo e ia pra (−1000, 0).
+- **Correção:** `islFix(a, leve)`. Nos caminhos automáticos (`isl3`, `islVM`), ele só completa o que falta ou é inválido. Limitar e arredondar ficam na criação (`islNew`, mureta nova, desenho) e no gesto da pessoa (campo, arrasto), como antes.
+- **Teste:** testILHAFIXLEVE_3DEContasNaoLimitamAIlha (falha em dda2145f/afd487ae, passa depois). Família da ilha 25/25.

@@ -1965,11 +1965,11 @@ function roomD(){var need=0;S.mods.forEach(function(m){/* a parede lateral tem a
 /* ===== Ilha, península e bancada livre (criadas no 3D) · pedra em cima (mármore) · paredes do lado ===== */
 /* a ilha guarda só a medida e o tipo; o móvel dela é montado com as mesmas regras dos módulos (Ajustes: folgas, corrediça, puxador) */
 S.isl=S.isl||[];S.wl=S.wl||null;var ISLID=1;
-function islFix(a){var c=function(k,lo,hi,df){var v=+a[k];if(!isFinite(v))v=df;a[k]=Math.round(Math.max(lo,Math.min(hi,v)))};
+function islFix(a,leve){/* ILHA-FIX-LEVE (Code 2 04/12, varredura do Chefe): chamado sozinho (3D, peças/orçamento: leve=1) só completa o que falta ou é inválido; limitar e arredondar posição e medida só na criação e no gesto da pessoa (campo, arrasto) */var c=function(k,lo,hi,df){var v=+a[k];if(!isFinite(v)){a[k]=df;return}if(leve)return;a[k]=Math.round(Math.max(lo,Math.min(hi,v)))};
  var mu_=a.k==='mur';c('w',mu_?100:400,6000,1800);c('d',mu_?60:300,mu_?500:1500,mu_?150:600);c('h',a._rise?20:300,mu_?1600:1200,mu_?1070:820);c('x',-1000,30000,0);c('z',0,30000,1000);
  a.rot=+a.rot===90?90:0;a.fs=+a.fs===-1?-1:1;if(['portas','gavetas','misto','nichos','sem'].indexOf(a.fr)<0)a.fr='portas';a.nv=Math.max(0,Math.min(12,Math.round(+a.nv||0)));if(['ilha','pen','banc','mur'].indexOf(a.k)<0)a.k='ilha';if(a.k==='mur'){a.fr='sem';a.nv=0}
  var s=a.st=(a.st&&typeof a.st==='object')?a.st:{};s.on=s.on===undefined?1:(s.on?1:0);if(!s.c||!/^#[0-9a-f]{6}$/i.test(s.c))s.c='#ecebe7';s.e=[20,30,40,50].indexOf(+s.e)>=0?+s.e:30;
- s.ov=Math.max(0,Math.min(700,Math.round(isFinite(+s.ov)?+s.ov:300)));s.op=Math.max(0,Math.min(a.k==='mur'?600:150,Math.round(isFinite(+s.op)?+s.op:20)));s.cas=s.cas?1:0;a.bq=a.bq===undefined?1:(a.bq?1:0);if(a.cor&&!/^#[0-9a-f]{6}$/i.test(a.cor))delete a.cor;return a}
+ if(leve){if(!isFinite(+s.ov))s.ov=300;if(!isFinite(+s.op))s.op=20}else{s.ov=Math.max(0,Math.min(700,Math.round(isFinite(+s.ov)?+s.ov:300)));s.op=Math.max(0,Math.min(a.k==='mur'?600:150,Math.round(isFinite(+s.op)?+s.op:20)))}s.cas=s.cas?1:0;a.bq=a.bq===undefined?1:(a.bq?1:0);if(a.cor&&!/^#[0-9a-f]{6}$/i.test(a.cor))delete a.cor;return a}
 /* posição: x/z = canto do móvel mais perto da parede esquerda e da parede do fundo. Local: x no comprimento, z na profundidade (z=0 costas, z=d frente das portas) */
 function islM(a){var W=a.w,dd=a.d;if(a.rot!==90)return a.fs<0?{A:-1,B:0,C:0,D:-1,ox:a.x+W,oz:a.z+dd}:{A:1,B:0,C:0,D:1,ox:a.x,oz:a.z};return a.fs<0?{A:0,B:-1,C:1,D:0,ox:a.x+dd,oz:a.z}:{A:0,B:1,C:-1,D:0,ox:a.x,oz:a.z+W}}
 function islMap(a,x,z){var M=islM(a);return [M.ox+M.A*x+M.B*z,M.oz+M.C*x+M.D*z]}
@@ -1981,7 +1981,7 @@ function islExt(a){var L=islStoneL(a),x0=0,x1=a.w,z0=0,z1=a.d+15;if(L){x0=Math.m
 function islName(a,j){var k=a.k||'ilha',n=0;(S.isl||[]).forEach(function(q,i){if(i<=j&&(q.k||'ilha')===k)n++});return (k==='pen'?'Península':k==='banc'?'Bancada':k==='mur'?'Mureta':'Ilha')+' '+(n||j+1)}
 function islArea(a){var L=islStoneL(a);if(!L)return 0;var A=(L.x1-L.x0)*(L.z1-L.z0);if(a.st.cas)A+=2*(L.z1-L.z0)*a.h;return A/1e6}
 /* móvel da ilha = um módulo "de mentira" (fora da parede): mesmas peças, folgas e ferragens dos outros */
-function islVM(a){islFix(a);var s=a.st,cas=s.on&&s.cas,fr=a.fr,n={x:0,b:0,w:600,h:a.h,d:500,sup:false,div:[],shv:[],v:[],tl:!cas,tr:!cas,tb:false,fundo:false,zo:0};
+function islVM(a){islFix(a,1);var s=a.st,cas=s.on&&s.cas,fr=a.fr,n={x:0,b:0,w:600,h:a.h,d:500,sup:false,div:[],shv:[],v:[],tl:!cas,tr:!cas,tb:false,fundo:false,zo:0};
  defs(n);applyStd(n,{});n.h=a.h;n.rod=true;n.trav=true;n.mold=false;n.fundo=false;n.zo=0;
  var lt_=cas?s.e:(n.tl?n.tlW:0),rt_=cas?s.e:(n.tr?n.trW:0);n.x=lt_;n.w=Math.max(200,a.w-lt_-rt_);n.d=Math.max(200,a.d-n.esp);
  var iw=n.w-2*n.esp,N=a.nv>0?a.nv:Math.max(1,Math.round(iw/(fr==='gavetas'?700:900)));N=Math.max(1,Math.min(N,Math.floor(iw/150)||1));
@@ -5107,7 +5107,7 @@ function islXf(b,M){var X=function(x,z){return M.ox+M.A*x+M.B*z},Z=function(x,z)
 function circ(cx,cz,r,n){var o=[];for(var j=0;j<n;j++){var t=j/n*Math.PI*2;o.push([cx+Math.cos(t)*r,cz+Math.sin(t)*r])}return o}
 /* desenha as ilhas: o móvel (mesmo desenho dos módulos), as costas fechadas, a pedra, a cascata e as banquetas */
 function isl3(DRM){var mz=0;if(!S.isl||!S.isl.length)return 0;var TX=txRGB();
- S.isl.forEach(function(a){try{islFix(a);if(!a._rise)islClamp(a);var s=a.st,M=islM(a),cf=a.cor||'#e6d9be',n0=boxes.length,fe=+STD().esp||15;
+ S.isl.forEach(function(a){try{islFix(a,1);if(!a._rise)islClamp(a);var s=a.st,M=islM(a),cf=a.cor||'#e6d9be',n0=boxes.length,fe=+STD().esp||15;
   if(a._rise){B(boxes,0,a.w,0,a.h,0,a.d,cf)}
   else if(a.k==='mur'){var rc=a.cor||'#efebe3';B(boxes,0,a.w,0,a.h,0,a.d+15,rc);if(a.rev==='cer'){var gl=mixC?mixC(rc,'#000000',.12):'#d8d3ca';for(var gy=450;gy<a.h-10;gy+=450)B(boxes,0,a.w,gy-1,gy+1,-0.6,0,gl);for(var gx=450;gx<a.w-10;gx+=450)B(boxes,gx-1,gx+1,0,a.h,-0.6,0,gl)}}
   else{var vm=islVM(a),zi=window.MZ3I;fe=vm.esp;window.MZ3I=null;try{DRM(vm)}finally{window.MZ3I=zi}for(var i=n0;i<boxes.length;i++)shiftZ(boxes[i],fe)}

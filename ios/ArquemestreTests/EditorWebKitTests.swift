@@ -33870,6 +33870,22 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
        cômodos ou atravessando parede. O aviso sai uma vez (não repete a cada passo do arrasto). */
     /* ILHA-MANUAL (Chefe 04/12/2026, §12 + pedido "nenhum móvel muda de posição sozinho"): sem casa desenhada, a ilha que passa da largura do ambiente não
        é mais puxada pra dentro pelo 3D/DXF/campo/arrasto — o app avisa e o quadro da ilha tem "Trazer pra dentro" (com ↶). Projeto com ilha dentro abre igual. */
+    /* ILHA-FIX-LEVE (Code 2 04/12, varredura do Chefe): abrir o 3D e calcular peças/orçamento não limitam mais a posição nem a medida da ilha (islFix só
+       completa o que falta); limitar é só na criação e no gesto (campo, arrasto). Sem casa: z negativo e largura grande ficam e o aviso fica; com casa em
+       coordenada negativa a ilha não sai do cômodo. */
+    func testILHAFIXLEVE_3DEContasNaoLimitamAIlha() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
+        /* sem casa: ilha com z negativo (pra trás do fundo) e largura fora do limite do campo */loadState(initLimpo());S.W=3000;S.isl=[];var a=islNew('ilha');a.z=-300;a.w=6500;S.isl.push(a);draw();var Z=JSON.stringify(S.isl);open3D();await W(300);__build();budget();cutGroups();R.semCasa='z '+S.isl[0].z+' w '+S.isl[0].w+' · igual '+(JSON.stringify(S.isl)===Z)+' · aviso '+planAvisosFora().filter(function(c){return /Ilha/.test(c.texto)}).length;try{document.getElementById('v3x').click()}catch(_){}
+        /* com casa em coordenada negativa */loadState(initLimpo());S.isl=[];[[[-6000,-4000],[-2000,-4000]],[[-2000,-4000],[-2000,-500]],[[-2000,-500],[-6000,-500]],[[-6000,-500],[-6000,-4000]]].forEach(function(q){planAddWall(q[0],q[1],{})});planAddRoom([-4000,-2000],'C','sala');var b=islNew('ilha');b.x=-4500;b.z=-2500;S.isl.push(b);draw();open3D();await W(300);__build();R.casaNeg=S.isl[0].x+','+S.isl[0].z;try{document.getElementById('v3x').click()}catch(_){}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["semCasa"] as? String, "z -300 w 6500 · igual true · aviso 1", "sem casa: abrir o 3D e as contas não mexem na ilha (antes z 0 e w 6000); o aviso continua")
+        XCTAssertEqual(o["casaNeg"] as? String, "-4500,-2500", "casa em coordenada negativa: a ilha fica no cômodo (antes ia pra -1000,0)")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
+
     func testILHAMANUAL_SemCasaIlhaForaAvisaEBotaoTrazComDesfazer() async throws {
         let web = try await editor()
         let o = try await run(web, #"""

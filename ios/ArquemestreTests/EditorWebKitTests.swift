@@ -39750,4 +39750,47 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["L"] as? String, "cheia · nao · pergunta true · dica antes de responder false · nasceu false · dica no fim false · aba 0→0→0 · o existente igual true\ncheia · usar · pergunta true · dica antes de responder false · nasceu true · dica no fim true · aba 0→0→2 · o existente igual true\ncheia · sem responder · pergunta true · dica antes de responder false · nasceu false · dica no fim false · aba 0→0→0 · o existente igual true\nlarga · - · pergunta false · dica antes de responder true · nasceu true · dica no fim true · aba 0→2→2 · o existente igual true", "dica só com o módulo nascido")
         XCTAssertEqual(o["errs"] as? String, "")
     }
+
+    /* NASCE-INTEIRO (ressalvas do Code 3 no SEM-LUGAR-PEÇAS, via Chefe 05/12/2026; §12): (a) sala de 1000 × 1000 e Mesa em L de 1400 — nasce inteira e o
+       aviso diz o motivo real ("passa da parede", com quanto de cada lado), com registro na lista de avisos; (b) pé-direito de 600 e mesa de 750 — nasce
+       INTEIRA com a altura pedida e aviso do teto. Família: tampo em L, móvel do zero e acessório sozinho. Nada existente muda; salvar e reabrir igual.
+       Antes (30d2ad99): (a) "…ficou no centro, por cima de outro móvel" e lista vazia; (b) "ok false · Tampo da mesa 1400×600 | Tampo da mesa 800×600 · 3D 2
+       · h 600" com "⚠ Mesa em L: uma peça não entrou (o chão)". */
+    func testESCRITORIO_SalaPequenaOuTetoBaixoMovelNasceInteiroComMotivoRealNaLista() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var nomes=function(m){return partsOf(m).filter(function(p){return p.livre||p.ac}).map(function(p){return p.name.replace(' · livre','')+' '+Math.round(p.cl)+'×'+Math.round(p.cw)}).join(' | ')};
+        var tres=function(m){__build();var mi=S.mods.indexOf(m),o={};__boxes().forEach(function(b){if(parseInt(b.nm,10)===mi&&b.a>=.95)o[b.pk]=1});return Object.keys(o).length};
+        var av=function(m){return p06Avisos().filter(function(a){return a.mods.indexOf(m)>=0}).map(function(a){return a.tipo+': '+a.oque+' — '+a.quanto}).join(' ; ')};
+        var ult=function(){return String(LOG[LOG.length-1]||'').replace(/^.*?( · ⚠ )/,'…$1')};
+        /* (a) sala menor que o móvel: 1000 × 1000, Mesa em L de 1400 */
+        loadState(initLimpo());S.W=1000;S.RD=1000;S.mods=[];draw();await W(300);LOG.length=0;var r=E.mesaL();await W(400);
+        R.salaPequena='ok '+r.ok+' · '+partsOf(r.m).length+' peças · 3D '+tres(r.m)+' · h '+r.m.h+' b '+r.m.b;R.salaPequenaAviso=ult();R.salaPequenaLista=av(r.m);
+        /* (b) pé-direito menor que o móvel: 600 × mesa de 750 */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();await W(300);LOG.length=0;var r2=E.mesaL();await W(400);
+        R.tetoBaixo='ok '+r2.ok+' · '+nomes(r2.m)+' · 3D '+tres(r2.m)+' · h '+r2.m.h+' b '+r2.m.b;R.tetoBaixoAviso=ult();R.tetoBaixoLista=av(r2.m);
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();await W(300);LOG.length=0;var t=E.tampoL({h:750});await W(400);R.tetoBaixoTampo='ok '+t.ok+' · '+partsOf(t.m).length+' peças · do chão '+t.m.b+' · '+ult();
+        /* família no pé-direito baixo: tampo em L sozinho (acima), móvel do zero e acessório sozinho */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();await W(300);LOG.length=0;var z=E.doZero();await W(400);R.tetoBaixoZero='h '+z.m.h+' · '+ult()+' · lista '+(av(z.m).indexOf('passa do teto')>=0);
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();await W(300);LOG.length=0;var ac=E.acessorio('peU');await W(400);R.tetoBaixoAcess=nomes(ac.m)+' · h '+ac.m.h+' · '+ult()+' · lista '+(av(ac.m).indexOf('passa do teto')>=0);
+        /* sala normal: nenhum aviso a mais */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.mods=[];draw();await W(300);LOG.length=0;var r3=E.mesaL();await W(400);R.normal='ok '+r3.ok+' · '+partsOf(r3.m).length+' peças · aviso de fora '+/⚠/.test(LOG.join('|'))+' · lista ['+av(r3.m)+']';
+        /* ↶ e salvar/reabrir */
+        loadState(initLimpo());S.W=1000;S.RD=1000;S.mods=[];draw();await W(300);E.mesaL();await W(1000);var sv=JSON.stringify(snapState());loadState(JSON.parse(sv));draw();await W(300);R.reabre=partsOf(S.mods[0]).length+' peças · lista '+(av(S.mods[0]).length>0);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["salaPequena"] as? String, "ok true · 5 peças · 3D 5 · h 750 b 0", "sala menor que o móvel: nasce inteiro (5 peças em partsOf e no 3D), com a medida pedida")
+        XCTAssertEqual(o["salaPequenaAviso"] as? String, "… · ⚠ sem lugar livre na sala: ficou no centro, passa da parede (esquerda 200 mm, direita 200 mm). Arraste pra ajustar; o aviso de interseção continua", "o aviso diz o motivo REAL (parede, com quanto passou de cada lado), não \"outro móvel\"")
+        XCTAssertEqual(o["salaPequenaLista"] as? String, "fora: Módulo 1 · Mesa em L passa da parede — esquerda 200 mm, direita 200 mm", "registro permanente na lista de avisos (p06Avisos)")
+        XCTAssertEqual(o["tetoBaixo"] as? String, "ok true · Tampo da mesa 1400×600 | Tampo da mesa 800×600 | Pé painel 725×600 | Pé painel 725×600 | Pé painel 725×600 · 3D 5 · h 750 b 0", "pé-direito menor que o móvel: nasce INTEIRO, com a altura pedida (antes: 2 de 5 peças, altura cortada pra 600)")
+        XCTAssertEqual(o["tetoBaixoAviso"] as? String, "… · ⚠ nasceu inteiro, mas passa do teto (150 mm). Arraste pra ajustar; o aviso de interseção continua", "aviso do teto, com quanto passou")
+        XCTAssertEqual(o["tetoBaixoLista"] as? String, "fora: Módulo 1 · Mesa em L passa do teto — 150 mm", "registro permanente do teto na lista de avisos")
+        XCTAssertEqual(o["tetoBaixoTampo"] as? String, "ok true · 2 peças · do chão 725 · … · ⚠ nasceu inteiro, mas passa do teto (150 mm). Arraste pra ajustar; o aviso de interseção continua", "tampo em L sozinho no pé-direito baixo")
+        XCTAssertEqual(o["tetoBaixoZero"] as? String, "h 750 · … · ⚠ nasceu inteiro, mas passa do teto (150 mm). Arraste pra ajustar; o aviso de interseção continua · lista true", "móvel do zero no pé-direito baixo: altura pedida, aviso e lista")
+        XCTAssertEqual(o["tetoBaixoAcess"] as? String, "Pé metálico em U 725×50 · h 725 · … · ⚠ nasceu inteiro, mas passa do teto (125 mm). Arraste pra ajustar; o aviso de interseção continua · lista true", "acessório sozinho no pé-direito baixo: medida dele, aviso e lista")
+        XCTAssertEqual(o["normal"] as? String, "ok true · 5 peças · aviso de fora false · lista []", "sala normal: nenhum aviso a mais")
+        XCTAssertEqual(o["reabre"] as? String, "5 peças · lista true", "salvar e reabrir: as 5 peças e o registro na lista continuam")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

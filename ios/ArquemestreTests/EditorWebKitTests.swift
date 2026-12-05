@@ -19909,7 +19909,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["desfazBit"] as? Bool, true)
         XCTAssertEqual(o["refazBit"] as? Bool, true)
         XCTAssertEqual(o["travado"] as? String, "não andou · 🔒 Módulo travado · 4 toques em cima destrava")
-        XCTAssertEqual(o["colisao"] as? String, "⚠ Fica por cima de: Superior 1000 × 750 (sobrepõe 2 mm).")
+        /* PASSO-ENCOSTADO (ordem do Chefe em 05/12/2026, item b; §12 "nenhum botão mudo"): encostado no vizinho, a pergunta agora sai já no 1º mm que entra (antes o 1º passo de 1 mm passava calado por ficar abaixo da folga de colisão e a pergunta só vinha no 2º: "sobrepõe 2 mm") */
+        XCTAssertEqual(o["colisao"] as? String, "⚠ Fica por cima de: Superior 1000 × 750 (sobrepõe 1 mm).")
         XCTAssertEqual(o["colisaoNaoAplicou"] as? Bool, true)
         XCTAssertEqual(o["cancelar"] as? Bool, true)
         XCTAssertEqual(o["tampIgual"] as? Bool, true)

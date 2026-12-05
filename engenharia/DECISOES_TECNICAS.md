@@ -769,3 +769,7 @@ Palavras do Adauto, respondendo às duas dúvidas (C e E): **"1 e 2 livre escolh
 - **No 3D:** a câmera não é mexida (é do Claude 7). Esconder a posterior quando a câmera está atrás dela fica com o tratamento de parede nova de hoje (room3xw); pendente de conferir com o Claude 7.
 - Projeto sem `S.wall.B` abre igual.
 - **Teste:** testAREALIVRE_Parede4.
+
+## PAREDE-4-SEGUE · a parede posterior não acompanha o ambiente sozinha (Chefe 05/12/2026)
+- Mudou largura (`S.W`) ou profundidade (`roomD()`) depois de ligar: a parede fica onde está. Aviso "a Parede posterior ficou em X; o ambiente agora tem Y" + botão "↔ Ajustar parede posterior" no quadro do Ambiente, com prévia (de → pra) e ↶.
+- O ajuste muda só a linha da parede; oculta continua oculta; móvel na face dela fica onde está (a prévia diz). Mover o móvel junto ou avisar a folga: aguardando o Chefe.

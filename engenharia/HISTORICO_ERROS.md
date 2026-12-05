@@ -6914,6 +6914,15 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - Os 16 asserts a mais (P02, MOV3DTIPOS, EXPLODIDA, GIZMO, MEDOBJ, Rodapé contínuo) batem.
   - 8 casos de unidade (crua, várias linhas, continuação, escapes, linha em branco) e 2 recusas.
 
+## ESCRITORIOS-SAN · subir/descer o gaveteiro ligava/desligava rodapé, travessa e moldura sozinho (achado do Claude 10; pedido do Chefe 05/12/2026; Claude 5)
+- **Reproduzido (24513854):**
+  - gaveteiro volante com rodízio subindo (b=300): perde os 4 rodízios e a travessa frontal, e ganha base superior;
+  - gaveteiro suspenso descendo ao chão (b=0): ganha rodapé, moldura e 8 peças de pedestal.
+  - Mesa reta: nada mudava (as peças da caixa estão em m.xp).
+- **Causa:** o `sanM` guarda e devolve rodapé, travessa e moldura pela altura (`_noChao`), liga a travessa pela regra "sem régua e sem moldura fecha com travessa" e mexe na folga (`_fg`). Isso valia pra todo módulo de caixa.
+- **Correção num lugar só:** `movelEsc(m)` = marca única `m.mesa` (mesa e gaveteiro; combinado com Claude 9/10). O `sanM` pula essas regras pro móvel de escritório. Os gaveteiros do catálogo nascem com `m.mesa='gaveteiro'` (escMarca), sem passar pela montagem da mesa.
+- **Teste:** `testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho` (b 300 → 0 → 500 → 0, largura, altura, profundidade). Falha em 24513854 e passa depois.
+
 ## TAMPO-E1 · móvel-tampo com duas fontes de medida (auditorias do Code 2 e do Code 3 no e3288ac/1124e39, 05/12/2026) — Claude 10
 - **Módulo:** tampos não retangulares (ESCRITÓRIO etapa 6), `editor.html`, bloco TAMPO. Nunca foi publicado.
 - **Como reproduzir:** criar um tampo redondo Ø 1200 e digitar 1500 na Largura da aba Estrutura. Antes: módulo 1500 (2D, 3D, colisão) e peça/corte/DXF 1200 × 1200. No 549c3c2 o campo voltava pro valor de antes com aviso (campo que recusa o que a pessoa digitou — reprovado pelo Chefe, §12).

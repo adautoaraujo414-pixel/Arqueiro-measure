@@ -35762,7 +35762,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length,T=window.TAMPO,r2=function(v){return Math.round(v*100)/100};
         /* corpus antigo: cada modelo do catálogo, peças e corte, com a impressão digital tirada ANTES desta etapa (commit 4ff254f) */
-        var L_=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L_.indexOf(t)<0)L_.push(t)})});var hh=5381,n=0,comCt=0,comTampo=0,H=function(s){for(var i=0;i<s.length;i++)hh=((hh*33)^s.charCodeAt(i))>>>0};
+        var NOVOS_=/^(Mesa reta \d+ × \d+|Gaveteiro volante 3 gavetas com rodízio|Gaveteiro suspenso 2 gavetas)$/;/* corpus ANTIGO: só os modelos que já existiam no 4ff254f (mesas e gaveteiros novos do escritório, do Claude 5, entraram depois — merge de 05/12) */var L_=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&!NOVOS_.test(t.n)&&L_.indexOf(t)<0)L_.push(t)})});var hh=5381,n=0,comCt=0,comTampo=0,H=function(s){for(var i=0;i<s.length;i++)hh=((hh*33)^s.charCodeAt(i))>>>0};
         for(var i=0;i<L_.length;i++){loadState(initLimpo());S.W=4000;S.mods=[];try{newTpl(JSON.parse(JSON.stringify(L_[i])))}catch(_){continue}draw();loadState(JSON.parse(JSON.stringify(snapState())));draw();
          S.mods.forEach(function(m){partsOf(m).forEach(function(p){if(p.ct)comCt++;H([p.name,p.x,p.y,p.w,p.h,p.cl,p.cw,p.mat,p.pk,p.noCut?1:0].join('|'))});cutLines(m).forEach(function(l){H([l.name,l.L,l.W,l.qty,l.mat,l.fin].join('|'))});H([m.w,m.h,m.d,m.b].join('|'));if(m.tampo!==undefined)comTampo++});n++}
         R.corpus=n+' modelos · '+hh+' · com contorno '+comCt+' · com tampo '+comTampo;
@@ -35925,7 +35925,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,T=window.TAMPO,F=['red','semi','trap','ergo','curvo','pts'],r2=function(v){return Math.round(v*100)/100};
         /* corpus antigo: fita (branca, cor, larga) e ferragens de cada modelo do catálogo, com a impressão digital tirada ANTES desta etapa (commit 4ff254f) */
-        var L_=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&L_.indexOf(t)<0)L_.push(t)})});var hh=5381,n=0,H=function(s){for(var i=0;i<s.length;i++)hh=((hh*33)^s.charCodeAt(i))>>>0};
+        var NOVOS_=/^(Mesa reta \d+ × \d+|Gaveteiro volante 3 gavetas com rodízio|Gaveteiro suspenso 2 gavetas)$/;/* corpus ANTIGO: só os modelos que já existiam no 4ff254f (mesas e gaveteiros novos do escritório, do Claude 5, entraram depois — merge de 05/12) */var L_=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&!NOVOS_.test(t.n)&&L_.indexOf(t)<0)L_.push(t)})});var hh=5381,n=0,H=function(s){for(var i=0;i<s.length;i++)hh=((hh*33)^s.charCodeAt(i))>>>0};
         for(var i=0;i<L_.length;i++){loadState(initLimpo());S.W=4000;S.mods=[];try{newTpl(JSON.parse(JSON.stringify(L_[i])))}catch(_){continue}draw();S.mods.forEach(function(m){var c=mCost(m);H([r2(c.tB*1000),r2(c.tC*1000),r2(c.tT*1000),r2(c.aB*1e6),r2(c.aC*1e6),r2(c.aF*1e6),c.dob,c.drw,c.pux].join('|'));partsOf(m).forEach(function(p){H(p.pk+'='+edgeSidesOf(m,p)+'='+r2(edgeMmOf(m,p)))})});n++}
         R.corpus=n+' modelos · '+hh;
         if(!T||!T.bordas){return JSON.stringify(R)}
@@ -35978,7 +35978,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,T=window.TAMPO,r2=function(v){return Math.round(v*100)/100};
         loadState(initLimpo());S.W=5000;S.mods=[];draw();
         /* catálogo: os tampos foram ACRESCENTADOS na categoria Escritório; os itens de antes continuam, na mesma ordem */
-        var C=CATS.filter(function(c){return c.id==='escr'})[0],N=C.it.map(function(q){return q.n});R.cat=N.filter(function(n){return /^Tampo /.test(n)}).length+' tampos · antes deles '+N.slice(0,7).join(' / ')+' · total '+N.length+' · sem tampo '+N.filter(function(n){return !/^Tampo /.test(n)}).length;
+        var C=CATS.filter(function(c){return c.id==='escr'})[0],N=C.it.map(function(q){return q.n});R.cat=N.filter(function(n){return /^Tampo /.test(n)}).length+' tampos · antes deles '+N.slice(0,7).join(' / ')+' · tampos no fim '+N.slice(-6).every(function(n){return /^Tampo /.test(n)})+' · os outros continuam '+(N.filter(function(n){return !/^Tampo /.test(n)}).length>=12);
         /* criar pelo catálogo: nasce na área livre, com os padrões, e o painel abre no quadro do tampo */
         var cria=function(f){var it=C.it.filter(function(q){return q.act==='tampo'&&q.tf===f})[0];catAct2(it);return S.m};
         var m=cria('semi');await W(50);var Q=function(){return document.querySelector('#bd [data-tampo]')},set=async function(sel,v){var i=Q().querySelector(sel);i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}));await W(30)},pc=function(x){var p=partsOf(x||S.m)[0];return p.cl+'×'+p.cw+' e'+p.mat},cx=function(x){x=x||S.m;return x.w+'×'+x.h+'×'+x.d+' topo '+(x.b+x.h)};
@@ -36001,7 +36001,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         /* módulo comum: sem quadro de tampo */loadState(initLimpo());S.W=3000;S.mods=[];draw();var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n==='Balcão 2 portas')it=t})});newTpl(JSON.parse(JSON.stringify(it)));S.tab=0;panel();await W(30);R.comum='quadro '+document.querySelectorAll('#bd [data-tampo]').length;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["cat"] as? String, "6 tampos · antes deles Prateleira suspensa · canto quadrado / Prateleira suspensa · canto arredondado / Gaveteiro de escrivaninha / Armário baixo 2 portas / Armário de correr (arquivo) / Nicho aéreo / Caixa livre vazia · total 18 · sem tampo 12", "6 tampos acrescentados; os itens de antes continuam na mesma ordem")
+        XCTAssertEqual(o["cat"] as? String, "6 tampos · antes deles Prateleira suspensa · canto quadrado / Prateleira suspensa · canto arredondado / Gaveteiro de escrivaninha / Armário baixo 2 portas / Armário de correr (arquivo) / Nicho aéreo / Caixa livre vazia · tampos no fim true · os outros continuam true", "6 tampos acrescentados no fim; os itens de antes continuam na mesma ordem (05/12, merge com claude/escritorios: sem contar o total, que cresce com os itens dos outros)")
         XCTAssertEqual(o["criou"] as? String, "semi · L · 1200×600 e25 · módulo 1200×25×600 topo 750 · aba 0 · quadro true · campos d=1200,e=25", "nasce como móvel livre com os padrões (semicircular Ø 1200, 25 mm, topo a 750) e o painel abre no quadro")
         XCTAssertEqual(o["diametro"] as? String, "1500×750 e25 · módulo 1500×25×750 topo 750 · área 883572.93 = 883572.93 · campo 1500", "diâmetro por número: peça, módulo e área (π·r²/2) acompanham")
         XCTAssertEqual(o["espessura"] as? String, "1500×750 e18 · módulo 1500×18×750 topo 750 · chapa MDF 18 mm · Cor", "espessura muda a chapa; o topo fica na mesma altura")
@@ -36133,6 +36133,153 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["sobe"] as? String, "rod false mold false peças 1", "subir de volta também não liga nada")
         XCTAssertEqual(o["esp"] as? String, "módulo 25 · campo 25 · lista MDF 25 mm · nome da peça no corte Tampo redondo · NA COR", "m.esp = espessura do tampo: campo e lista do módulo dizem 25")
         XCTAssertEqual(o["reabre"] as? String, "igual true · 111111", "salvar e reabrir")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ESCRITORIOS-MESA (pedido do Adauto 04/12/2026, etapa 1 dos Escritórios, via Chefe): "Mesa reta" como UM módulo livre editável por peça, sem editor
+       novo e sem geometria nova: caixa livre sem as peças da caixa + 4 peças livres (tampo 25, 2 pés painel 25, saia 350). partsOf = 3D = lista = corte =
+       orçamento = DXF ao criar e depois de editar peça e espessura; salvar/reabrir; duplicar; ↶ desfaz a criação; os itens do Escritório continuam. */
+    func testESCRITORIO_MesaReta() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        /* catálogo: os 7 de antes + 3 mesas */
+        var cat=CATS.filter(function(q){return q.id==='escr'})[0];R.catalogo=cat.it.map(function(q){return (typeof q==='number'?TPL[q]:q).n}).join(' | ');
+        /* medidor: partsOf × 3D × lista × corte × orçamento × DXF */
+        var med=async function(m){var mi=S.mods.indexOf(m),P=partsOf(m),pk=P.map(function(p){return p.pk}).sort();
+         var nm=P.map(function(p){return p.name.replace(' · livre','')+' '+p.cl+'×'+p.cw+'×'+p.mat}).join(', ');
+         open3D();await W(350);__build();var B3=new Set(__boxes().filter(function(b){return String(b.nm||'').indexOf(mi+':')===0&&b.pk}).map(function(b){return b.pk}));fecha3();await W(80);
+         var ok3=pk.every(function(k){return B3.has(k)})&&B3.size===pk.length;
+         var L=cutLines(m),nL=L.reduce(function(a,l){return a+l.qty},0),okL=nL===P.length&&L.every(function(l){return P.some(function(p){return p.cl===l.L&&p.cw===l.W&&p.mat===l.mat})});
+         var G=cutGroups(),nG=G.ord.reduce(function(a,k){return a+G.map[k].qty},0);
+         var bg=budget(),nPl=(bg.plan&&bg.plan.groups||[]).reduce(function(a,g){return a+(g.sheets||[]).reduce(function(b,s){return b+(s.used||[]).length},0)},0),esp=(bg.plan&&bg.plan.groups||[]).map(function(g){return g.mat}).sort().join('+');
+         var D=dxfPecas().pecas,okD=D.length===P.length&&D.every(function(d){return P.some(function(p){return p.cl===d.L&&p.cw===d.W&&p.mat===d.esp})});
+         return nm+' · 3D '+ok3+' · lista '+okL+' · corte '+(nG===P.length)+' · orçamento '+(nPl===P.length)+' ('+esp+') · DXF '+okD};
+        /* criar pelo catálogo (o mesmo toque do Criar) */
+        var t=achar('Mesa reta 140 × 60');newTpl(t);var m=S.mods[S.mods.length-1];await W(100);R.criada=await med(m);
+        
+        /* editar uma peça (quadro das peças livres): pé 25 → 18 e saia mais alta */
+        var pe=m.pl.filter(function(q){return q.k==='pe'})[0],sa=m.pl.filter(function(q){return q.k==='saia'})[0];espPecaSet(m,EM.pkDe(pe),0,18,25);var r=EM.pecaMuda(m,sa,{h:400});draw();
+        R.editada='pé '+EM.corte(pe).join('×')+'×'+EM.eDe(pe)+' · saia '+(r.ok?EM.corte(sa).join('×'):'NÃO: '+r.com)+' · '+(await med(m)).split(' · ').slice(1).join(' · ');
+        /* salvar, fechar e reabrir */
+        var sv=J(snapState());loadState(JSON.parse(sv));draw();var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa)};dif(JSON.parse(sv),JSON.parse(J(snapState())),'');
+        R.reabre=(o_.filter(function(p){return !/\.wing$/.test(p)}).join(',')||'igual')+' · '+partsOf(S.mods[0]).length+' peças';
+        /* duplicar (mesma conta do ⧉ Copiar este módulo) */
+        m=S.mods[0];var cp=modCopy(m);draw();R.duplicar=cp?(partsOf(cp).map(function(p){return p.cl+'×'+p.cw+'×'+p.mat}).join(',')===partsOf(m).map(function(p){return p.cl+'×'+p.cw+'×'+p.mat}).join(','))+' · ids '+(cp.pl&&cp.pl[0].id!==m.pl[0].id?'novos':'iguais')+' · '+S.mods.length+' módulos':'não copiou';
+        /* desfazer a criação: some inteira (um passo) */
+        loadState(c);draw();await W(1100);newTpl(achar('Mesa reta 120 × 60'));await W(1100);document.getElementById('und').click();await W(150);R.desfaz=S.mods.length;
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "Prateleira suspensa · canto quadrado | Prateleira suspensa · canto arredondado | Gaveteiro de escrivaninha | Armário baixo 2 portas | Armário de correr (arquivo) | Nicho aéreo | Caixa livre vazia | Mesa reta 120 × 60 | Mesa reta 140 × 60 | Mesa reta 160 × 60 | Gaveteiro volante 3 gavetas com rodízio | Gaveteiro suspenso 2 gavetas | Estante de livros alta | Armário alto 2 portas (arquivo) | Gaveteiro volante 3 gavetas | Escrivaninha com gaveteiro | Armário livre · montar do zero | Tampo semicircular Ø 1200 | Tampo redondo (mesa de reunião) Ø 1200 | Tampo trapezoidal 1400/1000 × 600 | Tampo ergonômico em L 1400 × 1400 | Tampo curvo (frente em arco) 1400 × 600 | Tampo personalizado (contorno por pontos)", "05/12, merge com claude/escritorios-10: os 6 tampos da etapa 6 (Claude 10) entram no fim; mesas e gaveteiros na mesma ordem")
+        XCTAssertEqual(o["criada"] as? String, "Tampo da mesa 1400×600×25, Pé painel 725×550×25, Pé painel 725×550×25, Painel frontal (saia) 1350×350×15 · 3D true · lista true · corte true · orçamento true (15+25) · DXF true")
+        XCTAssertEqual(o["editada"] as? String, "pé 725×550×18 · saia 1350×400 · 3D true · lista true · corte true · orçamento true (15+18+25) · DXF true")
+        XCTAssertEqual(o["reabre"] as? String, "igual · 4 peças")
+        XCTAssertEqual(o["duplicar"] as? String, "true · ids iguais · 2 módulos")
+        XCTAssertEqual(o["desfaz"] as? Int, 0)
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ESCRITORIOS-GAV (pedido do Adauto 04/12/2026, etapa 2 dos Escritórios, via Chefe): gaveteiro volante (3 gavetas, rodízio 50, 1 fechadura) e suspenso
+       (2 gavetas) com a gaveta de sempre. Rodízio = tipo de pé (mesmo mecanismo do pé de metal: peça sem corte, 3D redondo, lista e orçamento); fechadura =
+       acessório do módulo (m.fech: lista e orçamento, sem peça). TODAS as gavetas abrem pra frente do móvel livre girado em 0/37/90/145/233/300° e fecham de
+       volta; botão da fechadura com ↶; duplicar; salvar/reabrir; nada de rodízio/fechadura no corte nem no DXF. */
+    func testESCRITORIO_Gaveteiros() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        newTpl(achar('Gaveteiro volante 3 gavetas com rodízio'));var v=S.mods[S.mods.length-1];newTpl(achar('Gaveteiro suspenso 2 gavetas'));var s=S.mods[S.mods.length-1];draw();
+        /* peças, acessórios, lista, orçamento, corte, DXF */
+        var desc=function(m){var P=partsOf(m),r=mCost(m),cut=cutLines(m),rz=P.filter(function(p){return p.pe}).length;return 'gavetas '+r.drw+' · rodízios '+r.pesZ+' ('+rz+' peças sem corte) · fechadura '+r.fech+' · corte sem rodízio '+!cut.some(function(l){return /Rodízio/.test((l.names||[]).join())})};
+        R.volante=[v.w,v.h,v.d,'rod '+v.rodMm].join('×')+' · '+desc(v);R.suspenso=[s.w,s.h,s.d,'b '+s.b].join('×')+' · '+desc(s);
+        var PA=prAuto(budget());R.orcamento=PA.filter(function(r){return /^(rodizio|fechadura|cor)$/.test(r[0])}).map(function(r){return r[0]+'='+r[3]}).join(' ');
+        var cp=modCopy(v);draw();R.duplicar=cp?(desc(cp)===desc(v)?'igual':'diferente: '+desc(cp)):'não copiou';if(cp){S.mods.splice(S.mods.indexOf(cp),1);draw()}
+        R.dxf=!dxfPecas().pecas.some(function(p){return /Rodízio|Fechadura/.test(p.nome)});
+        /* 3D: rodízios e altura */
+        open3D();await W(400);__build();var mi=S.mods.indexOf(v),B=__boxes().filter(function(b){return String(b.nm||'').indexOf(mi+':')===0});R.v3d='y '+Math.round(Math.min.apply(0,B.map(function(b){return b.y0})))+'..'+Math.round(Math.max.apply(0,B.map(function(b){return b.y1})))+' · rodízios '+B.filter(function(b){return /:Rodízio/.test(b.nm)}).length;fecha3();await W(100);
+        /* gavetas abrindo com o módulo livre girado em vários ângulos (volante e suspenso) */
+        var frentes=function(m){__build();var mi=S.mods.indexOf(m),G={};__boxes().forEach(function(b){if(String(b.nm||'').indexOf(mi+':Frente de gaveta')===0){var k=b.pk||b.nm,a=b.gp&&b.gp.a?b.gp.a:null,cx=a?a.reduce(function(t,p){return t+p[0]},0)/a.length:(b.x0+b.x1)/2,cz=a?a.reduce(function(t,p){return t+p[2]},0)/a.length:(b.z0+b.z1)/2;(G[k]=G[k]||[]).push([cx,cz])}});var o={};Object.keys(G).forEach(function(k){var L=G[k];o[k]=[L.reduce(function(t,p){return t+p[0]},0)/L.length,L.reduce(function(t,p){return t+p[1]},0)/L.length]});return o};
+        var giros=[];for(const m of [v,s]){lvSolta(m)}draw();
+        for(const m of [v,s]){var Ls=[];for(const ang of [0,37,90,145,233,300]){m.rot=ang;m.lx=m===v?1500:3000;m.lz=1500;draw();open3D();await W(300);var A=frentes(m),mi_=S.mods.indexOf(m);Object.keys(A).forEach(function(k){window.__open1(mi_,k)});await W(1700);var Bf=frentes(m);
+          var ok=Object.keys(A).every(function(k){var d=[Bf[k][0]-A[k][0],Bf[k][1]-A[k][1]],L=Math.hypot(d[0],d[1]),a=Math.atan2(d[1],d[0])*180/Math.PI,esp=((90+ang)%360+540)%360-180,da=Math.abs(((a-esp)%360+540)%360-180);return L>100&&da<2});
+          Object.keys(A).forEach(function(k){window.__open1(mi_,k)});await W(1700);var Cf=frentes(m),volta=Object.keys(A).every(function(k){return Math.hypot(Cf[k][0]-A[k][0],Cf[k][1]-A[k][1])<1});fecha3();await W(80);Ls.push(ang+'° '+(ok?'abre pra frente':'ERRADO')+(volta?'':' · NÃO FECHOU'))}giros.push(Object.keys(frentes(m)).length+' gavetas: '+Ls.join(', '))}
+        R.giradoVolante=giros[0];R.giradoSuspenso=giros[1];
+        /* editar: fechadura e tipo do pé pelos botões da aba Estrutura (↶) */
+        S.m=v;S.tab=0;panel();var sec=document.querySelector('#bd [data-rdsec]');if(sec&&sec.nextElementSibling&&sec.nextElementSibling.hidden)sec.click();await W(50);var bf=document.querySelector('#bd [data-fech="0"]');R.botaoFech=!!bf;await W(1100);if(bf)bf.click();await W(80);var f1=mCost(v).fech;await W(1100);document.getElementById('und').click();await W(150);R.fech='tirou '+f1+' · ↶ '+mCost(S.mods.filter(function(q){return q.uid===v.uid})[0]||v).fech;
+        /* salvar/reabrir e duplicar */
+        var sv=J(snapState());loadState(JSON.parse(sv));draw();var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa)};dif(JSON.parse(sv),JSON.parse(J(snapState())),'');R.reabre=o_.join(',')||'igual';
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["volante"] as? String, "400×600×500×rod 50 · gavetas 3 · rodízios 4 (4 peças sem corte) · fechadura 1 · corte sem rodízio true")
+        XCTAssertEqual(o["suspenso"] as? String, "400×300×450×b 425 · gavetas 2 · rodízios 0 (0 peças sem corte) · fechadura 0 · corte sem rodízio true")
+        XCTAssertEqual(o["orcamento"] as? String, "cor=5 rodizio=4 fechadura=1")
+        XCTAssertEqual(o["duplicar"] as? String, "igual")
+        XCTAssertEqual(o["dxf"] as? Bool, true)
+        XCTAssertEqual(o["v3d"] as? String, "y 0..600 · rodízios 4")
+        XCTAssertEqual(o["giradoVolante"] as? String, "3 gavetas: 0° abre pra frente, 37° abre pra frente, 90° abre pra frente, 145° abre pra frente, 233° abre pra frente, 300° abre pra frente")
+        XCTAssertEqual(o["giradoSuspenso"] as? String, "2 gavetas: 0° abre pra frente, 37° abre pra frente, 90° abre pra frente, 145° abre pra frente, 233° abre pra frente, 300° abre pra frente")
+        XCTAssertEqual(o["botaoFech"] as? Bool, true)
+        XCTAssertEqual(o["fech"] as? String, "tirou 0 · ↶ 1")
+        XCTAssertEqual(o["reabre"] as? String, "igual")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ESCRITORIOS-MESA · espessura da peça livre (Chefe 05/12/2026, nota do Claude 10: "a peça livre tem espessura fixa de 15"; o Adauto quer espessura editável
+       por peça): campo opcional q.e. Peça livre de projeto antigo (sem q.e) abre igual, 15, partsOf/3D/arquivo idênticos; espessura pelo quadro (ESP-PECA)
+       grava q.e e muda partsOf, 3D, lista, DXF e plano (chapa 25); ↶ volta ao formato antigo (sem o campo); reabrir igual. */
+    func testESCRITORIO_PecaLivreEspessuraPropriaCompativel() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var fecha3=function(){try{var v3=document.getElementById('v3');if(v3&&!v3.hidden){[].filter.call(document.querySelectorAll('#v3 button'),function(b){return /Fechar/.test(b.textContent)})[0].click()}}catch(e){}};
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        /* projeto antigo: peça livre criada como o app criava (EM.pecaNova, sem "e") e reaberta */
+        newTpl(achar('Caixa livre vazia'));var m=S.mods[0];var r0=EM.pecaNova(m,{k:'peca',ax:'z',x:100,y:100,z:200,w:300,h:200,d:15});draw();var arq=J(snapState());R.criou=!!(r0&&r0.ok);
+        loadState(JSON.parse(arq));draw();m=S.mods[0];var pk=EM.pkDe(m.pl[0]),P=function(){return partsOf(m).filter(function(p){return p.pk===pk})[0]};
+        var t3=async function(){open3D();await W(300);__build();var mi=S.mods.indexOf(m),B=__boxes().filter(function(b){return b.pk===pk&&String(b.nm||'').indexOf(mi+':')===0});fecha3();await W(80);return B.length?Math.round(Math.max.apply(0,B.map(function(b){return b.z1}))-Math.min.apply(0,B.map(function(b){return b.z0}))):-1};
+        var o_=[],dif=function(a,b,pa){if(J(a)===J(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object')new Set(Object.keys(a).concat(Object.keys(b))).forEach(function(k){dif(a[k],b[k],pa+'.'+k)});else o_.push(pa)};dif(JSON.parse(arq),JSON.parse(J(snapState())),'');
+        R.antiga='mat '+P().mat+' · '+P().cl+'×'+P().cw+' · 3D esp '+(await t3())+' · sem campo e '+!('e' in m.pl[0])+' · arquivo '+(o_.filter(function(p){return !/\.wing$/.test(p)}).join(',')||'igual');
+        /* espessura própria pela mesma função do quadro (ESP-PECA) */
+        await W(1100);espPecaSet(m,pk,2,25,15);var L=cutLines(m).filter(function(l){return (l.pks||[]).indexOf(pk)>=0||(l.names||[]).join().indexOf('Peça 15 mm · livre')>=0})[0];
+        var D=dxfPecas().pecas.filter(function(d){return (d.ori||'').indexOf(pk)>=0})[0],G=(budget().plan.groups||[]).map(function(g){return g.mat}).filter(function(x){return +x===25}).length;
+        R.e25='mat '+P().mat+' · e '+m.pl[0].e+' · 3D esp '+(await t3())+' · lista '+(L?L.mat:'-')+' · DXF '+(D?D.esp:'-')+' · plano chapa 25 '+(G>0);
+        await W(1100);document.getElementById('und').click();await W(150);m=S.mods[0];R.desfaz='mat '+partsOf(m).filter(function(p){return p.pk===pk})[0].mat+' · sem campo e '+!('e' in m.pl[0]);
+        await W(1100);espPecaSet(m,pk,2,25,15);var sv=J(snapState());loadState(JSON.parse(sv));draw();m=S.mods[0];R.reabre=(J(snapState())===sv)+' · e '+m.pl[0].e;
+        R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["criou"] as? Bool, true)
+        XCTAssertEqual(o["antiga"] as? String, "mat 15 · 300×200 · 3D esp 15 · sem campo e true · arquivo igual")
+        XCTAssertEqual(o["e25"] as? String, "mat 25 · e 25 · 3D esp 25 · lista 25 · DXF 25 · plano chapa 25 true")
+        XCTAssertEqual(o["desfaz"] as? String, "mat 15 · sem campo e true")
+        XCTAssertEqual(o["reabre"] as? String, "true · e 25")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    /* ESCRITORIOS-SAN (Chefe 05/12/2026, achado do Claude 10 no mesmo mecanismo caixa livre + m.xp): subir/descer o móvel e mudar medidas não liga nem gera peça
+       nenhuma sozinho na mesa reta, no gaveteiro volante e no suspenso (o sanM ligava/desligava rodapé, travessa e moldura pela altura e fechava com travessa).
+       Exceção num lugar só: movelEsc(m) = marca única m.mesa. Antes (24513854): volante subindo perdia os rodízios e a travessa; suspenso no chão ganhava
+       rodapé, moldura e 8 peças de pedestal. */
+    func testESCRITORIO_SubirDescerEMudarMedidaNaoLigaNemGeraPecaSozinho() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var R={},J=JSON.stringify,e0=(window.__errs||[]).length;
+        var achar=function(nm){var it=null;CATS.forEach(function(c){c.it.forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&!t.act&&t.n===nm)it=t})});return it?JSON.parse(J(it)):null};
+        var c=JSON.parse(J(snapState()));['mods','stones','stw','fr','rp','ops','isl','geo','xw'].forEach(function(k){c[k]=[]});c.mi=-1;loadState(c);S.env='escr';S.room='escr';draw();
+        var pk=function(m){return partsOf(m).map(function(p){return p.name}).sort().join(',')};
+        var flags=function(m){return ['rod','mold','trav','tl','tr','tb','fundo','regua','base'].map(function(k){return k+'='+(m[k]?1:0)}).join(' ')};
+        var L=[];for(const nm of ['Mesa reta 120 × 60','Gaveteiro volante 3 gavetas com rodízio','Gaveteiro suspenso 2 gavetas']){
+         var c2=JSON.parse(J(snapState()));c2.mods=[];c2.mi=-1;loadState(c2);draw();newTpl(achar(nm));var m=S.mods[0];S.m=m;draw();var p0=pk(m),f0=flags(m),o=[];
+         for(const st of [['b',300],['b',0],['b',500],['b',0],['w',m.w+200],['h',m.h+50],['d',m.d-50]]){setv(st[0],st[1]);await W(60);draw();var p1=pk(m),f1=flags(m);if(p1!==p0||f1!==f0){var a=p0.split(','),b=p1.split(',');o.push(st[0]+'='+st[1]+': +'+b.filter(function(x){return a.indexOf(x)<0}).join('/')+' -'+a.filter(function(x){return b.indexOf(x)<0}).join('/')+' | '+f1)}}
+         L.push(nm+': '+(o.join(' ; ')||'nada novo'))}
+        R.L=L.join('\n');R.errs=(window.__errs||[]).length-e0;return J(R);
+        """#)
+        XCTAssertEqual(o["L"] as? String, "Mesa reta 120 × 60: nada novo\nGaveteiro volante 3 gavetas com rodízio: nada novo\nGaveteiro suspenso 2 gavetas: nada novo", "nada novo em nenhum dos três")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

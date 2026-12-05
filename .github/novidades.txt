@@ -318,3 +318,4 @@
 • Aviso de módulo criado: agora sai "Adicionado: X" (ou "Adicionado na área livre: X"), certo pra qualquer nome. Antes saía "Mesa reta adicionado".
 • Pergunta de espaço com pedra: quando o módulo não cabe embaixo da pedra mas cabe na parede fora dela, a pergunta diz isso: "Não cabe embaixo da pedra", quanto cabe embaixo dela e o vão livre que a parede tem fora da pedra. Antes dizia que o maior espaço livre era só o de baixo da pedra.
 • Altura do chão digitada: o número digitado fica como você digitou. Se o módulo passar do teto, o app avisa quanto é o máximo e não muda nada. Antes ele era baixado sozinho, sem aviso.
+• Espelho na porta com puxador de cava: quando o espelho entra na faixa da cava, o app avisa onde e quanto cobre. Nada é mudado sozinho.

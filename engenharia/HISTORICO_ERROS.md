@@ -7811,3 +7811,11 @@ Ramo `claude/espelho-lista-dupla`, sobre `claude/area-livre-escritorios` @ `f662
 - **RESULTADO DA VALIDAÇÃO:** `hwOf` com uma linha só por espelho; os 8 `testESPPORTA_*` passam em 1366 × 768 e 430 × 900 × 3 no `c0c8254` (no `f66237b2` falhavam 3). Família acessórios / Escritório / lista / espelho em 1366 e 430: rodando na hora deste registro; o placar vai no relatório ao Chefe e entra aqui em seguida.
 - **SEGURANÇA:** só o nome de dois campos da peça calculada (nada salvo muda); nada publicado.
 - **PENDÊNCIAS:** aplicar o mesmo ajuste em `claude/area-livre` se o Chefe quiser as duas árvores iguais; bateria completa da árvore integrada depois do ajuste (não rodada por mim).
+
+### MESA-TETO (Chefe 05/12/2026) · mesa reta do catálogo em pé-direito menor nascia mais baixa, calada
+- **Módulo:** criação da "Mesa reta" do catálogo (invólucro do `newTpl` que chama o `mesaMonta`).
+- **Como reproduzir:** pé-direito 600, catálogo › Escritório › Mesa reta 120 × 60 (modelo de 750). Nascia com 600 de altura (pés de 575), sem aviso e sem registro. Igual nas 3 mesas retas, pela parede e solta (menu).
+- **Causa raiz:** a criação corta a altura do módulo novo pro pé-direito (`roomClamp`) antes do `mesaMonta` montar as peças; a mesa era montada na altura cortada.
+- **Correção:** quando o modelo é mais alto que o pé-direito e a criação cortou, a altura do modelo volta antes de montar as peças (o `roomClamp` já não corta móvel de escritório por peças — NASCE-INTEIRO). Aviso "nasceu inteiro, mas passa do teto (N mm)"; na parede o registro é o `fora` de sempre da lista de avisos, solta é o do NASCE-INTEIRO. Solta pelo menu sai um aviso só (o de quem criou).
+- **Família:** Mesa reta 120/140/160 (no teste). Gaveteiros e armários do Escritório têm caixa: seguem a regra de sempre da criação (altura ajustada ao pé-direito) — não mexido.
+- **Teste:** `testESCRITORIO_MesaRetaDoCatalogoEmPeDireitoBaixoNasceInteiraComAvisoDoTeto`. Em bdc045fb: "1200×600×600 … Pé painel 575×550", sem aviso; depois: 750, peças iguais às do pé-direito normal, aviso e lista.

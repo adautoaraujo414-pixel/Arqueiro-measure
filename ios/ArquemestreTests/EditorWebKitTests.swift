@@ -40062,4 +40062,44 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["comum"] as? String, "balcão: caixinhas true · mesaPecas false · peças iguais true", "módulo comum: as caixinhas de sempre, sem mudança")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /* MESA-TETO (Chefe 05/12/2026; mesmo princípio do NASCE-INTEIRO, §12): pé-direito de 600 e "Mesa reta" do catálogo (modelo de 750). Nasce INTEIRA, com a
+       altura do modelo e as mesmas peças do pé-direito normal, com aviso de quanto passa do teto e registro na lista — pela parede (catálogo) e solta (menu).
+       Antes (bdc045fb): "1200×600×600 · … Pé painel 575×550 …", sem aviso e sem registro (a criação cortava a altura, calada). */
+    func testESCRITORIO_MesaRetaDoCatalogoEmPeDireitoBaixoNasceInteiraComAvisoDoTeto() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length,E=window.ESCR9;
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var nomes=function(m){return partsOf(m).map(function(p){return p.name.replace(' · livre','')+' '+Math.round(p.cl)+'×'+Math.round(p.cw)}).join(' | ')};
+        var av=function(m){return p06Avisos().filter(function(a){return a.mods.indexOf(m)>=0&&a.tipo==='fora'}).map(function(a){return a.oque.replace(/^\S+ \d+( · [^ ]+( [^ ]+)*?)? (passa|fica)/,'$3')+' — '+a.quanto}).join(' ; ')};
+        var chao=function(m){__build();var mi=S.mods.indexOf(m),y=1e9;__boxes().forEach(function(b){if(parseInt(b.nm,10)===mi&&b.a>=.95)y=Math.min(y,b.y0)});return Math.round(y)};
+        /* pé-direito normal: a mesa do catálogo nasce como sempre (referência) */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.mods=[];draw();newTpl(T('Mesa reta 120 × 60'));await W(700);var a=S.mods[0];R.normal=a.w+'×'+a.h+'×'+a.d+' · '+nomes(a)+' · aviso '+LOG.some(function(t){return /passa do teto/.test(t)});
+        /* pé-direito 600: pela parede (catálogo) */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();LOG.length=0;newTpl(T('Mesa reta 120 × 60'));await W(800);var m=S.mods[0];
+        R.parede=m.w+'×'+m.h+'×'+m.d+' · '+nomes(m)+' · pé no chão '+(chao(m)===0)+' · peças iguais às do pé-direito normal '+(nomes(m)===nomes(a)||R.normal.indexOf(nomes(m))>=0);
+        R.paredeAviso=LOG.filter(function(t){return /passa do teto/.test(t)}).join(' | ');R.paredeLista=av(m);
+        /* pé-direito 600: pelo menu (nasce solta) */
+        loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();LOG.length=0;var s=E.doCatalogo(T('Mesa reta 120 × 60'));await W(800);
+        R.solta=s?(s.w+'×'+s.h+'×'+s.d+' · '+partsOf(s).length+' peças · solta '+!!lvIs(s)+' · pé no chão '+(chao(s)===0)):'não nasceu';R.soltaAviso=LOG.filter(function(t){return /passa do teto/.test(t)}).length+' aviso(s) do teto · '+String(LOG.filter(function(t){return /passa do teto/.test(t)})[0]||'').replace(/^.*?( · ⚠ )/,'…$1');R.soltaLista=s?av(s):'';
+        /* família: as outras mesas retas e a escrivaninha */
+        var F=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.mesa&&!t.act)F.push(t)})});var L=[];
+        for(var i=0;i<F.length;i++){loadState(initLimpo());S.W=4000;S.RD=4000;S.H=600;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(F[i])));await W(500);var q=S.mods[0];L.push(F[i].n+' → altura '+(q?q.h:'-')+' (modelo '+F[i].h+') · '+(q?partsOf(q).length:0)+' peças')}
+        R.familia=L.join('\n');
+        /* salvar e reabrir com o pé-direito baixo: igual */
+        var sv=JSON.stringify(snapState()),n1=nomes(S.mods[0]),h1=S.mods[0].h;loadState(JSON.parse(sv));draw();await W(300);R.reabre=(nomes(S.mods[0])===n1&&S.mods[0].h===h1);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["normal"] as? String, "1200×750×600 · Tampo da mesa 1200×600 | Pé painel 725×550 | Pé painel 725×550 | Painel frontal (saia) 1150×350 · aviso false", "pé-direito normal: a mesa do catálogo nasce como sempre")
+        XCTAssertEqual(o["parede"] as? String, "1200×750×600 · Tampo da mesa 1200×600 | Pé painel 725×550 | Pé painel 725×550 | Painel frontal (saia) 1150×350 · pé no chão true · peças iguais às do pé-direito normal true", "pé-direito 600, pelo catálogo: nasce INTEIRA com a altura do modelo (antes 600, com pés de 575)")
+        XCTAssertEqual(o["paredeAviso"] as? String, "⚠ Mesa reta 120 × 60: nasceu inteiro, mas passa do teto (150 mm). O aviso continua na lista.", "aviso com quanto passa do teto")
+        XCTAssertEqual(o["paredeLista"] as? String, "passa do teto — 150 mm", "registro na lista de avisos")
+        XCTAssertEqual(o["solta"] as? String, "1200×750×600 · 4 peças · solta true · pé no chão true", "pelo menu (solta): inteira, com a altura do modelo")
+        XCTAssertEqual(o["soltaAviso"] as? String, "1 aviso(s) do teto · … · ⚠ nasceu inteiro, mas passa do teto (150 mm). Arraste pra ajustar; o aviso de interseção continua", "um aviso só, com o motivo real")
+        XCTAssertEqual(o["soltaLista"] as? String, "passa do teto — 150 mm", "registro na lista de avisos (móvel solto)")
+        XCTAssertEqual(o["familia"] as? String, "Mesa reta 120 × 60 → altura 750 (modelo 750) · 4 peças\nMesa reta 140 × 60 → altura 750 (modelo 750) · 4 peças\nMesa reta 160 × 60 → altura 750 (modelo 750) · 4 peças", "as 3 mesas retas do catálogo")
+        XCTAssertEqual(o["reabre"] as? Bool, true, "salvar e reabrir igual")
+        XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
+    }
 }

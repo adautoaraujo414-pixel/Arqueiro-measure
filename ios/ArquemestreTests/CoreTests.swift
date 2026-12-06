@@ -762,6 +762,16 @@ final class UnitPrefTests: XCTestCase {
         XCTAssertEqual(app.unitPref, .CM, "voltar pro português não muda a unidade")
     }
 
+    /// MEDIDAS-POL-INGLES (Adauto 06/12/2026): "em inglês aparece automaticamente em polegadas"; escolha dos Ajustes sempre vale. Igual ao Android/Windows.
+    func testMEDIDAS_InglesSemEscolhaMostraPolegadaEEscolhaManualVale() {
+        XCTAssertTrue(UnitPref.inchesEfetivo(salvo: false, pref: nil, lang: "en"), "inglês, nunca escolheu: polegadas")
+        XCTAssertFalse(UnitPref.inchesEfetivo(salvo: false, pref: nil, lang: "pt"), "português, nunca escolheu: mm como antes")
+        XCTAssertFalse(UnitPref.inchesEfetivo(salvo: false, pref: nil, lang: "es"), "espanhol, nunca escolheu: mm como antes")
+        XCTAssertFalse(UnitPref.inchesEfetivo(salvo: false, pref: .MM, lang: "en"), "inglês com mm escolhido: mm")
+        XCTAssertFalse(UnitPref.inchesEfetivo(salvo: false, pref: .CM, lang: "en"), "inglês com cm escolhido: cm")
+        XCTAssertTrue(UnitPref.inchesEfetivo(salvo: true, pref: nil, lang: "pt"), "polegadas escolhidas valem em português")
+    }
+
     /// A preferência fica em files/ (vai no backup ZIP) e sobrevive a reabrir: grava, lê de novo do arquivo.
     func testPreferenciaFicaNaPastaDoBackupESobreviveAReabrir() throws {
         let f = AppPaths.files.appendingPathComponent(UnitPref.FILE)

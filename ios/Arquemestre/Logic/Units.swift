@@ -199,6 +199,9 @@ enum UnitPref {
         return text.range(of: "\"unidade\"\\s*:\\s*\"in\"", options: .regularExpression) != nil
     }
     static let jsonInches = "{\"v\":1,\"unidade\":\"in\"}"
+    /// MEDIDAS-POL-INGLES (Adauto 06/12/2026): polegadas na tela = escolheu polegadas nos Ajustes, OU nunca escolheu unidade (mm/cm) e o app
+    /// está em inglês. Escolheu mm ou cm → vale a escolha, em qualquer idioma. Só tela: nada é gravado e as medidas continuam em mm. Igual ao Android.
+    static func inchesEfetivo(salvo: Bool, pref: LengthUnit?, lang: String) -> Bool { salvo || (pref == nil && lang == "en") }
     static func editor(_ pref: LengthUnit?, inches: Bool) -> String { inches ? "in" : editor(pref) }
     /// mm → polegada em 16 avos ("23 5/8\""). near = mais próximo (medida lida/cota); senão pra baixo (peça). Igual ao editor (UN.inStr).
     static func inches(_ mm: Double, near: Bool = true) -> String {

@@ -75,12 +75,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             t.writeText(br.com.arque.measure.logic.UnitPref.json(u))
             if (!t.renameTo(unitFile)) { unitFile.writeText(t.readText()); t.delete() }
         }.isSuccess
-        if (ok) { unitPref = u; unitInches = false }
+        if (ok) { unitPref = u; unitInchesSaved = false }
     }
 
     // MEDIDAS-POLEGADAS (Adauto 06/12/2026): polegadas nos Ajustes. unidade.json = {"unidade":"in"}; unitPref fica null (nota nova em mm).
-    var unitInches by mutableStateOf(runCatching { unitFile.exists() && br.com.arque.measure.logic.UnitPref.isInches(unitFile.readText()) }.getOrDefault(false))
-        private set
+    private var unitInchesSaved by mutableStateOf(runCatching { unitFile.exists() && br.com.arque.measure.logic.UnitPref.isInches(unitFile.readText()) }.getOrDefault(false))
+
+    /** MEDIDAS-POL-INGLES (Adauto 06/12/2026): "em inglês aparece automaticamente em polegadas". Quem nunca escolheu unidade nos Ajustes
+     *  e está com o app em inglês vê polegadas (nada é gravado: é só o padrão de quem não escolheu). Escolha feita nos Ajustes sempre vale. */
+    val unitInches: Boolean get() = br.com.arque.measure.logic.UnitPref.inchesEfetivo(unitInchesSaved, unitPref, br.com.arque.measure.i18n.I18n.lang)
 
     fun changeUnitInches() {
         val ok = runCatching {
@@ -88,12 +91,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             t.writeText(br.com.arque.measure.logic.UnitPref.JSON_INCHES)
             if (!t.renameTo(unitFile)) { unitFile.writeText(t.readText()); t.delete() }
         }.isSuccess
-        if (ok) { unitPref = null; unitInches = true }
+        if (ok) { unitPref = null; unitInchesSaved = true }
     }
 
     /** Escolheu inglês (agora, no seletor de idioma) → polegadas. Abrir ou atualizar o app não muda nada; depois a pessoa troca nos Ajustes. */
     fun idiomaEscolhido(code: String, antes: String) {
-        if (code == "en" && antes != "en" && !unitInches) changeUnitInches()
+        if (code == "en" && antes != "en" && !unitInchesSaved) changeUnitInches()
     }
 
     init { br.com.arque.measure.i18n.I18n.aoEscolher = { code, antes -> idiomaEscolhido(code, antes) } }

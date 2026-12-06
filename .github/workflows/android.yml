@@ -10,12 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: 'teste = APK de teste (instala ao lado, não atualiza ninguém) · publicar = atualiza a versão dos usuários'
+        description: 'teste = APK de teste (instala ao lado, não atualiza ninguém) · publicar = atualiza a versão dos usuários · loja = só o AAB assinado da Google Play (não publica nada)'
         type: choice
-        options: [ teste, publicar ]
+        options: [ teste, publicar, loja ]
         default: teste
       confirmar:
-        description: 'Só pra publicar: escreva PUBLICAR e as 7 primeiras letras do commit (ex.: PUBLICAR a54f405)'
+        description: 'publicar: escreva PUBLICAR e as 7 primeiras letras do commit (ex.: PUBLICAR a54f405) · loja: AAB e as 7 letras (ex.: AAB a54f405)'
         required: false
         default: ''
 
@@ -199,6 +199,37 @@ jobs:
           fi
           gh release upload "$TAG" "$NAME"
           echo "::notice title=Google Play::$NAME publicado em $TAG"
+
+      - name: Gerar SÓ o AAB assinado da Google Play (modo loja · não publica nada)
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.modo == 'loja'
+        env:
+          KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          CONFIRMAR: ${{ inputs.confirmar }}
+        run: |
+          python3 .github/scripts/trava_publicacao.py confirmar_loja "$CONFIRMAR"
+          [ -n "$KEY_PASS" ] || { echo "::error title=Google Play::Falta o segredo UPLOAD_KEY_PASSWORD: AAB não assinado."; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/upload-key.jks.enc -out "$RUNNER_TEMP/upload.jks" -pass env:KEY_PASS || { echo "::error title=Google Play::A senha UPLOAD_KEY_PASSWORD não abre a chave."; exit 1; }
+          set -o pipefail
+          ./gradlew --no-daemon bundlePlayRelease -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" -Pandroid.injected.signing.store.password="$KEY_PASS" -Pandroid.injected.signing.key.alias=arquemestre -Pandroid.injected.signing.key.password="$KEY_PASS" 2>&1 | tee -a build.log
+          rm -f "$RUNNER_TEMP/upload.jks"
+          mkdir -p loja
+          cp "$(ls app/build/outputs/bundle/playRelease/*.aab | head -n1)" loja/Arquemestre-GooglePlay.aab
+          jarsigner -verify loja/Arquemestre-GooglePlay.aab | tail -n 2
+          jarsigner -verify loja/Arquemestre-GooglePlay.aab | grep -q "jar verified" || { echo "::error::AAB sem assinatura válida"; exit 1; }
+          FP=$(keytool -printcert -jarfile loja/Arquemestre-GooglePlay.aab | grep -E "SHA256:" | head -n1 | sed 's/.*SHA256: //')
+          OWNER=$(keytool -printcert -jarfile loja/Arquemestre-GooglePlay.aab | grep -m1 "Owner:" | sed 's/.*Owner: //')
+          SUM=$(sha256sum loja/Arquemestre-GooglePlay.aab | cut -d' ' -f1)
+          echo "Certificado: $OWNER"; echo "SHA-256 do certificado: $FP"; echo "SHA-256 do arquivo: $SUM"
+          echo "::notice title=AAB assinado (não publicado)::versão 1.0.${GITHUB_RUN_NUMBER} · commit ${GITHUB_SHA::7} · certificado $OWNER · SHA-256 $FP · arquivo $SUM"
+
+      - name: Guardar o AAB da loja (arquivo da execução; não é release e o app não lê)
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.modo == 'loja'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arquemestre-GooglePlay-AAB
+          path: loja/Arquemestre-GooglePlay.aab
+          retention-days: 90
+          if-no-files-found: error
 
       - name: Resumo dos erros
         if: failure()

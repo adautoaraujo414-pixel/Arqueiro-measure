@@ -25,17 +25,20 @@ final class AppModel: ObservableObject {
     func changeUnitPref(_ u: LengthUnit) {
         let f = AppPaths.files.appendingPathComponent(UnitPref.FILE)
         // gravação atômica (o arquivo anterior fica inteiro se o app morrer no meio)
-        if (try? UnitPref.json(u).write(to: f, atomically: true, encoding: .utf8)) != nil { unitPref = u; unitInches = false }
+        if (try? UnitPref.json(u).write(to: f, atomically: true, encoding: .utf8)) != nil { unitPref = u; unitInchesSaved = false }
     }
     /// MEDIDAS-POLEGADAS (Adauto 06/12/2026): polegadas nos Ajustes. unidade.json = {"unidade":"in"}; unitPref fica nil (nota nova em mm).
-    @Published private(set) var unitInches: Bool = UnitPref.isInches(try? String(contentsOf: AppPaths.files.appendingPathComponent(UnitPref.FILE), encoding: .utf8))
+    @Published private var unitInchesSaved: Bool = UnitPref.isInches(try? String(contentsOf: AppPaths.files.appendingPathComponent(UnitPref.FILE), encoding: .utf8))
+    /// MEDIDAS-POL-INGLES (Adauto 06/12/2026): "em inglês aparece automaticamente em polegadas". Quem nunca escolheu unidade nos Ajustes
+    /// e está com o app em inglês vê polegadas (nada é gravado: é só o padrão de quem não escolheu). Escolha feita nos Ajustes sempre vale.
+    var unitInches: Bool { UnitPref.inchesEfetivo(salvo: unitInchesSaved, pref: unitPref, lang: I18n.shared.lang) }
     func changeUnitInches() {
         let f = AppPaths.files.appendingPathComponent(UnitPref.FILE)
-        if (try? UnitPref.jsonInches.write(to: f, atomically: true, encoding: .utf8)) != nil { unitPref = nil; unitInches = true }
+        if (try? UnitPref.jsonInches.write(to: f, atomically: true, encoding: .utf8)) != nil { unitPref = nil; unitInchesSaved = true }
     }
     /// Escolheu inglês (agora, no seletor de idioma) → polegadas. Abrir ou atualizar o app não muda nada; depois a pessoa troca nos Ajustes.
     func idiomaEscolhido(_ code: String, antes: String) {
-        if code == "en" && antes != "en" && !unitInches { changeUnitInches() }
+        if code == "en" && antes != "en" && !unitInchesSaved { changeUnitInches() }
     }
     @Published private(set) var session: EditorSession?
     @Published var tabs: [String] = []

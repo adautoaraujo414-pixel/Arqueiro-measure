@@ -104,6 +104,9 @@ object UnitPref {
      *  caderno continua gravando MM/CM/M (app antigo lê "unidade":"in" como sem escolha = mm, sem quebrar). Igual ao iOS. */
     fun isInches(text: String?): Boolean = text != null && Regex("\"unidade\"\\s*:\\s*\"in\"").containsMatchIn(text)
     const val JSON_INCHES = "{\"v\":1,\"unidade\":\"in\"}"
+    /** MEDIDAS-POL-INGLES (Adauto 06/12/2026): polegadas na tela = escolheu polegadas nos Ajustes, OU nunca escolheu unidade (mm/cm) e o app
+     *  está em inglês. Escolheu mm ou cm → vale a escolha, em qualquer idioma. Só tela: nada é gravado e as medidas continuam em mm. Igual ao iOS. */
+    fun inchesEfetivo(salvo: Boolean, pref: LengthUnit?, lang: String): Boolean = salvo || (pref == null && lang == "en")
     fun editor(pref: LengthUnit?, inches: Boolean): String = if (inches) "in" else editor(pref)
     /** mm → polegada em 16 avos ("23 5/8\""). near = mais próximo (medida lida); senão pra baixo (peça). Igual ao editor (UN.inStr). */
     fun inches(mm: Double, near: Boolean = true): String {

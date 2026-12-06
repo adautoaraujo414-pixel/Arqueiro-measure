@@ -136,4 +136,18 @@ class UnitsTest {
         assertEquals("0\"", UnitPref.inches(0.0))
         assertEquals(3, LengthUnit.values().size)
     }
+
+    /** MEDIDAS-POL-INGLES (Adauto 06/12/2026): "em inglês aparece automaticamente em polegadas"; escolha dos Ajustes sempre vale. */
+    @Test fun `ingles sem escolha mostra polegadas e escolha manual vale em qualquer idioma`() {
+        org.junit.Assert.assertTrue("inglês, nunca escolheu: polegadas", UnitPref.inchesEfetivo(false, null, "en"))
+        org.junit.Assert.assertFalse("português, nunca escolheu: mm como antes", UnitPref.inchesEfetivo(false, null, "pt"))
+        org.junit.Assert.assertFalse("espanhol, nunca escolheu: mm como antes", UnitPref.inchesEfetivo(false, null, "es"))
+        org.junit.Assert.assertFalse("inglês com mm escolhido: mm", UnitPref.inchesEfetivo(false, LengthUnit.MM, "en"))
+        org.junit.Assert.assertFalse("inglês com cm escolhido: cm", UnitPref.inchesEfetivo(false, LengthUnit.CM, "en"))
+        org.junit.Assert.assertTrue("polegadas escolhidas valem em português", UnitPref.inchesEfetivo(true, null, "pt"))
+        org.junit.Assert.assertTrue(UnitPref.inchesEfetivo(true, null, "en"))
+        // arquivo antigo sem escolha (ou estranho) lê como sem escolha: segue o idioma
+        assertNull(UnitPref.parse("{}"))
+        org.junit.Assert.assertFalse(UnitPref.isInches("{}"))
+    }
 }

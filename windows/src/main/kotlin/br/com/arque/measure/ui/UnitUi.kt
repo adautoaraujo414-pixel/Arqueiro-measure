@@ -50,6 +50,8 @@ fun UnitDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                     Text(tr("Polegadas (in)"), fontSize = 16.sp)
                 }
                 Text(tr("Vale no editor, nas cotas, na lista de peças, no plano de corte e na nota nova. As medidas continuam guardadas em mm: trocar não muda nenhum projeto."), fontSize = 13.sp)
+                // MEDIDAS-POLEGADAS (R1, Claude 6 06/12/2026): em polegada a nota nova do caderno sai em mm
+                Text(tr("Em polegadas, a nota nova do caderno continua em mm."), fontSize = 13.sp)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Fechar")) } },

@@ -8270,3 +8270,19 @@ Ramo `claude/cobranca-chapa-inteira`, sobre `claude/leva-5` @ `55d10062`. Teste 
 - **TESTE:** `testCOBRANCACHAPA_PorChapaInteiraCobraChapaComecadaEOPadraoNaoMuda` (19 asserts): padrão idêntico ao de hoje; por chapa inteira (total 251,57 → 782,10 no balcão de teste; linhas "1 chapa (32% usada)"…); plano forçado em 1,04 chapa = 2 chapas; soma dos módulos = total com 1 módulo; PDF soma o total com 2; produção "substituir" igual nos dois modos; lote; gravado/voltando; preço antigo sem a chave; a tela de Ajustes tem a escolha e o toque a muda; painel e PDF. Falha na `leva-5` (a escolha não existia).
 - **RISCOS / PENDÊNCIAS:** (1) com 2 ou mais módulos a soma das linhas por módulo já era menor que o total na `leva-5` (trechos contínuos de rodapé/moldura não são rateados; ex. 369,65 × 379,43) — não mexi; o PDF fecha o total pela linha "Ferragens, acessórios, montagem e instalação". (2) produção aplicada SEM "substituir" soma a produção por cima, como já era; em chapa inteira a pessoa pode ter chapa inteira + produção: escolha dela. (3) aproximação do lote acima.
 - **RESULTADO DA VALIDAÇÃO (`1b302857`):** família orçamento / valores / produção / lote / PDF / custo / preço / chapa (83 testes, incluindo o novo): **83/83 em 1366 × 900, 83/83 em 430 × 932 e 83/83 em 820 × 1180** (763 de 765 asserts conferidos; 2 fora da expressão, os de sempre). Nenhum teste antigo tocado. Não rodado: bateria completa da árvore, aparelho real.
+
+## MEDIDAS-POL-DECIMO · polegada digitada deixava a peça 1 mm MAIOR que o desenho (06/12/2026) — Claude 9
+- **Erro comprovado (Code 2 na e635eecd):** em 779 de 6519 casos (12%) peça, lista e DXF saíam 1 mm maiores. Ex.: 35 5/16" = 896,9375 gravava 897; 32 1/8" = 815,975 gravava 816 (porta 701).
+- **Módulo:** editor · unidade de tela polegada (`UN.inMm`, `UN.parse`, campo e teclado).
+- **Reproduzir:** `?un=in`, Largura/Altura = 32 1/8 → S.m.h 816 (antes 815,975 → r1 → 816).
+- **Causa raiz:** o digitado ia pra mm "pra cima no 0,1"; e mesmo o exato de 4 casas não segura: o `partsOf` arredonda no 0,1 por dentro (`r1`, linha 549) e cruza o inteiro (700,975 → 701). Com décimo, a conta das peças nem sempre é a do inteiro de baixo.
+- **Correção:** a polegada digitada grava o **mm inteiro de baixo** do exato (`inMm` = floor; nunca pra cima): 896,9375 → 896; 815,975 → 815; 600,075 → 600. A tela volta à fração digitada com tolerância de 1 mm no `inStr` (só tela; 1 mm < 1/16" = 1,5875). Depois do Enter o campo mostra a fração; quem lê recebe o mm.
+- **Outros módulos:** catálogo inteiro (147 itens) × w/h/d × ±8/16".
+- **Teste:** `testMEDIDAS_PolegadaCatalogoInteiroPecaNuncaMaiorQueODesenho` (7497 casos: peça/lista iguais às do floor, mm gravado ≤ exato, fração volta igual, 35 5/16 e 32 1/8, DXF da amostra) — falha na aa762cc0.
+- **mm e cm:** sem mudança (testUNIDADE_*).
+
+## UNIDADE-AVISO-CM · aviso "você digitou X cm … ficou" com número em mm (06/12/2026) — RISCO IDENTIFICADO, não reproduzido
+- **Onde:** editor, aviso de campo limitado (`change` do campo com `data-un`, perto de `junto(t,k,n,pedido,un)`): `pedido = num(t.value)` (o `.value` do campo em cm devolve mm) e o texto escreve `+un` = " cm". Pela leitura, 2,54 cm recusado sairia "25,4 cm".
+- **Não reproduzido:** varredura das abas do Balcão em cm sem disparar (o mínimo/máximo do módulo sai pelo `medRecusa`, em mm com "mm", certo). Pelo §11 não foi corrigido. Em polegada o mesmo aviso já sai em polegada (MEDIDAS-POLEGADAS).
+- **Próximo passo:** achar o campo que dispara (pedido ao Claude 8), teste que falha antes, correção e mesmo erro nos outros avisos.
+

@@ -1117,6 +1117,9 @@ struct UnitPicker: View {
                 }
                 Text(tr("Vale no editor, nas cotas, na lista de peças, no plano de corte e na nota nova. As medidas continuam guardadas em mm: trocar não muda nenhum projeto."))
                     .font(.footnote).foregroundColor(Ui.dim)
+                // MEDIDAS-POLEGADAS (R1, Claude 6 06/12/2026): em polegada a nota nova do caderno sai em mm
+                Text(tr("Em polegadas, a nota nova do caderno continua em mm."))
+                    .font(.footnote).foregroundColor(Ui.dim)
             }
             .navigationTitle(tr("Unidade de medida"))
             .navigationBarTitleDisplayMode(.inline)

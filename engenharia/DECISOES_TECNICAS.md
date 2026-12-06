@@ -957,7 +957,7 @@ O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/
 ## MEDIDAS-POLEGADAS · terceira unidade de tela (pedido do Adauto 06/12/2026; plano aprovado pelo Chefe; Claude 9)
 - **Só tela e digitação.** Projeto, `partsOf`, plano de corte, orçamento e DXF continuam em mm. O app passa `?un=in` (também aceita `inches`/`pol`); o teste troca com `arqueUnidade('in')`. mm e cm continuam iguais a antes (bateria `testUNIDADE_*`).
 - **Formato:** fração de 1/16" (`23 5/8"`). `UN.num`/`UN.len`/`UN.med` (peça, campo, lista, corte, chapa) arredondam **pra baixo** no 1/16" (a peça nunca fica maior que o desenho). `UN.cota` (cotas `dimS/dimV/dimH` e "Parede") arredonda pro **mais próximo** (P3 do Chefe).
-- **Digitação:** `23 5/8` · `23-5/8` (número misto, sem espaço) · `23.625` · `23,625` · `5/8`, com `"`/`in` opcional; conta com + e − entre medidas (`exIn`). Vira mm **pra cima no 0,1 mm** (`inMm`: 23 5/8 = 600,075 → 600,1), pra tela mostrar de volta o mesmo 1/16" (P4).
+- **Digitação:** `23 5/8` · `23-5/8` (número misto, sem espaço) · `23.625` · `23,625` · `5/8`, com `"`/`in` opcional; conta com + e − entre medidas (`exIn`); também `600 mm`/`60 cm`/`1.840,5 mm`. ~~Vira mm pra cima no 0,1~~ **(§5, erro comprovado 06/12/2026, ver HISTORICO · MEDIDAS-POL-DECIMO): grava o mm INTEIRO de baixo do exato** (`inMm`: 23 5/8 = 600,075 → 600; 35 5/16 → 896). A tela volta à fração digitada com tolerância de 1 mm (`inStr`, só tela). Depois do Enter o campo mostra a fração.
 - **Campo sem mexer:** em polegada a tela arredonda; o `.value` de um campo que a pessoa não editou devolve o mm exato de antes (`__unMm`), pra nada mudar sozinho (§12).
 - **DXF:** continua `$INSUNITS=4` (mm), coordenadas em mm (P1).
 - **Nativos (commit separado):** Ajustes ganham "Polegadas"; escolher inglês passa a unidade pra polegada só no momento da troca de idioma (atualizar não muda nada, P2); nota do caderno continua gravando MM/CM/M (polegada só na tela).
@@ -969,4 +969,6 @@ O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/
   3. Décimo: 23 5/8 grava 600,1; `partsOf` (cl/cw), `cutLines`, `dxfPecas` e orçamento ficam iguais aos do módulo de 600 mm (RNDC: o décimo vira folga).
   - Teste: `testMEDIDAS_PolegadaSufixoAvisoTelaSemMmEDecimoForaDaPeca` (falha na a772b1fc).
 - **Re-sonda do Claude 8 na e635eecd:** `1/0` não é medida (antes lia 1"). Aviso do campo recusado ("você digitou … e não foi aplicado") e "passou de … para …" em polegada (antes: número em mm com a palavra "in"). A caixa "Não entendi" mostra o texto como foi digitado.
-- **Testes:** `testMEDIDAS_TextoDaPessoaIntactoEDesenhoSemPesoEmPolegada` (cliente "Cozinha 600 mm" intacto; draw em pol ≤ mm + 10%).
+- **Testes:** `testMEDIDAS_TextoDaPessoaIntactoEDesenhoSemPesoEmPolegada` (cliente "Cozinha 600 mm" intacto; draw em pol ≤ o do cm + 10%: o cm já pesa ~15–25% sobre o mm pelos passes de texto do 2D, e a polegada usa os mesmos), `testMEDIDAS_PolegadaCatalogoInteiroPecaNuncaMaiorQueODesenho`.
+- **Nativos (revisão do Claude 6):** R1 frase "Em polegadas, a nota nova do caderno continua em mm." (en/es) nos Ajustes; R2 o tour do Windows troca o idioma com `I18n.set(…, pessoa = false)` e não muda a unidade (teste `TourUnidadeTest`).
+- **Pendência:** `engenharia/PENDENCIAS_POLEGADAS.md` (textos com mm escrito à mão, régua do cm).

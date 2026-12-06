@@ -20,8 +20,8 @@ import br.com.arque.measure.i18n.tr
 import br.com.arque.measure.model.LengthUnit
 
 /** UNIDADE (Adauto 25/11): rótulo do item dos Ajustes, com a unidade atual (sem escolha = mm, o que o editor sempre mostrou). */
-fun unitMenuLabel(pref: LengthUnit?): String =
-    tr("Unidade de medida") + " (" + (if (pref == LengthUnit.CM) "cm" else "mm") + ")"
+fun unitMenuLabel(pref: LengthUnit?, inches: Boolean = false): String =
+    tr("Unidade de medida") + " (" + (if (inches) "in" else if (pref == LengthUnit.CM) "cm" else "mm") + ")"
 
 /** Ajustes › Unidade de medida: Milímetros (mm) ou Centímetros (cm). Só muda o que aparece; as medidas continuam guardadas em mm. */
 @Composable
@@ -32,7 +32,7 @@ fun UnitDialog(vm: AppViewModel, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 listOf(LengthUnit.MM to tr("Milímetros (mm)"), LengthUnit.CM to tr("Centímetros (cm)")).forEach { (u, name) ->
-                    val sel = (vm.unitPref ?: LengthUnit.MM) == u
+                    val sel = !vm.unitInches && (vm.unitPref ?: LengthUnit.MM) == u
                     Row(
                         Modifier.fillMaxWidth().clickable { vm.changeUnitPref(u); onDismiss() }.padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -40,6 +40,14 @@ fun UnitDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                         RadioButton(selected = sel, onClick = { vm.changeUnitPref(u); onDismiss() })
                         Text(name, fontSize = 16.sp)
                     }
+                }
+                // MEDIDAS-POLEGADAS (Adauto 06/12/2026): terceira opção; nada sai do que já existia
+                Row(
+                    Modifier.fillMaxWidth().clickable { vm.changeUnitInches(); onDismiss() }.padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = vm.unitInches, onClick = { vm.changeUnitInches(); onDismiss() })
+                    Text(tr("Polegadas (in)"), fontSize = 16.sp)
                 }
                 Text(tr("Vale no editor, nas cotas, na lista de peças, no plano de corte e na nota nova. As medidas continuam guardadas em mm: trocar não muda nenhum projeto."), fontSize = 13.sp)
             }

@@ -628,7 +628,7 @@ struct LibraryView: View {
             HomeMenuItem(icon: "arrow.triangle.2.circlepath", label: tr("Sincronizar com outro aparelho (Wi-Fi)"), action: { afterSheet { syncOpen = true } }),
             HomeMenuItem(icon: "iphone.radiowaves.left.and.right", label: tr("Ver projeto de outro iPhone"), action: { afterSheet { peerView = true } }),
             HomeMenuItem(icon: "globe", label: langLabel, action: { afterSheet { langOpen = true } }),
-            HomeMenuItem(icon: "ruler", label: tr("Unidade de medida") + " (" + UnitPref.editor(app.unitPref) + ")", action: { afterSheet { unitOpen = true } }),
+            HomeMenuItem(icon: "ruler", label: tr("Unidade de medida") + " (" + UnitPref.editor(app.unitPref, inches: app.unitInches) + ")", action: { afterSheet { unitOpen = true } }),
             HomeMenuItem(icon: "creditcard", label: tr("Gerenciar assinatura"), action: { afterSheet { manageSub = true } }),
             HomeMenuItem(icon: "book", label: tr("Guia passo a passo"), action: { afterSheet { app.showGuide = true } }),
             HomeMenuItem(icon: "questionmark.circle", label: tr("Ajuda e suporte"), url: SiteLinks.support),
@@ -1100,8 +1100,19 @@ struct UnitPicker: View {
                         HStack {
                             Text(u == .CM ? tr("Centímetros (cm)") : tr("Milímetros (mm)")).foregroundColor(Ui.text)
                             Spacer()
-                            if (app.unitPref ?? .MM) == u { Image(systemName: "checkmark").foregroundColor(Ui.accent) }
+                            if !app.unitInches && (app.unitPref ?? .MM) == u { Image(systemName: "checkmark").foregroundColor(Ui.accent) }
                         }
+                    }
+                }
+                // MEDIDAS-POLEGADAS (Adauto 06/12/2026): terceira opção; nada sai do que já existia
+                Button {
+                    app.changeUnitInches()
+                    dismiss()
+                } label: {
+                    HStack {
+                        Text(tr("Polegadas (in)")).foregroundColor(Ui.text)
+                        Spacer()
+                        if app.unitInches { Image(systemName: "checkmark").foregroundColor(Ui.accent) }
                     }
                 }
                 Text(tr("Vale no editor, nas cotas, na lista de peças, no plano de corte e na nota nova. As medidas continuam guardadas em mm: trocar não muda nenhum projeto."))

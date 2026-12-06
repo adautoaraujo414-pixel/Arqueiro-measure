@@ -100,6 +100,23 @@ object UnitPref {
 
     fun json(u: LengthUnit): String = "{\"v\":1,\"unidade\":\"${if (u == LengthUnit.CM) "cm" else "mm"}\"}"
 
+    /** MEDIDAS-POLEGADAS (Adauto 06/12/2026): terceira opção dos Ajustes, polegadas. Só tela: medidas continuam em mm e a nota do
+     *  caderno continua gravando MM/CM/M (app antigo lê "unidade":"in" como sem escolha = mm, sem quebrar). Igual ao iOS. */
+    fun isInches(text: String?): Boolean = text != null && Regex("\"unidade\"\\s*:\\s*\"in\"").containsMatchIn(text)
+    const val JSON_INCHES = "{\"v\":1,\"unidade\":\"in\"}"
+    fun editor(pref: LengthUnit?, inches: Boolean): String = if (inches) "in" else editor(pref)
+    /** mm → polegada em 16 avos ("23 5/8\""). near = mais próximo (medida lida); senão pra baixo (peça). Igual ao editor (UN.inStr). */
+    fun inches(mm: Double, near: Boolean = true): String {
+        if (!mm.isFinite()) return ""
+        val v = Math.abs(mm) / 25.4 * 16
+        val n = (if (near) Math.round(v).toDouble() else Math.floor(v + 1e-6)).toInt()
+        val w = n / 16; val r = n % 16
+        var x = maxOf(r, 1); var y = 16
+        while (y != 0) { val t = x % y; x = y; y = t }
+        val t = if (r > 0) (if (w > 0) "$w " else "") + "${r / x}/${16 / x}" else "$w"
+        return (if (mm < 0 && n > 0) "-" else "") + t + "\""
+    }
+
     /** O que vai pro editor (?un=). Sem escolha = mm (o editor sempre mostrou mm). */
     fun editor(pref: LengthUnit?): String = if (pref == LengthUnit.CM) "cm" else "mm"
 

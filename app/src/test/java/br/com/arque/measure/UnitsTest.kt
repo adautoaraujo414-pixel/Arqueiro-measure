@@ -115,4 +115,25 @@ class UnitsTest {
         // a nota antiga continua com a unidade dela (o caderno guarda por nota; M continua existindo)
         assertEquals(3, LengthUnit.values().size)
     }
+
+    // MEDIDAS-POLEGADAS (Adauto 06/12/2026): polegadas nos Ajustes; app antigo lê "in" como sem escolha (= mm); nota nova continua em mm;
+    // editor recebe ?un=in; trena em 1/16" (mais próximo); peça pra baixo (igual ao editor e ao iOS: 600 mm = 23 9/16 / 23 5/8).
+    @Test fun medidasPolegadasNosAjustesSemMudarNotaEProjetoAntigo() {
+        assertEquals("{\"v\":1,\"unidade\":\"in\"}", UnitPref.JSON_INCHES)
+        assertEquals(true, UnitPref.isInches(UnitPref.JSON_INCHES))
+        assertEquals(false, UnitPref.isInches(UnitPref.json(LengthUnit.CM)))
+        assertEquals(false, UnitPref.isInches(null))
+        assertNull(UnitPref.parse(UnitPref.JSON_INCHES))
+        assertEquals(LengthUnit.MM, UnitPref.newNote(UnitPref.parse(UnitPref.JSON_INCHES)))
+        assertEquals("in", UnitPref.editor(null, true))
+        assertEquals("cm", UnitPref.editor(LengthUnit.CM, false))
+        assertEquals("mm", UnitPref.editor(null, false))
+        assertEquals("23 5/8\"", UnitPref.inches(600.0))
+        assertEquals("23 9/16\"", UnitPref.inches(600.0, near = false))
+        assertEquals("118 1/8\"", UnitPref.inches(3000.0))
+        assertEquals("9/16\"", UnitPref.inches(15.0, near = false))
+        assertEquals("1\"", UnitPref.inches(25.4))
+        assertEquals("0\"", UnitPref.inches(0.0))
+        assertEquals(3, LengthUnit.values().size)
+    }
 }

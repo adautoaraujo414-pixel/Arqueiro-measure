@@ -25,7 +25,17 @@ final class AppModel: ObservableObject {
     func changeUnitPref(_ u: LengthUnit) {
         let f = AppPaths.files.appendingPathComponent(UnitPref.FILE)
         // gravação atômica (o arquivo anterior fica inteiro se o app morrer no meio)
-        if (try? UnitPref.json(u).write(to: f, atomically: true, encoding: .utf8)) != nil { unitPref = u }
+        if (try? UnitPref.json(u).write(to: f, atomically: true, encoding: .utf8)) != nil { unitPref = u; unitInches = false }
+    }
+    /// MEDIDAS-POLEGADAS (Adauto 06/12/2026): polegadas nos Ajustes. unidade.json = {"unidade":"in"}; unitPref fica nil (nota nova em mm).
+    @Published private(set) var unitInches: Bool = UnitPref.isInches(try? String(contentsOf: AppPaths.files.appendingPathComponent(UnitPref.FILE), encoding: .utf8))
+    func changeUnitInches() {
+        let f = AppPaths.files.appendingPathComponent(UnitPref.FILE)
+        if (try? UnitPref.jsonInches.write(to: f, atomically: true, encoding: .utf8)) != nil { unitPref = nil; unitInches = true }
+    }
+    /// Escolheu inglês (agora, no seletor de idioma) → polegadas. Abrir ou atualizar o app não muda nada; depois a pessoa troca nos Ajustes.
+    func idiomaEscolhido(_ code: String, antes: String) {
+        if code == "en" && antes != "en" && !unitInches { changeUnitInches() }
     }
     @Published private(set) var session: EditorSession?
     @Published var tabs: [String] = []
@@ -152,6 +162,7 @@ final class AppModel: ObservableObject {
     static let MAX_RECENT = 30
 
     init() {
+        I18n.aoEscolher = { [weak self] code, antes in self?.idiomaEscolhido(code, antes: antes) }
         index = store.loadIndex()
         recent = store.loadReadings()
         appointments = store.loadAgenda().sorted { $0.startMs < $1.startMs }

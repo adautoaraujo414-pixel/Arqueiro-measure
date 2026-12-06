@@ -47,9 +47,14 @@ object I18n {
         val c = ctx.applicationContext ?: ctx
         appCtx = c
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, l.code).apply()
+        val antes = lang
         choice = l
         apply(c)
+        aoEscolher?.invoke(lang, antes)
     }
+
+    /** MEDIDAS-POLEGADAS: avisa que a PESSOA escolheu um idioma (o AppViewModel passa pra polegadas ao escolher inglês). */
+    @JvmStatic var aoEscolher: ((String, String) -> Unit)? = null
 
     /** Idioma do telefone: português e espanhol têm tradução; qualquer outro vira inglês. */
     fun deviceLang(): String {

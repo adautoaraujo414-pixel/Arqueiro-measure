@@ -11921,7 +11921,7 @@ function pcParts(m){try{return partsOf(m)}catch(_){return []}}
 function pcFind(m,pk){return pcParts(m).filter(function(p){return p.pk===pk})[0]||null}
 window.pcFind=pcFind;
 /* esconde as peças tiradas (vale pro 2D, 3D, corte, ferragens e orçamento) */
-var partsOf_xp=partsOf;partsOf=function(m){var P=partsOf_xp.apply(this,arguments);try{if(m&&m.xp&&m.xp.length&&P&&P.filter){var X={};m.xp.forEach(function(q){if(q&&q.pk)X[q.pk]=1});P=P.filter(function(p){return !(p&&p.pk&&X[p.pk])})}}catch(_){}return P};
+var partsOf_xp=partsOf;partsOf=function(m){var P=partsOf_xp.apply(this,arguments);try{if(m&&m.xp&&m.xp.length&&P&&P.filter){var X={};m.xp.forEach(function(q){if(q&&q.pk)X[q.pk]=1});P=P.filter(function(p){return !(p&&p.pk&&X[p.pk]&&!(m.latMeio===1&&p.name==='Travessa frontal'))/* a travessa frontal da lateral do meio só é partida depois (JUNÇÃO 4): o filtro dela roda lá */})}}catch(_){}return P};
 function pcSet(m,p,why){if(!m||!p||!p.pk)return;PSEL={mi:S.mods.indexOf(m),pk:p.pk,nm:p.name};window.PSEL=PSEL;LAST='peca';try{draw()}catch(_){}try{toast('✓ Peça escolhida: '+p.name+' · 🗑 apaga só ela'+(why||''))}catch(_){}}
 window.pcSel=function(mi,pk){var m=S.mods[mi],p=m&&pcFind(m,pk);if(p)pcSet(m,p)};
 function pcClear(){if(PSEL){PSEL=null;window.PSEL=null;if(LAST==='peca')LAST='mod';try{draw()}catch(_){}}}
@@ -11953,7 +11953,7 @@ window.pcDelAt=function(mi,pk){var m=S.mods[mi];if(!m)return '';
 /* peças da estrutura: lateral (usa a do vizinho encostado = "sem lateral"), base de baixo (módulo sem base), divisória (os 2 vãos viram 1); base de cima não sai */
 function latVizinho(m,sd){var e=+m.esp||15,r=null;S.mods.forEach(function(n){if(r||n===m||!n||n.corner||(n.wing||'')!==(m.wing||'')||!!n.sup!==!!m.sup)return;var enc=sd==='e'?Math.abs(n.x+n.w-m.x)<=2:Math.abs(m.x+m.w-n.x)<=2;if(!enc)return;r=n});return r}
 function pcEstrutural(m,p){var nm=p.name,sd=nm==='Lateral esquerda'?'e':nm==='Lateral direita'?'d':'';
- /* LATERAL-MEIO-PEDACO (Code 3, 06/12): 🗑 "Só esta peça" num PEDAÇO de base partida (pk #1xx) tira só aquele pedaço (m.xp, o caminho das peças soltas) · a base inteira (pk #n) segue o caminho de sempre */if(window.SPL_X&&window.SPL_X.test(nm)&&window.pkLeg_&&window.pkLeg_(p.pk))return '';
+ /* LATERAL-MEIO-PEDACO (Code 3, 06/12): 🗑 "Só esta peça" num PEDAÇO de base partida (pk #1xx) tira só aquele pedaço (m.xp, o caminho das peças soltas) · a base inteira (pk #n) segue o caminho de sempre */if(window.SPL_X&&window.SPL_X.test(nm)&&window.pkLeg_&&window.pkLeg_(p.pk))return '';if(nm==='Travessa frontal'&&p.tvMeio&&m.latMeio===1)return '';/* pedaço da travessa partida pela lateral do meio: sai só ele */
  if(sd){if(m.corner)return '⚠ No canto em L a lateral segura as duas partes do canto: não sai pelo 🗑.';var k=sd==='e'?'semLE':'semLD',lado=sd==='e'?'esquerda':'direita';if(m[k])return '';var n=latVizinho(m,sd);
   if(!n)return '⚠ A lateral '+lado+' não sai: ela segura a base, o teto e as prateleiras, e não tem módulo encostado desse lado pra emprestar a lateral. Encoste um módulo desse lado (sem vão) pra usar a lateral dele.';
   if((sd==='e'&&n.semLD)||(sd==='d'&&n.semLE))return '⚠ A lateral '+lado+' não sai: o módulo encostado desse lado já está sem a lateral dele, e os dois ficariam sem lateral no meio.';
@@ -17156,6 +17156,8 @@ window.fitaAcabH=function(m,p){var a=fitaAcab(p,m);if(!a||!(a.cl>0)||!(a.cw>0))r
    q.note=(fo_>0?'folga de '+String(fo_).replace('.',',')+' mm no encontro (medida inteira) · ':'')+(LF?'entre as laterais (laterais por fora), termina na face da lateral do meio':'embute 7,5 mm no rebaixo da lateral do meio (metade do encontro de 15)')+' · peça '+(k+1)+' de '+seg.length;return q});
   r.splice.apply(r,[ti,1].concat(out))}catch(_){}return r};
 })();
+/* LATERAL-MEIO-PEDACO-LIXEIRA (Code 3, 06/12): 🗑 "Só esta peça" num pedaço da travessa frontal partida pela lateral do meio tira só ele (m.xp), depois da partida */
+(function(){var p1=window.partsOf;if(typeof p1!=='function')return;window.partsOf=partsOf=function(m){var r=p1.apply(this,arguments);try{if(m&&m.latMeio===1&&m.xp&&m.xp.length&&Array.isArray(r)){var X={};m.xp.forEach(function(q){if(q&&q.pk)X[q.pk]=1});r=r.filter(function(p){return !(p&&p.name==='Travessa frontal'&&p.pk&&X[p.pk])})}}catch(_){}return r}})();
 </script>
 <script>
 /* JUNÇÃO 4, pergunta 4: lateral do meio que manteve o recuo traseiro. Se a gaveta ao lado for mais funda que a lateral, a corrediça passa do fim dela:

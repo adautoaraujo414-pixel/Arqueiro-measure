@@ -28814,12 +28814,16 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var aba=function(n,tb){S.mods=[];S.fr=[];S.stones=[];newTpl(T0(n));S.tab=tb;panel();return document.getElementById('bd').innerText};
         var linha=function(tx,re){var m=tx.match(re);return m?m[0].replace(/\s+/g,' ').trim():'—'};
         var olha=function(){return [linha(aba('Mesa reta 120 × 60',0),/Tampo da mesa · [^\n]*/),linha(aba('Torre por vãos · micro-ondas + forno + gavetas',2),/Vão 1 · 🚪[^\n]*/),linha(aba('Torre por vãos · micro-ondas + forno + gavetas',2),/Prateleira fixa 1 · [^\n]*/),linha(aba('Torre por vãos · micro-ondas + forno + gavetas',3),/Vão 1 · 🚪[^\n]*/),linha(aba('Balcão 3 portas + 4 gavetas',5),/Montante 1 da dobradiça · [^\n·]*/),linha(aba('Balcão 2 portas',8),/Chapa da base [^(]*/),linha(aba('Balcão 2 portas',4),/Espessura do fundo[^\n]*/)+'/'+linha(aba('Balcão 2 portas',5),/Espessura do fundo[^\n]*/)].join(' | ')};
-        R.mm=olha();arqueUnidade('in');await W(20);R.pol=olha();var P0=JSON.stringify(S.mods.map(partsOf));arqueUnidade('mm');R.partsOf=JSON.stringify(S.mods.map(partsOf))===P0;
+        R.mm=olha();arqueUnidade('in');await W(20);R.pol=olha();
+        /* Code 2 / Chefe 06/12/2026: o TEXTO de peça/lista/corte nunca maior que o mm da peça, de 0,1 em 0,1 de 1 a 3000 mm (floor estrito) */var maior=[];for(var v=10;v<=30000;v++){var mm_=v/10,t_=UN.num(String(mm_)),b_=UN.inLe(t_)*25.4;if(b_>mm_+1e-6)maior.push(mm_+'→'+t_)}R.textoPeca=maior.length+(maior.length?': '+maior.slice(0,4).join(' ; '):'');
+        /* Claude 4 (06/12/2026): mais 3 de peça na fonte */R.claude4=[UN.mmT('690 × 560'),UN.nota('folha do fundo = vão 329 − 12,5 · fica 3 mm da folha · começa 4 mm atrás'),(function(){S.mods=[];newTpl(T0('Balcão 2 portas'));return 'cava '+UN.mmT(80)})()].join(' | ');var P0=JSON.stringify(S.mods.map(partsOf));arqueUnidade('mm');R.partsOf=JSON.stringify(S.mods.map(partsOf))===P0;
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["mm"] as? String, "Tampo da mesa · 1200 × 600 mm · MDF 25 | Vão 1 · 🚪 Porta · 512,5 mm (o resto) | Prateleira fixa 1 · 30 mm · régua em cima | Vão 1 · 🚪 Porta · 513 mm | Montante 1 da dobradiça · 80 mm | Chapa da base 1840 × 2750 mm · serra 4 mm | —/Espessura do fundo (mm)", "em mm: os textos de antes")
         XCTAssertEqual(o["pol"] as? String, "Tampo da mesa · 47 3/16 × 23 9/16\" · MDF 25 | Vão 1 · 🚪 Porta · 20 1/8\" (o resto) | Prateleira fixa 1 · 1 1/8\" · régua em cima | Vão 1 · 🚪 Porta · 20 3/16\" | Montante 1 da dobradiça · 3 1/8\" | Chapa da base 72 7/16 × 108 1/4\" · serra 4 mm | —/Espessura do fundo (mm)", "na fonte em polegada (peça: floor estrito); serra e espessura do fundo são material")
         XCTAssertEqual(o["partsOf"] as? Bool, true, "partsOf igual nas duas unidades (o nome da peça não muda)")
+        XCTAssertEqual(o["textoPeca"] as? String, "0", "peça escrita em polegada nunca maior que a peça (1 a 3000 mm)")
+        XCTAssertEqual(o["claude4"] as? String, "27 1/8 × 22\" | <b>mm:</b> folha do fundo = vão 329 − 12,5 · fica 1/16\" da folha · começa 1/8\" atrás | cava 3 1/8\"", "cópia como peça livre, folga do canto L na explicação da peça, só até a cava")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

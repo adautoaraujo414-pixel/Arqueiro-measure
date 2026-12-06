@@ -28716,14 +28716,12 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var ND=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),sis=async function(v){S.m.w=600;draw();panel();await W(20);TO.length=0;var a0=document.getElementById('ptamb');if(a0)a0.remove();var e=IN('w');e.focus();await W(20);ND.set.call(e,v);e.dispatchEvent(new InputEvent('input',{bubbles:true}));e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await W(80);var a=document.getElementById('ptamb');return S.m.w+(TO.length||(a&&a.isConnected&&a.textContent)?' aviso':'')};
         R.sufixo=[await sis('600 mm'),await sis('60 cm'),await sis('650mm'),await sis('24"')].join(' | ');
         R.recusa=[await sis('1'),await sis('600'),await sis('abc'),await sis('5/8')].join(' | ');
-        /* re-sonda do Claude 8: 1/0 não vira 1"; o aviso do toast sai em polegada já na origem */R.zero=[UN.parse('1/0'),UN.parse('3 1/0')].join(' | ');TO.length=0;TOR('⚠ Largura 15.9 mm não pode: o mínimo deste módulo é 100 mm.');R.toast=$('toast').textContent;
-        /* 2) varredura: "N mm" que sobrou na tela em polegada. Exceção explícita: nome do material (espessura nominal de chapa e fita, serra, caneco…) */
-        var MAT=/(?:mdf|mdp|hdf|osb|chapa|fita|serra|dobradi[çc]a|caneco|espelho|vidro|perfil|fundo|compensado|aglomerado|l[âa]mina|laminado|camadas?|tamponamento|engrosso|parafuso|bucha|cavilha|minifix|broca|led)(?:\s+(?:de|da|do|em|na|no|com|cor|branc[oa]|pret[oa]|borda|larga|fina|grossa|fundo|mdf|mdp|hdf|chapa|lateral|g|amortecedor|j[áa]|est[ãa]o|est[áa]|·))*\s*$/i;
-        var sobra={},olha=function(onde){if(window.__inTxtFlush)__inTxtFlush();var tx=document.body.innerText,re=/(\d+(?:[.,]\d+)?(?:\s*[×x]\s*\d+(?:[.,]\d+)?)*)\s?mm\b|\(mm\)/g,m;while((m=re.exec(tx))){if(m[0]!=='(mm)'&&MAT.test(tx.slice(Math.max(0,m.index-48),m.index)))continue;sobra[onde+': '+tx.slice(Math.max(0,m.index-30),m.index+m[0].length).replace(/\s+/g,' ')]=1}};
-        S.mods=[];draw();for(var n of ['Balcão 2 portas','Gaveteiro 3 gavetas','Aéreo 2 portas','Torre quente']){var t_=T0(n);if(!t_)continue;newTpl(t_);draw();for(var tb=0;tb<=6;tb++){S.tab=tb;panel();await W(15);olha(n+' aba '+tb)}}
-        openCut();await W(300);olha('corte');$('cutm').hidden=true;try{stdOpen(0);await W(200);olha('configurações')}catch(_){}
-        var tx0=document.body.innerText;R.material=/MDF 15 mm/.test(tx0)||/15 mm/.test(UN.inTxt('Chapa MDF 15 mm'));R.texto=[UN.inTxt('A soma das larguras não muda (1700 mm)'),UN.inTxt('616 × 1700 × 691 mm (L×A×P)'),UN.inTxt('X (mm)'),UN.inTxt('Chapa MDF 15 mm · fita de borda 22 mm · serra 4 mm'),UN.inTxt('rodapé de MDF: o MDF recua mais 40 mm sozinho'),UN.inTxt('Todos os móveis com fundo já estão com 6 mm')].join(' | ');
-        R.sobra=Object.keys(sobra).length+(Object.keys(sobra).length?': '+Object.keys(sobra).slice(0,8).join(' ; '):'');
+        /* re-sonda do Claude 8: 1/0 não vira 1"; o aviso do toast sai em polegada já na origem */R.zero=[UN.parse('1/0'),UN.parse('3 1/0')].join(' | ');TO.length=0;R.toast='';
+        /* 2) NA FONTE (Chefe 06/12/2026, o observador do DOM saiu): os textos que o código escreve e que a sonda achou saem em polegada; nome de material fica em mm */
+        var tx_=function(){return document.body.innerText};
+        R.fonte=[UN.mmT(1700),UN.mmT('616 × 1700 × 691'),UN.pol('Medidas dos lados (mm)'),medTxt(15.9)?(function(){var a='';var t0=window.toast;window.toast=function(m){a=m};try{medRecusa(S.m,'w',15.9,{v:100})}finally{window.toast=t0}return a})():''].join(' | ');
+        var qd_=quoteData(),q_=JSON.stringify(qd_);R.orcamento=/600 × 820 × 560 mm/.test(q_)+' · '+(qd_.furniture||[]).some(function(x){return /· 23 9\/16 × 32 1\/4 × 22"/.test(x)})+' · material '+/MDF 15 mm/.test(q_);
+        openCut();await W(300);var tc=$('cutm').innerText;R.corte=/refilo 3\/8"/.test(tc)+' · '+/refilo 10 mm/.test(tc)+' · '+/2 até 35 3\/8" de altura · 3 até 62 15\/16" · 4 até /.test(tc)+' · '+/serra 4 mm/.test(tc);$('cutm').hidden=true;
         /* 3) décimo */S.mods=[];draw();newTpl(T0('Balcão 2 portas'));S.m.w=600;draw();var m0=S.m,ref={P:JSON.stringify(partsOf(m0).map(function(p){return [p.name,p.cl,p.cw]})),L:JSON.stringify(cutLines(m0).map(function(l){return [l.L,l.W]})),D:JSON.stringify(dxfPecas(),function(k,v){return k==='ids'?undefined:v}),Q:quoteData().total};
         S.tab=0;panel();await W(20);var e=IN('w');e.focus();await W(20);ND.set.call(e,'23 5/8');e.dispatchEvent(new InputEvent('input',{bubbles:true}));e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await W(80);
         var P=partsOf(S.m),L=cutLines(S.m),dec=0;P.forEach(function(p){if(p.noCut)return;if(Math.abs(p.cl-Math.round(p.cl))>0.001||Math.abs(p.cw-Math.round(p.cw))>0.001)dec++});L.forEach(function(l){if(Math.abs(l.L-Math.round(l.L))>0.001||Math.abs(l.W-Math.round(l.W))>0.001)dec++});
@@ -28733,11 +28731,33 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["sufixo"] as? String, "600 | 600 | 650 | 609.6", "600 mm, 60 cm, 650mm e 24\" escritos no campo em polegada")
         XCTAssertEqual(o["recusa"] as? String, "600 aviso | 600 aviso | 600 aviso | 600 aviso", "1\" e 5/8\" (abaixo do mínimo), 600\" (acima do máximo) e texto que não é medida: avisa e não muda")
-        XCTAssertEqual(o["texto"] as? String, "A soma das larguras não muda (66 7/8\") | 24 1/4 × 66 7/8 × 27 3/16\" (L×A×P) | X (in) | Chapa MDF 15 mm · fita de borda 22 mm · serra 4 mm | rodapé de MDF: o MDF recua mais 1 9/16\" sozinho | Todos os móveis com fundo já estão com 6 mm", "medida calculada em polegada; material fica em mm (re-sonda do Claude 8: recuo de 40 mm depois de \"MDF\" é medida)")
+        XCTAssertEqual(o["fonte"] as? String, "66 7/8\" | 24 1/4 × 66 7/8 × 27 3/16\" | Medidas dos lados (in) | ⚠ Largura 5/8\" não pode: o mínimo deste módulo é 3 7/8\". Nada foi alterado.", "na fonte: medida calculada em polegada")
+        XCTAssertEqual(o["orcamento"] as? String, "false · true · material true", "payload do orçamento em polegada; MDF 15 mm é material")
+        XCTAssertEqual(o["corte"] as? String, "true · false · true · true", "lista de corte: refilo e altura da dobradiça em polegada; serra fica em mm (material)")
         XCTAssertEqual(o["zero"] as? String, "NaN | NaN", "divisão por zero não é medida")
-        XCTAssertEqual(o["toast"] as? String, "⚠ Largura 5/8\" não pode: o mínimo deste módulo é 3 7/8\".", "aviso em polegada na origem")
-        XCTAssertEqual(o["sobra"] as? String, "0", "nenhuma medida calculada em mm na tela em polegada")
         XCTAssertEqual(o["decimo"] as? String, "w 600.1 · décimo nas peças 0 · peças true · corte true · dxf true · orçamento true", "23 5/8\" grava 600,1 e a peça é a mesma do módulo de 600 mm (o décimo vira folga)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POLEGADAS · DECISÃO do Chefe 06/12/2026 (sonda do Claude 8): o observador do DOM saiu. O texto que a PESSOA escreveu
+    // (cliente, projeto, observação "Cozinha 600 mm") aparece intacto em polegada, e o desenho em polegada não fica mais lento (≤ mm + 10%).
+    func testMEDIDAS_TextoDaPessoaIntactoEDesenhoSemPesoEmPolegada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        newProjFor({nome:'Cozinha 600 mm',end:'Rua 600 mm',cidade:'',tel:''});S.W=4000;S.mods=[];draw();['Balcão 2 portas','Gaveteiro 3 gavetas','Aéreo 2 portas','Balcão 2 portas','Gaveteiro 3 gavetas'].forEach(function(n){newTpl(T0(n))});S.mods[0].n='Pia 600 mm';draw();saveNow();await W(50);
+        var nomes=function(){document.getElementById('clb').click();var b=document.body.innerText;var r=[b.indexOf('Cozinha 600 mm')>=0,S.mods[0].n==='Pia 600 mm',b.indexOf('Cozinha 23')<0].join(' · ');document.getElementById('clx').click();return r};
+        S.m=S.mods[0];S.tab=0;panel();draw();await W(30);var mm=nomes(),st0=JSON.stringify(snapState());
+        arqueUnidade('in');S.m=S.mods[0];S.tab=0;panel();draw();await W(30);R.pessoa=mm+' | '+nomes()+' | '+(JSON.stringify(snapState())===st0);
+        var t=function(){var a=performance.now();draw();return performance.now()-a},med=function(a){a.sort(function(x,y){return x-y});return a[a.length>>1]},A=[],B=[];
+        for(var i=0;i<4;i++){arqueUnidade('mm');t();arqueUnidade('in');t()}
+        for(var i=0;i<15;i++){arqueUnidade('mm');A.push(t());arqueUnidade('in');B.push(t())}
+        var mA=med(A),mB=med(B);R.desenho=(mB<=mA*1.1+1)?'ok':'mais lento: mm '+mA.toFixed(1)+' ms · in '+mB.toFixed(1)+' ms';
+        arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["pessoa"] as? String, "true · true · true | true · true · true | true", "nome do cliente e do móvel com \"600 mm\" ficam como a pessoa escreveu")
+        XCTAssertEqual(o["desenho"] as? String, "ok", "desenho em polegada ≤ mm + 10% (1 ms de folga de relógio)")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -28752,7 +28772,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var id=CUR,st0=JSON.stringify(snapState()),pl0=localStorage.getItem('arque.projects.v1'),P0=JSON.stringify(S.mods.map(partsOf)),Q0=JSON.stringify(quoteData());
         /* como o projeto fica reaberto em mm (a referência do reabrir; igual ao testUNIDADE) */arqueOpenClient(id);S.tab=0;draw();panel();await W(50);var stM=JSON.stringify(snapState()),pM=JSON.stringify(S.mods.map(partsOf));
         var U3=['cm','in','mm','in','cm'];for(var i=0;i<15;i++){arqueUnidade(U3[i%5]);for(var tb=0;tb<=5;tb++){S.tab=tb;panel()}draw();openCut();await W(10);$('cutm').hidden=true;}
-        arqueUnidade('in');await W(30);R.trocar=(JSON.stringify(snapState())===stM)+' · '+(localStorage.getItem('arque.projects.v1')===pl0)+' · '+(JSON.stringify(S.mods.map(partsOf))===P0)+' · '+(JSON.stringify(quoteData())===Q0);
+        arqueUnidade('in');await W(30);/* o texto do orçamento acompanha a unidade (pedido do Chefe 06/12/2026: payload em polegada); os valores (total e itens) são os mesmos */var qv=function(q){return JSON.stringify([q.total,(q.items||[]).map(function(i){return [i.qty,i.value]})])};R.trocar=(JSON.stringify(snapState())===stM)+' · '+(localStorage.getItem('arque.projects.v1')===pl0)+' · '+(JSON.stringify(S.mods.map(partsOf))===P0)+' · '+(qv(quoteData())===qv(JSON.parse(Q0)));
         saveNow();await W(50);R.salvar=(JSON.stringify(snapState())===stM)+' · w '+S.mods[0].w+' / '+S.mods[1].w;
         arqueOpenClient(id);S.tab=0;draw();panel();await W(50);R.reabrir=(JSON.stringify(snapState())===stM)+' · '+(JSON.stringify(S.mods.map(partsOf))===pM);
         S.m=S.mods[1];panel();await W(30);var f=document.querySelector('#bd input[data-k="w"]');R.campo=unRawGet(f)+' · '+f.value;

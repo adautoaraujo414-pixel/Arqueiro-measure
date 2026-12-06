@@ -1,0 +1,18 @@
+commit f775307de8394cb1b9b7c9ffe5b4761db20e8f35 · execução 776 · iphone ·     8830 linhas no log
+==== falhas (mensagem completa) ====
+nc Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=20976, error: (null)
+ion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=91881, error: (null)
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:82: error: -[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome] : failed: caught error: "Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=TypeError: Load failed, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=A JavaScript exception occurred}"
+Test Case '-[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome]' failed (7.333 seconds).
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:82: error: -[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome] : failed: caught error: "Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=0, WKJavaScriptExceptionMessage=TypeError: Load failed, WKJavaScriptExceptionColumnNumber=0, NSLocalizedDescription=A JavaScript exception occurred}"
+Test Case '-[ArquemestreTests.EditorWebKitTests testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome]' failed (6.345 seconds).
+2026-12-05 20:39:44.564040+0000 Arquemestre[20450:372780] [XPC] Handle connection with error: Connection interrupted
+rtion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=15315, error: (null)
+ssAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=30734, error: (null)
+c Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=84173, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 288 tests, with 0 failures (0 unexpected) in 3079.676 (3080.271) seconds
+	 Executed 288 tests, with 0 failures (0 unexpected) in 3079.676 (3080.273) seconds
+	 Executed 288 tests, with 0 failures (0 unexpected) in 3079.676 (3080.274) seconds

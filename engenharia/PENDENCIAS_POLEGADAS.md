@@ -100,3 +100,24 @@ Ficam pra próxima leva, na fonte (`UN.mmT`), só em polegada:
 - aba 5: "já estão com N mm", "embute/folga N mm", "réguas de N mm", "rebaixo de 6 × 6 mm", "recuada N mm do fundo".
 - aba 7 (Eletros): medidas de aparelho e nicho ("616 × 1700 × 691 mm (L × A × P)", "cano 40 mm").
 - quadros do 3D: "X/Y/Z … (mm)", "Shift = 10 mm", "de 1 em 1 mm".
+
+## Lista C · Claude 11 (06/12/2026) · próxima leva, sem mexer em código agora
+Classificação §11.8: todos são **comportamento atual conhecido / risco identificado**. Nenhum é erro de conta, só a unidade que aparece na tela. O que está marcado [VERIFICAR] não foi conferido no código.
+
+| # | Item | Onde aparece | Hoje | No modo pol deveria | Classe |
+|---|---|---|---|---|---|
+| 1 | "laterais passam 25 mm" | aviso/ajuda do tamponamento/laterais | "25 mm" fixo | valor na unidade escolhida (a conta continua em mm) | risco (texto) |
+| 2 | "Lateral inteira (passa 20 mm)" | opção/ajuda da lateral | "20 mm" fixo | idem | risco (texto) |
+| 3 | "divisória vertical Interna · recuo traseiro 15/30 mm" | aba de divisórias | "15/30 mm" fixo | idem | risco (texto) |
+| 4 | "divide sozinho se passar de 2700 mm (hoje 900 mm)" | tamponamento/peça longa | mm fixo | idem. É um LIMITE de conta (2700/900 mm): só o texto converte | risco (texto) |
+| 5 | "Só até a cava (faixa de 80 mm)" | painel geral | "80 mm" fixo | idem | risco (texto) |
+| 6 | Medidas de eletro do catálogo | catálogo/lista de eletros | mm | polegada no rótulo, valores internos em mm | risco (texto) [VERIFICAR se o rótulo é o nome do produto] |
+| 7 | Furação Ø35 a 120 mm | ajuda da dobradiça; DXF/lista de furação | "Ø35 a 120 mm" fixo | polegada só no texto de tela. O DXF é CNC e fica SEMPRE em mm | correto no DXF / risco só no texto |
+| 8 | Espessuras de fundo/tamponamento | botões 3/6/15/18 mm; "Fundo 6 mm", "Tamponamento 30 mm" | mm fixo | decidir se converte ou se mantém mm como norma de chapa | decisão de produto |
+
+Regras pra próxima leva (§5/§12):
+- (a) A conta e as peças continuam em mm, sem décimo; só o texto e a entrada mudam.
+- (b) Nada que a pessoa digitou é reescrito por observador; a correção é feita NA FONTE, onde o texto nasce.
+- (c) DXF, CNC e plano de corte ficam em mm.
+- (d) Cada item ganha um teste "texto na unidade escolhida + medida interna intacta".
+- (e) Antes de fechar, varrer os outros textos com número + mm fixo.

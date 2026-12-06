@@ -42180,9 +42180,9 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cruza"] as? Int, 0, "a lateral do meio nunca atravessa a Base inferior nem o Rodapé (pedestal)")
     }
 
-    // LATERAL-MEIO-IGUAL (pedido do Code 1 / Chefe, 06/12/2026): catálogo inteiro, módulos de baixo da cozinha com uma divisão, Ajustes "até o piso" sim/não × laterais por dentro/por fora:
-    // nenhuma "Lateral do meio" atravessa outra peça (sólido × sólido: Base inferior, Base superior, Rodapé, Rodapé traseiro, Divisória do pedestal, porta, gaveta…). Fora: o recorte do forno e o tampo/saia livres da mesa,
-    // que já cruzavam a Divisória antiga do mesmo jeito (divisão forçada a 50%). No a592e322: 120 casos com sobreposição de 188; agora 0.
+    // LATERAL-MEIO-IGUAL (pedido do Code 1 / Chefe, 06/12/2026): catálogo inteiro, módulos de baixo da cozinha com uma divisão, Ajustes "até o piso" sim/não × laterais por dentro/por fora × travessa frontal padrão/sem:
+    // nenhuma "Lateral do meio" atravessa outra peça (sólido × sólido: Base inferior, Base superior, Travessa frontal, Rodapé, Rodapé traseiro, Divisória do pedestal, porta, gaveta…). Fora: o recorte do forno e o tampo/saia livres da mesa,
+    // que já cruzavam a Divisória antiga do mesmo jeito (divisão forçada a 50%). No a592e322: 214 casos com sobreposição de 376; agora 0.
     func testLATERALMEIO_CatalogoInteiroNaoAtravessaPecaComPisoSimNaoELateraisDentroFora() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
@@ -42192,17 +42192,17 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         var L_=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n&&!t.act&&!t.sup&&L_.indexOf(t)<0)L_.push(t)})});
         var testados=0,casos=0,comMeio=0,ruins=[];
         for(var i=0;i<L_.length;i++){var t=L_[i];
-         [false,true].forEach(function(lp){[false,true].forEach(function(lf){
+         [false,true].forEach(function(lp){[false,true].forEach(function(lf){['padrão','sem'].forEach(function(tv){
           loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;S.mods=[];
           try{newTpl(JSON.parse(JSON.stringify(t)))}catch(_){return}
           var m=S.mods[0];if(!m||m.sup||m.corner||m.wing||!(+m.h<1500))return;
           if(!(m.div&&m.div.length)&&m.v&&m.v.length){m.div=[0.5];m.v=[JSON.parse(JSON.stringify(m.v[0])),JSON.parse(JSON.stringify(m.v[0]))]}
           if(!(m.div&&m.div.length))return;
-          m.latPiso=lp?true:undefined;m.latFora=lf;try{draw()}catch(_){return}
+          m.latPiso=lp?true:undefined;m.latFora=lf;if(tv==='sem')m.trav=false;try{draw()}catch(_){return}
           var tem=partsOf(m).some(function(p){return /^Lateral do meio/.test(p.name)});if(!tem)return;
           casos++;if(!lp&&!lf)comMeio++;
-          var o=ovsMeio();if(o.length)ruins.push(t.n+' [piso '+lp+' fora '+lf+']: '+o.slice(0,3).join('; '))
-         })});}
+          var o=ovsMeio();if(o.length)ruins.push(t.n+' [piso '+lp+' fora '+lf+' trav '+tv+']: '+o.slice(0,3).join('; '))
+         })})});}
         R.cobertura=comMeio>=40;R.ruins=ruins.length;R.exemplos=ruins.slice(0,6).join(' | ');return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["cobertura"] as? Bool, true, "pelo menos 40 modelos do catálogo têm lateral do meio neste teste")

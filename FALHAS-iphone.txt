@@ -1,0 +1,8 @@
+commit 1e6f919be6c13cf79a92ad03311fd9e9f88ea11c · execução 779 · iphone ·     1223 linhas no log
+==== falhas (mensagem completa) ====
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/Arquemestre/App/AppModel.swift:165:35: error: variable 'self.index' used before being initialized
+2026-12-06 14:02:50.375 xcodebuild[8630:30979] [MT] IDELaunchReport: 2bb77958815c000:2bb77958815c000: Finished with error: App installation failed: Unable to Install “Arquemestre”
+2026-12-06 14:04:05.470 xcodebuild[12926:43149] [MT] IDELaunchReport: a59a783bb1194c80:a59a783bb1194c80: Finished with error: App installation failed: Unable to Install “Arquemestre”
+2026-12-06 14:05:00.657 xcodebuild[14886:49157] [MT] IDELaunchReport: d67b54a244e0980:d67b54a244e0980: Finished with error: App installation failed: Unable to Install “Arquemestre”
+==== último teste que começou (se o passo foi interrompido) ====
+==== totais ====

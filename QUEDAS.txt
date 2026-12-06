@@ -1,0 +1,173 @@
+######## build/xcodebuild-test.log
+######## xcresult (iPhone A1)
+{
+  "devicesAndConfigurations" : [
+
+  ],
+  "environmentDescription" : "Arquemestre · Built with macOS 26.7.2",
+  "expectedFailures" : 0,
+  "failedTests" : 0,
+  "finishTime" : 1796565695.639,
+  "passedTests" : 0,
+  "result" : "unknown",
+  "skippedTests" : 0,
+  "startTime" : 1796565522.805,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+
+  ],
+  "title" : "Test - Arquemestre",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 0
+}
+######## xcresult (iPhone A2)
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "53F06185-FD9D-4901-B900-E241B9D45EB6",
+        "deviceName" : "iPhone 17 Pro Max",
+        "modelName" : "iPhone 17 Pro Max",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Arquemestre · Built with macOS 26.7.2",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1796565817.795,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1796565731.266,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Failed to install or launch the test runner. (Underlying Error: App installation failed: Unable to Install “Arquemestre”. Please try again later. Arquemestre.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path \"Arquemestre.app/Arquemestre\". (Underlying Error: Unable to Install “Arquemestre”. Please try again later. Arquemestre.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path \"Arquemestre.app/Arquemestre\". (Underlying Error: Arquemestre.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path \"Arquemestre.app/Arquemestre\".)))",
+      "targetName" : "ArquemestreTests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "Arquemestre encountered an error",
+      "testName" : "Arquemestre encountered an error"
+    }
+  ],
+  "title" : "Test - Arquemestre",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}
+######## xcresult (iPhone B)
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "53F06185-FD9D-4901-B900-E241B9D45EB6",
+        "deviceName" : "iPhone 17 Pro Max",
+        "modelName" : "iPhone 17 Pro Max",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Arquemestre · Built with macOS 26.7.2",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1796565873.399,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1796565841.212,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Failed to install or launch the test runner. (Underlying Error: App installation failed: Unable to Install “Arquemestre”. Please try again later. Arquemestre.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path \"Arquemestre.app/Arquemestre\". (Underlying Error: Unable to Install “Arquemestre”. Please try again later. Arquemestre.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path \"Arquemestre.app/Arquemestre\". (Underlying Error: Arquemestre.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path \"Arquemestre.app/Arquemestre\".)))",
+      "targetName" : "ArquemestreTests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "Arquemestre encountered an error",
+      "testName" : "Arquemestre encountered an error"
+    }
+  ],
+  "title" : "Test - Arquemestre",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}
+######## xcresult (iPhone C)
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "53F06185-FD9D-4901-B900-E241B9D45EB6",
+        "deviceName" : "iPhone 17 Pro Max",
+        "modelName" : "iPhone 17 Pro Max",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Arquemestre · Built with macOS 26.7.2",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1796565925.982,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1796565896.354,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Failed to install or launch the test runner. (Underlying Error: App installation failed: Unable to Install “Arquemestre”. Please try again later. Arquemestre.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path \"Arquemestre.app/Arquemestre\". (Underlying Error: Unable to Install “Arquemestre”. Please try again later. Arquemestre.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path \"Arquemestre.app/Arquemestre\". (Underlying Error: Arquemestre.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path \"Arquemestre.app/Arquemestre\".)))",
+      "targetName" : "ArquemestreTests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "Arquemestre encountered an error",
+      "testName" : "Arquemestre encountered an error"
+    }
+  ],
+  "title" : "Test - Arquemestre",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}

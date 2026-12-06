@@ -192,6 +192,26 @@ enum UnitPref {
 
     static func json(_ u: LengthUnit) -> String { "{\"v\":1,\"unidade\":\"\(u == .CM ? "cm" : "mm")\"}" }
 
+    /// MEDIDAS-POLEGADAS (Adauto 06/12/2026): terceira opção dos Ajustes, polegadas. Só tela: as medidas continuam em mm e a nota do
+    /// caderno continua gravando MM/CM/M (um app antigo lê "unidade":"in" como "sem escolha" = mm, sem quebrar nada).
+    static func isInches(_ text: String?) -> Bool {
+        guard let text = text else { return false }
+        return text.range(of: "\"unidade\"\\s*:\\s*\"in\"", options: .regularExpression) != nil
+    }
+    static let jsonInches = "{\"v\":1,\"unidade\":\"in\"}"
+    static func editor(_ pref: LengthUnit?, inches: Bool) -> String { inches ? "in" : editor(pref) }
+    /// mm → polegada em 16 avos ("23 5/8\""). near = mais próximo (medida lida/cota); senão pra baixo (peça). Igual ao editor (UN.inStr).
+    static func inches(_ mm: Double, near: Bool = true) -> String {
+        guard mm.isFinite else { return "" }
+        let v = abs(mm) / 25.4 * 16
+        let n = Int(near ? v.rounded() : (v + 1e-6).rounded(.down))
+        let w = n / 16, r = n % 16
+        var x = max(r, 1), y = 16
+        while y != 0 { (x, y) = (y, x % y) }
+        let t = r > 0 ? (w > 0 ? "\(w) " : "") + "\(r / x)/\(16 / x)" : "\(w)"
+        return (mm < 0 && n > 0 ? "-" : "") + t + "\""
+    }
+
     /// O que vai pro editor (?un=). Sem escolha = mm (o editor sempre mostrou mm).
     static func editor(_ pref: LengthUnit?) -> String { pref == .CM ? "cm" : "mm" }
 

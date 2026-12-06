@@ -1664,10 +1664,10 @@ internal fun BluetoothScreen(vm: AppViewModel, onDismiss: () -> Unit) {
                     // Trena multimarca (01/12/2026): conectada mostra o que está acontecendo com a leitura
                     BleState.CONNECTED -> when (fase) {
                         br.com.arque.measure.ble.TrenaFase.AGUARDANDO_MEDIDA -> tr("Conectada · aguardando medida")
-                        br.com.arque.measure.ble.TrenaFase.MEDIDA_RECEBIDA -> tr("Medida recebida") + (lastMm?.let { " · " + br.com.arque.measure.logic.Units.format(it, vm.unitPref ?: br.com.arque.measure.model.LengthUnit.MM) } ?: "")
+                        br.com.arque.measure.ble.TrenaFase.MEDIDA_RECEBIDA -> tr("Medida recebida") + (lastMm?.let { " · " + (if (vm.unitInches) br.com.arque.measure.logic.UnitPref.inches(it) else br.com.arque.measure.logic.Units.format(it, vm.unitPref ?: br.com.arque.measure.model.LengthUnit.MM)) } ?: "")
                         br.com.arque.measure.ble.TrenaFase.LEITURA_NAO_COMPATIVEL -> tr("Conectada · leitura ainda não compatível") +
                             // modelo não homologado: mostra o que leu, sem aplicar, para comparar com o visor
-                            (lastMm?.let { " · " + tr("lido {0}, não aplicado: compare com o visor", br.com.arque.measure.logic.Units.format(it, vm.unitPref ?: br.com.arque.measure.model.LengthUnit.MM)) } ?: "")
+                            (lastMm?.let { " · " + tr("lido {0}, não aplicado: compare com o visor", (if (vm.unitInches) br.com.arque.measure.logic.UnitPref.inches(it) else br.com.arque.measure.logic.Units.format(it, vm.unitPref ?: br.com.arque.measure.model.LengthUnit.MM))) } ?: "")
                         br.com.arque.measure.ble.TrenaFase.NENHUMA -> tr("Pronto")
                     }
                     BleState.CONNECTING -> tr("Conectando…")

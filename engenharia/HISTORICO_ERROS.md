@@ -8304,3 +8304,19 @@ Ramo `claude/cobranca-chapa-inteira`, sobre `claude/leva-5` @ `55d10062`. Teste 
 - **Travessa deitada do pedestal (fixação):** sai em 2 peças inteiras (`#1`/`#2`), não é partida pela lateral do meio: o 🗑 nela continua desligando o pedestal (decisão do Adauto 24/11). Só vira pedaço (`#1xx`) quando a lateral do meio a cruza, e aí sai só ele.
 - **Teste:** `testLATERALMEIO_LixeiraNumPedacoDePecaPartidaTiraSoOPedacoComDesfazerEVoltar` (Base inf, Rodapé, Rodapé traseiro, Travessa frontal, Base superior: só o pedaço sai, corte diminui, 3D sem ele, ↺ e ↶ voltam igual). Falha na fe21a23e (Travessa frontal: `m.trav` desligado, 25→26 peças, sem ↺).
 - **Swift:** JS dentro de `#"""` com 8 espaços de recuo (o fechamento recuado exige) em todos os testes novos da lateral do meio.
+
+## MEDIDAS-POL-DECIMO · polegada digitada deixava a peça 1 mm MAIOR que o desenho (06/12/2026) — Claude 9
+- **Erro comprovado (Code 2 na e635eecd):** em 779 de 6519 casos (12%) peça, lista e DXF saíam 1 mm maiores. Ex.: 35 5/16" = 896,9375 gravava 897; 32 1/8" = 815,975 gravava 816 (porta 701).
+- **Módulo:** editor · unidade de tela polegada (`UN.inMm`, `UN.parse`, campo e teclado).
+- **Reproduzir:** `?un=in`, Largura/Altura = 32 1/8 → S.m.h 816 (antes 815,975 → r1 → 816).
+- **Causa raiz:** o digitado ia pra mm "pra cima no 0,1"; e mesmo o exato de 4 casas não segura: o `partsOf` arredonda no 0,1 por dentro (`r1`, linha 549) e cruza o inteiro (700,975 → 701). Com décimo, a conta das peças nem sempre é a do inteiro de baixo.
+- **Correção:** a polegada digitada grava o **mm inteiro de baixo** do exato (`inMm` = floor; nunca pra cima): 896,9375 → 896; 815,975 → 815; 600,075 → 600. A tela volta à fração digitada com tolerância de 1 mm no `inStr` (só tela; 1 mm < 1/16" = 1,5875). Depois do Enter o campo mostra a fração; quem lê recebe o mm.
+- **Outros módulos:** catálogo inteiro (147 itens) × w/h/d × ±8/16".
+- **Teste:** `testMEDIDAS_PolegadaCatalogoInteiroPecaNuncaMaiorQueODesenho` (7497 casos: peça/lista iguais às do floor, mm gravado ≤ exato, fração volta igual, 35 5/16 e 32 1/8, DXF da amostra) — falha na aa762cc0.
+- **mm e cm:** sem mudança (testUNIDADE_*).
+
+## UNIDADE-AVISO-CM · aviso "você digitou X cm … ficou" com número em mm (06/12/2026) — RISCO IDENTIFICADO, não reproduzido
+- **Onde:** editor, aviso de campo limitado (`change` do campo com `data-un`, perto de `junto(t,k,n,pedido,un)`): `pedido = num(t.value)` (o `.value` do campo em cm devolve mm) e o texto escreve `+un` = " cm". Pela leitura, 2,54 cm recusado sairia "25,4 cm".
+- **Não reproduzido:** varredura das abas do Balcão em cm sem disparar (o mínimo/máximo do módulo sai pelo `medRecusa`, em mm com "mm", certo). Pelo §11 não foi corrigido. Em polegada o mesmo aviso já sai em polegada (MEDIDAS-POLEGADAS).
+- **Próximo passo:** achar o campo que dispara (pedido ao Claude 8), teste que falha antes, correção e mesmo erro nos outros avisos.
+

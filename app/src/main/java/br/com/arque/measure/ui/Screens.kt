@@ -467,7 +467,7 @@ fun LibraryScreen(vm: AppViewModel) {
         add(SheetItem(tr("Sincronizar com outro aparelho (Wi-Fi)"), Icons.Filled.Sync) { syncOpen = true })
         add(SheetItem(tr("Ver projeto por Bluetooth"), Icons.Filled.Bluetooth) { btView = true })
         add(SheetItem(langMenuLabel() + " (" + currentLangName() + ")", Icons.Filled.Language) { langOpen = true })
-        add(SheetItem(unitMenuLabel(vm.unitPref), Icons.Filled.Straighten) { unitOpen = true })
+        add(SheetItem(unitMenuLabel(vm.unitPref, vm.unitInches), Icons.Filled.Straighten) { unitOpen = true })
         if (showLicItem) add(SheetItem(tr("Licença / senha do mês"), Icons.Filled.Lock) { trialOpen = true })
         if (br.com.arque.measure.BuildConfig.PLAY) add(SheetItem(tr("Gerenciar assinatura"), Icons.Filled.ShoppingCart) { vm.manageStore() })
         add(SheetItem(tr("Guia passo a passo"), Icons.Filled.Info) { vm.openGuide() })

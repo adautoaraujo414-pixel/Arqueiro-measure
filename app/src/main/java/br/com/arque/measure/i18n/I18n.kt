@@ -43,13 +43,19 @@ object I18n {
         apply(c)
     }
 
-    fun set(ctx: Context, l: AppLang) {
+    /** pessoa = false: troca feita pelo próprio app (ex.: o tour automático do Windows), sem aviso de escolha (não muda a unidade). */
+    fun set(ctx: Context, l: AppLang, pessoa: Boolean = true) {
         val c = ctx.applicationContext ?: ctx
         appCtx = c
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, l.code).apply()
+        val antes = lang
         choice = l
         apply(c)
+        if (pessoa) aoEscolher?.invoke(lang, antes)
     }
+
+    /** MEDIDAS-POLEGADAS: avisa que a PESSOA escolheu um idioma (o AppViewModel passa pra polegadas ao escolher inglês). */
+    @JvmStatic var aoEscolher: ((String, String) -> Unit)? = null
 
     /** Idioma do telefone: português e espanhol têm tradução; qualquer outro vira inglês. */
     fun deviceLang(): String {

@@ -40,9 +40,13 @@ final class I18n: ObservableObject {
 
     func set(_ l: AppLang) {
         UserDefaults.standard.set(l.rawValue, forKey: Self.key)
+        let antes = lang
         choice = l
         apply()
+        Self.aoEscolher?(lang, antes)
     }
+    /// MEDIDAS-POLEGADAS: avisa quem quer saber que a PESSOA escolheu um idioma (o AppModel passa pra polegadas ao escolher inglês).
+    static var aoEscolher: ((String, String) -> Void)?
 
     /// Idioma do aparelho: português e espanhol têm tradução; qualquer outro vira inglês.
     static func deviceLang() -> String {

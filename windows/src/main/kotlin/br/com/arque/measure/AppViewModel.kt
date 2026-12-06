@@ -75,8 +75,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             t.writeText(br.com.arque.measure.logic.UnitPref.json(u))
             if (!t.renameTo(unitFile)) { unitFile.writeText(t.readText()); t.delete() }
         }.isSuccess
-        if (ok) unitPref = u
+        if (ok) { unitPref = u; unitInches = false }
     }
+
+    // MEDIDAS-POLEGADAS (Adauto 06/12/2026): polegadas nos Ajustes. unidade.json = {"unidade":"in"}; unitPref fica null (nota nova em mm).
+    var unitInches by mutableStateOf(runCatching { unitFile.exists() && br.com.arque.measure.logic.UnitPref.isInches(unitFile.readText()) }.getOrDefault(false))
+        private set
+
+    fun changeUnitInches() {
+        val ok = runCatching {
+            val t = File(unitFile.parentFile, unitFile.name + ".tmp")
+            t.writeText(br.com.arque.measure.logic.UnitPref.JSON_INCHES)
+            if (!t.renameTo(unitFile)) { unitFile.writeText(t.readText()); t.delete() }
+        }.isSuccess
+        if (ok) { unitPref = null; unitInches = true }
+    }
+
+    /** Escolheu inglês (agora, no seletor de idioma) → polegadas. Abrir ou atualizar o app não muda nada; depois a pessoa troca nos Ajustes. */
+    fun idiomaEscolhido(code: String, antes: String) {
+        if (code == "en" && antes != "en" && !unitInches) changeUnitInches()
+    }
+
+    init { br.com.arque.measure.i18n.I18n.aoEscolher = { code, antes -> idiomaEscolhido(code, antes) } }
 
     // painel da trena na folha: pode ocultar e mudar o tamanho (guardado no aparelho)
     private val uiPrefs = app.getSharedPreferences("arque_ui", android.content.Context.MODE_PRIVATE)

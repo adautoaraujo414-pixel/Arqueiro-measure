@@ -12,9 +12,9 @@ struct BluetoothView: View {
         guard ble.state == .CONNECTED else { return ble.state.text }
         switch ble.fase {
         case .AGUARDANDO_MEDIDA: return tr("Conectada · aguardando medida")
-        case .MEDIDA_RECEBIDA: return tr("Medida recebida") + (ble.lastMm.map { " · " + Units.format($0, app.unitPref ?? .MM) } ?? "")
+        case .MEDIDA_RECEBIDA: return tr("Medida recebida") + (ble.lastMm.map { " · " + (app.unitInches ? UnitPref.inches($0) : Units.format($0, app.unitPref ?? .MM)) } ?? "")
         case .LEITURA_NAO_COMPATIVEL:
-            return tr("Conectada · leitura ainda não compatível") + (ble.lastMm.map { " · " + tr("lido {0}, não aplicado: compare com o visor", Units.format($0, app.unitPref ?? .MM)) } ?? "")
+            return tr("Conectada · leitura ainda não compatível") + (ble.lastMm.map { " · " + tr("lido {0}, não aplicado: compare com o visor", (app.unitInches ? UnitPref.inches($0) : Units.format($0, app.unitPref ?? .MM))) } ?? "")
         case .NENHUMA: return ble.state.text
         }
     }

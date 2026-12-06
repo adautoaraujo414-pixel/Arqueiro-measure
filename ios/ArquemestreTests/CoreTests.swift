@@ -718,6 +718,50 @@ final class UnitPrefTests: XCTestCase {
         XCTAssertEqual(LengthUnit.allCases.count, 3, "o caderno continua com mm, cm e m")
     }
 
+    /// MEDIDAS-POLEGADAS (Adauto 06/12/2026): polegadas nos Ajustes. App antigo lê "in" como sem escolha (= mm); nota nova continua em mm;
+    /// o editor recebe ?un=in; a trena mostra em 1/16" (mais próximo); peça pra baixo (igual ao editor: 600 mm = 23 9/16 / 23 5/8).
+    func testMEDIDAS_PolegadasNosAjustesSemMudarNotaEProjetoAntigo() {
+        XCTAssertEqual(UnitPref.jsonInches, "{\"v\":1,\"unidade\":\"in\"}")
+        XCTAssertTrue(UnitPref.isInches(UnitPref.jsonInches))
+        XCTAssertFalse(UnitPref.isInches(UnitPref.json(.CM)))
+        XCTAssertFalse(UnitPref.isInches(nil))
+        XCTAssertNil(UnitPref.parse(UnitPref.jsonInches), "app antigo: polegada = sem escolha (mm), não quebra")
+        XCTAssertEqual(UnitPref.newNote(UnitPref.parse(UnitPref.jsonInches)), .MM, "nota do caderno não grava polegada")
+        XCTAssertEqual(UnitPref.editor(nil, inches: true), "in")
+        XCTAssertEqual(UnitPref.editor(.CM, inches: false), "cm")
+        XCTAssertEqual(UnitPref.editor(nil, inches: false), "mm")
+        XCTAssertEqual(UnitPref.inches(600), "23 5/8\"")
+        XCTAssertEqual(UnitPref.inches(600, near: false), "23 9/16\"")
+        XCTAssertEqual(UnitPref.inches(3000), "118 1/8\"")
+        XCTAssertEqual(UnitPref.inches(15, near: false), "9/16\"")
+        XCTAssertEqual(UnitPref.inches(25.4), "1\"")
+        XCTAssertEqual(UnitPref.inches(0), "0\"")
+        XCTAssertEqual(LengthUnit.allCases.count, 3, "o caderno continua com mm, cm e m (nada sai)")
+    }
+
+    /// MEDIDAS-POLEGADAS: escolher inglês passa pra polegadas UMA vez (na escolha); escolha manual depois é respeitada; pt/es não mudam nada.
+    @MainActor func testMEDIDAS_InglesPassaPraPolegadaSoNaEscolhaEManualRespeitada() throws {
+        let f = AppPaths.files.appendingPathComponent(UnitPref.FILE)
+        let antes = try? Data(contentsOf: f)
+        defer { if let a = antes { try? a.write(to: f) } else { try? FileManager.default.removeItem(at: f) } }
+        try? FileManager.default.removeItem(at: f)
+        let app = AppModel()
+        XCTAssertFalse(app.unitInches, "sem arquivo: mm, como antes")
+        app.idiomaEscolhido("es", antes: "pt")
+        XCTAssertFalse(app.unitInches, "espanhol não muda")
+        app.idiomaEscolhido("en", antes: "pt")
+        XCTAssertTrue(app.unitInches, "escolheu inglês: polegadas")
+        XCTAssertTrue(UnitPref.isInches(try String(contentsOf: f, encoding: .utf8)), "gravado nos Ajustes")
+        app.changeUnitPref(.CM)
+        XCTAssertFalse(app.unitInches)
+        XCTAssertEqual(app.unitPref, .CM)
+        app.idiomaEscolhido("en", antes: "en")
+        XCTAssertEqual(app.unitPref, .CM, "continuar em inglês (reabrir, atualizar) não muda a escolha manual")
+        XCTAssertFalse(app.unitInches)
+        app.idiomaEscolhido("pt", antes: "en")
+        XCTAssertEqual(app.unitPref, .CM, "voltar pro português não muda a unidade")
+    }
+
     /// A preferência fica em files/ (vai no backup ZIP) e sobrevive a reabrir: grava, lê de novo do arquivo.
     func testPreferenciaFicaNaPastaDoBackupESobreviveAReabrir() throws {
         let f = AppPaths.files.appendingPathComponent(UnitPref.FILE)

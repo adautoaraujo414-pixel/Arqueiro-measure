@@ -152,11 +152,11 @@ object Tour {
             step("backup completo (zip)", waitFor(20000) { zip.length() > 1000 && DataBackup.isFull(zip) }, zip.length())
 
             // ---- idiomas ----
-            I18n.set(DesktopApp.context, AppLang.EN)
+            I18n.set(DesktopApp.context, AppLang.EN, pessoa = false) // MEDIDAS-POLEGADAS (R2, Claude 6 06/12/2026): o tour não muda a unidade gravada
             delay(1500)
             step("troca para inglês", I18n.lang == "en")
             shot(dir, "06-ingles")
-            I18n.set(DesktopApp.context, AppLang.PT)
+            I18n.set(DesktopApp.context, AppLang.PT, pessoa = false)
             delay(800)
             vm.projVersion++
             delay(800)

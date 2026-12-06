@@ -42,4 +42,6 @@ jobs:
           LIBERAR: ${{ inputs.liberar && '1' || '0' }}
           VERSAO: ${{ inputs.versao }}
           NOVIDADES: ${{ inputs.novidades }}
-        run: python .github/scripts/asc_submit.py 6829800820
+        # ramo claude/asc-cancelar-revisao: tirar=sim, enviar=não e liberar=não = SÓ cancelar (App Store e TestFlight externo), nada é enviado
+        run: |
+          if [ "$TIRAR" = 1 ] && [ "$ENVIAR" = 0 ] && [ "$LIBERAR" = 0 ]; then python .github/scripts/asc_cancelar.py 6829800820; else python .github/scripts/asc_submit.py 6829800820; fi

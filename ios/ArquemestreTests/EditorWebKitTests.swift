@@ -28709,19 +28709,20 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
     func testMEDIDAS_PolegadaSufixoAvisoTelaSemMmEDecimoForaDaPeca() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
-        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var TO=[];window.toast=function(m){TO.push(String(m))};var R={},e0=__errs.length;
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;var TO=[],TOR=window.toast;window.toast=function(m){TO.push(String(m))};var R={},e0=__errs.length;
         var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
         loadState(initLimpo());S.W=4000;draw();newTpl(T0('Balcão 2 portas'));S.m.w=600;draw();S.tab=0;panel();await W(30);arqueUnidade('in');await W(30);
         var IN=function(k){return document.querySelector('#bd input[data-k="'+k+'"]')};
         var ND=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),sis=async function(v){S.m.w=600;draw();panel();await W(20);TO.length=0;var a0=document.getElementById('ptamb');if(a0)a0.remove();var e=IN('w');e.focus();await W(20);ND.set.call(e,v);e.dispatchEvent(new InputEvent('input',{bubbles:true}));e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await W(80);var a=document.getElementById('ptamb');return S.m.w+(TO.length||(a&&a.isConnected&&a.textContent)?' aviso':'')};
         R.sufixo=[await sis('600 mm'),await sis('60 cm'),await sis('650mm'),await sis('24"')].join(' | ');
         R.recusa=[await sis('1'),await sis('600'),await sis('abc'),await sis('5/8')].join(' | ');
+        /* re-sonda do Claude 8: 1/0 não vira 1"; o aviso do toast sai em polegada já na origem */R.zero=[UN.parse('1/0'),UN.parse('3 1/0')].join(' | ');TO.length=0;TOR('⚠ Largura 15.9 mm não pode: o mínimo deste módulo é 100 mm.');R.toast=$('toast').textContent;
         /* 2) varredura: "N mm" que sobrou na tela em polegada. Exceção explícita: nome do material (espessura nominal de chapa e fita, serra, caneco…) */
-        var MAT=/(mdf|mdp|hdf|osb|chapa|fita|serra|dobradi[çc]a|caneco|espelho|vidro|perfil|fundo|compensado|aglomerado|l[âa]mina|laminado|camadas? de|tamponamento de|engrosso de|parafuso|bucha|cavilha|minifix|broca|led)[^.;:!?\n·|()]{0,32}$/i;
+        var MAT=/(?:mdf|mdp|hdf|osb|chapa|fita|serra|dobradi[çc]a|caneco|espelho|vidro|perfil|fundo|compensado|aglomerado|l[âa]mina|laminado|camadas?|tamponamento|engrosso|parafuso|bucha|cavilha|minifix|broca|led)(?:\s+(?:de|da|do|em|na|no|com|cor|branc[oa]|pret[oa]|borda|larga|fina|grossa|fundo|mdf|mdp|hdf|chapa|lateral|g|amortecedor|j[áa]|est[ãa]o|est[áa]|·))*\s*$/i;
         var sobra={},olha=function(onde){if(window.__inTxtFlush)__inTxtFlush();var tx=document.body.innerText,re=/(\d+(?:[.,]\d+)?(?:\s*[×x]\s*\d+(?:[.,]\d+)?)*)\s?mm\b|\(mm\)/g,m;while((m=re.exec(tx))){if(m[0]!=='(mm)'&&MAT.test(tx.slice(Math.max(0,m.index-48),m.index)))continue;sobra[onde+': '+tx.slice(Math.max(0,m.index-30),m.index+m[0].length).replace(/\s+/g,' ')]=1}};
         S.mods=[];draw();for(var n of ['Balcão 2 portas','Gaveteiro 3 gavetas','Aéreo 2 portas','Torre quente']){var t_=T0(n);if(!t_)continue;newTpl(t_);draw();for(var tb=0;tb<=6;tb++){S.tab=tb;panel();await W(15);olha(n+' aba '+tb)}}
         openCut();await W(300);olha('corte');$('cutm').hidden=true;try{stdOpen(0);await W(200);olha('configurações')}catch(_){}
-        var tx0=document.body.innerText;R.material=/MDF 15 mm/.test(tx0)||/15 mm/.test(UN.inTxt('Chapa MDF 15 mm'));R.texto=[UN.inTxt('A soma das larguras não muda (1700 mm)'),UN.inTxt('616 × 1700 × 691 mm (L×A×P)'),UN.inTxt('X (mm)'),UN.inTxt('Chapa MDF 15 mm · fita de borda 22 mm · serra 4 mm')].join(' | ');
+        var tx0=document.body.innerText;R.material=/MDF 15 mm/.test(tx0)||/15 mm/.test(UN.inTxt('Chapa MDF 15 mm'));R.texto=[UN.inTxt('A soma das larguras não muda (1700 mm)'),UN.inTxt('616 × 1700 × 691 mm (L×A×P)'),UN.inTxt('X (mm)'),UN.inTxt('Chapa MDF 15 mm · fita de borda 22 mm · serra 4 mm'),UN.inTxt('rodapé de MDF: o MDF recua mais 40 mm sozinho'),UN.inTxt('Todos os móveis com fundo já estão com 6 mm')].join(' | ');
         R.sobra=Object.keys(sobra).length+(Object.keys(sobra).length?': '+Object.keys(sobra).slice(0,8).join(' ; '):'');
         /* 3) décimo */S.mods=[];draw();newTpl(T0('Balcão 2 portas'));S.m.w=600;draw();var m0=S.m,ref={P:JSON.stringify(partsOf(m0).map(function(p){return [p.name,p.cl,p.cw]})),L:JSON.stringify(cutLines(m0).map(function(l){return [l.L,l.W]})),D:JSON.stringify(dxfPecas(),function(k,v){return k==='ids'?undefined:v}),Q:quoteData().total};
         S.tab=0;panel();await W(20);var e=IN('w');e.focus();await W(20);ND.set.call(e,'23 5/8');e.dispatchEvent(new InputEvent('input',{bubbles:true}));e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await W(80);
@@ -28732,7 +28733,9 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         """#)
         XCTAssertEqual(o["sufixo"] as? String, "600 | 600 | 650 | 609.6", "600 mm, 60 cm, 650mm e 24\" escritos no campo em polegada")
         XCTAssertEqual(o["recusa"] as? String, "600 aviso | 600 aviso | 600 aviso | 600 aviso", "1\" e 5/8\" (abaixo do mínimo), 600\" (acima do máximo) e texto que não é medida: avisa e não muda")
-        XCTAssertEqual(o["texto"] as? String, "A soma das larguras não muda (66 7/8\") | 24 1/4 × 66 7/8 × 27 3/16\" (L×A×P) | X (in) | Chapa MDF 15 mm · fita de borda 22 mm · serra 4 mm", "medida calculada em polegada; material fica em mm")
+        XCTAssertEqual(o["texto"] as? String, "A soma das larguras não muda (66 7/8\") | 24 1/4 × 66 7/8 × 27 3/16\" (L×A×P) | X (in) | Chapa MDF 15 mm · fita de borda 22 mm · serra 4 mm | rodapé de MDF: o MDF recua mais 1 9/16\" sozinho | Todos os móveis com fundo já estão com 6 mm", "medida calculada em polegada; material fica em mm (re-sonda do Claude 8: recuo de 40 mm depois de \"MDF\" é medida)")
+        XCTAssertEqual(o["zero"] as? String, "NaN | NaN", "divisão por zero não é medida")
+        XCTAssertEqual(o["toast"] as? String, "⚠ Largura 5/8\" não pode: o mínimo deste módulo é 3 7/8\".", "aviso em polegada na origem")
         XCTAssertEqual(o["sobra"] as? String, "0", "nenhuma medida calculada em mm na tela em polegada")
         XCTAssertEqual(o["decimo"] as? String, "w 600.1 · décimo nas peças 0 · peças true · corte true · dxf true · orçamento true", "23 5/8\" grava 600,1 e a peça é a mesma do módulo de 600 mm (o décimo vira folga)")
         XCTAssertEqual(o["errs"] as? Int, 0)

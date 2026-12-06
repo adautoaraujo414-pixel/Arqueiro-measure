@@ -41846,4 +41846,110 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["encaixe"] as? String, "lateral 15 mm em 2 caixas: 15×51 + 9×6 · fundo entra 6 mm na lateral", "o encaixe do fundo continua visível: a lateral é 1 chapa de 15 acima do fundo + a tira do canal embaixo; o fundo entra 6 mm")
         XCTAssertEqual((o["errs"] as? NSNumber)?.intValue ?? 0, 0, "sem erros")
     }
+
+    /// PUX-PORTA (pedido do Adauto 05/12/2026, pelo Chefe: "Quero que atualize ao escolher portas não está adicionando ao armário, tipo se tiver uma porta
+    /// selecionada reconhecer e pergunta, somente nessa porta ou todos, aí o usuário escolhe ok"). Com uma porta/frente selecionada (3D, ou 2º toque no 2D), tocar num
+    /// modelo de alça, no tamanho/furação ou num ponto pergunta 1 vez: "Só nesta porta/gaveta" ou "Todas" (Todas = como sempre foi; sem porta selecionada, sem pergunta).
+    /// O "só nesta" vale em 2D, 3D, lista, corte (nota da furação), salvar/reabrir, duplicar e ↶/↷; peças, DXF e valor não mudam. Vão com cava/gola/perfil/facetado
+    /// (mudam a medida das frentes; Chefe 05/12/2026): "Só nesta" mostra antes o que muda e o ✓ Confirmar aplica só naquele vão. Inclui o PUX-TORRE (Todas não chegava
+    /// nas portas das torres de eletro nem do aéreo da caixa da geladeira). Antes (f775307d): "pergunta": "SEM PERGUNTA" e "torre" com "-" nas torres.
+    func testPUXPORTA_PuxadorSoNestaPortaOuTodasComPortaSelecionada() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;PR.mdfB=300;PR.mdfC=430;PR.mdfM=430;PR.fundo=200;PR.fitaB=1.5;PR.fitaC=1.5;PR.dob=8;PR.pux=12;PR.pesQ=10;var TS='';window.toast=function(m){TS=String(m)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+        var H=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16)};
+        var FR=/^(Porta|Frente de gaveta)$/,box=function(){return document.querySelector('[data-pxbox]')},qb=function(){return document.querySelector('[data-pxqbox]')};
+        /* puxador de cada porta/frente: tipo · modelo (o que a peça leva) */
+        var px=function(){return S.mods.map(function(m,i){return partsOf(m).filter(function(p){return FR.test(p.name)}).map(function(p){return i+':'+p.pk.replace('Frente de gaveta','Fr')+'='+(p.px==='bola'?'ponto '+(p.pxk||S.pxk):p.px==='externo'?(p.pxm||S.pxm):(p.px||'cava'))}).join(' ')}).join(' | ')};
+        /* 2D: a barra desenhada (pxBar = a mesma do desenho e da nota) · comprimento/furação */
+        var bar=function(mi){var m=S.mods[mi];return partsOf(m).filter(function(p){return FR.test(p.name)&&p.px==='externo'}).map(function(p){var b=pxBar(p,m,p.w,p.h);return p.pk.replace('Frente de gaveta','Fr')+' '+Math.round(b.L)+'/'+b.fur}).join(' ')};
+        /* 3D: o puxador desenhado em cada porta (caixas da porta na frente da chapa) · comprimento */
+        var p3=function(mi){__build();var o={};__boxes().forEach(function(b){if(String(b.nm||'').indexOf(mi+':')!==0||!b.pk)return;(o[b.pk]=o[b.pk]||[]).push(b)});return Object.keys(o).filter(function(k){return /^(Porta|Frente de gaveta)#/.test(k)}).sort().map(function(k){var L=o[k],pn=L.slice().sort(function(a,c){return (c.x1-c.x0)*(c.y1-c.y0)*(c.z1-c.z0)-(a.x1-a.x0)*(a.y1-a.y0)*(a.z1-a.z0)})[0],f=L.filter(function(b){return b!==pn&&b.z0>=pn.z1-0.5});if(!f.length)return k+' -';var y0=Math.min.apply(null,f.map(function(b){return b.y0})),y1=Math.max.apply(null,f.map(function(b){return b.y1})),x0=Math.min.apply(null,f.map(function(b){return b.x0})),x1=Math.max.apply(null,f.map(function(b){return b.x1}));return k.replace('Frente de gaveta','Fr')+' '+Math.round(Math.max(y1-y0,x1-x0))}).join(' ')};
+        var nota=function(mi,pk){var p=partsOf(S.mods[mi]).filter(function(q){return q.pk===pk})[0];return ((p&&p.note||'').match(/(Mano|Luce|Stivo|Bono|Líbero|Casuale) · furação \d+ · comp\. \d+|Puxador ponto [^·]+/)||['-'])[0].trim()};
+        /* o que não pode mudar com o "só nesta": peças (sem a nota), corte, DXF, ferragens e valor */
+        var semNota=function(){return JSON.stringify(S.mods.map(function(m){return partsOf(m).map(function(p){var q=Object.assign({},p);delete q.note;delete q.pxm;delete q.pxk;return q})}))};
+        var semTxt=function(a){return JSON.stringify(a,function(k,v){return typeof v==='string'&&/furação|Puxador/.test(v)?'·':v})};var fixo=function(){var b=budget();return H(semNota())+' · corte '+H(semTxt(S.mods.map(function(m){return cutLines(m)}))+JSON.stringify(cutGroups().ord))+' · dxf '+H(JSON.stringify(dxfPecas().pecas))+' · puxadores '+b.T.pxE+' · R$ '+Math.round(+b.sale*100)/100};
+        var toca=function(sel){var b=document.querySelector(sel);if(!b)return false;b.click();return true};
+        var abre=function(mi,pk){SEL3=pk?{mi:mi,pk:pk}:null;S.m=S.mods[mi];S.tab=3;panel()};
+        /* projeto antigo (sem puxador por porta): abre igual, nada novo no dado (mesmo valor no f775307d, antes desta mudança) */
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão porta + gavetas'));newTpl(T('Aéreo 2 portas'));pxApplyAll('externo','preto');S.pxm='mano128';draw();var old=JSON.parse(JSON.stringify(snapState()));loadState(old);draw();R.antigo=H(JSON.stringify(S.mods.map(function(m){return partsOf(m)})))+' · '+H(JSON.stringify(budget(),function(k,v){return k==='uid'?undefined:v}))+' · pxq '+JSON.stringify(snapState()).indexOf('pxq');delete S.pxm;
+        loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T('Balcão porta + gavetas'));newTpl(T('Aéreo 2 portas'));draw();open3D();await W(200);
+        /* sem porta selecionada: como sempre foi (vale pra todas, sem pergunta) */
+        abre(1,null);toca('[data-pxmd="mano"]');await W(10);R.semSelecao=(qb()?'PERGUNTOU':'sem pergunta')+' · '+px();
+        var F0=fixo();
+        /* porta selecionada no 3D: pergunta 1 vez */
+        abre(1,'Porta#2');toca('[data-pxmd="luce"]');await W(10);R.pergunta=qb()?qb().textContent.replace(/\s+/g,' ').trim():'SEM PERGUNTA';R.antesDeResponder=px();
+        toca('[data-pxq="uma"]');await W(10);R.soNesta=px()+' · '+TS;R.dado=JSON.stringify(S.mods[1].v[0].pxq);
+        R.desenho2D=bar(1);R.desenho3D=p3(1);R.lista=nota(1,'Porta#1')+' | '+nota(1,'Porta#2');R.corte=JSON.stringify(cutLines(S.mods[1])).indexOf('Luce · furação 288 · comp. 310')>=0;R.fixo=fixo()===F0;
+        var U=function(){document.getElementById('und').click()},RD=function(){document.getElementById('red').click()};var k1=px();U();await W(30);var k0=px();RD();await W(30);R.desfaz=(k0===R.antesDeResponder?'voltou':'NÃO VOLTOU '+k0)+' · refez '+(px()===k1);abre(1,'Porta#2');R.marcaNoPainel=(box().textContent.indexOf('A porta selecionada tem puxador só dela')>=0)+' · '+((box().querySelector('[data-pxmd="luce"]')||{}).textContent||'').indexOf('✓')+' · '+((box().querySelector('[data-pxm2="luce288"]')?'tamanhos da Luce':'outros tamanhos'));
+        /* tamanho/furação também pergunta */
+        toca('[data-pxm2="luce192"]');await W(10);var q2=!!qb();toca('[data-pxq="uma"]');await W(10);R.tamanho=(q2?'perguntou':'NÃO PERGUNTOU')+' · '+px();
+        /* gaveta: ponto só nesta frente */
+        abre(0,'Frente de gaveta#2');toca('[data-pxkd="cog"]');await W(10);R.gaveta=(qb()?qb().querySelector('[data-pxq="uma"]').textContent:'SEM PERGUNTA');toca('[data-pxq="uma"]');await W(10);R.gavetaSoNesta=px()+' · '+TS;R.gaveta3D=p3(0);R.gavetaLista=nota(0,'Frente de gaveta#2');var f2=fixo().split(' · ');R.fixo2=(f2[0]+' · '+f2[1]+' · '+f2[2]===F0.split(' · ').slice(0,3).join(' · '))+' · '+f2.slice(3).join(' · ');
+        /* ✕ fecha sem mudar nada */
+        var a0=px();abre(0,'Porta#1');toca('[data-pxmd="bono"]');await W(10);toca('[data-pxq="x"]');await W(10);R.fechar=(px()===a0)+' · '+(qb()?'ficou aberta':'fechou');
+        /* salvar e reabrir */
+        var sv=JSON.stringify(snapState()),P1=JSON.stringify(S.mods.map(function(m){return partsOf(m)}));loadState(JSON.parse(sv));draw();R.reabre=(JSON.stringify(S.mods.map(function(m){return partsOf(m)}))===P1)+' · '+px();
+        /* duplicar leva o puxador da porta */
+        SELM_set([S.mods[1].uid]);SELM_dup();draw();R.duplica=S.mods.length+' · '+px().split(' | ')[2];
+        /* desfazer / refazer */
+        U();await W(30);R.desfazDup=S.mods.length+'';if(S.mods.length>2){S.mods.length=2;draw()}
+        /* Todas com porta selecionada: todas as portas e gavetas, inclusive as que tinham o seu */
+        abre(1,'Porta#1');toca('[data-pxmd="stivo"]');await W(10);toca('[data-pxq="todas"]');await W(10);R.todas=px()+' · '+S.mods.map(function(m){return (m.v||[]).filter(function(v){return v.pxq}).length}).join(',');
+        /* vão com cava (das gavetas): a cava é do vão e muda a medida das frentes. "Só nesta" continua ativo: mostra antes o que muda (o quê, onde, quanto); Cancelar não muda nada; ✓ Confirmar aplica só neste vão */
+        var med=function(mi){return partsOf(S.mods[mi]).filter(function(p){return FR.test(p.name)}).map(function(p){return p.pk.replace('Frente de gaveta','Fr')+' '+p.cl+'×'+p.cw+'@'+Math.round(p.y)}).join(' ')};
+        S.mods[0].v[1].px='cava';S.mods[0].v[1].cava=true;draw();var c0=med(0)+' | '+px(),c1=med(1);abre(0,'Frente de gaveta#2');toca('[data-pxmd="mano"]');await W(10);var ub=qb()&&qb().querySelector('[data-pxq="uma"]');R.cavaBotao=ub?(ub.disabled?'APAGADO':'ativo'):'SEM PERGUNTA';
+        toca('[data-pxq="uma"]');await W(10);R.cavaPrevia=qb()?qb().textContent.replace(/\s+/g,' ').replace(/^.*?⚠/,'⚠').trim():'SEM PRÉVIA';R.cavaNadaAinda=(med(0)+' | '+px())===c0;
+        toca('[data-pxq="x"]');await W(10);R.cavaCancelar=((med(0)+' | '+px())===c0)+' · '+(qb()?'aberta':'fechou');
+        abre(0,'Frente de gaveta#2');toca('[data-pxmd="mano"]');await W(10);toca('[data-pxq="uma"]');await W(10);toca('[data-pxq="ok"]');await W(10);R.cavaConfirmar=med(0)+' | '+px()+' · '+TS;R.cavaOutroModulo=med(1)===c1;
+        var U2=function(){document.getElementById('und').click()};U2();await W(30);R.cavaDesfaz=(med(0)+' | '+px())===c0;
+        /* módulo travado: o botão funciona e avisa; nada muda */
+        S.mods[1].lock=1;draw();var l0=px();abre(1,'Porta#1');toca('[data-pxmd="bono"]');await W(10);toca('[data-pxq="uma"]');await W(10);R.travado=(qb()?(qb().textContent.match(/Módulo travado[^.]*\./)||['-'])[0]:'-')+' · '+(px()===l0);toca('[data-pxq="x"]');await W(10);S.mods[1].lock=0;draw();
+        /* porta selecionada no 2D (2º toque no módulo = a peça): também pergunta */
+        try{document.getElementById('v3x').click()}catch(_){}SEL3=null;S.m=null;draw();await W(300);
+        var tap2=async function(mi,pk){var m=S.mods[mi],ix=partsOf(m).map(function(p){return p.pk}).indexOf(pk),r=document.querySelector('#mod[data-mi="'+mi+'"] rect[data-p="'+ix+'"]');if(!r)return;var b=r.getBoundingClientRect(),x=b.left+b.width*.5,y=b.top+b.height*.5,el=document.elementFromPoint(x,y);['pointerdown','pointerup'].forEach(function(t){el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,clientX:x,clientY:y,isPrimary:true,pointerType:'touch'}))});el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));await W(400)};
+        await tap2(1,'Porta#1');await tap2(1,'Porta#1');S.tab=3;panel();toca('[data-pxmd="casuale"]');await W(10);R.pergunta2D=(qb()?'perguntou':'SEM PERGUNTA')+' · peça '+(window.PSEL&&window.PSEL.pk);toca('[data-pxq="uma"]');await W(10);R.soNesta2D=px();
+        /* PUX-TORRE: Todas chega na porta da torre de eletro (vão oven) e no aéreo da caixa da geladeira (vão gel); porta de correr fica de fora (como sempre) */
+        loadState(initLimpo());S.W=6000;S.mods=[];draw();newTpl(T('Torre forno + micro-ondas (embutir)'));newTpl(T('Caixa da geladeira side by side (laterais + aéreo)'));newTpl(T('Guarda-roupa porta de correr'));draw();SEL3=null;window.PSEL=null;abre(0,null);toca('[data-pxmd="bono"]');await W(10);
+        R.torre=S.mods.map(function(m,i){return partsOf(m).filter(function(p){return /^Porta/.test(p.name)}).map(function(p){return i+':'+p.pk+'='+(p.px==='externo'?(p.pxm||S.pxm):(p.px||'-'))}).join(' ')}).join(' | ')+' · nota: '+((partsOf(S.mods[0])[partsOf(S.mods[0]).map(function(p){return p.pk}).indexOf('Porta#1')].note||'').match(/Bono · furação \d+/)||['-'])[0];
+        try{document.getElementById('v3x').click()}catch(_){}R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "b42bba8b · 68aadeb5 · pxq -1", "projeto antigo (sem puxador por porta): peças e orçamento iguais ao f775307d (antes desta mudança) e nenhuma chave nova no dado")
+        XCTAssertEqual(o["semSelecao"] as? String, "sem pergunta · 0:Porta#1=mano128 0:Fr#1=mano128 0:Fr#2=mano128 0:Fr#3=mano128 | 1:Porta#1=mano128 1:Porta#2=mano128", "sem porta selecionada: como sempre foi (vale pra todas, sem pergunta)")
+        XCTAssertEqual(o["pergunta"] as? String, "🔧 Alça · LuceTem uma porta selecionada. Vale só nela ou em todas as portas e gavetas do projeto?Só nesta portaTodas✕", "porta selecionada no 3D: pergunta 1 vez (só nela ou todas)")
+        XCTAssertEqual(o["antesDeResponder"] as? String, "0:Porta#1=mano128 0:Fr#1=mano128 0:Fr#2=mano128 0:Fr#3=mano128 | 1:Porta#1=mano128 1:Porta#2=mano128", "perguntar não muda nada")
+        XCTAssertEqual(o["soNesta"] as? String, "0:Porta#1=mano128 0:Fr#1=mano128 0:Fr#2=mano128 0:Fr#3=mano128 | 1:Porta#1=mano128 1:Porta#2=luce288 · 🔧 Luce · furação 288 · comp. 310 · só nesta porta", "\"Só nesta porta\": só a porta selecionada troca de alça")
+        XCTAssertEqual(o["dado"] as? String, "{\"1\":{\"px\":\"externo\",\"pxm\":\"luce288\"}}", "guardado no vão da porta, pelo nº da folha")
+        XCTAssertEqual(o["desenho2D"] as? String, "Porta#1 137/128 Porta#2 310/288", "2D (a barra do desenho): comprimento/furação de cada porta")
+        XCTAssertEqual(o["desenho3D"] as? String, "Porta#1 139 Porta#2 310", "3D: comprimento do puxador desenhado em cada porta")
+        XCTAssertEqual(o["lista"] as? String, "Mano · furação 128 · comp. 137 | Luce · furação 288 · comp. 310", "lista: a nota de cada porta com o seu modelo")
+        XCTAssertEqual(o["corte"] as? Bool, true, "plano de corte: a nota da porta com a furação dela")
+        XCTAssertEqual(o["fixo"] as? Bool, true, "peças, corte, DXF, ferragens e valor iguais (alça por alça: mesmo preço por unidade)")
+        XCTAssertEqual(o["desfaz"] as? String, "voltou · refez true", "↶ volta pra antes do \"só nesta\" em um passo; ↷ refaz")
+        XCTAssertEqual(o["marcaNoPainel"] as? String, "true · 0 · tamanhos da Luce", "o painel mostra o puxador da porta selecionada")
+        XCTAssertEqual(o["tamanho"] as? String, "perguntou · 0:Porta#1=mano128 0:Fr#1=mano128 0:Fr#2=mano128 0:Fr#3=mano128 | 1:Porta#1=mano128 1:Porta#2=luce192", "o tamanho/furação também pergunta e vale só na porta")
+        XCTAssertEqual(o["gaveta"] as? String, "Só nesta gaveta", "frente de gaveta selecionada: \"Só nesta gaveta\"")
+        XCTAssertEqual(o["gavetaSoNesta"] as? String, "0:Porta#1=mano128 0:Fr#1=mano128 0:Fr#2=ponto cog 0:Fr#3=mano128 | 1:Porta#1=mano128 1:Porta#2=luce192 · 🔧 Ponto · Cog · redondo Ø 40 · só nesta gaveta", "ponto só nesta frente")
+        XCTAssertEqual(o["gaveta3D"] as? String, "Fr#1 139 Fr#2 40 Fr#3 139 Porta#1 139", "3D da frente com o ponto (Ø 40)")
+        XCTAssertEqual(o["gavetaLista"] as? String, "Puxador ponto Cog", "lista da frente com o ponto")
+        XCTAssertEqual(o["fixo2"] as? String, "false · puxadores 5 · R$ 1650.36", "ponto numa frente: peças e corte iguais; o ponto não conta como puxador de barra (igual ao \"Todas\" com ponto, regra de antes)")
+        XCTAssertEqual(o["fechar"] as? String, "true · fechou", "✕ fecha a pergunta sem mudar nada")
+        XCTAssertEqual(o["reabre"] as? String, "true · 0:Porta#1=mano128 0:Fr#1=mano128 0:Fr#2=ponto cog 0:Fr#3=mano128 | 1:Porta#1=mano128 1:Porta#2=luce192", "salvar e reabrir igual")
+        XCTAssertEqual(o["duplica"] as? String, "3 · 2:Porta#1=mano128 2:Porta#2=luce192", "duplicar o módulo leva o puxador da porta")
+        XCTAssertEqual(o["desfazDup"] as? String, "2", "↶ tira a cópia")
+        XCTAssertEqual(o["todas"] as? String, "0:Porta#1=stivo160 0:Fr#1=stivo160 0:Fr#2=stivo160 0:Fr#3=stivo160 | 1:Porta#1=stivo160 1:Porta#2=stivo160 · 0,0", "\"Todas\" com porta selecionada: todas as portas e gavetas, inclusive as que tinham o seu (o dado por porta sai)")
+        XCTAssertEqual(o["cavaBotao"] as? String, "ativo", "vão com cava: \"Só nesta\" continua ativo (Chefe 05/12/2026, §12: nenhum botão apagado)")
+        XCTAssertEqual(o["cavaPrevia"] as? String, "⚠ No vão desta gaveta: Cava usinada 30°.É do vão: trocar o puxador troca o das 3 portas e frentes deste vão. O resto do projeto não muda.– Frente de gaveta 1: 440 × 218 → 440 × 232 mm– Frente de gaveta 2: 440 × 218 → 440 × 232 mm · muda de lugar 7 mm– Frente de gaveta 3: 440 × 218 → 440 × 232 mm · muda de lugar 14 mm✓ ConfirmarCancelar", "antes de aplicar: o quê, onde e quanto muda (medidas pelas fórmulas de sempre do vão)")
+        XCTAssertEqual(o["cavaNadaAinda"] as? Bool, true, "a prévia não muda nada")
+        XCTAssertEqual(o["cavaCancelar"] as? String, "true · fechou", "Cancelar não muda nada")
+        XCTAssertEqual(o["cavaConfirmar"] as? String, "Porta#1 440×705@10 Fr#1 440×232@10 Fr#2 440×232@246 Fr#3 440×232@483 | 0:Porta#1=stivo160 0:Fr#1=mano128 0:Fr#2=mano128 0:Fr#3=mano128 | 1:Porta#1=stivo160 1:Porta#2=stivo160 · 🔧 Mano · furação 128 · comp. 137 · só neste vão", "✓ Confirmar: só este vão passa pra alça, com a medida das fórmulas de sempre; a porta do outro vão continua como estava")
+        XCTAssertEqual(o["cavaOutroModulo"] as? Bool, true, "o outro módulo não muda")
+        XCTAssertEqual(o["cavaDesfaz"] as? Bool, true, "↶ volta tudo")
+        XCTAssertEqual(o["travado"] as? String, "Módulo travado · destrave pra mudar só esta porta. · true", "módulo travado: o botão avisa e nada muda")
+        XCTAssertEqual(o["pergunta2D"] as? String, "perguntou · peça Porta#1", "porta selecionada no 2D (2º toque): também pergunta")
+        XCTAssertEqual(o["soNesta2D"] as? String, "0:Porta#1=stivo160 0:Fr#1=cava 0:Fr#2=cava 0:Fr#3=cava | 1:Porta#1=casuale288 1:Porta#2=stivo160", "\"Só nesta porta\" pelo 2D")
+        XCTAssertEqual(o["torre"] as? String, "0:Porta#1=bono224 0:Porta#2=bono224 | 1:Porta#1=bono224 1:Porta#2=bono224 | 2:Porta de correr#1=- 2:Porta de correr#2=- · nota: Bono · furação 224", "PUX-TORRE: o Todas chega na porta da torre de eletro (vão oven) e no aéreo da caixa da geladeira (vão gel); porta de correr fica de fora, como sempre. Antes (f775307d): \"-\" nessas portas")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

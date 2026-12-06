@@ -962,3 +962,8 @@ O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/
 - **DXF:** continua `$INSUNITS=4` (mm), coordenadas em mm (P1).
 - **Nativos (commit separado):** Ajustes ganham "Polegadas"; escolher inglês passa a unidade pra polegada só no momento da troca de idioma (atualizar não muda nada, P2); nota do caderno continua gravando MM/CM/M (polegada só na tela).
 - **Testes:** `testMEDIDAS_PolegadaMostraFracaoArredondaPraBaixoEDigitacao`, `testMEDIDAS_TrocarMmCmPolSalvarReabrirProjetoIgualEmMm` (falham na base 6375d0b6, passam aqui).
+- **Sonda do Claude 8 na a772b1fc (Chefe 06/12/2026), só em polegada:**
+  1. Campo aceita a unidade escrita (`600 mm`, `60 cm`, `0,6 m`, `24"`) e grava o mm exato (`UN.sufMm`). Texto que não dá pra ler vai pro mesmo aviso do campo (`__ptNaoEntendi`); limite já avisava pelo `setv`. Confirmar o campo sem ter mudado não regrava o texto arredondado (600 não vira 598,5). No cm, o teclado de verdade já avisa (commit → `ex` → aviso); só o `input` sintético ignora calado, e o cm não foi mudado.
+  2. `UN.inTxt` + observador do DOM (só em 'in'): todo "N mm" / "N × M mm" / "(mm)" de texto da tela sai em polegada, pra baixo no 1/16". Fica em mm o nome do material (`MATX`: chapa, MDF, fita, serra, fundo, caneco da dobradiça, espelho, vidro, perfil, tamponamento de/camadas de…) — o Adauto decide. Sai de polegada → volta o texto original. Arquivos (CSV/DXF) não passam por aqui.
+  3. Décimo: 23 5/8 grava 600,1; `partsOf` (cl/cw), `cutLines`, `dxfPecas` e orçamento ficam iguais aos do módulo de 600 mm (RNDC: o décimo vira folga).
+  - Teste: `testMEDIDAS_PolegadaSufixoAvisoTelaSemMmEDecimoForaDaPeca` (falha na a772b1fc).

@@ -40149,7 +40149,10 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     /* CONCORDÂNCIA (Chefe 05/12/2026): "Mesa reta 120 × 60 adicionado" não concordava (pt), nem "agregado" (es). O particípio vai na frente, como rótulo:
        "Adicionado: X" (catálogo e Meus modelos) e "Adicionado na área livre: X · medidas" (menu 💼 Escritórios). Vale pra qualquer nome, nas 3 línguas. */
     func testCONCORDANCIA_AvisoDeModuloAdicionadoConcordaComQualquerNome() async throws {
-        let web = try await editor()
+        // CONCORDANCIA-IOS (iOS 776 iPhone/iPad e 769 iPad, Chefe 06/12/2026): o fim do teste lê i18n/en.json e es.json com fetch, e pelo file:// do WKWebView o fetch
+        // dá "TypeError: Load failed" (mesma causa do TORRETR-IOS, 03/12). Abre pelo arque:// do app, como os outros 15 testes que leem os dicionários.
+        // Só o jeito de abrir muda; nenhuma expectativa muda. O app abre o editor pelo arque:// (BundleSchemeHandler), então o cliente não é afetado.
+        let web = try await editor(appScheme: true)
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length,TL=[];window.toast=function(t){TL.push(String(t))};
         var cat=function(cid,nm){var c=CATS.filter(function(x){return x.id===cid})[0],i=-1;c.it.forEach(function(q,k){var t=typeof q==='number'?TPL[q]:q;if(i<0&&t&&t.n===nm)i=k});CATALL=true;catOpen(cid);var b=document.querySelector('#catm [data-cati="'+cid+'|'+i+'"]');if(b)b.click();var cm=document.getElementById('catm');if(cm)cm.hidden=true;return !!b};

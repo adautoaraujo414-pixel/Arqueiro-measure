@@ -8198,3 +8198,12 @@ Ramo `claude/espelho-portas-canto-11` (sobre `claude/leva-3` @ `9c0a70e`). Regis
 - **Correção:** a mesma subtração, cortando primeiro na ALTURA (y): a lateral fica uma chapa inteira na espessura dela acima do fundo, e o encaixe aparece só como canal embaixo (tira fina por fora, da altura do fundo). Mesmo volume e mesma peça; só desenho.
 - **Pergunta ao Adauto (não mexido):** o fundo entra na lateral 6 mm com chapa de 15 e 9 mm com 18 (metade da diferença entre as laterais), não a profundidade fixa do rasgo dos Ajustes (8 mm). Qual é a regra?
 - **Teste:** `testGAVETADUPLA_LateralDaGavetaNo3DEUmaChapaSoEm15E18MmSemMudarPecasNemCorte` (falha em 5364d537: 276 laterais desenhadas como 2 chapas em pé; depois 0, e a assinatura de peças/corte/custo da família é igual antes e depois).
+
+## CONCORDANCIA-IOS · testCONCORDANCIA falha no iPhone e no iPad com "TypeError: Load failed" (06/12/2026)
+- **Como reproduzir:** iOS 776 (f775307d), iPhone e iPad, 2/2 iterações; também no iPad da 769. Passa no iPhone 375 e na bateria do Chromium.
+- **Causa raiz:** o teste lê `i18n/en.json` e `i18n/es.json` com `fetch` no fim e abria o editor com `editor()` (file://). No WKWebView por file:// o fetch da própria pasta dá "Load failed" — a mesma causa do TORRETR-IOS (03/12). No Chromium da bateria a página vem por http, por isso lá passa.
+- **Não é defeito do app:** o app abre o editor pelo `arque://` (BundleSchemeHandler, igual ao MoveisView); a leitura do i18n do próprio editor (`fetch('i18n/'+L+'.json')`) não passa pelo file://. Nada no catálogo, no menu 💼 ou na área livre navega, cancela carregamento ou muda a base da página (conferido: sem location/history/base/AbortController).
+- **Correção (só teste):** `editor(appScheme: true)`, como os outros 15 testes que leem os dicionários. Nenhuma expectativa mudou.
+- **Família conferida:** todo `fetch(` da bateria — só o CONCORDANCIA abria por file://; o SCRIPTINTEIRO usa `__fonteHTML`.
+- **Não verificado:** por que o iPhone 375 passava (provável versão diferente do simulador); rodada no simulador depois da correção (fica pro iOS da leva-5).
+

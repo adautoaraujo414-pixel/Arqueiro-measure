@@ -41952,4 +41952,65 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["torre"] as? String, "0:Porta#1=bono224 0:Porta#2=bono224 | 1:Porta#1=bono224 1:Porta#2=bono224 | 2:Porta de correr#1=- 2:Porta de correr#2=- · nota: Bono · furação 224", "PUX-TORRE: o Todas chega na porta da torre de eletro (vão oven) e no aéreo da caixa da geladeira (vão gel); porta de correr fica de fora, como sempre. Antes (f775307d): \"-\" nessas portas")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /// PORTA-VIDRO (pedido do Adauto 06/12/2026, pelo Chefe: "Adicione esse tipo de porta, com vidro no meio e em mdf as bordas, as bordas laterais tudo com 6 cm
+    /// os 4 lados"; sem grade; 1 chapa vazada na CNC com o vidro atrás). Novo modelo "Com vidro" no "Modelo da porta" (v.vz, o mesmo mecanismo da Palha): porta
+    /// 1 peça de MDF no corte com o recorte passante do miolo (DXF), moldura de 60 mm nos 4 lados, vidro incolor de 4 mm por trás passando 15 mm de cada lado
+    /// (regra da palha; tudo editável em Ajustes), vidro na lista e no orçamento por m², 2D e 3D. Antes (55d10062): "botao": "SEM BOTÃO", sem vidro e sem recorte.
+    func testPORTAVIDRO_PortaComVidroMolduraDe6CmVazadaNaCncEVidroAtras() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;PR.mdfB=300;PR.mdfC=430;PR.mdfM=430;PR.fundo=200;PR.fitaB=1.5;PR.fitaC=1.5;PR.dob=8;PR.pux=12;var TS='';window.toast=function(m){TS=String(m)};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var e0=__errs.length,R={};
+        var T=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return it?JSON.parse(JSON.stringify(it)):null};
+        var H=function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16)},J=function(x){return JSON.stringify(x,function(k,v){return k==='uid'?undefined:v})};
+        var novo=function(n){loadState(initLimpo());S.env='cozinha';S.W=4000;S.H=2700;S.mods=[];draw();newTpl(T(n));draw();return S.mods[0]};
+        /* os outros modelos de porta e o projeto antigo não mudam (mesmos valores no 55d10062, antes desta mudança) */
+        var outros=[];[null,{t:'rip',d:'v'},{t:'rip',d:'h'},{t:'usi',d:'v'},{t:'pal',d:'v'}].forEach(function(z){var m=novo('Aéreo 2 portas');if(z)m.v[0].vz=z;draw();outros.push(J(partsOf(m))+J(cutLines(m))+J(budget()))});R.outros=H(outros.join('#'));
+        /* porta lisa (antes) e com vidro (depois): o mesmo aéreo */
+        var m=novo('Aéreo 2 portas');PR.vidPorta=200;var semNota=function(){return J(partsOf(m).filter(function(p){return !p.vidroP}).map(function(p){var q=Object.assign({},p);delete q.note;delete q.vz;return q}))},semTxt=function(a){return JSON.stringify(a,function(k,v){return k==='uid'||k==='note'||k==='notes'?undefined:v})};
+        var P0=semNota(),C0=semTxt(cutLines(m)),D0=dxfPecas().pecas.length,B0=budget();
+        S.m=m;S.sv=0;S.tab=3;panel();await W(800);var b=document.querySelector('[data-vzm="vid|v"]');R.botao=b?b.textContent.replace(/\s+/g,' ').trim():'SEM BOTÃO';if(b)b.click();await W(30);R.toast=TS;
+        var P=partsOf(m),pt=P.filter(function(p){return p.name==='Porta'}),vd=P.filter(function(p){return p.vidroP});
+        R.porta=pt.map(function(p){return p.pk+' '+p.cl+'×'+p.cw+' · '+((p.note||'').match(/PORTA COM VIDRO[^·]*· recorte passante de [^·]*· moldura de [^·]*· vidro incolor[^(]*\([^)]*\)/)||['SEM NOTA'])[0]}).join(' | ');
+        R.portaIgual=P0===semNota();
+        R.vidro=vd.map(function(p){return p.pk+' '+p.cl+'×'+p.cw+' · '+p.mat+' mm · fora do corte '+!!p.noCut}).join(' | ');
+        R.corte=cutLines(m).map(function(l){return (l.names||[]).join('/')+' '+l.L+'×'+l.W+' ×'+l.qty}).filter(function(s){return /Porta|Vidro/.test(s)}).join(' | ')+' · resto do corte igual '+(semTxt(cutLines(m))===C0);
+        var D=dxfPecas().pecas;R.dxf=D.length+' peças (antes '+D0+') · '+D.filter(function(p){return p.nome==='Porta'}).map(function(p){var l=p.linhas.filter(function(q){return q.lay==='RECORTE_PASSANTE_MIOLO'})[0];return p.L+'×'+p.W+' recorte '+(l?JSON.stringify(l.pts):'NÃO')}).join(' | ')+' · vidro no DXF '+D.some(function(p){return /Vidro/.test(p.nome)});
+        var B1=budget(),rw=prAuto(B1).filter(function(r){return r[0]==='vidPorta'})[0];R.orcamento=(rw?rw[1]+' '+rw[3]+' '+rw[2]:'SEM LINHA')+' · a mais R$ '+Math.round((B1.tot-B0.tot)*100)/100+' (0,528 m² × 200)';
+        /* 2D: o vidro no meio de cada porta · 3D: moldura em volta, vidro atrás e o miolo vazado */
+        R.desenho2D=(document.getElementById('svg').innerHTML.match(/fill="#cfe4ee"/g)||[]).length;
+        open3D();await W(200);__build();var bx=__boxes().filter(function(q){return /^0:Porta/.test(String(q.nm))}),gl=bx.filter(function(q){return q.gl});
+        var vaz=pt.map(function(p){var L=bx.filter(function(q){return q.pk===p.pk&&!q.gl}),cx=(Math.min.apply(null,L.map(function(q){return q.x0}))+Math.max.apply(null,L.map(function(q){return q.x1})))/2,cy=(Math.min.apply(null,L.map(function(q){return q.y0}))+Math.max.apply(null,L.map(function(q){return q.y1})))/2;return L.filter(function(q){return q.x0<cx&&q.x1>cx&&q.y0<cy&&q.y1>cy}).length===0});
+        R.tresD='vidros '+gl.map(function(q){return Math.round(q.x1-q.x0)+'×'+Math.round(q.y1-q.y0)+'×'+Math.round(q.z1-q.z0)}).join(',')+' · miolo vazado '+vaz.join(',');
+        /* puxador continua: ponto em todas e "só nesta porta" (PUX-PORTA) */
+        pxApplyAll('bola','preto');S.pxk='cog';draw();SEL3={mi:0,pk:'Porta#2'};S.m=m;S.tab=3;panel();var mb=document.querySelector('[data-pxmd="mano"]');if(mb)mb.click();await W(20);var ub=document.querySelector('[data-pxq="uma"]');if(ub)ub.click();await W(20);
+        R.puxador=partsOf(m).filter(function(p){return p.name==='Porta'}).map(function(p){return p.pk+'='+(p.px==='bola'?'ponto '+(p.pxk||S.pxk):p.px==='externo'?(p.pxm||S.pxm):p.px)+(p.vz&&p.vz.t==='vid'?' com vidro':'')}).join(' | ');
+        /* Ajustes: moldura de 80 → recorte e vidro acompanham */
+        STD().vzVidMg=80;draw();R.ajustes=partsOf(m).filter(function(p){return p.vidroP}).map(function(p){return p.cl+'×'+p.cw}).join(',')+' · '+((partsOf(m)[0]&&'')||'')+(partsOf(m).filter(function(p){return p.name==='Porta'})[0].note.match(/recorte passante de [^·]*/)||[''])[0].trim();delete STD().vzVidMg;draw();
+        /* salvar e reabrir · duplicar · desfazer */
+        var sv=J(snapState()),PP=J(partsOf(m));loadState(JSON.parse(sv));draw();R.reabre=J(partsOf(S.mods[0]))===PP;
+        SELM_set([S.mods[0].uid]);SELM_dup();draw();R.duplica=S.mods.length+' módulos · '+S.mods.map(function(q){return partsOf(q).filter(function(p){return p.vidroP}).length}).join('+')+' vidros';
+        try{document.getElementById('v3x').click()}catch(_){}
+        var m2=novo('Aéreo 2 portas');S.m=m2;S.sv=0;S.tab=3;panel();await W(800);var b2=document.querySelector('[data-vzm="vid|v"]');if(b2)b2.click();await W(30);var nv=function(){return S.mods[0]?partsOf(S.mods[0]).filter(function(p){return p.vidroP}).length:'sem módulo'};var com=nv();document.getElementById('und').click();await W(30);R.desfaz=com+' → '+nv()+' vidros · '+JSON.stringify(S.mods[0]?S.mods[0].v[0].vz||null:'sem módulo');document.getElementById('red').click();await W(30);R.refaz=nv();
+        R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["outros"] as? String, "8322d60c", "lisa, ripada V/H, usinada e palha + projeto antigo: peças, corte e orçamento iguais ao 55d10062 (antes desta mudança)")
+        XCTAssertEqual(o["botao"] as? String, "Com vidromoldura 6 cm + vidro", "\"Modelo da porta\" (aba Portas): o botão novo, ao lado da Palha")
+        XCTAssertEqual(o["toast"] as? String, "Porta com vidro no vão 1", "aplica no vão escolhido")
+        XCTAssertEqual(o["porta"] as? String, "Porta#1 490×750 · PORTA COM VIDRO: chapa vazada na CNC · recorte passante de 370 × 630 mm no meio da porta · moldura de 60 mm nos 4 lados · vidro incolor de 4 mm fixado por trás (passa 15 mm de cada lado) | Porta#2 490×750 · PORTA COM VIDRO: chapa vazada na CNC · recorte passante de 370 × 630 mm no meio da porta · moldura de 60 mm nos 4 lados · vidro incolor de 4 mm fixado por trás (passa 15 mm de cada lado)", "a porta continua 1 peça de MDF (mesma medida) com a nota de fabricação: vazada na CNC, recorte, moldura de 60 nos 4 lados, vidro por trás")
+        XCTAssertEqual(o["portaIgual"] as? Bool, true, "medida, posição e o resto de cada peça iguais à porta lisa (só a nota muda)")
+        XCTAssertEqual(o["vidro"] as? String, "Vidro da porta#1 400×660 · 4 mm · fora do corte true | Vidro da porta#2 400×660 · 4 mm · fora do corte true", "peça de vidro por porta: recorte + 15 mm de cada lado (regra da palha), 4 mm, fora do corte de MDF")
+        XCTAssertEqual(o["corte"] as? String, "Porta 490×750 ×2 · resto do corte igual true", "plano de corte: a porta inteira (1 peça); o vidro não entra; o resto do corte igual")
+        XCTAssertEqual(o["dxf"] as? String, "9 peças (antes 9) · 490×750 recorte [[60,690],[430,690],[430,60],[60,60],[60,690]] | 490×750 recorte [[60,690],[430,690],[430,60],[60,60],[60,690]] · vidro no DXF false", "DXF: mesma quantidade de peças; a porta leva o recorte passante do miolo (camada própria); o vidro não vai pro DXF de MDF")
+        XCTAssertEqual(o["orcamento"] as? String, "Vidro da porta com moldura (incolor) 0.528 m² · a mais R$ 105.6 (0,528 m² × 200)", "orçamento: vidro por m² (preço novo no Ajustes, começa em R$ 0)")
+        XCTAssertEqual(o["desenho2D"] as? Int, 2, "2D: o vidro no meio das 2 portas")
+        XCTAssertEqual(o["tresD"] as? String, "vidros 400×660×4,400×660×4 · miolo vazado true,true", "3D: vidro atrás (400 × 660 × 4) e o miolo da porta vazado")
+        XCTAssertEqual(o["puxador"] as? String, "Porta#1=ponto cog com vidro | Porta#2=mano128 com vidro", "puxador continua: ponto em todas e \"só nesta porta\" (PUX-PORTA) numa porta com vidro")
+        XCTAssertEqual(o["ajustes"] as? String, "360×616,360×616 · recorte passante de 330 × 586 mm no meio da porta", "moldura de 80 nos Ajustes: recorte e vidro acompanham")
+        XCTAssertEqual(o["reabre"] as? Bool, true, "salvar e reabrir igual")
+        XCTAssertEqual(o["duplica"] as? String, "2 módulos · 2+2 vidros", "duplicar o módulo leva o vidro")
+        XCTAssertEqual(o["desfaz"] as? String, "2 → 0 vidros · null", "↶ volta pra porta lisa")
+        XCTAssertEqual(o["refaz"] as? Int, 2, "↷ volta a porta com vidro")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

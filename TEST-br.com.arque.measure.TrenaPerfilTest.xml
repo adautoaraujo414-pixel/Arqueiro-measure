@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="br.com.arque.measure.TrenaPerfilTest" tests="34" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:13:19.812Z" hostname="runnervmadfh8" time="0.571">
+  <properties/>
+  <testcase name="sem perfil nenhum quadro vira medida - nem um quadro Bosch perfeito" classname="br.com.arque.measure.TrenaPerfilTest" time="0.007"/>
+  <testcase name="serial Bosch - 5000 quadros partidos em pedacos aleatorios saem inteiros e na ordem" classname="br.com.arque.measure.TrenaPerfilTest" time="0.033"/>
+  <testcase name="sem perfil assina o que avisa menos os servicos genericos e nao escreve nada no aparelho" classname="br.com.arque.measure.TrenaPerfilTest" time="0.002"/>
+  <testcase name="o perfil Bosch le igual ao parser de antes em qualquer quadro" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="quadro que chega ate 1,5 s depois de conectar ou reconectar e descartado" classname="br.com.arque.measure.TrenaPerfilTest" time="0.0"/>
+  <testcase name="leitura invalida resposta de comando e quadro curto nao viram medida e nao mudam o estado" classname="br.com.arque.measure.TrenaPerfilTest" time="0.003"/>
+  <testcase name="escolher o perfil e calcular o estado ao conectar nao tocam na folha" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="na folha a duplicada e a antiga apos reconectar nao mexem na cota" classname="br.com.arque.measure.TrenaPerfilTest" time="0.005"/>
+  <testcase name="tela - trena homologada vai de aguardando a medida recebida e fica" classname="br.com.arque.measure.TrenaPerfilTest" time="0.002"/>
+  <testcase name="tela - sem perfil e nao homologada ficam em nao compativel e nunca chegam a medida recebida" classname="br.com.arque.measure.TrenaPerfilTest" time="0.128"/>
+  <testcase name="anuncio de outra marca ou sem nome nao tem perfil e mesmo assim pode conectar" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="serial interpreta uint32 em passos de 0,05 mm" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="anuncio Bosch e reconhecido pelo nome ou pelo servico como antes" classname="br.com.arque.measure.TrenaPerfilTest" time="0.0"/>
+  <testcase name="dado desconhecido invalido ou de trena sem perfil preserva a cota existente" classname="br.com.arque.measure.TrenaPerfilTest" time="0.002"/>
+  <testcase name="enquanto esta conectando nada vira medida - so depois de conectou e da janela" classname="br.com.arque.measure.TrenaPerfilTest" time="0.0"/>
+  <testcase name="aparelho sem nada que avise conecta em diagnostico com leitura nao compativel" classname="br.com.arque.measure.TrenaPerfilTest" time="0.0"/>
+  <testcase name="GLM assina a caracteristica Bosch e manda o mesmo comando de antes" classname="br.com.arque.measure.TrenaPerfilTest" time="0.0"/>
+  <testcase name="medida valida entra na cota selecionada e desfazer e refazer funcionam" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="serial Bosch - lixo aleatorio em volume nao trava nao perde byte e nao guarda mais que o limite" classname="br.com.arque.measure.TrenaPerfilTest" time="0.131"/>
+  <testcase name="serial de texto - volume com linhas partidas nao perde byte nem guarda nada" classname="br.com.arque.measure.TrenaPerfilTest" time="0.104"/>
+  <testcase name="quadro identico em menos de 1 s e descartado e a mesma medida tirada de novo entra" classname="br.com.arque.measure.TrenaPerfilTest" time="0.0"/>
+  <testcase name="perfil serial e escolhido pelo nome e outra marca cai no diagnostico" classname="br.com.arque.measure.TrenaPerfilTest" time="0.0"/>
+  <testcase name="varias medidas batem com o visor" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="modelo nao homologado mostra o valor lido e nunca aplica na folha" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="adocao - quem chega primeiro decide e o socket nunca fica com dois donos nem sem dono" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="quadro valido vira medida em mm inteiro igual ao visor" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="serial junta os blocos em quadros e nao trava com lixo" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="tentativas concorrentes - so a ultima vale" classname="br.com.arque.measure.TrenaPerfilTest" time="0.005"/>
+  <testcase name="conectar nao gera medida - so muda o estado da tela" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="serial de texto separa por linha mostra o texto e nunca vira medida" classname="br.com.arque.measure.TrenaPerfilTest" time="0.002"/>
+  <testcase name="quadro real da comunidade continua lendo 518 mm" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <testcase name="filtro - 50 mil eventos com relogio simulado batem com a regra escrita" classname="br.com.arque.measure.TrenaPerfilTest" time="0.13"/>
+  <testcase name="filtro - limites exatos de 1000 ms e 1500 ms" classname="br.com.arque.measure.TrenaPerfilTest" time="0.0"/>
+  <testcase name="troca rapida - a tentativa antiga deixa de valer e nao adota o socket" classname="br.com.arque.measure.TrenaPerfilTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

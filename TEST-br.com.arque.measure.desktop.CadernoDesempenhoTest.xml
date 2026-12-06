@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="br.com.arque.measure.desktop.CadernoDesempenhoTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:13:20.780Z" hostname="runnervmadfh8" time="7.083">
+  <properties/>
+  <testcase name="escreverNaFolhaCheiaSoDesenhaOTracoNovoEOResultadoEIgual" classname="br.com.arque.measure.desktop.CadernoDesempenhoTest" time="6.982"/>
+  <testcase name="cameraMexendoDesenhaDiretoComoEra" classname="br.com.arque.measure.desktop.CadernoDesempenhoTest" time="0.101"/>
+  <system-out><![CDATA[CADERNO folha com 600 traços + 2 fotos · por ponto do traço: antes (folha inteira) 52.4 ms · agora 1.5 ms (mediana)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

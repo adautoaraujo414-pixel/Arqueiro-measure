@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="br.com.arque.measure.StoneFitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T17:13:16.198Z" hostname="runnervmadfh8" time="0.006">
+  <properties/>
+  <testcase name="ladosFicamProporcionaisAsMedidas" classname="br.com.arque.measure.StoneFitTest" time="0.003"/>
+  <testcase name="semMedidaNaoMexe" classname="br.com.arque.measure.StoneFitTest" time="0.0"/>
+  <testcase name="ladoQueFaltaFechaAPedraEConfereAMedida" classname="br.com.arque.measure.StoneFitTest" time="0.002"/>
+  <testcase name="medidasQueNaoFechamAvisam" classname="br.com.arque.measure.StoneFitTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

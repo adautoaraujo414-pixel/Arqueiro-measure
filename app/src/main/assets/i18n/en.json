@@ -8884,5 +8884,10 @@
 "O resto do projeto não muda.": "The rest of the project does not change.",
 "só neste vão": "only in this bay",
 "destrave pra mudar só esta porta.": "unlock it to change only this door.",
-"destrave pra mudar só esta gaveta.": "unlock it to change only this drawer."
+"destrave pra mudar só esta gaveta.": "unlock it to change only this drawer.",
+"Cobrança da chapa no orçamento": "Board billing in the quote",
+"Pela porcentagem usada": "By percentage used",
+"Por chapa inteira": "By whole board",
+"usada": "used",
+"Pela porcentagem usada: o orçamento cobra só a parte da chapa que o plano de corte usa (ex.: 79% de 1 chapa). Por chapa inteira: chapa começada é chapa cobrada inteira (79% → 1 chapa; 1,04 chapa de área → 2 chapas). Vale pra todos os materiais (branca, cor, fundo…), na tela Valores, no orçamento em PDF, no preço sugerido e no rateio por módulo (o custo da chapa é dividido entre os módulos na mesma proporção da área de cada um). Se a produção aplicada está em \"substituir a cobrança de chapa atual\", a produção manda e esta escolha não cobra de novo.": "By percentage used: the quote bills only the part of the board the cutting plan uses (e.g. 79% of 1 board). By whole board: a started board is billed whole (79% → 1 board; 1.04 boards of area → 2 boards). Applies to all materials (white, color, back panel…), on the Values screen, in the PDF quote, in the suggested price and in the split per module (the board cost is divided among the modules in proportion to each one's area). If the applied production is set to \"replace the current board billing\", production rules and this choice does not bill again."
 }

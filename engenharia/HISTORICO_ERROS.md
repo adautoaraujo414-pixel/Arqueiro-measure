@@ -8226,3 +8226,11 @@ Ramo `claude/espelho-portas-canto-11` (sobre `claude/leva-3` @ `9c0a70e`). Regis
 - **Correção:** `oven` e `gel` entram no `pxApplyAll` e no `pxCores`. Projeto salvo não muda ao abrir: só quando a pessoa toca no modelo.
 - **Teste:** no mesmo `testPUXPORTA_…` ("torre": antes "-" nas 4 portas; depois bono224 nas 4 e na nota; correr "-").
 
+## RELOGIO-SEMENTE · testABRIRSOMEMORIA virou "bomba de relógio" depois de 24 h (06/12/2026)
+- **Achado:** Code 1; ordem do Chefe 06/12/2026.
+- **Como reproduzir:** f775307d, Chromium 1366, 06/12 ~01:45Z: `abrirFechar` veio "apk780: REGRAVADO · c2760777: REGRAVADO" e `referencias` "… REGRAVADO".
+- **Causa raiz:** as 3 sementes do teste tinham `created` fixo (1796427413088…, 04/12 23:37Z). Passadas 24 h, `protegido()` (criado há mais de 24 h e com peças, §3) recoloca na lista o projeto do caso anterior quando o teste grava a lista do próximo, e o teste via o arquivo mudado. O projeto aberto fica idêntico; a proteção está certa e não foi mexida.
+- **Correção (só teste):** logo depois das sementes, `created` e `updated` de cada uma são deslocados juntos pra "criado 1 min atrás". As diferenças entre as datas e todas as expectativas ficam iguais.
+- **Validação:** antes (f775307d) falha; depois passa em 1366 e 430.
+- **Varredura:** todos os `created`/`ts` fixos da bateria — só esse teste tinha. Os testes que gravam só `updated` (sem `created`) já contam como antigos desde sempre e não mudam com o tempo; nenhum `Date.UTC` nem data fixa.
+

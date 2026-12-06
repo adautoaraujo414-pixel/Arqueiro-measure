@@ -19744,6 +19744,46 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    /// LATPISO-BASE (Chefe 06/12/2026, erro pré-existente, §4 peça dentro de peça): com "laterais até o piso" (m.latPiso) e a base de ponta a ponta
+    /// (latFora desligado), a Base inferior atravessava as 2 laterais (15 × 15 × fundo) no partsOf, no 3D e no corte. Causa: applyStd fazia
+    /// latFora = (caixa === 'fora') sem olhar o latPiso, e "Aplicar a todos" (stdApplyAll) desligava o latFora de quem tinha latPiso. Todos os outros
+    /// caminhos ligam os dois juntos. Projeto antigo já cruzado não muda ao abrir: fica o aviso e o botão "Pôr a base entre as laterais" (↶ desfaz).
+    @MainActor
+    func testLATPISOBASE_AplicarATodosNaoPoeABaseDentroDasLateraisFamiliaEProjetoAntigo() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},W=function(t){return new Promise(function(r){setTimeout(r,t)})},e0=__errs.length;window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return r?JSON.parse(JSON.stringify(r)):null};
+        var ov=function(a,b){return a.x<b.x+b.w-.5&&a.x+a.w>b.x+.5&&a.y<b.y+b.h-.5&&a.y+a.h>b.y+.5};
+        var cruza=function(m){var P=partsOf(m),bs=P.filter(function(p){return /^Base inferior/.test(p.name)}),ls=P.filter(function(p){return /^Lateral (esquerda|direita)$/.test(p.name)}),n=0;bs.forEach(function(b){ls.forEach(function(l){if(ov(b,l))n++})});return n};
+        var cruza3D=function(mi){var B=__boxes().filter(function(b){return parseInt(String(b.nm||''),10)===mi}),bs=B.filter(function(b){return /^Base inferior#/.test(String(b.pk||''))}),ls=B.filter(function(b){return /^Lateral (esquerda|direita)#/.test(String(b.pk||''))}),n=0,o=function(a0,a1,b0,b1){return Math.min(a1,b1)-Math.max(a0,b0)>.5};bs.forEach(function(b){ls.forEach(function(l){if(o(b.x0,b.x1,l.x0,l.x1)&&o(b.y0,b.y1,l.y0,l.y1)&&o(b.z0,b.z1,l.z0,l.z1))n++})});return n};
+        var baseCorte=function(){var G=cutGroups(),L=[];G.ord.forEach(function(k){var g=G.map[k];(g.src||[]).forEach(function(sr){(sr||[]).forEach(function(q){if(/^Base inferior/.test(String(q.pk||'')))L.push([g.L,g.W].sort(function(a,b){return a-b}).join('x'))})})});/* só as linhas que vêm da Base inferior (no armário alto o teto de mesma medida cai no mesmo grupo) */return L.sort().join('+')};
+        var basePc=function(m){return partsOf(m).filter(function(p){return /^Base inferior/.test(p.name)}).map(function(p){return [p.cl,p.cw].sort(function(a,b){return a-b}).join('x')}).sort().join('+')};
+        /* 1) o caminho do erro: padrão lateral até o piso + caixa por dentro, criar, "Aplicar a todos" */
+        loadState(initLimpo());S.mods=[];STD().latPiso='sim';STD().caixa='dentro';draw();['Balcão 2 portas','Rack de TV'].forEach(function(n){newTpl(T(n))});draw();
+        var b0=S.mods.map(basePc).join(' | ');stdApplyAll(1);draw();
+        R.aplicarATodos=S.mods.map(function(m){return (m.latPiso&&m.latFora?'latFora mantido':'LATFORA DESLIGADO')+' · '+cruza(m)+' cruz.'}).join(' | ')+' · base '+(S.mods.map(basePc).join(' | ')===b0?'igual':'MUDOU');
+        /* 2) família do catálogo (módulos de baixo e altos): criar com o padrão e "Aplicar a todos": partsOf, corte e 3D sem cruzamento */
+        var nomes=[],ruins=[],n3=[];CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act&&!t.sup&&nomes.indexOf(t.n)<0)nomes.push(t.n)})});var conf=0;
+        for(const n of nomes){loadState(initLimpo());S.mods=[];STD().latPiso='sim';STD().caixa='dentro';draw();try{newTpl(T(n))}catch(_){continue}var m=S.mods[0];if(!m||m.sup||!m.latPiso)continue;stdApplyAll(1);draw();conf++;
+         var c=cruza(m),k=basePc(m)===baseCorte()?'':' corte≠partsOf';if(c||k)ruins.push(n+': '+c+k);
+         if(['Balcão 2 portas','Rack de TV','Guarda-roupa 2 vãos','Torre quente (forno)','Cômoda 4 gavetas','Gabinete 2 portas'].indexOf(n)>=0){open3D();await W(500);var c3=cruza3D(0);document.getElementById('v3x').click();await W(80);n3.push(n);if(c3)ruins.push(n+': 3D '+c3)}}
+        R.familia=(conf>=40?'':'POUCOS '+conf+' · ')+(n3.length>=5?'':'3D só '+n3.join('/')+' · ')+(ruins.length?ruins.join(' ; '):'0 cruzamentos (partsOf, corte e 3D)');
+        /* 3) projeto antigo já cruzado (latPiso sem latFora): abre igual; o aviso existente conserta com ↶ */
+        loadState(initLimpo());S.mods=[];STD().latPiso='nao';STD().caixa='dentro';draw();newTpl(T('Balcão 2 portas'));var a=S.mods[0];a.latPiso=true;a.latFora=false;delete a.baseMod;draw();
+        var flg=function(q){return JSON.stringify([q.latPiso,q.latFora,q.baseMod,q.w,q.h,q.d])+partsOf(q).map(function(p){return p.name+p.cl+'x'+p.cw+'×'+p.qty}).join('|')},velho=JSON.stringify(snapState()),f0=flg(S.mods[0]);loadState(JSON.parse(velho));draw();await W(100);R.antigoAbre=(flg(S.mods[0])===f0?'igual':'MUDOU AO ABRIR')+' · '+cruza(S.mods[0])+' cruz. · base '+basePc(S.mods[0]);
+        S.m=S.mods[0];S.tab=0;panel();await W(80);var bf=document.querySelector('[data-bmfix]');if(bf){bf.click();await W(150)}var m1=S.mods[0];R.botao=(bf?'':'SEM BOTÃO · ')+(m1.latFora?'base entre as laterais':'NÃO MUDOU')+' · '+cruza(m1)+' cruz. · base '+basePc(m1);
+        document.getElementById('und').click();await W(150);R.desfaz=(S.mods[0].latFora?'FICOU':'voltou')+' · base '+basePc(S.mods[0]);
+        STD().latPiso='nao';R.errs=__errs.length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["aplicarATodos"] as? String, "latFora mantido · 0 cruz. | latFora mantido · 0 cruz. · base igual", "Aplicar a todos não põe a base por dentro das laterais (antes: LATFORA DESLIGADO · 2 cruz.)")
+        XCTAssertEqual(o["familia"] as? String, "0 cruzamentos (partsOf, corte e 3D)", "família do catálogo: inferiores, torres, guarda-roupas, cômodas, gabinetes, racks e estantes")
+        XCTAssertEqual(o["antigoAbre"] as? String, "igual · 2 cruz. · base 560x900", "projeto antigo cruzado não muda sozinho ao abrir: latPiso/latFora/medidas e peças iguais (§3/§12)")
+        XCTAssertEqual(o["botao"] as? String, "base entre as laterais · 0 cruz. · base 560x870", "o botão do aviso que já existe conserta")
+        XCTAssertEqual(o["desfaz"] as? String, "voltou · base 560x900", "↶ volta como estava")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     /* ARRASTO-CONFINADO (B15 / defeito 45; decisão do Adauto 24/11): durante o arrasto o móvel fica dentro do ambiente, não muda de medida
        e não entra em outro nem empurra ninguém. Antes: com a parede encolhida (regra: o ambiente não mexe nos móveis), arrastar o balcão de
        900 numa parede de 800 deixava ele com 730 (o confine do arrasto encolhia), e o balcão que ficou fora da parede era puxado pra dentro

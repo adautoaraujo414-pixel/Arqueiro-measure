@@ -8304,3 +8304,27 @@ Ramo `claude/cobranca-chapa-inteira`, sobre `claude/leva-5` @ `55d10062`. Teste 
 - **Travessa deitada do pedestal (fixação):** sai em 2 peças inteiras (`#1`/`#2`), não é partida pela lateral do meio: o 🗑 nela continua desligando o pedestal (decisão do Adauto 24/11). Só vira pedaço (`#1xx`) quando a lateral do meio a cruza, e aí sai só ele.
 - **Teste:** `testLATERALMEIO_LixeiraNumPedacoDePecaPartidaTiraSoOPedacoComDesfazerEVoltar` (Base inf, Rodapé, Rodapé traseiro, Travessa frontal, Base superior: só o pedaço sai, corte diminui, 3D sem ele, ↺ e ↶ voltam igual). Falha na fe21a23e (Travessa frontal: `m.trav` desligado, 25→26 peças, sem ↺).
 - **Swift:** JS dentro de `#"""` com 8 espaços de recuo (o fechamento recuado exige) em todos os testes novos da lateral do meio.
+
+## LATPISO-BASE · "laterais até o piso" com a Base inferior por dentro das 2 laterais (Chefe 06/12/2026, erro pré-existente, §4 peça dentro de peça) — Claude 6
+- **Erro (comprovado; já na publicada f775307d e na 6375d0b6):** com `m.latPiso` (laterais até o piso) e `latFora` desligado, a Base inferior (de ponta a ponta) atravessa a Lateral esquerda e a direita (15 × 15 × fundo).
+  - Exemplo, Balcão 2 portas: laterais y15→820 (cl 805) e base x0 w900 (cl 900).
+  - Não é só o 3D: está no `partsOf`, e o 3D e o corte repetem. O corte leva base 900 + laterais 805, com material dobrado.
+- **Como reproduzir:** Ajustes com base "Lateral descendo até o chão" e caixa "Laterais por dentro" → criar Balcão 2 portas / Rack de TV (nascem certos, base 870) → **Aplicar a todos** → a base volta a 900 e cruza.
+- **Causa raiz:** `applyStd(n,t)` fazia `n.latFora = (caixa === 'fora')` sem olhar o latPiso.
+  - O `stdApplyAll` ("Aplicar a todos", "salvar e aplicar" do assistente e a 1ª configuração) roda `applyStd(m,{keep:true})` nos módulos que já existem e desligava o `latFora` de quem tinha `latPiso`.
+  - Todos os outros caminhos ligam os dois juntos: criação, ✓ da lateral, "todos", `baseTodos`, `baseMod`.
+  - O outro jeito de chegar nesse estado é projeto antigo de antes do `latFora`.
+- **Família:** varridos os 143 modelos do catálogo. Todos os que têm Base inferior cruzavam: inferiores, torres, guarda-roupas/closets, cômoda, criado-mudo, sapateiras, escrivaninha, gabinetes, racks (Rack de TV com a base partida: a 1ª e a última) e aparador/estantes. Com `latFora`, 0.
+- **Correção (aprovada pelo Chefe 06/12, a + c):** `applyStd`: `n.latFora = caixa==='fora' || !!n.latPiso`. Com isso, módulo novo e "Aplicar a todos" ficam certos.
+  - Projeto antigo já cruzado **não muda ao abrir** (§3/§12). Ficam o aviso e o botão que já existem no painel "Base dos módulos" ("Pôr a base entre as laterais", ↶).
+  - Levar o aviso pra lista de avisos do projeto: sugestão C, não feita.
+- **Teste:** `testLATPISOBASE_AplicarATodosNaoPoeABaseDentroDasLateraisFamiliaEProjetoAntigo`. Confere:
+  - Aplicar a todos mantém o latFora, 0 cruzamentos, base igual;
+  - catálogo inteiro (inferiores e altos) com 0 cruzamentos no partsOf, corte = partsOf (pelas linhas que vêm da Base inferior), e 3D sem cruzar em 6 tipos;
+  - projeto antigo cruzado abre igual (latPiso/latFora/medidas/peças);
+  - o botão conserta (560×870) e o ↶ volta (560×900).
+  - Em 53a745e5 falha (LATFORA DESLIGADO · 2 cruz.; família inteira com 2); depois passa.
+- **Achado paralelo, classificado (só investigado):** com latPiso, `p.base` (dados 3D da peça) do Tamponamento e da Lateral fica com a altura antiga (h720/h705), enquanto a peça vai a 820/805.
+  - O 3D usa `p.h`: a caixa do tamponamento e da lateral sai 0→820/805, certa.
+  - `p.base.h` só é lido na régua do porta-tempero.
+  - **Risco identificado, sem efeito comprovado hoje.** Não mexido.

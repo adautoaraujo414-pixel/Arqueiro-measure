@@ -42182,6 +42182,36 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
 
     // LATERAL-MEIO-PEDACO (Code 1 reprovou 711fdc47, E1, 06/12/2026; §11.4 nº 8 e 12): os pedaços da base partida (Base inferior, Base superior, Rodapé, Rodapé traseiro, Travessa de fixação) saíam todos com a MESMA pk ("Base inferior#1"):
     // Movimentar 5 mm num pedaço mudava a medida de corte dos dois das pontas (597→592 e 597→602), e espessura, pintura, seleção e fita manual iam juntos no grupo. Agora cada pedaço tem pk própria (ordem de x) e o m.po vale só nele.
+    // LATERAL-MEIO-PEDACO-LIXEIRA (risco do Code 3, 06/12/2026): o 🗑 "Só esta peça" num PEDAÇO da base partida tirava a base inteira (m.base off) e, no rodapé, o pedestal todo.
+    // Agora tira SÓ o pedaço (lista de peças tiradas m.xp, o caminho das peças soltas): os outros pedaços e o resto ficam iguais, corte/3D sem ele, ↶ volta; a base inteira (sem divisão) segue o caminho de sempre.
+    func testLATERALMEIO_LixeiraNumPedacoDeBaseTiraSoOPedaco() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var er=[];
+var its={};CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n)its[t.n]=t})});
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m=S.mods[0];S.m=m;
+var v0=JSON.stringify(m.v[0]);m.div=[0.33,0.66];m.v=[JSON.parse(v0),JSON.parse(v0),JSON.parse(v0)];m.latFora=true;m.latPiso=true;m.base=true;m.rod=true;draw();
+var NM=['Base inferior','Rodapé (pedestal)','Rodapé traseiro (pedestal)'];
+var snap_=function(){var r={};NM.forEach(function(nm){r[nm]=partsOf(m).filter(function(p){return p.name===nm}).map(function(p){return JSON.stringify([p.pk,p.x,p.w,p.cl,p.cw,p.y,p.h])})});return r};
+var cut_=function(){return cutLines(m).filter(function(l){return /Base inferior/.test((l.names||[]).join('|'))}).reduce(function(t,l){return t+(l.qty||0)},0)};
+var b0=snap_(),c0=cut_(),n0=partsOf(m).length;
+var W=function(t){return new Promise(function(r){setTimeout(r,t)})};await W(800);histCorta();var msg=pcDelAt(0,'Base inferior#102');draw();await W(400);
+draw();var b1=snap_();
+if(!m.base)er.push('m.base ficou desligado');if(!m.rod)er.push('m.rod ficou desligado');
+if(b1['Base inferior'].length!==2||b1['Base inferior'][0]!==b0['Base inferior'][0]||b1['Base inferior'][1]!==b0['Base inferior'][2])er.push('#101/#103 mudaram ou #102 ficou: '+b1['Base inferior'].join(' | '));
+NM.slice(1).forEach(function(nm){if(JSON.stringify(b1[nm])!==JSON.stringify(b0[nm]))er.push(nm+' mudou')});
+if(partsOf(m).length!==n0-1)er.push('partes '+partsOf(m).length+' esperado '+(n0-1));
+if(cut_()!==c0-1)er.push('corte '+cut_()+' esperado '+(c0-1));
+__build();var bx=__boxes().filter(function(q){return q.pk==='Base inferior#102'}).length;if(bx)er.push('3D ainda desenha o #102 ('+bx+')');
+document.getElementById('und').click();await W(500);
+if(!S.mods[0]){return 'sem módulo após desfazer '+S.mods.length+' '+hs.length}m=S.mods[0];var b2=snap_();if(JSON.stringify(b2)!==JSON.stringify(b0)||cut_()!==c0)er.push('desfazer não voltou');
+/* base inteira (módulo sem divisão) segue o caminho de sempre: desliga a base */
+loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m2=S.mods[0];S.m=m2;m2.base=true;draw();var r=pcDelAt(0,'Base inferior#1');if(m2.base!==false)er.push('base inteira: caminho de sempre não desligou a base ('+r+')');
+return JSON.stringify({erros:er.length,lista:er.join(' | '),msg:msg})
+        """#)
+        XCTAssertEqual(o["erros"] as? Int, 0, o["lista"] as? String ?? "")
+    }
+
     // E2 (Code 1, 06/12/2026): a base INTEIRA já tinha ajuste (pk #1) e depois ganhou divisão: o pedaço sem ajuste próprio HERDA (mx/my/mz/espessura/fita/pintura em todos; el só no 1º; er só no último), a peça inteira continua guardada e sem a divisão volta a 1 base com o ajuste original. R2: a pk do pedaço é pelo VÃO (#101, #102, #103 = peça #1), não pela ordem da lista.
     // Só módulo novo com latMeioT; módulo antigo continua idêntico.
     func testLATERALMEIO_CadaPedacoDeBasePartidaTemPkPropriaEAjusteSoNele() async throws {

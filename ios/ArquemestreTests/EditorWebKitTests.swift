@@ -42497,4 +42497,31 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["cobertura"] as? Bool, true, "pelo menos 40 modelos do catálogo têm lateral do meio neste teste")
         XCTAssertEqual(o["ruins"] as? Int, 0, o["exemplos"] as? String ?? "")
     }
+    // LATERAL-MEIO-BASE-RODAPE (Chefe 06/12/2026, achado do Code 2 em leva-6 79f0080b × 6375d0b6): módulo NOVO (latMeioT) SEM divisão, com "até o piso" e ajuste gravado no rodapé (m.po: el+5 er−10 mx+7 / mx−4 ef+3).
+    // Na 6375d0b6 a regra "entre as laterais" (latPiso) rodava DEPOIS do ajuste e o anulava (x15 w870, mv3 só de posição) e a medida de referência p.base ficava x0 w900; na 79f0080b o poOne extra do passe de pedaços regravava p.base (x15 w870)
+    // e aplicava o ajuste DEPOIS da regra (x27 w855; o traseiro entrava na lateral): projeto reaberto mudava corte, DXF e 3D sem a pessoa mexer. Os valores esperados abaixo foram TIRADOS da 6375d0b6 (peças, p.base, mv3, caixas do 3D, 2 módulos lado a lado com "até o piso", que não formam rodapé contínuo).
+    // (c) com divisão (rodapé em pedaços) o aviso "Medida própria" é calculado sobre o p.base do próprio pedaço: 5 mm, sem os 2·e do piso.
+    func testLATERALMEIOBASERODAPE_ModuloSemDivisaoComPisoEAjusteNoRodapeFicaIgualA6375d0b6() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={};
+        var its={};CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n)its[t.n]=t})});
+        var r1=function(v){return Math.round(v*10)/10};
+        var fmt=function(m,re){return partsOf(m).filter(function(p){return re.test(p.name)}).map(function(p){return [p.pk,r1(p.x),r1(p.w),p.cl,p.cw,JSON.stringify(p.base||0),JSON.stringify(p.mv3||0)].join('|')}).join(' ; ')};
+        var mk=function(po,n2){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m=S.mods[0];m.latPiso=true;m.rod=true;m.base=true;if(po)m.po={'Rodapé (pedestal)#1':{v2:1,el:5,er:-10,mx:7},'Rodapé traseiro (pedestal)#1':{v2:1,mx:-4,ef:3}};
+         if(n2){newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m2=S.mods[1];m2.x=m.x+m.w;m2.latPiso=true;m2.rod=true;m2.base=true}draw();return m};
+        var RR=/^Rodapé/;
+        var m=mk(false);R.a_semPo=fmt(m,RR);
+        m=mk(true);R.b_comPo=fmt(m,RR);R.b_marca=m.latMeioT;
+        var cb=function(){__build();return __boxes().filter(function(b){return /Rodapé/.test(String(b.nm||''))}).map(function(b){return [b.nm,r1(b.x0),r1(b.x1),r1(b.y0),r1(b.y1),r1(b.z0),r1(b.z1)].join(':')}).sort().join(' ; ')};
+        R.b_3d=cb();
+        m=mk(true,true);R.d_corrida=fmt(S.mods[0],RR)+' // '+fmt(S.mods[1],RR);R.d_3d=cb();
+
+        var mC=(function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m=S.mods[0];var v0=JSON.stringify(m.v[0]);m.div=[0.5];m.v=[JSON.parse(v0),JSON.parse(v0)];m.latPiso=true;m.latFora=true;m.rod=true;m.base=true;m.po={'Rodapé (pedestal)#102':{v2:1,er:5}};draw();return m})();
+        var pcs=partsOf(mC).filter(function(p){return p.name==='Rodapé (pedestal)'});var p2=pcs[1];
+        R.c_pedacos=pcs.length;R.c_medidaPropria=p2?r1(p2.w-p2.base.w):'sem peça';R.c_baseW=p2?r1(p2.base.w):0;
+        var EXP={"a_semPo": "Rodapé (pedestal)#1|15|870|870|100|{\"w\":900,\"h\":100,\"d\":null,\"x\":0,\"y\":720}|0 ; Rodapé traseiro (pedestal)#1|15|870|870|100|{\"w\":900,\"h\":100,\"d\":null,\"x\":0,\"y\":720}|0", "b_comPo": "Rodapé (pedestal)#1|15|870|870|100|{\"w\":900,\"h\":100,\"d\":null,\"x\":0,\"y\":720}|{\"x\":7,\"y\":0,\"z\":0} ; Rodapé traseiro (pedestal)#1|15|870|870|100|{\"w\":900,\"h\":100,\"d\":null,\"x\":0,\"y\":720}|{\"x\":-4,\"y\":0,\"z\":0}", "b_marca": 1, "b_3d": "0:Rodapé (pedestal):20:890:0:100:501:516 ; 0:Rodapé traseiro (pedestal):20:890:0:100:36:54", "d_corrida": "Rodapé (pedestal)#1|15|870|870|100|{\"w\":900,\"h\":100,\"d\":null,\"x\":0,\"y\":720}|{\"x\":7,\"y\":0,\"z\":0} ; Rodapé traseiro (pedestal)#1|15|870|870|100|{\"w\":900,\"h\":100,\"d\":null,\"x\":0,\"y\":720}|{\"x\":-4,\"y\":0,\"z\":0} // Rodapé (pedestal)#1|15|870|870|100|{\"w\":900,\"h\":100,\"d\":null,\"x\":0,\"y\":720}|0 ; Rodapé traseiro (pedestal)#1|15|870|870|100|{\"w\":900,\"h\":100,\"d\":null,\"x\":0,\"y\":720}|0", "d_3d": "0:Rodapé (pedestal):20:890:0:100:501:516 ; 0:Rodapé traseiro (pedestal):20:890:0:100:36:54 ; 1:Rodapé (pedestal):920:1790:0:100:501:516 ; 1:Rodapé traseiro (pedestal):920:1790:0:100:36:51"};var dif=[];Object.keys(EXP).forEach(function(k){if(R[k]!==EXP[k])dif.push(k+': '+R[k]+' <> esperado '+EXP[k])});if(R.c_pedacos!==2)dif.push('c: '+R.c_pedacos+' pedaços');if(R.c_medidaPropria!==5)dif.push('c: Medida própria '+R.c_medidaPropria+' (esperado 5, sem os 2·e do piso)');return JSON.stringify({dif:dif.length,lista:dif.join(' || ')})
+        """#)
+        XCTAssertEqual(o["dif"] as? Int, 0, o["lista"] as? String ?? "")
+    }
 }

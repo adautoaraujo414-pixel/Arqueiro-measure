@@ -41895,25 +41895,36 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     }
 
     // LATERAL-MEIO-IGUAL (pedido do Adauto, 05/12/2026): "todas laterais são do mesmo tamanho e mesmo jeito de montagem, igual as laterais dos cantos".
-    // Varre 32 combinações (travessa frontal, laterais por fora, até o piso, base, rodapé): a lateral do meio tem que ter a MESMA medida, altura e posição da lateral da ponta. Antes (base f775307d): 32 de 32 combinações diferiam (a divisória era menor); agora 0 de 32.
+    // Varre 32 combinações (travessa frontal, laterais por fora, até o piso, base, rodapé). Fora das exceções físicas a lateral do meio é IGUAL à da ponta (medida, altura, posição). Exceção (20 combinações:
+    // até o piso ou laterais por fora com base): a base inferior e o rodapé passam ENTRE as laterais, então a do meio não pode atravessá-los (peça dentro de peça, §4); ela para em cima da base/rodapé e as da ponta, que ficam ao lado, descem.
+    // Correção de 06/12 (achado do Claude 3 na leva-5: testBaseMontagem…, P01, A3PASSADAS, CANTOSOMBRA, PUXPORTA): a lateral do meio estendida até o piso entrava na Base inferior, no Rodapé, no Rodapé traseiro e na Divisória do pedestal.
+    // Antes (base f775307d): 32 de 32 diferiam (divisória 70 mm mais curta); antes da correção de 06/12: 0 de 32 diferiam mas a do meio atravessava a base em 16 combinações; agora dif 0 e cruza 0.
     func testLATERALMEIO_IgualAPontaEmTodaCombinacaoDeTravessaForaPisoBaseRodape() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={};
         var its={};CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n)its[t.n]=t})});
-        var d=function(p){return Math.round(p.cl)+'×'+Math.round(p.cw)+' y'+Math.round(p.y)+' x'+Math.round(p.x)};
-        var out=[],tot=0,dif=0;
+        var d=function(p){return Math.round(p.cl)+'×'+Math.round(p.cw)+' y'+Math.round(p.y)+' h'+Math.round(p.h)};
+        var out=[],cruza=[],tot=0,dif=0,exc=0;
         [true,false].forEach(function(trav){[false,true].forEach(function(lf){[false,true].forEach(function(lp){[true,false].forEach(function(base){[true,false].forEach(function(rod){
          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m=S.mods[0];
          m.div=[0.5];m.v=[JSON.parse(JSON.stringify(m.v[0])),JSON.parse(JSON.stringify(m.v[0]))];m.trav=trav;m.latFora=lf;if(lp)m.latPiso=true;m.base=base;m.rod=rod;draw();
          var P=partsOf(m),po=P.filter(function(p){return /^Lateral esquerda$/.test(p.name)})[0],me=P.filter(function(p){return /^(Lateral do meio|Divisória) \d/.test(p.name)&&!/pedestal/.test(p.name)})[0];tot++;
-         if(!po||!me){out.push('trav'+trav+' fora'+lf+' piso'+lp+' base'+base+' rod'+rod+': sem peça '+(!po?'ponta':'meio'));dif++;return}
-         var ok=Math.abs(po.cl-me.cl)<.5&&Math.abs(po.cw-me.cw)<.5&&Math.abs(po.y-me.y)<.5&&Math.abs(po.h-me.h)<.5;
-         if(!ok||/Divis/.test(me.name)){dif++;out.push('trav'+trav+' latFora'+lf+' latPiso'+lp+' base'+base+' rod'+rod+' → ponta '+d(po)+' h'+Math.round(po.h)+' | meio '+me.name.replace(/ \d+$/,'')+' '+d(me)+' h'+Math.round(me.h))}
+         var nome='trav'+trav+' fora'+lf+' piso'+lp+' base'+base+' rod'+rod;
+         if(!po||!me){out.push(nome+': sem peça');dif++;return}
+         var igual=Math.abs(po.cl-me.cl)<.5&&Math.abs(po.cw-me.cw)<.5&&Math.abs(po.y-me.y)<.5&&Math.abs(po.h-me.h)<.5&&/^Lateral do meio/.test(me.name);
+         /* exceção física: a base inferior e o rodapé passam ENTRE as laterais; a do meio não atravessa (as da ponta, que ficam ao lado, descem ao piso / ao pé) */
+         var excecao=lp||(lf&&base);
+         if(excecao){exc++;if(Math.abs(po.y-me.y)>.5||me.h>po.h+.5||!/^Lateral do meio/.test(me.name)){dif++;out.push(nome+' (exceção) → ponta '+d(po)+' | meio '+me.name+' '+d(me))}}
+         else if(!igual){dif++;out.push(nome+' → ponta '+d(po)+' | meio '+me.name+' '+d(me))}
+         var fim=me.y+me.h,bi=P.filter(function(p){return /^Base inferior$/.test(p.name)})[0],rp=P.filter(function(p){return /^Rodapé \(pedestal\)$/.test(p.name)})[0];
+         var lim=Math.min(bi?bi.y:1e9,rp?rp.y:1e9);if(fim>lim+.5)cruza.push(nome+': meio termina em '+Math.round(fim)+' e a base/rodapé começa em '+Math.round(lim));
         })})})})});
-        R.tot=tot;R.dif=dif;R.out=out;return JSON.stringify(R);
+        R.tot=tot;R.dif=dif;R.excecoes=exc;R.cruza=cruza.length;R.out=out.concat(cruza);return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["tot"] as? Int, 32)
-        XCTAssertEqual(o["dif"] as? Int, 0, "a lateral do meio tem de ser igual à da ponta em toda combinação")
+        XCTAssertEqual(o["dif"] as? Int, 0, "fora das exceções físicas a lateral do meio é igual à da ponta; nas exceções ela só fica mais curta, na mesma posição")
+        XCTAssertEqual(o["excecoes"] as? Int, 20, "20 combinações em que a base/rodapé passa entre as laterais")
+        XCTAssertEqual(o["cruza"] as? Int, 0, "a lateral do meio nunca atravessa a Base inferior nem o Rodapé (pedestal)")
     }
 }

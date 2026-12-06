@@ -26658,7 +26658,7 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var caso=async function(nome,monta){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=9000;S.H=2700;draw();await monta();draw();var b0=ovs(),sv=JSON.stringify(snapState());S.mods.forEach(function(m,i){if(!baseModVale(m))fora.push(nome+' mód '+i)});
           for(const v of [1,2,3]){loadState(JSON.parse(sv));draw();S.mods.forEach(function(m){if(baseModVale(m))baseModAplica(m,v)});draw();n++;var o=ovs(),nv=Object.keys(o).filter(function(k){return !(k in b0)});if(nv.length)erros.push(nome+' ('+v+'): '+nv.map(function(k){return k+' '+o[k]}).join('; '));
             __build();S.mods.forEach(function(m,mi){if(!baseModVale(m))return;var lp=partsOf(m).filter(function(p){return /^Lateral (esquerda|direita)$/.test(p.name)})[0],l3=__boxes().filter(function(b){return b.nm===mi+':Lateral'||b.nm===mi+':'+(lp&&lp.name)}).filter(function(b){return (b.z1-b.z0)>2});if(v===1&&m.rod&&!m.wing&&l3.length&&Math.min.apply(null,l3.map(function(b){return b.y0}))>(+m.b||0)+0.5)erros.push(nome+' (1) mód '+mi+': lateral não chega no chão');
-              var bi=partsOf(m).filter(function(p){return /^Base inferior$/.test(p.name)}).length;if(bi!==1)erros.push(nome+' ('+v+') mód '+mi+': '+bi+' bases inferiores')})}};
+              var Pm_=partsOf(m),bis_=Pm_.filter(function(p){return /^Base inferior$/.test(p.name)}),bi=bis_.length;/* LATERAL-MEIO-IDENTICA (pedido do Adauto 05/12 23:46 e 06/12: lateral do meio igual à da ponta → base partida entre as laterais): cada lateral do meio NOVA (lmT) que cruza a faixa da base parte a base em mais um pedaço; módulo antigo ou sem lmT continua com exatamente 1 */var cruz_=Pm_.filter(function(d){return d.lmT===1&&/^Lateral do meio \d+$/.test(d.name)&&bis_.length&&d.y<bis_[0].y+bis_[0].h-.5&&d.y+d.h>bis_[0].y+.5}),nMeio=cruz_.length;if(bi!==1+nMeio)erros.push(nome+' ('+v+') mód '+mi+': '+bi+' bases inferiores (esperado '+(1+nMeio)+')');/* e nada some nem sobra: soma das larguras dos pedaços + espessura de cada lateral do meio = largura da base antiga (de ponta a ponta dos pedaços) */if(bi>1){var mx_=Math.min.apply(null,bis_.map(function(q){return q.x})),Mx_=Math.max.apply(null,bis_.map(function(q){return q.x+q.w})),soma_=bis_.reduce(function(t,q){return t+q.w},0)+nMeio*(+m.esp||15);bis_.forEach(function(q){if(q.cl!==Math.floor(q.w+1e-6))erros.push(nome+' ('+v+') mód '+mi+': pedaço de base com corte '+q.cl+' e largura '+q.w)});/* Code 1 06/12 (E1): a soma bate exata, tolerância 0,01 (era 1,5) e cada pedaço corta em floor(largura) */if(Math.abs(soma_-(Mx_-mx_))>0.01)erros.push(nome+' ('+v+') mód '+mi+': base partida perdeu/ganhou material ('+Math.round(soma_)+' × '+Math.round(Mx_-mx_)+')')}})}};
         var bal=function(nm){return function(){newTpl(T(nm))}};
         for(const nm of ['Balcão 2 portas','Balcão da pia (cuba)','Balcão 2 gavetas','Balcão 2 portas + 4 gavetas','Porta-tempero','Balcão com laterais até o piso','Balcão canto cego · cego na esquerda (porta na direita)','Gabinete 2 portas','Gabinete suspenso 2 gavetas','Rack de TV','Rack suspenso','Cômoda 4 gavetas','Criado-mudo 2 gavetas','Escrivaninha do quarto com gavetas','Penteadeira com gavetas 1000mm','Estante aberta','Sapateira','Guarda-roupa 2 vãos','Torre quente (forno)'])await caso(nm,bal(nm));
         for(const sd of ['e','d']){await caso('balcão na parede '+sd,function(){newTpl(T('Balcão 2 portas'));S.mods[0].wing=sd;S.mods[0].x=900});
@@ -42146,38 +42146,138 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
-    // LATERAL-MEIO-IGUAL (pedido do Adauto, 05/12/2026): "todas laterais são do mesmo tamanho e mesmo jeito de montagem, igual as laterais dos cantos".
-    // Varre 32 combinações (travessa frontal, laterais por fora, até o piso, base, rodapé). Fora das exceções físicas a lateral do meio é IGUAL à da ponta (medida, altura, posição). Exceção (24 combinações:
-    // até o piso ou laterais por fora): a base (inferior e superior) e o rodapé passam ENTRE as laterais, então a do meio fica entre elas e não atravessa nada (peça dentro de peça, §4); as da ponta, ao lado, descem ao piso / vão de cima a baixo.
-    // Correção de 06/12 (achado do Claude 3 e do Code 1 na leva-5: testBaseMontagem…, P01, A3PASSADAS, CANTOSOMBRA, PUXPORTA): a lateral do meio estendida até o piso e a das laterais por fora entravam na Base inferior, na Base superior, no Rodapé, no Rodapé traseiro e na Divisória do pedestal.
-    // Antes (base f775307d): 32 de 32 diferiam (divisória 70 mm mais curta); no a592e322: igual em altura mas atravessava a base em 16 combinações; agora dif 0 e cruza 0.
+    // LATERAL-MEIO-IGUAL (pedido do Adauto 05/12/2026, regra reafirmada por ele em 06/12): "todas laterais são do mesmo tamanho e mesmo jeito de montagem, igual as laterais dos cantos, não tem essa diferença;
+    // se o cliente quiser, diminui a lateral com 2 toques no modo de edição". Varre 32 combinações (travessa frontal, laterais por fora, até o piso, base, rodapé) num módulo NOVO com uma divisão:
+    // a lateral do meio é IDÊNTICA à da ponta (medida, profundidade, altura e posição) em TODAS, sem exceção; e nada entra dentro dela: a base inferior, a base superior, o rodapé, o rodapé traseiro e a divisória do pedestal
+    // ficam ENTRE as laterais, partidos em cada lateral do meio, como na ponta (rack de TV: base de 1800 vira 3).
+    // Histórico: base f775307d 32 de 32 diferiam (divisória 70 mm mais curta); a592e322 igual mas atravessava a base (44 sobreposições); 06/12 com a base partida: dif 0, cruza 0.
     func testLATERALMEIO_IgualAPontaEmTodaCombinacaoDeTravessaForaPisoBaseRodape() async throws {
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={};
         var its={};CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n)its[t.n]=t})});
         var d=function(p){return Math.round(p.cl)+'×'+Math.round(p.cw)+' y'+Math.round(p.y)+' h'+Math.round(p.h)};
-        var out=[],cruza=[],tot=0,dif=0,exc=0;
+        var out=[],cruza=[],tot=0,dif=0,pedacos=0;
         [true,false].forEach(function(trav){[false,true].forEach(function(lf){[false,true].forEach(function(lp){[true,false].forEach(function(base){[true,false].forEach(function(rod){
          loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m=S.mods[0];
          m.div=[0.5];m.v=[JSON.parse(JSON.stringify(m.v[0])),JSON.parse(JSON.stringify(m.v[0]))];m.trav=trav;m.latFora=lf;if(lp)m.latPiso=true;m.base=base;m.rod=rod;draw();
          var P=partsOf(m),po=P.filter(function(p){return /^Lateral esquerda$/.test(p.name)})[0],me=P.filter(function(p){return /^(Lateral do meio|Divisória) \d/.test(p.name)&&!/pedestal/.test(p.name)})[0];tot++;
          var nome='trav'+trav+' fora'+lf+' piso'+lp+' base'+base+' rod'+rod;
          if(!po||!me){out.push(nome+': sem peça');dif++;return}
-         var igual=Math.abs(po.cl-me.cl)<.5&&Math.abs(po.cw-me.cw)<.5&&Math.abs(po.y-me.y)<.5&&Math.abs(po.h-me.h)<.5&&/^Lateral do meio/.test(me.name);
-         /* exceção física: a base (inferior e superior) e o rodapé passam ENTRE as laterais; a do meio fica entre elas, dentro da faixa vertical da lateral da ponta e sem atravessar nada (as da ponta, ao lado, descem ao piso ou vão de cima a baixo) */
-         var excecao=lp||lf;
-         if(excecao){exc++;if(me.y<po.y-.5||me.y+me.h>po.y+po.h+.5||!/^Lateral do meio/.test(me.name)){dif++;out.push(nome+' (exceção) → ponta '+d(po)+' | meio '+me.name+' '+d(me))}}
-         else if(!igual){dif++;out.push(nome+' → ponta '+d(po)+' | meio '+me.name+' '+d(me))}
-         var fim=me.y+me.h,bi=P.filter(function(p){return /^Base inferior$/.test(p.name)})[0],rp=P.filter(function(p){return /^Rodapé \(pedestal\)$/.test(p.name)})[0];
-         var lim=Math.min(bi?bi.y:1e9,rp?rp.y:1e9);if(fim>lim+.5)cruza.push(nome+': meio termina em '+Math.round(fim)+' e a base/rodapé começa em '+Math.round(lim));
+         /* a lateral do meio é IDÊNTICA à da ponta: medida, profundidade, altura e posição vertical */
+         var igual=/^Lateral do meio/.test(me.name)&&Math.abs(po.cl-me.cl)<.5&&Math.abs(po.cw-me.cw)<.5&&Math.abs(po.y-me.y)<.5&&Math.abs(po.h-me.h)<.5;
+         if(!igual){dif++;out.push(nome+' → ponta '+d(po)+' | meio '+me.name+' '+d(me))}
+         /* nada entra dentro dela: nenhuma outra peça ocupa o mesmo espaço (x, y) */
+         P.forEach(function(q){if(q===me||q===po||!/^(Base inferior|Base superior|Rodapé|Travessa frontal|Divisória do pedestal)/.test(q.name))return;if(/^Travessa frontal/.test(q.name)&&!lf)return;/* sem laterais por fora a travessa embute no rebaixo da lateral (da ponta e do meio): sobreposição prevista */
+          if(q.y<me.y+me.h-.5&&q.y+q.h>me.y+.5&&q.x<me.x+me.w-.5&&q.x+q.w>me.x+.5)cruza.push(nome+': '+q.name+' x'+Math.round(q.x)+' w'+Math.round(q.w)+' cruza a lateral do meio x'+Math.round(me.x)+'')});
+         pedacos+=P.filter(function(q){return /^Base inferior$/.test(q.name)}).length;
         })})})})});
-        R.tot=tot;R.dif=dif;R.excecoes=exc;R.cruza=cruza.length;R.out=out.concat(cruza);return JSON.stringify(R);
+        R.tot=tot;R.dif=dif;R.cruza=cruza.length;R.pedacosDeBase=pedacos;R.out=out.concat(cruza.slice(0,6));return JSON.stringify(R);
         """#)
         XCTAssertEqual(o["tot"] as? Int, 32)
-        XCTAssertEqual(o["dif"] as? Int, 0, "fora das exceções físicas a lateral do meio é igual à da ponta; nas exceções ela só fica entre as laterais, dentro da faixa da da ponta")
-        XCTAssertEqual(o["excecoes"] as? Int, 24, "24 combinações em que a base/rodapé passam entre as laterais (até o piso ou por fora)")
-        XCTAssertEqual(o["cruza"] as? Int, 0, "a lateral do meio nunca atravessa a Base inferior nem o Rodapé (pedestal)")
+        XCTAssertEqual(o["dif"] as? Int, 0, "a lateral do meio é idêntica à da ponta em toda combinação, sem exceção")
+        XCTAssertEqual(o["cruza"] as? Int, 0, "nenhuma base, rodapé ou divisória do pedestal entra dentro da lateral do meio")
+        XCTAssertEqual(o["pedacosDeBase"] as? Int, 28, "base inferior: 16 combinações com base; 12 com laterais por fora ou até o piso saem em 2 pedaços (uma lateral do meio) e 4 ficam inteiras = 28")
+    }
+
+    // LATERAL-MEIO-PEDACO (Code 1 reprovou 711fdc47, E1, 06/12/2026; §11.4 nº 8 e 12): os pedaços da base partida (Base inferior, Base superior, Rodapé, Rodapé traseiro, Travessa de fixação) saíam todos com a MESMA pk ("Base inferior#1"):
+    // Movimentar 5 mm num pedaço mudava a medida de corte dos dois das pontas (597→592 e 597→602), e espessura, pintura, seleção e fita manual iam juntos no grupo. Agora cada pedaço tem pk própria (ordem de x) e o m.po vale só nele.
+    // LATERAL-MEIO-PEDACO-LIXEIRA (risco do Code 3, 06/12/2026): o 🗑 "Só esta peça" num PEDAÇO da base partida tirava a base inteira (m.base off) e, no rodapé, o pedestal todo.
+    // Code 3 (06/12): o mesmo na Travessa frontal partida pela lateral do meio (tirava as 3 e desligava m.trav). Teste em cada tipo partível (Base inf/sup, Rodapé, Rodapé traseiro, Travessa frontal): só o pedaço sai, ↺ e ↶ voltam. Travessa deitada do pedestal (fixação) não é partida (#1/#2 inteiras): segue o caminho de sempre (desliga o pedestal).
+    // Agora tira SÓ o pedaço (lista de peças tiradas m.xp, o caminho das peças soltas): os outros pedaços e o resto ficam iguais, corte/3D sem ele, ↶ volta; a base inteira (sem divisão) segue o caminho de sempre.
+    func testLATERALMEIO_LixeiraNumPedacoDePecaPartidaTiraSoOPedacoComDesfazerEVoltar() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var er=[];
+        var its={};CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n)its[t.n]=t})});
+        var W=function(t){return new Promise(function(r){setTimeout(r,t)})};
+        var casos=[['Base inferior#102',true,true],['Rodapé (pedestal)#102',true,true],['Rodapé traseiro (pedestal)#102',true,true],['Travessa frontal#2',true,true],['Base superior#102',false,true]];
+        for(var ci=0;ci<casos.length;ci++){var pk=casos[ci][0],trav=casos[ci][1],lf=casos[ci][2];
+         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m=S.mods[0];S.m=m;
+         var v0=JSON.stringify(m.v[0]);m.div=[0.33,0.66];m.v=[JSON.parse(v0),JSON.parse(v0),JSON.parse(v0)];m.latFora=lf;m.latPiso=true;m.base=true;m.rod=true;m.trav=trav;draw();
+         var flags=function(){return [m.base,m.rod,m.trav,m.fundo].join()};
+         var snapP=function(){return partsOf(S.mods[0]).map(function(p){return JSON.stringify([p.pk,p.x,p.w,p.cl,p.cw,p.y,p.h])})};
+         var cutN=function(){return cutLines(S.mods[0]).reduce(function(t,l){return t+(l.qty||0)},0)};
+         var nm=pk.replace(/#\d+$/,'');if(!partsOf(m).some(function(p){return p.pk===pk}))return 'sem peça '+pk;
+         await W(800);histCorta();var P0=snapP(),F0=flags(),C0=cutN();
+         pcDelAt(0,pk);draw();await W(400);m=S.mods[0];var P1=snapP();
+         if(flags()!==F0)er.push(pk+': desligou componente inteiro '+F0+' → '+flags());
+         var esperado=P0.filter(function(l){return l.indexOf('["'+pk+'"')!==0});if(JSON.stringify(P1)!==JSON.stringify(esperado))er.push(pk+': saiu mais/menos que o pedaço ('+P0.length+' → '+P1.length+')');
+         if(cutN()>=C0)er.push(pk+': corte não diminuiu');
+         __build();if(__boxes().some(function(q){return q.pk===pk}))er.push(pk+': 3D ainda desenha');
+         /* ↺ volta no quadro do módulo */
+         S.m=S.mods[0];S.tab=0;panel();var bx=document.querySelector('[data-xpr]');if(!bx)er.push(pk+': sem o botão ↺');else{bx.click();await W(300);if(JSON.stringify(snapP())!==JSON.stringify(P0))er.push(pk+': ↺ não voltou igual')}
+         /* ↶ desfaz (apaga de novo e desfaz) */
+         histCorta();pcDelAt(0,pk);draw();await W(400);histCorta();document.getElementById('und').click();await W(500);if(JSON.stringify(snapP())!==JSON.stringify(P0))er.push(pk+': ↶ não voltou igual');
+        }
+        /* base inteira (sem divisão) segue o caminho de sempre */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m2=S.mods[0];S.m=m2;m2.base=true;draw();pcDelAt(0,'Base inferior#1');if(m2.base!==false)er.push('base inteira: caminho de sempre não desligou a base');
+        return JSON.stringify({erros:er.length,lista:er.join(' | ')})
+        """#)
+        XCTAssertEqual(o["erros"] as? Int, 0, o["lista"] as? String ?? "")
+    }
+
+    // E2 (Code 1, 06/12/2026): a base INTEIRA já tinha ajuste (pk #1) e depois ganhou divisão: o pedaço sem ajuste próprio HERDA (mx/my/mz/espessura/fita/pintura em todos; el só no 1º; er só no último), a peça inteira continua guardada e sem a divisão volta a 1 base com o ajuste original. R2: a pk do pedaço é pelo VÃO (#101, #102, #103 = peça #1), não pela ordem da lista.
+    // E3 (Code 1, 06/12/2026): o 1º gesto num pedaço que herdou (esticar pela bolinha, Movimentar, digitar medida, espessura) criava um po próprio a partir de {v2:1} e PERDIA o herdado (esticar 5 no #102 com mx 50 herdado voltava x pra 309,6). Agora todo gravador parte de poDe(m,pk) = próprio, senão cópia do herdado.
+    // Só módulo novo com latMeioT; módulo antigo continua idêntico.
+    func testLATERALMEIO_CadaPedacoDeBasePartidaTemPkPropriaEAjusteSoNele() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var er=[];
+        var its={};CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&t.n)its[t.n]=t})});
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var m=S.mods[0];
+        var v0=JSON.stringify(m.v[0]);m.div=[0.33,0.66];m.v=[JSON.parse(v0),JSON.parse(v0),JSON.parse(v0)];m.latFora=true;m.latPiso=true;m.base=true;m.rod=true;draw();
+        var NM=['Base inferior','Rodapé (pedestal)','Rodapé traseiro (pedestal)'];
+        var get=function(nm){return partsOf(m).filter(function(p){return p.name===nm})};
+        var snap_=function(){var r={};NM.forEach(function(nm){r[nm]=get(nm).map(function(p){return JSON.stringify([p.pk,p.x,p.w,p.cl,p.cw,p.y,p.h,p.col,p.mat||0,JSON.stringify(p.mv3||0)])})});return r};
+        var base0=snap_(),pedacos=get('Base inferior').length;
+        /* 1. pk própria, em ordem de x */
+        NM.forEach(function(nm){var L=get(nm);if(L.length!==3)er.push(nm+': '+L.length+' pedaços');L.forEach(function(p,i){if(p.pk!==nm+'#'+(101+i))er.push(nm+' pk '+p.pk+' no vão '+(i+1));if(i&&p.x<L[i-1].x)er.push(nm+' fora da ordem de x')});if(/inteiriça/.test(L.map(function(p){return p.note}).join('|')))er.push(nm+': nota "inteiriça" num pedaço')});
+        var outros=function(antes,depois,nm,k){[0,1,2].forEach(function(i){if(i===k)return;if(antes[nm][i]!==depois[nm][i])er.push(nm+' pedaço '+(i+1)+' mudou: '+antes[nm][i]+' → '+depois[nm][i])})};
+        /* 2. Movimentar 50 mm no pedaço 2: só ele anda; o corte dele e dos outros não muda */
+        m.po={};m.po['Base inferior#102']={v2:1,mx:50};m.po['Rodapé (pedestal)#103']={v2:1,mz:30};var s2=snap_();
+        outros(base0,s2,'Base inferior',1);outros(base0,s2,'Rodapé (pedestal)',2);outros(base0,s2,'Rodapé traseiro (pedestal)',-1);
+        var b2=get('Base inferior')[1],a2=JSON.parse(base0['Base inferior'][1]);if(b2.cl!==a2[3]||b2.w!==a2[2])er.push('Movimentar mudou a medida do pedaço movido');if(Math.abs(b2.x-(a2[1]+50))>.01)er.push('Movimentar não andou 50 no pedaço 2');
+        /* 3. aumentar 5 mm no pedaço 2 (er): só o corte dele muda */
+        m.po={};m.po['Base inferior#102']={v2:1,er:5};var s3=snap_();outros(base0,s3,'Base inferior',1);var b3=get('Base inferior')[1];if(b3.cl!==a2[3]+5)er.push('er 5 no pedaço 2: corte '+b3.cl+' esperado '+(a2[3]+5));
+        /* 4. espessura e fita só no pedaço 2 */
+        m.po={};m.pe={'Base inferior#102':{v:18,t0:15,a:1}};var s4=snap_();outros(base0,s4,'Base inferior',1);if(!(get('Base inferior')[1].espPeca===18))er.push('espessura não ficou no pedaço 2');if(get('Base inferior')[0].espPeca||get('Base inferior')[2].espPeca)er.push('espessura foi pros outros pedaços');
+        delete m.pe;m.fitaMan={'Base inferior#102':'L'};var f=get('Base inferior').map(function(p){return JSON.stringify(edgeSidesOf(m,p))});if(f[0]===f[1]||f[0]!==f[2])er.push('fita manual: '+f.join(' '));delete m.fitaMan;
+        /* 5. salvar e reabrir mantém */
+        m.po={};m.po['Base inferior#102']={v2:1,mx:50,er:5};m.fitaMan={'Base inferior#102':'L'};var js=JSON.stringify(S);loadState(JSON.parse(js));var m2=S.mods[0];var d2=partsOf(m2).filter(function(p){return p.name==='Base inferior'});
+        if(d2.length!==3||d2[1].pk!=='Base inferior#102'||Math.abs(d2[1].x-(JSON.parse(base0['Base inferior'][1])[1]+50))>.01||d2[1].cl!==JSON.parse(base0['Base inferior'][1])[3]+5)er.push('salvar/reabrir perdeu o ajuste do pedaço 2');
+        if(d2[0].cl!==JSON.parse(base0['Base inferior'][0])[3]||d2[2].cl!==JSON.parse(base0['Base inferior'][2])[3])er.push('salvar/reabrir mexeu nos outros pedaços');
+
+        /* E2 (Code 1): a base INTEIRA foi movida/ajustada (pk #1) e DEPOIS ganhou divisão: cada pedaço herda mx/my/mz/espessura/fita/pintura; el só no 1º, er só no último; a peça inteira continua guardada */
+        loadState(JSON.parse(js));var mE=S.mods[0];mE.po={'Base inferior#1':{v2:1,mx:50,el:3,er:4}};mE.pe={'Base inferior#1':{v:18,t0:15,a:1}};mE.fitaMan={'Base inferior#1':'L'};mE.pc={'Base inferior#1':{c:'#112233'}};
+        var pe_=partsOf(mE).filter(function(p){return p.name==='Base inferior'}),b0_=JSON.parse(base0['Base inferior'][0]);
+        if(pe_.length!==3)er.push('E2: '+pe_.length+' pedaços');
+        pe_.forEach(function(p,i){var o0=JSON.parse(base0['Base inferior'][i]);if(!p.mv3||p.mv3.x!==50)er.push('E2: pedaço '+(i+1)+' sem o mesmo mx (50): '+JSON.stringify(p.mv3));if(p.cl!==Math.floor(p.w+1e-6))er.push('E2: cl '+p.cl+' w '+p.w);if(p.espPeca!==18)er.push('E2: espessura não herdada no '+(i+1));if(edgeSidesOf(mE,p)!=='L')er.push('E2: fita não herdada no '+(i+1));var pcv=pcOf(mE,p.pk);if(!pcv||pcv.c!=='#112233')er.push('E2: pintura não herdada no '+(i+1));
+         var dw=p.w-o0[2];var esp_=i===0?-3:(i===2?4:0);if(i===1&&Math.abs(dw)>.01)er.push('E2: meio mudou de largura '+dw);if(i===0&&Math.abs(dw+3)>.01)er.push('E2: el só no 1º: '+dw);if(i===2&&Math.abs(dw-4)>.01)er.push('E2: er só no último: '+dw);
+         /* posição de fabricação (sem o Movimentar) não entra na lateral do meio */});
+        var latM=partsOf(mE).filter(function(p){return p.lmT===1&&/^Lateral do meio/.test(p.name)});pe_.forEach(function(p,i){var xs=p.x-((p.mv3&&p.mv3.x)||0);latM.forEach(function(d){if(xs<d.x+d.w-.5&&xs+p.w>d.x+.5)er.push('E2: pedaço '+(i+1)+' dentro da lateral do meio (sem o Movimentar)')})});
+        if(!mE.po['Base inferior#1']||mE.po['Base inferior#1'].mx!==50||Object.keys(mE.po).length!==1)er.push('E2: partsOf mexeu no m.po da peça inteira: '+Object.keys(mE.po));
+        /* o pedaço com ajuste próprio não herda: o do meio, movido só ele */
+        mE.po['Base inferior#102']={v2:1,mx:7};var q2=partsOf(mE).filter(function(p){return p.name==='Base inferior'});if(q2[1].mv3.x!==7||q2[0].mv3.x!==50||q2[2].mv3.x!==50)er.push('E2: ajuste próprio do pedaço 2 não vale só nele');delete mE.po['Base inferior#102'];
+        /* tira a divisão: volta a 1 base com o ajuste original */
+        mE.div=[];mE.v=[JSON.parse(v0)];var q1=partsOf(mE).filter(function(p){return p.name==='Base inferior'});if(q1.length!==1||q1[0].pk!=='Base inferior#1'||!q1[0].mv3||q1[0].mv3.x!==50)er.push('E2: sem a divisão não voltou a 1 base com o ajuste original ('+q1.length+')');
+        /* E3 (Code 1): o 1º gesto num pedaço que herdou NÃO perde o herdado (todo gravador parte do poDe) */
+        loadState(JSON.parse(js));var mF=S.mods[0];S.m=mF;mF.po={'Base inferior#1':{v2:1,mx:50}};mF.pc={'Base inferior#1':{c:'#112233'}};mF.pe={'Base inferior#1':{v:18,t0:15,a:1}};
+        var bF=partsOf(mF).filter(function(p){return p.name==='Base inferior'});var x0F=bF[1].x,cl0F=bF[1].cl;
+        window.__e3(0,'Base inferior#102','er',5);var gF=partsOf(mF).filter(function(p){return p.name==='Base inferior'});
+        if(!gF[1].mv3||gF[1].mv3.x!==50)er.push('E3: esticar perdeu o mx herdado: '+JSON.stringify(gF[1].mv3));if(gF[1].cl!==cl0F+5)er.push('E3: esticar 5: cl '+gF[1].cl+' esperado '+(cl0F+5));if(Math.abs(gF[1].x-x0F)>.01)er.push('E3: esticar mexeu no x ('+x0F+' → '+gF[1].x+')');
+        if(gF[0].mv3.x!==50||gF[2].mv3.x!==50||gF[0].cl!==bF[0].cl||gF[2].cl!==bF[2].cl)er.push('E3: esticar o pedaço 2 mexeu nos outros');
+        if(!window.mv3pp_||!window.mv3putP_)er.push('E3: gancho do Movimentar (mv3pp_/mv3putP_) ausente');/* o esticar e o mx acima já falham na versão antiga pelo DEFEITO; daqui pra baixo só com o gancho */else{if(window.mv3pp_(mF,'Base inferior#102').x!==50)er.push('E3: Movimentar mostra '+window.mv3pp_(mF,'Base inferior#102').x+' e não 50');
+        window.mv3putP_(mF,'Base inferior#102',{x:60,y:0,z:0});var hF=partsOf(mF).filter(function(p){return p.name==='Base inferior'});if(hF[1].mv3.x!==60||hF[0].mv3.x!==50||hF[2].mv3.x!==50)er.push('E3: Movimentar +10 no 2: '+[hF[0].mv3.x,hF[1].mv3.x,hF[2].mv3.x]);}
+        var pcA=pcOf(mF,'Base inferior#102');if(!pcA||pcA.c!=='#112233')er.push('E3: pintura herdada sumiu depois de ajustar o pedaço');
+        espPecaSet(mF,'Base inferior#102',1,20,18);if(!mF.pe['Base inferior#102']||mF.pe['Base inferior#102'].v!==20||mF.pe['Base inferior#102'].t0!==15)er.push('E3: espessura 1ª gravação não partiu do herdado: '+JSON.stringify(mF.pe['Base inferior#102']));
+        var pcB=pcOf(mF,'Base inferior#102');if(!pcB||pcB.c!=='#112233')er.push('E3: espessura num pedaço que herdou pintura perdeu a pintura');
+        /* 6. módulo antigo (sem latMeioT): base inteiriça, pk #1, igual a antes */
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var mo=S.mods[0];delete mo.latMeioT;mo.div=[0.5];mo.v=[JSON.parse(v0),JSON.parse(v0)];mo.latFora=true;mo.base=true;draw();var bo=partsOf(mo).filter(function(p){return p.name==='Base inferior'});if(bo.length!==1||bo[0].pk!=='Base inferior#1')er.push('módulo antigo: '+bo.length+' bases');
+        return JSON.stringify({erros:er.length,lista:er.slice(0,8).join(' | '),pedacos:pedacos});
+        """#)
+        XCTAssertEqual(o["erros"] as? Int, 0, o["lista"] as? String ?? "")
+        XCTAssertEqual(o["pedacos"] as? Int, 3, "base com 2 divisões: 3 pedaços")
     }
 
     // LATERAL-MEIO-IGUAL (pedido do Code 1 / Chefe, 06/12/2026): catálogo inteiro, módulos de baixo da cozinha com uma divisão, Ajustes "até o piso" sim/não × laterais por dentro/por fora × travessa frontal padrão/sem:

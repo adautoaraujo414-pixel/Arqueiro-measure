@@ -1,0 +1,8 @@
+commit f3d736a4bc44044c4319cb53fbe357bc31664dc3 · execução 778 · ipad ·     7400 linhas no log
+==== falhas (mensagem completa) ====
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 576 tests, with 0 failures (0 unexpected) in 6631.329 (6632.591) seconds
+	 Executed 576 tests, with 0 failures (0 unexpected) in 6631.329 (6632.605) seconds
+	 Executed 576 tests, with 0 failures (0 unexpected) in 6631.329 (6632.606) seconds

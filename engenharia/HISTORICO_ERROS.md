@@ -8320,3 +8320,13 @@ Ramo `claude/cobranca-chapa-inteira`, sobre `claude/leva-5` @ `55d10062`. Teste 
 - **Não reproduzido:** varredura das abas do Balcão em cm sem disparar (o mínimo/máximo do módulo sai pelo `medRecusa`, em mm com "mm", certo). Pelo §11 não foi corrigido. Em polegada o mesmo aviso já sai em polegada (MEDIDAS-POLEGADAS).
 - **Próximo passo:** achar o campo que dispara (pedido ao Claude 8), teste que falha antes, correção e mesmo erro nos outros avisos.
 
+## MM-DECIMO-PECA-MAIOR · décimo digitado em mm gera peça 1 mm maior que o desenho em ~9% (06/12/2026) — ERRO COMPROVADO, pré-existente — Claude 9
+- **Descrição:** digitando em mm um valor com décimo, o campo grava 2 casas (`ex()`: `Math.round(t*100)/100`) e o `partsOf` arredonda no 0,1 por dentro (`r1`, `Math.round(v*10)/10`, editor.html ~linha 549). A peça intermediária cruza pro inteiro de cima e o corte sai 1 mm maior que o desenho exato (contra o §5).
+- **Módulo:** editor · `partsOf` (cálculo das peças) e campo de medida em mm/cm. Não é da polegada (a polegada grava o inteiro de baixo, MEDIDAS-POL-DECIMO).
+- **Como reproduzir:** Balcão 2 portas, altura 815,97 mm (o mesmo que 32 1/8" = 815,975 digitado com 2 casas) → porta de corte 701 mm; o desenho exato dá porta 700,975 → 700. Outros: Balcão 1 porta w = 461,96; Gaveteiro 3 gavetas w = 588,96.
+- **Medição (79f0080b):** 147 itens do catálogo × w/h/d × ±8/16" (7497 casos), valor exato com 2 casas em mm: **756** casos com peça/corte diferente do inteiro de baixo e **688** (9%) com alguma peça **1 mm maior**.
+- **Causa raiz:** `r1` arredonda (pode subir) no meio da conta das peças; com décimo no módulo, o arredondamento sobe pro inteiro de cima antes do RNDC (floor) do corte.
+- **Outros módulos possivelmente afetados:** todos os que calculam peça a partir de w/h/d com décimo (portas, gavetas, frentes, prateleiras, fundos, canto L, torre por vãos).
+- **Correção:** NÃO feita nesta leva. Leva própria (opção C do Chefe): mostrar ao Adauto a conta atual → o problema → a correção (r1 cortar em vez de arredondar onde vira peça) ANTES de mudar, porque muda o resultado de projeto antigo com décimo (§3, §5).
+- **Validação esperada:** a mesma varredura de 7497 casos com 0 peça maior que o desenho; projetos sem décimo bit a bit iguais.
+

@@ -42213,6 +42213,7 @@ return JSON.stringify({erros:er.length,lista:er.join(' | '),msg:msg})
     }
 
     // E2 (Code 1, 06/12/2026): a base INTEIRA já tinha ajuste (pk #1) e depois ganhou divisão: o pedaço sem ajuste próprio HERDA (mx/my/mz/espessura/fita/pintura em todos; el só no 1º; er só no último), a peça inteira continua guardada e sem a divisão volta a 1 base com o ajuste original. R2: a pk do pedaço é pelo VÃO (#101, #102, #103 = peça #1), não pela ordem da lista.
+    // E3 (Code 1, 06/12/2026): o 1º gesto num pedaço que herdou (esticar pela bolinha, Movimentar, digitar medida, espessura) criava um po próprio a partir de {v2:1} e PERDIA o herdado (esticar 5 no #102 com mx 50 herdado voltava x pra 309,6). Agora todo gravador parte de poDe(m,pk) = próprio, senão cópia do herdado.
     // Só módulo novo com latMeioT; módulo antigo continua idêntico.
     func testLATERALMEIO_CadaPedacoDeBasePartidaTemPkPropriaEAjusteSoNele() async throws {
         let web = try await editor()
@@ -42255,6 +42256,17 @@ return JSON.stringify({erros:er.length,lista:er.join(' | '),msg:msg})
         mE.po['Base inferior#102']={v2:1,mx:7};var q2=partsOf(mE).filter(function(p){return p.name==='Base inferior'});if(q2[1].mv3.x!==7||q2[0].mv3.x!==50||q2[2].mv3.x!==50)er.push('E2: ajuste próprio do pedaço 2 não vale só nele');delete mE.po['Base inferior#102'];
         /* tira a divisão: volta a 1 base com o ajuste original */
         mE.div=[];mE.v=[JSON.parse(v0)];var q1=partsOf(mE).filter(function(p){return p.name==='Base inferior'});if(q1.length!==1||q1[0].pk!=='Base inferior#1'||!q1[0].mv3||q1[0].mv3.x!==50)er.push('E2: sem a divisão não voltou a 1 base com o ajuste original ('+q1.length+')');
+        /* E3 (Code 1): o 1º gesto num pedaço que herdou NÃO perde o herdado (todo gravador parte do poDe) */
+        loadState(JSON.parse(js));var mF=S.mods[0];S.m=mF;mF.po={'Base inferior#1':{v2:1,mx:50}};mF.pc={'Base inferior#1':{c:'#112233'}};mF.pe={'Base inferior#1':{v:18,t0:15,a:1}};
+        var bF=partsOf(mF).filter(function(p){return p.name==='Base inferior'});var x0F=bF[1].x,cl0F=bF[1].cl;
+        window.__e3(0,'Base inferior#102','er',5);var gF=partsOf(mF).filter(function(p){return p.name==='Base inferior'});
+        if(!gF[1].mv3||gF[1].mv3.x!==50)er.push('E3: esticar perdeu o mx herdado: '+JSON.stringify(gF[1].mv3));if(gF[1].cl!==cl0F+5)er.push('E3: esticar 5: cl '+gF[1].cl+' esperado '+(cl0F+5));if(Math.abs(gF[1].x-x0F)>.01)er.push('E3: esticar mexeu no x ('+x0F+' → '+gF[1].x+')');
+        if(gF[0].mv3.x!==50||gF[2].mv3.x!==50||gF[0].cl!==bF[0].cl||gF[2].cl!==bF[2].cl)er.push('E3: esticar o pedaço 2 mexeu nos outros');
+        if(window.mv3pp_(mF,'Base inferior#102').x!==50)er.push('E3: Movimentar mostra '+window.mv3pp_(mF,'Base inferior#102').x+' e não 50');
+        window.mv3putP_(mF,'Base inferior#102',{x:60,y:0,z:0});var hF=partsOf(mF).filter(function(p){return p.name==='Base inferior'});if(hF[1].mv3.x!==60||hF[0].mv3.x!==50||hF[2].mv3.x!==50)er.push('E3: Movimentar +10 no 2: '+[hF[0].mv3.x,hF[1].mv3.x,hF[2].mv3.x]);
+        var pcA=pcOf(mF,'Base inferior#102');if(!pcA||pcA.c!=='#112233')er.push('E3: pintura herdada sumiu depois de ajustar o pedaço');
+        espPecaSet(mF,'Base inferior#102',1,20,18);if(!mF.pe['Base inferior#102']||mF.pe['Base inferior#102'].v!==20||mF.pe['Base inferior#102'].t0!==15)er.push('E3: espessura 1ª gravação não partiu do herdado: '+JSON.stringify(mF.pe['Base inferior#102']));
+        var pcB=pcOf(mF,'Base inferior#102');if(!pcB||pcB.c!=='#112233')er.push('E3: espessura num pedaço que herdou pintura perdeu a pintura');
         /* 6. módulo antigo (sem latMeioT): base inteiriça, pk #1, igual a antes */
         loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;S.mods=[];draw();newTpl(JSON.parse(JSON.stringify(its['Balcão 2 portas'])));var mo=S.mods[0];delete mo.latMeioT;mo.div=[0.5];mo.v=[JSON.parse(v0),JSON.parse(v0)];mo.latFora=true;mo.base=true;draw();var bo=partsOf(mo).filter(function(p){return p.name==='Base inferior'});if(bo.length!==1||bo[0].pk!=='Base inferior#1')er.push('módulo antigo: '+bo.length+' bases');
         return JSON.stringify({erros:er.length,lista:er.slice(0,8).join(' | '),pedacos:pedacos});

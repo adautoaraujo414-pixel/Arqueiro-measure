@@ -1,0 +1,9 @@
+commit c76696313931977f90525e6b738a4c0c43d87fc4 · execução 783 · iphone ·     8802 linhas no log
+==== falhas (mensagem completa) ====
+chdog' for process with PID=51503, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 291 tests, with 0 failures (0 unexpected) in 3058.773 (3059.406) seconds
+	 Executed 291 tests, with 0 failures (0 unexpected) in 3058.773 (3059.407) seconds
+	 Executed 291 tests, with 0 failures (0 unexpected) in 3058.773 (3059.408) seconds

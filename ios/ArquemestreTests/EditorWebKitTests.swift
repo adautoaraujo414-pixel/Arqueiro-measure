@@ -28666,6 +28666,68 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
+    // MEDIDAS-POLEGADAS (Adauto 06/12/2026, plano aprovado pelo Chefe): terceira unidade de tela, polegada (?un=in), fração de 1/16".
+    // Peça/campo/lista/corte arredondam pra BAIXO (a peça nunca fica maior que o desenho); cotas do desenho e parede no 1/16" mais próximo.
+    // Digitação aceita 23 5/8 · 23-5/8 · 23.625 e conta (23 5/8 + 1/2); grava mm pra cima no 0,1 mm. Campo que a pessoa não mexeu devolve o mm exato.
+    func testMEDIDAS_PolegadaMostraFracaoArredondaPraBaixoEDigitacao() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        loadState(initLimpo());S.W=3000;draw();newTpl(T0('Balcão 2 portas'));S.m.w=600;draw();S.tab=0;panel();await W(30);
+        var IN=function(k){return document.querySelector('#bd input[data-k="'+k+'"]')};
+        R.u=arqueUnidade('in')+' · '+window.ARQ_UN+' · '+arqueUnidade('inches')+' · '+arqueUnidade('pol');await W(30);
+        R.campo=[unRawGet(IN('w')),IN('w').value].join(' · ');
+        R.texto=[UN.num('600'),UN.cota('600'),UN.len(600),UN.len('900 × 560'),UN.num('15'),UN.num('25,4'),UN.num('0'),UN.num('3000'),UN.cota('3000'),UN.med(600),UN.rot('Largura (mm)')].join(' | ');
+        R.le=[UN.parse('23 5/8'),UN.parse('23-5/8'),UN.parse('23.625'),UN.parse('23,625'),UN.parse('23 5/8"'),UN.parse('5/8'),UN.parse('24'),medidas.le('23 5/8'),medidas.le('600mm'),medidas.le('60cm')].join(' | ');
+        R.parede=[].some.call(document.querySelectorAll('#svg text'),function(t){return t.textContent==='Parede 118 1/8'});
+        R.tag=((document.getElementById('untag')||{}).textContent||'')+' · '+IN('w').getAttribute('data-un');
+        var ND=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),sis=async function(v){S.m.w=600;draw();panel();await W(20);var e=IN('w');e.focus();await W(20);ND.set.call(e,v);e.dispatchEvent(new InputEvent('input',{bubbles:true}));e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await W(60);return S.m.w};
+        R.dig=[await sis('23 5/8'),await sis('23-5/8'),await sis('23.625'),await sis('23 5/8 + 1/2'),await sis('24')].join(' | ');
+        S.m.w=600;draw();panel();await W(20);R.semMexer=IN('w').value+' · '+S.m.w;
+        openCut();await W(200);var tx=$('cutm').innerText;R.corte=/23 9\/16 × 22"/.test(tx)+' · '+/chapa inteira 108 1\/4×72 7\/16"/.test(tx);$('cutm').hidden=true;
+        arqueUnidade('mm');await W(30);R.volta=[unRawGet(IN('w')),IN('w').value,window.ARQ_UN,UN.num('600')].join(' · ');
+        var bt=document.getElementById('calcbar');if(bt)bt.hidden=true;R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["u"] as? String, "in · in · in · in", "in, inches e pol escolhem polegada")
+        XCTAssertEqual(o["campo"] as? String, "23 9/16 · 600", "600 mm = 23,62\": o campo mostra pra baixo no 1/16; quem lê recebe o mm exato")
+        XCTAssertEqual(o["texto"] as? String, "23 9/16 | 23 5/8 | 23 9/16\" | 35 3/8 × 22\" | 9/16 | 1 | 0 | 118 1/16 | 118 1/8 | 23 9/16\" | Largura (in)", "peça pra baixo, cota no mais próximo")
+        XCTAssertEqual(o["le"] as? String, "600.1 | 600.1 | 600.1 | 600.1 | 600.1 | 15.9 | 609.6 | 600.1 | 600 | 600", "digitado em polegada vira mm pra cima no 0,1")
+        XCTAssertEqual(o["parede"] as? Bool, true, "parede de 3000 mm = 118 1/8\" (mais próximo)")
+        XCTAssertEqual(o["tag"] as? String, "Cotas em in · in")
+        XCTAssertEqual(o["dig"] as? String, "600.1 | 600.1 | 600.1 | 612.8 | 609.6", "23 5/8 · 23-5/8 · 23.625 · 23 5/8 + 1/2 · 24")
+        XCTAssertEqual(o["semMexer"] as? String, "600 · 600", "campo sem mexer não muda o projeto")
+        XCTAssertEqual(o["corte"] as? String, "true · true", "lista de corte e chapa em polegada")
+        XCTAssertEqual(o["volta"] as? String, "600 · 600 · mm · 600", "volta pra mm igual a antes")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POLEGADAS (Adauto 06/12/2026): trocar mm → cm → polegada várias vezes (painel, 2D e lista abertos) não muda o projeto,
+    // partsOf, o plano de corte nem o orçamento; salvar e reabrir em polegada dá o projeto igual em mm; projeto antigo abre igual.
+    func testMEDIDAS_TrocarMmCmPolSalvarReabrirProjetoIgualEmMm() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        newProjFor({nome:'Cliente Polegada',end:'',cidade:'',tel:''});S.W=4000;S.mods=[];draw();['Balcão 2 portas','Gaveteiro 3 gavetas','Aéreo 2 portas'].forEach(function(n){newTpl(T0(n))});S.mods[0].w=695;S.mods[1].w=601;draw();saveNow();await W(50);
+        var id=CUR,st0=JSON.stringify(snapState()),pl0=localStorage.getItem('arque.projects.v1'),P0=JSON.stringify(S.mods.map(partsOf)),Q0=JSON.stringify(quoteData());
+        /* como o projeto fica reaberto em mm (a referência do reabrir; igual ao testUNIDADE) */arqueOpenClient(id);S.tab=0;draw();panel();await W(50);var stM=JSON.stringify(snapState()),pM=JSON.stringify(S.mods.map(partsOf));
+        var U3=['cm','in','mm','in','cm'];for(var i=0;i<15;i++){arqueUnidade(U3[i%5]);for(var tb=0;tb<=5;tb++){S.tab=tb;panel()}draw();openCut();await W(10);$('cutm').hidden=true;}
+        arqueUnidade('in');await W(30);R.trocar=(JSON.stringify(snapState())===stM)+' · '+(localStorage.getItem('arque.projects.v1')===pl0)+' · '+(JSON.stringify(S.mods.map(partsOf))===P0)+' · '+(JSON.stringify(quoteData())===Q0);
+        saveNow();await W(50);R.salvar=(JSON.stringify(snapState())===stM)+' · w '+S.mods[0].w+' / '+S.mods[1].w;
+        arqueOpenClient(id);S.tab=0;draw();panel();await W(50);R.reabrir=(JSON.stringify(snapState())===stM)+' · '+(JSON.stringify(S.mods.map(partsOf))===pM);
+        S.m=S.mods[1];panel();await W(30);var f=document.querySelector('#bd input[data-k="w"]');R.campo=unRawGet(f)+' · '+f.value;
+        arqueUnidade('mm');arqueOpenClient(id);S.tab=0;draw();panel();await W(50);R.mm=(JSON.stringify(snapState())===stM)+' · '+(JSON.stringify(S.mods.map(partsOf))===pM);
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["trocar"] as? String, "true · true · true · true", "trocar a unidade não muda projeto, gravado, peças nem orçamento")
+        XCTAssertEqual(o["salvar"] as? String, "true · w 695 / 601", "salvar em polegada grava o mesmo mm")
+        XCTAssertEqual(o["reabrir"] as? String, "true · true")
+        XCTAssertEqual(o["campo"] as? String, "23 5/8 · 601", "601 mm = 23,66\" → 23 5/8 (pra baixo no 1/16); quem lê recebe 601")
+        XCTAssertEqual(o["mm"] as? String, "true · true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
     // UNIDADE (Adauto 25/11): unidade de tela mm/cm nos Ajustes (o app passa ?un=; o teste troca com arqueUnidade). Só apresentação:
     // em cm o editor mostra 69,5 / 1,5 / 3,5 e o campo digitado 69,5 ou 69.5 grava 695 mm. Sem ?un= = mm (a tela de sempre).
     func testUNIDADE_EmCmMostraOMmExatoEODigitadoGravaMm() async throws {

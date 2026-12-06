@@ -953,3 +953,12 @@ O contrato que o Claude 9 publicou em 508c68e (`m.semCx`, `q.esp`, tipos `pepn`/
 - **Criação:** o menu só chama a função (uma lógica só): nascer na área livre sem depender da parede é regra do próprio `ESCR9`/`TAMPO` (E5, Claude 9). O menu garante um passo só do desfazer e deixa na tela a mensagem da função. Itens do catálogo: caminho do catálogo, sem mudança.
 - **Não verificado:** junto com o menu "Onde criar" da área livre (ramo claude/area-livre) só em ensaio local, não na bateria; aparelho real.
 - **Teste:** `testESCRITORIOMENU_…`.
+
+## MEDIDAS-POLEGADAS · terceira unidade de tela (pedido do Adauto 06/12/2026; plano aprovado pelo Chefe; Claude 9)
+- **Só tela e digitação.** Projeto, `partsOf`, plano de corte, orçamento e DXF continuam em mm. O app passa `?un=in` (também aceita `inches`/`pol`); o teste troca com `arqueUnidade('in')`. mm e cm continuam iguais a antes (bateria `testUNIDADE_*`).
+- **Formato:** fração de 1/16" (`23 5/8"`). `UN.num`/`UN.len`/`UN.med` (peça, campo, lista, corte, chapa) arredondam **pra baixo** no 1/16" (a peça nunca fica maior que o desenho). `UN.cota` (cotas `dimS/dimV/dimH` e "Parede") arredonda pro **mais próximo** (P3 do Chefe).
+- **Digitação:** `23 5/8` · `23-5/8` (número misto, sem espaço) · `23.625` · `23,625` · `5/8`, com `"`/`in` opcional; conta com + e − entre medidas (`exIn`). Vira mm **pra cima no 0,1 mm** (`inMm`: 23 5/8 = 600,075 → 600,1), pra tela mostrar de volta o mesmo 1/16" (P4).
+- **Campo sem mexer:** em polegada a tela arredonda; o `.value` de um campo que a pessoa não editou devolve o mm exato de antes (`__unMm`), pra nada mudar sozinho (§12).
+- **DXF:** continua `$INSUNITS=4` (mm), coordenadas em mm (P1).
+- **Nativos (commit separado):** Ajustes ganham "Polegadas"; escolher inglês passa a unidade pra polegada só no momento da troca de idioma (atualizar não muda nada, P2); nota do caderno continua gravando MM/CM/M (polegada só na tela).
+- **Testes:** `testMEDIDAS_PolegadaMostraFracaoArredondaPraBaixoEDigitacao`, `testMEDIDAS_TrocarMmCmPolSalvarReabrirProjetoIgualEmMm` (falham na base 6375d0b6, passam aqui).

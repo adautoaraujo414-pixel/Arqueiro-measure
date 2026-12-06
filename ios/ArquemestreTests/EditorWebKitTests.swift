@@ -6166,7 +6166,7 @@ final class EditorWebKitTests: XCTestCase {
           stdOpen(0);await W(120);R.ajustes=!!document.querySelector('#stdbody [data-vzaj]')+' '+document.querySelectorAll('#stdbody [data-vzs]').length+' campos';document.getElementById('stdm').hidden=true;
           R.errs=window.__errs||[];return JSON.stringify(R);
           """#)
-        XCTAssertEqual(o["cartoes"] as? String, "Lisa* | Ripada vertical | Ripada horizontal | Usinada vertical | Usinada horizontal | Palha")
+        /* PORTA-VIDRO (pedido do Adauto 06/12/2026, pelo Chefe): o modelo novo "Com vidro" entra depois da Palha; os 6 de antes continuam iguais e na mesma ordem. Antes: "… | Palha" */ XCTAssertEqual(o["cartoes"] as? String, "Lisa* | Ripada vertical | Ripada horizontal | Usinada vertical | Usinada horizontal | Palha | Com vidro")
         XCTAssertEqual(o["lisa"] as? String, "490x705,490x705")
         XCTAssertEqual(o["ripV"] as? String, "{\"t\":\"rip\",\"d\":\"v\"} · recorte 90,220,310,345 · 4 ripas 45×405 vão 26 · peças de ripa 8 (405×45)")
         XCTAssertEqual(o["ripNota"] as? String, "PORTA RIPADA (vertical, ripas por dentro): recorte de 310 × 345 mm · a 90 das laterais, 220 de cima e 140 de baixo · 4 ripas de 45 × 405 fixadas por trás, 26 mm entre elas")
@@ -6180,7 +6180,7 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["solidos"] as? String, "4 pedaços da frente sem linha=true · ripas atrás com linha 4 · área frente 238500 = 238500", "3D: a porta é uma peça só (sem risco de emenda), a frente é a porta menos o recorte e as ripas ficam por trás")
         XCTAssertEqual(o["reabriu"] as? String, "{\"t\":\"rip\",\"d\":\"v\"}", "gravar e reabrir mantém o modelo")
         XCTAssertEqual(o["voltou"] as? String, "lisa,lisa ripas 0")
-        XCTAssertEqual(o["ajustes"] as? String, "true 11 campos", "as medidas também ficam em Ajustes")
+        /* PORTA-VIDRO (pedido do Adauto 06/12/2026, pelo Chefe): + 3 campos da porta com vidro (moldura, quanto o vidro passa, espessura) nos Ajustes; os 11 de antes continuam. Antes: "true 11 campos" */ XCTAssertEqual(o["ajustes"] as? String, "true 14 campos", "as medidas também ficam em Ajustes")
         XCTAssertEqual((o["errs"] as? [Any])?.count ?? 0, 0, "sem erros: \(o["errs"] ?? "")")
     }
 

@@ -89,3 +89,14 @@ Notas:
 - "NA COR mm: …" / "BRANCO mm: …" é a explicação da peça (`UN.nota`), de propósito em mm (o cabeçalho diz "mm:").
 - Opções de espessura ("3 mm 6 mm 15 mm") são material.
 - Risco do cm (registrado no HISTORICO_ERROS · UNIDADE-AVISO-CM): o aviso "você digitou X cm … ficou" usa o número em mm com a palavra "cm". Não reproduzido.
+
+## Lista C (Chefe 06/12/2026) — achados do Code 2 na aa762cc0 (355 modelos de texto; varredura 147 itens × abas 0–7)
+Ficam pra próxima leva, na fonte (`UN.mmT`), só em polegada:
+- aba 0: "divide sozinho se passar de 2700 mm (hoje N mm)"; canto L "Estrutura do canto A/B" (tabela e desenho A/B).
+- aba 1: "espaço entre elas ≈ N mm", "recuo traseiro N mm".
+- aba 2: "prateleira N mm", "sobra − N mm", "Régua = tira de N mm".
+- aba 3: "largura N mm", furos "2 furos Ø35 a N mm · centro a N mm", "sobreposição/trilhos de N mm", "porta cobre N mm da lateral", "sobem N mm".
+- aba 4: "laterais passam N mm pra frente", "passa reto em cima, N mm".
+- aba 5: "já estão com N mm", "embute/folga N mm", "réguas de N mm", "rebaixo de 6 × 6 mm", "recuada N mm do fundo".
+- aba 7 (Eletros): medidas de aparelho e nicho ("616 × 1700 × 691 mm (L × A × P)", "cano 40 mm").
+- quadros do 3D: "X/Y/Z … (mm)", "Shift = 10 mm", "de 1 em 1 mm".

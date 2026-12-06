@@ -162,7 +162,6 @@ final class AppModel: ObservableObject {
     static let MAX_RECENT = 30
 
     init() {
-        I18n.aoEscolher = { [weak self] code, antes in self?.idiomaEscolhido(code, antes: antes) }
         index = store.loadIndex()
         recent = store.loadReadings()
         appointments = store.loadAgenda().sorted { $0.startMs < $1.startMs }
@@ -188,6 +187,8 @@ final class AppModel: ObservableObject {
             }
         }
         #endif
+        // MEDIDAS-POLEGADAS: no FIM do init (CI iOS 06/12/2026: capturar self antes de todas as propriedades não compila)
+        I18n.aoEscolher = { [weak self] code, antes in self?.idiomaEscolhido(code, antes: antes) }
     }
 
     /// Capturas automáticas: não pede permissões (o aviso cobriria a tela).

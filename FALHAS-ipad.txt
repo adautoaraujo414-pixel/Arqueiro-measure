@@ -1,0 +1,2 @@
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/Arquemestre/App/AppModel.swift:165:35: error: variable 'self.index' used before being initialized
+sem log de teste (a compilação falhou?)

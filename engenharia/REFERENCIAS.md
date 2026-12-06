@@ -287,3 +287,11 @@ Fotos de um tablet com a interface desejada. Sem escala: nenhuma medida foi tira
 - **Analisada:** sim (05/12, por descrição recebida do Chefe; não vi a imagem).
 - **Comparação:** depois da correção, o mesmo toque liga a travessa, a peça nasce e sai o aviso da interferência (o quê, onde, quanto), sem "Nada mudou". Evidência pelo teste, não por imagem.
 - **Testes:** `testESTRUTURA_TravessaComGavetaLigaComAvisoEMolduraNoSuspensoLigaPeloToque`, `testESTRUTURA_TravessaEmCantoAltoESemLateraisLigaPeloToque`, `testESTRUTURA_TravessaEmModuloSemTampoFicaComoAPessoaDeixou`. Registro: `HISTORICO_ERROS.md` › TRAV-RECUSA + MOLD-SUSPENSO.
+
+## PORTA-VIDRO · porta com vidro no meio e moldura de MDF · 1 foto do Adauto, 06/12/2026 (pelo Chefe; a imagem não vai pro repositório)
+- **Pedido:** "Adicione esse tipo de porta, com vidro no meio e em mdf as bordas, as bordas laterais tudo com 6 cm os 4 lados".
+- **A foto (descrição do Chefe; não vi a imagem):** aéreo com 2 portas de giro; moldura de MDF lisa nos 4 lados; vidro transparente inteiro no centro (sem grade); puxador bola.
+- **Decisões do Adauto (pelo Chefe):** sem grade (um vidro inteiro); fabricação = 1 chapa vazada na CNC (a porta inteira de MDF com o miolo recortado, borda de 60 mm nos 4 lados); vidro atrás.
+- **O que NÃO define a foto:** quanto o vidro passa da abertura, a espessura, a cor e a posição dele. Respostas do Adauto (pelo Chefe, 06/12): vidro de 6 mm alinhado com a face de trás num rebaixo de 15 × 6 mm; vidro = abertura + 15 de cada lado; cores da lista de vidros que já existe (padrão dela); 2 toques no vidro reposicionam. Editáveis em Ajustes (vzVidMg, vzVidOv, vzVidEsp).
+- **Comparação (06/12, imagem do 3D e do 2D gerada no editor, não gravada):** aéreo de 2 portas com a moldura lisa de 60 mm nos 4 lados, o vidro no meio de cada porta e puxador ponto redondo (Cog) — bate com a descrição. Sem grade. A foto mostra vidro transparente; o padrão da lista de vidros do app é "Reflexo bronze" (incolor é um toque na cor) — avisado ao Chefe.
+- **Teste:** `testPORTAVIDRO_PortaComVidroMolduraDe6CmVazadaNaCncEVidroAtras`.

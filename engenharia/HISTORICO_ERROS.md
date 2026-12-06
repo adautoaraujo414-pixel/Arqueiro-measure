@@ -8328,3 +8328,9 @@ Ramo `claude/cobranca-chapa-inteira`, sobre `claude/leva-5` @ `55d10062`. Teste 
   - O 3D usa `p.h`: a caixa do tamponamento e da lateral sai 0→820/805, certa.
   - `p.base.h` só é lido na régua do porta-tempero.
   - **Risco identificado, sem efeito comprovado hoje.** Não mexido.
+- **Revisão:** Code 3 aprovou bd69893d (06/12). Fica para a próxima leva; a leva-6 fechou em 79f0080b.
+- **DECISÃO PENDENTE DO ADAUTO (registrada pelo Chefe 06/12):**
+  - Situação: projeto antigo que já estava cruzado (laterais até o piso, sem laterais por fora).
+  - Efeito: com a correção, o "Aplicar a todos" (Ajustes) passa a ligar "laterais por fora" nesses módulos. A Base inferior vai para entre as laterais e o corte dela encurta 2 × espessura (ex.: 900 → 870).
+  - Por que é decisão: é a pessoa que aperta o botão, mas o efeito sobre módulos que já existem é novo. Abrir o projeto não muda nada.
+  - Pendente: o Adauto confirmar se é isso que quer, ou se o "Aplicar a todos" deve pular esses módulos e deixar só o aviso.

@@ -8963,5 +8963,10 @@
 "na abertura do vidro": "en la abertura del vidrio",
 "só neste vidro": "solo este vidrio",
 "a furação da alça cai": "los agujeros del tirador caen",
-"o furo do ponto cai": "el agujero del pomo cae"
+"o furo do ponto cai": "el agujero del pomo cae",
+"Cobrança da chapa no orçamento": "Cobro del tablero en el presupuesto",
+"Pela porcentagem usada": "Por porcentaje usado",
+"Por chapa inteira": "Por tablero entero",
+"usada": "usado",
+"Pela porcentagem usada: o orçamento cobra só a parte da chapa que o plano de corte usa (ex.: 79% de 1 chapa). Por chapa inteira: chapa começada é chapa cobrada inteira (79% → 1 chapa; 1,04 chapa de área → 2 chapas). Vale pra todos os materiais (branca, cor, fundo…), na tela Valores, no orçamento em PDF, no preço sugerido e no rateio por módulo (o custo da chapa é dividido entre os módulos na mesma proporção da área de cada um). Se a produção aplicada está em \"substituir a cobrança de chapa atual\", a produção manda e esta escolha não cobra de novo.": "Por porcentaje usado: el presupuesto cobra solo la parte del tablero que usa el plan de corte (ej.: 79% de 1 tablero). Por tablero entero: un tablero empezado se cobra entero (79% → 1 tablero; 1,04 tableros de área → 2 tableros). Vale para todos los materiales (blanco, color, fondo…), en la pantalla Valores, en el presupuesto en PDF, en el precio sugerido y en el reparto por módulo (el costo del tablero se divide entre los módulos en proporción al área de cada uno). Si la producción aplicada está en \"sustituir el cobro de tablero actual\", manda la producción y esta elección no cobra de nuevo."
 }

@@ -42029,4 +42029,70 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["refaz"] as? Int, 2, "↷ volta a porta com vidro")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    /* COBRANCA-CHAPA (pedido do Adauto 06/12/2026 pelo Chefe): em Ajustes › Chapa e corte, "Cobrança da chapa no orçamento": pela porcentagem usada (padrão, a conta de
+       hoje) ou por chapa inteira (chapa começada = chapa cobrada inteira: 79% → 1 chapa, 1,04 chapa de área → 2 chapas). Vale no total, nas linhas do material, no rateio por
+       módulo, no PDF e no preço sugerido; com a produção aplicada em "substituir", a produção manda; com lote aplicado cobra o teto da área do lote. Antes (leva-5) a escolha não existia. */
+    func testCOBRANCACHAPA_PorChapaInteiraCobraChapaComecadaEOPadraoNaoMuda() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;var TL=[];window.toast=function(t){TL.push(String(t))};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;var sd=document.getElementById('stdm');if(sd)sd.hidden=true;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var r2=function(v){return Math.round(v*100)/100};
+        var modo=function(m){STD().chapaCob=m};
+        var linhas=function(){var b=budget(),R_=prAuto(b);return R_.filter(function(r){return r[2]==='chapa'&&r[3]>0.0001}).map(function(r){return r[1].replace('Chapa MDF ','MDF ')+' → '+qtyU(r)+' = '+r2(r[3]*(+PR[r[0]]||0))}).join(' ;; ').replace(/(\d+\.\d{6,})/g,function(m){return String(r2(+m))})};
+        var soma=function(){var b=budget();return r2(b.tot)+' = '+r2(b.rows.reduce(function(s,x){return s+x.c},0))};
+        loadState(initLimpo());S.W=5000;S.H=2700;S.D=3500;draw();Object.keys(PRAVG).forEach(function(k){PR[k]=PRAVG[k]});PR.mult=1;
+        newTpl(T('Balcão 2 portas'));draw();
+        /* 1 · padrão = como hoje (nada muda) e a escolha existe */
+        R.padrao='total '+r2(budget().tot)+' · '+linhas();
+        R.escolhaPadrao='escolha: '+String(STD().chapaCob===undefined?'uso':STD().chapaCob);
+        /* 2 · por chapa inteira: chapa começada = chapa cobrada inteira */
+        modo('inteira');var b1=budget();R.inteira='total '+r2(b1.tot)+' · '+linhas();
+        modo('uso');R.volta='voltando ao padrão: total '+r2(budget().tot);
+        /* 3 · plano forçado em 2 chapas (1,04 chapa de área = 2 chapas): padrão cobra a fração, inteira cobra 2 */
+        var sp0=sheetPlan;sheetPlan=function(){var p=sp0.apply(this,arguments);p=Object.assign({},p);p.groups=p.groups.map(function(g,i){g=Object.assign({},g);if(i===0){g.n=2;g.use=.52}return g});return p};
+        try{modo('uso');R.duasPadrao=linhas().split(' ;; ')[0];modo('inteira');R.duasInteira=linhas().split(' ;; ')[0]}finally{sheetPlan=sp0;modo('uso')}
+        /* 4 · rateio por módulo: com 1 módulo a soma dos módulos é o total, nos dois modos; com 2, o PDF continua somando o total */
+        modo('uso');var sA=soma();modo('inteira');var sB=soma();modo('uso');R.rateio='1 módulo · padrão '+sA+' · inteira '+sB;
+        newTpl(T('Balcão 1 porta'));draw();modo('uso');var q1=quoteData();modo('inteira');var q2=quoteData();modo('uso');R.rateio2='2 módulos · itens do PDF somam o total: padrão '+(r2(q1.items.reduce(function(s,x){return s+x.value},0))===q1.total?'sim':'NÃO')+' · inteira '+(r2(q2.items.reduce(function(s,x){return s+x.value},0))===q2.total?'sim':'NÃO')+' · inteira cobra mais: '+(q2.total>q1.total?'sim':'NÃO');
+        /* 5 · produção aplicada "substituir" manda: não cobra 2× (total igual nos dois modos) */
+        S.prod=S.prod||{};var ap0=S.prod.ap;S.prod.ap={subst:true,margem:false,total:500};try{modo('uso');var pA=r2(budget().tot);modo('inteira');var pB=r2(budget().tot);R.producao='substituir: padrão '+pA+' · inteira '+pB+' · '+(pA===pB?'iguais':'DIFERENTES')}finally{if(ap0===undefined)delete S.prod.ap;else S.prod.ap=ap0;modo('uso')}
+        /* 5b · lote aplicado (sem "substituir"): 3 unidades que usam 0,96 de chapa = 1 chapa por chapa inteira (não 3); o padrão continua cobrando a fração */
+        S.prod=S.prod||{};var ap1=S.prod.ap;S.prod.ap={lote:{qtd:3,alvo:'projeto'},subst:false,margem:false,total:0};try{modo('uso');var lA=linhas().split(' ;; ')[0],tA=r2(budget().tot);modo('inteira');var lB=linhas().split(' ;; ')[0],tB=r2(budget().tot);R.lote='padrão: '+lA+' · inteira: '+lB+' · total '+tA+' → '+tB}finally{if(ap1===undefined)delete S.prod.ap;else S.prod.ap=ap1;modo('uso')}
+        /* 6 · salvo nos Ajustes (PR → prices) e volta igual */
+        STD().chapaCob='inteira';prSave();var gu=JSON.parse(localStorage.getItem(PRK)||'{}');R.salvo='gravado: '+String(gu.std&&gu.std.chapaCob);modo('uso');prSave();var gu2=JSON.parse(localStorage.getItem(PRK)||'{}');R.salvoPadrao='padrão gravado: '+String(gu2.std&&gu2.std.chapaCob);
+        /* 6b · projeto/preços antigos (sem a chave gravada): o padrão vale e o valor é o de hoje */
+        delete PR.std.chapaCob;R.semChave='sem a chave: escolha '+STD().chapaCob+' · total '+r2(budget().tot);
+        /* 7 · tela de Ajustes: seção Chapa e corte tem a escolha, e tocar na opção muda o modo */
+        stdOpen(0);await W(100);var ch=function(v){return document.querySelector('#stdm [data-std="chapaCob"][data-v="'+v+'"]')};
+        R.ajustes='opções: '+[ch('uso'),ch('inteira')].map(function(e){return e?e.textContent.trim():'FALTA'}).join(' | ')+' · rótulo: '+(/Cobrança da chapa no orçamento/.test(document.getElementById('stdbody').textContent)?'sim':'NÃO');
+        if(ch('inteira')){ch('inteira').click();await W(150)}R.toque='depois de tocar em "Por chapa inteira": '+String(STD().chapaCob)+' · marcada: '+(ch('inteira')&&/\bon\b/.test(ch('inteira').className)?'sim':'NÃO');
+        document.getElementById('stdm').hidden=true;
+        /* 8 · onde o texto aparece: material do painel, Valores e PDF/orçamento (mesmo total) */
+        R.painel='painel: '+(/1 chapa \(\d+% usada\)/.test(budgetHtml())?'1 chapa (N% usada)':'SEM O TEXTO NOVO');
+        var fin=r2(vlFin(budget())),qd=quoteData();R.pdf='PDF total '+qd.total+' · Valores '+fin+' · '+(qd.total===fin?'iguais':'DIFERENTES')+' · itens somam '+r2(qd.items.reduce(function(s,x){return s+x.value},0));
+        modo('uso');var qu=quoteData();R.pdfPadrao='PDF padrão total '+qu.total+' (menor que o por chapa inteira: '+(qu.total<qd.total?'sim':'NÃO')+')';
+        R.errs='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["padrao"] as? String, "total 251.57 · MDF branco 15 mm → 32% de 1 chapa = 83.3 ;; MDF 15 mm · Cor → 28% de 1 chapa = 99.83 ;; Chapa de fundo 6 mm → 15% de 1 chapa = 16.34", "padrão: a conta de hoje, nada muda (fração usada)")
+        XCTAssertEqual(o["escolhaPadrao"] as? String, "escolha: uso", "o padrão da escolha é a porcentagem usada")
+        XCTAssertEqual(o["inteira"] as? String, "total 782.1 · MDF branco 15 mm → 1 chapa (32% usada) = 260 ;; MDF 15 mm · Cor → 1 chapa (28% usada) = 360 ;; Chapa de fundo 6 mm → 1 chapa (15% usada) = 110", "por chapa inteira: chapa começada = chapa cobrada inteira, em cada material, com o texto novo")
+        XCTAssertEqual(o["volta"] as? String, "voltando ao padrão: total 251.57", "voltar ao padrão volta ao valor de antes")
+        XCTAssertEqual(o["duasPadrao"] as? String, "MDF branco 15 mm → 52% de 2 chapas = 270.4", "1,04 chapa de área, padrão: cobra a fração")
+        XCTAssertEqual(o["duasInteira"] as? String, "MDF branco 15 mm → 2 chapas (52% usada) = 520", "1,04 chapa de área, por chapa inteira: 2 chapas")
+        XCTAssertEqual(o["rateio"] as? String, "1 módulo · padrão 251.57 = 251.57 · inteira 782.1 = 782.1", "rateio: a soma dos módulos é o total nos dois modos")
+        XCTAssertEqual(o["rateio2"] as? String, "2 módulos · itens do PDF somam o total: padrão sim · inteira sim · inteira cobra mais: sim", "2 módulos: o PDF soma o total nos dois modos")
+        XCTAssertEqual(o["producao"] as? String, "substituir: padrão 76.33 · inteira 76.33 · iguais", "produção \"substituir\" manda: não cobra 2×")
+        XCTAssertEqual(o["lote"] as? String, "padrão: MDF branco 15 mm → 58% de 3 chapas = 453.16 · inteira: MDF branco 15 mm → 2 chapas (87% usada) = 520 · total 1138.3 → 1579", "lote aplicado: por chapa inteira cobra o teto da área do lote (2), não 3×")
+        XCTAssertEqual(o["salvo"] as? String, "gravado: inteira", "a escolha é gravada nos Ajustes (PR)")
+        XCTAssertEqual(o["salvoPadrao"] as? String, "padrão gravado: uso", "voltar ao padrão grava o padrão")
+        XCTAssertEqual(o["semChave"] as? String, "sem a chave: escolha uso · total 379.43", "preço/projeto antigo sem a chave: vale o padrão e o valor de hoje")
+        XCTAssertEqual(o["ajustes"] as? String, "opções: Pela porcentagem usada | Por chapa inteira · rótulo: sim", "Ajustes › Chapa e corte tem a escolha")
+        XCTAssertEqual(o["toque"] as? String, "depois de tocar em \"Por chapa inteira\": inteira · marcada: sim", "tocar na opção muda o modo e marca a opção")
+        XCTAssertEqual(o["painel"] as? String, "painel: 1 chapa (N% usada)", "material do painel com o texto novo")
+        XCTAssertEqual(o["pdf"] as? String, "PDF total 806.33 · Valores 806.33 · iguais · itens somam 806.33", "PDF = Valores e os itens somam o total")
+        XCTAssertEqual(o["pdfPadrao"] as? String, "PDF padrão total 379.43 (menor que o por chapa inteira: sim)", "PDF no padrão é o de hoje e menor")
+        XCTAssertEqual(o["errs"] as? String, "erros 0", "sem erro de script")
+    }
 }

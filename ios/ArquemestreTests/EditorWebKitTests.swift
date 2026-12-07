@@ -13546,7 +13546,7 @@ final class EditorWebKitTests: XCTestCase {
         R.aberto=!m.hidden;R.desenhoParado=JSON.stringify(S.mods[0])===s0;
         /* ▁ minimiza: só a faixa; ▢ abre de novo */
         m.querySelector('[data-rqmin]').click();await W(80);var hm=Math.round(m.getBoundingClientRect().height);R.minimizado=m.querySelector('[data-rqbody]').hidden&&hm<80?'só a faixa':'não minimizou ('+hm+' px)';R.botaoAbre=m.querySelector('[data-rqmin]').textContent.trim();
-        m.querySelector('[data-rqmin]').click();await W(80);R.abriuDeNovo=!m.querySelector('[data-rqbody]').hidden&&m.querySelectorAll('[data-rqt]').length===7;
+        /* TAMP-TODOS (pedido do Adauto, 07/12/2026): o editor por vãos tem 8 abas (entrou Tamponamentos) */m.querySelector('[data-rqmin]').click();await W(80);R.abriuDeNovo=!m.querySelector('[data-rqbody]').hidden&&m.querySelectorAll('[data-rqt]').length===8;
         /* minimiza, fecha e abre de novo com 2 toques: inteiro e no lugar escolhido */
         var lp=m.style.left,tp=m.style.top;m.querySelector('[data-rqmin]').click();await W(50);m.querySelector('[data-rqx]').click();await W(400);await tq();await tq();await sub_();await W(300);
         var lugar_=(m.style.left===lp&&m.style.top===tp);R.reabreDetalhe='antes '+lp+','+tp+' · depois '+m.style.left+','+m.style.top+' · guardado '+JSON.stringify(window.RGQPOS||null)+' · tela '+innerWidth+'x'+innerHeight+' · quadro '+Math.round(m.getBoundingClientRect().width)+'x'+Math.round(m.getBoundingClientRect().height)+' · aberto '+!m.hidden;R.reabre=(!m.hidden&&!m.querySelector('[data-rqbody]').hidden?'inteiro':'minimizado')+(lugar_?' · no lugar escolhido':' · em outro lugar ('+R.reabreDetalhe+')');

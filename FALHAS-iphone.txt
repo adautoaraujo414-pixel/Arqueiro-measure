@@ -1,0 +1,9 @@
+commit f4322c34de9cc48e2ada130409ae3c564d306610 · execução 798 · iphone ·     8962 linhas no log
+==== falhas (mensagem completa) ====
+ RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=52025, error: (null)
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 297 tests, with 0 failures (0 unexpected) in 2908.802 (2909.038) seconds
+	 Executed 297 tests, with 0 failures (0 unexpected) in 2908.802 (2909.040) seconds
+	 Executed 297 tests, with 0 failures (0 unexpected) in 2908.802 (2909.041) seconds

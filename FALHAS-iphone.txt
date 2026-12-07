@@ -1,0 +1,12 @@
+commit 3d5a2c57f1c29745ba3a77a70db18fa952b82571 · execução 784 · iphone ·     8745 linhas no log
+==== falhas (mensagem completa) ====
+ync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=62961, error: (null)
+tion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=29537, error: (null)
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:15776: error: -[ArquemestreTests.EditorWebKitTests testMEDIR_TrenaDoDesenhoGrudaNasPecasDeDentroNaParedeDoLadoENaUnidade] : XCTAssertEqual failed: ("Optional("veio 956.9 (largura 900)")") is not equal to ("Optional("largura exata")")
+Test Case '-[ArquemestreTests.EditorWebKitTests testMEDIR_TrenaDoDesenhoGrudaNasPecasDeDentroNaParedeDoLadoENaUnidade]' failed (6.769 seconds).
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 291 tests, with 0 failures (0 unexpected) in 3340.202 (3341.113) seconds
+	 Executed 291 tests, with 0 failures (0 unexpected) in 3340.202 (3341.117) seconds
+	 Executed 291 tests, with 0 failures (0 unexpected) in 3340.202 (3341.119) seconds

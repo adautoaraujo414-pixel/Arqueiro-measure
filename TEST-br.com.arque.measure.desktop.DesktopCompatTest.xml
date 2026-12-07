@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="br.com.arque.measure.desktop.DesktopCompatTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-07T23:35:18.667Z" hostname="runnervmadfh8" time="9.437">
+  <properties/>
+  <testcase name="desenhoComTextoEFormas" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.148"/>
+  <testcase name="numeroDaVersaoNoApp" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.004"/>
+  <testcase name="ponteDoEditorDeMoveis" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.01"/>
+  <testcase name="preferenciasGravamEVoltam" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.002"/>
+  <testcase name="matrizGiraAFoto" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.001"/>
+  <testcase name="pdfDaNotaEDoOrcamento" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="1.908"/>
+  <testcase name="uriDeArquivoELink" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.003"/>
+  <testcase name="pdfDocumentDoAndroid" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.527"/>
+  <testcase name="backupCompletoERestauracao" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.03"/>
+  <testcase name="backupDeReferenciaDoAndroidRestauraIgualNoWindows" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.016"/>
+  <testcase name="orcamentoNoLayoutNovoSoComDadosDoProjeto" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="6.756"/>
+  <testcase name="preferenciasDoCelularNoBackupSaoLidas" classname="br.com.arque.measure.desktop.DesktopCompatTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

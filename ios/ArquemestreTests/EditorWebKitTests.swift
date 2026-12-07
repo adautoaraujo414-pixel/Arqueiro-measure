@@ -21921,6 +21921,7 @@ final class EditorWebKitTests: XCTestCase {
     /// continua com a chave da peça; todo MDF tem medida real da textura (UV); móvel livre girado 45° sai com prisma e textura, sem fita recortada.
     @MainActor
     func test3D_CatalogoSemCaixaInvalidaSelecaoTexturaEGirado() async throws {
+        executionTimeAllowance = 240 // iPad do CI passa de 120 s (execução 783, 06/12/2026); só tempo, nenhuma asserção muda
         let web = try await editor()
         let o = try await run(web, #"""
         var W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var e0=__errs.length;
@@ -39501,6 +39502,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
        abre prévia ou quadro, muda a tela (modo de ver, passo, referência) ou avisa o porquê ("ficou guardada, vale pra peça que ainda não existe").
        Conferidos um a um: Base de cima marcada gera a peça; ▶ anda o tampo (antes só mexia no ponto de giro); ⤓ Piso desce com prévia e não liga peça. */
     func testESCRITORIO_TampoContornoNenhumControleMudoNasAbas() async throws {
+        executionTimeAllowance = 240 // iPad do CI passa de 120 s (execução 783, 06/12/2026); só tempo, nenhuma asserção muda
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var TS=[];window.toast=function(t){TS.push(String(t))};window.confirm=function(){return true};window.prompt=function(){return null};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;
@@ -42682,6 +42684,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
     // nenhuma "Lateral do meio" atravessa outra peça (sólido × sólido: Base inferior, Base superior, Travessa frontal, Rodapé, Rodapé traseiro, Divisória do pedestal, porta, gaveta…). Fora: o recorte do forno e o tampo/saia livres da mesa,
     // que já cruzavam a Divisória antiga do mesmo jeito (divisão forçada a 50%). No a592e322: 214 casos com sobreposição de 376; agora 0.
     func testLATERALMEIO_CatalogoInteiroNaoAtravessaPecaComPisoSimNaoELateraisDentroFora() async throws {
+        executionTimeAllowance = 240 // iPad do CI passa de 120 s (execução 783, 06/12/2026); só tempo, nenhuma asserção muda
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={};

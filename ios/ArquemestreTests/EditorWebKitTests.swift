@@ -43387,4 +43387,45 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["k8"] as? String, "tira okok: peças /coluna - corte /coluna - · põe ok,ok,ok,ok: peças BC/coluna DE corte BC/coluna DE 3D BCDE · reabre igual", "maleiro")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
+
+    // LINK-CLIENTE (07/12, 2 usuários pelo Adauto): "quando mando o projeto para visualização do cliente, fica aparecendo para ele baixar o aplicativo,
+    // não abre" + "assim que o cliente baixa o app, não envia pro cliente e ele não consegue abrir" (Adauto: "ele baixa o app e já entra direto").
+    // Antes (docs/p.html): a página tentava abrir o app sozinha 350 ms depois de carregar e, sem o app, ia pra loja (Android pelo fallback do intent,
+    // iPhone 1,6 s depois): o cliente nunca via o projeto. A cópia do link (pra abrir depois de instalar) rodava sem toque (o Safari recusa) e a loja
+    // não levava o código. Agora: o projeto abre no navegador com o mesmo editor (modo cliente), o app só com o toque, e o código vai junto pra loja.
+    func testLINKCLIENTE_PaginaDoLinkMostraOProjetoSemAppELevaOCodigoPraLoja() throws {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let h = try String(contentsOf: repo.appendingPathComponent("docs/p.html"), encoding: .utf8)
+        XCTAssertFalse(h.contains("setTimeout(open"), "antes: tentava abrir o app sozinha ao carregar e, sem o app, levava pra loja")
+        XCTAssertTrue(h.contains("app/src/main/assets/") && h.contains("editor.html") && h.contains("w.arqueCutOpen(d)"), "o projeto tem que abrir no navegador, no mesmo editor do app")
+        XCTAssertTrue(h.contains(" web();"), "o navegador abre o projeto sozinho, sem toque")
+        XCTAssertTrue(h.contains("&referrer='+encodeURIComponent('arqd='"), "o Google Play tem que levar o código do projeto (o app recém-instalado abre direto)")
+        XCTAssertTrue(h.contains("apps.apple.com/br/app/id6829800820"), "App Store: a página do app, não a busca")
+        XCTAssertTrue(h.contains("document.getElementById('baixar').onclick=baixar") && h.contains("function baixar(){keep().then(store)}"), "copiar o link e ir pra loja só com o toque (o iPhone recusa a cópia sem toque)")
+    }
+
+    /// Mesmo editor, aberto como a página do link abre no navegador do cliente: sem a ponte do app (ArqueApp), sem o assistente inicial.
+    func testLINKCLIENTE_LinkDoClienteAbreNoNavegadorSemOApp() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var R={},e0=(window.__errs||[]).length,W=function(t){return new Promise(function(r){setTimeout(r,t)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};
+        var T=function(n){var r=null;CATS.forEach(function(k){(k.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=5000;S.H=2700;draw();['Balcão 2 portas','Aéreo 2 portas','Balcão 2 portas'].forEach(function(n){newTpl(T(n));if(window.SOLO2)try{soloOff()}catch(_){}});await W(60);
+        var ids=S.mods.map(function(m){return m.w+'x'+m.h}).join(','),code=await cutEncode(clientPayload());
+        /* navegador do cliente: sem a ponte do app */
+        var A=window.ArqueApp;try{Object.defineProperty(window,'ArqueApp',{configurable:true,get:function(){return undefined},set:function(){}})}catch(e){window.ArqueApp=undefined}
+        loadState(initLimpo());draw();arqueCutOpen(code);await W(900);
+        R.semPonte=window.ArqueApp===undefined?'sem app':'com app';
+        R.cliente=(window.CLV&&window.RO&&document.body.classList.contains('clv'))?'modo cliente':'não abriu';
+        R.mesmos=S.mods.map(function(m){return m.w+'x'+m.h}).join(',')===ids?'mesmos móveis':'diferente: '+S.mods.length;
+        var v=document.getElementById('v3');R.tela3d=v&&!v.hidden?'3D aberto':'sem 3D';
+        try{Object.defineProperty(window,'ArqueApp',{configurable:true,get:function(){return A},set:function(){}})}catch(e){window.ArqueApp=A}
+        R.errs=(window.__errs||[]).length-e0;return JSON.stringify(R)
+        """#)
+        XCTAssertEqual(o["semPonte"] as? String, "sem app")
+        XCTAssertEqual(o["cliente"] as? String, "modo cliente")
+        XCTAssertEqual(o["mesmos"] as? String, "mesmos móveis")
+        XCTAssertEqual(o["tela3d"] as? String, "3D aberto")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

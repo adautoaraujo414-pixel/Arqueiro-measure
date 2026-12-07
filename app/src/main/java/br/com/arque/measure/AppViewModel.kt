@@ -1355,5 +1355,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val c = raw.takeWhile { cutCh(it) }
             return if (c.length >= 8) c else null
         }
+        /**
+         * LINK-CLIENTE (07/12): código do projeto que veio pela loja (referrer do Google Play).
+         * A página do link manda pra loja com referrer "arqd=<código>"; o Play pode devolver o texto já decodificado ou não.
+         */
+        fun referrerCode(referrer: String?): String? {
+            var t = referrer?.trim().orEmpty()
+            if (t.isEmpty()) return null
+            runCatching { if (t.contains('%')) t = java.net.URLDecoder.decode(t, "UTF-8") }
+            val v = t.split('&').firstOrNull { it.startsWith("arqd=") }?.removePrefix("arqd=") ?: return null
+            val c = v.takeWhile { cutCh(it) }
+            return if (c.length >= 8) c else null
+        }
     }
 }

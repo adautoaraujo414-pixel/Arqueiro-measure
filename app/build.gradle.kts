@@ -101,6 +101,8 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // LINK-CLIENTE (07/12): o link do cliente leva o código do projeto pela loja (referrer do Google Play); o app recém-instalado já abre o projeto
+    implementation("com.android.installreferrer:installreferrer:2.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     "playImplementation"("com.android.billingclient:billing-ktx:8.3.0")

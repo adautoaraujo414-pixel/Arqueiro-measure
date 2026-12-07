@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         br.com.arque.measure.ui.PalmGuard.pxPerMm = resources.displayMetrics.xdpi / 25.4f
         handleIntent(intent)
+        checkInstallReferrer()
         vm.checkLicense()
         vm.startStore()
         if (!BuildConfig.TESTE) vm.autoCheckUpdate()
@@ -81,6 +82,33 @@ class MainActivity : ComponentActivity() {
                 if (android.os.Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip() else cm.setPrimaryClip(android.content.ClipData.newPlainText("", ""))
                 vm.openCutLink(txt)
             }
+        }
+    }
+
+    /**
+     * LINK-CLIENTE (07/12, Adauto: "ele baixa o app e já entra direto"): quem instalou pelo "Baixar o app" do link do cliente
+     * chega com o código do projeto no referrer do Google Play. Só na primeira abertura depois de instalar; não lê nada mais.
+     * (A cópia do link na área de transferência continua valendo; o que chegar primeiro abre.)
+     */
+    private fun checkInstallReferrer() {
+        if (!BuildConfig.PLAY) return
+        val sp = getSharedPreferences("arque.referrer", MODE_PRIVATE)
+        if (sp.getBoolean("lido", false)) return
+        runCatching {
+            val rc = com.android.installreferrer.api.InstallReferrerClient.newBuilder(applicationContext).build()
+            rc.startConnection(object : com.android.installreferrer.api.InstallReferrerStateListener {
+                override fun onInstallReferrerSetupFinished(code: Int) {
+                    if (code == com.android.installreferrer.api.InstallReferrerClient.InstallReferrerResponse.OK) {
+                        val ref = runCatching { rc.installReferrer.installReferrer }.getOrNull()
+                        sp.edit().putBoolean("lido", true).apply()
+                        AppViewModel.referrerCode(ref)?.let { c -> runOnUiThread { if (vm.pendingCut == null) vm.openCutLink(c) } }
+                    } else if (code == com.android.installreferrer.api.InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED) {
+                        sp.edit().putBoolean("lido", true).apply()
+                    }
+                    runCatching { rc.endConnection() }
+                }
+                override fun onInstallReferrerServiceDisconnected() {}
+            })
         }
     }
 

@@ -14637,10 +14637,18 @@ window.hgInfo=function(m,p){try{if(!m||!p||(p.hinge!=='l'&&p.hinge!=='r'))return
  function fica(h,y0){var sc=rolaDe(h),doc=sc===document.scrollingElement||sc===document.documentElement,el=doc?document.body:sc;
   /* folga que um toque anterior pôs no fim: sai, e a conta é refeita do zero (não deixa o painel crescer a cada toque) */
   if(el.dataset.secpad!==undefined)solta(el);
-  /* o painel cresce com o conteúdo até a altura máxima dele: a folga muda a altura visível também, então a conta repete até assentar (poucas voltas) */for(var it=0;it<8;it++){var d=h.getBoundingClientRect().top-y0;if(Math.abs(d)<=1)return;var T=Math.max(0,sc.scrollTop+d),ch=doc?window.innerHeight:sc.clientHeight,falta=Math.ceil(T+ch-sc.scrollHeight);
+  /* o painel cresce com o conteúdo até a altura máxima dele: a folga muda a altura visível também, então a conta repete até assentar (poucas voltas) *//* SECFICA-ESTALE (pedido do Adauto "Resolva o problema", 07/12/2026; CI 47750701162 iPad: "Lateral de pedra -145/-145"): depois de mudar o scrollTop, um WebKit carregado
+     pode devolver o retângulo do título ainda da posição de antes (sem refazer o layout). A volta seguinte via o mesmo deslocamento e corrigia DE NOVO: o título passava
+     do lugar exatamente o tamanho do bloco escondido. Agora cada volta guarda onde o título estava dentro da área que rola; se a rolagem andou e o título "não andou"
+     nela, força o layout e mede de novo; se ainda vier igual, usa a conta da rolagem (o título anda o mesmo que a rolagem), nunca aplica a mesma correção duas vezes.
+     Com o layout em dia a medida nova já mostra o título andando e nada muda. */
+  var topSc=function(){return doc?0:sc.getBoundingClientRect().top},ant=null;
+  for(var it=0;it<8;it++){var st=sc.scrollTop,ts=topSc(),rel=h.getBoundingClientRect().top-ts;
+   if(ant&&Math.abs(st-ant.st)>0.5&&Math.abs(rel-ant.rel)<0.5){void el.offsetHeight;void sc.scrollHeight;st=sc.scrollTop;ts=topSc();rel=h.getBoundingClientRect().top-ts;if(Math.abs(rel-ant.rel)<0.5)rel=ant.rel-(st-ant.st)}
+   var d=ts+rel-y0;if(Math.abs(d)<=1)return;var T=Math.max(0,sc.scrollTop+d),ch=doc?window.innerHeight:sc.clientHeight,falta=Math.ceil(T+ch-sc.scrollHeight);
    /* a rolagem não chega onde precisa (conteúdo encolheu no fim): folga embaixo da área que rola (padding, sem elemento novo no painel), do tamanho que falta; sai ao trocar de módulo ou de aba */
    if(falta>0){if(el.dataset.secpad===undefined){el.dataset.secpad0=el.style.paddingBottom||'';el.dataset.secpadc=getComputedStyle(el).paddingBottom||'0px';el.dataset.secpad='0'}var tot=(+el.dataset.secpad||0)+falta;el.dataset.secpad=String(tot);el.style.paddingBottom='calc('+el.dataset.secpadc+' + '+tot+'px)'}
-   /* SECFICA-TELAFICA: rolagem de propósito; o TELA-FICA não pode devolver pra rolagem do começo do gesto (o título pulava 100–141 px no WebKit) */try{if(window.telaFicaPropria)telaFicaPropria()}catch(_){}sc.scrollTop=T}}
+   /* SECFICA-TELAFICA: rolagem de propósito; o TELA-FICA não pode devolver pra rolagem do começo do gesto (o título pulava 100–141 px no WebKit) */try{if(window.telaFicaPropria)telaFicaPropria()}catch(_){}ant={st:st,rel:rel};sc.scrollTop=T}}
  window.secFica=fica;
  function vigia(c){try{if(!c||!VIG||VIG.has(c)||typeof MutationObserver!=='function')return;var t=0,mo=new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;aplica(c)},0)});mo.observe(c,{childList:true,subtree:true});VIG.set(c,mo)}catch(_){}}
  window.secFech=function(){return Object.keys(FECH).filter(function(k){return !!FECH[k]})};window.secAplica=aplica;window.secAbreTudo=function(){FECH={};try{[].forEach.call(document.querySelectorAll('.sec[data-secdef="f"]'),function(h){FECH[chave(h)]=0})}catch(_){}ABRE=1;aplica(document)};

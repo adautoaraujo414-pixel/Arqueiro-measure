@@ -28761,7 +28761,10 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var t=function(){var a=performance.now();draw();return performance.now()-a},med=function(a){a.sort(function(x,y){return x-y});return a[a.length>>1]},A=[],B=[];
         /* régua: a polegada não pode pesar mais que a unidade de tela que já existe (cm, que tem os mesmos passes de texto do 2D UNIDADE-COTAS) + 10%; o mm não tem esses passes. Medido a 430: mm ~13–16 ms, cm ~17, in ~16–17 */
         var Cc=[];for(var i=0;i<4;i++){arqueUnidade('mm');t();arqueUnidade('cm');t();arqueUnidade('in');t()}
-        for(var i=0;i<15;i++){arqueUnidade('mm');A.push(t());arqueUnidade('cm');Cc.push(t());arqueUnidade('in');B.push(t())}
+        /* medição intercalada (pedido do Adauto 'Resolva o problema', 07/12/2026); regra 1,1× + 1 ms igual. O CI lento falhou por 0,6 ms (in 28 × limite 27,4) e passou
+           na repetição: a carga da máquina mudava no meio. Agora são 31 voltas e a ORDEM gira a cada volta (mm,cm,in · cm,in,mm · in,mm,cm), então a carga e a posição
+           na volta (logo depois de qual unidade, coleta de lixo) caem igual nas três; a mediana de cada unidade e a conta do limite não mudaram */
+        var U_={mm:A,cm:Cc,in:B},ord_=['mm','cm','in'];for(var i=0;i<31;i++){for(var j=0;j<3;j++){var u_=ord_[(i+j)%3];arqueUnidade(u_);U_[u_].push(t())}}
         var mA=med(A),mC=med(Cc),mB=med(B);R.desenho=(mB<=Math.max(mA,mC)*1.1+1)?'ok':'mais lento: mm '+mA.toFixed(1)+' · cm '+mC.toFixed(1)+' · in '+mB.toFixed(1)+' ms';
         arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
@@ -32625,6 +32628,35 @@ return JSON.stringify({r:'largura de módulo faltando '+falta.length,ex:o.concat
         XCTAssertEqual(o["seq"] as? String, "pares conferidos mais de 2: true · pior ≤ 2 px: true")
         XCTAssertEqual(o["seqFora"] as? String, "nenhum", "pares que saíram do lugar (fecha A / fecha B / abre B / abre A, em px)")
         XCTAssertEqual(o["fora"] as? String, "nenhum", "títulos que saíram do lugar (fechar/abrir em px)")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // SECFICA-ESTALE (pedido do Adauto "Resolva o problema", 07/12/2026): no CI 47750701162 (iPad, 24226da5) o testSECFICA falhou uma vez com
+    // "Lateral de pedra -145/-145": o título ficou 145 px (o tamanho do bloco escondido) acima do dedo. Num WebKit carregado, logo depois de mudar o
+    // scrollTop o retângulo do título pode vir ainda da posição de antes; o secFica via o mesmo deslocamento e corrigia duas vezes. Aqui o atraso é
+    // simulado de propósito (o getBoundingClientRect do título devolve a posição de antes da última rolagem, um passo atrasado) e o título tem que
+    // terminar no lugar: bloco que aparece em cima do título (o título desce) e bloco que some perto do fim (a rolagem bate no fim). Com o layout em
+    // dia (sem atraso) o resultado é o mesmo de antes. Falha antes (fef71ced: -145 nos dois casos com atraso).
+    func testSECFICA_RetanguloAtrasadoDepoisDaRolagemNaoCorrigeDuasVezes() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+          var e0=__errs.length;var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var res={};
+          var monta=function(){var sc=document.createElement('div');sc.style.cssText='position:fixed;left:0;top:60px;width:300px;height:400px;overflow-y:auto;overflow-anchor:none;z-index:99999;background:#fff';
+            var a=document.createElement('div');a.style.height='900px';var x=document.createElement('div');x.style.cssText='height:145px;display:none';var h=document.createElement('div');h.style.height='30px';h.textContent='título';
+            var b=document.createElement('div');b.style.height='145px';var c=document.createElement('div');c.style.height='60px';sc.appendChild(a);sc.appendChild(x);sc.appendChild(h);sc.appendChild(b);sc.appendChild(c);document.body.appendChild(sc);return {sc:sc,x:x,h:h,b:b}};
+          /* o retângulo do título vem um passo atrasado: depois de cada scrollTop=, a leitura devolve o que era antes dessa rolagem */
+          var atrasa=function(t){var dsc=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop'),real=Element.prototype.getBoundingClientRect,ult=null;
+            Object.defineProperty(t.sc,'scrollTop',{configurable:true,get:function(){return dsc.get.call(this)},set:function(v){ult=real.call(t.h);dsc.set.call(this,v)}});
+            t.h.getBoundingClientRect=function(){return ult||real.call(t.h)};return function(){delete t.sc.scrollTop;delete t.h.getBoundingClientRect}};
+          for(const caso of ['cima','fim']){for(const at of [0,1]){var t=monta();
+            if(caso==='cima'){t.sc.scrollTop=800}else{t.sc.scrollTop=t.sc.scrollHeight}await W(30);
+            var y0=t.h.getBoundingClientRect().top;
+            if(caso==='cima')t.x.style.display='block';else t.b.style.display='none';
+            var solta=at?atrasa(t):function(){};try{window.secFica(t.h,y0)}catch(e){__errs.push(String(e))}solta();await W(30);
+            res[caso+(at?' atrasado':' em dia')]=Math.round(t.h.getBoundingClientRect().top-y0);t.sc.remove()}}
+          return JSON.stringify({r:Object.keys(res).map(function(k){return k+' '+res[k]}).join(' · '),errs:__errs.length-e0})
+          """#)
+        XCTAssertEqual(o["r"] as? String, "cima em dia 0 · cima atrasado 0 · fim em dia 0 · fim atrasado 0", "o título no lugar (px), com o layout em dia e com o retângulo atrasado")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

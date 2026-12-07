@@ -224,6 +224,7 @@ fun WelcomeDialog(vm: AppViewModel) {
                 Text(
                     if (page == 0) {
                     if (br.com.arque.measure.BuildConfig.PLAY) tr("Aqui vamos desenrolar a produção e a organização da sua marcenaria: medição, projeto, corte, orçamento e agenda num lugar só.\n\nQuer ver um guia rápido de como usar?")
+                    else if (License.TRIAL_DAYS == 1) tr("Você está na versão de teste por 1 dia. Aqui vamos desenrolar a produção e a organização da sua marcenaria: medição, projeto, corte, orçamento e agenda num lugar só.\n\nQuer ver um guia rápido de como usar?")
                     else tr("Você está na versão de teste por {0} dias. Aqui vamos desenrolar a produção e a organização da sua marcenaria: medição, projeto, corte, orçamento e agenda num lugar só.\n\nQuer ver um guia rápido de como usar?", License.TRIAL_DAYS)
                 }
                     else guide[page - 1].second + "\n\n${page}/${guide.size}",

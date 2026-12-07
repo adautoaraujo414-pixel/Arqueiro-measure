@@ -40431,6 +40431,7 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
        Antes (a876e471): travessa "caixinha false · peça 0 · … · recusa true" com "⚠ A travessa não cabe: a gaveta de cima ocupa esse lugar (Lateral de
        gaveta). Nada mudou."; moldura "caixinha false · peça 0"; família com 7 recusas e 5 mudos; tocar no texto não marcava. */
     func testESTRUTURA_TravessaComGavetaLigaComAvisoEMolduraNoSuspensoLigaPeloToque() async throws {
+        executionTimeAllowance = 240 // CI passa de 120 s (106–135 s em c7669631…24226da5, 07/12/2026); só tempo, nenhuma asserção muda
         let web = try await editor()
         let o = try await run(web, #"""
         window.MINI3OFF=1;PR.setupDone=1;var LOG=[];window.toast=function(t){LOG.push(String(t))};var W=function(t){return new Promise(function(r){setTimeout(r,t)})};var R={},e0=__errs.length;

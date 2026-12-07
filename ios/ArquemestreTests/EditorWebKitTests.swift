@@ -13517,7 +13517,8 @@ final class EditorWebKitTests: XCTestCase {
         R.erros=__errs.slice(e0).join(' | ');return JSON.stringify(R,null,1);
         """#)
         XCTAssertEqual(o["umToque"] as? String, "não abre")
-        /* F3-MENU (pedido do Adauto 17/11, ordem fixa): abas na ordem do editor normal */XCTAssertEqual(o["doisToques"] as? String, "abriu · abas: 🎨Cores, 📐Estrutura, ▦Divisões, 🗄️Gavetas, 🚪Portas, 👔Internos, 🔌Eletros")
+        // TAMP-TODOS (pedido do Adauto, 07/12/2026: "todos devem ter" o cabeçalho Tamponamentos): a aba Tamponamentos entrou depois de Internos, com o ícone ▮
+        /* F3-MENU (pedido do Adauto 17/11, ordem fixa): abas na ordem do editor normal */XCTAssertEqual(o["doisToques"] as? String, "abriu · abas: 🎨Cores, 📐Estrutura, ▦Divisões, 🗄️Gavetas, 🚪Portas, 👔Internos, ▮Tamponamentos, 🔌Eletros")
         XCTAssertEqual(o["botaoHorizontal"] as? String, "dividiu o vão (igual ao painel)")
         XCTAssertEqual(o["trocouDeAba"] as? String, "gav · botões 12")
         XCTAssertEqual(o["erros"] as? String, "")
@@ -14289,7 +14290,8 @@ final class EditorWebKitTests: XCTestCase {
         R.torreComum=(JSON.stringify(q)===q0?'não converteu':'converteu')+' · '+(abas()===''?'painel normal':'por vãos');
         R.errs=__errs.length-e0;return JSON.stringify(R);
         """#)
-        XCTAssertEqual(o["painel"] as? String, "escolhida · projeto · Cores,Estrutura,Divisões,Gavetas,Portas,Internos,Eletros", "tocou na torre: painel por vãos sem o 2D isolado")
+        // TAMP-TODOS (pedido do Adauto, 07/12/2026: "todos devem ter" o cabeçalho Tamponamentos): o editor por vãos ganhou a aba Tamponamentos depois de Internos; o resto igual
+        XCTAssertEqual(o["painel"] as? String, "escolhida · projeto · Cores,Estrutura,Divisões,Gavetas,Portas,Internos,Tamponamentos,Eletros", "tocou na torre: painel por vãos sem o 2D isolado")
         XCTAssertEqual(o["vaosNoDesenho"] as? String, "tocáveis")
         XCTAssertEqual(o["botao2DIsolado"] as? String, "tem", "o 2D isolado continua disponível")
         XCTAssertEqual(o["olhar"] as? String, "corte igual · gravação igual", "só tocar não muda o projeto")
@@ -17854,7 +17856,8 @@ final class EditorWebKitTests: XCTestCase {
         XCTAssertEqual(o["alto"] as? String, "quadro depois da frente")
         XCTAssertEqual(o["guardaRoupa"] as? String, "quadro depois da frente")
         XCTAssertEqual(o["portaNoMesmoLugar"] as? String, "sim")
-        XCTAssertEqual(o["abasPorVaos"] as? String, "Cores › Estrutura › Divisões › Gavetas › Portas › Internos › Eletros")
+        // TAMP-TODOS (pedido do Adauto, 07/12/2026: "todos devem ter" o cabeçalho Tamponamentos): o editor por vãos ganhou a aba Tamponamentos depois de Internos; o resto igual
+        XCTAssertEqual(o["abasPorVaos"] as? String, "Cores › Estrutura › Divisões › Gavetas › Portas › Internos › Tamponamentos › Eletros")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -31017,7 +31020,8 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["ativa"] as? String, "3 rgb(31, 111, 235) rgb(255, 255, 255)", "a escolhida azul com texto branco")
         XCTAssertEqual(o["toque"] as? Int, 0, "tocar no ícone abre a aba, como tocar no nome")
         XCTAssertEqual(o["alvo"] as? Bool, true, "tocar em cima do ícone acerta a aba")
-        XCTAssertEqual(o["porVaos"] as? String, "7 abas · ícones 0 · classe false · 🎨 Cores|Estrutura|Divisões|Gavetas|Portas|Internos|Eletros", "editor por vãos igual a antes")
+        // TAMP-TODOS (pedido do Adauto, 07/12/2026: "todos devem ter" o cabeçalho Tamponamentos): o editor por vãos ganhou a aba Tamponamentos depois de Internos; o resto igual
+        XCTAssertEqual(o["porVaos"] as? String, "8 abas · ícones 0 · classe false · 🎨 Cores|Estrutura|Divisões|Gavetas|Portas|Internos|Tamponamentos|Eletros", "editor por vãos igual a antes")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 
@@ -43289,6 +43293,98 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["erros"] as? String, "nenhum")
     }
 
+    // TAMP-TODOS (pedido do Adauto, 07/12/2026: "Tem módulos em específico que não aparece cabeçalho tamponamentos, todos devem ter ok"):
+    // o painel do módulo montado por vãos (torre/armário/aéreo/fechamento/passagem/cantoneira "montar do zero", maleiro e nicho em cima, e todo
+    // armário alto, guarda-roupa e balcão da pia aberto no "2D só dele") não tinha a aba Tamponamentos. Varre o catálogo inteiro, os botões ＋ Criar,
+    // parede lateral, livre (⇱ Tirar da parede), ilha, duplicado e maleiro/nicho em cima, no projeto e no 2D só dele: todo módulo tem a aba com
+    // esquerdo, direito, em cima e embaixo, e abrir o painel não muda nada (snapState e partsOf iguais). Falha na bb6d9e68 (63 casos sem a aba).
+    func testTAMPTODOS_TodoModuloTemAAbaTamponamentosNoProjetoENo2DSoDele() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+        var clr=function(env){loadState(initLimpo());S.stones=[];S.st=null;S.mods=[];S.room=env||'cozinha';S.env=env||'cozinha';S.W=8000;S.RD=3500;S.H=2700;S.m=null;try{if(window.SOLO2)soloOff()}catch(_){}draw()};
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h)its.push(t)})});
+        var T=function(n){return JSON.parse(JSON.stringify(its.filter(function(t){return t.n===n})[0]))};
+        var add=function(t){newTpl(JSON.parse(JSON.stringify(t)));try{if(window.SOLO2)soloOff()}catch(_){}var q=S.mods[S.mods.length-1];return q};
+        var dig=function(){return JSON.stringify(snapState().mods)+JSON.stringify(S.mods.map(partsOf))};
+        /* abre o painel do módulo (no projeto e no 2D só dele) e procura a aba/cabeçalho Tamponamentos */
+        var olha=function(q){var r={};[0,1].forEach(function(solo){try{if(window.SOLO2)soloOff()}catch(_){}S.m=q;S.tab=0;try{RG.tab='est';RG.sel=null}catch(_){}if(solo){try{soloOn(q)}catch(_){}}draw();panel();
+          var tabs=[].slice.call(document.querySelectorAll('#tabs > div')).map(function(t){return t.textContent.trim()});var tem=tabs.some(function(t){return /^Tamponamentos$/.test(t)});
+          var ck='';var tb=[].slice.call(document.querySelectorAll('#tabs > div')).filter(function(t){return /^Tamponamentos$/.test(t.textContent.trim())})[0];if(tb){tb.click();ck=['tl','tr','tt','tb'].filter(function(k){return document.querySelector('#bd input[data-c="'+k+'"],#bd input[data-rgc="'+k+'"]')}).join(',')}
+          r[solo?'solo':'proj']=(tem?'aba':'SEM')+(tem?'['+ck+']':'')+(solo&&!window.SOLO2?'(sem2D)':'')});try{if(window.SOLO2)soloOff()}catch(_){}S.tab=0;try{RG.tab='est'}catch(_){}return r};
+        var L=[],miss=[],mud=[];
+        var caso=function(nome,q){if(!q){L.push({n:nome,r:'NÃO CRIOU'});return}var d0=dig();var r=olha(q);var d1=dig();if(d0!==d1)mud.push(nome);var ok=/^aba\[tl,tr,tt,tb\]/.test(r.proj)&&/^aba\[tl,tr,tt,tb\]/.test(r.solo);var o={n:nome,rg:!!(window.rgIs&&rgIs(q)),sup:!!q.sup,proj:r.proj,solo:r.solo};L.push(o);if(!ok)miss.push(o)};
+        /* 1. catálogo inteiro (cozinha e móvel livre) */
+        its.forEach(function(t){try{clr('cozinha');caso('cat: '+t.n,add(t))}catch(e){miss.push({n:t.n,exc:String(e).slice(0,90)})}});
+        /* 2. TPL (botões ＋ Criar: base, gaveteiro, aéreo, torre, estante) */
+        (window.TPL||[]).forEach(function(t,i){try{if(!t||t.act)return;clr('cozinha');caso('TPL['+i+'] '+t.n,add(t))}catch(e){miss.push({n:'TPL'+i,exc:String(e).slice(0,90)})}});
+        var rgAlto=its.filter(function(t){return /Armário alto livre/.test(t.n)})[0],rgBaixo=its.filter(function(t){return /Módulo livre baixo/.test(t.n)})[0],rgSup=its.filter(function(t){return /Fechamento livre/.test(t.n)})[0];
+        /* 3. parede lateral (wing) */
+        try{clr();var b=add(T('Balcão 2 portas'));S.m=b;addWing('e');caso('parede lateral (addWing e)',S.mods[S.mods.length-1]);clr();b=add(T('Balcão 2 portas'));S.m=b;addWing('d');caso('parede lateral (addWing d)',S.mods[S.mods.length-1])}catch(e){miss.push({n:'wing',exc:String(e).slice(0,90)})}
+        /* 4. livre (⇱ Tirar da parede) */
+        [T('Balcão 2 portas'),rgAlto,rgBaixo,rgSup].forEach(function(t){try{clr();var q=add(t);q4Act(S.mods.indexOf(q),'solta');caso('livre: '+t.n,q)}catch(e){miss.push({n:'livre '+t.n,exc:String(e).slice(0,90)})}});
+        /* 5. ilha (Levar pra ilha) */
+        [T('Balcão 2 portas'),rgBaixo].forEach(function(t){try{clr();var q=add(t);var r=ilmLeva(S.mods.indexOf(q),'nova',false);caso('ilha: '+t.n+(r&&r.ok?'':' (não levou)'),q)}catch(e){miss.push({n:'ilha '+t.n,exc:String(e).slice(0,90)})}});
+        /* 6. duplicado */
+        [T('Balcão 2 portas'),T('Aéreo 2 portas'),rgAlto,rgSup].forEach(function(t){try{clr();var q=add(t);q4Act(S.mods.indexOf(q),'dup');caso('duplicado: '+t.n,S.mods[S.mods.length-1])}catch(e){miss.push({n:'dup '+t.n,exc:String(e).slice(0,90)})}});
+        /* 7. maleiro / nicho em cima */
+        [rgAlto,T('Armário alto 2 portas (arquivo)')].forEach(function(t){['mal','nic'].forEach(function(k){try{clr();var q=add(t);S.m=q;soloOn(q);RG.tab='est';panel();var bt_=document.querySelector('#bd [data-rga="stk|'+k+'"]');if(!bt_)throw new Error('sem botão stk');bt_.click();try{soloOff()}catch(_){}var c=S.mods.filter(function(x){return x.stkB})[0];caso((k==='mal'?'maleiro':'nicho')+' em cima de '+t.n,c)}catch(e){miss.push({n:'stk '+k+' '+t.n,exc:String(e).slice(0,90)})}})});
+        var R={};R.casos=L.length;R.porVaos=L.filter(function(o){return o.rg}).length;R.semCabecalho=miss.length+(miss.length?': '+miss.slice(0,8).map(function(o){return o.n+(o.exc?' EXC '+o.exc:' (projeto '+o.proj+' · 2D só dele '+o.solo+')')}).join(' | '):'');R.olharMudou=mud.length+(mud.length?': '+mud.slice(0,5).join(' | '):'');R.errs=__errs.length;return JSON.stringify(R);
+        """#)
+        XCTAssertGreaterThanOrEqual(o["casos"] as? Int ?? 0, 170, "catálogo inteiro + outros caminhos de criar")
+        XCTAssertGreaterThanOrEqual(o["porVaos"] as? Int ?? 0, 20, "os módulos montados por vãos entraram na varredura")
+        XCTAssertEqual(o["semCabecalho"] as? String, "0")
+        XCTAssertEqual(o["olharMudou"] as? String, "0", "só abrir o painel e as abas não muda nenhum módulo nem peça")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 
-
+    // TAMP-TODOS (pedido do Adauto, 07/12/2026): nos tipos que não tinham a aba, tirar e pôr o tamponamento esquerdo, direito, de cima e de baixo
+    // PELA ABA chega no partsOf, no plano de corte (cutLines) e no 3D, e salvar/reabrir dá as mesmas peças (§12: nenhum botão vazio).
+    // Embaixo no módulo de chão (base/rodapé) continua mostrado com o aviso "não se aplica" (tbAplica, igual aos outros módulos).
+    // Maleiro em cima: esquerdo/direito são os da coluna (peça do módulo de baixo, do chão até o topo); em cima/embaixo são dele.
+    // Falha na bb6d9e68 (SEM ABA em todos).
+    func testTAMPTODOS_AbaTamponamentosDosModulosPorVaosChegaNasPecasCorte3DEReabre() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h)its.push(t)})});
+        var T=function(n){return JSON.parse(JSON.stringify(its.filter(function(t){return t.n===n})[0]))};
+        var clr=function(){try{if(window.SOLO2)soloOff()}catch(_){}loadState(initLimpo());S.stones=[];S.st=null;S.mods=[];S.W=8000;S.H=2700;S.m=null;draw()};
+        var add=function(n){newTpl(T(n));try{if(window.SOLO2)soloOff()}catch(_){}var q=S.mods[S.mods.length-1];q.x=3000;draw();return q};
+        var nm={'Tamponamento esquerdo':'E','Tamponamento direito':'D','Tamponamento de cima':'C','Tamponamento de baixo':'B'};
+        var tps0=function(q){return partsOf(q).filter(function(p){return nm[p.name]}).map(function(p){return nm[p.name]}).sort().join('')||'-'};
+        var bOf=function(q){return S.mods.filter(function(x){return x.uid===q.stkB})[0]};
+        /* maleiro em cima: em cima/embaixo são dele; esquerdo/direito são os da coluna (peça do módulo de baixo, do chão até o topo) */
+        var tps=function(q){return q.stkB?tps0(q).replace(/[DE]/g,'')+'/coluna '+tps0(bOf(q)).replace(/[BC]/g,''):tps0(q)};
+        var cut0=function(q){var s=JSON.stringify(cutLines(q));return Object.keys(nm).filter(function(k){return s.indexOf(k)>=0}).map(function(k){return nm[k]}).sort().join('')||'-'};
+        var cut=function(q){return q.stkB?cut0(q).replace(/[DE]/g,'')+'/coluna '+cut0(bOf(q)).replace(/[BC]/g,''):cut0(q)};
+        var tres=async function(q){open3D();await W(250);try{__build()}catch(_){}var mi=S.mods.indexOf(q),bi=q.stkB?S.mods.indexOf(bOf(q)):mi,f={};__boxes().forEach(function(b){var s=String(b.nm||'');if(s.indexOf(mi+':')!==0&&s.indexOf(bi+':')!==0)return;Object.keys(nm).forEach(function(k){if(s.indexOf(k)>=0)f[nm[k]]=1})});document.getElementById('v3x').click();await W(60);return Object.keys(f).sort().join('')||'-'};
+        var aba=async function(q,solo){S.m=q;if(solo)soloOn(q);RG.tab='est';draw();panel();var tb=[].slice.call(document.querySelectorAll('#tabs > div')).filter(function(t){return /^Tamponamentos$/.test(t.textContent.trim())})[0];if(!tb)return false;tb.click();await W(20);return true};
+        var poe=async function(k,on){var c=document.querySelector('#bd input[data-c="'+k+'"],#bd input[data-rgc="'+k+'"]');if(!c)return 'sem';if(c.disabled)return document.querySelector('#bd [data-tbna]')?'aviso':'travado';if(c.checked!==on){c.click();c.dispatchEvent(new Event('change',{bubbles:true}));await W(25)}return 'ok'};
+        /* tipos que não tinham a aba: por vãos (montar do zero), o que vira por vãos no "2D só dele" (alto, pia, guarda-roupa) e o maleiro em cima */
+        var KEY={"Armário alto livre · montar do zero": "k0", "Módulo livre baixo · montar do zero": "k1", "Fechamento livre · montar do zero": "k2", "Passagem livre · montar do zero": "k3", "Cantoneira livre · montar do zero": "k4", "Armário alto 2 portas": "k5", "Balcão da pia (cuba)": "k6", "Guarda-roupa 2 vãos": "k7", "maleiro": "k8"};
+        var casos=[['Armário alto livre · montar do zero',0],['Módulo livre baixo · montar do zero',0],['Fechamento livre · montar do zero',0],['Passagem livre · montar do zero',0],['Cantoneira livre · montar do zero',0],['Armário alto 2 portas',1],['Balcão da pia (cuba)',1],['Guarda-roupa 2 vãos',1],['maleiro',0]];
+        for(var c of casos){clr();var q;if(c[0]==='maleiro'){var a=add('Armário alto livre · montar do zero');S.m=a;soloOn(a);RG.tab='est';panel();document.querySelector('#bd [data-rga="stk|mal"]').click();await W(30);soloOff();q=S.mods.filter(function(x){return x.stkB})[0]}else q=add(c[0]);
+          var s='';if(!(await aba(q,c[1]))){R[KEY[c[0]]]='SEM ABA';continue}
+          /* tira esquerdo e direito pela aba (somem de tudo) */
+          var o1=(await poe('tl',false))+(await poe('tr',false));SPC={};draw();s+='tira '+o1+': peças '+tps(q)+' corte '+cut(q);
+          /* põe os 4 pela aba */
+          if(c[1]&&!window.SOLO2)await aba(q,1);var o2=[];for(var k of ['tl','tr','tt','tb'])o2.push(await poe(k,true));if(window.SOLO2)soloOff();SPC={};draw();
+          s+=' · põe '+o2.join(',')+': peças '+tps(q)+' corte '+cut(q)+' 3D '+(await tres(q));
+          /* salvar e reabrir: mesmas peças */
+          var p0=JSON.stringify(S.mods.map(partsOf)),st=JSON.stringify(snapState());loadState(JSON.parse(st));SPC={};draw();s+=' · reabre '+(JSON.stringify(S.mods.map(partsOf))===p0?'igual':'mudou');
+          R[KEY[c[0]]]=s}
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["k0"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,aviso: peças CDE corte CDE 3D CDE · reabre igual", "Armário alto livre · montar do zero")
+        XCTAssertEqual(o["k1"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,aviso: peças CDE corte CDE 3D CDE · reabre igual", "Módulo livre baixo · montar do zero")
+        XCTAssertEqual(o["k2"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,ok: peças BCDE corte BCDE 3D BCDE · reabre igual", "Fechamento livre · montar do zero")
+        XCTAssertEqual(o["k3"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,ok: peças BCDE corte BCDE 3D BCDE · reabre igual", "Passagem livre · montar do zero")
+        XCTAssertEqual(o["k4"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,aviso: peças CDE corte CDE 3D CDE · reabre igual", "Cantoneira livre · montar do zero")
+        XCTAssertEqual(o["k5"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,aviso: peças CDE corte CDE 3D CDE · reabre igual", "Armário alto 2 portas")
+        XCTAssertEqual(o["k6"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,aviso: peças CDE corte CDE 3D CDE · reabre igual", "Balcão da pia (cuba)")
+        XCTAssertEqual(o["k7"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,aviso: peças CDE corte CDE 3D CDE · reabre igual", "Guarda-roupa 2 vãos")
+        XCTAssertEqual(o["k8"] as? String, "tira okok: peças /coluna - corte /coluna - · põe ok,ok,ok,ok: peças BC/coluna DE corte BC/coluna DE 3D BCDE · reabre igual", "maleiro")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
 }

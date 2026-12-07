@@ -42566,7 +42566,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["acao"] as? String, "ok · nova true · módulos 2/2 · livre true · ilha 1=1")
         XCTAssertEqual(o["ilha"] as? String, "ilha 960 x 566 x 820 · sem · cascata 1 · cv 1 · banquetas 1")
         XCTAssertEqual(o["dentro"] as? String, "x 30..930 vão 30..930 · z 0..581 corpo 0..581 · topo 820 pedra 820")
-        XCTAssertEqual(o["tresD"] as? String, "caixas que entram na ilha 0 · avisos nenhum")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["tresD"] as? String, "caixas que entram na ilha 0 · avisos costas")
         XCTAssertEqual(o["pecas"] as? String, "partsOf igual true · corte do módulo = o do Tirar da parede true · peças da ilha 0")
         XCTAssertEqual(o["medida3D"] as? String, "900x820x581")
         XCTAssertEqual(o["reabrir"] as? String, "ilha true · vínculo 1,30,0,0 · peças true · corte true · 3D true · arquivo true true")
@@ -42600,7 +42601,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["copiou"] as? String, "módulos 3 · original na parede true · cópia na ilha true · peças da cópia iguais true · quadro da ilha true")
         XCTAssertEqual(o["aba"] as? String, "aba ok")
         XCTAssertEqual(o["lista"] as? String, "tem Levar do 2º")
-        XCTAssertEqual(o["levou"] as? String, "2º na ilha true · do lado do 1º true · avisos nenhum · entram na ilha 0")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["levou"] as? String, "2º na ilha true · do lado do 1º true · avisos costas,costas · entram na ilha 0")
         XCTAssertEqual(o["menuNaIlha"] as? String, "🏝 Na ilha · ver a ilha")
         XCTAssertEqual(o["abriuIlha"] as? String, "true")
         XCTAssertEqual(o["tirou"] as? String, "vínculo true · mesmo lugar true · livre true")
@@ -42636,7 +42638,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["planta"] as? String, "cuba true · cook true")
         XCTAssertEqual(o["marmoraria"] as? String, "Pra marmorariaPlaca · 2400 × 935 mm · espessura 30 mmPernas (cascata) · 2 × 935 × 820 mmRecorte da cuba · 500 × 400 mm · a 230 da ponta esquerda e 415 da borda de trásCooktop (vidro 580 × 510 mm) · recorte pela medida do fabricante · centro a 1728 da ponta esquerda e 615 da borda de trás")
         XCTAssertEqual(o["pia"] as? String, "embaixo da cuba 1 · fundo false · fundo no corte false · fundo no 3D false · o outro com fundo no corte e no 3D true")
-        XCTAssertEqual(o["avisos"] as? String, "nenhum")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["avisos"] as? String, "costas,costas")
         XCTAssertEqual(o["semCuba"] as? String, "cuba false · fundos true,true")
         XCTAssertEqual(o["avisoPe"] as? String, "A cuba passa 220 mm da borda da pedra. | A cuba fica 30 mm em cima do pé de pedra da ponta esquerda. | A cuba (200 mm pra baixo da pedra) bate em lateral esquerda (15 mm) de Base 900 × 820 × 560. · nada mudou true")
         XCTAssertEqual(o["erros"] as? String, "erros 0")
@@ -42670,7 +42673,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         """#)
         XCTAssertEqual(o["campo"] as? String, "px 30")
         /* ILHA-MEDIDAS (07/12/2026): o aviso do pé diz a ponta também quando passa da pedra (antes, passando das 2 pontas, os 2 avisos eram iguais) */
-        XCTAssertEqual(o["passou"] as? String, "px 230 · avisos Base 900 × 820 × 560 entra 200 mm no pé da ponta direita e passa 170 mm da pedra. | O cooktop passa 21 mm da borda da pedra. | O cooktop fica 30 mm em cima do pé de pedra da ponta direita. | A cuba (200 mm pra baixo da pedra) bate em lateral esquerda (15 mm) de Base 900 × 820 × 560. | A cuba e o cooktop entram 137 mm um no outro. · pedra/cuba/cooktop iguais true · peças iguais true")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["passou"] as? String, "px 230 · avisos Base 900 × 820 × 560 entra 200 mm no pé da ponta direita e passa 170 mm da pedra. | O cooktop passa 21 mm da borda da pedra. | O cooktop fica 30 mm em cima do pé de pedra da ponta direita. | A cuba (200 mm pra baixo da pedra) bate em lateral esquerda (15 mm) de Base 900 × 820 × 560. | A cuba e o cooktop entram 137 mm um no outro. | Base 900 × 820 × 560: sem fundo (cuba da ilha), as costas ficam ABERTAS pro lado das banquetas. · pedra/cuba/cooktop iguais true · peças iguais true")
         XCTAssertEqual(o["quadroAvisa"] as? String, "aviso no quadro")
         XCTAssertEqual(o["avisoProjeto"] as? String, "true")
         XCTAssertEqual(o["menos"] as? String, "px 220")
@@ -42679,8 +42683,10 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["ilhaGira"] as? String, "dentro igual true · giro do armário 90 · entram 11")
         XCTAssertEqual(o["botao"] as? String, "tem")
         /* ILHA-MEDIDAS (resposta do Adauto 07/12/2026): "Pros armários caberem" é a conta justa, pra mais ou pra menos (antes o botão só aumentava: 1050); a ilha anda em volta do armário, que fica entre os pés; sobra só o aviso da cuba no armário */
-        XCTAssertEqual(o["ajustou"] as? String, "ilha 960 → 960 · armário no mesmo lugar true · avisos do armário item · entram 4")
-        XCTAssertEqual(o["desfez"] as? String, "ilha 960 · 2 aviso")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["ajustou"] as? String, "ilha 960 → 960 · armário no mesmo lugar true · avisos do armário item,costas · entram 4")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["desfez"] as? String, "ilha 960 · 3 aviso")
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 
@@ -42709,7 +42715,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         """#)
         XCTAssertEqual(o["medidas"] as? String, "quadro de medidas do módulo true")
         XCTAssertEqual(o["editado"] as? String, "peças = livre editado true · corte = true · 3D x peças igual ao livre true · só peças:  · só 3D: Fundo")
-        XCTAssertEqual(o["avisoLargura"] as? String, "pe")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["avisoLargura"] as? String, "pe,costas")
         XCTAssertEqual(o["altura"] as? String, "Base 1000 × 900 × 540 entra 80 mm na pedra (a pedra está a 820 mm do chão e o armário vai até 900 mm). · pedra 820")
         XCTAssertEqual(o["reabrir"] as? String, "peças true · corte true · 3D true · vínculo true")
         XCTAssertEqual(o["desfazer"] as? String, "largura 1000")
@@ -42802,8 +42809,10 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["dupLivre"] as? String, "módulos 3 · lx 1550 → 2500 · lz 1520 → 1520 · peças true · corte true · 3D true · bate 0")
         XCTAssertEqual(o["giraLivre"] as? String, "rot 180 (a cópia, que ficou escolhida)")
         XCTAssertEqual(o["painelIlha"] as? String, "⧉ Duplicar | ⤴ Tirar da ilha | ↻ Girar 90° | ↺ Girar −90° | ⟲ Girar 180° · logo depois do Movimentar true")
-        XCTAssertEqual(o["dupIlha"] as? String, "na ilha true · lado 900 · avisos dela 0 · peças true · corte true · 3D true · bate 0 · bate na ilha 0")
-        XCTAssertEqual(o["dupIlhaSemLugar"] as? String, "na ilha true · avisos Base 900 × 820 × 560 entra 360 mm no pé da ponta direita e passa 330 mm da pedra.")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["dupIlha"] as? String, "na ilha true · lado 900 · avisos dela 1 · peças true · corte true · 3D true · bate 0 · bate na ilha 0")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["dupIlhaSemLugar"] as? String, "na ilha true · avisos Base 900 × 820 × 560 entra 360 mm no pé da ponta direita e passa 330 mm da pedra. | Base 900 × 820 × 560: o fundo de 6 mm fica à vista do lado das banquetas.")
         XCTAssertEqual(o["desfazIlha"] as? String, "módulos 3")
         XCTAssertEqual(o["giraIlha"] as? String, "ilr 180 · rot 0 · na ilha true · caixa {\"x0\":30,\"x1\":930,\"z0\":0,\"z1\":581,\"y0\":0,\"y1\":820}")
         XCTAssertEqual(o["reabre"] as? String, "peças true · posições true · módulos 3")
@@ -42855,16 +42864,22 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["botao"] as? String, "↔ Medidas da ilha…")
         XCTAssertEqual(o["abre"] as? String, "w 960 · d 566 · vin 900")
         XCTAssertEqual(o["mais10"] as? String, "prévia 970 · w 970 · d 566 · vin 910")
-        XCTAssertEqual(o["previa"] as? String, "ilha 1400 × 566 · interna 1340 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 1400×901 = pedra 1400×901 true · marmoraria Placa · 1400 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos A cuba e o cooktop entram 112 mm um no outro.")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["previa"] as? String, "ilha 1400 × 566 · interna 1340 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 1400×901 = pedra 1400×901 true · marmoraria Placa · 1400 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos A cuba e o cooktop entram 112 mm um no outro. | Base 900 × 820 × 560: sem fundo (cuba da ilha), as costas ficam ABERTAS pro lado das banquetas.")
         XCTAssertEqual(o["cancela"] as? String, "ilha igual true · armário igual true")
         XCTAssertEqual(o["previaECancelaNaoSaoPasso"] as? String, "passos do ↶ 0")
-        XCTAssertEqual(o["aumenta"] as? String, "ilha 1400 × 566 · interna 1340 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 1400×901 = pedra 1400×901 true · marmoraria Placa · 1400 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos A cuba e o cooktop entram 112 mm um no outro.")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["aumenta"] as? String, "ilha 1400 × 566 · interna 1340 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 1400×901 = pedra 1400×901 true · marmoraria Placa · 1400 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos A cuba e o cooktop entram 112 mm um no outro. | Base 900 × 820 × 560: sem fundo (cuba da ilha), as costas ficam ABERTAS pro lado das banquetas.")
         XCTAssertEqual(o["desfazAumenta"] as? String, "ilha igual true · armário true")
-        XCTAssertEqual(o["diminui"] as? String, "ilha 700 × 566 · interna 640 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 700×901 = pedra 700×901 true · marmoraria Placa · 700 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos Base 900 × 820 × 560 entra 130 mm no pé da ponta esquerda e passa 100 mm da pedra. | Base 900 × 820 × 560 entra 130 mm no pé da ponta direita e passa 100 mm da pedra. | A cuba passa 67 mm da borda da pedra. | A cuba fica 30 mm em cima do pé de pedra da ponta esquerda. | O cooktop passa 151 mm da borda da pedra. | O cooktop fica 30 mm em cima do pé de pedra da ponta direita. | A cuba e o cooktop entram 112 mm um no outro.")
-        XCTAssertEqual(o["interna"] as? String, "ilha 1260 × 566 · interna 1200 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 1260×901 = pedra 1260×901 true · marmoraria Placa · 1260 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos A cuba e o cooktop entram 112 mm um no outro.")
-        XCTAssertEqual(o["profundidade"] as? String, "ilha 1260 × 450 · interna 1200 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 1260×785 = pedra 1260×785 true · marmoraria Placa · 1260 × 785 mm · espessura 30 mm · lista da ilha 0 · avisos Base 900 × 820 × 560 passa 38 mm da frente da pedra. | O cooktop passa 10 mm da borda da pedra. | A cuba e o cooktop entram 112 mm um no outro.")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["diminui"] as? String, "ilha 700 × 566 · interna 640 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 700×901 = pedra 700×901 true · marmoraria Placa · 700 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos Base 900 × 820 × 560 entra 130 mm no pé da ponta esquerda e passa 100 mm da pedra. | Base 900 × 820 × 560 entra 130 mm no pé da ponta direita e passa 100 mm da pedra. | A cuba passa 67 mm da borda da pedra. | A cuba fica 30 mm em cima do pé de pedra da ponta esquerda. | O cooktop passa 151 mm da borda da pedra. | O cooktop fica 30 mm em cima do pé de pedra da ponta direita. | A cuba e o cooktop entram 112 mm um no outro. | Base 900 × 820 × 560: sem fundo (cuba da ilha), as costas ficam ABERTAS pro lado das banquetas.")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["interna"] as? String, "ilha 1260 × 566 · interna 1200 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 1260×901 = pedra 1260×901 true · marmoraria Placa · 1260 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos A cuba e o cooktop entram 112 mm um no outro. | Base 900 × 820 × 560: sem fundo (cuba da ilha), as costas ficam ABERTAS pro lado das banquetas.")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["profundidade"] as? String, "ilha 1260 × 450 · interna 1200 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 1260×785 = pedra 1260×785 true · marmoraria Placa · 1260 × 785 mm · espessura 30 mm · lista da ilha 0 · avisos Base 900 × 820 × 560 passa 38 mm da frente da pedra. | O cooktop passa 10 mm da borda da pedra. | A cuba e o cooktop entram 112 mm um no outro. | Base 900 × 820 × 560: sem fundo (cuba da ilha), as costas ficam ABERTAS pro lado das banquetas.")
         XCTAssertEqual(o["justaPrevia"] as? String, "w 960 · d 566 · vin 900")
-        XCTAssertEqual(o["justa"] as? String, "ilha 960 × 566 · interna 900 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 960×901 = pedra 960×901 true · marmoraria Placa · 960 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos O cooktop passa 21 mm da borda da pedra. | O cooktop fica 30 mm em cima do pé de pedra da ponta direita. | A cuba e o cooktop entram 112 mm um no outro.")
+        // AUD-ILHA R2 (auditoria 07/12/2026, pedido do Chefe): aviso novo "costas viradas pras banquetas" (fundo à vista / aberto com a cuba) entra na lista de avisos da ilha
+        XCTAssertEqual(o["justa"] as? String, "ilha 960 × 566 · interna 900 · armário na sala true · cuba/cooktop na sala true · peças do armário iguais true · 3D 960×901 = pedra 960×901 true · marmoraria Placa · 960 × 901 mm · espessura 30 mm · lista da ilha 0 · avisos O cooktop passa 21 mm da borda da pedra. | O cooktop fica 30 mm em cima do pé de pedra da ponta direita. | A cuba e o cooktop entram 112 mm um no outro. | Base 900 × 820 × 560: sem fundo (cuba da ilha), as costas ficam ABERTAS pro lado das banquetas.")
         XCTAssertEqual(o["reabre"] as? String, "ilha 960 × 566 · lista true · custo true · armário true · arquivo true")
         XCTAssertEqual(o["armarioProprio"] as? String, "ilha 1500 · fechamento 3D 1440 · lista Base inferior 1x 1440x551 ; Fechamento traseiro 1x 1440x820 · lista mudou true")
         XCTAssertEqual(o["desfazProprio"] as? String, "ilha 960 · lista volta true")
@@ -42994,8 +43009,8 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         M=cozinha();var o1=J(M[1]);r=q4Act(1,'dup');draw();await W(100);R.r3='original igual '+(J(S.mods[1])===o1)+' · cópia '+(r&&r.mi)+' · bate '+(window.libColide?libColide(S.mods[r.mi]).length:'?');
         /* R2 */
         M=cozinha();a=ilmLeva(0,'nova',false).a;draw();var avc=function(){return ilmAvisos(a).filter(function(x){return x.k==='costas'}).map(function(x){return x.t})};R.r2_aviso=J(avc());
-        __islApi2.sel(a.id,'arm');await W(300);var c0=cutGroups().ord.length,g0=(S.geo||[]).length;var bv=q('#it3 [data-ilmc="ver"]');if(bv){bv.click();await W(300)}var pv=q('#it3 [data-ilmcst]');R.r2_previa=pv?pv.textContent.slice(0,120):'sem';R.r2_nada_ainda=String((S.geo||[]).length===g0);
-        var bo=q('#it3 [data-ilmc="ok"]');if(bo){bo.click();await W(300)}var gg=(S.geo||[]).filter(function(x){return x.ilfc});var enc='-';if(gg[0]){var g_=gg[0],mb=uni(mbox(M[0])),ox=Math.min(g_.x+g_.w,mb.x1)-Math.max(g_.x,mb.x0),oz=Math.min(g_.z+g_.d,mb.z1)-Math.max(g_.z,mb.z0);enc='entra '+(ox>.5&&oz>.5?Math.round(Math.min(ox,oz)):0)+' · encosta '+(Math.abs(g_.z+g_.d-mb.z0)<1.5||Math.abs(mb.z1-g_.z)<1.5||Math.abs(g_.x+g_.w-mb.x0)<1.5||Math.abs(mb.x1-g_.x)<1.5)}R.r2_fechou=enc+' · placas '+gg.length+' '+(gg[0]?[gg[0].w,gg[0].h,gg[0].d].join('×'):'')+' · linhas de corte '+c0+'→'+cutGroups().ord.length+' · aviso agora '+J(avc());
+        __islApi2.sel(a.id,'arm');await W(300);var c0=cutGroups().ord.length,g0=(S.geo||[]).length;var bv=q('#it3 [data-ilmcos="ver"]');if(bv){bv.click();await W(300)}var pv=q('#it3 [data-ilmcst]');R.r2_previa=pv?pv.textContent.slice(0,120):'sem';R.r2_nada_ainda=String((S.geo||[]).length===g0);
+        var bo=q('#it3 [data-ilmcos="ok"]');if(bo){bo.click();await W(300)}var gg=(S.geo||[]).filter(function(x){return x.ilfc});var enc='-';if(gg[0]){var g_=gg[0],mb=uni(mbox(M[0])),ox=Math.min(g_.x+g_.w,mb.x1)-Math.max(g_.x,mb.x0),oz=Math.min(g_.z+g_.d,mb.z1)-Math.max(g_.z,mb.z0);enc='entra '+(ox>.5&&oz>.5?Math.round(Math.min(ox,oz)):0)+' · encosta '+(Math.abs(g_.z+g_.d-mb.z0)<1.5||Math.abs(mb.z1-g_.z)<1.5||Math.abs(g_.x+g_.w-mb.x0)<1.5||Math.abs(mb.x1-g_.x)<1.5)}R.r2_fechou=enc+' · placas '+gg.length+' '+(gg[0]?[gg[0].w,gg[0].h,gg[0].d].join('×'):'')+' · linhas de corte '+c0+'→'+cutGroups().ord.length+' · aviso agora '+J(avc());
         ilmItAdd(a,'cuba');draw();(S.geo||[]).splice(0);draw();R.r2_cuba=J(avc());
         /* R4 */
         demoScene();S.RD=4600;S.isl=[];draw();await W(300);var D_=roomD();A=islNew('ilha');A.w=2000;A.x=Math.round(S.W/2-1000);A.z=Math.round(D_/2);S.isl.push(A);draw();var Zb=islRectW(A,0,A.w,-490,0);A.z+=Math.round(D_/2-(Zb.z0+Zb.z1)/2);A.x+=Math.round(S.W/2-(Zb.x0+Zb.x1)/2);draw();

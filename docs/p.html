@@ -18,38 +18,64 @@
  .btn{display:block;width:100%;padding:16px;border-radius:14px;border:0;font:700 17px system-ui,sans-serif;cursor:pointer}
  .go{background:var(--acc);color:#06210f}
  .store{background:#2a313b;color:var(--fg)}
+ /* LINK-CLIENTE (07/12): o projeto abre aqui mesmo, no navegador (sem precisar do app); a barra de cima abre no app ou leva pra baixar */
+ #ver{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:5}
+ #ver .bar{display:flex;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#0d1014;align-items:center}
+ #ver .bar b{flex:1;font-size:13px;color:var(--gold);letter-spacing:.08em;text-align:left}
+ #ver .bar button{width:auto;padding:9px 12px;font-size:14px;border-radius:10px}
+ #ver iframe{flex:1;width:100%;border:0;background:#fff}
+ #carregando{font-size:14px}
 </style>
 </head>
 <body>
 <main>
  <div class="brand">ARQUEMESTRE</div>
  <h1 data-t="h1">Seu projeto em 3D</h1>
- <p data-t="p1">Abrindo no app…</p>
- <button class="btn go" id="abrir" data-t="abrir">Abrir meu projeto</button>
+ <p data-t="p1">Abrindo…</p>
+ <button class="btn go" id="abrir" data-t="abrir">Abrir no app</button>
  <button class="btn store" id="baixar" data-t="baixar">Baixar o app</button>
  <p id="bad" hidden data-t="bad">Link incompleto. Peça pra enviar de novo.</p>
+ <p id="carregando" hidden data-t="carregando">Abrindo o projeto aqui no navegador…</p>
+ <button class="btn go" id="naweb" hidden data-t="naweb">Ver meu projeto aqui</button>
 </main>
+<div id="ver" hidden><div class="bar"><b>ARQUEMESTRE</b><button class="btn go" id="abrir2" data-t="abrir2">Abrir no app</button><button class="btn store" id="baixar2" data-t="baixar2">Baixar o app</button></div><iframe id="tela" title="Projeto 3D" allow="fullscreen; xr-spatial-tracking"></iframe></div>
 <script>
 (function(){
  var L=(navigator.language||'pt').toLowerCase().slice(0,2),T={
-  en:{h1:'Your project in 3D',p1:'Opening in the app…',abrir:'Open my project',baixar:'Get the app',bad:'Incomplete link. Ask for it to be sent again.'},
-  es:{h1:'Tu proyecto en 3D',p1:'Abriendo en la app…',abrir:'Abrir mi proyecto',baixar:'Descargar la app',bad:'Enlace incompleto. Pide que lo envíen de nuevo.'}}[L];
+  en:{h1:'Your project in 3D',p1:'Opening in the app…',abrir:'Open in the app',baixar:'Get the app',bad:'Incomplete link. Ask for it to be sent again.',carregando:'Opening the project here in the browser…',naweb:'See my project here',abrir2:'Open in the app',baixar2:'Get the app'},
+  es:{h1:'Tu proyecto en 3D',p1:'Abriendo en la app…',abrir:'Abrir en la app',baixar:'Descargar la app',bad:'Enlace incompleto. Pide que lo envíen de nuevo.',carregando:'Abriendo el proyecto aquí en el navegador…',naweb:'Ver mi proyecto aquí',abrir2:'Abrir en la app',baixar2:'Descargar la app'}}[L];
  if(T){document.documentElement.lang=L;Array.prototype.forEach.call(document.querySelectorAll('[data-t]'),function(e){var v=T[e.getAttribute('data-t')];if(v)e.textContent=v})}
  var m=(location.hash||'').match(/[#&]d=([A-Za-z0-9_\-]+)/),d=m?m[1]:'';
  var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(ua);
- var PLAY='https://play.google.com/store/apps/details?id=br.com.arque.measure',APPSTORE='https://apps.apple.com/br/search?term=Arquemestre';
+ /* LINK-CLIENTE (07/12, pedido do Adauto): antes a página tentava abrir o app sozinha (sem toque) e, sem o app, ia direto pra loja: o cliente nunca via o projeto.
+    E a cópia do link (pra abrir depois de instalar) era feita sem toque: o iPhone recusa. Agora:
+    1) o projeto abre AQUI, no navegador, no mesmo editor do app (modo cliente: só vê, não muda nada);
+    2) "Abrir no app" e "Baixar o app" só com o toque da pessoa: copia o link (iPhone/Android) e manda o código junto pra loja (Android: referrer do Google Play),
+       então o app recém-instalado já entra direto no projeto. */
+ var PLAY='https://play.google.com/store/apps/details?id=br.com.arque.measure&referrer='+encodeURIComponent('arqd='+(d||'')),APPSTORE='https://apps.apple.com/br/app/id6829800820';
+ var EDITOR='https://raw.githubusercontent.com/adautoaraujo414-pixel/Arqueiro-measure/main/app/src/main/assets/';
  if(!d||d.length<8){document.getElementById('abrir').hidden=true;document.querySelector('[data-t="p1"]').hidden=true;document.getElementById('bad').hidden=false;return}
- /* guarda o link: depois de instalar, o app encontra e abre o projeto */
  function keep(){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(location.href.split('#')[0]+'#d='+d).catch(function(){})}catch(e){}return Promise.resolve()}
  function store(){location.href=ios?APPSTORE:PLAY}
  function open(){keep().then(function(){
-  if(android){location.href='intent://corte?d='+d+'#Intent;scheme=arquemestre;S.browser_fallback_url='+encodeURIComponent(PLAY)+';end';return}
+  if(android){location.href='intent://corte?d='+d+'#Intent;scheme=arquemestre;package=br.com.arque.measure;S.browser_fallback_url='+encodeURIComponent(PLAY)+';end';return}
   var t=Date.now();location.href='arquemestre://corte?d='+d;
   setTimeout(function(){if(Date.now()-t<2200&&!document.hidden)store()},1600)})}
- document.getElementById('abrir').onclick=open;
- document.getElementById('baixar').onclick=function(){keep().then(store)};
- /* já tenta abrir sozinho (sem app, cai na loja) */
- setTimeout(open,350);
+ function baixar(){keep().then(store)}
+ document.getElementById('abrir').onclick=open;document.getElementById('abrir2').onclick=open;
+ document.getElementById('baixar').onclick=baixar;document.getElementById('baixar2').onclick=baixar;
+ /* ver no navegador: o editor do app (o mesmo arquivo) num quadro, já no modo cliente */
+ var p1=document.querySelector('[data-t="p1"]'),car=document.getElementById('carregando'),nw=document.getElementById('naweb');p1.hidden=true;car.hidden=false;
+ function falhou(){car.hidden=true;nw.hidden=false;document.getElementById('ver').hidden=true}
+ function web(){car.hidden=false;nw.hidden=true;
+  fetch(EDITOR+'editor.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+   var pre='<base href="'+EDITOR+'"><script>window.__noSetup=1;window.__clienteWeb=1;<\/script>';
+   h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,function(x){return x+pre}):pre+h;
+   var f=document.getElementById('tela'),ok=false;
+   f.onload=function(){var w=f.contentWindow,n=0;(function vai(){if(ok)return;try{if(w.arqueCutOpen){ok=true;w.arqueCutOpen(d);document.getElementById('ver').hidden=false;window.__clienteAberto=1;return}}catch(e){}if(++n<60)setTimeout(vai,250);else falhou()})()};
+   f.srcdoc=h}).catch(falhou)}
+ nw.onclick=web;window.__abreWeb=web;
+ web();
 })();
 </script>
 </body>

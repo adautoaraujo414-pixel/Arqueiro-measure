@@ -42524,4 +42524,162 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         """#)
         XCTAssertEqual(o["dif"] as? Int, 0, o["lista"] as? String ?? "")
     }
+
+    /// ILHA-MODULO (Adauto 06/12/2026): base comum dos testes do módulo da parede na ilha (cozinha com 2 balcões de 2 portas, 4000 mm).
+    private static let ilhaModBase = #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var T=function(n){var r=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!r&&t&&!t.act&&t.n===n)r=t})});return JSON.parse(JSON.stringify(r))};
+        var r0=function(v){return Math.round(v)};
+        var ov=function(p,q){var e=.5;return Math.min(p.x1,q.x1)-Math.max(p.x0,q.x0)>e&&Math.min(p.y1,q.y1)-Math.max(p.y0,q.y0)>e&&Math.min(p.z1,q.z1)-Math.max(p.z0,q.z0)>e};
+        var cozinha=function(){loadState(initLimpo());S.env='cozinha';S.room='cozinha';S.W=4000;S.H=2700;S.RD=3600;S.mods=[];S.isl=[];draw();newTpl(T('Balcão 2 portas'));newTpl(T('Balcão 2 portas'));draw();return S.mods};
+        var cl=function(m){return cutLines(m).map(function(l){return l.names[0]+' '+l.L+'x'+l.W+' q'+l.qty}).sort().join(';')};
+        var pk=function(m){return partsOf(m).map(function(p){return p.pk+' '+p.cl+'x'+p.cw}).sort().join(';')};
+        var mbox=function(m){__build();var mi=S.mods.indexOf(m);return __boxes().filter(function(b){return String(b.nm||'').indexOf(mi+':')===0&&b.g!=='sh'&&b.g!=='lo'&&!b.ledg&&!(b.a<.3)})};
+        var ibox=function(a){__build();return __boxes().filter(function(b){return b.isl===a.id&&b.g!=='sh'&&b.g!=='lo'&&!b.ledg})};
+        var dentro=function(m,a){var n=0,I=ibox(a);mbox(m).forEach(function(p){I.forEach(function(q){if(ov(p,q))n++})});return n};
+        var uni=function(L){var o={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9};L.forEach(function(b){['x','y','z'].forEach(function(k){o[k+'0']=Math.min(o[k+'0'],b[k+'0']);o[k+'1']=Math.max(o[k+'1'],b[k+'1'])})});return o};
+        var av=function(a){return ilmAvisos(a).map(function(q){return q.k}).join(',')||'nenhum'};
+        var und=async function(){await W(800);document.getElementById('und').click();await W(300);draw()};
+        """#
+
+    /// ILHA-MODULO (Adauto 06/12/2026, ponto 1/4): o módulo de baixo da parede vai pra uma ilha nova com pedra em cascata, do tamanho dele, sem entrar na pedra nem nos pés; peças = as do Tirar da parede; salvar/reabrir e ↶.
+    func testILHAMOD_ModuloDaParedeVaiPraIlhaNovaCabeDentroMesmasPecasReabreEDesfaz() async throws {
+        let web = try await editor()
+        let o = try await run(web, Self.ilhaModBase + #"""
+        /* ILHAMOD-1: módulo da parede → ilha nova (pedra em cascata) · cabe dentro · mesmas peças · salvar/reabrir · desfazer */
+        var M=cozinha();lvSolta(M[0],true);draw();var cLivre=cl(M[0]);M=cozinha();var m=M[0],c0=cl(m),p0=pk(m),cut0=JSON.stringify(cutGroups()),n0=S.mods.length;var w0=uni(mbox(m));R.antes=r0(w0.x1-w0.x0)+'x'+r0(w0.y1-w0.y0)+'x'+r0(w0.z1-w0.z0);
+        await W(800);var r=ilmLeva(0,'nova',false);var a=r.a;
+        R.acao=(r.ok?'ok':'falhou')+' · nova '+r.nova+' · módulos '+S.mods.length+'/'+n0+' · livre '+(m.wing==='L')+' · ilha '+m.ilha+'='+a.id;
+        R.ilha='ilha '+a.w+' x '+a.d+' x '+a.h+' · '+a.fr+' · cascata '+a.st.cas+' · cv '+a.cv+' · banquetas '+a.bq;
+        var c=ilmCaixa(m),v=ilmVao(a);R.dentro='x '+r0(c.x0)+'..'+r0(c.x1)+' vão '+r0(v.x0)+'..'+r0(v.x1)+' · z '+r0(c.z0)+'..'+r0(c.z1)+' corpo 0..'+(a.d+15)+' · topo '+r0(c.y1)+' pedra '+a.h;
+        R.tresD='caixas que entram na ilha '+dentro(m,a)+' · avisos '+av(a);
+        R.pecas='partsOf igual '+(pk(m)===p0)+' · corte do módulo = o do Tirar da parede '+(cl(m)===cLivre)+' · peças da ilha '+islLines(a).length;
+        var w1=uni(mbox(m));R.medida3D=r0(w1.x1-w1.x0)+'x'+r0(w1.y1-w1.y0)+'x'+r0(w1.z1-w1.z0);
+        /* salvar, fechar e reabrir */
+        var c1=cl(m),t=JSON.stringify(snapState()),B0=mbox(m).map(function(b){return b.pk+[b.x0,b.x1,b.y0,b.y1,b.z0,b.z1].map(r0)}).sort().join(';');loadState(JSON.parse(t));draw();var m2=S.mods[0],a2=S.isl[0];
+        R.reabrir='ilha '+(JSON.stringify(a2)===JSON.stringify(a))+' · vínculo '+[m2.ilha,m2.ilx,m2.ilz,m2.ilr].join(',')+' · peças '+(pk(m2)===p0)+' · corte '+(cl(m2)===c1)+' · 3D '+(mbox(m2).map(function(b){return b.pk+[b.x0,b.x1,b.y0,b.y1,b.z0,b.z1].map(r0)}).sort().join(';')===B0)+' · arquivo '+(JSON.stringify(snapState().mods[0])===JSON.stringify(JSON.parse(t).mods[0]))+' '+(JSON.stringify(snapState().isl)===JSON.stringify(JSON.parse(t).isl));
+        /* desfazer: volta pra parede e a ilha sai */
+        M=cozinha();m=M[0];var x0=m.x;await W(800);ilmLeva(0,'nova',false);await und();m=S.mods[0];R.desfazer='ilhas '+S.isl.length+' · parede '+(m.wing===undefined||m.wing===0||m.wing==='')+' · x '+(m.x===x0)+' · vínculo '+(m.ilha===undefined)+' · peças '+(cl(m)===c0);
+        R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antes"] as? String, "1800x820x581")
+        XCTAssertEqual(o["acao"] as? String, "ok · nova true · módulos 2/2 · livre true · ilha 1=1")
+        XCTAssertEqual(o["ilha"] as? String, "ilha 960 x 566 x 820 · sem · cascata 1 · cv 1 · banquetas 1")
+        XCTAssertEqual(o["dentro"] as? String, "x 30..930 vão 30..930 · z 0..581 corpo 0..581 · topo 820 pedra 820")
+        XCTAssertEqual(o["tresD"] as? String, "caixas que entram na ilha 0 · avisos nenhum")
+        XCTAssertEqual(o["pecas"] as? String, "partsOf igual true · corte do módulo = o do Tirar da parede true · peças da ilha 0")
+        XCTAssertEqual(o["medida3D"] as? String, "900x820x581")
+        XCTAssertEqual(o["reabrir"] as? String, "ilha true · vínculo 1,30,0,0 · peças true · corte true · 3D true · arquivo true true")
+        XCTAssertEqual(o["desfazer"] as? String, "ilhas 0 · parede true · x true · vínculo true · peças true")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /// ILHA-MODULO (ponto 1/4): pela tela — menu do módulo no 3D (Copiar pra ilha que já existe), aba Armários da ilha (Levar), menu do módulo que já está na ilha e Tirar da ilha.
+    func testILHAMOD_PelaTelaMenuDoModuloCopiaEAbaArmariosLeva() async throws {
+        let web = try await editor()
+        let o = try await run(web, Self.ilhaModBase + #"""
+        /* ILHAMOD-2: pela tela — menu do módulo no 3D (Copiar pra ilha que já existe) e aba Armários da ilha (Levar) */
+        draw();open3D();await W(400);var M=cozinha(),c00=cl(M[0]);var a=islNew('ilha');a.fr='sem';a.st.cas=1;a.w=1900;S.isl.push(a);draw();__build();await W(200);
+        var q=function(s){return document.querySelector(s)};
+        lp3Open(0,300,300);await W(100);var b=q('[data-l3="ilha"]');R.menu=b?b.textContent:'sem botão';if(b)b.click();await W(150);
+        var ch=q('#ilmc');R.escolha=ch&&!ch.hidden?ch.textContent.replace(/\s+/g,' ').slice(0,160):'não abriu';
+        var cp=q('#ilmc [data-ilmc="'+a.id+'"][data-ilmcp="1"]');if(cp)cp.click();await W(300);
+        var cop=S.mods[2];R.copiou='módulos '+S.mods.length+' · original na parede '+!M[0].wing+' · cópia na ilha '+(cop&&cop.ilha===a.id&&cop.wing==='L')+' · peças da cópia iguais '+(pk(cop)===pk(M[0]))+' · quadro da ilha '+(__islApi2.isel()===a.id);
+        /* aba Armários: pôr o outro (Levar) */
+        __islApi2.sel(a.id,'arm');await W(200);var it=q('#it3');R.aba=it&&!it.hidden?(/Armários da parede embaixo da pedra/.test(it.textContent)?'aba ok':'sem aba'):'quadro fechado';
+        q('#it3 [data-ilm="lista"]').click();await W(200);var lv=q('#it3 [data-ilm="leva"][data-ilmi="1"]');R.lista=lv?'tem Levar do 2º':'sem';if(lv)lv.click();await W(300);
+        var c1=ilmCaixa(cop),c2=ilmCaixa(M[1]);R.levou='2º na ilha '+(M[1].ilha===a.id&&M[1].wing==='L')+' · do lado do 1º '+(c2.x0>=c1.x1-0.5)+' · avisos '+av(a)+' · entram na ilha '+(dentro(cop,a)+dentro(M[1],a));
+        /* menu do módulo que já está na ilha: abre a ilha */
+        __islApi2.sel(0);lp3Open(1,300,300);await W(100);b=q('[data-l3="ilha"]');R.menuNaIlha=b?b.textContent:'sem';if(b)b.click();await W(200);R.abriuIlha=String(__islApi2.isel()===a.id);
+        /* tirar da ilha pela aba: continua no lugar, livre */
+        __islApi2.sel(a.id,'arm');await W(150);var lx=M[1].lx,lz=M[1].lz;var tb=q('#it3 [data-ilm="tira"][data-ilmi="1"]');if(tb)tb.click();await W(200);R.tirou='vínculo '+(M[1].ilha===undefined)+' · mesmo lugar '+(M[1].lx===lx&&M[1].lz===lz)+' · livre '+(M[1].wing==='L');
+        R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["menu"] as? String, "🏝 Levar pra ilha…")
+        XCTAssertEqual(o["escolha"] as? String, "🏝 Base 900 × 820 × 560 pra ilhaIlha 1 · 1900 × 600Levar (sai da parede)Copiar (fica na parede também)＋ Ilha nova com pedra (cascata), do tamanho deleLevar (sai")
+        XCTAssertEqual(o["copiou"] as? String, "módulos 3 · original na parede true · cópia na ilha true · peças da cópia iguais true · quadro da ilha true")
+        XCTAssertEqual(o["aba"] as? String, "aba ok")
+        XCTAssertEqual(o["lista"] as? String, "tem Levar do 2º")
+        XCTAssertEqual(o["levou"] as? String, "2º na ilha true · do lado do 1º true · avisos nenhum · entram na ilha 0")
+        XCTAssertEqual(o["menuNaIlha"] as? String, "🏝 Na ilha · ver a ilha")
+        XCTAssertEqual(o["abriuIlha"] as? String, "true")
+        XCTAssertEqual(o["tirou"] as? String, "vínculo true · mesmo lugar true · livre true")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /// ILHA-MODULO (pontos 3/6): cooktop e cuba na pedra da ilha com armário embaixo — 3D = planta = resumo pra marmoraria; armário embaixo da cuba segue a regra da pia (sem fundo no corte e no 3D); cuba no pé/fora da pedra = aviso, nada muda.
+    func testILHAMOD_CooktopECubaNaIlhaComArmarioEmbaixo3DPlantaPedraEPia() async throws {
+        let web = try await editor()
+        let o = try await run(web, Self.ilhaModBase + #"""
+        /* ILHAMOD-3: cooktop e cuba na pedra da ilha com o armário embaixo · 3D = planta = resumo da pedra · armário da cuba segue a regra da pia · avisos */
+        draw();open3D();await W(400);var M=cozinha();var a=islNew('ilha');a.fr='sem';a.st.cas=1;a.w=2400;S.isl.push(a);draw();ilmLeva(0,a.id,false);ilmLeva(1,a.id,false);var m=M[0],m2=M[1];
+        var q=function(s){return document.querySelector(s)};__islApi2.sel(a.id,'st');await W(200);
+        q('#it3 [data-icook]').click();await W(150);q('#it3 [data-icuba]').click();await W(200);a.cuba.x=480;draw();__build();
+        R.itens='cooktop '+!!a.cook+' · cuba '+!!a.cuba+' · '+islItensGeo(a).map(function(g){return g.k+' '+r0(g.x0)+'..'+r0(g.x1)}).join(' · ');
+        /* 3D: a placa preta do cooktop e a borda da cuba no mesmo lugar do islItensGeo */
+        __build();var B=__boxes().filter(function(b){return b.isl===a.id}),y=a.h+a.st.e,G=islItensGeo(a),ok3=G.map(function(g){var r=islRectW(a,g.x0,g.x1,g.z0,g.z1),bx=B.filter(function(b){return Math.abs(b.y0-(g.k==='cuba'?y-200:y))<.01&&Math.abs(b.x0-r.x0)<1&&Math.abs(b.x1-r.x1)<1&&Math.abs(b.z0-r.z0)<1&&Math.abs(b.z1-r.z1)<1});return g.k+' '+(bx.length>0)});R.tresD=ok3.join(' · ');
+        /* planta: os mesmos retângulos */
+        var sv=plantaSvg();R.planta=['cuba','cook'].map(function(k){return k+' '+(sv.indexOf('data-ilit="'+k+'"')>=0)}).join(' · ');
+        /* resumo da pedra (aba Pedra) */
+        __islApi2.sel(a.id,'st');await W(150);var mm=q('#it3 [data-ilmmarm]');R.marmoraria=mm?mm.textContent.replace(/\s+/g,' '):'sem resumo';
+        /* armário embaixo da cuba: regra da pia (sem fundo), igual no corte e no 3D */
+        draw();var sobCuba=[m,m2].filter(function(x){return underPia(x)});R.pia='embaixo da cuba '+sobCuba.length+' · fundo '+sobCuba.map(function(x){return String(x.fundo)}).join(',')+' · fundo no corte '+sobCuba.some(function(x){return cutLines(x).some(function(l){return l.names[0]==='Fundo'})})+' · fundo no 3D '+sobCuba.some(function(x){return mbox(x).some(function(b){return b.pk==='Fundo#1'})})+' · o outro com fundo no corte e no 3D '+[m,m2].filter(function(x){return !underPia(x)}).every(function(x){return x.fundo&&cutLines(x).some(function(l){return l.names[0]==='Fundo'})&&mbox(x).some(function(b){return b.pk==='Fundo#1'})});
+        R.avisos=av(a);
+        /* tirar a cuba: o fundo volta (regra de sempre da pia) */
+        q('#it3 [data-icuba]').click();await W(150);draw();R.semCuba='cuba '+!!a.cuba+' · fundos '+[m,m2].map(function(x){return String(!!x.fundo)}).join(',');
+        /* cuba em cima do pé e fora do armário: aviso, nada muda */
+        a.cuba={w:500,d:400,x:30};draw();var w0=a.w,x0=a.cuba.x;R.avisoPe=ilmAvisos(a).filter(function(q){return q.k==='item'}).map(function(q){return q.t}).join(' | ')+' · nada mudou '+(a.w===w0&&a.cuba.x===x0);
+        R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["itens"] as? String, "cooktop true · cuba true · cuba 230..730 · cook 1438..2018")
+        XCTAssertEqual(o["tresD"] as? String, "cuba true · cook true")
+        XCTAssertEqual(o["planta"] as? String, "cuba true · cook true")
+        XCTAssertEqual(o["marmoraria"] as? String, "Pra marmorariaPlaca · 2400 × 935 mm · espessura 30 mmPernas (cascata) · 2 × 935 × 820 mmRecorte da cuba · 500 × 400 mm · a 230 da ponta esquerda e 415 da borda de trásCooktop (vidro 580 × 510 mm) · recorte pela medida do fabricante · centro a 1728 da ponta esquerda e 615 da borda de trás")
+        XCTAssertEqual(o["pia"] as? String, "embaixo da cuba 1 · fundo false · fundo no corte false · fundo no 3D false · o outro com fundo no corte e no 3D true")
+        XCTAssertEqual(o["avisos"] as? String, "nenhum")
+        XCTAssertEqual(o["semCuba"] as? String, "cuba false · fundos true,true")
+        XCTAssertEqual(o["avisoPe"] as? String, "A cuba passa 220 mm da borda da pedra. | A cuba fica 30 mm em cima do pé de pedra da ponta esquerda. | A cuba (200 mm pra baixo da pedra) bate em lateral esquerda (15 mm) de Base 900 × 820 × 560. · nada mudou true")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /// ILHA-MODULO (ponto 7): mover o armário dentro da ilha pelos campos, ＋/− e arrasto do livre; passar do pé/pedra = aviso no quadro e no projeto, pedra/cuba/cooktop não andam; mover/girar a ilha leva o armário; Aumentar a ilha com ↶.
+    func testILHAMOD_MoverOArmarioDentroDaIlhaAvisaNaoMudaPedraEAIlhaLevaJunto() async throws {
+        let web = try await editor()
+        let o = try await run(web, Self.ilhaModBase + #"""
+        /* ILHAMOD-4: mover o armário dentro da ilha (campos, arrasto do livre) · passar do pé/pedra = aviso, nada muda sozinho · mover/girar a ilha leva o armário · "Aumentar a ilha" com ↶ */
+        draw();open3D();await W(400);var M=cozinha(),m=M[0];var r=ilmLeva(0,'nova',false),a=r.a;a.cook={};a.cuba={w:500,d:400};draw();
+        var q=function(s){return document.querySelector(s)},G0=JSON.stringify(islItensGeo(a)),A0=JSON.stringify([a.w,a.d,a.h,a.st]),P0=pk(m),C0=cl(m);
+        /* campos da aba Armários */
+        __islApi2.sel(a.id,'arm');await W(200);await W(800);var inp=q('#it3 [data-ilmf="px"]');R.campo=inp?'px '+inp.value:'sem campo';
+        inp.value='230';inp.dispatchEvent(new Event('change',{bubbles:true}));await W(200);
+        R.passou='px '+ilmPosGet(m,'px')+' · avisos '+ilmAvisos(a).map(function(x){return x.t}).join(' | ')+' · pedra/cuba/cooktop iguais '+(JSON.stringify(islItensGeo(a))===G0&&JSON.stringify([a.w,a.d,a.h,a.st])===A0)+' · peças iguais '+(pk(m)===P0&&cl(m)===C0);
+        var ib=q('#it3 [data-ilmav]');R.quadroAvisa=ib?(/Nada foi mudado/.test(ib.textContent)?'aviso no quadro':'?'):'sem aviso';
+        R.avisoProjeto=String((window.fgForaParede?fgForaParede():[]).filter(function(x){return /Ilha 1:/.test(x.texto)}).length>0);
+        /* ＋/− */
+        q('#it3 [data-ilm="pos"][data-ilmk="px"][data-ilmd="-10"]').click();await W(150);R.menos='px '+ilmPosGet(m,'px');
+        /* arrastar o livre (mesma conta do Mover no 3D / Planta): dentro da ilha pode */
+        var lx=m.lx,px=ilmPosGet(m,'px');var ok=lvTenta(m,m.lx+100,m.lz);draw();R.arrasto=(ok?'andou':'bloqueou')+' · dentro da ilha andou '+Math.abs(ilmPosGet(m,'px')-px);
+        /* mover e girar a ilha: o armário vai junto (mesmo lugar dentro dela) */
+        var c1=JSON.stringify(ilmCaixa(m)),w1=uni(mbox(m));a.x+=400;draw();var w2=uni(mbox(m));R.ilhaAnda='dentro igual '+(JSON.stringify(ilmCaixa(m))===c1)+' · andou na sala '+r0(w2.x0-w1.x0)+' · entram '+dentro(m,a);
+        a.rot=90;draw();R.ilhaGira='dentro igual '+(JSON.stringify(ilmCaixa(m))===c1)+' · giro do armário '+m.rot+' · entram '+dentro(m,a);a.rot=0;draw();
+        /* aumentar a ilha (botão do aviso): o armário fica no lugar na sala, a ilha cresce */
+        __islApi2.sel(a.id,'arm');await W(800);var wb=uni(mbox(m)),aw=a.w;var bt=q('#it3 [data-ilm="ajusta"]');R.botao=bt?'tem':'sem';if(bt)bt.click();await W(200);var wa=uni(mbox(m));
+        R.ajustou='ilha '+aw+' → '+a.w+' · armário no mesmo lugar '+(r0(wa.x0)===r0(wb.x0)&&r0(wa.z0)===r0(wb.z0))+' · avisos do armário '+ilmAvisos(a).filter(function(x){return x.m}).length+' · entram '+dentro(m,a);
+        await und();a=S.isl[0];m=S.mods[0];R.desfez='ilha '+a.w+' · '+ilmAvisos(a).filter(function(x){return x.m}).length+' aviso';
+        R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["campo"] as? String, "px 30")
+        XCTAssertEqual(o["passou"] as? String, "px 230 · avisos Base 900 × 820 × 560 entra 200 mm no pé e passa 170 mm da ponta da pedra. | O cooktop passa 21 mm da borda da pedra. | O cooktop fica 30 mm em cima do pé de pedra da ponta direita. | A cuba (200 mm pra baixo da pedra) bate em lateral esquerda (15 mm) de Base 900 × 820 × 560. | A cuba e o cooktop entram 137 mm um no outro. · pedra/cuba/cooktop iguais true · peças iguais true")
+        XCTAssertEqual(o["quadroAvisa"] as? String, "aviso no quadro")
+        XCTAssertEqual(o["avisoProjeto"] as? String, "true")
+        XCTAssertEqual(o["menos"] as? String, "px 220")
+        XCTAssertEqual(o["arrasto"] as? String, "andou · dentro da ilha andou 100")
+        XCTAssertEqual(o["ilhaAnda"] as? String, "dentro igual true · andou na sala 400 · entram 11")
+        XCTAssertEqual(o["ilhaGira"] as? String, "dentro igual true · giro do armário 90 · entram 11")
+        XCTAssertEqual(o["botao"] as? String, "tem")
+        XCTAssertEqual(o["ajustou"] as? String, "ilha 960 → 1050 · armário no mesmo lugar true · avisos do armário 1 · entram 4")
+        XCTAssertEqual(o["desfez"] as? String, "ilha 960 · 2 aviso")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
 }

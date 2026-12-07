@@ -28780,7 +28780,10 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         var T=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(t&&!t.act)T.push(t)})});
         var pc=function(m){return JSON.stringify(partsOf(m).filter(function(p){return !p.noCut}).map(function(p){return [p.pk||p.name,p.cl,p.cw]}))+'#'+JSON.stringify(cutLines(m).map(function(l){return [l.L,l.W,l.qty]}))};
         var n=0,dif=[],volta=[],acima=[],nm=0,code2={},tela=[];
-        for(var i=0;i<T.length;i++){S.mods=[];S.fr=[];S.stones=[];newTpl(JSON.parse(JSON.stringify(T[i])));var m=S.m;if(!m)continue;nm++;var M0=JSON.stringify(m);
+        /* MEDIDAS-POL-EUA (Adauto 06/12/2026): em polegada o balcão/aéreo novo passou a nascer 876 × 609 / 762 × 304; esta varredura continua sobre os MESMOS
+           padrões de antes (820/560/750/350 ±8/16", onde caem os casos 32 1/8" e 35 5/16" do Code 2): o módulo nasce com o padrão de fábrica (ARQ_UN só na criação)
+           e todo o resto (leitura, tela, peças) roda em polegada, como antes. Asserts iguais; a medida americana tem os testMEDIDASPOLEUA_* */
+        for(var i=0;i<T.length;i++){S.mods=[];S.fr=[];S.stones=[];var u0_=window.ARQ_UN;window.ARQ_UN='mm';try{newTpl(JSON.parse(JSON.stringify(T[i])))}finally{window.ARQ_UN=u0_}var m=S.m;if(!m)continue;nm++;var M0=JSON.stringify(m);
           ['w','h','d'].forEach(function(k){var d0=+m[k];if(!(d0>0))return;var b=Math.round(d0/1.5875);for(var j=-8;j<=8;j++){var ex=(b+j)*1.5875,fr=UN.inStr(ex,'near'),mm=+UN.parse(fr);n++;
             if(fr==='35 5/16'||fr==='32 1/8')code2[fr]=mm;if(mm>ex+1e-9)acima.push(fr);if(UN.inStr(mm,'campo')!==fr)volta.push(fr+'→'+mm);
             var a=JSON.parse(M0),f=JSON.parse(M0);a[k]=mm;f[k]=Math.floor(ex+1e-9);if(pc(a)!==pc(f))dif.push(T[i].n+' '+k+'='+fr);
@@ -28852,6 +28855,212 @@ return JSON.stringify({out:'cenas '+R.cenas+' · comparações '+R.cmp+' · dife
         XCTAssertEqual(o["reabrir"] as? String, "true · true")
         XCTAssertEqual(o["campo"] as? String, "23 11/16 · 601", "601 mm = 23,66\" → 23 11/16 (1/16 de baixo com tolerância de 1 mm); quem lê recebe 601")
         XCTAssertEqual(o["mm"] as? String, "true · true")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POL-EUA (Adauto 06/12/2026: "Módulos medida EUA — só na versão em polegadas; não alterar quando não solicitado").
+    // Com a tela em polegada, o módulo NOVO que nasceria com a altura/profundidade padrão de fábrica ganha o padrão americano, no mm inteiro de BAIXO (§5):
+    // balcão 34 1/2" × 24" = 876 × 609 · aéreo 30" × 12" = 762 × 304. Largura, b, pedra e rodapé não mudam; torre e item com medida própria ficam;
+    // com pedra no projeto o balcão segue nascendo na pedra; Ajustes da pessoa diferentes do de fábrica valem. mm e cm: iguais à 0ccf89f3.
+    // Falha na 0ccf89f3 (balcão 820 × 560, aéreo 750 × 350 em polegada).
+    func testMEDIDASPOLEUA_ModuloNovoEmPolegadaNasceComAMedidaAmericana() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sc=function(env,pedra){loadState(initLimpo());S.W=8000;S.H=2700;S.env=env;if(pedra){S.stones=[{id:1,x:0,w:7000,d:600,t:820,e:40,items:[]}];S.st=S.stones[0]}else{S.stones=[];S.st=null}draw()};
+        var md=function(m){return m.w+' × '+m.h+' × '+m.d+' · b '+m.b};var cria=function(f,env,pedra){sc(env||'cozinha',pedra);f();return md(S.m)};var tpl=function(n,env,pedra){return cria(function(){newTpl(T0(n))},env,pedra)};
+        arqueUnidade('in');await W(30);
+        /* balcão: catálogo (cozinha e móvel livre), + Base (newMod), módulo na lateral (addWing), canto (mkCorner): 34 1/2" × 24" = 876 × 609 (mm inteiro de baixo) */
+        R.balcao=[tpl('Balcão 2 portas'),tpl('Balcão 2 portas','livre'),cria(function(){newMod(false)}),cria(function(){addWing('e')}),cria(function(){mkCorner('e')})].join(' | ');
+        /* aéreo: catálogo, + Superior (newMod) e o basculante (altura própria de 400 fica; profundidade padrão vira 12") */
+        R.aereo=[tpl('Aéreo 2 portas'),tpl('Aéreo 2 portas','livre'),cria(function(){newMod(true)}),tpl('Aéreo basculante')].join(' | ');
+        /* item com medida própria: só o valor que É o padrão de fábrica muda; torre, gabinete, aéreo sobre geladeira e guarda-roupa ficam */
+        R.proprio=[tpl('Balcão com laterais até o piso','livre'),tpl('Despenseiro'),tpl('Torre quente (forno)'),tpl('Gabinete 2 portas'),tpl('Aéreo sobre geladeira'),tpl('Guarda-roupa 2 vãos')].join(' | ');
+        /* com pedra no projeto: o balcão nasce na pedra (como antes, a pedra não muda); o aéreo não depende da pedra */
+        R.pedra=[tpl('Balcão 2 portas','cozinha',1),cria(function(){newMod(false)},'cozinha',1),tpl('Aéreo 2 portas','cozinha',1)].join(' | ');
+        /* Ajustes da pessoa diferentes do de fábrica: o dela vale (só o outro valor fica americano) */
+        var bk=JSON.stringify(PR.std);PR.std.supH=700;PR.std.baseD=580;R.ajustes=[tpl('Aéreo 2 portas'),tpl('Balcão 2 portas','livre'),cria(function(){newMod(true)})].join(' | ');PR.std=JSON.parse(bk);
+        /* peças: a lateral do balcão e do aéreo americanos no partsOf e no plano de corte */
+        sc('cozinha');newTpl(T0('Balcão 2 portas'));newTpl(T0('Aéreo 2 portas'));var P=S.mods.map(function(m){return partsOf(m).filter(function(p){return !p.noCut})});
+        var lat=function(i){return P[i].filter(function(p){return /^Lateral (esquerda|direita)$/.test(p.name)})[0]};
+        R.pecas=S.mods.map(function(m,i){var L=lat(i);return L?L.cl+' × '+L.cw:'-'}).join(' | ');
+        R.corte=S.mods.map(function(m,i){var L=lat(i);return !!L&&cutLines(m).some(function(l){return l.L===L.cl&&l.W===L.cw})}).join(' · ');
+        /* mm e cm: nada disso muda */
+        var mmcm=[];['mm','cm'].forEach(function(u){arqueUnidade(u);mmcm.push(tpl('Balcão 2 portas')+' / '+tpl('Aéreo 2 portas')+' / '+cria(function(){newMod(false)})+' / '+cria(function(){newMod(true)}))});R.mmcm=mmcm.join(' | ');
+        arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["balcao"] as? String, "900 × 876 × 609 · b 0 | 900 × 876 × 609 · b 0 | 900 × 876 × 609 · b 0 | 900 × 876 × 609 · b 0 | 900 × 876 × 609 · b 0", "catálogo (cozinha e móvel livre), + Base, módulo na lateral e canto: 34 1/2\" × 24\" = 876 × 609; largura e b iguais")
+        XCTAssertEqual(o["aereo"] as? String, "1000 × 762 × 304 · b 1750 | 1000 × 762 × 304 · b 1750 | 900 × 762 × 304 · b 1750 | 900 × 400 × 304 · b 1750", "catálogo, + Superior: 30\" × 12\" = 762 × 304; o basculante fica com a altura própria (400) e ganha só a profundidade")
+        XCTAssertEqual(o["proprio"] as? String, "800 × 870 × 609 · b 0 | 600 × 2200 × 560 · b 0 | 600 × 2200 × 560 · b 0 | 800 × 550 × 450 · b 250 | 800 × 400 × 600 · b 1800 | 1800 × 2400 × 550 · b 0", "medida própria: só o valor que é o padrão de fábrica muda (870 fica); torre, gabinete, aéreo sobre geladeira e guarda-roupa iguais")
+        XCTAssertEqual(o["pedra"] as? String, "900 × 820 × 554 · b 0 | 900 × 820 × 560 · b 0 | 1000 × 762 × 304 · b 1560", "com pedra no projeto o balcão nasce na pedra, como antes (a pedra não muda)")
+        XCTAssertEqual(o["ajustes"] as? String, "1000 × 700 × 304 · b 1750 | 900 × 876 × 580 · b 0 | 900 × 700 × 304 · b 1750", "Ajustes da pessoa (aéreo 700, profundidade do balcão 580) valem; o outro valor fica americano")
+        XCTAssertEqual(o["pecas"] as? String, "746 × 609 | 732 × 304", "lateral do balcão 876 − 130 = 746 × 609 e do aéreo 762 − 30 = 732 × 304 no partsOf")
+        XCTAssertEqual(o["corte"] as? String, "true · true", "a mesma lateral no plano de corte")
+        XCTAssertEqual(o["mmcm"] as? String, "900 × 820 × 560 · b 0 / 1000 × 750 × 350 · b 1750 / 900 × 820 × 560 · b 0 / 900 × 750 × 350 · b 1750 | 900 × 820 × 560 · b 0 / 1000 × 750 × 350 · b 1750 / 900 × 820 × 560 · b 0 / 900 × 750 × 350 · b 1750", "mm e cm: o de sempre")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POL-EUA (Adauto 06/12/2026): catálogo inteiro, polegada × mm, item a item (cozinha sem pedra). Só troca o valor que é o padrão de fábrica:
+    // balcão 820→876 e 560→609, aéreo 750→762 e 350→304; largura, b e torres (h ≥ 1500) iguais. Dividido em 2 (cozinha · móvel livre) pelo limite de 120 s do iOS.
+    func testMEDIDASPOLEUA_CatalogoInteiroEmPolegadaSoOPadraoDeFabricaMuda1de2() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={env:'cozinha'};
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sc=function(env,pedra){loadState(initLimpo());S.W=8000;S.H=2700;S.env=env;if(pedra){S.stones=[{id:1,x:0,w:7000,d:600,t:820,e:40,items:[]}];S.st=S.stones[0]}else{S.stones=[];S.st=null}draw()};
+        /* catálogo inteiro: polegada × mm, item a item. Só o padrão de fábrica troca: balcão 820→876 e 560→609; aéreo 750→762 e 350→304. Largura e b iguais; torre (h ≥ 1500) igual */
+        var sig=function(){var o=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!t||t.act)return;sc(PARTE.env);newTpl(JSON.parse(JSON.stringify(t)));var m=S.m;o.push(m?{n:c.id+' · '+t.n,w:m.w,h:m.h,d:m.d,b:m.b,sup:!!m.sup}:null)})});return o};
+        arqueUnidade('mm');await W(30);var A=sig();arqueUnidade('in');await W(30);var B=sig();var mud=[],fora=[],n=0;
+        A.forEach(function(a,i){var b=B[i];if(!a||!b)return;n++;var ch=0;['w','b'].forEach(function(k){if(a[k]!==b[k])fora.push(a.n+' '+k)});['h','d'].forEach(function(k){if(a[k]===b[k])return;var ok=a.sup?(k==='h'?a[k]===750&&b[k]===762:a[k]===350&&b[k]===304):(a.h<1500&&(k==='h'?a[k]===820&&b[k]===876:a[k]===560&&b[k]===609));if(!ok)fora.push(a.n+' '+k+' '+a[k]+'→'+b[k]);ch=1});if(ch)mud.push(a.n+' '+b.h+'×'+b.d)});
+        R.catalogo=n+' itens · '+mud.length+' americanos · fora do padrão '+fora.length+(fora.length?': '+fora.slice(0,4).join(' ; '):'');R.lista=mud.join(' ; ');
+        arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "147 itens · 31 americanos · fora do padrão 0", "31 itens nascem americanos; nenhum valor fora do padrão de fábrica muda")
+        XCTAssertEqual(o["lista"] as? String, "inf · Balcão 2 portas 876×609 ; inf · Balcão 1 porta 876×609 ; inf · Balcão da pia (cuba) 876×609 ; inf · Gaveteiro 3 gavetas 876×609 ; inf · Gaveteiro 4 gavetas 876×609 ; inf · Balcão porta + gavetas 876×609 ; inf · Porta-tempero 876×609 ; inf · Balcão forno embutido 876×609 ; inf · Balcão aberto (prateleira) 876×609 ; inf · Balcão 2 gavetas 876×609 ; inf · Balcão 2 portas + 4 gavetas 876×609 ; inf · Balcão 2 portas + 8 gavetas (gaveteiro nas duas pontas) 876×609 ; inf · Balcão 3 portas + 4 gavetas 876×609 ; inf · Balcão com laterais até o piso 876×609 ; inf · Balcão sem lateral direita (usa a do vizinho) 876×609 ; inf · Balcão sem laterais (entre dois módulos) 876×609 ; sup · Aéreo 2 portas 762×304 ; sup · Aéreo 1 porta 762×304 ; sup · Aéreo basculante 400×304 ; sup · Aéreo nicho aberto 762×304 ; sup · Cristaleira (porta de vidro) 762×304 ; sup · Aéreo com divisória 762×304 ; sup · Aéreo sem lateral direita (usa a do vizinho) 762×304 ; canto · Canto em L (aéreo) · esquerdo 762×304 ; canto · Canto em L (aéreo) · direito 762×304 ; canto · Balcão canto cego · cego na direita (porta na esquerda) 876×609 ; canto · Balcão canto cego · cego na esquerda (porta na direita) 876×609 ; canto · Aéreo canto cego · cego na direita 762×304 ; canto · Aéreo canto cego · cego na esquerda 762×304 ; sala · Módulo superior livre (nicho aberto) 400×304 ; painel · Módulo superior livre (nicho aberto) 400×304")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POL-EUA (Adauto 06/12/2026): catálogo inteiro, polegada × mm, item a item (móvel livre). Só troca o valor que é o padrão de fábrica:
+    // balcão 820→876 e 560→609, aéreo 750→762 e 350→304; largura, b e torres (h ≥ 1500) iguais. Dividido em 2 (cozinha · móvel livre) pelo limite de 120 s do iOS.
+    func testMEDIDASPOLEUA_CatalogoInteiroEmPolegadaSoOPadraoDeFabricaMuda2de2() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={env:'livre'};
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sc=function(env,pedra){loadState(initLimpo());S.W=8000;S.H=2700;S.env=env;if(pedra){S.stones=[{id:1,x:0,w:7000,d:600,t:820,e:40,items:[]}];S.st=S.stones[0]}else{S.stones=[];S.st=null}draw()};
+        /* catálogo inteiro: polegada × mm, item a item. Só o padrão de fábrica troca: balcão 820→876 e 560→609; aéreo 750→762 e 350→304. Largura e b iguais; torre (h ≥ 1500) igual */
+        var sig=function(){var o=[];CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!t||t.act)return;sc(PARTE.env);newTpl(JSON.parse(JSON.stringify(t)));var m=S.m;o.push(m?{n:c.id+' · '+t.n,w:m.w,h:m.h,d:m.d,b:m.b,sup:!!m.sup}:null)})});return o};
+        arqueUnidade('mm');await W(30);var A=sig();arqueUnidade('in');await W(30);var B=sig();var mud=[],fora=[],n=0;
+        A.forEach(function(a,i){var b=B[i];if(!a||!b)return;n++;var ch=0;['w','b'].forEach(function(k){if(a[k]!==b[k])fora.push(a.n+' '+k)});['h','d'].forEach(function(k){if(a[k]===b[k])return;var ok=a.sup?(k==='h'?a[k]===750&&b[k]===762:a[k]===350&&b[k]===304):(a.h<1500&&(k==='h'?a[k]===820&&b[k]===876:a[k]===560&&b[k]===609));if(!ok)fora.push(a.n+' '+k+' '+a[k]+'→'+b[k]);ch=1});if(ch)mud.push(a.n+' '+b.h+'×'+b.d)});
+        R.catalogo=n+' itens · '+mud.length+' americanos · fora do padrão '+fora.length+(fora.length?': '+fora.slice(0,4).join(' ; '):'');R.lista=mud.join(' ; ');
+        arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["catalogo"] as? String, "147 itens · 31 americanos · fora do padrão 0", "31 itens nascem americanos; nenhum valor fora do padrão de fábrica muda")
+        XCTAssertEqual(o["lista"] as? String, "inf · Balcão 2 portas 876×609 ; inf · Balcão 1 porta 876×609 ; inf · Balcão da pia (cuba) 876×609 ; inf · Gaveteiro 3 gavetas 876×609 ; inf · Gaveteiro 4 gavetas 876×609 ; inf · Balcão porta + gavetas 876×609 ; inf · Porta-tempero 876×609 ; inf · Balcão forno embutido 876×609 ; inf · Balcão aberto (prateleira) 876×609 ; inf · Balcão 2 gavetas 876×609 ; inf · Balcão 2 portas + 4 gavetas 876×609 ; inf · Balcão 2 portas + 8 gavetas (gaveteiro nas duas pontas) 876×609 ; inf · Balcão 3 portas + 4 gavetas 876×609 ; inf · Balcão com laterais até o piso 870×609 ; inf · Balcão sem lateral direita (usa a do vizinho) 876×609 ; inf · Balcão sem laterais (entre dois módulos) 876×609 ; sup · Aéreo 2 portas 762×304 ; sup · Aéreo 1 porta 762×304 ; sup · Aéreo basculante 400×304 ; sup · Aéreo nicho aberto 762×304 ; sup · Cristaleira (porta de vidro) 762×304 ; sup · Aéreo com divisória 762×304 ; sup · Aéreo sem lateral direita (usa a do vizinho) 762×304 ; canto · Canto em L (aéreo) · esquerdo 762×304 ; canto · Canto em L (aéreo) · direito 762×304 ; canto · Balcão canto cego · cego na direita (porta na esquerda) 876×609 ; canto · Balcão canto cego · cego na esquerda (porta na direita) 876×609 ; canto · Aéreo canto cego · cego na direita 762×304 ; canto · Aéreo canto cego · cego na esquerda 762×304 ; sala · Módulo superior livre (nicho aberto) 400×304 ; painel · Módulo superior livre (nicho aberto) 400×304")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POL-EUA (Adauto 06/12/2026): em mm nada muda. Catálogo inteiro (itens de índice % 2 = 0) e + Base, + Superior, módulo na lateral e canto em cozinha sem pedra, móvel livre e
+    // cozinha com pedra: soma de w/h/d/b e da área de cada peça de corte igual à da 0ccf89f3 (conferida no Chromium nas duas versões).
+    func testMEDIDASPOLEUA_EmMmCatalogoEBotoesDeCriarIguaisAoDeAntes1de2() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={u:'mm',r:0};
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sc=function(env,pedra){loadState(initLimpo());S.W=8000;S.H=2700;S.env=env;if(pedra){S.stones=[{id:1,x:0,w:7000,d:600,t:820,e:40,items:[]}];S.st=S.stones[0]}else{S.stones=[];S.st=null}draw()};
+        /* mm e cm: o catálogo inteiro e os botões de criar (cozinha sem pedra, móvel livre, cozinha com pedra) dão o mesmo da 0ccf89f3: soma de w/h/d/b e da área de cada peça de corte, conferida lá no Chromium */
+        var k=0,s=0,n=0,ad=function(m){k++;s+=k*(m.w+3*m.h+7*m.d+11*(+m.b||0));partsOf(m).forEach(function(p){if(!p.noCut)s+=Math.round((+p.cl||0)*(+p.cw||0)/100)})},i=0;
+        arqueUnidade(PARTE.u);await W(30);
+        [['cozinha',0],['livre',0],['cozinha',1]].forEach(function(e){CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!t||t.act)return;if((i++)%2!==PARTE.r)return;sc(e[0],e[1]);newTpl(JSON.parse(JSON.stringify(t)));if(S.m){n++;ad(S.m)}})});
+         if(PARTE.r===0)[function(){newMod(false)},function(){newMod(true)},function(){addWing('e')},function(){mkCorner('e')}].forEach(function(f){sc(e[0],e[1]);f();n++;ad(S.m)})});
+        R.soma=n+' · '+Math.round(s);R.un=window.ARQ_UN;arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["soma"] as? String, "220 · 316442007", "igual à 0ccf89f3")
+        XCTAssertEqual(o["un"] as? String, "mm")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POL-EUA (Adauto 06/12/2026): em mm nada muda. Catálogo inteiro (itens de índice % 2 = 1) em cozinha sem pedra, móvel livre e
+    // cozinha com pedra: soma de w/h/d/b e da área de cada peça de corte igual à da 0ccf89f3 (conferida no Chromium nas duas versões).
+    func testMEDIDASPOLEUA_EmMmCatalogoEBotoesDeCriarIguaisAoDeAntes2de2() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={u:'mm',r:1};
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sc=function(env,pedra){loadState(initLimpo());S.W=8000;S.H=2700;S.env=env;if(pedra){S.stones=[{id:1,x:0,w:7000,d:600,t:820,e:40,items:[]}];S.st=S.stones[0]}else{S.stones=[];S.st=null}draw()};
+        /* mm e cm: o catálogo inteiro e os botões de criar (cozinha sem pedra, móvel livre, cozinha com pedra) dão o mesmo da 0ccf89f3: soma de w/h/d/b e da área de cada peça de corte, conferida lá no Chromium */
+        var k=0,s=0,n=0,ad=function(m){k++;s+=k*(m.w+3*m.h+7*m.d+11*(+m.b||0));partsOf(m).forEach(function(p){if(!p.noCut)s+=Math.round((+p.cl||0)*(+p.cw||0)/100)})},i=0;
+        arqueUnidade(PARTE.u);await W(30);
+        [['cozinha',0],['livre',0],['cozinha',1]].forEach(function(e){CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!t||t.act)return;if((i++)%2!==PARTE.r)return;sc(e[0],e[1]);newTpl(JSON.parse(JSON.stringify(t)));if(S.m){n++;ad(S.m)}})});
+         if(PARTE.r===0)[function(){newMod(false)},function(){newMod(true)},function(){addWing('e')},function(){mkCorner('e')}].forEach(function(f){sc(e[0],e[1]);f();n++;ad(S.m)})});
+        R.soma=n+' · '+Math.round(s);R.un=window.ARQ_UN;arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["soma"] as? String, "209 · 283937156", "igual à 0ccf89f3")
+        XCTAssertEqual(o["un"] as? String, "mm")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POL-EUA (Adauto 06/12/2026): em cm nada muda. Catálogo inteiro (itens de índice % 2 = 0) e + Base, + Superior, módulo na lateral e canto em cozinha sem pedra, móvel livre e
+    // cozinha com pedra: soma de w/h/d/b e da área de cada peça de corte igual à da 0ccf89f3 (conferida no Chromium nas duas versões).
+    func testMEDIDASPOLEUA_EmCmCatalogoEBotoesDeCriarIguaisAoDeAntes1de2() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={u:'cm',r:0};
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sc=function(env,pedra){loadState(initLimpo());S.W=8000;S.H=2700;S.env=env;if(pedra){S.stones=[{id:1,x:0,w:7000,d:600,t:820,e:40,items:[]}];S.st=S.stones[0]}else{S.stones=[];S.st=null}draw()};
+        /* mm e cm: o catálogo inteiro e os botões de criar (cozinha sem pedra, móvel livre, cozinha com pedra) dão o mesmo da 0ccf89f3: soma de w/h/d/b e da área de cada peça de corte, conferida lá no Chromium */
+        var k=0,s=0,n=0,ad=function(m){k++;s+=k*(m.w+3*m.h+7*m.d+11*(+m.b||0));partsOf(m).forEach(function(p){if(!p.noCut)s+=Math.round((+p.cl||0)*(+p.cw||0)/100)})},i=0;
+        arqueUnidade(PARTE.u);await W(30);
+        [['cozinha',0],['livre',0],['cozinha',1]].forEach(function(e){CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!t||t.act)return;if((i++)%2!==PARTE.r)return;sc(e[0],e[1]);newTpl(JSON.parse(JSON.stringify(t)));if(S.m){n++;ad(S.m)}})});
+         if(PARTE.r===0)[function(){newMod(false)},function(){newMod(true)},function(){addWing('e')},function(){mkCorner('e')}].forEach(function(f){sc(e[0],e[1]);f();n++;ad(S.m)})});
+        R.soma=n+' · '+Math.round(s);R.un=window.ARQ_UN;arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["soma"] as? String, "220 · 316442007", "igual à 0ccf89f3")
+        XCTAssertEqual(o["un"] as? String, "cm")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POL-EUA (Adauto 06/12/2026): em cm nada muda. Catálogo inteiro (itens de índice % 2 = 1) em cozinha sem pedra, móvel livre e
+    // cozinha com pedra: soma de w/h/d/b e da área de cada peça de corte igual à da 0ccf89f3 (conferida no Chromium nas duas versões).
+    func testMEDIDASPOLEUA_EmCmCatalogoEBotoesDeCriarIguaisAoDeAntes2de2() async throws {
+        executionTimeAllowance = 600
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var PARTE={u:'cm',r:1};
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sc=function(env,pedra){loadState(initLimpo());S.W=8000;S.H=2700;S.env=env;if(pedra){S.stones=[{id:1,x:0,w:7000,d:600,t:820,e:40,items:[]}];S.st=S.stones[0]}else{S.stones=[];S.st=null}draw()};
+        /* mm e cm: o catálogo inteiro e os botões de criar (cozinha sem pedra, móvel livre, cozinha com pedra) dão o mesmo da 0ccf89f3: soma de w/h/d/b e da área de cada peça de corte, conferida lá no Chromium */
+        var k=0,s=0,n=0,ad=function(m){k++;s+=k*(m.w+3*m.h+7*m.d+11*(+m.b||0));partsOf(m).forEach(function(p){if(!p.noCut)s+=Math.round((+p.cl||0)*(+p.cw||0)/100)})},i=0;
+        arqueUnidade(PARTE.u);await W(30);
+        [['cozinha',0],['livre',0],['cozinha',1]].forEach(function(e){CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!t||t.act)return;if((i++)%2!==PARTE.r)return;sc(e[0],e[1]);newTpl(JSON.parse(JSON.stringify(t)));if(S.m){n++;ad(S.m)}})});
+         if(PARTE.r===0)[function(){newMod(false)},function(){newMod(true)},function(){addWing('e')},function(){mkCorner('e')}].forEach(function(f){sc(e[0],e[1]);f();n++;ad(S.m)})});
+        R.soma=n+' · '+Math.round(s);R.un=window.ARQ_UN;arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["soma"] as? String, "209 · 283937156", "igual à 0ccf89f3")
+        XCTAssertEqual(o["un"] as? String, "cm")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // MEDIDAS-POL-EUA (Adauto 06/12/2026): só a CRIAÇÃO muda. Projeto antigo (gravado em mm) abre em polegada igual e nada é regravado;
+    // cópia, colar e duplicar de módulo que já existe ficam com a medida dele; o americano salva/reabre igual (in e mm); ↶ desfaz a criação.
+    func testMEDIDASPOLEUA_ProjetoAntigoCopiaColarDesfazerEReabrirNaoMudamMedida() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})};window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var R={},e0=__errs.length;
+        var T0=function(n){var it=null;CATS.forEach(function(c){(c.it||[]).forEach(function(q){var t=typeof q==='number'?TPL[q]:q;if(!it&&t&&t.n===n&&!t.act)it=t})});return JSON.parse(JSON.stringify(it))};
+        var sc=function(env,pedra){loadState(initLimpo());S.W=8000;S.H=2700;S.env=env;if(pedra){S.stones=[{id:1,x:0,w:7000,d:600,t:820,e:40,items:[]}];S.st=S.stones[0]}else{S.stones=[];S.st=null}draw()};
+        arqueUnidade('mm');await W(30);
+        /* projeto antigo (gravado em mm antes) abre em polegada sem mudar nada, e nada é regravado */
+        newProjFor({nome:'Cliente EUA',end:'',cidade:'',tel:''});S.W=9000;S.mods=[];draw();newTpl(T0('Balcão 2 portas'));newTpl(T0('Aéreo 2 portas'));newTpl(T0('Gaveteiro 3 gavetas'));saveNow();await W(50);
+        var id=CUR;arqueOpenClient(id);S.tab=0;draw();panel();await W(50);var stM=JSON.stringify(snapState()),pM=JSON.stringify(S.mods.map(partsOf)),pl0=localStorage.getItem('arque.projects.v1');
+        arqueUnidade('in');await W(30);arqueOpenClient(id);S.tab=0;draw();panel();await W(50);
+        R.antigo=(JSON.stringify(snapState())===stM)+' · '+(JSON.stringify(S.mods.map(partsOf))===pM)+' · '+(localStorage.getItem('arque.projects.v1')===pl0)+' · '+S.mods.map(function(m){return m.h+'×'+m.d}).join(' ');
+        /* cópia, duplicar e colar de um módulo que já existe (em polegada): mesma medida do original */
+        var md=function(m){return m?m.w+'×'+m.h+'×'+m.d:'-'};S.m=S.mods[0];var c1=modCopy(S.mods[0]);S.m=S.mods[1];var c2=modCopy(S.mods[1]);
+        S.m=S.mods[0];CLIP_copia();var n0=S.mods.length;CLIP_cola();var c3=S.mods[n0];S.m=S.mods[2];var n1=S.mods.length;SELM_dup();var c5=S.mods[n1];
+        R.copia=[md(c1),md(c2),md(c3),md(c5)].join(' | ');
+        /* o americano nasce, a cópia dele fica igual, salva e reabre igual (em polegada e em mm) */
+        newTpl(T0('Balcão 1 porta'));var us=S.m;var c4=modCopy(us);saveNow();await W(50);arqueOpenClient(id);var reIn=S.mods.filter(function(m){return m.w===450}).map(md).join(',');arqueUnidade('mm');await W(30);arqueOpenClient(id);var reMm=S.mods.filter(function(m){return m.w===450}).map(md).join(',');
+        R.novo=md(us)+' · cópia '+md(c4)+' · reaberto in '+reIn+' · mm '+reMm;
+        /* ↶ desfaz a criação inteira */arqueUnidade('in');await W(30);var k0=S.mods.length,s0=JSON.stringify(S.mods);newTpl(T0('Aéreo 1 porta'));var k1=S.mods.length,h1=S.m.h+'×'+S.m.d;document.getElementById('und').click();await W(100);R.desfaz=h1+' · '+(k1===k0+1)+' · '+(S.mods.length===k0)+' · '+(JSON.stringify(S.mods)===s0);
+        arqueUnidade('mm');R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["antigo"] as? String, "true · true · true · 820×560 750×350 820×560", "projeto antigo: estado, peças e gravado iguais; medidas de antes")
+        XCTAssertEqual(o["copia"] as? String, "900×820×560 | 1000×750×350 | 900×820×560 | 900×820×560", "cópia, colar e duplicar de módulo que já existe: medida do original")
+        XCTAssertEqual(o["novo"] as? String, "450×876×609 · cópia 450×876×609 · reaberto in 450×876×609,450×876×609 · mm 450×876×609,450×876×609", "o americano: cópia, salvar e reabrir em polegada e em mm iguais")
+        XCTAssertEqual(o["desfaz"] as? String, "762×304 · true · true · true")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 

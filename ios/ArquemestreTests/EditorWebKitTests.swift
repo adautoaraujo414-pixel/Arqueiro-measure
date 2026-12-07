@@ -43384,7 +43384,57 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["k5"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,aviso: peças CDE corte CDE 3D CDE · reabre igual", "Armário alto 2 portas")
         XCTAssertEqual(o["k6"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,aviso: peças CDE corte CDE 3D CDE · reabre igual", "Balcão da pia (cuba)")
         XCTAssertEqual(o["k7"] as? String, "tira okok: peças - corte - · põe ok,ok,ok,aviso: peças CDE corte CDE 3D CDE · reabre igual", "Guarda-roupa 2 vãos")
-        XCTAssertEqual(o["k8"] as? String, "tira okok: peças /coluna - corte /coluna - · põe ok,ok,ok,ok: peças BC/coluna DE corte BC/coluna DE 3D BCDE · reabre igual", "maleiro")
+        // TAMP-COLUNA (resposta do Adauto, 07/12/2026): o maleiro nasce sem lateral próprio (antes "" = só o lateral próprio dele, tirado da conta; agora "-" = nenhuma peça dele)
+        XCTAssertEqual(o["k8"] as? String, "tira okok: peças -/coluna - corte -/coluna - · põe ok,ok,ok,ok: peças BC/coluna DE corte BC/coluna DE 3D BCDE · reabre igual", "maleiro")
+        XCTAssertEqual(o["errs"] as? Int, 0)
+    }
+
+    // TAMP-COLUNA (resposta do Adauto, 07/12/2026: "Maleiro de cima tamponamento nasce total na lateral pegando o de baixo tbm até 270"):
+    // maleiro/nicho criado em cima de armário alto livre, armário alto, guarda-roupa ou despenseiro nasce SEM tamponamento lateral próprio: o lado
+    // é uma peça só por lado, do módulo de baixo até o topo da coluna (altura do de baixo sem o rodapé + a do de cima), igual no partsOf, no corte,
+    // no 3D e no orçamento, e igual depois de salvar/reabrir. Antes (bb6d9e68) o autoTamp da criação ligava esquerdo/direito do maleiro: peças de
+    // 450/300 duplicadas por cima da peça da coluna. Projeto antigo com o duplicado abre igual (nada muda sozinho), avisa o quê e quanto, e o botão
+    // "Unificar tamponamento" tira só o lateral do de cima (↶ volta).
+    func testTAMPCOLUNA_MaleiroENichoEmCimaNascemComUmTamponamentoSoPorLadoAteOTopoEAntigoAvisa() async throws {
+        let web = try await editor()
+        let o = try await run(web, #"""
+        window.MINI3OFF=1;PR.setupDone=1;window.toast=function(){};var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},R={},e0=__errs.length;
+        var its=[];CATS.forEach(function(c){(c.it||[]).forEach(function(it){var t=typeof it==='number'?TPL[it]:it;if(t&&!t.act&&t.w&&t.h)its.push(t)})});
+        var T=function(n){return JSON.parse(JSON.stringify(its.filter(function(t){return t.n===n})[0]))};
+        var lat=function(m){return partsOf(m).filter(function(p){return /^Tamponamento (esquerdo|direito)$/.test(p.name)}).map(function(p){return p.name.slice(13,14)+p.h}).join(',')||'-'};
+        var cutL=function(m){return cutLines(m).filter(function(l){return /Tamponamento (esquerdo|direito)/.test(JSON.stringify(l))}).length};
+        var tres=async function(){open3D();await W(250);try{__build()}catch(_){}var n=__boxes().filter(function(b){return /Tamponamento (esquerdo|direito)/.test(String(b.nm||''))}).length;document.getElementById('v3x').click();await W(60);return n};
+        var orc=function(){try{return JSON.stringify(budget(),function(k,v){return k==='m'?undefined:v})}catch(e){return 'ERR'}};
+        /* 1. criar maleiro/nicho em cima (na hora, sem esperar o desenho da criação): o lateral nasce uma peça só por lado, do módulo de baixo até o topo da coluna */
+        for(var n of ['Armário alto livre · montar do zero','Armário alto 2 portas','Guarda-roupa 2 vãos','Despenseiro']){for(var k of ['mal','nic']){
+         try{if(window.SOLO2)soloOff()}catch(_){}loadState(initLimpo());S.W=8000;S.H=2700;draw();newTpl(T(n));try{if(window.SOLO2)soloOff()}catch(_){}var a=S.mods[0];a.x=3000;draw();
+         S.m=a;soloOn(a);RG.tab='est';panel();document.querySelector('#bd [data-rga="stk|'+k+'"]').click();await W(30);soloOff();await W(200);SPC={};draw();
+         var q=S.mods.filter(function(x){return x.stkB})[0],rod=a.rod!==false?(+a.rodMm||0):0,soma=a.h-rod+q.h;
+         var s='base '+a.h+' (rodapé '+rod+') + '+(k==='mal'?'maleiro ':'nicho ')+q.h+' = topo '+(a.h+q.h)+' · coluna ['+lat(a)+'] soma '+soma+' · em cima ['+lat(q)+'] tl'+(q.tl?1:0)+'tr'+(q.tr?1:0)+' · corte '+(cutL(a)+cutL(q))+' · 3D '+(await tres());
+         var pc=function(){return JSON.stringify(S.mods.map(partsOf))+JSON.stringify(S.mods.map(cutLines))},p0=pc(),o0=orc();loadState(JSON.parse(JSON.stringify(snapState())));SPC={};draw();s+=' · reabre '+(pc()===p0&&orc()===o0?'igual':'mudou');
+         R[{'Armário alto livre · montar do zero':'altoLivre','Armário alto 2 portas':'alto2p','Guarda-roupa 2 vãos':'guardaRoupa','Despenseiro':'despenseiro'}[n]+'_'+k]=s}}
+        /* 2. projeto antigo com o duplicado (maleiro com lateral próprio): abre igual, avisa e "Unificar tamponamento" junta; ↶ volta */
+        try{if(window.SOLO2)soloOff()}catch(_){}loadState(initLimpo());S.W=8000;S.H=2700;draw();newTpl(T('Armário alto livre · montar do zero'));try{if(window.SOLO2)soloOff()}catch(_){}var a=S.mods[0];a.x=3000;draw();S.m=a;soloOn(a);RG.tab='est';panel();document.querySelector('#bd [data-rga="stk|mal"]').click();await W(30);soloOff();await W(200);
+        var q=S.mods.filter(function(x){return x.stkB})[0];q.tl=q.tr=true;q.tlAuto=q.trAuto=1;q.tlW=q.trW=30;var J=JSON.stringify(snapState());
+        loadState(JSON.parse(J));SPC={};draw();await W(300);var qa=S.mods.filter(function(x){return x.stkB})[0],ba=S.mods[S.mods.indexOf(qa)===0?1:0];
+        R.antigo='abre: em cima ['+lat(qa)+'] coluna ['+lat(ba)+'] · em cima continua tl'+(qa.tl?1:0)+'tr'+(qa.tr?1:0)+' (nada mudou sozinho)';
+        var g=document.getElementById('gasug'),bt=g&&!g.hidden?[].slice.call(g.querySelectorAll('button')).filter(function(x){return /Unificar tamponamento/.test(x.textContent)})[0]:null;
+        R.aviso=g&&!g.hidden?((g.textContent.match(/tem tamponamento[^:]*: peça duplicada/)||['sem texto'])[0]):'nenhum';
+        if(bt){bt.click();await W(200);SPC={};draw();var qb=S.mods.filter(function(x){return x.stkB})[0];R.unificou='em cima ['+lat(qb)+'] coluna ['+lat(S.mods.filter(function(x){return !x.stkB})[0])+']';document.getElementById('und').click();await W(250);SPC={};draw();var qc=S.mods.filter(function(x){return x.stkB})[0];R.desfez='em cima ['+lat(qc)+']'}else R.unificou='sem botão';
+        R.errs=__errs.length-e0;return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["altoLivre_mal"] as? String, "base 2200 (rodapé 100) + maleiro 450 = topo 2650 · coluna [e2550,d2550] soma 2550 · em cima [-] tl0tr0 · corte 3 · 3D 10 · reabre igual")
+        XCTAssertEqual(o["altoLivre_nic"] as? String, "base 2200 (rodapé 100) + nicho 300 = topo 2500 · coluna [e2400,d2400] soma 2400 · em cima [-] tl0tr0 · corte 3 · 3D 10 · reabre igual")
+        XCTAssertEqual(o["alto2p_mal"] as? String, "base 2400 (rodapé 100) + maleiro 300 = topo 2700 · coluna [e2600,d2600] soma 2600 · em cima [-] tl0tr0 · corte 3 · 3D 10 · reabre igual")
+        XCTAssertEqual(o["alto2p_nic"] as? String, "base 2400 (rodapé 100) + nicho 300 = topo 2700 · coluna [e2600,d2600] soma 2600 · em cima [-] tl0tr0 · corte 3 · 3D 10 · reabre igual")
+        XCTAssertEqual(o["guardaRoupa_mal"] as? String, "base 2400 (rodapé 100) + maleiro 300 = topo 2700 · coluna [e2600,d2600] soma 2600 · em cima [-] tl0tr0 · corte 3 · 3D 10 · reabre igual")
+        XCTAssertEqual(o["guardaRoupa_nic"] as? String, "base 2400 (rodapé 100) + nicho 300 = topo 2700 · coluna [e2600,d2600] soma 2600 · em cima [-] tl0tr0 · corte 3 · 3D 10 · reabre igual")
+        XCTAssertEqual(o["despenseiro_mal"] as? String, "base 2200 (rodapé 100) + maleiro 450 = topo 2650 · coluna [e2550,d2550] soma 2550 · em cima [-] tl0tr0 · corte 3 · 3D 10 · reabre igual")
+        XCTAssertEqual(o["despenseiro_nic"] as? String, "base 2200 (rodapé 100) + nicho 300 = topo 2500 · coluna [e2400,d2400] soma 2400 · em cima [-] tl0tr0 · corte 3 · 3D 10 · reabre igual")
+        XCTAssertEqual(o["antigo"] as? String, "abre: em cima [e450,d450] coluna [e2550,d2550] · em cima continua tl1tr1 (nada mudou sozinho)")
+        XCTAssertEqual(o["aviso"] as? String, "tem tamponamento esquerdo e direito próprio de 450 mm além do da coluna (peça única de ~2550 mm no módulo 1): peça duplicada")
+        XCTAssertEqual(o["unificou"] as? String, "em cima [-] coluna [e2550,d2550]")
+        XCTAssertEqual(o["desfez"] as? String, "em cima [e450,d450]")
         XCTAssertEqual(o["errs"] as? Int, 0)
     }
 }

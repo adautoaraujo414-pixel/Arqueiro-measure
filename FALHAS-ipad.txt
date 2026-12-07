@@ -1,0 +1,14 @@
+commit 3d5a2c57f1c29745ba3a77a70db18fa952b82571 · execução 784 · ipad ·     7406 linhas no log
+==== falhas (mensagem completa) ====
+essAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=18282, error: (null)
+nWatchdog' for process with PID=21780, error: (null)
+e RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=36208, error: (null)
+uireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=32426, error: (null)
+/Users/runner/work/Arqueiro-measure/Arqueiro-measure/ios/ArquemestreTests/EditorWebKitTests.swift:41438: error: -[ArquemestreTests.EditorWebKitTests testSEMBLOQUEIO_H_VoltarPecaAoOriginalComLugarOcupadoVoltaEAvisa] : XCTAssertEqual failed: ("Optional("100,100,120,300,200,15 · nenhum")") is not equal to ("Optional("100,100,300,300,200,15 · nenhum")") - ↶ funciona depois do voltar
+Test Case '-[ArquemestreTests.EditorWebKitTests testSEMBLOQUEIO_H_VoltarPecaAoOriginalComLugarOcupadoVoltaEAvisa]' failed (8.945 seconds).
+==== último teste que começou (se o passo foi interrompido) ====
+Test Case '-[ArquemestreTests.EditorWebKitTests testZOOMROLADA_BotoesDaVistaFuncionamComAPaginaRolada]' started (Iteration 1 of 2).
+==== totais ====
+	 Executed 413 tests, with 1 failure (0 unexpected) in 4814.726 (4816.288) seconds
+	 Executed 413 tests, with 1 failure (0 unexpected) in 4814.726 (4816.299) seconds
+	 Executed 413 tests, with 1 failure (0 unexpected) in 4814.726 (4816.300) seconds

@@ -2068,7 +2068,7 @@ function islRectW(a,x0,x1,z0,z1){var p=islMap(a,x0,z0),q=islMap(a,x1,z1);return 
 function islFoot(a){return a.rot===90?{x0:a.x,x1:a.x+a.d,z0:a.z,z1:a.z+a.w}:{x0:a.x,x1:a.x+a.w,z0:a.z,z1:a.z+a.d}}
 /* pedra (coordenadas da ilha): passa das portas e das pontas (sobra) e, do lado de trás, a sobra pra banqueta */
 function islStoneL(a){var s=a.st;if(!s||!s.on)return null;return {x0:s.cas?0:-s.op,x1:s.cas?a.w:a.w+s.op,z0:-s.ov,z1:a.d+15+s.op,y0:a.h,y1:a.h+s.e}}
-function islExt(a){var L=islStoneL(a),x0=0,x1=a.w,z0=0,z1=a.d+15;if(L){x0=Math.min(x0,L.x0);x1=Math.max(x1,L.x1);z0=Math.min(z0,L.z0);z1=Math.max(z1,L.z1)}if(a.bq&&L&&a.st.ov>=180)z0=Math.min(z0,a.cv?-Math.max(a.st.ov,205)-200:-Math.max(a.st.ov,185)-190);return islRectW(a,x0,x1,z0,z1)}
+function islExt(a){var L=islStoneL(a),x0=0,x1=a.w,z0=0,z1=a.d+15;if(L){x0=Math.min(x0,L.x0);x1=Math.max(x1,L.x1);z0=Math.min(z0,L.z0);z1=Math.max(z1,L.z1)}if(a.bq&&L&&a.st.ov>=180)z0=Math.min(z0,-Math.max(a.st.ov,185)-190);return islRectW(a,x0,x1,z0,z1)}
 function islName(a,j){var k=a.k||'ilha',n=0;(S.isl||[]).forEach(function(q,i){if(i<=j&&(q.k||'ilha')===k)n++});return (k==='pen'?'Península':k==='banc'?'Bancada':k==='mur'?'Mureta':'Ilha')+' '+(n||j+1)}
 function islArea(a){var L=islStoneL(a);if(!L)return 0;var A=(L.x1-L.x0)*(L.z1-L.z0);if(a.st.cas)A+=2*(L.z1-L.z0)*a.h;return A/1e6}
 /* móvel da ilha = um módulo "de mentira" (fora da parede): mesmas peças, folgas e ferragens dos outros */

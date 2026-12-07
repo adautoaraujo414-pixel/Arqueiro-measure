@@ -485,7 +485,6 @@ Detalhes, reprodução e sondas em `AUDITORIA_INTEGRIDADE.md` e `tools/sondas/`.
 - **TAMP-2D-ALVO-PARCIAL:** o teste do 38ed268 falha em 1366×768. Erguer até uma altura que atravessa a pedra faz o módulo pular 875 mm de lado ao soltar (`confineAll`→`stPush`).
 - **VAO-3D-ABERTO:** trocar o vão por gavetas com o 3D aberto não atualiza o 3D.
 
-
 ## P0-01 / ARQ-VAZIO: projects.json vazio ou quebrado apagava a cópia boa do navegador (corrigido em 16/11, commit 73ec2f3)
 - **Como reproduzir:** navegador com projetos, `projects.json` = `[]`. Ao abrir, a lista fica vazia e o navegador é sobrescrito com `[]` (sonda s08a: 1 → 0).
 - **Causa raiz:** na abertura o arquivo vencia sempre que era uma lista, mesmo vazia (`PJS`). Depois, a linha 3085 copiava o arquivo para o `localStorage` quando a lista estava vazia.
@@ -548,7 +547,6 @@ Detalhes, reprodução e sondas em `AUDITORIA_INTEGRIDADE.md` e `tools/sondas/`.
   - painéis "até o teto" que acompanham o pé-direito (`wallFollow`, parte dos painéis): ver a pergunta no relatório;
   - `confine` chamado direto no arrasto do módulo (só o módulo arrastado);
   - `sanBase` (`trav=false`).
-
 
 ## Fase 2 · seleção inteligente (16/11, noite) — branch `claude/arquemestre-fase2-selecao` (de `9ec0869`)
 ### SEL-DIV: divisória ou prateleira de outro módulo mexia na do módulo escolhido (commit d77ff63)
@@ -1500,7 +1498,6 @@ Detalhes, reprodução e sondas em `AUDITORIA_INTEGRIDADE.md` e `tools/sondas/`.
   - **Coordenação:** o Code 2 prepara a correção completa das portas do canto (altura, cava, textura, painel cego, dobradiça) em branch isolada, sobre esta junção.
     - O botão e a marca podem ser os mesmos.
 
-
 ## TAMP-JUNTA — tamponamento automático escondido entre dois módulos encostados (22/11/2026)
 - **Relatado:** Adauto 22/11, com foto: balcão aberto (sem porta) à esquerda do balcão do forno embutido, com pedra, e 4 faixas verticais na junta. Confirmou que o tamponamento apareceu sozinho (automático).
 - **Módulo:** tamponamento automático (`autoTamp`, `tlAuto`/`trAuto`), todos os módulos de parede.
@@ -1803,7 +1800,6 @@ Pedido: "ESPELHOS ULTRARREALISTAS E AUDITORIA GERAL" (Claude 1 audita). Testes `
 - **Correção:** guarda mínima (`if(S.m)defs(S.m)`, `S.m&&S.m.sup`). Projeto com módulo não muda. Efeito: `newProjFor`/`arqueNewProject` agora chegam ao `ATGO=2` (com 0 módulo o autoTamp não faz nada).
 - **Teste:** `testAbrirProjetoSemModuloNaoPerdeObraNemAmbiente` (d80c925, falha antes) · correção a4148a2.
 - **Autorização:** Adauto 23/11 ("Sim, colocar agora") para entrar nesta candidata.
-
 
 ## PROVENÇAL e CONCHA (23/11/2026, branch `claude/portas-provencal-concha`, base `28e24535`)
 - **Pedido:** Adauto, 23/11 14:40, com 6 fotos (ver `REFERENCIAS.md`): portas provençais e puxador concha.
@@ -2600,7 +2596,6 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
   - `testCORTEPRIORIDADE_PecaSempreIdentificadaEtiquetaDaSobraCedeLugarComMetricaDoIPad`: antes "sem identificação 1 (Caixote · régua espaçadora 30 · 815 × 30)"; agora 0, sem callout em cima de etiqueta.
   - Os 6 terços passam a 1366 e a 430, com a métrica normal e com a do iPad forçada.
   - Os testes de corte, sobra e chapa passam.
-
 
 ## REG12-CRIACAO (25/11): o que a bateria achou no caminho — Code 2
 - **1ª versão (6d269a40), revertendo a cada desenho:** a bateria completa deu 7 falhas, as mesmas a 1366 e a 430. Duas eram defeito de verdade:
@@ -3989,7 +3984,6 @@ Sondas independentes em `scratchpad` (Chromium). Editor de antes = `553745a1`.
 - **Correção:** sem a seção "Regras do módulo", a linha não entra. Ela aparece só no painel Estrutura do módulo.
 - **Teste:** o próprio teste do menu rápido (falha antes, passa depois) e os 3 testes das bases continuam passando. Nenhuma expectativa mudou.
 
-
 ## PX-ROTULO (Code 1 achou, Chefe 28/11): o quadro do puxador dizia "Cava de perfil · no topo" e "0 mm mais baixa" pra quase todo puxador — Claude 7
 - **Sintoma:** aba Portas, balcão novo: o cartão marcado é "Cava usinada 30°" (certo: `STD().pux='cava'`, porta +30 em `partsOf`), mas o quadro embaixo dizia "Cava de perfil · no topo" e "A peça fica 0 mm mais baixa e o perfil completa a altura".
 - **Reproduzir:** Balcão 2 portas › aba Portas; escolher cava usinada, gola vertical, barra, bola, passante, fecho toque ou sem puxador.
@@ -4344,7 +4338,6 @@ Bateria completa do 8a4f3eaa, 734 testes, 3 partes: 1366 → 732 ok e 2 falhas; 
 - **Correção:** número editável da camada em cima de algo que já se toca hoje (bolinha do puxador, alça, trena ou cota azul) continua visível, mas o toque vai pra coisa de baixo.
 
 **Testes:** os 2 testes passam em 1366 e 430. Também passam os 4 do P02/P03 e o `testCAMPONUM_MedidaEmbaixoDaAlca`.
-
 
 ## P02-IPAD · filtro "Internas" vazio no CI do iPad (execução 721, 3ad2a366, 29/11) — Code 2
 - **Falha:** `testP02_ReferenciaDoAdautoFiltrosPreferenciaDoAparelhoESemEscrita` falhou nas 2 iterações do iPad: `{"ext":"ext,tamp","int":"","amb":"amb","todas":"amb,ext,tamp"}`. O iPhone 375 e o Chromium passavam.
@@ -5362,7 +5355,6 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
   - troca de parede pelo 3D em Balcão, Aéreo, Torre quente, Guarda-roupa 2 vãos e Rack de TV: parede, peças, ↶, ↷, reabrir;
   - falha na 28ebcb5 (↷ NÃO nos 3 casos e na 1ª troca de parede dos 5) e passa depois em 1366, 430x900x2 e 375x812x3.
 - **Família:** todos os testes que usam ↶/↷ (`und`, `red`, `histGo`, `HIST`), nas 3 larguras: ver o resultado no commit.
-
 
 ## PLANTA-SOLTA · na planta, o móvel solto em cima de outro voltava sozinho pra outro lugar (pedido do Adauto 02/12: "armário ao adicionar em um lugar e ele voltar pro outro sozinho"; achado na checagem geral) — Claude 5
 - **Erro (comprovado):** na planta (vista de cima), depois de adicionar pelo catálogo com a planta aberta, arrastar o móvel, na mesma parede ou trocando de parede (fundo ↔ esquerda ↔ direita), e soltar em cima de outro mandava o móvel sem aviso para o primeiro lugar livre. Exemplos na 1ba1430d: soltou em 1000 e o balcão foi para 1960, o aéreo para 2060, a torre para 1630, o guarda-roupa para 2830; na lateral esquerda, 1050 → 140. Cancelar não existia e o ↶ não tinha o que desfazer da pessoa. Na vista de frente, o mesmo gesto já segue a LIB-COMP (25/11): fica onde soltou + "Colocar mesmo assim" / "Cancelar".
@@ -6951,7 +6943,6 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Risco identificado (não comprovado pela tela, não mexido):** a "cozinha em L automática" (`mkL`), chamada direto com uma parede lateral na tela, monta os módulos em paredes diferentes e sem a pedra. Ela é chamada pela Edição ambiente 3D; não reproduzi pelo toque.
 - **Testes:** `testCANTOFACE_ModuloCriadoNaFaceDaParedeNovaSaiIgualAoDaParedeDeHoje` (32 modelos: 2 por categoria + os 4 cantos × hoje/eixo/inclinada; campos, partsOf, linhas de corte, plano de corte, orçamento, DXF) e `testCANTOFACE_CantoPeloCatalogoEPeloBotaoComOutraParedeNaTelaEProjetoSalvoIntacto`. No c02216e8 o primeiro falha nos 4 cantos ("campos (cnP,gf6,pcv,rbP), partsOf, linhas de corte, plano de corte, orçamento, DXF"); depois passa 32/32.
 
-
 ## TRENA-PROF-DECIMO · profundidade do cômodo com décimo: o painel gravava 3000,6 e o app usava 3001 (auditoria da família trena/medidas, Chefe 04/12/2026) — Claude 8
 - **Erro (reproduzido no eb9c8a7d, 1366x768):** cômodo de hoje (paredes F/L/R), "📐 Medidas" › Cômodo inteiro › Profundidade. Trena manda 3000,4 (ou a pessoa digita 3000,6) e aplica. O dado (`S.RD`) ficava 3000,4 / 3000,6; planta, 3D e paredes laterais usavam 3000 / 3001. Sem aviso.
 - **Causa raiz:** a profundidade que o app usa é `roomD()`, que arredonda pra milímetro inteiro (`Math.round(Math.max(S.RD, need))`). O painel gravava o décimo em `S.RD` e ninguém lia esse décimo.
@@ -6966,7 +6957,6 @@ A mensagem do commit e914abf2 cita só a unidade mm, mas o commit leva também o
 - **Correção (só no painel; a regra do app não mudou):** a prévia avisa "A profundidade fica em 3300 mm e não em 2500 mm: tem móvel ou pedra ou ilha ou abertura até lá. O app não encolhe o cômodo por cima deles.", o botão vira "Aplicar mesmo assim", a confirmação diz "(fica em 3300 mm)" e o campo Profundidade mostra sempre o valor que o app usa (`roomD()`).
 - **Família conferida:** pela parede lateral direto (Comprimento 2500) o app já encolhia a parede e avisava "precisaria andar 835 mm" (comportamento correto). Largura e Pé-direito: avisos iguais aos do app.
 - **Teste:** o mesmo, chaves `profLateral*`. No eb9c8a7d falha: "avisos [] · botão Aplicar" e campo 2500. Depois passa.
-
 
 ## AREALIVRE-ACOES · mover/girar por número, ⧉ ao lado e agrupar no menu de 2 toques do 3D (Chefe 04/12, parte do Claude 6 da Área livre) — Claude 6
 - **Pedido:** sobre o modelo `window.AREALIVRE` (Claude 4, 4ff254f9), no móvel da área livre:
@@ -7459,7 +7449,6 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Cômodo desenhado:** já conferia a pegada dentro do piso do cômodo (comportamento correto).
 - **Teste:** `testAREALIVRE_SemLugarLivreFicaNoCentroEAvisa`. No 74890189 falha ("em 1700,1238" e o aviso de sucesso); depois passa.
 
-
 ## PE-DIREITO-BOTAO · roomClamp: medida/posição nunca cortada sozinha; faltava o botão manual (Chefe 05/12/2026; Claude 4)
 - **Módulo:** todos os módulos (inferiores, superiores, torres, guarda-roupas): altura `m.h` e altura do chão `m.b` contra o pé-direito menos o forro (`S.H-fgh()`).
 - **Levantamento das chamadas do `roomClamp` (base sabado-planta-2 fba67a83):**
@@ -7485,7 +7474,6 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Reprovação do Code 2 (7ec8aa41) e correção:** a foto nova era tirada sem `__HSNAP`, então saía sem o padrão do puxador (`pxStd`) e o ↷ do desconto do puxador voltava com 0 (`testDESFAZPUXADOR_…` quebrou). Agora a foto é tirada como o resto do histórico (`__HSNAP=1` em volta).
 - **Família conferida:** parede (inferior, superior, torre, guarda-roupa, 3 seguidos), lateral esquerda e direita, móvel solto, cantos (catálogo aéreo, botão, guarda-roupa), painel liso, catálogo (cat0).
 - **Teste:** `testREFAZMARCAS_CriarDesfazerERefazerDevolveOModuloIdentico`. No 38102203 falha em 12 dos 13 casos (o painel já voltava igual); depois, 13/13.
-
 
 ## RELOGIO-MARCA · "CORTE DO FORNO oscilando" — comportamento correto (RELOGIO-REAL) + teste de determinismo (Code 3 / Chefe 05/12/2026; Claude 4)
 - **Relato (Code 3):** mesmo estado, recarregando, as caixas do 3D mudavam (Torres 2495 × 2522, Inferiores 1694 × 1697); a diferença ficava nas tiras do "Corte do forno"/"micro-ondas".
@@ -7715,7 +7703,6 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Família:** todo móvel livre (inclusive tampos e mesas de escritório). **Não verificado:** os botões de alinhar (⇤ parede, centro) num móvel livre.
 - **Teste:** `testLIVRESETAS_MoverComPrecisaoAndaOMovelLivreDeVerdade` (antes: "pegada 1000,1500 → 1000,1500").
 
-
 ## ESCRITORIOS-SAN · subir/descer o gaveteiro ligava/desligava rodapé, travessa e moldura sozinho (achado do Claude 10; pedido do Chefe 05/12/2026; Claude 5)
 - **Reproduzido (24513854):**
   - gaveteiro volante com rodízio subindo (b=300): perde os 4 rodízios e a travessa frontal, e ganha base superior;
@@ -7802,7 +7789,6 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Família:** móvel livre × móvel livre (inclusive tampo). Livre × módulo de parede já era conferido no espaço (`modOv`). **Risco que fica:** tampo redondo/em L é comparado pelo retângulo em volta (pode avisar num canto onde o contorno não toca).
 - **Teste:** `testLIVRESOBRE_MovelLivreQueEntraEmOutroAvisaSemBloquear`. No 4ff254f: "largura 905 (digitada 1500) · nenhum · toast 0".
 
-
 ## MESA-TT · na mesa reta, as caixinhas "Travessa" e "Teto" apareciam e não faziam nada (bateria completa do tronco; Claude 9, 05/12/2026)
 - **Módulo:** mesa reta dos Escritórios (`m.mesa`, sem caixa) + Travessa e Teto independentes (`ttOk`, `ttSet`).
 - **Como apareceu:** `testEtapa2TravessaETetoIndependentesSoAPropriaPecaTelaNaoPula` no tronco: "false · trocas 271 …". Nas 3 "Mesa reta" na parede, ligar a Travessa ou desligar o Teto não mudava nenhuma peça (a "Base superior" está tirada em `m.xp` e a travessa automática não vale com `m.mesa`): botão sem efeito.
@@ -7832,7 +7818,6 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Família:** os 6 tampos (mesmo caminho). Mesa reta/gaveteiros do Claude 5 e mesa em L do Claude 9 criam por caminho próprio — **não verificado por mim**.
 - **Teste:** `testESCRITORIO_TampoContornoNasceNaAreaLivreSemPerguntaDeParede`. Antes: "perguntas de espaço 18 · avisos falsos 18" e nenhum tampo criado.
 
-
 ## E1-CATÁLOGO · mesa reta ou gaveteiro do catálogo que não cabia desmontava o módulo que já existia (Code 3, 05/12/2026; correção do Claude 9 a pedido do Chefe)
 - **Módulo:** embrulho do `newTpl` dos Escritórios (ESCRITORIOS-MESA / ESCRITORIOS-GAV).
 - **Como reproduzir (d8eeb4e5):** cozinha de 1700 com Balcão 2 portas + Balcão 1 porta; catálogo → "Mesa reta 160 × 60". Abre a pergunta "Não tem espaço livre" (a mesa não nasceu) e o Balcão 1 porta vira mesa: 4 peças, `mesa:'reta'`, 4 peças livres. Com "Gaveteiro volante 3 gavetas com rodízio": o Balcão ganha rodízio (`pes.t='z'`), fechadura e a marca de gaveteiro.
@@ -7857,7 +7842,6 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **Correção:** os dois avisos de sucesso do `fitNew` só saem se o módulo ainda está em `S.mods` quando o timeout dispara (nasceu de verdade). O "⚠ Não tem espaço" não mudou.
 - **Família:** todo módulo do catálogo e do `newTpl` direto; Balcão 2 portas + 4 gavetas e Balcão 3 portas + 4 gavetas conferidos (e a mesa reta na sonda). Não conferido: o caso "foi pra parede da esquerda/direita" (precisa de cozinha em L), coberto só pela mesma guarda.
 - **Teste:** `testFITAVISO_AjustadoPraCaberSoDepoisDeNascerComAMedidaQueNasceu`. Falha no 478e5728 (o aviso sai nas 6 situações com a pergunta aberta) e passa depois. Respondendo "Usar N mm", o aviso sai com 1060.
-
 
 ### SEM-LUGAR-PEÇAS (achado do Claude 3 na integração, 05/12/2026) · móvel por peças sem lugar livre nascia sem as peças que batiam no vizinho
 - **Módulo:** bloco "ESCRITÓRIOS 3 e 5" (`movel()`, `E9.mesaL`, `E9.tampoL`).
@@ -7914,7 +7898,6 @@ Ramo `claude/espelho-porta` (base `d4c80c8`). Testes `3be3005` (falham antes) ·
 - **O que entrou daqui:** (1) o teste pelo BOTÃO; (2) com a função avisando "⚠ nasceu inteiro, mas por cima de outro móvel", o ⚠ genérico do modo ("Criado no centro do ambiente…") saía junto, 90 ms depois, por cima do aviso dela. O menu agora declara `alivre.comAviso(fn, true)` nas funções do ESCR9 (o aviso delas já traz o ⚠) e o do modo não repete; no tampo (`TAMPO.novo`, que não avisa sem lugar) o ⚠ do modo continua saindo. Fora do menu, o ⚠ do modo sai sempre.
 - **Risco identificado (não mexi, é do TAMPO.novo):** o tampo redondo pelo menu, na sala cheia, ficou em lx 0, lz 2350 e 3600 numa sala de 3000 de profundidade — fora do piso (mesma família do SOLTA-FORA), e o ⚠ do modo diz "centro".
 - **Teste:** `testESCRITORIOMENU_UmAvisoSoPorCriacaoEOFluxoNormalDaAreaLivreContinuaComOsAvisosDele` (parte "sem lugar pelo botão"). No 676d93b4: "Mesa em L → … peças 0".
-
 
 ### AVISO-FALSO (achado do Code 3, 05/12/2026) · "nasceu inteiro, mas por cima de outro móvel" sem tocar em nada
 - **Módulo:** bloco "ESCRITÓRIOS 3 e 5" (`semLugar`, `toca`).
@@ -8192,7 +8175,6 @@ Ramo `claude/espelho-pendencias-2`, sobre `claude/leva-3` @ `9c0a70e8`. Teste `f
 - **Teste:** `testESCRITORIO_TampoContornoTravessaFrontalGeraAPeca` (6 tampos; falha em 4783b07b).
 - **TAMPO-ANTIGO (Code 1, Chefe 05/12/2026; §3):** tampo de contorno salvo na versão anterior com a caixinha marcada (`m.travT`, sem peça) ganhava a "Travessa frontal" ao abrir (1235 × 70): o projeto mudava. Mesmo mecanismo do lote 5 da travessa: só monta quem ligou na versão nova (`m.travTv`, gravada pelo toque). Sem a marca: mesmas peças e custo, caixinha desmarcada, registro "Travessa marcada mas não montada neste projeto"; marcar monta. Teste: o mesmo `testESCRITORIO_TampoContornoTravessaFrontalGeraAPeca` (falha em 0fdf40db).
 
-
 ## CANTO-PORTAS · aba Portas do canto em L: botões que não fazem o que dizem (varredura do Claude 11, 05/12/2026) — CORRIGIDO (E1–E4 + R3), mesma leva por ordem do Adauto
 Ramo `claude/espelho-portas-canto-11` (sobre `claude/leva-3` @ `9c0a70e`). Registro `6fb8998` · testes `ebe4b3e` (5 testes, falham no `9c0a70e`) · código: E1 `921711f`, E4 `3f9befa`, E2 `ba0e9ed`, E3 `efdbeda`, R3 `b3b847d`. Depois do registro a ordem do Adauto mudou: tudo sai nesta atualização. Achado por robô que apertou cada controle da aba Portas em 28 tipos de módulo (~1.600 toques), comparando dado, peças (`partsOf`), ferragens, tela e mensagens antes × depois. Reproduz igual em canto em L aéreo (esq/dir) e canto L de guarda-roupa (esq/dir). Causa comum (lida, não corrigida): os cliques de porta não têm caso pro `m.corner`; o canto desenha sempre as 2 folhas dele (Porta#1 fundo + Porta#2 lado).
 - **E1 · botão mudo:** "1 porta / 3 portas / 4 portas / Sem porta" ficam marcados, mas dado, peças e 3D não mudam e não sai mensagem.
@@ -8228,7 +8210,6 @@ Ramo `claude/espelho-portas-canto-11` (sobre `claude/leva-3` @ `9c0a70e`). Regis
 - **Correção (só teste):** `editor(appScheme: true)`, como os outros 15 testes que leem os dicionários. Nenhuma expectativa mudou.
 - **Família conferida:** todo `fetch(` da bateria — só o CONCORDANCIA abria por file://; o SCRIPTINTEIRO usa `__fonteHTML`.
 - **Não verificado:** por que o iPhone 375 passava (provável versão diferente do simulador); rodada no simulador depois da correção (fica pro iOS da leva-5).
-
 
 ### PUX-PORTA (pedido do Adauto 05/12/2026 via Chefe) · "ao escolher portas não está adicionando ao armário… se tiver uma porta selecionada reconhecer e pergunta, somente nessa porta ou todos"
 - **Módulo:** aba Portas › 🔧 Puxadores (alça e ponto) (`boxHtml` e o clique do bloco), `pxPost` (puxador de cada porta/frente), `pxModel`/`pxKnob` (agora leem o modelo da peça), `pxCores` (cor na linha de ferragens).
@@ -8320,7 +8301,6 @@ Ramo `claude/cobranca-chapa-inteira`, sobre `claude/leva-5` @ `55d10062`. Teste 
 - **Não reproduzido:** varredura das abas do Balcão em cm sem disparar (o mínimo/máximo do módulo sai pelo `medRecusa`, em mm com "mm", certo). Pelo §11 não foi corrigido. Em polegada o mesmo aviso já sai em polegada (MEDIDAS-POLEGADAS).
 - **Próximo passo:** achar o campo que dispara (pedido ao Claude 8), teste que falha antes, correção e mesmo erro nos outros avisos.
 
-
 ## LATERAL-MEIO-BASE-RODAPE — módulo sem divisão com "até o piso" e ajuste no rodapé mudava ao reabrir (Code 2, 06/12/2026, leva-6 79f0080b × 6375d0b6)
 - **Reproduzir:** módulo NOVO (m.latMeioT===1) sem divisão, `latPiso`, rodapé, com `m.po` no rodapé (Rodapé (pedestal): el+5 er−10 mx+7; traseiro: mx−4 ef+3). 6375d0b6: a regra "entre as laterais" do latPiso roda DEPOIS do ajuste e o anula (x15 w870, corte 870, `p.base` = x0 w900). 79f0080b: x27 w855, o traseiro entra na lateral, `p.base` = x15 w870. Para 284 rodapés do corpus só `p.base` mudava (sem `m.po`).
 - **Causa raiz:** o passe final do splitter (a3231c68, E1; mantido em 247b0534/fe21a23e/bf318f71) rodava `poOne` DEPOIS do bloco latPiso em toda peça partível de todo módulo com latMeioT, mesmo sem divisão: regravava `p.base` com a peça já ajustada pelo piso e aplicava o `m.po` depois da regra. O `hid_` (guarda do `m.po` enquanto monta a peça inteira) valia para todo latMeioT.
@@ -8359,7 +8339,6 @@ Ramo `claude/cobranca-chapa-inteira`, sobre `claude/leva-5` @ `55d10062`. Teste 
 - **Teste antigo ajustado sem afrouxar:** `testMEDIDAS_PolegadaCatalogoInteiroPecaNuncaMaiorQueODesenho` cria os módulos em polegada; com o pedido, o caso 32 1/8" do Code 2 (perto de 820) sumia da varredura. O módulo da varredura nasce com o padrão de fábrica (`ARQ_UN` só durante o `newTpl`), o resto roda em polegada; mesmos casos e mesmos asserts de antes (comentário no teste com o pedido e a data).
 - **Régua de projetos antigos:** 294 projetos gravados na 0ccf89f3 em mm (147 itens × cozinha/móvel livre, 1 em cada 3 com um 2º módulo) reabertos: em polegada, `snapState` + `partsOf` + `cutLines` iguais aos da 0ccf89f3 em 294/294; em mm iguais à 0ccf89f3 e à polegada em 294/294; `arque.projects.v1` não regravado nas 4 aberturas. Script fora do repositório (scratchpad).
 - **iOS:** os 8 testes estão no `EditorWebKitTests.swift`; não rodados no simulador nesta sessão.
-
 
 ## ILHA-MODULO · módulo da parede na ilha, armário embaixo da pedra, cooktop/cuba e mover dentro da ilha (pedido do Adauto 06/12/2026) — Claude (branch claude/ilha-modulo, base 0ccf89f3)
 - **Pedido:** ver `REFERENCIAS.md` › ILHA COM MÓDULO (8 pontos: levar o módulo da parede pra ilha; medidas da ilha; cooktop; armário embaixo da pedra cabendo e editável; tudo igual no 3D/lista/corte; cuba; mover o módulo dentro da ilha; edição completa).
@@ -8439,9 +8418,7 @@ Teste: `testAUDILHA_ApagarIlhaSoltaArmariosIdNaoRepeteCubaSemArmarioMedidasCookt
 - **Correção:** `tabsHtml` ganhou a aba Tamponamentos depois de Internos (mesma ordem do editor normal); ela abre o MESMO quadro de tamponamentos dos outros módulos (`tampHtml`, S.tab=4), sem nada novo de cálculo. Ícone ▮ no menu rápido dos 2 toques. No módulo unido em cima (maleiro/nicho, `stkB`) o `stkSync` mantém o esquerdo/direito do módulo de cima desligado (o lateral é o da coluna): ali as caixinhas Esquerdo/Direito da aba ligam o da coluna (o mesmo campo do "Tamponamento da coluna" da Estrutura) e dizem isso — antes seriam botão vazio. Embaixo em módulo de chão continua mostrado com o aviso "não se aplica" (`tbAplica`, igual aos outros módulos).
 - **Segurança:** só mostrar não muda nada (abrir o painel e todas as abas: snapState e partsOf iguais em 173/173 casos). 294 projetos gravados na 0ccf89f3 (147 itens × cozinha/móvel livre, 1 em 3 com 2º módulo) abertos na bb6d9e68 e na nova, passando por todas as abas de todos os módulos: snapState, partsOf, cutLines e budget iguais 294/294 e iguais antes/depois de passar pelas abas.
 - **Testes:** `testTAMPTODOS_TodoModuloTemAAbaTamponamentosNoProjetoENo2DSoDele` (falha na bb6d9e68: 63 sem a aba) e `testTAMPTODOS_AbaTamponamentosDosModulosPorVaosChegaNasPecasCorte3DEReabre` (falha na bb6d9e68: SEM ABA nos 9 tipos; depois, tirar/pôr esquerdo, direito, de cima e de baixo pela aba chega no partsOf, no cutLines e no 3D, e salvar/reabrir dá as mesmas peças). Expectativas da lista de abas do editor por vãos atualizadas com comentário (pedido de 07/12): `testTorreTocadaNoProjeto…`, `…abasPorVaos`, `…porVaos` (ícones das abas) e `testEditorPorVaosDoisToquesNoVaoAbreMenuRapido…`.
-<<<<<<< HEAD
-- **Achado à parte (risco identificado, não mexido, §1):** maleiro criado em cima de "Armário alto livre" nasce com tl/tr ligados (na bb6d9e68 também) e o partsOf dele tem Tamponamento esquerdo/direito de 450 além do da coluna (2550, do módulo de baixo, que já cobre o maleiro). Precisa de confirmação do Adauto se é duplicado ou intencional.
-
+- **Achado à parte:** maleiro criado em cima nascia com tl/tr ligados e peças de 450 além da peça da coluna (duplicado). Decidido pelo Adauto e corrigido em TAMP-COLUNA, abaixo.
 
 ## LINK-CLIENTE · o link do cliente mandava baixar o app e não abria o projeto, nem depois de instalar (2 usuários, pelo Adauto, 07/12/2026) — Claude (branch claude/leva-7-linkcliente)
 - **Erro (relato):** "quando mando o projeto para visualização do cliente, fica aparecendo para ele baixar o aplicativo, não abre" e "assim que o cliente baixa o app, não envia pro cliente e ele não consegue abrir". Esperado (Adauto): o cliente vê o projeto no navegador sem o app, e "ele baixa o app e já entra direto".
@@ -8465,8 +8442,6 @@ Teste: `testAUDILHA_ApagarIlhaSoltaArmariosIdNaoRepeteCubaSemArmarioMedidasCookt
   - a loja só abre no toque em "Baixar o app": copia o link (caminho "Colar" do iPhone) e vai pro Play com `referrer=arqd=<código>` ou pra App Store id6829800820. Referrer do Android sem mudança.
 - **Testes (07/12, depois da decisão):** `testLINKCLIENTE_PaginaDoLinkMostraOProjetoSemAppELevaOCodigoPraLoja` mudou pra expectativa nova (sem editor na página; tenta o app; loja só no toque, com o código). As mesmas conferências em Python: falham no 8dd0d2a5 e no dd64da29 (com navegador) e passam agora. `testLINKCLIENTE_LinkDoClienteAbreNoNavegadorSemOApp` virou `testLINKCLIENTE_LinkDoClienteAbreNoAppEmModoCliente`: saiu só a parte "sem a ponte do app" (navegador, recurso tirado); ficou o que vale (modo cliente, mesmos móveis, 3D, 0 erro).
 - **Chromium (Pixel 7 e iPhone 14, p.html servida localmente):** ao carregar, só a tentativa do app (`intent://…package=br.com.arque.measure;end` / `arquemestre://corte?d=…`), nenhum pedido de loja nem do editor; o botão "Abrir no app" tenta de novo; o toque em "Baixar o app" vai pro Play com `referrer=arqd%3D…` e pra App Store id6829800820. Não verificado: no Chromium de teste, o toque em "Baixar o app" DEPOIS da tentativa automática do app ficou parado (a tentativa de app é abortada pelo teste e trava a navegação seguinte); em aparelho real precisa conferir.
-=======
-- **Achado à parte:** maleiro criado em cima nascia com tl/tr ligados e peças de 450 além da peça da coluna (duplicado). Decidido pelo Adauto e corrigido em TAMP-COLUNA, abaixo.
 
 ## TAMP-COLUNA · maleiro/nicho em cima nascia com tamponamento lateral próprio duplicado (resposta do Adauto 07/12/2026: "Maleiro de cima tamponamento nasce total na lateral pegando o de baixo tbm até 270") — Claude (branch claude/leva-7-tamp)
 - **Erro:** maleiro/nicho criado em cima de armário alto, armário alto livre, guarda-roupa ou despenseiro ganhava Tamponamento esquerdo/direito próprio (450 ou 300 mm), por cima da peça da coluna (a do módulo de baixo, que o `stkParts` já estica até o topo): peça duplicada no partsOf, corte, 3D e orçamento.
@@ -8476,4 +8451,3 @@ Teste: `testAUDILHA_ApagarIlhaSoltaArmariosIdNaoRepeteCubaSemArmarioMedidasCookt
 - **Família conferida:** armário alto livre, armário alto 2 portas, guarda-roupa 2 vãos, despenseiro × maleiro e nicho (8 colunas): uma peça por lado, igual no partsOf, cutLines, 3D e orçamento, e igual depois de salvar/reabrir. Torre quente (forno) não tem o botão de maleiro/nicho (igual a antes). O "unir em cima" por arrasto já zerava tl/tr (sem mudança).
 - **Teste:** `testTAMPCOLUNA_MaleiroENichoEmCimaNascemComUmTamponamentoSoPorLadoAteOTopoEAntigoAvisa` (falha na bb6d9e68: lateral próprio de 450/300, sem o aviso; passa depois). `testTAMPTODOS_Aba…` k8 atualizado com comentário (o maleiro não tem mais lateral próprio).
 - **Projetos antigos:** os 294 projetos da 0ccf89f3 abrem iguais (snapState, partsOf, cutLines, orçamento) na bb6d9e68 e na nova, 294/294.
->>>>>>> fd6dd34b

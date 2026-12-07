@@ -8981,6 +8981,10 @@ window.espPorta={tem:espPTem,de0:espPDe,fora:espPFora,nome:espPNome,num:espPNum,
 var build_ilm=build;build=function(){try{if(window.ilmSync)ilmSync()}catch(_){}return build_ilm.apply(this,arguments)};
 var islPanel_ilm=islPanel;islPanel=function(){islPanel_ilm.apply(this,arguments);try{var E_=it3Box(),a_=ISEL?islBy(ISEL):null;if(a_&&!E_.hidden&&!ICOL&&window.ilmAvisoHtml){var h_=ilmAvisoHtml(a_,ITAB);if(h_){var tb_=E_.querySelector('[data-itab]');var at_=tb_&&tb_.parentNode;if(at_)at_.insertAdjacentHTML('afterend',h_);else E_.insertAdjacentHTML('beforeend',h_)}var f_=window.ilmFimHtml?ilmFimHtml(a_,ITAB):'';if(f_)E_.insertAdjacentHTML('beforeend',f_);if(window.RO)E_.querySelectorAll('[data-ilm]').forEach(function(b){if(b.dataset.ilm!=='ver')b.disabled=true})}}catch(_){}};
 window.__islApi2={refresh:function(){islRefresh()},isel:function(){return ISEL},tab:function(t){if(t)ITAB=t;ICOL=0;IDEL=0;return ITAB},panel:function(){islPanel()},sel:function(id,t){if(t)ITAB=t;ICOL=0;islSel(id)}};
+/* DUPLO-4 (Adauto 07/12/2026): no quadro dos 2 toques do módulo (o do ✥ Movimentar) entram ⧉ Duplicar, ⇱ Tirar da parede / ⤴ Tirar da ilha e ↻ Girar, logo depois do Movimentar.
+   Só junta botões: cada um chama o mecanismo que já existe (modCopy, ⧉ ao lado da área livre, lvSolta, ilmTira, lvGira e o soltar-no-lugar do Rotacionar). Nada sai do lugar. */
+var itRender_q4=itRender;itRender=function(){itRender_q4.apply(this,arguments);try{var E=it4Box(),x=ISX;if(!x||x.k!=='mod'||E.hidden||window.RO||E.querySelector('[data-q4]'))return;var m=S.mods[x.mi];if(!m||!window.q4Html)return;var h=q4Html(m,x.mi);if(!h)return;var mv=E.querySelector('[data-mv3]');if(mv)mv.insertAdjacentHTML('afterend',h);else{var f=E.firstElementChild;if(f)f.insertAdjacentHTML('afterend',h);else E.insertAdjacentHTML('afterbegin',h)}}catch(_){}};
+it4Box().addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-q4a]');if(!t||!ISX||ISX.k!=='mod'||window.RO)return;e.stopImmediatePropagation();var r=window.q4Act?q4Act(+ISX.mi,t.dataset.q4a):null;if(r&&r.mi!=null&&S.mods[r.mi])ISX={k:'mod',mi:r.mi};try{build();render();itRender()}catch(_){}if(r&&r.msg)ambMsg(r.msg)});
 })();
 </script>
 
@@ -20461,7 +20465,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  /* agrupar: os marcados (e este) recebem o mesmo m.grp; quem estava no grupo e foi desmarcado sai dele */
  function alAgrupa(sel){var o=acha();if(!o)return '';var A=AL(),g=o.grp!=null?o.grp:('g'+Date.now().toString(36));try{if(window.histCorta)histCorta()}catch(_){}var n=1;(S.mods||[]).forEach(function(q,i){if(q===o)return;var marcado=sel.indexOf(i)>=0;if(marcado){q.grp=g;n++}else if(q.grp!=null&&q.grp===o.grp)delete q.grp});if(n>1)o.grp=g;else delete o.grp;try{draw();panel();if(window.re3)re3()}catch(_){}return n>1?'🔗 Grupo com '+n+' móveis · movem e giram juntos':'Sem grupo'}
  function alDesagrupa(){var o=acha();if(!o||o.grp==null)return '';var g=o.grp,n=0;try{if(window.histCorta)histCorta()}catch(_){}(S.mods||[]).forEach(function(q){if(q&&q.grp===g){delete q.grp;n++}});try{draw();panel();if(window.re3)re3()}catch(_){}return 'Desagrupado · '+n+' móveis soltos'}
- window.__al={paraMundo:function(mi,X,Z){var m=S.mods[mi];if(!m)return null;var sv=ALV;ALV={k:'mod',mi:mi};try{return alPara(m,X,Z)}finally{ALV=sv}}};
+ window.__al={paraMundo:function(mi,X,Z){var m=S.mods[mi];if(!m)return null;var sv=ALV;ALV={k:'mod',mi:mi};try{return alPara(m,X,Z)}finally{ALV=sv}},/* DUPLO-4 (Adauto 07/12/2026): o "⧉ Duplicar" do quadro dos 2 toques usa este mesmo ⧉ ao lado no móvel livre */duplica:function(mi){var sv=ALV;ALV={k:'mod',mi:mi};try{return alDuplica()}finally{ALV=sv}}};
  /* C (Adauto 03/12/2026, "livre escolha do cliente"): Rotacionar também no módulo preso à parede, com todas as opções; girar solta ele no mesmo lugar (prévia diz de qual parede sai) e só grava no Aplicar */
  function podeGirar(){var o=acha();if(!o)return false;if(ALV.k==='fr')return !o.lock;return !o.lock&&!o.corner}
  function paredeNome(w){return w==='e'?'esquerda':w==='d'?'direita':'do fundo'}
@@ -21866,7 +21870,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
   var p=islMap(a,+m.ilx||0,+m.ilz||0),lx=rd(p[0]),lz=rd(p[1]),ra=nz(iang(a)+(+m.ilr||0));if(m.lx!==lx)m.lx=lx;if(m.lz!==lz)m.lz=lz;if(m.rot===undefined||nz(m.rot)!==ra)m.rot=ra;
   if(!Array.isArray(W)||W[0]!==m.lx||W[1]!==m.lz||W[2]!==m.rot)m.ilW=[m.lx,m.lz,m.rot]})};
  /* caixa do módulo no referencial dele (u = x − m.x, v = profundidade a partir do fundo, y do chão), das caixas do 3D (portas, puxadores e tamponamentos contam) */
- function caixaLocal(m){var mi=S.mods.indexOf(m),o=null;try{__build()}catch(_){}(window.__boxes?__boxes():[]).forEach(function(b){if(parseInt(String(b.nm||''),10)!==mi||String(b.nm||'').indexOf(mi+':')!==0)return;if(b.g==='sh'||b.g==='lo'||b.ledg||(b.a!==undefined&&b.a<.3))return;var q=window.lvLoc&&m.wing==='L'?lvLoc(m,b,-1):b;if(!o)o={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9};o.x0=Math.min(o.x0,q.x0);o.x1=Math.max(o.x1,q.x1);o.y0=Math.min(o.y0,b.y0);o.y1=Math.max(o.y1,b.y1);o.z0=Math.min(o.z0,q.z0);o.z1=Math.max(o.z1,q.z1)});
+ function caixaLocal(m){var mi=S.mods.indexOf(m),o=null,EX=null;try{var e_=typeof extOf==='function'?extOf(m):null;if(e_)EX=[e_[0],e_[1]]}catch(_){}try{__build()}catch(_){}(window.__boxes?__boxes():[]).forEach(function(b){if(parseInt(String(b.nm||''),10)!==mi||String(b.nm||'').indexOf(mi+':')!==0)return;if(b.g==='sh'||b.g==='lo'||b.ledg||(b.a!==undefined&&b.a<.3))return;var q=window.lvLoc&&m.wing==='L'?lvLoc(m,b,-1):b;if(!o)o={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9};/* DUPLO-4 (07/12/2026): o rodapé corrido de 2 módulos encostados é UMA caixa no 3D (do 1º); na caixa do módulo vale só a faixa dele (extOf), senão o vizinho "entrava" nele no aviso */var qx0=q.x0,qx1=q.x1;if(EX){qx0=Math.max(qx0,EX[0]);qx1=Math.min(qx1,EX[1]);if(qx1<=qx0)return}o.x0=Math.min(o.x0,qx0);o.x1=Math.max(o.x1,qx1);o.y0=Math.min(o.y0,b.y0);o.y1=Math.max(o.y1,b.y1);o.z0=Math.min(o.z0,q.z0);o.z1=Math.max(o.z1,q.z1)});
   if(!o){var e=typeof extOf==='function'?extOf(m):[m.x,m.x+m.w];o={x0:e[0],x1:e[1],y0:+m.b||0,y1:(+m.b||0)+(+m.h||0),z0:0,z1:(+m.d||0)+20}}var ox=+m.x||0;return {x0:o.x0-ox,x1:o.x1-ox,y0:o.y0,y1:o.y1,z0:o.z0,z1:o.z1}}
  /* a caixa do armário nas coordenadas da ilha */
  function caixaNaIlha(m,c){c=c||caixaLocal(m);var r=nz(m.ilr)*Math.PI/180,cs=Math.round(Math.cos(r)*1e6)/1e6,sn=Math.round(Math.sin(r)*1e6)/1e6,P=[[c.x0,c.z0],[c.x1,c.z0],[c.x1,c.z1],[c.x0,c.z1]].map(function(q){return [(+m.ilx||0)+cs*q[0]-sn*q[1],(+m.ilz||0)+sn*q[0]+cs*q[1]]}),xs=P.map(function(q){return q[0]}),zs=P.map(function(q){return q[1]});return {x0:Math.min.apply(null,xs),x1:Math.max.apply(null,xs),z0:Math.min.apply(null,zs),z1:Math.max.apply(null,zs),y0:c.y0,y1:c.y1}}
@@ -21885,8 +21889,8 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  window.ilmAvisos=function(a){var L=[];if(!a||a.k==='mur')return L;var Ms=dosDaIlha(a),v=vao(a),St=islStoneL(a),C=Ms.map(function(m){return {m:m,c:caixaNaIlha(m)}}),top=+a.h||0;
   if(!a.cv&&a.st&&a.st.on&&a.st.cas)L.push({k:'cv',t:a.fr==='sem'?'Os 2 pés de madeira desta ilha (4 peças de '+r0(a.h)+' × '+r0(a.d+15)+' mm na lista) ficam dentro das pernas de pedra (cascata).':'O fechamento de trás desta ilha ('+r0(a.w)+' mm na lista) entra '+r0(+a.st.e||30)+' mm em cada perna de pedra (cascata).'});
   C.forEach(function(q){var c=q.c,n=nomeM(q.m);
-   if(c.x0<v.x0-.5)L.push({k:'pe',m:q.m,t:n+' entra '+r0(v.x0-c.x0)+' mm no pé '+(St&&c.x0<St.x0-.5?'e passa '+r0(St.x0-c.x0)+' mm da ponta da pedra':'da ponta esquerda')+'.'});
-   if(c.x1>v.x1+.5)L.push({k:'pe',m:q.m,t:n+' entra '+r0(c.x1-v.x1)+' mm no pé '+(St&&c.x1>St.x1+.5?'e passa '+r0(c.x1-St.x1)+' mm da ponta da pedra':'da ponta direita')+'.'});
+   if(c.x0<v.x0-.5)L.push({k:'pe',m:q.m,t:n+' entra '+r0(v.x0-c.x0)+' mm no pé da ponta esquerda'+(St&&c.x0<St.x0-.5?' e passa '+r0(St.x0-c.x0)+' mm da pedra':'')+'.'});
+   if(c.x1>v.x1+.5)L.push({k:'pe',m:q.m,t:n+' entra '+r0(c.x1-v.x1)+' mm no pé da ponta direita'+(St&&c.x1>St.x1+.5?' e passa '+r0(c.x1-St.x1)+' mm da pedra':'')+'.'});
    if(St){if(c.z0<St.z0-.5)L.push({k:'pedra',m:q.m,t:n+' passa '+r0(St.z0-c.z0)+' mm da pedra (lado das banquetas).'});if(c.z1>St.z1+.5)L.push({k:'pedra',m:q.m,t:n+' passa '+r0(c.z1-St.z1)+' mm da frente da pedra.'})}
    if(c.y1>top+.5)L.push({k:'alt',m:q.m,t:n+' entra '+r0(c.y1-top)+' mm na pedra (a pedra está a '+r0(top)+' mm do chão e o armário vai até '+r0(c.y1)+' mm).'});
    if(a.fr!=='sem')L.push({k:'proprio',m:q.m,t:n+' fica no mesmo lugar do armário próprio da ilha ('+({portas:'portas',gavetas:'gavetas',misto:'gavetas + portas',nichos:'nichos'})[a.fr]+'): um entra no outro.'})});
@@ -21940,7 +21944,7 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  function re(a){try{draw()}catch(_){}try{if(window.__islApi2){if(a)__islApi2.sel(a.id);else __islApi2.refresh()}}catch(_){}try{if(window.re3)re3()}catch(_){}}
  function msg(t){try{ambMsg(t)}catch(_){try{toast(t)}catch(__){}}}
  function fim(r){if(!r.ok){msg(r.msg||'');return}var a=r.a;try{if(window.__islApi2)__islApi2.tab(r.avisos.length?'arm':'tam')}catch(_){}re(a);msg('🏝 '+nomeM(r.m)+(r.copia?' copiado pra ':' na ')+islName(a,S.isl.indexOf(a))+(r.nova?' (nova, com pedra em cascata)':'')+(r.copia?' · o da parede ficou':' · saiu da parede; a pedra da parede não mudou')+(r.avisos.length?' · ⚠ '+r.avisos[0].t:'')+' · ↶ desfaz')}
- document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-ilm]');if(!b)return;e.stopImmediatePropagation();e.stopPropagation();var d=b.dataset,k=d.ilm,a=window.__islApi2?isl(__islApi2.isel()):null,m=d.ilmi!==undefined?S.mods[+d.ilmi]:null;
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-ilm]');if(!b)return;if(/^(medi|mz|mzfit|mzok|mzno)$/.test(b.dataset.ilm))return;/* ILHA-MEDIDAS: o quadro das medidas da ilha tem o tratador dele (abaixo) */e.stopImmediatePropagation();e.stopPropagation();var d=b.dataset,k=d.ilm,a=window.__islApi2?isl(__islApi2.isel()):null,m=d.ilmi!==undefined?S.mods[+d.ilmi]:null;
   if(k==='ver'){try{__islApi2.tab('arm')}catch(_){}re(a);return}if(k==='lista'){LST=LST?0:1;re(a);return}if(window.RO)return;
   if(k==='leva'||k==='copia'){if(!a)return;LST=0;fim(ilmLeva(+d.ilmi,a.id,k==='copia'));return}
   if(k==='pos'&&m){ilmPosSet(m,d.ilmk,ilmPosGet(m,d.ilmk)+(+d.ilmd));re(a);return}
@@ -21966,6 +21970,64 @@ window.rfSugestao=function(){try{if(!window.GA||!window.rfRuns)return;var cand=(
  var d0=window.draw;if(typeof d0==='function'){draw=window.draw=function(){try{ilmSync()}catch(_){}return d0.apply(this,arguments)}}
  /* avisos do projeto (⚠): os mesmos do quadro da ilha */
  var pf0=window.planAvisosFora;if(typeof pf0==='function')window.planAvisosFora=function(){var L=pf0.apply(this,arguments)||[];try{(S.isl||[]).forEach(function(a,j){if(a.k==='mur')return;var nm=islName(a,j);ilmAvisos(a).forEach(function(q){L.push({modulo:nm,mi:q.m?S.mods.indexOf(q.m):-1,campos:{},texto:'Atenção: '+nm+': '+q.t+' Nenhuma medida foi alterada.'})})})}catch(_){}return L};
+ /* ===== ILHA-MEDIDAS (Adauto 07/12/2026: "aumenta ilha aparece opções de aumentar diminuir, medida interna e largura profundidade tudo isso, usuários pode fazer qualquer coisa")
+    O botão da ilha abre as medidas: comprimento, profundidade e medida interna (entre os pés), pra mais ou pra menos, e "Pros armários caberem" (preenche a conta justa).
+    Prévia na hora (não grava passo do ↶), Aplicar = um passo do ↶, Cancelar volta exatamente. A ilha muda em volta do centro dela; armários, cuba e cooktop
+    ficam onde estão na sala (nada muda de medida nem sai do lugar sozinho); o que não couber vira aviso. */
+ var MED=null;
+ if(typeof histTick==='function'){var htm0=histTick;histTick=function(){if(MED&&MED.pv)return;return htm0.apply(this,arguments)}}
+ function medFoto(a){var K=[[a,JSON.stringify(a)]];dosDaIlha(a).forEach(function(m){K.push([m,JSON.stringify(m)])});return K}
+ function medVolta(K){K.forEach(function(q){var o=JSON.parse(q[1]);Object.keys(q[0]).forEach(function(k){delete q[0][k]});Object.keys(o).forEach(function(k){q[0][k]=o[k]})})}
+ function medPe(a){var v=vao(a);return (+a.w||0)-(v.x1-v.x0)}
+ /* a conta justa: os armários entre os pés e encostados atrás (como o Levar) */
+ function medJusta(a){var Ms=dosDaIlha(a);if(!Ms.length)return null;var v=vao(a),ux0=1e9,ux1=-1e9,uz0=1e9,uz1=-1e9;Ms.forEach(function(m){var c=caixaNaIlha(m);ux0=Math.min(ux0,c.x0);ux1=Math.max(ux1,c.x1);uz0=Math.min(uz0,c.z0);uz1=Math.max(uz1,c.z1)});/* profundidade em volta do centro de hoje (cuba e cooktop ficam no meio da pedra: assim não andam) */var d=+a.d||0;return {w:Math.ceil(ux1-ux0+v.x0+(a.w-v.x1)),d:Math.max(1,Math.ceil(Math.max(2*(uz1-d/2-15),d-2*uz0))),fit:1}}
+ function medRedim(a,nw,nd,fit){var Ms=dosDaIlha(a),G=islItensGeo(a).map(function(g){return {k:g.k,p:islMap(a,(g.x0+g.x1)/2,(g.z0+g.z1)/2)}});
+  var P0=islMap(a,a.w/2,a.d/2);a.w=nw;a.d=nd;var P1=islMap(a,nw/2,nd/2);a.x=Math.round(a.x+P0[0]-P1[0]);a.z=Math.round(a.z+P0[1]-P1[1]);
+  var fica=function(){Ms.forEach(function(m){var q=inv(a,+m.lx||0,+m.lz||0);m.ilx=rd(q[0]);m.ilz=rd(q[1]);delete m.ilW});G.forEach(function(g){var it=g.k==='cuba'?a.cuba:a.cook;if(!it)return;it.x=rd(inv(a,g.p[0],g.p[1])[0])})};fica();
+  if(fit&&Ms.length){var v=vao(a),ux0=1e9;Ms.forEach(function(m){var c=caixaNaIlha(m);ux0=Math.min(ux0,c.x0)});/* só no comprimento: os armários entre os pés (a profundidade já ficou em volta do centro) */var Q0=islMap(a,0,0),Q1=islMap(a,ux0-v.x0,0);a.x=Math.round(a.x+Q1[0]-Q0[0]);a.z=Math.round(a.z+Q1[1]-Q0[1]);fica()}
+  ilmSync()}
+ function medPrevia(a){if(!MED)return;if(MED.pv)medVolta(MED.pv);MED.pv=medFoto(a);if(MED.w!==a.w||MED.d!==a.d||MED.fit)medRedim(a,MED.w,MED.d,MED.fit);else{medVolta(MED.pv);MED.pv=null}}
+ window.ilmMedAbre=function(a){if(!a)return;if(MED&&MED.pv){medVolta(MED.pv)}MED={id:a.id,w:+a.w||0,d:+a.d||0,pe:medPe(a),pv:null,fit:0}};
+ window.ilmMedSet=function(a,k,v){if(!MED||!a||MED.id!==a.id||!isFinite(+v))return false;v=Math.round(+v);if(k==='vin')k='w',v=v+MED.pe;if(!(v>0))return false;MED[k]=v;MED.fit=0;medPrevia(a);return true};
+ window.ilmMedJusta=function(a){if(!MED||!a||MED.id!==a.id)return false;if(MED.pv){medVolta(MED.pv);MED.pv=null}var j=medJusta(a);if(!j)return false;MED.w=j.w;MED.d=j.d;MED.fit=1;medPrevia(a);return true};
+ window.ilmMedOk=function(a){if(!MED||!a||MED.id!==a.id)return false;var w=MED.w,d=MED.d,fit=MED.fit;if(MED.pv)medVolta(MED.pv);MED.pv=null;MED=null;try{draw()}catch(_){}if(w===a.w&&d===a.d&&!fit)return false;try{histCorta()}catch(_){}try{snap()}catch(_){}medRedim(a,w,d,fit);return true};
+ window.ilmMedNao=function(){if(!MED)return;if(MED.pv)medVolta(MED.pv);MED=null};
+ window.ilmMedAberto=function(a){return !!(MED&&a&&MED.id===a.id)};
+ function medHtml(a){var pe=MED.pe,f=function(k,lab,v){return '<div style="display:flex;align-items:center;gap:4px;margin:2px 0"><span style="flex:1;font-size:12px;color:#444">'+lab+'</span>'+Bt('data-ilm="mz" data-ilmk="'+k+'" data-ilmd="-10" aria-label="menos"','−','','min-width:36px;padding:4px')+'<input data-ilmz="'+k+'" type="text" inputmode="numeric" value="'+v+'" style="width:62px;text-align:center;padding:5px 3px;min-height:32px;margin:0;font-size:14px">'+Bt('data-ilm="mz" data-ilmk="'+k+'" data-ilmd="10" aria-label="mais"','＋','','min-width:36px;padding:4px')+'</div>'};
+  var mudou=!!MED.pv;return '<div data-ilmmed="1" style="border:1px solid #1f6feb;border-radius:8px;padding:6px 8px;margin:4px 0"><b style="font-size:13px">↔ Medidas da ilha</b>'+f('w','Comprimento (mm)',MED.w)+f('d','Profundidade do móvel (mm)',MED.d)+f('vin','Medida interna, entre os pés (mm)',MED.w-pe)
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'+(dosDaIlha(a).length?Bt('data-ilm="mzfit"','Pros armários caberem',MED.fit):'')+Bt('data-ilm="mzok"','Aplicar',mudou)+Bt('data-ilm="mzno"','Cancelar')+'</div><div style="font-size:12px;color:#555;margin-top:4px">'+(mudou?'Prévia: a ilha muda em volta do centro dela; armários, cuba e cooktop ficam onde estão. Aplicar grava (↶ desfaz), Cancelar volta.':'Pra mais ou pra menos: a prévia aparece na hora.')+'</div></div>'}
+ var ilmTab0=window.ilmTab;window.ilmTab=function(a){var h=ilmTab0.apply(this,arguments);var b=ilmMedAberto(a)?medHtml(a):'<div style="margin:4px 0">'+Bt('data-ilm="medi"','↔ Medidas da ilha…')+'</div>';return b+h};
+ var avH0=window.ilmAvisoHtml;window.ilmAvisoHtml=function(a,tab){var h=avH0.apply(this,arguments);return h.replace('data-ilm="ajusta"','data-ilm="medi"').replace('↔ Aumentar a ilha pros armários caberem','↔ Medidas da ilha (pros armários caberem)…')};
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-ilm]');if(!b||window.RO)return;var k=b.dataset.ilm;if(!/^(medi|mz|mzfit|mzok|mzno)$/.test(k))return;e.stopImmediatePropagation();e.stopPropagation();var a=window.__islApi2?isl(__islApi2.isel()):null;if(!a)return;
+  if(k==='medi'){ilmMedAbre(a);try{__islApi2.tab('arm')}catch(_){}}else if(k==='mz')ilmMedSet(a,b.dataset.ilmk,(b.dataset.ilmk==='vin'?MED.w-MED.pe:MED[b.dataset.ilmk])+(+b.dataset.ilmd));else if(k==='mzfit')ilmMedJusta(a);else if(k==='mzok'){if(ilmMedOk(a))msg('↔ Ilha '+a.w+' × '+a.d+' · armários, cuba e cooktop ficaram no lugar'+(ilmAvisos(a).length?' · ⚠ veja os avisos':'')+' · ↶ desfaz')}else if(k==='mzno'){ilmMedNao();msg('Cancelado · a ilha ficou como estava')}re(a)},true);
+ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||!t.dataset.ilmz||window.RO)return;e.stopImmediatePropagation();var a=window.__islApi2?isl(__islApi2.isel()):null,v=parseFloat(String(t.value).replace(',','.'));if(a&&!isNaN(v))ilmMedSet(a,t.dataset.ilmz,v);re(a)},true);
+ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.ilmz){e.preventDefault();e.target.blur()}},true);
+ /* ===== DUPLO-4 (Adauto 07/12/2026): ⧉ Duplicar, ⇱ Tirar da parede / ⤴ Tirar da ilha e ↻ Girar no quadro dos 2 toques do módulo (o do ✥ Movimentar), na parede, na ilha e livre.
+    Cada botão é o mecanismo que já existe: parede → modCopy (do lado, primeiro lugar livre ou a pergunta "Colocar mesmo assim"); livre → ⧉ ao lado da área livre;
+    ilha → a cópia vai do lado dentro da ilha (direita, senão esquerda; sem lugar fica do lado direito com aviso). Tirar da parede = lvSolta; Tirar da ilha = ilmTira;
+    Girar = lvGira (o da parede antes solta no mesmo lugar, como o 🔄 Rotacionar da barra). Nada bloqueia (§12): o que bater vira aviso. */
+ window.q4Html=function(m,mi){var lv=m.wing==='L',il=liga(m),B=function(k,t){return Bt('data-q4a="'+k+'"',t)};
+  var h='<div data-q4="1" style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 0">'+B('dup','⧉ Duplicar');
+  if(il)h+=B('tira','⤴ Tirar da ilha');else if(!lv&&!m.corner)h+=B('solta','⇱ Tirar da parede (arrastar pra qualquer lugar)');
+  if(!m.corner)h+=B('g90','↻ Girar 90°')+B('g-90','↺ Girar −90°')+B('g180','⟲ Girar 180°');
+  return h+'</div>'+(lv||m.corner?'':'<div data-q4="1" style="font-size:11px;color:#666;margin:2px 0 0">Girar solta da parede no mesmo lugar.</div>')};
+ function dupIlha(m){var a=isl(m.ilha);if(!a)return null;try{snap()}catch(_){}var w=+m.w||0,r=nz(m.rot)*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),n=dosDaIlha(a).length,S_=[],best=null;
+  for(var k=1;k<=n+1;k++)S_.push(k,-k);
+  /* do lado (direita, esquerda, depois mais longe): o primeiro lugar sem aviso · sem nenhum livre: o primeiro que não entra em outro armário (aviso do pé/pedra), senão do lado direito */
+  var faz=function(s_){var q=JSON.parse(JSON.stringify(m));delete q.lock;delete q._gel;delete q.grp;delete q.une;delete q.uneK;try{q.uid=window.uidNovo?uidNovo():q.uid}catch(_){}q.lx=rd((+m.lx||0)+cs*s_*w);q.lz=rd((+m.lz||0)+sn*s_*w);S.mods.push(q);ilmSync();return {q:q,L:ilmAvisos(a).filter(function(x){return x.m===q&&x.k!=='proprio'})}};
+  for(var i=0;i<S_.length;i++){var t=faz(S_[i]);if(!t.L.length){best=t;break}if(!best&&!t.L.some(function(x){return x.k==='junto'}))best={s:S_[i]};else if(!best&&!i)best={s:S_[i],j:1};else if(best&&best.j&&!t.L.some(function(x){return x.k==='junto'}))best={s:S_[i]};S.mods.pop()}
+  if(!best.q)best=faz(best.s);var c=best.q;return {mi:S.mods.indexOf(c),aviso:best.L.length?'⚠ '+best.L[0].t:''}}
+ window.q4Act=function(mi,k){var m=S.mods[mi];if(!m)return null;var trava='🔒 Módulo travado · 4 toques em cima destrava',fim_=function(r){try{draw();if(typeof panel==='function')panel()}catch(_){}try{if(window.re3)re3()}catch(_){}return r};
+  if(k==='dup'){try{histCorta()}catch(_){}var r;if(liga(m)){r=dupIlha(m);return fim_(r?{mi:r.mi,msg:'⧉ Cópia do lado, dentro da ilha'+(r.aviso?' · '+r.aviso:'')+' · ↶ desfaz'}:null)}
+   if(m.wing==='L'&&window.__al&&__al.duplica){r=__al.duplica(mi);return fim_(r?{mi:r.mi,msg:'⧉ Cópia ao lado'+(r.aviso?' · '+r.aviso:'')+' · ↶ desfaz'}:null)}
+   var c=modCopy(m);return fim_(c?{mi:S.mods.indexOf(c),msg:'⧉ Cópia criada na parede · ↶ desfaz'}:{msg:''})}
+  if(m.lock)return {msg:trava};
+  if(k==='solta'){try{histCorta()}catch(_){}var ok=lvSolta(m,true);return fim_({msg:ok==='centro'?'Sem lugar livre perto: ficou solto no meio da sala · mesmas medidas e peças · ↶ desfaz':ok?'⇱ Agora é livre: arraste pra qualquer lugar · mesmas medidas e peças · ↶ desfaz':'⚠ Não tem lugar livre no meio da sala: ficou na parede. Libere espaço ou use ✥ Movimentar.'})}
+  if(k==='tira'){try{histCorta()}catch(_){}ilmTira(m);return fim_({msg:'⤴ Fora da ilha: continua no lugar, como móvel livre · ↶ desfaz'})}
+  if(/^g-?\d+$/.test(k)){var dg=+k.slice(1),sai='';try{histCorta()}catch(_){}if(m.wing!=='L'){var w0=m.wing||0,r_=window.__mv3Solta?__mv3Solta(m,0):null;if(r_!=='ok')return fim_({msg:r_==='esq'?'Parede esquerda: use "Vincular à parede" no menu pra soltar este':'Não deu pra soltar da parede aqui (bate em outro móvel)'});sai='saiu da parede '+(w0==='e'?'esquerda':w0==='d'?'direita':'do fundo')+' no mesmo lugar e '}
+   window.__lvMotivo='';var ok2=lvGira(m,dg),f2=false;if(!ok2&&window.__lvGiraForca){try{snap()}catch(_){}f2=__lvGiraForca(m,dg)}
+   return fim_({msg:ok2?'↻ '+(sai?sai.charAt(0).toUpperCase()+sai.slice(1):'')+'girou: '+Math.round(nz(m.rot))+'° · ↶ desfaz':f2?'⚠ Girado: '+Math.round(nz(m.rot))+'°, mas '+(window.__lvMotivo||'ele entra em outro móvel').replace('entraria','entra')+'. Nada mais mudou · ↶ desfaz':'⚠ '+(window.__lvMotivo||'ele bateria em outro móvel')+': ficou como estava · ↶ desfaz'})}
+  return null};
 })();
 </script>
 </body></html>

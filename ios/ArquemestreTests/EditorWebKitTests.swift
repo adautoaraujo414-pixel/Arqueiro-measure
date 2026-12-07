@@ -42946,6 +42946,89 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 
+    /// AUDITORIA DA ILHA (07/12/2026, auditoria de a0b0e24d e 33118c7f): E1 apagar a ilha solta os armários (ficam no lugar) e o id da ilha nova nunca repete (vínculo antigo não puxa o armário) · E2 cuba da pedra da parede sem armário embaixo = aviso + botão (a pedra não muda) · E3 medidas da ilha não mexem a cuba/cooktop (x e z na sala) · E4 recorte do cooktop do catálogo igual ao da parede · E5 'onde' da lista sem número repetido e com a ilha · R1 Levar/Tirar da parede não mudam o vizinho (sugestão Tamponar o vizinho) · R2 costas pras banquetas = aviso + Fechar as costas com prévia · R3 Duplicar não mexe no original · R4 banquetas = aviso e Tirar da parede procura lugar livre · R8 profundidade da cuba do catálogo
+    func testAUDILHA_ApagarIlhaSoltaArmariosIdNaoRepeteCubaSemArmarioMedidasCooktopListaVizinhoCostasBanquetas() async throws {
+        let web = try await editor()
+        let o = try await run(web, Self.ilhaModBase + #"""
+        /* AUDITORIA DA ILHA (07/12/2026): E1 ilha apagada solta os armários e id não repete · E2 cuba da parede sem armário = aviso + botão · E3 medidas da ilha não mexem a cuba (z) · E4 recorte do cooktop do catálogo · E5 "onde" da lista · R1 vizinho não muda (sugestão Tamponar) · R2 costas pras banquetas · R3 Duplicar não mexe no original · R4 banquetas · R8 profundidade da cuba do catálogo */
+        draw();open3D();await W(400);var J=JSON.stringify,q=function(s){return document.querySelector(s)};
+        var pos=function(m){return [Math.round(m.lx),Math.round(m.lz),Math.round(m.rot||0)].join(',')};
+        /* E1 */
+        var M=cozinha(),m=M[0];var a=ilmLeva(0,'nova',false).a;draw();var p0=pos(m);__islApi2.sel(a.id,'tam');await W(300);
+        var bd=q('#it3 [data-idel]');if(bd){bd.click();await W(200);bd=q('#it3 [data-idel]');if(bd)bd.click();await W(300)}
+        R.e1_apagou='ilhas '+S.isl.length+' · vínculo '+J(m.ilha)+' · livre '+(m.wing==='L')+' · no lugar '+(pos(m)===p0);
+        var t=J(snapState());loadState(JSON.parse(t));draw();window.ISLID=1;var m1=S.mods[0];var b=__islAdd('ilha');draw();await W(200);draw();
+        R.e1_reabriu='ilha nova id '+b.id+' · armário no lugar '+(pos(m1)===p0)+' · na ilha nova '+(m1.ilha===b.id);
+        /* arquivo antigo com vínculo órfão (ilha 1 não existe) */
+        M=cozinha();m=M[0];a=ilmLeva(0,'nova',false).a;draw();p0=pos(m);S.isl=[];m.ilha=1;t=J(snapState());loadState(JSON.parse(t));draw();m1=S.mods[0];var pa=pos(m1);window.ISLID=1;b=__islAdd('ilha');draw();await W(200);draw();
+        R.e1_orfao='abriu no lugar '+(pa===p0)+' · ilha nova id '+b.id+' · armário no lugar '+(pos(m1)===p0)+' · puxado '+(m1.ilha===b.id&&ilmLig(m1));
+        /* duas ilhas salvas: a nova depois de abrir não repete id */
+        M=cozinha();var i1=__islAdd('ilha');draw();t=J(snapState());loadState(JSON.parse(t));window.ISLID=1;var i2=__islAdd('pen');draw();R.e1_ids=J(S.isl.map(function(x){return x.id}));
+        /* E2 */
+        demoScene();S.RD=4600;S.isl=[];draw();await W(400);var st=S.stones[0],it0=J(st.items);var r=ilmLeva(1,'nova',false);draw();await W(200);
+        var cs=window.cubaSemArm?cubaSemArm():[];var av=(window.fgForaParede?fgForaParede():[]).map(function(x){return x.texto}).filter(function(x){return /recorte da cuba/.test(x)});var d=document.createElement('div');d.innerHTML=marmHtml(st);var bt=d.querySelector('[data-cubasem]');
+        R.e2='avisos '+cs.length+' · geral '+av.length+' · botão '+(bt?bt.textContent:'sem')+' · pedra igual '+(J(st.items)===it0)+' · msg do levar '+J((r.avisos||[]).map(function(x){return x.k}));
+        R.e2_texto=av[0]||'-';
+        /* E3 */
+        M=cozinha();a=ilmLeva(0,'nova',false).a;a.w=1600;draw();ilmItAdd(a,'cuba');ilmItAdd(a,'cook');ilmItPosSet(a,'cuba','px',200);ilmItPosSet(a,'cuba','pz',80);ilmItPosSet(a,'cook','px',900);draw();
+        var room=function(){return islItensGeo(a).map(function(g){var w=islRectW(a,g.x0,g.x1,g.z0,g.z1);return g.k+' '+[w.x0,w.x1,w.z0,w.z1].map(Math.round).join(',')}).join(' ; ')},I0=room(),e3=[];
+        [['d',a.d+200],['d',a.d-150],['w',a.w+300]].forEach(function(c){var s0=J(snapState());ilmMedAbre(a);ilmMedSet(a,c[0],c[1]);ilmMedOk(a);draw();e3.push(c[0]+c[1]+' '+(room()===I0?'igual':'MUDOU '+room()));loadState(JSON.parse(s0));draw();a=S.isl[0]});R.e3=e3.join(' · ');
+        /* E4 + R8 */
+        M=cozinha();M[0].v=[Object.assign({},M[0].v[0],{k:'drawers',n:3})];draw();a=ilmLeva(0,'nova',false).a;a.w=1600;draw();ilmItAdd(a,'cook');ilmItModelo(a,'cook','f1t');ilmItAdd(a,'cuba');ilmItModelo(a,'cuba','tq50');draw();
+        R.e4=islMarmLinhas(a).filter(function(x){return /ooktop/.test(x)})[0];
+        __build();var cb=__boxes().filter(function(x){return x.isl===a.id&&x.ilit==='cuba'}),y=a.h+(+a.st.e||30),fundo=Math.round(Math.min.apply(null,cb.map(function(x){return x.y0})));
+        R.r8='3D desce '+(Math.round(y)-fundo)+' mm (modelo '+cubM('tq50').dep+') · aviso '+(ilmAvisos(a).filter(function(x){return /A cuba \(/.test(x.t)}).map(function(x){return x.t.slice(0,60)})[0]||'-');
+        /* E5 */
+        demoScene();S.RD=4600;S.isl=[];draw();await W(300);var A=islNew('ilha');A.fr='sem';A.st.cas=1;A.w=2400;A.x=600;A.z=2400;S.isl.push(A);draw();ilmLeva(2,A.id,true);draw();
+        var G=cutGroups(),tags={};G.ord.forEach(function(k){Object.keys(G.map[k].where||{}).forEach(function(w){tags[w]=1})});
+        var nomes=S.mods.map(function(m,i){return (m.sup?'Superior':'Base')+' '+S.mods.filter(function(o,j){return j<=i&&!!o.sup===!!m.sup}).length});
+        R.e5='nomes '+J(nomes)+' · tags '+J(Object.keys(tags).sort())+' · repetidos '+(nomes.length-Object.keys(nomes.reduce(function(o,n){o[n]=1;return o},{})).length);
+        /* R1 (sem esperar a criação acabar, como na auditoria) */
+        var sig=function(L){return L.map(function(o){return J(o)}).join('#')};
+        demoScene();S.RD=4600;S.isl=[];draw();var viz=S.mods.filter(function(o,i){return i!==1}),V0=sig(viz);ilmLeva(1,'nova',false);draw();await W(100);var sg=window.libSug?libSug():null;
+        R.r1_levar='vizinhos iguais '+(sig(viz)===V0)+' · sugestão '+(sg?sg.tipo+' '+sg.d.length:'nenhuma')+' · barra '+((q('#libsug')&&!q('#libsug').hidden)?q('#libsug').textContent.slice(0,160):'-');
+        demoScene();S.RD=4600;S.isl=[];draw();await W(400);viz=S.mods.filter(function(o,i){return i!==1});V0=sig(viz);q4Act(1,'solta');draw();await W(100);sg=window.libSug?libSug():null;
+        R.r1_solta='vizinhos iguais '+(sig(viz)===V0)+' · sugestão '+(sg?sg.tipo+' '+sg.d.length:'nenhuma');
+        var okb=q('#libsug [data-libsug="ok"]');var n2=S.mods[2];if(okb&&!q('#libsug').hidden){okb.click();await W(300)}R.r1_botao='botão '+(okb?okb.textContent:'-')+' · vizinho tl '+J(n2.tl);
+        /* R3 */
+        M=cozinha();var o1=J(M[1]);r=q4Act(1,'dup');draw();await W(100);R.r3='original igual '+(J(S.mods[1])===o1)+' · cópia '+(r&&r.mi)+' · bate '+(window.libColide?libColide(S.mods[r.mi]).length:'?');
+        /* R2 */
+        M=cozinha();a=ilmLeva(0,'nova',false).a;draw();var avc=function(){return ilmAvisos(a).filter(function(x){return x.k==='costas'}).map(function(x){return x.t})};R.r2_aviso=J(avc());
+        __islApi2.sel(a.id,'arm');await W(300);var c0=cutGroups().ord.length,g0=(S.geo||[]).length;var bv=q('#it3 [data-ilmc="ver"]');if(bv){bv.click();await W(300)}var pv=q('#it3 [data-ilmcst]');R.r2_previa=pv?pv.textContent.slice(0,120):'sem';R.r2_nada_ainda=String((S.geo||[]).length===g0);
+        var bo=q('#it3 [data-ilmc="ok"]');if(bo){bo.click();await W(300)}var gg=(S.geo||[]).filter(function(x){return x.ilfc});var enc='-';if(gg[0]){var g_=gg[0],mb=uni(mbox(M[0])),ox=Math.min(g_.x+g_.w,mb.x1)-Math.max(g_.x,mb.x0),oz=Math.min(g_.z+g_.d,mb.z1)-Math.max(g_.z,mb.z0);enc='entra '+(ox>.5&&oz>.5?Math.round(Math.min(ox,oz)):0)+' · encosta '+(Math.abs(g_.z+g_.d-mb.z0)<1.5||Math.abs(mb.z1-g_.z)<1.5||Math.abs(g_.x+g_.w-mb.x0)<1.5||Math.abs(mb.x1-g_.x)<1.5)}R.r2_fechou=enc+' · placas '+gg.length+' '+(gg[0]?[gg[0].w,gg[0].h,gg[0].d].join('×'):'')+' · linhas de corte '+c0+'→'+cutGroups().ord.length+' · aviso agora '+J(avc());
+        ilmItAdd(a,'cuba');draw();(S.geo||[]).splice(0);draw();R.r2_cuba=J(avc());
+        /* R4 */
+        demoScene();S.RD=4600;S.isl=[];draw();await W(300);var D_=roomD();A=islNew('ilha');A.w=2000;A.x=Math.round(S.W/2-1000);A.z=Math.round(D_/2);S.isl.push(A);draw();var Zb=islRectW(A,0,A.w,-490,0);A.z+=Math.round(D_/2-(Zb.z0+Zb.z1)/2);A.x+=Math.round(S.W/2-(Zb.x0+Zb.x1)/2);draw();
+        var lv=S.mods[2];r=q4Act(2,'solta');draw();var f=lvFoot(lv),E=islExt(A);var dx=Math.min(f.x1,E.x1)-Math.max(f.x0,E.x0),dz=Math.min(f.z1,E.z1)-Math.max(f.z0,E.z0);
+        R.r4_solta='livre '+(lv.wing==='L')+' · entra na ilha/banquetas '+(dx>.5&&dz>.5)+' · msg '+(r&&r.msg||'').slice(0,90);
+        var fr=islRectW(A,600,1000,-300,-100);lv.lx=Math.round(fr.x0);lv.lz=Math.round(fr.z0);draw();R.r4_aviso=(fgForaParede().map(function(x){return x.texto}).filter(function(x){return /banquetas/.test(x)})[0])||'nenhum';
+        R.erros=__errs.slice(e0).join(" | ")||"nenhum";
+        return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["e1_apagou"] as? String, "ilhas 0 · vínculo undefined · livre true · no lugar true")
+        XCTAssertEqual(o["e1_reabriu"] as? String, "ilha nova id 1 · armário no lugar true · na ilha nova false")
+        XCTAssertEqual(o["e1_orfao"] as? String, "abriu no lugar true · ilha nova id 2 · armário no lugar true · puxado false")
+        XCTAssertEqual(o["e1_ids"] as? String, "[3,4]")
+        XCTAssertEqual(o["e2"] as? String, "avisos 1 · geral 1 · botão Tirar o recorte da cuba desta pedra · pedra igual true · msg do levar [\"cubasem\",\"costas\"]")
+        XCTAssertEqual(o["e2_texto"] as? String, "Atenção: Pedra 1: o recorte da cuba (500 × 400 mm, a 1255 da ponta esquerda) não tem armário embaixo (nenhum módulo de baixo na parede entre 1255 e 1755 mm do canto). O armário saiu da parede? Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["e3"] as? String, "d766 igual · d416 igual · w1900 igual")
+        XCTAssertEqual(o["e4"] as? String, "Recorte do cooktop · 260 × 470 mm (vidro 302 × 514) · a 1022 da ponta esquerda e 363 da borda de trás")
+        XCTAssertEqual(o["r8"] as? String, "3D desce 300 mm (modelo 300) · aviso A cuba (300 mm pra baixo da pedra) bate em frente/costa de g")
+        XCTAssertEqual(o["e5"] as? String, "nomes [\"Base 1\",\"Base 2\",\"Base 3\",\"Base 4\",\"Base 5\",\"Base 6\",\"Superior 1\",\"Superior 2\",\"Superior 3\",\"Base 7\"] · tags [\"Base 1\",\"Base 2\",\"Base 2+3\",\"Base 3\",\"Base 4\",\"Base 4+5\",\"Base 5\",\"Base 6\",\"Base 7 (Ilha 1)\",\"Superior 1\",\"Superior 2\",\"Superior 3\"] · repetidos 0")
+        XCTAssertEqual(o["r1_levar"] as? String, "vizinhos iguais true · sugestão tampviz 1 · barra 🔧 Saiu da parede: o vizinho ficou com o lado exposto (Base 3 · lado esquerdo · tamponamento de 30 mm). Tamponar só se você quiser (nada mudou sozinho).Tamponar")
+        XCTAssertEqual(o["r1_solta"] as? String, "vizinhos iguais true · sugestão tampviz 1")
+        XCTAssertEqual(o["r1_botao"] as? String, "botão Tamponar o vizinho · vizinho tl true")
+        XCTAssertEqual(o["r3"] as? String, "original igual true · cópia 2 · bate 0")
+        XCTAssertEqual(o["r2_aviso"] as? String, "[\"Base 900 × 820 × 560: o fundo de 6 mm fica à vista do lado das banquetas.\"]")
+        XCTAssertEqual(o["r2_previa"] as? String, "Prévia · vai entrar:Placa 900 × 820 × 15 mm atrás de Base 900 × 820 × 560MDF na lista, no corte e no valor (placa solta)")
+        XCTAssertEqual(o["r2_nada_ainda"] as? String, "true")
+        XCTAssertEqual(o["r2_fechou"] as? String, "entra 0 · encosta true · placas 1 900×820×15 · linhas de corte 11→12 · aviso agora []")
+        XCTAssertEqual(o["r2_cuba"] as? String, "[\"Base 900 × 820 × 560: sem fundo (cuba da ilha), as costas ficam ABERTAS pro lado das banquetas.\"]")
+        XCTAssertEqual(o["r4_solta"] as? String, "livre true · entra na ilha/banquetas false · msg ⇱ Agora é livre: arraste pra qualquer lugar · mesmas medidas e peças · ↶ desfaz · o lado d")
+        XCTAssertEqual(o["r4_aviso"] as? String, "Atenção: Base 600 × 820 × 560 (móvel livre) entra 390 mm na área das banquetas da Ilha 1. Nenhuma medida foi alterada.")
+        XCTAssertEqual(o["erros"] as? String, "nenhum")
+    }
+
 
 
 }

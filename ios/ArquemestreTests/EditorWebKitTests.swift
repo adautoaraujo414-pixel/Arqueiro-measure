@@ -42682,4 +42682,71 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 
+    /// ILHA-MODULO (ponto 8): o armário da ilha edita igual ao módulo de sempre (Medidas, Só ele no 2D, largura, profundidade, divisão, gavetas); peças, corte e 3D iguais ao mesmo módulo livre editado; altura passando da pedra = aviso; salvar/reabrir e ↶.
+    func testILHAMOD_EdicaoCompletaDoArmarioNaIlhaIgualAoModuloDaParede() async throws {
+        let web = try await editor()
+        let o = try await run(web, Self.ilhaModBase + #"""
+        /* ILHAMOD-5 (ponto 8): edição completa do armário na ilha (medidas, divisão, gavetas) · partsOf = corte = 3D igual ao mesmo módulo na parede · aviso de altura · salvar/reabrir · ↶ */
+        draw();open3D();await W(400);
+        var edita=function(m){m.w=1000;m.d=540;m.div=[0.5];var v0=JSON.parse(JSON.stringify(m.v[0]));m.v=[Object.assign({},v0,{k:'drawers',n:3}),Object.assign({},v0,{k:'door',n:1})];draw()};
+        var bpk=function(m){var s={};mbox(m).forEach(function(b){if(b.pk)s[b.pk.replace(/#\d+$/,'')]=1});return Object.keys(s).sort()};
+        var ppk=function(m){var s={};partsOf(m).forEach(function(p){if(p.pk&&!p.noCut)s[p.pk.replace(/#\d+$/,'')]=1});return Object.keys(s).sort()};
+        var dif=function(m){var b=bpk(m),p=ppk(m);return 'só peças: '+p.filter(function(x){return b.indexOf(x)<0}).join(',')+' · só 3D: '+b.filter(function(x){return p.indexOf(x)<0}).join(',')};
+        /* o mesmo módulo, livre (Tirar da parede), com a mesma edição: referência */
+        var M=cozinha();lvSolta(M[0],true);edita(M[0]);var refP=pk(M[0]),refC=cl(M[0]),refD=dif(M[0]);
+        M=cozinha();var m=M[0],a=ilmLeva(0,'nova',false).a;__islApi2.sel(a.id,'arm');await W(200);
+        var q=function(s){return document.querySelector(s)};q('#it3 [data-ilm="med"]').click();await W(200);R.medidas='quadro de medidas do módulo '+(window.MZ3I===S.mods.indexOf(m));window.MZ3I=-1;
+        await W(800);edita(m);R.editado='peças = livre editado '+(pk(m)===refP)+' · corte = '+(cl(m)===refC)+' · 3D x peças igual ao livre '+(dif(m)===refD)+' · '+dif(m);
+        R.avisoLargura=av(a);
+        m.h=900;draw();R.altura=ilmAvisos(a).filter(function(x){return x.k==='alt'}).map(function(x){return x.t}).join('')+' · pedra '+a.h;m.h=820;draw();
+        var t=JSON.stringify(snapState()),P1=pk(m),C1=cl(m),D1=dif(m);loadState(JSON.parse(t));draw();m=S.mods[0];R.reabrir='peças '+(pk(m)===P1)+' · corte '+(cl(m)===C1)+' · 3D '+(dif(m)===D1)+' · vínculo '+(m.ilha===S.isl[0].id);
+        await W(800);m.w=700;draw();await und();m=S.mods[0];R.desfazer='largura '+m.w;
+        /* 2D: "Portas, gavetas e divisões" abre o Só ele no 2D do módulo */
+        open3D();await W(300);__islApi2.sel(S.isl[0].id,'arm');await W(200);q('#it3 [data-ilm="ed2"]').click();await W(300);R.doisD='só ele no 2D '+(window.SOLO2===m);try{soloOff()}catch(_){}
+        R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["medidas"] as? String, "quadro de medidas do módulo true")
+        XCTAssertEqual(o["editado"] as? String, "peças = livre editado true · corte = true · 3D x peças igual ao livre true · só peças:  · só 3D: Fundo")
+        XCTAssertEqual(o["avisoLargura"] as? String, "pe")
+        XCTAssertEqual(o["altura"] as? String, "Base 1000 × 900 × 540 entra 80 mm na pedra (a pedra está a 820 mm do chão e o armário vai até 900 mm). · pedra 820")
+        XCTAssertEqual(o["reabrir"] as? String, "peças true · corte true · 3D true · vínculo true")
+        XCTAssertEqual(o["desfazer"] as? String, "largura 1000")
+        XCTAssertEqual(o["doisD"] as? String, "só ele no 2D true")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+    /// ILHA-CASCATA (achado de 06/12/2026 na reprodução do pedido da ilha): pedra em cascata com pés de madeira/fechamento dentro das pernas de pedra e banqueta entrando 15 mm; ilha nova certa (cv), ilha de antes igual com aviso + botão + ↶, projeto antigo abre igual.
+    func testILHACASCATA_PesDeMadeiraEFechamentoForaDasPernasDePedraIlhaAntigaIgualComAviso() async throws {
+        let web = try await editor()
+        let o = try await run(web, Self.ilhaModBase + #"""
+        /* ILHA-CASCATA (achado na reprodução de 06/12/2026): na ilha com pedra em cascata os pés de madeira ("sem armário") e o fechamento de trás (com armário) ficavam dentro das pernas de pedra, e a banqueta entrava 15 mm no armário · ilha nova certa; ilha de antes igual, com aviso e botão (↶) */
+        draw();open3D();await W(400);cozinha();
+        var mad=function(a){var I=ibox(a),P=I.filter(function(b){return b.g==='stc'}),Md=I.filter(function(b){return b.g!=='stc'&&!b.ck&&!b.ap&&b.y1<=a.h+.5&&b.y0<a.h-1&&(b.x1-b.x0)<a.w+1&&b.z0>=Math.min.apply(null,P.map(function(p){return p.z0}))-1}),n=0;Md.forEach(function(m){P.forEach(function(p){if(ov(m,p))n++})});return n};
+        var lin=function(a){return islLines(a).map(function(l){return l.names[0].split(' (')[0]+' '+l.qty+'x '+l.L+'x'+l.W}).join(' ; ')||'nenhuma'};
+        var nova=function(fr){var a=islNew('ilha');a.fr=fr;a.st.cas=1;S.isl=[a];draw();return a};
+        var a=nova('sem');R.novaSem='madeira na pedra '+mad(a)+' · lista '+lin(a)+' · custo chapa '+islCost(a).aC;
+        a=nova('portas');var fe=ibox(a).filter(function(b){return Math.abs((b.z1-b.z0)-15)<.1&&Math.abs((b.y1-b.y0)-a.h)<.1&&(b.x1-b.x0)>1000});R.novaPortas='madeira na pedra '+mad(a)+' · fechamento '+fe.map(function(b){return r0(b.x1-b.x0)}).join(',')+' · lista '+lin(a).split(' ; ').filter(function(x){return /Fechamento/.test(x)}).join('');
+        /* banqueta (pé de 200 mm de raio) fora do armário/fechamento */
+        var stool=ibox(a).filter(function(b){return b.y0===0&&b.y1===14}),fb=fe[0];R.banqueta='bases '+stool.length+' · entram no fechamento '+stool.filter(function(b){return ov(b,fb)}).length;
+        /* ilha de antes (sem cv): igual a antes + aviso + botão */
+        a=nova('sem');delete a.cv;draw();R.antigaSem='lista '+lin(a)+' · aviso '+ilmAvisos(a).filter(function(x){return x.k==='cv'}).length;
+        __islApi2.sel(a.id,'tam');await W(200);await W(800);var b=document.querySelector('#it3 [data-ilm="cv"]');R.botao=b?b.textContent:'sem';if(b)b.click();await W(200);R.depoisBotao='cv '+a.cv+' · lista '+lin(a)+' · madeira na pedra '+mad(a);
+        await und();a=S.isl[0];R.desfez='cv '+(a.cv===undefined)+' · lista '+lin(a);
+        /* projeto antigo com ilha (cascata, cooktop, banquetas) abre igual: arquivo, lista e 3D */
+        var old={id:7,k:'ilha',w:1800,d:600,h:820,rot:0,fs:-1,fr:'portas',nv:0,st:{on:1,c:'#2b2d31',e:30,ov:300,op:20,cas:1},bq:1,x:1100,z:1600,cook:{}};
+        var P=initLimpo();P.W=4000;P.isl=[old];loadState(JSON.parse(JSON.stringify(P)));draw();__build();a=S.isl[0];
+        R.antigoAbre='arquivo igual '+(JSON.stringify(snapState().isl)===JSON.stringify([old]))+' · cv '+(a.cv===undefined)+' · fechamento na lista '+lin(a).split(' ; ').filter(function(x){return /Fechamento/.test(x)}).join('')+' · banqueta z '+r0(Math.max.apply(null,ibox(a).filter(function(b){return b.y0===0&&b.y1===14}).map(function(b){return b.z0})));
+        R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["novaSem"] as? String, "madeira na pedra 0 · lista nenhuma · custo chapa 0")
+        XCTAssertEqual(o["novaPortas"] as? String, "madeira na pedra 0 · fechamento 1740 · lista Fechamento traseiro 1x 1740x820")
+        XCTAssertEqual(o["banqueta"] as? String, "bases 2 · entram no fechamento 0")
+        XCTAssertEqual(o["antigaSem"] as? String, "lista Pé da bancada 4x 820x615 · aviso 1")
+        XCTAssertEqual(o["botao"] as? String, "Tirar os pés de madeira (a pedra segura)")
+        XCTAssertEqual(o["depoisBotao"] as? String, "cv 1 · lista nenhuma · madeira na pedra 0")
+        XCTAssertEqual(o["desfez"] as? String, "cv true · lista Pé da bancada 4x 820x615")
+        XCTAssertEqual(o["antigoAbre"] as? String, "arquivo igual true · cv true · fechamento na lista Fechamento traseiro 1x 1800x820 · banqueta z 2185")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
 }

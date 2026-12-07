@@ -361,4 +361,4 @@
 # • Gavetas no 3D: a lateral da gaveta não aparece mais como duas chapas lado a lado. As peças e o plano de corte não mudaram.
 • Polegadas: com o app em inglês e sem unidade escolhida nos Ajustes, as medidas já aparecem em polegadas. Escolhendo mm ou cm nos Ajustes, vale a escolha.
 • Polegadas: em polegadas, módulo novo de cozinha nasce na medida americana (balcão 34 1/2" × 24", aéreo 30" × 12"). Módulos já desenhados e projetos abertos não mudam; em mm e cm nada muda.
-• Projeto pro cliente: o link agora abre o projeto em 3D direto no navegador do cliente, sem precisar baixar o app. Quem toca em "Baixar o app" no link e instala já entra direto no projeto na primeira abertura (no iPhone, com um toque em "Colar" no aviso que aparece).
+• Projeto pro cliente: o link abre o app direto no projeto. Quem ainda não tem o app toca em "Baixar o app" e, depois de instalar, já entra no projeto na primeira abertura (no iPhone, com um toque em "Colar" no aviso que aparece).

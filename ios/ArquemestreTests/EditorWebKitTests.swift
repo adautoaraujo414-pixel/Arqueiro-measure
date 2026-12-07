@@ -42871,5 +42871,81 @@ window.__arrMatriz=async function(i0,i1){var W=function(t){return new Promise(fu
         XCTAssertEqual(o["erros"] as? String, "erros 0")
     }
 
+    /// ILHA-ITENS (Adauto 07/12/2026: "Ilha tbm ao clicar sobre ela, opção de adicionar cooktop, posicionar, aparecer tbm na 2d tudo certo"): ＋ Adicionar cooktop/cuba no quadro da ilha; modelo do catálogo e medida própria; lugar por campo, ＋/−, arrasto no 3D e na Planta; Planta = 3D = marmoraria; avisos (borda, pé, gaveta, um no outro); armário não anda; ↶, salvar/reabrir e tirar.
+    func testILHAITENS_AdicionarCooktopECubaNaIlhaPosicionarNoCampoNo3DENaPlantaIgualNaPedra() async throws {
+        let web = try await editor()
+        let o = try await run(web, Self.ilhaModBase + #"""
+        /* ILHA-ITENS (Adauto 07/12/2026: "Ilha tbm ao clicar sobre ela, opção de adicionar cooktop, posicionar, aparecer tbm na 2d tudo certo"): quadro da ilha com ＋ Adicionar cooktop/cuba · modelo e medida · lugar por campo, ＋/−, arrasto no 3D e na Planta · 3D = Planta = marmoraria · aviso (pedra, pé, gaveta, um no outro) · armário não anda · ↶ e salvar/reabrir */
+        draw();open3D();await W(400);
+        var q=function(s){return document.querySelector(s)};
+        var M=cozinha(),m=M[0];m.v=[Object.assign({},m.v[0],{k:'drawers',n:3})];draw();var a=ilmLeva(0,'nova',false).a;a.w=1600;draw();
+        var mund=function(){var b=uni(mbox(m));return [r0(b.x0),r0(b.x1),r0(b.z0),r0(b.z1)].join(',')},M0=mund(),P0=pk(m);
+        var g3=function(k){__build();var L=__boxes().filter(function(b){return b.isl===a.id&&b.ilit===k});if(!L.length)return null;var o={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};L.forEach(function(b){o.x0=Math.min(o.x0,b.x0);o.x1=Math.max(o.x1,b.x1);o.z0=Math.min(o.z0,b.z0);o.z1=Math.max(o.z1,b.z1)});return o};
+        var gw=function(k){var g=islItensGeo(a).filter(function(x){return x.k===k})[0];return g?islRectW(a,g.x0,g.x1,g.z0,g.z1):null};
+        /* o vidro do cooktop no 3D = a medida (o 3D da cuba tem a borda de 12 mm em volta) */
+        var igual3=function(k){var o=g3(k),r=gw(k),e=k==='cuba'?12:0;if(!o||!r)return 'sem';return String(Math.abs(o.x0+e-r.x0)<1&&Math.abs(o.x1-e-r.x1)<1&&Math.abs(o.z0+e-r.z0)<1.5)};
+        var c=function(k){return 'px '+ilmItPos(a,k,'px')+' pz '+ilmItPos(a,k,'pz')+' · '+(function(g){return g?r0(g.w)+'×'+r0(g.d):'-'})(islItensGeo(a).filter(function(x){return x.k===k})[0])+' · 3D = medida '+igual3(k)};
+        var av=function(){return ilmAvisos(a).filter(function(x){return x.k==='item'}).map(function(x){return x.t}).join(' | ')||'nenhum'};
+        /* 1. o quadro que abre ao tocar na ilha tem ＋ Adicionar cooktop / cuba logo embaixo das abas */
+        __islApi2.sel(a.id,'tam');await W(300);var row=q('#it3 [data-ilitrow]');R.linha=row?[].map.call(row.querySelectorAll('button'),function(b){return b.textContent}).join(' | '):'sem';
+        await W(800);q('#it3 [data-ilitrow] [data-ilk="cook"]').click();await W(300);R.adicionou='cook '+JSON.stringify(a.cook)+' · aba '+__islApi2.tab()+' · '+c('cook')+' · campos '+[].map.call(document.querySelectorAll('#it3 [data-ilitf]'),function(i){return i.dataset.ilitf+' '+i.value}).join(', ');
+        /* 2. lugar por campo e ＋/− */
+        var dig=async function(k,f,v){var i=q('#it3 [data-ilitf="'+f+'"][data-ilk="'+k+'"]');i.value=String(v);i.dispatchEvent(new Event('change',{bubbles:true}));await W(250)};
+        await W(800);await dig('cook','px',700);await dig('cook','pz',60);R.campo=c('cook');
+        await W(800);q('#it3 [data-ilit2="pos"][data-ilk="cook"][data-ilw="px"][data-ild="10"]').click();await W(250);R.mais=c('cook');
+        /* 3. modelo do catálogo e medida própria */
+        await W(800);var s=q('#it3 [data-ilitm="cook"]');s.value='ie80';s.dispatchEvent(new Event('change',{bubbles:true}));await W(250);R.modelo='cm '+a.cook.cm+' · '+c('cook');
+        await W(800);await dig('cook','w',600);R.medida='cm '+(a.cook.cm||'-')+' · '+c('cook');
+        /* 4. cuba do lado: o mesmo jeito */
+        await W(800);q('#it3 [data-ilit2="add"][data-ilk="cuba"]').click();await W(250);await dig('cuba','px',150);R.cuba=c('cuba')+' · avisos '+av();
+        /* 5. arrastar no 3D (a ilha escolhida): o cooktop anda, o armário não */
+        var cv=document.getElementById('cv3'),rc=cv.getBoundingClientRect(),G=gw('cook'),y=a.h+30,p0=__p3((G.x0+G.x1)/2,y+6,(G.z0+G.z1)/2),p1=__p3((G.x0+G.x1)/2-200,y+6,(G.z0+G.z1)/2),pe=function(t,p){cv.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,isPrimary:true,clientX:rc.left+p[0],clientY:rc.top+p[1]}))};
+        /* (a cuba em cima do armário tira o fundo dele: regra da pia; a referência do armário é depois dela) */M0=mund();var px0=ilmItPos(a,'cook','px');await W(800);pe('pointerdown',p0);for(var i=1;i<=5;i++){pe('pointermove',[p0[0]+(p1[0]-p0[0])*i/5,p0[1]+(p1[1]-p0[1])*i/5]);await W(30)}pe('pointerup',p1);await W(300);
+        R.arrasto3D='andou '+(ilmItPos(a,'cook','px')-px0)+' mm no comprimento · '+c('cook')+' · armário parado '+(mund()===M0)+' · peças do armário iguais '+(pk(m)===P0);
+        await W(800);await und();a=S.isl[0];m=S.mods[0];R.desfazArrasto='px '+ilmItPos(a,'cook','px')+' · armário '+(mund()===M0);
+        /* 6. 2D (Planta): o mesmo lugar e medida; arrastar lá; tocar no nome da ilha abre o quadro */
+        document.getElementById('v3x').click();await W(300);if(!PLV){document.getElementById('plv').click();await W(400)}draw();await W(200);
+        var r2=function(k){var e=q('#svg [data-ilit="'+k+'"]');if(!e)return null;var x=+e.getAttribute('x'),yy=+e.getAttribute('y'),w=+e.getAttribute('width'),h=+e.getAttribute('height');return {x0:(x-OX)/PLK,x1:(x+w-OX)/PLK,z0:(yy-OY-10)/PLK,z1:(yy+h-OY-10)/PLK}};
+        var igual2=function(k){var o=r2(k),r=gw(k);return o?String(Math.abs(o.x0-r.x0)<1&&Math.abs(o.x1-r.x1)<1&&Math.abs(o.z0-r.z0)<1&&Math.abs(o.z1-r.z1)<1):'sem'};
+        R.planta='cooktop = 3D '+igual2('cook')+' · cuba = 3D '+igual2('cuba');
+        var el=q('#svg [data-ilit="cook"]'),bb=el.getBoundingClientRect(),cx=bb.left+bb.width/2,cy=bb.top+bb.height/2,ev=function(t,x,y_){(q('#svg [data-ilit="cook"]')||el).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:8,isPrimary:true,clientX:x,clientY:y_}))};
+        px0=ilmItPos(a,'cook','px');var dpx=100*PLK*(VB.w/document.getElementById('svg').getBoundingClientRect().width>0?1/(VB.w/document.getElementById('svg').getBoundingClientRect().width):1);
+        await W(800);ev('pointerdown',cx,cy);for(var j=1;j<=4;j++){ev('pointermove',cx+dpx*j/4,cy);await W(30)}ev('pointerup',cx+dpx,cy);await W(300);
+        R.arrasto2D='andou '+(ilmItPos(a,'cook','px')-px0)+' mm (ilha de portas pra trás: pra direita na planta é pra ponta esquerda dela) · planta = 3D '+igual2('cook')+' · armário parado '+(mund()===M0);
+        var nmEl=q('#svg [data-ilpl]');nmEl.dispatchEvent(new MouseEvent('click',{bubbles:true}));await W(300);var p2=q('#ilmit2');R.quadro2D=p2&&!p2.hidden?'abre · '+[].map.call(p2.querySelectorAll('[data-ilitbox]'),function(b){return b.dataset.ilitbox}).join(',')+' · campos '+p2.querySelectorAll('[data-ilitf]').length:'não abre';
+        q('#ilmit2 [data-ilit2="x"]').click();
+        /* 7. marmoraria = as mesmas medidas */
+        R.marmoraria=islMarmLinhas(a).slice(1).join(' | ');
+        /* 8. avisos: passar da pedra, em cima de gaveta, um no outro */
+        var it=a.cook;it.x=a.w-50;draw();R.avisoBorda=av();it.x=800;it.z=(15+a.d+15)/2;draw();
+        /* 9. salvar e reabrir */
+        var t=JSON.stringify(snapState()),G1=JSON.stringify(islItensGeo(a)),L1=JSON.stringify(islMarmLinhas(a));loadState(JSON.parse(t));draw();a=S.isl[0];
+        R.reabre='itens '+(JSON.stringify(islItensGeo(a))===G1)+' · marmoraria '+(JSON.stringify(islMarmLinhas(a))===L1)+' · arquivo '+(JSON.stringify(snapState())===t);
+        /* 10. tirar e ↶ */
+        await W(800);open3D();await W(300);__islApi2.sel(a.id,'itens');await W(300);q('#it3 [data-ilit2="tira"][data-ilk="cook"]').click();await W(250);R.tira='cook '+a.cook+' · 3D '+(g3('cook')?'tem':'some')+' · planta '+(window.islItensGeo(a).length);
+        await W(800);await und();a=S.isl[0];R.desfazTira='cook '+(!!a.cook)+' · '+JSON.stringify(a.cook);
+        R.erros='erros '+(__errs.length-e0);return JSON.stringify(R);
+        """#)
+        XCTAssertEqual(o["linha"] as? String, "＋ Adicionar cooktop | ＋ Adicionar cuba")
+        XCTAssertEqual(o["adicionou"] as? String, "cook {} · aba itens · px 510 pz 28 · 580×510 · 3D = medida true · campos w 580, d 510, px 510, pz 28")
+        XCTAssertEqual(o["campo"] as? String, "px 700 pz 60 · 580×510 · 3D = medida true")
+        XCTAssertEqual(o["mais"] as? String, "px 710 pz 60 · 580×510 · 3D = medida true")
+        XCTAssertEqual(o["modelo"] as? String, "cm ie80 · px 610 pz 55 · 780×520 · 3D = medida true")
+        XCTAssertEqual(o["medida"] as? String, "cm - · px 700 pz 55 · 600×520 · 3D = medida true")
+        XCTAssertEqual(o["cuba"] as? String, "px 150 pz 83 · 500×400 · 3D = medida true · avisos O cooktop não fica em cima de nenhum armário da ilha. | A cuba (200 mm pra baixo da pedra) bate em frente/costa de gaveta (contra-frente e traseira) (15 mm) de Base 900 × 820 × 560. | A cuba fica em cima de gaveta de Base 900 × 820 × 560. | O cooktop fica em cima de gaveta de Base 900 × 820 × 560.")
+        XCTAssertEqual(o["arrasto3D"] as? String, "andou 200 mm no comprimento · px 900 pz 55 · 600×520 · 3D = medida true · armário parado true · peças do armário iguais true")
+        XCTAssertEqual(o["desfazArrasto"] as? String, "px 700 · armário true")
+        XCTAssertEqual(o["planta"] as? String, "cooktop = 3D true · cuba = 3D true")
+        XCTAssertEqual(o["arrasto2D"] as? String, "andou -100 mm (ilha de portas pra trás: pra direita na planta é pra ponta esquerda dela) · planta = 3D true · armário parado true")
+        XCTAssertEqual(o["quadro2D"] as? String, "abre · cook,cuba · campos 8")
+        XCTAssertEqual(o["marmoraria"] as? String, "Pernas (cascata) · 2 × 901 × 820 mm | Recorte da cuba · 500 × 400 mm · a 150 da ponta esquerda e 398 da borda de trás | Cooktop (vidro 600 × 520 mm) · recorte pela medida do fabricante · centro a 900 da ponta esquerda e 566 da borda de trás")
+        XCTAssertEqual(o["avisoBorda"] as? String, "O cooktop passa 250 mm da borda da pedra. | O cooktop fica 30 mm em cima do pé de pedra da ponta direita. | O cooktop não fica em cima de nenhum armário da ilha. | A cuba (200 mm pra baixo da pedra) bate em frente/costa de gaveta (contra-frente e traseira) (15 mm) de Base 900 × 820 × 560. | A cuba fica em cima de gaveta de Base 900 × 820 × 560.")
+        XCTAssertEqual(o["reabre"] as? String, "itens true · marmoraria true · arquivo true")
+        XCTAssertEqual(o["tira"] as? String, "cook null · 3D some · planta 1")
+        XCTAssertEqual(o["desfazTira"] as? String, "cook true · {\"x\":800,\"z\":298,\"w\":600,\"d\":520}")
+        XCTAssertEqual(o["erros"] as? String, "erros 0")
+    }
+
+
 
 }

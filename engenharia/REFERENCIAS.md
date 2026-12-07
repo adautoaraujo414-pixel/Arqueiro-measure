@@ -197,8 +197,19 @@ Fontes públicas (engenharia reversa da comunidade; a Bosch não publica o proto
 | https://devzone.nordicsemi.com/f/nordic-q-a/80589/sniffing-a-bosch-laser-tape-2 | GLM 120 C | mesmo serviço e mesmo comando; último byte parece checksum de 8 bits | **Não** (rede do ambiente bloqueou; só o resumo da busca) |
 | https://b4x.com/android/forum/posts/984849 | Leica DISTO e Bosch | UUIDs de serviço (`3ab10100-f831-4395-b29d-570977d5bf94` na Leica); sem formato de bytes confirmado | **Não** (rede bloqueou; só o resumo da busca) |
 
+
+**TRENA-GLM50C (07/12/2026), fontes lidas (clonadas do GitHub):**
+| Fonte | Modelo | O que diz |
+|---|---|---|
+| https://github.com/PointerEvent/bosch-plr-demo (`docs/MT_connectivity_protocol_1_2_9.pdf`, `docs/MT_connectivity_protocol_LRF_command_set_2_5_0.pdf`, da Bosch; `app/index.html`) | PLR 50 C (e a tabela da plataforma SPAD: PLR 30C/50C, GLM 50C) | serviço `00005301-0000-0041-5253-534f46540000`, característica `00004301-…`; indicação e depois `C0 55 02 01 00 1A` (comando 85, AutoSyncEnable); contêiner de 16 bytes: byte 0 = DevModeRef (bits 7..2 modo: 1 distância simples, 2 contínua, 3/4 área…; bits 1..0 referência: 0 frente, 1 tripé, 2 traseira, 3 pino), 1 = status, 2–3 = id, 4–7 = resultado float LE, 8–11 e 12–15 = componentes. **CRC-8 polinômio 0xA6, valor inicial 0xAA** |
+| https://github.com/emlama/glm-mcp (`docs/design.md`, `docs/research/glm50c-ble-capture.log`) | GLM 50 C original ("Bosch GLM50C x1234"), dual-mode | captura real pelo BLE no serviço/característica acima; sem autosync não chega nada; quadros `C0 55 10 06 …` = distância simples; pelo clássico (porta 5) não chegou dado |
+| https://github.com/tonygloaguen/GLM_tools (`src/glm50c/`) | GLM 50 C | característica `00004301-0000-0041-5253-534F46540000`, mesmo autosync e mesmo quadro |
+| https://github.com/piannucci/pymtprotocol | GLM 100 C | mesmo serviço 5301, mas TX 4301 / RX 4302, fragmento com número de sequência + ACK `FF seq 00`, comando 80 (sincronização, 33 bytes): **outro protocolo** |
+| https://github.com/lz1asl/CaveSurvey (`…/bosch/glm/`) | GLM 50 C, GLM 100 C, PLR 30/40/50 C | pelo serial clássico (SPP) com autosync ligado ao conectar (biblioteca da Bosch) |
+- **Checksum (corrige a nota de 01/12):** é CRC-8 (polinômio 0xA6, valor inicial 0xAA), do manual da Bosch. Confere com os comandos (`C0 40 00`→`EE`, `C0 55 02 01 00`→`1A`) e com os quadros reais da GLM 50 C (`…12`, `…30`). O app continua sem conferir o checksum (nenhum pedido para isso).
+
 - **Confirmado por fonte:** o perfil BLE do app (`bosch-mt`) é o mesmo do gist da GLM 50 CG.
-- **Só o aparelho confirma:** se a GLM 50 C expõe esse serviço BLE ou só o Bluetooth clássico; qualquer formato de outra marca.
+- **Só o aparelho confirma:** a GLM 50 C do Adauto com o app (as fontes de 07/12 dizem BLE no serviço 5301/4301); qualquer formato de outra marca.
 - Sem fonte confiável o app não aplica medida: fica "Conectada · leitura ainda não compatível".
 
 ## PORTA-TEMPERO · foto do Adauto, 02/12/2026 (pelo Chefe; a foto não vai pro repositório)

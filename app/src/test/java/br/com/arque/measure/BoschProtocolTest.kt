@@ -66,4 +66,41 @@ class BoschProtocolTest {
         assertEquals(true, BoschProtocol.isBoschCharacteristic("02a6c0d2-0451-4000-b000-fb3210111989"))
         assertEquals(false, BoschProtocol.isBoschService("0000180a-0000-1000-8000-00805f9b34fb"))
     }
+
+    // ---- TRENA-GLM50C (Adauto 07/12/2026): GLM 50 C e PLR C, e medida com qualquer referência da trena ----
+
+    @Test fun `GLM 50 C - servico e caracteristica serial pipe sao Bosch e os antigos continuam`() {
+        assertEquals(true, BoschProtocol.isBoschService("00005301-0000-0041-5253-534F46540000"))
+        assertEquals(true, BoschProtocol.isBoschCharacteristic("00004301-0000-0041-5253-534f46540000"))
+        // os de antes continuam reconhecidos (desenvolvimento evolutivo)
+        assertEquals(true, BoschProtocol.isBoschService("00005301-0000-0041-4c50-574953450000"))
+        assertEquals(true, BoschProtocol.isBoschCharacteristic("00005302-0000-0041-4c50-574953450000"))
+        assertEquals(true, BoschProtocol.isBoschService("0000fde8-0000-1000-8000-00805f9b34fb"))
+    }
+
+    @Test fun `GLM 50 C - quadros reais da captura emlama glm-mcp`() {
+        // distância simples (byte 3 = 06): 2,2711 m e 2,23395 m no visor
+        assertEquals(2271.0, BoschProtocol.parseMm(hex("c0 55 10 06 08 ba 01 b4 59 11 40 00 00 00 00 00 00 00 00 12"))!!, 0.0)
+        assertEquals(2234.0, BoschProtocol.parseMm(hex("c0 55 10 06 08 bb 01 09 f9 0e 40 00 00 00 00 00 00 00 00 30"))!!, 0.0)
+        // laser liga/desliga, mudança de modo, contínua, parede, e a resposta ao autosync: nenhum vira medida
+        listOf(
+            "c0 55 10 02 09 ba 01 00 00 00 00 00 00 00 00 00 00 00 00 68",
+            "c0 55 10 f2 08 b9 01 00 00 80 3f 00 00 00 00 00 00 00 00 6a",
+            "c0 55 10 0a 08 bc 01 b7 d1 e8 3f 4a 0c 82 3f b7 d1 e8 3f 8a",
+            "c0 55 10 3a 09 b9 01 00 00 00 00 73 46 08 40 00 00 00 00 f8",
+            "c0 55 10 3e 09 b9 01 1b b0 97 40 0f 7a 0e 40 0f 7a 0e 40 c0",
+            "00 10 02 09 b8 01 00 00 00 00 00 00 00 00 00 00 00 00 ce",
+        ).forEach { assertNull(it, BoschProtocol.parseMm(hex(it))) }
+    }
+
+    @Test fun `distancia simples entra com qualquer referencia - frente tripe traseira pino`() {
+        val base = "55 10 %s 08 54 05 6f 81 04 3f 00 00 00 00 00 00 00 00 ec"
+        for (b3 in listOf("04", "05", "06", "07")) {
+            assertEquals(b3, 518.0, BoschProtocol.parseMm(hex("c0 " + base.format(b3)))!!, 1.0)
+        }
+        // outros modos continuam fora: 00..03 (sem ação), 08..0b (contínua), 0c..13 (área), 3c..3f (parede), f2, fe (erro)
+        for (b3 in listOf("00", "01", "02", "03", "08", "0b", "0e", "12", "3e", "f2", "fc", "fe", "ff")) {
+            assertNull(b3, BoschProtocol.parseMm(hex("c0 " + base.format(b3))))
+        }
+    }
 }

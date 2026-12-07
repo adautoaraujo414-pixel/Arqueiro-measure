@@ -20,7 +20,7 @@ Os nomes de arquivo/classe `BoschBle` ficaram como estavam para não mexer no qu
 A conexão não muda.
 
 ## Perfis de hoje
-- **`bosch-mt`** — o que o app já fazia, byte a byte: características do serviço Bosch (`0xFDE8`, `02a6c0d0-0451-4000-b000-fb3210111989` ou sufixo `-0451-4000-b000-fb3210111989`), assina todas as que avisam, escreve `C0 55 02 01 00 1A` nas que aceitam escrita, lê `C0 55 10 06 … float32 LE em metros nos bytes 7–10`. O "procura um float plausível em outro quadro C0" foi mantido **só neste perfil** (decisão D2, 01/12).
+- **`bosch-mt`** — o que o app já fazia, byte a byte: características do serviço Bosch (`0xFDE8`, `02a6c0d0-0451-4000-b000-fb3210111989` ou sufixo `-0451-4000-b000-fb3210111989`), assina todas as que avisam, escreve `C0 55 02 01 00 1A` nas que aceitam escrita, lê `C0 55 10 … float32 LE em metros nos bytes 7–10` quando o byte 3 é "distância simples" (`b3 >> 2 == 1`: 04 frente, 05 tripé, 06 traseira, 07 pino; TRENA-GLM50C, 07/12). Desde 07/12 também reconhece o serviço `00005301-0000-0041-5253-534F46540000` / característica `00004301-…` (GLM 50 C original e PLR 30/40/50 C): mesmo autosync, mesmo quadro. O "procura um float plausível em outro quadro C0" foi mantido **só neste perfil** (decisão D2, 01/12).
 - **`diagnostico`** — aparelho sem perfil: assina tudo que avisa (menos os serviços genéricos 1800/1801), **não escreve nada no aparelho e nunca entrega medida**. Mostra serviços, características e bytes.
 
 ## Busca
@@ -55,7 +55,7 @@ Nenhum byte foi inventado: o que não tem fonte fica em diagnóstico.
 ## Bluetooth clássico (Android) — D1, 01/12
 - A busca roda o BLE e o clássico juntos. Do clássico entram: as já pareadas no aparelho e as achadas na descoberta. Em "Procurar de novo" só as de nome Bosch; em "Mostrar todos", todas. A linha diz "· Bluetooth clássico".
 - Conectar tenta o serial padrão (SPP `00001101-…`) com e sem pareamento; cada tentativa e os serviços SDP vão para o diagnóstico.
-- Perfil `bosch-serial` (**não homologado**; fonte philipptrenz): resposta `[status][tamanho][uint32 LE × 0,05 mm][checksum]`. O checksum não é conferido (cálculo não documentado).
+- Perfil `bosch-serial` (**não homologado**; fonte philipptrenz): resposta `[status][tamanho][uint32 LE × 0,05 mm][checksum]`. O checksum não é conferido. Ele é CRC-8 (polinômio 0xA6, valor inicial 0xAA, manual MT da Bosch; ver REFERENCIAS, TRENA-GLM50C).
 - Botão "Pedir uma medida à trena (teste)": manda `C0 40 00 EE` (o laser dispara). Só aparece nessa conexão. É o único momento em que o app escreve no serial.
 - **Não homologado na tela:** "Conectada · leitura ainda não compatível · lido 1235 mm, não aplicado: compare com o visor". Nada vai para a folha, nem para os chips de leituras.
 - Sem perfil pelo clássico: perfil `serial-texto` (01/12), **só diagnóstico**. Muitas trenas simples mandam a medida como texto ("1.235m" e fim de linha): o app separa por linha e mostra os bytes e o texto. Nunca vira medida nem "lido" (formato e unidade de cada marca não são conhecidos) e não escreve nada no aparelho. Sem fim de linha, mostra o que chegou na hora, sem segurar bytes.

@@ -42,6 +42,33 @@ final class BoschProtocolTests: XCTestCase {
         XCTAssertFalse(BoschProtocol.isBoschService("0000180a-0000-1000-8000-00805f9b34fb"))
         XCTAssertTrue(BoschProtocol.nameMatches("GLM 50-27 CG"))
     }
+    // TRENA-GLM50C (Adauto 07/12/2026): GLM 50 C / PLR C e medida com qualquer referência da trena
+    func testGLM50CServicoECaracteristicaEOsAntigosContinuam() {
+        XCTAssertTrue(BoschProtocol.isBoschService("00005301-0000-0041-5253-534f46540000"))
+        XCTAssertTrue(BoschProtocol.isBoschCharacteristic("00004301-0000-0041-5253-534F46540000"))
+        XCTAssertTrue(BoschProtocol.isBoschService("00005301-0000-0041-4C50-574953450000"))
+        XCTAssertTrue(BoschProtocol.isBoschCharacteristic("00005302-0000-0041-4C50-574953450000"))
+    }
+    func testGLM50CQuadrosReaisDaCaptura() {
+        XCTAssertEqual(BoschProtocol.parseMm(hex("c0 55 10 06 08 ba 01 b4 59 11 40 00 00 00 00 00 00 00 00 12")), 2271)
+        XCTAssertEqual(BoschProtocol.parseMm(hex("c0 55 10 06 08 bb 01 09 f9 0e 40 00 00 00 00 00 00 00 00 30")), 2234)
+        for h in ["c0 55 10 02 09 ba 01 00 00 00 00 00 00 00 00 00 00 00 00 68",
+                  "c0 55 10 f2 08 b9 01 00 00 80 3f 00 00 00 00 00 00 00 00 6a",
+                  "c0 55 10 0a 08 bc 01 b7 d1 e8 3f 4a 0c 82 3f b7 d1 e8 3f 8a",
+                  "c0 55 10 3a 09 b9 01 00 00 00 00 73 46 08 40 00 00 00 00 f8",
+                  "c0 55 10 3e 09 b9 01 1b b0 97 40 0f 7a 0e 40 0f 7a 0e 40 c0",
+                  "00 10 02 09 b8 01 00 00 00 00 00 00 00 00 00 00 00 00 ce"] {
+            XCTAssertNil(BoschProtocol.parseMm(hex(h)), h)
+        }
+    }
+    func testDistanciaSimplesComQualquerReferencia() {
+        for b3 in ["04", "05", "06", "07"] {
+            XCTAssertEqual(BoschProtocol.parseMm(hex("c0 55 10 \(b3) 08 54 05 6f 81 04 3f 00 00 00 00 00 00 00 00 ec")) ?? 0, 518, accuracy: 1, b3)
+        }
+        for b3 in ["00", "01", "02", "03", "08", "0b", "0e", "12", "3e", "f2", "fc", "fe", "ff"] {
+            XCTAssertNil(BoschProtocol.parseMm(hex("c0 55 10 \(b3) 08 54 05 6f 81 04 3f 00 00 00 00 00 00 00 00 ec")), b3)
+        }
+    }
 }
 
 final class UnitsTests: XCTestCase {
@@ -821,6 +848,28 @@ final class TrenaPerfilTests: XCTestCase {
         XCTAssertEqual(plano.comandos.count, 1)
         XCTAssertEqual(plano.comandos.first?.0.uuid, MT1)
         XCTAssertEqual(plano.comandos.first?.1 ?? [], [0xC0, 0x55, 0x02, 0x01, 0x00, 0x1A])
+    }
+
+    // TRENA-GLM50C (Adauto 07/12/2026)
+    func testGLM50CEscolheBoschAssinaEMandaAutosyncNa4301() {
+        let SPAD1 = "00004301-0000-0041-5253-534F46540000"
+        let (p, plano) = TrenaPerfis.doGatt([
+            GattChar(servico: "1800", uuid: "2A00", avisa: false, escreve: false),
+            GattChar(servico: "00005301-0000-0041-5253-534F46540000", uuid: SPAD1, avisa: true, escreve: true),
+        ])
+        XCTAssertEqual(p.id, "bosch-mt")
+        XCTAssertEqual(plano.assinar.map(\.uuid), [SPAD1])
+        XCTAssertEqual(plano.comandos.map { $0.0.uuid }, [SPAD1])
+        XCTAssertEqual(plano.comandos.first?.1 ?? [], [0xC0, 0x55, 0x02, 0x01, 0x00, 0x1A])
+    }
+
+    func testGLM5027CGReferenciasViramMedidaEOutroModoNao() {
+        for st: UInt8 in [0x04, 0x05, 0x06, 0x07] {
+            XCTAssertEqual(TrenaLeitor.processa(PerfilBoschMt(), charUuid: MT1, quadro: bosch(1.235, status: st), faseAtual: .AGUARDANDO_MEDIDA).mm, 1235)
+        }
+        for st: UInt8 in [0x02, 0x0A, 0x12, 0x2A] {
+            XCTAssertNil(TrenaLeitor.processa(PerfilBoschMt(), charUuid: MT1, quadro: bosch(1.235, status: st), faseAtual: .AGUARDANDO_MEDIDA).mm)
+        }
     }
 
     func testEstadosAoConectar() {

@@ -569,4 +569,40 @@ class TrenaPerfilTest {
         d = tela(TXT, d, asc("1.235m\r\n"))
         assertNull(d.mm)
     }
+
+    // ---- TRENA-GLM50C (Adauto 07/12/2026): GLM 50 C original / PLR C ----
+
+    private val SPAD = "00005301-0000-0041-5253-534f46540000"
+    private val SPAD1 = "00004301-0000-0041-5253-534f46540000"
+    private val glm50c = listOf(
+        GattChar("00001800-0000-1000-8000-00805f9b34fb", "00002a00-0000-1000-8000-00805f9b34fb", avisa = false, escreve = false),
+        GattChar(SPAD, SPAD1, avisa = true, escreve = true), // [escrever,indicar]
+    )
+
+    @Test fun `GLM 50 C - servico serial pipe escolhe o perfil Bosch assina e manda o autosync na mesma caracteristica`() {
+        val (p, plano) = TrenaPerfis.doGatt(glm50c)
+        assertSame(PerfilBoschMt, p)
+        assertEquals(listOf(SPAD1), plano.assinar.map { it.uuid })
+        assertEquals(listOf(SPAD1), plano.comandos.map { it.first.uuid })
+        assertArrayEquals(byteArrayOf(0xC0.toByte(), 0x55, 0x02, 0x01, 0x00, 0x1A), plano.comandos[0].second)
+        assertEquals(TrenaFase.AGUARDANDO_MEDIDA, TrenaLeitor.faseAoConectar(p, 1))
+    }
+
+    @Test fun `GLM 50 C - quadro real vira medida na folha e laser ou modo nao`() {
+        val q = TrenaLeitor.processa(PerfilBoschMt, SPAD1, hex("c0 55 10 06 08 ba 01 b4 59 11 40 00 00 00 00 00 00 00 00 12"), TrenaFase.AGUARDANDO_MEDIDA)
+        assertEquals(2271.0, q.mm!!, 0.0)
+        assertEquals(TrenaFase.MEDIDA_RECEBIDA, q.fase)
+        for (h in listOf("c0 55 10 02 09 ba 01 00 00 00 00 00 00 00 00 00 00 00 00 68", "c0 55 10 f2 08 bb 01 00 00 00 40 00 00 00 00 00 00 00 00 fe")) {
+            assertNull(h, TrenaLeitor.processa(PerfilBoschMt, SPAD1, hex(h), TrenaFase.AGUARDANDO_MEDIDA).mm)
+        }
+    }
+
+    @Test fun `GLM 50-27 CG - distancia simples com referencia frente tripe traseira ou pino vira medida e outro modo nao`() {
+        for (st in listOf(0x04, 0x05, 0x06, 0x07)) {
+            assertEquals("b3=$st", 1235.0, TrenaLeitor.processa(PerfilBoschMt, MT1, bosch(1.235f, st), TrenaFase.AGUARDANDO_MEDIDA).mm!!, 0.0)
+        }
+        for (st in listOf(0x02, 0x0A, 0x12, 0x2A)) { // laser, contínua, área, indireta
+            assertNull("b3=$st", TrenaLeitor.processa(PerfilBoschMt, MT1, bosch(1.235f, st), TrenaFase.AGUARDANDO_MEDIDA).mm)
+        }
+    }
 }
